@@ -56,10 +56,12 @@ test('Member Log keeps Top Up unavailable and does not expose a legacy payment f
 });
 
 test('Legacy financial and Dipay endpoints are centrally rejected by the Worker',()=>{
- const start=worker.indexOf('const LEGACY_DISABLED_API_ROUTES'),end=worker.indexOf('async function routeApi',start);
+ const start=worker.indexOf('function isLegacyFinancialApiRoute('),end=worker.indexOf('async function routeApi(',start);
  assert.ok(start>=0&&end>start);
  const guard=worker.slice(start,end);
- for(const marker of ['POST /api/deposits','POST /api/withdrawals','POST /api/exchange','POST /api/dipay/callback','GET /api/wallet','GET /api/transactions'])assert.ok(guard.includes(marker));
+ for(const marker of ["path === '/api/dipay/callback'","path === '/api/dipay/invoices'","LEGACY_DISABLED_API_ROUTES.has(method + ' ' + path)",'/api/trading/positions/','/api/admin/withdrawals/','/api/public/mous/'])assert.ok(guard.includes(marker),'missing legacy guard '+marker);
+ const routes=worker.slice(worker.indexOf('const LEGACY_DISABLED_API_ROUTES'),start);
+ for(const marker of ['POST /api/deposits','POST /api/withdrawals','POST /api/exchange','GET /api/wallet','GET /api/transactions'])assert.ok(routes.includes(marker),'missing retired route '+marker);
  assert.match(worker,/LEGACY_FEATURE_DISABLED/);
 });
 
@@ -73,7 +75,7 @@ test('Duplicate form submissions remain locked and unlock on failure',()=>{
 
 test('Admin and Owner panels do not render retired Member payment operations',()=>{
  const admin=blockBetween(ui,'async function adminView(){','async function ownerView(){');
- const owner=blockBetween(ui,'async function ownerView(){','function maskPrivateValue(');
+ const owner=blockBetween(ui,'async function ownerView(){','function applyAdminTab()');
  assert.doesNotMatch(admin,/deposit-proof|withdrawal-proof|dipay-form|Data Deposit|Bukti Transfer/);
  assert.doesNotMatch(owner,/deposit-proof|withdrawal-proof|dipay-form|Data Deposit|Bukti Transfer/);
 });
