@@ -452,12 +452,19 @@ async function adminHandler(request, env, user, path, method, url) {
     const [control, global, accounts, rounds, audit] = await Promise.all([
       env.DB.prepare('SELECT is_paused,reason,updated_by,updated_at FROM koin_policy_control WHERE singleton_id=1').first(),
       currentPolicyRow(env,'GLOBAL',null,isoNow()),
-      env.DB.prepare('SELECT COUNT(*) AS accounts,COALESCE(SUM(available_cents),0) AS available,COALESCE(SUM(reserved_cents),0) AS reserved FROM koin_accounts').first(),
-      env.DB.prepare(`SELECT COUNT(*) AS total,SUM(CASE WHEN status='RUNNING' THEN 1 ELSE 0 END) AS active,
-        SUM(CASE WHEN status='SETTLED' THEN 1 ELSE 0 END) AS finished,
-        SUM(CASE WHEN outcome='MENANG' THEN 1 ELSE 0 END) AS wins,
-        SUM(CASE WHEN outcome='KALAH' THEN 1 ELSE 0 END) AS losses FROM koin_rounds`).first(),
-      env.DB.prepare('SELECT COUNT(*) AS count FROM koin_policy_audit').first()
+      env.DB.prepare(`SELECT COUNT(*) AS accounts,COALESCE(SUM(a.available_cents),0) AS available,COALESCE(SUM(a.reserved_cents),0) AS reserved
+        FROM koin_accounts a WHERE EXISTS (SELECT 1 FROM admin_user_assignments assigned
+          WHERE assigned.user_id=a.user_id AND assigned.admin_id=? AND assigned.status='ACTIVE')`).bind(user.id).first(),
+      env.DB.prepare(`SELECT COUNT(*) AS total,SUM(CASE WHEN r.status='RUNNING' THEN 1 ELSE 0 END) AS active,
+        SUM(CASE WHEN r.status='SETTLED' THEN 1 ELSE 0 END) AS finished,
+        SUM(CASE WHEN r.outcome='MENANG' THEN 1 ELSE 0 END) AS wins,
+        SUM(CASE WHEN r.outcome='KALAH' THEN 1 ELSE 0 END) AS losses FROM koin_rounds r
+        WHERE EXISTS (SELECT 1 FROM admin_user_assignments assigned
+          WHERE assigned.user_id=r.user_id AND assigned.admin_id=? AND assigned.status='ACTIVE')`).bind(user.id).first(),
+      env.DB.prepare(`SELECT COUNT(*) AS count FROM koin_policy_audit policy_audit
+        WHERE policy_audit.scope='GLOBAL' OR (policy_audit.scope='PER_USER' AND EXISTS (
+          SELECT 1 FROM admin_user_assignments assigned
+          WHERE assigned.user_id=policy_audit.target_user_id AND assigned.admin_id=? AND assigned.status='ACTIVE'))`).bind(user.id).first()
     ]);
     return reply({ok:true,control:{paused:Number(control?.is_paused||0)===1,reason:control?.reason||'',updatedBy:control?.updated_by||null,updatedAt:control?.updated_at||null},
       globalPolicy:global?{version:Number(global.version),targetWinrate:Number(global.target_winrate_bp)/100,
