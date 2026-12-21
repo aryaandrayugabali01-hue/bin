@@ -59,7 +59,7 @@ test('Legacy financial and Dipay endpoints are centrally rejected by the Worker'
  const start=worker.indexOf('function isLegacyFinancialApiRoute('),end=worker.indexOf('async function routeApi(',start);
  assert.ok(start>=0&&end>start);
  const guard=worker.slice(start,end);
- for(const marker of ["path === '/api/dipay/callback'","path === '/api/dipay/invoices'","LEGACY_DISABLED_API_ROUTES.has(method + ' ' + path)",'/api/trading/positions/','/api/admin/withdrawals/','/api/public/mous/'])assert.ok(guard.includes(marker),'missing legacy guard '+marker);
+ for(const marker of ["path === '/api/dipay/callback'","path === '/api/dipay/invoices'","LEGACY_DISABLED_API_ROUTES.has(method + ' ' + path)",'trading\\/positions\\/','admin\\/withdrawals\\/','public\\/mous\\/'])assert.ok(guard.includes(marker),'missing legacy guard '+marker);
  const routes=worker.slice(worker.indexOf('const LEGACY_DISABLED_API_ROUTES'),start);
  for(const marker of ['POST /api/deposits','POST /api/withdrawals','POST /api/exchange','GET /api/wallet','GET /api/transactions'])assert.ok(routes.includes(marker),'missing retired route '+marker);
  assert.match(worker,/LEGACY_FEATURE_DISABLED/);
