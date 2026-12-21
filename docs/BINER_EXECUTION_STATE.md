@@ -11,10 +11,11 @@
 ### Source audit and changes in review
 - Main base SHA at start of this task: `ecb380da49182cdf749b28ec846e5fab3eb993b9`.
 - Working branch: `fix/member-post-login-market-watch-20261221`; pull request: [#146](https://github.com/aryaandrayugabali01-hue/bin/pull/146).
-- Last source/test commit before this checkpoint update: `84d54b33fa83b21d85a4bab747529e5bc3f00df0`.
+- Last source/test commit before this checkpoint update: `64654377bfbef2682302fe57f7f02e378f7eff7d`.
 - `src/ui.js`: final 12-symbol registry, category filter, working search on Arena and All Symbols, per-account favorites in browser local storage, honest UNAVAILABLE feed status, and initial zero Koin presentation only after account data loads. Search/category state is reapplied after page render.
 - `src/ui.js`: new 12-symbol selection is held at the round-start readiness gate until the backend round contract/schema is aligned. This avoids treating the legacy four-symbol D1/API contract as proof that the new catalog is executable.
 - `src/koin-engine.js`: direct 300-second round requests fail closed with HTTP 503 `MARKET_RESOLUTION_NOT_READY` until the 5m Hybrid feed and resolver pass runtime acceptance. 15s/30s/45s/60s Probability behavior is unchanged.
+- `src/koin-engine.js`: Member account summary now scopes daily round counts to the Asia/Jakarta calendar-day window; `src/ui.js` derives Home daily P/L with Asia/Jakarta dates instead of slicing UTC date prefixes.
 - Tests updated in `tests/member-koin-ui.test.mjs` and `tests/koin-engine.test.mjs`; 32 Member UI static regression tests and 20 Koin engine tests are present in the branch.
 - No migration, D1 DDL/DML, ledger, balance, policy, round, Worker deployment, or public landing-page change was made in this task.
 - Favorites currently persist per authenticated user on the current browser/device only. Cross-device server synchronization is not implemented and remains a known limitation.
