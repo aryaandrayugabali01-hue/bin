@@ -15,7 +15,8 @@ const legacyRetirement = await readFile(new URL('../migrations/0024_remove_legac
 const stakeLimitsMigration = await readFile(new URL('../migrations/0032_koin_max_stake_50000.sql', import.meta.url), 'utf8');
 const payoutRangeMigration = await readFile(new URL('../migrations/0027_koin_payout_factor_range.sql', import.meta.url), 'utf8');
 const contractMigration = await readFile(new URL('../migrations/0028_winrate_multiplier_contract.sql', import.meta.url), 'utf8');
-const canonicalSymbolsMigration = await readFile(new URL('../migrations/0030_koin_canonical_market_reference_symbols.sql', import.meta.url), 'utf8');
+const canonicalSymbolsMigration = await readFile(new URL('../migrations/0034_market_symbol_master_and_hybrid_gate.sql', import.meta.url), 'utf8');
+const { MEMBER_KOIN_SYMBOLS } = await import('../src/koin-symbols.js');
 const productContract = await readFile(new URL('../docs/KOIN_WINRATE_MULTIPLIER_CONTRACT.md', import.meta.url), 'utf8');
 const productAmendment = await readFile(new URL('../docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md', import.meta.url), 'utf8');
 
@@ -31,7 +32,7 @@ test('Koin decimal parsing uses cents and ROUND_UP on positive values', () => {
 test('Round stake bounds remain 100–50,000 Koin and accept UP/DOWN aliases', () => {
   assert.equal(MIN_ROUND_STAKE_CENTS, 10000);
   assert.equal(MAX_ROUND_STAKE_CENTS, 5000000);
-  const base = { symbol: 'XAU/USD', durationSeconds: 15 };
+  const base = { symbol: 'XAUUSD', durationSeconds: 15 };
   assert.equal(validateRoundInput({ ...base, direction:'UP', stake: '100' }).direction,'NAIK');
   assert.equal(validateRoundInput({ ...base, direction:'DOWN', stake: '50000' }).direction,'TURUN');
   assert.equal(validateRoundInput({ ...base, direction:'NAIK', stake: '99.999' }).stakeCents, 10000);
@@ -42,14 +43,22 @@ test('Round stake bounds remain 100–50,000 Koin and accept UP/DOWN aliases', (
   assert.match(stakeLimitsMigration, /NEW[.]stake_cents > 5000000/);
 });
 
-test('New rounds accept only the four canonical BINER v1.1 reference symbols', () => {
-  for (const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']) {
-    assert.equal(validateRoundInput({symbol,direction:'UP',stake:'100',duration:15}).symbol,symbol);
+test('New rounds accept only the final 12 Market Symbol Master symbols and gate Hybrid 5m', () => {
+  assert.equal(MEMBER_KOIN_SYMBOLS.length,12);
+  for (const entry of MEMBER_KOIN_SYMBOLS) {
+    assert.equal(validateRoundInput({symbol:entry.symbol,direction:'UP',stake:'100',duration:15}).symbol,entry.symbol);
+    assert.ok(canonicalSymbolsMigration.includes("'"+entry.symbol+"'"));
   }
-  for (const symbol of ['XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc']) {
+  for (const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD','XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc']) {
     assert.throws(() => validateRoundInput({symbol,direction:'UP',stake:'100',duration:15}), error => error.code === 'INVALID_SYMBOL');
   }
-  for (const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']) assert.ok(canonicalSymbolsMigration.includes("'"+symbol+"'"));
+  assert.throws(
+    () => validateRoundInput({symbol:'XAUUSD',direction:'UP',stake:'100',duration:300}),
+    error => error.code === 'KOIN_HYBRID_5M_NOT_READY' && error.status === 503
+  );
+  assert.match(canonicalSymbolsMigration,/CREATE TRIGGER koin_round_canonical_symbol_only/);
+  assert.match(canonicalSymbolsMigration,/CREATE TRIGGER koin_round_hybrid_5m_not_ready/);
+  assert.match(canonicalSymbolsMigration,/CREATE TABLE IF NOT EXISTS koin_member_symbol_favorites/);
   assert.match(canonicalSymbolsMigration,/INSERT INTO koin_rounds_replacement/);
   assert.match(canonicalSymbolsMigration,/FROM koin_rounds;/);
   assert.match(canonicalSymbolsMigration,/CREATE TRIGGER koin_round_reserve_stake/);
