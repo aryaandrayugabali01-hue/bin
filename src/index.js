@@ -108,6 +108,14 @@ async function currentUser(request, env, cookieName = 'biner_session') {
   const { session_auth_epoch: sessionAuthEpoch, ...publicUser } = user;
   Object.defineProperty(publicUser, 'sessionAuthEpoch', {
     value: Number(sessionAuthEpoch),
+    enumerable: true
+  });
+  // Preserve the session generation through internal object spreads while keeping it out of API JSON.
+  Object.defineProperty(publicUser, 'toJSON', {
+    value() {
+      const { sessionAuthEpoch, ...safeUser } = this;
+      return safeUser;
+    },
     enumerable: false
   });
   return publicUser;
