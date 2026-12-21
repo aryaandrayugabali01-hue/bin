@@ -359,6 +359,16 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     assert.equal(policyAfterDisableA.body.policy.effectiveWinrate,0);
     assert.equal(policyAfterDisableB.body.policy.scope,'GLOBAL');
     assert.equal(policyAfterDisableB.body.policy.effectiveWinrate,0);
+
+    const finalMarketSymbols=['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'];
+    for(const [index,symbol] of finalMarketSymbols.entries()){
+      const created=await api(env,memberA,'/api/koin/rounds','POST',{
+        symbol,direction:index%2===0?'UP':'DOWN',stake:'100',durationSeconds:15
+      },'round-market-master-'+symbol+'-'+String(index).padStart(2,'0')+'-0001');
+      assert.equal(created.status,201,'D1 must accept Market Master symbol '+symbol);
+      assert.equal(created.body.round.symbol,symbol);
+      assert.equal(created.body.round.policy.distributionMode,'PROBABILITY');
+    }
   } finally {
     globalThis.Date=RealDate;
     database.close();
