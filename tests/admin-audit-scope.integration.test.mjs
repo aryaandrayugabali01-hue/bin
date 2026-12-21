@@ -100,7 +100,7 @@ test('Owner overview contains aggregate counters only and never returns Member a
   const database=new DatabaseSync(':memory:');
   t.after(()=>database.close());
   const migrations=(await readdir(new URL('../migrations/',import.meta.url)))
-    .filter(name=>/^\\d{4}_.+\\.sql$/.test(name)).sort();
+    .filter(name=>/^\d{4}_.+\.sql$/.test(name)).sort();
   for(const name of migrations)database.exec(await readFile(new URL('../migrations/'+name,import.meta.url),'utf8'));
   const ownerId=randomUUID(),adminId=randomUUID(),memberId=randomUUID();
   const token='owner-overview-scope-token-00000000000000000001';
