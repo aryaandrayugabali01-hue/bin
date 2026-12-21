@@ -36,6 +36,6 @@ test('Member bottom navigation has exactly four destinations and secondary/detai
   const navTarget = ui.slice(start, end);
   assert.match(navTarget, /if\(\['home','arena','results','profile'\]\.includes\(route\)\)return route;/);
   assert.match(navTarget, /if\(route==='account-settings'\)return 'profile';/);
-  assert.match(navTarget, /if\(\['koin-password','koin-verification','koin-settings'\]\.includes\(route\)\)return 'profile';/);
+  assert.doesNotMatch(navTarget, /koin-password|koin-verification|koin-settings/);
   assert.doesNotMatch(navTarget, /all-symbols|koin-round-detail|koin-ledger-detail|koin-notification-detail|trade/);
 });
