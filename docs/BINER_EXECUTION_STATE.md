@@ -467,3 +467,23 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - Open: independent Owner security review; Owner and verified Member setup; production policy/migration acceptance; manual snapshot restore run; production D1 restore/undo; Worker rollback; branch protection; public/auth browser and live Market Reference acceptance.
 
 **Next exact action:** finish PR #102 exact-head tests and independent security review; then run the manual snapshot workflow against the current production snapshot into local D1, and gather the remaining production/browser/recovery evidence before any controlled release.
+
+
+## 18. Member portal audit — 2026-12-21
+
+**Status:** Implemented on review branch `fix/member-portal-audit-20261221`; pull-request and CI acceptance pending. Base main HEAD: `ecb380da49182cdf749b28ec846e5fab3eb993b9`.
+
+**Authority checked:** `BINER_Member_v1.1_ACUAN_FINAL_REVISI_6_2026-12-20.zip`, SHA-256 `123e345331f9036aac7d33f11abc0925cc2bf99008f61abb936264b99dac5533`. Manifest verification: 81/81 declared files matched their size/hash and CRC.
+
+**Changes prepared:**
+- Member Arena, modal picker, and All Symbols now share the 12-code symbol master in approved order and filter by Metals, Forex Majors, and Crypto. Search is wired for all three selectors.
+- Quote values remain unavailable until a validated feed exists; no synthetic prices or Bid/Ask values are presented.
+- Home uses Asia/Jakarta settlement dates. Account-wide round statistics are labeled as account aggregates, separately from the daily net computed from loaded rounds.
+- An unprovisioned Member account displays 0.00 Koin; provisioning remains a manual Admin operation. Tas Koin is reachable from Profile.
+- The Member-scoped accent is aligned to cyan; remaining orange Member component accents were removed.
+- New-round API validation accepts only the approved 12 symbols. The 0034 migration preserves legacy round symbols and rows, carries forward the 50,000 Koin stake limit, and prevents new five-minute inserts.
+- Five-minute rounds are disabled in UI and rejected by API/database until the Hybrid 2-pip Resolution Feed is validated. The 15s/30s/45s/60s path remains PROBABILITY-only with the server policy snapshot.
+
+**Verification state:** Regression tests updated for the 12-symbol catalog, Jakarta daily date, profile-to-wallet navigation, and five-minute unavailability. GitHub CI on the exact PR head is the acceptance gate; result pending at this checkpoint.
+
+**Production boundary:** No production D1 migration, Worker deploy, traffic shift, or Member provisioning was performed. Gate 0 remains NO-GO pending the separate release and recovery evidence recorded above.
