@@ -93,3 +93,36 @@ test('Admin audit endpoint scopes Member events to active assignment and removes
     assert.equal(Object.hasOwn(JSON.parse(row.metadata_json || '{}'), 'request'), false);
   }
 });
+
+
+test('Owner overview contains aggregate counters only and never returns Member assignment identifiers', async t => {
+  const database=new DatabaseSync(':memory:');
+  t.after(()=>database.close());
+  const migrations=(await readdir(new URL('../migrations/',import.meta.url)))
+    .filter(name=>/^\\d{4}_.+\\.sql$/.test(name)).sort();
+  for(const name of migrations)database.exec(await readFile(new URL('../migrations/'+name,import.meta.url),'utf8'));
+  const ownerId=randomUUID(),adminId=randomUUID(),memberId=randomUUID();
+  const token='owner-overview-scope-token-00000000000000000001';
+  addUser(database,ownerId,'owner','owner@biner.test');
+  addUser(database,adminId,'admin','admin-overview@biner.test');
+  addUser(database,memberId,'user','member-overview@biner.test');
+  database.prepare('INSERT INTO owner_guard(singleton_id,owner_user_id) VALUES(1,?)').run(ownerId);
+  const now=new Date().toISOString();
+  database.prepare(`INSERT INTO admin_user_assignments
+    (id,user_id,admin_id,status,assigned_at,assigned_by_id) VALUES(?,?,?,'ACTIVE',?,?)`)
+    .run(randomUUID(),memberId,adminId,now,adminId);
+  await addSession(database,token,ownerId);
+  const response=await worker.fetch(new Request('https://biner.test/api/owner/overview',{
+    method:'GET',headers:{Cookie:'biner_owner_session='+encodeURIComponent(token)}
+  }),{DB:new SqliteD1(database)},{waitUntil(){}});
+  assert.equal(response.status,200);
+  const body=await response.json();
+  assert.equal(body.ok,true);
+  assert.deepEqual(Object.keys(body.overview).sort(),['admins','koin']);
+  assert.equal(body.overview.admins.active,1);
+  const serialized=JSON.stringify(body);
+  assert.equal(serialized.includes(ownerId),false);
+  assert.equal(serialized.includes(adminId),false);
+  assert.equal(serialized.includes(memberId),false);
+  for(const forbidden of ['assignments','unassignedMembers','rounds','policies'])assert.equal(Object.hasOwn(body.overview,forbidden),false);
+});

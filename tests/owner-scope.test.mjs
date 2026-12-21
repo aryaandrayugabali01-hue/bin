@@ -71,3 +71,13 @@ test('Owner overview and HOME do not expose Member assignment, UNASSIGNED or rou
   assert.doesNotMatch(owner,/MEMBER DITUGASKAN|overview\.assignments|overview\.rounds|Ronde berjalan/);
   for(const metric of ['TRANSAKSI DISETUJUI','DEPOSIT DISETUJUI','WITHDRAWAL DISETUJUI','approvedAmountSummary'])assert.ok(owner.includes(metric),metric);
 });
+
+
+test('Owner Admin disable response does not disclose the Member assignment queue or release counts',()=>{
+  const routeStart=worker.indexOf("const ownerAdminDelete=path.match");
+  const routeEnd=worker.indexOf("if(path==='/api/owner/overview'",routeStart);
+  const route=worker.slice(routeStart,routeEnd);
+  assert.ok(routeStart>=0&&routeEnd>routeStart);
+  assert.match(route,/ADMIN_ASSIGNMENTS_RELEASED/);
+  assert.doesNotMatch(route,/releasedAssignments|user_id|unassigned/);
+});
