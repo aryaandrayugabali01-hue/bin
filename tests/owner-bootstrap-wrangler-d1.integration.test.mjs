@@ -181,6 +181,7 @@ async function api(base, path, options = {}) {
   }
   if (options.origin !== undefined) headers.Origin = options.origin;
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+  if (options.headers && typeof options.headers === 'object') Object.assign(headers, options.headers);
   return fetch(base + path, {
     method: options.method || 'GET',
     headers,
@@ -193,6 +194,13 @@ function ownerCookie(response) {
   const value = response.headers.get('set-cookie') || '';
   const match = value.match(/(?:^|,\s*)biner_owner_session=([^;]+)/);
   assert.ok(match, 'successful Owner bootstrap/recovery must issue biner_owner_session');
+  return decodeURIComponent(match[1]);
+}
+
+function adminCookie(response) {
+  const value = response.headers.get('set-cookie') || '';
+  const match = value.match(/(?:^|,\s*)biner_admin_session=([^;]+)/);
+  assert.ok(match, 'successful Admin login must issue biner_admin_session');
   return decodeURIComponent(match[1]);
 }
 
@@ -220,6 +228,7 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
   const persistDir = join(tempDir, 'd1-state');
   const memberA = randomUUID();
   const memberB = randomUUID();
+  const memberC = randomUUID();
   const rogueOwner = randomUUID();
   const memberTokenA = 'qa-member-a-' + randomUUID();
   const memberTokenB = 'qa-member-b-' + randomUUID();
@@ -230,6 +239,7 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
   const rogueHash = hash(rogueToken);
   const emailA = 'qa-owner-a-' + memberA + '@example.test';
   const emailB = 'qa-owner-b-' + memberB + '@example.test';
+  const emailC = 'qa-owner-c-' + memberC + '@example.test';
   const rogueEmail = 'qa-rogue-owner-' + rogueOwner + '@example.test';
   const expires = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
   const bootstrapKey = makeBootstrapKey();
@@ -249,6 +259,8 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
         [memberA,emailA,'QA Member A','local-only-hash','user','ACTIVE'].map(sqlLiteral).join(',') + ');',
       'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
         [memberB,emailB,'QA Member B','local-only-hash','user','ACTIVE'].map(sqlLiteral).join(',') + ');',
+      'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
+        [memberC,emailC,'QA Member C','local-only-hash','user','ACTIVE'].map(sqlLiteral).join(',') + ');',
       'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
         [memberHashA,memberA,expires].map(sqlLiteral).join(',') + ');',
       'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
@@ -341,6 +353,119 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
       cookieName:'biner_owner_session', token:firstOwnerToken
     });
     assert.equal(ownerRoute.status, 200, 'new Owner cookie must pass guard-bound Owner authorization');
+
+    const adminAUsername = 'qa-admin-a-' + memberA.slice(0,8);
+    const adminBUsername = 'qa-admin-b-' + memberB.slice(0,8);
+    const adminAPassword = 'QaAdminA!2026-Strong';
+    const adminBPassword = 'QaAdminB!2026-Strong';
+    const createdAdminA = await api(base, '/api/owner/admins', {
+      cookieName:'biner_owner_session', token:firstOwnerToken, origin:base, method:'POST',
+      body:{username:adminAUsername,password:adminAPassword}
+    });
+    const createdAdminB = await api(base, '/api/owner/admins', {
+      cookieName:'biner_owner_session', token:firstOwnerToken, origin:base, method:'POST',
+      body:{username:adminBUsername,password:adminBPassword}
+    });
+    assert.equal(createdAdminA.status, 201);
+    assert.equal(createdAdminB.status, 201);
+    const adminAId = (await createdAdminA.json()).admin.id;
+    const adminALogin = await api(base, '/api/admin/login', {
+      origin:base, method:'POST', body:{username:adminAUsername,password:adminAPassword}
+    });
+    const adminBLogin = await api(base, '/api/admin/login', {
+      origin:base, method:'POST', body:{username:adminBUsername,password:adminBPassword}
+    });
+    assert.equal(adminALogin.status, 200);
+    assert.equal(adminBLogin.status, 200);
+    const adminAToken = adminCookie(adminALogin);
+    const adminBToken = adminCookie(adminBLogin);
+    const adminAAuth = {cookieName:'biner_admin_session',token:adminAToken,origin:base};
+    const adminBAuth = {cookieName:'biner_admin_session',token:adminBToken,origin:base};
+
+    const adminAInitial = await api(base, '/api/admin/users', adminAAuth);
+    const adminBInitial = await api(base, '/api/admin/users', adminBAuth);
+    const adminAInitialBody = await adminAInitial.json();
+    const adminBInitialBody = await adminBInitial.json();
+    assert.ok(adminAInitialBody.unassigned.some(row=>row.id===memberB));
+    assert.ok(adminAInitialBody.unassigned.some(row=>row.id===memberC));
+    assert.equal(adminAInitialBody.users.some(row=>row.id===memberB), false);
+    assert.equal(adminBInitialBody.users.some(row=>row.id===memberB), false);
+
+    const claimA = await api(base, '/api/admin/users/'+memberB+'/claim', {
+      ...adminAAuth,method:'POST',body:{}
+    });
+    assert.equal(claimA.status, 201);
+    const claimB = await api(base, '/api/admin/users/'+memberB+'/claim', {
+      ...adminBAuth,method:'POST',body:{}
+    });
+    assert.equal(claimB.status, 404, 'Admin B must not claim a Member assigned to Admin A');
+
+    const adminAUsers = await api(base, '/api/admin/users', adminAAuth);
+    const adminBUsers = await api(base, '/api/admin/users', adminBAuth);
+    const adminAUsersBody = await adminAUsers.json();
+    const adminBUsersBody = await adminBUsers.json();
+    assert.ok(adminAUsersBody.users.some(row=>row.id===memberB));
+    assert.equal(adminAUsersBody.unassigned.some(row=>row.id===memberB), false);
+    assert.equal(adminBUsersBody.users.some(row=>row.id===memberB), false);
+    assert.equal(adminBUsersBody.unassigned.some(row=>row.id===memberB), false);
+
+    const provisionA = await api(base, '/api/admin/koin/accounts/'+memberB+'/provision', {
+      ...adminAAuth,method:'POST',body:{amountKoin:'100.00',reason:'QA assignment provision'},
+      headers:{'Idempotency-Key':'qa-admin-a-provision-'+memberB}
+    });
+    assert.equal(provisionA.status, 201);
+    const provisionB = await api(base, '/api/admin/koin/accounts/'+memberB+'/provision', {
+      ...adminBAuth,method:'POST',body:{amountKoin:'100.00',reason:'Cross Admin attempt'},
+      headers:{'Idempotency-Key':'qa-admin-b-provision-'+memberB}
+    });
+    assert.equal(provisionB.status, 404, 'Admin B must not provision a Member assigned to Admin A');
+
+    const accountA = await api(base, '/api/admin/koin/accounts/'+memberB, adminAAuth);
+    const accountB = await api(base, '/api/admin/koin/accounts/'+memberB, adminBAuth);
+    assert.equal(accountA.status, 200);
+    assert.equal(accountB.status, 404, 'Admin B must not read a Member Koin account assigned to Admin A');
+
+    const freezeA = await api(base, '/api/admin/users/'+memberB+'/status', {
+      ...adminAAuth,method:'POST',body:{status:'FROZEN'}
+    });
+    const freezeB = await api(base, '/api/admin/users/'+memberB+'/status', {
+      ...adminBAuth,method:'POST',body:{status:'FROZEN'}
+    });
+    assert.equal(freezeA.status, 200);
+    assert.equal(freezeB.status, 404, 'Admin B must not change a Member assigned to Admin A');
+
+    const adminBAuditBeforeRelease = await api(base, '/api/admin/audit', adminBAuth);
+    const adminBAuditBeforeReleaseBody = await adminBAuditBeforeRelease.json();
+    assert.equal((adminBAuditBeforeReleaseBody.logs||[]).some(row=>row.entity_id===memberB), false);
+
+    const disableAdminA = await api(base, '/api/owner/admins/'+adminAId, {
+      cookieName:'biner_owner_session',token:firstOwnerToken,origin:base,method:'DELETE'
+    });
+    assert.equal(disableAdminA.status, 200);
+    const disabledAdminSession = await api(base, '/api/admin/users', adminAAuth);
+    assert.equal(disabledAdminSession.status, 401, 'Owner disable must revoke the Admin session');
+
+    const adminBAfterRelease = await api(base, '/api/admin/users', adminBAuth);
+    const adminBAfterReleaseBody = await adminBAfterRelease.json();
+    assert.ok(adminBAfterReleaseBody.unassigned.some(row=>row.id===memberB));
+    const reclaimedByB = await api(base, '/api/admin/users/'+memberB+'/claim', {
+      ...adminBAuth,method:'POST',body:{}
+    });
+    assert.equal(reclaimedByB.status, 201, 'another Admin may claim only after Owner releases the old assignment');
+    const unfreezeB = await api(base, '/api/admin/users/'+memberB+'/status', {
+      ...adminBAuth,method:'POST',body:{status:'ACTIVE'}
+    });
+    assert.equal(unfreezeB.status, 200);
+    const provisionAfterRelease = await api(base, '/api/admin/koin/accounts/'+memberB+'/provision', {
+      ...adminBAuth,method:'POST',body:{amountKoin:'50.00',reason:'QA reassignment provision'},
+      headers:{'Idempotency-Key':'qa-admin-b-reprovision-'+memberB}
+    });
+    assert.equal(provisionAfterRelease.status, 201);
+    const ownerAudit = await api(base, '/api/owner/audit', {
+      cookieName:'biner_owner_session',token:firstOwnerToken
+    });
+    const ownerAuditBody = await ownerAudit.json();
+    assert.ok((ownerAuditBody.logs||[]).some(row=>row.action==='ADMIN_MEMBER_ASSIGNMENT_RELEASED'&&row.entity_id===memberB));
 
     const memberKoinAccount = await api(base, '/api/koin/account', {
       cookieName:'biner_session', token:memberTokenB
