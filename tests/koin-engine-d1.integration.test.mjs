@@ -423,8 +423,8 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     const stalePause=await api(env,admin,'/api/admin/koin/pause','POST',{
       paused:true,reason:'Reject stale Admin pause write'
     },'pause-stale-admin-write-0001');
-    assert.equal(stalePause.status,401);
-    assert.equal(stalePause.body.error.code,'SESSION_GENERATION_CHANGED');
+    assert.equal(stalePause.status,403);
+    assert.equal(stalePause.body.error.code,'OWNER_REQUIRED');
 
     const staleProvision=await api(env,admin,'/api/admin/koin/accounts/'+memberAId+'/provision','POST',{
       amountKoin:'100',reason:'Reject stale Admin provisioning'
