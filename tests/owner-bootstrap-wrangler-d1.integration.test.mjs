@@ -665,169 +665,121 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     });
     assert.equal(adminCannotUseOwnerFreeze.status, 401, 'Admin session must not enter Owner Admin-management endpoint');
 
-    await executeSqlFile(workspace, persistDir, 'create-fail-admin-freeze-audit.sql',
-      "CREATE TRIGGER qa_fail_admin_freeze_audit BEFORE INSERT ON audit_logs WHEN NEW.action='ADMIN_FROZEN' BEGIN SELECT RAISE(ABORT,'qa forced Admin freeze audit failure'); END;"
+    await executeSqlFile(workspace, persistDir, 'create-fail-admin-disable-audit.sql',
+      "CREATE TRIGGER qa_fail_admin_disable_audit BEFORE INSERT ON audit_logs WHEN NEW.action='ADMIN_DISABLED' BEGIN SELECT RAISE(ABORT,'qa forced Admin disable audit failure'); END;"
     );
-    const failedAuditFreeze = await api(base, '/api/owner/admins/' + adminId + '/status', {
-      ...ownerHeaders, method:'POST', body:{ status:'FROZEN' }
+    const failedAuditDisable = await api(base, '/api/owner/admins/' + adminId, {
+      ...ownerHeaders, method:'DELETE'
     });
-    assert.equal(failedAuditFreeze.status, 500, 'failed audit insert must abort the complete Admin freeze batch');
+    assert.equal(failedAuditDisable.status, 500, 'failed audit insert must abort the complete Admin disable batch');
     const adminAfterAuditFailure = queryRows(workspace, persistDir,
-      'SELECT status,auth_epoch,(SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(adminId) + ') AS sessions FROM users WHERE id=' + sqlLiteral(adminId)
+      'SELECT status,auth_epoch,(SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(adminId) + ') AS sessions,' +
+      ' (SELECT COUNT(*) FROM audit_logs WHERE entity_id=' + sqlLiteral(adminId) + " AND action='ADMIN_DISABLED') AS disabled_audits FROM users WHERE id=" + sqlLiteral(adminId)
     )[0];
     assert.equal(adminAfterAuditFailure.status, 'ACTIVE', 'failed audit must roll back the Admin status change');
     assert.equal(Number(adminAfterAuditFailure.auth_epoch), 0, 'failed audit must roll back the auth generation increment');
     assert.ok(Number(adminAfterAuditFailure.sessions)>0, 'failed audit must preserve the Admin sessions');
-    await executeSqlFile(workspace, persistDir, 'drop-fail-admin-freeze-audit.sql', 'DROP TRIGGER qa_fail_admin_freeze_audit;');
+    assert.equal(Number(adminAfterAuditFailure.disabled_audits), 0, 'failed audit must not leave a partial ADMIN_DISABLED record');
+    await executeSqlFile(workspace, persistDir, 'drop-fail-admin-disable-audit.sql', 'DROP TRIGGER qa_fail_admin_disable_audit;');
 
-    const freezeFirstAdmin = await api(base, '/api/owner/admins/' + adminId + '/status', {
-      ...ownerHeaders, method:'POST', body:{ status:'FROZEN' }
-    });
-    assert.equal(freezeFirstAdmin.status, 200, 'Owner must be able to freeze an Admin account');
-    assert.equal((await freezeFirstAdmin.json()).admin.status, 'FROZEN');
-    const frozenAdminState = queryRows(workspace, persistDir,
-      'SELECT status,auth_epoch,(SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(adminId) + ') AS sessions FROM users WHERE id=' + sqlLiteral(adminId)
+    // Owner has one permanent Admin action in Revisi 6: disable. There is no
+    // temporary FROZEN/ACTIVE endpoint for Admin accounts.
+    const duplicateFirstAdminDisable = await Promise.all([
+      api(base, '/api/owner/admins/' + adminId, { ...ownerHeaders, method:'DELETE' }),
+      api(base, '/api/owner/admins/' + adminId, { ...ownerHeaders, method:'DELETE' })
+    ]);
+    assert.deepEqual(duplicateFirstAdminDisable.map(response=>response.status).sort((a,b)=>a-b), [200,409],
+      'concurrent duplicate disable requests must produce one success and one conflict');
+    const disabledAdminState = queryRows(workspace, persistDir,
+      'SELECT status,auth_epoch,(SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(adminId) + ') AS sessions,' +
+      " (SELECT COUNT(*) FROM audit_logs WHERE entity_id=" + sqlLiteral(adminId) + " AND action='ADMIN_DISABLED') AS disabled_audits FROM users WHERE id=" + sqlLiteral(adminId)
     )[0];
-    assert.equal(frozenAdminState.status, 'FROZEN');
-    assert.equal(Number(frozenAdminState.auth_epoch), 1, 'freezing Admin must advance the auth generation');
-    assert.equal(Number(frozenAdminState.sessions), 0, 'freezing Admin must revoke all existing sessions');
-    const frozenAdminPortal = await api(base, '/api/admin/koin/overview', {
+    assert.equal(disabledAdminState.status, 'CLOSED', 'Owner disable must permanently close the Admin account');
+    assert.equal(Number(disabledAdminState.auth_epoch), 1, 'disabling Admin must advance the auth generation');
+    assert.equal(Number(disabledAdminState.sessions), 0, 'disabling Admin must revoke all existing sessions');
+    assert.equal(Number(disabledAdminState.disabled_audits), 1, 'concurrent duplicate disable must write exactly one audit event');
+    const disabledAdminPortal = await api(base, '/api/admin/koin/overview', {
       cookieName:'biner_admin_session', token:adminToken
     });
-    assert.equal(frozenAdminPortal.status, 401, 'frozen Admin session must no longer authenticate');
+    assert.equal(disabledAdminPortal.status, 401, 'disabled Admin session must no longer authenticate');
 
-    const lastAdminToken = 'qa-last-active-admin-' + randomUUID();
-    const lastAdminTokenHash = hash(lastAdminToken);
-    await executeSqlFile(workspace, persistDir, 'seed-last-active-admin-session.sql',
-      'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
-        [lastAdminTokenHash,secondAdminId,expires].map(sqlLiteral).join(',') + ');'
-    );
-    const lastAdminBefore = queryRows(workspace, persistDir,
-      'SELECT status,(SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(secondAdminId) + ') AS sessions,' +
-      " (SELECT COUNT(*) FROM audit_logs WHERE entity_id=" + sqlLiteral(secondAdminId) + " AND action='ADMIN_FROZEN') AS frozen_audits FROM users WHERE id=" + sqlLiteral(secondAdminId)
-    )[0];
-    assert.equal(lastAdminBefore.status, 'ACTIVE');
-    assert.equal(Number(lastAdminBefore.sessions), 1);
-
-    const blockLastActiveAdmin = await api(base, '/api/owner/admins/' + secondAdminId + '/status', {
-      ...ownerHeaders, method:'POST', body:{ status:'FROZEN' }
-    });
-    assert.equal(blockLastActiveAdmin.status, 409, 'Owner must not freeze the last active Admin');
-    assert.equal((await blockLastActiveAdmin.json()).error.code, 'LAST_ACTIVE_ADMIN');
-    const lastAdminAfter = queryRows(workspace, persistDir,
-      'SELECT status,(SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(secondAdminId) + ') AS sessions,' +
-      " (SELECT COUNT(*) FROM audit_logs WHERE entity_id=" + sqlLiteral(secondAdminId) + " AND action='ADMIN_FROZEN') AS frozen_audits FROM users WHERE id=" + sqlLiteral(secondAdminId)
-    )[0];
-    assert.equal(lastAdminAfter.status, 'ACTIVE', 'rejected last-Admin freeze must preserve the Admin status');
-    assert.equal(Number(lastAdminAfter.sessions), Number(lastAdminBefore.sessions), 'rejected last-Admin freeze must preserve all Admin sessions');
-    assert.equal(Number(lastAdminAfter.frozen_audits), Number(lastAdminBefore.frozen_audits), 'rejected last-Admin freeze must not write a false ADMIN_FROZEN audit event');
-    const lastAdminSessionStillWorks = await api(base, '/api/admin/koin/overview', {
-      cookieName:'biner_admin_session', token:lastAdminToken
-    });
-    assert.equal(lastAdminSessionStillWorks.status, 200, 'the last active Admin session must remain valid after a rejected freeze');
-
-    // Simulate an Admin login that passed its ACTIVE check before freeze,
-    // but inserted its session after the freeze batch had already revoked sessions.
+    // A racing login/session insert after disable cannot restore access to a CLOSED Admin.
     const lateAdminToken = 'qa-late-admin-session-' + randomUUID();
     const lateAdminTokenHash = hash(lateAdminToken);
-    await executeSqlFile(workspace, persistDir, 'seed-late-admin-session-after-freeze.sql',
-      'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
-        [lateAdminTokenHash,adminId,expires].map(sqlLiteral).join(',') + ');'
+    await executeSqlFile(workspace, persistDir, 'seed-late-admin-session-after-disable.sql',
+      'INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch) VALUES (' +
+        [lateAdminTokenHash,adminId,expires,0].map(sqlLiteral).join(',') + ');'
     );
-    const lateSessionBeforeReactivate = queryRows(workspace, persistDir,
+    const lateSessionAfterDisable = queryRows(workspace, persistDir,
       'SELECT COUNT(*) AS sessions FROM sessions WHERE user_id=' + sqlLiteral(adminId)
     )[0];
-    assert.equal(Number(lateSessionBeforeReactivate.sessions), 1, 'synthetic late login session must exist while Admin is frozen');
-
-    const unfreezeFirstAdmin = await api(base, '/api/owner/admins/' + adminId + '/status', {
-      ...ownerHeaders, method:'POST', body:{ status:'ACTIVE' }
-    });
-    assert.equal(unfreezeFirstAdmin.status, 200, 'Owner must be able to reactivate a frozen Admin');
-    assert.equal((await unfreezeFirstAdmin.json()).admin.status, 'ACTIVE');
-    const lateSessionAfterReactivate = queryRows(workspace, persistDir,
-      'SELECT (SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(adminId) + ') AS sessions,(SELECT auth_epoch FROM users WHERE id=' + sqlLiteral(adminId) + ') AS auth_epoch'
-    )[0];
-    assert.equal(Number(lateSessionAfterReactivate.sessions), 0, 'reactivation must revoke a session inserted after freeze by a racing login');
-    assert.equal(Number(lateSessionAfterReactivate.auth_epoch), 2, 'reactivation must advance the auth generation again');
+    assert.equal(Number(lateSessionAfterDisable.sessions), 1, 'synthetic late session must exist for the revoked Admin');
     const lateAdminPortal = await api(base, '/api/admin/koin/overview', {
       cookieName:'biner_admin_session', token:lateAdminToken
     });
-    assert.equal(lateAdminPortal.status, 401, 'late login session must not become valid after reactivation');
-    // Reproduce the exact sessionForUser INSERT after reactivation with a login
-    // that captured auth_epoch=0 before the freeze/reactivation transition.
-    const staleLoginToken = 'qa-stale-login-after-reactivate-' + randomUUID();
+    assert.equal(lateAdminPortal.status, 401, 'late session insertion must not authenticate a disabled Admin');
+
+    const staleLoginToken = 'qa-stale-login-after-disable-' + randomUUID();
     const staleLoginTokenHash = hash(staleLoginToken);
-    await executeSqlFile(workspace, persistDir, 'seed-stale-login-after-reactivate.sql',
+    await executeSqlFile(workspace, persistDir, 'seed-stale-login-after-disable.sql',
       'INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch) ' +
       'SELECT ' + sqlLiteral(staleLoginTokenHash) + ',u.id,' + sqlLiteral(expires) + ',u.auth_epoch ' +
-      'FROM users u WHERE u.id=' + sqlLiteral(adminId) + " AND u.status='ACTIVE' AND u.auth_epoch=0;"
+      'FROM users u WHERE u.id=' + sqlLiteral(adminId) + " AND u.role='admin' AND u.status='ACTIVE' AND u.auth_epoch=0;"
     );
     const staleLoginSessionCount = queryRows(workspace, persistDir,
       'SELECT COUNT(*) AS sessions FROM sessions WHERE token_hash=' + sqlLiteral(staleLoginTokenHash)
     )[0];
-    assert.equal(Number(staleLoginSessionCount.sessions), 0, 'sessionForUser must reject a pre-freeze auth epoch after reactivation');
+    assert.equal(Number(staleLoginSessionCount.sessions), 0, 'a login that captured a pre-disable auth epoch must not issue a session');
     const staleLoginPortal = await api(base, '/api/admin/koin/overview', {
       cookieName:'biner_admin_session', token:staleLoginToken
     });
-    assert.equal(staleLoginPortal.status, 401, 'a login that captured a stale auth generation must not authenticate after reactivation');
+    assert.equal(staleLoginPortal.status, 401, 'a stale pre-disable login must remain unauthorized');
 
-    const staleAfterReactivateToken = 'qa-stale-after-reactivate-' + randomUUID();
-    await executeSqlFile(workspace, persistDir, 'seed-stale-after-reactivate-session.sql',
+    const finalAdminToken = 'qa-final-active-admin-' + randomUUID();
+    await executeSqlFile(workspace, persistDir, 'seed-final-active-admin-session.sql',
       'INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch) VALUES (' +
-        [hash(staleAfterReactivateToken),adminId,expires,0].map(sqlLiteral).join(',') + ');'
+        [hash(finalAdminToken),secondAdminId,expires,0].map(sqlLiteral).join(',') + ');'
     );
-    const staleAfterReactivatePortal = await api(base, '/api/admin/koin/overview', {
-      cookieName:'biner_admin_session', token:staleAfterReactivateToken
-    });
-    assert.equal(staleAfterReactivatePortal.status, 401, 'a pre-freeze auth generation inserted after reactivation must remain unauthorized');
-
-    const freezeSecondAdmin = await api(base, '/api/owner/admins/' + secondAdminId + '/status', {
+    const unsupportedAdminStatus = await api(base, '/api/owner/admins/' + secondAdminId + '/status', {
       ...ownerHeaders, method:'POST', body:{ status:'FROZEN' }
     });
-    assert.equal(freezeSecondAdmin.status, 200, 'Owner may freeze another Admin while one active Admin remains');
-    const unfreezeSecondAdmin = await api(base, '/api/owner/admins/' + secondAdminId + '/status', {
-      ...ownerHeaders, method:'POST', body:{ status:'ACTIVE' }
-    });
-    assert.equal(unfreezeSecondAdmin.status, 200, 'Owner may reactivate the frozen Admin');
-    const invalidAdminStatus = await api(base, '/api/owner/admins/' + secondAdminId + '/status', {
-      ...ownerHeaders, method:'POST', body:{ status:'CLOSED' }
-    });
-    assert.equal(invalidAdminStatus.status, 400, 'temporary freeze endpoint must not silently become permanent disable');
+    assert.equal(unsupportedAdminStatus.status, 404, 'Owner cannot use a temporary Admin freeze endpoint outside the Revisi 6 contract');
+    const secondAdminBeforeDisable = queryRows(workspace, persistDir,
+      'SELECT status,auth_epoch,(SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(secondAdminId) + ') AS sessions FROM users WHERE id=' + sqlLiteral(secondAdminId)
+    )[0];
+    assert.equal(secondAdminBeforeDisable.status, 'ACTIVE');
+    assert.equal(Number(secondAdminBeforeDisable.auth_epoch), 0);
+    assert.equal(Number(secondAdminBeforeDisable.sessions), 1);
 
-    // Concurrent permanent-disable requests must never remove the final active Admin.
-    const concurrentAdminToken = 'qa-concurrent-disable-admin-' + randomUUID();
-    const concurrentAdminTokenHash = hash(concurrentAdminToken);
-    const concurrentSecondAdminToken = 'qa-concurrent-disable-second-admin-' + randomUUID();
-    const concurrentSecondAdminTokenHash = hash(concurrentSecondAdminToken);
-    await executeSqlFile(workspace, persistDir, 'seed-concurrent-disable-admin-sessions.sql', [
-      'INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch) SELECT ' +
-        [concurrentAdminTokenHash,adminId,expires].map(sqlLiteral).join(',') + ',auth_epoch FROM users WHERE id=' + sqlLiteral(adminId) + ';',
-      'INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch) SELECT ' +
-        [concurrentSecondAdminTokenHash,secondAdminId,expires].map(sqlLiteral).join(',') + ',auth_epoch FROM users WHERE id=' + sqlLiteral(secondAdminId) + ';'
-    ].join('\n'));
-    const [disableFirstAdmin,disableSecondAdmin] = await Promise.all([
-      api(base, '/api/owner/admins/' + adminId, { ...ownerHeaders, method:'DELETE' }),
-      api(base, '/api/owner/admins/' + secondAdminId, { ...ownerHeaders, method:'DELETE' })
-    ]);
-    const disableStatuses=[disableFirstAdmin.status,disableSecondAdmin.status].sort((a,b)=>a-b);
-    assert.deepEqual(disableStatuses,[200,409], 'exactly one concurrent Admin disable may succeed');
-    const adminStates=queryRows(workspace,persistDir,
-      "SELECT id,status,(SELECT COUNT(*) FROM sessions s WHERE s.user_id=users.id) AS sessions," +
-      " (SELECT COUNT(*) FROM audit_logs a WHERE a.entity_id=users.id AND a.action='ADMIN_DISABLED') AS disabled_audits FROM users WHERE role='admin' ORDER BY id"
-    );
-    const activeAdminStates=adminStates.filter(row=>row.status==='ACTIVE');
-    const closedAdminStates=adminStates.filter(row=>row.status==='CLOSED');
-    assert.equal(activeAdminStates.length,1,'one active Admin must remain after concurrent permanent-disable requests');
-    assert.equal(closedAdminStates.length,1,'exactly one Admin must be permanently disabled');
-    assert.equal(Number(closedAdminStates[0].sessions),0,'the successfully disabled Admin sessions must be revoked');
-    assert.equal(Number(closedAdminStates[0].disabled_audits),1,'the successfully disabled Admin must have one audit event');
-    assert.equal(Number(activeAdminStates[0].sessions),1,'the Admin whose disable was rejected must retain its session');
-    assert.equal(Number(activeAdminStates[0].disabled_audits),0,'the rejected concurrent disable must not write a false audit event');
-    const remainingAdminAuth=activeAdminStates[0].id===adminId?concurrentAdminToken:concurrentSecondAdminToken;
-    const remainingAdminPortal=await api(base,'/api/admin/koin/overview',{
-      cookieName:'biner_admin_session',token:remainingAdminAuth
+    // Owner may disable the final active Admin. Owner is a separate role and can
+    // create a replacement Admin later; an implicit last-Admin lock is not part
+    // of the approved permission matrix.
+    const finalAdminDisable = await api(base, '/api/owner/admins/' + secondAdminId, {
+      ...ownerHeaders, method:'DELETE'
     });
-    assert.equal(remainingAdminPortal.status,200,'the remaining active Admin session must continue to authenticate');
+    assert.equal(finalAdminDisable.status, 200, 'Owner must be able to disable the final active Admin');
+    assert.equal((await finalAdminDisable.json()).admin.status, 'CLOSED');
+    const finalAdminState = queryRows(workspace, persistDir,
+      'SELECT status,auth_epoch,(SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(secondAdminId) + ') AS sessions,' +
+      " (SELECT COUNT(*) FROM audit_logs WHERE entity_id=" + sqlLiteral(secondAdminId) + " AND action='ADMIN_DISABLED') AS disabled_audits FROM users WHERE id=" + sqlLiteral(secondAdminId)
+    )[0];
+    assert.equal(finalAdminState.status, 'CLOSED');
+    assert.equal(Number(finalAdminState.auth_epoch), 1);
+    assert.equal(Number(finalAdminState.sessions), 0);
+    assert.equal(Number(finalAdminState.disabled_audits), 1);
+    const noActiveAdmins = queryRows(workspace, persistDir,
+      "SELECT COUNT(*) AS count FROM users WHERE role='admin' AND status='ACTIVE'"
+    )[0];
+    assert.equal(Number(noActiveAdmins.count), 0, 'Owner may deactivate the final active Admin under the explicit role matrix');
+    const finalAdminPortal = await api(base, '/api/admin/koin/overview', {
+      cookieName:'biner_admin_session', token:finalAdminToken
+    });
+    assert.equal(finalAdminPortal.status, 401, 'the final disabled Admin session must no longer authenticate');
+    const repeatedFinalDisable = await api(base, '/api/owner/admins/' + secondAdminId, {
+      ...ownerHeaders, method:'DELETE'
+    });
+    assert.equal(repeatedFinalDisable.status, 409, 'a repeated permanent disable must return conflict');
+    assert.equal((await repeatedFinalDisable.json()).error.code, 'ADMIN_ALREADY_DISABLED');
 
     const rogueSeed = [
       'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
