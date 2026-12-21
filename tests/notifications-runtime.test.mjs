@@ -19,7 +19,8 @@ const user = {
   account_number: null,
   account_name: null,
   is_verified: 0,
-  session_auth_epoch: 0
+  session_auth_epoch: 0,
+  auth_epoch: 0
 };
 
 class NotificationD1 {
@@ -48,6 +49,9 @@ class NotificationD1 {
     if (sql.includes('FROM sessions s JOIN users u')) {
       assert.equal(args[0], tokenHash);
       return user;
+    }
+    if (sql.includes('SELECT 1 AS ok FROM users WHERE id=? AND role=? AND status=\'ACTIVE\' AND auth_epoch=?')) {
+      return args[0]===user.id && args[1]===user.role && user.status==='ACTIVE' && Number(args[2])===Number(user.auth_epoch) ? {ok:1} : null;
     }
     if (sql.includes('SELECT COUNT(*) AS unread_count FROM user_notifications')) {
       return { unread_count: this.rows.filter(row => row.user_id === args[0] && row.is_read === 0).length };
