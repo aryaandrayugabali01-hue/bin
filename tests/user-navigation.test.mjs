@@ -66,6 +66,6 @@ test('Member secondary pages keep back-stack navigation',()=>{
 
 test('Member inbox excludes retired MOU notification actions',()=>{
  assert.doesNotMatch(APP_HTML,/data-notification-mou=/);
- assert.ok(APP_HTML.includes("reference_type||''").toLowerCase().includes('mou'));
+ assert.ok(APP_HTML.includes("reference_type||''") && APP_HTML.includes("!=='MOU'"));
  assert.doesNotMatch(APP_HTML,/nx-mou-notification-action/);
 });
