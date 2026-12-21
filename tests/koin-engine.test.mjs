@@ -287,3 +287,13 @@ test('Obsolete legacy trading position contracts are removed and Koin rounds rem
   assert.match(migration,/CREATE TABLE IF NOT EXISTS koin_rounds/);
   assert.doesNotMatch(legacyRetirement,/DROP TABLE IF EXISTS koin_rounds/);
 });
+
+
+test('Five-minute rounds fail closed until the Hybrid Resolution Feed passes runtime acceptance',()=>{
+  const base={symbol:'XAU/USD',direction:'UP',stake:'100'};
+  assert.equal(validateRoundInput({...base,durationSeconds:60}).duration,60);
+  assert.throws(
+    ()=>validateRoundInput({...base,durationSeconds:300}),
+    error=>error.status===503&&error.code==='MARKET_RESOLUTION_NOT_READY'
+  );
+});
