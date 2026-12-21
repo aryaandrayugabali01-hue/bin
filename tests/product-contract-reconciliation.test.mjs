@@ -61,24 +61,27 @@ test('Admin Winrate remains independent from the system-generated payout multipl
   assert.match(amendment15, /Global Winrate: 0\.00%–100\.00%/);
 });
 
-test('Current product metadata and README describe a non-cash Koin game with a 50,000 cap', () => {
+test('Current product metadata documents Dipayuk Koin Top Up with a 50,000 cap', () => {
   const pkg = JSON.parse(packageJson);
-  assert.equal(pkg.description, 'BINER closed-loop non-cash Koin game platform');
+  assert.equal(pkg.description, 'BINER Koin game platform with Dipayuk.com QRIS top-up');
   assert.match(readme, /maximum of 50,000\.00 Koin/);
   assert.doesNotMatch(readme, /maximum of 100,000 Koin/);
   assert.match(readme, /Market Reference symbols and prices are visual references only/);
-  assert.doesNotMatch(readme, /1 Koin = Rp100|asset_price_idr/);
+  assert.match(readme, /1 Koin = Rp100/);
+  assert.match(readme, /Dipayuk.com QRIS/);
+  assert.doesNotMatch(readme, /asset_price_idr/);
   assert.match(engine, /const MAX_ROUND_STAKE_CENTS = 50000 \* 100;/);
 });
 
-test('Active Member Koin screens contain no Rupiah, IDR or DATA CONTOH fixtures', () => {
+test('Active Member Koin screens contain no legacy wallet or sample fixtures while showing the approved Top Up rate', () => {
   const start = ui.indexOf('function memberKoinHomeView(){');
   const end = ui.indexOf('function render(){', start);
   assert.ok(start >= 0 && end > start, 'active Member Koin screen block must exist');
   const activeMemberViews = ui.slice(start, end);
-  assert.doesNotMatch(activeMemberViews, /DATA CONTOH|IDR|Rp\s*\d/i);
-  assert.match(activeMemberViews, /Top Up Segera Hadir/);
-  assert.match(activeMemberViews, /disabled aria-disabled="true"/);
+  assert.doesNotMatch(activeMemberViews, /DATA CONTOH|IDR|wallet IDR|Rise\s*\/\s*Fall|Deposit|Penarikan/i);
+  assert.match(activeMemberViews, /1 Koin = Rp100/);
+  assert.match(activeMemberViews, /id="koin-topup-form"/);
+  assert.match(activeMemberViews, /Dipayuk.com/);
   assert.doesNotMatch(ui, /koin-topup-detail|memberKoinTopUpDetailView|data-koin-log-detail/);
   assert.match(activeMemberViews, /Pengali total otomatis 1,85x–1,95x saat MENANG/);
 });
