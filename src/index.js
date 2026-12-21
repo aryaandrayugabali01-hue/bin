@@ -944,14 +944,14 @@ if (path === '/api/auth/logout' && method === 'POST') {
       ]);
       return json({ok:true,users:assigned.results||[],unassigned:unassigned.results||[]});
     }
-    const adminUserClaim=path.match(/^\\/api\\/admin\\/users\\/([0-9a-f-]{36})\\/claim$/i);
+    const adminUserClaim=path.match(/^\/api\/admin\/users\/([0-9a-f-]{36})\/claim$/i);
     if(adminUserClaim&&method==='POST'){
       requireRole(user,['admin']);
       const result=await claimAdminMember(env,user,adminUserClaim[1],request);
       if(!result.ok)return fail('Member tidak ditemukan atau tidak dapat diakses.',result.status||404,result.code||'MEMBER_NOT_FOUND_OR_NOT_ASSIGNED');
       return json({ok:true,claimed:result.claimed,assignment:result.assignment},result.claimed?201:200);
     }
-    const adminUserStatus=path.match(/^\\/api\\/admin\\/users\\/([0-9a-f-]{36})\\/status$/i);
+    const adminUserStatus=path.match(/^\/api\/admin\/users\/([0-9a-f-]{36})\/status$/i);
     if(adminUserStatus&&method==='POST'){
       requireRole(user,['admin']);
       const targetId=adminUserStatus[1],body=await readJson(request),status=String(body.status||'').toUpperCase();
@@ -997,7 +997,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
       await audit(env,user,'ADMIN_CREATED','CONTROL_ACCOUNT',id,{username},request);
       return json({ok:true,admin:{id,username,status:'ACTIVE',createdAt:now}},201);
     }
-    const ownerAdminDelete=path.match(/^\\/api\\/owner\\/admins\\/([0-9a-f-]+)$/i);
+    const ownerAdminDelete=path.match(/^\/api\/owner\/admins\/([0-9a-f-]+)$/i);
     if(ownerAdminDelete&&method==='DELETE'){
       requireRole(user,['owner']);
       const target=await env.DB.prepare("SELECT id,display_name,status,role FROM users WHERE id=? LIMIT 1").bind(ownerAdminDelete[1]).first();

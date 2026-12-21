@@ -1,5 +1,3 @@
-import { isMemberAssignedToAdmin } from './admin-member-assignment.js';
-
 const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
 
 function reply(data, status = 200) {
@@ -523,7 +521,7 @@ async function adminHandler(request, env, user, path, method, url) {
     return reply({ok:true,operationId:opId,targetUserId:target.id,targetUserName:target.display_name,
       amountKoin:formatKoin(amountCents),account:await accountSummary(env,target.id)},201);
   }
-  const accountMatch=path.match(/^\\/api\\/admin\\/koin\\/accounts\\/([0-9a-f-]{36})$/i);
+  const accountMatch=path.match(/^\/api\/admin\/koin\/accounts\/([0-9a-f-]{36})$/i);
   if(accountMatch&&method==='GET'){
     const id=accountMatch[1];
     const target=await env.DB.prepare(`SELECT id,display_name,status,is_verified FROM users u WHERE u.id=? AND u.role='user'
