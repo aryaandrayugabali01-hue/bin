@@ -34,7 +34,12 @@ test('Assignment migration enforces exclusive Admin ownership, Owner-only releas
 test('Assignment migration keeps the 50,000 Koin new-round ceiling',()=>{
  const db=new DatabaseSync(':memory:');
  try{
-  db.exec('CREATE TABLE koin_rounds(id TEXT PRIMARY KEY,stake_cents INTEGER);');
+  db.exec(`
+   CREATE TABLE users(id TEXT PRIMARY KEY,role TEXT NOT NULL,status TEXT NOT NULL);
+   CREATE TABLE owner_guard(singleton_id INTEGER PRIMARY KEY,owner_user_id TEXT NOT NULL);
+   CREATE TABLE koin_admin_operations(id TEXT PRIMARY KEY,operation_type TEXT,target_user_id TEXT,amount_cents INTEGER,reason TEXT,actor_user_id TEXT,actor_role TEXT,idempotency_key TEXT,created_at TEXT);
+   CREATE TABLE koin_rounds(id TEXT PRIMARY KEY,stake_cents INTEGER);
+  `);
   db.exec(migration);
   assert.doesNotThrow(()=>db.prepare('INSERT INTO koin_rounds VALUES(?,?)').run('round-max',5000000));
   assert.throws(()=>db.prepare('INSERT INTO koin_rounds VALUES(?,?)').run('round-over',5000001),/KOIN_STAKE_OUT_OF_RANGE/);

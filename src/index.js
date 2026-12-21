@@ -698,6 +698,7 @@ async function routeApi(request, env, ctx) {
 
 
   const control=await env.DB.prepare('SELECT is_paused FROM system_control WHERE singleton_id=1').first();const paused=Number(control?.is_paused||0)===1;const pauseExemptPaths=['/api/auth/login','/api/auth/logout','/api/admin/login','/api/admin/logout','/api/owner/login','/api/owner/logout'];const ownerResume=path==='/api/owner/system'&&method==='POST';if(paused&&method!=='GET'&&!pauseExemptPaths.includes(path)&&!ownerResume)return fail('Seluruh aktivitas aplikasi sedang dijeda oleh Owner.',503,'SYSTEM_PAUSED');
+  if(paused&&!path.startsWith('/api/owner/'))return fail('Seluruh aplikasi sedang dijeda oleh Owner.',503,'SYSTEM_PAUSED');
 
   if (path === '/api/health' && method === 'GET') {
     const row = await env.DB.prepare(`SELECT 1 AS ok,
@@ -1016,16 +1017,17 @@ if (path === '/api/auth/logout' && method === 'POST') {
   if (path.startsWith('/api/admin/') || path.startsWith('/api/owner/')) {
     requireRole(user, path.startsWith('/api/admin/') ? ['admin'] : ['owner']);
     
-    if(path==='/api/admin/users'&&method==='GET'){
+    if (path === '/api/admin/users' && method === 'GET') {
       requireRole(user,['admin']);
       const [assigned,unassigned]=await Promise.all([
-        env.DB.prepare(`SELECT u.id,u.email,u.phone,u.display_name,u.role,u.status,u.created_at,u.is_verified
-          FROM users u JOIN admin_user_assignments a ON a.user_id=u.id AND a.admin_id=? AND a.status='ACTIVE'
-          WHERE u.role='user' ORDER BY u.created_at DESC LIMIT 250`).bind(user.id).all(),
-        env.DB.prepare(`SELECT u.id,u.display_name,u.created_at FROM users u
-          WHERE u.role='user' AND u.status='ACTIVE'
-            AND NOT EXISTS (SELECT 1 FROM admin_user_assignments a WHERE a.user_id=u.id AND a.status='ACTIVE')
-          ORDER BY u.created_at ASC LIMIT 100`).all()
+        env.DB.prepare(`SELECT id,phone,display_name,role,status,created_at,is_verified,email FROM users
+          WHERE role='user' AND EXISTS (
+            SELECT 1 FROM admin_user_assignments a WHERE a.user_id=users.id AND a.admin_id=? AND a.status='ACTIVE'
+          ) ORDER BY created_at DESC LIMIT 250`).bind(user.id).all(),
+        env.DB.prepare(`SELECT id,display_name,created_at FROM users
+          WHERE role='user' AND status='ACTIVE'
+            AND NOT EXISTS (SELECT 1 FROM admin_user_assignments a WHERE a.user_id=users.id AND a.status='ACTIVE')
+          ORDER BY created_at ASC LIMIT 100`).all()
       ]);
       return json({ok:true,users:assigned.results||[],unassigned:unassigned.results||[]});
     }
@@ -1064,12 +1066,13 @@ if (path === '/api/auth/logout' && method === 'POST') {
     const adminUserStatus=path.match(/^\/api\/admin\/users\/([0-9a-f-]{36})\/status$/i);
     if(adminUserStatus&&method==='POST'){
       requireRole(user,['admin']);
+      if(!(await currentSessionActorIsActive(env,user)))return staleSessionGenerationReply();
       const targetId=adminUserStatus[1],body=await readJson(request),nextStatus=String(body.status||'').toUpperCase();
       if(!['ACTIVE','FROZEN'].includes(nextStatus))return fail('Status Member tidak valid.',400,'INVALID_USER_STATUS');
-      const target=await env.DB.prepare(`SELECT u.id,u.status FROM users u WHERE u.id=? AND u.role='user'
+      const target=await env.DB.prepare(`SELECT u.id,u.role,u.status FROM users u WHERE u.id=?
         AND EXISTS (SELECT 1 FROM admin_user_assignments a WHERE a.user_id=u.id AND a.admin_id=? AND a.status='ACTIVE')`)
         .bind(targetId,user.id).first();
-      if(!target)return fail('Member tidak ditemukan atau tidak ditangani Admin ini.',404,'USER_NOT_FOUND_OR_NOT_ASSIGNED');
+      if(!target||target.role!=='user')return fail('Member tidak ditemukan atau tidak ditangani Admin ini.',404,'USER_NOT_FOUND_OR_NOT_ASSIGNED');
       if(target.status===nextStatus)return json({ok:true,user:{id:targetId,status:nextStatus},changed:false});
       if(!['ACTIVE','FROZEN'].includes(target.status))return fail('Status Member tidak dapat diubah.',409,'USER_STATUS_TERMINAL');
       const now=new Date().toISOString();
@@ -1228,6 +1231,13 @@ if (path === '/api/auth/logout' && method === 'POST') {
       if(Number(results[0]?.meta?.changes||0)!==1||Number(results[1]?.meta?.changes||0)!==1){if(!(await currentOwnerActorIsActive(env,user)))return staleSessionGenerationReply();return fail('Kontrol sistem atau kebijakan Koin tidak tersedia.',503,'SYSTEM_CONTROL_UNAVAILABLE');}
       if(Number(results[2]?.meta?.changes||0)!==1||Number(results[3]?.meta?.changes||0)!==1)throw new Error('Owner pause audit was not committed.');
       return json({ok:true,system:{paused,reason:paused?reason:'',updatedBy:user.id,updatedAt:now,koinPaused:paused}});
+    }
+    if(path==='/api/admin/audit'&&method==='GET'){
+      requireRole(user,['admin']);
+      const rows=await env.DB.prepare(`SELECT a.*,COALESCE(u.phone,u.display_name) AS actor_email
+        FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id
+        WHERE a.actor_user_id=? ORDER BY a.created_at DESC LIMIT 200`).bind(user.id).all();
+      return json({ok:true,logs:rows.results||[]});
     }
     if (path === '/api/owner/audit' && method === 'GET') {
       requireRole(user, ['owner']);

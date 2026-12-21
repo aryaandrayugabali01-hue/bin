@@ -8,7 +8,9 @@ test('Password change audit stores request context',()=>assert.ok(source.include
 test('Owner bootstrap audit stores request context inside the atomic batch',()=>{assert.ok(source.includes("auditStatement(env, { ...user, role:'owner' }, 'OWNER_BOOTSTRAPPED', 'USER', user.id, {}, request, true)"));assert.match(source,/auditStatement\(env,[\s\S]{0,800}request,[\s\S]{0,80}true\)/);});
 test('Admin Member directory uses the protected minimal account API',()=>{
  assert.ok(source.includes("path === '/api/admin/users'"));assert.ok(source.includes("path==='/api/admin/audit'"));
- const query=source.slice(source.indexOf("if (path === '/api/admin/users'"),source.indexOf("if (path === '/api/admin/deposits'"));
+ const start=source.indexOf("if (path === '/api/admin/users'");
+ const end=source.indexOf("if (path === '/api/admin/invites'",start);
+ const query=source.slice(start,end);
  assert.ok(query.includes('SELECT id,phone,display_name,role,status,created_at,is_verified'));
  assert.doesNotMatch(query,/wallets|account_number|account_name|bank|last_ip/);
  const admin=ui.slice(ui.indexOf('async function adminView(){'),ui.indexOf('function mouDocumentHtml('));

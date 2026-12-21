@@ -362,8 +362,10 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     });
     assert.equal(adminMemberList.status, 200);
     const adminMemberListBody = await adminMemberList.json();
-    assert.deepEqual(adminMemberListBody.users.map(item => item.id), [memberB],
-      'Admin API must return Member rows only, never Admin or Owner account records');
+    assert.deepEqual(adminMemberListBody.users.map(item => item.id), [],
+      'Member without assignment must not be returned as already assigned');
+    assert.deepEqual(adminMemberListBody.unassigned.map(item => item.id), [memberB],
+      'Member without assignment must be available in the separate claim queue');
     const ownerPortal = await api(base, '/api/owner/login', {
       cookieName:'biner_owner_session', token:firstOwnerToken
     });

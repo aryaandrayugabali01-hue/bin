@@ -2,10 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { APP_HTML } from '../src/ui.js';
 
-test('Owner console is split into summary, Admin access and system controls', () => {
+test('Owner console follows the four Revisi 6 menus', () => {
   const owner=APP_HTML.slice(APP_HTML.indexOf('async function ownerView(){'),APP_HTML.indexOf('function maskPrivateValue('));
-  const tabs=['home','admins','system'];
-  assert.ok(owner.includes("nav=[['home','⌂','Ringkasan'],['admins','♙','Kelola Admin'],['system','⚙','Kontrol Sistem']]"));
+  const tabs=['home','transactions','admins','system'];
+  assert.ok(owner.includes("nav=[['home','⌂','Home'],['transactions','⇄','Transaksi'],['admins','♙','Kelola Admin'],['system','⚙','Kontrol Sistem']]"));
+  assert.ok(owner.includes("api('/api/owner/transactions')"));
+  assert.match(owner,/READ ONLY/);
+  assert.match(owner,/Transaksi Deposit/);
+  assert.match(owner,/Transaksi Withdrawal/);
   const quote=String.fromCharCode(39);
   assert.ok(owner.includes('data-owner-tab="'+quote+'+item[0]+'+quote+'"'));
   assert.ok(owner.includes('data-owner-panel="'+quote+'+name+'+quote+'"'));
@@ -14,7 +18,7 @@ test('Owner console is split into summary, Admin access and system controls', ()
   assert.match(owner,/owner-system-form/);
   assert.ok(owner.includes("api('/api/owner/audit')"));
   for(const route of ['/api/owner/activity','/api/owner/wallets','/api/owner/deposits','/api/owner/withdrawals'])assert.equal(owner.includes(route),false);
-  assert.ok(APP_HTML.includes("if(['home','admins','system'].includes(selected))"));
+  assert.ok(APP_HTML.includes("if(['home','transactions','admins','system'].includes(selected))"));
 });
 
 test('User menu is a fixed vertical navigation drawer with close and backdrop behavior', () => {

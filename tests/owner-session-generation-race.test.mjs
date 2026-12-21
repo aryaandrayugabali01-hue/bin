@@ -57,9 +57,9 @@ async function insertSession(database, token, userId) {
   database.prepare('INSERT INTO sessions(token_hash,user_id,expires_at,auth_epoch) VALUES(?,?,?,0)')
     .run(await tokenHash(token),userId,'2099-01-01T00:00:00.000Z');
 }
-function ownerRequest(path, token, body) {
+function ownerRequest(path, token, body, method='POST') {
   return new Request('https://biner.test'+path,{
-    method:'POST',
+    method,
     headers:{
       Cookie:'biner_owner_session='+encodeURIComponent(token),
       Origin:'https://biner.test',
@@ -96,7 +96,7 @@ function adminRequest(path, token, body) {
 }
 const context = { waitUntil(){} };
 
-test('revoked Owner generation cannot freeze an Admin after currentUser has resolved', async t => {
+test('revoked Owner generation cannot disable an Admin after currentUser has resolved', async t => {
   const {database,env}=await makeEnvironment();
   t.after(()=>database.close());
   const ownerId=randomUUID(), adminId=randomUUID(), otherAdminId=randomUUID();
@@ -116,14 +116,14 @@ test('revoked Owner generation cannot freeze an Admin after currentUser has reso
     database.prepare('DELETE FROM sessions WHERE user_id=?').run(ownerId);
   };
   const response=await worker.fetch(
-    ownerRequest('/api/owner/admins/'+adminId+'/status',ownerToken,{status:'FROZEN'}),
+    ownerRequest('/api/owner/admins/'+adminId,ownerToken,{},'DELETE'),
     env,context
   );
   const body=await response.json();
   assert.equal(response.status,401,JSON.stringify(body));
   assert.equal(body.error?.code,'SESSION_GENERATION_CHANGED');
   assert.equal(database.prepare('SELECT status FROM users WHERE id=?').get(adminId).status,'ACTIVE');
-  assert.equal(Number(database.prepare("SELECT COUNT(*) AS count FROM audit_logs WHERE action='ADMIN_FROZEN'").get().count),0);
+  assert.equal(Number(database.prepare("SELECT COUNT(*) AS count FROM audit_logs WHERE action='ADMIN_DISABLED'").get().count),0);
   assert.equal(Number(database.prepare('SELECT COUNT(*) AS count FROM sessions WHERE user_id=?').get(adminId).count),1);
 });
 
@@ -181,6 +181,8 @@ test('revoked Admin generation cannot change Member status after currentUser has
   const adminToken='admin-status-race-token-000000000000000000000001';
   insertUser(database,adminId,'admin','admin-race@biner.test');
   insertUser(database,memberId,'user','member-race@biner.test');
+  database.prepare("INSERT INTO admin_user_assignments(id,user_id,admin_id,status,assigned_at,assigned_by_id) VALUES(?,?,?,'ACTIVE',?,?)")
+    .run(randomUUID(),memberId,adminId,new Date().toISOString(),adminId);
   await insertSession(database,adminToken,adminId);
 
   // Revoke the Admin after currentUser() has resolved but before its write batch.

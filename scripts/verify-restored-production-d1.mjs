@@ -49,6 +49,7 @@ try {
   for(const triggerName of ['admin_user_assignment_validate_insert','admin_user_assignment_validate_release','admin_user_assignment_no_delete','koin_admin_operation_validate_user']){
     const triggerSql=db.prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name=?").get(triggerName)?.sql||'';
     assert.ok(triggerSql,'restored D1 is missing required trigger: '+triggerName);
+    if(triggerName==='koin_admin_operation_validate_user')assert.match(triggerSql,/KOIN_TARGET_USER_NOT_ASSIGNED/);
   }
   const invalidAssignments=Number(db.prepare(`SELECT COUNT(*) AS count FROM admin_user_assignments a
     LEFT JOIN users admin_actor ON admin_actor.id=a.admin_id
