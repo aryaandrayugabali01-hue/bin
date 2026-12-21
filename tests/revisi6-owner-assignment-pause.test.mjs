@@ -16,12 +16,12 @@ test('Admin Member list and status handler are assignment-scoped with no shadowi
 });
 
 test('Owner monitoring endpoints expose approved transactions only with aggregate reconciliation',()=>{
-  assert.match(worker,/path===['"]\\/api\\/owner\\/overview['"]&&method===['"]GET['"]/);
-  assert.match(worker,/path===['"]\\/api\\/owner\\/transactions['"]&&method===['"]GET['"]/);
-  assert.match(worker,/WHERE d\\.status='APPROVED'/);
-  assert.match(worker,/WHERE w\\.status='APPROVED'/);
-  assert.doesNotMatch(worker,/d\\.status IN \\('PENDING','APPROVED'\\)/);
-  assert.doesNotMatch(worker,/w\\.status IN \\('PENDING','APPROVED'\\)/);
+  assert.match(worker,/path===['"]\/api\/owner\/overview['"]&&method===['"]GET['"]/);
+  assert.match(worker,/path===['"]\/api\/owner\/transactions['"]&&method===['"]GET['"]/);
+  assert.match(worker,/WHERE d\.status='APPROVED'/);
+  assert.match(worker,/WHERE w\.status='APPROVED'/);
+  assert.doesNotMatch(worker,/d\.status IN \('PENDING','APPROVED'\)/);
+  assert.doesNotMatch(worker,/w\.status IN \('PENDING','APPROVED'\)/);
   assert.match(worker,/approvedTransactions:/);
   assert.match(worker,/member_ip/);
   assert.match(worker,/admin_ip/);
@@ -42,13 +42,12 @@ test('Owner pause blocks business writes but preserves read-only API and page ac
   assert.match(worker,/UPDATE koin_policy_control SET is_paused=/);
   assert.match(koin,/Pause dan Resume global hanya dapat dijalankan Owner/);
   assert.match(koin,/SELECT is_paused FROM system_control WHERE singleton_id=1/);
-  assert.match(koin,/AND EXISTS \\(SELECT 1 FROM system_control WHERE singleton_id=1 AND is_paused=0\\)/);
-  assert.match(worker,/businessWriteMethod=\\['POST','PUT','PATCH','DELETE'\\]\\.includes\\(method\\)/);
-  assert.doesNotMatch(worker,/if\\(paused&&!path\\.startsWith\\('\\/api\\/owner\\/'\\)\\)/);
+  assert.match(koin,/AND EXISTS \(SELECT 1 FROM system_control WHERE singleton_id=1 AND is_paused=0\)/);
+  assert.match(worker,/businessWriteMethod=\['POST','PUT','PATCH','DELETE'\]\.includes\(method\)/);
+  assert.doesNotMatch(worker,/if\(paused&&!path\.startsWith\('\/api\/owner\/'\)\)/);
   assert.doesNotMatch(worker,/pageControl/);
-  assert.match(worker,/status='RUNNING' AND ends_at<=\\?[\\s\\S]{0,180}system_control/);
+  assert.match(worker,/status='RUNNING' AND ends_at<=\?[\s\S]{0,180}system_control/);
 });
-
 test('Admin audit is scoped to current assignments and strips private request context',()=>{
   assert.ok(worker.includes("WHERE a.actor_user_id=? OR ("));
   assert.ok(worker.includes("a.entity_type='USER' AND EXISTS"));
