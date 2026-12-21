@@ -120,7 +120,9 @@ test('D1 migration preserves old ledger rows and atomically credits one live Top
 
     assert.equal(db.prepare('SELECT available_cents FROM koin_accounts WHERE user_id=?').get('member-one').available_cents,25000);
     const ledger=db.prepare("SELECT event_type,delta_available_cents,balance_available_after_cents FROM koin_ledger WHERE reference_type='TOPUP' AND reference_id=?").get('topup-one');
-    assert.deepEqual(ledger,{event_type:'TOPUP_CREDIT',delta_available_cents:15000,balance_available_after_cents:25000});
+    assert.equal(ledger.event_type,'TOPUP_CREDIT');
+    assert.equal(ledger.delta_available_cents,15000);
+    assert.equal(ledger.balance_available_after_cents,25000);
 
     const duplicate=db.prepare(`UPDATE koin_topup_invoices SET status='PAID'
       WHERE id=? AND status='PENDING'`).run('topup-one');
