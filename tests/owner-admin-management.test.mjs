@@ -22,9 +22,9 @@ test('Managed Admin passwords use the existing PBKDF2 verifier and have a minimu
 });
 
 test('Disabling an Admin releases assignments and revokes sessions; Owner cannot reactivate', () => {
-  assert.match(worker, /UPDATE admin_user_assignments[\\s\\S]*SET status='RELEASED'/);
+  assert.match(worker, /UPDATE admin_user_assignments[\s\S]*SET status='RELEASED'/);
   assert.match(worker, /released_by_role='owner'/);
-  assert.match(worker, /DELETE FROM sessions WHERE user_id=\\?/);
+  assert.match(worker, /DELETE FROM sessions WHERE user_id=\?/);
   assert.match(worker, /UPDATE users SET status='CLOSED'/);
   assert.doesNotMatch(worker, /LAST_ACTIVE_ADMIN/);
   assert.doesNotMatch(worker, /ownerAdminStatus|ADMIN_REACTIVATED/);
@@ -56,7 +56,7 @@ test('Admin deletion is restricted to existing Admin records and is idempotently
 });
 
 test('Owner Admin creation and disable actions are written to the existing audit log', () => {
-  assert.match(worker, /audit\\(env,user,'ADMIN_CREATED','CONTROL_ACCOUNT'/);
-  assert.match(worker, /auditStatement\\(env,user,'ADMIN_DISABLED','CONTROL_ACCOUNT'/);
+  assert.match(worker, /audit\(env,user,'ADMIN_CREATED','CONTROL_ACCOUNT'/);
+  assert.match(worker, /auditStatement\(env,user,'ADMIN_DISABLED','CONTROL_ACCOUNT'/);
   assert.match(worker, /ADMIN_MEMBER_ASSIGNMENT_RELEASED/);
 });
