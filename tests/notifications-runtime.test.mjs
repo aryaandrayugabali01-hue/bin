@@ -18,7 +18,8 @@ const user = {
   bank: null,
   account_number: null,
   account_name: null,
-  is_verified: 0
+  is_verified: 0,
+  session_auth_epoch: 0
 };
 
 class NotificationD1 {
