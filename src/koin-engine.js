@@ -164,14 +164,14 @@ async function accountSummary(env, userId) {
     updatedAt: account?.updated_at || null
   };
 }
-export async function settleDueRounds(env,userId=null){
-  const now=isoNow();
-  const query=userId
-    ? env.DB.prepare(`SELECT id,user_id,stake_cents,planned_outcome FROM koin_rounds WHERE status='RUNNING' AND ends_at<=? AND user_id=?
-        AND EXISTS(SELECT 1 FROM system_control WHERE singleton_id=1 AND is_paused=0) ORDER BY ends_at LIMIT 100`).bind(now,userId)
-    : env.DB.prepare(`SELECT id,user_id,stake_cents,planned_outcome FROM koin_rounds WHERE status='RUNNING' AND ends_at<=?
-        AND EXISTS(SELECT 1 FROM system_control WHERE singleton_id=1 AND is_paused=0) ORDER BY ends_at LIMIT 100`).bind(now);
-  const due=await query.all();
+export async function settleDueRounds(env, userId = null) {
+  const now = isoNow();
+  const query = userId
+    ? env.DB.prepare(`SELECT id,user_id,stake_cents,planned_outcome FROM koin_rounds
+        WHERE status='RUNNING' AND ends_at<=? AND user_id=? ORDER BY ends_at LIMIT 100`).bind(now, userId)
+    : env.DB.prepare(`SELECT id,user_id,stake_cents,planned_outcome FROM koin_rounds
+        WHERE status='RUNNING' AND ends_at<=? ORDER BY ends_at LIMIT 100`).bind(now);
+  const due = await query.all();
   let settled = 0;
   for (const row of (due.results || [])) {
     // The profit component is random from 85% to 95%; total return is 1.85x to 1.95x including stake.

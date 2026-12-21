@@ -234,10 +234,6 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     assert.equal(Number(database.prepare("SELECT COUNT(*) AS count FROM koin_ledger WHERE user_id=? AND event_type='ROUND_RESERVED'").get(memberAId).count),1);
 
     fakeNow+=20000;
-    database.prepare("UPDATE system_control SET is_paused=1,reason='Owner QA settlement pause' WHERE singleton_id=1").run();
-    assert.equal(await settleDueRounds(env),0);
-    assert.equal(database.prepare('SELECT status FROM koin_rounds WHERE id=?').get(roundId).status,'RUNNING');
-    database.prepare("UPDATE system_control SET is_paused=0,reason='' WHERE singleton_id=1").run();
     env.DB.failNextSettlement=true;
     await assert.rejects(()=>settleDueRounds(env),/Synthetic transient settlement write failure/);
     assert.equal(database.prepare('SELECT status FROM koin_rounds WHERE id=?').get(roundId).status,'RUNNING');

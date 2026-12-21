@@ -7,4 +7,10 @@ const ui=readFileSync(new URL('../src/ui.js',import.meta.url),'utf8');
 const migration=readFileSync(new URL('../migrations/0039_admin_user_assignments.sql',import.meta.url),'utf8');
 test('Admin sees assigned Members plus UNASSIGNED queue and claims explicitly',()=>{assert.match(worker,/admin_user_assignments/);assert.match(worker,/adminUserClaim/);assert.match(worker,/MEMBER_NOT_FOUND_OR_NOT_ASSIGNED/);assert.match(ui,/Antrean Member/);assert.match(ui,/UNASSIGNED/);assert.match(ui,/data-admin-claim-user=/);});
 test('Cross-Admin Koin access is assignment-scoped and Owner has no Koin operator access',()=>{assert.match(koin,/admin_user_assignments/);assert.match(koin,/user\.role !== 'admin'/);assert.match(koin,/MEMBER_NOT_FOUND_OR_NOT_ASSIGNED/);assert.match(worker,/OWNER_ADMIN_OPERATIONS_FORBIDDEN/);assert.match(migration,/KOIN_TARGET_USER_NOT_ASSIGNED/);assert.match(migration,/KOIN_POLICY_TARGET_NOT_ASSIGNED/);});
-test('Owner disable releases assignment history and Owner pause fences rounds and settlement',()=>{assert.match(worker,/released_by_role='owner'/);assert.match(koin,/system_control WHERE singleton_id=1 AND is_paused=0/);assert.match(koin,/Owner atau Admin/);});
+test('Owner disable releases assignment history and Owner pause blocks new rounds without changing settlement',()=>{
+  assert.match(worker,/released_by_role='owner'/);
+  assert.match(koin,/system_control WHERE singleton_id=1 AND is_paused=0/);
+  assert.match(koin,/Pembukaan ronde sedang dijeda oleh Owner atau Admin/);
+  const settleBlock=koin.slice(koin.indexOf('export async function settleDueRounds'),koin.indexOf('export async function startRound'));
+  assert.doesNotMatch(settleBlock,/system_control/);
+});
