@@ -1,1 +1,1 @@
-G0-RUN389: isolated production snapshot export and local restore with candidate migrations 0034 and 0035. No production writes or deployment.
+G0-RUN394: re-run isolated production snapshot export and local restore through 0035, including v89 rollback auth-generation and role-binding regression. Production D1 is exported read-only; restore, migrations and tests run only in isolated local D1.
