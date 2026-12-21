@@ -63,3 +63,16 @@ test('Admin Koin overview aggregates only Members assigned to the current Admin'
   assert.match(overview,/FROM koin_policy_audit policy_audit\s+WHERE policy_audit\.scope='GLOBAL' OR \(policy_audit\.scope='PER_USER' AND EXISTS/);
   assert.match(overview,/assigned\.user_id=policy_audit\.target_user_id AND assigned\.admin_id=\? AND assigned\.status='ACTIVE'/);
 });
+
+test('Admin Koin UI exposes balance and ledger only through the assignment-scoped Member endpoint',()=>{
+  const start=koin.indexOf('const accountMatch = path.match(');
+  const end=koin.indexOf("if (path === '/api/admin/koin/audit' && method === 'GET')",start);
+  const endpoint=koin.slice(start,end);
+  assert.ok(start>=0&&end>start,'per-Member Koin account endpoint must exist');
+  assert.match(endpoint,/a\.user_id=u\.id AND a\.admin_id=\? AND a\.status='ACTIVE'/);
+  assert.match(endpoint,/ORDER BY created_at DESC LIMIT 50/);
+  assert.match(ui,/data-admin-koin-account=/);
+  assert.match(ui,/api\('\/api\/admin\/koin\/accounts\/'\+encodeURIComponent\(id\)\)/);
+  assert.match(ui,/Saldo &amp; Ledger/);
+  assert.match(ui,/Belum ada provisioning\. Saldo awal 0\.00 Koin\./);
+});
