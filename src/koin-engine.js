@@ -180,6 +180,8 @@ async function accountSummary(env, userId) {
   };
 }
 export async function settleDueRounds(env, userId = null) {
+  const control = await env.DB.prepare('SELECT is_paused FROM koin_policy_control WHERE singleton_id=1').first();
+  if (Number(control?.is_paused || 0) === 1) return 0;
   const now = isoNow();
   const query = userId
     ? env.DB.prepare(`SELECT id,user_id,stake_cents,planned_outcome FROM koin_rounds
@@ -370,6 +372,14 @@ async function insertPolicy(env, user, request, body, scope) {
   const target = scope === 'PER_USER' ? String(body.userId||body.targetUserId||'').trim() : null;
   const targetBp = toBasisPoints(body.targetWinrate ?? body.winrate);
   const enabled = body.enabled === false || String(body.enabled).toLowerCase()==='false' ? 0 : 1;
+  if (scope === 'PER_USER') {
+    const targetUser = await env.DB.prepare(`SELECT u.id FROM users u
+      WHERE u.id=? AND u.role='user' AND u.status='ACTIVE' AND u.is_verified=1
+        AND EXISTS (SELECT 1 FROM admin_user_assignments assignment
+          WHERE assignment.user_id=u.id AND assignment.admin_id=? AND assignment.status='ACTIVE')
+      LIMIT 1`).bind(target,user.id).first();
+    if (!targetUser) return errorReply('User tidak ditemukan atau tidak ditugaskan kepada Admin ini.',404,'USER_NOT_FOUND_OR_NOT_ASSIGNED');
+  }
   const existingRequest = await env.DB.prepare('SELECT * FROM koin_policy_versions WHERE actor_user_id=? AND request_id=? LIMIT 1').bind(user.id,requestId).first();
   const effectiveAt = Object.prototype.hasOwnProperty.call(body,'effectiveAt')
     ? parseEffectiveAt(body.effectiveAt)
@@ -391,10 +401,6 @@ async function insertPolicy(env, user, request, body, scope) {
     if (!samePayload) return errorReply('Idempotency-Key sudah digunakan untuk perubahan policy yang berbeda.',409,'IDEMPOTENCY_KEY_REUSED');
     return reply({ok:true,replayed:true,policy:{id:existingRequest.id,scope:existingRequest.scope,targetUserId:existingRequest.target_user_id,version:Number(existingRequest.version),targetWinrate:Number(existingRequest.target_winrate_bp)/100,enabled:Boolean(existingRequest.is_enabled),effectiveAt:existingRequest.effective_at,expiresAt:existingRequest.expires_at,reason:existingRequest.reason}});
   }
-  if (scope === 'PER_USER') {
-    const targetUser = await env.DB.prepare("SELECT id FROM users WHERE id=? AND role='user' AND status='ACTIVE' AND is_verified=1 LIMIT 1").bind(target).first();
-    if (!targetUser) return errorReply('Target harus merupakan akun Member aktif yang sudah terverifikasi.',404,'TARGET_USER_NOT_VERIFIED');
-  }
   const latest = scope === 'GLOBAL'
     ? await env.DB.prepare("SELECT * FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL ORDER BY version DESC LIMIT 1").first()
     : await env.DB.prepare("SELECT * FROM koin_policy_versions WHERE scope='PER_USER' AND target_user_id=? ORDER BY version DESC LIMIT 1").bind(target).first();
@@ -410,12 +416,16 @@ async function insertPolicy(env, user, request, body, scope) {
   const eventType = enabled ? (latest ? 'POLICY_CREATED' : 'POLICY_ENABLED') : 'POLICY_DISABLED';
   const actorPredicate = currentPrivilegedActorPredicate('actor');
   const actorBindings = currentPrivilegedActorBindings(user);
+  const assignmentGuard = scope === 'PER_USER'
+    ? ` AND EXISTS (SELECT 1 FROM admin_user_assignments assignment
+        WHERE assignment.user_id=? AND assignment.admin_id=actor.id AND assignment.status='ACTIVE')`
+    : '';
   const insert = env.DB.prepare(`INSERT INTO koin_policy_versions(
     id,scope,target_user_id,version,target_winrate_bp,distribution_mode,batch_size,is_enabled,
     effective_at,expires_at,reason,actor_user_id,actor_role,request_id,created_at
   ) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?
-    WHERE EXISTS (SELECT 1 FROM users actor WHERE ${actorPredicate})`).bind(id,scope,target,version,targetBp,mode,batchSize,enabled,
-    effectiveAt,expiresAt,reason,user.id,user.role,requestId,now,...actorBindings);
+    WHERE EXISTS (SELECT 1 FROM users actor WHERE ${actorPredicate}${assignmentGuard})`).bind(id,scope,target,version,targetBp,mode,batchSize,enabled,
+    effectiveAt,expiresAt,reason,user.id,user.role,requestId,now,...actorBindings,...(scope === 'PER_USER' ? [target] : []));
   const audit = env.DB.prepare(`INSERT INTO koin_policy_audit(
     id,event_type,actor_user_id,actor_role,scope,target_user_id,version_before,version_after,
     before_json,after_json,reason,effective_at,request_id,created_at
@@ -435,12 +445,19 @@ async function adminHandler(request, env, user, path, method, url) {
     const [control, global, accounts, rounds, audit] = await Promise.all([
       env.DB.prepare('SELECT is_paused,reason,updated_by,updated_at FROM koin_policy_control WHERE singleton_id=1').first(),
       currentPolicyRow(env,'GLOBAL',null,isoNow()),
-      env.DB.prepare('SELECT COUNT(*) AS accounts,COALESCE(SUM(available_cents),0) AS available,COALESCE(SUM(reserved_cents),0) AS reserved FROM koin_accounts').first(),
-      env.DB.prepare(`SELECT COUNT(*) AS total,SUM(CASE WHEN status='RUNNING' THEN 1 ELSE 0 END) AS active,
-        SUM(CASE WHEN status='SETTLED' THEN 1 ELSE 0 END) AS finished,
-        SUM(CASE WHEN outcome='MENANG' THEN 1 ELSE 0 END) AS wins,
-        SUM(CASE WHEN outcome='KALAH' THEN 1 ELSE 0 END) AS losses FROM koin_rounds`).first(),
-      env.DB.prepare('SELECT COUNT(*) AS count FROM koin_policy_audit').first()
+      env.DB.prepare(`SELECT COUNT(*) AS accounts,COALESCE(SUM(a.available_cents),0) AS available,COALESCE(SUM(a.reserved_cents),0) AS reserved
+        FROM koin_accounts a JOIN admin_user_assignments assignment
+          ON assignment.user_id=a.user_id AND assignment.admin_id=? AND assignment.status='ACTIVE'`).bind(user.id).first(),
+      env.DB.prepare(`SELECT COUNT(*) AS total,SUM(CASE WHEN r.status='RUNNING' THEN 1 ELSE 0 END) AS active,
+        SUM(CASE WHEN r.status='SETTLED' THEN 1 ELSE 0 END) AS finished,
+        SUM(CASE WHEN r.outcome='MENANG' THEN 1 ELSE 0 END) AS wins,
+        SUM(CASE WHEN r.outcome='KALAH' THEN 1 ELSE 0 END) AS losses
+        FROM koin_rounds r JOIN admin_user_assignments assignment
+          ON assignment.user_id=r.user_id AND assignment.admin_id=? AND assignment.status='ACTIVE'`).bind(user.id).first(),
+      env.DB.prepare(`SELECT COUNT(*) AS count FROM koin_policy_audit a
+        WHERE a.scope='GLOBAL' OR (a.scope='PER_USER' AND EXISTS (
+          SELECT 1 FROM admin_user_assignments assignment
+          WHERE assignment.user_id=a.target_user_id AND assignment.admin_id=? AND assignment.status='ACTIVE'))`).bind(user.id).first()
     ]);
     return reply({ok:true,control:{paused:Number(control?.is_paused||0)===1,reason:control?.reason||'',updatedBy:control?.updated_by||null,updatedAt:control?.updated_at||null},
       globalPolicy:global?{version:Number(global.version),targetWinrate:Number(global.target_winrate_bp)/100,
@@ -453,7 +470,11 @@ async function adminHandler(request, env, user, path, method, url) {
   if (path === '/api/admin/koin/policies' && method === 'GET') {
     const [globalRows,userRows] = await Promise.all([
       env.DB.prepare("SELECT * FROM koin_policy_versions WHERE scope='GLOBAL' ORDER BY version DESC LIMIT 100").all(),
-      env.DB.prepare("SELECT p.*,u.display_name AS target_user_name FROM koin_policy_versions p LEFT JOIN users u ON u.id=p.target_user_id WHERE p.scope='PER_USER' ORDER BY p.created_at DESC LIMIT 100").all()
+      env.DB.prepare(`SELECT p.*,u.display_name AS target_user_name FROM koin_policy_versions p
+        LEFT JOIN users u ON u.id=p.target_user_id
+        WHERE p.scope='PER_USER' AND EXISTS (SELECT 1 FROM admin_user_assignments assignment
+          WHERE assignment.user_id=p.target_user_id AND assignment.admin_id=? AND assignment.status='ACTIVE')
+        ORDER BY p.created_at DESC LIMIT 100`).bind(user.id).all()
     ]);
     const publicPolicy = row => ({id:row.id,scope:row.scope,target_user_id:row.target_user_id,target_user_name:row.target_user_name||null,
       version:Number(row.version),target_winrate_bp:Number(row.target_winrate_bp),is_enabled:Boolean(row.is_enabled),
@@ -462,6 +483,9 @@ async function adminHandler(request, env, user, path, method, url) {
   }
   if (path === '/api/admin/koin/policies/global' && method === 'POST') return insertPolicy(env,user,request,await request.json(),'GLOBAL');
   if (path === '/api/admin/koin/policies/per-user' && method === 'POST') return insertPolicy(env,user,request,await request.json(),'PER_USER');
+  if (path === '/api/admin/koin/pause' && method === 'POST') {
+    return errorReply('Pause dan resume global hanya dapat dilakukan oleh Owner.',403,'GLOBAL_PAUSE_OWNER_ONLY');
+  }
   if (path === '/api/admin/koin/pause' && method === 'POST') {
     const requestId = validIdempotencyKey(request);
     const body = await request.json();
@@ -503,14 +527,22 @@ async function adminHandler(request, env, user, path, method, url) {
         && Number(operation.amount_cents) === amountCents
         && operation.reason === reason;
       if (!samePayload) return errorReply('Idempotency-Key sudah digunakan untuk provisioning dengan parameter berbeda.',409,'IDEMPOTENCY_KEY_REUSED');
-      const target = await env.DB.prepare("SELECT id,display_name FROM users WHERE id=? AND role='user' LIMIT 1").bind(targetId).first();
-      if (!target) return errorReply('Akun Member tidak ditemukan.',404,'TARGET_USER_NOT_FOUND');
+      const target = await env.DB.prepare(`SELECT u.id,u.display_name FROM users u
+        WHERE u.id=? AND u.role='user'
+          AND EXISTS (SELECT 1 FROM admin_user_assignments assignment
+            WHERE assignment.user_id=u.id AND assignment.admin_id=? AND assignment.status='ACTIVE') LIMIT 1`)
+        .bind(targetId,user.id).first();
+      if (!target) return errorReply('User tidak ditemukan atau tidak ditugaskan kepada Admin ini.',404,'USER_NOT_FOUND_OR_NOT_ASSIGNED');
       return reply({ok:true,replayed:true,operationId:operation.id,targetUserId:target.id,targetUserName:target.display_name,
         amountKoin:formatKoin(amountCents),account:await accountSummary(env,target.id)});
     };
     if (existing) return replayProvision(existing);
-    const target = await env.DB.prepare("SELECT id,display_name FROM users WHERE id=? AND role='user' AND status='ACTIVE' LIMIT 1").bind(targetId).first();
-    if (!target) return errorReply('Akun Member aktif tidak ditemukan.',404,'TARGET_USER_NOT_FOUND');
+    const target = await env.DB.prepare(`SELECT u.id,u.display_name FROM users u
+      WHERE u.id=? AND u.role='user' AND u.status='ACTIVE'
+        AND EXISTS (SELECT 1 FROM admin_user_assignments assignment
+          WHERE assignment.user_id=u.id AND assignment.admin_id=? AND assignment.status='ACTIVE') LIMIT 1`)
+      .bind(targetId,user.id).first();
+    if (!target) return errorReply('User tidak ditemukan atau tidak ditugaskan kepada Admin ini.',404,'USER_NOT_FOUND_OR_NOT_ASSIGNED');
     const opId = uuid(), now = isoNow();
     try {
       const actorPredicate = currentPrivilegedActorPredicate('actor');
@@ -518,8 +550,10 @@ async function adminHandler(request, env, user, path, method, url) {
       const inserted = await env.DB.prepare(`INSERT INTO koin_admin_operations(
         id,operation_type,target_user_id,amount_cents,reason,actor_user_id,actor_role,idempotency_key,created_at
       ) SELECT ?, 'PROVISION', ?, ?, ?, actor.id, actor.role, ?, ?
-        FROM users actor WHERE ${actorPredicate}`).bind(
-          opId,target.id,amountCents,reason,requestId,now,...actorBindings
+        FROM users actor WHERE ${actorPredicate}
+          AND EXISTS (SELECT 1 FROM admin_user_assignments assignment
+            WHERE assignment.user_id=? AND assignment.admin_id=actor.id AND assignment.status='ACTIVE')`).bind(
+          opId,target.id,amountCents,reason,requestId,now,...actorBindings,target.id
         ).run();
       if (Number(inserted?.meta?.changes || 0) !== 1) return stalePrivilegedSessionReply();
     } catch (error) {
@@ -538,17 +572,32 @@ async function adminHandler(request, env, user, path, method, url) {
   if (accountMatch && method === 'GET') {
     const id = accountMatch[1];
     const [target,account,ledger] = await Promise.all([
-      env.DB.prepare("SELECT id,display_name,status,is_verified FROM users WHERE id=? AND role='user' LIMIT 1").bind(id).first(),
-      accountSummary(env,id),
-      env.DB.prepare('SELECT event_type,delta_available_cents,delta_reserved_cents,reference_id,actor_user_id,note,created_at FROM koin_ledger WHERE user_id=? ORDER BY created_at DESC LIMIT 50').bind(id).all()
+      env.DB.prepare(`SELECT u.id,u.display_name,u.status,u.is_verified FROM users u
+        WHERE u.id=? AND u.role='user' AND EXISTS (SELECT 1 FROM admin_user_assignments assignment
+          WHERE assignment.user_id=u.id AND assignment.admin_id=? AND assignment.status='ACTIVE') LIMIT 1`).bind(id,user.id).first(),
+      env.DB.prepare(`SELECT a.available_cents,a.reserved_cents,a.created_at,a.updated_at
+        FROM koin_accounts a WHERE a.user_id=? AND EXISTS (SELECT 1 FROM admin_user_assignments assignment
+          WHERE assignment.user_id=a.user_id AND assignment.admin_id=? AND assignment.status='ACTIVE') LIMIT 1`).bind(id,user.id).first(),
+      env.DB.prepare(`SELECT l.event_type,l.delta_available_cents,l.delta_reserved_cents,l.reference_id,l.actor_user_id,l.note,l.created_at
+        FROM koin_ledger l WHERE l.user_id=? AND EXISTS (SELECT 1 FROM admin_user_assignments assignment
+          WHERE assignment.user_id=l.user_id AND assignment.admin_id=? AND assignment.status='ACTIVE')
+        ORDER BY l.created_at DESC LIMIT 50`).bind(id,user.id).all()
     ]);
-    if (!target) return errorReply('Akun Member tidak ditemukan.',404,'TARGET_USER_NOT_FOUND');
-    return reply({ok:true,user:target,account,ledger:ledger.results||[]});
+    if (!target) return errorReply('User tidak ditemukan atau tidak ditugaskan kepada Admin ini.',404,'USER_NOT_FOUND_OR_NOT_ASSIGNED');
+    const accountAvailable=Number(account?.available_cents||0),accountReserved=Number(account?.reserved_cents||0);
+    const accountData={provisioned:Boolean(account),total:formatKoin(accountAvailable+accountReserved),
+      available:formatKoin(accountAvailable),inUse:formatKoin(accountReserved),totalCents:accountAvailable+accountReserved,
+      availableCents:accountAvailable,reservedCents:accountReserved,createdAt:account?.created_at||null,updatedAt:account?.updated_at||null};
+    return reply({ok:true,user:target,account:accountData,ledger:ledger.results||[]});
   }
   if (path === '/api/admin/koin/audit' && method === 'GET') {
     const limit = Number(url.searchParams.get('limit')||100);
     if (!Number.isInteger(limit)||limit<1||limit>300) return errorReply('limit harus 1–300.',400,'INVALID_LIMIT');
-    const rows = await env.DB.prepare('SELECT * FROM koin_policy_audit ORDER BY created_at DESC LIMIT ?').bind(limit).all();
+    const rows = await env.DB.prepare(`SELECT a.* FROM koin_policy_audit a
+      WHERE a.scope='GLOBAL' OR (a.scope='PER_USER' AND EXISTS (
+        SELECT 1 FROM admin_user_assignments assignment
+        WHERE assignment.user_id=a.target_user_id AND assignment.admin_id=? AND assignment.status='ACTIVE'))
+      ORDER BY a.created_at DESC LIMIT ?`).bind(user.id,limit).all();
     return reply({ok:true,events:rows.results||[]});
   }
   if (path === '/api/admin/koin/batches' && method === 'GET') {
