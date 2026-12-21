@@ -186,8 +186,8 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     database.prepare("UPDATE system_control SET is_paused=1,reason='Owner QA pause' WHERE singleton_id=1").run();
     const pausedPolicy=await api(env,memberA,'/api/koin/policy');
     assert.equal(pausedPolicy.status,200);assert.equal(pausedPolicy.body.paused,true);
-    const pausedRound=await api(env,memberA,'/api/koin/rounds','POST',{symbol:'XAU/USD',direction:'UP',stake:'1000',durationSeconds:15},'round-paused-by-owner-0001');
-    assert.equal(pausedRound.status,503);assert.equal(pausedRound.body.error.code,'KOIN_POLICY_PAUSED');
+    const ownerPausedRound=await api(env,memberA,'/api/koin/rounds','POST',{symbol:'XAU/USD',direction:'UP',stake:'1000',durationSeconds:15},'round-paused-by-owner-0001');
+    assert.equal(ownerPausedRound.status,503);assert.equal(ownerPausedRound.body.error.code,'KOIN_POLICY_PAUSED');
     database.prepare("UPDATE system_control SET is_paused=0,reason='' WHERE singleton_id=1").run();
 
     const provisionPath='/api/admin/koin/accounts/'+memberAId+'/provision';
