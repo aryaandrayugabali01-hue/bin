@@ -127,6 +127,33 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     }
     assert.equal(usersInserted,true);
 
+    const symbolCatalog=await api(env,memberA,'/api/koin/symbols');
+    assert.equal(symbolCatalog.status,200);
+    assert.deepEqual(symbolCatalog.body.symbols.map(item=>item.symbol),[
+      'XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD',
+      'BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'
+    ]);
+    assert.ok(symbolCatalog.body.symbols.every(item=>item.availability==='UNAVAILABLE'&&item.freshnessStatus==='UNAVAILABLE'));
+    assert.ok(symbolCatalog.body.symbols.every(item=>item.statusReason==='FEED_RUNTIME_NOT_VERIFIED'));
+
+    const favoritesInitialA=await api(env,memberA,'/api/koin/favorites');
+    const favoritesInitialB=await api(env,memberB,'/api/koin/favorites');
+    assert.deepEqual(favoritesInitialA.body.favorites,[]);
+    assert.deepEqual(favoritesInitialB.body.favorites,[]);
+    const favoriteAddA=await api(env,memberA,'/api/koin/favorites','POST',{symbol:'XAUUSD',favorite:true});
+    assert.equal(favoriteAddA.status,200);
+    assert.deepEqual(favoriteAddA.body.favorites,['XAUUSD']);
+    const favoriteReplayA=await api(env,memberA,'/api/koin/favorites','POST',{symbol:'XAUUSD',favorite:true});
+    assert.equal(favoriteReplayA.status,200);
+    assert.deepEqual(favoriteReplayA.body.favorites,['XAUUSD']);
+    const favoriteIsolationB=await api(env,memberB,'/api/koin/favorites');
+    assert.deepEqual(favoriteIsolationB.body.favorites,[]);
+    const favoriteInvalid=await api(env,memberA,'/api/koin/favorites','POST',{symbol:'XAU/USD',favorite:true});
+    assert.equal(favoriteInvalid.status,400);
+    assert.equal(favoriteInvalid.body.error.code,'INVALID_SYMBOL');
+    const favoriteRemoveA=await api(env,memberA,'/api/koin/favorites','POST',{symbol:'XAUUSD',favorite:false});
+    assert.deepEqual(favoriteRemoveA.body.favorites,[]);
+
     const preservedLegacyRound=database.prepare('SELECT id,symbol,status,stake_cents FROM koin_rounds WHERE id=?').get(
       database.prepare("SELECT id FROM koin_rounds WHERE symbol='XAUUSD.vxc' ORDER BY created_at DESC LIMIT 1").get()?.id || ''
     );
@@ -181,20 +208,39 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     assert.equal(Number(accountA.reserved_cents),0);
     assert.equal(Number(database.prepare("SELECT COUNT(*) AS count FROM koin_ledger WHERE user_id=? AND event_type='PROVISION'").get(memberAId).count),1);
 
+
+    const beforeHybridAccount=database.prepare('SELECT available_cents,reserved_cents FROM koin_accounts WHERE user_id=?').get(memberAId);
+    const beforeHybridRounds=Number(database.prepare('SELECT COUNT(*) AS count FROM koin_rounds WHERE user_id=?').get(memberAId).count);
+    const beforeHybridLedger=Number(database.prepare('SELECT COUNT(*) AS count FROM koin_ledger WHERE user_id=?').get(memberAId).count);
+    const hybridRound=await api(env,memberA,'/api/koin/rounds','POST',{
+      symbol:'XAUUSD',direction:'UP',stake:'1000',durationSeconds:300
+    },'round-hybrid-gated-member-a-0001');
+    assert.equal(hybridRound.status,503);
+    assert.equal(hybridRound.body.error.code,'KOIN_HYBRID_5M_NOT_READY');
+    assert.deepEqual(database.prepare('SELECT available_cents,reserved_cents FROM koin_accounts WHERE user_id=?').get(memberAId),beforeHybridAccount);
+    assert.equal(Number(database.prepare('SELECT COUNT(*) AS count FROM koin_rounds WHERE user_id=?').get(memberAId).count),beforeHybridRounds);
+    assert.equal(Number(database.prepare('SELECT COUNT(*) AS count FROM koin_ledger WHERE user_id=?').get(memberAId).count),beforeHybridLedger);
+
+    const invalidLegacyRound=await api(env,memberA,'/api/koin/rounds','POST',{
+      symbol:'XAU/USD',direction:'UP',stake:'100',durationSeconds:15
+    },'round-legacy-symbol-rejected-0001');
+    assert.equal(invalidLegacyRound.status,400);
+    assert.equal(invalidLegacyRound.body.error.code,'INVALID_SYMBOL');
+
     const roundA=await api(env,memberA,'/api/koin/rounds','POST',{
-      symbol:'XAU/USD',direction:'UP',stake:'1000',durationSeconds:15
+      symbol:'XAUUSD',direction:'UP',stake:'1000',durationSeconds:15
     },'round-member-a-idempotency-0001');
     assert.equal(roundA.status,201);
     const roundId=roundA.body.round.id;
     assert.equal(roundA.body.round.policy.distributionMode,'PROBABILITY');
 
     const replayRoundA=await api(env,memberA,'/api/koin/rounds','POST',{
-      symbol:'XAU/USD',direction:'UP',stake:'1000',durationSeconds:15
+      symbol:'XAUUSD',direction:'UP',stake:'1000',durationSeconds:15
     },'round-member-a-idempotency-0001');
     assert.equal(replayRoundA.status,200);
     assert.equal(replayRoundA.body.replayed,true);
     const changedPayload=await api(env,memberA,'/api/koin/rounds','POST',{
-      symbol:'XAU/USD',direction:'DOWN',stake:'1000',durationSeconds:15
+      symbol:'XAUUSD',direction:'DOWN',stake:'1000',durationSeconds:15
     },'round-member-a-idempotency-0001');
     assert.equal(changedPayload.status,409);
     assert.equal(changedPayload.body.error.code,'IDEMPOTENCY_KEY_REUSED');
@@ -255,7 +301,7 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     },'provision-member-b-000001');
     assert.equal(provisionB.status,201);
     const roundB=await api(env,memberB,'/api/koin/rounds','POST',{
-      symbol:'XAU/USD',direction:'DOWN',stake:'1000',durationSeconds:15
+      symbol:'XAUUSD',direction:'DOWN',stake:'1000',durationSeconds:15
     },'round-member-b-idempotency-0001');
     assert.equal(roundB.status,201);
     fakeNow+=20000;
@@ -287,6 +333,16 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     assert.equal(accountReadB.body.rounds.losses,1);
     assert.ok(Number(accountReadA.body.account.available)>=5850 && Number(accountReadA.body.account.available)<=5950);
     assert.equal(accountReadB.body.account.available,'1000.00');
+    assert.equal(accountReadA.body.today.finished,1);
+    assert.equal(accountReadA.body.today.wins,1);
+    assert.equal(accountReadA.body.today.losses,0);
+    assert.ok(Number(accountReadA.body.today.net)>=850 && Number(accountReadA.body.today.net)<=950);
+    assert.equal(accountReadA.body.today.winrate,100);
+    assert.equal(accountReadB.body.today.finished,1);
+    assert.equal(accountReadB.body.today.wins,0);
+    assert.equal(accountReadB.body.today.losses,1);
+    assert.equal(accountReadB.body.today.net,'-1000.00');
+    assert.equal(accountReadB.body.today.winrate,0);
 
     const roundListA=await api(env,memberA,'/api/koin/rounds?user_id='+memberBId);
     const roundListB=await api(env,memberB,'/api/koin/rounds?user_id='+memberAId);
@@ -307,7 +363,7 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     },'policy-global-pause-0001');
     assert.equal(pause.status,200);
     const pausedRound=await api(env,memberA,'/api/koin/rounds','POST',{
-      symbol:'XAU/USD',direction:'UP',stake:'100',durationSeconds:15
+      symbol:'XAUUSD',direction:'UP',stake:'100',durationSeconds:15
     },'round-paused-global-block-0001');
     assert.equal(pausedRound.status,503);
     assert.equal(pausedRound.body.error.code,'KOIN_POLICY_PAUSED');
@@ -332,7 +388,7 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
       }
     };
     const pauseRace=await api(env,memberA,'/api/koin/rounds','POST',{
-      symbol:'XAU/USD',direction:'UP',stake:'100',durationSeconds:15
+      symbol:'XAUUSD',direction:'UP',stake:'100',durationSeconds:15
     },'round-pause-race-member-a-0001');
     env.DB.beforeRun=null;
     assert.equal(pauseInjected,true,'the test must pause after policy resolution and immediately before INSERT');
