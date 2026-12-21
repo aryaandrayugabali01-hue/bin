@@ -503,3 +503,26 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - After release, existing Members stay UNASSIGNED; assignment is explicitly performed by Admin. Member initial Koin remains zero; manual provisioning is Admin-only for assigned Members.
 
 **Decision:** Gate 0 remains **NO-GO** until exact-head CI, independent security review, trusted snapshot restore/undo, Worker rollback and production acceptance are all recorded. Production D1 and Worker remain unchanged.
+
+
+## 20. Admin / Owner / Assignment / Koin / Privacy audit checkpoint — 2026-12-21
+
+**Candidate:** PR [#143](https://github.com/aryaandrayugabali01-hue/bin/pull/143), branch `feature/admin-assignment-owner-koin-gate0-20261221`. Code SHA validated: `1ffbf19a7514ee034a21b7dc9b175c7b7b72d8a5`. PR remains open and draft; no merge or production deployment.
+
+**Reference integrity:** `BINER_Member_v1.1_ACUAN_FINAL_REVISI_6_2026-12-20.zip` SHA-256 `123e345331f9036aac7d33f11abc0925cc2bf99008f61abb936264b99dac5533`; 81/81 manifest files matched size and SHA-256.
+
+**Implementation audited and tested:**
+- Admin Koin overview now scopes account balances, rounds and Per User policy audit counts to Member rows actively assigned to that Admin. Shared Global policy remains global.
+- Admin Member rows provide assignment-scoped Koin account detail: total, available, in-round balance and up to 50 ledger entries. An unprovisioned Member displays 0.00 Koin. Provisioning remains explicit and Admin-only for an actively assigned Member.
+- Owner is denied before storage access for Admin Koin routes. Owner can read aggregate reconciliation only; no per-Member wallet detail, assignment control or provisioning endpoint is exposed.
+- Successful Koin provisioning and Global/Per User Winrate changes create shared Owner activity events in the same D1 batch as their authoritative Koin audit/operation write. Idempotent provisioning replay does not duplicate the activity event.
+- Owner audit feed exposes safe operational metadata (action, actor, target, amount, reason, scope, status and time) while stripping request context, IP, User-Agent, credentials, Winrate values and before/after policy snapshots.
+- Owner transaction monitor returns pending and approved deposits/withdrawals with the Member and reviewer location evidence available in audit history. Viewing the monitor is itself audited.
+- Migration `0037_audit_ip_retention_90_days.sql` adds a daily 00:00 UTC retention task. After 90 days, only raw `request.ip` and `request.userAgent` fields are redacted, including User-Agent-only records. Other audit identity, action, entity, timestamp, reason and coarse location fields remain immutable. Retention execution counts are stored in a separate append-only table.
+- Existing assignment constraints remain: one active Admin per Member, atomic claim, immutable assignment history, and provisioning trigger rejects a Member outside the actor Admin's active assignment. New-round stake remains bounded at 100–50,000 Koin; legacy batch writes remain retired.
+
+**Exact-head validation:** GitHub Actions run [#2270](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/50765709249), commit `1ffbf19a7514ee034a21b7dc9b175c7b7b72d8a5`: full migration history applied successfully to isolated local D1; source and regression validation passed; `457` tests passed, `0` failed, `0` skipped. Tests include assignment-scoped Admin overview and ledger, Owner Koin denial, Owner audit privacy and activity, pending transaction locations, and 90-day IP/User-Agent redaction.
+
+**Production boundary:** No Worker deployment, production D1 migration, Owner bootstrap, Admin assignment, Koin provisioning, policy seed, balance change or settlement was performed by this checkpoint. The last read-only production evidence recorded in Section 19 remains the baseline (D1 through migration 0028; Owner bootstrap, assignment and Koin production foundations still pending). It has not been changed by this PR.
+
+**Gate:** Code tests pass on the recorded code SHA. Gate 0 remains **NO-GO** for production until independent Owner/RBAC security review, trusted production snapshot restore/undo rehearsal, Worker rollback proof, Owner secrets/bootstrap, branch-protection evidence and public/auth browser acceptance are recorded. Keep PR #143 draft until those release criteria are met.
