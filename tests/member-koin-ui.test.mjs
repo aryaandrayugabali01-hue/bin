@@ -289,7 +289,8 @@ test('Arena and dedicated Market Watch expose final symbols and honest feed stat
 test('Selecting an All Symbols row returns to Arena with the selected asset only', () => {
   assert.ok(ui.includes("if(b.dataset.koinAllSymbolSelect){state.koinSelectedAsset=b.dataset.koinAllSymbolSelect;state.koinArenaMode='trading';memberNavigate('arena');render();return}"));
   assert.match(ui,/data-koin-all-symbol-search/);
-  assert.ok(ui.includes("document.querySelectorAll('[data-koin-all-symbol-select]')"));
+  assert.match(ui,/memberKoinMarketRowsHtml\('all'\)/);
+  assert.match(ui,/data-market-symbol-row/);
 });
 
 test('Win and Loss result overlays are rendered only for a matching authoritative result state', () => {
@@ -379,7 +380,7 @@ test('Member initial balance is shown as 0.00 only after backend account data lo
 });
 
 test('Member market filters are reapplied after route renders so category and search state stay in sync',()=>{
- assert.match(ui,/app.innerHTML=(views[state.page]||homeView)();if(userArea&&(state.page==='arena'||state.page==='all-symbols'))memberKoinApplyMarketFilters(app)/);
+ assert.ok(ui.includes("app.innerHTML=(views[state.page]||homeView)();if(userArea&&(state.page==='arena'||state.page==='all-symbols'))memberKoinApplyMarketFilters(app)"));
  assert.match(ui,/row.hidden=!(categoryMatch&&searchMatch)/);
  assert.match(ui,/data-market-symbol-row/);
 });
@@ -387,6 +388,6 @@ test('Member market filters are reapplied after route renders so category and se
 test('Member Home calculates daily P/L using the Asia/Jakarta date, not the UTC date prefix',()=>{
  const home=blockBetween(ui,'function memberKoinHomeView(){','function memberKoinArenaView(){');
  assert.match(home,/const jakartaDate=value=>/);
- assert.match(home,/jakartaDate(round.createdAt)===today/);
+ assert.ok(home.includes('jakartaDate(round.createdAt)===today'));
  assert.doesNotMatch(home,/String(round.createdAt||'').slice(0,10)/);
 });
