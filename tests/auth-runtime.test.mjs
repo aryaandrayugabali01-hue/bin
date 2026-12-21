@@ -241,7 +241,7 @@ class FakeD1 {
 function request(path, body, headers = {}) {
   return new Request('https://biner.web.id' + path, {
     method: body === undefined ? 'GET' : 'POST',
-    headers: { 'Content-Type':'application/json', 'CF-Connecting-IP':'203.0.113.10', Origin:'https://biner.web.id', ...headers },
+    headers: { 'Content-Type':'application/json', 'CF-Connecting-IP':'203.0.113.10', Origin:'https://biner.web.id', 'Sec-Fetch-Site':'same-origin', ...headers },
     body: body === undefined ? undefined : JSON.stringify(body)
   });
 }
@@ -357,8 +357,10 @@ test('Admin invitation API is locked to the two-code whitelist and cannot issue 
   const adminCookie = login.headers.get('Set-Cookie').split(';')[0];
 
   const created = await app.fetch(request('/api/admin/invites', {}, { Cookie:adminCookie }), env, {});
-  assert.equal(created.status, 403);
-  assert.equal((await created.json()).error.code, 'INVITATION_WHITELIST_LOCKED');
+  const createdBody = await created.clone().json().catch(() => ({}));
+  const authState = {users:DB.users.map(row=>({role:row.role,status:row.status,auth_epoch:row.auth_epoch})),sessions:DB.sessions.map(row=>({userExists:DB.users.some(user=>user.id===row.user_id),epochMatches:DB.users.some(user=>user.id===row.user_id&&Number(user.auth_epoch||0)===Number(row.auth_epoch||0)),expiresAtFuture:row.expires_at>new Date().toISOString()}))};
+  assert.equal(created.status, 403, JSON.stringify({body:createdBody,authState}));
+  assert.equal(createdBody.error?.code, 'INVITATION_WHITELIST_LOCKED');
   assert.equal(DB.invites.length, 0);
 
   const listed = await app.fetch(request('/api/admin/invites', undefined, { Cookie:adminCookie }), env, {});
