@@ -186,9 +186,11 @@ test('Owner transaction monitor includes pending records, historical Member/Admi
   addUser(database,adminId,'admin','admin-tx@biner.test');
   addUser(database,memberId,'user','member-tx@biner.test');
   database.prepare('INSERT INTO owner_guard(singleton_id,owner_user_id) VALUES(1,?)').run(ownerId);
-  const now=new Date().toISOString(),depositId=randomUUID(),withdrawalId=randomUUID();
+  const now=new Date().toISOString(),depositId=randomUUID(),pendingDepositId=randomUUID(),withdrawalId=randomUUID();
   database.prepare(`INSERT INTO deposit_requests(id,user_id,asset,amount_units,status,created_at)
-    VALUES(?,?,'IDR',250000,'PENDING',?)`).run(depositId,memberId,now);
+    VALUES(?,?,'IDR',250000,'APPROVED',?)`).run(depositId,memberId,now);
+  database.prepare(`INSERT INTO deposit_requests(id,user_id,asset,amount_units,status,created_at)
+    VALUES(?,?,'IDR',100000,'PENDING',?)`).run(pendingDepositId,memberId,now);
   database.prepare(`INSERT INTO withdrawal_requests(id,user_id,asset,amount_units,destination,status,reviewed_by,reviewed_at,created_at)
     VALUES(?,?,'IDR',100000,'QA BANK','APPROVED',?,?,?)`).run(withdrawalId,memberId,adminId,now,now);
   const audit=database.prepare(`INSERT INTO audit_logs
@@ -208,8 +210,10 @@ test('Owner transaction monitor includes pending records, historical Member/Admi
   }),{DB:new SqliteD1(database)},{waitUntil(){}});
   assert.equal(response.status,200);
   const body=await response.json();
-  assert.deepEqual(body.deposits.map(row=>row.status),['PENDING']);
+  assert.deepEqual(body.deposits.map(row=>row.id),[depositId]);
+  assert.deepEqual(body.deposits.map(row=>row.status),['APPROVED']);
   assert.deepEqual(body.withdrawals.map(row=>row.status),['APPROVED']);
+  assert.equal(body.deposits.some(row=>row.id===pendingDepositId),false);
   assert.equal(body.deposits[0].member_city,'Majalaya');
   assert.equal(body.withdrawals[0].member_city,'Majalaya');
   assert.equal(body.withdrawals[0].admin_city,'Bandung');
