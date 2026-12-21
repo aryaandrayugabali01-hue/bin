@@ -7,7 +7,7 @@ BINER is a mobile-first Koin game platform built on the existing Cloudflare Work
 **Product target:** BINER Member v1.1  
 **Execution status:** Gate 0 is NOT GO until the Koin ledger, reservation/recovery, round outcome engine, and Admin Winrate persistence pass their invariants and regression tests.
 
-The legacy wallet, manual deposit/withdrawal, exchange, Long/Short trading, Admin settlement, and MOU features have been retired. A dedicated Member Koin Top Up flow now uses Dipayuk.com QRIS; it does not reactivate the legacy IDR wallet or deposit routes. Release evidence, route coverage, preserved data, and remaining physical-cleanup limits are recorded in [Legacy Feature Retirement](docs/LEGACY_FEATURE_RETIREMENT.md).
+The legacy wallet, manual deposit/withdrawal, exchange, Long/Short trading, Admin settlement, and MOU features have been retired. A dedicated Member Koin Top Up flow now uses Dipayuk.com QRIS at **1 Koin = Rp100**; it does not reactivate the legacy IDR wallet or deposit routes. Callback URL: `https://biner.my.id/api/dipay/callback`. Release evidence, route coverage, preserved data, and remaining physical-cleanup limits are recorded in [Legacy Feature Retirement](docs/LEGACY_FEATURE_RETIREMENT.md).
 
 ## Active product rules
 
