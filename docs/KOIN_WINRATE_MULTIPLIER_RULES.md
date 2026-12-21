@@ -3,7 +3,7 @@
 ## Batas konfigurasi Admin
 Admin hanya dapat membuat policy persentase Winrate:
 - `GLOBAL`: nilai awal **50.00%**, menjadi nilai dasar untuk semua anggota.
-- `PER_USER`: override untuk satu anggota aktif dan terverifikasi; jika aktif dan efektif, mengalahkan Global.
+- `PER_USER`: override untuk satu anggota aktif dan terverifikasi yang ditugaskan eksklusif kepada Admin yang melakukan perubahan; jika aktif dan efektif, mengalahkan Global.
 - Panel Admin mengatur kedua persentase melalui slider 0.00%–100.00%, langkah 0.01%; perubahan disimpan otomatis saat slider dilepas.
 - Untuk durasi 15s/30s/45s/60s, outcome menggunakan `PROBABILITY`. Tepat 5m mengikuti Hybrid 2.00 pip sesuai Market Symbol Master Revisi 6. `BATCH_QUOTA` tetap resmi dihapus untuk semua durasi. Tidak ada allocator batch aktif.
 - Tidak ada field konfigurasi payout, multiplier, distribusi hasil, atau ukuran batch pada API policy Admin.
