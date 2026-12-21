@@ -288,6 +288,7 @@ async function refreshTopupStatus(env, row) {
 export async function handleKoinTopupRequest(request, env, user) {
   const path = new URL(request.url).pathname;
   const method = request.method.toUpperCase();
+  if (!path.startsWith('/api/koin/topups')) return null;
   try {
     if (user.role !== 'user') return fail('Top Up Koin hanya tersedia untuk akun Member.',403,'FORBIDDEN');
     if (path === '/api/koin/topups' && method === 'POST') return await createTopup(env,request,user,await request.json());
