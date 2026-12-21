@@ -5327,8 +5327,14 @@ function memberKoinRoundDetailView(){
 
 function memberKoinStatsView(){
  const active=String(state.koinStatsPeriod||'7d'),periods=[['today','Hari Ini'],['7d','7 Hari'],['30d','30 Hari']];
- const windowMs=active==='today'?86400000:active==='7d'?604800000:2592000000,since=Date.now()-windowMs;
- const rounds=(state.koinRounds||[]).filter(round=>round.status==='SETTLED'&&new Date(round.settledAt||round.createdAt||0).getTime()>=since);
+ const now=Date.now(),windowMs=active==='7d'?604800000:2592000000;
+ const jakartaToday=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(new Date(now));
+ const todayStart=new Date(jakartaToday+'T00:00:00+07:00').getTime(),todayEnd=todayStart+86400000;
+ const rounds=(state.koinRounds||[]).filter(round=>{
+  if(round.status!=='SETTLED')return false;
+  const settledAt=new Date(round.settledAt||round.createdAt||0).getTime();
+  return active==='today'?settledAt>=todayStart&&settledAt<todayEnd:settledAt>=now-windowMs;
+ });
  const wins=rounds.filter(round=>round.outcome==='MENANG'),losses=rounds.filter(round=>round.outcome==='KALAH'),net=memberKoinNet(rounds);
  const accuracy=rounds.length?memberKoinFormat(wins.length/rounds.length*100)+'%':'—',avg=rounds.length?memberKoinFormat(net/rounds.length)+' Koin':'—';
  return '<div class="biner-koin-page">'+memberKoinHeader('GAME AREA / STATISTIK','Statistik &amp; Performa','Ringkasan hasil ronde pada periode terpilih.')+memberKoinNotice()+'<section class="biner-koin-section"><div class="biner-koin-section-head"><div><small>RINGKASAN PERFORMA</small><h2>Statistik Ronde</h2></div><span>DATA AKUN</span></div><div class="biner-koin-filter-row" role="group" aria-label="Periode statistik">'+periods.map(item=>'<button type="button" data-koin-stats-period="'+item[0]+'" class="'+(active===item[0]?'is-active':'')+'">'+item[1]+'</button>').join('')+'</div><div class="biner-koin-metrics">'+
