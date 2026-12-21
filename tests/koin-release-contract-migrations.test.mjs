@@ -180,8 +180,8 @@ test('Member Arena, browser readiness and server validation all use the 50,000 K
 });
 
 
-test('Migration 0034 upgrades the round constraint to the final twelve-symbol Market Master without dropping historical rows', async()=>{
- const migration=await readFile(new URL('../migrations/0034_koin_market_master_v3_symbols.sql',import.meta.url),'utf8');
+test('Migration 0038 upgrades the round constraint to the final twelve-symbol Market Master without dropping historical rows', async()=>{
+ const migration=await readFile(new URL('../migrations/0038_koin_market_master_v3_symbols.sql',import.meta.url),'utf8');
  const expected=['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'];
  for(const symbol of expected)assert.ok(migration.includes("'"+symbol+"'"));
  assert.match(migration,/INSERT INTO koin_rounds_replacement/);
