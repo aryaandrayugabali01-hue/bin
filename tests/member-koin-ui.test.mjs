@@ -43,8 +43,8 @@ test('Koin Member screens do not render legacy IDR, trading or sample-balance co
     assert.doesNotMatch(page,/\bapi\s*\(/,name+' must not call production APIs');
   }
   const screens=blockBetween(ui,'function memberKoinHeader(','function render(){');
-  assert.match(screens,/KOIN INTERNAL · CLOSED-LOOP NON-TUNAI/);
-  assert.match(screens,/Koin tidak dapat dibeli dengan uang, dijual, ditarik, ditransfer, diperjualbelikan, atau ditukar menjadi uang maupun manfaat bernilai ekonomi/);
+  assert.match(screens,/KOIN GAME · TOP UP QRIS/);
+  assert.match(screens,/1 Koin bernilai Rp100/);
   assert.match(screens,/Akun Koin belum menerima alokasi Admin/);
 });
 
@@ -160,8 +160,8 @@ test('Member Log mirrors v1.1 Games and Top Up tabs with a shared date filter', 
   assert.match(log,/data-koin-log-tab="games"/);
   assert.ok(log.includes("[['all','Semua'],['profit','MENANG'],['loss','KALAH']]"));
   assert.match(log,/Belum ada riwayat permainan/);
-  assert.match(log,/Top Up Segera Hadir/);
-  assert.match(log,/disabled aria-disabled="true"/);
+  assert.match(log,/memberKoinTopupView\(\)/);
+  assert.match(log,/data-koin-log-tab="topup"/);
   assert.ok(ui.includes('state.koinLogFrom=field.value'));
   assert.ok(ui.includes('state.koinLogTo=field.value'));
 });
@@ -176,7 +176,7 @@ test('Member round detail remains available while Top Up is only an inert disabl
   assert.match(log,/disabled aria-disabled="true"/);
   assert.doesNotMatch(ui,/koin-topup-detail|memberKoinTopUpDetailView|data-koin-log-detail/);
   assert.match(ui,/data-koin-round-open=/);
-  assert.match(ui,/Top Up belum aktif/);
+  assert.match(ui,/id="koin-topup-form"/);
   assert.ok(ui.includes("memberNavigate('koin-round-detail')"));
 });
 
@@ -206,7 +206,7 @@ test('Member notifications reuse the authenticated inbox and Help explains the n
   assert.match(inbox,/data-koin-notification-filter="all"/);
   assert.match(inbox,/data-koin-notification-filter="round"/);
   assert.match(inbox,/data-koin-notification-filter="system"/);
-  assert.match(help,/Koin adalah poin permainan internal dan bersifat non-tunai/);
+  assert.match(help,/1 Koin = Rp100/);
   assert.match(help,/Saldo, ronde, hasil, dan riwayat diambil dari backend/);
   assert.match(help,/data-koin-help-search/);
 });
