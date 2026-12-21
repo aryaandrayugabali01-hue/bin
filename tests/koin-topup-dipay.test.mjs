@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import app from '../src/index.js';
-import { convertIdrToKoinCents, verifyDipaySignature } from '../src/koin-topup.js';
+import { convertIdrToKoinCents, verifyDipaySignature, handleDipayCallback } from '../src/koin-topup.js';
 
 const migration = await readFile(new URL('../migrations/0034_koin_topup_dipayuk.sql', import.meta.url), 'utf8');
 const moduleSource = await readFile(new URL('../src/koin-topup.js', import.meta.url), 'utf8');
@@ -147,7 +147,7 @@ test('Top Up invoice identity and Koin ledger remain immutable', () => {
   }
 });
 
-test('Worker routes Koin Top Up through the dedicated Dipayuk handler and does not expose API keys in URLs', () => {
+test('Worker routes Koin Top Up through the dedicated Dipayuk handler and sends both documented apikey forms', () => {
   assert.match(workerSource,/handleKoinTopupRequest\(request, env, user\)/);
   assert.match(workerSource,/handleDipayCallback\(request, env\)/);
   assert.match(moduleSource,/headers: \{ Accept: 'application\/json', apikey: key \}/);
@@ -173,4 +173,33 @@ test('Public config keeps the legacy wallet retired and advertises Koin Top Up c
   assert.equal(body.koin.rupiahPerKoin,100);
   assert.equal(body.koin.topUpMigration,'READY');
   assert.equal(body.koin.topUpCredentials,'MISSING');
+});
+
+
+test('Paid webhook rejects invalid HMAC before touching D1', async () => {
+  let databaseTouched = false;
+  const response = await handleDipayCallback(new Request('https://biner.my.id/api/dipay/callback', {
+    method:'POST',
+    headers:{'Content-Type':'application/json','X-Dipay-Signature':'0'.repeat(64)},
+    body:JSON.stringify({event:'invoice.paid',id:'INV-LIVE-1',ref:'BNR-LIVE-1',amount:15000,total:15123,status:'paid',sandbox:false})
+  }), {
+    DIPAY_API_KEY:'dpLiveTest123',
+    DB:{prepare(){databaseTouched=true;throw new Error('D1 must not be read before signature verification.');}}
+  });
+  assert.equal(response.status,401);
+  assert.equal((await response.json()).error.code,'DIPAY_SIGNATURE_INVALID');
+  assert.equal(databaseTouched,false);
+});
+
+test('Dipay dashboard test webhook without sandbox flag is acknowledged only with a valid sandbox HMAC', async () => {
+  const raw='{"event":"test"}';
+  const key='dpsSandboxTest123';
+  const signature=createHmac('sha256',key).update(raw).digest('hex');
+  const response=await handleDipayCallback(new Request('https://biner.my.id/api/dipay/callback',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','X-Dipay-Signature':signature},
+    body:raw
+  }),{DIPAY_SANDBOX_API_KEY:key,DB:{prepare(){throw new Error('Dashboard test event must not query D1.');}}});
+  assert.equal(response.status,200);
+  assert.deepEqual(await response.json(),{ok:true,received:true,event:'test'});
 });
