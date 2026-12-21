@@ -383,3 +383,10 @@ test('Member market filters are reapplied after route renders so category and se
  assert.match(ui,/row.hidden=!(categoryMatch&&searchMatch)/);
  assert.match(ui,/data-market-symbol-row/);
 });
+
+test('Member Home calculates daily P/L using the Asia/Jakarta date, not the UTC date prefix',()=>{
+ const home=blockBetween(ui,'function memberKoinHomeView(){','function memberKoinArenaView(){');
+ assert.match(home,/const jakartaDate=value=>/);
+ assert.match(home,/jakartaDate(round.createdAt)===today/);
+ assert.doesNotMatch(home,/String(round.createdAt||'').slice(0,10)/);
+});
