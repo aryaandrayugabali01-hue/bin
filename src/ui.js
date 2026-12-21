@@ -5410,7 +5410,7 @@ function memberKoinBagView(){
 
 function memberKoinLedgerDetailView(){
  const item=state.koinSelectedLedgerItem;
- const labels={PROVISION:'Alokasi Koin',ROUND_RESERVED:'Koin Dicadangkan',ROUND_SETTLED_WIN:'Hasil MENANG',ROUND_SETTLED_LOSS:'Hasil KALAH'};
+ const labels={PROVISION:'Alokasi Koin',TOPUP_CREDIT:'Top Up QRIS',ROUND_RESERVED:'Koin Dicadangkan',ROUND_SETTLED_WIN:'Hasil MENANG',ROUND_SETTLED_LOSS:'Hasil KALAH'};
  const date=item&&item.created_at?new Date(item.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'long',timeStyle:'medium'}):'—';
  const fields=item?[
   ['ID Mutasi',item.id],
