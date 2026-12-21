@@ -124,6 +124,9 @@ async function resolvePolicy(env,userId,now=isoNow()){
   if (!global || Number(global.is_enabled) !== 1 || (global.expires_at && global.expires_at <= now)) {
     return { configured: false, paused: false, reason: 'GLOBAL_POLICY_NOT_ACTIVE', policy: null };
   }
+  if (global.distribution_mode !== 'PROBABILITY' || global.batch_size != null) {
+    return { configured: false, paused: false, reason: 'GLOBAL_POLICY_MODE_RETIRED', policy: null };
+  }
   const userPolicy = await currentPolicyRow(env, 'PER_USER', userId, now);
   const useUser = Boolean(userPolicy && Number(userPolicy.is_enabled) === 1 && (!userPolicy.expires_at || userPolicy.expires_at > now));
   const selected = useUser ? userPolicy : global;
@@ -425,7 +428,6 @@ async function insertPolicy(env, user, request, body, scope) {
 }
 async function adminHandler(request, env, user, path, method, url) {
   if(path==='/api/admin/koin/overview'&&method==='GET'){
-    await settleDueRounds(env);
     const [control,global,accounts,rounds,audit]=await Promise.all([
       env.DB.prepare('SELECT is_paused,reason,updated_by,updated_at FROM koin_policy_control WHERE singleton_id=1').first(),
       currentPolicyRow(env,'GLOBAL',null,isoNow()),
