@@ -2,50 +2,51 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
+const ui=await readFile(new URL('../src/ui.js',import.meta.url),'utf8');
+const worker=await readFile(new URL('../src/index.js',import.meta.url),'utf8');
 
-test('Member Home prioritizes the isolated virtual IDR simulator dashboard', () => {
-  const home = ui.slice(ui.indexOf('function homeView()'), ui.indexOf('function transactionsView()'));
-  assert.match(home, /biner-sim-home-balance/);
-  assert.match(home, /Saldo Simulasi Virtual/);
-  assert.match(home, /Ringkasan Simulasi/);
-  assert.doesNotMatch(home, /nx-home-balance-summary|TOTAL ESTIMASI ASET|data-page="deposit"|data-page="withdraw"|data-page="exchange"/);
-  assert.doesNotMatch(home, /<section class="nx-home-portfolio">/);
+function blockBetween(source,start,end){
+ const first=source.indexOf(start),last=source.indexOf(end,first+start.length);
+ assert.ok(first>=0&&last>first,'missing source block '+start);
+ return source.slice(first,last);
+}
+
+test('Member Home prioritizes the authenticated Koin account and live round summary',()=>{
+ const home=blockBetween(ui,'function memberKoinHomeView(){','function memberKoinArenaView(){');
+ assert.match(home,/biner-home-balance/);
+ assert.match(home,/TOTAL KOIN GAME/);
+ assert.match(home,/Ronde Aktif/);
+ assert.match(home,/Saldo dihitung dari ledger akun/);
+ assert.doesNotMatch(home,/Saldo Simulasi Virtual|Ringkasan Simulasi|Wallet IDR|data-page="deposit"|data-page="withdraw"|data-page="exchange"/);
 });
 
-test('User notification bell is in the global header and polls the notification API', () => {
-  assert.match(ui, /id="global-notification-slot"/);
-  assert.match(ui, /id="global-notifications-root"/);
-  assert.match(ui, /bellSlot\.innerHTML=userArea\?notificationBell\(\):''/);
-  assert.match(ui, /async function pollUserNotifications\(\)/);
-  assert.match(ui, /api\('\/api\/notifications'\)/);
-  assert.match(ui, /state\.notificationsUnread>previous/);
-  assert.doesNotMatch(ui.slice(ui.indexOf('function homeView()'), ui.indexOf('function transactionsView()')), /data-notifications-toggle/);
+test('Member notification bell stays in the global header and refreshes the inbox',()=>{
+ assert.match(ui,/id="global-notification-slot"/);
+ assert.match(ui,/id="global-notifications-root"/);
+ assert.match(ui,/bellSlot\.innerHTML=userArea\?notificationBell\(\):''/);
+ assert.match(ui,/if\(!userArea&&state\.user\)bellSlot\.innerHTML=globalNotificationControl\(\)/);
+ assert.match(ui,/async function pollUserNotifications\(\)/);
+ assert.match(ui,/api\('\/api\/notifications'\)/);
+ assert.match(ui,/memberKoinNotificationsView\(\)/);
+ assert.match(ui,/state\.notificationsUnread>previous/);
 });
 
-test('Exchange amount input is correctly named and the all-balance button fills the selected source asset', () => {
-  assert.match(ui, /<input id="exchange-amount" name="amount" type="number"/);
-  assert.match(ui, /data-exchange-all/);
-  assert.match(ui, /Tukar Semua Saldo/);
-  assert.match(ui, /if\(b\.hasAttribute\('data-exchange-all'\)\)/);
-  assert.match(ui, /const from=state\.exchangeFrom\|\|'IDR'/);
-  assert.match(ui, /state\.exchangeAmount=from==='IDR'\?String\(Math\.floor\(available\)\):available\.toFixed\(8\)/);
-  assert.match(ui, /step="'\+\(from==='IDR'\?'1':'any'\)\+'/);
-  assert.match(ui, /if\(e\.target\.id==='exchange-amount'\)\{state\.exchangeAmount=e\.target\.value/);
+test('Member Log and inbox use game history and notification ledger rather than legacy transaction history',()=>{
+ const log=blockBetween(ui,'function memberKoinLogView(){','function memberKoinRoundDetailView(){');
+ const inbox=blockBetween(ui,'function memberKoinNotificationsView(){','function memberKoinHelpView(){');
+ assert.match(log,/Permainan/);
+ assert.match(log,/rounds\.filter\(round=>round\.status==='SETTLED'\)/);
+ assert.match(inbox,/notificationListHtml\(true\)/);
+ assert.match(ui,/data-koin-notification-open/);
+ assert.doesNotMatch(log,/IDR|Deposit|Penarikan|Exchange|USDT/);
 });
 
-test('Exchange confirmation validates the amount and submits named form data to the exchange API', () => {
-  assert.match(ui, /if\(f\.id==='exchange-form'\)\{const amount=Number\(String\(data\.amount\|\|''\)/);
-  assert.match(ui, /Masukkan nominal penukaran yang valid/);
-  assert.match(ui, /Nominal melebihi saldo tersedia/);
-  assert.match(ui, /api\('\/api\/exchange',\{method:'POST',body:data/);
-});
-
-test('User transaction history keeps payment and settlement detail inside the accordion', () => {
-  assert.doesNotMatch(ui, /Status Trade Saya/);
-  assert.match(ui, /function transactionHistoryRows\(\)/);
-  assert.match(ui, /nx-history-accordion-body/);
-  assert.match(ui, /Catatan settlement/);
-  assert.match(ui, /Catatan Admin/);
-  assert.match(ui, /Profit \/ Loss/);
+test('Member pages do not expose legacy money movement forms or client API calls',()=>{
+ for(const form of ['id="deposit-form"','id="withdraw-form"','id="exchange-form"','id="dipay-form"'])assert.equal(ui.includes(form),false,'legacy form remains '+form);
+ for(const route of ["api('/api/deposits'","api('/api/withdrawals'","api('/api/exchange'","api('/api/dipay/invoices'"])assert.equal(ui.includes(route),false,'legacy Member request remains '+route);
+ const start=worker.indexOf('const LEGACY_DISABLED_API_ROUTES'),end=worker.indexOf('async function routeApi',start);
+ assert.ok(start>=0&&end>start);
+ const guard=worker.slice(start,end);
+ for(const route of ['POST /api/deposits','POST /api/withdrawals','POST /api/exchange','POST /api/dipay/callback','GET /api/wallet','GET /api/transactions'])assert.ok(guard.includes(route));
+ assert.match(worker,/LEGACY_FEATURE_DISABLED/);
 });
