@@ -266,13 +266,13 @@ export async function handleDipayCallback(request, env) {
   if (!rawBody || rawBody.length > 65536) return fail('Payload callback kosong atau terlalu besar.',400,'INVALID_CALLBACK');
   let payment;
   try { payment = JSON.parse(rawBody); } catch { return fail('Payload callback bukan JSON valid.',400,'INVALID_CALLBACK'); }
-  if (payment && payment.event === 'test') return response({ok:true,received:true,event:'test'});
   if (!payment || typeof payment.sandbox !== 'boolean') return fail('Field sandbox callback wajib boolean.',400,'DIPAY_SANDBOX_FLAG_MISSING');
   let key;
   try { key = providerKey(env,payment.sandbox); }
   catch (error) { return fail(error.message,503,error.code || 'DIPAY_CREDENTIALS_MISSING'); }
   const signature = request.headers.get('X-Dipay-Signature') || '';
   if (!constantTimeEqual(await signatureHex(rawBody,key),signature)) return fail('Signature callback Dipayuk.com tidak valid.',401,'DIPAY_SIGNATURE_INVALID');
+  if (payment.event === 'test') return response({ok:true,received:true,event:'test'});
   if (payment.event !== 'invoice.paid') return response({ok:true,received:true,ignored:true});
   const row = await env.DB.prepare('SELECT * FROM koin_topup_invoices WHERE provider_invoice_id=? AND provider_ref=? LIMIT 1')
     .bind(String(payment.id || ''),String(payment.ref || '')).first();
