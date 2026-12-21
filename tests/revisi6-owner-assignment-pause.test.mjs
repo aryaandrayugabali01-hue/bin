@@ -54,6 +54,15 @@ test('Admin audit is scoped to current assignments and strips private request co
   assert.ok(worker.includes("assigned.user_id=a.entity_id AND assigned.admin_id=? AND assigned.status='ACTIVE'"));
   assert.ok(worker.includes("json_remove(a.metadata_json,'$.request')"));
 });
+test('Owner approved transaction monitor supports date and keyword filters',()=>{
+  assert.match(ui,/owner-transaction-filter-form/);
+  assert.match(ui,/ownerTransactionSearch/);
+  assert.match(ui,/ownerTransactionFrom/);
+  assert.match(ui,/ownerTransactionTo/);
+  assert.match(ui,/data-owner-transaction-reset/);
+  assert.match(ui,/api\('\/api\/owner\/transactions\?limit=200'\)/);
+  assert.match(ui,/reviewed_at\|\|item\.created_at/);
+});
 test('Owner transaction monitor separates Member and Admin locations',()=>{
   for(const name of ['member_city','member_region','member_country','admin_city','admin_region','admin_country'])assert.ok(worker.includes('AS '+name));
   assert.match(ui,/Lokasi Member/);
