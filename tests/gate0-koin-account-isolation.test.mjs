@@ -88,6 +88,7 @@ function makeD1() {
           throw new Error('Unexpected Koin isolation SQL (all): ' + sql);
         },
         async first() {
+          if (sql.includes('FROM system_control')) return { is_paused: 0 };
           if (sql.includes('FROM koin_accounts WHERE user_id=?')) return accountFor(this.params[0]);
           if (sql.includes('FROM koin_rounds WHERE user_id=?')) return statsFor(this.params[0]);
           throw new Error('Unexpected Koin isolation SQL (first): ' + sql);

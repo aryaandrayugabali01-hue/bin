@@ -105,6 +105,7 @@ test('Due-round settlement persists separate profit percentage and total multipl
             return { meta: { changes: 1 } };
           }
         };
+        if (sql.includes('FROM system_control')) return { first: async () => ({ is_paused: 0 }) };
         if (sql.startsWith('SELECT id,user_id,stake_cents,planned_outcome')) return statement;
         if (sql.startsWith("UPDATE koin_rounds SET status='SETTLED'")) return statement;
         throw new Error('Unexpected settlement SQL: ' + sql);
@@ -141,6 +142,7 @@ test('Concurrent settlement calls can transition one due round only once', async
           status='SETTLED';updates++;ledgerRows++;
           return {meta:{changes:1}};
         }};
+      if(sql.includes('FROM system_control'))return {first:async()=>({is_paused:0})};
       if(sql.startsWith('SELECT id,user_id,stake_cents,planned_outcome'))return statement;
       if(sql.startsWith("UPDATE koin_rounds SET status='SETTLED'"))return statement;
       throw new Error('Unexpected SQL '+sql);
@@ -160,6 +162,7 @@ test('A failed due-round update remains eligible for cron recovery', async () =>
       const statement={values:[],bind(...values){this.values=values;return this;},
         async all(){return {results:status==='RUNNING'?[{id:'round-recovery',user_id:'member-1',stake_cents:10000,planned_outcome:'KALAH'}]:[]};},
         async run(){calls++;if(calls===1)throw new Error('temporary D1 failure');if(status!=='RUNNING')return {meta:{changes:0}};status='SETTLED';ledgerRows++;return {meta:{changes:1}};}};
+      if(sql.includes('FROM system_control'))return {first:async()=>({is_paused:0})};
       if(sql.startsWith('SELECT id,user_id,stake_cents,planned_outcome'))return statement;
       if(sql.startsWith("UPDATE koin_rounds SET status='SETTLED'"))return statement;
       throw new Error('Unexpected SQL '+sql);
@@ -178,7 +181,7 @@ test('Global Winrate is the fallback and a verified Per User policy overrides it
     distribution_mode:'BATCH_QUOTA',batch_size:500,effective_at:now};
   const user={scope:'PER_USER',is_enabled:1,expires_at:null,target_winrate_bp:7350,version:2,effective_at:now};
   const dbFor=(userPolicy)=>({prepare(sql){const statement={values:[],bind(...values){this.values=values;return this;},
-    async first(){if(sql.includes('koin_policy_control'))return {is_paused:0};
+    async first(){if(sql.includes('system_control'))return {is_paused:0};if(sql.includes('koin_policy_control'))return {is_paused:0};
       if(sql.includes("scope='GLOBAL'"))return global;
       if(sql.includes("scope='PER_USER'"))return userPolicy;
       throw new Error('Unexpected policy SQL '+sql);}};return statement;}});
