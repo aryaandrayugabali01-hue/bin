@@ -380,20 +380,16 @@ test('Retired MOU document rendering and template payload are absent from the UI
   assert.doesNotMatch(ui, /mou-template\.js/);
 });
 
-test('Dipay callback remains retired even for provider test events and every HTTP method', async () => {
-  const guardedEnv = { BINER_LEGACY_FEATURES: 'enabled', DB: { prepare() { throw new Error('Retired callback must not access D1.'); } } };
-  for (const method of ['GET','POST','PUT']) {
-    const request = new Request('https://biner.my.id/api/dipay/callback', {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: method === 'GET' ? undefined : JSON.stringify({ event: 'test' })
-    });
-    const response = await BinerWorker.fetch(request, guardedEnv, {});
-    assert.equal(response.status, 410, 'Dipay callback must stay retired for ' + method);
-    const payload = await response.json();
-    assert.equal(payload.ok, false);
-    assert.equal(payload.error.code, 'LEGACY_FEATURE_DISABLED');
-  }
+test('Dipayuk callback remains active but verifies method, sandbox credentials, and HMAC signature', async () => {
+  const guardedEnv = { BINER_LEGACY_FEATURES: 'enabled', DB: { prepare() { throw new Error('Invalid callback must fail before D1 access.'); } } };
+  const get = await BinerWorker.fetch(new Request('https://biner.my.id/api/dipay/callback'), guardedEnv, {});
+  assert.equal(get.status,405);
+  const missingKey = await BinerWorker.fetch(new Request('https://biner.my.id/api/dipay/callback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'invoice.paid',sandbox:false})}),guardedEnv,{});
+  assert.equal(missingKey.status,503);
+  assert.equal((await missingKey.json()).error.code,'DIPAY_CREDENTIALS_MISSING');
+  const badSignature = await BinerWorker.fetch(new Request('https://biner.my.id/api/dipay/callback',{method:'POST',headers:{'Content-Type':'application/json','X-Dipay-Signature':'0'.repeat(64)},body:JSON.stringify({event:'invoice.paid',sandbox:false})}),{...guardedEnv,DIPAY_API_KEY:'dp_testkey123'},{});
+  assert.equal(badSignature.status,401);
+  assert.equal((await badSignature.json()).error.code,'DIPAY_SIGNATURE_INVALID');
 });
 
 
