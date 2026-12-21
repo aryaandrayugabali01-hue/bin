@@ -258,4 +258,13 @@ test('90-day audit retention removes expired raw IP and User-Agent while preserv
   assert.throws(()=>database.prepare("UPDATE audit_logs SET action='TAMPERED' WHERE id=?").run(oldId),/audit log entries are immutable/);
   assert.throws(()=>database.prepare('DELETE FROM audit_logs WHERE id=?').run(oldId),/audit log entries are immutable/);
   assert.throws(()=>database.prepare('UPDATE audit_ip_retention_runs SET redacted_records=0').run(),/audit IP retention run records are immutable/);
+  database.prepare('UPDATE system_control SET is_paused=1 WHERE singleton_id=1').run();
+  const scheduledTasks=[];
+  const midnightUtc=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate());
+  worker.scheduled({scheduledTime:midnightUtc},{DB:new SqliteD1(database)},{waitUntil(task){scheduledTasks.push(task);}});
+  await Promise.all(scheduledTasks);
+  const reportCount=Number(database.prepare('SELECT COUNT(*) AS count FROM audit_ip_retention_runs').get().count);
+  assert.equal(reportCount,2,'the midnight UTC scheduled handler must execute the daily retention job');
+  const scheduledReport=database.prepare('SELECT redacted_records FROM audit_ip_retention_runs ORDER BY executed_at DESC LIMIT 1').get();
+  assert.equal(Number(scheduledReport.redacted_records),0,'a no-op daily retention run must still record its completion');
 });
