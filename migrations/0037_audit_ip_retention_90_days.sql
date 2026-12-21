@@ -34,7 +34,10 @@ WHEN NOT (
   AND NEW.created_at IS OLD.created_at
   AND json_valid(OLD.metadata_json)
   AND json_valid(NEW.metadata_json)
-  AND json_extract(OLD.metadata_json,'$.request.ip') IS NOT NULL
+  AND (
+    json_extract(OLD.metadata_json,'$.request.ip') IS NOT NULL
+    OR json_extract(OLD.metadata_json,'$.request.userAgent') IS NOT NULL
+  )
   AND OLD.created_at < strftime('%Y-%m-%dT%H:%M:%fZ','now','-90 days')
   AND NEW.metadata_json = json_remove(OLD.metadata_json,'$.request.ip','$.request.userAgent')
 )
