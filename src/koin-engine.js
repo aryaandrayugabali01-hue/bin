@@ -202,7 +202,7 @@ export const SUPPORTED_KOIN_SYMBOLS = Object.freeze([
   'BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'
 ]);
 
-function validateRoundInput(body) {
+export function validateRoundInput(body) {
   const symbol = String(body.symbol || '').trim();
   const suppliedDirection = String(body.direction || '').trim().toUpperCase();
   const direction = suppliedDirection === 'UP' ? 'NAIK' : suppliedDirection === 'DOWN' ? 'TURUN' : suppliedDirection;
