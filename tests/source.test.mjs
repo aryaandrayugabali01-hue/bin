@@ -225,30 +225,13 @@ test('Header uses the full Biner wordmark and a working notification bell withou
   assert.match(APP_HTML, /toast\(message\)/);
 });
 
-test('ShariaEarn Trade reference: live refresh, mobile two-panel layout and persistent position notifications', () => {
-  assert.match(APP_HTML, /nx-trade-market-grid/);
-  assert.match(APP_HTML, /nx-trade-chart-panel/);
-  assert.match(APP_HTML, /nx-trade-book-panel/);
-  assert.match(APP_HTML, /nx-trade-action-footer/);
-  assert.match(APP_HTML, /nx-trade-multipliers/);
-  assert.match(APP_HTML, /nx-trade-quantity/);
-  assert.match(APP_HTML, /tradeMarketTimer=window\.setInterval/);
-  assert.match(APP_HTML, /15000/);
-  assert.match(APP_HTML, /data-notifications-toggle/);
-  assert.match(APP_HTML, /data-notification-read/);
-  assert.match(APP_HTML, /data-notifications-read-all/);
-});
 
-test('Trade audit parity: Home asset selection, pending confirmation and 15-second market refresh', () => {
-  assert.match(APP_HTML, /BINER SIMULATOR · MEMBER AREA/);
-  assert.match(APP_HTML, /data-page="trade" data-symbol=/);
-  assert.match(APP_HTML, /Pengajuan Trade Diterima/);
-  assert.match(APP_HTML, /TRANSAKSI SEDANG DIPROSES/);
-  assert.match(APP_HTML, /tradeMarketRequestId/);
-  assert.match(APP_HTML, /15000/);
-  assert.match(marketModule, /asks: validOrderRows\(depth\.asks, 'Binance'\)/);
-  assert.match(marketModule, /asks: validOrderRows\(book\.asks, 'Kraken'\)/);
-  assert.match(APP_HTML, /function tradeOrderQtyDigits\(symbol\)/);
+test('Current Member UI uses the closed-loop Koin screens and no legacy trading bundle',()=>{
+ assert.ok(APP_HTML.includes('function memberKoinHomeView()'));
+ assert.ok(APP_HTML.includes('function memberKoinArenaView()'));
+ assert.ok(APP_HTML.includes('function memberKoinLogView()'));
+ assert.ok(APP_HTML.includes('submitMemberKoinRound'));
+ for(const stale of ['function tradeView(','function legacyTradeView(','tradeMarketTimer','nx-trade-page','data-open-trade-side','Saldo Simulasi Virtual'])assert.equal(APP_HTML.includes(stale),false,'legacy UI remains: '+stale);
 });
 
 test('Owner console exposes operational audit and access controls without finance details',()=>{
