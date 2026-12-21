@@ -450,3 +450,14 @@ test('Member Stats Hari Ini uses the Asia/Jakarta calendar day, while 7/30 days 
  assert.match(stats,/settledAt>=now-windowMs/);
  assert.ok(!stats.includes("active==='today'?86400000"));
 });
+
+
+test('Member round readiness accepts only symbols from the final Market Watch registry',()=>{
+ const ready=blockBetween(ui,'function memberKoinCanStart(checkDirection=true){','function memberKoinOutcomeRecord(round){');
+ assert.match(ready,/MEMBER_MARKET_SYMBOLS\.some/);
+ assert.doesNotMatch(ready,/Katalog 12 simbol final belum tersambung/);
+ assert.match(ready,/Ronde 5 menit belum aktif/);
+ const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
+ assert.match(arena,/15s\\/30s\\/45s\\/60s memakai Winrate PROBABILITY/);
+ assert.match(arena,/Ronde 5 menit tetap nonaktif sampai Hybrid 2 pip lulus QA/);
+});
