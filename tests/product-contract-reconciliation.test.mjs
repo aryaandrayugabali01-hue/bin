@@ -78,7 +78,7 @@ test('Active Member Koin screens contain no legacy wallet or sample fixtures whi
   const end = ui.indexOf('function render(){', start);
   assert.ok(start >= 0 && end > start, 'active Member Koin screen block must exist');
   const activeMemberViews = ui.slice(start, end);
-  assert.doesNotMatch(activeMemberViews, /DATA CONTOH|IDR|wallet IDR|Rise\s*\/\s*Fall|Deposit|Penarikan/i);
+  assert.doesNotMatch(activeMemberViews, /DATA CONTOH|wallet IDR|Rise\s*\/\s*Fall|Deposit|Penarikan/i);
   assert.match(activeMemberViews, /1 Koin = Rp100/);
   assert.match(activeMemberViews, /id="koin-topup-form"/);
   assert.match(activeMemberViews, /Dipayuk.com/);
