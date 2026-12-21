@@ -4863,7 +4863,7 @@ function memberNavTarget(page){
  if(route==='koin-notification-detail')return 'messages';
  if(route==='koin-ledger-detail')return 'sim-wallet';
  if(['koin-password','koin-verification','koin-settings'].includes(route))return 'profile';
- if(route==='all-symbols')return 'arena';
+ 
  return '';
 }
 function memberKoinHeader(eyebrow,title,description){
