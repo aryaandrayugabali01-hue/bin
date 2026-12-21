@@ -415,7 +415,7 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     });
     const provisionABody = await provisionA.clone().json().catch(() => ({}));
     const adminASessionSnapshot = queryRows(workspace,persistDir,
-      'SELECT u.role,u.status,u.auth_epoch,MAX(s.auth_epoch) AS session_auth_epoch,COUNT(s.id) AS session_count FROM users u LEFT JOIN sessions s ON s.user_id=u.id WHERE u.id=' + sqlLiteral(adminAId) + ' GROUP BY u.id'
+      'SELECT u.role,u.status,u.auth_epoch,MAX(s.auth_epoch) AS session_auth_epoch,COUNT(s.token_hash) AS session_count FROM users u LEFT JOIN sessions s ON s.user_id=u.id WHERE u.id=' + sqlLiteral(adminAId) + ' GROUP BY u.id'
     )[0] || null;
     const adminAActorPredicateCount = adminASessionSnapshot ? queryRows(workspace,persistDir,
       'SELECT COUNT(*) AS count FROM users actor WHERE actor.id=' + sqlLiteral(adminAId) + " AND actor.role='admin' AND actor.status='ACTIVE' AND actor.auth_epoch=" + Number(adminASessionSnapshot.auth_epoch)
