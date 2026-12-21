@@ -52,6 +52,24 @@ function parseEffectiveAt(value, fallback = isoNow()) {
   }
   return date.toISOString();
 }
+// Fence privileged writes against a session revoked after currentUser() resolved it.
+// The predicate is evaluated by the same SQL statement/transaction as the protected
+// write, so a successful Owner freeze cannot be followed by a stale Admin mutation.
+function currentPrivilegedActorPredicate(alias = 'actor') {
+  return `${alias}.id=? AND ${alias}.role=? AND ${alias}.status='ACTIVE'
+    AND ${alias}.auth_epoch=?
+    AND (${alias}.role<>'owner' OR (
+      EXISTS (SELECT 1 FROM owner_guard g WHERE g.singleton_id=1 AND g.owner_user_id=${alias}.id)
+      AND (SELECT COUNT(*) FROM users owner_identity WHERE owner_identity.role='owner')=1
+    ))`;
+}
+function currentPrivilegedActorBindings(user) {
+  const epoch = Number(user?.sessionAuthEpoch);
+  return [user?.id || '', user?.role || '', Number.isSafeInteger(epoch) && epoch >= 0 ? epoch : -1];
+}
+function stalePrivilegedSessionReply() {
+  return errorReply('Sesi Admin tidak lagi aktif. Silakan login kembali.', 401, 'SESSION_GENERATION_CHANGED');
+}
 function secureRandomInt(maxExclusive) {
   if (!Number.isSafeInteger(maxExclusive) || maxExclusive < 1 || maxExclusive > 0x100000000) {
     throw new RangeError('Batas bilangan acak tidak valid.');
@@ -409,21 +427,26 @@ async function insertPolicy(env, user, request, body, scope) {
     enabled:Boolean(previousEffective.is_enabled),effectiveAt:previousEffective.effective_at,expiresAt:previousEffective.expires_at
   } : null;
   const eventType = enabled ? (latest ? 'POLICY_CREATED' : 'POLICY_ENABLED') : 'POLICY_DISABLED';
-  const insert = env.DB.prepare(`INSERT INTO koin_policy_versions(
+  const actorPredicate=currentPrivilegedActorPredicate('actor');
+  const actorBindings=currentPrivilegedActorBindings(user);
+  const insert=env.DB.prepare(`INSERT INTO koin_policy_versions(
     id,scope,target_user_id,version,target_winrate_bp,distribution_mode,batch_size,is_enabled,
     effective_at,expires_at,reason,actor_user_id,actor_role,request_id,created_at
-  ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(id,scope,target,version,targetBp,mode,batchSize,enabled,
-    effectiveAt,expiresAt,reason,user.id,user.role,requestId,now);
-  const audit = env.DB.prepare(`INSERT INTO koin_policy_audit(
+  ) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?
+    WHERE EXISTS(SELECT 1 FROM users actor WHERE ${actorPredicate})`).bind(id,scope,target,version,targetBp,mode,batchSize,enabled,
+    effectiveAt,expiresAt,reason,user.id,user.role,requestId,now,...actorBindings);
+  const audit=env.DB.prepare(`INSERT INTO koin_policy_audit(
     id,event_type,actor_user_id,actor_role,scope,target_user_id,version_before,version_after,
     before_json,after_json,reason,effective_at,request_id,created_at
-  ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(uuid(),eventType,user.id,user.role,scope,target,
-    latest ? Number(latest.version) : null,version,JSON.stringify(before||{}),JSON.stringify(after),reason,effectiveAt,requestId,now);
-  try { await env.DB.batch([insert,audit]); }
-  catch (error) {
-    if (String(error).toUpperCase().includes('UNIQUE')) return errorReply('Idempotency-Key sudah pernah dipakai untuk perubahan policy.',409,'POLICY_REQUEST_REPLAY');
+  ) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE changes()=1`).bind(uuid(),eventType,user.id,user.role,scope,target,
+    latest?Number(latest.version):null,version,JSON.stringify(before||{}),JSON.stringify(after),reason,effectiveAt,requestId,now);
+  let results;
+  try{results=await env.DB.batch([insert,audit]);}
+  catch(error){
+    if(String(error).toUpperCase().includes('UNIQUE'))return errorReply('Idempotency-Key sudah pernah dipakai untuk perubahan policy.',409,'POLICY_REQUEST_REPLAY');
     throw error;
   }
+  if(Number(results?.[0]?.meta?.changes||0)!==1)return stalePrivilegedSessionReply();
   return reply({ok:true,policy:after,previous:before},201);
 }
 async function adminHandler(request, env, user, path, method, url) {
@@ -462,23 +485,29 @@ async function adminHandler(request, env, user, path, method, url) {
     if (path === '/api/admin/koin/policies/global' && method === 'POST') return insertPolicy(env,user,request,await request.json(),'GLOBAL');
   if (path === '/api/admin/koin/policies/per-user' && method === 'POST') return insertPolicy(env,user,request,await request.json(),'PER_USER');
   if (path === '/api/admin/koin/pause' && method === 'POST') {
-    const requestId = validIdempotencyKey(request);
-    const body = await request.json();
-    const paused = body.paused === true || String(body.paused).toLowerCase()==='true';
-    const reason = String(body.reason||'').trim().slice(0,1000);
-    if (reason.length < 5) return errorReply('Alasan perubahan status pause wajib minimal 5 karakter.',400,'POLICY_REASON_REQUIRED');
-    const previous = await env.DB.prepare('SELECT is_paused,reason,updated_at FROM koin_policy_control WHERE singleton_id=1').first();
-    const now = isoNow();
-    const after = {paused,reason:paused?reason:'',updatedBy:user.id,updatedAt:now};
-    const update = env.DB.prepare('UPDATE koin_policy_control SET is_paused=?,reason=?,updated_by=?,updated_at=? WHERE singleton_id=1').bind(paused?1:0,paused?reason:'',user.id,now);
-    const audit = env.DB.prepare(`INSERT INTO koin_policy_audit(
+    const requestId=validIdempotencyKey(request);
+    const body=await request.json();
+    const paused=body.paused===true||String(body.paused).toLowerCase()==='true';
+    const reason=String(body.reason||'').trim().slice(0,1000);
+    if(reason.length<5)return errorReply('Alasan perubahan status pause wajib minimal 5 karakter.',400,'POLICY_REASON_REQUIRED');
+    const previous=await env.DB.prepare('SELECT is_paused,reason,updated_at FROM koin_policy_control WHERE singleton_id=1').first();
+    const now=isoNow();
+    const after={paused,reason:paused?reason:'',updatedBy:user.id,updatedAt:now};
+    const actorPredicate=currentPrivilegedActorPredicate('actor');
+    const actorBindings=currentPrivilegedActorBindings(user);
+    const update=env.DB.prepare(`UPDATE koin_policy_control SET is_paused=?,reason=?,updated_by=?,updated_at=?
+      WHERE singleton_id=1 AND EXISTS(SELECT 1 FROM users actor WHERE ${actorPredicate})`)
+      .bind(paused?1:0,paused?reason:'',user.id,now,...actorBindings);
+    const audit=env.DB.prepare(`INSERT INTO koin_policy_audit(
       id,event_type,actor_user_id,actor_role,scope,target_user_id,version_before,version_after,
       before_json,after_json,reason,effective_at,request_id,created_at
-    ) VALUES(?,?,?,?, 'GLOBAL',NULL,NULL,NULL,?,?,?,?,?,?)`).bind(uuid(),paused?'GLOBAL_PAUSED':'GLOBAL_RESUMED',user.id,user.role,
+    ) SELECT ?,?,?,?, 'GLOBAL',NULL,NULL,NULL,?,?,?,?,?,? WHERE changes()=1`).bind(uuid(),paused?'GLOBAL_PAUSED':'GLOBAL_RESUMED',user.id,user.role,
       JSON.stringify({paused:Number(previous?.is_paused||0)===1,reason:previous?.reason||''}),JSON.stringify(after),
       reason||'Global pause control changed',now,requestId,now);
-    try { await env.DB.batch([update,audit]); }
-    catch (error) { if (String(error).toUpperCase().includes('UNIQUE')) return errorReply('Idempotency-Key sudah pernah digunakan.',409,'POLICY_REQUEST_REPLAY'); throw error; }
+    let results;
+    try{results=await env.DB.batch([update,audit]);}
+    catch(error){if(String(error).toUpperCase().includes('UNIQUE'))return errorReply('Idempotency-Key sudah pernah digunakan.',409,'POLICY_REQUEST_REPLAY');throw error;}
+    if(Number(results?.[0]?.meta?.changes||0)!==1)return stalePrivilegedSessionReply();
     return reply({ok:true,control:after});
   }
   const provision = path.match(new RegExp('^/api/admin/koin/accounts/([0-9a-f-]{36})/provision$', 'i'));
@@ -508,9 +537,13 @@ async function adminHandler(request, env, user, path, method, url) {
     if(!target)return assignedMemberNotFound();
     const opId = uuid(), now = isoNow();
     try {
-      await env.DB.prepare(`INSERT INTO koin_admin_operations(
+      const actorPredicate=currentPrivilegedActorPredicate('actor');
+      const actorBindings=currentPrivilegedActorBindings(user);
+      const inserted=await env.DB.prepare(`INSERT INTO koin_admin_operations(
         id,operation_type,target_user_id,amount_cents,reason,actor_user_id,actor_role,idempotency_key,created_at
-      ) VALUES(?,'PROVISION',?,?,?,?,?,?,?)`).bind(opId,target.id,amountCents,reason,user.id,user.role,requestId,now).run();
+      ) SELECT ?, 'PROVISION', ?, ?, ?, actor.id, actor.role, ?, ?
+        FROM users actor WHERE ${actorPredicate}`).bind(opId,target.id,amountCents,reason,requestId,now,...actorBindings).run();
+      if(Number(inserted?.meta?.changes||0)!==1)return stalePrivilegedSessionReply();
     } catch (error) {
       if (String(error).toUpperCase().includes('UNIQUE')) {
         const raced = await env.DB.prepare('SELECT * FROM koin_admin_operations WHERE actor_user_id=? AND idempotency_key=? LIMIT 1').bind(user.id,requestId).first();

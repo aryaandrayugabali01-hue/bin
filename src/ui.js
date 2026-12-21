@@ -4862,7 +4862,6 @@ function memberNavTarget(page){
  const route=String(page||'home');
  if(['home','arena','results','profile'].includes(route))return route;
  if(route==='account-settings')return 'profile';
- if(['koin-password','koin-verification','koin-settings'].includes(route))return 'profile';
  return '';
 }
 function memberKoinHeader(eyebrow,title,description){
