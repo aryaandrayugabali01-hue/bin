@@ -17,7 +17,7 @@ try {
 
   const tables = new Set(db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(row => row.name));
   for (const table of [
-    'users','sessions','owner_guard','d1_migrations','admin_user_assignments','koin_accounts','koin_admin_operations','koin_ledger',
+    'users','sessions','owner_guard','d1_migrations','admin_user_assignments','audit_ip_retention_runs','koin_accounts','koin_admin_operations','koin_ledger',
     'koin_policy_versions','koin_policy_control','koin_policy_audit','koin_policy_batches','koin_rounds'
   ]) assert.ok(tables.has(table), 'restored D1 is missing required table: ' + table);
 
@@ -33,10 +33,16 @@ try {
     '0032_koin_max_stake_50000.sql',
     '0033_retire_batch_policy_writes.sql',
     '0035_auth_session_generation.sql',
-    '0036_admin_user_assignment_and_koin_production.sql'
+    '0036_admin_user_assignment_and_koin_production.sql',
+    '0037_audit_ip_retention_90_days.sql'
   ]) assert.ok(migrations.some(row => row.name === name), 'restored local D1 is missing required migration: ' + name);
-  assert.equal(migrations.at(-1)?.name, '0036_admin_user_assignment_and_koin_production.sql',
-    'assignment and Koin foundation migration 0036 must be the latest restored migration');
+  assert.equal(migrations.at(-1)?.name, '0037_audit_ip_retention_90_days.sql',
+    'audit privacy retention migration 0037 must be the latest restored migration');
+
+  for (const triggerName of ['audit_ip_retention_runs_no_update','audit_ip_retention_runs_no_delete','audit_logs_no_update']) {
+    const triggerSql=db.prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name=?").get(triggerName)?.sql||'';
+    assert.ok(triggerSql,'restored D1 is missing privacy retention trigger: '+triggerName);
+  }
 
   const owners=db.prepare("SELECT id,status FROM users WHERE role='owner'").all();
   const ownerGuard=db.prepare('SELECT owner_user_id FROM owner_guard WHERE singleton_id=1').get();
