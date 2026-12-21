@@ -175,7 +175,7 @@ test('A failed due-round update remains eligible for cron recovery', async () =>
 test('Global Winrate is the fallback and a verified Per User policy overrides it', async () => {
   const now=new Date().toISOString();
   const global={scope:'GLOBAL',is_enabled:1,expires_at:null,target_winrate_bp:6100,version:3,
-    distribution_mode:'BATCH_QUOTA',batch_size:500,effective_at:now};
+    distribution_mode:'PROBABILITY',batch_size:null,effective_at:now};
   const user={scope:'PER_USER',is_enabled:1,expires_at:null,target_winrate_bp:7350,version:2,effective_at:now};
   const dbFor=(userPolicy)=>({prepare(sql){const statement={values:[],bind(...values){this.values=values;return this;},
     async first(){if(sql.includes('koin_policy_control'))return {is_paused:0};
@@ -192,6 +192,27 @@ test('Global Winrate is the fallback and a verified Per User policy overrides it
   assert.equal(overridden.policy.effectiveWinrateBp,7350);
   assert.equal(overridden.policy.scope,'PER_USER');
   assert.equal(overridden.policy.distributionMode,'PROBABILITY');
+});
+
+test('Legacy batch Global policy is ignored instead of being reinterpreted as PROBABILITY', async () => {
+  const now=new Date().toISOString();
+  const legacyGlobal={scope:'GLOBAL',is_enabled:1,expires_at:null,target_winrate_bp:6100,version:3,
+    distribution_mode:'BATCH_QUOTA',batch_size:500,effective_at:now};
+  const DB={prepare(sql){
+    const statement={values:[],bind(...values){this.values=values;return this;},async first(){
+      if(sql.includes('koin_policy_control'))return {is_paused:0};
+      if(sql.includes('system_control'))return {is_paused:0};
+      if(sql.includes("scope='GLOBAL'"))return legacyGlobal;
+      if(sql.includes("scope='PER_USER'"))return null;
+      throw new Error('Unexpected policy SQL '+sql);
+    }};
+    return statement;
+  }};
+  const result=await resolvePolicy({DB},'member-1',now);
+  assert.equal(result.configured,false);
+  assert.equal(result.paused,false);
+  assert.equal(result.reason,'GLOBAL_POLICY_MODE_RETIRED');
+  assert.equal(result.policy,null);
 });
 
 test('Duplicate round requests are idempotent per Member and reject changed payloads',()=>{
