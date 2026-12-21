@@ -16,7 +16,7 @@ const stakeLimitsMigration = await readFile(new URL('../migrations/0032_koin_max
 const payoutRangeMigration = await readFile(new URL('../migrations/0027_koin_payout_factor_range.sql', import.meta.url), 'utf8');
 const contractMigration = await readFile(new URL('../migrations/0028_winrate_multiplier_contract.sql', import.meta.url), 'utf8');
 const canonicalSymbolsMigration = await readFile(new URL('../migrations/0030_koin_canonical_market_reference_symbols.sql', import.meta.url), 'utf8');
-const marketMasterSymbolsMigration = await readFile(new URL('../migrations/0034_koin_market_master_v3_symbols.sql', import.meta.url), 'utf8');
+const marketMasterSymbolsMigration = await readFile(new URL('../migrations/0038_koin_market_master_v3_symbols.sql', import.meta.url), 'utf8');
 const productContract = await readFile(new URL('../docs/KOIN_WINRATE_MULTIPLIER_CONTRACT.md', import.meta.url), 'utf8');
 const productAmendment = await readFile(new URL('../docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md', import.meta.url), 'utf8');
 
