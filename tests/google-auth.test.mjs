@@ -33,12 +33,14 @@ test('Google callback creates a normal zero-Koin user session without legacy wal
  for(const t of ['INSERT INTO sessions (token_hash,user_id,expires_at)',"const sessionRole = ownerRecovery ? 'owner' : 'user'",'sessionCookie(session, sessionMaxAge, sessionCookieName','GOOGLE_LOGIN',"registrationMethod: 'google'"])assert.ok(backend.includes(t));
  assert.doesNotMatch(handler,/INSERT OR IGNORE INTO wallets|INSERT INTO wallets|INSERT INTO ledger/);
 });
-test('Signed-in dashboard prioritizes account actions without public promo carousel',()=>{
- const home=ui.split('function homeView(){')[1]?.split('function transactionsView()')[0]||'';
- assert.ok(home.length>0);
- assert.ok(!home.includes('heroCarouselView()'));
+test('Signed-in dashboard uses the authenticated Koin home while public landing stays separate',()=>{
+ const start=ui.indexOf('function memberKoinHomeView(){'),end=ui.indexOf('function memberKoinArenaView(){',start);
+ const home=ui.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.ok(home.includes('TOTAL KOIN GAME'));
+ assert.ok(home.includes('Ronde Aktif'));
  assert.ok(ui.includes('function publicLandingView()'));
- assert.ok(ui.includes('heroCarouselView()'));
+ assert.doesNotMatch(ui,/function homeView\(|function heroCarouselView\(|HERO_SLIDES/);
 });
 test('User account controls have safe space above the fixed mobile navigation',()=>{
  assert.ok(ui.includes('body.user-portal-active .main{padding-bottom:calc(124px + env(safe-area-inset-bottom))!important}'));
