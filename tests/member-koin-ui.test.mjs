@@ -458,6 +458,6 @@ test('Member round readiness accepts only symbols from the final Market Watch re
  assert.doesNotMatch(ready,/Katalog 12 simbol final belum tersambung/);
  assert.match(ready,/Ronde 5 menit belum aktif/);
  const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
- assert.match(arena,/15s\\/30s\\/45s\\/60s memakai Winrate PROBABILITY/);
+ assert.ok(arena.includes('15s/30s/45s/60s memakai Winrate PROBABILITY'));
  assert.match(arena,/Ronde 5 menit tetap nonaktif sampai Hybrid 2 pip lulus QA/);
 });
