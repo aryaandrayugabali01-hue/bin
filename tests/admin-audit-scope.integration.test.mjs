@@ -193,6 +193,10 @@ test('Owner transaction monitor includes pending records, historical Member/Admi
     VALUES(?,?,'IDR',100000,'PENDING',?)`).run(pendingDepositId,memberId,now);
   database.prepare(`INSERT INTO withdrawal_requests(id,user_id,asset,amount_units,destination,status,reviewed_by,reviewed_at,created_at)
     VALUES(?,?,'IDR',100000,'QA BANK','APPROVED',?,?,?)`).run(withdrawalId,memberId,adminId,now,now);
+  database.prepare('UPDATE deposit_requests SET proof_data_url=? WHERE id=?')
+    .run('data:image/png;base64,aGVsbG8=',depositId);
+  database.prepare('UPDATE withdrawal_requests SET payout_proof_data_url=? WHERE id=?')
+    .run('data:image/png;base64,aGVsbG8=',withdrawalId);
   const audit=database.prepare(`INSERT INTO audit_logs
     (id,actor_user_id,action,entity_type,entity_id,metadata_json,created_at) VALUES(?,?,?,?,?,?,?)`);
   audit.run(randomUUID(),memberId,'DEPOSIT_REQUESTED','DEPOSIT',depositId,JSON.stringify({
@@ -223,6 +227,22 @@ test('Owner transaction monitor includes pending records, historical Member/Admi
   assert.equal(viewAudit.entity_type,'TRANSACTION_MONITOR');
   assert.equal(viewAudit.entity_id,'LEGACY_DEPOSIT_WITHDRAWAL');
   assert.equal(JSON.parse(viewAudit.metadata_json).includesHistoricalLocation,true);
+  const depositProofResponse=await worker.fetch(new Request('https://biner.test/api/owner/deposits/'+depositId+'/proof',{
+    method:'GET',headers:{Cookie:'biner_owner_session='+encodeURIComponent(token)}
+  }),{DB:new SqliteD1(database)},{waitUntil(){}});
+  assert.equal(depositProofResponse.status,200);
+  assert.equal((await depositProofResponse.json()).proofDataUrl,'data:image/png;base64,aGVsbG8=');
+  const withdrawalProofResponse=await worker.fetch(new Request('https://biner.test/api/owner/withdrawals/'+withdrawalId+'/proof',{
+    method:'GET',headers:{Cookie:'biner_owner_session='+encodeURIComponent(token)}
+  }),{DB:new SqliteD1(database)},{waitUntil(){}});
+  assert.equal(withdrawalProofResponse.status,200);
+  assert.equal((await withdrawalProofResponse.json()).proofDataUrl,'data:image/png;base64,aGVsbG8=');
+  const pendingProofResponse=await worker.fetch(new Request('https://biner.test/api/owner/deposits/'+pendingDepositId+'/proof',{
+    method:'GET',headers:{Cookie:'biner_owner_session='+encodeURIComponent(token)}
+  }),{DB:new SqliteD1(database)},{waitUntil(){}});
+  assert.equal(pendingProofResponse.status,404);
+  const proofAuditCount=database.prepare("SELECT COUNT(*) AS count FROM audit_logs WHERE actor_user_id=? AND action='OWNER_TRANSACTION_PROOF_VIEWED'").get(ownerId).count;
+  assert.equal(proofAuditCount,2,'each approved proof view is audited');
 });
 
 test('90-day audit retention removes expired raw IP and User-Agent while preserving immutable audit data',async t=>{
