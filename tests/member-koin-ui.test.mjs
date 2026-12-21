@@ -381,7 +381,7 @@ test('Member initial balance is shown as 0.00 only after backend account data lo
 
 test('Member market filters are reapplied after route renders so category and search state stay in sync',()=>{
  assert.ok(ui.includes("app.innerHTML=(views[state.page]||homeView)();if(userArea&&(state.page==='arena'||state.page==='all-symbols'))memberKoinApplyMarketFilters(app)"));
- assert.match(ui,/row.hidden=!(categoryMatch&&searchMatch)/);
+ assert.ok(ui.includes('row.hidden=!(categoryMatch&&searchMatch)'));
  assert.match(ui,/data-market-symbol-row/);
 });
 
