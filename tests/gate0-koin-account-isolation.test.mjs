@@ -19,7 +19,7 @@ function statsFor(userId) {
 function roundFor(userId) {
   return {
     id: 'round-' + userId,
-    symbol: 'XAU/USD',
+    symbol: 'XAUUSD',
     direction: 'NAIK',
     stake_cents: 10000,
     duration_seconds: 15,
