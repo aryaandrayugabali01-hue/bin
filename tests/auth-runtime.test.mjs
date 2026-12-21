@@ -355,6 +355,9 @@ test('Admin invitation API is locked to the two-code whitelist and cannot issue 
   }), env, {});
   assert.equal(login.status, 200);
   const adminCookie = login.headers.get('Set-Cookie').split(';')[0];
+  const adminSession = await app.fetch(request('/api/admin/login', undefined, { Cookie:adminCookie }), env, {});
+  assert.equal(adminSession.status, 200);
+  assert.equal((await adminSession.json()).user.sessionAuthEpoch, undefined, 'session generation must not be exposed in API JSON');
 
   const created = await app.fetch(request('/api/admin/invites', {}, { Cookie:adminCookie }), env, {});
   const createdBody = await created.clone().json().catch(() => ({}));
@@ -385,7 +388,7 @@ test('Admin invitation API is locked to the two-code whitelist and cannot issue 
   const ownerToken = ownerLogin.headers.get('Set-Cookie').split(';')[0].split('=').slice(1).join('=');
   const ownerCookieAsAdmin = 'biner_admin_session=' + ownerToken;
   const forbidden = await app.fetch(request('/api/admin/invites', {}, { Cookie:ownerCookieAsAdmin }), env, {});
-  assert.equal(forbidden.status, 403);
+  assert.equal(forbidden.status, 401, 'an Owner session presented in the Admin cookie namespace is unauthenticated');
 });
 
 
