@@ -361,7 +361,7 @@ test('Member catalogue exposes only the 12 approved symbols and category filters
   const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
   const all=blockBetween(ui,'function memberKoinAllSymbolsView(){','function memberKoinModalHtml(kind){');
   const modal=blockBetween(ui,'function memberKoinModalHtml(kind){','function memberKoinConfirmHtml(direction){');
-  for(const symbol of approved){assert.ok(arena.includes(symbol)||ui.includes("'"+symbol+"'"));assert.ok(all.includes(symbol)||ui.includes("'"+symbol+"'"));assert.ok(modal.includes(symbol)||ui.includes("'"+symbol+"'"));}
+  for(const symbol of approved){assert.ok(ui.includes('"symbol":"'+symbol+'"'));}
   for(const item of ['METALS','FOREX','CRYPTO','UNAVAILABLE'])assert.ok(ui.includes(item));
   for(const attr of ['data-koin-arena-category','data-koin-all-category','data-koin-asset-category'])assert.ok(ui.includes(attr));
   assert.ok(ui.includes('memberKoinFilterSymbols'));
