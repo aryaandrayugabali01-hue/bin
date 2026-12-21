@@ -76,7 +76,9 @@ test('Member UI exposes no legacy deposit, withdrawal or payment proof form',()=
  const admin=blockBetween(ui,'async function adminView(){','async function ownerView(){');
  const owner=blockBetween(ui,'async function ownerView(){','function maskPrivateValue(');
  assert.doesNotMatch(admin,/deposit-proof|withdrawal-proof|type="file"|dipay-form/);
- assert.doesNotMatch(owner,/deposit-proof|withdrawal-proof|type="file"|dipay-form/);
+ assert.doesNotMatch(owner,/<input[^>]+type="file"|dipay-form|data-review=/i);
+ assert.match(owner,/data-owner-proof=/);
+ assert.match(owner,/data-owner-withdrawal-proof=/);
  assert.ok(worker.includes('LEGACY_FEATURE_DISABLED'));
 });
 test('Dipay submission path is absent while active form submissions remain locked', () => {
@@ -106,7 +108,9 @@ test('Koin Admin dashboard has no legacy payout form and Owner transaction monit
  assert.match(owner,/Transaksi Withdrawal/);
  assert.match(owner,/READ ONLY/);
  assert.match(owner,/api\('\/api\/owner\/transactions'\)/);
- assert.doesNotMatch(owner,/type="file"|deposit-proof|withdrawal-proof|data-review=/);
+ assert.doesNotMatch(owner,/<input[^>]+type="file"|data-review=/i);
+ assert.match(owner,/data-owner-proof=/);
+ assert.match(owner,/data-owner-withdrawal-proof=/);
 });
 test('Transaction history filters use a collection query and search input stays aligned on mobile', () => {
   const transactionView = blockBetween(ui, 'function transactionsView(){', 'function readProofDataUrl(');
