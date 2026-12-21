@@ -413,7 +413,8 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
       ...adminAAuth,method:'POST',body:{amountKoin:'100.00',reason:'QA assignment provision'},
       headers:{'Idempotency-Key':'qa-admin-a-provision-'+memberB}
     });
-    assert.equal(provisionA.status, 201);
+    const provisionABody = await provisionA.clone().json().catch(() => ({}));
+    assert.equal(provisionA.status, 201, JSON.stringify(provisionABody));
     const provisionB = await api(base, '/api/admin/koin/accounts/'+memberB+'/provision', {
       ...adminBAuth,method:'POST',body:{amountKoin:'100.00',reason:'Cross Admin attempt'},
       headers:{'Idempotency-Key':'qa-admin-b-provision-'+memberB}
