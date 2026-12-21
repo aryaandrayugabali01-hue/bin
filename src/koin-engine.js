@@ -433,18 +433,30 @@ async function insertPolicy(env, user, request, body, scope) {
   ) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?
     WHERE EXISTS (SELECT 1 FROM users actor WHERE ${actorPredicate})`).bind(id,scope,target,version,targetBp,mode,batchSize,enabled,
     effectiveAt,expiresAt,reason,user.id,user.role,requestId,now,...actorBindings);
-  const audit = env.DB.prepare(`INSERT INTO koin_policy_audit(
+  const audit = env.DB.prepare(\`INSERT INTO koin_policy_audit(
     id,event_type,actor_user_id,actor_role,scope,target_user_id,version_before,version_after,
     before_json,after_json,reason,effective_at,request_id,created_at
-  ) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE changes()=1`).bind(uuid(),eventType,user.id,user.role,scope,target,
+  ) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE changes()=1\`).bind(uuid(),eventType,user.id,user.role,scope,target,
     latest ? Number(latest.version) : null,version,JSON.stringify(before||{}),JSON.stringify(after),reason,effectiveAt,requestId,now);
+  const activityAction = scope === 'GLOBAL' ? 'GLOBAL_WINRATE_UPDATED' : 'PER_USER_WINRATE_UPDATED';
+  const activityMetadata = JSON.stringify({
+    scope,targetUserId:target,version,reason,effectiveAt,expiresAt,enabled:Boolean(enabled),requestId,result:'SUCCESS'
+  });
+  const activityAudit = env.DB.prepare(\`INSERT INTO audit_logs(
+    id,actor_user_id,action,entity_type,entity_id,metadata_json
+  ) SELECT ?,?,?,?,?,? WHERE EXISTS (
+    SELECT 1 FROM koin_policy_audit WHERE request_id=? AND actor_user_id=? AND event_type=?
+  )\`).bind(uuid(),user.id,activityAction,'WINRATE_POLICY',scope,activityMetadata,requestId,user.id,eventType);
   let results;
-  try { results = await env.DB.batch([insert,audit]); }
+  try { results = await env.DB.batch([insert,audit,activityAudit]); }
   catch (error) {
     if (String(error).toUpperCase().includes('UNIQUE')) return errorReply('Idempotency-Key sudah pernah dipakai untuk perubahan policy.',409,'POLICY_REQUEST_REPLAY');
     throw error;
   }
   if (Number(results[0]?.meta?.changes || 0) !== 1) return stalePrivilegedSessionReply();
+  if (Number(results[1]?.meta?.changes || 0) !== 1 || Number(results[2]?.meta?.changes || 0) !== 1) {
+    throw new Error('Koin policy activity audit was not committed.');
+  }
   return reply({ok:true,policy:after,previous:before},201);
 }
 async function adminHandler(request, env, user, path, method, url) {
@@ -525,13 +537,24 @@ async function adminHandler(request, env, user, path, method, url) {
     try {
       const actorPredicate = currentPrivilegedActorPredicate('actor');
       const actorBindings = currentPrivilegedActorBindings(user);
-      const inserted = await env.DB.prepare(`INSERT INTO koin_admin_operations(
+      const operationInsert = env.DB.prepare(\`INSERT INTO koin_admin_operations(
         id,operation_type,target_user_id,amount_cents,reason,actor_user_id,actor_role,idempotency_key,created_at
       ) SELECT ?, 'PROVISION', ?, ?, ?, actor.id, actor.role, ?, ?
-        FROM users actor WHERE ${actorPredicate}`).bind(
+        FROM users actor WHERE \${actorPredicate}\`).bind(
           opId,target.id,amountCents,reason,requestId,now,...actorBindings
-        ).run();
-      if (Number(inserted?.meta?.changes || 0) !== 1) return stalePrivilegedSessionReply();
+        );
+      const activityMetadata = JSON.stringify({
+        targetUserId:target.id,amountKoin:formatKoin(amountCents),reason,requestId,result:'SUCCESS'
+      });
+      const activityAudit = env.DB.prepare(\`INSERT INTO audit_logs(
+        id,actor_user_id,action,entity_type,entity_id,metadata_json
+      ) SELECT ?,?,'KOIN_PROVISIONED','KOIN_OPERATION',?,?
+        WHERE EXISTS (SELECT 1 FROM koin_admin_operations operation
+          WHERE operation.id=? AND operation.actor_user_id=? AND operation.operation_type='PROVISION')\`)
+        .bind(uuid(),user.id,opId,activityMetadata,opId,user.id);
+      const inserted = await env.DB.batch([operationInsert,activityAudit]);
+      if (Number(inserted[0]?.meta?.changes || 0) !== 1) return stalePrivilegedSessionReply();
+      if (Number(inserted[1]?.meta?.changes || 0) !== 1) throw new Error('Koin provisioning activity audit was not committed.');
     } catch (error) {
       if (String(error).toUpperCase().includes('UNIQUE')) {
         const raced = await env.DB.prepare('SELECT * FROM koin_admin_operations WHERE actor_user_id=? AND idempotency_key=? LIMIT 1').bind(user.id,requestId).first();
