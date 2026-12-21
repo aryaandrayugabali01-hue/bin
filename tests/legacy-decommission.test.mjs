@@ -16,8 +16,6 @@ const routes=[
   ['GET','/api/trading/positions'],
   ['POST','/api/trading/open'],
   ['POST','/api/trade/open'],
-  ['POST','/api/dipay/callback'],
-  ['GET','/api/dipay/callback'],
   ['POST','/api/dipay/invoices'],
   ['GET','/api/dipay/invoices/'+id+'/status'],
   ['GET','/api/admin/overview'],
@@ -150,4 +148,41 @@ test('retired MOU and payment integrations are absent from the Member UI bundle'
   assert.match(uiSource,/function adminView\(\)/);
   assert.match(uiSource,/function ownerView\(\)/);
   assert.match(uiSource,/function memberKoinArenaView\(\)/);
+});
+
+test('Dipayuk callback accepts only the signed sandbox test event and rejects unsigned callbacks',async()=>{
+  const DB={prepare(){throw new Error('Signed test event must not read D1.');}};
+  const unsigned=await app.fetch(new Request('https://biner.my.id/api/dipay/callback',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({event:'test',sandbox:true})
+  }),{DB,DIPAY_SANDBOX_API_KEY:'dps_testkey123'}, {});
+  assert.equal(unsigned.status,401);
+  const payload=JSON.stringify({event:'test',sandbox:true});
+  const key='dps_testkey123';
+  const cryptoModule=await import('node:crypto');
+  const signature=cryptoModule.createHmac('sha256',key).update(payload).digest('hex');
+  const signed=await app.fetch(new Request('https://biner.my.id/api/dipay/callback',{
+    method:'POST',headers:{'Content-Type':'application/json','X-Dipay-Signature':signature},body:payload
+  }),{DB,DIPAY_SANDBOX_API_KEY:key},{});
+  assert.equal(signed.status,200);
+  assert.deepEqual(await signed.json(),{ok:true,received:true,event:'test'});
+  for(const method of ['GET','PUT']){
+    const invalid=await app.fetch(new Request('https://biner.my.id/api/dipay/callback',{method}),{DB},{});
+    assert.equal(invalid.status,405);
+  }
+});
+
+test('Dipayuk live paid callback requires credentials and verifies signature before D1 access',async()=>{
+  const DB={prepare(){throw new Error('A callback with an invalid signature must not query D1.');}};
+  const payload=JSON.stringify({event:'invoice.paid',id:'INV123456',ref:'BNR-K-123',amount:15000,total:15123,status:'paid',sandbox:false});
+  const missing=await app.fetch(new Request('https://biner.my.id/api/dipay/callback',{
+    method:'POST',headers:{'Content-Type':'application/json'},body:payload
+  }),{DB},{});
+  assert.equal(missing.status,503);
+  assert.equal((await missing.json()).error.code,'DIPAY_CREDENTIALS_MISSING');
+  const invalid=await app.fetch(new Request('https://biner.my.id/api/dipay/callback',{
+    method:'POST',headers:{'Content-Type':'application/json','X-Dipay-Signature':'0'.repeat(64)},body:payload
+  }),{DB,DIPAY_API_KEY:'dp_testkey123'},{});
+  assert.equal(invalid.status,401);
+  assert.equal((await invalid.json()).error.code,'DIPAY_SIGNATURE_INVALID');
 });
