@@ -79,5 +79,8 @@ test('Owner Admin disable response does not disclose the Member assignment queue
   const route=worker.slice(routeStart,routeEnd);
   assert.ok(routeStart>=0&&routeEnd>routeStart);
   assert.match(route,/ADMIN_ASSIGNMENTS_RELEASED/);
-  assert.doesNotMatch(route,/releasedAssignments|user_id|unassigned/);
+  assert.doesNotMatch(route,/releasedAssignments/);
+  const response=route.match(/return json\(\{ok:true,admin:\{id:target\.id,status:'CLOSED'\}\}\);/);
+  assert.ok(response,'Owner disable response must return only the Admin state');
+  assert.doesNotMatch(response[0],/releasedAssignments|user_id|unassigned/);
 });
