@@ -3819,7 +3819,7 @@ body.user-portal-active .biner-log-v11-topup-history article{align-items:center}
 body.user-portal-active .biner-log-v11-topup-history article>div{display:grid;gap:3px}
 body.user-portal-active .biner-log-v11-topup-history article button{padding:6px 9px;border:1px solid #00bccc;border-radius:7px;background:#063d4d;color:#00d2df;font-size:8px}
 body.user-portal-active .biner-log-v11-topup-card>small{display:block;margin-top:8px;color:#7896a3;font-size:7px}
-body.user-portal-active .biner-log-v11-topup-status{margin-top:8px;padding:8px;border:1px solid rgba(0,210,160,.2);border-radius:8px;color:#91e4cf;font-size:9px}
+body.user-portal-active .biner-log-v11-topup-status{border:1px solid rgba(0,210,160,.2);color:#91e4cf}
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat Biner">
@@ -5521,7 +5521,7 @@ function memberKoinHelpView(){
   ['Apa fungsi grafik pola?','Market Reference adalah informasi visual dan tidak menentukan outcome untuk ronde 15s, 30s, 45s, atau 60s. Ronde 5 menit memakai feed resolusi server: perubahan minimal 2 pip menentukan arah pasar; jika kurang dari 2 pip dan P0/P1 valid, outcome mengikuti snapshot Winrate PROBABILITY. Feed tidak valid membuat ronde 5 menit tetap nonaktif atau masuk rekonsiliasi teknis. Harga tidak menentukan nilai Koin atau payout.'],
   ['Bagaimana membaca Log dan Akurasi?','Log memuat ronde yang selesai. Rumus skor, target, dan akurasi final belum ditetapkan dalam panduan yang tersedia.'],
   ['Bagaimana menjaga keamanan akun?','Gunakan kata sandi yang kuat, jangan membagikan kode verifikasi, dan keluar dari akun setelah memakai perangkat bersama.'],
-  ['Bagaimana Top Up Koin?','Masukkan nominal Rupiah, buat tagihan QRIS Dipayuk.com, lalu bayar sebelum tagihan kedaluwarsa. Saldo Koin bertambah setelah callback pembayaran sah diterima atau status pembayaran diverifikasi. Pembayaran Sandbox hanya untuk pengujian dan tidak menambah saldo produksi.']
+  ['Bagaimana Top Up Koin?','Masukkan nominal Rupiah, buat tagihan QRIS Dipayuk.com, lalu bayar sebelum tagihan kedaluwarsa. Saldo Koin bertambah setelah callback pembayaran sah diterima atau status pembayaran diverifikasi. Pembayaran Sandbox hanya untuk pengujian dan tidak menambah saldo produksi. Saldo, ronde, hasil, dan riwayat diambil dari backend.']
  ];
  return '<div class="biner-koin-page">'+memberKoinHeader('BINER / PANDUAN','Pusat Bantuan','Informasi permainan Koin internal dan keamanan akun.')+memberKoinNotice()+
   '<section class="biner-koin-panel biner-koin-faq"><div class="biner-koin-panel-head"><div><h2>Pertanyaan Umum</h2><p>Panduan penggunaan Mode Game Koin Internal.</p></div></div><label class="biner-koin-help-search">Cari topik bantuan<input type="search" data-koin-help-search placeholder="Cari topik bantuan..." autocomplete="off"></label><p class="biner-koin-help-empty" data-koin-help-empty hidden>Topik bantuan tidak ditemukan.</p>'+faqs.map(function(item,index){return '<details '+(index===0?'open':'')+'><summary>'+esc(item[0])+'</summary><p>'+esc(item[1])+'</p></details>';}).join('')+'</section></div>';
