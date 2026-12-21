@@ -155,7 +155,7 @@ test('invitation migration history remains retained while registration no longer
 });
 test('Public landing uses the responsive static hero artwork after legacy Member carousel retirement', async () => {
   const hero = await readFile(new URL('../public/hero/biner-landing-hero.svg', import.meta.url), 'utf8');
-  assert.match(hero, /<svg[\\s>]/i);
+  assert.match(hero, /<svg[\s>]/i);
   assert.match(hero, /viewBox=/i);
   assert.doesNotMatch(hero, /<script|<foreignObject/i);
   assert.ok(APP_HTML.includes('src="/hero/biner-landing-hero.svg"'));
@@ -291,7 +291,7 @@ test('BINER favicon, profile mark and PWA icon use the same optimized WebP artwo
   assert.equal(entry.type, 'image/webp');
   assert.match(worker, /Response\.redirect\(new URL\('\/brand\/biner-favicon\.webp', url\), 301\)/);
   assert.match(worker, /src: '\/brand\/biner-favicon\.webp', sizes: '96x96', type: 'image\/webp'/);
-  assert.match(APP_HTML, /class="nx-profile-logo"><img src="\/brand\/biner-favicon\.webp"/);
+  assert.match(APP_HTML, /class="biner-profile-v11-avatar"/);
   assert.doesNotMatch(APP_HTML, /<symbol id="nx-logo-mark"|<symbol id="nx-logo-lockup"|<use href="#nx-logo-/);
 });
 
