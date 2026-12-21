@@ -93,6 +93,10 @@ class FakeD1 {
         account_name: null, is_verified: 0, session_auth_epoch: Number(session.auth_epoch || 0)
       };
     }
+    if (sql.includes("SELECT 1 AS ok FROM users WHERE id=? AND role=? AND status='ACTIVE' AND auth_epoch=?")) {
+      const user = this.users.find(row => row.id === args[0]);
+      return user && user.role === args[1] && user.status === 'ACTIVE' && Number(user.auth_epoch || 0) === Number(args[2]) ? { ok: 1 } : null;
+    }
     throw new Error('Unexpected fake D1 first() query: ' + sql);
   }
 
