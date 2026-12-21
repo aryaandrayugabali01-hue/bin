@@ -64,7 +64,16 @@ function currentPrivilegedActorPredicate(alias = 'actor') {
     ))`;
 }
 function currentPrivilegedActorBindings(user) {
-  const epoch = Number(user?.sessionAuthEpoch);
+  const rawEpoch = user?.sessionAuthEpoch;
+  const epoch = Number(rawEpoch);
+  // Temporary QA-only diagnostic for the real Wrangler/D1 session-generation mismatch.
+  console.error('BINER_SESSION_EPOCH_DEBUG', {
+    role: user?.role || null,
+    epoch: Number.isSafeInteger(epoch) && epoch >= 0 ? epoch : null,
+    epochType: typeof rawEpoch,
+    hasOwn: Object.prototype.hasOwnProperty.call(user || {}, 'sessionAuthEpoch'),
+    enumerable: Object.prototype.propertyIsEnumerable.call(user || {}, 'sessionAuthEpoch')
+  });
   return [user?.id || '', user?.role || '', Number.isSafeInteger(epoch) && epoch >= 0 ? epoch : -1];
 }
 function stalePrivilegedSessionReply() {
