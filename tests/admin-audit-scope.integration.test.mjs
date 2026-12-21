@@ -119,7 +119,8 @@ test('Owner overview contains aggregate counters only and never returns Member a
   assert.equal(response.status,200);
   const body=await response.json();
   assert.equal(body.ok,true);
-  assert.deepEqual(Object.keys(body.overview).sort(),['admins','koin']);
+  assert.deepEqual(Object.keys(body.overview).sort(),['admins','approvedTransactions','koin']);
+  assert.equal(body.overview.approvedTransactions.totalCount,0);
   assert.equal(body.overview.admins.active,1);
   const serialized=JSON.stringify(body);
   assert.equal(serialized.includes(ownerId),false);
