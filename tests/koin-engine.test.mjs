@@ -5,7 +5,7 @@ import {
   formatKoin, parseKoinCents, secureRandomInt, toBasisPoints, validateRoundInput,
   MIN_ROUND_STAKE_CENTS, MAX_ROUND_STAKE_CENTS,
   MIN_WIN_PROFIT_PERCENT, MAX_WIN_PROFIT_PERCENT,
-  MIN_TOTAL_MULTIPLIER_BP, MAX_TOTAL_MULTIPLIER_BP,
+  MIN_TOTAL_MULTIPLIER_BP, MAX_TOTAL_MULTIPLIER_BP, jakartaDayRange,
   randomWinProfitPercent, resolvePolicy, settleDueRounds, handleKoinRequest
 } from '../src/koin-engine.js';
 
@@ -296,4 +296,18 @@ test('Five-minute rounds fail closed until the Hybrid Resolution Feed passes run
     ()=>validateRoundInput({...base,durationSeconds:300}),
     error=>error.status===503&&error.code==='MARKET_RESOLUTION_NOT_READY'
   );
+});
+
+test('Jakarta daily round window uses UTC+7 boundaries across midnight',()=>{
+  const beforeMidnight=jakartaDayRange(new Date('2026-12-21T16:59:59.999Z'));
+  assert.deepEqual(beforeMidnight,{
+    start:'2026-12-20T17:00:00.000Z',
+    end:'2026-12-21T17:00:00.000Z'
+  });
+  const afterMidnight=jakartaDayRange(new Date('2026-12-21T17:00:00.000Z'));
+  assert.deepEqual(afterMidnight,{
+    start:'2026-12-21T17:00:00.000Z',
+    end:'2026-12-22T17:00:00.000Z'
+  });
+  assert.throws(()=>jakartaDayRange('not-a-date'),/Tanggal statistik tidak valid/);
 });
