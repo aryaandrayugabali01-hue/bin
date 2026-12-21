@@ -128,7 +128,7 @@ for (const [userId, foreignId] of [['member-A', 'member-B'], ['member-B', 'membe
     assert.equal(response.status, 200);
     const body = await response.json();
     assert.deepEqual(body.rounds.map(round => round.id), ['round-' + userId]);
-    assert.ok(DB.calls.some(call => call.sql.includes('FROM koin_rounds WHERE user_id=?') && call.params[call.params.length-1] === userId));
+    assert.ok(DB.calls.some(call => call.sql.includes('FROM koin_rounds WHERE user_id=?') && call.params[0] === userId));
     assert.ok(!DB.calls.some(call => call.params.includes(foreignId)));
   });
 
