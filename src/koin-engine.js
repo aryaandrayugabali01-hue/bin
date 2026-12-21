@@ -290,6 +290,16 @@ async function startRound(env, user, request, body) {
   const created = await env.DB.prepare('SELECT * FROM koin_rounds WHERE id=? AND user_id=? LIMIT 1').bind(id,user.id).first();
   return reply({ ok: true, round: publicRound(created), account: await accountSummary(env,user.id) }, 201);
 }
+function jakartaDayRange(value = new Date()) {
+  const instant = new Date(value);
+  if (!Number.isFinite(instant.getTime())) throw new TypeError('Tanggal statistik tidak valid.');
+  const day = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).format(instant);
+  const start = new Date(day + 'T00:00:00+07:00');
+  return { start: start.toISOString(), end: new Date(start.getTime() + 86400000).toISOString() };
+}
+
 async function memberHandler(request, env, user, path, method, url) {
   if (path === '/api/koin/policy' && method === 'GET') {
     const result = await resolvePolicy(env,user.id);
@@ -302,6 +312,7 @@ async function memberHandler(request, env, user, path, method, url) {
   }
   if (path === '/api/koin/account' && method === 'GET') {
     await settleDueRounds(env,user.id);
+    const dayRange = jakartaDayRange();
     const [account, rounds] = await Promise.all([
       accountSummary(env,user.id),
       env.DB.prepare(`SELECT COUNT(*) AS total,
@@ -309,7 +320,7 @@ async function memberHandler(request, env, user, path, method, url) {
         SUM(CASE WHEN status='SETTLED' THEN 1 ELSE 0 END) AS finished,
         SUM(CASE WHEN outcome='MENANG' THEN 1 ELSE 0 END) AS wins,
         SUM(CASE WHEN outcome='KALAH' THEN 1 ELSE 0 END) AS losses
-        FROM koin_rounds WHERE user_id=?`).bind(user.id).first()
+        FROM koin_rounds WHERE user_id=? AND created_at>=? AND created_at<?`).bind(user.id,dayRange.start,dayRange.end).first()
     ]);
     return reply({ok:true,account,rounds:{total:Number(rounds?.total||0),active:Number(rounds?.active||0),finished:Number(rounds?.finished||0),wins:Number(rounds?.wins||0),losses:Number(rounds?.losses||0),winrate:Number(rounds?.finished||0)?Number((Number(rounds.wins||0)/Number(rounds.finished||0)*100).toFixed(2)):null}});
   }
@@ -554,4 +565,4 @@ export async function handleKoinRequest(request, env, user) {
   }
 }
 
-export { parseKoinCents, toBasisPoints, secureRandomInt, formatKoin, resolvePolicy, MIN_ROUND_STAKE_CENTS, MAX_ROUND_STAKE_CENTS, MIN_WIN_PROFIT_PERCENT, MAX_WIN_PROFIT_PERCENT, MIN_TOTAL_MULTIPLIER_BP, MAX_TOTAL_MULTIPLIER_BP, randomWinProfitPercent };
+export { parseKoinCents, toBasisPoints, secureRandomInt, formatKoin, resolvePolicy, jakartaDayRange, MIN_ROUND_STAKE_CENTS, MAX_ROUND_STAKE_CENTS, MIN_WIN_PROFIT_PERCENT, MAX_WIN_PROFIT_PERCENT, MIN_TOTAL_MULTIPLIER_BP, MAX_TOTAL_MULTIPLIER_BP, randomWinProfitPercent };
