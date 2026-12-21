@@ -311,3 +311,15 @@ test('Jakarta daily round window uses UTC+7 boundaries across midnight',()=>{
   });
   assert.throws(()=>jakartaDayRange('not-a-date'),/Tanggal statistik tidak valid/);
 });
+
+
+test('Member account daily aggregates count opened and settled rounds on their respective Jakarta dates',()=>{
+ const start=engine.indexOf("if (path === '/api/koin/account' && method === 'GET')");
+ const end=engine.indexOf("if (path === '/api/koin/rounds' && method === 'POST')",start);
+ assert.ok(start>=0&&end>start);
+ const accountRoute=engine.slice(start,end);
+ assert.match(accountRoute,/created_at>=\\? AND created_at<\\?/);
+ assert.match(accountRoute,/settled_at>=\\? AND settled_at<\\?/);
+ assert.match(accountRoute,/status='SETTLED'/);
+ assert.match(accountRoute,/status='RUNNING'/);
+});
