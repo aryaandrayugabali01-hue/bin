@@ -413,3 +413,17 @@ test('Member notification polling refreshes the Koin inbox renderer and never us
  assert.match(poller,/Ada pemberitahuan yang belum dibaca/);
  assert.doesNotMatch(poller,/transaksi\/trading|notifikasi transaksi/);
 });
+
+
+test('Member Arena discloses the exact Hybrid five-minute exception and current blocked state',()=>{
+ const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
+ const disclosure=blockBetween(ui,'function memberKoinOutcomeDisclosure(winrate){','function memberKoinCanStart(checkDirection=true){');
+ assert.match(disclosure,/15s, 30s, 45s, dan 60s/);
+ assert.match(disclosure,/perubahan mencapai 2 pip/);
+ assert.match(disclosure,/hasil mengikuti Winrate PROBABILITY/);
+ assert.match(disclosure,/NONAKTIF karena feed resolusi belum lulus QA/);
+ assert.match(disclosure,/Winrate efektif akun ini/);
+ assert.match(arena,/memberKoinOutcomeDisclosure\(winrate\)/);
+ const help=blockBetween(ui,'function memberKoinHelpView(){','function render(){');
+ assert.match(help,/snapshot Winrate PROBABILITY/);
+});
