@@ -7,16 +7,24 @@ test('legacy finance notification pollers are physically removed',()=>{
  assert.match(ui,/pollUserNotifications\(\)/);
 });
 test('Owner keeps Admin access, system controls and audit without legacy transaction panels',()=>{
- const view=ui.slice(ui.indexOf('async function ownerView(){'),ui.indexOf('function maskPrivateValue('));
+ const start=ui.indexOf('async function ownerView(){'),end=ui.indexOf('function applyAdminTab()',start);
+ const view=ui.slice(start,end);
+ assert.ok(start>=0&&end>start);
  for(const marker of ["api('/api/owner/system')","api('/api/owner/admins')","api('/api/owner/audit')",'owner-admin-create-form','owner-system-form','Catatan Operasional'])assert.ok(view.includes(marker));
  for(const route of ['/api/owner/activity','/api/owner/wallets','/api/owner/deposits','/api/owner/withdrawals'])assert.equal(view.includes(route),false);
 });
 test('Owner transaction proof and IP columns are not rendered',()=>{
- const view=ui.slice(ui.indexOf('async function ownerView(){'),ui.indexOf('function maskPrivateValue('));
+ const start=ui.indexOf('async function ownerView(){'),end=ui.indexOf('function applyAdminTab()',start);
+ const view=ui.slice(start,end);
  for(const marker of ['userIp','adminIp','owner-data-city','owner-data-ip','Lihat Bukti'])assert.equal(view.includes(marker),false);
 });
-test('Trade chart refresh remains incremental',()=>{
- assert.match(ui,/const backgroundUpdate=Boolean\(force&&sameMarket\)/);
- assert.match(ui,/if\(!backgroundUpdate\)render\(\)/);
- assert.match(ui,/if\(backgroundUpdate\)updateTradeMarketElements\(\);else render\(\)/);
+test('Member Koin confirmation uses a stable accessible dialog rather than legacy Trade sheets',()=>{
+ const start=ui.indexOf('function memberKoinConfirmHtml(direction){'),end=ui.indexOf('function memberKoinOutcomeModalHtml(',start);
+ const confirm=ui.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.match(confirm,/role="dialog" aria-modal="true"/);
+ assert.match(confirm,/data-koin-round-confirm/);
+ assert.match(confirm,/snapshot policy server/);
+ assert.match(confirm,/data-koin-modal-close/);
+ assert.doesNotMatch(ui,/nx-trade-sheet-backdrop|data-trade-confirm|tradeMarketTimer/);
 });
