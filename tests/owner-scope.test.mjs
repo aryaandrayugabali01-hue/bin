@@ -55,3 +55,19 @@ test('Registration does not provision legacy wallets or grant nonzero Koin',()=>
   assert.doesNotMatch(reg,/INSERT INTO wallets/);
   assert.doesNotMatch(reg,/INSERT INTO ledger/);
 });
+
+test('Owner overview and HOME do not expose Member assignment, UNASSIGNED or round metadata',()=>{
+  const overviewStart=worker.indexOf("if(path==='/api/owner/overview'&&method==='GET'){");
+  const overviewEnd=worker.indexOf("if(path==='/api/owner/transactions'&&method==='GET'){",overviewStart);
+  const overview=worker.slice(overviewStart,overviewEnd);
+  assert.ok(overviewStart>=0&&overviewEnd>overviewStart);
+  assert.doesNotMatch(overview,/admin_user_assignments|unassignedMembers|rounds|policies/);
+  assert.match(overview,/admins:\{active:/);
+  assert.match(overview,/mismatchCount/);
+  assert.doesNotMatch(overview,/releasedAssignments/);
+  const ownerStart=ui.indexOf('async function ownerView(){');
+  const ownerEnd=ui.indexOf('function maskPrivateValue(',ownerStart);
+  const owner=ui.slice(ownerStart,ownerEnd);
+  assert.doesNotMatch(owner,/MEMBER DITUGASKAN|overview\.assignments|overview\.rounds|Ronde berjalan/);
+  for(const metric of ['TRANSAKSI DISETUJUI','DEPOSIT DISETUJUI','WITHDRAWAL DISETUJUI','approvedAmountSummary'])assert.ok(owner.includes(metric),metric);
+});

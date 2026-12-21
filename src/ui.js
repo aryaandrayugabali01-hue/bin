@@ -4742,7 +4742,32 @@ async function ownerView(){
   const navigation='<nav class="owner-bottom-nav" aria-label="Navigasi Owner">'+nav.map(function(item){return '<button type="button" data-owner-tab="'+item[0]+'" class="'+(active===item[0]?'active':'')+'" '+(active===item[0]?'aria-current="page"':'')+'><i aria-hidden="true">'+item[1]+'</i><span>'+item[2]+'</span></button>';}).join('')+'</nav>';
   const panel=function(name,content){return '<section class="owner-tab-panel" data-owner-panel="'+name+'"'+(active===name?'':' hidden')+'>'+content+'</section>';};
   const reconciliationState=Number(koin.accounts||0)===0?'BELUM ADA DATA':Number(koin.mismatchCount||0)===0?'SESUAI':'PERLU PEMERIKSAAN';
-  const home='<div class="owner-home-grid"><div class="owner-summary-grid owner-home-cards"><section class="owner-summary-card"><small>ADMIN AKTIF</small><strong>'+activeAdmins+'</strong><span>Akun Admin dengan akses aktif</span></section><section class="owner-summary-card"><small>MEMBER DITUGASKAN</small><strong>'+Number(overview.assignments?.active||0)+'</strong><span>Member dengan satu Admin aktif</span></section><section class="owner-summary-card owner-system-summary"><small>STATUS SISTEM</small><strong class="'+(state.systemPaused?'is-paused':'is-active')+'">'+(state.systemPaused?'DIJEDA':'AKTIF')+'</strong><span>'+esc(state.systemPauseReason||'Sistem berjalan normal.')+'</span></section><section class="owner-summary-card"><small>REKONSILIASI KOIN</small><strong>'+reconciliationState+'</strong><span>'+Number(koin.mismatchCount||0)+' selisih · '+Number(koin.ledgerRows||0)+' entri ledger</span></section></div><section class="owner-admin-panel"><h2>Ringkasan Saldo Koin</h2><div class="owner-detail-grid"><div><small>Akun Koin</small><b>'+Number(koin.accounts||0)+'</b></div><div><small>Saldo tersedia</small><b>'+esc(koin.available||'0.00')+' Koin</b></div><div><small>Saldo terkunci</small><b>'+esc(koin.reserved||'0.00')+' Koin</b></div><div><small>Ronde berjalan</small><b>'+Number(overview.rounds?.running||0)+'</b></div></div></section><section class="owner-admin-panel"><h2>Catatan Operasional</h2><div class="owner-data-table-scroll"><table class="owner-data-table"><thead><tr><th>Waktu</th><th>Pelaku</th><th>Aksi</th></tr></thead><tbody>'+auditRows+'</tbody></table></div></section></div>';
+  const approvedDeposits=deposits.filter(function(item){return item.status==='APPROVED';});
+  const approvedWithdrawals=withdrawals.filter(function(item){return item.status==='APPROVED';});
+  const approvedAmountSummary=function(rows){
+    const totals=Object.create(null);
+    rows.forEach(function(item){
+      const asset=String(item.asset||'ASET').trim().toUpperCase();
+      const amount=Number(item.amount_units||0);
+      if(Number.isFinite(amount))totals[asset]=(totals[asset]||0)+amount;
+    });
+    return Object.keys(totals).sort().map(function(asset){
+      return asset+' '+totals[asset].toLocaleString('id-ID',{maximumFractionDigits:8});
+    }).join(' · ')||'Tidak ada transaksi disetujui';
+  };
+  const approvedCount=approvedDeposits.length+approvedWithdrawals.length;
+  const home='<div class="owner-home-grid"><div class="owner-summary-grid owner-home-cards">'+
+    '<section class="owner-summary-card"><small>ADMIN AKTIF</small><strong>'+activeAdmins+'</strong><span>Akun Admin dengan akses aktif</span></section>'+
+    '<section class="owner-summary-card"><small>TRANSAKSI DISETUJUI</small><strong>'+approvedCount+'</strong><span>Deposit '+approvedDeposits.length+' · Withdrawal '+approvedWithdrawals.length+'</span></section>'+
+    '<section class="owner-summary-card"><small>DEPOSIT DISETUJUI</small><strong>'+approvedDeposits.length+'</strong><span>'+esc(approvedAmountSummary(approvedDeposits))+'</span></section>'+
+    '<section class="owner-summary-card"><small>WITHDRAWAL DISETUJUI</small><strong>'+approvedWithdrawals.length+'</strong><span>'+esc(approvedAmountSummary(approvedWithdrawals))+'</span></section>'+
+    '<section class="owner-summary-card owner-system-summary"><small>STATUS SISTEM</small><strong class="'+(state.systemPaused?'is-paused':'is-active')+'">'+(state.systemPaused?'DIJEDA':'AKTIF')+'</strong><span>'+esc(state.systemPauseReason||'Sistem berjalan normal.')+'</span></section>'+
+    '<section class="owner-summary-card"><small>REKONSILIASI KOIN</small><strong>'+reconciliationState+'</strong><span>'+Number(koin.mismatchCount||0)+' selisih · '+Number(koin.ledgerRows||0)+' entri ledger</span></section>'+
+    '</div><section class="owner-admin-panel"><h2>Ringkasan Saldo Koin</h2><div class="owner-detail-grid">'+
+    '<div><small>Akun Koin</small><b>'+Number(koin.accounts||0)+'</b></div>'+
+    '<div><small>Saldo tersedia</small><b>'+esc(koin.available||'0.00')+' Koin</b></div>'+
+    '<div><small>Saldo terkunci</small><b>'+esc(koin.reserved||'0.00')+' Koin</b></div>'+
+    '</div></section><section class="owner-admin-panel"><h2>Catatan Operasional</h2><div class="owner-data-table-scroll"><table class="owner-data-table"><thead><tr><th>Waktu</th><th>Pelaku</th><th>Aksi</th></tr></thead><tbody>'+auditRows+'</tbody></table></div></section></div>';
   const heading=active==='home'?'Home':active==='transactions'?'Transaksi':active==='admins'?'Kelola Admin':'Kontrol Sistem';
   return '<div class="owner-console owner-console-shell"><header class="owner-shell-header"><div><div class="kicker">BINER OWNER CONSOLE</div><h1 class="title">'+heading+'</h1><p>Kontrol akses, pemantauan transaksi, rekonsiliasi, dan status sistem BINER v1.1.</p></div><button type="button" class="ghost" id="logout">Keluar</button></header>'+panel('home',home)+panel('transactions',transactionPanel)+panel('admins',adminPanel)+panel('system',systemPanel)+navigation+'</div>';
 }

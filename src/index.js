@@ -1181,22 +1181,24 @@ if (path === '/api/auth/logout' && method === 'POST') {
       }
       if(Number(results[1]?.meta?.changes||0)!==1)throw new Error('Admin disable audit was not committed.');
       if(Number(results[2]?.meta?.changes||0)>0&&Number(results[3]?.meta?.changes||0)!==1)throw new Error('Assignment release audit was not committed.');
-      return json({ok:true,admin:{id:target.id,status:'CLOSED'},releasedAssignments:Number(results[2]?.meta?.changes||0)});
+      return json({ok:true,admin:{id:target.id,status:'CLOSED'}});
     }
     if(path==='/api/owner/overview'&&method==='GET'){
       requireRole(user,['owner']);
-      const [admins,assignments,unassigned,accounts,ledger,mismatches,rounds,policies]=await Promise.all([
+      // Owner can inspect system-wide Koin wallet reconciliation, but must never receive
+      // Member assignment, UNASSIGNED queue, round, or Winrate-policy operational metadata.
+      const [admins,accounts,ledger,mismatches]=await Promise.all([
         env.DB.prepare("SELECT COUNT(*) AS count FROM users WHERE role='admin' AND status='ACTIVE'").first(),
-        env.DB.prepare("SELECT COUNT(*) AS count FROM admin_user_assignments WHERE status='ACTIVE'").first(),
-        env.DB.prepare("SELECT COUNT(*) AS count FROM users u WHERE u.role='user' AND u.status='ACTIVE' AND NOT EXISTS (SELECT 1 FROM admin_user_assignments a WHERE a.user_id=u.id AND a.status='ACTIVE')").first(),
         env.DB.prepare("SELECT COUNT(*) AS count,COALESCE(SUM(available_cents),0) AS available,COALESCE(SUM(reserved_cents),0) AS reserved FROM koin_accounts").first(),
         env.DB.prepare("SELECT COUNT(*) AS count FROM koin_ledger").first(),
-        env.DB.prepare("SELECT COUNT(*) AS count FROM koin_accounts a WHERE a.available_cents<>COALESCE((SELECT SUM(l.delta_available_cents) FROM koin_ledger l WHERE l.user_id=a.user_id),0) OR a.reserved_cents<>COALESCE((SELECT SUM(l.delta_reserved_cents) FROM koin_ledger l WHERE l.user_id=a.user_id),0)").first(),
-        env.DB.prepare("SELECT COUNT(*) AS total,SUM(CASE WHEN status='RUNNING' THEN 1 ELSE 0 END) AS running,SUM(CASE WHEN status='SETTLED' THEN 1 ELSE 0 END) AS settled FROM koin_rounds").first(),
-        env.DB.prepare("SELECT COUNT(*) AS count FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL").first()
+        env.DB.prepare("SELECT COUNT(*) AS count FROM koin_accounts a WHERE a.available_cents<>COALESCE((SELECT SUM(l.delta_available_cents) FROM koin_ledger l WHERE l.user_id=a.user_id),0) OR a.reserved_cents<>COALESCE((SELECT SUM(l.delta_reserved_cents) FROM koin_ledger l WHERE l.user_id=a.user_id),0)").first()
       ]);
       const available=Number(accounts?.available||0),reserved=Number(accounts?.reserved||0),mismatchCount=Number(mismatches?.count||0);
-      return json({ok:true,overview:{admins:{active:Number(admins?.count||0)},assignments:{active:Number(assignments?.count||0),unassignedMembers:Number(unassigned?.count||0)},koin:{accounts:Number(accounts?.count||0),available:(available/100).toFixed(2),reserved:(reserved/100).toFixed(2),ledgerRows:Number(ledger?.count||0),mismatchCount,reconciled:mismatchCount===0},rounds:{total:Number(rounds?.total||0),running:Number(rounds?.running||0),settled:Number(rounds?.settled||0)},policies:{globalVersions:Number(policies?.count||0)}}});
+      return json({ok:true,overview:{
+        admins:{active:Number(admins?.count||0)},
+        koin:{accounts:Number(accounts?.count||0),available:(available/100).toFixed(2),reserved:(reserved/100).toFixed(2),
+          ledgerRows:Number(ledger?.count||0),mismatchCount,reconciled:mismatchCount===0}
+      }});
     }
     if(path==='/api/owner/transactions'&&method==='GET'){
       requireRole(user,['owner']);
