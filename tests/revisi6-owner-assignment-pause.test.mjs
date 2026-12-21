@@ -52,3 +52,14 @@ test('Owner transaction monitor separates Member and Admin locations',()=>{
   assert.match(ui,/Lokasi Member/);
   assert.match(ui,/Lokasi Admin/);
 });
+
+test('Admin Koin overview aggregates only Members assigned to the current Admin',()=>{
+  const start=koin.indexOf("if (path === '/api/admin/koin/overview' && method === 'GET')");
+  const end=koin.indexOf("if (path === '/api/admin/koin/policies' && method === 'GET')",start);
+  const overview=koin.slice(start,end);
+  assert.ok(start>=0&&end>start,'Admin Koin overview handler must exist');
+  assert.match(overview,/FROM koin_accounts a WHERE EXISTS \(SELECT 1 FROM admin_user_assignments assigned\s+WHERE assigned\.user_id=a\.user_id AND assigned\.admin_id=\? AND assigned\.status='ACTIVE'\)/);
+  assert.match(overview,/FROM koin_rounds r\s+WHERE EXISTS \(SELECT 1 FROM admin_user_assignments assigned\s+WHERE assigned\.user_id=r\.user_id AND assigned\.admin_id=\? AND assigned\.status='ACTIVE'\)/);
+  assert.match(overview,/FROM koin_policy_audit policy_audit\s+WHERE policy_audit\.scope='GLOBAL' OR \(policy_audit\.scope='PER_USER' AND EXISTS/);
+  assert.match(overview,/assigned\.user_id=policy_audit\.target_user_id AND assigned\.admin_id=\? AND assigned\.status='ACTIVE'/);
+});
