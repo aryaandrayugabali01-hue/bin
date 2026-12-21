@@ -166,14 +166,13 @@ test('Member Log mirrors v1.1 Games and Top Up tabs with a shared date filter', 
   assert.ok(ui.includes('state.koinLogTo=field.value'));
 });
 
-test('Member round detail remains available while Top Up is only an inert disabled placeholder', () => {
+test('Member round detail remains available alongside the active Top Up flow', () => {
   const game=blockBetween(ui,'function memberKoinRoundDetailView(){','function memberKoinStatsView(){');
   const log=blockBetween(ui,'function memberKoinLogView(){','function memberKoinRoundDetailView(){');
   assert.match(game,/Detail Permainan/);
   assert.match(game,/Saldo sebelum/);
   assert.match(game,/Saldo setelah/);
-  assert.match(log,/Top Up Segera Hadir/);
-  assert.match(log,/disabled aria-disabled="true"/);
+  assert.match(log,/memberKoinTopupView\(\)/);
   assert.doesNotMatch(ui,/koin-topup-detail|memberKoinTopUpDetailView|data-koin-log-detail/);
   assert.match(ui,/data-koin-round-open=/);
   assert.match(ui,/id="koin-topup-form"/);
@@ -211,7 +210,7 @@ test('Member notifications reuse the authenticated inbox and Help explains the n
   assert.match(help,/data-koin-help-search/);
 });
 
-test('Member round flow is server-backed while preview and Top Up remain non-mutating', () => {
+test('Member round flow and Dipayuk Top Up use separate server-backed endpoints', () => {
   assert.match(ui,/state\.koinSelectedAsset=b\.dataset\.koinAssetSelect/);
   assert.match(ui,/state\.koinSelectedAmount=b\.dataset\.koinAmount/);
   assert.match(ui,/state\.koinPreviewDirection=b\.dataset\.koinDirection/);
@@ -224,7 +223,7 @@ test('Member round flow is server-backed while preview and Top Up remain non-mut
   assert.match(ui,/api\('\/api\/koin\/rounds'/);
   assert.match(ui,/idem:true,idemKey/);
   assert.match(ui,/data-koin-round-confirm/);
-  assert.match(ui,/Top Up belum aktif/);
+  assert.match(ui,/api\('\/api\/koin\/topups/);
 });
 
 test('Member email contact is masked when no phone number is available', () => {
