@@ -528,7 +528,7 @@ export async function handleKoinRequest(request, env, user) {
   const method = request.method.toUpperCase();
   try {
     if (path.startsWith('/api/admin/koin/')) {
-      if (!['admin','owner'].includes(user.role)) return errorReply('Akses Admin tidak diizinkan.',403,'FORBIDDEN');
+      if (user.role !== 'admin') return errorReply('Akses Admin tidak diizinkan.',403,'FORBIDDEN');
       return await adminHandler(request,env,user,path,method,url) || errorReply('Endpoint Admin Koin tidak ditemukan.',404,'NOT_FOUND');
     }
     if (path.startsWith('/api/koin/')) {
