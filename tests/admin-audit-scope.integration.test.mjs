@@ -196,6 +196,9 @@ test('Owner transaction monitor includes pending records, historical Member/Admi
   audit.run(randomUUID(),memberId,'DEPOSIT_REQUESTED','DEPOSIT',depositId,JSON.stringify({
     request:{city:'Majalaya',region:'West Java',country:'ID'}
   }),now);
+  audit.run(randomUUID(),memberId,'WITHDRAWAL_REQUESTED','WITHDRAWAL',withdrawalId,JSON.stringify({
+    request:{city:'Majalaya',region:'West Java',country:'ID'}
+  }),now);
   audit.run(randomUUID(),adminId,'WITHDRAWAL_APPROVED','WITHDRAWAL',withdrawalId,JSON.stringify({
     request:{city:'Bandung',region:'West Java',country:'ID'}
   }),now);
