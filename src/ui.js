@@ -4722,7 +4722,20 @@ async function ownerView(){
   }).join('')||'<div class="owner-data-empty">Belum ada akun Admin.</div>';
   const auditRows=logs.map(function(item){
     const time=item.created_at?new Date(item.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'-';
-    return '<tr><td>'+esc(time)+'</td><td>'+esc(item.actor_email||'-')+'</td><td><b>'+esc(item.action||'-')+'</b><small>'+esc(item.entity_type||'')+' '+esc(item.entity_id||'')+'</small></td></tr>';
+    let meta={};
+    try{meta=JSON.parse(item.metadata_json||'{}')||{}}catch{meta={}}
+    const details=[];
+    if(meta.targetUserId)details.push('Member '+String(meta.targetUserId));
+    if(meta.amountKoin)details.push('Koin '+String(meta.amountKoin));
+    if(meta.scope)details.push('Scope '+String(meta.scope));
+    if(meta.version)details.push('Versi '+String(meta.version));
+    if(meta.previousStatus||meta.status)details.push('Status '+String(meta.previousStatus?meta.previousStatus+' → ':'')+String(meta.status||''));
+    if(typeof meta.enabled==='boolean')details.push(meta.enabled?'Policy aktif':'Policy nonaktif');
+    if(typeof meta.paused==='boolean')details.push(meta.paused?'Sistem PAUSE':'Sistem RESUME');
+    if(meta.username)details.push('Username '+String(meta.username));
+    if(meta.reason)details.push('Alasan '+String(meta.reason).slice(0,180));
+    const detailHtml=details.length?'<small>'+details.map(esc).join(' · ')+'</small>':'';
+    return '<tr><td>'+esc(time)+'</td><td>'+esc(item.actor_email||'-')+'</td><td><b>'+esc(item.action||'-')+'</b><small>'+esc(item.entity_type||'')+' '+esc(item.entity_id||'')+'</small>'+detailHtml+'</td></tr>';
   }).join('')||'<tr><td colspan="3" class="owner-data-empty">Belum ada catatan operasional.</td></tr>';
   const transactionRows=function(rows){
     return rows.map(function(item){
