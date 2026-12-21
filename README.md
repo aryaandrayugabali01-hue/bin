@@ -1,13 +1,13 @@
 # BINER Member v1.1
 
-BINER is a mobile-first, closed-loop Koin game platform built on the existing Cloudflare Worker and D1 database. This repository remains the single source of truth for Member, Admin, Owner, and public pages.
+BINER is a mobile-first Koin game platform built on the existing Cloudflare Worker and D1 database, with Member Top Up through Dipayuk.com QRIS. This repository remains the single source of truth for Member, Admin, Owner, and public pages.
 
 ## Product and release status
 
 **Product target:** BINER Member v1.1  
 **Execution status:** Gate 0 is NOT GO until the Koin ledger, reservation/recovery, round outcome engine, and Admin Winrate persistence pass their invariants and regression tests.
 
-The legacy wallet, deposit/withdrawal, exchange, Dipay, Long/Short trading, Admin settlement, and MOU features have been retired from the active runtime and deployed to the existing Worker. Release evidence, route coverage, preserved data, and remaining physical-cleanup limits are recorded in [Legacy Feature Retirement](docs/LEGACY_FEATURE_RETIREMENT.md).
+The legacy wallet, manual deposit/withdrawal, exchange, Long/Short trading, Admin settlement, and MOU features have been retired. A dedicated Member Koin Top Up flow now uses Dipayuk.com QRIS; it does not reactivate the legacy IDR wallet or deposit routes. Release evidence, route coverage, preserved data, and remaining physical-cleanup limits are recorded in [Legacy Feature Retirement](docs/LEGACY_FEATURE_RETIREMENT.md).
 
 ## Active product rules
 
