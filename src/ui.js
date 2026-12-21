@@ -4710,6 +4710,7 @@ async function ownerView(){
   const logs=(auditResponse.logs||[]).slice(0,300);
   const overview=overviewResponse.overview||{};
   const koin=overview.koin||{};
+  const approvedTransactions=overview.approvedTransactions||{};
   const deposits=transactionResponse.deposits||[];
   const withdrawals=transactionResponse.withdrawals||[];
   const activeAdmins=admins.filter(function(item){return item.status==='ACTIVE';}).length;
@@ -4741,13 +4742,14 @@ async function ownerView(){
     return rows.map(function(item){
       const time=item.created_at?new Date(item.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'-';
       const amount=Number(item.amount_units||0).toLocaleString('id-ID',{maximumFractionDigits:8});
-      const memberLocation=[item.member_city,item.member_region,item.member_country].filter(Boolean).join(', ')||'-';
-      const adminLocation=[item.admin_city,item.admin_region,item.admin_country].filter(Boolean).join(', ')||'-';
-      const statusLabel=item.status==='PENDING'?'PENDING':'DISETUJUI';
-      return '<tr><td>'+esc(time)+'</td><td>'+esc(item.member_name||'Member')+'</td><td>'+esc(item.asset||'-')+'</td><td>'+esc(amount)+'</td><td><span class="pill">'+statusLabel+'</span></td><td>'+esc(item.reviewer_name||'-')+'</td><td>'+esc(memberLocation)+'</td><td>'+esc(adminLocation)+'</td></tr>';
-    }).join('')||'<tr><td colspan="8" class="owner-data-empty">Belum ada transaksi pending atau disetujui.</td></tr>';
+      const memberLocation=[item.member_city,item.member_region,item.member_country].filter(Boolean).join(', ')||'TIDAK TERSEDIA';
+      const adminLocation=[item.admin_city,item.admin_region,item.admin_country].filter(Boolean).join(', ')||'TIDAK TERSEDIA';
+      const memberIp=item.member_ip||'TIDAK TERSEDIA';
+      const adminIp=item.admin_ip||'TIDAK TERSEDIA';
+      return '<tr><td>'+esc(time)+'</td><td>'+esc(item.member_name||'Member')+'</td><td>'+esc(item.asset||'-')+'</td><td>'+esc(amount)+'</td><td><span class="pill">DISETUJUI</span></td><td>'+esc(item.reviewer_name||'TIDAK TERSEDIA')+'</td><td>'+esc(memberIp)+'</td><td>'+esc(memberLocation)+'</td><td>'+esc(adminIp)+'</td><td>'+esc(adminLocation)+'</td></tr>';
+    }).join('')||'<tr><td colspan="10" class="owner-data-empty">Belum ada transaksi disetujui.</td></tr>';
   };
-  const transactionPanel='<div class="owner-admin-panel"><header><div><small>READ ONLY</small><h2>Transaksi Deposit</h2><p>Menampilkan permintaan pending dan transaksi yang disetujui. Panel ini hanya untuk pemantauan.</p></div></header><div class="owner-transaction-summary"><div><small>Pending</small><b>'+deposits.filter(x=>x.status==='PENDING').length+'</b></div><div><small>Disetujui</small><b>'+deposits.filter(x=>x.status==='APPROVED').length+'</b></div></div><div class="owner-data-table-scroll"><table class="owner-data-table"><thead><tr><th>Waktu</th><th>Member</th><th>Aset</th><th>Jumlah</th><th>Status</th><th>Admin</th><th>Lokasi Member</th><th>Lokasi Admin</th></tr></thead><tbody>'+transactionRows(deposits)+'</tbody></table></div></div><div class="owner-admin-panel"><header><div><small>READ ONLY</small><h2>Transaksi Withdrawal</h2><p>Riwayat pengajuan pending dan transaksi yang disetujui.</p></div></header><div class="owner-transaction-summary"><div><small>Pending</small><b>'+withdrawals.filter(x=>x.status==='PENDING').length+'</b></div><div><small>Disetujui</small><b>'+withdrawals.filter(x=>x.status==='APPROVED').length+'</b></div></div><div class="owner-data-table-scroll"><table class="owner-data-table"><thead><tr><th>Waktu</th><th>Member</th><th>Aset</th><th>Jumlah</th><th>Status</th><th>Admin</th><th>Lokasi Member</th><th>Lokasi Admin</th></tr></thead><tbody>'+transactionRows(withdrawals)+'</tbody></table></div></div>';
+  const transactionPanel='<div class="owner-admin-panel"><header><div><small>READ ONLY</small><h2>Transaksi Deposit</h2><p>Hanya transaksi yang sudah disetujui. Panel ini hanya untuk pemantauan.</p></div></header><div class="owner-transaction-summary"><div><small>Disetujui</small><b>'+Number(approvedTransactions.deposits?.count||0)+'</b></div></div><div class="owner-data-table-scroll"><table class="owner-data-table"><thead><tr><th>Waktu</th><th>Member</th><th>Aset</th><th>Jumlah</th><th>Status</th><th>Admin</th><th>IP Member</th><th>Lokasi Member</th><th>IP Admin</th><th>Lokasi Admin</th></tr></thead><tbody>'+transactionRows(deposits)+'</tbody></table></div></div><div class="owner-admin-panel"><header><div><small>READ ONLY</small><h2>Transaksi Withdrawal</h2><p>Hanya transaksi withdrawal yang sudah disetujui.</p></div></header><div class="owner-transaction-summary"><div><small>Disetujui</small><b>'+Number(approvedTransactions.withdrawals?.count||0)+'</b></div></div><div class="owner-data-table-scroll"><table class="owner-data-table"><thead><tr><th>Waktu</th><th>Member</th><th>Aset</th><th>Jumlah</th><th>Status</th><th>Admin</th><th>IP Member</th><th>Lokasi Member</th><th>IP Admin</th><th>Lokasi Admin</th></tr></thead><tbody>'+transactionRows(withdrawals)+'</tbody></table></div></div>';
   const active=['home','transactions','admins','system'].includes(state.ownerTab)?state.ownerTab:'home';
   const systemPanel='<section class="owner-system-card"><div class="owner-system-head"><div><small>KONTROL SISTEM</small><b>'+(state.systemPaused?'APLIKASI DIJEDA':'APLIKASI AKTIF')+'</b><span>'+esc(state.systemPauseReason||'Tidak ada catatan jeda.')+'</span></div><span class="owner-system-pill">OWNER</span></div><form id="owner-system-form" class="owner-system-form"><input type="hidden" name="paused" value="'+(state.systemPaused?'false':'true')+'"><label>Catatan '+(state.systemPaused?'resume':'pause')+'<input name="reason" maxlength="180" placeholder="Alasan singkat" '+(state.systemPaused?'':'required minlength="5"')+'></label><button type="submit" class="'+(state.systemPaused?'secondary':'danger')+'">'+(state.systemPaused?'Resume aplikasi':'Pause aplikasi')+'</button></form></section>';
   const adminPanel='<section class="owner-admin-panel"><header><div><small>AKSES ADMIN</small><h2>Kelola Admin</h2><p>Buat akun Admin dan tetapkan password awal. Akun yang dinonaktifkan tidak dapat diaktifkan kembali.</p></div></header><form id="owner-admin-create-form" class="owner-admin-form"><label>ID Admin<input name="username" minlength="3" maxlength="40" pattern="[A-Za-z0-9_.-]+" autocomplete="off" required placeholder="ID Admin"></label><label>Password<input name="password" type="password" minlength="10" maxlength="128" autocomplete="new-password" required placeholder="Minimal 10 karakter"></label><button type="submit">Tambah Admin</button></form><div class="owner-admin-list">'+adminRows+'</div></section>';
@@ -4755,25 +4757,22 @@ async function ownerView(){
   const navigation='<nav class="owner-bottom-nav" aria-label="Navigasi Owner">'+nav.map(function(item){return '<button type="button" data-owner-tab="'+item[0]+'" class="'+(active===item[0]?'active':'')+'" '+(active===item[0]?'aria-current="page"':'')+'><i aria-hidden="true">'+item[1]+'</i><span>'+item[2]+'</span></button>';}).join('')+'</nav>';
   const panel=function(name,content){return '<section class="owner-tab-panel" data-owner-panel="'+name+'"'+(active===name?'':' hidden')+'>'+content+'</section>';};
   const reconciliationState=Number(koin.accounts||0)===0?'BELUM ADA DATA':Number(koin.mismatchCount||0)===0?'SESUAI':'PERLU PEMERIKSAAN';
-  const approvedDeposits=deposits.filter(function(item){return item.status==='APPROVED';});
-  const approvedWithdrawals=withdrawals.filter(function(item){return item.status==='APPROVED';});
-  const approvedAmountSummary=function(rows){
-    const totals=Object.create(null);
-    rows.forEach(function(item){
+  const approvedDepositCount=Number(approvedTransactions.deposits?.count||0);
+  const approvedWithdrawalCount=Number(approvedTransactions.withdrawals?.count||0);
+  const approvedAmountSummary=function(group){
+    const rows=Array.isArray(group?.byAsset)?group.byAsset:[];
+    return rows.map(function(item){
       const asset=String(item.asset||'ASET').trim().toUpperCase();
       const amount=Number(item.amount_units||0);
-      if(Number.isFinite(amount))totals[asset]=(totals[asset]||0)+amount;
-    });
-    return Object.keys(totals).sort().map(function(asset){
-      return asset+' '+totals[asset].toLocaleString('id-ID',{maximumFractionDigits:8});
+      return asset+' '+amount.toLocaleString('id-ID',{maximumFractionDigits:8});
     }).join(' · ')||'Tidak ada transaksi disetujui';
   };
-  const approvedCount=approvedDeposits.length+approvedWithdrawals.length;
+  const approvedCount=Number(approvedTransactions.totalCount||approvedDepositCount+approvedWithdrawalCount);
   const home='<div class="owner-home-grid"><div class="owner-summary-grid owner-home-cards">'+
     '<section class="owner-summary-card"><small>ADMIN AKTIF</small><strong>'+activeAdmins+'</strong><span>Akun Admin dengan akses aktif</span></section>'+
-    '<section class="owner-summary-card"><small>TRANSAKSI DISETUJUI</small><strong>'+approvedCount+'</strong><span>Deposit '+approvedDeposits.length+' · Withdrawal '+approvedWithdrawals.length+'</span></section>'+
-    '<section class="owner-summary-card"><small>DEPOSIT DISETUJUI</small><strong>'+approvedDeposits.length+'</strong><span>'+esc(approvedAmountSummary(approvedDeposits))+'</span></section>'+
-    '<section class="owner-summary-card"><small>WITHDRAWAL DISETUJUI</small><strong>'+approvedWithdrawals.length+'</strong><span>'+esc(approvedAmountSummary(approvedWithdrawals))+'</span></section>'+
+    '<section class="owner-summary-card"><small>TRANSAKSI DISETUJUI</small><strong>'+approvedCount+'</strong><span>Deposit '+approvedDepositCount+' · Withdrawal '+approvedWithdrawalCount+'</span></section>'+
+    '<section class="owner-summary-card"><small>DEPOSIT DISETUJUI</small><strong>'+approvedDepositCount+'</strong><span>'+esc(approvedAmountSummary(approvedTransactions.deposits))+'</span></section>'+
+    '<section class="owner-summary-card"><small>WITHDRAWAL DISETUJUI</small><strong>'+approvedWithdrawalCount+'</strong><span>'+esc(approvedAmountSummary(approvedTransactions.withdrawals))+'</span></section>'+
     '<section class="owner-summary-card owner-system-summary"><small>STATUS SISTEM</small><strong class="'+(state.systemPaused?'is-paused':'is-active')+'">'+(state.systemPaused?'DIJEDA':'AKTIF')+'</strong><span>'+esc(state.systemPauseReason||'Sistem berjalan normal.')+'</span></section>'+
     '<section class="owner-summary-card"><small>REKONSILIASI KOIN</small><strong>'+reconciliationState+'</strong><span>'+Number(koin.mismatchCount||0)+' selisih · '+Number(koin.ledgerRows||0)+' entri ledger</span></section>'+
     '</div><section class="owner-admin-panel"><h2>Ringkasan Saldo Koin</h2><div class="owner-detail-grid">'+
