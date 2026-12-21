@@ -174,7 +174,7 @@ test('Public config advertises the same 50,000 Koin cap as server and database',
 test('Member Arena, browser readiness and server validation all use the 50,000 Koin cap', () => {
   assert.match(memberUi,/max="50000"/);
   assert.ok(memberUi.includes('amount>50000'));
-  assert.ok(memberUi.includes('Nominal 100.00–50,000.00 Koin.'));
+  assert.ok(memberUi.includes('Modal 100,00–50.000,00 Koin.'));
   assert.match(koinEngine,/const MAX_ROUND_STAKE_CENTS = 50000 \* 100;/);
   assert.ok(koinEngine.includes('Modal ronde harus antara 100,00 dan 50.000,00 Koin.'));
 });
