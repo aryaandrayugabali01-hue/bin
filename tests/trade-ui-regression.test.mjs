@@ -273,11 +273,11 @@ test('Admin hamburger opens a vertical sidebar with a close button', () => {
 });
 
 test('Admin Member directory returns only safe account fields',()=>{
- const start=worker.indexOf("if(path==='/api/admin/users'&&method==='GET')");
+ const start=worker.indexOf("if (path === '/api/admin/users'");
  const end=worker.indexOf("if (path === '/api/admin/invites'",start);
  const route=worker.slice(start,end);
  assert.ok(start>=0&&end>start);
- assert.match(route,/SELECT u\.id,u\.email,u\.phone,u\.display_name,u\.role,u\.status,u\.created_at,u\.is_verified/);
+ assert.match(route,/SELECT id,phone,display_name,role,status,created_at,is_verified/);
  assert.doesNotMatch(route,/wallets|account_number|account_name|last_ip|last_city|last_region|last_country/);
  const admin=APP_HTML.slice(APP_HTML.indexOf('async function adminView(){'),APP_HTML.indexOf('async function ownerView(){'));
  assert.ok(admin.includes("api('/api/admin/users')"));

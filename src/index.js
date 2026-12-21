@@ -1202,16 +1202,10 @@ if (path === '/api/auth/logout' && method === 'POST') {
       requireRole(user,['owner']);
       const rawLimit=Number(new URL(request.url).searchParams.get('limit')||100);
       if(!Number.isInteger(rawLimit)||rawLimit<1||rawLimit>200)return fail('limit harus 1 sampai 200.',400,'INVALID_OWNER_TRANSACTION_LIMIT');
-      const transactionLocationFields=(table)=>`
-        (SELECT CASE WHEN json_valid(a.metadata_json) THEN json_extract(a.metadata_json,'$.request.city') END FROM audit_logs a WHERE a.entity_id=${table}.id AND a.actor_user_id=${table}.user_id ORDER BY a.created_at ASC LIMIT 1) AS member_city,
-        (SELECT CASE WHEN json_valid(a.metadata_json) THEN json_extract(a.metadata_json,'$.request.region') END FROM audit_logs a WHERE a.entity_id=${table}.id AND a.actor_user_id=${table}.user_id ORDER BY a.created_at ASC LIMIT 1) AS member_region,
-        (SELECT CASE WHEN json_valid(a.metadata_json) THEN json_extract(a.metadata_json,'$.request.country') END FROM audit_logs a WHERE a.entity_id=${table}.id AND a.actor_user_id=${table}.user_id ORDER BY a.created_at ASC LIMIT 1) AS member_country,
-        (SELECT CASE WHEN json_valid(a.metadata_json) THEN json_extract(a.metadata_json,'$.request.city') END FROM audit_logs a WHERE a.entity_id=${table}.id AND a.actor_user_id=${table}.reviewed_by ORDER BY a.created_at DESC LIMIT 1) AS admin_city,
-        (SELECT CASE WHEN json_valid(a.metadata_json) THEN json_extract(a.metadata_json,'$.request.region') END FROM audit_logs a WHERE a.entity_id=${table}.id AND a.actor_user_id=${table}.reviewed_by ORDER BY a.created_at DESC LIMIT 1) AS admin_region,
-        (SELECT CASE WHEN json_valid(a.metadata_json) THEN json_extract(a.metadata_json,'$.request.country') END FROM audit_logs a WHERE a.entity_id=${table}.id AND a.actor_user_id=${table}.reviewed_by ORDER BY a.created_at DESC LIMIT 1) AS admin_country`;
+      const eventFields="event.action AS activity_action,COALESCE(actor.display_name,actor.phone) AS activity_actor,CASE WHEN event.metadata_json IS NOT NULL AND json_valid(event.metadata_json) THEN json_extract(event.metadata_json,'$.request.ip') END AS activity_ip,CASE WHEN event.metadata_json IS NOT NULL AND json_valid(event.metadata_json) THEN json_extract(event.metadata_json,'$.request.city') END AS activity_city,CASE WHEN event.metadata_json IS NOT NULL AND json_valid(event.metadata_json) THEN json_extract(event.metadata_json,'$.request.region') END AS activity_region,CASE WHEN event.metadata_json IS NOT NULL AND json_valid(event.metadata_json) THEN json_extract(event.metadata_json,'$.request.country') END AS activity_country";
       const [deposits,withdrawals]=await Promise.all([
-        env.DB.prepare(`SELECT d.id,d.user_id,COALESCE(member.display_name,member.phone,'Member') AS member_name,d.asset,d.amount_units,d.status,d.created_at,d.reviewed_at,d.review_note,COALESCE(reviewer.display_name,reviewer.phone) AS reviewer_name,${transactionLocationFields('d')} FROM deposit_requests d LEFT JOIN users member ON member.id=d.user_id LEFT JOIN users reviewer ON reviewer.id=d.reviewed_by WHERE d.status IN ('PENDING','APPROVED') ORDER BY COALESCE(d.reviewed_at,d.created_at) DESC,d.created_at DESC LIMIT ?`).bind(rawLimit).all(),
-        env.DB.prepare(`SELECT w.id,w.user_id,COALESCE(member.display_name,member.phone,'Member') AS member_name,w.asset,w.amount_units,w.status,w.created_at,w.reviewed_at,w.review_note,COALESCE(reviewer.display_name,reviewer.phone) AS reviewer_name,${transactionLocationFields('w')} FROM withdrawal_requests w LEFT JOIN users member ON member.id=w.user_id LEFT JOIN users reviewer ON reviewer.id=w.reviewed_by WHERE w.status IN ('PENDING','APPROVED') ORDER BY COALESCE(w.reviewed_at,w.created_at) DESC,w.created_at DESC LIMIT ?`).bind(rawLimit).all()
+        env.DB.prepare(`SELECT d.id,d.user_id,COALESCE(member.display_name,member.phone,'Member') AS member_name,d.asset,d.amount_units,d.status,d.created_at,d.reviewed_at,d.review_note,COALESCE(reviewer.display_name,reviewer.phone) AS reviewer_name,${eventFields} FROM deposit_requests d LEFT JOIN users member ON member.id=d.user_id LEFT JOIN users reviewer ON reviewer.id=d.reviewed_by LEFT JOIN audit_logs event ON event.id=(SELECT a.id FROM audit_logs a WHERE a.entity_id=d.id ORDER BY a.created_at DESC LIMIT 1) LEFT JOIN users actor ON actor.id=event.actor_user_id WHERE d.status IN ('PENDING','APPROVED') ORDER BY COALESCE(d.reviewed_at,d.created_at) DESC,d.created_at DESC LIMIT ?`).bind(rawLimit).all(),
+        env.DB.prepare(`SELECT w.id,w.user_id,COALESCE(member.display_name,member.phone,'Member') AS member_name,w.asset,w.amount_units,w.status,w.created_at,w.reviewed_at,w.review_note,COALESCE(reviewer.display_name,reviewer.phone) AS reviewer_name,${eventFields} FROM withdrawal_requests w LEFT JOIN users member ON member.id=w.user_id LEFT JOIN users reviewer ON reviewer.id=w.reviewed_by LEFT JOIN audit_logs event ON event.id=(SELECT a.id FROM audit_logs a WHERE a.entity_id=w.id ORDER BY a.created_at DESC LIMIT 1) LEFT JOIN users actor ON actor.id=event.actor_user_id WHERE w.status IN ('PENDING','APPROVED') ORDER BY COALESCE(w.reviewed_at,w.created_at) DESC,w.created_at DESC LIMIT ?`).bind(rawLimit).all()
       ]);
       const depositRows=deposits.results||[],withdrawalRows=withdrawals.results||[];
       const countStatus=rows=>({pending:rows.filter(x=>x.status==='PENDING').length,approved:rows.filter(x=>x.status==='APPROVED').length});
@@ -1240,22 +1234,9 @@ if (path === '/api/auth/logout' && method === 'POST') {
     }
     if(path==='/api/admin/audit'&&method==='GET'){
       requireRole(user,['admin']);
-      // Admin sees only their own actions and events for Members currently assigned to them.
-      // Request IP/location metadata is Owner-only and is stripped from this response.
-      const rows=await env.DB.prepare(`SELECT
-        a.id,a.actor_user_id,actor.role AS actor_role,
-        COALESCE(actor.display_name,actor.phone) AS actor_email,
-        a.action,a.entity_type,a.entity_id,
-        CASE WHEN json_valid(a.metadata_json) THEN json_remove(a.metadata_json,'$.request') ELSE NULL END AS metadata_json,
-        a.created_at
-        FROM audit_logs a LEFT JOIN users actor ON actor.id=a.actor_user_id
-        WHERE a.actor_user_id=? OR (
-          a.entity_type='USER' AND EXISTS (
-            SELECT 1 FROM admin_user_assignments assigned
-            WHERE assigned.user_id=a.entity_id AND assigned.admin_id=? AND assigned.status='ACTIVE'
-          )
-        )
-        ORDER BY a.created_at DESC LIMIT 300`).bind(user.id,user.id).all();
+      const rows=await env.DB.prepare(`SELECT a.*,COALESCE(u.phone,u.display_name) AS actor_email
+        FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id
+        WHERE a.actor_user_id=? ORDER BY a.created_at DESC LIMIT 200`).bind(user.id).all();
       return json({ok:true,logs:rows.results||[]});
     }
     if (path === '/api/owner/audit' && method === 'GET') {
