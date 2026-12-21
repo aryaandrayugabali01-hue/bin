@@ -1247,9 +1247,11 @@ if (path === '/api/auth/logout' && method === 'POST') {
           THEN json_remove(a.metadata_json,'$.request') ELSE '{}' END AS metadata_json,
         a.created_at,COALESCE(u.phone,u.display_name) AS actor_email
         FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id
-        WHERE a.actor_user_id=? OR EXISTS (
-          SELECT 1 FROM admin_user_assignments assigned
-          WHERE assigned.user_id=a.entity_id AND assigned.admin_id=? AND assigned.status='ACTIVE'
+        WHERE a.actor_user_id=? OR (
+          a.entity_type='USER' AND EXISTS (
+            SELECT 1 FROM admin_user_assignments assigned
+            WHERE assigned.user_id=a.entity_id AND assigned.admin_id=? AND assigned.status='ACTIVE'
+          )
         )
         ORDER BY a.created_at DESC LIMIT 200`).bind(user.id,user.id).all();
       return json({ok:true,logs:rows.results||[]});

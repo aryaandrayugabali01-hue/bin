@@ -15,15 +15,14 @@ test('Admin Member list and status handler are assignment-scoped with no shadowi
   assert.match(worker,/USER_NOT_FOUND_OR_NOT_ASSIGNED/);
 });
 
-test('Owner monitoring endpoints are read-only and expose pending plus approved legacy transactions',()=>{
+test('Owner monitoring endpoints are read-only and expose pending plus approved transactions',()=>{
   assert.match(worker,/path===['"]\/api\/owner\/overview['"]&&method===['"]GET['"]/);
   assert.match(worker,/path===['"]\/api\/owner\/transactions['"]&&method===['"]GET['"]/);
   assert.match(worker,/d\.status IN \('PENDING','APPROVED'\)/);
   assert.match(worker,/w\.status IN \('PENDING','APPROVED'\)/);
   assert.match(worker,/mismatchCount/);
-  assert.match(worker,/json_extract\(event\.metadata_json,'\$\.[^']*request\.city/);
+  assert.ok(worker.includes("json_extract(a.metadata_json,'$.request.city')"));
 });
-
 test('Owner console has exactly the four Revisi 6 navigation tabs',()=>{
   const start=ui.indexOf('async function ownerView(){');
   const end=ui.indexOf('function maskPrivateValue(',start);
@@ -43,9 +42,10 @@ test('Owner pause synchronizes app and Koin controls; Admin cannot invoke global
 });
 
 test('Admin audit is scoped to current assignments and strips private request context',()=>{
-  assert.match(worker,/a\\.actor_user_id=\\? OR EXISTS/);
-  assert.match(worker,/assigned\\.user_id=a\\.entity_id AND assigned\\.admin_id=\\? AND assigned\\.status='ACTIVE'/);
-  assert.match(worker,/json_remove\\(a\\.metadata_json,'\\$\\.request'\\)/);
+  assert.ok(worker.includes("WHERE a.actor_user_id=? OR ("));
+  assert.ok(worker.includes("a.entity_type='USER' AND EXISTS"));
+  assert.ok(worker.includes("assigned.user_id=a.entity_id AND assigned.admin_id=? AND assigned.status='ACTIVE'"));
+  assert.ok(worker.includes("json_remove(a.metadata_json,'$.request')"));
 });
 test('Owner transaction monitor separates Member and Admin locations',()=>{
   for(const name of ['member_city','member_region','member_country','admin_city','admin_region','admin_country'])assert.ok(worker.includes('AS '+name));

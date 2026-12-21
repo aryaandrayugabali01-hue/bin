@@ -75,6 +75,7 @@ test('Admin audit endpoint scopes Member events to active assignment and removes
   });
   audit.run(randomUUID(), adminA, 'ADMIN_LOGIN', 'CONTROL_ACCOUNT', adminA, metadata, now);
   audit.run(randomUUID(), adminB, 'USER_FROZEN', 'USER', memberA, metadata, now);
+  audit.run(randomUUID(), adminB, 'NON_MEMBER_ENTITY_EVENT', 'DEPOSIT', memberA, metadata, now);
   audit.run(randomUUID(), memberB, 'USER_LOGIN', 'USER', memberB, metadata, now);
   audit.run(randomUUID(), adminB, 'ADMIN_LOGIN', 'CONTROL_ACCOUNT', adminB, metadata, now);
   const response = await worker.fetch(new Request('https://biner.test/api/admin/audit', {

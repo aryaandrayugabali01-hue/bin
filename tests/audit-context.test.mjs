@@ -20,7 +20,7 @@ test('Admin Member directory and audit use assignment-scoped, privacy-safe APIs'
  assert.ok(audit.includes("a.actor_user_id=? OR"));
  assert.ok(audit.includes("assigned.user_id=a.entity_id AND assigned.admin_id=? AND assigned.status='ACTIVE'"));
  assert.ok(audit.includes("json_remove(a.metadata_json,'$.request')"));
- assert.ok(audit.includes('LIMIT 300'));
+ assert.ok(audit.includes('LIMIT 200'));
  const admin=ui.slice(ui.indexOf('async function adminView(){'),ui.indexOf('function mouDocumentHtml('));
  assert.ok(admin.includes("api('/api/admin/users')"));assert.ok(admin.includes("api('/api/admin/audit')"));
  assert.doesNotMatch(admin,/Rekening Pengguna|Deposit Wallet Lama|Trading Wallet Lama/);

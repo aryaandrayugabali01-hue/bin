@@ -32,13 +32,13 @@ test('snapshot restore and current migration history run local-only after produc
   assert.match(workflow, /wrangler d1 execute biner-db --local --file/);
   assert.match(workflow, /npm run db:local/);
   assert.match(workflow, /wrangler d1 export biner-db --local/);
-  assert.match(workflow, /ref: \\$\\{\\{ github\\.sha \\}\\}/);
+  assert.match(workflow, /ref: \$\{\{ github\.sha \}\}/);
   assert.doesNotMatch(workflow, /ref: main/);
   assert.doesNotMatch(workflow, /pull_request:/);
   const installStep=workflow.slice(workflow.indexOf('Install selected candidate dependencies'),workflow.indexOf('Export production D1 snapshot'));
   assert.doesNotMatch(installStep, /CLOUDFLARE_API_TOKEN/);
   const exportStep=workflow.slice(workflow.indexOf('Export production D1 snapshot'),workflow.indexOf('Restore snapshot into local D1'));
-  assert.match(exportStep, /CLOUDFLARE_API_TOKEN: \\$\\{\\{ secrets\\.CLOUDFLARE_API_TOKEN/);
+  assert.match(exportStep, /CLOUDFLARE_API_TOKEN: \$\{\{ secrets\.CLOUDFLARE_API_TOKEN/);
   assert.match(workflow, /Remove production snapshot files from ephemeral runner/);
 });
 
@@ -54,7 +54,7 @@ test('restored snapshot verifier requires Owner singleton, assignment migration 
   assert.match(verifier, /effective_at<=/);
   assert.match(verifier, /global-winrate-default-50-20261218/);
   assert.match(verifier, /POLICY_ENABLED/);
-  assert.match(verifier, /NEW\[\.\]stake_cents > 5000000/);
+  assert.match(verifier, /NEW\.stake_cents > 5000000/);
   assert.match(verifier, /BTC\/USDT/);
   assert.match(verifier, /XAU\/USD/);
   assert.match(verifier, /BACKUP_RESTORE_VERIFIED: PASS/);
