@@ -646,10 +646,10 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     )[0];
     assert.equal(Number(secondAdminAudit.count), 1, 'successful Admin creation must write exactly one immutable audit record');
 
-    const ownerCannotFreezeMember = await api(base, '/api/owner/admins/' + memberB + '/status', {
-      ...ownerHeaders, method:'POST', body:{ status:'FROZEN' }
+    const ownerCannotFreezeMember = await api(base, '/api/owner/admins/' + memberB, {
+      ...ownerHeaders, method:'DELETE'
     });
-    assert.equal(ownerCannotFreezeMember.status, 404, 'Owner status endpoint must only resolve role=admin targets');
+    assert.equal(ownerCannotFreezeMember.status, 404, 'Owner disable endpoint must only resolve role=admin targets');
     assert.equal((await ownerCannotFreezeMember.json()).error.code, 'ADMIN_NOT_FOUND');
 
     const adminCannotManageAdmin = await api(base, '/api/admin/users/' + adminId + '/status', {
