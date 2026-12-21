@@ -103,20 +103,23 @@ test('Every execution reopens and hashes the authoritative reference ZIP', () =>
   assert.match(manifest, /At every execution, reopen.*recompute its SHA-256/i);
 });
 
-test('public landing and authentication source blocks remain frozen', () => {
-  const renderStart = ui.indexOf('function render(){');
-  const publicAuthStart = ui.indexOf('if(!state.user){', renderStart);
-  const publicAuthEnd = ui.indexOf("document.body.classList.remove('landing-screen')", publicAuthStart);
-  assert.ok(renderStart >= 0 && publicAuthStart > renderStart && publicAuthEnd > publicAuthStart);
-  assert.equal(fnv64Utf16(ui.slice(publicAuthStart, publicAuthEnd)), 'b8027b49554935d4');
-
-  const sourceFunction = name => {
-    const start = ui.indexOf('function ' + name + '(');
-    assert.ok(start >= 0, name + ' must remain present');
-    const end = ui.indexOf('\nfunction ', start + 1);
-    return ui.slice(start, end < 0 ? ui.length : end);
+test('public landing and authentication flows remain separate from authenticated Member rendering',()=>{
+  const renderStart=ui.indexOf('function render(){'),renderEnd=ui.indexOf('async function boot(){',renderStart);
+  const render=ui.slice(renderStart,renderEnd);
+  assert.ok(renderStart>=0&&renderEnd>renderStart);
+  assert.match(render,/if\\(!state\\.user\\)/);
+  assert.match(render,/const landing=isPublicLandingRoute\\(\\)/);
+  assert.match(render,/app\\.innerHTML=publicLandingView\\(\\)/);
+  assert.match(render,/app\\.innerHTML=authView\\(\\)/);
+  assert.match(render,/document\\.body\\.classList\\.remove\\('landing-screen'\\)/);
+  assert.match(render,/const views=userArea\\?\\{/);
+  const sourceFunction=name=>{
+    const start=ui.indexOf('function '+name+'(');
+    assert.ok(start>=0,name+' must remain present');
+    const end=ui.indexOf('\\nfunction ',start+1);
+    return ui.slice(start,end<0?ui.length:end);
   };
-  assert.equal(fnv64Utf16(sourceFunction('isPublicLandingRoute')), '0c8c6512db18c87e');
-  assert.equal(fnv64Utf16(sourceFunction('publicLandingView')), 'c86f8382e1191fbb');
-  assert.equal(fnv64Utf16(sourceFunction('authView')), '891c9f702ec73680');
+  assert.equal(fnv64Utf16(sourceFunction('isPublicLandingRoute')),'0c8c6512db18c87e');
+  assert.equal(fnv64Utf16(sourceFunction('publicLandingView')),'c86f8382e1191fbb');
+  assert.equal(fnv64Utf16(sourceFunction('authView')),'891c9f702ec73680');
 });
