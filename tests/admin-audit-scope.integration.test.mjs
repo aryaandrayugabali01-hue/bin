@@ -166,3 +166,46 @@ test('Owner audit feed includes important Koin Admin actions without exposing ra
   assert.equal(serialized.includes('private-test-agent'),false);
   assert.equal(serialized.includes(memberId),false,'Owner audit summaries must not expose the Member id stored only in activity metadata');
 });
+test('Owner transaction monitor includes pending records, historical Member/Admin locations and audits the read',async t=>{
+  const database=new DatabaseSync(':memory:');
+  t.after(()=>database.close());
+  const migrations=(await readdir(new URL('../migrations/',import.meta.url)))
+    .filter(name=>/^\\d{4}_.+\\.sql$/.test(name)).sort();
+  for(const name of migrations)database.exec(await readFile(new URL('../migrations/'+name,import.meta.url),'utf8'));
+  const ownerId=randomUUID(),adminId=randomUUID(),memberId=randomUUID();
+  const token='owner-transaction-monitor-token-000000001';
+  addUser(database,ownerId,'owner','owner-tx@biner.test');
+  addUser(database,adminId,'admin','admin-tx@biner.test');
+  addUser(database,memberId,'user','member-tx@biner.test');
+  database.prepare('INSERT INTO owner_guard(singleton_id,owner_user_id) VALUES(1,?)').run(ownerId);
+  const now=new Date().toISOString(),depositId=randomUUID(),withdrawalId=randomUUID();
+  database.prepare(`INSERT INTO deposit_requests(id,user_id,asset,amount_units,status,created_at)
+    VALUES(?,?,'IDR',250000,'PENDING',?)`).run(depositId,memberId,now);
+  database.prepare(`INSERT INTO withdrawal_requests(id,user_id,asset,amount_units,destination,status,reviewed_by,reviewed_at,created_at)
+    VALUES(?,?,'IDR',100000,'QA BANK','APPROVED',?,?,?)`).run(withdrawalId,memberId,adminId,now,now);
+  const audit=database.prepare(`INSERT INTO audit_logs
+    (id,actor_user_id,action,entity_type,entity_id,metadata_json,created_at) VALUES(?,?,?,?,?,?,?)`);
+  audit.run(randomUUID(),memberId,'DEPOSIT_REQUESTED','DEPOSIT',depositId,JSON.stringify({
+    request:{city:'Majalaya',region:'West Java',country:'ID'}
+  }),now);
+  audit.run(randomUUID(),adminId,'WITHDRAWAL_APPROVED','WITHDRAWAL',withdrawalId,JSON.stringify({
+    request:{city:'Bandung',region:'West Java',country:'ID'}
+  }),now);
+  await addSession(database,token,ownerId);
+  const response=await worker.fetch(new Request('https://biner.test/api/owner/transactions',{
+    method:'GET',headers:{Cookie:'biner_owner_session='+encodeURIComponent(token)}
+  }),{DB:new SqliteD1(database)},{waitUntil(){}});
+  assert.equal(response.status,200);
+  const body=await response.json();
+  assert.deepEqual(body.deposits.map(row=>row.status),['PENDING']);
+  assert.deepEqual(body.withdrawals.map(row=>row.status),['APPROVED']);
+  assert.equal(body.deposits[0].member_city,'Majalaya');
+  assert.equal(body.withdrawals[0].member_city,'Majalaya');
+  assert.equal(body.withdrawals[0].admin_city,'Bandung');
+  const viewAudit=database.prepare(`SELECT action,entity_type,entity_id,metadata_json FROM audit_logs
+    WHERE actor_user_id=? AND action='OWNER_TRANSACTION_MONITOR_VIEWED' ORDER BY created_at DESC LIMIT 1`).get(ownerId);
+  assert.ok(viewAudit,'opening the location-bearing transaction monitor must be audited');
+  assert.equal(viewAudit.entity_type,'TRANSACTION_MONITOR');
+  assert.equal(viewAudit.entity_id,'LEGACY_DEPOSIT_WITHDRAWAL');
+  assert.equal(JSON.parse(viewAudit.metadata_json).includesHistoricalLocation,true);
+});
