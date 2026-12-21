@@ -1277,7 +1277,8 @@ if (path === '/api/auth/logout' && method === 'POST') {
       requireRole(user, ['owner']);
       const rows = await env.DB.prepare(`SELECT a.id,a.actor_user_id,a.action,a.entity_type,a.entity_id,
         CASE WHEN a.metadata_json IS NOT NULL AND json_valid(a.metadata_json)
-          THEN json_remove(a.metadata_json,'$.request','$.password','$.token','$.secret','$.credential')
+          THEN json_remove(a.metadata_json,'$.request','$.password','$.token','$.secret','$.credential',
+            '$.targetWinrate','$.before','$.after','$.before_json','$.after_json')
           ELSE '{}' END AS metadata_json,
         a.created_at,COALESCE(u.phone,u.display_name) AS actor_email
         FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id
