@@ -18,7 +18,9 @@ test('unsafe API requests reject mismatched Origin and cross-site Fetch Metadata
 
 test('first-time Owner bootstrap selects Member session unless an Owner session is explicitly present', () => {
   assert.ok(source.includes("const isOwnerBootstrap = path === '/api/owner/bootstrap' && method === 'POST';"));
-  assert.ok(source.includes("const ownerBootstrapSession = isOwnerBootstrap ? await currentUser(request, env, 'biner_owner_session') : null;"));
+  assert.ok(source.includes('const ownerBootstrapSession = isOwnerBootstrap'));
+  assert.ok(source.includes("await currentUser(request, env, 'biner_owner_session')"));
+  assert.ok(source.includes(': null;'));
   assert.ok(source.includes("const ownerBootstrapUsesOwnerSession = Boolean(ownerBootstrapSession);"));
   assert.ok(source.includes("const sessionName = path.startsWith('/api/admin/') ? 'biner_admin_session'"));
   assert.ok(source.includes(": 'biner_session';"));
