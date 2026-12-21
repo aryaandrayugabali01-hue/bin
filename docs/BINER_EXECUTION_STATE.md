@@ -471,7 +471,7 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 
 ## 18. Member portal audit — 2026-12-21
 
-**Status:** Implemented on review branch `fix/member-portal-audit-20261221`; pull-request and CI acceptance pending. Base main HEAD: `ecb380da49182cdf749b28ec846e5fab3eb993b9`.
+**Status:** Implemented on review branch `fix/member-portal-audit-20261221`; PR #141 open; exact-head CI acceptance pending. Base main HEAD: `ecb380da49182cdf749b28ec846e5fab3eb993b9`.
 
 **Authority checked:** `BINER_Member_v1.1_ACUAN_FINAL_REVISI_6_2026-12-20.zip`, SHA-256 `123e345331f9036aac7d33f11abc0925cc2bf99008f61abb936264b99dac5533`. Manifest verification: 81/81 declared files matched their size/hash and CRC.
 
@@ -484,6 +484,6 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - New-round API validation accepts only the approved 12 symbols. The 0034 migration preserves legacy round symbols and rows, carries forward the 50,000 Koin stake limit, and prevents new five-minute inserts.
 - Five-minute rounds are disabled in UI and rejected by API/database until the Hybrid 2-pip Resolution Feed is validated. The 15s/30s/45s/60s path remains PROBABILITY-only with the server policy snapshot.
 
-**Verification state:** Regression tests updated for the 12-symbol catalog, Jakarta daily date, profile-to-wallet navigation, and five-minute unavailability. GitHub CI on the exact PR head is the acceptance gate; result pending at this checkpoint.
+**Verification state:** Regression tests updated for the 12-symbol catalog, Jakarta daily date, profile-to-wallet navigation, and five-minute unavailability. GitHub PR #141 is open against main. Exact-head CI must complete the full D1 migration and regression suite before merge; result pending at this checkpoint.
 
 **Production boundary:** No production D1 migration, Worker deploy, traffic shift, or Member provisioning was performed. Gate 0 remains NO-GO pending the separate release and recovery evidence recorded above.
