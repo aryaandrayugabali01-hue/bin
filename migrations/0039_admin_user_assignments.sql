@@ -13,17 +13,20 @@ CREATE TABLE IF NOT EXISTS admin_user_assignments(
 );
 CREATE UNIQUE INDEX IF NOT EXISTS ux_admin_user_one_active_assignment ON admin_user_assignments(user_id) WHERE status='ACTIVE';
 CREATE INDEX IF NOT EXISTS ix_admin_user_assignment_admin_status ON admin_user_assignments(admin_id,status,user_id);
-CREATE TRIGGER IF NOT EXISTS admin_user_assignment_validate_insert BEFORE INSERT ON admin_user_assignments BEGIN
+DROP TRIGGER IF EXISTS admin_user_assignment_validate_insert;
+CREATE TRIGGER admin_user_assignment_validate_insert BEFORE INSERT ON admin_user_assignments BEGIN
   SELECT CASE WHEN NEW.status<>'ACTIVE' OR NEW.assigned_by_id IS NOT NEW.admin_id OR NEW.released_at IS NOT NULL OR NEW.release_reason IS NOT NULL OR NEW.released_by_role IS NOT NULL OR NEW.released_by_id IS NOT NULL THEN RAISE(ABORT,'ASSIGNMENT_CLAIM_INVALID') END;
   SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM users actor WHERE actor.id=NEW.admin_id AND actor.role='admin' AND actor.status='ACTIVE') THEN RAISE(ABORT,'ASSIGNMENT_ADMIN_INVALID') END;
   SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM users member WHERE member.id=NEW.user_id AND member.role='user' AND member.status IN ('ACTIVE','FROZEN')) THEN RAISE(ABORT,'ASSIGNMENT_MEMBER_INVALID') END;
 END;
-CREATE TRIGGER IF NOT EXISTS admin_user_assignment_validate_release BEFORE UPDATE ON admin_user_assignments BEGIN
+DROP TRIGGER IF EXISTS admin_user_assignment_validate_release;
+CREATE TRIGGER admin_user_assignment_validate_release BEFORE UPDATE ON admin_user_assignments BEGIN
   SELECT CASE WHEN OLD.status<>'ACTIVE' OR NEW.status<>'RELEASED' OR NEW.id IS NOT OLD.id OR NEW.user_id IS NOT OLD.user_id OR NEW.admin_id IS NOT OLD.admin_id OR NEW.assigned_at IS NOT OLD.assigned_at OR NEW.assigned_by_id IS NOT OLD.assigned_by_id OR NEW.released_at IS NULL OR length(trim(COALESCE(NEW.release_reason,'')))<5 OR NEW.released_by_role<>'owner'
     OR NOT EXISTS(SELECT 1 FROM users o JOIN owner_guard g ON g.singleton_id=1 AND g.owner_user_id=o.id WHERE o.id=NEW.released_by_id AND o.role='owner' AND o.status='ACTIVE')
     OR (SELECT COUNT(*) FROM users WHERE role='owner')<>1 THEN RAISE(ABORT,'ADMIN_ASSIGNMENT_RELEASE_FORBIDDEN') END;
 END;
-CREATE TRIGGER IF NOT EXISTS admin_user_assignment_no_delete BEFORE DELETE ON admin_user_assignments BEGIN SELECT RAISE(ABORT,'ADMIN_ASSIGNMENT_HISTORY_IMMUTABLE'); END;
+DROP TRIGGER IF EXISTS admin_user_assignment_no_delete;
+CREATE TRIGGER admin_user_assignment_no_delete BEFORE DELETE ON admin_user_assignments BEGIN SELECT RAISE(ABORT,'ADMIN_ASSIGNMENT_HISTORY_IMMUTABLE'); END;
 DROP TRIGGER IF EXISTS koin_admin_operation_validate_user;
 CREATE TRIGGER koin_admin_operation_validate_user BEFORE INSERT ON koin_admin_operations BEGIN
   SELECT CASE WHEN NEW.actor_role<>'admin' OR NOT EXISTS(SELECT 1 FROM users a WHERE a.id=NEW.actor_user_id AND a.role='admin' AND a.status='ACTIVE') THEN RAISE(ABORT,'KOIN_ADMIN_ACTOR_INVALID') END;
