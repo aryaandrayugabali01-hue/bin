@@ -1258,7 +1258,10 @@ if (path === '/api/auth/logout' && method === 'POST') {
     }
     if (path === '/api/owner/audit' && method === 'GET') {
       requireRole(user, ['owner']);
-      const rows = await env.DB.prepare(`SELECT a.*,COALESCE(u.phone,u.display_name) AS actor_email FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id ORDER BY a.created_at DESC LIMIT 300`).all();
+      const rows = await env.DB.prepare(`SELECT a.id,a.actor_user_id,a.action,a.entity_type,a.entity_id,
+        a.created_at,COALESCE(u.phone,u.display_name) AS actor_email
+        FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id
+        ORDER BY a.created_at DESC LIMIT 300`).all();
       return json({ ok: true, logs: rows.results || [] });
     }
     return fail('Endpoint admin tidak ditemukan.', 404, 'NOT_FOUND');
