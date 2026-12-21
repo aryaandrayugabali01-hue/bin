@@ -93,7 +93,7 @@ test('Rupiah-to-Koin conversion follows 1 Koin = Rp100 with two decimal precisio
 
 test('Dipay signature verification accepts HMAC-SHA256 and rejects a modified signature', async () => {
   const body = JSON.stringify({ event:'invoice.paid', id:'INV-1', sandbox:true });
-  const key = 'dps_sandbox_test_123';
+  const key = 'dpsSandboxTest123';
   const signature = await sign(body,key);
   assert.equal(await verifyDipaySignature(body,key,signature),true);
   assert.equal(await verifyDipaySignature(body,key,'0'.repeat(64)),false);
@@ -103,7 +103,7 @@ test('Dipay signature verification accepts HMAC-SHA256 and rejects a modified si
 test('Callback rejects an invalid HMAC before touching the D1 invoice table', async () => {
   let databaseTouched = false;
   const env = {
-    DIPAY_API_KEY:'dp_live_test_123',
+    DIPAY_API_KEY:'dpLiveTest123',
     DB:{prepare(){databaseTouched=true;throw new Error('Database must not be accessed before HMAC validation.');}}
   };
   const response = await handleDipayCallback(new Request('https://biner.my.id/api/dipay/callback',{
@@ -119,7 +119,7 @@ test('Callback rejects an invalid HMAC before touching the D1 invoice table', as
 
 test('Dipay webhook connectivity test without sandbox flag is acknowledged only with a valid configured key', async () => {
   const raw = JSON.stringify({event:'test'});
-  const key = 'dps_sandbox_test_123';
+  const key = 'dpsSandboxTest123';
   const signature = await sign(raw,key);
   const response = await handleDipayCallback(new Request('https://biner.my.id/api/dipay/callback',{
     method:'POST',
