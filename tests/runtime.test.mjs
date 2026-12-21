@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import app from '../src/index.js';
-const env={DB:{prepare(sql){assert.ok(sql==='SELECT 1 AS ok'||sql.includes('system_control'));return{first:async()=>sql.includes('system_control')?{is_paused:0}:{ok:1}};}}};
+const env={DB:{prepare(sql){assert.ok(sql==='SELECT 1 AS ok'||sql.includes('system_control')||sql.includes('sqlite_master'));return{first:async()=>sql.includes('system_control')?{is_paused:0}:{ok:1,n:0}};}}};
 test('health route reports database connectivity and Koin preview is not active execution',async()=>{
  const response=await app.fetch(new Request('https://biner.my.id/api/health'),env,{});
  assert.equal(response.status,200);assert.equal(response.headers.get('Cache-Control'),'no-store');assert.equal(response.headers.get('X-Frame-Options'),'DENY');
