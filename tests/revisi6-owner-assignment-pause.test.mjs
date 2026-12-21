@@ -46,7 +46,7 @@ test('Owner pause blocks business writes but preserves read-only API and page ac
   assert.match(worker,/businessWriteMethod=\['POST','PUT','PATCH','DELETE'\]\.includes\(method\)/);
   assert.doesNotMatch(worker,/if\(paused&&!path\.startsWith\('\/api\/owner\/'\)\)/);
   assert.doesNotMatch(worker,/pageControl/);
-  assert.match(worker,/status='RUNNING' AND ends_at<=\?[\s\S]{0,180}system_control/);
+  assert.match(koin,/status='RUNNING' AND ends_at<=\?[\s\S]{0,180}system_control/);
 });
 test('Admin audit is scoped to current assignments and strips private request context',()=>{
   assert.ok(worker.includes("WHERE a.actor_user_id=? OR ("));
