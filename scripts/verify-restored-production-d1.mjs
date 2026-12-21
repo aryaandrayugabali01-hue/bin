@@ -38,11 +38,19 @@ try {
   assert.equal(migrations.at(-1)?.name, '0036_admin_user_assignment_and_koin_production.sql',
     'assignment and Koin foundation migration 0036 must be the latest restored migration');
 
-  const owners=db.prepare("SELECT id FROM users WHERE role='owner' AND status='ACTIVE'").all();
-  assert.equal(owners.length,1,'restored snapshot must contain exactly one active Owner');
+  const owners=db.prepare("SELECT id,status FROM users WHERE role='owner'").all();
   const ownerGuard=db.prepare('SELECT owner_user_id FROM owner_guard WHERE singleton_id=1').get();
-  assert.ok(ownerGuard,'restored snapshot must contain Owner singleton guard');
-  assert.equal(ownerGuard.owner_user_id,owners[0].id,'Owner guard must point to the sole active Owner');
+  if(owners.length===0&&!ownerGuard){
+    // A pre-release production snapshot legitimately has no Owner until the new
+    // Worker is deployed and the first secret-backed Owner login provisions it.
+    console.log('OWNER_SINGLETON: PENDING_BOOTSTRAP');
+  }else{
+    assert.equal(owners.length,1,'restored snapshot must contain exactly one Owner identity');
+    assert.equal(owners[0].status,'ACTIVE','the singleton Owner must be active');
+    assert.ok(ownerGuard,'restored snapshot must contain Owner singleton guard');
+    assert.equal(ownerGuard.owner_user_id,owners[0].id,'Owner guard must point to the sole active Owner');
+    console.log('OWNER_SINGLETON: PASS');
+  }
 
   const assignmentIndex=db.prepare("SELECT sql FROM sqlite_master WHERE type='index' AND name='ux_admin_user_one_active_assignment'").get()?.sql||'';
   assert.match(assignmentIndex,/WHERE status='ACTIVE'/);
@@ -113,7 +121,6 @@ try {
   console.log('RESTORED_LOCAL_FOREIGN_KEYS: PASS');
   console.log('CANONICAL_KOIN_SYMBOL_SCHEMA: PASS');
   console.log('KOIN_MAX_STAKE_50000: PASS');
-  console.log('OWNER_SINGLETON: PASS');
   console.log('ADMIN_ASSIGNMENT_EXCLUSIVITY: PASS');
   console.log('KOIN_ASSIGNMENT_SCOPE: PASS');
   console.log('KOIN_LEDGER_RECONCILIATION: PASS');

@@ -63,7 +63,7 @@ test('restored snapshot verifier requires Owner singleton, assignment migration 
 
 const verifierPath = fileURLToPath(new URL('../scripts/verify-restored-production-d1.mjs', import.meta.url));
 
-function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
+function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin', ownerProvisioned = true) {
   const migrations = Array.from({ length: 36 }, (_, index) => {
     const id = index + 1;
     const names = {
@@ -135,9 +135,9 @@ function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
         THEN RAISE(ABORT,'KOIN_STAKE_OUT_OF_RANGE') END;
     END;`,
     "INSERT INTO users(id,role,status) VALUES('qa-admin','" + actorRole + "','ACTIVE');",
-    ...(actorRole==='owner'?[]:["INSERT INTO users(id,role,status) VALUES('qa-owner','owner','ACTIVE');"]),
+    ...(actorRole==='owner'||!ownerProvisioned?[]:["INSERT INTO users(id,role,status) VALUES('qa-owner','owner','ACTIVE');"]),
     "INSERT INTO users(id,role,status) VALUES('qa-member','user','ACTIVE');",
-    "INSERT INTO owner_guard(singleton_id,owner_user_id) VALUES(1,'" + (actorRole==='owner'?'qa-admin':'qa-owner') + "');",
+    ...(ownerProvisioned?["INSERT INTO owner_guard(singleton_id,owner_user_id) VALUES(1,'" + (actorRole==='owner'?'qa-admin':'qa-owner') + "');"]:[]),
     assignmentMigration,
     migrations,
     seed
@@ -164,6 +164,24 @@ test('restore verifier accepts the audited Global 50 percent seed after migratio
   assert.match(result.stdout, /GLOBAL_POLICY_STATE: CONFIGURED/);
   assert.match(result.stdout, /GLOBAL_WINRATE_SEED_50: PASS/);
   assert.match(result.stdout, /KOIN_MAX_STAKE_50000: PASS/);
+});
+
+
+test('restore verifier accepts a pre-Owner-bootstrap snapshot with an empty singleton guard', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'biner-restore-verifier-pending-owner-'));
+  const snapshotPath = join(directory, 'snapshot.sql');
+  writeFileSync(snapshotPath, buildRestoreSnapshotSql('seed','admin',false));
+  try {
+    const result=spawnSync(process.execPath,[verifierPath],{
+      encoding:'utf8',
+      env:{...process.env,BINER_RESTORED_D1_SQL:snapshotPath}
+    });
+    assert.equal(result.status,0,result.stderr||result.stdout);
+    assert.match(result.stdout,/OWNER_SINGLETON: PENDING_BOOTSTRAP/);
+    assert.match(result.stdout,/BACKUP_RESTORE_VERIFIED: PASS/);
+  } finally {
+    rmSync(directory,{recursive:true,force:true});
+  }
 });
 
 test('restore verifier preserves an explicitly configured Global policy at a non-hardcoded target', () => {
