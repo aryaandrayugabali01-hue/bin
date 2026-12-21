@@ -237,11 +237,12 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     const adminOverviewA=await api(env,admin,'/api/admin/koin/overview');
     const adminOverviewB=await api(env,adminB,'/api/admin/koin/overview');
     assert.equal(adminOverviewA.status,200);
-    assert.equal(adminOverviewA.body.rounds.total,1);
-    assert.equal(adminOverviewA.body.rounds.active,1);
+    assert.equal(adminOverviewA.body.rounds.total,2,'Admin A sees both rounds belonging to assigned Members');
+    assert.equal(adminOverviewA.body.rounds.active,2,'both assigned Member rounds remain active during the read');
     assert.equal(adminOverviewB.status,200);
     assert.equal(adminOverviewB.body.rounds.total,0,'Admin B must not see Admin A assigned Member rounds');
     assert.equal(database.prepare('SELECT status FROM koin_rounds WHERE id=?').get(roundId).status,'RUNNING','Admin overview must not settle a Member round as a read side effect');
+    assert.equal(database.prepare('SELECT status FROM koin_rounds WHERE id=?').get(preservedLegacyRound.id).status,'RUNNING','Admin overview must not settle another assigned Member round as a read side effect');
     env.DB.failNextSettlement=true;
     await assert.rejects(()=>settleDueRounds(env),/Synthetic transient settlement write failure/);
     assert.equal(database.prepare('SELECT status FROM koin_rounds WHERE id=?').get(roundId).status,'RUNNING');
