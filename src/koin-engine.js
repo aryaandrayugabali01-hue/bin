@@ -1,3 +1,5 @@
+import { isCanonicalKoinSymbol, MEMBER_KOIN_SYMBOLS } from './koin-symbols.js';
+
 const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
 
 function reply(data, status = 200) {
@@ -198,14 +200,14 @@ const MIN_ROUND_STAKE_CENTS = 100 * 100;
 const MAX_ROUND_STAKE_CENTS = 50000 * 100;
 
 export function validateRoundInput(body) {
-  const symbol = String(body.symbol || '').trim();
+  const symbol = String(body.symbol || '').trim().toUpperCase();
   const suppliedDirection = String(body.direction || '').trim().toUpperCase();
   const direction = suppliedDirection === 'UP' ? 'NAIK' : suppliedDirection === 'DOWN' ? 'TURUN' : suppliedDirection;
   const duration = Number(body.durationSeconds ?? body.duration);
-  const supported = ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'];
-  if (!supported.includes(symbol)) throw Object.assign(new Error('Grafik referensi tidak dikenal.'), { status: 400, code: 'INVALID_SYMBOL' });
+  if (!isCanonicalKoinSymbol(symbol)) throw Object.assign(new Error('Simbol tidak termasuk Market Symbol Master BINER.'), { status: 400, code: 'INVALID_SYMBOL' });
   if (!['NAIK','TURUN'].includes(direction)) throw Object.assign(new Error('Arah ronde harus UP/DOWN (NAIK/TURUN).'), { status: 400, code: 'INVALID_DIRECTION' });
-  if (![15,30,45,60,300].includes(duration)) throw Object.assign(new Error('Durasi ronde tidak didukung.'), { status: 400, code: 'INVALID_DURATION' });
+  if (duration === 300) throw Object.assign(new Error('Ronde 5 menit belum tersedia karena Resolution Feed Hybrid belum lolos validasi per simbol.'), { status: 503, code: 'KOIN_HYBRID_5M_NOT_READY' });
+  if (![15,30,45,60].includes(duration)) throw Object.assign(new Error('Durasi ronde tidak didukung.'), { status: 400, code: 'INVALID_DURATION' });
   const stakeCents = parseKoinCents(body.stake ?? body.amount ?? body.koin);
   if (stakeCents < MIN_ROUND_STAKE_CENTS || stakeCents > MAX_ROUND_STAKE_CENTS) {
     throw Object.assign(new Error('Modal ronde harus antara 100,00 dan 50.000,00 Koin.'), {
@@ -299,18 +301,60 @@ async function memberHandler(request, env, user, path, method, url) {
       policyVersion:p.policyVersion, globalPolicyVersion:p.globalPolicyVersion,
       userPolicyVersion:p.userPolicyVersion, effectiveAt:p.effectiveAt } });
   }
+  if (path === '/api/koin/symbols' && method === 'GET') {
+    return reply({ok:true,symbols:MEMBER_KOIN_SYMBOLS.map(item => ({
+      symbol:item.symbol,displayName:item.displayName,baseAsset:item.baseAsset,
+      quoteAsset:item.quoteAsset,category:item.category,sortOrder:item.sortOrder,
+      availability:'UNAVAILABLE',freshnessStatus:'UNAVAILABLE',
+      statusReason:'FEED_RUNTIME_NOT_VERIFIED'
+    }))});
+  }
+  if (path === '/api/koin/favorites' && method === 'GET') {
+    const rows = await env.DB.prepare('SELECT symbol FROM koin_member_symbol_favorites WHERE user_id=? ORDER BY created_at,symbol')
+      .bind(user.id).all();
+    return reply({ok:true,favorites:(rows.results||[]).map(row=>row.symbol)});
+  }
+  if (path === '/api/koin/favorites' && method === 'POST') {
+    const input = await request.json().catch(() => null);
+    const symbol = String(input?.symbol || '').trim().toUpperCase();
+    if (!isCanonicalKoinSymbol(symbol)) return errorReply('Simbol favorit tidak termasuk Market Symbol Master BINER.',400,'INVALID_SYMBOL');
+    if (typeof input?.favorite !== 'boolean') return errorReply('Status favorit harus berupa boolean.',400,'INVALID_FAVORITE_STATE');
+    if (input.favorite) {
+      await env.DB.prepare('INSERT OR IGNORE INTO koin_member_symbol_favorites(user_id,symbol) VALUES(?,?)')
+        .bind(user.id,symbol).run();
+    } else {
+      await env.DB.prepare('DELETE FROM koin_member_symbol_favorites WHERE user_id=? AND symbol=?')
+        .bind(user.id,symbol).run();
+    }
+    const rows = await env.DB.prepare('SELECT symbol FROM koin_member_symbol_favorites WHERE user_id=? ORDER BY created_at,symbol')
+      .bind(user.id).all();
+    return reply({ok:true,favorites:(rows.results||[]).map(row=>row.symbol)});
+  }
   if (path === '/api/koin/account' && method === 'GET') {
     await settleDueRounds(env,user.id);
-    const [account, rounds] = await Promise.all([
+    const [account, rounds, today] = await Promise.all([
       accountSummary(env,user.id),
       env.DB.prepare(`SELECT COUNT(*) AS total,
         SUM(CASE WHEN status='RUNNING' THEN 1 ELSE 0 END) AS active,
         SUM(CASE WHEN status='SETTLED' THEN 1 ELSE 0 END) AS finished,
         SUM(CASE WHEN outcome='MENANG' THEN 1 ELSE 0 END) AS wins,
         SUM(CASE WHEN outcome='KALAH' THEN 1 ELSE 0 END) AS losses
-        FROM koin_rounds WHERE user_id=?`).bind(user.id).first()
+        FROM koin_rounds WHERE user_id=?`).bind(user.id).first(),
+      env.DB.prepare(`SELECT
+        COUNT(*) AS finished,
+        SUM(CASE WHEN outcome='MENANG' THEN 1 ELSE 0 END) AS wins,
+        SUM(CASE WHEN outcome='KALAH' THEN 1 ELSE 0 END) AS losses,
+        COALESCE(SUM(CASE WHEN outcome='MENANG' THEN win_amount_cents
+          WHEN outcome='KALAH' THEN -stake_cents ELSE 0 END),0) AS net_cents
+        FROM koin_rounds
+        WHERE user_id=? AND status='SETTLED'
+          AND date(settled_at,'+7 hours')=date('now','+7 hours')`).bind(user.id).first()
     ]);
-    return reply({ok:true,account,rounds:{total:Number(rounds?.total||0),active:Number(rounds?.active||0),finished:Number(rounds?.finished||0),wins:Number(rounds?.wins||0),losses:Number(rounds?.losses||0),winrate:Number(rounds?.finished||0)?Number((Number(rounds.wins||0)/Number(rounds.finished||0)*100).toFixed(2)):null}});
+    const todayFinished=Number(today?.finished||0),todayWins=Number(today?.wins||0),todayLosses=Number(today?.losses||0);
+    return reply({ok:true,account,
+      rounds:{total:Number(rounds?.total||0),active:Number(rounds?.active||0),finished:Number(rounds?.finished||0),wins:Number(rounds?.wins||0),losses:Number(rounds?.losses||0),winrate:Number(rounds?.finished||0)?Number((Number(rounds.wins||0)/Number(rounds.finished||0)*100).toFixed(2)):null},
+      today:{finished:todayFinished,wins:todayWins,losses:todayLosses,net:formatKoin(today?.net_cents||0),winrate:todayFinished?Number((todayWins/todayFinished*100).toFixed(2)):null}
+    });
   }
   if (path === '/api/koin/rounds' && method === 'POST') return startRound(env,user,request,await request.json());
   if (path === '/api/koin/rounds' && method === 'GET') {
