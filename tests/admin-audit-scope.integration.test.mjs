@@ -131,7 +131,7 @@ test('Owner audit feed includes important Koin Admin actions without exposing ra
   const database=new DatabaseSync(':memory:');
   t.after(()=>database.close());
   const migrations=(await readdir(new URL('../migrations/',import.meta.url)))
-    .filter(name=>/^\\d{4}_.+\\.sql$/.test(name)).sort();
+    .filter(name=>/^\d{4}_.+\.sql$/.test(name)).sort();
   for(const name of migrations)database.exec(await readFile(new URL('../migrations/'+name,import.meta.url),'utf8'));
   const ownerId=randomUUID(),adminId=randomUUID(),memberId=randomUUID();
   const token='owner-audit-safe-feed-token-00000000000000000001';
@@ -178,7 +178,7 @@ test('Owner transaction monitor includes pending records, historical Member/Admi
   const database=new DatabaseSync(':memory:');
   t.after(()=>database.close());
   const migrations=(await readdir(new URL('../migrations/',import.meta.url)))
-    .filter(name=>/^\\d{4}_.+\\.sql$/.test(name)).sort();
+    .filter(name=>/^\d{4}_.+\.sql$/.test(name)).sort();
   for(const name of migrations)database.exec(await readFile(new URL('../migrations/'+name,import.meta.url),'utf8'));
   const ownerId=randomUUID(),adminId=randomUUID(),memberId=randomUUID();
   const token='owner-transaction-monitor-token-000000001';
@@ -222,7 +222,7 @@ test('90-day audit retention removes expired raw IP and User-Agent while preserv
   const database=new DatabaseSync(':memory:');
   t.after(()=>database.close());
   const migrations=(await readdir(new URL('../migrations/',import.meta.url)))
-    .filter(name=>/^\\d{4}_.+\\.sql$/.test(name)).sort();
+    .filter(name=>/^\d{4}_.+\.sql$/.test(name)).sort();
   for(const name of migrations)database.exec(await readFile(new URL('../migrations/'+name,import.meta.url),'utf8'));
   const adminId=randomUUID();
   addUser(database,adminId,'admin','retention-admin@biner.test');
