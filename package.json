@@ -2,7 +2,7 @@
   "name": "biner",
   "version": "0.1.0",
   "private": true,
-  "description": "BINER closed-loop non-cash Koin game platform",
+  "description": "BINER Koin game platform with Dipayuk.com QRIS top-up",
   "type": "module",
   "scripts": {
     "source:pack": "node scripts/pack-source.mjs",
