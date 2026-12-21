@@ -42,8 +42,8 @@ This section supersedes older operational summaries below where they conflict. H
 - Outcome distribution is **PROBABILITY only**; `BATCH_QUOTA` is retired. Retained batch tables/columns are historical compatibility only.
 - Current documented new-round cap is **100.00–50,000.00 Koin**; current main code and migration 0032 enforce 50,000.
 - Current 15 December amendment documents initial Global Winrate 50.00%; migration 0031 applies that seed only when no Global policy exists and an active Admin/Owner actor is available.
-- Initial Member Koin is 0; only manual Admin provisioning credits Koin. Top Up remains disabled “Segera Hadir”.
-- Koin is closed-loop, non-cash, non-transferable and has no IDR/Rupiah valuation or conversion. Market Reference is visual only and cannot determine outcomes or Koin value.
+- Initial Member Koin is 0. Koin can be credited by manual Admin provisioning or verified live Dipayuk.com Top Up. Member Top Up is enabled via QRIS.
+- Koin remains an internal game balance that cannot be transferred, sold or cashed out. The 22 December amendment sets its Top Up rate to 1 Koin = Rp100; this is not an IDR wallet, withdrawal route, exchange API or market-price conversion.
 - The 11 December ZIP remains immutable. Later dated BOS amendments are authoritative only for their stated scope.
 
 ### Current source and production evidence
@@ -109,9 +109,9 @@ No remote D1 migration, production data mutation, authentication change, or paym
 
 ## 4. Superseded and retained product decisions
 
-The 11 December checkpoint originally carried a backend-only valuation of 1 Koin = Rp100 for converting Rupiah asset prices. That rule is **superseded** by the current closed-loop non-cash boundary: Koin has no IDR/Rupiah valuation or exchange rate, and Market Reference is visual only. No asset-price-to-Koin conversion is part of the active Member game.
+The 11 December backend-only valuation is **superseded for asset-price conversions**. The later BOS amendment of 22 December explicitly establishes 1 Koin = Rp100 only for Member Top Up through Dipayuk.com QRIS. It does not authorize market-price conversion, exchange between assets, Koin transfer or cash-out.
 
-The following provisioning rule remains active: initial Member Koin is 0; manual Admin provisioning is the only Koin credit path. Member Top Up/payment checkout remains disabled. Provisioning must use the authoritative ledger, Admin authorization, atomic/idempotent operation and immutable audit record.
+The provisioning rule remains: initial Member Koin is 0; manual Admin provisioning remains available. Additionally, the 22 December amendment enables Member Top Up via Dipayuk.com. Verified live payments credit Koin through the immutable Koin ledger; sandbox payments do not credit production. The implementation and schema are in `docs/BINER_KOIN_TOPUP_DIPAYUK_AMENDMENT_2026-12-22.md`.
 
 ## 5. Current workstreams
 
@@ -164,7 +164,7 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 
 ### Delivered runtime changes
 
-- `src/index.js`: central guard retires legacy wallet, IDR deposit/withdrawal, exchange, Dipay invoice/callback, Long/Short trading, Admin finance/settlement, Owner finance/proof, MOU, and legacy market query endpoints with HTTP 410 and `LEGACY_FEATURE_DISABLED`, before D1 access. A release hardening patch removes the environment-variable bypass; no `enabled` value may opt into historical handlers.
+- `src/index.js`: central guard retires legacy wallet, IDR deposit/withdrawal, exchange, legacy generic Dipay invoice create/status, Long/Short trading, Admin finance/settlement, Owner finance/proof, MOU, and legacy market query endpoints with HTTP 410 and `LEGACY_FEATURE_DISABLED`, before D1 access. The exact `/api/dipay/callback` path is now reserved for signed Koin Top Up invoices only. A release hardening patch removes the environment-variable bypass; no `enabled` value may opt into historical handlers.
 - The public `/mou/:id` document route is also HTTP 410 before D1 access.
 - Password and Google OAuth registrations no longer create the old six-asset wallet rows. Initial Koin remains zero.
 - Admin Member list no longer aggregates USDT wallet values or exposes bank/account/IP fields.
@@ -214,7 +214,7 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 ### Delivered changes
 
 - Removed the `BINER_LEGACY_FEATURES` environment variable from `wrangler.jsonc`.
-- Changed the central `isLegacyFinancialApiRoute(path, method, url)` check to unconditional enforcement. No environment value, including `enabled`, can reactivate legacy wallet, money-movement, Dipay, trading, MOU, Admin finance, or Owner finance routes.
+- Changed the central `isLegacyFinancialApiRoute(path, method, url)` check to unconditional enforcement. No environment value, including `enabled`, can reactivate legacy wallet, generic money-movement, legacy Dipay invoice, trading, MOU, Admin finance, or Owner finance routes. The separate Koin Top Up callback is a signed, session-independent provider webhook restricted to `koin_topup_invoices`.
 - Health/config always report `legacyFeatures: DISABLED`.
 - Expanded legacy route regression tests across environment flag states and verified retired handlers return HTTP 410 before D1 access.
 - Replaced old tests that expected the retired deposit, withdrawal, Dipay, trading, and Admin settlement features to remain operational. Preserved Member authentication and Admin/Owner role-isolation coverage on active routes.
@@ -324,7 +324,7 @@ Overall Gate 0 remains **NOT GO**. The visual work does not implement the outsta
 
 ### Safety and evidence boundary
 - No D1 migration or production data write was performed.
-- No Top Up invoice, payment, Koin credit, ledger mutation, round settlement or withdrawal path was activated.
+- At the 21 December snapshot, no Top Up invoice, payment, Koin credit, ledger mutation, round settlement or withdrawal path had been activated. This status is superseded by the explicit 22 December Top Up amendment; the new branch adds the dedicated Koin payment/ledger path.
 - Log and detail screens are UI-only and do not call payment or ledger APIs.
 - Cloudflare control-plane confirms Worker version 77 is deployed at 100%.
 - End-user browser/DNS smoke check against `https://biner.my.id` remains unavailable from the execution environment.
