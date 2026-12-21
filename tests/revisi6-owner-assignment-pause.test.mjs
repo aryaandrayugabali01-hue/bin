@@ -41,3 +41,16 @@ test('Owner pause synchronizes app and Koin controls; Admin cannot invoke global
   assert.match(koin,/AND EXISTS \(SELECT 1 FROM system_control WHERE singleton_id=1 AND is_paused=0\)/);
   assert.match(koin,/status='RUNNING' AND ends_at<=\?[\s\S]{0,180}system_control/);
 });
+
+test('Owner transaction audit reports Member and Admin locations separately',()=>{
+  assert.match(worker,/AS member_city/);
+  assert.match(worker,/AS member_region/);
+  assert.match(worker,/AS member_country/);
+  assert.match(worker,/AS admin_city/);
+  assert.match(worker,/AS admin_region/);
+  assert.match(worker,/AS admin_country/);
+  assert.match(worker,/actor_user_id=\$\{table\}\.user_id/);
+  assert.match(worker,/actor_user_id=\$\{table\}\.reviewed_by/);
+  assert.match(ui,/Lokasi Member/);
+  assert.match(ui,/Lokasi Admin/);
+});
