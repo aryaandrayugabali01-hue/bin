@@ -52,7 +52,7 @@ The direction selected by a Member is recorded as NAIK/TURUN (UP/DOWN aliases ar
 
 - Global policy writes accept a Winrate percentage, reason, effective time, and optional expiry.
 - Per User policy writes accept a Member ID, Winrate percentage, reason, effective time, and optional expiry.
-- Only `PROBABILITY` is supported. Global/Per User policy requests that attempt to enable or select `BATCH_QUOTA` are rejected; no batch allocation is performed.
+- `BATCH_QUOTA` is rejected for all new policy/round records. 15s/30s/45s/60s use PROBABILITY. Exactly 5m uses the separately gated Revision 6 Hybrid resolver and must never silently fall back to Probability when feed gates fail.
 - Global policy requests that include `distributionMode`, `mode`, or `batchSize` are rejected.
 - Policy API responses expose Winrate policy fields only. They do not expose an Admin-configurable payout or multiplier.
 - Database triggers must reject BATCH_QUOTA for all new policy/round records. For 15s/30s/45s/60s, round outcome is Probability-only. A 5m round requires a separately validated Hybrid resolution record; the existing Probability-only trigger/contract must not silently authorize a 5m Probability fallback when Hybrid feed gates fail.
@@ -68,7 +68,7 @@ The legacy `tradeMultiplier` and `.nx-trade-multipliers` labels refer to Long/Sh
 
 Required automated and isolated-D1 acceptance evidence covers duplicate order idempotency, concurrent settlement, retry/recovery after a transient failure, cross-member round ownership, provisioning and immutable ledger credit, and account-balance reconciliation against ledger events. CI passing against an isolated D1 proves source and local transactional behavior, not that the same operations have been performed against production data.
 
-Production acceptance may remain read-only until a separately approved controlled test account exists. Migration 0031 provides the approved initial 50.00% Global Winrate seed when an active privileged actor exists and no Global policy has previously been created. Any additional policy changes, Koin credits, or production rounds require a separately approved controlled test account. Do not create demo Koin or artificial production rounds to make the dashboard look active.
+Production acceptance may remain read-only until a separately approved controlled test account exists. Under Revision 6, Migration 0031's initial 50.00% Global Winrate seed must be actor-authorized by an active Admin, and only when no Global policy exists. The current main migration still allows Owner fallback; see the Revision 6 source audit. Any additional policy changes, Koin credits, or production rounds require a separately approved controlled test account. Do not create demo Koin or artificial production rounds to make the dashboard look active.
 
 **Revision 6 authority:** 20 December 2026 adds the 12-symbol Market Master and 5m Hybrid exception while preserving Probability-only behavior for 15s/30s/45s/60s. This is a product requirement; the current main implementation does not yet prove it.
 
