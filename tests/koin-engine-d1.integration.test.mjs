@@ -154,6 +154,14 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     },'policy-global-explicit-qa-000001');
     assert.equal(explicitGlobal.status,201);
     assert.equal(explicitGlobal.body.policy.targetWinrate,50);
+    const globalActivity=database.prepare(`SELECT action,entity_type,entity_id,metadata_json FROM audit_logs
+      WHERE actor_user_id=? AND action='GLOBAL_WINRATE_UPDATED' ORDER BY created_at DESC LIMIT 1`).get(adminId);
+    assert.ok(globalActivity,'successful Global Winrate changes must appear in the shared Owner activity feed');
+    assert.equal(globalActivity.entity_type,'WINRATE_POLICY');
+    assert.equal(globalActivity.entity_id,'GLOBAL');
+    const globalActivityMeta=JSON.parse(globalActivity.metadata_json);
+    assert.equal(globalActivityMeta.scope,'GLOBAL');
+    assert.equal(Object.hasOwn(globalActivityMeta,'targetWinrate'),false,'Owner-facing activity must not disclose policy values');
 
     const preservedLegacyRound=database.prepare('SELECT id,symbol,status,stake_cents FROM koin_rounds WHERE id=?').get(
       database.prepare("SELECT id FROM koin_rounds WHERE symbol='XAUUSD.vxc' ORDER BY created_at DESC LIMIT 1").get()?.id || ''
@@ -198,6 +206,15 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
       amountKoin:'5000',reason:'Controlled isolated D1 acceptance'
     },'provision-member-a-000001');
     assert.equal(provisionA.status,201);
+    const provisionActivity=database.prepare(`SELECT action,entity_type,entity_id,metadata_json FROM audit_logs
+      WHERE actor_user_id=? AND action='KOIN_PROVISIONED' ORDER BY created_at DESC LIMIT 1`).get(adminId);
+    assert.ok(provisionActivity,'successful Koin provisioning must appear in the shared Owner activity feed');
+    assert.equal(provisionActivity.entity_type,'KOIN_OPERATION');
+    assert.equal(provisionActivity.entity_id,provisionA.body.operationId);
+    const provisionActivityMeta=JSON.parse(provisionActivity.metadata_json);
+    assert.equal(provisionActivityMeta.targetUserId,memberAId);
+    assert.equal(provisionActivityMeta.amountKoin,provisionA.body.amountKoin);
+    assert.equal(provisionActivityMeta.result,'SUCCESS');
     const replayProvisionA=await api(env,admin,provisionPath,'POST',{
       amountKoin:'5000',reason:'Controlled isolated D1 acceptance'
     },'provision-member-a-000001');
