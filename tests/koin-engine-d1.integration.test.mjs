@@ -502,7 +502,7 @@ test('Owner role cannot invoke Admin Koin overview, policy or provisioning endpo
   const statements=[];
   const env={DB:{prepare(sql){statements.push(sql);return {
     bind(){return this;},async first(){return null;},async all(){return {results:[]};},
-    async run(){return {success:true,meta:{changes:0};}
+    async run(){return {success:true,meta:{changes:0}};}
   };}}}};
   const owner={id:randomUUID(),role:'owner'};
   const targetId=randomUUID();
