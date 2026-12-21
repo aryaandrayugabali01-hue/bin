@@ -11,19 +11,19 @@
 ### Source audit and changes in review
 - Main base SHA at start of this task: `ecb380da49182cdf749b28ec846e5fab3eb993b9`.
 - Working branch: `fix/member-post-login-market-watch-20261221`; pull request: [#146](https://github.com/aryaandrayugabali01-hue/bin/pull/146).
-- Last source/test commit before this checkpoint update: `49fce2d0a64f5f9c30d374782909b16758164753`.
+- Last source/test commit before this checkpoint update: `301d21546f9a9ce168240bf23249efdb4049b27a`.
 - `src/ui.js`: final 12-symbol registry in exact master order, METALS/FOREX/CRYPTO category filter, working search on Arena and All Symbols, per-account browser-local favorites, honest UNAVAILABLE feed status, and initial zero Koin presentation only after account data loads. Search/category state is reapplied after page render. Home identifies its four-row watchlist as a preview of 4 from 12, so it does not imply all 12 are shown there.
 - `src/ui.js`: new 12-symbol selection is held at the round-start readiness gate until the backend round contract/schema is aligned. This avoids treating the legacy four-symbol D1/API contract as proof that the new catalog is executable.
 - `src/koin-engine.js`: direct 300-second round requests fail closed with HTTP 503 `MARKET_RESOLUTION_NOT_READY` until the 5m Hybrid feed and resolver pass runtime acceptance. 15s/30s/45s/60s Probability behavior is unchanged.
-- `src/koin-engine.js`: Member daily metrics distinguish rounds opened today from rounds settled today using Asia/Jakarta UTC+7 boundaries. `src/ui.js` derives Home daily net P/L from the settlement date in Asia/Jakarta, rather than the UTC date prefix or round-open date.
-- Tests updated in `tests/member-koin-ui.test.mjs`, `tests/koin-engine.test.mjs`, and `tests/koin-release-contract-migrations.test.mjs`; the branch currently contains 34 Member UI static regression tests and 22 Koin engine tests. Legacy sample-data wording was removed from active Member Arena copy, and exact duplicate responsive CSS declarations were removed.
+- `src/koin-engine.js`: Member daily metrics distinguish rounds opened today from rounds settled today using Asia/Jakarta UTC+7 boundaries. Home daily P/L and Statistics “Hari Ini” use the settlement date in the WIB calendar day; 7/30-day Statistics remain rolling periods.
+- Tests updated in `tests/member-koin-ui.test.mjs`, `tests/koin-engine.test.mjs`, and `tests/koin-release-contract-migrations.test.mjs`; the branch contains 38 Member UI static regression tests and 22 Koin engine tests. Coverage includes inbox polling, Hybrid 5m disclosures, confirmation disclosures, WIB statistics, favorites and search. Legacy sample-data wording was removed from active Arena copy, and duplicate CSS declarations were removed.
 - No migration, D1 DDL/DML, ledger, balance, policy, round, Worker deployment, or public landing-page change was made in this task.
 - Favorites currently persist per authenticated user on the current browser/device only. Cross-device server synchronization is not implemented and remains a known limitation.
 - Market prices, Bid/Ask, spreads, OHLC, and live/fresh status remain unavailable until provider QA for each symbol. This task adds the UI catalog and safety gates, not live market-data adapters.
 
 ### Verification and release gate
 - Source packing and local D1 full migration history completed successfully on the previous PR workflow run. That run executed 429 tests and failed on 9 checks, including duplicate CSS declarations and stale assertions tied to the old four-symbol catalog. The source and assertions have since been corrected.
-- Latest full validation run for commit `49fce2d0a64f5f9c30d374782909b16758164753` was queued at checkpoint time; record the final GitHub Actions result after it completes.
+- Full validation for code commit `301d21546f9a9ce168240bf23249efdb4049b27a` was queued at checkpoint time; record the final GitHub Actions result after it completes.
 - Gate 0 remains **NOT GO**. Production Worker/D1 state was not freshly queried in this task; the 2026-12-19 read-only evidence above remains the last recorded production snapshot, not a new verification.
 - No production changes or deployment were authorized or attempted.
 
