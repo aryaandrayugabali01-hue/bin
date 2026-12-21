@@ -90,12 +90,13 @@ test('Dipay submission path is absent while active form submissions remain locke
 });
 
 
-test('legacy payout proof APIs remain guarded after their upload controls are retired',()=>{
+test('legacy Admin payout proof APIs remain blocked while Owner proof access is read-only and approved-only',()=>{
  assert.ok(worker.includes('isLegacyFinancialApiRoute'));
  const guard=worker.slice(worker.indexOf('function isLegacyFinancialApiRoute'),worker.indexOf('async function routeApi'));
- assert.ok(guard.includes('withdrawals'));
- assert.ok(guard.includes('proof'));
- assert.ok(guard.includes('owner'));
+ assert.ok(guard.includes("['GET','POST'].includes(method)"));
+ assert.ok(worker.includes('const ownerProofMatch=path.match('));
+ assert.ok(worker.includes("WHERE id=? AND status='APPROVED' LIMIT 1"));
+ assert.ok(worker.includes('OWNER_TRANSACTION_PROOF_VIEWED'));
  assert.ok(worker.includes('LEGACY_FEATURE_DISABLED'));
  const admin=blockBetween(ui,'async function adminView(){','async function ownerView(){');
  assert.doesNotMatch(admin,/Unggah bukti payout|admin-withdrawal-proof/);
@@ -107,7 +108,7 @@ test('Koin Admin dashboard has no legacy payout form and Owner transaction monit
  assert.match(owner,/Transaksi Deposit/);
  assert.match(owner,/Transaksi Withdrawal/);
  assert.match(owner,/READ ONLY/);
- assert.match(owner,/api\('\/api\/owner\/transactions'\)/);
+ assert.ok(owner.includes("api('/api/owner/transactions?limit=200')"));
  assert.doesNotMatch(owner,/<input[^>]+type="file"|data-review=/i);
  assert.match(owner,/data-owner-proof=/);
  assert.match(owner,/data-owner-withdrawal-proof=/);

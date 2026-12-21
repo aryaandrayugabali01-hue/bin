@@ -6,7 +6,7 @@ test('Owner console follows the four Revisi 6 menus', () => {
   const owner=APP_HTML.slice(APP_HTML.indexOf('async function ownerView(){'),APP_HTML.indexOf('function maskPrivateValue('));
   const tabs=['home','transactions','admins','system'];
   assert.ok(owner.includes("nav=[['home','⌂','Home'],['transactions','⇄','Transaksi'],['admins','♙','Kelola Admin'],['system','⚙','Kontrol Sistem']]"));
-  assert.ok(owner.includes("api('/api/owner/transactions')"));
+  assert.ok(owner.includes("api('/api/owner/transactions?limit=200')"));
   assert.match(owner,/READ ONLY/);
   assert.match(owner,/Transaksi Deposit/);
   assert.match(owner,/Transaksi Withdrawal/);

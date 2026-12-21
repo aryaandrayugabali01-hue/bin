@@ -256,12 +256,13 @@ test('Owner console exposes operational audit and access controls without financ
  for(const marker of ["api('/api/owner/system')","api('/api/owner/admins')","api('/api/owner/audit')",'owner-admin-create-form','owner-system-form'])assert.ok(owner.includes(marker));
  for(const route of ['/api/owner/activity','/api/owner/wallets','/api/owner/deposits','/api/owner/withdrawals'])assert.equal(owner.includes(route),false);
 });
-test('Legacy withdrawal proof operations are blocked at the API boundary',()=>{
+test('Legacy Admin withdrawal proof operations stay blocked while Owner approved-proof reads are explicit',()=>{
  assert.ok(withdrawalProofSchema.includes('payout_proof_data_url'));
  const guard=worker.slice(worker.indexOf('function isLegacyFinancialApiRoute'),worker.indexOf('async function routeApi'));
- assert.ok(guard.includes('withdrawals'));
- assert.ok(guard.includes('proof'));
- assert.ok(guard.includes('owner'));
+ assert.ok(guard.includes("['GET','POST'].includes(method)"),'legacy Admin withdrawal proof reads and uploads remain blocked');
+ assert.ok(worker.includes("const ownerProofMatch=path.match("),'Owner proof route must be explicit');
+ assert.ok(worker.includes("WHERE id=? AND status='APPROVED' LIMIT 1"),'Owner may read only approved proof records');
+ assert.ok(worker.includes("OWNER_TRANSACTION_PROOF_VIEWED"),'Owner proof viewing must be audited');
  assert.ok(worker.includes('LEGACY_FEATURE_DISABLED'));
 });
 test('User login and registration use the new email/WhatsApp and Google authentication screens', () => {

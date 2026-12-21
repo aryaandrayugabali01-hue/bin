@@ -36,8 +36,6 @@ const routes=[
   ['POST','/api/trading/positions/'+id+'/close'],
   ['GET','/api/owner/wallets'],
   ['GET','/api/owner/activity'],
-  ['GET','/api/owner/deposits/'+id+'/proof'],
-  ['GET','/api/owner/withdrawals/'+id+'/proof'],
   ['GET','/api/mous'],
   ['POST','/api/mous/'+id+'/sign'],
   ['GET','/api/admin/mous'],

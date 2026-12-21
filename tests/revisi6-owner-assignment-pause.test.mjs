@@ -34,7 +34,7 @@ test('Owner console has exactly the four Revisi 6 navigation tabs',()=>{
   const view=ui.slice(start,end);
   assert.ok(start>=0&&end>start);
   for(const label of ["['home','⌂','Home']","['transactions','⇄','Transaksi']","['admins','♙','Kelola Admin']","['system','⚙','Kontrol Sistem']"])assert.ok(view.includes(label),label);
-  assert.match(view,/api\('\s*\/api\/owner\/transactions'\)/);
+  assert.ok(view.includes("api('/api/owner/transactions?limit=200')"));
   assert.match(view,/api\('\s*\/api\/owner\/overview'\)/);
 });
 
