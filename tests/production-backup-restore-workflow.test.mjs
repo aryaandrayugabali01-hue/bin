@@ -11,6 +11,8 @@ const workflow = await readFile(new URL('../.github/workflows/biner-gate0-produc
 const verifier = await readFile(new URL('../scripts/verify-restored-production-d1.mjs', import.meta.url), 'utf8');
 
 const globalPolicyMigration = await readFile(new URL('../migrations/0029_global_winrate_requires_explicit_admin_configuration.sql', import.meta.url), 'utf8');
+const marketCacheMigration = await readFile(new URL('../migrations/0034_koin_market_shared_cache.sql', import.meta.url), 'utf8');
+const authEpochMigration = await readFile(new URL('../migrations/0035_auth_session_generation.sql', import.meta.url), 'utf8');
 
 test('migration 0029 does not invent an initial numeric Global Winrate', () => {
   assert.match(globalPolicyMigration, /preserve migration slot 0029/i);
@@ -19,6 +21,19 @@ test('migration 0029 does not invent an initial numeric Global Winrate', () => {
   assert.doesNotMatch(globalPolicyMigration, /\b5000\b|50(?:\.00)?%/i);
 });
 
+
+test('0034 adds only visual market cache and daily usage tables', () => {
+  assert.match(marketCacheMigration, /CREATE TABLE IF NOT EXISTS koin_market_cache/);
+  assert.match(marketCacheMigration, /CREATE TABLE IF NOT EXISTS koin_market_usage_daily/);
+  assert.doesNotMatch(marketCacheMigration, /koin_accounts|koin_ledger|koin_rounds|koin_policy_/);
+  assert.doesNotMatch(marketCacheMigration, /\b(?:INSERT|UPDATE|DELETE|ALTER|DROP)\s+(?:INTO|TABLE)\b/i);
+});
+
+test('0035 adds auth generation columns without touching Koin state', () => {
+  assert.match(authEpochMigration, /ALTER TABLE users ADD COLUMN auth_epoch INTEGER NOT NULL DEFAULT 0/);
+  assert.match(authEpochMigration, /ALTER TABLE sessions ADD COLUMN auth_epoch INTEGER NOT NULL DEFAULT 0/);
+  assert.doesNotMatch(authEpochMigration, /koin_accounts|koin_ledger|koin_rounds|koin_policy_/);
+});
 
 test('snapshot workflow uses supported Cloudflare token fallback and exports production read-only', () => {
   assert.match(workflow, /secrets\.CLOUDFLARE_API_TOKEN \|\| secrets\.CF_API_TOKEN \|\| secrets\.CLOUDFLARE_TOKEN/);
@@ -31,14 +46,17 @@ test('snapshot restore and current migration history run local-only after produc
   assert.match(workflow, /wrangler d1 execute biner-db --local --file/);
   assert.match(workflow, /npm run db:local/);
   assert.match(workflow, /wrangler d1 export biner-db --local/);
-  assert.match(workflow, /ref: main/);
+  assert.match(workflow, /ref: \$\{\{ github\.sha \}\}/);
   assert.match(workflow, /Remove production snapshot files from ephemeral runner/);
 });
 
 test('restored snapshot verifier requires the auth epoch migration 0035, canonical symbols, seed, stake cap and batch retirement', () => {
   assert.match(verifier, /PRAGMA integrity_check/);
   assert.match(verifier, /PRAGMA foreign_key_check/);
+  assert.match(verifier, /0034_koin_market_shared_cache\.sql/);
   assert.match(verifier, /0035_auth_session_generation\.sql/);
+  assert.match(verifier, /koin_market_cache/);
+  assert.match(verifier, /koin_market_usage_daily/);
   assert.match(verifier, /effective_at<=/);
   assert.match(verifier, /global-winrate-default-50-20261218/);
   assert.match(verifier, /POLICY_ENABLED/);
@@ -59,6 +77,7 @@ function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
       31:'0031_seed_global_winrate_50.sql',
       32:'0032_koin_max_stake_50000.sql',
       33:'0033_retire_batch_policy_writes.sql',
+      34:'0034_koin_market_shared_cache.sql',
       35:'0035_auth_session_generation.sql'
     };
     const name = names[id] || 'migration_' + String(id).padStart(4, '0') + '.sql';
@@ -90,6 +109,8 @@ function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
     'PRAGMA foreign_keys=ON;',
     'CREATE TABLE users(id TEXT PRIMARY KEY, role TEXT, status TEXT, auth_epoch INTEGER NOT NULL DEFAULT 0);',
     'CREATE TABLE sessions(id TEXT PRIMARY KEY, user_id TEXT, auth_epoch INTEGER NOT NULL DEFAULT 0);',
+    "CREATE TABLE koin_market_cache(symbol TEXT CHECK(symbol IN ('BTC/USDT','ETH/USDT','XAU/USD','EUR/USD')), interval TEXT CHECK(interval IN ('1min','5min','15min','30','1h')), payload_json TEXT, fetched_at TEXT, source_updated_at TEXT, lock_token TEXT, lock_until TEXT, updated_at TEXT, PRIMARY KEY(symbol,interval));",
+    'CREATE TABLE koin_market_usage_daily(day_utc TEXT PRIMARY KEY, credits INTEGER NOT NULL DEFAULT 0, updated_at TEXT);',
     'CREATE TABLE d1_migrations(id INTEGER PRIMARY KEY, name TEXT, applied_at TEXT);',
     'CREATE TABLE koin_accounts(user_id TEXT);',
     'CREATE TABLE koin_admin_operations(id TEXT);',
@@ -195,8 +216,8 @@ test('restore verifier rejects the 50 percent seed without its immutable audit e
   assert.match(result.stderr, /initial Global Winrate must have an immutable audit event/);
 });
 
-test('audit-branch sentinel triggers only the isolated restore workflow', () => {
-  assert.match(workflow, /on:\s*\n\s*workflow_dispatch:\s*\n\s*push:\s*\n\s*branches:\s*\n\s*-\s*audit\/gate0-v11\s*\n\s*paths:\s*\n\s*-\s*docs\/gate0\/evidence\/run331-restore-rehearsal\.trigger/);
+test('QA sentinel triggers the isolated restore workflow on the exact candidate branch', () => {
+  assert.match(workflow, /on:\s*\n\s*workflow_dispatch:\s*\n\s*push:\s*\n\s*branches:\s*\n\s*-\s*qa\/gate0-restore-0034-0035-run389\s*\n\s*paths:\s*\n\s*-\s*docs\/gate0\/evidence\/run389-restore-rehearsal\.trigger/);
   assert.match(workflow, /wrangler d1 export biner-db --remote/);
   assert.match(workflow, /wrangler d1 execute biner-db --local --file/);
   assert.doesNotMatch(workflow, /wrangler d1 execute biner-db --remote/);
