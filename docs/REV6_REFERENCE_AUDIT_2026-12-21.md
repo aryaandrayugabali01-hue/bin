@@ -47,6 +47,7 @@ Revision 6's active authority is the package root `README.md` and `00_ACUAN_TERK
 - `requireKoinAdminUser()` tries an Admin session and then accepts a valid Owner session.
 - `handleKoinRequest()` allows both `admin` and `owner` roles for `/api/admin/koin/*`.
 - Winrate, provisioning and Koin pause endpoint are grouped within the Admin Koin namespace. Under Revision 6, Winrate/provisioning are Admin-only, while global pause/resume is Owner-only.
+- Migration `0031_seed_global_winrate_50.sql` selects an active Admin **or Owner** as policy actor (Owner is the fallback if no Admin exists); this also conflicts with the Admin-only Winrate authority and needs correction before the seed is applied.
 - This is a direct authorization mismatch. A hidden button or UI-only restriction cannot correct it.
 
 ### 3.2 Exclusive Admin-to-User assignment
