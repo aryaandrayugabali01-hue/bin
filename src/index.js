@@ -168,7 +168,8 @@ export async function redactExpiredAuditIps(env,now=new Date()){
   const redact=env.DB.prepare(`UPDATE audit_logs
     SET metadata_json=json_remove(metadata_json,'$.request.ip','$.request.userAgent')
     WHERE created_at<? AND json_valid(metadata_json)
-      AND json_extract(metadata_json,'$.request.ip') IS NOT NULL`).bind(cutoff);
+      AND (json_extract(metadata_json,'$.request.ip') IS NOT NULL
+        OR json_extract(metadata_json,'$.request.userAgent') IS NOT NULL)`).bind(cutoff);
   const report=env.DB.prepare(`INSERT INTO audit_ip_retention_runs(id,cutoff_at,redacted_records,executed_at)
     VALUES(?,?,changes(),?)`).bind(uuid(),cutoff,timestamp.toISOString());
   const results=await env.DB.batch([redact,report]);
