@@ -711,8 +711,14 @@ async function routeApi(request, env, ctx) {
   }
 
 
-  const control=await env.DB.prepare('SELECT is_paused FROM system_control WHERE singleton_id=1').first();const paused=Number(control?.is_paused||0)===1;const pauseExemptPaths=['/api/auth/login','/api/auth/logout','/api/admin/login','/api/admin/logout','/api/owner/login','/api/owner/logout'];const ownerResume=path==='/api/owner/system'&&method==='POST';if(paused&&method!=='GET'&&!pauseExemptPaths.includes(path)&&!ownerResume)return fail('Seluruh aktivitas aplikasi sedang dijeda oleh Owner.',503,'SYSTEM_PAUSED');
-  if(paused&&!path.startsWith('/api/owner/'))return fail('Seluruh aplikasi sedang dijeda oleh Owner.',503,'SYSTEM_PAUSED');
+  const control=await env.DB.prepare('SELECT is_paused FROM system_control WHERE singleton_id=1').first();
+  const paused=Number(control?.is_paused||0)===1;
+  const pauseExemptPaths=['/api/auth/login','/api/auth/logout','/api/admin/login','/api/admin/logout','/api/owner/login','/api/owner/logout'];
+  const ownerResume=path==='/api/owner/system'&&method==='POST';
+  const businessWriteMethod=['POST','PUT','PATCH','DELETE'].includes(method);
+  if(paused&&businessWriteMethod&&!pauseExemptPaths.includes(path)&&!ownerResume){
+    return fail('Seluruh aktivitas aplikasi sedang dijeda oleh Owner.',503,'SYSTEM_PAUSED');
+  }
 
   if (path === '/api/health' && method === 'GET') {
     const row = await env.DB.prepare(`SELECT 1 AS ok,
@@ -1199,19 +1205,28 @@ if (path === '/api/auth/logout' && method === 'POST') {
     }
     if(path==='/api/owner/overview'&&method==='GET'){
       requireRole(user,['owner']);
-      // Owner can inspect system-wide Koin wallet reconciliation, but must never receive
-      // Member assignment, UNASSIGNED queue, round, or Winrate-policy operational metadata.
-      const [admins,accounts,ledger,mismatches]=await Promise.all([
+      // Owner receives aggregate-only Koin data and complete approved transaction totals.
+      const [admins,accounts,ledger,mismatches,approvedDeposits,approvedWithdrawals]=await Promise.all([
         env.DB.prepare("SELECT COUNT(*) AS count FROM users WHERE role='admin' AND status='ACTIVE'").first(),
         env.DB.prepare("SELECT COUNT(*) AS count,COALESCE(SUM(available_cents),0) AS available,COALESCE(SUM(reserved_cents),0) AS reserved FROM koin_accounts").first(),
         env.DB.prepare("SELECT COUNT(*) AS count FROM koin_ledger").first(),
-        env.DB.prepare("SELECT COUNT(*) AS count FROM koin_accounts a WHERE a.available_cents<>COALESCE((SELECT SUM(l.delta_available_cents) FROM koin_ledger l WHERE l.user_id=a.user_id),0) OR a.reserved_cents<>COALESCE((SELECT SUM(l.delta_reserved_cents) FROM koin_ledger l WHERE l.user_id=a.user_id),0)").first()
+        env.DB.prepare("SELECT COUNT(*) AS count FROM koin_accounts a WHERE a.available_cents<>COALESCE((SELECT SUM(l.delta_available_cents) FROM koin_ledger l WHERE l.user_id=a.user_id),0) OR a.reserved_cents<>COALESCE((SELECT SUM(l.delta_reserved_cents) FROM koin_ledger l WHERE l.user_id=a.user_id),0)").first(),
+        env.DB.prepare("SELECT asset,COUNT(DISTINCT id) AS count,COALESCE(SUM(amount_units),0) AS amount_units FROM deposit_requests WHERE status='APPROVED' GROUP BY asset ORDER BY asset").all(),
+        env.DB.prepare("SELECT asset,COUNT(DISTINCT id) AS count,COALESCE(SUM(amount_units),0) AS amount_units FROM withdrawal_requests WHERE status='APPROVED' GROUP BY asset ORDER BY asset").all()
       ]);
       const available=Number(accounts?.available||0),reserved=Number(accounts?.reserved||0),mismatchCount=Number(mismatches?.count||0);
+      const depositTotals=approvedDeposits.results||[],withdrawalTotals=approvedWithdrawals.results||[];
+      const totalByAsset=rows=>rows.reduce((sum,row)=>sum+Number(row.count||0),0);
+      const depositCount=totalByAsset(depositTotals),withdrawalCount=totalByAsset(withdrawalTotals);
       return json({ok:true,overview:{
         admins:{active:Number(admins?.count||0)},
         koin:{accounts:Number(accounts?.count||0),available:(available/100).toFixed(2),reserved:(reserved/100).toFixed(2),
-          ledgerRows:Number(ledger?.count||0),mismatchCount,reconciled:mismatchCount===0}
+          ledgerRows:Number(ledger?.count||0),mismatchCount,reconciled:mismatchCount===0},
+        approvedTransactions:{
+          totalCount:depositCount+withdrawalCount,
+          deposits:{count:depositCount,byAsset:depositTotals},
+          withdrawals:{count:withdrawalCount,byAsset:withdrawalTotals}
+        }
       }});
     }
     if(path==='/api/owner/transactions'&&method==='GET'){
@@ -1222,12 +1237,14 @@ if (path === '/api/auth/logout' && method === 'POST') {
         (SELECT CASE WHEN json_valid(a.metadata_json) THEN json_extract(a.metadata_json,'$.request.city') END FROM audit_logs a WHERE a.entity_id=${table}.id AND a.actor_user_id=${table}.user_id ORDER BY a.created_at ASC LIMIT 1) AS member_city,
         (SELECT CASE WHEN json_valid(a.metadata_json) THEN json_extract(a.metadata_json,'$.request.region') END FROM audit_logs a WHERE a.entity_id=${table}.id AND a.actor_user_id=${table}.user_id ORDER BY a.created_at ASC LIMIT 1) AS member_region,
         (SELECT CASE WHEN json_valid(a.metadata_json) THEN json_extract(a.metadata_json,'$.request.country') END FROM audit_logs a WHERE a.entity_id=${table}.id AND a.actor_user_id=${table}.user_id ORDER BY a.created_at ASC LIMIT 1) AS member_country,
+        (SELECT CASE WHEN json_valid(a.metadata_json) THEN json_extract(a.metadata_json,'$.request.ip') END FROM audit_logs a WHERE a.entity_id=${table}.id AND a.actor_user_id=${table}.user_id ORDER BY a.created_at ASC LIMIT 1) AS member_ip,
         (SELECT CASE WHEN json_valid(a.metadata_json) THEN json_extract(a.metadata_json,'$.request.city') END FROM audit_logs a WHERE a.entity_id=${table}.id AND a.actor_user_id=${table}.reviewed_by ORDER BY a.created_at DESC LIMIT 1) AS admin_city,
+        (SELECT CASE WHEN json_valid(a.metadata_json) THEN json_extract(a.metadata_json,'$.request.ip') END FROM audit_logs a WHERE a.entity_id=${table}.id AND a.actor_user_id=${table}.reviewed_by ORDER BY a.created_at DESC LIMIT 1) AS admin_ip,
         (SELECT CASE WHEN json_valid(a.metadata_json) THEN json_extract(a.metadata_json,'$.request.region') END FROM audit_logs a WHERE a.entity_id=${table}.id AND a.actor_user_id=${table}.reviewed_by ORDER BY a.created_at DESC LIMIT 1) AS admin_region,
         (SELECT CASE WHEN json_valid(a.metadata_json) THEN json_extract(a.metadata_json,'$.request.country') END FROM audit_logs a WHERE a.entity_id=${table}.id AND a.actor_user_id=${table}.reviewed_by ORDER BY a.created_at DESC LIMIT 1) AS admin_country`;
       const [deposits,withdrawals]=await Promise.all([
-        env.DB.prepare(`SELECT d.id,d.user_id,COALESCE(member.display_name,member.phone,'Member') AS member_name,d.asset,d.amount_units,d.status,d.created_at,d.reviewed_at,d.review_note,COALESCE(reviewer.display_name,reviewer.phone) AS reviewer_name,${transactionLocationFields('d')} FROM deposit_requests d LEFT JOIN users member ON member.id=d.user_id LEFT JOIN users reviewer ON reviewer.id=d.reviewed_by WHERE d.status IN ('PENDING','APPROVED') ORDER BY COALESCE(d.reviewed_at,d.created_at) DESC,d.created_at DESC LIMIT ?`).bind(rawLimit).all(),
-        env.DB.prepare(`SELECT w.id,w.user_id,COALESCE(member.display_name,member.phone,'Member') AS member_name,w.asset,w.amount_units,w.status,w.created_at,w.reviewed_at,w.review_note,COALESCE(reviewer.display_name,reviewer.phone) AS reviewer_name,${transactionLocationFields('w')} FROM withdrawal_requests w LEFT JOIN users member ON member.id=w.user_id LEFT JOIN users reviewer ON reviewer.id=w.reviewed_by WHERE w.status IN ('PENDING','APPROVED') ORDER BY COALESCE(w.reviewed_at,w.created_at) DESC,w.created_at DESC LIMIT ?`).bind(rawLimit).all()
+        env.DB.prepare(`SELECT d.id,d.user_id,COALESCE(member.display_name,member.phone,'Member') AS member_name,d.asset,d.amount_units,d.status,d.created_at,d.reviewed_at,d.review_note,COALESCE(reviewer.display_name,reviewer.phone) AS reviewer_name,${transactionLocationFields('d')} FROM deposit_requests d LEFT JOIN users member ON member.id=d.user_id LEFT JOIN users reviewer ON reviewer.id=d.reviewed_by WHERE d.status='APPROVED' ORDER BY COALESCE(d.reviewed_at,d.created_at) DESC,d.created_at DESC LIMIT ?`).bind(rawLimit).all(),
+        env.DB.prepare(`SELECT w.id,w.user_id,COALESCE(member.display_name,member.phone,'Member') AS member_name,w.asset,w.amount_units,w.status,w.created_at,w.reviewed_at,w.review_note,COALESCE(reviewer.display_name,reviewer.phone) AS reviewer_name,${transactionLocationFields('w')} FROM withdrawal_requests w LEFT JOIN users member ON member.id=w.user_id LEFT JOIN users reviewer ON reviewer.id=w.reviewed_by WHERE w.status='APPROVED' ORDER BY COALESCE(w.reviewed_at,w.created_at) DESC,w.created_at DESC LIMIT ?`).bind(rawLimit).all()
       ]);
       const depositRows=deposits.results||[],withdrawalRows=withdrawals.results||[];
       const countStatus=rows=>({pending:rows.filter(x=>x.status==='PENDING').length,approved:rows.filter(x=>x.status==='APPROVED').length});
@@ -1328,8 +1345,6 @@ export default {
 
       const mouPage = pagePath.match(/^\/mou\/([0-9a-f-]{36})$/i);
       if (mouPage) return response('Halaman MOU telah dihentikan.', 410, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' });
-      const pageControl=await env.DB.prepare('SELECT is_paused FROM system_control WHERE singleton_id=1').first();
-      if(Number(pageControl?.is_paused||0)===1&&pagePath!=='/owner')return response('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title></title><style>html,body{margin:0;width:100%;height:100%;background:#fff}</style></head><body></body></html>',200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
       if (pagePath === '/' || pagePath === '/index.html' || pagePath === '/admin' || pagePath === '/owner' || pagePath === '/admin/login' || pagePath === '/owner/login') {
         return response(APP_HTML, 200, {
           'Content-Type': 'text/html; charset=utf-8',
