@@ -32,7 +32,7 @@ test('Koin decimal parsing uses cents and ROUND_UP on positive values', () => {
 test('Round stake bounds remain 100–50,000 Koin and accept UP/DOWN aliases', () => {
   assert.equal(MIN_ROUND_STAKE_CENTS, 10000);
   assert.equal(MAX_ROUND_STAKE_CENTS, 5000000);
-  const base = { symbol: 'XAU/USD', durationSeconds: 15 };
+  const base = { symbol: 'XAUUSD', durationSeconds: 15 };
   assert.equal(validateRoundInput({ ...base, direction:'UP', stake: '100' }).direction,'NAIK');
   assert.equal(validateRoundInput({ ...base, direction:'DOWN', stake: '50000' }).direction,'TURUN');
   assert.equal(validateRoundInput({ ...base, direction:'NAIK', stake: '99.999' }).stakeCents, 10000);
@@ -294,7 +294,7 @@ test('Obsolete legacy trading position contracts are removed and Koin rounds rem
 
 
 test('Five-minute rounds fail closed until the Hybrid Resolution Feed passes runtime acceptance',()=>{
-  const base={symbol:'XAU/USD',direction:'UP',stake:'100'};
+  const base={symbol:'XAUUSD',direction:'UP',stake:'100'};
   assert.equal(validateRoundInput({...base,durationSeconds:60}).duration,60);
   assert.throws(
     ()=>validateRoundInput({...base,durationSeconds:300}),
