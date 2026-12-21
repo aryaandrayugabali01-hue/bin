@@ -22,6 +22,24 @@ function databaseBeforeTopup() {
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
+    CREATE TABLE koin_admin_operations(
+      id TEXT PRIMARY KEY,
+      target_user_id TEXT NOT NULL,
+      amount_cents INTEGER NOT NULL,
+      created_at TEXT NOT NULL,
+      reason TEXT NOT NULL,
+      actor_user_id TEXT
+    );
+    CREATE TABLE koin_rounds(
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      stake_cents INTEGER NOT NULL,
+      created_at TEXT NOT NULL,
+      status TEXT NOT NULL,
+      settled_at TEXT,
+      outcome TEXT,
+      total_payout_cents INTEGER NOT NULL DEFAULT 0
+    );
     CREATE TABLE koin_ledger(
       id TEXT PRIMARY KEY,
       user_id TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
@@ -183,7 +201,7 @@ test('Paid webhook rejects invalid HMAC before touching D1', async () => {
     headers:{'Content-Type':'application/json','X-Dipay-Signature':'0'.repeat(64)},
     body:JSON.stringify({event:'invoice.paid',id:'INV-LIVE-1',ref:'BNR-LIVE-1',amount:15000,total:15123,status:'paid',sandbox:false})
   }), {
-    DIPAY_API_KEY:'dpLiveTest123',
+    DIPAY_API_KEY:'dp_liveTest123',
     DB:{prepare(){databaseTouched=true;throw new Error('D1 must not be read before signature verification.');}}
   });
   assert.equal(response.status,401);
@@ -193,7 +211,7 @@ test('Paid webhook rejects invalid HMAC before touching D1', async () => {
 
 test('Dipay dashboard test webhook without sandbox flag is acknowledged only with a valid sandbox HMAC', async () => {
   const raw='{"event":"test"}';
-  const key='dpsSandboxTest123';
+  const key='dps_sandboxTest123';
   const signature=createHmac('sha256',key).update(raw).digest('hex');
   const response=await handleDipayCallback(new Request('https://biner.my.id/api/dipay/callback',{
     method:'POST',
