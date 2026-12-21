@@ -360,8 +360,10 @@ test('Member Market Watch keeps the final symbol order, category filters and per
  assert.match(ui,/localStorage\.setItem\(key,JSON\.stringify\(state\.koinFavorites\)\)/);
  assert.match(ui,/data-koin-favorite-toggle/);
  assert.match(ui,/memberKoinApplyMarketFilters/);
- assert.match(ui,/memberKoinToggleFavorite\\(symbol\\)/);
- assert.match(ui,/state\\.koinSymbolCategoryFilter=selected/);
+ assert.ok(ui.includes('if(b.dataset.koinCategoryFilter){'));
+ assert.ok(ui.includes('state.koinSymbolCategoryFilter=b.dataset.koinCategoryFilter;'));
+ assert.ok(ui.includes('if(b.dataset.koinFavoriteToggle){'));
+ assert.ok(ui.includes('memberKoinToggleFavorite(symbol);'));
 });
 
 test('Member Arena search input and category filters update the visible symbol rows',()=>{
