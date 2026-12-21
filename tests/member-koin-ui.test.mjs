@@ -427,3 +427,16 @@ test('Member Arena discloses the exact Hybrid five-minute exception and current 
  const help=blockBetween(ui,'function memberKoinHelpView(){','function render(){');
  assert.match(help,/snapshot Winrate PROBABILITY/);
 });
+
+
+test('Round confirmation explains PROBABILITY for short durations and Hybrid 2-pip for five minutes',()=>{
+ const helper=blockBetween(ui,'function memberKoinRoundConfirmationDisclosure(){','function memberKoinConfirmHtml(direction){');
+ assert.match(helper,/15s, 30s, 45s, dan 60s/);
+ assert.match(helper,/snapshot Winrate PROBABILITY/);
+ assert.match(helper,/hanya menggunakan Hybrid 2 pip/);
+ assert.match(helper,/P0\\/P1 valid dan source stabil/);
+ assert.match(helper,/NONAKTIF sampai feed resolusi lulus QA/);
+ const confirm=blockBetween(ui,'function memberKoinConfirmHtml(direction){','function memberKoinOutcomeModalHtml(outcome,result){');
+ assert.match(confirm,/memberKoinRoundConfirmationDisclosure\(\)/);
+ assert.doesNotMatch(confirm,/Hasil ditentukan server melalui snapshot policy\. Grafik hanya referensi visual/);
+});
