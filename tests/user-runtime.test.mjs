@@ -75,7 +75,7 @@ for (const [sessionUser, foreignId] of [
     const nextName='Updated '+sessionUser.id;
     const response=await app.fetch(new Request('https://biner.my.id/api/profile',{
       method:'PATCH',
-      headers:{Cookie:'biner_session='+token,'Content-Type':'application/json'},
+      headers:{Cookie:'biner_session='+token,'Content-Type':'application/json',Origin:'https://biner.my.id','Sec-Fetch-Site':'same-origin'},
       body:JSON.stringify({name:nextName,user_id:foreignId})
     }),{DB:db,BINER_LEGACY_FEATURES:'enabled'},{});
     assert.equal(response.status,200);
