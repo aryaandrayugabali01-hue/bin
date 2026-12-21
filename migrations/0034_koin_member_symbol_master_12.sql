@@ -2,9 +2,9 @@
 -- Preserve legacy rows and all existing PROBABILITY snapshots; only new API symbols use the approved 12-code catalog.
 -- This rebuild carries forward the 50,000 Koin maximum stake and blocks new 5-minute rounds until Hybrid feed validation.
 
--- Expand the round symbol contract to the four canonical, visual-only BINER v1.1 references.
--- Historical .vxc round symbols remain readable; API validation below allows only canonical symbols
--- for all new rounds. This migration preserves all round and ledger rows and reinstalls the atomic triggers.
+-- Expand the round symbol contract for the 12-code Member catalog.
+-- Preserve previous visual-only identifiers and historical .vxc symbols for existing rounds.
+-- The API accepts only the 12 approved codes for new rounds; this migration preserves all rows and reinstalls atomic triggers.
 
 CREATE TABLE koin_rounds_replacement (
   id TEXT PRIMARY KEY,
