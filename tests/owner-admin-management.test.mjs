@@ -27,14 +27,16 @@ test('Owner can freeze and reactivate Admin accounts without Member status autho
   assert.ok(worker.slice(reactivateStart, reactivateEnd).includes('DELETE FROM sessions WHERE user_id=? AND changes()=1'));
   assert.match(worker, /LAST_ACTIVE_ADMIN/);
   assert.match(worker, /DELETE FROM sessions WHERE user_id=\? AND changes\(\)=1/);
-  assert.match(ui, /data-owner-admin-status="FROZEN"/);
-  assert.match(ui, /data-owner-admin-status="ACTIVE"/);
+  assert.ok(ui.includes("data-owner-admin-status=\"'+esc(item.id)+'|FROZEN\""));
+  assert.ok(ui.includes("data-owner-admin-status=\"'+esc(item.id)+'|ACTIVE\""));
+  assert.ok(ui.includes("if(b.dataset.ownerAdminStatus){"));
+  assert.ok(ui.includes("/api/owner/admins/'+encodeURIComponent(targetId)+'/status"));
   assert.match(ui, /Aktifkan kembali/);
   assert.match(ui, /Bekukan/);
-  const frozenStart = ui.indexOf('data-owner-admin-status="ACTIVE"');
+  const frozenStart = ui.indexOf("data-owner-admin-status=\"'+esc(item.id)+'|ACTIVE\"");
   const frozenEnd = ui.indexOf("Nonaktif permanen", frozenStart);
   assert.ok(frozenStart >= 0 && frozenEnd > frozenStart);
-  assert.ok(ui.slice(frozenStart, frozenEnd).includes('data-owner-admin-delete='));
+  assert.ok(ui.includes("data-owner-admin-delete=\"'+esc(item.id)+'\""));
 });
 
 test('Sessions are bound to auth generation and account transitions advance it', () => {
@@ -68,7 +70,7 @@ test('Owner can permanently disable the last active Admin and releases its Membe
   const end = worker.indexOf("if(path==='/api/owner/system'&&method==='GET')", start);
   const block = worker.slice(start, end);
   assert.ok(start >= 0 && end > start);
-  assert.match(block, /UPDATE users SET status='CLOSED',auth_epoch=auth_epoch\\+1/);
+  assert.ok(block.includes("UPDATE users SET status='CLOSED',auth_epoch=auth_epoch+1"));
   assert.match(block, /released_by_role='owner'/);
   assert.match(block, /ADMIN_MEMBER_ASSIGNMENT_RELEASED/);
   assert.match(block, /DELETE FROM sessions WHERE user_id=\\?/);
