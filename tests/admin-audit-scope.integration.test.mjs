@@ -265,6 +265,6 @@ test('90-day audit retention removes expired raw IP and User-Agent while preserv
   await Promise.all(scheduledTasks);
   const reportCount=Number(database.prepare('SELECT COUNT(*) AS count FROM audit_ip_retention_runs').get().count);
   assert.equal(reportCount,2,'the midnight UTC scheduled handler must execute the daily retention job');
-  const scheduledReport=database.prepare('SELECT redacted_records FROM audit_ip_retention_runs ORDER BY executed_at DESC LIMIT 1').get();
-  assert.equal(Number(scheduledReport.redacted_records),0,'a no-op daily retention run must still record its completion');
+  const noOpRuns=Number(database.prepare('SELECT COUNT(*) AS count FROM audit_ip_retention_runs WHERE redacted_records=0').get().count);
+  assert.equal(noOpRuns,1,'a no-op daily retention run must still record its completion');
 });
