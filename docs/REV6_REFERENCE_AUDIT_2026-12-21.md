@@ -70,6 +70,7 @@ Revision 6's active authority is the package root `README.md` and `00_ACUAN_TERK
 - The current migration `0030_koin_canonical_market_reference_symbols.sql` is also based on the four-symbol set plus historical symbols.
 - 300-second rounds are accepted, but `startRound()` applies the Probability outcome expression unconditionally. No same-source P0/P1 resolver, 2.00-pip threshold, per-symbol pip/spread lock, freshness/source-stability gate or `RECONCILIATION_PENDING` state was found.
 - The currently inspected market module does not prove the required Biquote coverage for 11 instruments, Kraken Spot's exact XBT/EUR mapping for BTCEUR, Frankfurter FX normalization, or per-symbol live-feed acceptance.
+- Migration 0031 selects an active Admin or Owner as the initial Global Winrate actor, with Owner as fallback; this conflicts with the Revision 6 Admin-only Winrate boundary.
 - Market provider availability, native symbols, Bid/Ask/Mid, pip sizes, spread limits and production freshness remain **BELUM DIKETAHUI** until runtime evidence is collected.
 
 ## 4. What passed and what did not
