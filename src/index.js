@@ -931,12 +931,51 @@ if (path === '/api/auth/logout' && method === 'POST') {
   if (path.startsWith('/api/admin/') || path.startsWith('/api/owner/')) {
     requireRole(user, path.startsWith('/api/admin/') ? ['admin'] : ['owner']);
     
-  if (path === '/api/admin/users' && method === 'GET') {
-      const rows = await env.DB.prepare(`SELECT id,phone,display_name,role,status,created_at,is_verified
-        FROM users ORDER BY created_at DESC LIMIT 200`).all();
+  if (path === '/api/admin/users/unassigned' && method === 'GET') {
+      const rows = await env.DB.prepare(`SELECT u.id
+        FROM users u
+        WHERE u.role='user' AND u.status IN ('ACTIVE','FROZEN')
+          AND NOT EXISTS (SELECT 1 FROM admin_user_assignments a WHERE a.user_id=u.id AND a.status='ACTIVE')
+        ORDER BY u.created_at ASC LIMIT 100`).all();
+      return json({ok:true,users:(rows.results||[]).map(row=>({id:row.id}))});
+    }
+    if (path === '/api/admin/users' && method === 'GET') {
+      const rows = await env.DB.prepare(`SELECT u.id,u.phone,u.display_name,u.role,u.status,u.created_at,u.is_verified
+        FROM users u JOIN admin_user_assignments a ON a.user_id=u.id
+        WHERE a.admin_id=? AND a.status='ACTIVE' AND u.role='user'
+        ORDER BY u.created_at DESC LIMIT 200`).bind(user.id).all();
       return json({ ok: true, users: rows.results || [] });
     }
-    if(path.startsWith('/api/admin/users/')&&path.endsWith('/status')&&method==='POST'){requireRole(user,['admin']);const id=path.split('/')[4];const body=await readJson(request);const status=String(body.status||'').toUpperCase();if(!/^[0-9a-f-]{36}$/i.test(id)||!['ACTIVE','FROZEN'].includes(status))return fail('Status pengguna tidak valid.',400,'INVALID_USER_STATUS');const target=await env.DB.prepare('SELECT id,role,status FROM users WHERE id=? LIMIT 1').bind(id).first();if(!target)return fail('Pengguna tidak ditemukan.',404,'USER_NOT_FOUND');if(target.id===user.id||target.role!=='user')return fail('Admin hanya dapat mengubah status akun User.',403,'ROLE_CHANGE_FORBIDDEN');if(target.status!==status){await env.DB.prepare("UPDATE users SET status=?,updated_at=? WHERE id=? AND role='user'").bind(status,new Date().toISOString(),id).run();await audit(env,user,status==='FROZEN'?'USER_FROZEN':'USER_UNFROZEN','USER',id,{previousStatus:target.status,status},request);}return json({ok:true,status,changed:target.status!==status});}
+    const claimMatch=path.match(/^\\/api\\/admin\\/users\\/([0-9a-f-]{36})\\/claim$/i);
+    if(claimMatch&&method==='POST'){
+      const id=claimMatch[1],now=new Date().toISOString();
+      const admin=await env.DB.prepare("SELECT id FROM users WHERE id=? AND role='admin' AND status='ACTIVE' LIMIT 1").bind(user.id).first();
+      if(!admin)return fail('Sesi Admin tidak aktif.',403,'ADMIN_INACTIVE');
+      const target=await env.DB.prepare("SELECT id FROM users WHERE id=? AND role='user' AND status IN ('ACTIVE','FROZEN') LIMIT 1").bind(id).first();
+      if(!target)return fail('User tidak tersedia untuk claim.',404,'USER_NOT_FOUND_OR_NOT_CLAIMABLE');
+      try{
+        await env.DB.prepare("INSERT INTO admin_user_assignments(id,user_id,admin_id,status,assigned_at) SELECT ?,?,?, 'ACTIVE',? WHERE NOT EXISTS (SELECT 1 FROM admin_user_assignments WHERE user_id=? AND status='ACTIVE') AND EXISTS (SELECT 1 FROM users WHERE id=? AND role='admin' AND status='ACTIVE')").bind(uuid(),id,user.id,now,id,user.id).run();
+      }catch(error){
+        if(String(error).toUpperCase().includes('UNIQUE'))return fail('User sudah diklaim Admin lain.',409,'ASSIGNMENT_CONFLICT');
+        throw error;
+      }
+      const assigned=await env.DB.prepare("SELECT id FROM admin_user_assignments WHERE user_id=? AND admin_id=? AND status='ACTIVE' LIMIT 1").bind(id,user.id).first();
+      if(!assigned)return fail('User sudah diklaim Admin lain.',409,'ASSIGNMENT_CONFLICT');
+      await audit(env,user,'USER_ASSIGNMENT_CLAIMED','USER',id,{assignmentId:assigned.id},request);
+      return json({ok:true,assignment:{id:assigned.id,userId:id,status:'ACTIVE'}},201);
+    }
+    if(path.startsWith('/api/admin/users/')&&path.endsWith('/status')&&method==='POST'){
+      const id=path.split('/')[4],body=await readJson(request),status=String(body.status||'').toUpperCase();
+      if(!/^[0-9a-f-]{36}$/i.test(id)||!['ACTIVE','FROZEN'].includes(status))return fail('Status pengguna tidak valid.',400,'INVALID_USER_STATUS');
+      const target=await env.DB.prepare("SELECT u.id,u.status FROM users u JOIN admin_user_assignments a ON a.user_id=u.id WHERE u.id=? AND u.role='user' AND a.admin_id=? AND a.status='ACTIVE' LIMIT 1").bind(id,user.id).first();
+      if(!target)return fail('User tidak ditemukan atau bukan tanggung jawab Admin ini.',404,'USER_NOT_FOUND_OR_NOT_ASSIGNED');
+      if(target.status!==status){
+        const result=await env.DB.prepare("UPDATE users SET status=?,updated_at=? WHERE id=? AND role='user' AND EXISTS (SELECT 1 FROM admin_user_assignments a WHERE a.user_id=users.id AND a.admin_id=? AND a.status='ACTIVE')").bind(status,new Date().toISOString(),id,user.id).run();
+        if(Number(result.meta?.changes||0)!==1)return fail('User tidak ditemukan atau bukan tanggung jawab Admin ini.',404,'USER_NOT_FOUND_OR_NOT_ASSIGNED');
+        await audit(env,user,status==='FROZEN'?'USER_FROZEN':'USER_UNFROZEN','USER',id,{previousStatus:target.status,status},request);
+      }
+      return json({ok:true,status,changed:target.status!==status});
+    }
     if (path === '/api/admin/invites' && method === 'GET') {
       requireRole(user, ['admin']);
       const rows = await env.DB.prepare('SELECT id,is_active,use_count,created_at,last_used_at FROM invite_codes ORDER BY created_at DESC LIMIT 100').all();
@@ -972,11 +1011,10 @@ if (path === '/api/auth/logout' && method === 'POST') {
       requireRole(user,['owner']);
       const target=await env.DB.prepare("SELECT id,display_name,status,role FROM users WHERE id=? LIMIT 1").bind(ownerAdminDelete[1]).first();
       if(!target||target.role!=='admin')return fail('Akun Admin tidak ditemukan.',404,'ADMIN_NOT_FOUND');
-      if(target.status==='CLOSED')return fail('Akun Admin sudah dinonaktifkan.',409,'ADMIN_ALREADY_DISABLED');
-      const active=await env.DB.prepare("SELECT COUNT(*) AS count FROM users WHERE role='admin' AND status='ACTIVE'").first();
-      if(Number(active?.count||0)<=1)return fail('Minimal satu akun Admin aktif harus dipertahankan.',409,'LAST_ACTIVE_ADMIN');
+      if(target.status==='CLOSED'||target.status==='DELETED')return fail('Akun Admin sudah dinonaktifkan.',409,'ADMIN_ALREADY_DISABLED');
       const now=new Date().toISOString();
       await env.DB.batch([
+        env.DB.prepare("UPDATE admin_user_assignments SET status='RELEASED',released_at=?,release_reason='ADMIN_DISABLED',released_by_role='owner',released_by_id=? WHERE admin_id=? AND status='ACTIVE'").bind(now,user.id,target.id),
         env.DB.prepare("UPDATE users SET status='CLOSED',updated_at=? WHERE id=? AND role='admin'").bind(now,target.id),
         env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(target.id)
       ]);
@@ -985,7 +1023,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
     }
     if(path==='/api/owner/system'&&method==='GET'){requireRole(user,['owner']);const x=await env.DB.prepare('SELECT is_paused,reason,updated_by,updated_at FROM system_control WHERE singleton_id=1').first();return json({ok:true,system:{paused:Number(x?.is_paused||0)===1,reason:x?.reason||'',updatedBy:x?.updated_by||null,updatedAt:x?.updated_at||null}});}
     if(path==='/api/owner/system'&&method==='POST'){requireRole(user,['owner']);const body=await readJson(request);const paused=body.paused===true||String(body.paused||'').toLowerCase()==='true';const reason=String(body.reason||'').trim().slice(0,180);if(paused&&reason.length<5)return fail('Alasan pause minimal 5 karakter.',400,'PAUSE_REASON_REQUIRED');const now=new Date().toISOString();const old=await env.DB.prepare('SELECT is_paused FROM system_control WHERE singleton_id=1').first();await env.DB.prepare('UPDATE system_control SET is_paused=?,reason=?,updated_by=?,updated_at=? WHERE singleton_id=1').bind(paused?1:0,paused?reason:'',user.id,now).run();await audit(env,user,paused?'SYSTEM_PAUSED':'SYSTEM_RESUMED','SYSTEM','1',{previousPaused:Number(old?.is_paused||0)===1,paused,reason:paused?reason:''},request);return json({ok:true,system:{paused,reason:paused?reason:'',updatedBy:user.id,updatedAt:now}});}
-    if(path==='/api/admin/audit'&&method==='GET'){requireRole(user,['admin']);const logs=await env.DB.prepare("SELECT a.*,COALESCE(u.phone,u.display_name) AS actor_email FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id WHERE a.actor_user_id=? OR a.actor_user_id IN (SELECT id FROM users WHERE role='admin') ORDER BY a.created_at DESC LIMIT 200").bind(user.id).all();return json({ok:true,logs:logs.results||[]});}
+    if(path==='/api/admin/audit'&&method==='GET'){requireRole(user,['admin']);const logs=await env.DB.prepare("SELECT a.*,COALESCE(u.phone,u.display_name) AS actor_email FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id WHERE a.actor_user_id=? OR (a.entity_type='USER' AND EXISTS (SELECT 1 FROM admin_user_assignments x WHERE x.user_id=a.entity_id AND x.admin_id=? AND x.status='ACTIVE')) ORDER BY a.created_at DESC LIMIT 200").bind(user.id,user.id).all();return json({ok:true,logs:logs.results||[]});}
     if (path === '/api/owner/audit' && method === 'GET') {
       requireRole(user, ['owner']);
       const rows = await env.DB.prepare(`SELECT a.*,COALESCE(u.phone,u.display_name) AS actor_email FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id ORDER BY a.created_at DESC LIMIT 300`).all();
