@@ -698,7 +698,6 @@ async function routeApi(request, env, ctx) {
 
 
   const control=await env.DB.prepare('SELECT is_paused FROM system_control WHERE singleton_id=1').first();const paused=Number(control?.is_paused||0)===1;const pauseExemptPaths=['/api/auth/login','/api/auth/logout','/api/admin/login','/api/admin/logout','/api/owner/login','/api/owner/logout'];const ownerResume=path==='/api/owner/system'&&method==='POST';if(paused&&method!=='GET'&&!pauseExemptPaths.includes(path)&&!ownerResume)return fail('Seluruh aktivitas aplikasi sedang dijeda oleh Owner.',503,'SYSTEM_PAUSED');
-  if(paused&&!path.startsWith('/api/owner/'))return fail('Seluruh aplikasi sedang dijeda oleh Owner.',503,'SYSTEM_PAUSED');
 
   if (path === '/api/health' && method === 'GET') {
     const row = await env.DB.prepare(`SELECT 1 AS ok,
@@ -1017,37 +1016,6 @@ if (path === '/api/auth/logout' && method === 'POST') {
   if (path.startsWith('/api/admin/') || path.startsWith('/api/owner/')) {
     requireRole(user, path.startsWith('/api/admin/') ? ['admin'] : ['owner']);
     
-  if (path === '/api/admin/users' && method === 'GET') {
-      const rows = await env.DB.prepare(`SELECT id,phone,display_name,role,status,created_at,is_verified
-        FROM users WHERE role='user' ORDER BY created_at DESC LIMIT 200`).all();
-      return json({ ok: true, users: rows.results || [] });
-    }
-    if(path.startsWith('/api/admin/users/')&&path.endsWith('/status')&&method==='POST'){
-      requireRole(user,['admin']);
-      const id=path.split('/')[4];
-      const body=await readJson(request);
-      const status=String(body.status||'').toUpperCase();
-      if(!/^[0-9a-f-]{36}$/i.test(id)||!['ACTIVE','FROZEN'].includes(status))return fail('Status pengguna tidak valid.',400,'INVALID_USER_STATUS');
-      const target=await env.DB.prepare('SELECT id,role,status FROM users WHERE id=? LIMIT 1').bind(id).first();
-      if(!target)return fail('Pengguna tidak ditemukan.',404,'USER_NOT_FOUND');
-      if(target.id===user.id||target.role!=='user')return fail('Admin hanya dapat mengubah status akun User.',403,'ROLE_CHANGE_FORBIDDEN');
-      if(target.status!==status){
-        const now=new Date().toISOString();
-        const actorEpoch=Number(user.sessionAuthEpoch);
-        const results=await env.DB.batch([
-          env.DB.prepare(`UPDATE users SET status=?,auth_epoch=auth_epoch+1,updated_at=? WHERE id=? AND role='user' AND status=?
-            AND EXISTS (SELECT 1 FROM users actor WHERE actor.id=? AND actor.role='admin' AND actor.status='ACTIVE' AND actor.auth_epoch=?)`)
-            .bind(status,now,id,target.status,user.id,actorEpoch),
-          auditStatement(env,user,status==='FROZEN'?'USER_FROZEN':'USER_UNFROZEN','USER',id,{previousStatus:target.status,status},request,true),
-          env.DB.prepare('DELETE FROM sessions WHERE user_id=? AND changes()=1').bind(id)
-        ]);
-        if(Number(results[0]?.meta?.changes||0)!==1){
-          if(!(await currentSessionActorIsActive(env,user)))return staleSessionGenerationReply();
-          return fail('Status akun berubah. Muat ulang daftar pengguna.',409,'USER_STATUS_CHANGED');
-        }
-      }
-      return json({ok:true,status,changed:target.status!==status});
-    }
     if(path==='/api/admin/users'&&method==='GET'){
       requireRole(user,['admin']);
       const [assigned,unassigned]=await Promise.all([
@@ -1212,38 +1180,54 @@ if (path === '/api/auth/logout' && method === 'POST') {
       if(Number(results[2]?.meta?.changes||0)>0&&Number(results[3]?.meta?.changes||0)!==1)throw new Error('Assignment release audit was not committed.');
       return json({ok:true,admin:{id:target.id,status:'CLOSED'},releasedAssignments:Number(results[2]?.meta?.changes||0)});
     }
-    if(path==='/api/owner/system'&&method==='GET'){requireRole(user,['owner']);const x=await env.DB.prepare('SELECT is_paused,reason,updated_by,updated_at FROM system_control WHERE singleton_id=1').first();return json({ok:true,system:{paused:Number(x?.is_paused||0)===1,reason:x?.reason||'',updatedBy:x?.updated_by||null,updatedAt:x?.updated_at||null}});}
+    if(path==='/api/owner/overview'&&method==='GET'){
+      requireRole(user,['owner']);
+      const [admins,assignments,unassigned,accounts,ledger,mismatches,rounds,policies]=await Promise.all([
+        env.DB.prepare("SELECT COUNT(*) AS count FROM users WHERE role='admin' AND status='ACTIVE'").first(),
+        env.DB.prepare("SELECT COUNT(*) AS count FROM admin_user_assignments WHERE status='ACTIVE'").first(),
+        env.DB.prepare("SELECT COUNT(*) AS count FROM users u WHERE u.role='user' AND u.status='ACTIVE' AND NOT EXISTS (SELECT 1 FROM admin_user_assignments a WHERE a.user_id=u.id AND a.status='ACTIVE')").first(),
+        env.DB.prepare("SELECT COUNT(*) AS count,COALESCE(SUM(available_cents),0) AS available,COALESCE(SUM(reserved_cents),0) AS reserved FROM koin_accounts").first(),
+        env.DB.prepare("SELECT COUNT(*) AS count FROM koin_ledger").first(),
+        env.DB.prepare("SELECT COUNT(*) AS count FROM koin_accounts a WHERE a.available_cents<>COALESCE((SELECT SUM(l.delta_available_cents) FROM koin_ledger l WHERE l.user_id=a.user_id),0) OR a.reserved_cents<>COALESCE((SELECT SUM(l.delta_reserved_cents) FROM koin_ledger l WHERE l.user_id=a.user_id),0)").first(),
+        env.DB.prepare("SELECT COUNT(*) AS total,SUM(CASE WHEN status='RUNNING' THEN 1 ELSE 0 END) AS running,SUM(CASE WHEN status='SETTLED' THEN 1 ELSE 0 END) AS settled FROM koin_rounds").first(),
+        env.DB.prepare("SELECT COUNT(*) AS count FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL").first()
+      ]);
+      const available=Number(accounts?.available||0),reserved=Number(accounts?.reserved||0),mismatchCount=Number(mismatches?.count||0);
+      return json({ok:true,overview:{admins:{active:Number(admins?.count||0)},assignments:{active:Number(assignments?.count||0),unassignedMembers:Number(unassigned?.count||0)},koin:{accounts:Number(accounts?.count||0),available:(available/100).toFixed(2),reserved:(reserved/100).toFixed(2),ledgerRows:Number(ledger?.count||0),mismatchCount,reconciled:mismatchCount===0},rounds:{total:Number(rounds?.total||0),running:Number(rounds?.running||0),settled:Number(rounds?.settled||0)},policies:{globalVersions:Number(policies?.count||0)}}});
+    }
+    if(path==='/api/owner/transactions'&&method==='GET'){
+      requireRole(user,['owner']);
+      const rawLimit=Number(new URL(request.url).searchParams.get('limit')||100);
+      if(!Number.isInteger(rawLimit)||rawLimit<1||rawLimit>200)return fail('limit harus 1 sampai 200.',400,'INVALID_OWNER_TRANSACTION_LIMIT');
+      const eventFields="event.action AS activity_action,COALESCE(actor.display_name,actor.phone) AS activity_actor,CASE WHEN event.metadata_json IS NOT NULL AND json_valid(event.metadata_json) THEN json_extract(event.metadata_json,'$.request.ip') END AS activity_ip,CASE WHEN event.metadata_json IS NOT NULL AND json_valid(event.metadata_json) THEN json_extract(event.metadata_json,'$.request.city') END AS activity_city,CASE WHEN event.metadata_json IS NOT NULL AND json_valid(event.metadata_json) THEN json_extract(event.metadata_json,'$.request.region') END AS activity_region,CASE WHEN event.metadata_json IS NOT NULL AND json_valid(event.metadata_json) THEN json_extract(event.metadata_json,'$.request.country') END AS activity_country";
+      const [deposits,withdrawals]=await Promise.all([
+        env.DB.prepare(`SELECT d.id,d.user_id,COALESCE(member.display_name,member.phone,'Member') AS member_name,d.asset,d.amount_units,d.status,d.created_at,d.reviewed_at,d.review_note,COALESCE(reviewer.display_name,reviewer.phone) AS reviewer_name,${eventFields} FROM deposit_requests d LEFT JOIN users member ON member.id=d.user_id LEFT JOIN users reviewer ON reviewer.id=d.reviewed_by LEFT JOIN audit_logs event ON event.id=(SELECT a.id FROM audit_logs a WHERE a.entity_id=d.id ORDER BY a.created_at DESC LIMIT 1) LEFT JOIN users actor ON actor.id=event.actor_user_id WHERE d.status IN ('PENDING','APPROVED') ORDER BY COALESCE(d.reviewed_at,d.created_at) DESC,d.created_at DESC LIMIT ?`).bind(rawLimit).all(),
+        env.DB.prepare(`SELECT w.id,w.user_id,COALESCE(member.display_name,member.phone,'Member') AS member_name,w.asset,w.amount_units,w.status,w.created_at,w.reviewed_at,w.review_note,COALESCE(reviewer.display_name,reviewer.phone) AS reviewer_name,${eventFields} FROM withdrawal_requests w LEFT JOIN users member ON member.id=w.user_id LEFT JOIN users reviewer ON reviewer.id=w.reviewed_by LEFT JOIN audit_logs event ON event.id=(SELECT a.id FROM audit_logs a WHERE a.entity_id=w.id ORDER BY a.created_at DESC LIMIT 1) LEFT JOIN users actor ON actor.id=event.actor_user_id WHERE w.status IN ('PENDING','APPROVED') ORDER BY COALESCE(w.reviewed_at,w.created_at) DESC,w.created_at DESC LIMIT ?`).bind(rawLimit).all()
+      ]);
+      const depositRows=deposits.results||[],withdrawalRows=withdrawals.results||[];
+      const countStatus=rows=>({pending:rows.filter(x=>x.status==='PENDING').length,approved:rows.filter(x=>x.status==='APPROVED').length});
+      return json({ok:true,deposits:depositRows,withdrawals:withdrawalRows,counts:{deposits:countStatus(depositRows),withdrawals:countStatus(withdrawalRows)}});
+    }
+    if(path==='/api/owner/system'&&method==='GET'){
+      requireRole(user,['owner']);
+      const [x,koin]=await Promise.all([env.DB.prepare('SELECT is_paused,reason,updated_by,updated_at FROM system_control WHERE singleton_id=1').first(),env.DB.prepare('SELECT is_paused,reason,updated_at FROM koin_policy_control WHERE singleton_id=1').first()]);
+      return json({ok:true,system:{paused:Number(x?.is_paused||0)===1,reason:x?.reason||'',updatedBy:x?.updated_by||null,updatedAt:x?.updated_at||null,koinPaused:Number(koin?.is_paused||0)===1}});
+    }
     if(path==='/api/owner/system'&&method==='POST'){
       requireRole(user,['owner']);
-      const body=await readJson(request);
-      const paused=body.paused===true||String(body.paused||'').toLowerCase()==='true';
-      const reason=String(body.reason||'').trim().slice(0,180);
+      const body=await readJson(request),paused=body.paused===true||String(body.paused||'').toLowerCase()==='true',reason=String(body.reason||'').trim().slice(0,180);
       if(paused&&reason.length<5)return fail('Alasan pause minimal 5 karakter.',400,'PAUSE_REASON_REQUIRED');
       const now=new Date().toISOString();
-      const old=await env.DB.prepare('SELECT is_paused FROM system_control WHERE singleton_id=1').first();
-      const ownerActorPredicate=currentOwnerActorPredicate('owner_actor');
-      const ownerActorBindings=currentOwnerActorBindings(user);
-      const update=env.DB.prepare(`UPDATE system_control SET is_paused=?,reason=?,updated_by=?,updated_at=?
-        WHERE singleton_id=1 AND EXISTS (SELECT 1 FROM users owner_actor WHERE ${ownerActorPredicate})`)
-        .bind(paused?1:0,paused?reason:'',user.id,now,...ownerActorBindings);
-      const auditWrite=auditStatement(env,user,paused?'SYSTEM_PAUSED':'SYSTEM_RESUMED','SYSTEM','1',
-        {previousPaused:Number(old?.is_paused||0)===1,paused,reason:paused?reason:''},request,true);
-      const results=await env.DB.batch([update,auditWrite]);
-      if(Number(results[0]?.meta?.changes||0)!==1){
-        if(!(await currentOwnerActorIsActive(env,user)))return staleSessionGenerationReply();
-        return fail('Kontrol sistem tidak tersedia.',503,'SYSTEM_CONTROL_UNAVAILABLE');
-      }
-      if(Number(results[1]?.meta?.changes||0)!==1)throw new Error('System control audit was not committed.');
-      return json({ok:true,system:{paused,reason:paused?reason:'',updatedBy:user.id,updatedAt:now}});
-    }
-    if(path==='/api/admin/audit'&&method==='GET'){
-      requireRole(user,['admin']);
-      const logs=await env.DB.prepare(`SELECT a.*,COALESCE(u.phone,u.display_name) AS actor_email
-        FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id
-        WHERE a.actor_user_id=? OR a.entity_id IN (
-          SELECT user_id FROM admin_user_assignments WHERE admin_id=? AND status='ACTIVE'
-        ) ORDER BY a.created_at DESC LIMIT 200`).bind(user.id,user.id).all();
-      return json({ok:true,logs:logs.results||[]});
+      const [old,koinOld]=await Promise.all([env.DB.prepare('SELECT is_paused FROM system_control WHERE singleton_id=1').first(),env.DB.prepare('SELECT is_paused,reason FROM koin_policy_control WHERE singleton_id=1').first()]);
+      const ownerActorPredicate=currentOwnerActorPredicate('owner_actor'),ownerActorBindings=currentOwnerActorBindings(user);
+      const update=env.DB.prepare(`UPDATE system_control SET is_paused=?,reason=?,updated_by=?,updated_at=? WHERE singleton_id=1 AND EXISTS (SELECT 1 FROM users owner_actor WHERE ${ownerActorPredicate})`).bind(paused?1:0,paused?reason:'',user.id,now,...ownerActorBindings);
+      const koinUpdate=env.DB.prepare(`UPDATE koin_policy_control SET is_paused=?,reason=?,updated_by=?,updated_at=? WHERE singleton_id=1 AND EXISTS (SELECT 1 FROM users owner_actor WHERE ${ownerActorPredicate})`).bind(paused?1:0,paused?reason:'',user.id,now,...ownerActorBindings);
+      const auditWrite=auditStatement(env,user,paused?'SYSTEM_PAUSED':'SYSTEM_RESUMED','SYSTEM','1',{previousPaused:Number(old?.is_paused||0)===1,paused,reason:paused?reason:''},request,true);
+      const policyAudit=env.DB.prepare(`INSERT INTO koin_policy_audit(id,event_type,actor_user_id,actor_role,scope,target_user_id,version_before,version_after,before_json,after_json,reason,effective_at,request_id,created_at) SELECT ?,?,?,?,'GLOBAL',NULL,NULL,NULL,?,?,?,?,?,? WHERE changes()=1`).bind(uuid(),paused?'GLOBAL_PAUSED':'GLOBAL_RESUMED',user.id,'owner',JSON.stringify({paused:Number(koinOld?.is_paused||0)===1,reason:koinOld?.reason||''}),JSON.stringify({paused,reason:paused?reason:''}),reason||'Owner resumed the application.',now,'owner-system-'+uuid(),now);
+      const results=await env.DB.batch([update,koinUpdate,auditWrite,policyAudit]);
+      if(Number(results[0]?.meta?.changes||0)!==1||Number(results[1]?.meta?.changes||0)!==1){if(!(await currentOwnerActorIsActive(env,user)))return staleSessionGenerationReply();return fail('Kontrol sistem atau kebijakan Koin tidak tersedia.',503,'SYSTEM_CONTROL_UNAVAILABLE');}
+      if(Number(results[2]?.meta?.changes||0)!==1||Number(results[3]?.meta?.changes||0)!==1)throw new Error('Owner pause audit was not committed.');
+      return json({ok:true,system:{paused,reason:paused?reason:'',updatedBy:user.id,updatedAt:now,koinPaused:paused}});
     }
     if (path === '/api/owner/audit' && method === 'GET') {
       requireRole(user, ['owner']);

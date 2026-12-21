@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFileSync } from 'node:fs';
+
+const worker=readFileSync(new URL('../src/index.js',import.meta.url),'utf8');
+const koin=readFileSync(new URL('../src/koin-engine.js',import.meta.url),'utf8');
+const ui=readFileSync(new URL('../src/ui.js',import.meta.url),'utf8');
+
+test('Admin Member list and status handler are assignment-scoped with no shadowing legacy handlers',()=>{
+  assert.doesNotMatch(worker,/FROM users WHERE role='user' ORDER BY created_at DESC LIMIT 200/);
+  assert.doesNotMatch(worker,/SELECT id,role,status FROM users WHERE id=\? LIMIT 1/);
+  assert.match(worker,/a\.user_id=u\.id AND a\.admin_id=\? AND a\.status='ACTIVE'/);
+  assert.match(worker,/adminUserClaim=path\.match/);
+  assert.match(worker,/adminUserStatus=path\.match/);
+  assert.match(worker,/USER_NOT_FOUND_OR_NOT_ASSIGNED/);
+});
+
+test('Owner monitoring endpoints are read-only and expose pending plus approved legacy transactions',()=>{
+  assert.match(worker,/path===['"]\/api\/owner\/overview['"]&&method===['"]GET['"]/);
+  assert.match(worker,/path===['"]\/api\/owner\/transactions['"]&&method===['"]GET['"]/);
+  assert.match(worker,/d\.status IN \('PENDING','APPROVED'\)/);
+  assert.match(worker,/w\.status IN \('PENDING','APPROVED'\)/);
+  assert.match(worker,/mismatchCount/);
+  assert.match(worker,/json_extract\(event\.metadata_json,'\$\.[^']*request\.city/);
+});
+
+test('Owner console has exactly the four Revisi 6 navigation tabs',()=>{
+  const start=ui.indexOf('async function ownerView(){');
+  const end=ui.indexOf('function maskPrivateValue(',start);
+  const view=ui.slice(start,end);
+  assert.ok(start>=0&&end>start);
+  for(const label of ["['home','⌂','Home']","['transactions','⇄','Transaksi']","['admins','♙','Kelola Admin']","['system','⚙','Kontrol Sistem']"])assert.ok(view.includes(label),label);
+  assert.match(view,/api\('\s*\/api\/owner\/transactions'\)/);
+  assert.match(view,/api\('\s*\/api\/owner\/overview'\)/);
+});
+
+test('Owner pause synchronizes app and Koin controls; Admin cannot invoke global pause',()=>{
+  assert.match(worker,/UPDATE koin_policy_control SET is_paused=/);
+  assert.match(koin,/Pause dan Resume global hanya dapat dijalankan Owner/);
+  assert.match(koin,/SELECT is_paused FROM system_control WHERE singleton_id=1/);
+  assert.match(koin,/AND EXISTS \(SELECT 1 FROM system_control WHERE singleton_id=1 AND is_paused=0\)/);
+  assert.match(koin,/status='RUNNING' AND ends_at<=\?[\s\S]{0,180}system_control/);
+});

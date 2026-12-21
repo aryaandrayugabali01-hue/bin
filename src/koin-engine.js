@@ -132,9 +132,12 @@ async function currentPolicyRow(env, scope, userId, now) {
     ORDER BY effective_at DESC, version DESC LIMIT 1`).bind(userId, now).first();
 }
 async function resolvePolicy(env, userId, now = isoNow()) {
-  const control = await env.DB.prepare('SELECT is_paused,reason,updated_at FROM koin_policy_control WHERE singleton_id=1').first();
-  if (Number(control?.is_paused || 0) === 1) {
-    return { configured: false, paused: true, pauseReason: control.reason || '', policy: null };
+  const [control,system] = await Promise.all([
+    env.DB.prepare('SELECT is_paused,reason,updated_at FROM koin_policy_control WHERE singleton_id=1').first(),
+    env.DB.prepare('SELECT is_paused,reason,updated_at FROM system_control WHERE singleton_id=1').first()
+  ]);
+  if (Number(control?.is_paused || 0) === 1 || Number(system?.is_paused || 0) === 1) {
+    return { configured: false, paused: true, pauseReason: system?.reason || control?.reason || '', policy: null };
   }
   const global = await currentPolicyRow(env, 'GLOBAL', null, now);
   if (!global || Number(global.is_enabled) !== 1 || (global.expires_at && global.expires_at <= now)) {
@@ -182,6 +185,8 @@ async function accountSummary(env, userId) {
 }
 export async function settleDueRounds(env, userId = null) {
   const now = isoNow();
+  const control = await env.DB.prepare('SELECT is_paused FROM system_control WHERE singleton_id=1').first();
+  if (Number(control?.is_paused || 0) === 1) return 0;
   const query = userId
     ? env.DB.prepare(`SELECT id,user_id,stake_cents,planned_outcome FROM koin_rounds
         WHERE status='RUNNING' AND ends_at<=? AND user_id=? ORDER BY ends_at LIMIT 100`).bind(now, userId)
@@ -198,7 +203,8 @@ export async function settleDueRounds(env, userId = null) {
     // The conditional state transition is the concurrency guard. Only one caller can settle a RUNNING round.
     const result = await env.DB.prepare(`UPDATE koin_rounds SET status='SETTLED',outcome=?,
       win_profit_percent=?,total_multiplier_bp=?,win_amount_cents=?,total_payout_cents=?,settled_at=?
-      WHERE id=? AND status='RUNNING' AND ends_at<=?`)
+      WHERE id=? AND status='RUNNING' AND ends_at<=?
+        AND EXISTS (SELECT 1 FROM system_control WHERE singleton_id=1 AND is_paused=0)`)
       .bind(row.planned_outcome, winProfitPercent, totalMultiplierBp, winAmount, total, now, row.id, now).run();
     settled += Number(result.meta?.changes || 0);
   }
@@ -288,15 +294,21 @@ async function startRound(env, user, request, body) {
     WHERE EXISTS (
       SELECT 1 FROM koin_policy_control
       WHERE singleton_id=1 AND is_paused=0
+    ) AND EXISTS (
+      SELECT 1 FROM system_control
+      WHERE singleton_id=1 AND is_paused=0
     )`)
       .bind(id,user.id,input.symbol,input.direction,input.stakeCents,input.duration,outcome,
         policy.scope,policy.effectiveWinrateBp,policy.policyVersion,policy.globalPolicyVersion,
         policy.userPolicyVersion,'PROBABILITY',policy.effectiveAt,now,policy.targetUserId,
         JSON.stringify(policySnapshot),idem,now,end,now).run();
     if (!(result.meta?.changes > 0)) {
-      const control = await env.DB.prepare('SELECT is_paused,reason,updated_at FROM koin_policy_control WHERE singleton_id=1').first();
-      if (!control) return errorReply('Kontrol kebijakan global tidak tersedia. Pembukaan ronde ditolak.',503,'KOIN_POLICY_CONTROL_UNAVAILABLE');
-      if (Number(control.is_paused || 0) === 1) return errorReply('Pembukaan ronde sedang dijeda oleh Admin.',503,'KOIN_POLICY_PAUSED');
+      const [control,system] = await Promise.all([
+        env.DB.prepare('SELECT is_paused,reason,updated_at FROM koin_policy_control WHERE singleton_id=1').first(),
+        env.DB.prepare('SELECT is_paused,reason FROM system_control WHERE singleton_id=1').first()
+      ]);
+      if (!control || !system) return errorReply('Kontrol kebijakan global tidak tersedia. Pembukaan ronde ditolak.',503,'KOIN_POLICY_CONTROL_UNAVAILABLE');
+      if (Number(control.is_paused || 0) === 1 || Number(system.is_paused || 0) === 1) return errorReply('Pembukaan ronde sedang dijeda oleh Owner atau Admin.',503,'KOIN_POLICY_PAUSED');
       throw Object.assign(new Error('Ronde tidak berhasil dibuat.'), { status: 503, code: 'ROUND_CREATE_FAILED' });
     }
   } catch (error) {
@@ -472,30 +484,7 @@ async function adminHandler(request, env, user, path, method, url) {
   if (path === '/api/admin/koin/policies/global' && method === 'POST') return insertPolicy(env,user,request,await request.json(),'GLOBAL');
   if (path === '/api/admin/koin/policies/per-user' && method === 'POST') return insertPolicy(env,user,request,await request.json(),'PER_USER');
   if (path === '/api/admin/koin/pause' && method === 'POST') {
-    const requestId = validIdempotencyKey(request);
-    const body = await request.json();
-    const paused = body.paused === true || String(body.paused).toLowerCase()==='true';
-    const reason = String(body.reason||'').trim().slice(0,1000);
-    if (reason.length < 5) return errorReply('Alasan perubahan status pause wajib minimal 5 karakter.',400,'POLICY_REASON_REQUIRED');
-    const previous = await env.DB.prepare('SELECT is_paused,reason,updated_at FROM koin_policy_control WHERE singleton_id=1').first();
-    const now = isoNow();
-    const after = {paused,reason:paused?reason:'',updatedBy:user.id,updatedAt:now};
-    const actorPredicate = currentPrivilegedActorPredicate('actor');
-    const actorBindings = currentPrivilegedActorBindings(user);
-    const update = env.DB.prepare(`UPDATE koin_policy_control SET is_paused=?,reason=?,updated_by=?,updated_at=?
-      WHERE singleton_id=1 AND EXISTS (SELECT 1 FROM users actor WHERE ${actorPredicate})`)
-      .bind(paused?1:0,paused?reason:'',user.id,now,...actorBindings);
-    const audit = env.DB.prepare(`INSERT INTO koin_policy_audit(
-      id,event_type,actor_user_id,actor_role,scope,target_user_id,version_before,version_after,
-      before_json,after_json,reason,effective_at,request_id,created_at
-    ) SELECT ?,?,?,?, 'GLOBAL',NULL,NULL,NULL,?,?,?,?,?,? WHERE changes()=1`).bind(uuid(),paused?'GLOBAL_PAUSED':'GLOBAL_RESUMED',user.id,user.role,
-      JSON.stringify({paused:Number(previous?.is_paused||0)===1,reason:previous?.reason||''}),JSON.stringify(after),
-      reason||'Global pause control changed',now,requestId,now);
-    let results;
-    try { results = await env.DB.batch([update,audit]); }
-    catch (error) { if (String(error).toUpperCase().includes('UNIQUE')) return errorReply('Idempotency-Key sudah pernah digunakan.',409,'POLICY_REQUEST_REPLAY'); throw error; }
-    if (Number(results[0]?.meta?.changes || 0) !== 1) return stalePrivilegedSessionReply();
-    return reply({ok:true,control:after});
+    return errorReply('Pause dan Resume global hanya dapat dijalankan Owner.',403,'OWNER_REQUIRED');
   }
   const provision = path.match(new RegExp('^/api/admin/koin/accounts/([0-9a-f-]{36})/provision$', 'i'));
   if (provision && method === 'POST') {

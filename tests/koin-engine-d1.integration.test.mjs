@@ -330,20 +330,20 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     assert.ok(ledgerReadA.body.ledger.every(row=>row.reference_id!==roundB.body.round.id));
     assert.ok(ledgerReadB.body.ledger.every(row=>row.reference_id!==roundId));
 
-    const pause=await api(env,admin,'/api/admin/koin/pause','POST',{
-      paused:true,reason:'QA verifies Global pause blocks new rounds'
-    },'policy-global-pause-0001');
-    assert.equal(pause.status,200);
+    const adminPause=await api(env,admin,'/api/admin/koin/pause','POST',{
+      paused:true,reason:'Admin must not control global pause'
+    },'policy-global-pause-admin-denied-0001');
+    assert.equal(adminPause.status,403);
+    assert.equal(adminPause.body.error.code,'OWNER_REQUIRED');
+    database.prepare('UPDATE system_control SET is_paused=1,reason=?,updated_by=?,updated_at=? WHERE singleton_id=1')
+      .run('QA verifies Owner global pause blocks new rounds',adminId,new RealDate().toISOString());
     const pausedRound=await api(env,memberA,'/api/koin/rounds','POST',{
       symbol:'XAU/USD',direction:'UP',stake:'100',durationSeconds:15
     },'round-paused-global-block-0001');
     assert.equal(pausedRound.status,503);
     assert.equal(pausedRound.body.error.code,'KOIN_POLICY_PAUSED');
-
-    const resumed=await api(env,admin,'/api/admin/koin/pause','POST',{
-      paused:false,reason:'QA resume after pause coverage'
-    },'policy-global-resume-0001');
-    assert.equal(resumed.status,200);
+    database.prepare('UPDATE system_control SET is_paused=0,reason=?,updated_by=?,updated_at=? WHERE singleton_id=1')
+      .run('',adminId,new RealDate().toISOString());
 
     // A pause committed after policy resolution must still block the atomic round INSERT.
     const beforeRaceAccount=database.prepare('SELECT available_cents,reserved_cents FROM koin_accounts WHERE user_id=?').get(memberAId);
@@ -354,7 +354,7 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
       if(!pauseInjected && sql.startsWith('INSERT INTO koin_rounds')) {
         pauseInjected=true;
         env.DB.beforeRun=null;
-        database.prepare(`UPDATE koin_policy_control
+        database.prepare(`UPDATE system_control
           SET is_paused=1,reason=?,updated_by=?,updated_at=? WHERE singleton_id=1`)
           .run('Synthetic pause race at round acceptance',adminId,new RealDate().toISOString());
       }
@@ -372,10 +372,22 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     assert.deepEqual(afterRaceAccount,beforeRaceAccount,'rejected round must not reserve Koin');
     assert.equal(afterRaceRounds,beforeRaceRounds,'rejected round must not persist a round');
     assert.equal(afterRaceLedger,beforeRaceLedger,'rejected round must not append a ledger event');
-    const resumedAfterRace=await api(env,admin,'/api/admin/koin/pause','POST',{
-      paused:false,reason:'QA resume after atomic pause-race coverage'
-    },'policy-global-resume-after-race-0001');
-    assert.equal(resumedAfterRace.status,200);
+    database.prepare('UPDATE system_control SET is_paused=0,reason=?,updated_by=?,updated_at=? WHERE singleton_id=1')
+      .run('',adminId,new RealDate().toISOString());
+
+    const pendingSettlement=await api(env,memberB,'/api/koin/rounds','POST',{
+      symbol:'XAU/USD',direction:'DOWN',stake:'100',durationSeconds:15
+    },'round-owner-pause-settlement-0001');
+    assert.equal(pendingSettlement.status,201);
+    fakeNow+=20000;
+    database.prepare('UPDATE system_control SET is_paused=1,reason=?,updated_by=?,updated_at=? WHERE singleton_id=1')
+      .run('QA settlement hold while Owner pauses',adminId,new RealDate().toISOString());
+    assert.equal(await settleDueRounds(env,memberBId),0,'Owner pause must hold settlement writes');
+    assert.equal(database.prepare('SELECT status FROM koin_rounds WHERE id=?').get(pendingSettlement.body.round.id).status,'RUNNING');
+    database.prepare('UPDATE system_control SET is_paused=0,reason=?,updated_by=?,updated_at=? WHERE singleton_id=1')
+      .run('',adminId,new RealDate().toISOString());
+    assert.equal(await settleDueRounds(env,memberBId),1,'due settlement must resume exactly once after Owner resumes');
+    assert.equal(database.prepare('SELECT status FROM koin_rounds WHERE id=?').get(pendingSettlement.body.round.id).status,'SETTLED');
 
     const disabledOverride=await api(env,admin,'/api/admin/koin/policies/per-user','POST',{
       userId:memberAId,targetWinrate:75,enabled:false,effectiveAt,reason:'QA disabled override falls back to Global'
