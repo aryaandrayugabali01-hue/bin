@@ -4861,14 +4861,8 @@ function memberBack(){
 function memberNavTarget(page){
  const route=String(page||'home');
  if(['home','arena','results','profile'].includes(route))return route;
- if(route==='trade')return 'arena';
  if(route==='account-settings')return 'profile';
- if(route==='all-symbols')return 'arena';
- if(route==='koin-round-detail')return 'results';
- if(route==='koin-notification-detail')return 'messages';
- if(route==='koin-ledger-detail')return 'sim-wallet';
  if(['koin-password','koin-verification','koin-settings'].includes(route))return 'profile';
- if(route==='all-symbols')return 'arena';
  return '';
 }
 function memberKoinHeader(eyebrow,title,description){
