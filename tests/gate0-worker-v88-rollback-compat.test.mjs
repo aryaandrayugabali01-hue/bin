@@ -187,3 +187,60 @@ test('Gate 0: a pre-0028 Worker settlement cannot be rolled back onto the post-0
     db.close();
   }
 });
+
+
+test('Gate 0: Worker v89 rollback is incompatible with the post-0035 session contract', async () => {
+  const fixture = await buildRollbackFixture();
+  const { db, memberId } = fixture;
+  try {
+    const adminId = db.prepare("SELECT id FROM users WHERE role='admin' LIMIT 1").get()?.id;
+    assert.ok(adminId, 'synthetic Admin fixture must exist');
+
+    const expiresAt = '2099-01-01T00:00:00.000Z';
+    const adminTokenHash = 'qa-v89-admin-cookie-hash';
+    const staleMemberTokenHash = 'qa-v89-stale-member-cookie-hash';
+    db.prepare('INSERT INTO sessions(token_hash,user_id,expires_at,auth_epoch) VALUES(?,?,?,0)')
+      .run(adminTokenHash, adminId, expiresAt);
+    db.prepare('INSERT INTO sessions(token_hash,user_id,expires_at,auth_epoch) VALUES(?,?,?,0)')
+      .run(staleMemberTokenHash, memberId, expiresAt);
+
+    // Revoke the Member generation while leaving the old session row present.
+    // The production v89 content/v2 currentUser query (source line 6285) checks
+    // token, expiry and ACTIVE status, but has neither auth_epoch nor expectedRole.
+    db.prepare('UPDATE users SET auth_epoch=auth_epoch+1 WHERE id=?').run(memberId);
+
+    const now = new Date().toISOString();
+    const legacyV89Lookup = db.prepare(`SELECT u.id,u.role,u.status
+      FROM sessions s JOIN users u ON u.id=s.user_id
+      LEFT JOIN auth_identities ai ON ai.user_id=u.id AND ai.provider='google'
+      WHERE s.token_hash=? AND s.expires_at > ? AND u.status='ACTIVE'
+      LIMIT 1`);
+
+    // A v89 Admin token presented in the Member cookie namespace is not role-bound.
+    const legacyAdmin = legacyV89Lookup.get(adminTokenHash, now);
+    assert.equal(legacyAdmin?.role, 'admin');
+    const roleBoundAdmin = db.prepare(`SELECT u.id,u.role
+      FROM sessions s JOIN users u ON u.id=s.user_id
+      WHERE s.token_hash=? AND s.expires_at > ? AND u.status='ACTIVE'
+        AND s.auth_epoch=u.auth_epoch AND u.role=?
+      LIMIT 1`).get(adminTokenHash, now, 'user');
+    assert.equal(roleBoundAdmin, undefined);
+
+    // A v89 lookup also accepts a stale session after users.auth_epoch changes.
+    const legacyStaleMember = legacyV89Lookup.get(staleMemberTokenHash, now);
+    assert.equal(legacyStaleMember?.id, memberId);
+    const generationBoundMember = db.prepare(`SELECT u.id
+      FROM sessions s JOIN users u ON u.id=s.user_id
+      WHERE s.token_hash=? AND s.expires_at > ? AND u.status='ACTIVE'
+        AND s.auth_epoch=u.auth_epoch AND u.role=?
+      LIMIT 1`).get(staleMemberTokenHash, now, 'user');
+    assert.equal(generationBoundMember, undefined);
+
+    const candidateSource = await readFile(new URL('../src/index.js', import.meta.url), 'utf8');
+    assert.ok(candidateSource.includes("const expectedRole = cookieName === 'biner_session' ? 'user'"));
+    assert.ok(candidateSource.includes('AND s.auth_epoch=u.auth_epoch'));
+    assert.ok(candidateSource.includes('AND u.role=?'));
+  } finally {
+    db.close();
+  }
+});
