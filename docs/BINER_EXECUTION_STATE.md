@@ -11,7 +11,7 @@
 ### Source audit and changes in review
 - Main base SHA at start of this task: `ecb380da49182cdf749b28ec846e5fab3eb993b9`.
 - Working branch: `fix/member-post-login-market-watch-20261221`; pull request: [#146](https://github.com/aryaandrayugabali01-hue/bin/pull/146).
-- Last source/test commit before this checkpoint update: `d96af5a0f46f9c7b2f5eda6ae7c0f7ad8c5aaee8`.
+- Last source/test commit before this checkpoint update: `96249387390e78773c92cc4d470878b46713cb13`.
 - `src/ui.js`: final 12-symbol registry in exact master order, METALS/FOREX/CRYPTO category filter, working search on Arena and All Symbols, per-account browser-local favorites, honest UNAVAILABLE feed status, and initial zero Koin presentation only after account data loads. Search/category state is reapplied after page render. Home identifies its four-row watchlist as a preview of 4 from 12, so it does not imply all 12 are shown there.
 - `migrations/0034_koin_market_master_v3_symbols.sql`: rebuilds the Koin rounds symbol CHECK with the exact final twelve Market Master v3.0 symbols while retaining four previous slash-symbol codes and six `.vxc` symbols for historical rows. It reinstalls reservation, probability-only, 50,000-Koin stake-limit, settlement and ledger triggers.
 - `src/koin-engine.js`: new round API validation now accepts exactly the final 12 symbols. The UI permits 15s/30s/45s/60s Probability rounds subject to the existing account-provisioning and active Winrate checks. Historical slash-symbol and `.vxc` codes are readable only, not valid for new rounds.
@@ -24,7 +24,8 @@
 
 ### Verification and release gate
 - Source packing and local D1 full migration history completed successfully on the previous PR workflow run. That run executed 429 tests and failed on 9 checks, including duplicate CSS declarations and stale assertions tied to the old four-symbol catalog. The source and assertions have since been corrected.
-- Full CI validation for code commit `d96af5a0f46f9c7b2f5eda6ae7c0f7ad8c5aaee8` is pending; it must pass source packing, full local D1 migration history including `0034`, `npm run check`, and `npm test` before review.
+- CI run `50794066252` applied the full local migration chain including `0034` and completed source checks, then reported 4 regression failures: two account-isolation mock assertions still assumed the old round-stat query bind order, the unit-test validator export was missing, and the Member Hybrid disclosure test had an invalid regex. Those four causes have been corrected in the latest code/test commits.
+- Full CI validation for code commit `96249387390e78773c92cc4d470878b46713cb13` is being re-run; it must pass source packing, full local D1 migration history including `0034`, `npm run check`, and `npm test` before review.
 - Gate 0 remains **NOT GO**. Production Worker/D1 state was not freshly queried in this task; the 2026-12-19 read-only evidence above remains the last recorded production snapshot, not a new verification.
 - No production changes or deployment were authorized or attempted.
 
