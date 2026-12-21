@@ -93,7 +93,7 @@ test('Owner Admin creation and atomic disable write the expected audit records',
 
 test('Owner Admin creation and its audit record commit atomically', () => {
   const start = worker.indexOf("if(path==='/api/owner/admins'&&method==='POST'){");
-  const end = worker.indexOf('const ownerAdminStatus', start);
+  const end = worker.indexOf('const ownerAdminDelete', start);
   const block = worker.slice(start, end);
   assert.ok(start >= 0 && end > start, 'Owner Admin creation handler must be present');
   assert.ok(block.includes('env.DB.batch(['));

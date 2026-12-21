@@ -17,7 +17,7 @@ try {
 
   const tables = new Set(db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(row => row.name));
   for (const table of [
-    'users','sessions','d1_migrations','koin_accounts','koin_admin_operations','koin_ledger',
+    'users','sessions','owner_guard','d1_migrations','admin_user_assignments','koin_accounts','koin_admin_operations','koin_ledger',
     'koin_policy_versions','koin_policy_control','koin_policy_audit','koin_policy_batches','koin_rounds'
   ]) assert.ok(tables.has(table), 'restored D1 is missing required table: ' + table);
 
@@ -27,15 +27,39 @@ try {
   assert.ok(sessionColumns.has('auth_epoch'), 'restored sessions table is missing auth_epoch');
 
   const migrations = db.prepare('SELECT id,name FROM d1_migrations ORDER BY id').all();
-  assert.ok(migrations.length >= 34, 'restored local database must include the auth epoch migration 0035');
+  assert.ok(migrations.length >= 35, 'restored local database must include the assignment foundation migration 0036');
   for (const name of [
     '0031_seed_global_winrate_50.sql',
     '0032_koin_max_stake_50000.sql',
     '0033_retire_batch_policy_writes.sql',
-    '0035_auth_session_generation.sql'
+    '0035_auth_session_generation.sql',
+    '0036_admin_user_assignment_and_koin_production.sql'
   ]) assert.ok(migrations.some(row => row.name === name), 'restored local D1 is missing required migration: ' + name);
-  assert.equal(migrations.at(-1)?.name, '0035_auth_session_generation.sql',
-    'current main auth migration 0035 must be applied to restored local clone');
+  assert.equal(migrations.at(-1)?.name, '0036_admin_user_assignment_and_koin_production.sql',
+    'assignment and Koin foundation migration 0036 must be the latest restored migration');
+
+  const owners=db.prepare("SELECT id FROM users WHERE role='owner' AND status='ACTIVE'").all();
+  assert.equal(owners.length,1,'restored snapshot must contain exactly one active Owner');
+  const ownerGuard=db.prepare('SELECT owner_user_id FROM owner_guard WHERE singleton_id=1').get();
+  assert.ok(ownerGuard,'restored snapshot must contain Owner singleton guard');
+  assert.equal(ownerGuard.owner_user_id,owners[0].id,'Owner guard must point to the sole active Owner');
+
+  const assignmentIndex=db.prepare("SELECT sql FROM sqlite_master WHERE type='index' AND name='ux_admin_user_one_active_assignment'").get()?.sql||'';
+  assert.match(assignmentIndex,/WHERE status='ACTIVE'/);
+  for(const triggerName of ['admin_user_assignment_validate_insert','admin_user_assignment_validate_release','admin_user_assignment_no_delete','koin_admin_operation_validate_user']){
+    const triggerSql=db.prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name=?").get(triggerName)?.sql||'';
+    assert.ok(triggerSql,'restored D1 is missing required trigger: '+triggerName);
+  }
+  const invalidAssignments=Number(db.prepare(`SELECT COUNT(*) AS count FROM admin_user_assignments a
+    LEFT JOIN users admin_actor ON admin_actor.id=a.admin_id
+    LEFT JOIN users member ON member.id=a.user_id
+    WHERE a.status='ACTIVE' AND (admin_actor.role IS NOT 'admin' OR admin_actor.status IS NOT 'ACTIVE' OR member.role IS NOT 'user')`).get().count);
+  assert.equal(invalidAssignments,0,'active assignments must have an active Admin and Member target');
+
+  const balanceMismatches=Number(db.prepare(`SELECT COUNT(*) AS count FROM koin_accounts a
+    WHERE a.available_cents<>COALESCE((SELECT SUM(l.delta_available_cents) FROM koin_ledger l WHERE l.user_id=a.user_id),0)
+       OR a.reserved_cents<>COALESCE((SELECT SUM(l.delta_reserved_cents) FROM koin_ledger l WHERE l.user_id=a.user_id),0)`).get().count);
+  assert.equal(balanceMismatches,0,'Koin balances must reconcile with append-only ledger');
 
   const userCount = Number(db.prepare('SELECT COUNT(*) AS count FROM users').get().count);
   assert.ok(userCount > 0, 'production snapshot must preserve user records');
@@ -88,6 +112,10 @@ try {
   console.log('RESTORED_LOCAL_FOREIGN_KEYS: PASS');
   console.log('CANONICAL_KOIN_SYMBOL_SCHEMA: PASS');
   console.log('KOIN_MAX_STAKE_50000: PASS');
+  console.log('OWNER_SINGLETON: PASS');
+  console.log('ADMIN_ASSIGNMENT_EXCLUSIVITY: PASS');
+  console.log('KOIN_ASSIGNMENT_SCOPE: PASS');
+  console.log('KOIN_LEDGER_RECONCILIATION: PASS');
   console.log('BATCH_POLICY_RETIREMENT: PASS');
   console.log('GLOBAL_WINRATE_SEED_50: ' + (seedPolicy ? 'PASS' : (globalPolicies.length > 0 ? 'EXISTING_POLICY_PRESERVED' : 'NO_ACTIVE_PRIVILEGED_ACTOR')));
   console.log('GLOBAL_POLICY_STATE: ' + globalPolicyState);
