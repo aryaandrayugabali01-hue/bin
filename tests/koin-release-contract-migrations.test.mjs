@@ -180,12 +180,16 @@ test('Member Arena, browser readiness and server validation all use the 50,000 K
 });
 
 
-test('Migration 0038 upgrades the round constraint to the final twelve-symbol Market Master without dropping historical rows', async()=>{
+test('Migration 0038 keeps four approved symbols and preserves legacy rows without allowing legacy inserts', async()=>{
  const migration=await readFile(new URL('../migrations/0038_koin_market_master_v3_symbols.sql',import.meta.url),'utf8');
- const expected=['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'];
+ const expected=['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'];
  for(const symbol of expected)assert.ok(migration.includes("'"+symbol+"'"));
+ for(const legacy of ['XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc'])assert.ok(migration.includes("'"+legacy+"'"));
+ for(const retired of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'])assert.ok(!migration.includes("'"+retired+"'"));
  assert.match(migration,/INSERT INTO koin_rounds_replacement/);
  assert.match(migration,/FROM koin_rounds;/);
  assert.match(migration,/DROP TABLE koin_rounds/);
  assert.match(migration,/NEW[.]stake_cents > 5000000/);
+ assert.match(migration,/CREATE TRIGGER koin_round_canonical_symbols_only_insert/);
+
 });

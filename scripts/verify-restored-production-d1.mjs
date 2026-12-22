@@ -69,9 +69,11 @@ try {
     : (globalPolicies.length > 0 ? 'NO_EFFECTIVE_POLICY' : 'NOT_CONFIGURED');
 
   const roundSchema = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='koin_rounds'").get()?.sql || '';
-  for (const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD']) {
-    assert.ok(roundSchema.includes(symbol), 'canonical Koin symbol missing from restored schema: ' + symbol);
+  for (const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']) {
+    assert.ok(roundSchema.includes(symbol), 'approved Koin symbol missing from restored schema: ' + symbol);
   }
+  const canonicalSymbolInsert = db.prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='koin_round_canonical_symbols_only_insert'").get()?.sql || '';
+  assert.match(canonicalSymbolInsert,/KOIN_ROUND_SYMBOL_NOT_ALLOWED/);
 
   const stakeTrigger = db.prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='koin_round_validate_stake_bounds'").get()?.sql || '';
   assert.match(stakeTrigger,/NEW[.]stake_cents > 5000000/);

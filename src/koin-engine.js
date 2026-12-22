@@ -224,8 +224,7 @@ const MIN_ROUND_STAKE_CENTS = 100 * 100;
 const MAX_ROUND_STAKE_CENTS = 50000 * 100;
 
 export const SUPPORTED_KOIN_SYMBOLS = Object.freeze([
-  'XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD',
-  'BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'
+  'BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'
 ]);
 
 export function validateRoundInput(body) {
@@ -236,7 +235,7 @@ export function validateRoundInput(body) {
   if (!SUPPORTED_KOIN_SYMBOLS.includes(symbol)) throw Object.assign(new Error('Grafik referensi tidak dikenal.'), { status: 400, code: 'INVALID_SYMBOL' });
   if (!['NAIK','TURUN'].includes(direction)) throw Object.assign(new Error('Arah ronde harus UP/DOWN (NAIK/TURUN).'), { status: 400, code: 'INVALID_DIRECTION' });
   if (![15,30,45,60,300].includes(duration)) throw Object.assign(new Error('Durasi ronde tidak didukung.'), { status: 400, code: 'INVALID_DURATION' });
-  if (duration === 300) throw Object.assign(new Error('Ronde 5 menit belum aktif: Resolution Feed Hybrid belum lulus validasi runtime.'), { status: 503, code: 'MARKET_RESOLUTION_NOT_READY' });
+  if (duration === 300) throw Object.assign(new Error('Ronde 5 menit belum aktif pada kandidat QA; aktivasi menunggu Gate 0 GO dan QA ronde.'), { status: 503, code: 'ROUND_DURATION_NOT_ENABLED' });
   const stakeCents = parseKoinCents(body.stake ?? body.amount ?? body.koin);
   if (stakeCents < MIN_ROUND_STAKE_CENTS || stakeCents > MAX_ROUND_STAKE_CENTS) {
     throw Object.assign(new Error('Modal ronde harus antara 100,00 dan 50.000,00 Koin.'), {

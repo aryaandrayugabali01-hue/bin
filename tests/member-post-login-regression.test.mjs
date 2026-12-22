@@ -106,7 +106,10 @@ test('Only MENANG and KALAH settled rounds contribute to Koin net and terminal m
 test('Member statistics and log exclude unknown terminal outcomes and use WIB period boundaries', () => {
   const stats = blockBetween(ui, 'function memberKoinStatsView(){', 'function memberKoinBagView(){');
   const log = blockBetween(ui, 'function memberKoinLogView(){', 'function memberKoinRoundDetailView(){');
-  assert.match(stats, /memberKoinWibDayStart\(new Date\(\),days-1\)/);
+  assert.match(stats, /const now=Date\.now\(\),todayStart=memberKoinWibDayStart\(new Date\(now\)\)/);
+  assert.match(stats, /const windowMs=\(active==='7d'\?7:30\)\*24\*60\*60\*1000/);
+  assert.match(stats, /const since=active==='today'\?todayStart:now-windowMs/);
+  assert.match(stats, /settledAt>=since&&settledAt<=now/);
   assert.match(stats, /memberKoinIsSettledOutcome\(round\)/);
   assert.match(log, /filter\(memberKoinIsSettledOutcome\)/);
   assert.doesNotMatch(stats, /status==='SETTLED'&&new Date/);

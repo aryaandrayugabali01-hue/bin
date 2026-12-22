@@ -44,7 +44,7 @@ test('restored snapshot verifier requires auth epoch 0035, Market Master 0038, a
   assert.match(verifier, /global-winrate-default-50-20261218/);
   assert.match(verifier, /POLICY_ENABLED/);
   assert.match(verifier, /NEW\[\.\]stake_cents > 5000000/);
-  for (const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD']) {
+  for (const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']) {
     assert.ok(verifier.includes(symbol), 'restore verifier must check canonical symbol ' + symbol);
   }
   assert.match(verifier, /BACKUP_RESTORE_VERIFIED: PASS/);
@@ -126,7 +126,8 @@ function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
       WHEN (NEW.scope='GLOBAL' AND (COALESCE(NEW.distribution_mode,'')<>'PROBABILITY' OR NEW.batch_size IS NOT NULL))
         OR (NEW.scope='PER_USER' AND (NEW.distribution_mode IS NOT NULL OR NEW.batch_size IS NOT NULL))
       BEGIN SELECT RAISE(ABORT,'BATCH_QUOTA_RETIRED'); END;`,
-    "CREATE TABLE koin_rounds(id TEXT PRIMARY KEY, stake_cents INTEGER, symbol TEXT CHECK(symbol IN ('XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD','BTC/USDT','ETH/USDT','XAU/USD','EUR/USD','XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc')),distribution_mode TEXT,batch_id TEXT,batch_position INTEGER);",
+    "CREATE TABLE koin_rounds(id TEXT PRIMARY KEY, stake_cents INTEGER, symbol TEXT CHECK(symbol IN ('BTC/USDT','ETH/USDT','XAU/USD','EUR/USD','XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc')),distribution_mode TEXT,batch_id TEXT,batch_position INTEGER);",
+    "CREATE TRIGGER koin_round_canonical_symbols_only_insert BEFORE INSERT ON koin_rounds WHEN NEW.symbol NOT IN ('BTC/USDT','ETH/USDT','XAU/USD','EUR/USD') BEGIN SELECT RAISE(ABORT,'KOIN_ROUND_SYMBOL_NOT_ALLOWED'); END;",
     `CREATE TRIGGER koin_rounds_probability_only_insert BEFORE INSERT ON koin_rounds
       WHEN NEW.distribution_mode<>'PROBABILITY' OR NEW.batch_id IS NOT NULL OR NEW.batch_position IS NOT NULL
       BEGIN SELECT RAISE(ABORT,'BATCH_QUOTA_RETIRED'); END;`,
