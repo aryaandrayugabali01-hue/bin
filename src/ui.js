@@ -3620,7 +3620,7 @@ body.user-portal-active .biner-arena-v11-confirm .biner-koin-confirm-disabled{op
 }
 
 
-/* BINER Member Market Watch — four approved visual-only symbols */
+/* BINER Member Market Watch — final 12-symbol Market Master v3.0 */
 body.user-portal-active .biner-member-market-filters{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
 body.user-portal-active .biner-member-market-filters button{flex:0 0 auto;min-height:30px;padding:5px 12px;border:1px solid rgba(0,195,214,.22);border-radius:999px;background:#062a3a;color:#8eabb7;font-size:9px;font-weight:800}
 body.user-portal-active .biner-member-market-filters button.is-active{border-color:#00bed1;background:#00b9ca;color:#00242b}
@@ -4896,10 +4896,18 @@ function memberKoinHeader(eyebrow,title,description){
 }
 
 const MEMBER_MARKET_SYMBOLS = Object.freeze([
-  Object.freeze({symbol:'BTC/USDT',name:'Bitcoin / Tether',category:'CRYPTO'}),
-  Object.freeze({symbol:'ETH/USDT',name:'Ethereum / Tether',category:'CRYPTO'}),
-  Object.freeze({symbol:'XAU/USD',name:'Gold / US Dollar',category:'METALS'}),
-  Object.freeze({symbol:'EUR/USD',name:'Euro / US Dollar',category:'FOREX'})
+ Object.freeze({symbol:'XAGUSD',name:'Silver vs US Dollar',category:'METALS',provider:'Biquote'}),
+ Object.freeze({symbol:'XAUUSD',name:'Gold vs US Dollar',category:'METALS',provider:'Biquote'}),
+ Object.freeze({symbol:'AUDUSD',name:'Australian Dollar vs US Dollar',category:'FOREX',provider:'Biquote'}),
+ Object.freeze({symbol:'EURUSD',name:'Euro vs US Dollar',category:'FOREX',provider:'Biquote'}),
+ Object.freeze({symbol:'GBPUSD',name:'Great Britain Pound vs US Dollar',category:'FOREX',provider:'Biquote'}),
+ Object.freeze({symbol:'NZDUSD',name:'New Zealand Dollar vs US Dollar',category:'FOREX',provider:'Biquote'}),
+ Object.freeze({symbol:'BCHUSD',name:'Bitcoin Cash vs US Dollar',category:'CRYPTO',provider:'Biquote'}),
+ Object.freeze({symbol:'BTCEUR',name:'Bitcoin vs Euro',category:'CRYPTO',provider:'Kraken'}),
+ Object.freeze({symbol:'BTCUSD',name:'Bitcoin vs US Dollar',category:'CRYPTO',provider:'Biquote'}),
+ Object.freeze({symbol:'DOGEUSD',name:'Dogecoin vs US Dollar',category:'CRYPTO',provider:'Biquote'}),
+ Object.freeze({symbol:'ETHUSD',name:'Ethereum vs US Dollar',category:'CRYPTO',provider:'Biquote'}),
+ Object.freeze({symbol:'LTCUSD',name:'Litecoin vs US Dollar',category:'CRYPTO',provider:'Biquote'})
 ]);
 const MEMBER_MARKET_CATEGORIES = Object.freeze([
  ['ALL','Semua'],['METALS','Metals'],['FOREX','Forex'],['CRYPTO','Crypto']
@@ -4984,14 +4992,21 @@ function memberKoinNumber(value){const n=Number(String(value??'').replace(',','.
 function memberKoinDurationSeconds(value){return ({'15s':15,'30s':30,'45s':45,'60s':60,'5m':300})[String(value||'60s')]||60;}
 function memberKoinPolicyText(){const p=state.koinPolicy;if(!p||!p.configured)return p&&p.paused?'RONDE DIJEDA GLOBAL':'WINRATE GLOBAL BELUM AKTIF';return memberKoinFormat(p.policy.effectiveWinrate)+'% · '+(p.policy.source==='PER_USER'?'PER USER':'GLOBAL');}
 function memberKoinOutcomeDisclosure(winrate){
- return '<p class="biner-arena-v11-disclosure">SIMULASI KOIN NON-TUNAI. Hasil ronde mengikuti winrate simulasi yang dikonfigurasi Admin. Winrate efektif untuk akun ini: '+esc(winrate)+'. Market Reference hanya referensi visual, bukan penentu hasil.</p>';
+ return '<p class="biner-arena-v11-disclosure">SIMULASI KOIN NON-TUNAI. Ronde 15s, 30s, 45s, dan 60s mengikuti Winrate PROBABILITY yang dikonfigurasi Admin. Ronde 5 menit hanya menggunakan Hybrid 2 pip ketika feed resolusi server P0/P1 valid dan source stabil: perubahan minimal 2 pip mengikuti arah pasar, sedangkan perubahan di bawah 2 pip mengikuti Winrate PROBABILITY. Ronde 5 menit saat ini NONAKTIF sampai feed resolusi lulus QA. Winrate efektif akun ini: '+esc(winrate)+'. Market Reference untuk durasi Probability hanya referensi visual, bukan penentu hasil.</p>';
+}
+
+function memberKoinRoundConfirmationDisclosure(){
+ if(String(state.koinSelectedDuration||'')==='5m'){
+  return 'SIMULASI KOIN NON-TUNAI. Ronde 5 menit hanya menggunakan Hybrid 2 pip jika feed resolusi server P0/P1 valid dan source stabil. Perubahan minimal 2 pip mengikuti arah pasar; jika kurang dari 2 pip, hasil mengikuti Winrate PROBABILITY. Saat ini durasi 5 menit NONAKTIF sampai feed resolusi lulus QA.';
+ }
+ return 'SIMULASI KOIN NON-TUNAI. Ronde 15s, 30s, 45s, dan 60s menggunakan snapshot Winrate PROBABILITY. Market Reference hanya visual dan tidak menentukan outcome pada durasi ini.';
 }
 
 function memberKoinCanStart(checkDirection=true){
  const amount=memberKoinNumber(state.koinSelectedAmount);
  const duration=memberKoinDurationSeconds(state.koinSelectedDuration);
  if(state.koinBusy)return {ok:false,reason:'Permintaan ronde sedang diproses.'};
- if(duration===300)return {ok:false,reason:'Ronde 5 menit belum aktif pada kandidat QA; aktivasi menunggu Gate 0 GO dan QA ronde.'};
+ if(duration===300)return {ok:false,reason:'Ronde 5 menit belum aktif: Hybrid 2 pip menunggu feed resolusi lulus QA.'};
  if(!state.koinPolicy||!state.koinPolicy.configured)return {ok:false,reason:state.koinPolicy&&state.koinPolicy.paused?'Pembukaan ronde dijeda oleh Admin.':'Winrate Global belum dikonfigurasi.'};
  if(!state.koinAccount||!state.koinAccount.provisioned)return {ok:false,reason:'Akun Koin belum menerima alokasi Admin.'};
  if(!MEMBER_MARKET_SYMBOLS.some(item=>item.symbol===String(state.koinSelectedAsset||'')))return {ok:false,reason:'Pilih simbol dari Market Watch final.'};
@@ -5201,7 +5216,7 @@ function memberKoinHomeView(){
  return '<div class="biner-koin-page biner-koin-home"><header class="biner-home-header"><div><small>BINER MEMBER AREA</small><h1>Halo, '+esc(user.display_name||'Pemain')+'</h1></div><span class="biner-home-active">AKTIF</span></header>'+error+
  '<section class="biner-home-card biner-home-balance"><div class="biner-home-card-title"><span>◈ &nbsp; TOTAL KOIN GAME</span><small>LEDGER AKUN</small></div><strong class="biner-home-total">'+total+' <span>Koin</span></strong><div class="biner-home-balance-split"><div><small>Tersedia</small><b>'+available+'</b></div><div><small>Dicadangkan</small><b>'+reserved+'</b></div></div><p>'+(accountLoaded?(account.provisioned?'Saldo dihitung dari ledger akun.':'Saldo awal 0,00 Koin. Alokasi hanya melalui provisioning manual Admin.'):'Data Koin untuk akun ini belum tersedia karena backend belum berhasil dimuat.')+'</p></section>'+
  '<section class="biner-home-card biner-home-today"><div class="biner-home-section-title"><h2>Hari Ini · WIB</h2><strong class="biner-home-negative">'+(net>0?'+':'')+memberKoinFormat(net)+' Koin</strong></div><div class="biner-home-today-stats"><div><small>Ronde Aktif</small><b>'+String(activeRounds)+'</b></div><div><small>Menang Hari Ini</small><b>'+String(todayWins)+'</b></div><div><small>Kalah Hari Ini</small><b>'+String(todayLosses)+'</b></div></div><small>Selesai Hari Ini: '+String(todayFinished)+' · Winrate hari ini: '+todayWinrate+'</small></section>'+
- '<section class="biner-home-card biner-home-quotes"><div class="biner-home-section-title"><h2>Market Watch</h2><button type="button" data-page="arena">Buka Arena ›</button></div><div class="biner-home-quote-list">'+market+'</div><p class="biner-home-data-note">Pratinjau 4 dari 4 instrumen. Favorit pribadi ditampilkan lebih dulu. Harga, Bid/Ask, dan status live tetap UNAVAILABLE sampai feed lulus QA runtime; favorit tersimpan per akun pada perangkat ini.</p></section>'+
+ '<section class="biner-home-card biner-home-quotes"><div class="biner-home-section-title"><h2>Market Watch</h2><button type="button" data-page="arena">Buka Arena ›</button></div><div class="biner-home-quote-list">'+market+'</div><p class="biner-home-data-note">Pratinjau 4 dari 12 instrumen. Favorit pribadi ditampilkan lebih dulu. Harga, Bid/Ask, dan status live tetap UNAVAILABLE sampai feed lulus QA runtime; favorit tersimpan per akun pada perangkat ini.</p></section>'+
  '<section class="biner-home-card biner-home-quotes"><div class="biner-home-section-title"><h2>Ronde Terakhir</h2><button type="button" data-page="results">Lihat Log ›</button></div>'+(recent.length?recent.map(memberKoinRoundCard).join(''):'<p class="biner-home-data-note">Belum ada ronde selesai hari ini.</p>')+'</section><div class="biner-home-disclosure">'+memberKoinNotice()+'</div></div>';
 }
 
@@ -5213,7 +5228,7 @@ function memberKoinArenaView(){
  const trading=state.koinArenaMode==='trading'&&Boolean(selectedSymbol);
  if(!trading){
   const rows=memberKoinMarketRowsHtml('arena');
-  return '<div class="biner-koin-page biner-arena-v11-assets"><header class="biner-arena-v11-title"><div><h1>Arena Tantangan</h1><p>Market Watch BINER · 4 simbol resmi dan read-only.</p></div><button type="button" class="biner-arena-v11-all-symbols" data-koin-all-symbols-open>Semua Simbol ›</button></header>'+
+  return '<div class="biner-koin-page biner-arena-v11-assets"><header class="biner-arena-v11-title"><div><h1>Arena Tantangan</h1><p>Market Watch BINER · 12 simbol final dan read-only.</p></div><button type="button" class="biner-arena-v11-all-symbols" data-koin-all-symbols-open>Semua Simbol ›</button></header>'+
    '<label class="biner-arena-v11-search"><span>⌕</span><input type="search" data-koin-symbol-search value="'+esc(state.koinSymbolSearch||'')+'" placeholder="Cari kode atau nama simbol..." autocomplete="off" aria-label="Cari simbol"></label>'+
    memberKoinMarketFiltersHtml()+
    '<div class="biner-arena-v11-symbol-list" data-koin-symbol-list>'+rows+'</div><p class="biner-arena-v11-data-note" data-koin-symbol-empty hidden>Simbol tidak ditemukan pada filter ini.</p>'+
@@ -5222,7 +5237,7 @@ function memberKoinArenaView(){
  const description=selectedSymbol.name+' · '+selectedSymbol.category;
  const durations=['15s','30s','45s','60s','5m'].map(duration=>{
   const active=duration===selectedDuration,blocked=duration==='5m';
-  return '<button type="button" data-koin-duration="'+duration+'" class="'+(active?'is-active':'')+'" aria-pressed="'+(active?'true':'false')+'"'+(blocked?' disabled aria-disabled="true" title="Menunggu Gate 0 GO dan QA ronde"':'')+'>'+duration+'</button>';
+  return '<button type="button" data-koin-duration="'+duration+'" class="'+(active?'is-active':'')+'" aria-pressed="'+(active?'true':'false')+'"'+(blocked?' disabled aria-disabled="true" title="Menunggu feed resolusi Hybrid 2 pip lulus QA"':'')+'>'+duration+'</button>';
  }).join('');
  const winrate=policy&&policy.configured?memberKoinPolicyText():(policy&&policy.paused?'RONDE DIJEDA':'WINRATE GLOBAL BELUM AKTIF');
  const available=accountLoaded?memberKoinFormat(account.available??0):'—';
@@ -5230,23 +5245,23 @@ function memberKoinArenaView(){
  return '<div class="biner-koin-page biner-arena-v11-trading"><section class="biner-arena-v11-market-head"><div><h1>'+esc(selectedAsset)+'</h1><small>'+esc(description)+'</small><strong>UNAVAILABLE</strong></div><div class="biner-arena-v11-market-ask"><small>Winrate efektif</small><b>'+esc(winrate)+'</b><strong>'+esc(policy.policy&&policy.policy.source||'—')+'</strong></div></section>'+
  '<section class="biner-arena-v11-chart" role="img" aria-label="Feed Market Reference belum diverifikasi"><div class="biner-arena-v11-chart-grid"></div><p>Grafik referensi belum tersedia. Chart dan harga belum tersedia. Feed provider untuk simbol ini belum lulus QA runtime; tidak ada harga atau OHLC contoh.</p></section><div class="biner-arena-v11-duration" aria-label="Durasi ronde">'+durations+'</div>'+
  '<section class="biner-arena-v11-wager"><div class="biner-arena-v11-balance"><small>Koin tersedia</small><strong>'+available+'</strong><em>'+(accountLoaded?(account.provisioned?'Saldo ledger akun':'Belum menerima provisioning Admin'):'Data akun belum dimuat')+'</em></div><div class="biner-arena-v11-amount"><button type="button" data-koin-wager-step="-1" aria-label="Kurangi nominal">−</button><input type="number" min="100" max="50000" step="0.01" inputmode="decimal" data-koin-wager-input value="'+esc(state.koinSelectedAmount||'')+'" placeholder="Nominal Koin" aria-label="Nominal ronde"><button type="button" data-koin-wager-step="1" aria-label="Tambah nominal">+</button></div></section>'+
- '<div class="biner-arena-v11-disclosure">Modal 100,00–50.000,00 Koin. Ronde 15s/30s/45s/60s memakai Winrate PROBABILITY; feed pasar hanya referensi visual. Ronde 5 menit belum aktif pada kandidat QA. Setelah Gate 0 GO, seluruh durasi memakai PROBABILITY; Market Reference tetap visual.</div><section class="biner-arena-v11-direction-grid"><button type="button" data-koin-direction="up"'+disabled+'><b>▲ &nbsp; NAIK</b><strong>'+esc(winrate)+'</strong><small>Pengali total otomatis 1,85x–1,95x saat MENANG</small></button><button type="button" data-koin-direction="down"'+disabled+'><b>▼ &nbsp; TURUN</b><strong>'+esc(winrate)+'</strong><small>Pengali total otomatis 1,85x–1,95x saat MENANG</small></button></section><p class="biner-arena-v11-disclosure" data-koin-round-readiness>'+esc(ready.ok?'Periksa parameter sebelum konfirmasi.':ready.reason)+'</p><div class="biner-arena-v11-trading-actions"><button type="button" data-koin-arena-back>‹ Pilih simbol lain</button><button type="button" data-koin-preview>Pratinjau</button><button type="button" data-koin-stage-open>Pilih grafik referensi</button></div><div class="biner-arena-v11-disclosure">Katalog Market Watch bersifat read-only. Feed dan kontrak ronde baru belum aktif; Koin tetap poin permainan internal non-tunai.</div>'+memberKoinOutcomeDisclosure(winrate)+'</div>';
+ '<div class="biner-arena-v11-disclosure">Modal 100,00–50.000,00 Koin. Ronde 15s/30s/45s/60s memakai Winrate PROBABILITY; feed pasar hanya referensi visual. Ronde 5 menit hanya menggunakan Hybrid 2 pip setelah feed resolusi server P0/P1 valid dan source stabil. Perubahan minimal 2 pip mengikuti arah pasar; perubahan di bawah 2 pip mengikuti Winrate PROBABILITY. Durasi 5 menit tetap NONAKTIF sampai feed resolusi lulus QA.</div><section class="biner-arena-v11-direction-grid"><button type="button" data-koin-direction="up"'+disabled+'><b>▲ &nbsp; NAIK</b><strong>'+esc(winrate)+'</strong><small>Pengali total otomatis 1,85x–1,95x saat MENANG</small></button><button type="button" data-koin-direction="down"'+disabled+'><b>▼ &nbsp; TURUN</b><strong>'+esc(winrate)+'</strong><small>Pengali total otomatis 1,85x–1,95x saat MENANG</small></button></section><p class="biner-arena-v11-disclosure" data-koin-round-readiness>'+esc(ready.ok?'Periksa parameter sebelum konfirmasi.':ready.reason)+'</p><div class="biner-arena-v11-trading-actions"><button type="button" data-koin-arena-back>‹ Pilih simbol lain</button><button type="button" data-koin-preview>Pratinjau</button><button type="button" data-koin-stage-open>Pilih grafik referensi</button></div><div class="biner-arena-v11-disclosure">Katalog Market Watch bersifat read-only. Feed dan kontrak ronde baru belum aktif; Koin tetap poin permainan internal non-tunai.</div>'+memberKoinOutcomeDisclosure(winrate)+'</div>';
 }
 
 function memberKoinAllSymbolsView(){
  memberKoinEnsureFavorites();
  const rows=memberKoinMarketRowsHtml('all');
- return '<div class="biner-koin-page biner-all-symbols-page">'+memberKoinHeader('BINER / ARENA','Market Watch','Katalog 4 simbol visual yang disetujui.')+
+ return '<div class="biner-koin-page biner-all-symbols-page">'+memberKoinHeader('BINER / ARENA','Market Watch','Katalog 12 simbol Market Master v3.0 yang disetujui.')+
   '<label class="biner-arena-v11-search"><span>⌕</span><input type="search" data-koin-all-symbol-search value="'+esc(state.koinSymbolSearch||'')+'" placeholder="Cari kode atau nama simbol..." autocomplete="off" aria-label="Cari semua simbol"></label>'+
   memberKoinMarketFiltersHtml()+
-  '<section class="biner-koin-panel biner-all-symbols-table" aria-label="Katalog 4 simbol">'+rows+
+  '<section class="biner-koin-panel biner-all-symbols-table" aria-label="Katalog 12 simbol">'+rows+
   '<p class="biner-all-symbols-empty" data-koin-all-symbol-empty hidden>Simbol tidak ditemukan pada filter ini.</p></section>'+
   '<p class="biner-arena-v11-disclosure">Status semua feed saat ini UNAVAILABLE / belum diverifikasi. Bid, Ask, Mid, chart, dan harga Koin hanya akan ditampilkan setelah provider QA lulus. Favorit disimpan per akun pada perangkat ini.</p></div>';
 }
 
 function memberKoinModalHtml(kind){
  if(kind==='preview')return memberKoinConfirmHtml(state.koinPreviewDirection||'');
- const content='<label class="biner-koin-asset-search">Cari simbol<input type="search" data-koin-asset-search placeholder="Cari simbol..." autocomplete="off"></label><p class="biner-koin-asset-empty" data-koin-asset-empty hidden>Simbol tidak ditemukan.</p><div class="biner-koin-asset-list">'+MEMBER_MARKET_SYMBOLS.map(item=>'<button type="button" class="biner-koin-asset-option'+(String(state.koinSelectedAsset||'')===item.symbol?' is-selected':'')+'" data-koin-asset-select="'+item.symbol+'"><span><b>'+item.symbol+'</b><small>'+item.name+' · '+item.category+'</small></span><em>UNAVAILABLE</em></button>').join('')+'</div><p>Market Reference hanya referensi visual, bukan penentu hasil. Empat simbol yang disetujui hanya menjadi referensi visual; feed harga belum tersedia sebelum QA runtime lulus.</p>';
+ const content='<label class="biner-koin-asset-search">Cari simbol<input type="search" data-koin-asset-search placeholder="Cari simbol..." autocomplete="off"></label><p class="biner-koin-asset-empty" data-koin-asset-empty hidden>Simbol tidak ditemukan.</p><div class="biner-koin-asset-list">'+MEMBER_MARKET_SYMBOLS.map(item=>'<button type="button" class="biner-koin-asset-option'+(String(state.koinSelectedAsset||'')===item.symbol?' is-selected':'')+'" data-koin-asset-select="'+item.symbol+'"><span><b>'+item.symbol+'</b><small>'+item.name+' · '+item.category+'</small></span><em>UNAVAILABLE</em></button>').join('')+'</div><p>Market Reference hanya referensi visual, bukan penentu hasil. Dua belas instrumen Market Master v3.0 ditampilkan sebagai katalog referensi. Harga dan OHLC tetap UNAVAILABLE sampai provider dan mapping tiap simbol lulus QA runtime.</p>';
  return '<div class="biner-koin-modal-backdrop"><section class="biner-koin-modal" role="dialog" aria-modal="true" aria-labelledby="biner-koin-modal-title"><div class="biner-koin-modal-head"><small>BINER · PILIH GRAFIK</small><button type="button" class="biner-koin-modal-close" data-koin-modal-close aria-label="Tutup dialog">×</button></div><h2 id="biner-koin-modal-title">Pilih Simbol</h2>'+content+'<div class="biner-koin-modal-footer"><button type="button" data-koin-modal-close>Tutup</button></div></section></div>';
 }
 function memberKoinConfirmHtml(direction){
@@ -5258,7 +5273,7 @@ function memberKoinConfirmHtml(direction){
  const message=selected?(readiness.ok?'Konfirmasi akan mencadangkan Koin dan mengunci snapshot policy server.':readiness.reason):'Pilih NAIK atau TURUN.';
  const amount=state.koinSelectedAmount?memberKoinFormat(state.koinSelectedAmount)+' Koin':'Belum diisi';
  const disabled=selected&&readiness.ok&&!state.koinBusy?'':' disabled';
- return '<div class="biner-koin-modal-backdrop"><section class="biner-koin-modal biner-arena-v11-confirm" role="dialog" aria-modal="true" aria-labelledby="biner-arena-confirm-title"><div class="biner-koin-modal-head"><small>BINER · PRATINJAU / KONFIRMASI RONDE</small><button type="button" class="biner-koin-modal-close" data-koin-modal-close aria-label="Tutup dialog">×</button></div><h2 id="biner-arena-confirm-title">Periksa Ronde</h2>'+choices+'<div class="biner-koin-modal-grid"><div><small>Grafik Referensi</small><strong>'+esc(state.koinSelectedAsset||'—')+'</strong></div><div><small>Arah</small><strong>'+(selected==='up'?'NAIK':selected==='down'?'TURUN':'Belum dipilih')+'</strong></div><div><small>Koin Ronde</small><strong>'+esc(amount)+'</strong></div><div><small>Durasi</small><strong>'+String(memberKoinDurationSeconds(state.koinSelectedDuration))+' detik</strong></div><div><small>Winrate efektif</small><strong>'+esc(policyText)+'</strong></div><div><small>Saldo tersedia</small><strong>'+(account.provisioned?memberKoinFormat(account.available)+' Koin':'Belum diprovisioning')+'</strong></div><div><small>Pengali total saat MENANG</small><strong>1,85x–1,95x termasuk modal</strong></div></div>'+memberKoinOutcomeDisclosure(policyText)+'<p class="biner-koin-modal-status" role="status">'+esc(message)+'</p><div class="biner-koin-modal-footer"><button type="button" data-koin-round-confirm'+disabled+'>Konfirmasi &amp; Mulai Ronde</button><button type="button" data-koin-modal-close>Batal</button></div></section></div>';
+ return '<div class="biner-koin-modal-backdrop"><section class="biner-koin-modal biner-arena-v11-confirm" role="dialog" aria-modal="true" aria-labelledby="biner-arena-confirm-title"><div class="biner-koin-modal-head"><small>BINER · PRATINJAU / KONFIRMASI RONDE</small><button type="button" class="biner-koin-modal-close" data-koin-modal-close aria-label="Tutup dialog">×</button></div><h2 id="biner-arena-confirm-title">Periksa Ronde</h2>'+choices+'<div class="biner-koin-modal-grid"><div><small>Grafik Referensi</small><strong>'+esc(state.koinSelectedAsset||'—')+'</strong></div><div><small>Arah</small><strong>'+(selected==='up'?'NAIK':selected==='down'?'TURUN':'Belum dipilih')+'</strong></div><div><small>Koin Ronde</small><strong>'+esc(amount)+'</strong></div><div><small>Durasi</small><strong>'+String(memberKoinDurationSeconds(state.koinSelectedDuration))+' detik</strong></div><div><small>Winrate efektif</small><strong>'+esc(policyText)+'</strong></div><div><small>Saldo tersedia</small><strong>'+(account.provisioned?memberKoinFormat(account.available)+' Koin':'Belum diprovisioning')+'</strong></div><div><small>Pengali total saat MENANG</small><strong>1,85x–1,95x termasuk modal</strong></div></div>'+'<p class="biner-arena-v11-disclosure">'+esc(memberKoinRoundConfirmationDisclosure())+'</p>'+'<p class="biner-koin-modal-status" role="status">'+esc(message)+'</p><div class="biner-koin-modal-footer"><button type="button" data-koin-round-confirm'+disabled+'>Konfirmasi &amp; Mulai Ronde</button><button type="button" data-koin-modal-close>Batal</button></div></section></div>';
 }
 
 function memberKoinOutcomeModalHtml(outcome,result){
@@ -5484,7 +5499,7 @@ function memberKoinHelpView(){
  const faqs=[
   ['Apa itu Koin Internal?','Koin adalah poin permainan internal dan bersifat non-tunai. Koin tidak dapat ditarik, ditransfer, diperjualbelikan, dibeli dengan uang, atau ditukar menjadi uang maupun manfaat bernilai uang.'],
   ['Bagaimana memulai tantangan?','Pilih grafik referensi, nominal Koin, durasi, dan arah. Pratinjau tidak membuat ronde. Ronde dibuat setelah tombol Konfirmasi & Mulai Ronde dikirim dan diterima server.'],
-  ['Apa fungsi Market Reference?','Market Reference hanya informasi visual untuk BTC/USDT, ETH/USDT, XAU/USD, dan EUR/USD. Data dan grafik tidak menentukan outcome, payout, stake, atau nilai Koin. Semua ronde yang aktif menggunakan Winrate PROBABILITY yang diputuskan server.'],
+  ['Apa fungsi Market Reference?','Market Master v3.0 memuat XAGUSD, XAUUSD, AUDUSD, EURUSD, GBPUSD, NZDUSD, BCHUSD, BTCEUR, BTCUSD, DOGEUSD, ETHUSD, dan LTCUSD. Feed harga dan OHLC tetap UNAVAILABLE sampai provider dan mapping per simbol lulus QA runtime. Ronde 15s, 30s, 45s, dan 60s mengikuti Winrate PROBABILITY. Ronde 5 menit memakai Hybrid 2 pip hanya jika feed resolusi server P0/P1 valid dan source stabil; perubahan minimal 2 pip mengikuti arah pasar, sedangkan di bawah 2 pip mengikuti Winrate PROBABILITY. Saat feed belum lulus QA, ronde 5 menit tetap nonaktif. Market Reference tidak menentukan stake, payout, atau nilai Koin.'],
   ['Bagaimana membaca Log dan Akurasi?','Log memuat ronde yang selesai. Rumus skor, target, dan akurasi final belum ditetapkan dalam panduan yang tersedia.'],
   ['Bagaimana menjaga keamanan akun?','Gunakan kata sandi yang kuat, jangan membagikan kode verifikasi, dan keluar dari akun setelah memakai perangkat bersama.'],
   ['Apakah fitur Koin sudah aktif?','Ronde hanya tersedia jika akun Koin sudah diprovisioning Admin dan Winrate Global aktif. Saldo, ronde, hasil, dan riwayat diambil dari backend. Top Up belum tersedia.']
