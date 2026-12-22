@@ -18,7 +18,7 @@ try {
   const tables = new Set(db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(row => row.name));
   for (const table of [
     'users','sessions','d1_migrations','koin_accounts','koin_admin_operations','koin_ledger',
-    'koin_policy_versions','koin_policy_control','koin_policy_audit','koin_policy_batches','koin_rounds','admin_user_assignments'
+    'koin_policy_versions','koin_policy_control','koin_policy_audit','koin_policy_batches','koin_rounds','admin_user_assignments','koin_topup_orders'
   ]) assert.ok(tables.has(table), 'restored D1 is missing required table: ' + table);
 
   const userColumns = new Set(db.prepare('PRAGMA table_info(users)').all().map(row => row.name));
@@ -27,7 +27,7 @@ try {
   assert.ok(sessionColumns.has('auth_epoch'), 'restored sessions table is missing auth_epoch');
 
   const migrations = db.prepare('SELECT id,name FROM d1_migrations ORDER BY id').all();
-  assert.ok(migrations.length >= 37, 'restored local database must include auth epoch, assignment, and batch-retirement migrations');
+  assert.ok(migrations.length >= 38, 'restored local database must include auth, assignment, batch-retirement, and Dipay Top Up migrations');
   for (const name of [
     '0031_seed_global_winrate_50.sql',
     '0032_koin_max_stake_50000.sql',
@@ -35,10 +35,16 @@ try {
     '0035_auth_session_generation.sql',
     '0038_koin_market_master_v3_symbols.sql',
     '0039_admin_user_assignments.sql',
-    '0040_retire_batch_quota_write_paths.sql'
+    '0040_retire_batch_quota_write_paths.sql',
+    '0041_koin_topup_qris.sql'
   ]) assert.ok(migrations.some(row => row.name === name), 'restored local D1 is missing required migration: ' + name);
-  assert.equal(migrations.at(-1)?.name, '0040_retire_batch_quota_write_paths.sql',
-    'integrated local schema must include the final assignment and batch-retirement migrations');
+  assert.equal(migrations.at(-1)?.name, '0041_koin_topup_qris.sql',
+    'integrated local schema must include the approved Koin Top Up migration');
+  const ledgerSql = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='koin_ledger'").get()?.sql || '';
+  assert.match(ledgerSql,/TOPUP_CREDIT/);
+  const topupColumns = new Set(db.prepare('PRAGMA table_info(koin_topup_orders)').all().map(row => row.name));
+  assert.ok(topupColumns.has('provider_ref'));
+  assert.ok(topupColumns.has('provider_status'));
 
   const userCount = Number(db.prepare('SELECT COUNT(*) AS count FROM users').get().count);
   assert.ok(userCount > 0, 'production snapshot must preserve user records');
