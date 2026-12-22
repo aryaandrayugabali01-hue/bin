@@ -8,7 +8,7 @@ const snapshotPath = process.env.BINER_RESTORED_D1_SQL;
 assert.ok(snapshotPath, 'BINER_RESTORED_D1_SQL must point to the restored local D1 export');
 const migrationDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '../migrations');
 const expectedMigrationNames = readdirSync(migrationDirectory)
-  .filter(name => /^\\d{4}_.+\\.sql$/.test(name))
+  .filter(name => /^\d{4}_.+\.sql$/.test(name))
   .sort();
 
 const db = new DatabaseSync(':memory:');
