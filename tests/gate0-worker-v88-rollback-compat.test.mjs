@@ -107,7 +107,7 @@ async function buildRollbackFixture() {
     .run(
       roundId,
       memberId,
-      'XAU/USD',
+      'XAUUSD',
       'NAIK',
       stakeCents,
       winrateBp,
