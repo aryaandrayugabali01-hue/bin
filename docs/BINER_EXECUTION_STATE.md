@@ -1,3 +1,28 @@
+## Latest continuation audit — 2026-12-22
+
+### Reference package
+- Reopened \`BINER_Member_v1.1_ACUAN_FINAL_REVISI_6_2026-12-20.zip\`; outer archive SHA-256: \`123e345331f9036aac7d33f11abc0925cc2bf99008f61abb936264b99dac5533\`.
+- The embedded revision-7 \`MANIFEST.json\` declares 64 files; all 64 paths matched both recorded byte sizes and SHA-256 values. Latest overlay authority is under \`00_ACUAN_TERKINI/\`.
+- BOS's explicit 2026-12-22 instruction to activate Member Top Up supersedes the 2020-12-20/ZIP disabled placeholder only for Top Up. The scoped addendum is \`docs/KOIN_TOPUP_AMENDMENT_2026-12-22.md\`; other non-cash, role and Koin constraints remain active.
+
+### Member implementation and exact-head validation
+- Working branch / PR: \`fix/member-post-login-final-20261222\` / PR #153, based on \`main\`.
+- Exact tested HEAD: \`c6a0d9e43ec0d86df1e24d8e1fe8e76e706a255c\`; GitHub Actions PR run #2441: **SUCCESS**.
+- CI evidence: compressed source packing passed; dependency installation passed; full local D1 migration chain passed; \`npm run check\` passed; \`npm test\` passed **455/455 tests, 0 failures**.
+- Member fixes in the validated branch: single frozen Member page map and duplicate route cleanup; Asia/Jakarta daily Home/Stats boundaries; verified Top Up ledger label in Tas Koin list/detail; Koin-specific \`koinCredited\` response property; stale assertions updated. Dipay credential validation now treats API keys as opaque values and accepts HTTPS hosts within \`dipayuk.com\` without relaxing scheme/domain checks.
+- PR #153 remains open/draft. No merge, production migration, Worker deployment, payment, Koin credit, or secret mutation was performed.
+
+### Fresh production read-only check — 2026-12-22
+- Worker \`biner\` latest 100% deployment remains version ID \`dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b\`, deployment \`f5623454-2c7c-451e-a0c2-fb59e28edff1\`, created 2026-12-15. Worker settings still expose only \`ADMIN_PASSWORD\`, \`ADMIN_USERNAME\`, \`GOOGLE_CLIENT_ID\`, and \`GOOGLE_CLIENT_SECRET\` secret names; Dipay live/sandbox secrets are absent.
+- Production D1 \`biner-db\` applied migration head remains **0028**. Users: 11; Koin accounts: 0; rounds: 0; policy versions: 0. Current production \`koin_ledger\` constraint allows only the four pre-Top-Up event types and does not allow \`TOPUP_CREDIT\`.
+- Production inspection used SELECT-only D1 queries. No rows written, schema changed, balance, ledger, policy, round, user, secret, Worker, or traffic mutation was made.
+- Therefore Member source validation is **PASS**, but Top Up and the new 12-symbol schema are **not live**. Migrations \`0038\`/\`0041\` remain unapplied and Dipay secrets are absent.
+
+### Gate and integration boundary
+- Gate 0 remains **NOT GO** until the reviewed Owner/Admin assignment/auth foundations, true migration dependency order, production backup/restore, Worker rollback, provider runtime evidence and live acceptance are proven.
+- The open PRs #150/#152 carry the separate Admin-User assignment / Owner-auth work. Keep those changes isolated from the Member UI PR until their own tests and dependency review pass.
+- Do not mark the Member UI as live based on PR CI. Production release still requires the protected workflow's explicit Gate 0 GO, backup/restore and rollback evidence.
+
 ## Latest Member Top Up activation — 2026-12-22
 
 - BOS explicitly instructed activation of Top Up on 2026-12-22; this supersedes only the previous disabled placeholder. Product amendment: `docs/KOIN_TOPUP_AMENDMENT_2026-12-22.md`.
@@ -48,7 +73,7 @@
 - `src/koin-engine.js`: direct 300-second round requests fail closed with HTTP 503 `MARKET_RESOLUTION_NOT_READY` until the 5m Hybrid feed and resolver pass runtime acceptance. 15s/30s/45s/60s Probability behavior is unchanged.
 - `src/koin-engine.js`: Member daily metrics distinguish rounds opened today from rounds settled today using Asia/Jakarta UTC+7 boundaries. Home daily P/L and Statistics “Hari Ini” use the settlement date in the WIB calendar day; 7/30-day Statistics remain rolling periods.
 - Tests updated in `tests/member-koin-ui.test.mjs`, `tests/koin-engine.test.mjs`, `tests/koin-engine-d1.integration.test.mjs`, and `tests/koin-release-contract-migrations.test.mjs`; the branch contains 39 Member UI static regression tests, 22 Koin engine tests, a SQLite D1 integration scenario that calls the API for all 12 symbols, and 7 release-contract migration tests. Coverage includes the final 12-symbol API/schema contract, Member inbox polling, Hybrid 5m disclosures, confirmation rules, WIB statistics, favorites, search and account rendering. Legacy sample-data wording was removed from active Arena copy, and duplicate CSS declarations were removed.
-- Migration `0038` is staged after the Gate 0 foundation migrations `0034`–`0037` and must be applied through the approved release workflow only. No production D1 migration, DDL/DML, ledger, balance, policy, round, Worker deployment, or public landing-page change was made in this task.
+- Migration inventory correction (2026-12-22): PR #153 contains `0038` and `0041`; PR #152 contains `0035`, `0039`, and `0040`; PR #150 contains `0039` and `0040`. Migrations `0034`, `0036`, and `0037` were not found in the inspected `main`, PR #150, PR #152, PR #153, or active Gate 0 audit branch. The earlier statement that `0034`–`0037` were staged is withdrawn. Reconcile the actual Gate 0 dependency/migration order before any production migration. No production D1 migration, DDL/DML, ledger, balance, policy, round, Worker deployment, or public landing-page change was made in this task.
 - Favorites currently persist per authenticated user on the current browser/device only. Cross-device server synchronization is not implemented and remains a known limitation.
 - Market prices, Bid/Ask, spreads, OHLC, and live/fresh status remain unavailable until provider QA for each symbol. This task adds the UI catalog and safety gates, not live market-data adapters.
 
