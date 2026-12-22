@@ -35,17 +35,18 @@ test('snapshot restore and exact candidate migration history run local-only afte
   assert.match(workflow, /Remove production snapshot files from ephemeral runner/);
 });
 
-test('restored snapshot verifier requires the four-symbol Market Reference contract, auth epoch, assignment and batch retirement', () => {
+test('restored snapshot verifier requires the four-symbol legacy-preserving migration, auth epoch, assignment and batch retirement', () => {
   assert.match(verifier, /PRAGMA integrity_check/);
   assert.match(verifier, /PRAGMA foreign_key_check/);
   assert.match(verifier, /0035_auth_session_generation\.sql/);
   assert.match(verifier, /0030_koin_canonical_market_reference_symbols\.sql/);
+  assert.match(verifier, /0038_koin_market_master_v3_symbols\.sql/);
   assert.match(verifier, /effective_at<=/);
   assert.match(verifier, /global-winrate-default-50-20261218/);
   assert.match(verifier, /POLICY_ENABLED/);
   assert.match(verifier, /NEW\[\.\]stake_cents > 5000000/);
-  for (const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']) {
-    assert.ok(verifier.includes(symbol), 'restore verifier must check approved visual-only symbol ' + symbol);
+  for (const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD','XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc']) {
+    assert.ok(verifier.includes(symbol), 'restore verifier must check approved or historical symbol ' + symbol);
   }
   assert.match(verifier, /BACKUP_RESTORE_VERIFIED: PASS/);
   assert.match(verifier, /ADMIN_MEMBER_ASSIGNMENT_SCHEMA: PASS/);
@@ -55,7 +56,7 @@ test('restored snapshot verifier requires the four-symbol Market Reference contr
 const verifierPath = fileURLToPath(new URL('../scripts/verify-restored-production-d1.mjs', import.meta.url));
 
 function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
-  const migrationIds = [...Array.from({ length: 33 }, (_, index) => index + 1), 35, 39, 40];
+  const migrationIds = [...Array.from({ length: 33 }, (_, index) => index + 1), 35, 38, 39, 40];
   const migrations = migrationIds.map(id => {
     const names = {
       30:'0030_koin_canonical_market_reference_symbols.sql',
@@ -63,6 +64,7 @@ function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
       32:'0032_koin_max_stake_50000.sql',
       33:'0033_retire_batch_policy_writes.sql',
       35:'0035_auth_session_generation.sql',
+      38:'0038_koin_market_master_v3_symbols.sql',
       39:'0039_admin_user_assignments.sql',
       40:'0040_retire_batch_quota_write_paths.sql'
     };
@@ -126,6 +128,7 @@ function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
         OR (NEW.scope='PER_USER' AND (NEW.distribution_mode IS NOT NULL OR NEW.batch_size IS NOT NULL))
       BEGIN SELECT RAISE(ABORT,'BATCH_QUOTA_RETIRED'); END;`,
     "CREATE TABLE koin_rounds(id TEXT PRIMARY KEY, stake_cents INTEGER, symbol TEXT CHECK(symbol IN ('BTC/USDT','ETH/USDT','XAU/USD','EUR/USD','XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc')),distribution_mode TEXT,batch_id TEXT,batch_position INTEGER);",
+    "CREATE TRIGGER koin_round_canonical_symbols_only_insert BEFORE INSERT ON koin_rounds WHEN NEW.symbol NOT IN ('BTC/USDT','ETH/USDT','XAU/USD','EUR/USD') BEGIN SELECT RAISE(ABORT,'KOIN_ROUND_SYMBOL_NOT_ALLOWED'); END;",
     `CREATE TRIGGER koin_rounds_probability_only_insert BEFORE INSERT ON koin_rounds
       WHEN NEW.distribution_mode<>'PROBABILITY' OR NEW.batch_id IS NOT NULL OR NEW.batch_position IS NOT NULL
       BEGIN SELECT RAISE(ABORT,'BATCH_QUOTA_RETIRED'); END;`,
