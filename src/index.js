@@ -637,9 +637,6 @@ async function authBlocked(env, key) {
   return Number(row?.blocked_until || 0) > Math.floor(Date.now() / 1000);
 }
 
-const DIPAY_BASE_URL = 'https://www.dipayuk.com/api';
-const DIPAY_CALLBACK_URL = 'https://biner.my.id/api/dipay/callback';
-
 
 
 const LEGACY_DISABLED_API_ROUTES = new Set([
