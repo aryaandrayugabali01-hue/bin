@@ -27,8 +27,6 @@ jobs:
     if: github.event_name != 'pull_request' || github.head_ref == 'audit/restore-trigger-run331'
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
     steps:
       - name: Checkout exact triggering candidate commit
         uses: actions/checkout@v4
@@ -45,6 +43,8 @@ jobs:
 
       - name: Export production D1 snapshot (read-only)
         shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
         run: |
           set -euo pipefail
           test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::No supported Cloudflare API token secret is configured."; exit 1; }
