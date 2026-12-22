@@ -7,3 +7,5 @@ Third rehearsal: exact candidate commit after updating workflow contract tests a
 Fourth rehearsal: allow the QA pull request to run the exact-snapshot restore on its own head SHA.
 
 Final rehearsal after correcting exact candidate and branch assertion regexes.
+
+Token exposure regression assertion tightened to job scope.
