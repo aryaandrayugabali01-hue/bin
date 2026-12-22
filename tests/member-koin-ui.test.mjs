@@ -165,10 +165,13 @@ test('Member Log exposes working Games and Dipay Top Up tabs with invoice histor
   assert.match(log,/data-koin-log-tab="topup"/);
   assert.match(log,/data-koin-log-tab="games"/);
   assert.ok(log.includes("[['all','Semua'],['profit','MENANG'],['loss','KALAH']]"));
+  assert.match(log,/const topupReady=Boolean\(topupConfig&&topupConfig.enabled&&topupConfig.configured\)/);
+  assert.match(log,/api\('\/api\/config'\)/);
   assert.match(log,/id="koin-topup-form"/);
   assert.match(log,/data-koin-topup-amount/);
   assert.match(log,/data-koin-topup-open=/);
   assert.match(log,/minimum 20.000 Koin/);
+  assert.match(log,/API key .*belum terpasang pada Worker/);
   assert.doesNotMatch(log,/Top Up Segera Hadir|disabled aria-disabled="true"/);
   assert.ok(ui.includes("state.koinLogFrom=field.value"));
   assert.ok(ui.includes("state.koinLogTo=field.value"));
