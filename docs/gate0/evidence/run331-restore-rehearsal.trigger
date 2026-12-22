@@ -5,3 +5,5 @@ Second rehearsal: exact candidate SHA after Cloudflare token scope hardening. Ex
 Third rehearsal: exact candidate commit after updating workflow contract tests and token scoping.
 
 Fourth rehearsal: allow the QA pull request to run the exact-snapshot restore on its own head SHA.
+
+Final rehearsal after correcting exact candidate and branch assertion regexes.
