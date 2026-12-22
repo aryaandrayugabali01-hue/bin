@@ -39,7 +39,7 @@ test('Top Up callback rejects a missing sandbox flag before any database access'
 });
 
 test('Top Up callback rejects an invalid HMAC before accessing D1', async () => {
-  const env={...guardedEnv,DIPAY_API_KEY:'dp_testkey123'};
+  const env={...guardedEnv,DIPAY_API_KEY:'merchant-prod.key_123'};
   const response = await app.fetch(new Request('https://biner.my.id/api/dipay/callback', {
     method:'POST',headers:{'Content-Type':'application/json','X-Dipay-Signature':'0'.repeat(64)},
     body:JSON.stringify({event:'invoice.paid',id:'INV-TEST-1003',ref:'BNR-KOIN-TEST',amount:2000000,total:2000123,status:'paid',sandbox:false})
@@ -71,6 +71,9 @@ test('Top Up credits the Koin account and append-only Koin ledger, never the leg
   assert.match(source,/UNIQUE\(user_id,idempotency_key\)|provider_ref/);
   assert.match(source,/DIPAY_SIGNATURE_INVALID/);
   assert.match(source,/provider_credit_token/);
+  assert.match(source,/koinCredited:Boolean\(row\.provider_credited_at\)/);
+  assert.doesNotMatch(source,/walletCredited/);
+  assert.match(source,/hostname==='dipayuk\.com'\|\|hostname\.endsWith\('\.dipayuk\.com'\)/);
   assert.doesNotMatch(source,/UPDATE wallets|INSERT INTO wallets|asset='IDR'|DEPOSIT_CREDIT/);
 });
 
