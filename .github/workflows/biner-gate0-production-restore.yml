@@ -29,17 +29,17 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
     steps:
-      - name: Checkout current main release candidate
+      - name: Checkout exact workflow commit for candidate restore
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.sha }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Install current main dependencies
+      - name: Install candidate dependencies
         run: npm install --no-audit --no-fund
 
       - name: Export production D1 snapshot (read-only)
