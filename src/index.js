@@ -5,6 +5,7 @@ import { STATIC_ASSETS_CORE } from './static-assets-core.js';
 import { STATIC_ASSETS_EXTRA } from './static-assets-extra.js';
 import { STATIC_ASSETS_BRAND } from './static-assets-brand.js';
 import { handleKoinRequest, settleDueRounds } from './koin-engine.js';
+import { handleKoinTopupRequest, handleDipayTopupCallback } from './koin-topup.js';
 
 const INVITE_CODE_WHITELIST = Object.freeze(['ibiner', 'binerlive']);
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
@@ -611,6 +612,7 @@ async function routeApi(request, env, ctx) {
       return fail('Permintaan lintas origin tidak diizinkan.', 403, 'CROSS_ORIGIN_FORBIDDEN');
     }
   }
+  if (path === '/api/dipay/callback') return await handleDipayTopupCallback(request, env);
   if (isLegacyFinancialApiRoute(path, method, url)) {
     return fail('Fitur wallet, deposit, penarikan, pertukaran, Dipay, dan trading lama telah dinonaktifkan.', 410, 'LEGACY_FEATURE_DISABLED');
   }
@@ -775,6 +777,8 @@ if (path === '/api/auth/logout' && method === 'POST') {
   const user = isKoinAdminApi
     ? await requireKoinAdminUser(request, env)
     : await requireUser(request, env, sessionName);
+  const topupResponse = await handleKoinTopupRequest(request, env, user);
+  if (topupResponse) return topupResponse;
   const koinResponse = await handleKoinRequest(request, env, user);
   if (koinResponse) return koinResponse;
 
