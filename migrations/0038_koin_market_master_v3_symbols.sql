@@ -1,11 +1,23 @@
--- Keep the four approved visual-only Market Reference symbols for new rounds.
--- Legacy .vxc values remain readable for historical rows; the insert trigger below blocks new use.
--- The table rebuild preserves every round and reinstalls all atomic triggers.
+-- Expand the round symbol constraint to the twelve canonical symbols in Market Master v3.0.
+-- Old four-symbol and .vxc values remain readable for historical rounds but are no longer accepted
+-- by the new-round API. The table rebuild preserves every round and reinstalls all atomic triggers.
 
 CREATE TABLE koin_rounds_replacement (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
   symbol TEXT NOT NULL CHECK (symbol IN (
+    'XAGUSD',
+    'XAUUSD',
+    'AUDUSD',
+    'EURUSD',
+    'GBPUSD',
+    'NZDUSD',
+    'BCHUSD',
+    'BTCEUR',
+    'BTCUSD',
+    'DOGEUSD',
+    'ETHUSD',
+    'LTCUSD',
     'BTC/USDT',
     'ETH/USDT',
     'XAU/USD',
@@ -208,11 +220,4 @@ BEGIN
     CASE WHEN NEW.outcome='MENANG' THEN 'Settlement MENANG; modal dan hadiah dikreditkan satu kali.' ELSE 'Settlement KALAH; seluruh modal ronde dikonsumsi.' END,
     NEW.settled_at
   FROM koin_accounts a WHERE a.user_id=NEW.user_id;
-END;
-
-CREATE TRIGGER koin_round_canonical_symbols_only_insert
-BEFORE INSERT ON koin_rounds
-WHEN NEW.symbol NOT IN ('BTC/USDT','ETH/USDT','XAU/USD','EUR/USD')
-BEGIN
-  SELECT RAISE(ABORT, 'KOIN_ROUND_SYMBOL_NOT_ALLOWED');
 END;
