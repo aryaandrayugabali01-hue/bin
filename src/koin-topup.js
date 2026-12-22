@@ -25,7 +25,7 @@ function mode(env) {
 function apiKey(env,sandbox) {
   const value=String(sandbox?env.DIPAY_SANDBOX_API_KEY||'':env.DIPAY_API_KEY||'').trim();
   if(!value) throw Object.assign(new Error(sandbox?'API key sandbox Dipay belum dipasang pada Worker Secret.':'API key produksi Dipay belum dipasang pada Worker Secret.'),{status:503,code:'DIPAY_CREDENTIALS_MISSING'});
-  if(value.length>512||/[\\u0000-\\u001F\\u007F]/.test(value)) throw Object.assign(new Error('Format API key Dipay tidak valid.'),{status:503,code:'DIPAY_CREDENTIALS_INVALID'});
+  if(value.length>512||/[\u0000-\u001F\u007F]/.test(value)) throw Object.assign(new Error('Format API key Dipay tidak valid.'),{status:503,code:'DIPAY_CREDENTIALS_INVALID'});
   return value;
 }
 async function dipayGet(env,endpoint,params,sandbox){
