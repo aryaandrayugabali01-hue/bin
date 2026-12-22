@@ -6,6 +6,7 @@ on:
     branches:
       - audit/gate0-v11
       - audit/gate0-v11-run292-restore
+      - qa/gate0-v11-12-symbol-contract-20261222-run10
     paths:
       - docs/gate0/evidence/run331-restore-rehearsal.trigger
   pull_request:
