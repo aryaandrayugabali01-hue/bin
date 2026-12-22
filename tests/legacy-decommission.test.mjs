@@ -16,8 +16,6 @@ const routes=[
   ['GET','/api/trading/positions'],
   ['POST','/api/trading/open'],
   ['POST','/api/trade/open'],
-  ['POST','/api/dipay/callback'],
-  ['GET','/api/dipay/callback'],
   ['POST','/api/dipay/invoices'],
   ['GET','/api/dipay/invoices/'+id+'/status'],
   ['GET','/api/admin/overview'],
@@ -120,6 +118,7 @@ test('retired backend implementations are physically removed while active routes
     'if (path === \'/api/admin/overview\' && method === \'GET\')'
   ]) assert.equal(workerSource.includes(symbol),false,'retired implementation remains: '+symbol);
   assert.match(workerSource,/if \(isLegacyFinancialApiRoute\(path, method, url\)\)/);
+  assert.match(workerSource,/handleDipayTopupCallback/);
   for(const route of [
     "path === '/api/auth/register'",
     "path === '/api/auth/login'",
