@@ -15,7 +15,7 @@
 
 ### Verification and next action
 - PR #146 exact-head CI: PASS, 437 tests; PR #147 exact-head CI: PASS.
-- PR #153 exact-head GitHub Actions run #2398 was queued at checkpoint time; candidate verification is not yet complete. Do not mark this task DONE until exact-head `npm run source:pack`, local D1 migration history, `npm run check`, and `npm test` pass.
+- PR #153 candidate HEAD after the final disclosure-test correction: `b5290185dae009fe793571accb409ecdd8cd492d`. Earlier run #2398 was cancelled when the branch advanced; run #2399 was created against the preceding checkpoint commit `749684d360cb28840d5a168b88064388b7c9b75a`, so neither is evidence for the current HEAD. Exact-head validation is still pending; do not mark this task DONE until source packing, full local D1 migration history, `npm run check`, and `npm test` pass.
 - Gate 0 remains NOT GO. Market provider runtime evidence, production backup/restore, Worker rollback, Owner provisioning/assignment integration and live Koin acceptance are outside this Member UI PR and remain release blockers.
 - Next exact action: complete PR #153 CI, fix any exact-head failures, then re-check mergeability and preserve the Gate 0 production release boundary.
 
