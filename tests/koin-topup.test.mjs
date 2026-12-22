@@ -5,13 +5,16 @@ import app from '../src/index.js';
 
 const guardedEnv = {
   DB: {
-    prepare() {
-      throw new Error('Callback validation must finish before invoice/database access.');
+    prepare(sql) {
+      if (/SELECT is_paused FROM system_control/.test(sql)) {
+        return { first: async () => ({ is_paused: 0 }) };
+      }
+      throw new Error('Callback validation must finish before invoice or ledger database access.');
     }
   }
 };
 
-test('Dipay dashboard test callback is acknowledged without credentials or D1 writes', async () => {
+test('Dipay dashboard test callback is acknowledged without credentials or business D1 writes', async () => {
   const response = await app.fetch(new Request('https://biner.my.id/api/dipay/callback', {
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'test'})
   }), guardedEnv, {});
@@ -56,7 +59,7 @@ test('Top Up callback rejects a missing sandbox flag before any database access'
   assert.equal((await response.json()).error.code,'DIPAY_SANDBOX_FLAG_MISSING');
 });
 
-test('Top Up callback rejects an invalid HMAC before accessing D1', async () => {
+test('Top Up callback rejects an invalid HMAC before invoice or ledger D1 access', async () => {
   const env={...guardedEnv,DIPAY_API_KEY:'merchant-prod.key_123'};
   const response = await app.fetch(new Request('https://biner.my.id/api/dipay/callback', {
     method:'POST',headers:{'Content-Type':'application/json','X-Dipay-Signature':'0'.repeat(64)},
