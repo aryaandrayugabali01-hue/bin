@@ -32,7 +32,7 @@ test('Koin decimal parsing uses cents and ROUND_UP on positive values', () => {
 test('Round stake bounds remain 100–50,000 Koin and accept UP/DOWN aliases', () => {
   assert.equal(MIN_ROUND_STAKE_CENTS, 10000);
   assert.equal(MAX_ROUND_STAKE_CENTS, 5000000);
-  const base = { symbol: 'XAU/USD', durationSeconds: 15 };
+  const base = { symbol: 'XAUUSD', durationSeconds: 15 };
   assert.equal(validateRoundInput({ ...base, direction:'UP', stake: '100' }).direction,'NAIK');
   assert.equal(validateRoundInput({ ...base, direction:'DOWN', stake: '50000' }).direction,'TURUN');
   assert.equal(validateRoundInput({ ...base, direction:'NAIK', stake: '99.999' }).stakeCents, 10000);
@@ -43,16 +43,13 @@ test('Round stake bounds remain 100–50,000 Koin and accept UP/DOWN aliases', (
   assert.match(stakeLimitsMigration, /NEW[.]stake_cents > 5000000/);
 });
 
-test('New rounds accept only the four approved visual-only Market Reference symbols', () => {
-  const expected = ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'];
+test('New rounds accept only the final twelve Market Master v3.0 symbols', () => {
+  const expected = ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'];
   for (const symbol of expected) {
     assert.equal(validateRoundInput({symbol,direction:'UP',stake:'100',duration:15}).symbol,symbol);
     assert.ok(marketMasterSymbolsMigration.includes("'"+symbol+"'"),'migration must allow '+symbol);
   }
-  for (const retired of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD']) {
-    assert.throws(() => validateRoundInput({symbol:retired,direction:'UP',stake:'100',duration:15}), error => error.code === 'INVALID_SYMBOL');
-  }
-  for (const historical of ['XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc']) {
+  for (const historical of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD','XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc']) {
     assert.throws(() => validateRoundInput({symbol:historical,direction:'UP',stake:'100',duration:15}), error => error.code === 'INVALID_SYMBOL');
   }
   assert.match(canonicalSymbolsMigration,/INSERT INTO koin_rounds_replacement/);
@@ -320,11 +317,11 @@ test('Obsolete legacy trading position contracts are removed and Koin rounds rem
 
 
 test('Five-minute rounds remain gated during Gate 0 and never depend on Market Reference',()=>{
-  const base={symbol:'XAU/USD',direction:'UP',stake:'100'};
+  const base={symbol:'XAUUSD',direction:'UP',stake:'100'};
   assert.equal(validateRoundInput({...base,durationSeconds:60}).duration,60);
   assert.throws(
     ()=>validateRoundInput({...base,durationSeconds:300}),
-    error=>error.status===503&&error.code==='ROUND_DURATION_NOT_ENABLED'
+    error=>error.status===503&&error.code==='MARKET_RESOLUTION_NOT_READY'
   );
 });
 
