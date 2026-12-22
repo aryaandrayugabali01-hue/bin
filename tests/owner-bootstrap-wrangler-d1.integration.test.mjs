@@ -808,6 +808,9 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
       'INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch) SELECT ' +
         [concurrentSecondAdminTokenHash,secondAdminId,expires].map(sqlLiteral).join(',') + ',auth_epoch FROM users WHERE id=' + sqlLiteral(secondAdminId) + ';'
     ].join('\n'));
+    const adminSessionsBeforeConcurrentDisable=queryRows(workspace,persistDir,
+      'SELECT id,(SELECT COUNT(*) FROM sessions s WHERE s.user_id=users.id) AS sessions FROM users WHERE role=\'admin\' ORDER BY id'
+    );
     const [disableFirstAdmin,disableSecondAdmin] = await Promise.all([
       api(base, '/api/owner/admins/' + adminId, { ...ownerHeaders, method:'DELETE' }),
       api(base, '/api/owner/admins/' + secondAdminId, { ...ownerHeaders, method:'DELETE' })
@@ -824,7 +827,8 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     assert.equal(closedAdminStates.length,1,'exactly one Admin must be permanently disabled');
     assert.equal(Number(closedAdminStates[0].sessions),0,'the successfully disabled Admin sessions must be revoked');
     assert.equal(Number(closedAdminStates[0].disabled_audits),1,'the successfully disabled Admin must have one audit event');
-    assert.equal(Number(activeAdminStates[0].sessions),1,'the Admin whose disable was rejected must retain its session');
+    const expectedRemainingSessions=Number(adminSessionsBeforeConcurrentDisable.find(row=>row.id===activeAdminStates[0].id)?.sessions||0);
+    assert.equal(Number(activeAdminStates[0].sessions),expectedRemainingSessions,'the Admin whose disable was rejected must retain every pre-existing session');
     assert.equal(Number(activeAdminStates[0].disabled_audits),0,'the rejected concurrent disable must not write a false audit event');
     const remainingAdminAuth=activeAdminStates[0].id===adminId?concurrentAdminToken:concurrentSecondAdminToken;
     const remainingAdminPortal=await api(base,'/api/admin/koin/overview',{
