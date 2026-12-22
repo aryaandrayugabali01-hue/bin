@@ -31,7 +31,7 @@ test('snapshot restore and exact candidate migration history run local-only afte
   assert.match(workflow, /wrangler d1 execute biner-db --local --file/);
   assert.match(workflow, /npm run db:local/);
   assert.match(workflow, /wrangler d1 export biner-db --local/);
-  assert.match(workflow, /ref: \\$\{\{ github\\.sha \\}\}/);
+  assert.match(workflow, /ref: \$\{\{ github\.sha \}\}/);
   assert.match(workflow, /Remove production snapshot files from ephemeral runner/);
 });
 
