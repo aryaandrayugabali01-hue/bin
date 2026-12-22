@@ -83,7 +83,7 @@ test('Active Member Koin screens expose the approved QRIS Top Up without reactiv
   assert.ok(logStart >= 0 && logEnd > logStart, 'active Member Log and Top Up block must exist');
   assert.doesNotMatch(activeMemberViews, /DATA CONTOH|IDR wallet/i);
   assert.match(memberLog, /QRIS Dipay/);
-  assert.match(memberLog, /20\\.000 Koin/);
+  assert.ok(memberLog.includes('minimum 20.000 Koin'));
   assert.match(memberLog, /1 Koin = Rp100/);
   assert.match(memberLog, /data-koin-topup-open=/);
   assert.doesNotMatch(memberLog, /Top Up Segera Hadir|disabled aria-disabled="true"/);
