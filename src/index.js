@@ -1031,6 +1031,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
     if(adminUserClaim&&method==='POST'){
       requireRole(user,['admin']);
       const result=await claimAdminMember(env,user,adminUserClaim[1],request);
+      if(!result.ok&&result.code==='SESSION_GENERATION_CHANGED')return staleSessionGenerationReply();
       if(!result.ok)return fail('Member tidak ditemukan atau tidak dapat diakses.',result.status||404,result.code||'MEMBER_NOT_FOUND_OR_NOT_ASSIGNED');
       return json({ok:true,claimed:result.claimed,assignment:result.assignment},result.claimed?201:200);
     }
