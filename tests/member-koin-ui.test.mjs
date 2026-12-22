@@ -278,19 +278,18 @@ test('Phase 1 Member visual styles are scoped to authenticated Member pages', ()
 });
 
 
-test('Arena opens the dedicated All Symbols screen and keeps market values unavailable', () => {
+test('Arena opens the dedicated All Symbols screen and keeps all 12 values unavailable', () => {
   const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
   const allSymbols=blockBetween(ui,'function memberKoinAllSymbolsView(){','function memberKoinModalHtml(kind){');
+  const rows=blockBetween(ui,'function memberKoinMarketRowsHtml(destination=','function memberKoinApplyMarketFilters(');
   assert.match(arena,/data-koin-all-symbols-open/);
   assert.match(allSymbols,/data-koin-all-symbol-search/);
-  assert.match(allSymbols,/data-koin-all-symbol-select/);
-  for(const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'])assert.ok(allSymbols.includes(symbol));
-  assert.match(allSymbols,/Perubahan/);
-  assert.match(allSymbols,/Bid/);
-  assert.match(allSymbols,/Ask/);
-  assert.match(allSymbols,/—/);
+  assert.match(allSymbols,/memberKoinMarketRowsHtml\('all'\)/);
+  assert.match(rows,/data-koin-all-symbol-select/);
+  for(const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'])assert.ok(ui.includes("symbol:'"+symbol+"'"));
+  assert.match(rows,/UNAVAILABLE/);
+  assert.match(allSymbols,/Status semua feed saat ini UNAVAILABLE/);
   assert.match(ui,/data-koin-all-symbol-empty/);
-  assert.match(ui,/memberKoinAllSymbolsView/);
   const navTarget=blockBetween(ui,'function memberNavTarget(page){','function memberKoinHeader(');
   assert.doesNotMatch(navTarget,/route==='all-symbols'/);
   assert.match(navTarget,/return '';/);
@@ -298,8 +297,8 @@ test('Arena opens the dedicated All Symbols screen and keeps market values unava
 
 test('Selecting an All Symbols row returns to Arena with the selected asset only', () => {
   assert.ok(ui.includes("if(b.dataset.koinAllSymbolSelect){state.koinSelectedAsset=b.dataset.koinAllSymbolSelect;state.koinArenaMode='trading';memberNavigate('arena');render();return}"));
+  assert.ok(ui.includes("const selectAttribute=destination==='all'?'data-koin-all-symbol-select':'data-koin-symbol-select'"));
   assert.match(ui,/data-koin-all-symbol-search/);
-  assert.ok(ui.includes("document.querySelectorAll('[data-koin-all-symbol-select]')"));
 });
 
 test('Win and Loss result overlays are rendered only for a matching authoritative result state', () => {
@@ -394,13 +393,12 @@ test('Member market filters are reapplied after route renders so category and se
  assert.match(ui,/data-market-symbol-row/);
 });
 
-test('Member Home calculates daily P/L using the Asia/Jakarta date, not the UTC date prefix',()=>{
+test('Member Home calculates daily P/L from the settled timestamp in the Asia/Jakarta calendar',()=>{
  const home=blockBetween(ui,'function memberKoinHomeView(){','function memberKoinArenaView(){');
- assert.match(home,/const jakartaDate=value=>/);
- assert.ok(home.includes('jakartaDate(round.settledAt)===today'));
- assert.doesNotMatch(home,/String(round.createdAt||'').slice(0,10)/);
+ assert.match(home,/memberKoinWibDate\(new Date\(\)\)/);
+ assert.ok(home.includes('memberKoinWibDate(round.settledAt||round.createdAt)===today'));
+ assert.doesNotMatch(home,/String\(round.createdAt\|\|'\'\)\.slice\(0,10\)/);
 });
-
 
 test('Member Home Market Watch clearly distinguishes a four-item preview from the full 12-symbol catalog',()=>{
  const home=blockBetween(ui,'function memberKoinHomeView(){','function memberKoinArenaView(){');
@@ -438,28 +436,25 @@ test('Member Arena discloses the exact Hybrid five-minute exception and current 
 });
 
 
-test('Round confirmation explains PROBABILITY for short durations and Hybrid 2-pip for five minutes',()=>{
- const helper=blockBetween(ui,'function memberKoinRoundConfirmationDisclosure(){','function memberKoinConfirmHtml(direction){');
+test('Round confirmation discloses PROBABILITY, the Hybrid threshold and unavailable feed state',()=>{
+ const helper=blockBetween(ui,'function memberKoinOutcomeDisclosure(winrate){','function memberKoinCanStart(checkDirection=true){');
  assert.match(helper,/15s, 30s, 45s, dan 60s/);
- assert.match(helper,/snapshot Winrate PROBABILITY/);
- assert.match(helper,/hanya menggunakan Hybrid 2 pip/);
- assert.ok(helper.includes('P0/P1 valid dan source stabil'));
- assert.match(helper,/NONAKTIF sampai feed resolusi lulus QA/);
+ assert.match(helper,/perubahan mencapai 2 pip/);
+ assert.match(helper,/hasil mengikuti Winrate PROBABILITY/);
+ assert.match(helper,/Market Reference hanya referensi visual/);
+ assert.match(helper,/NONAKTIF karena feed resolusi belum lulus QA/);
  const confirm=blockBetween(ui,'function memberKoinConfirmHtml(direction){','function memberKoinOutcomeModalHtml(outcome,result){');
- assert.match(confirm,/memberKoinRoundConfirmationDisclosure\(\)/);
- assert.doesNotMatch(confirm,/Hasil ditentukan server melalui snapshot policy\. Grafik hanya referensi visual/);
+ assert.match(confirm,/memberKoinOutcomeDisclosure\(policyText\)/);
 });
 
-
-test('Member Stats Hari Ini uses the Asia/Jakarta calendar day, while 7/30 days remain rolling windows',()=>{
+test('Member Stats uses WIB midnight for Hari Ini and rolling 7/30-day windows',()=>{
  const stats=blockBetween(ui,'function memberKoinStatsView(){','function memberKoinBagView(){');
- assert.ok(stats.includes("timeZone:'Asia/Jakarta'"));
- assert.ok(stats.includes("const todayStart=new Date(jakartaToday+'T00:00:00+07:00').getTime()"));
- assert.ok(stats.includes("active==='today'?settledAt>=todayStart&&settledAt<todayEnd"));
- assert.match(stats,/settledAt>=now-windowMs/);
- assert.ok(!stats.includes("active==='today'?86400000"));
+ assert.match(stats,/const now=Date\.now\(\),todayStart=memberKoinWibDayStart\(new Date\(now\)\)/);
+ assert.match(stats,/const windowMs=\(active==='7d'\?7:30\)\*24\*60\*60\*1000/);
+ assert.match(stats,/const since=active==='today'\?todayStart:now-windowMs/);
+ assert.match(stats,/settledAt>=since&&settledAt<=now/);
+ assert.match(stats,/memberKoinIsSettledOutcome\(round\)/);
 });
-
 
 test('Member round readiness accepts only symbols from the final Market Watch registry',()=>{
  const ready=blockBetween(ui,'function memberKoinCanStart(checkDirection=true){','function memberKoinOutcomeRecord(round){');
