@@ -380,20 +380,25 @@ test('Retired MOU document rendering and template payload are absent from the UI
   assert.doesNotMatch(ui, /mou-template\.js/);
 });
 
-test('Dipay callback remains retired even for provider test events and every HTTP method', async () => {
-  const guardedEnv = { BINER_LEGACY_FEATURES: 'enabled', DB: { prepare() { throw new Error('Retired callback must not access D1.'); } } };
-  for (const method of ['GET','POST','PUT']) {
-    const request = new Request('https://biner.my.id/api/dipay/callback', {
+test('Dipay Top Up callback is isolated from retired finance routes and accepts POST only', async () => {
+  const env = { DB: { prepare(sql) {
+    assert.match(sql, /SELECT is_paused FROM system_control/);
+    return { first: async () => ({ is_paused: 0 }) };
+  } } };
+  for (const method of ['GET','PUT']) {
+    const response = await BinerWorker.fetch(new Request('https://biner.my.id/api/dipay/callback', {
       method,
       headers: { 'Content-Type': 'application/json' },
       body: method === 'GET' ? undefined : JSON.stringify({ event: 'test' })
-    });
-    const response = await BinerWorker.fetch(request, guardedEnv, {});
-    assert.equal(response.status, 410, 'Dipay callback must stay retired for ' + method);
-    const payload = await response.json();
-    assert.equal(payload.ok, false);
-    assert.equal(payload.error.code, 'LEGACY_FEATURE_DISABLED');
+    }), env, {});
+    assert.equal(response.status, 405, 'callback must reject ' + method);
+    assert.equal((await response.json()).error.code, 'METHOD_NOT_ALLOWED');
   }
+  const response = await BinerWorker.fetch(new Request('https://biner.my.id/api/dipay/callback', {
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({event:'test'})
+  }), env, {});
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {ok:true,received:true,event:'test'});
 });
 
 
