@@ -35,11 +35,13 @@ test('snapshot restore and current migration history run local-only after produc
   assert.match(workflow, /Remove production snapshot files from ephemeral runner/);
 });
 
-test('restored snapshot verifier requires auth epoch 0035, Market Master 0038, assignment 0039 and batch retirement 0040', () => {
+test('restored snapshot verifier requires auth, Market Master, assignment, retirement and Dipay Top Up 0041', () => {
   assert.match(verifier, /PRAGMA integrity_check/);
   assert.match(verifier, /PRAGMA foreign_key_check/);
   assert.match(verifier, /0035_auth_session_generation\.sql/);
   assert.match(verifier, /0038_koin_market_master_v3_symbols\.sql/);
+  assert.match(verifier, /0041_koin_topup_qris\.sql/);
+  assert.match(verifier, /TOPUP_CREDIT/);
   assert.match(verifier, /effective_at<=/);
   assert.match(verifier, /global-winrate-default-50-20261218/);
   assert.match(verifier, /POLICY_ENABLED/);
@@ -55,7 +57,7 @@ test('restored snapshot verifier requires auth epoch 0035, Market Master 0038, a
 const verifierPath = fileURLToPath(new URL('../scripts/verify-restored-production-d1.mjs', import.meta.url));
 
 function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
-  const migrationIds = [...Array.from({ length: 33 }, (_, index) => index + 1), 35, 38, 39, 40];
+  const migrationIds = [...Array.from({ length: 33 }, (_, index) => index + 1), 35, 38, 39, 40, 41];
   const migrations = migrationIds.map(id => {
     const names = {
       30:'0030_koin_canonical_market_reference_symbols.sql',
@@ -65,7 +67,8 @@ function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
       35:'0035_auth_session_generation.sql',
       38:'0038_koin_market_master_v3_symbols.sql',
       39:'0039_admin_user_assignments.sql',
-      40:'0040_retire_batch_quota_write_paths.sql'
+      40:'0040_retire_batch_quota_write_paths.sql',
+      41:'0041_koin_topup_qris.sql'
     };
     const name = names[id] || 'migration_' + String(id).padStart(4, '0') + '.sql';
     return "INSERT INTO d1_migrations(id,name,applied_at) VALUES(" + id + ",'" + name + "','2026-12-18T00:00:00.000Z');";
@@ -99,7 +102,8 @@ function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
     'CREATE TABLE d1_migrations(id INTEGER PRIMARY KEY, name TEXT, applied_at TEXT);',
     'CREATE TABLE koin_accounts(user_id TEXT);',
     'CREATE TABLE koin_admin_operations(id TEXT);',
-    'CREATE TABLE koin_ledger(id TEXT);',
+    "CREATE TABLE koin_ledger(id TEXT,event_type TEXT CHECK(event_type IN ('PROVISION','TOPUP_CREDIT','ROUND_RESERVED','ROUND_SETTLED_WIN','ROUND_SETTLED_LOSS')));",
+    'CREATE TABLE koin_topup_orders(id TEXT PRIMARY KEY,provider_ref TEXT,provider_status TEXT);',
     `CREATE TABLE koin_policy_versions(
       id TEXT PRIMARY KEY, scope TEXT, target_user_id TEXT, version INTEGER, target_winrate_bp INTEGER,
       distribution_mode TEXT,batch_size INTEGER,is_enabled INTEGER,effective_at TEXT,expires_at TEXT,
