@@ -5484,7 +5484,7 @@ function memberKoinHelpView(){
  const faqs=[
   ['Apa itu Koin Internal?','Koin adalah poin permainan internal dan bersifat non-tunai. Koin tidak dapat ditarik, ditransfer, diperjualbelikan, dibeli dengan uang, atau ditukar menjadi uang maupun manfaat bernilai uang.'],
   ['Bagaimana memulai tantangan?','Pilih grafik referensi, nominal Koin, durasi, dan arah. Pratinjau tidak membuat ronde. Ronde dibuat setelah tombol Konfirmasi & Mulai Ronde dikirim dan diterima server.'],
-  ['Apa fungsi grafik pola?','Market Reference adalah informasi visual dan tidak menentukan outcome untuk ronde 15s, 30s, 45s, atau 60s. Ronde 5 menit memakai feed resolusi server: perubahan minimal 2 pip menentukan arah pasar; jika kurang dari 2 pip dan P0/P1 valid, outcome mengikuti snapshot Winrate PROBABILITY. Feed tidak valid membuat ronde 5 menit tetap nonaktif atau masuk rekonsiliasi teknis. Harga tidak menentukan nilai Koin atau payout.'],
+  ['Apa fungsi Market Reference?','Market Reference hanya informasi visual untuk BTC/USDT, ETH/USDT, XAU/USD, dan EUR/USD. Data dan grafik tidak menentukan outcome, payout, stake, atau nilai Koin. Semua ronde yang aktif menggunakan Winrate PROBABILITY yang diputuskan server.'],
   ['Bagaimana membaca Log dan Akurasi?','Log memuat ronde yang selesai. Rumus skor, target, dan akurasi final belum ditetapkan dalam panduan yang tersedia.'],
   ['Bagaimana menjaga keamanan akun?','Gunakan kata sandi yang kuat, jangan membagikan kode verifikasi, dan keluar dari akun setelah memakai perangkat bersama.'],
   ['Apakah fitur Koin sudah aktif?','Ronde hanya tersedia jika akun Koin sudah diprovisioning Admin dan Winrate Global aktif. Saldo, ronde, hasil, dan riwayat diambil dari backend. Top Up belum tersedia.']
