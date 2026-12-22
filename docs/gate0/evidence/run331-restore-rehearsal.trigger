@@ -1,0 +1,1 @@
+BINER Gate 0 restore rehearsal for exact QA candidate commit. Production D1 export is read-only; all restore and candidate migrations run on an isolated local D1 clone.
