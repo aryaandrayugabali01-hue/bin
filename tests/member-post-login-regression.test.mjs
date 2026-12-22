@@ -38,6 +38,10 @@ test('Member WIB date and day-start helpers use Asia/Jakarta boundaries', () => 
 test('Member Home computes daily figures from rounds settled within the WIB calendar day', () => {
   const helpers = blockBetween(ui, 'function memberKoinWibDate(value){', 'function memberKoinNumber(value){');
   const numberHelper = blockBetween(ui, 'function memberKoinNumber(value){', 'function memberKoinDurationSeconds(value){');
+  const symbolStart = ui.indexOf('const MEMBER_MARKET_SYMBOLS = Object.freeze([');
+  const symbolEnd = ui.indexOf(']);', symbolStart) + 3;
+  const symbols = ui.slice(symbolStart, symbolEnd);
+  assert.ok(symbolStart >= 0 && symbolEnd > symbolStart);
   const outcomeHelpers = blockBetween(ui, 'function memberKoinIsSettledOutcome(round){', 'function memberKoinMetric(');
   const home = blockBetween(ui, 'function memberKoinHomeView(){', 'function memberKoinArenaView(){');
   const fixedNow = Date.parse('2026-12-22T05:00:00.000Z');
@@ -59,10 +63,11 @@ test('Member Home computes daily figures from rounds settled within the WIB cale
       ]
     },
     esc: value => String(value ?? ''),
+    memberKoinFormat: value => Number(value).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2}),
     memberKoinRoundCard: round => '<article>' + round.id + '</article>',
     memberKoinNotice: () => ''
   };
-  vm.runInNewContext(helpers + numberHelper + outcomeHelpers + home + `
+  vm.runInNewContext(symbols + helpers + numberHelper + outcomeHelpers + home + `
     this.html = memberKoinHomeView();
   `, sandbox);
   assert.match(sandbox.html, /Hari Ini · WIB/);
