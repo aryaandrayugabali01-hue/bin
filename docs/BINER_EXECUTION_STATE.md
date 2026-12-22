@@ -1,3 +1,24 @@
+## Latest Member post-login completion candidate — 2026-12-22
+
+### Reference and change set
+- Reopened `BINER_Member_v1.1_ACUAN_FINAL_REVISI_6_2026-12-20.zip`; SHA-256 verified as `123e345331f9036aac7d33f11abc0925cc2bf99008f61abb936264b99dac5533` (82 ZIP entries; prior full manifest verification 81/81 remains valid for this exact hash).
+- Applied only to the Member-area candidate branch `fix/member-post-login-final-20261222`; PR #153 targets `main`.
+- Base Member implementation: PR #146 head `4e78aae440718dec6240c8050493b0fb7527f225`; prior effective-Winrate disclosure fix: PR #147. Added changes: duplicate `all-symbols -> arena` mapping removed, duplicate equivalent test removed, and focused regression tests added.
+- `src/ui.js`: confirmation now renders the server-resolved effective Winrate as a percentage with GLOBAL/PER USER scope, and uses duration-specific wording. 15s/30s/45s/60s remain PROBABILITY-only; five-minute language preserves Hybrid 2-pip conditions and current blocked state. Client readiness and Koin API continue to fail closed for 5m until Resolution Feed runtime QA passes.
+- `tests/member-koin-ui.test.mjs`: added assertions for exactly one All Symbols navigation mapping and the dynamic effective Winrate/scope disclosure; removed one equivalent duplicate test.
+
+### Production state and release boundary — read-only verification
+- Cloudflare Worker `biner`: version 89 (`dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`) at 100% traffic; no production deployment performed.
+- Production D1 `biner-db`: latest applied migration is 0028. Current `koin_rounds.symbol` CHECK contains the six legacy `.vxc` symbols; it does not yet contain the final 12-symbol Market Master v3.0 set or migration 0038.
+- Production D1 tables inspected read-only; `d1_migrations`, `sqlite_master`, and `PRAGMA table_info(koin_rounds)` queries returned `rows_written=0` and `changed_db=false`. No production DDL/DML, balance, ledger, policy, round, user, or Worker change was made.
+- Member candidate requires migration 0038 before its twelve-symbol round API can safely operate against production D1. No live rollout is safe while Worker/D1 parity is unresolved.
+
+### Verification and next action
+- PR #146 exact-head CI: PASS, 437 tests; PR #147 exact-head CI: PASS.
+- PR #153 exact-head GitHub Actions run #2398 was queued at checkpoint time; candidate verification is not yet complete. Do not mark this task DONE until exact-head `npm run source:pack`, local D1 migration history, `npm run check`, and `npm test` pass.
+- Gate 0 remains NOT GO. Market provider runtime evidence, production backup/restore, Worker rollback, Owner provisioning/assignment integration and live Koin acceptance are outside this Member UI PR and remain release blockers.
+- Next exact action: complete PR #153 CI, fix any exact-head failures, then re-check mergeability and preserve the Gate 0 production release boundary.
+
 # BINER Execution State
 
 ## Latest Member-area audit — 2026-12-21
