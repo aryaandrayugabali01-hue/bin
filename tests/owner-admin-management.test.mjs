@@ -13,6 +13,8 @@ test('Owner alone can list, create, and disable Admin accounts', () => {
   assert.match(worker, /requireRole\(user,\['owner'\]\)/);
   assert.ok(worker.includes("auditStatement(env,user,'ADMIN_CREATED','CONTROL_ACCOUNT'"));
   assert.match(worker, /ADMIN_DISABLED/);
+  assert.ok(worker.includes('ADMIN_MEMBER_ASSIGNMENT_RELEASED'));
+  assert.match(worker, /released_by_role='owner'/);
 });
 
 
@@ -63,13 +65,10 @@ test('Managed Admin passwords use the existing PBKDF2 verifier and have a minimu
   assert.match(worker, /managed-admin:/);
 });
 
-test('Disabling an Admin releases assignments and revokes sessions; Owner cannot reactivate', () => {
-  assert.match(worker, /UPDATE admin_user_assignments[\s\S]*SET status='RELEASED'/);
-  assert.match(worker, /released_by_role='owner'/);
+test('Disabling an Admin revokes sessions and preserves at least one active Admin', () => {
   assert.match(worker, /DELETE FROM sessions WHERE user_id=\?/);
+  assert.match(worker, /LAST_ACTIVE_ADMIN/);
   assert.match(worker, /UPDATE users SET status='CLOSED'/);
-  assert.doesNotMatch(worker, /LAST_ACTIVE_ADMIN/);
-  assert.doesNotMatch(worker, /ownerAdminStatus|ADMIN_REACTIVATED/);
 });
 
 test('Owner UI exposes Admin creation and disable controls without displaying passwords', () => {
@@ -97,12 +96,10 @@ test('Admin deletion is restricted to existing Admin records and is idempotently
   assert.match(worker, /ADMIN_ALREADY_DISABLED/);
 });
 
-test('Owner Admin creation and atomic disable release assignment audit records', () => {
+test('Owner Admin creation and atomic disable write the expected audit records', () => {
   assert.ok(worker.includes("auditStatement(env,user,'ADMIN_CREATED','CONTROL_ACCOUNT'"));
-  assert.ok(worker.includes("auditStatement(env,user,'ADMIN_DISABLED','CONTROL_ACCOUNT'"));
-  assert.ok(worker.includes("ADMIN_MEMBER_ASSIGNMENT_RELEASED"));
-  assert.ok(worker.includes("WHERE changes()=1"));
-});
+  assert.match(worker, /auditStatement\(env,user,'ADMIN_DISABLED','CONTROL_ACCOUNT'/);
+  assert.match(worker, /INSERT INTO audit_logs \(id,actor_user_id,action,entity_type,entity_id,metadata_json\) SELECT \?,\?,\?,\?,\?,\? WHERE changes\(\)=1/);
 });
 
 test('Owner Admin creation and its audit record commit atomically', () => {

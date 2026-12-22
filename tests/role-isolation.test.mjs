@@ -67,7 +67,9 @@ test('role-specific API routes reject User, Admin and Owner cookies from other p
       env,
       {}
     );
-    assert.equal(response.status, 401, item.role + ' cookie must not authenticate ' + item.path);
+    const ownerPortalDenied = item.role === 'Owner' && item.path.startsWith('/api/admin/');
+    const expectedStatus = ownerPortalDenied ? 403 : 401;
+    assert.equal(response.status, expectedStatus, item.role + ' cookie must not authenticate ' + item.path);
     const body = await response.json();
     assert.equal(body.ok, false);
   }

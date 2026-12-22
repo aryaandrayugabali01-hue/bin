@@ -22,7 +22,7 @@ test('Admin can freeze only assigned User accounts and records the action',()=>{
  assert.ok(start>=0&&end>start);
  assert.match(route,/u\.role='user'/);
  assert.match(route,/a\.admin_id=\?/);
- assert.match(route,/env\.DB\.batch\(\[update,auditStatement/);
+ assert.match(route,/env\.DB\.batch\(\[\s*update,\s*auditStatement/);
  assert.match(route,/USER_FROZEN/);
  assert.match(route,/USER_UNFROZEN/);
  assert.ok(ui.includes('data-user-status='));

@@ -13,7 +13,7 @@ test('Admin status changes are assignment-scoped and audited atomically',()=>{
   const route=worker.slice(start,end);
   assert.ok(start>=0&&end>start);
   assert.match(route,/a\.admin_id=\?/);
-  assert.match(route,/env\.DB\.batch\(\[update,auditStatement/);
+  assert.match(route,/env\.DB\.batch\(\[\s*update,\s*auditStatement/);
   assert.doesNotMatch(route,/await audit\(env,user/);
 });
 test('Owner disable releases assignment history and Owner pause blocks new rounds without changing settlement',()=>{

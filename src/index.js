@@ -1037,6 +1037,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
     const adminUserStatus=path.match(new RegExp('^/api/admin/users/([0-9a-f-]{36})/status$','i'));
     if(adminUserStatus&&method==='POST'){
       requireRole(user,['admin']);
+      if(!(await currentSessionActorIsActive(env,user)))return staleSessionGenerationReply();
       const targetId=adminUserStatus[1],body=await readJson(request),status=String(body.status||'').toUpperCase();
       if(!/^[0-9a-f-]{36}$/i.test(targetId)||!['ACTIVE','FROZEN'].includes(status))return fail('Status pengguna tidak valid.',400,'INVALID_USER_STATUS');
       const target=await env.DB.prepare(`SELECT u.id,u.status FROM users u WHERE u.id=? AND u.role='user' AND u.status IN ('ACTIVE','FROZEN')
