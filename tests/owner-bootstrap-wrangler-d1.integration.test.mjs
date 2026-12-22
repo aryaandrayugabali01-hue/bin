@@ -357,6 +357,11 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
       cookieName:'biner_admin_session', token:adminToken
     });
     assert.equal(adminPortal.status, 200, 'Admin session must authenticate the Admin portal');
+    const adminMemberClaim = await api(base, '/api/admin/users/'+memberB+'/claim', {
+      cookieName:'biner_admin_session', token:adminToken, origin:base, method:'POST', body:{}
+    });
+    assert.equal(adminMemberClaim.status, 201, 'Admin must explicitly claim an unassigned Member before it appears in the assigned list');
+    assert.equal((await adminMemberClaim.json()).assignment.userId, memberB);
     const adminMemberList = await api(base, '/api/admin/users', {
       cookieName:'biner_admin_session', token:adminToken
     });
