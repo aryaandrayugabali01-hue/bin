@@ -5092,7 +5092,7 @@ function memberKoinHomeView(){
  const available=account.provisioned?memberKoinFormat(account.available):'—';
  const reserved=account.provisioned?memberKoinFormat(account.inUse):'—';
  const market=['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'].map(symbol=>'<button type="button" class="biner-home-quote-row" data-page="arena"><span><b>'+symbol+'</b><small>Market Reference</small></span><strong>—</strong><em>Feed visual belum tersedia</em></button>').join('');
- const recent=rounds.filter(memberKoinIsSettledOutcome).slice(0,3);
+ const recent=todayRounds.slice(0,3);
  const error=state.koinError?'<p class="biner-koin-data-error" role="status">'+esc(state.koinError)+'</p>':'';
  return '<div class="biner-koin-page biner-koin-home"><header class="biner-home-header"><div><small>BINER MEMBER AREA</small><h1>Halo, '+esc(user.display_name||'Pemain')+'</h1></div><span class="biner-home-active">AKTIF</span></header>'+error+
  '<section class="biner-home-card biner-home-balance"><div class="biner-home-card-title"><span>◈ &nbsp; TOTAL KOIN GAME</span><small>LEDGER AKUN</small></div><strong class="biner-home-total">'+total+' <span>Koin</span></strong><div class="biner-home-balance-split"><div><small>Tersedia</small><b>'+available+'</b></div><div><small>Dicadangkan</small><b>'+reserved+'</b></div></div><p>'+(account.provisioned?'Saldo dihitung dari ledger akun.':'Akun Koin belum menerima alokasi Admin. Data Koin untuk akun ini belum tersedia.')+'</p></section>'+
