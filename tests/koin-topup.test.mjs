@@ -80,6 +80,8 @@ test('Top Up API is routed to the authenticated Koin-only service before legacy 
   assert.match(index,/path === '\/api\/dipay\/callback'\) return await handleDipayTopupCallback/);
   assert.match(index,/const topupResponse = await handleKoinTopupRequest\(request, env, user\)/);
   assert.match(index,/topUp: \{ enabled: true, provider: 'DIPAY_QRIS'/);
+  assert.match(index,/schemaReady: Number\(row\?\.koin_topup_table_count\|\|0\)>0/);
+  assert.match(index,/ready: Number\(row\?\.koin_topup_table_count\|\|0\)>0 && Boolean/);
   const topup=await readFile(new URL('../src/koin-topup.js',import.meta.url),'utf8');
   assert.match(topup,/callback_url:DIPAY_CALLBACK_URL/);
 });
