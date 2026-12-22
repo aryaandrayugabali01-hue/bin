@@ -76,7 +76,7 @@ test('Member Top Up is available through Dipay without exposing the Koin base co
   const end = ui.indexOf('function memberKoinLogView(){', start);
   assert.ok(start >= 0 && end > start, 'active Member game screen block must exist');
   const gameViews = ui.slice(start, end);
-  assert.doesNotMatch(gameViews, /DATA CONTOH|IDR|Rp\\s*100/i);
+  assert.doesNotMatch(gameViews, /DATA CONTOH|IDR|Rp\s*100/i);
   assert.match(ui, /KOIN INTERNAL · TOP UP QRIS DIPAY/);
   assert.match(ui, /id="koin-topup-form"/);
   assert.match(ui, /data-koin-topup-open/);
