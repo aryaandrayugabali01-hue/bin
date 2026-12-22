@@ -19,6 +19,24 @@ test('Dipay dashboard test callback is acknowledged without credentials or D1 wr
   assert.deepEqual(await response.json(),{ok:true,received:true,event:'test'});
 });
 
+test('Owner Global Pause blocks Dipay callbacks before any invoice or ledger mutation', async () => {
+  const pausedEnv = {
+    DB: {
+      prepare(sql) {
+        assert.match(sql, /SELECT is_paused FROM system_control/);
+        return { first: async () => ({ is_paused: 1 }) };
+      }
+    }
+  };
+  const response = await app.fetch(new Request('https://biner.my.id/api/dipay/callback', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({event:'invoice.paid',id:'INV-PAUSED-1001',ref:'BNR-KOIN-PAUSED',amount:2000000,total:2000123,status:'paid',sandbox:false})
+  }),pausedEnv,{});
+  assert.equal(response.status,503);
+  assert.equal((await response.json()).error.code,'SYSTEM_PAUSED');
+});
+
 test('Top Up paid callback fails closed when the mode-specific Dipay key is absent', async () => {
   const response = await app.fetch(new Request('https://biner.my.id/api/dipay/callback', {
     method:'POST',headers:{'Content-Type':'application/json'},
