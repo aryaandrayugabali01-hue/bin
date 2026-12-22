@@ -311,11 +311,11 @@ test('Obsolete legacy trading position contracts are removed and Koin rounds rem
 });
 
 
-test('Owner global pause is rechecked in the atomic Koin round insert', () => {
+ttest('Owner global pause is rechecked in the atomic Koin round insert', () => {
   const start = engine.indexOf('async function startRound(');
   const end = engine.indexOf('async function memberHandler(', start);
   assert.ok(start >= 0 && end > start, 'startRound source must be present');
   const createRound = engine.slice(start, end);
-  assert.match(createRound, /WHERE EXISTS \\(\\s*SELECT 1 FROM koin_policy_control\\s+WHERE singleton_id=1 AND is_paused=0\\s*\\)\\s+AND EXISTS \\(\\s*SELECT 1 FROM system_control\\s+WHERE singleton_id=1 AND is_paused=0\\s*\\)/,
+  assert.match(createRound, /WHERE EXISTS \(\s*SELECT 1 FROM koin_policy_control\s+WHERE singleton_id=1 AND is_paused=0\s*\)\s+AND EXISTS \(\s*SELECT 1 FROM system_control\s+WHERE singleton_id=1 AND is_paused=0\s*\)/,
     'round insertion must atomically recheck both Admin Koin pause and Owner global pause');
 });
