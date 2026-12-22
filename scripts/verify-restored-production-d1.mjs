@@ -1,9 +1,15 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 
 const snapshotPath = process.env.BINER_RESTORED_D1_SQL;
 assert.ok(snapshotPath, 'BINER_RESTORED_D1_SQL must point to the restored local D1 export');
+const migrationDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '../migrations');
+const expectedMigrationNames = readdirSync(migrationDirectory)
+  .filter(name => /^\\d{4}_.+\\.sql$/.test(name))
+  .sort();
 
 const db = new DatabaseSync(':memory:');
 try {
@@ -17,7 +23,7 @@ try {
 
   const tables = new Set(db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(row => row.name));
   for (const table of [
-    'users','sessions','d1_migrations','koin_accounts','koin_admin_operations','koin_ledger',
+    'users','sessions','d1_migrations','admin_user_assignments','koin_accounts','koin_admin_operations','koin_ledger',
     'koin_policy_versions','koin_policy_control','koin_policy_audit','koin_policy_batches','koin_rounds'
   ]) assert.ok(tables.has(table), 'restored D1 is missing required table: ' + table);
 
@@ -27,15 +33,21 @@ try {
   assert.ok(sessionColumns.has('auth_epoch'), 'restored sessions table is missing auth_epoch');
 
   const migrations = db.prepare('SELECT id,name FROM d1_migrations ORDER BY id').all();
-  assert.ok(migrations.length >= 34, 'restored local database must include the auth epoch migration 0035');
+  assert.equal(migrations.length, expectedMigrationNames.length,
+    'restored local D1 must include every migration file in the checked-out repository');
+  for (const name of expectedMigrationNames) {
+    assert.ok(migrations.some(row => row.name === name), 'restored local D1 is missing current migration: ' + name);
+  }
   for (const name of [
     '0031_seed_global_winrate_50.sql',
     '0032_koin_max_stake_50000.sql',
     '0033_retire_batch_policy_writes.sql',
-    '0035_auth_session_generation.sql'
-  ]) assert.ok(migrations.some(row => row.name === name), 'restored local D1 is missing required migration: ' + name);
-  assert.equal(migrations.at(-1)?.name, '0035_auth_session_generation.sql',
-    'current main auth migration 0035 must be applied to restored local clone');
+    '0035_auth_session_generation.sql',
+    '0039_admin_user_assignments.sql',
+    '0040_retire_batch_quota_write_paths.sql'
+  ]) assert.ok(expectedMigrationNames.includes(name), 'current repository migration set is missing required Gate 0 migration: ' + name);
+  assert.equal(migrations.at(-1)?.name, expectedMigrationNames.at(-1),
+    'latest applied migration must match the current repository migration history');
 
   const userCount = Number(db.prepare('SELECT COUNT(*) AS count FROM users').get().count);
   assert.ok(userCount > 0, 'production snapshot must preserve user records');
