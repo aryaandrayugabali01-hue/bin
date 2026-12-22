@@ -402,9 +402,9 @@ test('Member market filters are reapplied after route renders so category and se
 test('Member Home calculates daily P/L using the Asia/Jakarta calendar date',()=>{
  const home=blockBetween(ui,'function memberKoinHomeView(){','function memberKoinArenaView(){');
  const wib=blockBetween(ui,'function memberKoinWibDate(value){','function memberKoinNumber(value){');
- assert.match(wib,/timeZone:'Asia\\/Jakarta'/);
+ assert.ok(wib.includes("timeZone:'Asia/Jakarta'"));
  assert.ok(home.includes('memberKoinWibDate(round.settledAt||round.createdAt)===today'));
- assert.doesNotMatch(home,/String\\(round.createdAt\\|\\|''\\)\\.slice\\(0,10\\)/);
+ assert.ok(!home.includes('slice(0,10)'));
 });
 
 
@@ -476,9 +476,9 @@ test('Round confirmation explains PROBABILITY for short durations and Hybrid 2-p
 test('Member Stats uses Asia/Jakarta calendar boundaries for the selected period',()=>{
  const stats=blockBetween(ui,'function memberKoinStatsView(){','function memberKoinBagView(){');
  const wib=blockBetween(ui,'function memberKoinWibDate(value){','function memberKoinNumber(value){');
- assert.match(wib,/timeZone:'Asia\\/Jakarta'/);
- assert.match(stats,/const days=active==='today'\\?1:active==='7d'\\?7:30,since=memberKoinWibDayStart\\(new Date\\(\\),days-1\\)/);
- assert.match(stats,/memberKoinIsSettledOutcome\\(round\\)/);
+ assert.ok(wib.includes("timeZone:'Asia/Jakarta'"));
+ assert.ok(stats.includes("const days=active==='today'?1:active==='7d'?7:30,since=memberKoinWibDayStart(new Date(),days-1);"));
+ assert.ok(stats.includes('memberKoinIsSettledOutcome(round)'));
  assert.doesNotMatch(stats,/windowMs|now-windowMs/);
 });
 
