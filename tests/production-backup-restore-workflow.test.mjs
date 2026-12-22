@@ -25,13 +25,16 @@ test('snapshot workflow uses supported Cloudflare token fallback and exports pro
   assert.match(workflow, /wrangler d1 export biner-db --remote/);
   assert.doesNotMatch(workflow, /wrangler d1 execute biner-db --remote/);
   assert.doesNotMatch(workflow, /CLOUDFLARE_D1_BACKUP_TOKEN/);
+  assert.match(workflow, /- name: Export production D1 snapshot \(read-only\)[\s\S]*?env:[\s\S]*?CLOUDFLARE_API_TOKEN:/);
+  assert.doesNotMatch(workflow, /restore-and-acceptance:[\s\S]*?env:[\s\S]*?CLOUDFLARE_API_TOKEN:/);
 });
 
 test('snapshot restore and current migration history run local-only after production export', () => {
   assert.match(workflow, /wrangler d1 execute biner-db --local --file/);
   assert.match(workflow, /npm run db:local/);
   assert.match(workflow, /wrangler d1 export biner-db --local/);
-  assert.match(workflow, /ref: main/);
+  assert.match(workflow, /ref:\s*\$\{\{\s*github\.sha\s*\}\}/);
+  assert.doesNotMatch(workflow, /ref: main/);
   assert.match(workflow, /Remove production snapshot files from ephemeral runner/);
 });
 
@@ -220,7 +223,7 @@ test('audit-branch sentinel triggers only the isolated restore workflow', () => 
 });
 
 test('restore rehearsal PR trigger is limited to one audit sentinel branch', () => {
-  // One-file sentinel is never merged; the workflow checks out current main for local restore.
+  // One-file sentinel is never merged; restore and migrations run against the exact triggering candidate SHA.
   assert.match(workflow, /pull_request:\s*\n\s*branches:\s*\n\s*-\s*main\s*\n\s*paths:\s*\n\s*-\s*docs\/gate0\/evidence\/run331-restore-rehearsal\.trigger/);
   assert.match(workflow, /github\.head_ref == 'audit\/restore-trigger-run331'/);
   assert.doesNotMatch(workflow, /wrangler d1 execute biner-db --remote/);
