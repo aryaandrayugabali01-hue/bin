@@ -146,7 +146,7 @@ test('Rise/Fall workspace is a disabled prototype with no order API or wallet mu
 
 test('Legacy trading module is no longer reachable from the Member portal', () => {
   const render = blockBetween(ui, 'function render(){', 'async function boot(){');
-  assert.match(render,/const MEMBER_PAGE_VIEWS=Object\.freeze\(\{/);
+  assert.match(ui,/const MEMBER_PAGE_VIEWS=Object\.freeze\(\{/);
   assert.match(render,/Object\.prototype\.hasOwnProperty\.call\(MEMBER_PAGE_VIEWS,state\.page\)/);
   assert.doesNotMatch(render,/Object\.assign\(views,/);
   const refresh = blockBetween(ui, 'async function refresh(options={}){', 'function nav(){');
