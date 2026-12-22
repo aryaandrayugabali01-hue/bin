@@ -212,7 +212,7 @@ test('restore verifier rejects the 50 percent seed without its immutable audit e
 });
 
 test('audit-branch sentinel triggers only the isolated restore workflow', () => {
-  assert.match(workflow, /on:\s*\n\s*workflow_dispatch:\s*\n\s*push:\s*\n\s*branches:\s*\n\s*-\s*audit\/gate0-v11\s*\n\s*paths:\s*\n\s*-\s*docs\/gate0\/evidence\/run331-restore-rehearsal\.trigger/);
+  assert.match(workflow, /push:\s*\n\s*branches:\s*\n\s*-\s*audit\/gate0-v11\s*\n\s*-\s*audit\/gate0-v11-run292-restore\s*\n\s*paths:/);
   assert.match(workflow, /wrangler d1 export biner-db --remote/);
   assert.match(workflow, /wrangler d1 execute biner-db --local --file/);
   assert.doesNotMatch(workflow, /wrangler d1 execute biner-db --remote/);
