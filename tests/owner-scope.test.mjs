@@ -8,7 +8,7 @@ const config=readFileSync(new URL('../wrangler.jsonc',import.meta.url),'utf8');
 
 test('Worker explicitly decommissions legacy financial and trading APIs in production',()=>{
   assert.doesNotMatch(config,/BINER_LEGACY_FEATURES/);
-  assert.match(worker,/if \(isLegacyFinancialApiRoute\(path, method, url\)\)/);
+  assert.match(worker,/if \(path !== '\/api\/dipay\/callback' && isLegacyFinancialApiRoute\(path, method, url\)\)/);
   assert.doesNotMatch(worker,/env\.BINER_LEGACY_FEATURES/);
   for(const route of ["'GET /api/wallet'","'GET /api/transactions'","'POST /api/deposits'","'POST /api/withdrawals'","'POST /api/exchange'","'POST /api/trading/open'","'POST /api/admin/wallet/adjust'","'GET /api/owner/activity'"])assert.ok(worker.includes(route),'legacy route missing guard: '+route);
   assert.match(worker,/LEGACY_FEATURE_DISABLED/);
@@ -28,7 +28,7 @@ test('Member refresh and route whitelist no longer invoke legacy wallet or tradi
   assert.ok(start>=0&&end>start);
   for(const route of ['/api/wallet','/api/transactions','/api/trading/positions'])assert.equal(refresh.includes(route),false);
   assert.match(refresh,/api\('\/api\/notifications'\)/);
-  assert.match(ui,/if\(userArea&&!\['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages','koin-round-detail','koin-ledger-detail','koin-notification-detail','koin-password','koin-verification','koin-settings','all-symbols'\]\.includes\(state\.page\)\)state\.page='home'/);
+  assert.match(ui,/if\(userArea&&!\['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages','koin-round-detail','koin-topup-detail','koin-ledger-detail','koin-notification-detail','koin-password','koin-verification','koin-settings','all-symbols'\]\.includes\(state\.page\)\)state\.page='home'/);
 });
 
 test('Admin and Owner dashboards no longer surface legacy finance operations',()=>{
