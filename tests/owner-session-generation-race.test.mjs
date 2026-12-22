@@ -182,6 +182,8 @@ test('revoked Admin generation cannot change Member status after currentUser has
   insertUser(database,adminId,'admin','admin-race@biner.test');
   insertUser(database,memberId,'user','member-race@biner.test');
   await insertSession(database,adminToken,adminId);
+  database.prepare(`INSERT INTO admin_user_assignments(id,user_id,admin_id,status,assigned_at,assigned_by_id)
+    VALUES(?,?,?,'ACTIVE',?,?)`).run(randomUUID(),memberId,adminId,new Date().toISOString(),adminId);
 
   // Revoke the Admin after currentUser() has resolved but before its write batch.
   env.DB.beforeBatch=async()=>{
