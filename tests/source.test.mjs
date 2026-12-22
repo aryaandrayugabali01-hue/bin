@@ -391,11 +391,9 @@ test('Dipay callback accepts only the provider test handshake and rejects unsupp
   assert.equal(accepted.status, 200);
   assert.deepEqual(await accepted.json(), { ok: true, received: true, event: 'test' });
   for (const method of ['GET','PUT']) {
-    const request = new Request('https://biner.my.id/api/dipay/callback', {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ event: 'test' })
-    });
+    const init = { method, headers: { 'Content-Type': 'application/json' } };
+    if (method !== 'GET' && method !== 'HEAD') init.body = JSON.stringify({ event: 'test' });
+    const request = new Request('https://biner.my.id/api/dipay/callback', init);
     const response = await BinerWorker.fetch(request, guardedEnv, {});
     assert.equal(response.status, 405, 'Dipay callback accepts POST only: ' + method);
     assert.equal((await response.json()).error.code, 'METHOD_NOT_ALLOWED');
