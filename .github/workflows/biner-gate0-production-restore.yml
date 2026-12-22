@@ -24,7 +24,7 @@ concurrency:
 jobs:
   restore-and-acceptance:
     name: Restore production snapshot into isolated local D1
-    if: github.event_name != 'pull_request' || github.head_ref == 'audit/restore-trigger-run331'
+    if: github.event_name != 'pull_request' || github.head_ref == 'audit/restore-trigger-run331' || github.head_ref == 'qa/gate0-v11-contract-clean-20261222-run8'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
