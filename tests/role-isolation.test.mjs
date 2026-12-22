@@ -18,7 +18,8 @@ const env = {
           values: [],
           bind(...values) { this.values = values; return this; },
           first: async function () {
-            if (this.values[0] === ownerTokenHash) return ({
+            const expectedRole = this.values[2];
+            if (this.values[0] === ownerTokenHash && expectedRole === 'owner') return ({
               id: 'qa-owner',
               email: 'owner@biner.test',
               phone: null,
@@ -27,7 +28,7 @@ const env = {
               status: 'ACTIVE',
               session_auth_epoch: 0
             });
-            if (this.values[0] === adminTokenHash) return ({
+            if (this.values[0] === adminTokenHash && expectedRole === 'admin') return ({
               id: 'qa-admin',
               email: 'admin@biner.test',
               phone: null,
@@ -67,8 +68,8 @@ test('role-specific API routes reject User, Admin and Owner cookies from other p
       env,
       {}
     );
-    const ownerPortalDenied = item.role === 'Owner' && item.path.startsWith('/api/admin/');
-    const expectedStatus = ownerPortalDenied ? 403 : 401;
+    const ownerKoinOperationDenied = item.path === '/api/admin/koin/overview' && item.cookie.startsWith('biner_owner_session=');
+    const expectedStatus = ownerKoinOperationDenied ? 403 : 401;
     assert.equal(response.status, expectedStatus, item.role + ' cookie must not authenticate ' + item.path);
     const body = await response.json();
     assert.equal(body.ok, false);
@@ -82,7 +83,7 @@ test('role-specific API routes reject direct access without any session cookie',
   }
 });
 
-test('Owner session copied into the Admin cookie namespace cannot access non-Koin Admin APIs', async () => {
+test('Owner token copied into the Admin cookie namespace remains unauthenticated on non-Koin Admin APIs', async () => {
   for (const path of ['/api/admin/users', '/api/admin/audit']) {
     const response = await app.fetch(
       new Request('https://biner.web.id' + path, {
@@ -92,13 +93,13 @@ test('Owner session copied into the Admin cookie namespace cannot access non-Koi
       env,
       {}
     );
-    assert.equal(response.status, 403, 'Owner token copied into Admin cookie must not access ' + path);
+    assert.equal(response.status, 401, 'Owner token in the Admin cookie namespace must remain unauthenticated on ' + path);
     const body = await response.json();
     assert.equal(body.ok, false);
   }
 });
 
-test('Admin session copied into the Owner cookie namespace cannot access Owner APIs', async () => {
+test('Admin token copied into the Owner cookie namespace remains unauthenticated on Owner APIs', async () => {
   for (const path of ['/api/owner/system', '/api/owner/admins']) {
     const response = await app.fetch(
       new Request('https://biner.web.id' + path, {
@@ -108,7 +109,7 @@ test('Admin session copied into the Owner cookie namespace cannot access Owner A
       env,
       {}
     );
-    assert.equal(response.status, 403, 'Admin token copied into Owner cookie must not access ' + path);
+    assert.equal(response.status, 401, 'Admin token in the Owner cookie namespace must remain unauthenticated on ' + path);
     const body = await response.json();
     assert.equal(body.ok, false);
   }
