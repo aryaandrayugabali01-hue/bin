@@ -43,13 +43,14 @@ test('Round stake bounds remain 100–50,000 Koin and accept UP/DOWN aliases', (
   assert.match(stakeLimitsMigration, /NEW[.]stake_cents > 5000000/);
 });
 
-test('New rounds accept only the final twelve Market Master v3.0 symbols', () => {
-  const expected = ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'];
+test('New rounds accept only four approved Market Reference symbols; legacy symbols remain read-only', () => {
+  const expected = ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'];
+  assert.deepEqual(SUPPORTED_KOIN_SYMBOLS,expected);
   for (const symbol of expected) {
     assert.equal(validateRoundInput({symbol,direction:'UP',stake:'100',duration:15}).symbol,symbol);
     assert.ok(marketMasterSymbolsMigration.includes("'"+symbol+"'"),'migration must allow '+symbol);
   }
-  for (const historical of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD','XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc']) {
+  for (const historical of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD','XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc']) {
     assert.throws(() => validateRoundInput({symbol:historical,direction:'UP',stake:'100',duration:15}), error => error.code === 'INVALID_SYMBOL');
   }
   assert.match(canonicalSymbolsMigration,/INSERT INTO koin_rounds_replacement/);
