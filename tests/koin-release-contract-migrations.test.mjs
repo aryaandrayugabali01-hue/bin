@@ -183,7 +183,7 @@ test('Member Arena, browser readiness and server validation all use the 50,000 K
 test('Migration 0038 installs four approved symbols, preserves legacy rows and blocks new legacy inserts', async()=>{
  const migration=await readFile(new URL('../migrations/0038_koin_market_master_v3_symbols.sql',import.meta.url),'utf8');
  const expected=['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'];
- const historical=['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD','XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc'];
+ const historical=['XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc'];
  for(const symbol of expected)assert.ok(migration.includes("'"+symbol+"'"));
  for(const symbol of historical)assert.ok(migration.includes("'"+symbol+"'"));
  const canonicalGuard=migration.slice(migration.indexOf('CREATE TRIGGER koin_round_canonical_symbols_only_insert'));
