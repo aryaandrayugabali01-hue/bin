@@ -75,7 +75,13 @@ test('Member Home computes daily figures from rounds settled within the WIB cale
   assert.match(sandbox.html, /Menang Hari Ini<\/small><b>1/);
   assert.match(sandbox.html, /Kalah Hari Ini<\/small><b>1/);
   assert.match(sandbox.html, /Selesai Hari Ini: 2 · Winrate hari ini: 50,00%/);
-  assert.doesNotMatch(sandbox.html, /before-midnight|after-today|technical/);
+  const todayStart = sandbox.html.indexOf('<section class="biner-home-card biner-home-today">');
+  const todayEnd = sandbox.html.indexOf('</section>', todayStart);
+  assert.ok(todayStart >= 0 && todayEnd > todayStart, 'daily metrics section must exist');
+  const todaySection = sandbox.html.slice(todayStart, todayEnd);
+  assert.doesNotMatch(todaySection, /before-midnight|after-today|technical/);
+  assert.match(sandbox.html, /before-midnight/, 'historical completed rounds may remain in Ronde Terakhir');
+  assert.doesNotMatch(sandbox.html, /after-today|technical/);
   assert.match(sandbox.html, /today-win/);
   assert.match(sandbox.html, /today-loss/);
 });
