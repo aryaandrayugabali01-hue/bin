@@ -422,32 +422,35 @@ test('Member notification polling refreshes the Koin inbox renderer and never us
 });
 
 
-test('Member Arena disclosure states that Market Reference is visual only and never determines outcomes',()=>{
+test('Member Arena disclosure explains the final Market Master and Hybrid 2-pip gate',()=>{
  const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
  const disclosure=blockBetween(ui,'function memberKoinOutcomeDisclosure(winrate){','function memberKoinCanStart(checkDirection=true){');
  assert.match(disclosure,/SIMULASI KOIN NON-TUNAI/);
  assert.match(disclosure,/Hasil ronde mengikuti winrate simulasi yang dikonfigurasi Admin/);
  assert.match(disclosure,/Winrate efektif untuk akun ini/);
  assert.match(disclosure,/Market Reference hanya referensi visual, bukan penentu hasil/);
- assert.match(disclosure,/Hybrid 2 pip/);\n assert.match(disclosure,/perubahan mencapai 2 pip/);\n assert.match(disclosure,/NONAKTIF karena feed resolusi belum lulus QA/);
- assert.match(arena,/memberKoinOutcomeDisclosure\(winrate\)/);
+ assert.match(disclosure,/Hybrid 2 pip/);
+ assert.match(disclosure,/perubahan minimal 2 pip/);
+ assert.match(disclosure,/NONAKTIF karena feed resolusi belum lulus QA/);
+ assert.match(arena,/memberKoinOutcomeDisclosure\\(winrate\\)/);
  const help=blockBetween(ui,'function memberKoinHelpView(){','function render(){');
  assert.match(help,/Winrate PROBABILITY/);
- assert.match(help,/Hybrid 2 pip/);\n assert.match(help,/P0\\/P1 valid/);\n assert.match(help,/perubahan minimal 2 pip/);
+ assert.match(help,/Hybrid 2 pip/);
+ assert.match(help,/P0\\/P1 valid/);
+ assert.match(help,/perubahan minimal 2 pip/);
 });
 
 
-test('Round confirmation uses the exact non-cash disclosure and keeps Market Reference visual-only',()=>{
+test('Round confirmation repeats the non-cash Hybrid rule and effective Winrate source',()=>{
  const helper=blockBetween(ui,'function memberKoinOutcomeDisclosure(winrate){','function memberKoinCanStart(checkDirection=true){');
  assert.match(helper,/SIMULASI KOIN NON-TUNAI/);
- assert.match(helper,/Hasil ronde mengikuti winrate simulasi yang dikonfigurasi Admin/);
  assert.match(helper,/Winrate efektif untuk akun ini/);
- assert.match(helper,/Market Reference hanya referensi visual, bukan penentu hasil/);
- assert.match(helper,/Hybrid 2 pip/);\n assert.match(helper,/feed resolusi server P0\\/P1 valid dan source stabil/);\n assert.match(helper,/perubahan di bawah 2 pip/);
+ assert.match(helper,/Hybrid 2 pip/);
+ assert.match(helper,/feed resolusi server P0\\/P1 valid dan source stabil/);
+ assert.match(helper,/perubahan di bawah 2 pip/);
  const confirm=blockBetween(ui,'function memberKoinConfirmHtml(direction){','function memberKoinOutcomeModalHtml(outcome,result){');
- assert.match(confirm,/memberKoinOutcomeDisclosure\(policyText\)/);
+ assert.match(confirm,/memberKoinRoundConfirmationDisclosure\\(policyText\\)/);
 });
-
 
 test('Member Stats uses WIB midnight for Hari Ini and rolling 7/30-day windows',()=>{
  const stats=blockBetween(ui,'function memberKoinStatsView(){','function memberKoinBagView(){');
