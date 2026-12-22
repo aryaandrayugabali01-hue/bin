@@ -420,7 +420,7 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     const adminAActorPredicateCount = adminASessionSnapshot ? queryRows(workspace,persistDir,
       'SELECT COUNT(*) AS count FROM users actor WHERE actor.id=' + sqlLiteral(adminAId) + " AND actor.role='admin' AND actor.status='ACTIVE' AND actor.auth_epoch=" + Number(adminASessionSnapshot.auth_epoch)
     )[0]?.count : 0;
-    const provisionDiagnostic = worker.logs().split('BINER_ADMIN_PROVISION_DIAGNOSTIC').slice(-1)[1]?.split('\\n').slice(0,12).join('\\n') || 'not emitted by local Worker';
+    const provisionDiagnostic = worker.logs().split('BINER_ADMIN_PROVISION_DIAGNOSTIC').slice(-1)[1]?.split('\n').slice(0,12).join('\n') || 'not emitted by local Worker';
     assert.equal(provisionA.status, 201, JSON.stringify({body:provisionABody,adminASessionSnapshot,adminAActorPredicateCount,provisionDiagnostic}));
     const provisionB = await api(base, '/api/admin/koin/accounts/'+memberB+'/provision', {
       ...adminBAuth,method:'POST',body:{amountKoin:'100.00',reason:'Cross Admin attempt'},
