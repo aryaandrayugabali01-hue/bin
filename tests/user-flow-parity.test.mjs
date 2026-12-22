@@ -45,7 +45,7 @@ test('Member refresh uses only authenticated notifications and session state',()
  assert.match(refresh,/state\.wallet=\[\]/);
  assert.match(refresh,/state\.transactions=\[\]/);
 });
-test('Dipay, money movement and MOU routes are rejected by the central retirement guard',()=>{
+test('Dipay Top Up callback is dispatched before the guard while legacy money movement and MOU remain retired',()=>{
  const start=worker.indexOf('const LEGACY_DISABLED_API_ROUTES');
  const end=worker.indexOf('async function routeApi',start);
  const guard=worker.slice(start,end);
@@ -57,8 +57,9 @@ test('Dipay, money movement and MOU routes are rejected by the central retiremen
   "path.startsWith('/api/public/mous/')"
  ])assert.ok(guard.includes(marker),'retirement guard missing '+marker);
  assert.match(worker,/if \(isLegacyFinancialApiRoute\(path, method, url\)\)\s*\{\s*return fail\([^;]+410, 'LEGACY_FEATURE_DISABLED'\)/);
-  assert.match(worker,/handleDipayTopupCallback/);
-  assert.doesNotMatch(guard,/api\\/dipay\\/callback/);
+  const callbackHandler=worker.indexOf("if (path === '/api/dipay/callback') return await handleDipayTopupCallback(request, env);");
+  const retirementGuard=worker.indexOf('if (isLegacyFinancialApiRoute(path, method, url))',callbackHandler);
+  assert.ok(callbackHandler>=0&&retirementGuard>callbackHandler,'verified Top Up callback must be handled before the legacy-route guard');
 });
 test('User profile follows ShariaEarn account identity, linked bank and menu structure', () => {
   const profileStart=ui.indexOf('function profileView(){');
