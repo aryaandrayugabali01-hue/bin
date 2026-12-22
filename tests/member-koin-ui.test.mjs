@@ -393,6 +393,14 @@ test('Member initial balance is shown as 0.00 only after backend account data lo
  assert.match(bag,/accountLoaded\?memberKoinFormat\(account\.available\?\?0\):'—'/);
 });
 
+test('Tas Koin labels verified QRIS Top Up entries in the ledger list and detail',()=>{
+ const bag=blockBetween(ui,'function memberKoinBagView(){','function memberKoinLedgerDetailView(){');
+ const detail=blockBetween(ui,'function memberKoinLedgerDetailView(){','function memberKoinNotificationDetailView(){');
+ assert.ok(bag.includes("TOPUP_CREDIT:'Top Up QRIS Dipay'"));
+ assert.ok(detail.includes("TOPUP_CREDIT:'Top Up QRIS Dipay'"));
+ assert.ok(bag.includes('Top Up QRIS terverifikasi'));
+});
+
 test('Member market filters are reapplied after route renders so category and search state stay in sync',()=>{
  assert.ok(ui.includes("app.innerHTML=(views[state.page]||views.home)();if(userArea&&(state.page==='arena'||state.page==='all-symbols'))memberKoinApplyMarketFilters(app)"));
  assert.ok(ui.includes('row.hidden=!(categoryMatch&&searchMatch)'));
