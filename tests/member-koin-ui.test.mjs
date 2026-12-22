@@ -44,7 +44,8 @@ test('Koin Member screens do not render legacy IDR, trading or sample-balance co
   }
   const screens=blockBetween(ui,'function memberKoinHeader(','function render(){');
   assert.match(screens,/KOIN INTERNAL · TOP UP QRIS DIPAY/);
-  assert.match(screens,/Top Up Koin dibayar melalui QRIS Dipay/);\n  assert.match(screens,/Koin tetap poin internal dan tidak dapat dijual, ditarik, ditransfer/);
+  assert.match(screens,/Top Up Koin dibayar melalui QRIS Dipay/);
+  assert.match(screens,/Koin tetap poin internal dan tidak dapat dijual, ditarik, ditransfer/);
   assert.match(screens,/Akun Koin belum menerima alokasi Admin/);
 });
 
@@ -223,7 +224,7 @@ test('Member notifications reuse the authenticated inbox and Help explains the n
   assert.match(help,/data-koin-help-search/);
 });
 
-test('Member round flow is server-backed while preview and Top Up remain non-mutating', () => {
+test('Member rounds remain server-backed and Top Up uses a separate authenticated payment route', () => {
   assert.match(ui,/state\.koinSelectedAsset=b\.dataset\.koinAssetSelect/);
   assert.match(ui,/state\.koinSelectedAmount=b\.dataset\.koinAmount/);
   assert.match(ui,/state\.koinPreviewDirection=b\.dataset\.koinDirection/);
