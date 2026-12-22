@@ -530,3 +530,14 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 **Next exact action:** finish PR #102 exact-head tests and independent security review; then run the manual snapshot workflow against the current production snapshot into local D1, and gather the remaining production/browser/recovery evidence before any controlled release.
 
 - Candidate revision after amendment and migration-column correction: commit `7edb2c37c620c99b4835a8475ef5e698f2030ed3`; exact-head validation is re-triggered after this checkpoint update. No production changes made.
+
+
+## Member post-login cleanup candidate — 2026-12-22
+
+**Working candidate:** PR #153, branch `fix/member-post-login-final-20261222`. The Member UI and regression tests are being consolidated on this existing candidate rather than creating another overlapping release path.
+
+- Member route validation and page rendering now share one immutable `MEMBER_PAGE_VIEWS` map. The duplicate two-stage map override and redundant `trade` → `arena` navigation mapping have been removed.
+- Home and statistics use Asia/Jakarta calendar boundaries. Daily metrics are based on settlement time; only terminal `MENANG` and `KALAH` outcomes contribute to net results and win-rate counts. Non-terminal/unknown technical records remain visible in the recovery screen and do not become losses.
+- The canonical 12-symbol Market Watch remains in place, with unavailable quotes until feed runtime QA.
+- Member QRIS Top Up follows the later BOS decision recorded in `docs/KOIN_TOPUP_AMENDMENT_2026-12-22.md`; this supersedes the older Top Up disabled placeholder only for Top Up. Production credit still requires the mode-specific Dipay credential, migration/release safeguards and live acceptance.
+- Exact-head validation is pending after the cleanup commits. No production D1 migration, Koin provisioning, QRIS charge, Worker deployment or production traffic change is part of this candidate update. Gate 0 remains **NO-GO** until the documented backup/restore, Worker rollback and remaining release evidence pass.
