@@ -394,16 +394,17 @@ test('Member initial balance is shown as 0.00 only after backend account data lo
 });
 
 test('Member market filters are reapplied after route renders so category and search state stay in sync',()=>{
- assert.ok(ui.includes("app.innerHTML=(views[state.page]||homeView)();if(userArea&&(state.page==='arena'||state.page==='all-symbols'))memberKoinApplyMarketFilters(app)"));
+ assert.ok(ui.includes("app.innerHTML=(views[state.page]||views.home)();if(userArea&&(state.page==='arena'||state.page==='all-symbols'))memberKoinApplyMarketFilters(app)"));
  assert.ok(ui.includes('row.hidden=!(categoryMatch&&searchMatch)'));
  assert.match(ui,/data-market-symbol-row/);
 });
 
-test('Member Home calculates daily P/L using the Asia/Jakarta date, not the UTC date prefix',()=>{
+test('Member Home calculates daily P/L using the Asia/Jakarta calendar date',()=>{
  const home=blockBetween(ui,'function memberKoinHomeView(){','function memberKoinArenaView(){');
- assert.match(home,/const jakartaDate=value=>/);
- assert.ok(home.includes('jakartaDate(round.settledAt)===today'));
- assert.doesNotMatch(home,/String(round.createdAt||'').slice(0,10)/);
+ const wib=blockBetween(ui,'function memberKoinWibDate(value){','function memberKoinNumber(value){');
+ assert.match(wib,/timeZone:'Asia\\/Jakarta'/);
+ assert.ok(home.includes('memberKoinWibDate(round.settledAt||round.createdAt)===today'));
+ assert.doesNotMatch(home,/String\\(round.createdAt\\|\\|''\\)\\.slice\\(0,10\\)/);
 });
 
 
@@ -472,13 +473,13 @@ test('Round confirmation explains PROBABILITY for short durations and Hybrid 2-p
 });
 
 
-test('Member Stats Hari Ini uses the Asia/Jakarta calendar day, while 7/30 days remain rolling windows',()=>{
+test('Member Stats uses Asia/Jakarta calendar boundaries for the selected period',()=>{
  const stats=blockBetween(ui,'function memberKoinStatsView(){','function memberKoinBagView(){');
- assert.ok(stats.includes("timeZone:'Asia/Jakarta'"));
- assert.ok(stats.includes("const todayStart=new Date(jakartaToday+'T00:00:00+07:00').getTime()"));
- assert.ok(stats.includes("active==='today'?settledAt>=todayStart&&settledAt<todayEnd"));
- assert.match(stats,/settledAt>=now-windowMs/);
- assert.ok(!stats.includes("active==='today'?86400000"));
+ const wib=blockBetween(ui,'function memberKoinWibDate(value){','function memberKoinNumber(value){');
+ assert.match(wib,/timeZone:'Asia\\/Jakarta'/);
+ assert.match(stats,/const days=active==='today'\\?1:active==='7d'\\?7:30,since=memberKoinWibDayStart\\(new Date\\(\\),days-1\\)/);
+ assert.match(stats,/memberKoinIsSettledOutcome\\(round\\)/);
+ assert.doesNotMatch(stats,/windowMs|now-windowMs/);
 });
 
 
