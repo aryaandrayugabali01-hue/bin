@@ -44,6 +44,8 @@ test('restored snapshot verifier requires the complete current migration chain, 
   assert.match(verifier, /0035_auth_session_generation\.sql/);
   assert.match(verifier, /effective_at<=/);
   assert.match(verifier, /global-winrate-default-50-20261218/);
+  assert.match(verifier, /role='admin' AND status='ACTIVE'/);
+  assert.doesNotMatch(verifier, /role IN \('admin','owner'\)/);
   assert.match(verifier, /POLICY_ENABLED/);
   assert.match(verifier, /NEW\[\.\]stake_cents > 5000000/);
   assert.match(verifier, /BTC\/USDT/);
@@ -161,18 +163,18 @@ test('restore verifier preserves an explicitly configured Global policy at a non
   assert.match(result.stdout, /GLOBAL_WINRATE_SEED_50: EXISTING_POLICY_PRESERVED/);
 });
 
-test('restore verifier seeds and accepts the audited Global policy when only an active Owner exists', () => {
-  const result = runRestoreVerifier('seed','owner');
+test('restore verifier does not require a Global seed when only an active Owner exists', () => {
+  const result = runRestoreVerifier('','owner');
   assert.equal(result.status, 0, result.stderr || result.stdout);
-  assert.match(result.stdout, /GLOBAL_POLICY_STATE: CONFIGURED/);
-  assert.match(result.stdout, /GLOBAL_WINRATE_SEED_50: PASS/);
-  assert.match(result.stdout, /ACTIVE_PRIVILEGED_ACTOR_COUNT: 1/);
+  assert.match(result.stdout, /GLOBAL_POLICY_STATE: NOT_CONFIGURED/);
+  assert.match(result.stdout, /GLOBAL_WINRATE_SEED_50: NO_ACTIVE_ADMIN_ACTOR/);
+  assert.match(result.stdout, /ACTIVE_ADMIN_ACTOR_COUNT: 0/);
 });
 
-test('restore verifier rejects a missing Global policy when an active privileged actor exists', () => {
-  const result = runRestoreVerifier('');
+test('restore verifier rejects a missing Global policy when an active Admin exists', () => {
+  const result = runRestoreVerifier('','admin');
   assert.notEqual(result.status, 0);
-  assert.ok(result.stderr.includes('active Admin/Owner with no prior Global policy must receive the approved 50% seed'));
+  assert.ok(result.stderr.includes('an active Admin with no prior Global policy must receive the approved 50% seed'));
 });
 
 test('restore verifier rejects the 50 percent seed without its immutable audit event', () => {
