@@ -221,3 +221,13 @@ BEGIN
     NEW.settled_at
   FROM koin_accounts a WHERE a.user_id=NEW.user_id;
 END;
+
+CREATE TRIGGER koin_round_canonical_symbols_only_insert
+BEFORE INSERT ON koin_rounds
+WHEN NEW.symbol NOT IN (
+  'XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD',
+  'BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'
+)
+BEGIN
+  SELECT RAISE(ABORT, 'KOIN_ROUND_SYMBOL_NOT_ALLOWED');
+END;
