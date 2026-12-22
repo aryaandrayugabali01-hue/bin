@@ -12,7 +12,7 @@ const verifier = await readFile(new URL('../scripts/verify-restored-production-d
 
 const globalPolicyMigration = await readFile(new URL('../migrations/0029_global_winrate_requires_explicit_admin_configuration.sql', import.meta.url), 'utf8');
 const migrationNames = readdirSync(new URL('../migrations/', import.meta.url))
-  .filter(name => /^\\d{4}_.+\\.sql$/.test(name))
+  .filter(name => /^\d{4}_.+\.sql$/.test(name))
   .sort();
 
 test('migration 0029 does not invent an initial numeric Global Winrate', () => {
