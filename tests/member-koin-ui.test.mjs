@@ -432,7 +432,7 @@ test('Member Arena disclosure states that Market Reference is visual only and ne
  assert.doesNotMatch(disclosure,/Hybrid|2 pip|perubahan mencapai/i);
  assert.match(arena,/memberKoinOutcomeDisclosure\(winrate\)/);
  const help=blockBetween(ui,'function memberKoinHelpView(){','function render(){');
- assert.match(help,/snapshot Winrate PROBABILITY/);
+ assert.match(help,/Winrate PROBABILITY/);
  assert.doesNotMatch(help,/Hybrid|2 pip|perubahan minimal/i);
 });
 

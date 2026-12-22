@@ -138,7 +138,7 @@ test('Member confirmation contains the exact non-cash Winrate disclosure and eff
     this.html = memberKoinConfirmHtml('up');
   `, sandbox);
   assert.ok(sandbox.html.includes('SIMULASI KOIN NON-TUNAI.'));
-  assert.ok(sandbox.html.includes('Winrate efektif akun ini: 62,50% (PER USER).'));
+  assert.ok(sandbox.html.includes('Winrate efektif untuk akun ini: 62,50% (PER USER).'));
   assert.ok(sandbox.html.includes('Market Reference hanya referensi visual, bukan penentu hasil.'));
   assert.ok(sandbox.html.includes('Konfirmasi &amp; Mulai Ronde'));
   assert.ok(sandbox.html.includes('Batal'));
