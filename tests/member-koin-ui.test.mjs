@@ -420,13 +420,14 @@ test('Round confirmation shows effective Winrate scope and keeps the five-minute
   assert.match(helper,/hasil mengikuti Winrate simulasi PROBABILITY/);
   assert.match(helper,/feed resolusi server yang valid menentukan arah hasil jika mencapai ambang 2 pip/);
   assert.match(helper,/NONAKTIF sampai feed Hybrid 2 pip lulus QA runtime/);
+  assert.match(helper,/Market Reference pada grafik hanya informasi referensi/);
   assert.match(helper,/Winrate efektif untuk akun ini: '\+winrate\+' \('\+scope\+'\)\./);
   const confirm=blockBetween(ui,'function memberKoinConfirmHtml(direction){','function memberKoinOutcomeModalHtml(outcome,result){');
   assert.match(confirm,/const policyScope=policy&&policy.source==='PER_USER'\?'PER USER':'GLOBAL';/);
   assert.match(confirm,/const effectiveWinrate=policy\?memberKoinFormat\(policy.effectiveWinrate\)\+'%'\:'belum tersedia';/);
   assert.match(confirm,/belum tersedia \(GLOBAL\)/);
   assert.match(confirm,/memberKoinRoundConfirmationDisclosure\(effectiveWinrate,policyScope\)/);
-  assert.match(confirm,/Market Reference pada grafik hanya informasi referensi/);
+
 });
 
 test('Member Arena discloses the exact Hybrid five-minute exception and current blocked state',()=>{
