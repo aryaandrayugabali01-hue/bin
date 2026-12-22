@@ -5074,8 +5074,8 @@ function updateMemberKoinPolling(userArea){
  },interval);
 }
 function memberKoinRoundCard(round){
- const active=round.status==='RUNNING',outcome=String(round.outcome||'').toUpperCase();
- const result=active?'BERJALAN':outcome==='MENANG'?'MENANG':outcome==='KALAH'?'KALAH':'SELESAI';
+ const active=round.status==='RUNNING',outcome=String(round.outcome||'').toUpperCase(),terminal=memberKoinIsSettledOutcome(round);
+ const result=active?'BERJALAN':terminal?outcome:'STATUS TEKNIS';
  const date=round.settledAt||round.endsAt||round.createdAt;
  const time=date?new Date(date).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'medium',timeStyle:'short'}):'—';
  const policy=round.policy||{};
