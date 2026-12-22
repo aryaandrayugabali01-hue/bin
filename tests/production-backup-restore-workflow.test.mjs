@@ -35,10 +35,11 @@ test('snapshot restore and current migration history run local-only after produc
   assert.match(workflow, /Remove production snapshot files from ephemeral runner/);
 });
 
-test('restored snapshot verifier requires auth epoch 0035, assignment 0039, batch retirement 0040, canonical symbols and stake cap', () => {
+test('restored snapshot verifier requires auth epoch 0035, Market Master 0038, assignment 0039 and batch retirement 0040', () => {
   assert.match(verifier, /PRAGMA integrity_check/);
   assert.match(verifier, /PRAGMA foreign_key_check/);
   assert.match(verifier, /0035_auth_session_generation\.sql/);
+  assert.match(verifier, /0038_koin_market_master_v3_symbols\.sql/);
   assert.match(verifier, /effective_at<=/);
   assert.match(verifier, /global-winrate-default-50-20261218/);
   assert.match(verifier, /POLICY_ENABLED/);
@@ -53,7 +54,7 @@ test('restored snapshot verifier requires auth epoch 0035, assignment 0039, batc
 const verifierPath = fileURLToPath(new URL('../scripts/verify-restored-production-d1.mjs', import.meta.url));
 
 function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
-  const migrationIds = [...Array.from({ length: 33 }, (_, index) => index + 1), 35, 39, 40];
+  const migrationIds = [...Array.from({ length: 33 }, (_, index) => index + 1), 35, 38, 39, 40];
   const migrations = migrationIds.map(id => {
     const names = {
       30:'0030_koin_canonical_market_reference_symbols.sql',
@@ -61,6 +62,7 @@ function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
       32:'0032_koin_max_stake_50000.sql',
       33:'0033_retire_batch_policy_writes.sql',
       35:'0035_auth_session_generation.sql',
+      38:'0038_koin_market_master_v3_symbols.sql',
       39:'0039_admin_user_assignments.sql',
       40:'0040_retire_batch_quota_write_paths.sql'
     };
@@ -123,7 +125,7 @@ function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
       WHEN (NEW.scope='GLOBAL' AND (COALESCE(NEW.distribution_mode,'')<>'PROBABILITY' OR NEW.batch_size IS NOT NULL))
         OR (NEW.scope='PER_USER' AND (NEW.distribution_mode IS NOT NULL OR NEW.batch_size IS NOT NULL))
       BEGIN SELECT RAISE(ABORT,'BATCH_QUOTA_RETIRED'); END;`,
-    "CREATE TABLE koin_rounds(id TEXT PRIMARY KEY, stake_cents INTEGER, symbol TEXT CHECK(symbol IN ('BTC/USDT','ETH/USDT','XAU/USD','EUR/USD')),distribution_mode TEXT,batch_id TEXT,batch_position INTEGER);",
+    "CREATE TABLE koin_rounds(id TEXT PRIMARY KEY, stake_cents INTEGER, symbol TEXT CHECK(symbol IN ('XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD','BTC/USDT','ETH/USDT','XAU/USD','EUR/USD','XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc')),distribution_mode TEXT,batch_id TEXT,batch_position INTEGER);",
     `CREATE TRIGGER koin_rounds_probability_only_insert BEFORE INSERT ON koin_rounds
       WHEN NEW.distribution_mode<>'PROBABILITY' OR NEW.batch_id IS NOT NULL OR NEW.batch_position IS NOT NULL
       BEGIN SELECT RAISE(ABORT,'BATCH_QUOTA_RETIRED'); END;`,
