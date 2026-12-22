@@ -75,7 +75,7 @@ CREATE TABLE koin_topup_orders (
   idempotency_key TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   UNIQUE(user_id,idempotency_key),
-  CHECK((provider_status='creating' AND provider_invoice_id IS NULL) OR (provider_status<>'creating' AND provider_invoice_id IS NOT NULL))
+  CHECK(provider_invoice_id IS NOT NULL OR provider_status IN ('creating','failed'))
 );
 
 CREATE UNIQUE INDEX idx_koin_topups_provider_invoice
