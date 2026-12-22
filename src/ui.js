@@ -4881,7 +4881,6 @@ function memberNavTarget(page){
  if(route==='koin-notification-detail')return 'messages';
  if(route==='koin-ledger-detail')return 'sim-wallet';
  if(['koin-password','koin-verification','koin-settings'].includes(route))return 'profile';
- if(route==='all-symbols')return 'arena';
  return '';
 }
 function memberKoinHeader(eyebrow,title,description){
@@ -5224,11 +5223,14 @@ function memberKoinModalHtml(kind){
  const content='<label class="biner-koin-asset-search">Cari simbol<input type="search" data-koin-asset-search placeholder="Cari 12 simbol..." autocomplete="off"></label><p class="biner-koin-asset-empty" data-koin-asset-empty hidden>Simbol tidak ditemukan.</p><div class="biner-koin-asset-list">'+MEMBER_MARKET_SYMBOLS.map(item=>'<button type="button" class="biner-koin-asset-option'+(String(state.koinSelectedAsset||'')===item.symbol?' is-selected':'')+'" data-koin-asset-select="'+item.symbol+'"><span><b>'+item.symbol+'</b><small>'+item.name+' · '+item.category+'</small></span><em>UNAVAILABLE</em></button>').join('')+'</div><p>Feed untuk seluruh instrumen masih menunggu QA runtime. Pemilihan simbol tidak membuat ronde.</p>';
  return '<div class="biner-koin-modal-backdrop"><section class="biner-koin-modal" role="dialog" aria-modal="true" aria-labelledby="biner-koin-modal-title"><div class="biner-koin-modal-head"><small>BINER · PILIH GRAFIK</small><button type="button" class="biner-koin-modal-close" data-koin-modal-close aria-label="Tutup dialog">×</button></div><h2 id="biner-koin-modal-title">Pilih Simbol</h2>'+content+'<div class="biner-koin-modal-footer"><button type="button" data-koin-modal-close>Tutup</button></div></section></div>';
 }
-function memberKoinRoundConfirmationDisclosure(){
+function memberKoinRoundConfirmationDisclosure(effectiveWinrate,policyScope){
+ const winrate=String(effectiveWinrate||'belum tersedia');
+ const scope=policyScope==='PER USER'?'PER USER':'GLOBAL';
+ const accountDisclosure='Winrate efektif untuk akun ini: '+winrate+' ('+scope+').';
  if(String(state.koinSelectedDuration||'')==='5m'){
-  return 'SIMULASI KOIN NON-TUNAI. Ronde 5 menit hanya menggunakan Hybrid 2 pip jika feed resolusi server P0/P1 valid dan source stabil. Jika perubahan kurang dari 2 pip, Winrate PROBABILITY digunakan. Saat ini durasi 5 menit NONAKTIF sampai feed resolusi lulus QA.';
+  return 'SIMULASI KOIN NON-TUNAI. Untuk ronde 5 menit, perubahan harga dari feed resolusi server yang valid menentukan arah hasil jika mencapai ambang 2 pip; jika kurang dari 2 pip, hasil mengikuti Winrate simulasi PROBABILITY. Market Reference pada grafik hanya informasi referensi. Ronde 5 menit saat ini NONAKTIF sampai feed Hybrid 2 pip lulus QA runtime. '+accountDisclosure;
  }
- return 'SIMULASI KOIN NON-TUNAI. Ronde 15s, 30s, 45s, dan 60s menggunakan snapshot Winrate PROBABILITY. Market Reference hanya visual dan tidak menentukan outcome pada durasi ini.';
+ return 'SIMULASI KOIN NON-TUNAI. Untuk ronde 15s, 30s, 45s, dan 60s, hasil ditentukan oleh Winrate simulasi yang dikonfigurasi Admin melalui snapshot PROBABILITY. Market Reference pada grafik hanya informasi referensi dan bukan penentu hasil. '+accountDisclosure;
 }
 
 function memberKoinConfirmHtml(direction){
@@ -5236,11 +5238,13 @@ function memberKoinConfirmHtml(direction){
  const readiness=memberKoinCanStart(true),account=state.koinAccount||{};
  const policy=state.koinPolicy&&state.koinPolicy.policy?state.koinPolicy.policy:null;
  const choices='<div class="biner-koin-modal-grid"><button type="button" data-koin-modal-direction="up" class="'+(selected==='up'?'is-selected':'')+'">NAIK ↑</button><button type="button" data-koin-modal-direction="down" class="'+(selected==='down'?'is-selected':'')+'">TURUN ↓</button></div>';
- const policyText=policy?memberKoinFormat(policy.effectiveWinrate)+'% · '+(policy.source==='PER_USER'?'PER USER':'GLOBAL'):'WINRATE GLOBAL BELUM AKTIF';
+ const policyScope=policy&&policy.source==='PER_USER'?'PER USER':'GLOBAL';
+ const effectiveWinrate=policy?memberKoinFormat(policy.effectiveWinrate)+'%':'belum tersedia';
+ const policyText=policy?effectiveWinrate+' · '+policyScope:'belum tersedia (GLOBAL)';
  const message=selected?(readiness.ok?'Konfirmasi akan mencadangkan Koin dan mengunci snapshot policy server.':readiness.reason):'Pilih NAIK atau TURUN.';
  const amount=state.koinSelectedAmount?memberKoinFormat(state.koinSelectedAmount)+' Koin':'Belum diisi';
  const disabled=selected&&readiness.ok&&!state.koinBusy?'':' disabled';
- return '<div class="biner-koin-modal-backdrop"><section class="biner-koin-modal biner-arena-v11-confirm" role="dialog" aria-modal="true" aria-labelledby="biner-arena-confirm-title"><div class="biner-koin-modal-head"><small>BINER · PRATINJAU / KONFIRMASI RONDE</small><button type="button" class="biner-koin-modal-close" data-koin-modal-close aria-label="Tutup dialog">×</button></div><h2 id="biner-arena-confirm-title">Periksa Ronde</h2>'+choices+'<div class="biner-koin-modal-grid"><div><small>Grafik Referensi</small><strong>'+esc(state.koinSelectedAsset||'—')+'</strong></div><div><small>Arah</small><strong>'+(selected==='up'?'NAIK':selected==='down'?'TURUN':'Belum dipilih')+'</strong></div><div><small>Koin Ronde</small><strong>'+esc(amount)+'</strong></div><div><small>Durasi</small><strong>'+String(memberKoinDurationSeconds(state.koinSelectedDuration))+' detik</strong></div><div><small>Winrate efektif</small><strong>'+esc(policyText)+'</strong></div><div><small>Saldo tersedia</small><strong>'+(account.provisioned?memberKoinFormat(account.available)+' Koin':'Belum diprovisioning')+'</strong></div><div><small>Pengali total saat MENANG</small><strong>1,85x–1,95x termasuk modal</strong></div></div>'+memberKoinRoundConfirmationDisclosure()+'<p class="biner-koin-modal-status" role="status">'+esc(message)+'</p><div class="biner-koin-modal-footer"><button type="button" data-koin-round-confirm'+disabled+'>Konfirmasi &amp; Mulai Ronde</button><button type="button" data-koin-modal-close>Batal</button></div></section></div>';
+ return '<div class="biner-koin-modal-backdrop"><section class="biner-koin-modal biner-arena-v11-confirm" role="dialog" aria-modal="true" aria-labelledby="biner-arena-confirm-title"><div class="biner-koin-modal-head"><small>BINER · PRATINJAU / KONFIRMASI RONDE</small><button type="button" class="biner-koin-modal-close" data-koin-modal-close aria-label="Tutup dialog">×</button></div><h2 id="biner-arena-confirm-title">Periksa Ronde</h2>'+choices+'<div class="biner-koin-modal-grid"><div><small>Grafik Referensi</small><strong>'+esc(state.koinSelectedAsset||'—')+'</strong></div><div><small>Arah</small><strong>'+(selected==='up'?'NAIK':selected==='down'?'TURUN':'Belum dipilih')+'</strong></div><div><small>Koin Ronde</small><strong>'+esc(amount)+'</strong></div><div><small>Durasi</small><strong>'+String(memberKoinDurationSeconds(state.koinSelectedDuration))+' detik</strong></div><div><small>Winrate efektif</small><strong>'+esc(policyText)+'</strong></div><div><small>Saldo tersedia</small><strong>'+(account.provisioned?memberKoinFormat(account.available)+' Koin':'Belum diprovisioning')+'</strong></div><div><small>Pengali total saat MENANG</small><strong>1,85x–1,95x termasuk modal</strong></div></div>'+memberKoinRoundConfirmationDisclosure(effectiveWinrate,policyScope)+'<p class="biner-koin-modal-status" role="status">'+esc(message)+'</p><div class="biner-koin-modal-footer"><button type="button" data-koin-round-confirm'+disabled+'>Konfirmasi &amp; Mulai Ronde</button><button type="button" data-koin-modal-close>Batal</button></div></section></div>';
 }
 
 function memberKoinOutcomeModalHtml(outcome,result){
