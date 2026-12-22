@@ -605,7 +605,7 @@ async function routeApi(request, env, ctx) {
   let path = url.pathname;
   if (path === '/api/trade/open') path = '/api/trading/open';
   const method = request.method.toUpperCase();
-  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method) && path !== '/api/dipay/callback') {
     const origin = request.headers.get('Origin');
     const fetchSite = request.headers.get('Sec-Fetch-Site');
     if ((origin && origin !== url.origin) || fetchSite === 'cross-site') {
