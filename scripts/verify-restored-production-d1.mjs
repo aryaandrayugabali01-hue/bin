@@ -27,12 +27,13 @@ try {
   assert.ok(sessionColumns.has('auth_epoch'), 'restored sessions table is missing auth_epoch');
 
   const migrations = db.prepare('SELECT id,name FROM d1_migrations ORDER BY id').all();
-  assert.ok(migrations.length >= 36, 'restored local database must include auth epoch, assignment, and batch-retirement migrations');
+  assert.ok(migrations.length >= 37, 'restored local database must include auth epoch, assignment, and batch-retirement migrations');
   for (const name of [
     '0031_seed_global_winrate_50.sql',
     '0032_koin_max_stake_50000.sql',
     '0033_retire_batch_policy_writes.sql',
     '0035_auth_session_generation.sql',
+    '0038_koin_market_master_v3_symbols.sql',
     '0039_admin_user_assignments.sql',
     '0040_retire_batch_quota_write_paths.sql'
   ]) assert.ok(migrations.some(row => row.name === name), 'restored local D1 is missing required migration: ' + name);
@@ -68,7 +69,7 @@ try {
     : (globalPolicies.length > 0 ? 'NO_EFFECTIVE_POLICY' : 'NOT_CONFIGURED');
 
   const roundSchema = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='koin_rounds'").get()?.sql || '';
-  for (const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']) {
+  for (const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD']) {
     assert.ok(roundSchema.includes(symbol), 'canonical Koin symbol missing from restored schema: ' + symbol);
   }
 
