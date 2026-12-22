@@ -27,11 +27,11 @@ test('snapshot workflow uses supported Cloudflare token fallback and exports pro
   assert.doesNotMatch(workflow, /CLOUDFLARE_D1_BACKUP_TOKEN/);
 });
 
-test('snapshot restore and current migration history run local-only after production export', () => {
+test('snapshot restore and exact candidate migration history run local-only after production export', () => {
   assert.match(workflow, /wrangler d1 execute biner-db --local --file/);
   assert.match(workflow, /npm run db:local/);
   assert.match(workflow, /wrangler d1 export biner-db --local/);
-  assert.match(workflow, /ref: main/);
+  assert.match(workflow, /ref: \\$\{\{ github\\.sha \\}\}/);
   assert.match(workflow, /Remove production snapshot files from ephemeral runner/);
 });
 
