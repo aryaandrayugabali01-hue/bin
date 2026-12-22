@@ -5358,7 +5358,7 @@ function memberKoinTopupDetailView(){
  const topup=state.koinSelectedTopup;
  if(!topup)return '<div class="biner-koin-page">'+memberKoinHeader('LOG / TOP UP','Detail Top Up','Pilih invoice dari tab Top Up.')+'<section class="biner-log-v11-empty"><b>Invoice belum dipilih</b><button type="button" data-page="results">Kembali ke Log</button></section></div>';
  const status=topup.status==='paid'?(topup.sandbox?'SIMULASI DIBAYAR':'BERHASIL'):topup.status==='expired'?'KEDALUWARSA':topup.status==='failed'?'GAGAL':topup.status==='creating'?'MEMBUAT INVOICE':'MENUNGGU PEMBAYARAN';
- const livePaid=topup.status==='paid'&&!topup.sandbox&&topup.walletCredited;
+ const livePaid=topup.status==='paid'&&!topup.sandbox&&topup.koinCredited;
  const sandbox=Boolean(topup.sandbox);
  const qr=topup.qrisImage?'<div class="biner-log-v11-topup-qr"><img src="'+esc(topup.qrisImage)+'" alt="QRIS Dipay"><small>Scan QRIS untuk membayar invoice ini.</small></div>':'';
  const fields=[['Status',status],['Jumlah Koin',topup.amountKoin+' Koin'],['Pembayaran','Rp '+money(topup.amountIdr,0)],['Total QRIS','Rp '+money(topup.totalIdr,0)],['Biaya','Rp '+money(topup.feeIdr,0)],['Kode Referensi',topup.reference||'—'],['Invoice Dipay',topup.invoiceId||'—'],['Berlaku sampai',topup.expiresAt?new Date(topup.expiresAt).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'—']];
