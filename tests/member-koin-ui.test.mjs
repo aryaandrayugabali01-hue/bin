@@ -12,10 +12,14 @@ function blockBetween(source, start, end) {
 }
 
 test('Authenticated Member is routed to the v1.1 Koin-mode screens and detail routes', () => {
+  assert.match(ui,/const MEMBER_PAGE_VIEWS=Object\.freeze\(\{/);
+  assert.match(ui,/'koin-topup-detail':memberKoinTopupDetailView/);
+  assert.doesNotMatch(ui,/Object\.assign\(views,/);
   assert.match(ui,/data-nav="arena"/);
   assert.match(ui,/\['arena','▥','Arena'\]/);
   assert.match(ui,/const primary=\['home','results','arena','profile'\]/);
-  assert.match(ui,/if\(route==='trade'\)return 'arena'/);
+  assert.doesNotMatch(ui,/if\(route==='trade'\)return 'arena'/);
+  assert.match(ui,/requested==='trade'\?'arena':requested/);
   assert.match(ui,/koin-round-detail/);
   assert.match(ui,/memberKoinRoundDetailView/);
   assert.match(ui,/function memberKoinTopupDetailView/);
@@ -239,7 +243,7 @@ test('Member rounds remain server-backed and Top Up uses a separate authenticate
   assert.match(ui,/api\('\/api\/koin\/rounds'/);
   assert.match(ui,/idem:true,idemKey/);
   assert.match(ui,/data-koin-round-confirm/);
-  assert.match(ui,/api\\('\/api\\/koin\\/topups/);
+  assert.ok(ui.includes("api('/api/koin/topups?limit=50')"));
 });
 
 test('Member email contact is masked when no phone number is available', () => {
