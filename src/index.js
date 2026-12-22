@@ -690,7 +690,7 @@ async function routeApi(request, env, ctx) {
       return fail('Permintaan mutasi harus berasal dari origin yang sama.', 403, 'CROSS_ORIGIN_FORBIDDEN');
     }
   }
-  if (isLegacyFinancialApiRoute(path, method, url)) {
+  if (path !== '/api/dipay/callback' && isLegacyFinancialApiRoute(path, method, url)) {
     return fail('Fitur wallet, deposit, penarikan, pertukaran, Dipay, dan trading lama telah dinonaktifkan.', 410, 'LEGACY_FEATURE_DISABLED');
   }
 
