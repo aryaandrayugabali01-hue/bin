@@ -528,3 +528,5 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - Open: independent Owner security review; Owner and verified Member setup; production policy/migration acceptance; manual snapshot restore run; production D1 restore/undo; Worker rollback; branch protection; public/auth browser and live Market Reference acceptance.
 
 **Next exact action:** finish PR #102 exact-head tests and independent security review; then run the manual snapshot workflow against the current production snapshot into local D1, and gather the remaining production/browser/recovery evidence before any controlled release.
+
+- Candidate revision after amendment and migration-column correction: commit `7edb2c37c620c99b4835a8475ef5e698f2030ed3`; exact-head validation is re-triggered after this checkpoint update. No production changes made.
