@@ -659,8 +659,8 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
       cookieName:'biner_admin_session', token:adminToken, origin:base,
       method:'POST', body:{ status:'FROZEN' }
     });
-    assert.equal(adminCannotManageAdmin.status, 403, 'Admin cannot freeze an Admin account through the Member-management endpoint');
-    assert.equal((await adminCannotManageAdmin.json()).error.code, 'ROLE_CHANGE_FORBIDDEN');
+    assert.equal(adminCannotManageAdmin.status, 404, 'Admin Member-management endpoint hides non-Member or unassigned targets');
+    assert.equal((await adminCannotManageAdmin.json()).error.code, 'MEMBER_NOT_FOUND_OR_NOT_ASSIGNED');
 
     const adminCannotUseOwnerFreeze = await api(base, '/api/owner/admins/' + adminId + '/status', {
       cookieName:'biner_admin_session', token:adminToken, origin:base,
