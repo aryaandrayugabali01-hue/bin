@@ -219,8 +219,10 @@ test('Member notifications reuse the authenticated inbox and Help explains the n
   assert.match(inbox,/data-koin-notification-filter="all"/);
   assert.match(inbox,/data-koin-notification-filter="round"/);
   assert.match(inbox,/data-koin-notification-filter="system"/);
-  assert.match(help,/Koin adalah poin permainan internal dan bersifat non-tunai/);
-  assert.match(help,/Saldo, ronde, hasil, dan riwayat diambil dari backend/);
+  assert.match(help,/Koin adalah poin permainan internal/);
+  assert.match(help,/Saldo, ronde, hasil, dan riwayat berasal dari backend/);
+  assert.match(help,/20\.000 Koin atau Rp2\.000\.000/);
+  assert.match(help,/Pembayaran sandbox hanya simulasi dan tidak menambah saldo produksi/);
   assert.match(help,/data-koin-help-search/);
 });
 
