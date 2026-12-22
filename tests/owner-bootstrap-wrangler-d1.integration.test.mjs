@@ -425,7 +425,7 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
       'SELECT operation_type,target_user_id,amount_cents,actor_user_id,actor_role,idempotency_key FROM koin_admin_operations WHERE actor_user_id=' + sqlLiteral(adminAId) + ' AND idempotency_key=' + sqlLiteral('qa-admin-a-provision-'+memberB)
     );
     const provisionDiagnostic = worker.logs().split('BINER_ADMIN_PROVISION_DIAGNOSTIC').slice(-1)[1]?.split('\n').slice(0,12).join('\n') || 'not emitted by local Worker';
-    assert.equal(provisionA.status, 201, JSON.stringify({body:provisionABody,adminASessionSnapshot,adminAActorPredicateCount,provisionDiagnostic}));
+    assert.equal(provisionA.status, 201, JSON.stringify({body:provisionABody,adminASessionSnapshot,adminAActorPredicateCount,provisionOperationSnapshot,provisionDiagnostic}));
     const provisionB = await api(base, '/api/admin/koin/accounts/'+memberB+'/provision', {
       ...adminBAuth,method:'POST',body:{amountKoin:'100.00',reason:'Cross Admin attempt'},
       headers:{'Idempotency-Key':'qa-admin-b-provision-'+memberB}
