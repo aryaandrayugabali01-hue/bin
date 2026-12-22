@@ -3811,7 +3811,6 @@ body.user-portal-active .biner-log-v11-topup-row em{color:#00cbdc;font-size:8px;
 body.user-portal-active .biner-log-v11-topup-qr{display:grid;justify-items:center;gap:8px;padding:14px;border:1px solid rgba(0,195,214,.2);border-radius:12px;background:#fff}
 body.user-portal-active .biner-log-v11-topup-qr img{display:block;width:min(100%,280px);height:auto;object-fit:contain}
 body.user-portal-active .biner-log-v11-topup-qr small{color:#425267;font-size:10px}
-body.user-portal-active .biner-log-v11-topup-status{margin-top:8px;padding:8px;border:1px solid rgba(246,168,82,.22);border-radius:8px;background:rgba(246,168,82,.05);color:#e6b979;font-size:9px}
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat Biner">
@@ -4907,7 +4906,7 @@ function memberNavTarget(page){
  return '';
 }
 function memberKoinHeader(eyebrow,title,description){
- const secondary=['contracts','profit','sim-wallet','messages','help','koin-round-detail','koin-ledger-detail','koin-notification-detail','account-settings','koin-password','koin-verification','koin-settings','all-symbols'].includes(String(state.page||''));
+ const secondary=['contracts','profit','sim-wallet','messages','help','koin-round-detail','koin-topup-detail','koin-ledger-detail','koin-notification-detail','account-settings','koin-password','koin-verification','koin-settings','all-symbols'].includes(String(state.page||''));
  const badge=state.page==='arena'?'<span class="biner-koin-mode">MODE PRATINJAU</span>':'';
  return (secondary?memberBackControl():'')+'<header class="biner-koin-heading"><div><small>'+esc(eyebrow)+'</small><h1>'+esc(title)+'</h1><p>'+esc(description)+'</p></div>'+badge+'</header>';
 }
@@ -5345,7 +5344,7 @@ function memberKoinLogView(){
  }).join('')+'</section>':'<section class="biner-log-v11-empty"><span>◈</span><b>Belum ada riwayat Top Up</b><p>Invoice QRIS yang dibuat akan tercatat di sini.</p></section>';
  const topupConfig=state.koinTopupConfig,topupReady=Boolean(topupConfig&&topupConfig.enabled&&topupConfig.ready),topupMode=String(topupConfig&&topupConfig.mode||'').toLowerCase();
  const topupStatus=!topupConfig?'Status kesiapan Gateway Dipay belum dapat diverifikasi. Muat ulang halaman untuk memeriksa konfigurasi.':!topupConfig.schemaReady?'Struktur D1 Top Up 0041 belum diterapkan. Form invoice akan aktif setelah migrasi rilis terverifikasi.':!topupConfig.configured?'Gateway QRIS Dipay belum siap: API key '+(topupMode==='live'?'produksi':'sandbox')+' belum terpasang pada Worker.':topupMode==='sandbox'?'Mode SANDBOX aktif. Pembayaran uji tidak menambah Koin produksi.':'Mode LIVE aktif. Koin masuk setelah pembayaran diverifikasi oleh Dipay.';
- const topup=topupReady?'<section class="biner-koin-panel biner-log-v11-topup-form"><div class="biner-koin-panel-head"><div><h2>Tambah Koin</h2><p>Pembayaran QRIS Dipay · kredit setelah verifikasi server</p></div><span>TOP UP</span></div><p class="biner-log-v11-note">'+esc(topupStatus)+'</p><form id="koin-topup-form"><input type="hidden" name="requestId" value="'+esc(state.koinTopupRequestId)+'"><label>Jumlah Koin<input name="amountKoin" data-koin-topup-amount type="number" min="20000" step="0.01" inputmode="decimal" value="'+esc(amountText)+'" required></label><div class="biner-log-v11-topup-estimate"><span>Nilai pembayaran</span><strong data-koin-topup-estimate>Rp '+money(paymentEstimate,0)+'</strong><small>1 Koin = Rp100 · minimum 20.000 Koin</small></div><button type="submit">Buat Invoice QRIS</button></form></section>': '<section class="biner-koin-panel biner-log-v11-topup-form"><div class="biner-koin-panel-head"><div><h2>Top Up QRIS Dipay</h2><p>Form invoice aktif setelah konfigurasi gateway tervalidasi.</p></div><span>TOP UP</span></div><p class="biner-log-v11-note">'+esc(topupStatus)+'</p></section>';
+ const topup=topupReady?'<section class="biner-koin-panel biner-log-v11-topup-form"><div class="biner-koin-panel-head"><div><h2>Tambah Koin</h2><p>Pembayaran QRIS Dipay · kredit setelah verifikasi server</p></div><span>TOP UP</span></div><p class="biner-log-v11-note">'+esc(topupStatus)+'</p><form id="koin-topup-form"><input type="hidden" name="requestId" value="'+esc(state.koinTopupRequestId)+'"><label>Jumlah Koin<input name="amountKoin" data-koin-topup-amount type="number" min="20000" step="0.01" inputmode="decimal" value="'+esc(amountText)+'" required></label><div class="biner-log-v11-topup-estimate"><span>Nilai pembayaran</span><strong data-koin-topup-estimate>Rp '+money(paymentEstimate,0)+'</strong><small>Minimum 20.000 Koin · nominal akhir tertera pada invoice Dipay</small></div><button type="submit">Buat Invoice QRIS</button></form></section>': '<section class="biner-koin-panel biner-log-v11-topup-form"><div class="biner-koin-panel-head"><div><h2>Top Up QRIS Dipay</h2><p>Form invoice aktif setelah konfigurasi gateway tervalidasi.</p></div><span>TOP UP</span></div><p class="biner-log-v11-note">'+esc(topupStatus)+'</p></section>';
  const topupContent=topup+topupRows;
  return '<div class="biner-koin-page biner-log-v11"><header class="biner-log-v11-heading"><small>BINER MEMBER AREA</small><h1>Log</h1></header>'+dates+summary+tabs+(tab==='games'?filters+games:topupContent)+'<p class="biner-log-v11-note">Koin dikreditkan ke akun setelah Dipay memverifikasi pembayaran live. Transaksi sandbox tidak menambah saldo.</p></div>';
 }
@@ -5370,6 +5369,7 @@ function memberKoinTopupDetailView(){
  return '<div class="biner-koin-page biner-log-v11-detail"><header class="biner-log-v11-heading"><small>BINER MEMBER AREA</small><h1>Detail Top Up</h1></header>'+memberBackControl()+'<section class="biner-log-v11-detail-card"><div class="biner-log-v11-detail-title"><b>Invoice QRIS</b><span>'+status+'</span></div>'+fields.map(item=>'<div class="biner-log-v11-detail-row"><span>'+esc(item[0])+'</span><b>'+esc(item[1])+'</b></div>').join('')+'</section>'+qr+'<p class="biner-log-v11-note">'+esc(message)+'</p>'+(topup.payUrl&&topup.status==='pending'?'<a class="biner-log-v11-pay-link" href="'+esc(topup.payUrl)+'" target="_blank" rel="noopener noreferrer">Buka halaman pembayaran Dipay</a>':'')+(topup.status==='pending'?'<button type="button" data-koin-topup-check="'+esc(topup.id)+'">Periksa status pembayaran</button>':'')+'<button type="button" data-page="results">Kembali ke Log</button></div>';
 }
 
+function memberKoinRoundDetailView(){
  const round=state.koinSelectedRound,policy=round&&round.policy||{};
  const terminal=memberKoinIsSettledOutcome(round),outcome=String(round&&round.outcome||'').toUpperCase();
  const resultLabel=terminal?outcome:round&&round.status==='RUNNING'?'BERJALAN':'MENUNGGU PEMULIHAN';
