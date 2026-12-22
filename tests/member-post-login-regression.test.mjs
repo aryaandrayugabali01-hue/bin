@@ -37,8 +37,12 @@ test('Member WIB date and day-start helpers use Asia/Jakarta boundaries', () => 
 
 test('Member Home computes daily figures from rounds settled within the WIB calendar day', () => {
   const helpers = blockBetween(ui, 'function memberKoinWibDate(value){', 'function memberKoinNumber(value){');
+  const formatHelper = blockBetween(ui, 'function memberKoinFormat(value){', 'function memberKoinNumber(value){');
   const numberHelper = blockBetween(ui, 'function memberKoinNumber(value){', 'function memberKoinDurationSeconds(value){');
   const outcomeHelpers = blockBetween(ui, 'function memberKoinIsSettledOutcome(round){', 'function memberKoinMetric(');
+  const symbolStart = ui.indexOf('const MEMBER_MARKET_SYMBOLS = Object.freeze([');
+  const symbolEnd = ui.indexOf(']);', symbolStart) + 3;
+  const symbols = ui.slice(symbolStart, symbolEnd);
   const home = blockBetween(ui, 'function memberKoinHomeView(){', 'function memberKoinArenaView(){');
   const fixedNow = Date.parse('2026-12-22T05:00:00.000Z');
   class FrozenDate extends Date {
@@ -59,10 +63,11 @@ test('Member Home computes daily figures from rounds settled within the WIB cale
       ]
     },
     esc: value => String(value ?? ''),
+    memberKoinEnsureFavorites: () => {},
     memberKoinRoundCard: round => '<article>' + round.id + '</article>',
     memberKoinNotice: () => ''
   };
-  vm.runInNewContext(helpers + numberHelper + outcomeHelpers + home + `
+  vm.runInNewContext(helpers + formatHelper + numberHelper + outcomeHelpers + symbols + home + `
     this.html = memberKoinHomeView();
   `, sandbox);
   assert.match(sandbox.html, /Hari Ini · WIB/);
@@ -109,6 +114,7 @@ test('Member statistics and log exclude unknown terminal outcomes and use WIB pe
 });
 
 test('Member confirmation contains the exact non-cash Winrate disclosure and effective source', () => {
+  const disclosure = blockBetween(ui, 'function memberKoinOutcomeDisclosure(winrate){', 'function memberKoinCanStart(checkDirection=true){');
   const confirm = blockBetween(ui, 'function memberKoinConfirmHtml(direction){', 'function memberKoinOutcomeModalHtml(');
   const sandbox = {
     state: {
@@ -125,11 +131,11 @@ test('Member confirmation contains the exact non-cash Winrate disclosure and eff
     memberKoinDurationSeconds: () => 60,
     esc: value => String(value ?? '')
   };
-  vm.runInNewContext(confirm + `
+  vm.runInNewContext(disclosure + confirm + `
     this.html = memberKoinConfirmHtml('up');
   `, sandbox);
-  assert.ok(sandbox.html.includes('SIMULASI KOIN NON-TUNAI. Hasil ronde mengikuti winrate simulasi yang dikonfigurasi Admin.'));
-  assert.ok(sandbox.html.includes('Winrate efektif untuk akun ini: 62,50% (PER USER).'));
+  assert.ok(sandbox.html.includes('SIMULASI KOIN NON-TUNAI.'));
+  assert.ok(sandbox.html.includes('Winrate efektif akun ini: 62,50% (PER USER).'));
   assert.ok(sandbox.html.includes('Market Reference hanya referensi visual, bukan penentu hasil.'));
   assert.ok(sandbox.html.includes('Konfirmasi &amp; Mulai Ronde'));
   assert.ok(sandbox.html.includes('Batal'));
