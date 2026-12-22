@@ -4983,7 +4983,7 @@ function memberKoinApplyMarketFilters(root=document){
 }
 
 function memberKoinNotice(){
- return '<aside class="biner-koin-disclosure" role="note"><strong>KOIN INTERNAL · CLOSED-LOOP NON-TUNAI</strong><p>Koin adalah poin internal gim (non-tunai). Koin tidak dapat dibeli dengan uang, dijual, ditarik, ditransfer, diperjualbelikan, atau ditukar menjadi uang maupun manfaat bernilai ekonomi.</p></aside>';
+ return '<aside class="biner-koin-disclosure" role="note"><strong>KOIN INTERNAL · TOP UP QRIS DIPAY</strong><p>Top Up Koin dibayar melalui QRIS Dipay. Setelah status pembayaran live terverifikasi, Koin masuk ke saldo dan ledger akun. Koin tetap poin internal dan tidak dapat dijual, ditarik, ditransfer, atau ditukar kembali menjadi uang maupun manfaat bernilai ekonomi.</p></aside>';
 }
 
 function memberKoinFormat(value){const n=Number(value);return Number.isFinite(n)?n.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';}
@@ -5508,12 +5508,13 @@ function memberKoinNotificationsView(){
 }
 function memberKoinHelpView(){
  const faqs=[
-  ['Apa itu Koin Internal?','Koin adalah poin permainan internal dan bersifat non-tunai. Koin tidak dapat ditarik, ditransfer, diperjualbelikan, dibeli dengan uang, atau ditukar menjadi uang maupun manfaat bernilai uang.'],
+  ['Apa itu Koin Internal?','Koin adalah poin permainan internal. Top Up menambah Koin setelah pembayaran QRIS Dipay terverifikasi. Koin tidak dapat dijual, ditarik, ditransfer, atau ditukar kembali menjadi uang maupun manfaat bernilai ekonomi.'],
+  ['Bagaimana cara Top Up Koin?','Buka Log lalu pilih tab Top Up. Masukkan jumlah Koin dan buat invoice QRIS Dipay. Nilai minimum adalah 20.000 Koin atau Rp2.000.000. Saldo ditambah setelah callback bertanda tangan valid atau pemeriksaan status Dipay menyatakan paid. Pembayaran sandbox hanya simulasi dan tidak menambah saldo produksi.'],
   ['Bagaimana memulai tantangan?','Pilih grafik referensi, nominal Koin, durasi, dan arah. Pratinjau tidak membuat ronde. Ronde dibuat setelah tombol Konfirmasi & Mulai Ronde dikirim dan diterima server.'],
   ['Apa fungsi grafik pola?','Market Reference adalah informasi visual dan tidak menentukan outcome untuk ronde 15s, 30s, 45s, atau 60s. Ronde 5 menit memakai feed resolusi server: perubahan minimal 2 pip menentukan arah pasar; jika kurang dari 2 pip dan P0/P1 valid, outcome mengikuti snapshot Winrate PROBABILITY. Feed tidak valid membuat ronde 5 menit tetap nonaktif atau masuk rekonsiliasi teknis. Harga tidak menentukan nilai Koin atau payout.'],
   ['Bagaimana membaca Log dan Akurasi?','Log memuat ronde yang selesai. Rumus skor, target, dan akurasi final belum ditetapkan dalam panduan yang tersedia.'],
   ['Bagaimana menjaga keamanan akun?','Gunakan kata sandi yang kuat, jangan membagikan kode verifikasi, dan keluar dari akun setelah memakai perangkat bersama.'],
-  ['Apakah fitur Koin sudah aktif?','Ronde hanya tersedia jika akun Koin sudah diprovisioning Admin dan Winrate Global aktif. Saldo, ronde, hasil, dan riwayat diambil dari backend. Top Up belum tersedia.']
+  ['Apakah fitur Koin sudah aktif?','Ronde tersedia jika akun Koin sudah diprovisioning Admin dan Winrate Global aktif. Top Up tersedia melalui QRIS Dipay; pengkreditan hanya dilakukan setelah verifikasi pembayaran live. Saldo, ronde, hasil, dan riwayat berasal dari backend.']
  ];
  return '<div class="biner-koin-page">'+memberKoinHeader('BINER / PANDUAN','Pusat Bantuan','Informasi permainan Koin internal dan keamanan akun.')+memberKoinNotice()+
   '<section class="biner-koin-panel biner-koin-faq"><div class="biner-koin-panel-head"><div><h2>Pertanyaan Umum</h2><p>Panduan penggunaan Mode Game Koin Internal.</p></div></div><label class="biner-koin-help-search">Cari topik bantuan<input type="search" data-koin-help-search placeholder="Cari topik bantuan..." autocomplete="off"></label><p class="biner-koin-help-empty" data-koin-help-empty hidden>Topik bantuan tidak ditemukan.</p>'+faqs.map(function(item,index){return '<details '+(index===0?'open':'')+'><summary>'+esc(item[0])+'</summary><p>'+esc(item[1])+'</p></details>';}).join('')+'</section></div>';
