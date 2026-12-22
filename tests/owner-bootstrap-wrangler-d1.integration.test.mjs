@@ -588,7 +588,7 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     const memberBAfterSibling = await api(base, '/api/auth/me', memberBIsolationAuth);
     assert.equal((await memberBAfterSibling.json()).user.display_name, 'QA Member B');
 
-    // No-Origin server-to-server requests remain supported; this path is isolated local QA.
+    // Cookie-authenticated mutations without same-origin Origin or Fetch Metadata are rejected for CSRF protection.
     const noOriginMutation = await fetch(base + '/api/profile', {
       method:'PATCH',
       headers:{
@@ -598,9 +598,10 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
       body:JSON.stringify({ name:'QA Member B Server Updated' }),
       signal:AbortSignal.timeout(10000)
     });
-    assert.equal(noOriginMutation.status, 200);
+    assert.equal(noOriginMutation.status, 403);
+    assert.equal((await noOriginMutation.json()).error.code, 'CROSS_ORIGIN_FORBIDDEN');
     const memberBAfterNoOrigin = await api(base, '/api/auth/me', memberBIsolationAuth);
-    assert.equal((await memberBAfterNoOrigin.json()).user.display_name, 'QA Member B Server Updated');
+    assert.equal((await memberBAfterNoOrigin.json()).user.display_name, 'QA Member B');
 
     const rogueSeed = [
       'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
