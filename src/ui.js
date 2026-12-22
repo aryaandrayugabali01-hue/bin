@@ -5414,19 +5414,19 @@ function memberKoinStatsView(){
 
 function memberKoinBagView(){
  const account=state.koinAccount||{},accountLoaded=Boolean(state.koinAccount),ledger=Array.isArray(state.koinLedger)?state.koinLedger:[];
- const labels={PROVISION:'Alokasi Koin',ROUND_RESERVED:'Koin Dicadangkan',ROUND_SETTLED_WIN:'Hasil MENANG',ROUND_SETTLED_LOSS:'Hasil KALAH'};
+ const labels={PROVISION:'Alokasi Koin',TOPUP_CREDIT:'Top Up QRIS Dipay',ROUND_RESERVED:'Koin Dicadangkan',ROUND_SETTLED_WIN:'Hasil MENANG',ROUND_SETTLED_LOSS:'Hasil KALAH'};
  const rows=ledger.length?ledger.map(item=>{
   const delta=memberKoinNumber(item.deltaAvailable),signed=delta===0?memberKoinFormat(item.deltaReserved)+' dicadangkan':(delta>0?'+':'')+memberKoinFormat(delta)+' Koin';
   const time=item.created_at?new Date(item.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'—';
   return '<button type="button" class="biner-koin-ledger-row" style="display:flex;width:100%;align-items:center;gap:12px;text-align:left;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer" data-koin-ledger-open="'+esc(item.id)+'"><span><b>'+esc(labels[item.event_type]||item.event_type||'Mutasi Koin')+'</b><small>'+esc(time)+' · '+esc(item.reference_id||'—')+'</small></span><strong>'+esc(signed)+'</strong><small>Tersedia setelah mutasi: '+esc(item.availableAfter||'—')+'</small><i aria-hidden="true">›</i></button>';
  }).join(''):'<p class="biner-koin-empty">Belum ada mutasi Koin pada ledger akun ini.</p>';
- return '<div class="biner-koin-page">'+memberKoinHeader('GAME AREA / TAS KOIN','Tas Koin','Ringkasan saldo dan riwayat ledger Koin internal.')+memberKoinNotice()+'<section class="biner-koin-balance-card"><div class="biner-koin-balance-top"><div><small>TOTAL KOIN INTERNAL</small><strong>'+(accountLoaded?memberKoinFormat(account.total??0):'—')+' <span>Koin</span></strong><p>'+(account.provisioned?'Saldo dihitung dari ledger akun.':'Akun Koin belum diprovisioning Admin.')+'</p></div><span class="biner-koin-balance-symbol" aria-hidden="true">◈</span></div><div class="biner-koin-balance-split"><div><small>Koin Tersedia</small><b>'+(accountLoaded?memberKoinFormat(account.available??0):'—')+' Koin</b></div><div><small>Koin Dicadangkan</small><b>'+(accountLoaded?memberKoinFormat(account.inUse??0):'—')+' Koin</b></div></div></section><section class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h2>Riwayat Koin</h2><p>Alokasi, reservasi, dan settlement dari ledger.</p></div></div>'+rows+'</section></div>';
+ return '<div class="biner-koin-page">'+memberKoinHeader('GAME AREA / TAS KOIN','Tas Koin','Ringkasan saldo dan riwayat ledger Koin internal.')+memberKoinNotice()+'<section class="biner-koin-balance-card"><div class="biner-koin-balance-top"><div><small>TOTAL KOIN INTERNAL</small><strong>'+(accountLoaded?memberKoinFormat(account.total??0):'—')+' <span>Koin</span></strong><p>'+(account.provisioned?'Saldo dihitung dari ledger akun.':'Akun Koin belum diprovisioning Admin.')+'</p></div><span class="biner-koin-balance-symbol" aria-hidden="true">◈</span></div><div class="biner-koin-balance-split"><div><small>Koin Tersedia</small><b>'+(accountLoaded?memberKoinFormat(account.available??0):'—')+' Koin</b></div><div><small>Koin Dicadangkan</small><b>'+(accountLoaded?memberKoinFormat(account.inUse??0):'—')+' Koin</b></div></div></section><section class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h2>Riwayat Koin</h2><p>Alokasi Admin, Top Up QRIS terverifikasi, reservasi, dan settlement dari ledger.</p></div></div>'+rows+'</section></div>';
 }
 
 
 function memberKoinLedgerDetailView(){
  const item=state.koinSelectedLedgerItem;
- const labels={PROVISION:'Alokasi Koin',ROUND_RESERVED:'Koin Dicadangkan',ROUND_SETTLED_WIN:'Hasil MENANG',ROUND_SETTLED_LOSS:'Hasil KALAH'};
+ const labels={PROVISION:'Alokasi Koin',TOPUP_CREDIT:'Top Up QRIS Dipay',ROUND_RESERVED:'Koin Dicadangkan',ROUND_SETTLED_WIN:'Hasil MENANG',ROUND_SETTLED_LOSS:'Hasil KALAH'};
  const date=item&&item.created_at?new Date(item.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'long',timeStyle:'medium'}):'—';
  const fields=item?[
   ['ID Mutasi',item.id],
