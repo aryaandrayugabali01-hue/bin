@@ -44,8 +44,9 @@ test('restored snapshot verifier requires auth epoch 0035, Market Master 0038, a
   assert.match(verifier, /global-winrate-default-50-20261218/);
   assert.match(verifier, /POLICY_ENABLED/);
   assert.match(verifier, /NEW\[\.\]stake_cents > 5000000/);
-  assert.match(verifier, /BTC\/USDT/);
-  assert.match(verifier, /XAU\/USD/);
+  for (const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD']) {
+    assert.ok(verifier.includes(symbol), 'restore verifier must check canonical symbol ' + symbol);
+  }
   assert.match(verifier, /BACKUP_RESTORE_VERIFIED: PASS/);
   assert.match(verifier, /ADMIN_MEMBER_ASSIGNMENT_SCHEMA: PASS/);
 });
