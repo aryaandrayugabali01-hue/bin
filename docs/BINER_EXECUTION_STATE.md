@@ -1,3 +1,12 @@
+## Latest Member Top Up activation — 2026-12-22
+
+- BOS explicitly instructed activation of Top Up on 2026-12-22; this supersedes only the previous disabled placeholder. Product amendment: `docs/KOIN_TOPUP_AMENDMENT_2026-12-22.md`.
+- Top Up implementation candidate: `src/koin-topup.js`, Member UI in `src/ui.js`, route integration in `src/index.js`, migration `0041_koin_topup_qris.sql`, tests `tests/koin-topup.test.mjs` and `tests/member-koin-ui.test.mjs`.
+- Contract: QRIS Dipay classic API; 1 Koin = Rp100; minimum 20,000 Koin (Rp2,000,000). Sandbox never credits Koin. Live invoice must pass HMAC callback or provider status validation, invoice identity/amount/reference matching, and idempotent ledger posting.
+- Migration 0041 expands append-only Koin ledger event types and creates invoice records; rebinds Admin provisioning, round reservation and round settlement triggers to the new ledger table.
+- Latest verified source candidate before this checkpoint: PR #153 branch `fix/member-post-login-final-20261222`; earlier CI #2412 failed at local migration due to a wrong SELECT column name, corrected in migration 0041 to `balance_reserved_after_cents`. Exact-head CI after this correction remains pending.
+- Production remains unchanged: Worker version 89 at 100%; D1 migration 0028; no `DIPAY_API_KEY` or `DIPAY_SANDBOX_API_KEY` Worker secrets; 11 users and zero Koin accounts/rounds/policies. Production SELECT checks report `rows_written=0`, `changed_db=false`.
+- No deployment is safe yet: migration 0038 and 0041 are not applied in production, required Dipay mode secret is not installed, and Gate 0 backup/restore + Worker rollback evidence remains outstanding.
 ## Latest Member post-login completion candidate — 2026-12-22
 
 ### Reference and change set
