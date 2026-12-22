@@ -25,7 +25,7 @@ function mode(env) {
 function apiKey(env,sandbox) {
   const value=String(sandbox?env.DIPAY_SANDBOX_API_KEY||'':env.DIPAY_API_KEY||'').trim();
   if(!value) throw Object.assign(new Error(sandbox?'API key sandbox Dipay belum dipasang pada Worker Secret.':'API key produksi Dipay belum dipasang pada Worker Secret.'),{status:503,code:'DIPAY_CREDENTIALS_MISSING'});
-  if(sandbox?!/^dps_[A-Za-z0-9]+$/.test(value):!/^dp_[A-Za-z0-9]+$/.test(value)) throw Object.assign(new Error('Format API key Dipay tidak sesuai mode.'),{status:503,code:'DIPAY_CREDENTIALS_INVALID'});
+  if(value.length>512||/[\\u0000-\\u001F\\u007F]/.test(value)) throw Object.assign(new Error('Format API key Dipay tidak valid.'),{status:503,code:'DIPAY_CREDENTIALS_INVALID'});
   return value;
 }
 async function dipayGet(env,endpoint,params,sandbox){
@@ -40,7 +40,13 @@ async function dipayGet(env,endpoint,params,sandbox){
   return data;
 }
 function trustedUrl(value){
-  try{const url=new URL(String(value||''));return url.protocol==='https:'&&url.hostname==='www.dipayuk.com'?url.toString():'';}catch{return '';}
+  try{
+    const url=new URL(String(value||''));
+    const hostname=url.hostname.toLowerCase();
+    const trustedHost=hostname==='dipayuk.com'||hostname.endsWith('.dipayuk.com');
+    const trustedPort=!url.port||url.port==='443';
+    return url.protocol==='https:'&&trustedHost&&trustedPort&&!url.username&&!url.password?url.toString():'';
+  }catch{return '';}
 }
 function hex(bytes){return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');}
 async function signature(raw,key){
@@ -64,7 +70,7 @@ function publicTopup(row){
     qrisImage:row.provider_qris_image||'',payUrl:row.provider_pay_url||'',
     invoiceId:row.provider_invoice_id||'',reference:row.provider_ref,
     status:row.provider_status,sandbox:Number(row.provider_sandbox)===1,
-    walletCredited:Boolean(row.provider_credited_at),
+    koinCredited:Boolean(row.provider_credited_at),
     expiresAt:row.provider_expires_at||null,paidAt:row.provider_paid_at||null,createdAt:row.created_at
   };
 }
