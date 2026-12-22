@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import {
-  formatKoin, parseKoinCents, secureRandomInt, toBasisPoints, validateRoundInput,
+  formatKoin, parseKoinCents, secureRandomInt, toBasisPoints, validateRoundInput, SUPPORTED_KOIN_SYMBOLS,
   MIN_ROUND_STAKE_CENTS, MAX_ROUND_STAKE_CENTS,
   MIN_WIN_PROFIT_PERCENT, MAX_WIN_PROFIT_PERCENT,
   MIN_TOTAL_MULTIPLIER_BP, MAX_TOTAL_MULTIPLIER_BP, jakartaDayRange,
@@ -316,12 +316,15 @@ test('Obsolete legacy trading position contracts are removed and Koin rounds rem
 });
 
 
-test('Five-minute rounds remain gated during Gate 0 and never depend on Market Reference',()=>{
-  const base={symbol:'XAUUSD',direction:'UP',stake:'100'};
-  assert.equal(validateRoundInput({...base,durationSeconds:60}).duration,60);
+test('Five-minute rounds use the same PROBABILITY policy and only four visual-reference symbols are accepted',()=>{
+  const base={symbol:'BTC/USDT',direction:'UP',stake:'100'};
+  assert.deepEqual(SUPPORTED_KOIN_SYMBOLS,['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']);
+  for(const durationSeconds of [15,30,45,60,300]){
+    assert.equal(validateRoundInput({...base,durationSeconds}).duration,durationSeconds);
+  }
   assert.throws(
-    ()=>validateRoundInput({...base,durationSeconds:300}),
-    error=>error.status===503&&error.code==='MARKET_RESOLUTION_NOT_READY'
+    ()=>validateRoundInput({...base,symbol:'XAGUSD',durationSeconds:300}),
+    error=>error.status===400&&error.code==='INVALID_SYMBOL'
   );
 });
 
