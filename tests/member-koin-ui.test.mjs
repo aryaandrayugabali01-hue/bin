@@ -75,6 +75,11 @@ test('Arena trading layout follows the v1.1 25:75 balance and wager arrangement'
   assert.match(arena,/Grafik referensi belum tersedia/);
 });
 
+test('Member primary navigation maps All Symbols to Arena exactly once', () => {
+  const navigation=blockBetween(ui,'function memberNavTarget(page){','function memberKoinHeader(');
+  assert.equal((navigation.match(/if\(route==='all-symbols'\)return 'arena';/g)||[]).length,1);
+});
+
 test('UP and DOWN open an accessible server-backed confirmation sheet', () => {
   const confirm=blockBetween(ui,'function memberKoinConfirmHtml(direction){','function memberKoinOutcomeModalHtml(outcome,result){');
   assert.match(confirm,/role="dialog" aria-modal="true"/);
@@ -303,12 +308,7 @@ test('Win and Loss result overlays are rendered only for a matching authoritativ
   for (const mockValue of ['10.000','8.600','133.600','115.000','0,86','0,92']) assert.ok(!modal.includes(mockValue));
 });
 
-test('All Symbols and result presentation remain scoped to authenticated Member UI', () => {
-  assert.ok(ui.includes('body.user-portal-active .biner-all-symbols-page'));
-  assert.ok(ui.includes('body.user-portal-active .biner-koin-result-backdrop'));
-  assert.ok(ui.includes('koinLastResult:null'));
-  assert.ok(ui.includes('data-koin-result-modal'));
-});
+
 
 test('All Symbols and result presentation remain scoped to authenticated Member UI', () => {
   assert.ok(ui.includes('body.user-portal-active .biner-all-symbols-page'));
@@ -414,6 +414,20 @@ test('Member notification polling refreshes the Koin inbox renderer and never us
  assert.doesNotMatch(poller,/transaksi\/trading|notifikasi transaksi/);
 });
 
+
+test('Round confirmation shows effective Winrate scope and keeps the five-minute Hybrid gate explicit', () => {
+  const helper=blockBetween(ui,'function memberKoinRoundConfirmationDisclosure(effectiveWinrate,policyScope){','function memberKoinConfirmHtml(direction){');
+  assert.match(helper,/hasil mengikuti Winrate simulasi PROBABILITY/);
+  assert.match(helper,/feed resolusi server yang valid menentukan arah hasil jika mencapai ambang 2 pip/);
+  assert.match(helper,/NONAKTIF sampai feed Hybrid 2 pip lulus QA runtime/);
+  assert.match(helper,/Winrate efektif untuk akun ini: '\+winrate\+' \('\+scope\+'\)\./);
+  const confirm=blockBetween(ui,'function memberKoinConfirmHtml(direction){','function memberKoinOutcomeModalHtml(outcome,result){');
+  assert.match(confirm,/const policyScope=policy&&policy.source==='PER_USER'\?'PER USER':'GLOBAL';/);
+  assert.match(confirm,/const effectiveWinrate=policy\?memberKoinFormat\(policy.effectiveWinrate\)\+'%'\:'belum tersedia';/);
+  assert.match(confirm,/belum tersedia \(GLOBAL\)/);
+  assert.match(confirm,/memberKoinRoundConfirmationDisclosure\(effectiveWinrate,policyScope\)/);
+  assert.match(confirm,/Market Reference pada grafik hanya informasi referensi/);
+});
 
 test('Member Arena discloses the exact Hybrid five-minute exception and current blocked state',()=>{
  const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
