@@ -59,7 +59,8 @@ test('Top Up API is routed to the authenticated Koin-only service before legacy 
   assert.match(index,/path === '\/api\/dipay\/callback'\) return await handleDipayTopupCallback/);
   assert.match(index,/const topupResponse = await handleKoinTopupRequest\(request, env, user\)/);
   assert.match(index,/topUp: \{ enabled: true, provider: 'DIPAY_QRIS'/);
-  assert.match(index,/callback_url: DIPAY_CALLBACK_URL/);
+  const topup=await readFile(new URL('../src/koin-topup.js',import.meta.url),'utf8');
+  assert.match(topup,/callback_url:DIPAY_CALLBACK_URL/);
 });
 
 test('Top Up credits the Koin account and append-only Koin ledger, never the legacy IDR wallet', async () => {
