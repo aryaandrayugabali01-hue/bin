@@ -4992,7 +4992,7 @@ function memberKoinNumber(value){const n=Number(String(value??'').replace(',','.
 function memberKoinDurationSeconds(value){return ({'15s':15,'30s':30,'45s':45,'60s':60,'5m':300})[String(value||'60s')]||60;}
 function memberKoinPolicyText(){const p=state.koinPolicy;if(!p||!p.configured)return p&&p.paused?'RONDE DIJEDA GLOBAL':'WINRATE GLOBAL BELUM AKTIF';return memberKoinFormat(p.policy.effectiveWinrate)+'% · '+(p.policy.source==='PER_USER'?'PER USER':'GLOBAL');}
 function memberKoinOutcomeDisclosure(winrate){
- return '<p class="biner-arena-v11-disclosure">SIMULASI KOIN NON-TUNAI. Untuk ronde 15s, 30s, 45s, dan 60s, hasil ditentukan oleh Winrate simulasi yang dikonfigurasi Admin. Untuk ronde 5 menit, feed resolusi server yang valid menentukan arah hasil jika perubahan mencapai 2 pip; jika kurang dari 2 pip, hasil mengikuti Winrate PROBABILITY. Ronde 5 menit saat ini NONAKTIF karena feed resolusi belum lulus QA. Winrate efektif akun ini: '+esc(winrate)+'.</p>';
+ return '<p class="biner-arena-v11-disclosure">SIMULASI KOIN NON-TUNAI. Market Reference hanya referensi visual, bukan penentu hasil. Untuk ronde 15s, 30s, 45s, dan 60s, hasil ditentukan oleh Winrate simulasi yang dikonfigurasi Admin. Untuk ronde 5 menit, feed resolusi server yang valid menentukan arah hasil jika perubahan mencapai 2 pip; jika kurang dari 2 pip, hasil mengikuti Winrate PROBABILITY. Ronde 5 menit saat ini NONAKTIF karena feed resolusi belum lulus QA. Winrate efektif akun ini: '+esc(winrate)+'.</p>';
 }
 
 function memberKoinCanStart(checkDirection=true){
@@ -5252,8 +5252,7 @@ function memberKoinAllSymbolsView(){
 
 function memberKoinModalHtml(kind){
  if(kind==='preview')return memberKoinConfirmHtml(state.koinPreviewDirection||'');
- const symbols=['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'];
- const content='<label class="biner-koin-asset-search">Cari simbol<input type="search" data-koin-asset-search placeholder="Cari simbol..." autocomplete="off"></label><p class="biner-koin-asset-empty" data-koin-asset-empty hidden>Simbol tidak ditemukan.</p><div class="biner-koin-asset-list">'+symbols.map(symbol=>'<button type="button" class="biner-koin-asset-option'+(String(state.koinSelectedAsset||'')===symbol?' is-selected':'')+'" data-koin-asset-select="'+symbol+'"><span><b>'+symbol+'</b><small>Market Reference</small></span><em>Pilih</em></button>').join('')+'</div><p>Grafik hanya referensi visual; hasil ronde ditentukan server melalui Winrate.</p>';
+ const content='<label class="biner-koin-asset-search">Cari simbol<input type="search" data-koin-asset-search placeholder="Cari simbol..." autocomplete="off"></label><p class="biner-koin-asset-empty" data-koin-asset-empty hidden>Simbol tidak ditemukan.</p><div class="biner-koin-asset-list">'+MEMBER_MARKET_SYMBOLS.map(item=>'<button type="button" class="biner-koin-asset-option'+(String(state.koinSelectedAsset||'')===item.symbol?' is-selected':'')+'" data-koin-asset-select="'+item.symbol+'"><span><b>'+item.symbol+'</b><small>'+item.name+' · '+item.category+'</small></span><em>UNAVAILABLE</em></button>').join('')+'</div><p>Market Reference hanya referensi visual, bukan penentu hasil. Semua 12 instrumen memakai katalog final; feed harga belum tersedia sebelum QA runtime lulus.</p>';
  return '<div class="biner-koin-modal-backdrop"><section class="biner-koin-modal" role="dialog" aria-modal="true" aria-labelledby="biner-koin-modal-title"><div class="biner-koin-modal-head"><small>BINER · PILIH GRAFIK</small><button type="button" class="biner-koin-modal-close" data-koin-modal-close aria-label="Tutup dialog">×</button></div><h2 id="biner-koin-modal-title">Pilih Simbol</h2>'+content+'<div class="biner-koin-modal-footer"><button type="button" data-koin-modal-close>Tutup</button></div></section></div>';
 }
 function memberKoinConfirmHtml(direction){
@@ -5354,20 +5353,26 @@ function memberKoinRoundDetailView(){
 
 function memberKoinStatsView(){
  const active=String(state.koinStatsPeriod||'7d'),periods=[['today','Hari Ini'],['7d','7 Hari'],['30d','30 Hari']];
- const days=active==='today'?1:active==='7d'?7:30,since=memberKoinWibDayStart(new Date(),days-1);
- const rounds=(state.koinRounds||[]).filter(round=>memberKoinIsSettledOutcome(round)&&new Date(round.settledAt||round.createdAt||0).getTime()>=since);
+ const now=Date.now(),todayStart=memberKoinWibDayStart(new Date(now));
+ const windowMs=(active==='7d'?7:30)*24*60*60*1000;
+ const since=active==='today'?todayStart:now-windowMs;
+ const rounds=(state.koinRounds||[]).filter(round=>{
+  if(!memberKoinIsSettledOutcome(round))return false;
+  const settledAt=new Date(round.settledAt||round.createdAt||0).getTime();
+  return Number.isFinite(settledAt)&&settledAt>=since&&settledAt<=now;
+ });
  const wins=rounds.filter(round=>round.outcome==='MENANG'),losses=rounds.filter(round=>round.outcome==='KALAH'),net=memberKoinNet(rounds);
  const accuracy=rounds.length?memberKoinFormat(wins.length/rounds.length*100)+'%':'—',avg=rounds.length?memberKoinFormat(net/rounds.length)+' Koin':'—';
- return '<div class="biner-koin-page">'+memberKoinHeader('GAME AREA / STATISTIK','Statistik &amp; Performa','Ringkasan hasil ronde pada periode terpilih.')+memberKoinNotice()+'<section class="biner-koin-section"><div class="biner-koin-section-head"><div><small>RINGKASAN PERFORMA</small><h2>Statistik Ronde</h2></div><span>DATA AKUN</span></div><div class="biner-koin-filter-row" role="group" aria-label="Periode statistik">'+periods.map(item=>'<button type="button" data-koin-stats-period="'+item[0]+'" class="'+(active===item[0]?'is-active':'')+'">'+item[1]+'</button>').join('')+'</div><div class="biner-koin-metrics">'+
+ const periodLabel=active==='today'?'Hari Ini · WIB':active==='7d'?'7 hari terakhir':'30 hari terakhir';
+ return '<div class="biner-koin-page">'+memberKoinHeader('GAME AREA / STATISTIK','Statistik &amp; Performa','Ringkasan hasil ronde '+periodLabel.toLowerCase()+'.')+memberKoinNotice()+'<section class="biner-koin-section"><div class="biner-koin-section-head"><div><small>RINGKASAN PERFORMA</small><h2>Statistik Ronde</h2></div><span>DATA AKUN</span></div><div class="biner-koin-filter-row" role="group" aria-label="Periode statistik">'+periods.map(item=>'<button type="button" data-koin-stats-period="'+item[0]+'" class="'+(active===item[0]?'is-active':'')+'">'+item[1]+'</button>').join('')+'</div><div class="biner-koin-metrics">'+
  memberKoinMetric('Koin Bersih',(net>0?'+':'')+memberKoinFormat(net)+' Koin',String(rounds.length)+' ronde selesai')+
  memberKoinMetric('Akurasi Hasil',accuracy,String(wins.length)+' MENANG dari '+String(rounds.length))+
  memberKoinMetric('Ronde Selesai',String(rounds.length),'Periode terpilih')+
  memberKoinMetric('Ronde Menang',String(wins.length),'MENANG')+
  memberKoinMetric('Ronde Kalah',String(losses.length),'KALAH')+
  memberKoinMetric('Rata-rata Bersih / Ronde',avg,'Koin bersih rata-rata')+
- '</div></section><section class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h2>Progres Koin</h2><p>Perhitungan dari ronde selesai yang tersimpan.</p></div></div><p class="biner-koin-empty">'+(rounds.length?'Koin bersih '+memberKoinFormat(net)+' dari '+String(rounds.length)+' ronde.':'Belum ada data pada periode ini.')+'</p></section></div>';
+ '</div></section><section class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h2>Progres Koin</h2><p>Perhitungan dari ronde selesai yang tersimpan pada '+periodLabel.toLowerCase()+'.</p></div></div><p class="biner-koin-empty">'+(rounds.length?'Koin bersih '+memberKoinFormat(net)+' dari '+String(rounds.length)+' ronde.':'Belum ada data pada periode ini.')+'</p></section></div>';
 }
-
 
 function memberKoinBagView(){
  const account=state.koinAccount||{},accountLoaded=Boolean(state.koinAccount),ledger=Array.isArray(state.koinLedger)?state.koinLedger:[];
