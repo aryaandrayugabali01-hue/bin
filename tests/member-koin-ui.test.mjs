@@ -432,11 +432,11 @@ test('Member Arena disclosure explains the final Market Master and Hybrid 2-pip 
  assert.match(disclosure,/Hybrid 2 pip/);
  assert.match(disclosure,/perubahan minimal 2 pip/);
  assert.match(disclosure,/NONAKTIF karena feed resolusi belum lulus QA/);
- assert.match(arena,/memberKoinOutcomeDisclosure\\(winrate\\)/);
+ assert.ok(arena.includes('memberKoinOutcomeDisclosure(winrate'));
  const help=blockBetween(ui,'function memberKoinHelpView(){','function render(){');
  assert.match(help,/Winrate PROBABILITY/);
  assert.match(help,/Hybrid 2 pip/);
- assert.match(help,/P0\\/P1 valid/);
+ assert.ok(help.includes('P0/P1 valid'));
  assert.match(help,/perubahan minimal 2 pip/);
 });
 
@@ -446,10 +446,10 @@ test('Round confirmation repeats the non-cash Hybrid rule and effective Winrate 
  assert.match(helper,/SIMULASI KOIN NON-TUNAI/);
  assert.match(helper,/Winrate efektif untuk akun ini/);
  assert.match(helper,/Hybrid 2 pip/);
- assert.match(helper,/feed resolusi server P0\\/P1 valid dan source stabil/);
+ assert.ok(helper.includes('feed resolusi server P0/P1 valid dan source stabil'));
  assert.match(helper,/perubahan di bawah 2 pip/);
  const confirm=blockBetween(ui,'function memberKoinConfirmHtml(direction){','function memberKoinOutcomeModalHtml(outcome,result){');
- assert.match(confirm,/memberKoinRoundConfirmationDisclosure\\(policyText\\)/);
+ assert.ok(confirm.includes('memberKoinRoundConfirmationDisclosure(policyText)'));
 });
 
 test('Member Stats uses WIB midnight for Hari Ini and rolling 7/30-day windows',()=>{
