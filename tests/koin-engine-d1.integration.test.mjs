@@ -407,14 +407,22 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     assert.equal(policyAfterDisableB.body.policy.scope,'GLOBAL');
     assert.equal(policyAfterDisableB.body.policy.effectiveWinrate,0);
 
-    const finalMarketSymbols=['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'];
+    const finalMarketSymbols=['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'];
     for(const [index,symbol] of finalMarketSymbols.entries()){
       const created=await api(env,memberA,'/api/koin/rounds','POST',{
         symbol,direction:index%2===0?'UP':'DOWN',stake:'100',durationSeconds:15
-      },'round-market-master-'+symbol+'-'+String(index).padStart(2,'0')+'-0001');
-      assert.equal(created.status,201,'D1 must accept Market Master symbol '+symbol);
+      },'round-approved-market-'+String(index).padStart(2,'0')+'-0001');
+      assert.equal(created.status,201,'D1 must accept approved visual-only symbol '+symbol);
       assert.equal(created.body.round.symbol,symbol);
       assert.equal(created.body.round.policy.distributionMode,'PROBABILITY');
+    }
+    const retiredMarketSymbols=['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'];
+    for(const [index,symbol] of retiredMarketSymbols.entries()){
+      const rejected=await api(env,memberA,'/api/koin/rounds','POST',{
+        symbol,direction:index%2===0?'UP':'DOWN',stake:'100',durationSeconds:15
+      },'round-retired-market-'+String(index).padStart(2,'0')+'-0001');
+      assert.equal(rejected.status,400,'D1/API must reject retired symbol '+symbol);
+      assert.equal(rejected.body.error.code,'INVALID_SYMBOL');
     }
   } finally {
     globalThis.Date=RealDate;
