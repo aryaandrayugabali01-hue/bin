@@ -215,7 +215,7 @@ test('restore verifier rejects the 50 percent seed without its immutable audit e
 });
 
 test('audit-branch sentinel triggers only the isolated restore workflow', () => {
-  assert.match(workflow, /on:\s*\n\s*workflow_dispatch:\s*\n\s*push:\s*\n\s*branches:\s*\n\s*-\s*audit\/gate0-v11\s*\n\s*paths:\s*\n\s*-\s*docs\/gate0\/evidence\/run331-restore-rehearsal\.trigger/);
+  assert.match(workflow, /on:\s*\n\s*workflow_dispatch:\s*\n\s*push:\s*\n\s*branches:\s*\n\s*-\s*audit\/gate0-v11\s*\n\s*-\s*qa\/gate0-v11-contract-clean-20261222-run8\s*\n\s*paths:\s*\n\s*-\s*docs\/gate0\/evidence\/run331-restore-rehearsal\.trigger/);
   assert.match(workflow, /wrangler d1 export biner-db --remote/);
   assert.match(workflow, /wrangler d1 execute biner-db --local --file/);
   assert.doesNotMatch(workflow, /wrangler d1 execute biner-db --remote/);
@@ -225,7 +225,7 @@ test('audit-branch sentinel triggers only the isolated restore workflow', () => 
 test('restore rehearsal PR trigger is limited to one audit sentinel branch', () => {
   // One-file sentinel is never merged; restore and migrations run against the exact triggering candidate SHA.
   assert.match(workflow, /pull_request:\s*\n\s*branches:\s*\n\s*-\s*main\s*\n\s*paths:\s*\n\s*-\s*docs\/gate0\/evidence\/run331-restore-rehearsal\.trigger/);
-  assert.match(workflow, /github\\.head_ref == 'audit\\/restore-trigger-run331' \\|\\| github\\.head_ref == 'qa\\/gate0-v11-contract-clean-20261222-run8'/);
+  assert.match(workflow, /github\.head_ref == 'audit\/restore-trigger-run331' \|\| github\.head_ref == 'qa\/gate0-v11-contract-clean-20261222-run8'/);
   assert.doesNotMatch(workflow, /wrangler d1 execute biner-db --remote/);
   assert.doesNotMatch(workflow, /wrangler d1 migrations apply biner-db --remote/);
 });
