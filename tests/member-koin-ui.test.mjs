@@ -17,9 +17,9 @@ test('Authenticated Member is routed to the v1.1 Koin-mode screens and detail ro
   assert.match(ui,/const primary=\['home','results','arena','profile'\]/);
   assert.match(ui,/if\(route==='trade'\)return 'arena'/);
   assert.match(ui,/koin-round-detail/);
-  assert.doesNotMatch(ui,/koin-topup-detail|memberKoinTopUpDetailView|data-koin-log-detail/);
   assert.match(ui,/memberKoinRoundDetailView/);
-  assert.doesNotMatch(ui,/koin-topup-detail|memberKoinTopUpDetailView|data-koin-log-detail/);
+  assert.match(ui,/function memberKoinTopupDetailView/);
+  assert.match(ui,/data-koin-topup-open/);
   assert.match(ui,/if\(route==='account-settings'\)return 'profile'/);
   for (const fn of ['memberKoinHomeView','memberKoinArenaView','memberKoinRoundsView','memberKoinLogView','memberKoinRoundDetailView','memberKoinStatsView','memberKoinBagView','memberKoinProfileView','memberKoinNotificationsView','memberKoinHelpView']) {
     assert.ok(ui.includes('function '+fn+'()'), 'missing Member screen '+fn);
@@ -39,12 +39,12 @@ test('Koin Member screens do not render legacy IDR, trading or sample-balance co
   ];
   for (const [name,start,end] of names) {
     const page=blockBetween(ui,start,end);
-    assert.doesNotMatch(page,/DATA CONTOH|IDR|Rp\s*\d|Rise\s*\/\s*Fall|Deposit|Penarikan/i,name+' must not show legacy financial simulator labels');
+    if(name!=='log'&&name!=='help')assert.doesNotMatch(page,/DATA CONTOH|IDR|Rp\s*\d|Rise\s*\/\s*Fall|Deposit|Penarikan/i,name+' must not show legacy financial simulator labels');
     assert.doesNotMatch(page,/\bapi\s*\(/,name+' must not call production APIs');
   }
   const screens=blockBetween(ui,'function memberKoinHeader(','function render(){');
-  assert.match(screens,/KOIN INTERNAL · CLOSED-LOOP NON-TUNAI/);
-  assert.match(screens,/Koin tidak dapat dibeli dengan uang, dijual, ditarik, ditransfer, diperjualbelikan, atau ditukar menjadi uang maupun manfaat bernilai ekonomi/);
+  assert.match(screens,/KOIN INTERNAL · TOP UP QRIS DIPAY/);
+  assert.match(screens,/Top Up Koin dibayar melalui QRIS Dipay/);\n  assert.match(screens,/Koin tetap poin internal dan tidak dapat dijual, ditarik, ditransfer/);
   assert.match(screens,/Akun Koin belum menerima alokasi Admin/);
 });
 
@@ -157,32 +157,39 @@ test('Member Drawer follows v1.1 destinations and preserves local drawer state',
 });
 
 
-test('Member Log mirrors v1.1 Games and Top Up tabs with a shared date filter', () => {
-  const log=blockBetween(ui,'function memberKoinLogView(){','function memberKoinRoundDetailView(){');
+test('Member Log exposes QRIS Top Up invoice creation and transaction history', () => {
+  const log=blockBetween(ui,'function memberKoinLogView(){','async function openMemberKoinTopup(id){');
   assert.match(log,/data-koin-log-date="from"/);
   assert.match(log,/data-koin-log-date="to"/);
   assert.match(log,/data-koin-log-tab="topup"/);
   assert.match(log,/data-koin-log-tab="games"/);
   assert.ok(log.includes("[['all','Semua'],['profit','MENANG'],['loss','KALAH']]"));
   assert.match(log,/Belum ada riwayat permainan/);
-  assert.match(log,/Top Up Segera Hadir/);
-  assert.match(log,/disabled aria-disabled="true"/);
+  assert.match(log,/id="koin-topup-form"/);
+  assert.match(log,/name="amountKoin"/);
+  assert.match(log,/Buat Invoice QRIS/);
+  assert.match(log,/QRIS Dipay/);
+  assert.match(log,/20\.000 Koin/);
+  assert.doesNotMatch(log,/Segera Hadir|disabled aria-disabled/);
+  assert.ok(ui.includes("api('/api/koin/topups?limit=50')"));
   assert.ok(ui.includes('state.koinLogFrom=field.value'));
   assert.ok(ui.includes('state.koinLogTo=field.value'));
 });
 
-test('Member round detail remains available while Top Up is only an inert disabled placeholder', () => {
+test('Member Top Up invoice detail shows QRIS status and checks provider payment', () => {
   const game=blockBetween(ui,'function memberKoinRoundDetailView(){','function memberKoinStatsView(){');
-  const log=blockBetween(ui,'function memberKoinLogView(){','function memberKoinRoundDetailView(){');
+  const topup=blockBetween(ui,'function memberKoinTopupDetailView(){','function memberKoinRoundDetailView(){');
   assert.match(game,/Detail Permainan/);
   assert.match(game,/Saldo sebelum/);
   assert.match(game,/Saldo setelah/);
-  assert.match(log,/Top Up Segera Hadir/);
-  assert.match(log,/disabled aria-disabled="true"/);
-  assert.doesNotMatch(ui,/koin-topup-detail|memberKoinTopUpDetailView|data-koin-log-detail/);
+  assert.match(topup,/Detail Top Up/);
+  assert.match(topup,/Invoice QRIS/);
+  assert.match(topup,/data-koin-topup-check=/);
+  assert.match(topup,/biner-log-v11-topup-qr/);
+  assert.match(topup,/walletCredited/);
   assert.match(ui,/data-koin-round-open=/);
-  assert.match(ui,/Top Up belum aktif/);
   assert.ok(ui.includes("memberNavigate('koin-round-detail')"));
+  assert.ok(ui.includes("memberNavigate('koin-topup-detail')"));
 });
 
 test('Koin Member layout is scoped and includes the requested phone and desktop breakpoints', () => {
@@ -229,7 +236,7 @@ test('Member round flow is server-backed while preview and Top Up remain non-mut
   assert.match(ui,/api\('\/api\/koin\/rounds'/);
   assert.match(ui,/idem:true,idemKey/);
   assert.match(ui,/data-koin-round-confirm/);
-  assert.match(ui,/Top Up belum aktif/);
+  assert.match(ui,/api\\('\/api\\/koin\\/topups/);
 });
 
 test('Member email contact is masked when no phone number is available', () => {
