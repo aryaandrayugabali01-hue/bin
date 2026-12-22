@@ -191,7 +191,7 @@ test('Member Top Up invoice detail shows QRIS status and checks provider payment
   assert.match(topup,/Invoice QRIS/);
   assert.match(topup,/data-koin-topup-check=/);
   assert.match(topup,/biner-log-v11-topup-qr/);
-  assert.match(topup,/walletCredited/);
+  assert.match(topup,/topup\.koinCredited/);
   assert.match(ui,/data-koin-round-open=/);
   assert.ok(ui.includes("memberNavigate('koin-round-detail')"));
   assert.ok(ui.includes("memberNavigate('koin-topup-detail')"));
