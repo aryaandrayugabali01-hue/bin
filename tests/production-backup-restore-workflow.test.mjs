@@ -26,7 +26,7 @@ test('snapshot workflow uses supported Cloudflare token fallback and exports pro
   assert.doesNotMatch(workflow, /wrangler d1 execute biner-db --remote/);
   assert.doesNotMatch(workflow, /CLOUDFLARE_D1_BACKUP_TOKEN/);
   assert.match(workflow, /- name: Export production D1 snapshot \(read-only\)[\s\S]*?env:[\s\S]*?CLOUDFLARE_API_TOKEN:/);
-  assert.doesNotMatch(workflow, /restore-and-acceptance:[\s\S]*?env:[\s\S]*?CLOUDFLARE_API_TOKEN:/);
+  assert.doesNotMatch(workflow, /\n    env:\s*\n      CLOUDFLARE_API_TOKEN:/);
 });
 
 test('snapshot restore and current migration history run local-only after production export', () => {
