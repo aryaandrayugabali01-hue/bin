@@ -166,7 +166,7 @@ test('Member Log exposes working Games and Dipay Top Up tabs with invoice histor
   assert.match(log,/data-koin-log-tab="games"/);
   assert.ok(log.includes("[['all','Semua'],['profit','MENANG'],['loss','KALAH']]"));
   assert.match(log,/topupReady=Boolean\(topupConfig&&topupConfig.enabled&&topupConfig.configured\)/);
-  assert.match(log,/api\('\/api\/config'\)/);
+  assert.match(ui,/api\('\/api\/config'\)/);
   assert.match(log,/id="koin-topup-form"/);
   assert.match(log,/data-koin-topup-amount/);
   assert.match(log,/data-koin-topup-open=/);
