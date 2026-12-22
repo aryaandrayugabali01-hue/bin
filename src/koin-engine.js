@@ -544,7 +544,19 @@ async function adminHandler(request, env, user, path, method, url) {
         id,operation_type,target_user_id,amount_cents,reason,actor_user_id,actor_role,idempotency_key,created_at
       ) SELECT ?, 'PROVISION', ?, ?, ?, actor.id, actor.role, ?, ?
         FROM users actor WHERE ${actorPredicate}`).bind(opId,target.id,amountCents,reason,requestId,now,...actorBindings).run();
-      if(Number(inserted?.meta?.changes||0)!==1)return stalePrivilegedSessionReply();
+      if(Number(inserted?.meta?.changes||0)!==1){
+        const [actorCheck,assignmentCheck,operationCheck]=await Promise.all([
+          env.DB.prepare(`SELECT actor.id FROM users actor WHERE ${actorPredicate}`).bind(...actorBindings).first(),
+          env.DB.prepare("SELECT 1 AS ok FROM admin_user_assignments WHERE user_id=? AND admin_id=? AND status='ACTIVE' LIMIT 1").bind(target.id,user.id).first(),
+          env.DB.prepare('SELECT id FROM koin_admin_operations WHERE id=? LIMIT 1').bind(opId).first()
+        ]);
+        console.error('BINER_ADMIN_PROVISION_DIAGNOSTIC',{
+          actorId:user.id,actorRole:user.role,actorEpoch:Number(user.sessionAuthEpoch),
+          actorMatched:Boolean(actorCheck),assignmentMatched:Boolean(assignmentCheck),
+          operationInserted:Boolean(operationCheck),changes:Number(inserted?.meta?.changes||0)
+        });
+        return stalePrivilegedSessionReply();
+      }
     } catch (error) {
       if (String(error).toUpperCase().includes('UNIQUE')) {
         const raced = await env.DB.prepare('SELECT * FROM koin_admin_operations WHERE actor_user_id=? AND idempotency_key=? LIMIT 1').bind(user.id,requestId).first();
