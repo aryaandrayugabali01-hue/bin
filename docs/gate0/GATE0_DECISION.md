@@ -56,3 +56,10 @@ The active Worker v89 is running source commit 2b4168843f69db3d09b3993bd6bd2bf1c
 - Production v89 Top Up Log offers a clickable detail preview rather than the exact inert disabled placeholder.
 
 These are additional production-parity blockers. Gate 0 remains NO-GO; main-source fixes are not evidence of deployed behavior.
+
+
+## Run 462 QA closure update — 2026-12-24T05:36:02+07:00
+
+PR #161 exact-head CI 51453170632 is now GREEN on commit 7e28ff556fd580d4095d76508b11d7010786cdea: source packing, full local migrations through 0040, npm run check, and npm test 458/458 passed; deployment skipped.
+
+A new candidate schema-state matrix test was committed as 26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04. It covers local D1 cutoffs 0035, 0039 and 0040. CI 51454703398 is queued, so rollback-bridge acceptance remains open. Production v89 source parity, Owner bootstrap/assignment in production, public baseline, Market Reference and live acceptance remain unresolved. Gate 0 remains NO-GO.
