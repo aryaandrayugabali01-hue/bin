@@ -63,3 +63,8 @@ These are additional production-parity blockers. Gate 0 remains NO-GO; main-sour
 PR #161 exact-head CI 51453170632 is now GREEN on commit 7e28ff556fd580d4095d76508b11d7010786cdea: source packing, full local migrations through 0040, npm run check, and npm test 458/458 passed; deployment skipped.
 
 A new candidate schema-state matrix test was committed as 26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04. It covers local D1 cutoffs 0035, 0039 and 0040. CI 51454703398 is queued, so rollback-bridge acceptance remains open. Production v89 source parity, Owner bootstrap/assignment in production, public baseline, Market Reference and live acceptance remain unresolved. Gate 0 remains NO-GO.
+
+
+## Run 462 Owner bootstrap blocker
+
+Cloudflare Worker settings confirm the Owner credential/bootstrap bindings are absent: OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY. Only Admin and Google secret bindings are present, and no plain vars are configured. Production Owner count and owner_guard count remain zero. Gate 0 remains NO-GO until the Owner bootstrap and role/assignment enforcement are proven in QA and production parity is established under change control.
