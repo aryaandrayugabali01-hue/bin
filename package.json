@@ -14,7 +14,7 @@
     "db:local": "wrangler d1 migrations apply biner-db --local",
     "db:remote": "wrangler d1 migrations apply biner-db --remote",
     "test": "npm run source:pack && node --test tests/*.test.mjs",
-    "check": "node --check src/index.js && node --check src/ui.js && node --check src/koin-engine.js && node --check src/market-reference.js && node --check src/admin-member-assignment.js && node --check src/turso-d1-adapter.js && node --check scripts/migrate-turso.mjs && node --check src/turso-d1-adapter.js && node --check scripts/migrate-turso.mjs",
+    "check": "node --check src/index.js && node --check src/ui.js && node --check src/koin-engine.js && node --check src/market-reference.js && node --check src/admin-member-assignment.js && node --check src/turso-d1-adapter.js && node --check scripts/migrate-turso.mjs",
     "dev:qa": "wrangler dev --config wrangler.qa.jsonc",
     "deploy:qa": "wrangler deploy --config wrangler.qa.jsonc",
     "db:turso:migrate": "node scripts/migrate-turso.mjs"
