@@ -1,0 +1,55 @@
+name: BINER QA Deploy
+
+on:
+  push:
+    branches: ['qa/d1-direct-test-20261224']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: biner-qa-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy-qa:
+    name: Validate and deploy isolated BINER QA Worker
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: qa/d1-direct-test-20261224
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Require Cloudflare deployment token
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Configure CLOUDFLARE_API_TOKEN (or the supported fallback) to deploy the QA Worker."; exit 1; }
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Pack canonical source modules
+        run: npm run source:pack
+      - name: Check source syntax
+        run: npm run check
+      - name: Run QA-critical regression tests
+        run: >
+          node --test
+          tests/auth-runtime.test.mjs
+          tests/role-isolation.test.mjs
+          tests/admin-user-assignment.test.mjs
+          tests/owner-admin-management.test.mjs
+          tests/owner-secret-preflight.test.mjs
+          tests/gate0-owner-guard-source.test.mjs
+          tests/gate0-koin-account-isolation.test.mjs
+          tests/koin-release-contract-migrations.test.mjs
+          tests/koin-scheduled-recovery.test.mjs
+          tests/koin-topup.test.mjs
+          tests/market-reference.test.mjs
+      - name: Apply pending migrations only to isolated D1 QA database
+        run: npm run db:qa:migrate
+      - name: Deploy only Worker biner-qa
+        run: npm run deploy:qa
