@@ -259,7 +259,7 @@ function mapKrakenQuote(item, tick, fx, now) {
     bid_koin: status === 'FRESH' ? ceilKoinAmount(tick.bid, fx.rate) : null,
     ask_koin: status === 'FRESH' ? ceilKoinAmount(tick.ask, fx.rate) : null,
     price_koin: status === 'FRESH' ? ceilKoinAmount(tick.mid, fx.rate) : null,
-    conversion_status: fx ? 'AVAILABLE' : 'UNAVAILABLE',
+    conversion_status: status === 'FRESH' ? 'AVAILABLE' : 'UNAVAILABLE',
     pair_metadata: tick.pair?.metadata || null
   };
 }
