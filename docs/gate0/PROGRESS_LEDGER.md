@@ -69,3 +69,14 @@
 | G0-PUBLIC-003 | Attempted HTTP smoke for seven public/system routes using curl and web retrieval | biner.my.id: /, /robots.txt, /sitemap.xml, /login, /api/health, /api/config, /api/market | curl exit 6 / HTTP 000 for all; web open internal retrieval error | Retrieval failure recorded accurately | DNS resolution unavailable in this execution environment; no screenshot/browser capture | Retry through supported browser/Cloudflare route evidence; do not infer site downtime |
 
 Source-level route check: Member Koin loader does not request GET /api/market; Koin outcome uses server Winrate and secure random, independent of market-data module. Legacy IDR/DATA CONTOH templates remain in shared src/ui.js, while Member render routing maps Member pages to Koin views and rejects non-member legacy pages. Browser verification of that guard remains outstanding.
+
+
+### Run 462 deployed-source parity findings
+
+| Task ID | Work performed | Files/refs | Result | Blocker | Next action |
+|---|---|---|---|---|---|
+| G0-PROD-SOURCE-002 | Re-fetched four critical source files at deployed v89 commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f and compared blob SHAs with main | src/index.js, src/ui.js, src/koin-engine.js, src/market-data.js | Three runtime files differ; market-data.js is identical | Main-source behavior cannot be treated as deployed | Use v89 source for production baseline and build schema-aware QA bridge |
+| G0-PROD-PARITY-003 | Verified deployed v89 stake cap, symbols, atomic pause behavior and batch endpoint | v89 src/koin-engine.js / src/index.js; main counterparts | v89 max stake 100,000, six .vxc symbols, no atomic pause INSERT predicate, batch GET reads archive; main is 50,000, four symbols, atomic pause predicate, batch GET 410 | Production parity not met | Keep Gate 0 NO-GO; prove bridge in QA |
+| G0-TOPUP-002 | Inspected deployed Member Log Top Up path | v89 src/ui.js lines 4987–5003; main src/ui.js line 5176 | v89 exposes clickable preview detail; main has disabled Segera Hadir button; no Top Up API is called | Strict inert-placeholder acceptance not met in v89 | Include non-destructive UI correction in approved post-Gate0 work |
+| G0-MARKET-003 | Verified deployed UI and feed source | v89 src/ui.js, src/market-data.js, src/koin-engine.js | v89 six-symbol catalog and placeholder chart; market-data module lacks XAU/EUR/30m; outcome path is market-independent | Approved visual feed not implemented | Continue provider and freshness acceptance audit |
+| G0-BATCH-002 | Read archive table and policy/round counts | D1 koin_policy_batches, koin_policy_versions, koin_rounds | 0 batch archive rows, 0 policy rows, 0 round batch references; rows_written=0 | v89 batch GET endpoint still exposes archive table | Preserve data; main 410 behavior must be proven before release |
