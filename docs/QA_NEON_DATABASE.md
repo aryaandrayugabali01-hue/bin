@@ -54,3 +54,18 @@ After creating Hyperdrive, put its ID only in a dedicated `wrangler.qa.jsonc` bi
 3. Run the full regression suite against Neon, deploy only the dedicated QA Worker, then test the Member UI, Owner/Admin, 12-symbol catalog, Koin, Dipay sandbox invoice/callback, idempotency, and ledger behavior end to end.
 
 Neon project provisioning is complete. The Worker adapter, PostgreSQL migrations, Hyperdrive binding, QA deployment, and application end-to-end tests remain pending. This document is not a production release approval.
+
+## Cloudflare staging cleanup — 2026-12-24
+
+Two obsolete BINER D1 staging databases were removed after a full table census and successful D1 SQL exports:
+
+| Database | UUID | App tables checked | Rows in every app table | Export |
+|---|---|---:|---:|---|
+| `biner-gate0-final-staging-20261215` | `8b43b6b2-9530-4d72-a896-43de49484372` | 9 | 0 | completed |
+| `biner-gate0-staging-20261215` | `81c9ddb6-9d8f-48bf-85e8-d7a6cb57e26c` | 9 | 0 | completed |
+
+The application tables checked were `audit_logs`, `idempotency_requests`, `koin_accounts`, `koin_ledger`, `koin_policies`, `koin_policy_batches`, `koin_recovery_events`, `koin_rounds`, and `users`. All had zero rows in both databases. The two D1 SQL exports completed before deletion and their Cloudflare export bookmarks were recorded during this operation.
+
+Post-deletion inventory: 8 D1 databases remain. `biner-db` remains present with UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. Other project databases were not modified.
+
+This cleanup frees two D1 database slots but does not change the Neon integration status: the PostgreSQL compatibility adapter, PostgreSQL schema/migrations, Hyperdrive configuration, QA Worker deployment, and end-to-end acceptance are still pending.
