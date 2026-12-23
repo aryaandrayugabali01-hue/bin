@@ -4,6 +4,7 @@ import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
 
 const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
+const { IMMUTABLE_INSTRUMENTS } = await import('../src/config/catalog.js');
 
 function blockBetween(source, start, end) {
   const first = source.indexOf(start);
@@ -40,9 +41,14 @@ test('Member Home computes daily figures from rounds settled within the WIB cale
   const formatHelper = blockBetween(ui, 'function memberKoinFormat(value){', 'function memberKoinNumber(value){');
   const numberHelper = blockBetween(ui, 'function memberKoinNumber(value){', 'function memberKoinDurationSeconds(value){');
   const outcomeHelpers = blockBetween(ui, 'function memberKoinIsSettledOutcome(round){', 'function memberKoinMetric(');
-  const symbolStart = ui.indexOf('const MEMBER_MARKET_SYMBOLS = Object.freeze([');
-  const symbolEnd = ui.indexOf(']);', symbolStart) + 3;
-  const symbols = ui.slice(symbolStart, symbolEnd);
+  const symbols = 'const MEMBER_MARKET_SYMBOLS = ' + JSON.stringify(
+    IMMUTABLE_INSTRUMENTS.map(instrument => ({
+      symbol: instrument.symbol,
+      name: instrument.displayName,
+      category: instrument.category,
+      provider: instrument.provider
+    }))
+  ) + ';';
   const home = blockBetween(ui, 'function memberKoinHomeView(){', 'function memberKoinArenaView(){');
   const fixedNow = Date.parse('2026-12-22T05:00:00.000Z');
   class FrozenDate extends Date {
