@@ -772,11 +772,14 @@ async function routeApi(request, env, ctx) {
     if (displayName.length < 2) return fail('Nama lengkap minimal 2 karakter.');
     if (password.length < 6 || password.length > 128) return fail('Password harus terdiri dari 6 sampai 128 karakter.');
     const existingPhone = await env.DB.prepare('SELECT id FROM users WHERE phone=? LIMIT 1').bind(phone).first();
-    if (existingPhone) return registrationRejected('PHONE_CONFLICT');
+    let existingEmail = null;
+    let googleIdentity = null;
     if (email) {
-      const existingEmail = await env.DB.prepare('SELECT id FROM users WHERE email=? COLLATE NOCASE LIMIT 1').bind(email).first();
-      const googleIdentity = await env.DB.prepare("SELECT user_id AS id FROM auth_identities WHERE provider='google' AND lower(email)=? LIMIT 1").bind(email).first();
-      if (existingEmail || googleIdentity) return registrationRejected('EMAIL_CONFLICT');
+      existingEmail = await env.DB.prepare('SELECT id FROM users WHERE email=? COLLATE NOCASE LIMIT 1').bind(email).first();
+      googleIdentity = await env.DB.prepare("SELECT user_id AS id FROM auth_identities WHERE provider='google' AND lower(email)=? LIMIT 1").bind(email).first();
+    }
+    if (existingPhone || existingEmail || googleIdentity) {
+      return registrationRejected(existingPhone ? 'PHONE_CONFLICT' : 'EMAIL_CONFLICT');
     }
     const passwordHash = await hashPassword(password);
     const userId = uuid();
