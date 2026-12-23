@@ -73,16 +73,28 @@ export function validateTick(tick, expectedSymbol, now = Date.now()) {
     source, market_state:marketState, event_timestamp:eventAt.toISOString(), age_ms:Math.max(0,ageMs)
   };
 }
-export function validateBiquoteCandles(payload) {
+export function validateBiquoteCandles(payload, expectedSymbol, expectedInterval, now = Date.now()) {
   const body = unwrap(payload);
-  const bars = Array.isArray(body?.bars) ? body.bars : Array.isArray(body) ? body : [];
+  const symbol = String(body?.symbol || '').toUpperCase();
+  const interval = String(body?.interval || '').toLowerCase();
+  const bars = Array.isArray(body?.bars) ? body.bars : [];
+  if (!bars.length || (expectedSymbol && symbol !== expectedSymbol) ||
+      (expectedInterval && interval !== expectedInterval)) {
+    return { status:'INVALID_DATA', reason:'SYMBOL_INTERVAL_OR_BARS_MISMATCH', symbol:symbol||null, interval:interval||null, returned:bars.length, valid_closed_non_backfilled:0 };
+  }
+  const timestamps = bars.map(bar => asIso(bar?.openTime));
+  if (timestamps.some(value => !value) || timestamps.some((value,index) => index>0 && value.getTime()>=timestamps[index-1].getTime())) {
+    return { status:'INVALID_DATA', reason:'TIMESTAMP_MISSING_OR_OUT_OF_ORDER', returned:bars.length, valid_closed_non_backfilled:0 };
+  }
+  if (timestamps.some(value => value.getTime()>now+5000)) {
+    return { status:'INVALID_DATA', reason:'CANDLE_TIMESTAMP_IN_FUTURE', returned:bars.length, valid_closed_non_backfilled:0 };
+  }
   const closed = bars.filter(bar => bar && bar.isOpen !== true && bar.backfilled !== true);
   const valid = closed.filter(bar => {
-    const t = asIso(bar.openTime);
     const o = positive(bar.open), h = positive(bar.high), l = positive(bar.low), c = positive(bar.close);
-    return Boolean(t && o && h && l && c && h >= Math.max(o,c,l) && l <= Math.min(o,c,h));
+    return Boolean(o && h && l && c && h >= Math.max(o,c,l) && l <= Math.min(o,c,h));
   });
-  return { status: valid.length ? 'AVAILABLE' : 'UNAVAILABLE', returned: bars.length, valid_closed_non_backfilled:valid.length };
+  return { status:valid.length>=2?'AVAILABLE':'UNAVAILABLE', returned:bars.length, valid_closed_non_backfilled:valid.length };
 }
 export function frankfurterStatus(date, now = Date.now()) {
   if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return 'INVALID_DATA';
@@ -91,33 +103,63 @@ export function frankfurterStatus(date, now = Date.now()) {
   return now - observed.getTime() > 72 * 60 * 60 * 1000 ? 'STALE' : 'FRESH';
 }
 async function auditBiquoteSymbol(symbol, now) {
-  const result = { symbol, provider:'Biquote', quote_status:'UNAVAILABLE', ohlc_status:'UNAVAILABLE', min_tick:'BELUM_DIKETAHUI' };
-  try {
-    const [{ body:tickBody }, { body:metaBody }, { body:candleBody }] = await Promise.all([
-      fetchJson('https://biquote.io/api/' + encodeURIComponent(symbol)),
-      fetchJson('https://biquote.io/api/symbols/' + encodeURIComponent(symbol)),
-      fetchJson('https://biquote.io/api/' + encodeURIComponent(symbol) + '/ohlc?interval=15m&limit=20')
-    ]);
-    const tick = validateTick(tickBody, symbol, now);
-    const meta = unwrap(metaBody);
-    const candles = validateBiquoteCandles(candleBody);
-    result.quote_status = tick.status;
-    result.quote_reason = tick.reason || null;
-    result.event_timestamp = tick.event_timestamp || null;
-    result.quote_age_ms = tick.age_ms ?? null;
-    result.source = tick.source || null;
-    result.market_state = tick.market_state || null;
-    result.ohlc_status = candles.status;
-    result.ohlc_returned = candles.returned;
-    result.ohlc_valid_closed_non_backfilled = candles.valid_closed_non_backfilled;
-    const minTick = positive(meta?.tickSize ?? meta?.tick_size ?? meta?.minimumTick ?? meta?.minTick);
-    result.min_tick = minTick ? String(minTick) : 'BELUM_DIKETAHUI';
-    result.mapping_status = 'ENDPOINT_RESPONDED';
-  } catch (error) {
-    result.error = String(error?.message || error);
-    result.http_status = error?.status || null;
-    result.retry_after = error?.retryAfter || null;
+  const result = {
+    symbol, provider:'Biquote', quote_status:'UNAVAILABLE',
+    ohlc_status:'UNAVAILABLE', min_tick:'BELUM_DIKETAHUI',
+    available_timeframes:[], ohlc_by_timeframe:{}
+  };
+  const requests = await Promise.allSettled([
+    fetchJson('https://biquote.io/api/' + encodeURIComponent(symbol)),
+    fetchJson('https://biquote.io/api/symbols/' + encodeURIComponent(symbol)),
+    ...Object.entries(CHART_INTERVALS).map(([,providerInterval]) =>
+      fetchJson('https://biquote.io/api/' + encodeURIComponent(symbol) + '/ohlc?interval=' + encodeURIComponent(providerInterval) + '&limit=20')
+    )
+  ]);
+  const tickResult=requests[0];
+  if(tickResult.status==='fulfilled'){
+    const tick=validateTick(tickResult.value.body,symbol,now);
+    result.quote_status=tick.status;
+    result.quote_reason=tick.reason||null;
+    result.event_timestamp=tick.event_timestamp||null;
+    result.quote_age_ms=tick.age_ms??null;
+    result.source=tick.source||null;
+    result.market_state=tick.market_state||null;
+  }else{
+    result.quote_error=String(tickResult.reason?.message||tickResult.reason);
+    result.quote_http_status=tickResult.reason?.status||null;
   }
+  const metadataResult=requests[1];
+  if(metadataResult.status==='fulfilled'){
+    const meta=unwrap(metadataResult.value.body);
+    const minTick=positive(meta?.tickSize??meta?.tick_size??meta?.minimumTick??meta?.minTick);
+    result.min_tick=minTick?String(minTick):'BELUM_DIKETAHUI';
+    result.mapping_status='METADATA_ENDPOINT_RESPONDED';
+  }else{
+    result.metadata_error=String(metadataResult.reason?.message||metadataResult.reason);
+  }
+  const intervalEntries=Object.entries(CHART_INTERVALS);
+  for(let index=0;index<intervalEntries.length;index++){
+    const [timeframe,providerInterval]=intervalEntries[index];
+    const response=requests[index+2];
+    if(response.status!=='fulfilled'){
+      result.ohlc_by_timeframe[timeframe]={
+        status:'UNAVAILABLE',provider_interval:providerInterval,
+        error:String(response.reason?.message||response.reason),
+        http_status:response.reason?.status||null
+      };
+      continue;
+    }
+    const candles=validateBiquoteCandles(response.value.body,symbol,providerInterval,now);
+    result.ohlc_by_timeframe[timeframe]={...candles,provider_interval:providerInterval};
+    if(candles.status==='AVAILABLE')result.available_timeframes.push(timeframe);
+  }
+  result.ohlc_status=result.available_timeframes.length===intervalEntries.length?'AVAILABLE'
+    :result.available_timeframes.length?'PARTIAL':'UNAVAILABLE';
+  result.ohlc_intervals_available=result.available_timeframes.length;
+  result.ohlc_intervals_total=intervalEntries.length;
+  result.all_six_timeframes_available=result.available_timeframes.length===intervalEntries.length;
+  result.ohlc_returned=Object.values(result.ohlc_by_timeframe).reduce((total,item)=>total+Number(item.returned||0),0);
+  result.ohlc_valid_closed_non_backfilled=Object.values(result.ohlc_by_timeframe).reduce((total,item)=>total+Number(item.valid_closed_non_backfilled||0),0);
   return result;
 }
 function auditKrakenOhlcRows(rows) {
@@ -131,7 +173,11 @@ function auditKrakenOhlcRows(rows) {
   return { status:valid.length?'AVAILABLE':'UNAVAILABLE',valid_closed:valid.length,returned:rows.length };
 }
 async function auditKraken(now) {
-  const result = { symbol:'BTCEUR', provider:'Kraken Spot', quote_status:'UNAVAILABLE', ohlc_status:'UNAVAILABLE', min_tick:'BELUM_DIKETAHUI' };
+  const result = {
+    symbol:'BTCEUR', provider:'Kraken Spot', quote_status:'UNAVAILABLE',
+    ohlc_status:'UNAVAILABLE', min_tick:'BELUM_DIKETAHUI',
+    available_timeframes:[], ohlc_by_timeframe:{}
+  };
   try {
     const { body:pairBody } = await fetchJson('https://api.kraken.com/0/public/AssetPairs?pair=XBTEUR');
     if (Array.isArray(pairBody.error) && pairBody.error.length) throw new Error('Kraken AssetPairs returned an error');
@@ -142,34 +188,71 @@ async function auditKraken(now) {
       && String(p.quote || '').toUpperCase()==='ZEUR');
     if (matches.length !== 1) throw new Error('No unique exact Kraken Spot XBT/EUR pair');
     const [pairKey,meta] = matches[0];
-    result.provider_pair_key = pairKey;
-    result.provider_symbol = meta.wsname;
-    result.min_tick = positive(meta.tick_size) ? String(meta.tick_size) : 'BELUM_DIKETAHUI';
-    const [{ body:spreadBody },{ body:ohlcBody }] = await Promise.all([
-      fetchJson('https://api.kraken.com/0/public/Spread?pair=' + encodeURIComponent(pairKey)),
-      fetchJson('https://api.kraken.com/0/public/OHLC?pair=' + encodeURIComponent(pairKey) + '&interval=15')
-    ]);
-    if (Array.isArray(spreadBody.error) && spreadBody.error.length) throw new Error('Kraken Spread returned an error');
-    const rows = spreadBody.result?.[pairKey] || [];
-    const tick = Array.isArray(rows) && rows.length ? rows[rows.length-1] : null;
-    if (Array.isArray(tick) && tick.length >= 3) {
-      const bid=positive(tick[1]), ask=positive(tick[2]), timestamp=asIso(Number(tick[0]));
-      if (bid && ask && ask>bid && timestamp) {
-        const age=now-timestamp.getTime();
-        result.quote_status=age>=-5000&&age<=5000?'FRESH':age>5000?'STALE':'INVALID_DATA';
-        result.quote_age_ms=Math.max(0,age);
-        result.event_timestamp=timestamp.toISOString();
-        result.source='Kraken Spot';
-        result.mid=String((bid+ask)/2);
-      } else result.quote_reason='BID_ASK_TIMESTAMP_INVALID';
-    }
-    if (Array.isArray(ohlcBody.error) && ohlcBody.error.length) throw new Error('Kraken OHLC returned an error');
-    const candleRows=ohlcBody.result?.[pairKey] || [];
-    const candleAudit=auditKrakenOhlcRows(candleRows);
-    result.ohlc_status=candleAudit.status;
-    result.ohlc_returned=candleAudit.returned;
-    result.ohlc_valid_closed=candleAudit.valid_closed;
+    result.provider_pair_key=pairKey;
+    result.provider_symbol=meta.wsname;
+    result.min_tick=positive(meta.tick_size)?String(meta.tick_size):'BELUM_DIKETAHUI';
     result.mapping_status='EXACT_PAIR_VERIFIED';
+    const [spreadResult,...ohlcResults]=await Promise.allSettled([
+      fetchJson('https://api.kraken.com/0/public/Spread?pair='+encodeURIComponent(pairKey)),
+      ...Object.entries(CHART_INTERVALS).map(([,providerInterval])=>{
+        const minutes=providerInterval==='1m'?1:providerInterval==='5m'?5:providerInterval==='15m'?15:
+          providerInterval==='30m'?30:providerInterval==='1h'?60:240;
+        return fetchJson('https://api.kraken.com/0/public/OHLC?pair='+encodeURIComponent(pairKey)+'&interval='+minutes);
+      })
+    ]);
+    if(spreadResult.status==='fulfilled'){
+      const spreadBody=spreadResult.value.body;
+      if(Array.isArray(spreadBody.error)&&spreadBody.error.length){
+        result.quote_error='Kraken Spread returned an error';
+      }else{
+        const rows=spreadBody.result?.[pairKey]||[];
+        const tick=Array.isArray(rows)&&rows.length?rows[rows.length-1]:null;
+        if(Array.isArray(tick)&&tick.length>=3){
+          const bid=positive(tick[1]),ask=positive(tick[2]),timestamp=asIso(Number(tick[0]));
+          if(bid&&ask&&ask>bid&&timestamp){
+            const age=now-timestamp.getTime();
+            result.quote_status=age>=-5000&&age<=5000?'FRESH':age>5000?'STALE':'INVALID_DATA';
+            result.quote_age_ms=Math.max(0,age);
+            result.event_timestamp=timestamp.toISOString();
+            result.source='Kraken Spot';
+            result.bid=String(bid);
+            result.ask=String(ask);
+            result.mid=String((bid+ask)/2);
+          }else result.quote_reason='BID_ASK_TIMESTAMP_INVALID';
+        }
+      }
+    }else{
+      result.quote_error=String(spreadResult.reason?.message||spreadResult.reason);
+    }
+    const entries=Object.entries(CHART_INTERVALS);
+    for(let index=0;index<entries.length;index++){
+      const [timeframe,providerInterval]=entries[index];
+      const response=ohlcResults[index];
+      if(response.status!=='fulfilled'){
+        result.ohlc_by_timeframe[timeframe]={
+          status:'UNAVAILABLE',provider_interval:providerInterval,
+          error:String(response.reason?.message||response.reason),
+          http_status:response.reason?.status||null
+        };
+        continue;
+      }
+      const body=response.value.body;
+      if(Array.isArray(body.error)&&body.error.length){
+        result.ohlc_by_timeframe[timeframe]={status:'UNAVAILABLE',provider_interval:providerInterval,error:'KRAKEN_OHLC_ERROR'};
+        continue;
+      }
+      const rows=body.result?.[pairKey]||[];
+      const audited=auditKrakenOhlcRows(rows);
+      result.ohlc_by_timeframe[timeframe]={...audited,provider_interval:providerInterval};
+      if(audited.status==='AVAILABLE')result.available_timeframes.push(timeframe);
+    }
+    result.ohlc_status=result.available_timeframes.length===entries.length?'AVAILABLE'
+      :result.available_timeframes.length?'PARTIAL':'UNAVAILABLE';
+    result.ohlc_intervals_available=result.available_timeframes.length;
+    result.ohlc_intervals_total=entries.length;
+    result.all_six_timeframes_available=result.available_timeframes.length===entries.length;
+    result.ohlc_returned=Object.values(result.ohlc_by_timeframe).reduce((total,item)=>total+Number(item.returned||0),0);
+    result.ohlc_valid_closed=Object.values(result.ohlc_by_timeframe).reduce((total,item)=>total+Number(item.valid_closed||0),0);
   } catch(error) {
     result.error=String(error?.message||error);
   }
@@ -198,18 +281,27 @@ export async function runMarketProviderRuntimeAudit(now = Date.now()) {
     auditFrankfurter('EUR',now)
   ]);
   const instruments=[...biquote,kraken];
+  const allTwelveFresh=instruments.every(item=>item.quote_status==='FRESH');
+  const allTwelveHaveClosedOhlc=instruments.every(item=>item.available_timeframes?.length>0);
+  const allTwelveHaveAllSixTimeframes=instruments.every(item=>item.all_six_timeframes_available===true);
+  const allTwelveHaveVerifiedMinTick=instruments.every(item=>item.min_tick!=='BELUM_DIKETAHUI');
+  const bothFxFresh=usdFx.status==='FRESH'&&eurFx.status==='FRESH';
+  const marketDisplayAccepted=allTwelveFresh&&allTwelveHaveAllSixTimeframes&&allTwelveHaveVerifiedMinTick&&bothFxFresh;
   return {
     generated_at:new Date(now).toISOString(),
     catalog_symbols:CANONICAL_SYMBOLS,
+    chart_intervals:CHART_INTERVALS,
     providers:{biquote,kraken,frankfurter:{USD_IDR:usdFx,EUR_IDR:eurFx}},
     instruments,
     acceptance:{
-      market_display:'PARTIAL_RUNTIME_EVIDENCE',
-      all_twelve_fresh:instruments.every(item=>item.quote_status==='FRESH'),
-      all_twelve_have_closed_ohlc:instruments.every(item=>item.ohlc_status==='AVAILABLE'),
-      all_twelve_have_verified_min_tick:instruments.every(item=>item.min_tick!=='BELUM_DIKETAHUI'),
+      market_display:marketDisplayAccepted?'ACCEPTED':'PARTIAL_RUNTIME_EVIDENCE',
+      all_twelve_fresh:allTwelveFresh,
+      all_twelve_have_closed_ohlc:allTwelveHaveClosedOhlc,
+      all_twelve_have_all_six_chart_timeframes:allTwelveHaveAllSixTimeframes,
+      all_twelve_have_verified_min_tick:allTwelveHaveVerifiedMinTick,
+      both_frankfurter_rates_fresh:bothFxFresh,
       five_minute:'NO_GO',
-      five_minute_reason:'Pip size, max spread, stream continuity, reconnect and immutable Resolution Feed snapshot have not all been accepted.',
+      five_minute_reason:'Pip size and max spread are not pinned and verified for every symbol; same-source tick-stream continuity, reconnect, expiry P1 capture and immutable Resolution Feed snapshots have not all passed.',
       overall:'NOT_ACCEPTED'
     }
   };
@@ -222,7 +314,7 @@ async function main() {
   console.log(JSON.stringify({
     report:output,
     generated_at:report.generated_at,
-    symbols:report.instruments.map(x=>({symbol:x.symbol,provider:x.provider,quote_status:x.quote_status,ohlc_status:x.ohlc_status,min_tick:x.min_tick,error:x.error||null})),
+    symbols:report.instruments.map(x=>({symbol:x.symbol,provider:x.provider,quote_status:x.quote_status,available_timeframes:x.available_timeframes,ohlc_status:x.ohlc_status,min_tick:x.min_tick,error:x.error||null})),
     acceptance:report.acceptance
   },null,2));
 }
