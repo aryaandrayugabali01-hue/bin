@@ -186,6 +186,64 @@ async function accountSummary(env, userId) {
     updatedAt: account?.updated_at || null
   };
 }
+export async function loadAssignedAdminMemberDetail(env, adminId, memberId) {
+  if (!adminId || !memberId) return null;
+  // Authorization and account/ledger retrieval share one SQLite read statement.
+  // A separate assignment pre-check followed by unscoped reads creates a release race.
+  const result = await env.DB.prepare(`SELECT
+      u.id,u.display_name,u.status,u.is_verified,
+      account.available_cents AS account_available_cents,
+      account.reserved_cents AS account_reserved_cents,
+      account.created_at AS account_created_at,
+      account.updated_at AS account_updated_at,
+      ledger.event_type AS ledger_event_type,
+      ledger.delta_available_cents AS ledger_delta_available_cents,
+      ledger.delta_reserved_cents AS ledger_delta_reserved_cents,
+      ledger.reference_id AS ledger_reference_id,
+      ledger.actor_user_id AS ledger_actor_user_id,
+      ledger.note AS ledger_note,
+      ledger.created_at AS ledger_created_at
+    FROM users u
+    LEFT JOIN koin_accounts account ON account.user_id=u.id
+    LEFT JOIN koin_ledger ledger ON ledger.user_id=u.id
+    WHERE u.id=? AND u.role='user'
+      AND EXISTS (
+        SELECT 1 FROM admin_user_assignments assigned
+        WHERE assigned.user_id=u.id AND assigned.admin_id=? AND assigned.status='ACTIVE'
+      )
+    ORDER BY ledger.created_at DESC
+    LIMIT 50`).bind(memberId,adminId).all();
+  const rows = result?.results || [];
+  if (!rows.length) return null;
+  const first = rows[0];
+  const available = Number(first.account_available_cents || 0);
+  const reserved = Number(first.account_reserved_cents || 0);
+  const provisioned = first.account_available_cents !== null && first.account_available_cents !== undefined;
+  return {
+    user: { id:first.id, display_name:first.display_name, status:first.status, is_verified:first.is_verified },
+    account: {
+      provisioned,
+      total: formatKoin(available + reserved),
+      available: formatKoin(available),
+      inUse: formatKoin(reserved),
+      totalCents: available + reserved,
+      availableCents: available,
+      reservedCents: reserved,
+      createdAt: first.account_created_at || null,
+      updatedAt: first.account_updated_at || null
+    },
+    ledger: rows.filter(row => row.ledger_event_type != null).map(row => ({
+      event_type:row.ledger_event_type,
+      delta_available_cents:row.ledger_delta_available_cents,
+      delta_reserved_cents:row.ledger_delta_reserved_cents,
+      reference_id:row.ledger_reference_id,
+      actor_user_id:row.ledger_actor_user_id,
+      note:row.ledger_note,
+      created_at:row.ledger_created_at
+    }))
+  };
+}
+
 export async function settleDueRounds(env, userId = null) {
   const now = isoNow();
   const query = userId
@@ -548,19 +606,13 @@ async function adminHandler(request, env, user, path, method, url) {
         && operation.reason === reason;
       if (!samePayload) return errorReply('Idempotency-Key sudah digunakan untuk provisioning dengan parameter berbeda.',409,'IDEMPOTENCY_KEY_REUSED');
       const target = await env.DB.prepare(`SELECT u.id,u.display_name FROM users u WHERE u.id=? AND u.role='user'
-        AND EXISTS(SELECT 1 FROM admin_user_assignments a WHERE a.user_id=u.id AND a.admin_id=? AND a.status='ACTIVE') LIMIT 1`).bind(targetId,user.id).first();
-      if(!target)return assignedMemberNotFound();
-      return reply({ok:true,replayed:true,operationId:operation.id,targetUserId:target.id,targetUserName:target.display_name,
-        amountKoin:formatKoin(amountCents),account:await accountSummary(env,target.id)});
-    };
-    if (existing) return replayProvision(existing);
-    const target = await env.DB.prepare(`SELECT u.id,u.display_name FROM users u WHERE u.id=? AND u.role='user' AND u.status='ACTIVE'
-      AND EXISTS(SELECT 1 FROM admin_user_assignments a WHERE a.user_id=u.id AND a.admin_id=? AND a.status='ACTIVE') LIMIT 1`).bind(targetId,user.id).first();
-    if(!target)return assignedMemberNotFound();
-    const opId = uuid(), now = isoNow();
-    try {
-      const actorPredicate=currentPrivilegedActorPredicate('actor');
-      const actorBindings=currentPrivilegedActorBindings(user);
+        AND EXISTS(SELECT 1 FROM admin_user_assignments a WHERE a.user_id=u.id AND a.admin_id=? AND a.status='ACTIVE') LIconst accountMatch=path.match(/^\\/api\\/admin\\/koin\\/accounts\\/([0-9a-f-]{36})$/i);
+  if(accountMatch&&method==='GET'){
+    const detail = await loadAssignedAdminMemberDetail(env,user.id,accountMatch[1]);
+    if(!detail)return assignedMemberNotFound();
+    return reply({ok:true,...detail});
+  }
+ actorBindings=currentPrivilegedActorBindings(user);
       const inserted=await env.DB.prepare(`INSERT INTO koin_admin_operations(
         id,operation_type,target_user_id,amount_cents,reason,actor_user_id,actor_role,idempotency_key,created_at
       ) SELECT ?, 'PROVISION', ?, ?, ?, actor.id, actor.role, ?, ?
