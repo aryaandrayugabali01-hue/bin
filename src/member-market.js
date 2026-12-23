@@ -1,4 +1,5 @@
 const CACHE_TTL_MS = 5000;
+const MAX_FRESH_QUOTE_AGE_MS = 5000;
 const MAX_VISUAL_QUOTE_AGE_MS = 60000;
 
 export const MEMBER_MARKET_MASTER = Object.freeze([
@@ -92,7 +93,7 @@ function freshness({ timestamp, now, marketState, stale, quoteAgeSeconds }) {
   const eventAgeMs = Math.max(0, now - timestamp);
   const declaredAgeMs = Number.isFinite(age) ? age * 1000 : 0;
   const ageMs = Math.max(eventAgeMs, declaredAgeMs);
-  if (stale === true || ageMs > MAX_VISUAL_QUOTE_AGE_MS) return 'STALE';
+  if (stale === true || ageMs > MAX_FRESH_QUOTE_AGE_MS) return 'STALE';
   return 'FRESH';
 }
 
