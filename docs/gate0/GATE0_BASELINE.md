@@ -92,3 +92,36 @@ Production D1 inspection used SELECT/PRAGMA/schema reads only. `rows_written=0`;
 - Follow-up fixes distinguish a failed/unknown schema probe from a confirmed old schema, preserve strict behavior for test doubles, narrow the legacy-schema gate to Admin/Owner login and Owner bootstrap, run the Koin schema gate only after Member authentication, and allow Owner login/bootstrap on auth_epoch schema before the assignment table while keeping Admin login and Owner Admin-management gated on assignment schema.
 - Test fixture phone was normalized to `6281234567890`; the assignment-table count assertion now uses numeric conversion.
 - These fixes are QA-only. No production Worker, D1, secret, user, balance, ledger, round, settlement, or public page was changed.
+
+
+## Run 462 revalidation — 2026-12-24T05:24:46+07:00
+
+The authoritative Library ZIP was materialized again and verified:
+- File: BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip
+- Original name: BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip
+- SHA-256: 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad
+- ZIP integrity: PASS (65 archive entries including the root README; no CRC errors).
+- Root README and the governing Master Plan, Product Decision, Revision Notes, Admin Winrate Specification and Public Baseline template were re-read. Later explicit BOS amendments remain controlling for r=0.85–0.95, PROBABILITY-only, 50.00% initial Global target, 100.00–50,000.00 Koin stake and disabled Top Up.
+
+Current source/deployment identity rechecked:
+- GitHub main HEAD: 242fe22363af465aa926dbb27acfd1e89f68d711.
+- Audit branch HEAD before this evidence update: 19748f474d44a098ea1379e14da9f3a5083b055e, based on main.
+- Worker biner: version ID dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, 100% traffic; deployment ID f5623454-2c7c-451e-a0c2-fb59e28edff1.
+- Domain biner.my.id; D1 binding DB -> biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+
+Current production D1 revalidation (SELECT only):
+- 28 applied migrations; last row is 0028_winrate_multiplier_contract.sql.
+- 24 application tables plus Cloudflare internal _cf_KV.
+- Users: 1 ACTIVE Admin and 11 ACTIVE Members; Owner count 0.
+- owner_guard rows 0; admin_user_assignments table absent.
+- users.auth_epoch and sessions.auth_epoch absent.
+- koin_accounts 0; koin_ledger 0; koin_rounds 0; legacy wallets 18.
+- koin_policy_versions still includes legacy distribution_mode and batch_size; koin_rounds still includes legacy distribution_mode, batch_id, and batch_position.
+- Every D1 query reported rows_written=0.
+
+PR/CI recheck:
+- PR #127 is merged into main.
+- PR #161 remains Draft. Latest QA head 7e28ff556fd580d4095d76508b11d7010786cdea; exact-head CI 51453170632 is in progress after the two fixture failures in prior run 51446023869 were corrected.
+- PR #166 and #169 remain Draft; #166 includes 12-symbol/QRIS Top Up changes that conflict with current BOS authority; #169 is audit-only and based on #166.
+
+The current public baseline is still incomplete: the web retrieval tool could not fetch https://biner.my.id/ in this run, and no same-viewport screenshot/hash comparison was captured. This is a retrieval limitation, not evidence that the site is down.
