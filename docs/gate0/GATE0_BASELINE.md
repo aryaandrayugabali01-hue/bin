@@ -153,3 +153,10 @@ The source map for the active deployment was previously established in Run 459; 
 
 - PR #161 exact-head run 51453170632 completed SUCCESS on 7e28ff556fd580d4095d76508b11d7010786cdea. npm run source:pack, npm run check, full local D1 migration chain through 0040, and npm test all passed; 458 tests passed, 0 failed. Deployment was skipped.
 - A further local-only candidate bridge test for migration cutoffs 0035, 0039 and 0040 was committed at 26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04. Its CI run 51454703398 is queued. The candidate bridge is not yet accepted for those intermediate schema states.
+
+
+## Run 462 Cloudflare Owner binding check — 2026-12-24T05:38:04+07:00
+
+Read-only Cloudflare Worker settings for biner show secret bindings ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, plus D1 binding DB. No plain variable names are configured. OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent. No secret values were retrieved or printed.
+
+This matches the production D1 snapshot: Owner users 0 and owner_guard rows 0. Owner bootstrap cannot be completed from the current deployed Worker configuration. No Cloudflare setting or secret was changed.
