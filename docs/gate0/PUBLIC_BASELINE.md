@@ -72,3 +72,12 @@ Source ownership was inspected in `src/index.js`, `src/ui.js`, `src/legal-pages.
 A read-only HTTP smoke attempt was made against the existing domain for /, /robots.txt, /sitemap.xml, /login, /api/health, /api/config and /api/market. All returned curl status 000 because the execution environment could not resolve biner.my.id (curl exit 6, DNS resolution failure). The web retrieval service also returned an internal retrieval error for https://biner.my.id/.
 
 This is an environment/network retrieval blocker, not evidence that the production site is down. Runtime HTTP status, screenshot capture, screenshot SHA-256 and same-viewport comparison remain BELUM DIKETAHUI. Source route ownership remains as recorded above. No production resource was modified.
+
+
+## Run 462 production-source and public-copy correction
+
+The deployed Worker v89 source identity is commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f. The route handler at that commit confirms the same public page paths listed above: /, /index.html, /admin, /owner, /admin/login, /owner/login, /privacy, /privacy-policy, /terms, /terms-of-service, /favicon.svg, /manifest.webmanifest, and /mou/{uuid}; static asset paths are served from the three asset maps.
+
+The current main and deployed-v89 src/index.js, src/ui.js and src/koin-engine.js blobs differ. The public baseline source identity must therefore be recorded against v89 commit 2b416… until a new deployment is accepted. The source map for v89 was previously matched to that commit in Run 459.
+
+Source-only content risk: deployed legal pages still describe wallet, deposit, withdrawal, exchange and sandbox trading concepts. The public pages remain frozen under the current authority; this is recorded as a review risk, not changed in this audit. Runtime HTTP and screenshot capture remain blocked by DNS resolution failure in this execution environment.
