@@ -3,6 +3,7 @@ import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 
 const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
+const marketCatalog = await readFile(new URL('../src/config/catalog.js', import.meta.url), 'utf8');
 
 function blockBetween(source, start, end) {
   const first = source.indexOf(start);
@@ -57,7 +58,7 @@ test('Koin Member screens do not render legacy IDR, trading or sample-balance co
 test('Arena asset selection follows the final 12-symbol Market Watch contract',()=>{
  const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
  const picker=blockBetween(ui,'function memberKoinModalHtml(kind){','function memberKoinConfirmHtml(direction){');
- for(const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'])assert.ok(ui.includes("symbol:'"+symbol+"'"),'missing final symbol '+symbol);
+ for(const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'])assert.ok(marketCatalog.includes("symbol: '"+symbol+"'"),'missing final symbol '+symbol);
  assert.match(arena,/memberKoinMarketRowsHtml\('arena'\)/);
  assert.match(arena,/data-koin-symbol-search/);
  assert.match(ui,/data-koin-symbol-select/);
@@ -294,7 +295,7 @@ test('Arena opens the dedicated All Symbols screen and keeps all 12 values unava
   assert.match(allSymbols,/data-koin-all-symbol-search/);
   assert.match(allSymbols,/memberKoinMarketRowsHtml\('all'\)/);
   assert.match(rows,/data-koin-all-symbol-select/);
-  for(const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'])assert.ok(ui.includes("symbol:'"+symbol+"'"));
+  for(const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'])assert.ok(marketCatalog.includes("symbol: '"+symbol+"'"));
   assert.match(rows,/UNAVAILABLE/);
   assert.match(allSymbols,/Status semua feed saat ini UNAVAILABLE/);
   assert.match(ui,/data-koin-all-symbol-empty/);
@@ -357,7 +358,7 @@ test('An uncertain Member round request reuses its original payload and idempote
 test('Member Market Watch uses the final 12 symbols and does not fabricate market outcomes',()=>{
  const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
  const all=blockBetween(ui,'function memberKoinAllSymbolsView(){','function memberKoinModalHtml(kind){');
- for(const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'])assert.ok(ui.includes("symbol:'"+symbol+"'"));
+ for(const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'])assert.ok(marketCatalog.includes("symbol: '"+symbol+"'"));
  assert.match(arena,/UNAVAILABLE/);
  assert.match(arena,/Market Watch BINER/);
  assert.match(all,/Katalog tetap 12 instrumen/);
@@ -366,12 +367,13 @@ test('Member Market Watch uses the final 12 symbols and does not fabricate marke
 
 test('Member Market Watch keeps the final symbol order, category filters and per-account favorites',()=>{
  const expected=['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'];
- const start=ui.indexOf('const MEMBER_MARKET_SYMBOLS = Object.freeze(['),end=ui.indexOf(']);',start);
+ const start=marketCatalog.indexOf('const catalogRows = ['),end=marketCatalog.indexOf('];',start);
  assert.ok(start>=0&&end>start);
- const catalog=ui.slice(start,end);
- const actual=[...catalog.matchAll(/symbol:'([A-Z]+)'/g)].map(match=>match[1]);
+ const catalog=marketCatalog.slice(start,end);
+ const actual=[...catalog.matchAll(/symbol: '([A-Z]+)'/g)].map(match=>match[1]);
  assert.deepEqual(actual,expected);
- for(const category of ['METALS','FOREX','CRYPTO'])assert.ok(catalog.includes("category:'"+category+"'"));
+ for(const category of ['METALS','FOREX','CRYPTO'])assert.ok(catalog.includes("category: '"+category+"'"));
+ assert.match(ui,/IMMUTABLE_INSTRUMENTS\\.map/);
  assert.match(ui,/memberKoinToggleFavorite/);
  assert.match(ui,/localStorage\.setItem\(key,JSON\.stringify\(state\.koinFavorites\)\)/);
  assert.match(ui,/data-koin-favorite-toggle/);
