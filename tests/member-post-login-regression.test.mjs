@@ -63,7 +63,7 @@ test('Member Home computes daily figures from rounds settled within the WIB cale
       koinRounds: [
         { id:'before-midnight', status:'SETTLED', outcome:'MENANG', winAmount:'99.00', stake:'10.00', settledAt:'2026-12-21T16:59:59.000Z', createdAt:'2026-12-21T16:45:00.000Z' },
         { id:'today-win', status:'SETTLED', outcome:'MENANG', winAmount:'7.50', stake:'10.00', settledAt:'2026-12-21T17:00:00.000Z', createdAt:'2026-12-21T16:59:00.000Z' },
-        { id:'today-loss', status:'SETTLED', outcome:'KALAH', winAmount:'0.00', stake:'2.00', settledAt:'2026-12-22T16:59:59.000Z', createdAt:'2026-12-22T16:00:00.000Z' },
+        { id:'today-loss', status:'SETTLED', outcome:'KALAH', winAmount:'0.00', stake:'2.00', settledAt:'2026-12-22T04:59:59.000Z', createdAt:'2026-12-22T03:00:00.000Z' },
         { id:'after-today', status:'SETTLED', outcome:'MENANG', winAmount:'88.00', stake:'10.00', settledAt:'2026-12-22T17:00:00.000Z', createdAt:'2026-12-22T16:59:00.000Z' },
         { id:'technical', status:'PROCESSING', outcome:null, stake:'5.00', createdAt:'2026-12-22T02:00:00.000Z' }
       ]
@@ -81,9 +81,68 @@ test('Member Home computes daily figures from rounds settled within the WIB cale
   assert.match(sandbox.html, /Menang Hari Ini<\/small><b>1/);
   assert.match(sandbox.html, /Kalah Hari Ini<\/small><b>1/);
   assert.match(sandbox.html, /Selesai Hari Ini: 2 · Winrate hari ini: 50,00%/);
-  assert.doesNotMatch(sandbox.html, /before-midnight|after-today|technical/);
+  assert.doesNotMatch(sandbox.html, /after-today|technical/);
   assert.match(sandbox.html, /today-win/);
   assert.match(sandbox.html, /today-loss/);
+  assert.match(sandbox.html, /before-midnight/);
+  assert.match(sandbox.html, /class="biner-home-positive"/);
+  assert.ok(sandbox.html.indexOf('today-loss') < sandbox.html.indexOf('today-win'));
+  assert.ok(sandbox.html.indexOf('today-win') < sandbox.html.indexOf('before-midnight'));
+});
+
+test('Member Home uses positive, negative, and neutral color states for daily Koin net', () => {
+  const helpers = blockBetween(ui, 'function memberKoinWibDate(value){', 'function memberKoinNumber(value){');
+  const formatHelper = blockBetween(ui, 'function memberKoinFormat(value){', 'function memberKoinNumber(value){');
+  const numberHelper = blockBetween(ui, 'function memberKoinNumber(value){', 'function memberKoinDurationSeconds(value){');
+  const outcomeHelpers = blockBetween(ui, 'function memberKoinIsSettledOutcome(round){', 'function memberKoinMetric(');
+  const symbols = 'const MEMBER_MARKET_SYMBOLS = ' + JSON.stringify(
+    IMMUTABLE_INSTRUMENTS.map(instrument => ({
+      symbol: instrument.symbol,
+      name: instrument.displayName,
+      category: instrument.category,
+      provider: instrument.provider
+    }))
+  ) + ';';
+  const home = blockBetween(ui, 'function memberKoinHomeView(){', 'function memberKoinArenaView(){');
+  const fixedNow = Date.parse('2026-12-22T05:00:00.000Z');
+  class FrozenDate extends Date {
+    constructor(...args) { super(...(args.length ? args : [fixedNow])); }
+    static now() { return fixedNow; }
+  }
+  function renderHome(rounds) {
+    const sandbox = {
+      Date: FrozenDate,
+      state: {
+        user: { display_name: 'Member QA' },
+        koinAccount: { provisioned: true, total: '100.00', available: '100.00', inUse: '0.00' },
+        koinRounds: rounds
+      },
+      esc: value => String(value ?? ''),
+      memberKoinEnsureFavorites: () => {},
+      memberKoinRoundCard: round => '<article>' + round.id + '</article>',
+      memberKoinNotice: () => ''
+    };
+    vm.runInNewContext(helpers + formatHelper + numberHelper + outcomeHelpers + symbols + home + 'this.html=memberKoinHomeView();', sandbox);
+    return sandbox.html;
+  }
+  const positive = renderHome([{id:'win',status:'SETTLED',outcome:'MENANG',winAmount:'5.00',stake:'10.00',settledAt:'2026-12-22T04:30:00.000Z'}]);
+  const negative = renderHome([{id:'loss',status:'SETTLED',outcome:'KALAH',winAmount:'0.00',stake:'5.00',settledAt:'2026-12-22T04:30:00.000Z'}]);
+  const neutral = renderHome([]);
+  assert.match(positive, /class="biner-home-positive"/);
+  assert.match(negative, /class="biner-home-negative"/);
+  assert.match(neutral, /class="biner-home-neutral"/);
+  const styles = blockBetween(ui, 'body.user-portal-active .biner-home-section-title>strong{', 'body.user-portal-active .biner-home-section-title button{');
+  assert.match(styles, /biner-home-positive/);
+  assert.match(styles, /biner-home-negative/);
+  assert.match(styles, /biner-home-neutral/);
+});
+
+test('Member Help explains the active QRIS Dipay Top Up flow and sandbox boundary', () => {
+  const help = blockBetween(ui, 'function memberKoinHelpView(){', 'function render(){');
+  assert.match(help, /Top Up QRIS Dipay/);
+  assert.match(help, /status paid diverifikasi server/);
+  assert.match(help, /invoice sandbox tidak menambah saldo produksi/);
+  assert.doesNotMatch(help, /Top Up belum tersedia/);
 });
 
 test('Only MENANG and KALAH settled rounds contribute to Koin net and terminal metrics', () => {
