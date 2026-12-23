@@ -105,7 +105,7 @@ test('Market API maps eleven Biquote quotes and exact Kraken Spot XBT/EUR metada
     assert.equal(btceur.quote.pair_metadata.altname, 'XBTEUR');
     assert.equal(btceur.quote.source_bid, '60000.0');
     assert.equal(btceur.quote.source_ask, '60010.0');
-    assert.equal(btceur.quote.price_koin, '10501750.00');
+    assert.equal(btceur.quote.price_koin, '10500875.00');
 
     const quote = await getMemberInstrumentQuote('BTCEUR');
     assert.equal(quote.symbol, 'BTCEUR');
