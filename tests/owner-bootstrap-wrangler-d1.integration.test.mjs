@@ -729,6 +729,31 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     });
     assert.equal(lastAdminSessionStillWorks.status, 200, 'the last active Admin session must remain valid after a rejected freeze');
 
+    // A rejected permanent disable of the last active Admin must not release
+    // that Admin's Member assignments or write a release audit.
+    const lastAdminMemberClaim = await api(base, '/api/admin/users/' + memberA + '/claim', {
+      cookieName:'biner_admin_session', token:lastAdminToken, origin:base, method:'POST', body:{}
+    });
+    assert.equal(lastAdminMemberClaim.status, 201, 'the final active Admin can claim an unassigned Member');
+    const blockedLastAdminDisable = await api(base, '/api/owner/admins/' + secondAdminId, {
+      ...ownerHeaders, method:'DELETE'
+    });
+    assert.equal(blockedLastAdminDisable.status, 409, 'Owner must not permanently disable the last active Admin');
+    assert.equal((await blockedLastAdminDisable.json()).error.code, 'LAST_ACTIVE_ADMIN');
+    const preservedLastAdminAssignment = queryRows(workspace, persistDir,
+      'SELECT status,admin_id,(SELECT COUNT(*) FROM audit_logs WHERE entity_id=' + sqlLiteral(memberA) +
+      " AND action='ADMIN_MEMBER_ASSIGNMENT_RELEASED') AS release_audits FROM admin_user_assignments WHERE user_id=" +
+      sqlLiteral(memberA) + " ORDER BY assigned_at DESC LIMIT 1"
+    )[0];
+    assert.equal(preservedLastAdminAssignment.status, 'ACTIVE', 'rejected last-Admin disable must preserve its Member assignment');
+    assert.equal(preservedLastAdminAssignment.admin_id, secondAdminId, 'the assignment must remain with the active Admin');
+    assert.equal(Number(preservedLastAdminAssignment.release_audits), 0, 'rejected last-Admin disable must not write an assignment-release audit');
+    const finalAdminAfterRejectedDisable = queryRows(workspace, persistDir,
+      'SELECT status,(SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(secondAdminId) + ') AS sessions FROM users WHERE id=' + sqlLiteral(secondAdminId)
+    )[0];
+    assert.equal(finalAdminAfterRejectedDisable.status, 'ACTIVE', 'the final Admin must remain active');
+    assert.equal(Number(finalAdminAfterRejectedDisable.sessions), 1, 'the rejected disable must preserve the final Admin session');
+
     // Simulate an Admin login that passed its ACTIVE check before freeze,
     // but inserted its session after the freeze batch had already revoked sessions.
     const lateAdminToken = 'qa-late-admin-session-' + randomUUID();
