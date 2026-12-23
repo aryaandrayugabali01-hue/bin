@@ -467,3 +467,24 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - Open: independent Owner security review; Owner and verified Member setup; production policy/migration acceptance; manual snapshot restore run; production D1 restore/undo; Worker rollback; branch protection; public/auth browser and live Market Reference acceptance.
 
 **Next exact action:** finish PR #102 exact-head tests and independent security review; then run the manual snapshot workflow against the current production snapshot into local D1, and gather the remaining production/browser/recovery evidence before any controlled release.
+
+
+## 18. Audit request-context retention — 2026-12-23
+
+**Status:** IN PROGRESS — implementation isolated on `qa/gate0-v11-12-symbol-contract-20261222-run10`, based on active QA candidate PR #159 head `3046441fcd9dd3156dfb13033ae2b3318adee699`.
+
+**Reference package verification:** `BINER_Member_v1.1_ACUAN_FINAL_REVISI_6_2026-12-20.zip`; SHA-256 `123e345331f9036aac7d33f11abc0925cc2bf99008f61abb936264b99dac5533`. `MANIFEST_TERKINI.json` contains 81 active files; all **81/81** archive entries matched recorded size and SHA-256, with 0 missing and 0 failures.
+
+**Authority and implementation boundary:**
+- The active privacy/audit specification requires raw IP retention of 90 days, Owner-only access to detailed IP/location context, Owner audit reads limited to the latest 300 records, and append-only audit events.
+- Full event retention for non-IP audit metadata is **belum diketahui**. The one-year deletion example is not adopted as a product rule.
+- `koin_policy_audit` has no request/IP context columns and is protected by no-update/no-delete triggers. Its events remain untouched.
+- No archival bucket or archive retention/access/replay contract is currently configured. Long-term archive of complete audit events remains **BLOCKED / policy and infrastructure decision required**.
+
+**Implementation scope:** add migration `0042_audit_request_context_retention.sql`; separate request context from immutable audit events; keep Admin audit payload free of Owner-only request context; restore request context only through the Owner audit endpoint and record Owner access; add hourly bounded cleanup for request context older than 90 days; retain minute settlement Cron unchanged.
+
+**Production boundary:** No production D1 migration, deletion, archive, Worker deployment, traffic shift, secret change, or new storage resource is authorized or performed by this task. Production remains on its currently verified Worker/D1 state.
+
+**Validation:** SQL migration behavior was exercised against a local SQLite fixture for table rename, request-context backfill/sanitization, future view inserts, Owner reconstruction, append-only guards, 90-day delete guard, and conditional audit insert. Repository CI migration/test validation is pending.
+
+**Next exact action:** validate the branch CI, review the complete diff, then update this checkpoint with exact passing/failing test evidence. Do not merge or deploy until the stacked QA base and release gates are resolved.
