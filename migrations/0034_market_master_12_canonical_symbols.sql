@@ -226,8 +226,12 @@ END;
 CREATE TRIGGER koin_round_validate_symbol_master
 BEFORE INSERT ON koin_rounds
 BEGIN
+  -- Keep the four immediately preceding Worker v89 symbols writable at the DB boundary
+  -- so a code-only rollback can resume service after this migration. The new Worker API
+  -- accepts only SUPPORTED_KOIN_SYMBOLS from market-master.js.
   SELECT CASE WHEN NEW.symbol NOT IN (
     'XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD',
-    'BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'
+    'BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD',
+    'BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'
   ) THEN RAISE(ABORT, 'KOIN_SYMBOL_NOT_IN_MARKET_MASTER') END;
 END;
