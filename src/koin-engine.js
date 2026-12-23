@@ -281,12 +281,28 @@ function randomWinProfitPercent() {
 const MIN_ROUND_STAKE_CENTS = 100 * 100;
 const MAX_ROUND_STAKE_CENTS = 50000 * 100;
 
+// Immutable Market Symbol Master v3.0 contract for all newly created Koin rounds.
+export const SUPPORTED_KOIN_SYMBOLS = Object.freeze([
+  'XAGUSD',
+  'XAUUSD',
+  'AUDUSD',
+  'EURUSD',
+  'GBPUSD',
+  'NZDUSD',
+  'BCHUSD',
+  'BTCEUR',
+  'BTCUSD',
+  'DOGEUSD',
+  'ETHUSD',
+  'LTCUSD'
+]);
+
 export function validateRoundInput(body) {
   const symbol = String(body.symbol || '').trim();
   const suppliedDirection = String(body.direction || '').trim().toUpperCase();
   const direction = suppliedDirection === 'UP' ? 'NAIK' : suppliedDirection === 'DOWN' ? 'TURUN' : suppliedDirection;
   const duration = Number(body.durationSeconds ?? body.duration);
-  const supported = ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'];
+  const supported = SUPPORTED_KOIN_SYMBOLS;
   if (!supported.includes(symbol)) throw Object.assign(new Error('Grafik referensi tidak dikenal.'), { status: 400, code: 'INVALID_SYMBOL' });
   if (!['NAIK','TURUN'].includes(direction)) throw Object.assign(new Error('Arah ronde harus UP/DOWN (NAIK/TURUN).'), { status: 400, code: 'INVALID_DIRECTION' });
   if (![15,30,45,60,300].includes(duration)) throw Object.assign(new Error('Durasi ronde tidak didukung.'), { status: 400, code: 'INVALID_DURATION' });
