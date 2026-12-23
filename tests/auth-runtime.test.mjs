@@ -404,8 +404,9 @@ test('registration cannot preclaim the reserved internal system email namespace'
     password:'BinerTest!2026'
   }), { DB }, {});
   assert.equal(response.status, 400);
-  assert.equal((await response.json()).error.code, 'BAD_REQUEST');
-  assert.equal((await response.clone().json()).error.message, 'Format email tidak valid.');
+  const error = (await response.json()).error;
+  assert.equal(error.code, 'BAD_REQUEST');
+  assert.equal(error.message, 'Format email tidak valid.');
   assert.equal(DB.users.length, 0);
   assert.equal(DB.sessions.length, 0);
 });
