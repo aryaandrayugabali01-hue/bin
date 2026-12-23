@@ -346,7 +346,7 @@ test('PR #161 candidate provides a safe Member-only compatibility mode on produc
   const memberPassword = 'qa-member-' + randomBytes(16).toString('hex');
   const nextMemberPassword = 'qa-member-next-' + randomBytes(16).toString('hex');
   const memberId = randomUUID();
-  const memberPhone = '081234567890';
+  const memberPhone = '6281234567890';
   const memberEmail = 'qa-member-' + memberId + '@example.test';
   const salt = randomBytes(16);
   const memberPasswordHash = 'pbkdf2$100000$' + salt.toString('base64') + '$' +
@@ -378,8 +378,8 @@ test('PR #161 candidate provides a safe Member-only compatibility mode on produc
       'the isolated production-0028 schema must not contain users.auth_epoch');
     assert.equal(Number(sessionEpochColumns[0]?.count || 0), 0,
       'the isolated production-0028 schema must not contain sessions.auth_epoch');
-    assert.equal(queryRows(workspace,persistDir,
-      "SELECT COUNT(*) AS count FROM sqlite_master WHERE type='table' AND name='admin_user_assignments'")[0]?.count,0,
+    assert.equal(Number(queryRows(workspace,persistDir,
+      "SELECT COUNT(*) AS count FROM sqlite_master WHERE type='table' AND name='admin_user_assignments'")[0]?.count || 0),0,
       'the isolated production-0028 schema must not contain Admin–Member assignment');
 
     worker = await startWorker(workspace, persistDir);
