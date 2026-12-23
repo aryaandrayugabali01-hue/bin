@@ -5,7 +5,7 @@ import {
   formatKoin, parseKoinCents, secureRandomInt, toBasisPoints, validateRoundInput,
   MIN_ROUND_STAKE_CENTS, MAX_ROUND_STAKE_CENTS,
   MIN_WIN_PROFIT_PERCENT, MAX_WIN_PROFIT_PERCENT,
-  MIN_TOTAL_MULTIPLIER_BP, MAX_TOTAL_MULTIPLIER_BP,
+  MIN_TOTAL_MULTIPLIER_BP, MAX_TOTAL_MULTIPLIER_BP, jakartaDayRange,
   randomWinProfitPercent, resolvePolicy, settleDueRounds, handleKoinRequest
 } from '../src/koin-engine.js';
 
@@ -16,6 +16,7 @@ const stakeLimitsMigration = await readFile(new URL('../migrations/0032_koin_max
 const payoutRangeMigration = await readFile(new URL('../migrations/0027_koin_payout_factor_range.sql', import.meta.url), 'utf8');
 const contractMigration = await readFile(new URL('../migrations/0028_winrate_multiplier_contract.sql', import.meta.url), 'utf8');
 const canonicalSymbolsMigration = await readFile(new URL('../migrations/0030_koin_canonical_market_reference_symbols.sql', import.meta.url), 'utf8');
+const marketMasterSymbolsMigration = await readFile(new URL('../migrations/0038_koin_market_master_v3_symbols.sql', import.meta.url), 'utf8');
 const productContract = await readFile(new URL('../docs/KOIN_WINRATE_MULTIPLIER_CONTRACT.md', import.meta.url), 'utf8');
 const productAmendment = await readFile(new URL('../docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md', import.meta.url), 'utf8');
 
@@ -31,7 +32,7 @@ test('Koin decimal parsing uses cents and ROUND_UP on positive values', () => {
 test('Round stake bounds remain 100–50,000 Koin and accept UP/DOWN aliases', () => {
   assert.equal(MIN_ROUND_STAKE_CENTS, 10000);
   assert.equal(MAX_ROUND_STAKE_CENTS, 5000000);
-  const base = { symbol: 'XAU/USD', durationSeconds: 15 };
+  const base = { symbol: 'XAUUSD', durationSeconds: 15 };
   assert.equal(validateRoundInput({ ...base, direction:'UP', stake: '100' }).direction,'NAIK');
   assert.equal(validateRoundInput({ ...base, direction:'DOWN', stake: '50000' }).direction,'TURUN');
   assert.equal(validateRoundInput({ ...base, direction:'NAIK', stake: '99.999' }).stakeCents, 10000);
@@ -42,18 +43,21 @@ test('Round stake bounds remain 100–50,000 Koin and accept UP/DOWN aliases', (
   assert.match(stakeLimitsMigration, /NEW[.]stake_cents > 5000000/);
 });
 
-test('New rounds accept only the four canonical BINER v1.1 reference symbols', () => {
-  for (const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']) {
+test('New rounds accept only the final twelve Market Master v3.0 symbols', () => {
+  const expected = ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'];
+  for (const symbol of expected) {
     assert.equal(validateRoundInput({symbol,direction:'UP',stake:'100',duration:15}).symbol,symbol);
+    assert.ok(marketMasterSymbolsMigration.includes("'"+symbol+"'"),'migration must allow '+symbol);
   }
-  for (const symbol of ['XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc']) {
-    assert.throws(() => validateRoundInput({symbol,direction:'UP',stake:'100',duration:15}), error => error.code === 'INVALID_SYMBOL');
+  for (const historical of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD','XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc']) {
+    assert.throws(() => validateRoundInput({symbol:historical,direction:'UP',stake:'100',duration:15}), error => error.code === 'INVALID_SYMBOL');
   }
-  for (const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']) assert.ok(canonicalSymbolsMigration.includes("'"+symbol+"'"));
   assert.match(canonicalSymbolsMigration,/INSERT INTO koin_rounds_replacement/);
-  assert.match(canonicalSymbolsMigration,/FROM koin_rounds;/);
-  assert.match(canonicalSymbolsMigration,/CREATE TRIGGER koin_round_reserve_stake/);
-  assert.match(canonicalSymbolsMigration,/CREATE TRIGGER koin_round_apply_settlement/);
+  assert.match(marketMasterSymbolsMigration,/INSERT INTO koin_rounds_replacement/);
+  assert.match(marketMasterSymbolsMigration,/FROM koin_rounds;/);
+  assert.match(marketMasterSymbolsMigration,/CREATE TRIGGER koin_round_reserve_stake/);
+  assert.match(marketMasterSymbolsMigration,/CREATE TRIGGER koin_round_apply_settlement/);
+  assert.match(marketMasterSymbolsMigration,/NEW[.]stake_cents > 5000000/);
 });
 
 test('Winrate accepts only a percentage from 0–100 with two decimals', () => {
@@ -175,10 +179,11 @@ test('A failed due-round update remains eligible for cron recovery', async () =>
 test('Global Winrate is the fallback and a verified Per User policy overrides it', async () => {
   const now=new Date().toISOString();
   const global={scope:'GLOBAL',is_enabled:1,expires_at:null,target_winrate_bp:6100,version:3,
-    distribution_mode:'BATCH_QUOTA',batch_size:500,effective_at:now};
+    distribution_mode:'PROBABILITY',batch_size:null,effective_at:now};
   const user={scope:'PER_USER',is_enabled:1,expires_at:null,target_winrate_bp:7350,version:2,effective_at:now};
   const dbFor=(userPolicy)=>({prepare(sql){const statement={values:[],bind(...values){this.values=values;return this;},
     async first(){if(sql.includes('koin_policy_control'))return {is_paused:0};
+      if(sql.includes('system_control'))return {is_paused:0};
       if(sql.includes("scope='GLOBAL'"))return global;
       if(sql.includes("scope='PER_USER'"))return userPolicy;
       throw new Error('Unexpected policy SQL '+sql);}};return statement;}});
@@ -191,6 +196,27 @@ test('Global Winrate is the fallback and a verified Per User policy overrides it
   assert.equal(overridden.policy.effectiveWinrateBp,7350);
   assert.equal(overridden.policy.scope,'PER_USER');
   assert.equal(overridden.policy.distributionMode,'PROBABILITY');
+});
+
+test('Legacy batch Global policy is ignored instead of being reinterpreted as PROBABILITY', async () => {
+  const now=new Date().toISOString();
+  const legacyGlobal={scope:'GLOBAL',is_enabled:1,expires_at:null,target_winrate_bp:6100,version:3,
+    distribution_mode:'BATCH_QUOTA',batch_size:500,effective_at:now};
+  const DB={prepare(sql){
+    const statement={values:[],bind(...values){this.values=values;return this;},async first(){
+      if(sql.includes('koin_policy_control'))return {is_paused:0};
+      if(sql.includes('system_control'))return {is_paused:0};
+      if(sql.includes("scope='GLOBAL'"))return legacyGlobal;
+      if(sql.includes("scope='PER_USER'"))return null;
+      throw new Error('Unexpected policy SQL '+sql);
+    }};
+    return statement;
+  }};
+  const result=await resolvePolicy({DB},'member-1',now);
+  assert.equal(result.configured,false);
+  assert.equal(result.paused,false);
+  assert.equal(result.reason,'GLOBAL_POLICY_MODE_RETIRED');
+  assert.equal(result.policy,null);
 });
 
 test('Duplicate round requests are idempotent per Member and reject changed payloads',()=>{
@@ -286,4 +312,40 @@ test('Obsolete legacy trading position contracts are removed and Koin rounds rem
   assert.match(legacyRetirement,/DROP TABLE IF EXISTS trade_open_rate_limits/);
   assert.match(migration,/CREATE TABLE IF NOT EXISTS koin_rounds/);
   assert.doesNotMatch(legacyRetirement,/DROP TABLE IF EXISTS koin_rounds/);
+});
+
+
+test('Five-minute rounds fail closed until the Hybrid Resolution Feed passes runtime acceptance',()=>{
+  const base={symbol:'XAUUSD',direction:'UP',stake:'100'};
+  assert.equal(validateRoundInput({...base,durationSeconds:60}).duration,60);
+  assert.throws(
+    ()=>validateRoundInput({...base,durationSeconds:300}),
+    error=>error.status===503&&error.code==='MARKET_RESOLUTION_NOT_READY'
+  );
+});
+
+test('Jakarta daily round window uses UTC+7 boundaries across midnight',()=>{
+  const beforeMidnight=jakartaDayRange(new Date('2026-12-21T16:59:59.999Z'));
+  assert.deepEqual(beforeMidnight,{
+    start:'2026-12-20T17:00:00.000Z',
+    end:'2026-12-21T17:00:00.000Z'
+  });
+  const afterMidnight=jakartaDayRange(new Date('2026-12-21T17:00:00.000Z'));
+  assert.deepEqual(afterMidnight,{
+    start:'2026-12-21T17:00:00.000Z',
+    end:'2026-12-22T17:00:00.000Z'
+  });
+  assert.throws(()=>jakartaDayRange('not-a-date'),/Tanggal statistik tidak valid/);
+});
+
+
+test('Member account daily aggregates count opened and settled rounds on their respective Jakarta dates',()=>{
+ const start=engine.indexOf("if (path === '/api/koin/account' && method === 'GET')");
+ const end=engine.indexOf("if (path === '/api/koin/rounds' && method === 'POST')",start);
+ assert.ok(start>=0&&end>start);
+ const accountRoute=engine.slice(start,end);
+ assert.ok(accountRoute.includes('created_at>=? AND created_at<?'));
+ assert.ok(accountRoute.includes('settled_at>=? AND settled_at<?'));
+ assert.match(accountRoute,/status='SETTLED'/);
+ assert.match(accountRoute,/status='RUNNING'/);
 });

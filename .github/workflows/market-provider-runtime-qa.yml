@@ -1,0 +1,39 @@
+name: BINER Market Provider Runtime QA
+on:
+  push:
+    branches:
+      - qa/gate0-rev6-owner-topup-qr-clean-20261223
+    paths:
+      - scripts/market-provider-runtime-qa.mjs
+      - .github/workflows/market-provider-runtime-qa.yml
+  pull_request:
+    branches: [main]
+    paths:
+      - scripts/market-provider-runtime-qa.mjs
+      - src/member-market.js
+      - .github/workflows/market-provider-runtime-qa.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: biner-market-provider-runtime-qa
+  cancel-in-progress: false
+jobs:
+  provider-runtime-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Probe public provider endpoints and write evidence
+        run: node scripts/market-provider-runtime-qa.mjs
+      - name: Upload provider runtime evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: biner-market-provider-runtime-qa
+          path: artifacts/market-provider-runtime-qa.json
+          if-no-files-found: warn
+          retention-days: 14

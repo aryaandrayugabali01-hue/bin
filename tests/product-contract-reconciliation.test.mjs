@@ -66,23 +66,28 @@ test('Current product metadata and README describe a non-cash Koin game with a 5
   assert.equal(pkg.description, 'BINER closed-loop non-cash Koin game platform');
   assert.match(readme, /maximum of 50,000\.00 Koin/);
   assert.doesNotMatch(readme, /maximum of 100,000 Koin/);
-  assert.match(readme, /Market Reference symbols and prices are visual references only/);
-  assert.doesNotMatch(readme, /1 Koin = Rp100|asset_price_idr/);
+  assert.match(readme, /For 15s\/30s\/45s\/60s rounds, Market Reference is visual only/);
+  assert.match(readme, /exactly 5-minute rounds use the approved server-side Hybrid 2-pip resolver/i);
+  for(const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD']) assert.ok(readme.includes(symbol));
+  assert.match(readme, /Top Up uses 1 Koin = Rp100/);
+  assert.doesNotMatch(readme, /asset_price_idr/);
   assert.match(engine, /const MAX_ROUND_STAKE_CENTS = 50000 \* 100;/);
 });
 
-test('Active Member Koin screens contain no Rupiah, IDR or DATA CONTOH fixtures', () => {
+test('Member Top Up is available through Dipay without exposing the Koin base conversion rate', () => {
   const start = ui.indexOf('function memberKoinHomeView(){');
-  const end = ui.indexOf('function render(){', start);
-  assert.ok(start >= 0 && end > start, 'active Member Koin screen block must exist');
-  const activeMemberViews = ui.slice(start, end);
-  assert.doesNotMatch(activeMemberViews, /DATA CONTOH|IDR|Rp\s*\d/i);
-  assert.match(activeMemberViews, /Top Up Segera Hadir/);
-  assert.match(activeMemberViews, /disabled aria-disabled="true"/);
-  assert.doesNotMatch(ui, /koin-topup-detail|memberKoinTopUpDetailView|data-koin-log-detail/);
-  assert.match(activeMemberViews, /Pengali total otomatis 1,85x–1,95x saat MENANG/);
+  const end = ui.indexOf('function memberKoinLogView(){', start);
+  assert.ok(start >= 0 && end > start, 'active Member game screen block must exist');
+  const gameViews = ui.slice(start, end);
+  assert.doesNotMatch(gameViews, /DATA CONTOH|IDR|Rp\s*100/i);
+  assert.match(ui, /KOIN INTERNAL · TOP UP QRIS DIPAY/);
+  assert.match(ui, /id="koin-topup-form"/);
+  assert.match(ui, /data-koin-topup-open/);
+  assert.match(ui, /scheduleMemberKoinTopupStatusCheck/);
+  assert.doesNotMatch(ui, /data-koin-topup-check/);
+  assert.match(ui, /function memberKoinTopupDetailView/);
+  assert.doesNotMatch(ui, /1 Koin = Rp100|Top Up Segera Hadir|disabled aria-disabled="true">Segera Hadir/i);
 });
-
 test('Only PROBABILITY is active and legacy batch schema is not an execution mode', () => {
   assert.match(amendment15, /The only supported outcome distribution is \*\*PROBABILITY\*\*/);
   assert.match(multiplierContract, /\*\*PROBABILITY only\*\*/);

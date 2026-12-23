@@ -31,34 +31,44 @@ test('snapshot restore and current migration history run local-only after produc
   assert.match(workflow, /wrangler d1 execute biner-db --local --file/);
   assert.match(workflow, /npm run db:local/);
   assert.match(workflow, /wrangler d1 export biner-db --local/);
-  assert.match(workflow, /ref: main/);
+  assert.match(workflow, /ref: \$\{\{ github\.event\.pull_request\.head\.sha \|\| github\.sha \}\}/);
   assert.match(workflow, /Remove production snapshot files from ephemeral runner/);
 });
 
-test('restored snapshot verifier requires migrations through 0033, canonical symbols, seed, stake cap and batch retirement', () => {
+test('restored snapshot verifier requires auth, Market Master, assignment, retirement and Dipay Top Up 0041', () => {
   assert.match(verifier, /PRAGMA integrity_check/);
   assert.match(verifier, /PRAGMA foreign_key_check/);
-  assert.match(verifier, /0033_retire_batch_policy_writes\.sql/);
+  assert.match(verifier, /0035_auth_session_generation\.sql/);
+  assert.match(verifier, /0038_koin_market_master_v3_symbols\.sql/);
+  assert.match(verifier, /0041_koin_topup_qris\.sql/);
+  assert.match(verifier, /TOPUP_CREDIT/);
   assert.match(verifier, /effective_at<=/);
   assert.match(verifier, /global-winrate-default-50-20261218/);
   assert.match(verifier, /POLICY_ENABLED/);
   assert.match(verifier, /NEW\[\.\]stake_cents > 5000000/);
-  assert.match(verifier, /BTC\/USDT/);
-  assert.match(verifier, /XAU\/USD/);
+  for (const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD']) {
+    assert.ok(verifier.includes(symbol), 'restore verifier must check canonical symbol ' + symbol);
+  }
   assert.match(verifier, /BACKUP_RESTORE_VERIFIED: PASS/);
+  assert.match(verifier, /ADMIN_MEMBER_ASSIGNMENT_SCHEMA: PASS/);
 });
 
 
 const verifierPath = fileURLToPath(new URL('../scripts/verify-restored-production-d1.mjs', import.meta.url));
 
 function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
-  const migrations = Array.from({ length: 33 }, (_, index) => {
-    const id = index + 1;
+  const migrationIds = [...Array.from({ length: 33 }, (_, index) => index + 1), 35, 38, 39, 40, 41];
+  const migrations = migrationIds.map(id => {
     const names = {
       30:'0030_koin_canonical_market_reference_symbols.sql',
       31:'0031_seed_global_winrate_50.sql',
       32:'0032_koin_max_stake_50000.sql',
-      33:'0033_retire_batch_policy_writes.sql'
+      33:'0033_retire_batch_policy_writes.sql',
+      35:'0035_auth_session_generation.sql',
+      38:'0038_koin_market_master_v3_symbols.sql',
+      39:'0039_admin_user_assignments.sql',
+      40:'0040_retire_batch_quota_write_paths.sql',
+      41:'0041_koin_topup_qris.sql'
     };
     const name = names[id] || 'migration_' + String(id).padStart(4, '0') + '.sql';
     return "INSERT INTO d1_migrations(id,name,applied_at) VALUES(" + id + ",'" + name + "','2026-12-18T00:00:00.000Z');";
@@ -87,11 +97,13 @@ function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
 
   return [
     'PRAGMA foreign_keys=ON;',
-    'CREATE TABLE users(id TEXT PRIMARY KEY, role TEXT, status TEXT);',
+    'CREATE TABLE users(id TEXT PRIMARY KEY, role TEXT, status TEXT, auth_epoch INTEGER NOT NULL DEFAULT 0);',
+    'CREATE TABLE sessions(id TEXT PRIMARY KEY, user_id TEXT, auth_epoch INTEGER NOT NULL DEFAULT 0);',
     'CREATE TABLE d1_migrations(id INTEGER PRIMARY KEY, name TEXT, applied_at TEXT);',
     'CREATE TABLE koin_accounts(user_id TEXT);',
     'CREATE TABLE koin_admin_operations(id TEXT);',
-    'CREATE TABLE koin_ledger(id TEXT);',
+    "CREATE TABLE koin_ledger(id TEXT,event_type TEXT CHECK(event_type IN ('PROVISION','TOPUP_CREDIT','ROUND_RESERVED','ROUND_SETTLED_WIN','ROUND_SETTLED_LOSS')));",
+    'CREATE TABLE koin_topup_orders(id TEXT PRIMARY KEY,provider_ref TEXT,provider_status TEXT);',
     `CREATE TABLE koin_policy_versions(
       id TEXT PRIMARY KEY, scope TEXT, target_user_id TEXT, version INTEGER, target_winrate_bp INTEGER,
       distribution_mode TEXT,batch_size INTEGER,is_enabled INTEGER,effective_at TEXT,expires_at TEXT,
@@ -104,6 +116,8 @@ function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
       effective_at TEXT,request_id TEXT,created_at TEXT
     );`,
     'CREATE TABLE koin_policy_batches(id TEXT);',
+    'CREATE TABLE admin_user_assignments(id TEXT PRIMARY KEY,user_id TEXT,admin_id TEXT,status TEXT,assigned_at TEXT,assigned_by_id TEXT,released_at TEXT,release_reason TEXT,released_by_role TEXT,released_by_id TEXT);',
+    "CREATE UNIQUE INDEX ux_admin_user_one_active_assignment ON admin_user_assignments(user_id) WHERE status='ACTIVE';",
     `CREATE TRIGGER koin_policy_distribution_probability_only BEFORE INSERT ON koin_policy_versions
       WHEN (NEW.scope='GLOBAL' AND (NEW.distribution_mode IS NOT 'PROBABILITY' OR NEW.batch_size IS NOT NULL))
         OR (NEW.scope='PER_USER' AND (NEW.distribution_mode IS NOT NULL OR NEW.batch_size IS NOT NULL))
@@ -112,7 +126,14 @@ function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
       BEGIN SELECT RAISE(ABORT,'KOIN_POLICY_BATCHES_RETIRED'); END;`,
     `CREATE TRIGGER koin_policy_batches_retired_update BEFORE UPDATE ON koin_policy_batches
       BEGIN SELECT RAISE(ABORT,'KOIN_POLICY_BATCHES_RETIRED'); END;`,
-    "CREATE TABLE koin_rounds(id TEXT PRIMARY KEY, stake_cents INTEGER, symbol TEXT CHECK(symbol IN ('BTC/USDT','ETH/USDT','XAU/USD','EUR/USD')));",
+    `CREATE TRIGGER koin_policy_versions_probability_only_insert BEFORE INSERT ON koin_policy_versions
+      WHEN (NEW.scope='GLOBAL' AND (COALESCE(NEW.distribution_mode,'')<>'PROBABILITY' OR NEW.batch_size IS NOT NULL))
+        OR (NEW.scope='PER_USER' AND (NEW.distribution_mode IS NOT NULL OR NEW.batch_size IS NOT NULL))
+      BEGIN SELECT RAISE(ABORT,'BATCH_QUOTA_RETIRED'); END;`,
+    "CREATE TABLE koin_rounds(id TEXT PRIMARY KEY, stake_cents INTEGER, symbol TEXT CHECK(symbol IN ('XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD','BTC/USDT','ETH/USDT','XAU/USD','EUR/USD','XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc')),distribution_mode TEXT,batch_id TEXT,batch_position INTEGER);",
+    `CREATE TRIGGER koin_rounds_probability_only_insert BEFORE INSERT ON koin_rounds
+      WHEN NEW.distribution_mode<>'PROBABILITY' OR NEW.batch_id IS NOT NULL OR NEW.batch_position IS NOT NULL
+      BEGIN SELECT RAISE(ABORT,'BATCH_QUOTA_RETIRED'); END;`,
     `CREATE TRIGGER koin_round_validate_stake_bounds BEFORE INSERT ON koin_rounds BEGIN
       SELECT CASE WHEN NEW.stake_cents < 10000 OR NEW.stake_cents > 5000000
         THEN RAISE(ABORT,'KOIN_STAKE_OUT_OF_RANGE') END;
@@ -193,18 +214,22 @@ test('restore verifier rejects the 50 percent seed without its immutable audit e
   assert.match(result.stderr, /initial Global Winrate must have an immutable audit event/);
 });
 
-test('audit-branch sentinel triggers only the isolated restore workflow', () => {
-  assert.match(workflow, /on:\s*\n\s*workflow_dispatch:\s*\n\s*push:\s*\n\s*branches:\s*\n\s*-\s*audit\/gate0-v11\s*\n\s*paths:\s*\n\s*-\s*docs\/gate0\/evidence\/run331-restore-rehearsal\.trigger/);
+test('audit and PR candidate sentinels trigger only the isolated restore workflow', () => {
+  assert.match(workflow, /on:\s*\n\s*workflow_dispatch:\s*\n\s*push:/);
+  assert.match(workflow, /-\s*audit\/gate0-v11/);
+  assert.match(workflow, /-\s*qa\/gate0-rev6-owner-topup-qr-clean-20261223/);
+  assert.match(workflow, /run331-restore-rehearsal\.trigger/);
+  assert.match(workflow, /run162-restore-rehearsal\.trigger/);
   assert.match(workflow, /wrangler d1 export biner-db --remote/);
   assert.match(workflow, /wrangler d1 execute biner-db --local --file/);
   assert.doesNotMatch(workflow, /wrangler d1 execute biner-db --remote/);
   assert.doesNotMatch(workflow, /wrangler d1 migrations apply biner-db --remote/);
 });
 
-test('restore rehearsal PR trigger is limited to one audit sentinel branch', () => {
-  // One-file sentinel is never merged; the workflow checks out current main for local restore.
-  assert.match(workflow, /pull_request:\s*\n\s*branches:\s*\n\s*-\s*main\s*\n\s*paths:\s*\n\s*-\s*docs\/gate0\/evidence\/run331-restore-rehearsal\.trigger/);
-  assert.match(workflow, /github\.head_ref == 'audit\/restore-trigger-run331'/);
+test('restore rehearsal PR trigger checks out the exact approved candidate commit', () => {
+  assert.match(workflow, /pull_request:\s*\n\s*branches:\s*\n\s*-\s*main/);
+  assert.match(workflow, /github\.head_ref == 'audit\/restore-trigger-run331' \|\| github\.head_ref == 'qa\/gate0-rev6-owner-topup-qr-clean-20261223'/);
+  assert.match(workflow, /ref: \$\{\{ github\.event\.pull_request\.head\.sha \|\| github\.sha \}\}/);
   assert.doesNotMatch(workflow, /wrangler d1 execute biner-db --remote/);
   assert.doesNotMatch(workflow, /wrangler d1 migrations apply biner-db --remote/);
 });

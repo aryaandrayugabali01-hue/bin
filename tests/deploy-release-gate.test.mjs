@@ -28,13 +28,17 @@ test('production release approvals default to NO and require explicit migration 
   assert.match(workflow, /inputs\.approve_worker_deploy == 'YES'/);
 });
 
-test('production migrations require exact current Gate 0 GO plus backup and rollback evidence', () => {
-  assert.match(workflow, /GATE0_DECISION: GO/);
-  assert.match(workflow, /BACKUP_RESTORE_VERIFIED: PASS/);
-  assert.match(workflow, /WORKER_ROLLBACK_VERIFIED: PASS/);
+test('production migrations require the exact current Gate 0 decision and its referenced evidence', () => {
+  assert.match(workflow, /node scripts\/verify-gate0-release-evidence\.mjs/);
+  assert.match(workflow, /GATE0_AUDIT_COMMIT: \$\{\{ inputs\.gate0_audit_commit \}\}/);
+  assert.match(workflow, /BACKUP_RESTORE_EVIDENCE: \$\{\{ inputs\.backup_restore_evidence \}\}/);
+  assert.match(workflow, /WORKER_ROLLBACK_EVIDENCE: \$\{\{ inputs\.worker_rollback_evidence \}\}/);
   assert.match(workflow, /git fetch --no-tags origin refs\/heads\/audit\/gate0-v11/);
   assert.match(workflow, /test "\$GATE0_AUDIT_COMMIT" = "\$audit_head"/);
+  assert.match(workflow, /CURRENT_AUDIT_COMMIT="\$audit_head" node scripts\/verify-gate0-release-evidence\.mjs/);
+  assert.doesNotMatch(workflow, /grep -qx 'GATE0_DECISION: GO'/);
 });
+
 
 
 test('main validation applies the full migration history only to isolated local D1 before tests', () => {

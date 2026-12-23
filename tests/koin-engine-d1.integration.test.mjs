@@ -4,6 +4,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID, webcrypto } from 'node:crypto';
 import { handleKoinRequest, settleDueRounds } from '../src/koin-engine.js';
+import { claimAdminMember } from '../src/admin-member-assignment.js';
 
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
 
@@ -61,11 +62,9 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     constructor(...args){super(...(args.length?args:[fakeNow]));}
     static now(){return fakeNow;}
   }
-  const adminId=randomUUID(),memberAId=randomUUID(),memberBId=randomUUID(),memberCId=randomUUID();
-  const admin={id:adminId,role:'admin'};
-  const memberA={id:memberAId,role:'user'};
-  const memberB={id:memberBId,role:'user'};
-  const memberC={id:memberCId,role:'user'};
+  const adminId=randomUUID(),adminBId=randomUUID(),ownerId=randomUUID(),memberAId=randomUUID(),memberBId=randomUUID(),memberCId=randomUUID();
+  const admin={id:adminId,role:'admin',sessionAuthEpoch:0},adminB={id:adminBId,role:'admin',sessionAuthEpoch:0},owner={id:ownerId,role:'owner',sessionAuthEpoch:0};
+  const memberA={id:memberAId,role:'user'},memberB={id:memberBId,role:'user'},memberC={id:memberCId,role:'user'};
   try {
     const migrationDirectory=new URL('../migrations/',import.meta.url);
     const migrationNames=(await readdir(migrationDirectory))
@@ -78,6 +77,8 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
         assert.ok(columns.includes('is_verified'),'migrations must create Member verification state');
         const insertUser=database.prepare('INSERT INTO users(id,email,display_name,password_hash,role,status,is_verified) VALUES(?,?,?,?,?,?,?)');
         insertUser.run(adminId,'admin@biner.test','QA Admin','fixture','admin','ACTIVE',1);
+        insertUser.run(adminBId,'admin-b@biner.test','QA Admin B','fixture','admin','ACTIVE',1);
+        insertUser.run(ownerId,'owner@biner.test','QA Owner','fixture','owner','ACTIVE',1);
         insertUser.run(memberAId,'member-a@biner.test','Member A','fixture','user','ACTIVE',1);
         insertUser.run(memberBId,'member-b@biner.test','Member B','fixture','user','ACTIVE',1);
         insertUser.run(memberCId,'member-c@biner.test','Member C','fixture','user','ACTIVE',0);
@@ -115,17 +116,47 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
       if(name==='0029_global_winrate_requires_explicit_admin_configuration.sql') {
         const policiesAfterMigration=database.prepare("SELECT COUNT(*) AS count FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL").get();
         assert.equal(Number(policiesAfterMigration.count),0,'migration 0029 must not create a Global policy even with an active Admin');
-        // QA fixture: an Admin explicitly creates the initial Global policy.
-        // Migration 0029 itself remains a no-op under the active ZIP.
-        const explicitGlobal=await api(env,admin,'/api/admin/koin/policies/global','POST',{
-          targetWinrate:50,
-          reason:'QA fixture: explicit Admin Global policy before legacy symbol migration'
-        },'policy-global-explicit-qa-000001');
-        assert.equal(explicitGlobal.status,201);
-        assert.equal(explicitGlobal.body.policy.targetWinrate,50);
+        // QA-only direct fixture seed: this point in migration order precedes
+        // migration 0035 auth_epoch. Privileged API writes are exercised below,
+        // after the full auth-generation schema has been applied.
+        const fixturePolicyId=randomUUID();
+        const fixturePolicyAt=new RealDate().toISOString();
+        const fixturePolicyReason='QA fixture: explicit Admin Global policy before legacy symbol migration';
+        database.prepare(`INSERT INTO koin_policy_versions(
+          id,scope,target_user_id,version,target_winrate_bp,distribution_mode,batch_size,is_enabled,
+          effective_at,expires_at,reason,actor_user_id,actor_role,request_id,created_at
+        ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+          fixturePolicyId,'GLOBAL',null,1,5000,'PROBABILITY',null,1,fixturePolicyAt,null,
+          fixturePolicyReason,adminId,'admin','policy-global-explicit-qa-000001',fixturePolicyAt
+        );
+        database.prepare(`INSERT INTO koin_policy_audit(
+          id,event_type,actor_user_id,actor_role,scope,target_user_id,version_before,version_after,
+          before_json,after_json,reason,effective_at,request_id,created_at
+        ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+          randomUUID(),'POLICY_CREATED',adminId,'admin','GLOBAL',null,null,1,'{}',
+          JSON.stringify({targetWinrateBp:5000,enabled:true,distributionMode:'PROBABILITY'}),
+          fixturePolicyReason,fixturePolicyAt,'policy-global-explicit-qa-000001',fixturePolicyAt
+        );
       }
     }
     assert.equal(usersInserted,true);
+
+    const claimA=await claimAdminMember(env,admin,memberAId);
+    const claimB=await claimAdminMember(env,admin,memberBId);
+    const claimC=await claimAdminMember(env,admin,memberCId);
+    assert.equal(claimA.ok,true);assert.equal(claimA.claimed,true);
+    assert.equal(claimB.ok,true);assert.equal(claimC.ok,true);
+    const crossClaim=await claimAdminMember(env,adminB,memberAId);
+    assert.equal(crossClaim.ok,false);assert.equal(crossClaim.status,404);
+    assert.equal(crossClaim.code,'MEMBER_NOT_FOUND_OR_NOT_ASSIGNED');
+    const crossProvision=await api(env,adminB,'/api/admin/koin/accounts/'+memberAId+'/provision','POST',{amountKoin:'1000',reason:'Cross Admin assignment must be denied'},'cross-admin-provision-000001');
+    assert.equal(crossProvision.status,404);assert.equal(crossProvision.body.error.code,'MEMBER_NOT_FOUND_OR_NOT_ASSIGNED');
+    const crossPolicy=await api(env,adminB,'/api/admin/koin/policies/per-user','POST',{userId:memberAId,targetWinrate:75,reason:'Cross Admin policy must be denied'},'cross-admin-policy-000001');
+    assert.equal(crossPolicy.status,404);assert.equal(crossPolicy.body.error.code,'MEMBER_NOT_FOUND_OR_NOT_ASSIGNED');
+    const crossAccount=await api(env,adminB,'/api/admin/koin/accounts/'+memberAId);
+    assert.equal(crossAccount.status,404);assert.equal(crossAccount.body.error.code,'MEMBER_NOT_FOUND_OR_NOT_ASSIGNED');
+    const ownerKoin=await api(env,owner,'/api/admin/koin/overview');
+    assert.equal(ownerKoin.status,403);assert.equal(ownerKoin.body.error.code,'FORBIDDEN');
 
     const preservedLegacyRound=database.prepare('SELECT id,symbol,status,stake_cents FROM koin_rounds WHERE id=?').get(
       database.prepare("SELECT id FROM koin_rounds WHERE symbol='XAUUSD.vxc' ORDER BY created_at DESC LIMIT 1").get()?.id || ''
@@ -165,11 +196,18 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     assert.equal(perUserUnverified.status,404);
     assert.equal(perUserUnverified.body.error.code,'TARGET_USER_NOT_VERIFIED');
 
+    database.prepare("UPDATE system_control SET is_paused=1,reason='Owner QA pause' WHERE singleton_id=1").run();
+    const pausedPolicy=await api(env,memberA,'/api/koin/policy');
+    assert.equal(pausedPolicy.status,200);assert.equal(pausedPolicy.body.paused,true);
+    const ownerPausedRound=await api(env,memberA,'/api/koin/rounds','POST',{symbol:'XAUUSD',direction:'UP',stake:'1000',durationSeconds:15},'round-paused-by-owner-0001');
+    assert.equal(ownerPausedRound.status,503);assert.equal(ownerPausedRound.body.error.code,'KOIN_POLICY_PAUSED');
+    database.prepare("UPDATE system_control SET is_paused=0,reason='' WHERE singleton_id=1").run();
+
     const provisionPath='/api/admin/koin/accounts/'+memberAId+'/provision';
     const provisionA=await api(env,admin,provisionPath,'POST',{
       amountKoin:'5000',reason:'Controlled isolated D1 acceptance'
     },'provision-member-a-000001');
-    assert.equal(provisionA.status,201);
+    assert.equal(provisionA.status,201,JSON.stringify(provisionA.body));
     const replayProvisionA=await api(env,admin,provisionPath,'POST',{
       amountKoin:'5000',reason:'Controlled isolated D1 acceptance'
     },'provision-member-a-000001');
@@ -182,19 +220,19 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     assert.equal(Number(database.prepare("SELECT COUNT(*) AS count FROM koin_ledger WHERE user_id=? AND event_type='PROVISION'").get(memberAId).count),1);
 
     const roundA=await api(env,memberA,'/api/koin/rounds','POST',{
-      symbol:'XAU/USD',direction:'UP',stake:'1000',durationSeconds:15
+      symbol:'XAUUSD',direction:'UP',stake:'1000',durationSeconds:15
     },'round-member-a-idempotency-0001');
     assert.equal(roundA.status,201);
     const roundId=roundA.body.round.id;
     assert.equal(roundA.body.round.policy.distributionMode,'PROBABILITY');
 
     const replayRoundA=await api(env,memberA,'/api/koin/rounds','POST',{
-      symbol:'XAU/USD',direction:'UP',stake:'1000',durationSeconds:15
+      symbol:'XAUUSD',direction:'UP',stake:'1000',durationSeconds:15
     },'round-member-a-idempotency-0001');
     assert.equal(replayRoundA.status,200);
     assert.equal(replayRoundA.body.replayed,true);
     const changedPayload=await api(env,memberA,'/api/koin/rounds','POST',{
-      symbol:'XAU/USD',direction:'DOWN',stake:'1000',durationSeconds:15
+      symbol:'XAUUSD',direction:'DOWN',stake:'1000',durationSeconds:15
     },'round-member-a-idempotency-0001');
     assert.equal(changedPayload.status,409);
     assert.equal(changedPayload.body.error.code,'IDEMPOTENCY_KEY_REUSED');
@@ -209,6 +247,15 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     assert.equal(Number(database.prepare("SELECT COUNT(*) AS count FROM koin_ledger WHERE user_id=? AND event_type='ROUND_RESERVED'").get(memberAId).count),1);
 
     fakeNow+=20000;
+    const adminOverviewA=await api(env,admin,'/api/admin/koin/overview');
+    const adminOverviewB=await api(env,adminB,'/api/admin/koin/overview');
+    assert.equal(adminOverviewA.status,200);
+    assert.equal(adminOverviewA.body.rounds.total,2,'Admin A sees both rounds belonging to assigned Members');
+    assert.equal(adminOverviewA.body.rounds.active,2,'both assigned Member rounds remain active during the read');
+    assert.equal(adminOverviewB.status,200);
+    assert.equal(adminOverviewB.body.rounds.total,0,'Admin B must not see Admin A assigned Member rounds');
+    assert.equal(database.prepare('SELECT status FROM koin_rounds WHERE id=?').get(roundId).status,'RUNNING','Admin overview must not settle a Member round as a read side effect');
+    assert.equal(database.prepare('SELECT status FROM koin_rounds WHERE id=?').get(preservedLegacyRound.id).status,'RUNNING','Admin overview must not settle another assigned Member round as a read side effect');
     env.DB.failNextSettlement=true;
     await assert.rejects(()=>settleDueRounds(env),/Synthetic transient settlement write failure/);
     assert.equal(database.prepare('SELECT status FROM koin_rounds WHERE id=?').get(roundId).status,'RUNNING');
@@ -255,7 +302,7 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     },'provision-member-b-000001');
     assert.equal(provisionB.status,201);
     const roundB=await api(env,memberB,'/api/koin/rounds','POST',{
-      symbol:'XAU/USD',direction:'DOWN',stake:'1000',durationSeconds:15
+      symbol:'XAUUSD',direction:'DOWN',stake:'1000',durationSeconds:15
     },'round-member-b-idempotency-0001');
     assert.equal(roundB.status,201);
     fakeNow+=20000;
@@ -307,7 +354,7 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     },'policy-global-pause-0001');
     assert.equal(pause.status,200);
     const pausedRound=await api(env,memberA,'/api/koin/rounds','POST',{
-      symbol:'XAU/USD',direction:'UP',stake:'100',durationSeconds:15
+      symbol:'XAUUSD',direction:'UP',stake:'100',durationSeconds:15
     },'round-paused-global-block-0001');
     assert.equal(pausedRound.status,503);
     assert.equal(pausedRound.body.error.code,'KOIN_POLICY_PAUSED');
@@ -332,7 +379,7 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
       }
     };
     const pauseRace=await api(env,memberA,'/api/koin/rounds','POST',{
-      symbol:'XAU/USD',direction:'UP',stake:'100',durationSeconds:15
+      symbol:'XAUUSD',direction:'UP',stake:'100',durationSeconds:15
     },'round-pause-race-member-a-0001');
     env.DB.beforeRun=null;
     assert.equal(pauseInjected,true,'the test must pause after policy resolution and immediately before INSERT');
@@ -359,6 +406,16 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     assert.equal(policyAfterDisableA.body.policy.effectiveWinrate,0);
     assert.equal(policyAfterDisableB.body.policy.scope,'GLOBAL');
     assert.equal(policyAfterDisableB.body.policy.effectiveWinrate,0);
+
+    const finalMarketSymbols=['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'];
+    for(const [index,symbol] of finalMarketSymbols.entries()){
+      const created=await api(env,memberA,'/api/koin/rounds','POST',{
+        symbol,direction:index%2===0?'UP':'DOWN',stake:'100',durationSeconds:15
+      },'round-market-master-'+symbol+'-'+String(index).padStart(2,'0')+'-0001');
+      assert.equal(created.status,201,'D1 must accept Market Master symbol '+symbol);
+      assert.equal(created.body.round.symbol,symbol);
+      assert.equal(created.body.round.policy.distributionMode,'PROBABILITY');
+    }
   } finally {
     globalThis.Date=RealDate;
     database.close();

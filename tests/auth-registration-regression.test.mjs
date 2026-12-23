@@ -61,3 +61,36 @@ test('Google OAuth registration does not create legacy multi-asset wallets or in
   assert.doesNotMatch(googleRegistration, /INSERT(?: OR IGNORE)? INTO wallets/i);
   assert.doesNotMatch(googleRegistration, /INSERT INTO ledger/i);
 });
+
+
+test('registration duplicate-account failures do not disclose whether phone or email exists', () => {
+  assert.ok(worker.includes('function registrationRejected(reason)'));
+  assert.ok(worker.includes("registrationRejected('PHONE_CONFLICT')"));
+  assert.ok(worker.includes("registrationRejected('EMAIL_CONFLICT')"));
+  assert.ok(worker.includes("registrationRejected('UNIQUE_CONFLICT')"));
+  assert.ok(worker.includes('BINER_REGISTRATION_REJECTED'));
+  for (const disclosure of [
+    'Nomor WhatsApp sudah terdaftar.',
+    'Email sudah terdaftar.',
+    'Masuk menggunakan metode autentikasi yang sebelumnya dipakai.',
+    'Email atau nomor WhatsApp sudah terdaftar.',
+    'PHONE_EXISTS',
+    'EMAIL_EXISTS',
+    'ACCOUNT_EXISTS',
+    'RESERVED_EMAIL_DOMAIN'
+  ]) assert.equal(worker.includes(disclosure), false, disclosure);
+});
+
+
+test('registration checks both supplied contact identifiers before returning one conflict response', () => {
+  const start = worker.indexOf("if (path === '/api/auth/register' && method === 'POST')");
+  const end = worker.indexOf("if (path === '/api/auth/login' && method === 'POST')", start);
+  const block = worker.slice(start, end);
+  const phoneCheck = block.indexOf('const existingPhone =');
+  const emailCheck = block.indexOf('existingEmail =');
+  const googleCheck = block.indexOf('googleIdentity =');
+  const phoneConflictResponse = block.indexOf("if (existingPhone) return registrationRejected('PHONE_CONFLICT')");
+  const emailConflictResponse = block.indexOf("if (existingEmail || googleIdentity) return registrationRejected('EMAIL_CONFLICT')");
+  assert.ok(phoneCheck >= 0 && emailCheck > phoneCheck && googleCheck > emailCheck);
+  assert.ok(phoneConflictResponse > googleCheck && emailConflictResponse > phoneConflictResponse);
+});

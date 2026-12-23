@@ -28,7 +28,7 @@ test('User registration uses a single email, WhatsApp and password form without 
 
 test('Member navigation exposes Koin game screens instead of wallet or Long/Short actions',()=>{
  for(const page of ['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages','koin-password','koin-verification','koin-settings'])assert.ok(ui.includes(":'"+page+"'")||ui.includes("'"+page+"'"),'missing Member page '+page);
- assert.match(ui,/if\(userArea&&!\['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages','koin-round-detail','koin-ledger-detail','koin-notification-detail','koin-password','koin-verification','koin-settings','all-symbols'\]\.includes\(state\.page\)\)state\.page='home'/);
+ assert.match(ui,/if\(userArea&&!\['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages','koin-round-detail','koin-topup-detail','koin-ledger-detail','koin-notification-detail','koin-password','koin-verification','koin-settings','all-symbols'\]\.includes\(state\.page\)\)state\.page='home'/);
  const renderStart=ui.indexOf('async function refresh(options={}){'),renderEnd=ui.indexOf('function nav(){',renderStart);
  const refresh=ui.slice(renderStart,renderEnd);
  for(const route of ['/api/wallet','/api/transactions','/api/trading/positions'])assert.equal(refresh.includes(route),false);
@@ -54,7 +54,7 @@ test('Dipay, money movement and MOU routes are rejected by the central retiremen
   "path === '/api/mous' && method === 'GET'",
   "path.startsWith('/api/public/mous/')"
  ])assert.ok(guard.includes(marker),'retirement guard missing '+marker);
- assert.match(worker,/if \(isLegacyFinancialApiRoute\(path, method, url\)\)\s*\{\s*return fail\([^;]+410, 'LEGACY_FEATURE_DISABLED'\)/);
+ assert.match(worker,/if \(path !== '\/api\/dipay\/callback' && isLegacyFinancialApiRoute\(path, method, url\)\)\s*\{\s*return fail\([^;]+410, 'LEGACY_FEATURE_DISABLED'\)/);
 });
 test('User profile follows ShariaEarn account identity, linked bank and menu structure', () => {
   const profileStart=ui.indexOf('function profileView(){');

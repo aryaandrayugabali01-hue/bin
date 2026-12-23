@@ -146,7 +146,7 @@ test('Rise/Fall workspace is a disabled prototype with no order API or wallet mu
 
 test('Legacy trading module is no longer reachable from the Member portal', () => {
   const render = blockBetween(ui, 'function render(){', 'async function boot(){');
-  assert.match(render, /if\(userArea&&!\['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages','koin-round-detail','koin-ledger-detail','koin-notification-detail','koin-password','koin-verification','koin-settings','all-symbols'\]\.includes\(state\.page\)\)state\.page='home'/);
+  assert.match(render, /if\(userArea&&!\['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages','koin-round-detail','koin-topup-detail','koin-ledger-detail','koin-notification-detail','koin-password','koin-verification','koin-settings','all-symbols'\]\.includes\(state\.page\)\)state\.page='home'/);
   const refresh = blockBetween(ui, 'async function refresh(options={}){', 'function nav(){');
   assert.doesNotMatch(refresh, /api\('\/api\/(wallet|transactions|trading\/positions)'\)/);
 });
@@ -472,7 +472,9 @@ test('Admin simulator layout is responsive and its new visual rules stay scoped 
 test('Only four Member primary pages highlight the bottom navigation; secondary pages stay neutral', () => {
   const helper = blockBetween(ui, 'function memberNavTarget(page){', 'function render(){');
   assert.ok(helper.includes("if(['home','arena','results','profile'].includes(route))return route;"));
-  assert.ok(helper.includes("if(route==='trade')return 'arena';"));
+  for (const page of ['trade','legacy-trade','all-symbols','koin-round-detail','koin-notification-detail','koin-ledger-detail']) {
+    assert.ok(!helper.includes("route==='"+page+"'"), page+' must not highlight a primary tab');
+  }
   assert.ok(helper.includes("if(route==='account-settings')return 'profile';"));
   assert.ok(helper.includes("return '';"));
   for (const page of ['contracts','profit','help','messages','sim-wallet','transactions','deposit','withdraw','exchange','mou','legacy-trade']) {

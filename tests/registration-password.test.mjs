@@ -11,7 +11,8 @@ function registrationHandler(){
 }
 test('registration accepts email, WhatsApp and password without an invitation code',()=>{
  const h=registrationHandler();
- for(const t of ['normalizePhone(body.phone)',"String(body.email || '').trim().toLowerCase()","String(body.displayName || '').trim()","String(body.password || '')",'password.length < 6','hashPassword(password)','EMAIL_EXISTS'])assert.ok(h.includes(t));
+ for(const t of ['normalizePhone(body.phone)',"String(body.email || '').trim().toLowerCase()","String(body.displayName || '').trim()","String(body.password || '')",'password.length < 6','hashPassword(password)'
+   ,"registrationRejected('EMAIL_CONFLICT')"])assert.ok(h.includes(t));
  assert.doesNotMatch(h,/inviteCode|invite_codes|INVALID_INVITE_CODE/i);
 });
 test('registration creates a Member and audit record with zero initial Koin',()=>{
