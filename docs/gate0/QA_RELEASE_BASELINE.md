@@ -38,3 +38,13 @@ The exact test count for the current main run was not extracted from job logs in
 ## 5. Release boundary
 
 No production deployment, D1 migration, secret update, user provisioning, balance/ledger/round/settlement mutation, or public-page change was made in this run. Gate 0 remains NO-GO.
+
+
+## Run 461 follow-up — 2026-12-24T04:52:00+07:00
+
+- PR #161 current QA head: `266417682ec2e67043c8709f75d25ee29ee66521`.
+- Exact-head validation run: `51446023869`, currently IN PROGRESS at this timestamp; source packing and isolated full D1 migration step have passed, regression test step is running.
+- Earlier run `51443516340` on head `9a2cae97...` failed with 24 test failures. The first bridge implementation incorrectly treated schema-probe failures as D1 0028 and gated all privileged routes before normal auth/legacy-route checks.
+- Follow-up fixes distinguish a failed/unknown schema probe from a confirmed old schema, preserve strict behavior for test doubles, narrow the legacy-schema gate to Admin/Owner login and Owner bootstrap, run the Koin schema gate only after Member authentication, and allow Owner login/bootstrap on auth_epoch schema before the assignment table while keeping Admin login and Owner Admin-management gated on assignment schema.
+- Test fixture phone was normalized to `6281234567890`; the assignment-table count assertion now uses numeric conversion.
+- These fixes are QA-only. No production Worker, D1, secret, user, balance, ledger, round, settlement, or public page was changed.
