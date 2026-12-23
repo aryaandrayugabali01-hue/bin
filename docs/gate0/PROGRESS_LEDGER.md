@@ -59,3 +59,13 @@
 2. If green, add QA proof for the 0028, 0035-only and 0039-complete schema states, including Owner bootstrap and assignment isolation.
 3. Continue public baseline HTTP/screenshot capture and Market Reference symbol/timeframe/freshness proof.
 4. Re-evaluate the Gate 0 matrix; keep NO-GO while any critical evidence is missing.
+
+
+### Run 462 follow-up — Market Reference and public retrieval
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-MARKET-002 | Re-read main market module, Koin UI loader and Koin outcome engine; mapped exact provider, symbol, interval, cache and timeout behavior | src/market-data.js; src/ui.js; src/koin-engine.js; src/index.js | Main blob SHAs recorded in MARKET_REFERENCE_AUDIT.md; source lines 1–365 / 4903–5094 / 54–260 / 653–659 | Outcome isolation confirmed; required visual feed not implemented | XAU/USD, EUR/USD, 30m and Koin live feed remain missing | Keep market acceptance NO-GO; complete provider/freshness evidence only after approved feed implementation stage |
+| G0-PUBLIC-003 | Attempted HTTP smoke for seven public/system routes using curl and web retrieval | biner.my.id: /, /robots.txt, /sitemap.xml, /login, /api/health, /api/config, /api/market | curl exit 6 / HTTP 000 for all; web open internal retrieval error | Retrieval failure recorded accurately | DNS resolution unavailable in this execution environment; no screenshot/browser capture | Retry through supported browser/Cloudflare route evidence; do not infer site downtime |
+
+Source-level route check: Member Koin loader does not request GET /api/market; Koin outcome uses server Winrate and secure random, independent of market-data module. Legacy IDR/DATA CONTOH templates remain in shared src/ui.js, while Member render routing maps Member pages to Koin views and rejects non-member legacy pages. Browser verification of that guard remains outstanding.
