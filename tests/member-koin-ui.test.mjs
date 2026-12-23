@@ -375,7 +375,8 @@ test('Member Market Watch displays quotes only after explicit runtime acceptance
  assert.match(rows,/quote\.acceptance_status/);
  assert.match(rows,/quote\.conversion_status/);
  assert.match(rows,/acceptedQuote&&quote\.price_koin/);
- assert.match(rows,/acceptedQuote\?'LIVE':'UNAVAILABLE'/);
+ assert.match(rows,/acceptedQuote\?quote\.freshness_status:'UNAVAILABLE'/);
+ assert.match(rows,/FRESH_FROM_CACHE/);
  const home=blockBetween(ui,'function memberKoinHomeView(){','function memberKoinArenaView(){');
  assert.match(home,/acceptedQuote/);
 });
