@@ -134,6 +134,15 @@ test('Top Up D1 migration expands the immutable ledger event set and preserves e
 
 test('Member Top Up UI displays invoice creation, payment QR and provider status controls', async () => {
   const ui=await readFile(new URL('../src/ui.js',import.meta.url),'utf8');
+  const logStart=ui.indexOf('function memberKoinLogView(){');
+  const detailStart=ui.indexOf('function memberKoinTopupDetailView(){');
+  const detailEnd=ui.indexOf('\nfunction ',detailStart+10);
+  const log=ui.slice(logStart,ui.indexOf('async function openMemberKoinTopup',logStart));
+  const detail=ui.slice(detailStart,detailEnd);
+  assert.doesNotMatch(log,/data-koin-topup-estimate|paymentEstimate|Rp '\+money/);
+  assert.match(log,/Nominal pembayaran dan QRIS hanya ditampilkan pada detail invoice/);
+  assert.match(detail,/\['Pembayaran','Rp '\+money\(topup\.amountIdr,0\)\]/);
+  assert.match(detail,/alt="QRIS Dipay"/);
   assert.match(ui,/id="koin-topup-form"/);
   assert.match(ui,/data-koin-topup-open/);
   assert.match(ui,/data-koin-topup-check/);
