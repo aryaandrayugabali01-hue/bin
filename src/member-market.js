@@ -188,7 +188,7 @@ function mapBiquoteQuote(item, tick, fx, now) {
     stale: tick.stale,
     quoteAgeSeconds: tick._quoteAgeSeconds
   });
-  const age = Number(tick._quoteAgeSeconds);
+  const age = tick._quoteAgeSeconds == null || tick._quoteAgeSeconds === '' ? Number.NaN : Number(tick._quoteAgeSeconds);
   return {
     provider: 'Biquote',
     provider_symbol: item.providerSymbol,
@@ -227,6 +227,7 @@ function mapKrakenQuote(item, tick, fx, now) {
     quote_age_seconds: Math.max(0, Math.floor((now - tick.timestamp) / 1000)),
     market_state: tick.marketState,
     freshness_status: status,
+    acceptance_status: 'PENDING_RUNTIME_QA',
     fx_rate: fx?.rate || null,
     fx_rate_date: fx?.date || null,
     bid_koin: fx ? ceilKoinAmount(tick.bid, fx.rate) : null,
