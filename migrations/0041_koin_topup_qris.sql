@@ -118,8 +118,8 @@ BEGIN SELECT RAISE(ABORT,'KOIN_LEDGER_IMMUTABLE'); END;
 CREATE TABLE koin_topup_orders (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
-  koin_amount_cents INTEGER NOT NULL CHECK(koin_amount_cents >= 2000000),
-  amount_idr_units INTEGER NOT NULL CHECK(amount_idr_units >= 2000000),
+  koin_amount_cents INTEGER NOT NULL CHECK(koin_amount_cents > 0),
+  amount_idr_units INTEGER NOT NULL CHECK(amount_idr_units > 0),
   provider_name TEXT NOT NULL CHECK(provider_name='DIPAY'),
   provider_invoice_id TEXT,
   provider_ref TEXT NOT NULL UNIQUE,
