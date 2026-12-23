@@ -467,3 +467,63 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - Open: independent Owner security review; Owner and verified Member setup; production policy/migration acceptance; manual snapshot restore run; production D1 restore/undo; Worker rollback; branch protection; public/auth browser and live Market Reference acceptance.
 
 **Next exact action:** finish PR #102 exact-head tests and independent security review; then run the manual snapshot workflow against the current production snapshot into local D1, and gather the remaining production/browser/recovery evidence before any controlled release.
+
+
+## 18. Audit request-context retention — 2026-12-23
+
+**Status:** IN PROGRESS — implementation isolated on `qa/gate0-v11-12-symbol-contract-20261222-run10`, based on active QA candidate PR #159 head `3046441fcd9dd3156dfb13033ae2b3318adee699`.
+
+**Reference package verification:** `BINER_Member_v1.1_ACUAN_FINAL_REVISI_6_2026-12-20.zip`; SHA-256 `123e345331f9036aac7d33f11abc0925cc2bf99008f61abb936264b99dac5533`. `MANIFEST_TERKINI.json` contains 81 active files; all **81/81** archive entries matched recorded size and SHA-256, with 0 missing and 0 failures.
+
+**Authority and implementation boundary:**
+- The active privacy/audit specification requires raw IP retention of 90 days, Owner-only access to detailed IP/location context, Owner audit reads limited to the latest 300 records, and append-only audit events.
+- Full event retention for non-IP audit metadata is **belum diketahui**. The one-year deletion example is not adopted as a product rule.
+- `koin_policy_audit` has no request/IP context columns and is protected by no-update/no-delete triggers. Its events remain untouched.
+- No archival bucket or archive retention/access/replay contract is currently configured. Long-term archive of complete audit events remains **BLOCKED / policy and infrastructure decision required**.
+
+**Implementation scope:** add migration `0042_audit_request_context_retention.sql`; separate request context from immutable audit events; keep Admin audit payload free of Owner-only request context; restore request context only through the Owner audit endpoint and record Owner access; add hourly bounded cleanup for request context older than 90 days; retain minute settlement Cron unchanged.
+
+**Production boundary:** No production D1 migration, deletion, archive, Worker deployment, traffic shift, secret change, or new storage resource is authorized or performed by this task. Production remains on its currently verified Worker/D1 state.
+
+**Validation:** SQL migration behavior was exercised against a local SQLite fixture for table rename, request-context backfill/sanitization, future view inserts, Owner reconstruction, append-only guards, 90-day delete guard, and conditional audit insert. Repository CI migration/test validation is pending.
+
+**Next exact action:** validate the branch CI, review the complete diff, then update this checkpoint with exact passing/failing test evidence. Do not merge or deploy until the stacked QA base and release gates are resolved.
+
+
+## 19. BOS authority override and production D1 change control — 2026-12-23
+
+**Change reference:** `BINER-CHG-20261223-01`  
+**Status:** AUTHORIZED SCOPE RECORDED; production execution is pending compatibility and acceptance checks.  
+**Controlling authority:** BOS explicitly directed that the `koin_rounds` schema and production D1 migrations may be changed before Gate 0 GO. This decision supersedes the earlier timing restriction in Revisi 6 Section 5 **only for D1 schema/migration timing**. It does not waive remaining acceptance criteria, change control, data protection, or the separate Worker release controls.
+
+### Production baseline captured read-only
+
+- Repository/PR: `aryaandrayugabali01-hue/bin`, PR #159; QA branch `qa/gate0-v11-12-symbol-contract-20261222-run10`.
+- D1: `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; last applied migration observed: `0028`.
+- `koin_rounds` **already exists** in production. Its current symbol CHECK is the historic `.vxc` contract; the task is a schema expansion/rebuild with row preservation, not creation of a previously absent production table.
+- `koin_market_instruments` was absent in the read-only baseline.
+- `audit_logs` exists as a physical table.
+- Pre-change D1 Time Travel bookmark captured: `000003a1-0000000c-0000514a-364dd20fd3e64d190d2d2d8a1da3a868`.
+- Current production Worker deployment observed: `f5623454-2c7c-451e-a0c2-fb59e28edff1`, with version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at 100% traffic (created 2026-12-15T04:30:16Z). The deployed source still contains legacy `.vxc` symbols.
+
+### Execution dependency and safe rollout
+
+- The candidate 0043 migration keeps historic values readable but its new-round insert guard accepts only the 12 canonical symbols and rejects legacy `.vxc` forms.
+- Therefore a standalone production D1 migration while the currently deployed Worker remains active would make that Worker attempt inserts rejected by the new schema. This is a compatibility failure, not a Gate 0 timing restriction.
+- The production D1 migration and the 12-symbol Worker release must be applied in one controlled change window (D1 migrations first, then Worker deployment, followed immediately by live smoke/round acceptance), unless a separately approved compatibility migration is prepared and tested.
+- The existing release workflow already sequences `npm run db:remote` before `npm run deploy`. The workflow remains restricted to the main release path and explicit deployment approvals; the Gate 0 approval requirement for Worker deployment remains separate from BOS's D1 timing override.
+
+### Backup, rollback, live acceptance
+
+- Snapshot export from production and restore into isolated local D1 have succeeded in the Gate 0 restore rehearsal; the candidate clone verifier passed integrity, foreign-key, migration, Owner, and schema checks. The full source/regression suite in that rehearsal still requires a final successful rerun against the latest commit.
+- The Worker rollback target is the pre-change 100% version listed above. No Worker rollback or production deployment has been executed in this task.
+- The D1 bookmark above is the pre-change recovery target. A production Time Travel restore has **not** been executed because it is destructive to writes after the bookmark; restore evidence must come from the isolated clone rehearsal, with the bookmark retained for an actual controlled rollback if required.
+- Live HTTP acceptance for `https://biner.my.id` has not passed: the public URL could not be reached from the available HTTP/browser network path in this run. Production deployment/health and 12-symbol user journey therefore remain unverified.
+
+### Current Gate 0 decision
+
+`GATE0_DECISION: NO-GO`
+
+Remaining release blockers include final green CI/regression on the exact candidate head, final exact-head snapshot restore workflow, verified D1/Worker rollback evidence, reachable public/auth browser smoke, 12-symbol provider runtime evidence (including Kraken AssetPairs exact key for BTCEUR), 5-minute feed readiness, required role/Owner/Admin/User acceptance, public/auth baseline and Nexus parity, and complete signed change-control evidence.
+
+**Production write status:** no production DDL/DML, Koin provisioning, round/settlement, Worker deploy, secret change, or traffic shift has been executed by this task.

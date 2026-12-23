@@ -46,7 +46,8 @@ class GoogleOwnerRecoveryD1 {
       provider_email:'owner@example.test',
       display_name:'QA Owner',
       role:'owner',
-      status:'ACTIVE'
+      status:'ACTIVE',
+      auth_epoch:0
     };
     this.sessions = [];
     this.audit = [];
@@ -82,7 +83,7 @@ class GoogleOwnerRecoveryD1 {
       return { meta:{ changes:1 } };
     }
     if (sql.includes('INSERT INTO sessions')) {
-      this.sessions.push({ token_hash:args[0], user_id:args[1], expires_at:args[2] });
+      this.sessions.push({ token_hash:args[0], expires_at:args[1], user_id:args[2], auth_epoch:args[3] });
       return { meta:{ changes:1 } };
     }
     if (sql.includes('INSERT INTO audit_logs')) {

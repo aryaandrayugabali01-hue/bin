@@ -18,7 +18,9 @@ const user={
   bank:'BCA',
   account_number:'1234567890',
   account_name:'Verified Account',
-  is_verified:1
+  is_verified:1,
+  session_auth_epoch:0,
+  auth_epoch:0
 };
 
 class AuthSnapshotD1 {
@@ -37,6 +39,9 @@ class AuthSnapshotD1 {
     if(sql.includes('FROM sessions s JOIN users u')){
       assert.equal(args[0],tokenHash);
       return this.sessionUser;
+    }
+    if(sql.includes("SELECT 1 AS ok FROM users WHERE id=? AND role=? AND status='ACTIVE' AND auth_epoch=?")){
+      return args[0]===this.sessionUser.id && args[1]===this.sessionUser.role && this.sessionUser.status==='ACTIVE' && Number(args[2])===Number(this.sessionUser.auth_epoch) ? {ok:1} : null;
     }
     throw new Error('Unexpected auth snapshot query: '+sql);
   }
@@ -70,7 +75,7 @@ for (const [sessionUser, foreignId] of [
     const nextName='Updated '+sessionUser.id;
     const response=await app.fetch(new Request('https://biner.my.id/api/profile',{
       method:'PATCH',
-      headers:{Cookie:'biner_session='+token,'Content-Type':'application/json'},
+      headers:{Cookie:'biner_session='+token,'Content-Type':'application/json',Origin:'https://biner.my.id','Sec-Fetch-Site':'same-origin'},
       body:JSON.stringify({name:nextName,user_id:foreignId})
     }),{DB:db,BINER_LEGACY_FEATURES:'enabled'},{});
     assert.equal(response.status,200);
