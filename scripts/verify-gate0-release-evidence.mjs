@@ -70,23 +70,34 @@ function uniqueCapture(content, pattern, label, field) {
   return unique[0];
 }
 
+function captureFromLine(content, predicate, pattern, label, field) {
+  const line = String(content || '').split(/\r?\n/).find(predicate);
+  const match = line?.match(pattern);
+  if (!match) throw new Error(label + ' evidence must identify exactly one ' + field + '.');
+  return String(match[1]).toLowerCase();
+}
+
 function productionFingerprint(content, label) {
+  const lines = String(content || '').split(/\r?\n/);
   return {
-    workerVersion: uniqueCapture(
-      content,
-      /\bWorker[^\n]*?\bv(\d+)\b/gi,
+    workerVersion: captureFromLine(
+      lines.join('\n'),
+      line => /\bWorker\b/i.test(line) && /\bbiner\b/i.test(line) && /\bv\d+\b/i.test(line),
+      /\bv(\d+)\b/i,
       label,
       'active Worker version'
     ),
-    databaseUuid: uniqueCapture(
-      content,
-      /\bUUID\b[^\n]*?([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/gi,
+    databaseUuid: captureFromLine(
+      lines.join('\n'),
+      line => /\bD1\b/i.test(line) && /\bUUID\b/i.test(line),
+      /\bUUID\b[^\n]*?([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i,
       label,
       'D1 database UUID'
     ),
-    migrationHead: uniqueCapture(
-      content,
-      /\bhead\b[^\n]*?(\d{4})/gi,
+    migrationHead: captureFromLine(
+      lines.join('\n'),
+      line => /\bD1\b/i.test(line) && /migration/i.test(line) && /\bhead\b/i.test(line),
+      /\bhead\b[^\d\n]*?(\d{4})/i,
       label,
       'applied D1 migration head'
     )
