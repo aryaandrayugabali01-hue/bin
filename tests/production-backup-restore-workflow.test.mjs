@@ -11,6 +11,7 @@ const workflow = await readFile(new URL('../.github/workflows/biner-gate0-produc
 const verifier = await readFile(new URL('../scripts/verify-restored-production-d1.mjs', import.meta.url), 'utf8');
 
 const globalPolicyMigration = await readFile(new URL('../migrations/0029_global_winrate_requires_explicit_admin_configuration.sql', import.meta.url), 'utf8');
+const ownerSingletonMigration = await readFile(new URL('../migrations/0041_owner_singleton_constraint.sql', import.meta.url), 'utf8');
 
 test('migration 0029 does not invent an initial numeric Global Winrate', () => {
   assert.match(globalPolicyMigration, /preserve migration slot 0029/i);
@@ -35,7 +36,7 @@ test('snapshot restore and exact candidate migration history run local-only afte
   assert.match(workflow, /Remove production snapshot files from ephemeral runner/);
 });
 
-test('restored snapshot verifier requires the four-symbol legacy-preserving migration, auth epoch, assignment and batch retirement', () => {
+test('restored snapshot verifier requires the four-symbol schema, auth epoch, assignment, batch retirement and Owner singleton constraint', () => {
   assert.match(verifier, /PRAGMA integrity_check/);
   assert.match(verifier, /PRAGMA foreign_key_check/);
   assert.match(verifier, /0035_auth_session_generation\.sql/);
@@ -50,13 +51,16 @@ test('restored snapshot verifier requires the four-symbol legacy-preserving migr
   }
   assert.match(verifier, /BACKUP_RESTORE_VERIFIED: PASS/);
   assert.match(verifier, /ADMIN_MEMBER_ASSIGNMENT_SCHEMA: PASS/);
+  assert.match(verifier, /0041_owner_singleton_constraint\.sql/);
+  assert.match(verifier, /ux_users_single_owner_role/);
+  assert.match(verifier, /OWNER_SINGLETON_CONSTRAINT: PASS/);
 });
 
 
 const verifierPath = fileURLToPath(new URL('../scripts/verify-restored-production-d1.mjs', import.meta.url));
 
 function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
-  const migrationIds = [...Array.from({ length: 33 }, (_, index) => index + 1), 35, 38, 39, 40];
+  const migrationIds = [...Array.from({ length: 33 }, (_, index) => index + 1), 35, 38, 39, 40, 41];
   const migrations = migrationIds.map(id => {
     const names = {
       30:'0030_koin_canonical_market_reference_symbols.sql',
@@ -66,7 +70,8 @@ function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
       35:'0035_auth_session_generation.sql',
       38:'0038_koin_market_master_v3_symbols.sql',
       39:'0039_admin_user_assignments.sql',
-      40:'0040_retire_batch_quota_write_paths.sql'
+      40:'0040_retire_batch_quota_write_paths.sql',
+      41:'0041_owner_singleton_constraint.sql'
     };
     const name = names[id] || 'migration_' + String(id).padStart(4, '0') + '.sql';
     return "INSERT INTO d1_migrations(id,name,applied_at) VALUES(" + id + ",'" + name + "','2026-12-18T00:00:00.000Z');";
@@ -96,6 +101,7 @@ function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
   return [
     'PRAGMA foreign_keys=ON;',
     'CREATE TABLE users(id TEXT PRIMARY KEY, role TEXT, status TEXT, auth_epoch INTEGER NOT NULL DEFAULT 0);',
+    ownerSingletonMigration,
     'CREATE TABLE sessions(id TEXT PRIMARY KEY, user_id TEXT, auth_epoch INTEGER NOT NULL DEFAULT 0);',
     'CREATE TABLE d1_migrations(id INTEGER PRIMARY KEY, name TEXT, applied_at TEXT);',
     'CREATE TABLE koin_accounts(user_id TEXT);',
