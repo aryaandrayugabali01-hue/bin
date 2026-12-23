@@ -125,3 +125,11 @@ Current PR #161 head is 26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04. PR remains Dra
 2. Complete provider/source evidence for the four approved Market Reference symbols and five intervals, with freshness and fallback behavior; keep the visual feed separate from outcomes.
 3. Continue Owner bootstrap and rollback-release acceptance review; PR #161 remains QA-only.
 4. Re-evaluate Gate 0 only when every critical decision-matrix item has evidence.
+
+
+### Run 463 Market Reference licensing follow-up
+
+| Task ID | Work performed | Files/refs | Result | Blocker | Next action |
+|---|---|---|---|---|---|
+| G0-MARKET-004 | Checked current official Twelve Data Forex API coverage, business licensing and Binance Spot interval documentation | Twelve Data Forex API v2; Twelve Data Terms/Pricing; Binance Spot REST docs | EUR/USD and XAU are listed in Twelve Data coverage; intervals span 1m–1month; Binance supports 30m | Exact account-level symbol responses, freshness SLA, external-display plan, exchange approval and any redistribution rights are unverified | Keep feed acceptance NO-GO; obtain exact provider response and licensing evidence before integration |
+
