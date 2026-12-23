@@ -4,6 +4,13 @@ import { readFile } from 'node:fs/promises';
 import app from '../src/index.js';
 import { dipayCallbackUrl } from '../src/koin-topup.js';
 
+test('Dipay callback URL is pinned to the incoming QA or production Worker hostname', () => {
+  const production = dipayCallbackUrl(new Request('https://biner.my.id/api/koin/topups'));
+  const qa = dipayCallbackUrl(new Request('https://biner-qa.premiumdigital-id.workers.dev/api/koin/topups'));
+  assert.equal(production, 'https://biner.my.id/api/dipay/callback');
+  assert.equal(qa, 'https://biner-qa.premiumdigital-id.workers.dev/api/dipay/callback');
+});
+
 const guardedEnv = {
   DB: {
     prepare(sql) {
