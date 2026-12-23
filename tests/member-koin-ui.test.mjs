@@ -367,6 +367,19 @@ test('Member Market Watch uses the final 12 symbols and does not fabricate marke
 });
 
 
+test('Member Market Watch displays quotes only after explicit runtime acceptance',()=>{
+ const start=ui.indexOf('function memberKoinMarketRowsHtml(destination=');
+ const end=ui.indexOf('function memberKoinApplyMarketFilters(',start);
+ assert.ok(start>=0&&end>start);
+ const rows=ui.slice(start,end);
+ assert.match(rows,/quote\\.acceptance_status/);
+ assert.match(rows,/quote\\.conversion_status/);
+ assert.match(rows,/acceptedQuote&&quote\\.price_koin/);
+ assert.match(rows,/acceptedQuote\\?'LIVE':'UNAVAILABLE'/);
+ const home=blockBetween(ui,'function memberKoinHomeView(){','function memberKoinArenaView(){');
+ assert.match(home,/acceptedQuote/);
+});
+
 test('Member Market Watch keeps the final symbol order, category filters and per-account favorites',()=>{
  const expected=['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'];
  const start=ui.indexOf('const MEMBER_MARKET_SYMBOLS = Object.freeze(['),end=ui.indexOf(']);',start);
