@@ -593,13 +593,16 @@ async function adminHandler(request, env, user, path, method, url) {
       const samePayload = operation.operation_type === 'PROVISION'
         && operation.target_user_id === targetId
         && Number(operation.amount_cents) === amountCents
-        && operation.rconst accountMatch=path.match(/^\\/api\\/admin\\/koin\\/accounts\\/([0-9a-f-]{36})$/i);
-  if(accountMatch&&method==='GET'){
-    const detail = await loadAssignedAdminMemberDetail(env,user.id,accountMatch[1]);
-    if(!detail)return assignedMemberNotFound();
-    return reply({ok:true,...detail});
-  }
- FROM users u WHERE u.id=? AND u.role='user' AND u.status='ACTIVE'
+        && operation.reason === reason;
+      if (!samePayload) return errorReply('Idempotency-Key sudah digunakan untuk provisioning dengan parameter berbeda.',409,'IDEMPOTENCY_KEY_REUSED');
+      const target = await env.DB.prepare(`SELECT u.id,u.display_name FROM users u WHERE u.id=? AND u.role='user'
+        AND EXISTS(SELECT 1 FROM admin_user_assignments a WHERE a.user_id=u.id AND a.admin_id=? AND a.status='ACTIVE') LIMIT 1`).bind(targetId,user.id).first();
+      if(!target)return assignedMemberNotFound();
+      return reply({ok:true,replayed:true,operationId:operation.id,targetUserId:target.id,targetUserName:target.display_name,
+        amountKoin:formatKoin(amountCents),account:await accountSummary(env,target.id)});
+    };
+    if (existing) return replayProvision(existing);
+    const target = await env.DB.prepare(`SELECT u.id,u.display_name FROM users u WHERE u.id=? AND u.role='user' AND u.status='ACTIVE'
       AND EXISTS(SELECT 1 FROM admin_user_assignments a WHERE a.user_id=u.id AND a.admin_id=? AND a.status='ACTIVE') LIMIT 1`).bind(targetId,user.id).first();
     if(!target)return assignedMemberNotFound();
     const opId = uuid(), now = isoNow();
@@ -625,15 +628,11 @@ async function adminHandler(request, env, user, path, method, url) {
     return reply({ok:true,operationId:opId,targetUserId:target.id,targetUserName:target.display_name,
       amountKoin:formatKoin(amountCents),account:await accountSummary(env,target.id)},201);
   }
-  const accountMatch=path.match(/^\/api\/admin\/koin\/accounts\/([0-9a-f-]{36})$/i);
+  const accountMatch=path.match(/^\\/api\\/admin\\/koin\\/accounts\\/([0-9a-f-]{36})$/i);
   if(accountMatch&&method==='GET'){
-    const id=accountMatch[1];
-    const target=await env.DB.prepare(`SELECT id,display_name,status,is_verified FROM users u WHERE u.id=? AND u.role='user'
-      AND EXISTS(SELECT 1 FROM admin_user_assignments a WHERE a.user_id=u.id AND a.admin_id=? AND a.status='ACTIVE') LIMIT 1`).bind(id,user.id).first();
-    if(!target)return assignedMemberNotFound();
-    const [account,ledger]=await Promise.all([accountSummary(env,id),
-      env.DB.prepare('SELECT event_type,delta_available_cents,delta_reserved_cents,reference_id,actor_user_id,note,created_at FROM koin_ledger WHERE user_id=? ORDER BY created_at DESC LIMIT 50').bind(id).all()]);
-    return reply({ok:true,user:target,account,ledger:ledger.results||[]});
+    const detail = await loadAssignedAdminMemberDetail(env,user.id,accountMatch[1]);
+    if(!detail)return assignedMemberNotFound();
+    return reply({ok:true,...detail});
   }
     if (path === '/api/admin/koin/audit' && method === 'GET') {
     const limit = Number(url.searchParams.get('limit')||100);
