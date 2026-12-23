@@ -58,7 +58,48 @@ function validateEvidenceReport(content, marker, label) {
       && !/^Timestamp:\s*\d{4}-\d{2}-\d{2}T/m.test(section)) {
     throw new Error(label + ' evidence is missing an ISO timestamp.');
   }
-  return true;
+  return section;
+}
+
+function uniqueCapture(content, pattern, label, field) {
+  const values = [...String(content || '').matchAll(pattern)].map(match => String(match[1]).toLowerCase());
+  const unique = [...new Set(values)];
+  if (unique.length !== 1) {
+    throw new Error(label + ' evidence must identify exactly one ' + field + '.');
+  }
+  return unique[0];
+}
+
+function productionFingerprint(content, label) {
+  return {
+    workerVersion: uniqueCapture(
+      content,
+      /\\bWorker\\s+`?biner`?\\s*:?\\s*(?:active\\s+)?v(\\d+)\\b/gi,
+      label,
+      'active Worker version'
+    ),
+    databaseUuid: uniqueCapture(
+      content,
+      /\\bD1\\b[^\\n]*\\bUUID\\s+`?([0-9a-f-]{36})`?/gi,
+      label,
+      'D1 database UUID'
+    ),
+    migrationHead: uniqueCapture(
+      content,
+      /\\bapplied migration(?: head)?\\s+`?(\\d{4})`?/gi,
+      label,
+      'applied D1 migration head'
+    )
+  };
+}
+
+function assertSameProductionFingerprint(expected, evidence, label) {
+  const actual = productionFingerprint(evidence, label);
+  if (actual.workerVersion !== expected.workerVersion
+      || actual.databaseUuid !== expected.databaseUuid
+      || actual.migrationHead !== expected.migrationHead) {
+    throw new Error(label + ' evidence fingerprint does not match the latest Gate 0 decision (Worker version, D1 UUID, migration head).');
+  }
 }
 
 export function validateReleaseEvidence({
@@ -99,8 +140,11 @@ export function validateReleaseEvidence({
     throw new Error('Release evidence inputs do not match the paths referenced by the latest Gate 0 decision.');
   }
 
-  validateEvidenceReport(backupEvidenceText, 'BACKUP_RESTORE_VERIFIED: PASS', 'Backup/restore');
-  validateEvidenceReport(rollbackEvidenceText, 'WORKER_ROLLBACK_VERIFIED: PASS', 'Worker rollback');
+  const backupSection = validateEvidenceReport(backupEvidenceText, 'BACKUP_RESTORE_VERIFIED: PASS', 'Backup/restore');
+  const rollbackSection = validateEvidenceReport(rollbackEvidenceText, 'WORKER_ROLLBACK_VERIFIED: PASS', 'Worker rollback');
+  const expectedFingerprint = productionFingerprint(latest, 'Latest Gate 0 decision');
+  assertSameProductionFingerprint(expectedFingerprint, backupSection, 'Backup/restore');
+  assertSameProductionFingerprint(expectedFingerprint, rollbackSection, 'Worker rollback');
 
   return {
     ok: true,
