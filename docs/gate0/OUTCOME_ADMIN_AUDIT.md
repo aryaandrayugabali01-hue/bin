@@ -55,3 +55,19 @@ The older ZIP payout range is superseded only by the direct 19 December BOS corr
 ## 6. Gate decision
 
 Outcome logic is present in source, but production readiness is NO-GO because the Global 50% seed and 50,000 cap are not live, Owner/assignment/auth generation are absent, and restart/settlement QA has not been accepted against the approved schema.
+
+
+## Run 462 deployed-v89 versus main source verification
+
+Production v89 source commit: 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f. Its koin-engine blob is 4affc928b4700af7db2c58a5f0486c3e5c7fb45f; current main blob is 07a9fea0b6a4a8b0b222da3aff28221cf8c749b4.
+
+Confirmed in deployed v89:
+- Profit component is 85–95 inclusive, step 1%; total multiplier is 1.85x–1.95x including stake. This matches BOS's 19 December correction.
+- Integer-cent parsing rounds any non-zero fraction beyond two decimals up by one cent; winning profit uses integer arithmetic and ceiling division.
+- Server-side outcome is sampled from secureRandomInt(10000) against effective Winrate.
+- v89 stake maximum is 100,000.00 Koin and supported symbols are six legacy .vxc symbols. Current main is 50,000.00 Koin and four canonical symbols.
+- v89 startRound() resolves pause before the INSERT, but the INSERT is a plain VALUES statement with no atomic policy-pause predicate. Current main contains the atomic WHERE EXISTS check against koin_policy_control.is_paused=0. Therefore the atomic GLOBAL pause correction present in main is not deployed in v89.
+- v89 GET /api/admin/koin/batches still reads the legacy archive table; current main returns 410. Production archive table has 0 rows and no batch references exist in rounds.
+- Migration 0028's source includes probability-only policy/round insert triggers and settlement snapshot/payout validation. Production is at 0028; migration 0033's additional archive-table guards are not live.
+
+This source/deployment gap is a critical Gate 0 blocker. No new round, ledger, provisioning or migration work is authorized until the production parity and rollback matrix is accepted.
