@@ -1,5 +1,4 @@
 import { PUBLIC_HEADER_HTML, PUBLIC_FOOTER_HTML, BINER_BRAND_DARK_HTML, BINER_BRAND_LIGHT_HTML, PUBLIC_SHELL_CSS } from './public-shell.js';
-import { KOIN_MARKET_MASTER } from './market-master.js';
 export const APP_HTML = `<!doctype html>
 <html lang="id">
 <head>
@@ -5059,6 +5058,20 @@ function memberKoinEmptyState(title,description,page,label){
  return '<section class="biner-koin-empty" aria-live="polite"><span class="biner-koin-empty-icon" aria-hidden="true">◈</span><h3>'+esc(title)+'</h3><p>'+esc(description)+'</p>'+action+'</section>';
 }
 
+const KOIN_MARKET_MASTER = Object.freeze([
+ Object.freeze({symbol:'XAGUSD',displayName:'Silver vs US Dollar',category:'METALS',baseAsset:'XAG',quoteAsset:'USD',provider:'Biquote',providerSymbol:'XAGUSD'}),
+ Object.freeze({symbol:'XAUUSD',displayName:'Gold vs US Dollar',category:'METALS',baseAsset:'XAU',quoteAsset:'USD',provider:'Biquote',providerSymbol:'XAUUSD'}),
+ Object.freeze({symbol:'AUDUSD',displayName:'Australian Dollar vs US Dollar',category:'FOREX',baseAsset:'AUD',quoteAsset:'USD',provider:'Biquote',providerSymbol:'AUDUSD'}),
+ Object.freeze({symbol:'EURUSD',displayName:'Euro vs US Dollar',category:'FOREX',baseAsset:'EUR',quoteAsset:'USD',provider:'Biquote',providerSymbol:'EURUSD'}),
+ Object.freeze({symbol:'GBPUSD',displayName:'Great Britain Pound vs US Dollar',category:'FOREX',baseAsset:'GBP',quoteAsset:'USD',provider:'Biquote',providerSymbol:'GBPUSD'}),
+ Object.freeze({symbol:'NZDUSD',displayName:'New Zealand Dollar vs US Dollar',category:'FOREX',baseAsset:'NZD',quoteAsset:'USD',provider:'Biquote',providerSymbol:'NZDUSD'}),
+ Object.freeze({symbol:'BCHUSD',displayName:'Bitcoin Cash vs US Dollar',category:'CRYPTO',baseAsset:'BCH',quoteAsset:'USD',provider:'Biquote',providerSymbol:'BCHUSD'}),
+ Object.freeze({symbol:'BTCEUR',displayName:'Bitcoin vs Euro',category:'CRYPTO',baseAsset:'BTC',quoteAsset:'EUR',provider:'Kraken',providerSymbol:'XBT/EUR'}),
+ Object.freeze({symbol:'BTCUSD',displayName:'Bitcoin vs US Dollar',category:'CRYPTO',baseAsset:'BTC',quoteAsset:'USD',provider:'Biquote',providerSymbol:'BTCUSD'}),
+ Object.freeze({symbol:'DOGEUSD',displayName:'Dogecoin vs US Dollar',category:'CRYPTO',baseAsset:'DOGE',quoteAsset:'USD',provider:'Biquote',providerSymbol:'DOGEUSD'}),
+ Object.freeze({symbol:'ETHUSD',displayName:'Ethereum vs US Dollar',category:'CRYPTO',baseAsset:'ETH',quoteAsset:'USD',provider:'Biquote',providerSymbol:'ETHUSD'}),
+ Object.freeze({symbol:'LTCUSD',displayName:'Litecoin vs US Dollar',category:'CRYPTO',baseAsset:'LTC',quoteAsset:'USD',provider:'Biquote',providerSymbol:'LTCUSD'})
+]);
 function memberKoinHomeView(){
  const user=state.user||{},account=state.koinAccount||{},stats=state.koinRoundStats||{},rounds=state.koinRounds||[];
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(new Date());
