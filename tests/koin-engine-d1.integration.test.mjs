@@ -127,6 +127,14 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     }
     assert.equal(usersInserted,true);
 
+    const symbolCatalog=await api(env,memberA,'/api/koin/symbols');
+    assert.equal(symbolCatalog.status,200);
+    assert.deepEqual(symbolCatalog.body.symbols.map(item=>item.symbol),['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD']);
+    assert.ok(symbolCatalog.body.symbols.every(item=>item.availability==='UNAVAILABLE'&&item.freshnessStatus==='UNAVAILABLE'));
+    assert.ok(symbolCatalog.body.symbols.every(item=>item.statusReason==='FEED_RUNTIME_NOT_VERIFIED'));
+    assert.ok(symbolCatalog.body.symbols.every(item=>item.quote===null));
+
+
     const preservedLegacyRound=database.prepare('SELECT id,symbol,status,stake_cents FROM koin_rounds WHERE id=?').get(
       database.prepare("SELECT id FROM koin_rounds WHERE symbol='XAUUSD.vxc' ORDER BY created_at DESC LIMIT 1").get()?.id || ''
     );
