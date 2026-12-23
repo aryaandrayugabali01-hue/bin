@@ -45,3 +45,14 @@ New evidence:
 - PR #161's latest exact-head CI is still in progress after two test-fixture failures were isolated and corrected. This does not establish rollback compatibility yet.
 
 No critical Gate 0 item is newly closed by these checks. Public HTTP/screenshot baseline, complete Market Reference mapping/freshness, and a green exact-head rollback bridge across schema states remain outstanding. Production was not changed.
+
+
+## Run 462 deployed-source parity blocker
+
+The active Worker v89 is running source commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f, while current main is 242fe22363af465aa926dbb27acfd1e89f68d711. The three critical runtime files src/index.js, src/ui.js and src/koin-engine.js have different blob SHAs. This is not a documentation-only difference:
+- Production still allows 100,000 Koin and six legacy symbols.
+- Production v89 lacks the atomic GLOBAL pause predicate already present in main.
+- Production v89 still exposes a read-only legacy batch listing; current main returns 410.
+- Production v89 Top Up Log offers a clickable detail preview rather than the exact inert disabled placeholder.
+
+These are additional production-parity blockers. Gate 0 remains NO-GO; main-source fixes are not evidence of deployed behavior.
