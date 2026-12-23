@@ -1,0 +1,75 @@
+name: BINER QA Acceptance
+
+on:
+  push:
+    branches: ['qa/d1-direct-test-20261224']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: biner-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  accept-qa:
+    name: QA-critical tests and live Worker smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: qa/d1-direct-test-20261224
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Pack canonical source modules
+        run: npm run source:pack
+      - name: Check source syntax
+        run: npm run check
+      - name: Run QA-critical regression tests
+        run: >
+          node --test
+          tests/auth-runtime.test.mjs
+          tests/role-isolation.test.mjs
+          tests/admin-user-assignment.test.mjs
+          tests/owner-admin-management.test.mjs
+          tests/owner-secret-preflight.test.mjs
+          tests/gate0-owner-guard-source.test.mjs
+          tests/gate0-koin-account-isolation.test.mjs
+          tests/koin-release-contract-migrations.test.mjs
+          tests/koin-scheduled-recovery.test.mjs
+          tests/koin-topup.test.mjs
+          tests/market-reference.test.mjs
+      - name: Verify QA Worker health, D1 binding and sandbox config
+        shell: bash
+        run: |
+          set -euo pipefail
+          base='https://biner-qa.premiumdigital-id.workers.dev'
+          for attempt in $(seq 1 12); do
+            if curl --fail --silent --show-error "$base/api/health" -o "$RUNNER_TEMP/health.json"; then break; fi
+            sleep 5
+          done
+          curl --fail --silent --show-error "$base/api/config" -o "$RUNNER_TEMP/config.json"
+          curl --fail --silent --show-error "$base/" -o "$RUNNER_TEMP/home.html"
+          node - "$RUNNER_TEMP/health.json" "$RUNNER_TEMP/config.json" "$RUNNER_TEMP/home.html" <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const [healthPath, configPath, homePath] = process.argv.slice(2);
+          const health = JSON.parse(fs.readFileSync(healthPath, 'utf8'));
+          const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+          const home = fs.readFileSync(homePath, 'utf8');
+          assert.equal(health.ok, true, 'health endpoint must be healthy');
+          assert.equal(health.database, true, 'QA D1 binding must answer');
+          assert.equal(health.koinEngine, 'READY', 'Koin schema must be ready');
+          assert.equal(config.ok, true, 'config endpoint must answer');
+          assert.equal(config.koin.engine, 'READY', 'Koin engine must be visible');
+          assert.equal(config.koin.topUp.schemaReady, true, 'Dipay Top Up schema must exist');
+          assert.equal(config.koin.topUp.mode, 'sandbox', 'QA must stay in sandbox mode');
+          assert.equal(config.koin.topUp.configured, false, 'sandbox API key is not yet installed');
+          assert.equal(config.koin.topUp.ready, false, 'Top Up remains pending sandbox secret');
+          assert.match(home, /BINER/i, 'public Member page must render');
+          process.stdout.write('QA live smoke test passed. Dipay sandbox key is still required for invoice creation.\n');
+          NODE
