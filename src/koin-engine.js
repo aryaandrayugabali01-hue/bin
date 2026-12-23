@@ -628,7 +628,7 @@ async function adminHandler(request, env, user, path, method, url) {
     return reply({ok:true,operationId:opId,targetUserId:target.id,targetUserName:target.display_name,
       amountKoin:formatKoin(amountCents),account:await accountSummary(env,target.id)},201);
   }
-  const accountMatch=path.match(/^\\/api\\/admin\\/koin\\/accounts\\/([0-9a-f-]{36})$/i);
+  const accountMatch=path.match(/^\/api\/admin\/koin\/accounts\/([0-9a-f-]{36})$/i);
   if(accountMatch&&method==='GET'){
     const detail = await loadAssignedAdminMemberDetail(env,user.id,accountMatch[1]);
     if(!detail)return assignedMemberNotFound();
