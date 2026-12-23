@@ -6,6 +6,9 @@ import {
   BIQUOTE_SYMBOLS,
   getMemberInstrumentCatalog,
   getMemberInstrumentQuote,
+  getMemberInstrumentCandles,
+  getMemberInstrumentCandleSet,
+  MEMBER_MARKET_TIMEFRAMES,
   resetMemberMarketCacheForTests,
   ceilKoinAmount,
   sanitizeMemberMarketCatalog,
@@ -271,7 +274,7 @@ test('Biquote OHLC omits open/backfilled bars and converts each OHLC value to Ko
  };
  try{
   const chart=await getMemberInstrumentCandles('XAUUSD','M15',{force:true});
-  assert.equal(chart.acceptance_status,'PENDING_RUNTIME_QA');assert.equal(chart.freshness_status,'FRESH');assert.equal(chart.available_timeframes.length,6);assert.equal(chart.candle_count,2);
+  assert.equal(chart.acceptance_status,'PENDING_RUNTIME_QA');assert.equal(chart.freshness_status,'FRESH');assert.deepEqual(chart.available_timeframes,['M15']);assert.equal(chart.candle_count,2);
   assert.equal(chart.candles[0].open_koin,'174.40');assert.equal(chart.candles[1].open_koin,'176.00');
   assert.ok(chart.candles[0].open_time<chart.candles[1].open_time);
  }finally{globalThis.fetch=originalFetch;resetMemberMarketCacheForTests();}
@@ -319,4 +322,69 @@ test('Unsupported timeframe and unknown symbol never query external providers',a
  resetMemberMarketCacheForTests();const originalFetch=globalThis.fetch;let calls=0;globalThis.fetch=async()=>{calls++;throw Error('unexpected')};
  try{assert.equal(await getMemberInstrumentCandles('NOPE','M15'),null);const invalid=await getMemberInstrumentCandles('XAUUSD','D1');assert.equal(invalid.code,'UNSUPPORTED_INTERVAL');assert.deepEqual(invalid.available_timeframes,['M1','M5','M15','M30','H1','H4']);assert.equal(calls,0);}
  finally{globalThis.fetch=originalFetch;resetMemberMarketCacheForTests();}
+});
+
+
+test('Member chart advertises only the timeframes with fresh closed candles for that symbol',async()=>{
+ resetMemberMarketCacheForTests();
+ const originalFetch=globalThis.fetch,now=Date.now();
+ const supported=new Set(['1m','1h']);
+ const intervals={ '1m':60000,'5m':300000,'15m':900000,'30m':1800000,'1h':3600000,'4h':14400000 };
+ globalThis.fetch=async input=>{
+  const url=new URL(String(input));
+  if(url.hostname==='biquote.io'){
+   assert.equal(url.pathname,'/api/XAUUSD/ohlc');
+   const interval=url.searchParams.get('interval');
+   const span=intervals[interval];
+   assert.ok(span,'unexpected Biquote chart interval');
+   const floor=Math.floor(now/span)*span;
+   const bar=(openTime)=>({open:'1.1000',high:'1.2000',low:'1.0000',close:'1.1500',openTime:new Date(openTime).toISOString(),isOpen:false,backfilled:false});
+   const rows=supported.has(interval)
+    ?[bar(floor-span),bar(floor-2*span)]
+    :[{...bar(floor-span),backfilled:true},bar(floor-2*span)];
+   return jsonResponse({symbol:'XAUUSD',interval,bars:rows});
+  }
+  if(url.hostname==='api.frankfurter.dev'){
+   const base=url.searchParams.get('base');
+   return jsonResponse([{date:new Date().toISOString().slice(0,10),base,quote:'IDR',rate:16000}]);
+  }
+  throw new Error('Unexpected provider request '+url.toString());
+ };
+ try{
+  const chart=await getMemberInstrumentCandleSet('XAUUSD','M15',{force:true});
+  assert.equal(chart.symbol,'XAUUSD');
+  assert.equal(chart.interval,'M15');
+  assert.equal(chart.candle_count,0);
+  assert.equal(chart.freshness_status,'UNAVAILABLE');
+  assert.deepEqual(chart.available_timeframes,['M1','H1']);
+  const selected=await getMemberInstrumentCandleSet('XAUUSD','H1');
+  assert.deepEqual(selected.available_timeframes,['M1','H1']);
+  assert.equal(selected.candle_count,2);
+  assert.equal(selected.freshness_status,'FRESH_FROM_CACHE');
+ }finally{
+  globalThis.fetch=originalFetch;
+  resetMemberMarketCacheForTests();
+ }
+});
+
+test('Market Reference availability remains empty when every timeframe is unavailable',async()=>{
+ resetMemberMarketCacheForTests();
+ const originalFetch=globalThis.fetch,now=Date.now();
+ globalThis.fetch=async input=>{
+  const url=new URL(String(input));
+  if(url.hostname==='biquote.io'){
+   const interval=url.searchParams.get('interval');
+   const span=MEMBER_MARKET_TIMEFRAMES.find(item=>item.biquote===interval).minutes*60000;
+   const floor=Math.floor(now/span)*span;
+   const bar=openTime=>({open:'1.1',high:'1.2',low:'1.0',close:'1.15',openTime:new Date(openTime).toISOString(),isOpen:false,backfilled:true});
+   return jsonResponse({symbol:'XAUUSD',interval,bars:[bar(floor-span),bar(floor-2*span)]});
+  }
+  if(url.hostname==='api.frankfurter.dev')return jsonResponse([{date:new Date().toISOString().slice(0,10),base:'USD',quote:'IDR',rate:16000}]);
+  throw new Error('Unexpected provider request '+url.toString());
+ };
+ try{
+  const chart=await getMemberInstrumentCandleSet('XAUUSD','M15',{force:true});
+  assert.deepEqual(chart.available_timeframes,[]);
+  assert.equal(chart.candle_count,0);
+ }finally{globalThis.fetch=originalFetch;resetMemberMarketCacheForTests();}
 });
