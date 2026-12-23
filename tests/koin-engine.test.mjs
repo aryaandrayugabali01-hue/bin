@@ -93,28 +93,31 @@ test('CSPRNG helper returns only integers inside each exclusive bound', () => {
   }
 });
 
-test('Due-round settlement persists separate profit percentage and total multiplier', async () => {
+test('Due-round settlement persists separate profit percentage and total multiplier through one D1 batch', async () => {
   async function runFor(outcome) {
     const updates = [];
+    const batches = [];
     const DB = {
       prepare(sql) {
-        const statement = {
-          values: [],
-          bind(...values) { this.values = values; return this; },
-          async all() {
+        if (sql.startsWith('SELECT id,user_id,stake_cents,planned_outcome')) {
+          return { bind() { return { async all() {
             return { results: [{ id: 'round-' + outcome, user_id: 'user-1', stake_cents: 10000, planned_outcome: outcome }] };
-          },
-          async run() {
-            updates.push(this.values);
-            return { meta: { changes: 1 } };
-          }
-        };
-        if (sql.startsWith('SELECT id,user_id,stake_cents,planned_outcome')) return statement;
-        if (sql.startsWith("UPDATE koin_rounds SET status='SETTLED'")) return statement;
+          } }; } };
+        }
+        if (sql.startsWith("UPDATE koin_rounds SET status='SETTLED'")) {
+          return { bind(...values) { return { sql, values }; } };
+        }
         throw new Error('Unexpected settlement SQL: ' + sql);
+      },
+      async batch(statements) {
+        batches.push(statements);
+        updates.push(...statements.map((statement) => statement.values));
+        return statements.map(() => ({ meta: { changes: 1 } }));
       }
     };
     assert.equal(await settleDueRounds({ DB }), 1);
+    assert.equal(batches.length, 1);
+    assert.equal(batches[0].length, 1);
     assert.equal(updates.length, 1);
     return updates[0];
   }
@@ -133,21 +136,59 @@ test('Due-round settlement persists separate profit percentage and total multipl
   assert.equal(loss[6], 'round-KALAH');
 });
 
-test('Concurrent settlement calls can transition one due round only once', async () => {
+test('Due-round settlement batches all due rounds and counts only successful conditional updates', async () => {
+  const rows = [
+    { id: 'round-1', user_id: 'member-1', stake_cents: 10000, planned_outcome: 'MENANG' },
+    { id: 'round-2', user_id: 'member-2', stake_cents: 20000, planned_outcome: 'KALAH' },
+    { id: 'round-3', user_id: 'member-3', stake_cents: 30000, planned_outcome: 'MENANG' }
+  ];
+  const batches = [];
+  const DB = {
+    prepare(sql) {
+      if (sql.startsWith('SELECT id,user_id,stake_cents,planned_outcome')) {
+        return { bind() { return { async all() { return { results: rows }; } }; } };
+      }
+      if (sql.startsWith("UPDATE koin_rounds SET status='SETTLED'")) {
+        return { bind(...values) { return { sql, values }; } };
+      }
+      throw new Error('Unexpected settlement SQL: ' + sql);
+    },
+    async batch(statements) {
+      batches.push(statements);
+      return [{ meta: { changes: 1 } }, { meta: { changes: 0 } }, { meta: { changes: 1 } }];
+    }
+  };
+
+  assert.equal(await settleDueRounds({ DB }), 2);
+  assert.equal(batches.length, 1);
+  assert.equal(batches[0].length, 3);
+  assert.deepEqual(batches[0].map((statement) => statement.values[6]), ['round-1', 'round-2', 'round-3']);
+  assert.ok(batches[0].every((statement) => statement.sql.startsWith("UPDATE koin_rounds SET status='SETTLED'")));
+});
+
+test('Concurrent batched settlement calls can transition one due round only once', async () => {
   let status='RUNNING', ledgerRows=0, updates=0;
   const DB = {
     prepare(sql) {
-      const statement={values:[],bind(...values){this.values=values;return this;},
-        async all(){return {results:status==='RUNNING'?[{id:'round-concurrent',user_id:'member-1',stake_cents:10000,planned_outcome:'MENANG'}]:[]};},
-        async run(){
-          await Promise.resolve();
-          if(status!=='RUNNING')return {meta:{changes:0}};
-          status='SETTLED';updates++;ledgerRows++;
-          return {meta:{changes:1}};
-        }};
-      if(sql.startsWith('SELECT id,user_id,stake_cents,planned_outcome'))return statement;
-      if(sql.startsWith("UPDATE koin_rounds SET status='SETTLED'"))return statement;
+      if (sql.startsWith('SELECT id,user_id,stake_cents,planned_outcome')) {
+        return { bind() { return { async all() {
+          return { results: status==='RUNNING'?[{id:'round-concurrent',user_id:'member-1',stake_cents:10000,planned_outcome:'MENANG'}]:[] };
+        } }; } };
+      }
+      if (sql.startsWith("UPDATE koin_rounds SET status='SETTLED'")) {
+        return { bind(...values) { return { sql, values }; } };
+      }
       throw new Error('Unexpected SQL '+sql);
+    },
+    async batch(statements) {
+      const results=[];
+      for (const statement of statements) {
+        await Promise.resolve();
+        if (status!=='RUNNING') { results.push({meta:{changes:0}}); continue; }
+        status='SETTLED';updates++;ledgerRows++;
+        results.push({meta:{changes:1}});
+      }
+      return results;
     }
   };
   const results=await Promise.all([settleDueRounds({DB}),settleDueRounds({DB})]);
@@ -157,16 +198,27 @@ test('Concurrent settlement calls can transition one due round only once', async
   assert.equal(ledgerRows,1);
 });
 
-test('A failed due-round update remains eligible for cron recovery', async () => {
+test('A failed due-round batch remains eligible for cron recovery', async () => {
   let status='RUNNING', calls=0, ledgerRows=0;
   const DB={
     prepare(sql){
-      const statement={values:[],bind(...values){this.values=values;return this;},
-        async all(){return {results:status==='RUNNING'?[{id:'round-recovery',user_id:'member-1',stake_cents:10000,planned_outcome:'KALAH'}]:[]};},
-        async run(){calls++;if(calls===1)throw new Error('temporary D1 failure');if(status!=='RUNNING')return {meta:{changes:0}};status='SETTLED';ledgerRows++;return {meta:{changes:1}};}};
-      if(sql.startsWith('SELECT id,user_id,stake_cents,planned_outcome'))return statement;
-      if(sql.startsWith("UPDATE koin_rounds SET status='SETTLED'"))return statement;
+      if(sql.startsWith('SELECT id,user_id,stake_cents,planned_outcome')) {
+        return {bind(){return {async all(){return {results:status==='RUNNING'?[{id:'round-recovery',user_id:'member-1',stake_cents:10000,planned_outcome:'KALAH'}]:[]};}};}};
+      }
+      if(sql.startsWith("UPDATE koin_rounds SET status='SETTLED'")) {
+        return {bind(...values){return {sql,values};}};
+      }
       throw new Error('Unexpected SQL '+sql);
+    },
+    async batch(statements){
+      const results=[];
+      for(const statement of statements){
+        calls++;
+        if(calls===1)throw new Error('temporary D1 failure');
+        if(status!=='RUNNING'){results.push({meta:{changes:0}});continue;}
+        status='SETTLED';ledgerRows++;results.push({meta:{changes:1}});
+      }
+      return results;
     }
   };
   await assert.rejects(()=>settleDueRounds({DB}),/temporary D1 failure/);
