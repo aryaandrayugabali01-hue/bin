@@ -233,7 +233,7 @@ export const SUPPORTED_KOIN_SYMBOLS = Object.freeze([
 ]);
 
 export function validateRoundInput(body) {
-  const symbol = String(body.symbol || '').trim();
+  const symbol = String(body.symbol || '').trim().toUpperCase();
   const suppliedDirection = String(body.direction || '').trim().toUpperCase();
   const direction = suppliedDirection === 'UP' ? 'NAIK' : suppliedDirection === 'DOWN' ? 'TURUN' : suppliedDirection;
   const duration = Number(body.durationSeconds ?? body.duration);
