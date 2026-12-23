@@ -1,3 +1,5 @@
+import { MEMBER_MARKET_MASTER } from './member-market.js';
+
 const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
 
 function reply(data, status = 200) {
@@ -223,10 +225,7 @@ function randomWinProfitPercent() {
 const MIN_ROUND_STAKE_CENTS = 100 * 100;
 const MAX_ROUND_STAKE_CENTS = 50000 * 100;
 
-export const SUPPORTED_KOIN_SYMBOLS = Object.freeze([
-  'XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD',
-  'BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'
-]);
+export const SUPPORTED_KOIN_SYMBOLS = Object.freeze(MEMBER_MARKET_MASTER.map(item => item.symbol));
 
 export function validateRoundInput(body) {
   const symbol = String(body.symbol || '').trim();
