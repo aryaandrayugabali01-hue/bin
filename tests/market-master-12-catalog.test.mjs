@@ -4,11 +4,17 @@ import { readFile } from 'node:fs/promises';
 import { KOIN_MARKET_MASTER } from '../src/market-master.js';
 
 const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
+const engine = await readFile(new URL('../src/koin-engine.js', import.meta.url), 'utf8');
 const migration = await readFile(new URL('../migrations/0034_market_master_12_canonical_symbols.sql', import.meta.url), 'utf8');
 
-test('Member catalog screens share the immutable 12-symbol master', () => {
+test('Worker is the single source of truth for the Member 12-symbol catalog', () => {
   assert.equal(KOIN_MARKET_MASTER.length, 12);
-  assert.ok(ui.includes('KOIN_MARKET_MASTER.map'));
+  assert.match(engine,/path === '\/api\/koin\/symbols'/);
+  assert.match(engine,/KOIN_MARKET_MASTER\.map/);
+  assert.match(ui,/api\('\/api\/koin\/symbols'\)/);
+  assert.match(ui,/function memberKoinSymbolCatalog\(\)/);
+  assert.match(ui,/memberKoinSymbolCatalog\(\)\.map/);
+  assert.doesNotMatch(ui,/const KOIN_MARKET_MASTER\s*=/);
   assert.ok(ui.includes('UNAVAILABLE · Feed belum diverifikasi'));
   assert.ok(ui.includes('Market Reference'));
 });
