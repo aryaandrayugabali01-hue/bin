@@ -17,7 +17,10 @@ test('Worker is the single source of truth for the Member 12-symbol catalog', ()
   assert.match(ui,/const fetchSymbols=!state\.koinSymbolsLoaded/);
   assert.match(ui,/received\.length===12/);
   assert.doesNotMatch(ui,/const KOIN_MARKET_MASTER\s*=/);
-  assert.ok(ui.includes('UNAVAILABLE · Feed belum diverifikasi'));
+  assert.match(engine,/availability: 'UNAVAILABLE'/);
+  assert.match(engine,/freshnessStatus: 'UNAVAILABLE'/);
+  assert.match(engine,/statusReason: 'FEED_RUNTIME_NOT_VERIFIED'/);
+  assert.ok(ui.includes('Feed belum diverifikasi'));
   assert.ok(ui.includes('Market Reference'));
 });
 
