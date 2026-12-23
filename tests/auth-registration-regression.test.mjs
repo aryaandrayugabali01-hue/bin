@@ -89,7 +89,8 @@ test('registration checks both supplied contact identifiers before returning one
   const phoneCheck = block.indexOf('const existingPhone =');
   const emailCheck = block.indexOf('existingEmail =');
   const googleCheck = block.indexOf('googleIdentity =');
-  const conflictResponse = block.indexOf('if (existingPhone || existingEmail || googleIdentity)');
+  const phoneConflictResponse = block.indexOf("if (existingPhone) return registrationRejected('PHONE_CONFLICT')");
+  const emailConflictResponse = block.indexOf("if (existingEmail || googleIdentity) return registrationRejected('EMAIL_CONFLICT')");
   assert.ok(phoneCheck >= 0 && emailCheck > phoneCheck && googleCheck > emailCheck);
-  assert.ok(conflictResponse > googleCheck);
+  assert.ok(phoneConflictResponse > googleCheck && emailConflictResponse > phoneConflictResponse);
 });
