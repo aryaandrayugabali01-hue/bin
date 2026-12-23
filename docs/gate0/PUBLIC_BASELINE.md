@@ -65,3 +65,10 @@ Source ownership was inspected in `src/index.js`, `src/ui.js`, `src/legal-pages.
 **Status:** NO-GO  
 **Alasan:** HTTP smoke tests, screenshots, screenshot hashes, and same-device visual comparison remain BELUM DIKETAHUI.  
 **Timestamp:** 2026-12-24T04:35:00+07:00
+
+
+## Run 462 runtime retrieval attempt — 2026-12-24T05:24:46+07:00
+
+A read-only HTTP smoke attempt was made against the existing domain for /, /robots.txt, /sitemap.xml, /login, /api/health, /api/config and /api/market. All returned curl status 000 because the execution environment could not resolve biner.my.id (curl exit 6, DNS resolution failure). The web retrieval service also returned an internal retrieval error for https://biner.my.id/.
+
+This is an environment/network retrieval blocker, not evidence that the production site is down. Runtime HTTP status, screenshot capture, screenshot SHA-256 and same-viewport comparison remain BELUM DIKETAHUI. Source route ownership remains as recorded above. No production resource was modified.
