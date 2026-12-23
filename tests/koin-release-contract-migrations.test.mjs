@@ -227,14 +227,15 @@ test('Migration 0043 seeds exactly twelve fixed catalog rows without fabricated 
   assert.equal(rows.filter(row=>row.category==='FOREX').length,4);
   assert.equal(rows.filter(row=>row.category==='CRYPTO').length,6);
   assert.ok(rows.every(row=>row.is_catalog_fixed===1&&row.resolution_5m_enabled===0));
-  assert.ok(rows.every(row=>row.provider_mapping_status==='UNVERIFIED'&&row.availability_status==='UNAVAILABLE'));
+  assert.ok(rows.filter(row=>row.symbol!=='BTCEUR').every(row=>row.provider_mapping_status==='UNVERIFIED'&&row.availability_status==='UNAVAILABLE'));
+  assert.equal(rows.find(row=>row.symbol==='BTCEUR').provider_mapping_status,'PENDING_VERIFICATION');
   assert.ok(rows.filter(row=>['AUDUSD','EURUSD','GBPUSD','NZDUSD'].includes(row.symbol)).every(row=>row.pip_size==='0.0001'&&row.max_spread_pips===null));
   assert.ok(rows.filter(row=>!['AUDUSD','EURUSD','GBPUSD','NZDUSD'].includes(row.symbol)).every(row=>row.pip_size===null&&row.max_spread_pips===null));
   assert.ok(rows.every(row=>row.quote_asset==='USD'||row.quote_asset==='EUR'));
   const btcEur=rows.find(row=>row.symbol==='BTCEUR');
   assert.equal(btcEur.provider_name,'KRAKEN');
   assert.equal(btcEur.provider_symbol,null);
-  assert.equal(btcEur.provider_mapping_status,'UNVERIFIED');
+  assert.equal(btcEur.provider_mapping_status,'PENDING_VERIFICATION');
   assert.equal(btcEur.availability_status,'UNAVAILABLE');
   assert.throws(()=>db.prepare("UPDATE koin_market_instruments SET display_name='Changed' WHERE symbol='XAUUSD'").run(),/KOIN_MARKET_CATALOG_FIXED/);
   assert.throws(()=>db.prepare("DELETE FROM koin_market_instruments WHERE symbol='XAUUSD'").run(),/KOIN_MARKET_CATALOG_FIXED/);
