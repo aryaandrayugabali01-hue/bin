@@ -310,7 +310,7 @@ test('Market Reference candles fail closed on duplicate provider bars',async()=>
   if(url.hostname==='api.frankfurter.dev')return jsonResponse([{date:new Date().toISOString().slice(0,10),base:'USD',quote:'IDR',rate:16000}]);
   throw new Error('Unexpected provider request '+url.toString());
  };
- try{const chart=await getMemberInstrumentCandles('EURUSD','M1',{force:true});assert.equal(chart.freshness_status,'UNAVAILABLE');assert.equal(chart.candle_count,0);}
+ try{const chart=await getMemberInstrumentCandles('EURUSD','M1',{force:true});assert.equal(chart.freshness_status,'UNAVAILABLE');assert.equal(chart.candle_count,0);assert.deepEqual(chart.available_timeframes,[]);}
  finally{globalThis.fetch=originalFetch;resetMemberMarketCacheForTests();}
 });
 
