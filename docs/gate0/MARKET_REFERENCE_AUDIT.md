@@ -67,3 +67,10 @@ Verified details:
 - src/koin-engine.js lines 54–65 and 260: outcome is sampled server-side using secureRandomInt and effective Winrate; the engine does not import or consume market-data.js. Lines 173–193 calculate the independent random winning-profit component.
 
 Conclusion: source-level outcome isolation is confirmed. The Koin UI is currently honest about the unavailable visual feed, but the four required instruments and 30m timeframe are not connected to a live provider. Market Reference acceptance remains NO-GO.
+
+
+## Run 462 deployed-v89 source correction
+
+Production v89 UI source uses six legacy symbols (XAUUSD.vxc, BTCUSD.vxc, CADJPY.vxc, EURUSD.vxc, EURCAD.vxc, XAGUSD.vxc), while current main uses the four approved canonical symbols. The deployed v89 chart remains a placeholder and the Koin UI does not load the generic /api/market feed. The shared market-data module blob is identical between v89 and main, but it does not support direct XAU/USD or EUR/USD mapping and does not include 30m. XAU is only represented as PAXG proxy in the legacy market module.
+
+The outcome engine is independent of this feed. Production v89 koin-engine uses secure random and server-side Winrate; no market-data import or price input is present. Market Reference acceptance remains NO-GO because the deployed UI/catalog and live provider mapping do not meet the approved four-symbol/timeframe contract.
