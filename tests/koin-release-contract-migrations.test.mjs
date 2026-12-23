@@ -5,6 +5,7 @@ import test from 'node:test';
 
 const seedMigration = await readFile(new URL('../migrations/0031_seed_global_winrate_50.sql', import.meta.url), 'utf8');
 const stakeMigration = await readFile(new URL('../migrations/0032_koin_max_stake_50000.sql', import.meta.url), 'utf8');
+const marketSymbolMasterMigration = await readFile(new URL('../migrations/0043_expand_koin_market_symbol_master_to_12.sql', import.meta.url), 'utf8');
 const memberUi = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
 const koinEngine = await readFile(new URL('../src/koin-engine.js', import.meta.url), 'utf8');
 const worker = await readFile(new URL('../src/index.js', import.meta.url), 'utf8');
@@ -193,4 +194,44 @@ test('Migration 0038 installs four approved symbols, preserves legacy rows and b
  assert.match(migration,/FROM koin_rounds;/);
  assert.match(migration,/DROP TABLE koin_rounds/);
  assert.match(migration,/NEW[.]stake_cents > 5000000/);
+});
+
+
+test('Migration 0043 installs twelve canonical symbols in the round constraint and insert guard',()=>{
+ const expected=["XAGUSD","XAUUSD","AUDUSD","EURUSD","GBPUSD","NZDUSD","BCHUSD","BTCEUR","BTCUSD","DOGEUSD","ETHUSD","LTCUSD"];
+ const roundConstraint=marketSymbolMasterMigration.slice(marketSymbolMasterMigration.indexOf('CREATE TABLE koin_rounds_replacement'),marketSymbolMasterMigration.indexOf('direction TEXT'));
+ const insertGuard=marketSymbolMasterMigration.slice(marketSymbolMasterMigration.indexOf('CREATE TRIGGER koin_round_canonical_symbols_only_insert'),marketSymbolMasterMigration.indexOf('CREATE TRIGGER koin_rounds_probability_only_insert'));
+ for(const symbol of expected){
+  assert.ok(roundConstraint.includes("'"+symbol+"'"),'round CHECK must accept '+symbol);
+  assert.ok(insertGuard.includes("'"+symbol+"'"),'insert guard must accept '+symbol);
+ }
+ for(const legacy of ["BTC/USDT","ETH/USDT","XAU/USD","EUR/USD","XAUUSD.vxc","BTCUSD.vxc","CADJPY.vxc","EURUSD.vxc","EURCAD.vxc","XAGUSD.vxc"])assert.ok(!insertGuard.includes("'"+legacy+"'"),'insert guard must reject '+legacy);
+ assert.match(marketSymbolMasterMigration,/CREATE TABLE koin_market_instruments/);
+ assert.match(marketSymbolMasterMigration,/sort_order INTEGER NOT NULL UNIQUE/);
+ assert.match(marketSymbolMasterMigration,/CREATE TRIGGER koin_market_instruments_no_insert/);
+ assert.match(marketSymbolMasterMigration,/CREATE TRIGGER koin_market_instruments_no_update/);
+ assert.match(marketSymbolMasterMigration,/CREATE TRIGGER koin_market_instruments_no_delete/);
+});
+
+test('Migration 0043 seeds exactly twelve fixed catalog rows without fabricated feed metadata',()=>{
+ const db=new DatabaseSync(':memory:');
+ try{
+  const start=marketSymbolMasterMigration.indexOf('CREATE TABLE koin_market_instruments');
+  db.exec(marketSymbolMasterMigration.slice(start));
+  const rows=db.prepare('SELECT * FROM koin_market_instruments ORDER BY sort_order').all();
+  assert.equal(rows.length,12);
+  assert.deepEqual(rows.map(row=>row.symbol),["XAGUSD","XAUUSD","AUDUSD","EURUSD","GBPUSD","NZDUSD","BCHUSD","BTCEUR","BTCUSD","DOGEUSD","ETHUSD","LTCUSD"]);
+  assert.equal(rows.filter(row=>row.category==='METALS').length,2);
+  assert.equal(rows.filter(row=>row.category==='FOREX').length,4);
+  assert.equal(rows.filter(row=>row.category==='CRYPTO').length,6);
+  assert.ok(rows.every(row=>row.is_catalog_fixed===1&&row.resolution_5m_enabled===0&&row.max_spread_pips===null));
+  assert.ok(rows.filter(row=>['AUDUSD','EURUSD','GBPUSD','NZDUSD'].includes(row.symbol)).every(row=>row.pip_size==='0.0001'));
+  const btcEur=rows.find(row=>row.symbol==='BTCEUR');
+  assert.equal(btcEur.provider_name,'KRAKEN');
+  assert.equal(btcEur.provider_symbol,null);
+  assert.equal(btcEur.provider_mapping_status,'PENDING_VERIFICATION');
+  assert.throws(()=>db.prepare("UPDATE koin_market_instruments SET display_name='Changed' WHERE symbol='XAUUSD'").run(),/KOIN_MARKET_CATALOG_FIXED/);
+  assert.throws(()=>db.prepare("DELETE FROM koin_market_instruments WHERE symbol='XAUUSD'").run(),/KOIN_MARKET_CATALOG_FIXED/);
+  assert.throws(()=>db.prepare("INSERT INTO koin_market_instruments(symbol,display_name,category,base_asset,quote_asset,provider_name,provider_symbol,provider_mapping_status,price_mode,sort_order) VALUES('USDJPY','USDJPY','FOREX','USD','JPY','BIQUOTE','USDJPY','CANDIDATE','PUBLIC_TICK',13)").run(),/KOIN_MARKET_CATALOG_FIXED/);
+ }finally{db.close();}
 });
