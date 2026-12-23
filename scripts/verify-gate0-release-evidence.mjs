@@ -27,9 +27,14 @@ export function extractLatestDecisionSection(content) {
   return sectionFromLastHeading(content, /^## Run \d+\b/);
 }
 function decisionStatus(section) {
-  const match = section.match(/^\*\*GATE0_DECISION:\s*(GO|NO-GO)\.\*\*$/m)
-    || section.match(/^GATE0_DECISION:\s*(GO|NO-GO)\s*$/m);
-  return match?.[1] || null;
+  const markers = [
+    ...Array.from(section.matchAll(/^\*\*GATE0_DECISION:\s*(GO|NO-GO)\.\*\*$/gm), match => match[1]),
+    ...Array.from(section.matchAll(/^GATE0_DECISION:\s*(GO|NO-GO)\s*$/gm), match => match[1])
+  ];
+  if (markers.length !== 1) {
+    throw new Error('Latest Gate 0 decision must contain exactly one unambiguous status marker.');
+  }
+  return markers[0];
 }
 
 function oneReference(section, key) {
