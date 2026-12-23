@@ -100,12 +100,12 @@ async function fetchJson(url, provider) {
 
 function extractBiquoteTicks(payload) {
   const candidates = [
-    payload,
     payload && payload.ticks,
     payload && payload.quotes,
     payload && payload.items,
     payload && payload.data,
-    payload && payload.result
+    payload && payload.result,
+    payload
   ];
   for (const candidate of candidates) {
     if (Array.isArray(candidate)) {
@@ -116,7 +116,7 @@ function extractBiquoteTicks(payload) {
       return [[String(candidate.symbol || candidate.name).toUpperCase(), candidate]];
     }
     if (candidate && typeof candidate === 'object') {
-      const entries = Object.entries(candidate).filter(([, value]) => value && typeof value === 'object');
+      const entries = Object.entries(candidate).filter(([, value]) => value && typeof value === 'object' && !Array.isArray(value));
       if (entries.length) return entries.map(([key, value]) => [String(value.symbol || value.name || key).toUpperCase(), value]);
     }
   }
@@ -158,7 +158,7 @@ async function fetchFxRate(currency) {
     return value;
   } catch (error) {
     if (cached && Date.now() - cached.fetchedAt <= FX_MAX_AGE_MS) {
-      return { ...cached.value, status:'STALE', error:'FX_PROVIDER_UNAVAILABLE' };
+      return { ...cached.value, status:'FRESH_FROM_CACHE', error:'FX_PROVIDER_UNAVAILABLE' };
     }
     return null;
   }
@@ -200,7 +200,7 @@ function mapBiquoteQuote(item, tick, fx, now) {
     return { ...makeUnavailable(item, 'MID_BID_ASK_MISMATCH'), freshnessStatus:'INVALID_DATA' };
   }
   const freshnessStatus = quoteFreshness(timestampMs, now, marketState, Boolean(tick.stale));
-  const fxUsable = Boolean(fx && fx.status === 'FRESH');
+  const fxUsable = Boolean(fx && ['FRESH','FRESH_FROM_CACHE'].includes(fx.status));
   let referencePriceKoin=null, bidKoin=null, askKoin=null;
   if (fxUsable) {
     try {
@@ -261,7 +261,7 @@ async function fetchKrakenLastTrade(pair) {
 function mapKrakenQuote(item, trade, fx, now) {
   if (!trade) return makeUnavailable(item, 'KRAKEN_PAIR_OR_TRADE_UNAVAILABLE');
   const freshnessStatus=quoteFreshness(trade.timestampMs,now,'open',false);
-  const fxUsable=Boolean(fx && fx.status==='FRESH');
+  const fxUsable=Boolean(fx && ['FRESH','FRESH_FROM_CACHE'].includes(fx.status));
   let referencePriceKoin=null;
   if (fxUsable) {
     try { referencePriceKoin=roundKoinReferencePrice(trade.price,fx.rate); }
