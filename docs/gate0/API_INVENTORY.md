@@ -86,3 +86,12 @@
 - src/koin-engine.js selects MENANG/KALAH from secureRandomInt(10000) and the server-resolved effective Winrate; it does not import the market-data module. The market price is therefore not in the outcome calculation path in current main source.
 - The legacy market endpoint still exposes PAXG/BTC/ETH/BNB/SOL/XRP/USDT ticker data and chart support for PAXG/BTC/ETH/BNB/SOL/XRP/GOLD with 1m/5m/15m/1H/4H/1D/1W/1M. It does not implement the approved XAU/USD, EUR/USD and 30m contract.
 - Rate-limit behavior for each provider, provider timestamp semantics, and external-consumer usage remain BELUM DIKETAHUI.
+
+
+## Run 462 deployed-v89 API correction
+
+Production v89 source differs from current main:
+- GET /api/admin/koin/batches in v89 returns rows from koin_policy_batches; current main returns 410 LEGACY_FEATURE_DISABLED. Production archive table currently has 0 rows. No batch write statement was found in v89 koin-engine.
+- GET /api/config in v89 advertises maximumPerRound=100000; current main advertises 50000.
+- v89 POST /api/koin/rounds uses the six legacy .vxc symbols and does not have the current-main atomic policy-pause INSERT predicate. Current main has the predicate, but it is not deployed.
+- Legacy financial endpoints, including Dipay callback/invoice and wallet/deposit/withdrawal/exchange/trading routes, are guarded to return 410 in v89 source. The Top Up preview page in the UI is not backed by a Top Up API.
