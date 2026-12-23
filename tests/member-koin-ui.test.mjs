@@ -430,11 +430,15 @@ test('Member Arena disclosure and Help identify the twelve-symbol Market Referen
  assert.match(disclosure,/Winrate efektif untuk akun ini/);
  assert.match(disclosure,/Market Reference hanya referensi visual, bukan penentu hasil/);
  assert.doesNotMatch(disclosure,/Hybrid|2 pip|P0\/P1/);
- assert.ok(arena.includes('15s/30s/45s/60s/5m memakai Winrate PROBABILITY'));
- assert.doesNotMatch(arena,/Hybrid|2 pip|P0\/P1|NONAKTIF/);
+ assert.ok(arena.includes('15s/30s/45s/60s menggunakan Winrate PROBABILITY'));
+ assert.ok(arena.includes('Durasi 5 menit belum tersedia'));
+ assert.match(arena,/data-koin-duration="5m"[^>]*disabled aria-disabled="true"/);
+ assert.doesNotMatch(arena,/5m memakai Winrate PROBABILITY/);
+ assert.doesNotMatch(arena,/2 pip|P0\/P1/);
  const help=blockBetween(ui,'function memberKoinHelpView(){','function render(){');
  assert.ok(help.includes('XAGUSD, XAUUSD, AUDUSD, EURUSD, GBPUSD, NZDUSD, BCHUSD, BTCEUR, BTCUSD, DOGEUSD, ETHUSD, LTCUSD'));
- assert.ok(help.includes('15s, 30s, 45s, 60s, dan 5 menit'));
+ assert.ok(help.includes('Durasi 15s, 30s, 45s, dan 60s mengikuti Winrate PROBABILITY'));
+ assert.ok(help.includes('Durasi 5 menit belum tersedia'));
  assert.match(help,/Winrate PROBABILITY/);
  assert.match(help,/Market Reference hanya referensi visual/);
  assert.doesNotMatch(help,/Hybrid|2 pip|P0\/P1/);
@@ -460,11 +464,14 @@ test('Member Stats uses WIB midnight for Hari Ini and rolling 7/30-day windows',
  assert.match(stats,/memberKoinIsSettledOutcome\(round\)/);
 });
 
-test('Member round readiness accepts four symbols and all approved durations',()=>{
+test('Member round readiness fails closed for the five-minute Hybrid duration',()=>{
  const ready=blockBetween(ui,'function memberKoinCanStart(checkDirection=true){','function memberKoinOutcomeRecord(round){');
  assert.match(ready,/MEMBER_MARKET_SYMBOLS\.some/);
- assert.doesNotMatch(ready,/duration===300|Hybrid|Ronde 5 menit belum aktif/);
+ assert.match(ready,/memberKoinDurationSeconds\(state\.koinSelectedDuration\)===300/);
+ assert.match(ready,/Durasi 5 menit belum tersedia sampai referensi harga live dan aturan Hybrid lulus QA/);
  const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
- assert.ok(arena.includes('15s/30s/45s/60s/5m memakai Winrate PROBABILITY'));
- assert.doesNotMatch(arena,/Hybrid|2 pip|P0\/P1|NONAKTIF/);
+ assert.ok(arena.includes('15s/30s/45s/60s menggunakan Winrate PROBABILITY'));
+ assert.match(arena,/data-koin-duration="5m"[^>]*disabled aria-disabled="true"/);
+ assert.ok(arena.includes('Durasi 5 menit belum tersedia'));
+ assert.doesNotMatch(arena,/5m memakai Winrate PROBABILITY|2 pip|P0\/P1/);
 });
