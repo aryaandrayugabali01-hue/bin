@@ -4,7 +4,14 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - audit/restore-trigger-run331
+      - audit/gate0-v11
+    paths:
+      - docs/gate0/evidence/run331-restore-rehearsal.trigger
+  pull_request:
+    branches:
+      - main
+    paths:
+      - docs/gate0/evidence/run331-restore-rehearsal.trigger
 
 permissions:
   contents: read
@@ -16,11 +23,18 @@ concurrency:
 jobs:
   restore-and-acceptance:
     name: Restore production snapshot into isolated local D1
+    if: github.event_name != 'pull_request' || github.head_ref == 'audit/restore-trigger-run331'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
     steps:
+      # Load the protected mainline baseline, then replace it with the exact triggering candidate SHA.
+      - name: Checkout current main release candidate
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
       - name: Checkout exact triggering audit commit
         uses: actions/checkout@v4
         with:
