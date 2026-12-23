@@ -254,21 +254,22 @@ export async function settleDueRounds(env, userId = null) {
     : env.DB.prepare(`SELECT id,user_id,stake_cents,planned_outcome FROM koin_rounds
         WHERE status='RUNNING' AND ends_at<=? ORDER BY ends_at LIMIT 100`).bind(now);
   const due = await query.all();
-  let settled = 0;
+  const settlementStatements = [];
   for (const row of (due.results || [])) {
     // The profit component is random from 85% to 95%; total return is 1.85x to 1.95x including stake.
     const winProfitPercent = row.planned_outcome === 'MENANG' ? randomWinProfitPercent() : null;
     const totalMultiplierBp = winProfitPercent == null ? null : 10000 + winProfitPercent * 100;
     const winAmount = winProfitPercent == null ? 0 : Number((BigInt(row.stake_cents) * BigInt(winProfitPercent) + 99n) / 100n);
     const total = winProfitPercent == null ? 0 : Number(row.stake_cents) + winAmount;
-    // The conditional state transition is the concurrency guard. Only one caller can settle a RUNNING round.
-    const result = await env.DB.prepare(`UPDATE koin_rounds SET status='SETTLED',outcome=?,
+    // The conditional state transition is the concurrency guard. D1 executes these statements atomically in one batch.
+    settlementStatements.push(env.DB.prepare(`UPDATE koin_rounds SET status='SETTLED',outcome=?,
       win_profit_percent=?,total_multiplier_bp=?,win_amount_cents=?,total_payout_cents=?,settled_at=?
       WHERE id=? AND status='RUNNING' AND ends_at<=?`)
-      .bind(row.planned_outcome, winProfitPercent, totalMultiplierBp, winAmount, total, now, row.id, now).run();
-    settled += Number(result.meta?.changes || 0);
+      .bind(row.planned_outcome, winProfitPercent, totalMultiplierBp, winAmount, total, now, row.id, now));
   }
-  return settled;
+  if (!settlementStatements.length) return 0;
+  const results = await env.DB.batch(settlementStatements);
+  return (results || []).reduce((count, result) => count + Number(result?.meta?.changes || 0), 0);
 }
 const MIN_WIN_PROFIT_PERCENT = 85;
 const MAX_WIN_PROFIT_PERCENT = 95;
