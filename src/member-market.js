@@ -88,7 +88,7 @@ function parseTimestamp(value) {
 function freshness({ timestamp, now, marketState, stale, quoteAgeSeconds }) {
   const state = String(marketState || '').toLowerCase();
   if (state === 'closed' || state === 'market_closed') return 'CLOSED';
-  const age = Number(quoteAgeSeconds);
+  const age = quoteAgeSeconds == null || quoteAgeSeconds === '' ? Number.NaN : Number(quoteAgeSeconds);
   const ageMs = Number.isFinite(age) && age >= 0
     ? age * 1000
     : timestamp == null ? null : Math.max(0, now - timestamp);
