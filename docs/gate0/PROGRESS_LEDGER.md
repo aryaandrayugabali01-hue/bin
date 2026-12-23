@@ -26,3 +26,36 @@
 - Follow-up fixes distinguish a failed/unknown schema probe from a confirmed old schema, preserve strict behavior for test doubles, narrow the legacy-schema gate to Admin/Owner login and Owner bootstrap, run the Koin schema gate only after Member authentication, and allow Owner login/bootstrap on auth_epoch schema before the assignment table while keeping Admin login and Owner Admin-management gated on assignment schema.
 - Test fixture phone was normalized to `6281234567890`; the assignment-table count assertion now uses numeric conversion.
 - These fixes are QA-only. No production Worker, D1, secret, user, balance, ledger, round, settlement, or public page was changed.
+
+
+## Run 462 — 2026-12-24T05:24:46+07:00 (Asia/Jakarta)
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| AUTH-ROLLBACK-004 | Inspected failed exact-head CI #2769 and isolated both failures to test fixtures, not production runtime: Google Owner recovery mock omitted the schema-capability probe; legacy Member fixture stored a +62 phone while login normalizes to 08… | PR #161 tests/google-owner-recovery.test.mjs; tests/historic-worker-v89-rollback-compatibility.test.mjs; CI 51446023869 | Failed head 266417682ec2e67043c8709f75d25ee29ee66521; 458 tests, 456 pass, 2 fail | Root causes reproduced from job logs | New exact-head CI still running | Read run 51453170632; fix any remaining failures |
+| AUTH-ROLLBACK-005 | Updated Google Owner recovery test double to return auth schema capabilities; changed D1 0028 Member fixture to canonical 081234567890 while submitting 6281234567890 | Same two test files | Commits d3bb804dade57b1d07777dfaf24acbd0f7bb2172 and 7e28ff556fd580d4095d76508b11d7010786cdea; PR #161 HEAD 7e28ff556fd580d4095d76508b11d7010786cdea | Changes verified on remote branch | Regression suite pending | Confirm exact-head CI green |
+| G0-DB-004 | Re-read production D1 migration history, schema columns and non-PII counts using SELECT only | Cloudflare D1 biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485 | 28 migrations; latest 0028_winrate_multiplier_contract.sql; rows_written=0 | Verified | auth_epoch and assignment schema absent; old batch columns remain | Keep migration parity NO-GO |
+| G0-WORKER-004 | Re-read deployed Worker architecture and active deployment | Cloudflare Worker biner | Deployment f5623454-2c7c-451e-a0c2-fb59e28edff1; version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, 100% | Verified | Rollback-compatible post-migration Worker not accepted | Complete 0028 / 0035 / 0039 rollback matrix |
+| G0-AUTHORITY-004 | Reopened Library ZIP and checked SHA-256, archive integrity, root README and governing documents | /biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip | SHA 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; unzip -t PASS | Verified | ZIP README historical 0.89–0.95 and BATCH_QUOTA text is superseded only by BOS's explicit later amendments | Continue using r=0.85–0.95 and PROBABILITY only |
+
+### Run 462 production snapshot
+
+- Worker biner: v89 / 100% traffic; active version ID dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b.
+- D1: 24 application tables (plus Cloudflare internal _cf_KV), migration ledger has 28 rows and ends at 0028.
+- User roles: 1 ACTIVE Admin, 11 ACTIVE Members; no Owner; owner_guard 0 rows.
+- users.auth_epoch and sessions.auth_epoch are absent; admin_user_assignments table is absent.
+- koin_accounts 0, koin_ledger 0, koin_rounds 0, legacy wallets 18.
+- Production D1 queries were read-only; all returned rows_written=0.
+
+### Run 462 PR state
+
+- PR #127: merged; product reconciliation remains in main history.
+- PR #161: open Draft, latest head 7e28ff556fd580d4095d76508b11d7010786cdea; CI 51453170632 in progress. Source packing, dependency install and isolated full migration chain passed; regression test step is running.
+- PR #166 and #169: open Draft; #166 retains 12-symbol/QRIS Top Up scope contrary to current BOS authority; #169 is based on #166 and remains audit-only.
+
+## Next exact task
+
+1. Verify PR #161 CI run 51453170632 on head 7e28ff556fd580d4095d76508b11d7010786cdea; inspect the failed test log if it is red.
+2. If green, add QA proof for the 0028, 0035-only and 0039-complete schema states, including Owner bootstrap and assignment isolation.
+3. Continue public baseline HTTP/screenshot capture and Market Reference symbol/timeframe/freshness proof.
+4. Re-evaluate the Gate 0 matrix; keep NO-GO while any critical evidence is missing.
