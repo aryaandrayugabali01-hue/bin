@@ -76,3 +76,13 @@
 - Runtime request/response schemas and error codes for every endpoint still need an endpoint-by-endpoint test capture.
 - Owner enforcement on every production route remains unproven.
 - A/B account isolation must be tested against the QA candidate with synthetic accounts and direct resource-ID tampering.
+
+
+## Run 462 market API and outcome isolation source proof — 2026-12-24T05:24:46+07:00
+
+- GET /api/market is public and calls getLiveMarketSnapshot() from src/market-data.js (src/index.js lines 653–659). On provider failure the route returns an unavailable payload with marketAvailable=false and no market rows.
+- The Koin Member data loader calls only /api/koin/policy, /api/koin/account, /api/koin/rounds and optionally /api/koin/ledger (src/ui.js lines 4903–4926); it does not call GET /api/market.
+- Koin Arena currently displays the four approved symbols with placeholder quotes and an unavailable chart state (src/ui.js lines 5080–5094).
+- src/koin-engine.js selects MENANG/KALAH from secureRandomInt(10000) and the server-resolved effective Winrate; it does not import the market-data module. The market price is therefore not in the outcome calculation path in current main source.
+- The legacy market endpoint still exposes PAXG/BTC/ETH/BNB/SOL/XRP/USDT ticker data and chart support for PAXG/BTC/ETH/BNB/SOL/XRP/GOLD with 1m/5m/15m/1H/4H/1D/1W/1M. It does not implement the approved XAU/USD, EUR/USD and 30m contract.
+- Rate-limit behavior for each provider, provider timestamp semantics, and external-consumer usage remain BELUM DIKETAHUI.
