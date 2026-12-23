@@ -1,5 +1,42 @@
 # BINER Execution State
 
+## Current execution checkpoint — 24 December 2026 (WIB)
+
+This dated section supersedes older operational notes below where they conflict. Older snapshots remain historical evidence only.
+
+### Authoritative reference and source candidate
+
+- Supplied ZIP: `BINER_Member_v1.1_ACUAN_FINAL_REVISI_8_2026-12-24.zip`.
+- ZIP SHA-256: `e1194d621f1ad96e9220086e3949d8652acd198f77aa28d5f2460cfbd7641934`.
+- Internal metadata is inconsistent: the 24 December status document identifies itself as package revision 7 and a Revisi 6 baseline; the acceptance checklist/RBAC note are labelled Revisi 6. Do not treat the filename as proof that every inner document was relabelled.
+- Active QA branch: `qa/d1-direct-test-20261224`; draft PR #168. Not merged to `main`.
+- Current source fixes are being validated on that QA branch. A passing QA acceptance workflow is not the same as full CI, merge, deployment, or production acceptance.
+
+### Verified isolated QA environment
+
+- QA Worker: `biner-qa`, URL `https://biner-qa.premiumdigital-id.workers.dev`.
+- Dedicated QA D1: `biner-qa-db`, UUID `9e9c1359-db5b-4837-a53e-bc63ef38a07a`, migration history through `0041_koin_topup_qris.sql`.
+- QA runs with `DIPAY_MODE=sandbox`. QA D1 started empty; it is separate from production.
+- QA bootstrap credential is server-side only and must be removed/rotated after the Owner is initialized. Do not add its value to this document or Git.
+- Dipay sandbox API key is not installed. No real invoice/callback end-to-end payment has been proved.
+
+### Product and runtime decisions confirmed from the 24 December status
+
+- Member starts with 0.00 Koin. Round stake is 100.00–50,000.00 Koin.
+- Durations are 15/30/45/60/300 seconds at product level. Runtime only permits 15/30/45/60; 5m Hybrid remains disabled until same-source P0/P1, freshness, pip metadata and failure-path acceptance pass.
+- 12 symbols are fixed: XAGUSD, XAUUSD, AUDUSD, EURUSD, GBPUSD, NZDUSD, BCHUSD, BTCEUR, BTCUSD, DOGEUSD, ETHUSD, LTCUSD.
+- Top Up via QRIS Dipay is approved. Top Up conversion is backend-only and invoice displays the payable nominal. Minimum Top Up remains **BELUM DIKETAHUI** in the authority document and must not be guessed.
+- Runtime source now requires an explicit `DIPAY_MIN_TOPUP_KOIN` value before invoice creation/readiness can turn on. Without the approved value, the flow fails closed.
+- 15/30/45/60 rounds use PROBABILITY. The Member Market Reference is visual-only and not the settlement source.
+
+### Production remains isolated and NO-GO
+
+- Production Worker: `biner`; production D1: `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Read-only D1 check on 24 December found production still at migration `0028`; assignment and Top Up order tables are absent.
+- No production Worker deployment, remote production migration, binding/secret/domain mutation, or production data mutation was performed in this work unit.
+- Production release remains NO-GO until exact-head full CI is green, schema/rollback and backup/restore rehearsals pass, required provider/live acceptance is complete, and Gate 0 has a documented GO decision.
+
+
 ## Current authoritative snapshot — 2026-12-19
 
 This section supersedes older operational summaries below where they conflict. Historical run entries remain for traceability, not as current product instructions.
