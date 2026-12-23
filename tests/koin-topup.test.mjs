@@ -2,9 +2,24 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import app from '../src/index.js';
-import { dipayCallbackUrl } from '../src/koin-topup.js';
+import { dipayCallbackUrl, configuredMinimumTopupKoinCents } from '../src/koin-topup.js';
+
+test('Top Up minimum stays unknown until an explicit product configuration is supplied', () => {
+  assert.equal(configuredMinimumTopupKoinCents({}), null);
+  assert.equal(configuredMinimumTopupKoinCents({DIPAY_MIN_TOPUP_KOIN:'250.01'}), 25001);
+  assert.equal(configuredMinimumTopupKoinCents({DIPAY_MIN_TOPUP_KOIN:'0'}), null);
+  assert.equal(configuredMinimumTopupKoinCents({DIPAY_MIN_TOPUP_KOIN:'invalid'}), null);
+});
+
+test('Dipay callback URL is pinned to the incoming QA or production Worker hostname', () => {
+  const production = dipayCallbackUrl(new Request('https://biner.my.id/api/koin/topups'));
+  const qa = dipayCallbackUrl(new Request('https://biner-qa.premiumdigital-id.workers.dev/api/koin/topups'));
+  assert.equal(production, 'https://biner.my.id/api/dipay/callback');
+  assert.equal(qa, 'https://biner-qa.premiumdigital-id.workers.dev/api/dipay/callback');
+});
 
 const guardedEnv = {
+  DIPAY_MIN_TOPUP_KOIN: '100.00', // test-only fixture; the real product minimum is not approved yet
   DB: {
     prepare(sql) {
       if (/SELECT is_paused FROM system_control/.test(sql)) {
@@ -81,8 +96,11 @@ test('Top Up API is routed to the authenticated Koin-only service before legacy 
   assert.match(index,/path === '\/api\/dipay\/callback'\) return await handleDipayTopupCallback/);
   assert.match(index,/const topupResponse = await handleKoinTopupRequest\(request, env, user\)/);
   assert.match(index,/topUp: \{ enabled: true, provider: 'DIPAY_QRIS'/);
-  assert.match(index,/schemaReady: Number\(row\?\.koin_topup_table_count\|\|0\)>0/);
-  assert.match(index,/ready: Number\(row\?\.koin_topup_table_count\|\|0\)>0 && Boolean/);
+  assert.match(index,/const topupSchemaReady = Number\(row\?\.koin_topup_table_count\|\|0\)>0/);
+  assert.match(index,/schemaReady: topupSchemaReady/);
+  assert.match(index,/minimumConfigured: minimumTopupConfigured/);
+  assert.match(index,/ready: topupSchemaReady && Boolean\(dipayCredential\) && minimumTopupConfigured/);
+  assert.match(index,/minimumKoin: minimumTopupConfigured \? minimumTopupKoinCents \/ 100 : null/);
   assert.doesNotMatch(index,/idrPerKoin/);
   const topup=await readFile(new URL('../src/koin-topup.js',import.meta.url),'utf8');
   assert.match(topup,/callback_url:dipayCallbackUrl\(request\)/);
@@ -116,6 +134,16 @@ test('Top Up D1 migration expands the immutable ledger event set and preserves e
 
 test('Member Top Up UI displays invoice creation, payment QR and provider status controls', async () => {
   const ui=await readFile(new URL('../src/ui.js',import.meta.url),'utf8');
+  const logStart=ui.indexOf('function memberKoinLogView(){');
+  const detailStart=ui.indexOf('function memberKoinTopupDetailView(){');
+  const detailEnd=ui.indexOf('\nfunction ',detailStart+10);
+  const log=ui.slice(logStart,ui.indexOf('async function openMemberKoinTopup',logStart));
+  const detail=ui.slice(detailStart,detailEnd);
+  assert.doesNotMatch(log,/data-koin-topup-estimate|paymentEstimate|Rp '\+money/);
+  assert.match(log,/Nominal pembayaran dan QRIS hanya ditampilkan pada detail invoice/);
+  assert.match(detail,/\['Pembayaran','Rp '\+money\(topup\.amountIdr,0\)\]/);
+  assert.match(detail,/alt="QRIS Dipay"/);
+  assert.doesNotMatch(ui,/data-koin-topup-estimate|paymentEstimate/);
   assert.match(ui,/id="koin-topup-form"/);
   assert.match(ui,/data-koin-topup-open/);
   assert.match(ui,/data-koin-topup-check/);

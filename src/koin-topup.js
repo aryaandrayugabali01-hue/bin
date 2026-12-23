@@ -2,7 +2,16 @@ import { parseKoinCents, formatKoin } from './koin-engine.js';
 
 const DIPAY_BASE_URL = 'https://www.dipayuk.com/api';
 const IDR_PER_KOIN = 100;
-const MIN_TOPUP_KOIN_CENTS = 2000000; // Rp2.000.000 minimum, using Rp100 per Koin.
+export function configuredMinimumTopupKoinCents(env) {
+  const raw = String(env?.DIPAY_MIN_TOPUP_KOIN ?? '').trim();
+  if (!raw) return null;
+  try {
+    const cents = parseKoinCents(raw);
+    return Number.isSafeInteger(cents) && cents > 0 ? cents : null;
+  } catch {
+    return null;
+  }
+}
 
 export function dipayCallbackUrl(request) {
   return new URL('/api/dipay/callback', request.url).toString();
@@ -140,11 +149,13 @@ async function settleTopup(env,row,payment,source){
 }
 async function createTopup(env,user,request,body){
   const selectedMode=mode(env),sandbox=selectedMode==='sandbox';
+  const minimumKoinCents=configuredMinimumTopupKoinCents(env);
+  if(minimumKoinCents===null)throw Object.assign(new Error('Minimum nominal Top Up belum ditetapkan pada konfigurasi produk.'),{status:503,code:'TOPUP_MINIMUM_NOT_CONFIGURED'});
   apiKey(env,sandbox);
   const amountKoinCents=parseKoinCents(body.amountKoin??body.koin);
-  if(amountKoinCents<MIN_TOPUP_KOIN_CENTS)throw Object.assign(new Error('Top Up minimum 20.000,00 Koin.'),{status:400,code:'TOPUP_MINIMUM'});
+  if(amountKoinCents<minimumKoinCents)throw Object.assign(new Error('Nominal Top Up di bawah batas minimum yang dikonfigurasi ('+formatKoin(minimumKoinCents)+' Koin).'),{status:400,code:'TOPUP_MINIMUM'});
   const amountIdr=amountKoinCents*IDR_PER_KOIN/100;
-  if(!Number.isSafeInteger(amountIdr)||amountIdr<2000000)throw Object.assign(new Error('Nominal Top Up berada di luar batas sistem.'),{status:400,code:'TOPUP_AMOUNT_INVALID'});
+  if(!Number.isSafeInteger(amountIdr)||amountIdr<minimumKoinCents)throw Object.assign(new Error('Nominal Top Up berada di luar batas sistem.'),{status:400,code:'TOPUP_AMOUNT_INVALID'});
   const idem=String(request.headers.get('Idempotency-Key')||'').trim();
   if(!/^[A-Za-z0-9._:-]{16,128}$/.test(idem))throw Object.assign(new Error('Idempotency-Key wajib 16–128 karakter.'),{status:400,code:'INVALID_IDEMPOTENCY_KEY'});
   const existing=await env.DB.prepare('SELECT * FROM koin_topup_orders WHERE user_id=? AND idempotency_key=? LIMIT 1').bind(user.id,idem).first();

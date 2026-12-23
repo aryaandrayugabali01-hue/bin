@@ -6,7 +6,7 @@ import { STATIC_ASSETS_CORE } from './static-assets-core.js';
 import { STATIC_ASSETS_EXTRA } from './static-assets-extra.js';
 import { STATIC_ASSETS_BRAND } from './static-assets-brand.js';
 import { handleKoinRequest, settleDueRounds } from './koin-engine.js';
-import { handleKoinTopupRequest, handleDipayTopupCallback } from './koin-topup.js';
+import { handleKoinTopupRequest, handleDipayTopupCallback, configuredMinimumTopupKoinCents } from './koin-topup.js';
 import { claimAdminMember } from './admin-member-assignment.js';
 
 const INVITE_CODE_WHITELIST = Object.freeze(['ibiner', 'binerlive']);
@@ -730,7 +730,12 @@ async function routeApi(request, env, ctx) {
       FROM system_control WHERE singleton_id=1`).first();
     const koinReady = Number(row?.koin_table_count || 0) === 8;
     const policyReady = koinReady && Number(row?.active_global_policy || 0) > 0;
-    return json({ ok: true, brand: 'BINER', app: 'BINER Member v1.1', mode: policyReady ? 'KOIN_BACKEND' : 'KOIN_PREVIEW', legacyFeatures: 'DISABLED', realExecution: false, koin: { engine: koinReady ? 'READY' : 'NOT_CONFIGURED', initialProvisioning: 0, provisioning: 'ADMIN_MANUAL', minimumPerRound: 100, maximumPerRound: 50000, closedLoop: true, topUp: { enabled: true, provider: 'DIPAY_QRIS', mode: String(env.DIPAY_MODE||'sandbox').toLowerCase(), configured: Boolean(String(String(env.DIPAY_MODE||'sandbox').toLowerCase()==='live'?env.DIPAY_API_KEY||'':env.DIPAY_SANDBOX_API_KEY||'').trim()), schemaReady: Number(row?.koin_topup_table_count||0)>0, ready: Number(row?.koin_topup_table_count||0)>0 && Boolean(String(String(env.DIPAY_MODE||'sandbox').toLowerCase()==='live'?env.DIPAY_API_KEY||'':env.DIPAY_SANDBOX_API_KEY||'').trim()), minimumKoin: 20000, credit: 'AFTER_VERIFIED_PAID' }, precision: 2 }, rounds: { enabled: policyReady, durationsSeconds: [15, 30, 45, 60, 300] }, adminWinrate: { global: policyReady ? 'CONFIGURED' : 'NOT_CONFIGURED', perUser: koinReady ? 'AVAILABLE' : 'NOT_CONFIGURED' }, payout: { mode: 'SYSTEM_RANDOM_ON_WIN', minimumTotalMultiplier: 1.85, maximumTotalMultiplier: 1.95, step: 0.01, includesStake: true, appliesTo: ['UP','DOWN'], adminConfigurable: false } });
+    const dipayMode = String(env.DIPAY_MODE||'sandbox').toLowerCase();
+    const dipayCredential = String(dipayMode==='live'?env.DIPAY_API_KEY||'':env.DIPAY_SANDBOX_API_KEY||'').trim();
+    const minimumTopupKoinCents = configuredMinimumTopupKoinCents(env);
+    const minimumTopupConfigured = minimumTopupKoinCents !== null;
+    const topupSchemaReady = Number(row?.koin_topup_table_count||0)>0;
+    return json({ ok: true, brand: 'BINER', app: 'BINER Member v1.1', mode: policyReady ? 'KOIN_BACKEND' : 'KOIN_PREVIEW', legacyFeatures: 'DISABLED', realExecution: false, koin: { engine: koinReady ? 'READY' : 'NOT_CONFIGURED', initialProvisioning: 0, provisioning: 'ADMIN_MANUAL', minimumPerRound: 100, maximumPerRound: 50000, closedLoop: true, topUp: { enabled: true, provider: 'DIPAY_QRIS', mode: dipayMode, configured: Boolean(dipayCredential), minimumConfigured: minimumTopupConfigured, schemaReady: topupSchemaReady, ready: topupSchemaReady && Boolean(dipayCredential) && minimumTopupConfigured, minimumKoin: minimumTopupConfigured ? minimumTopupKoinCents / 100 : null, credit: 'AFTER_VERIFIED_PAID' }, precision: 2 }, rounds: { enabled: policyReady, durationsSeconds: [15, 30, 45, 60, 300] }, adminWinrate: { global: policyReady ? 'CONFIGURED' : 'NOT_CONFIGURED', perUser: koinReady ? 'AVAILABLE' : 'NOT_CONFIGURED' }, payout: { mode: 'SYSTEM_RANDOM_ON_WIN', minimumTotalMultiplier: 1.85, maximumTotalMultiplier: 1.95, step: 0.01, includesStake: true, appliesTo: ['UP','DOWN'], adminConfigurable: false } });
   }
   if (path === '/api/koin/market-reference' && method === 'GET') {
     try {

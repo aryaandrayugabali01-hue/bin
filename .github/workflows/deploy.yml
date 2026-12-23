@@ -1,7 +1,7 @@
 name: Biner CI
 on:
   push:
-    branches: [main, 'security/owner-guard-csrf-mainline-20261215']
+    branches: [main, 'security/owner-guard-csrf-mainline-20261215', 'qa/d1-direct-test-20261224']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -83,6 +83,31 @@ jobs:
         run: npm run db:local
       - name: Validate source and regression tests
         run: npm run check && npm test
+  deploy-qa:
+    name: Deploy isolated BINER QA Worker
+    runs-on: ubuntu-latest
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/qa/d1-direct-test-20261224'
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: qa/d1-direct-test-20261224
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Pack canonical source modules
+        run: npm run source:pack
+      - name: Deploy only biner-qa with its isolated QA config
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npm run deploy:qa
+      - name: Report missing Cloudflare token
+        if: env.CLOUDFLARE_API_TOKEN == ''
+        run: echo "::notice::QA deployment skipped because no supported Cloudflare API token secret is configured."
+
   deploy-production:
     name: Deploy existing BINER Worker
     runs-on: ubuntu-latest

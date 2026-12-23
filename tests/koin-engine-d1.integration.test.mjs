@@ -64,7 +64,7 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
   }
   const adminId=randomUUID(),adminBId=randomUUID(),ownerId=randomUUID(),memberAId=randomUUID(),memberBId=randomUUID(),memberCId=randomUUID();
   const admin={id:adminId,role:'admin',sessionAuthEpoch:0},adminB={id:adminBId,role:'admin',sessionAuthEpoch:0},owner={id:ownerId,role:'owner',sessionAuthEpoch:0};
-  const memberA={id:memberAId,role:'user'},memberB={id:memberBId,role:'user'},memberC={id:memberCId,role:'user'};
+  const memberA={id:memberAId,role:'user',sessionAuthEpoch:0},memberB={id:memberBId,role:'user',sessionAuthEpoch:0},memberC={id:memberCId,role:'user',sessionAuthEpoch:0};
   try {
     const migrationDirectory=new URL('../migrations/',import.meta.url);
     const migrationNames=(await readdir(migrationDirectory))

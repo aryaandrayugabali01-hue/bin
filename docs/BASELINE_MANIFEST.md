@@ -1,5 +1,21 @@
 # BINER Baseline Manifest
 
+## Latest supplied execution archive — 24 December 2026
+
+| Field | Verified value |
+|---|---|
+| ZIP filename | `BINER_Member_v1.1_ACUAN_FINAL_REVISI_8_2026-12-24.zip` |
+| SHA-256 | `e1194d621f1ad96e9220086e3949d8652acd198f77aa28d5f2460cfbd7641934` |
+| ZIP entries | 85 |
+| Embedded baseline manifest | 64 listed files |
+| Embedded baseline integrity | 64/64 files matched byte size and SHA-256; 0 missing; 0 mismatch |
+| Current addenda | 16 entries under `00_ACUAN_TERKINI/`, plus README, two changelogs and `MANIFEST_TERKINI.json` |
+| Latest status document label | Package revision 7, dated 24 December 2026 |
+| Archive display filename | Revisi 8, dated 24 December 2026 |
+
+**Metadata note:** the archive filename says Revisi 8, but its 24 December status document says “Revisi paket: 7” and identifies the Revisi 6 baseline; the acceptance checklist and RBAC test note retain Revisi 6 labels. This manifest records the actual filename and digest without silently normalizing those internal labels. For current scope decisions, the dated 24 December status and the specific current documents in `00_ACUAN_TERKINI/` take precedence. The embedded 11 December 64-file package remains immutable and its hashes were rechecked inside this archive.
+
+
 **Baseline ID:** BINER-MEMBER-v1.1-GATE0-REV7  
 **Captured:** 2026-12-11  
 **Purpose:** Pin the approved product-reference package so repeated sessions do not re-extract or re-audit an unchanged ZIP.

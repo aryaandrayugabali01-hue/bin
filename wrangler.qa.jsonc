@@ -5,20 +5,34 @@
   "compatibility_date": "2026-11-16",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
-  "preview_urls": true,
+  "preview_urls": false,
+  "vars": {
+    "DIPAY_MODE": "sandbox"
+  },
   "observability": {
     "enabled": true,
-    "logs": { "enabled": true, "head_sampling_rate": 1, "invocation_logs": true, "persist": true },
-    "traces": { "enabled": true, "head_sampling_rate": 1, "persist": true }
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": true,
+      "persist": true
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "persist": true
+    }
   },
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "biner-gate0-final-staging-20261215",
-      "database_id": "8b43b6b2-9530-4d72-a896-43de49484372",
+      "database_name": "biner-qa-db",
+      "database_id": "9e9c1359-db5b-4837-a53e-bc63ef38a07a",
       "migrations_dir": "migrations"
     }
   ],
-  "triggers": { "crons": ["* * * * *"] },
+  "triggers": {
+    "crons": ["* * * * *"]
+  },
   "account_id": "67d2069a9ae076d3ce63a9aca629ea8b"
 }
