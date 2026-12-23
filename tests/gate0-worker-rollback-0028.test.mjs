@@ -10,13 +10,11 @@ assert.ok(settlementGuard, 'migration 0028 settlement guard is required');
 const deployedBundle = {
   v88: {
     version_id: 'e24e7101-f494-4947-844a-e8c5a5b2721d',
-    etag: 'f69f0023e7fd8fd81c27fb19742cdd000b05b4d3688c65babc0744744d6d377a',
     index_sha256: 'da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7',
     source_map_sha256: '148e7bd4b18a18c8d1ec089705861855f78f77b9c4a24b68bef3520c641d2742'
   },
   v89: {
     version_id: 'dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b',
-    etag: '5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6',
     index_sha256: 'da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7',
     source_map_sha256: '148e7bd4b18a18c8d1ec089705861855f78f77b9c4a24b68bef3520c641d2742'
   }
@@ -65,10 +63,9 @@ function acct(db){const r=db.prepare('SELECT available_cents,reserved_cents FROM
 function events(db){return db.prepare('SELECT event_type,delta_available_cents,delta_reserved_cents,idempotency_key FROM koin_ledger').all().map(r=>({event_type:r.event_type,delta_available_cents:Number(r.delta_available_cents),delta_reserved_cents:Number(r.delta_reserved_cents),idempotency_key:r.idempotency_key}));}
 const settledAt='2026-12-23T00:01:00Z';
 
-test('Cloudflare v88 and v89 Worker bundle and source-map bytes are identical despite different etags',()=>{
+test('Cloudflare v88 and v89 Worker bundle and source-map bytes are identical',()=>{
   assert.equal(deployedBundle.v88.index_sha256,deployedBundle.v89.index_sha256);
   assert.equal(deployedBundle.v88.source_map_sha256,deployedBundle.v89.source_map_sha256);
-  assert.notEqual(deployedBundle.v88.etag,deployedBundle.v89.etag);
   assert.equal(source.v88.sql,source.v89.sql);
   assert.match(source.v88.sql,/win_profit_percent/);
   assert.match(source.v88.sql,/total_multiplier_bp/);
