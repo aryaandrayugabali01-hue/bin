@@ -423,20 +423,8 @@ function constantTimeEqual(left, right) {
   return mismatch === 0;
 }
 function isValidBootstrapKeyFormat(value) {
-  // Require a 256-bit hexadecimal secret; this format check cannot prove entropy.
-  if (typeof value !== 'string' || !/^[a-f0-9]{64}$/i.test(value)) return false;
-  const bytes = (value.match(/../g) || []).map(pair => Number.parseInt(pair, 16));
-  if (bytes.length !== 32 || new Set(bytes).size < 24) return false;
-  const deltaCounts = new Map();
-  for (let index = 1; index < bytes.length; index += 1) {
-    const delta = (bytes[index] - bytes[index - 1] + 256) % 256;
-    deltaCounts.set(delta, (deltaCounts.get(delta) || 0) + 1);
-  }
-  if (Math.max(...deltaCounts.values()) >= 23) return false;
-  for (let blockSize = 1; blockSize <= 16; blockSize += 1) {
-    if (bytes.every((byte, index) => byte === bytes[index % blockSize])) return false;
-  }
-  return true;
+  // Validate only the configured representation; secure entropy is the administrator's responsibility.
+  return typeof value === 'string' && /^[a-f0-9]{64}$/i.test(value);
 }
 function ownerSingletonConflict() {
   return Object.assign(new Error('Konfigurasi Owner tidak konsisten. Pastikan hanya satu akun Owner aktif dan owner_guard menunjuk akun yang sama.'), {
