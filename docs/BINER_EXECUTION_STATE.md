@@ -15,11 +15,13 @@
 
 ### Unresolved blockers / evidence
 
+- PR #159 latest head `10f8169e146d910948cab99811532c5ca7c12207` validation failed 9/480; it proposes a 12-symbol catalog that conflicts with the active four-symbol contract and remains unmerged.
+
 - **Symbol / D1 constraint mismatch:** main `src/koin-engine.js` and Member UI accept four pairs: `BTC/USDT`, `ETH/USDT`, `XAU/USD`, `EUR/USD`. Read-only production D1 inspection shows the `koin_rounds.symbol` CHECK still accepts six legacy `.vxc` symbols instead. Replacing the app whitelist with those six would reject all four symbols the Member UI submits. The correct remedy is a reviewed D1 schema migration that aligns the constraint with the active product contract; it is not safe to perform while latest Gate 0 is NO-GO.
 - **Staging:** no `biner-staging` Worker exists. Both discovered historical staging D1s have old Koin schemas; one allows only 60-second duration and the other six `.vxc` symbols. Their migration histories and compatibility with this branch are not established. No staging deployment or 15-second unattended settlement test was run.
 - **Gate 0:** latest `audit/gate0-v11` HEAD `b172eb0a1e2b8367093f5db4825f4853c85e1bcc` records `GATE0_DECISION: NO-GO` for Run 453. This supersedes the earlier Run 452 GO overlay. Do not replace the current decision with GO without the required owner decision and evidence.
 - **Production:** Worker `biner` remains version 89 and D1 `biner-db` remains at migration 0028. Owner credentials/bootstrap and verified backup/restore plus Worker rollback evidence are incomplete. No production Worker deploy, D1 write/migration, secret change, or traffic change was performed.
-- **Validation:** the health route and test changes are committed; exact-head CI and `npm test` are still PENDING.
+- **Validation:** exact-head CI run `51381962585` PASS; `npm run check && npm test` completed with 426/426 tests passing; deployment job SKIPPED.
 
 ### Commits
 
