@@ -261,6 +261,16 @@ async function startRound(env, user, request, body) {
   const old = await findExisting();
   if (old) return existingReply(old);
 
+  // The five-minute Hybrid outcome requires verified live-reference feeds. Do not
+  // silently process a five-minute round through the shorter-duration PROBABILITY engine.
+  if (input.duration === 300) {
+    return errorReply(
+      'Ronde 5 menit belum tersedia sampai referensi harga live dan aturan Hybrid lulus QA.',
+      503,
+      'KOIN_HYBRID_5M_NOT_READY'
+    );
+  }
+
   const resolved = await resolvePolicy(env, user.id);
   if (resolved.paused) return errorReply('Pembukaan ronde sedang dijeda oleh Admin.', 503, 'KOIN_POLICY_PAUSED');
   if (!resolved.configured || !resolved.policy) return errorReply('Winrate Global belum dikonfigurasi atau tidak sedang efektif.', 503, 'KOIN_POLICY_NOT_CONFIGURED');
