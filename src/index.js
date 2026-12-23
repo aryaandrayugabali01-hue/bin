@@ -323,11 +323,34 @@ function googleLoginErrorRedirect(request, reason) {
   const target = new URL('/?auth=login&google_error=' + encodeURIComponent(reason), request.url);
   return redirectWithCookies(target.href, clearGoogleCookies());
 }
+function resolveGoogleRedirectUri(request, env) {
+  const requestUrl = new URL(request.url);
+  const configured = String(env.GOOGLE_REDIRECT_URI || '').trim();
+  const defaultOrigin = requestUrl.hostname.toLowerCase() === 'www.biner.my.id'
+    ? 'https://biner.my.id'
+    : requestUrl.origin;
+  const callbackUrl = new URL(configured || '/api/auth/google/callback', defaultOrigin);
+  const localHost = ['localhost', '127.0.0.1'].includes(callbackUrl.hostname);
+  if ((callbackUrl.protocol !== 'https:' && !localHost) ||
+      callbackUrl.username || callbackUrl.password ||
+      callbackUrl.pathname !== '/api/auth/google/callback' ||
+      callbackUrl.search || callbackUrl.hash) {
+    throw new Error('Google callback URL is invalid.');
+  }
+  return callbackUrl.href;
+}
 async function beginGoogleLogin(request, env) {
+  const redirectUri = resolveGoogleRedirectUri(request, env);
+  const callbackOrigin = new URL(redirectUri).origin;
+  if (new URL(request.url).origin !== callbackOrigin) {
+    return redirectWithCookies(
+      new URL('/api/auth/google/start', callbackOrigin).href,
+      clearGoogleCookies()
+    );
+  }
   const clientId = String(env.GOOGLE_CLIENT_ID || '').trim();
   const clientSecret = String(env.GOOGLE_CLIENT_SECRET || '').trim();
   if (!clientId || !clientSecret) return googleLoginErrorRedirect(request, 'not_configured');
-  const redirectUri = String(env.GOOGLE_REDIRECT_URI || 'https://biner.my.id/api/auth/google/callback').trim();
   const state = randomOAuthToken(32), nonce = randomOAuthToken(32), verifier = randomOAuthToken(48);
   const challenge = base64UrlEncode(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
   const discovery = await getGoogleOidcConfig();
@@ -366,7 +389,7 @@ async function completeGoogleLogin(request, env) {
   if (url.searchParams.get('error')) return googleLoginErrorRedirect(request, 'cancelled');
   if (!code || !state || !savedState || !nonce || !verifier || !constantTimeEqual(state, savedState)) return googleLoginErrorRedirect(request, 'state');
   const clientId = String(env.GOOGLE_CLIENT_ID || '').trim(), clientSecret = String(env.GOOGLE_CLIENT_SECRET || '').trim();
-  const redirectUri = String(env.GOOGLE_REDIRECT_URI || 'https://biner.my.id/api/auth/google/callback').trim();
+  const redirectUri = resolveGoogleRedirectUri(request, env);
   if (!clientId || !clientSecret) return googleLoginErrorRedirect(request, 'not_configured');
   try {
     const discovery = await getGoogleOidcConfig();
