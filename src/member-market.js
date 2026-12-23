@@ -443,7 +443,7 @@ export async function getMemberInstrumentCandles(symbol,interval,{force=false}={
   provider:item.provider==='Kraken'?'Kraken Spot':'Biquote',interval:normalizedInterval,source_currency:item.quoteCurrency,
   fx_rate_date:fx?.date||null,fetched_at:new Date(now).toISOString(),
   freshness_status:mapped.freshness_status,acceptance_status:'PENDING_RUNTIME_QA',
-  available_timeframes:MEMBER_MARKET_TIMEFRAMES.map(row=>row.id),candle_count:mapped.candles.length,candles:mapped.candles
+  available_timeframes:mapped.candles.length>=2?MEMBER_MARKET_TIMEFRAMES.map(row=>row.id):[],candle_count:mapped.candles.length,candles:mapped.candles
  };
  if(result.freshness_status==='FRESH'&&result.candle_count>=2)candleCache.set(cacheKey,{fetchedAt:now,value:result});
  return result;
