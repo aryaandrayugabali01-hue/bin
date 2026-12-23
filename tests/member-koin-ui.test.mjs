@@ -392,14 +392,14 @@ test('Member Market Watch displays quotes only after explicit runtime acceptance
 
 test('Member Market Watch keeps the final symbol order, category filters and per-account favorites',()=>{
  const expected=['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'];
- const start=ui.indexOf('function memberKoinVisibleSymbols(){'),end=ui.indexOf('\\n\\nconst MEMBER_MARKET_CATEGORIES',start);
+ const start=ui.indexOf('function memberKoinVisibleSymbols(){'),end=ui.indexOf('\n\nconst MEMBER_MARKET_CATEGORIES',start);
  assert.ok(start>=0&&end>start);
  const catalog=ui.slice(start,end);
- assert.match(catalog,/state\\.koinMarketCatalog&&state\\.koinMarketCatalog\\.instruments/);
+ assert.match(catalog,/state\.koinMarketCatalog&&state\.koinMarketCatalog\.instruments/);
  assert.deepEqual(MEMBER_MARKET_MASTER.map(item=>item.symbol),expected);
  assert.deepEqual(MEMBER_MARKET_MASTER.reduce((counts,item)=>{counts[item.category]=(counts[item.category]||0)+1;return counts;},{}),{METALS:2,FOREX:4,CRYPTO:6});
- assert.match(ui,/categoryCounts\\.METALS===2&&categoryCounts\\.FOREX===4&&categoryCounts\\.CRYPTO===6/);
- assert.doesNotMatch(ui,/const MEMBER_MARKET_SYMBOLS = Object.freeze\\(/);
+ assert.match(ui,/categoryCounts\.METALS===2&&categoryCounts\.FOREX===4&&categoryCounts\.CRYPTO===6/);
+ assert.doesNotMatch(ui,/const MEMBER_MARKET_SYMBOLS = Object.freeze\(/);
  assert.match(ui,/memberKoinToggleFavorite/);
  assert.match(ui,/localStorage\.setItem\(key,JSON\.stringify\(state\.koinFavorites\)\)/);
  assert.match(ui,/data-koin-favorite-toggle/);
@@ -494,7 +494,7 @@ test('Member Stats uses WIB midnight for Hari Ini and rolling 7/30-day windows',
 
 test('Member round readiness accepts only symbols from the final Market Watch registry',()=>{
  const ready=blockBetween(ui,'function memberKoinCanStart(checkDirection=true){','function memberKoinOutcomeRecord(round){');
- assert.match(ready,/MEMBER_MARKET_SYMBOLS\.some/);
+ assert.match(ready,/memberKoinVisibleSymbols\(\)\.some/);
  assert.doesNotMatch(ready,/Katalog 12 simbol final belum tersambung/);
  assert.match(ready,/Ronde 5 menit belum aktif/);
  const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
