@@ -46,7 +46,7 @@ test('Market Master exposes exactly twelve immutable canonical instruments', () 
 
 test('Member market API view hides all provider prices until catalog and quote are accepted', () => {
   const rawInstrument = {
-    symbol: 'BTCEUR', name: 'Bitcoin vs Euro', category: 'CRYPTO', provider: 'Kraken', status: 'LIVE',
+    symbol: 'BTCEUR', name: 'Bitcoin vs Euro', category: 'CRYPTO', provider: 'Kraken', status: 'FRESH',
     quote: {
       provider: 'Kraken Spot', acceptance_status: 'PENDING_RUNTIME_QA', conversion_status: 'AVAILABLE',
       freshness_status: 'FRESH', source_bid: '60000.0', source_ask: '60010.0', source_mid: '60005.0', price_koin: '10500875.00'
