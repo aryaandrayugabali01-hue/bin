@@ -1,51 +1,156 @@
 # BINER Member v1.1
 
-BINER is a mobile-first, closed-loop Koin game platform built on the existing Cloudflare Worker and D1 database. This repository remains the single source of truth for Member, Admin, Owner, and public pages.
+BINER is a mobile-first Member, Admin, and Owner application running on the existing Cloudflare Worker and D1 database. The product combines a closed-loop Koin round engine, a 12-symbol Market Reference, and paid Member Koin Top Up through QRIS Dipay.
 
-## Product and release status
+**Repository:** https://github.com/aryaandrayugabali01-hue/bin  
+**Production domain:** https://biner.my.id  
+**Worker:** `biner` · **D1:** `biner-db` · **binding:** `DB`
 
-**Product target:** BINER Member v1.1  
-**Execution status:** Gate 0 is NOT GO until the Koin ledger, reservation/recovery, round outcome engine, and Admin Winrate persistence pass their invariants and regression tests.
+## Current product authority
 
-The legacy wallet, deposit/withdrawal, exchange, Dipay, Long/Short trading, Admin settlement, and MOU features have been retired from the active runtime and deployed to the existing Worker. Release evidence, route coverage, preserved data, and remaining physical-cleanup limits are recorded in [Legacy Feature Retirement](docs/LEGACY_FEATURE_RETIREMENT.md).
+The active product baseline is the BINER Member v1.1 reference package Revisi 6 (20 December 2026), SHA-256:
+
+`123e345331f9036aac7d33f11abc0925cc2bf99008f61abb936264b99dac5533`
+
+Later explicit BOS decisions supersede an earlier package rule only for the scope they change. In particular, the BOS decision dated **22 December 2026** enables paid Member Koin Top Up through QRIS Dipay. This decision supersedes the earlier disabled/placeholder Top Up rule in the reference package and older repository documentation. The payment feature is a Koin-specific flow; it does not restore the retired legacy IDR wallet, deposit/withdrawal, exchange, or trading modules.
+
+Use source code, migrations, and test results as implementation evidence. Product documentation or a visible UI alone does not prove that a feature is operational.
 
 ## Active product rules
 
-- Koin is the internal game balance. Initial Member Koin provisioning is **0**.
-- Koin credit is intended to come from manual Admin provisioning only. Member self-service top-up and payment checkout are disabled.
-- Koin balance/game precision is **0.00**.
-- Each round uses one of the approved durations: 15, 30, 45, 60, or 300 seconds.
-- Each round has a minimum of 100.00 and maximum of 50,000.00 Koin for new rounds.
-- Initial Admin Winrate Global is **50.00%**. Admin changes Global and active, verified Member overrides through 0.00%–100.00% sliders; Per User overrides apply only to the selected Member.
-- Outcome distribution is **PROBABILITY only** using the effective Winrate policy. `BATCH_QUOTA` is officially retired from BINER v1.1 by the 15 December 2026 BOS product amendment; no batch allocator or batch-mode configuration is active. Historical `koin_policy_batches` storage is retained only for migration/history compatibility and is not an active execution mode. The selected UP/DOWN direction does not configure or alter the multiplier; asset prices are reference visuals, not the settlement source.
-- On MENANG, the system randomly selects a total multiplier from **1.85x through 1.95x inclusive**, in 0.01x increments. The multiplier **includes the original stake**. The profit component is therefore 85%–95% of the stake. On KALAH, the round returns 0 Koin.
-- The multiplier is system-only. There is no Admin payout/multiplier setting, no Global or Per User multiplier override, and no API input for changing it.
-- Each round stores an immutable snapshot of the effective Winrate and the fixed multiplier rule. Admin Winrate versions and changes are audited.
-- Market Reference symbols and prices are visual references only. They do not create a Koin valuation, IDR/Rupiah conversion, trade signal, or round outcome. Koin has no cash or economic exchange value.
+- A new Member starts with **0.00 Koin**.
+- Member Koin can be credited through **Admin manual provisioning** or **verified paid Top Up through QRIS Dipay**.
+- Top Up pricing uses **1 Koin = Rp100**. This is the Top Up purchase-price rule, not a market-price signal or a cash-out entitlement.
+- Koin is an internal, non-transferable game balance. It cannot be withdrawn, redeemed for cash, transferred between users, or exchanged for an external asset.
+- Koin precision is **0.00**. Round stake range is **100.00–50,000.00 Koin**.
+- Approved round durations are **15, 30, 45, 60, and 300 seconds**.
+- Initial Admin Winrate Global is **50.00%**. Admin can set Global Winrate and active, verified Per User overrides from 0.00% to 100.00%.
+- Outcome distribution for 15s, 30s, 45s, and 60s is **PROBABILITY only** using the effective Winrate policy. `BATCH_QUOTA` is retired.
+- On MENANG, the system selects a total multiplier from **1.85x through 1.95x inclusive**, in 0.01x increments. The multiplier includes the original stake; profit is 0.85x–0.95x of the stake. On KALAH, the round returns 0 Koin.
+- The multiplier is system-controlled. It is not an Admin setting and cannot be supplied by the Member.
+- Every round must retain its immutable policy and payout snapshot. Mutations, settlement, Top Up credits, and Admin provisioning must be idempotent and auditable.
+- Real-money trading execution is disabled. Market Reference is not the settlement source for 15s/30s/45s/60s outcomes.
 
-See [BINER v1.1 Product Clarification — 19 December 2026](docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-19.md), [Product Amendment — 15 December 2026](docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md), the reference package manifest, and execution checkpoint for the exact active authority and implementation state.
+## Final Market Symbol Master — 12 symbols
 
-## Current runtime boundaries
+The canonical list and order are fixed. Do not use legacy aliases, slash-delimited pairs, or broker suffixes such as `.vxc`.
 
-The source applies an unconditional legacy API retirement gate. Retired wallet, money-movement, trading, MOU, and Owner finance routes return HTTP 410 before D1 access, regardless of any environment variable value. There is no runtime switch that can reactivate these routes. The latest Cloudflare control-plane snapshot on 2026-12-19 shows Worker version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` (version 89) at 100% traffic, deployed 2026-12-15. The current main source is newer than this production Worker; see the execution checkpoint before any release. Existing historical D1 data and applied migrations are retained; this is not a data-deletion or schema-migration task.
+| # | Symbol | Category | Market Reference provider |
+|---:|---|---|---|
+| 1 | `XAGUSD` | Metals | Biquote |
+| 2 | `XAUUSD` | Metals | Biquote |
+| 3 | `AUDUSD` | Forex Majors | Biquote |
+| 4 | `EURUSD` | Forex Majors | Biquote |
+| 5 | `GBPUSD` | Forex Majors | Biquote |
+| 6 | `NZDUSD` | Forex Majors | Biquote |
+| 7 | `BCHUSD` | Crypto | Biquote |
+| 8 | `BTCEUR` | Crypto | Kraken Spot, exact pair `XBT/EUR` |
+| 9 | `BTCUSD` | Crypto | Biquote |
+| 10 | `DOGEUSD` | Crypto | Biquote |
+| 11 | `ETHUSD` | Crypto | Biquote |
+| 12 | `LTCUSD` | Crypto | Biquote |
 
-Preserved areas include authentication and sessions, profile, notifications, public landing/privacy/terms pages, Admin Member management and audit, and Owner Admin/system/audit controls.
+Composition: **2 Metals, 4 Forex Majors, 6 Crypto**.
 
-**Important:** Koin, round, reservation, recovery, ledger-backed manual credit, and persisted Admin Winrate backends must not be represented as active merely because a UI or config field exists.
+Provider boundaries:
 
-## Stack and repository layout
+- **Biquote** is the Market Reference provider for the 11 symbols other than BTCEUR. Provider-native symbol mapping, live status, Bid/Ask/Mid, spread, source, UTC event timestamp, market state, tick size, and OHLC availability must be verified at runtime.
+- **Kraken Spot** is used for BTCEUR through the exact `XBT/EUR` pair. The pair key must be verified through Kraken `AssetPairs`; the implementation must not invent Bid/Ask when only last-trade data is available.
+- **Frankfurter** supplies daily USD/IDR and EUR/IDR reference rates for display-price normalization only. Its data is not an instrument feed or a 5-minute resolution source. A rate older than 72 hours is stale.
+- **TradingView** is a visual widget only. It is not a source of server-side outcome decisions.
+
+Market Reference endpoint: `GET /api/koin/market-reference`. The current module and Member UI expose quotes and reference candles. Market Reference must remain separate from outcome resolution. The 5-minute Hybrid mode requires its own server-side Resolution Feed, same-source P0/P1 evidence, fresh timestamps, and the inclusive 2.00-pip decision rule. The 5-minute outcome path remains **NO-GO per symbol** until provider runtime evidence and acceptance pass. Stale data, source changes, disconnects, or provider errors must lead to pending/reconciliation, not an invented outcome or automatic refund.
+
+## Member Koin Top Up — QRIS Dipay
+
+The approved flow is:
+
+1. Member creates a Top Up invoice from the Member Koin area.
+2. Worker creates a QRIS invoice with Dipay and stores the provider reference, invoice ID, amount, fee, QRIS payload/image, expiry, sandbox flag, and idempotency key in `koin_topup_orders`.
+3. Member pays the displayed QRIS invoice. The browser redirect or a client-side status is not proof of payment.
+4. Worker verifies the payment through the authenticated Dipay status API or the signed callback.
+5. A verified **LIVE** payment credits the Koin account and immutable `koin_ledger` entry with event `TOPUP_CREDIT`. Duplicate callbacks or retries must not credit Koin twice.
+6. A **SANDBOX** payment is recorded for testing and must never credit production Koin.
+
+Current implementation contract:
+
+| Item | Value |
+|---|---|
+| Member invoice create/list | `POST /api/koin/topups`, `GET /api/koin/topups` |
+| Member invoice status | `GET /api/koin/topups/{id}/status` |
+| Dipay callback | `POST /api/dipay/callback` |
+| Callback URL sent to Dipay | `https://biner.my.id/api/dipay/callback` |
+| Top Up pricing | `1 Koin = Rp100` |
+| Minimum Top Up in source | `20,000 Koin` = `Rp2,000,000` |
+| Top Up schema migration | `migrations/0041_koin_topup_qris.sql` |
+| Top Up service | `src/koin-topup.js` |
+| Member UI | `src/ui.js` |
+| Regression tests | `tests/koin-topup.test.mjs` |
+
+Worker configuration:
+
+- `DIPAY_MODE`: `sandbox` or `live`.
+- `DIPAY_SANDBOX_API_KEY`: sandbox credential stored as a Worker Secret.
+- `DIPAY_API_KEY`: live credential stored as a Worker Secret.
+- Optional settings: `DIPAY_FEE_BY` (`customer` or `merchant`) and `DIPAY_QRIS_TYPE` (`qris` or `qris_custom`).
+
+Keep sandbox and live credentials separate. Never put API keys in source, README, browser code, or client-visible configuration. The `/api/config` Top Up readiness flag currently checks the presence of the migration table and mode-specific key; it is a configuration check, not proof of a successful live payment. Live readiness requires end-to-end payment and callback evidence.
+
+## Implementation status on the current audit branch
+
+The following are present in the audited source branch:
+
+- `src/koin-engine.js` exports an immutable `SUPPORTED_KOIN_SYMBOLS` list containing the exact 12 canonical symbols, and the round validator uses that list.
+- `src/market-reference.js` maps the 12 symbols to Biquote/Kraken and marks its result as display-only and not eligible for the round resolver.
+- `src/index.js` routes the Market Reference API, authenticated Koin Top Up API, and Dipay callback.
+- `src/koin-topup.js` creates invoices, validates provider response/payment fields, verifies the callback HMAC, separates sandbox/live behavior, and credits the Koin account/ledger after verified live payment.
+- `migrations/0041_koin_topup_qris.sql` adds the Top Up order table and `TOPUP_CREDIT` ledger event while rebuilding the immutable-ledger triggers.
+- Member UI includes the Top Up invoice, QR image, status check, and history views.
+- The repository contains Market Reference, Koin engine, and Koin Top Up regression tests.
+
+The following are **not yet proven by the source snapshot alone**:
+
+- Successful live invoice creation, QRIS payment, callback delivery, and exactly-once Koin credit against the real Dipay account.
+- Production application of migration 0041 and the resulting production D1 schema.
+- Runtime availability, tick-size/spread correctness, timestamp freshness, and candles for all 12 symbols from their real providers.
+- Per-symbol acceptance of the 5-minute Resolution Feed.
+- A current green CI result for the latest audit-branch HEAD.
+- Production release acceptance, backup/restore evidence, and Worker rollback rehearsal.
+
+Latest audit branch at the time of this README update:
+`qa/gate0-owner-assignment-auth-merge-20261222-run6`
+
+Latest observed branch HEAD before this README commit:
+`64123f8f12b425d7977ad1902c2fc4fdef44db48`
+
+The latest observed commit status did not provide a successful check result. Re-check GitHub Actions after this documentation commit. No production deployment is implied by this README update.
+
+## Target: make the application usable
+
+The shortest safe path to Member-ready production is:
+
+1. **Finish local verification.** Run source packing, syntax checks, all tests, and apply migrations through 0041 to a clean local D1. Confirm the Koin engine, Admin Winrate, assignment scope, Owner controls, Top Up ledger, and recovery invariants.
+2. **Complete provider acceptance.** Run sandbox invoice creation, QRIS display, payment status, signed callback, duplicate callback, amount/reference mismatch, expiry, timeout, and reconciliation tests. Confirm that sandbox never credits production Koin. Run live Dipay acceptance only after the live credential and callback are approved. Verify all 12 Market Reference provider mappings and failure/freshness states. Keep 5m disabled until its separate resolution acceptance passes.
+3. **Prepare production safely.** Re-read the actual production D1 migration head, take and verify a restorable backup, rehearse Worker rollback, confirm the correct migration order through 0041, and configure mode-specific Dipay Worker Secrets. Do not infer that a migration or secret is active from repository source.
+4. **Run release gates and deploy.** Gate 0 must be explicitly GO, regression/CI must be green on the exact release commit, Owner/Admin/Member acceptance must pass, and the production change must have an approved reference. Deploy only through the repository's controlled release workflow.
+5. **Complete live acceptance.** Verify Member register/login, initial zero Koin, Admin assignment and provisioning, Member QRIS Top Up with one-time ledger credit, round lifecycle/settlement/recovery, 12-symbol Market Reference, Owner Pause/Resume, health/config response, and mobile/desktop UI on the actual production Worker.
+
+**Member-ready acceptance target:** a Member can register/login, see the correct 12-symbol catalogue, create and pay a QRIS Top Up, receive Koin exactly once after verified LIVE payment, see the ledger/history, and use only the round durations and symbols whose server-side readiness gates have passed. Admin and Owner controls must enforce their server-side permissions. No feature is considered production-ready from a visible button or config flag alone.
+
+## Runtime and release boundaries
 
 - Runtime: Cloudflare Workers with D1.
 - Worker: `biner`.
 - Database: existing D1 `biner-db`, binding `DB`.
 - Domain: `biner.my.id`.
 - Worker entry: `src/index.js`; application UI: `src/ui.js`.
-- Supporting modules and public assets: `src/`, `public/`.
-- Database migration history: `migrations/`.
-- Regression suite: `tests/`.
-- Persistent execution rules and status: `AGENTS.md`, `docs/EXECUTION_WORKFLOW.md`, and `docs/BINER_EXECUTION_STATE.md`.
+- Migrations: `migrations/`; tests: `tests/`.
+- Use the existing repository, Worker, D1 database, bindings, domain, and identity source. Do not create parallel infrastructure.
+- The latest production snapshot recorded in the execution checkpoint is dated **19 December 2026**: Worker version 89 at 100% traffic and D1 migration head 0028. This is historical evidence, not a live re-query on the date of this README update. Migration 0041 is not proven applied to production; re-check the current live state before release.
+- The GitHub Actions workflow `.github/workflows/deploy.yml` validates PR/push workflows and uses a separately authorized `workflow_dispatch` release path. Production release requires the exact audit commit containing `GATE0_DECISION: GO`, verified D1 backup/restore evidence, Worker rollback evidence, migration approval, Worker deployment approval, and a change reference.
+- A passing CI job is not production acceptance. Verify the actual Worker version, traffic allocation, D1 migration head, and end-to-end live behavior separately.
 
-## Local development and validation
+## Stack and local development
 
 Requirements: Node.js 20+ and npm.
 
@@ -56,9 +161,9 @@ npm run db:local
 npm run dev
 ```
 
-Set unique local-only credentials in `.dev.vars`. Production Admin and Owner credentials belong in Worker Secrets: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `OWNER_USERNAME`, and `OWNER_PASSWORD`. The separate control portals are `/admin/login` and `/owner/login`. `BINER_BOOTSTRAP_KEY` is a legacy bootstrap secret, not a Member login credential; keep it server-side.
+Use unique local-only credentials in `.dev.vars`. Production Admin/Owner credentials and Dipay API keys belong in Worker Secrets. The separate control portals are `/admin/login` and `/owner/login`. Keep bootstrap and payment credentials server-side.
 
-Validate code and tests:
+Validate:
 
 ```sh
 npm run source:pack
@@ -66,20 +171,16 @@ npm run check
 npm test
 ```
 
-Do not run `npm run db:remote` as part of routine application validation. Production migration or data changes require a separate, verified plan.
+Use local D1 for migration and regression work. Do not run `npm run db:remote` as routine application validation. Remote migration, production data changes, and Worker deployment require the controlled release process described above.
 
-## Existing production infrastructure
-
-`wrangler.jsonc` targets the existing Worker `biner`, D1 database `biner-db`, binding `DB`, and domain `biner.my.id`. Continue using these resources. Do not create parallel Workers, databases, domains, repositories, or identity sources.
-
-The GitHub Actions workflow `.github/workflows/deploy.yml` runs validation on pull requests and pushes to `main`, but **does not deploy production on push**. Production D1 migration and Worker deployment are available only through an explicit `workflow_dispatch` release with `release_authorized=YES`, `approve_d1_migrations=YES`, `approve_worker_deploy=YES`, an exact current audit-branch commit containing `GATE0_DECISION: GO`, verified D1 backup/restore and Worker rollback evidence, and a change reference. A passing CI job is not production acceptance; verify the active Worker version and traffic allocation separately.
-
-## Session continuity
-
-Resume each task from the current checkpoint rather than repeating unchanged baseline work:
+## Project references
 
 - [Agent and contributor rules](AGENTS.md)
 - [Persistent execution workflow](docs/EXECUTION_WORKFLOW.md)
 - [Reference ZIP baseline manifest](docs/BASELINE_MANIFEST.md)
-- [Legacy feature retirement](docs/LEGACY_FEATURE_RETIREMENT.md)
 - [Current execution checkpoint](docs/BINER_EXECUTION_STATE.md)
+- [Historical legacy feature retirement record](docs/LEGACY_FEATURE_RETIREMENT.md)
+- [Product amendment — 15 December 2026](docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md)
+- [Product clarification — 19 December 2026](docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-19.md)
+
+Historical legacy retirement documents describe the retired wallet/deposit/withdrawal/trading product. For the later approved Koin-only QRIS Dipay Top Up flow, this README and the corresponding current source/migration/tests take precedence.
