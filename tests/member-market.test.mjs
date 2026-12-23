@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFile } from 'node:fs/promises';
 import {
   MEMBER_MARKET_MASTER,
   BIQUOTE_SYMBOLS,
   getMemberInstrumentCatalog,
   getMemberInstrumentQuote,
   resetMemberMarketCacheForTests,
-  ceilKoinAmount
+  ceilKoinAmount,
+  sanitizeMemberMarketCatalog
 } from '../src/member-market.js';
 import { SUPPORTED_KOIN_SYMBOLS } from '../src/koin-engine.js';
 
@@ -30,6 +32,35 @@ test('Market Master exposes exactly twelve immutable canonical instruments', () 
   assert.equal(Object.isFrozen(MEMBER_MARKET_MASTER), true);
   assert.equal(MEMBER_MARKET_MASTER.every(Object.isFrozen), true);
   assert.deepEqual(SUPPORTED_KOIN_SYMBOLS, EXPECTED_SYMBOLS);
+});
+
+test('Member market API view hides all provider prices until catalog and quote are accepted', () => {
+  const rawInstrument = {
+    symbol: 'BTCEUR', name: 'Bitcoin vs Euro', category: 'CRYPTO', provider: 'Kraken', status: 'LIVE',
+    quote: {
+      provider: 'Kraken Spot', acceptance_status: 'PENDING_RUNTIME_QA', conversion_status: 'AVAILABLE',
+      freshness_status: 'LIVE', source_bid: '60000.0', source_ask: '60010.0', source_mid: '60005.0', price_koin: '10500875.00'
+    }
+  };
+  const pending = sanitizeMemberMarketCatalog({
+    catalog_version: 'BINER_MARKET_MASTER_V3', acceptance_status: 'PENDING_RUNTIME_QA', instruments: [rawInstrument]
+  });
+  assert.equal(pending.instruments[0].status, 'UNAVAILABLE');
+  assert.equal(pending.instruments[0].quote, null);
+
+  const accepted = sanitizeMemberMarketCatalog({
+    catalog_version: 'BINER_MARKET_MASTER_V3', acceptance_status: 'ACCEPTED',
+    instruments: [{ ...rawInstrument, quote: { ...rawInstrument.quote, acceptance_status: 'ACCEPTED' } }]
+  });
+  assert.equal(accepted.instruments[0].status, 'LIVE');
+  assert.equal(accepted.instruments[0].quote.price_koin, '10500875.00');
+});
+
+test('Member market HTTP routes return only the sanitized catalog and instrument view', async () => {
+  const source = await readFile(new URL('../src/index.js', import.meta.url), 'utf8');
+  assert.match(source, /sanitizeMemberMarketCatalog\\(catalog\\)/);
+  assert.match(source, /const safeCatalog = sanitizeMemberMarketCatalog\\(catalog\\)/);
+  assert.doesNotMatch(source, /getMemberInstrumentQuote/);
 });
 
 test('Market API maps eleven Biquote quotes and exact Kraken Spot XBT/EUR metadata', async () => {
