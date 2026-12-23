@@ -67,9 +67,10 @@ test('Current product metadata and README describe a non-cash Koin game with a 5
   assert.match(readme, /maximum of 50,000\.00 Koin/);
   assert.doesNotMatch(readme, /maximum of 100,000 Koin/);
   assert.match(readme, /For 15s\/30s\/45s\/60s rounds, Market Reference is visual only/);
-  assert.match(readme, /exactly 5-minute rounds use the approved server-side Hybrid 2-pip resolver/);
+  assert.match(readme, /exactly 5-minute rounds use the approved server-side Hybrid 2-pip resolver/i);
   for(const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD']) assert.ok(readme.includes(symbol));
-  assert.doesNotMatch(readme, /1 Koin = Rp100|asset_price_idr/);
+  assert.match(readme, /Top Up uses 1 Koin = Rp100/);
+  assert.doesNotMatch(readme, /asset_price_idr/);
   assert.match(engine, /const MAX_ROUND_STAKE_CENTS = 50000 \* 100;/);
 });
 
