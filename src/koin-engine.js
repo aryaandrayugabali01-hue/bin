@@ -243,6 +243,10 @@ export function validateRoundInput(body) {
 async function startRound(env, user, request, body) {
   const idem = validIdempotencyKey(request);
   const input = validateRoundInput(body);
+  const actorEpoch = Number(user?.sessionAuthEpoch);
+  if (!Number.isSafeInteger(actorEpoch) || actorEpoch < 0) {
+    return errorReply('Sesi akun tidak lagi aktif. Silakan login kembali.',401,'SESSION_GENERATION_CHANGED');
+  }
   const findExisting = () => env.DB.prepare('SELECT * FROM koin_rounds WHERE user_id=? AND idempotency_key=? LIMIT 1').bind(user.id, idem).first();
   const existingReply = async (row) => {
     const samePayload = row.symbol === input.symbol && row.direction === input.direction
@@ -298,12 +302,19 @@ async function startRound(env, user, request, body) {
     AND EXISTS (
       SELECT 1 FROM system_control
       WHERE singleton_id=1 AND is_paused=0
+    )
+    AND EXISTS (
+      SELECT 1 FROM users member
+      WHERE member.id=? AND member.role='user' AND member.status='ACTIVE' AND member.auth_epoch=?
     )`)
       .bind(id,user.id,input.symbol,input.direction,input.stakeCents,input.duration,outcome,
         policy.scope,policy.effectiveWinrateBp,policy.policyVersion,policy.globalPolicyVersion,
         policy.userPolicyVersion,'PROBABILITY',policy.effectiveAt,now,policy.targetUserId,
-        JSON.stringify(policySnapshot),idem,now,end,now).run();
+        JSON.stringify(policySnapshot),idem,now,end,now,user.id,actorEpoch).run();
     if(!(result.meta?.changes>0)){
+      const actorStillCurrent = await env.DB.prepare("SELECT 1 AS ok FROM users WHERE id=? AND role='user' AND status='ACTIVE' AND auth_epoch=? LIMIT 1")
+        .bind(user.id,actorEpoch).first();
+      if (!actorStillCurrent) return errorReply('Sesi akun tidak lagi aktif. Silakan login kembali.',401,'SESSION_GENERATION_CHANGED');
       const [control,system]=await Promise.all([
         env.DB.prepare('SELECT is_paused,reason,updated_at FROM koin_policy_control WHERE singleton_id=1').first(),
         env.DB.prepare('SELECT is_paused,reason FROM system_control WHERE singleton_id=1').first()
