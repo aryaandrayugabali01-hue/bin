@@ -66,6 +66,9 @@ class GoogleOwnerRecoveryD1 {
   }
 
   async first(sql, args) {
+    if (sql.includes("pragma_table_info('users')") && sql.includes("pragma_table_info('sessions')")) {
+      return { user_auth_epoch:1, session_auth_epoch:1, admin_assignments:1, koin_contract_migrations:3 };
+    }
     if (sql.includes('SELECT is_paused FROM system_control')) return { is_paused:0 };
     if (sql.includes("SELECT auth_epoch FROM users WHERE id=? AND status='ACTIVE'")) {
       return args[0] === this.identity.user_id && this.identity.status === 'ACTIVE'
