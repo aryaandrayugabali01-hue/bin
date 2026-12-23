@@ -1,4 +1,6 @@
 import { execFileSync } from 'node:child_process';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const SHA_PATTERN = /^[0-9a-f]{40}$/i;
 const EVIDENCE_PATH_PATTERN = /^docs\/gate0\/evidence\/[A-Za-z0-9._-]+\.md$/;
@@ -127,7 +129,7 @@ async function main() {
   console.log('Gate 0 release evidence verified for current decision and exact audit HEAD: ' + result.auditCommit);
 }
 
-if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch(error => {
     console.error('Gate 0 release evidence verification failed: ' + error.message);
     process.exitCode = 1;
