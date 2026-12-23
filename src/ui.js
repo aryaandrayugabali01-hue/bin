@@ -3510,8 +3510,11 @@ body.user-portal-active .biner-home-section-title h2{
  margin:0;color:#e8f4f7;font-size:13px;font-weight:850;
 }
 body.user-portal-active .biner-home-section-title>strong{
- color:#ff4961;font-size:15px;font-variant-numeric:tabular-nums;
+ color:#9cb9c8;font-size:15px;font-variant-numeric:tabular-nums;
 }
+body.user-portal-active .biner-home-section-title>strong.biner-home-positive{color:#18d6a0}
+body.user-portal-active .biner-home-section-title>strong.biner-home-negative{color:#ff6074}
+body.user-portal-active .biner-home-section-title>strong.biner-home-neutral{color:#9cb9c8}
 body.user-portal-active .biner-home-section-title button{
  padding:0;border:0;background:transparent;color:#00cfdf;font-size:9px;font-weight:800;
 }
@@ -5204,27 +5207,33 @@ function memberKoinEmptyState(title,description,page,label){
 function memberKoinHomeView(){
  memberKoinEnsureFavorites();
  const user=state.user||{},account=state.koinAccount||{},accountLoaded=Boolean(state.koinAccount),rounds=state.koinRounds||[];
- const today=memberKoinWibDate(new Date());
- const todayRounds=rounds.filter(round=>memberKoinIsSettledOutcome(round)&&memberKoinWibDate(round.settledAt||round.createdAt)===today);
+ const now=Date.now(),today=memberKoinWibDate(new Date(now));
+ const roundTimestamp=round=>Date.parse(round.settledAt||round.createdAt||'');
+ const settledRounds=rounds.filter(round=>{
+  const timestamp=roundTimestamp(round);
+  return memberKoinIsSettledOutcome(round)&&Number.isFinite(timestamp)&&timestamp<=now;
+ }).sort((a,b)=>roundTimestamp(b)-roundTimestamp(a));
+ const todayRounds=settledRounds.filter(round=>memberKoinWibDate(round.settledAt||round.createdAt)===today);
  const todayWins=todayRounds.filter(round=>String(round.outcome||'').toUpperCase()==='MENANG').length;
  const todayLosses=todayRounds.filter(round=>String(round.outcome||'').toUpperCase()==='KALAH').length;
  const todayFinished=todayWins+todayLosses;
  const todayWinrate=todayFinished?memberKoinFormat(todayWins/todayFinished*100)+'%':'—';
  const activeRounds=rounds.filter(round=>round.status==='RUNNING').length;
  const net=memberKoinNet(todayRounds);
+ const netClass=net>0?'biner-home-positive':net<0?'biner-home-negative':'biner-home-neutral';
  const total=accountLoaded?memberKoinFormat(account.total??0):'—';
  const available=accountLoaded?memberKoinFormat(account.available??0):'—';
  const reserved=accountLoaded?memberKoinFormat(account.inUse??0):'—';
  const favorites=MEMBER_MARKET_SYMBOLS.filter(item=>(state.koinFavorites||[]).includes(item.symbol));
  const featured=[...favorites,...MEMBER_MARKET_SYMBOLS.filter(item=>!favorites.some(fav=>fav.symbol===item.symbol))].slice(0,4);
  const market=featured.map(item=>'<button type="button" class="biner-home-quote-row" data-page="arena"><span><b>'+item.symbol+'</b><small>'+item.name+'</small></span><strong>UNAVAILABLE</strong><em>Feed belum diverifikasi</em></button>').join('');
- const recent=todayRounds.slice(0,3);
+ const recent=settledRounds.slice(0,3);
  const error=state.koinError?'<p class="biner-koin-data-error" role="status">'+esc(state.koinError)+'</p>':'';
  return '<div class="biner-koin-page biner-koin-home"><header class="biner-home-header"><div><small>BINER MEMBER AREA</small><h1>Halo, '+esc(user.display_name||'Pemain')+'</h1></div><span class="biner-home-active">AKTIF</span></header>'+error+
  '<section class="biner-home-card biner-home-balance"><div class="biner-home-card-title"><span>◈ &nbsp; TOTAL KOIN GAME</span><small>LEDGER AKUN</small></div><strong class="biner-home-total">'+total+' <span>Koin</span></strong><div class="biner-home-balance-split"><div><small>Tersedia</small><b>'+available+'</b></div><div><small>Dicadangkan</small><b>'+reserved+'</b></div></div><p>'+(accountLoaded?(account.provisioned?'Saldo dihitung dari ledger akun.':'Saldo awal 0,00 Koin. Alokasi hanya melalui provisioning manual Admin.'):'Data Koin untuk akun ini belum tersedia karena backend belum berhasil dimuat.')+'</p></section>'+
- '<section class="biner-home-card biner-home-today"><div class="biner-home-section-title"><h2>Hari Ini · WIB</h2><strong class="biner-home-negative">'+(net>0?'+':'')+memberKoinFormat(net)+' Koin</strong></div><div class="biner-home-today-stats"><div><small>Ronde Aktif</small><b>'+String(activeRounds)+'</b></div><div><small>Menang Hari Ini</small><b>'+String(todayWins)+'</b></div><div><small>Kalah Hari Ini</small><b>'+String(todayLosses)+'</b></div></div><small>Selesai Hari Ini: '+String(todayFinished)+' · Winrate hari ini: '+todayWinrate+'</small></section>'+
+ '<section class="biner-home-card biner-home-today"><div class="biner-home-section-title"><h2>Hari Ini · WIB</h2><strong class="'+netClass+'">'+(net>0?'+':'')+memberKoinFormat(net)+' Koin</strong></div><div class="biner-home-today-stats"><div><small>Ronde Aktif</small><b>'+String(activeRounds)+'</b></div><div><small>Menang Hari Ini</small><b>'+String(todayWins)+'</b></div><div><small>Kalah Hari Ini</small><b>'+String(todayLosses)+'</b></div></div><small>Selesai Hari Ini: '+String(todayFinished)+' · Winrate hari ini: '+todayWinrate+'</small></section>'+
  '<section class="biner-home-card biner-home-quotes"><div class="biner-home-section-title"><h2>Market Watch</h2><button type="button" data-page="arena">Buka Arena ›</button></div><div class="biner-home-quote-list">'+market+'</div><p class="biner-home-data-note">Pratinjau 4 dari 12 instrumen. Favorit pribadi ditampilkan lebih dulu. Harga, Bid/Ask, dan status live tetap UNAVAILABLE sampai feed lulus QA runtime; favorit tersimpan per akun pada perangkat ini.</p></section>'+
- '<section class="biner-home-card biner-home-quotes"><div class="biner-home-section-title"><h2>Ronde Terakhir</h2><button type="button" data-page="results">Lihat Log ›</button></div>'+(recent.length?recent.map(memberKoinRoundCard).join(''):'<p class="biner-home-data-note">Belum ada ronde selesai hari ini.</p>')+'</section><div class="biner-home-disclosure">'+memberKoinNotice()+'</div></div>';
+ '<section class="biner-home-card biner-home-quotes"><div class="biner-home-section-title"><h2>Ronde Terakhir</h2><button type="button" data-page="results">Lihat Log ›</button></div>'+(recent.length?recent.map(memberKoinRoundCard).join(''):'<p class="biner-home-data-note">Belum ada ronde selesai.</p>')+'</section><div class="biner-home-disclosure">'+memberKoinNotice()+'</div></div>';
 }
 
 function memberKoinArenaView(){
@@ -5533,12 +5542,12 @@ function memberKoinNotificationsView(){
 }
 function memberKoinHelpView(){
  const faqs=[
-  ['Apa itu Koin Internal?','Koin adalah poin permainan internal dan bersifat non-tunai. Koin tidak dapat ditarik, ditransfer, diperjualbelikan, dibeli dengan uang, atau ditukar menjadi uang maupun manfaat bernilai uang.'],
+  ['Apa itu Koin Internal?','Koin adalah poin permainan internal dan bersifat non-tunai. Penambahan saldo dilakukan melalui invoice Top Up QRIS Dipay. Koin tidak dapat ditarik, ditransfer antar-Member, dijual kembali, atau ditukar menjadi uang maupun manfaat bernilai ekonomi.'],
   ['Bagaimana memulai tantangan?','Pilih grafik referensi, nominal Koin, durasi, dan arah. Pratinjau tidak membuat ronde. Ronde dibuat setelah tombol Konfirmasi & Mulai Ronde dikirim dan diterima server.'],
   ['Apa fungsi grafik pola?','Market Reference adalah informasi visual dan tidak menentukan outcome untuk ronde 15s, 30s, 45s, atau 60s. Ronde 5 menit memakai feed resolusi server: perubahan minimal 2 pip menentukan arah pasar; jika kurang dari 2 pip dan P0/P1 valid, outcome mengikuti snapshot Winrate PROBABILITY. Feed tidak valid membuat ronde 5 menit tetap nonaktif atau masuk rekonsiliasi teknis. Harga tidak menentukan nilai Koin atau payout.'],
   ['Bagaimana membaca Log dan Akurasi?','Log memuat ronde yang selesai. Rumus skor, target, dan akurasi final belum ditetapkan dalam panduan yang tersedia.'],
   ['Bagaimana menjaga keamanan akun?','Gunakan kata sandi yang kuat, jangan membagikan kode verifikasi, dan keluar dari akun setelah memakai perangkat bersama.'],
-  ['Apakah fitur Koin sudah aktif?','Ronde hanya tersedia jika akun Koin sudah diprovisioning Admin dan Winrate Global aktif. Saldo, ronde, hasil, dan riwayat diambil dari backend. Top Up belum tersedia.']
+  ['Apakah fitur Koin sudah aktif?','Ronde hanya dapat dimulai jika akun Koin sudah diprovisioning Admin dan Winrate Global aktif. Top Up QRIS Dipay tersedia melalui tab Log > Top Up. Koin dikreditkan setelah status paid diverifikasi server dan dicatat ke ledger; invoice sandbox tidak menambah saldo produksi. Saldo, ronde, hasil, dan riwayat diambil dari backend.']
  ];
  return '<div class="biner-koin-page">'+memberKoinHeader('BINER / PANDUAN','Pusat Bantuan','Informasi permainan Koin internal dan keamanan akun.')+memberKoinNotice()+
   '<section class="biner-koin-panel biner-koin-faq"><div class="biner-koin-panel-head"><div><h2>Pertanyaan Umum</h2><p>Panduan penggunaan Mode Game Koin Internal.</p></div></div><label class="biner-koin-help-search">Cari topik bantuan<input type="search" data-koin-help-search placeholder="Cari topik bantuan..." autocomplete="off"></label><p class="biner-koin-help-empty" data-koin-help-empty hidden>Topik bantuan tidak ditemukan.</p>'+faqs.map(function(item,index){return '<details '+(index===0?'open':'')+'><summary>'+esc(item[0])+'</summary><p>'+esc(item[1])+'</p></details>';}).join('')+'</section></div>';
