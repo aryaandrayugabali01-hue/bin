@@ -97,3 +97,31 @@ Current PR #161 head is 26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04. PR remains Dra
 | Task ID | Work performed | Files/refs | Result | Blocker | Next action |
 |---|---|---|---|---|---|
 | G0-OWNER-BOOTSTRAP-001 | Queried Cloudflare Worker settings and secret binding names only; did not retrieve secret values | Worker biner settings/secrets API | ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET present; DB binding present; plain vars empty | OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY absent; D1 Owner/owner_guard both zero | Prepare bootstrap/credential change plan for controlled release after Gate 0 QA; no production secret writes during audit |
+
+
+## Run 463 — 2026-12-24 06:22 WIB (Asia/Jakarta)
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-AUTHORITY-005 | Reopened exact Library ZIP, recomputed SHA-256, checked archive integrity and README location | `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` | SHA `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; 65 entries; unzip test PASS | Verified | Main also contains a revision-8 ZIP artifact; pinned Library ZIP remains the selected authority | Continue with pinned ZIP and explicit BOS overrides |
+| G0-ROLLBACK-006 | Rechecked exact-head PR #161 CI and schema matrix | PR #161 head `26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04`; CI `51454703398`; test `tests/historic-worker-v89-rollback-compatibility.test.mjs` | 462/462 PASS; 0 failed; 0 skipped; npm run check PASS; deployment SKIPPED | QA schema matrix PASS for 0035, 0039 and 0040; v89 incompatibility proven | PR remains Draft/unmerged; no production rollback candidate is accepted | Preserve QA candidate; complete independent security and release acceptance |
+| G0-DB-005 | Re-read production migration history, auth columns, role counts and Koin/legacy row counts using SELECT/PRAGMA only | Cloudflare D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` | Latest migration 0028; users/sessions lack auth_epoch; assignment table absent; Koin data 0; legacy wallets 18; rows_written=0 | Verified read-only | Production schema and Owner parity remain incomplete | Keep production migration/functional changes locked |
+| G0-WORKER-005 | Re-read deployed Worker architecture and traffic | Cloudflare Worker `biner` | Deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; v89 `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; 100% | Verified | Current main source is newer than deployed v89 | Complete parity and rollback change-control |
+| G0-PUBLIC-004 | Rechecked zone, Worker custom-domain relationship, DNS records and HTTP retrieval | Cloudflare zone `biner.my.id`; direct curl and web retrieval | Zone active; Worker custom domain enabled; direct resolver empty/curl exit 6; web retrieval internal error | Infrastructure configuration verified; runtime HTTP status not verified | No browser/screenshot capture; cannot infer site down | Retry browser/HTTP capture through a supported environment |
+| G0-MAIN-004 | Rechecked current main and latest CI | GitHub main `242fe22363af465aa926dbb27acfd1e89f68d711`; run `51418185764` | Main validation PASS; deployment SKIPPED | Verified | Latest commit adds revision-8 ZIP only; no new runtime deployment evidence | Keep pinned Library authority and current production snapshot separate |
+
+### Run 463 production snapshot
+
+- Worker biner v89, 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+- D1 migration head 0028.
+- 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner, 0 owner_guard.
+- users.auth_epoch absent; sessions.auth_epoch absent; admin_user_assignments absent.
+- Koin accounts/ledger/rounds/policies/audit/batches all 0; legacy wallets 18.
+- D1 read-only operations only; rows_written=0; changed_db=false.
+
+### Next exact task
+
+1. Obtain a browser-capable HTTP/screenshot capture for the approved public routes at fixed viewport, or record the precise access limitation and complete independent checks.
+2. Complete provider/source evidence for the four approved Market Reference symbols and five intervals, with freshness and fallback behavior; keep the visual feed separate from outcomes.
+3. Continue Owner bootstrap and rollback-release acceptance review; PR #161 remains QA-only.
+4. Re-evaluate Gate 0 only when every critical decision-matrix item has evidence.
