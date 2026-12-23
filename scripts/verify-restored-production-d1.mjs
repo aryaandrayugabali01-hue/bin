@@ -108,7 +108,9 @@ try {
   assert.equal(marketRows.filter(row=>row.category==='FOREX').length,4);
   assert.equal(marketRows.filter(row=>row.category==='CRYPTO').length,6);
   assert.ok(marketRows.every(row=>row.provider_mapping_status==='UNVERIFIED'&&row.availability_status==='UNAVAILABLE'));
-  assert.ok(marketRows.every(row=>row.pip_size===null&&row.max_spread_pips===null&&row.resolution_5m_enabled===0&&row.is_catalog_fixed===1));
+  assert.ok(marketRows.filter(row=>['AUDUSD','EURUSD','GBPUSD','NZDUSD'].includes(row.symbol)).every(row=>row.pip_size==='0.0001'&&row.max_spread_pips===null));
+  assert.ok(marketRows.filter(row=>!['AUDUSD','EURUSD','GBPUSD','NZDUSD'].includes(row.symbol)).every(row=>row.pip_size===null&&row.max_spread_pips===null));
+  assert.ok(marketRows.every(row=>row.resolution_5m_enabled===0&&row.is_catalog_fixed===1));
   const btcEur = marketRows.find(row=>row.symbol==='BTCEUR');
   assert.equal(btcEur.provider_name,'KRAKEN');
   assert.equal(btcEur.provider_symbol,null);
