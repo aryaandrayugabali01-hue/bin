@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFile } from 'node:fs/promises';
+import { KOIN_MARKET_MASTER } from '../src/market-master.js';
+
+const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
+const migration = await readFile(new URL('../migrations/0034_market_master_12_canonical_symbols.sql', import.meta.url), 'utf8');
+
+test('Member catalog screens share the immutable 12-symbol master', () => {
+  assert.equal(KOIN_MARKET_MASTER.length, 12);
+  assert.ok(ui.includes('KOIN_MARKET_MASTER.map'));
+  assert.ok(ui.includes('UNAVAILABLE · Feed belum diverifikasi'));
+  assert.ok(ui.includes('Market Reference'));
+});
+
+test('BTCEUR uses the exact Kraken XBT/EUR pair mapping', () => {
+  const item = KOIN_MARKET_MASTER.find(entry => entry.symbol === 'BTCEUR');
+  assert.equal(item.provider, 'Kraken');
+  assert.equal(item.providerSymbol, 'XBT/EUR');
+  assert.equal(item.quoteAsset, 'EUR');
+});
+
+test('Database rejects new round inserts outside the canonical market master', () => {
+  assert.match(migration, /CREATE TRIGGER koin_round_validate_symbol_master/);
+  assert.match(migration, /KOIN_SYMBOL_NOT_IN_MARKET_MASTER/);
+  assert.match(migration, /NEW\.symbol NOT IN/);
+});
+
+test('Five-minute rounds stay unavailable until Resolution Feed runtime acceptance', () => {
+  assert.ok(ui.includes('disabled aria-disabled="true"'));
+  assert.ok(ui.includes('Resolution Feed belum lulus validasi runtime'));
+});
