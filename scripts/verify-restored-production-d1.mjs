@@ -27,7 +27,7 @@ try {
   assert.ok(sessionColumns.has('auth_epoch'), 'restored sessions table is missing auth_epoch');
 
   const migrations = db.prepare('SELECT id,name FROM d1_migrations ORDER BY id').all();
-  assert.ok(migrations.length >= 37, 'restored local database must include four-symbol compatibility, auth epoch, assignment and batch-retirement migrations');
+  assert.ok(migrations.length >= 38, 'restored local database must include four-symbol compatibility, auth epoch, assignment, batch-retirement and Owner singleton migrations');
   for (const name of [
     '0031_seed_global_winrate_50.sql',
     '0032_koin_max_stake_50000.sql',
@@ -36,13 +36,20 @@ try {
     '0035_auth_session_generation.sql',
     '0038_koin_market_master_v3_symbols.sql',
     '0039_admin_user_assignments.sql',
-    '0040_retire_batch_quota_write_paths.sql'
+    '0040_retire_batch_quota_write_paths.sql',
+    '0041_owner_singleton_constraint.sql'
   ]) assert.ok(migrations.some(row => row.name === name), 'restored local D1 is missing required migration: ' + name);
-  assert.equal(migrations.at(-1)?.name, '0040_retire_batch_quota_write_paths.sql',
-    'integrated local schema must include the final assignment and batch-retirement migrations');
+  assert.equal(migrations.at(-1)?.name, '0041_owner_singleton_constraint.sql',
+    'integrated local schema must include the final Owner singleton constraint migration');
 
   const userCount = Number(db.prepare('SELECT COUNT(*) AS count FROM users').get().count);
   assert.ok(userCount > 0, 'production snapshot must preserve user records');
+
+  const ownerUniqueIndex = db.prepare("SELECT sql FROM sqlite_master WHERE type='index' AND name='ux_users_single_owner_role'").get()?.sql || '';
+  assert.match(ownerUniqueIndex, /CREATE UNIQUE INDEX/i, 'restored D1 must enforce a unique Owner role index');
+  assert.match(ownerUniqueIndex, /WHERE role = 'owner'/i, 'Owner uniqueness must be scoped only to Owner rows');
+  const ownerCount = Number(db.prepare("SELECT COUNT(*) AS count FROM users WHERE role='owner'").get().count);
+  assert.ok(ownerCount <= 1, 'restored D1 must contain at most one Owner identity');
 
   const activePrivilegedActorCount = Number(db.prepare("SELECT COUNT(*) AS count FROM users WHERE role IN ('admin','owner') AND status='ACTIVE'").get().count);
   const globalPolicies = db.prepare("SELECT id,target_winrate_bp,is_enabled FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL ORDER BY version DESC").all();
@@ -111,6 +118,8 @@ try {
   console.log('BATCH_POLICY_RETIREMENT: PASS');
   console.log('PROBABILITY_ONLY_WRITE_GUARDS: PASS');
   console.log('ADMIN_MEMBER_ASSIGNMENT_SCHEMA: PASS');
+  console.log('OWNER_SINGLETON_CONSTRAINT: PASS');
+  console.log('OWNER_IDENTITY_ROWS: ' + ownerCount);
   console.log('ADMIN_MEMBER_ASSIGNMENT_ROWS: ' + assignmentCount);
   console.log('GLOBAL_WINRATE_SEED_50: ' + (seedPolicy ? 'PASS' : (globalPolicies.length > 0 ? 'EXISTING_POLICY_PRESERVED' : 'NO_ACTIVE_PRIVILEGED_ACTOR')));
   console.log('GLOBAL_POLICY_STATE: ' + globalPolicyState);
