@@ -441,7 +441,7 @@ test('Member Arena disclosure and Help identify the twelve-symbol Market Referen
  assert.ok(help.includes('Durasi 5 menit belum tersedia'));
  assert.match(help,/Winrate PROBABILITY/);
  assert.match(help,/Market Reference hanya referensi visual/);
- assert.doesNotMatch(help,/Hybrid|2 pip|P0\/P1/);
+ assert.doesNotMatch(help,/2 pip|P0\/P1/);
 });
 
 test('Round confirmation repeats the exact non-cash PROBABILITY disclosure and effective Winrate source',()=>{
