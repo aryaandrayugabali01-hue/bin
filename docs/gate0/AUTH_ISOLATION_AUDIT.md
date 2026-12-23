@@ -57,3 +57,25 @@ This remediation is **pending CI verification** at head `9a2cae97e44734f157dcbc0
 - Follow-up fixes distinguish a failed/unknown schema probe from a confirmed old schema, preserve strict behavior for test doubles, narrow the legacy-schema gate to Admin/Owner login and Owner bootstrap, run the Koin schema gate only after Member authentication, and allow Owner login/bootstrap on auth_epoch schema before the assignment table while keeping Admin login and Owner Admin-management gated on assignment schema.
 - Test fixture phone was normalized to `6281234567890`; the assignment-table count assertion now uses numeric conversion.
 - These fixes are QA-only. No production Worker, D1, secret, user, balance, ledger, round, settlement, or public page was changed.
+
+
+## Run 462 live Worker binding and Owner bootstrap recheck — 2026-12-24T05:38:04+07:00
+
+Cloudflare Worker settings were queried read-only. Only binding names/types were returned; no secret values were requested or printed.
+
+Active Worker secret bindings:
+- ADMIN_PASSWORD
+- ADMIN_USERNAME
+- GOOGLE_CLIENT_ID
+- GOOGLE_CLIENT_SECRET
+
+Other binding: DB (D1). Plain variable names: none.
+
+Missing Owner bootstrap bindings:
+- OWNER_USERNAME
+- OWNER_PASSWORD
+- BINER_BOOTSTRAP_KEY
+
+Production D1 still has 0 Owner users and 0 owner_guard rows. The deployed v89 currentUser() resolver does not compare session.auth_epoch with users.auth_epoch and does not enforce Admin–Member assignment. The deployed source commit is 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f. The assignment table is absent in production D1.
+
+This confirms a production Owner bootstrap and privileged-session enforcement blocker. The QA candidate adds schema-aware fail-closed behavior and passed 458/458 tests on its prior exact head; the new 0035/0039/0040 matrix is still running. No secret was created or modified.
