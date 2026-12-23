@@ -74,19 +74,19 @@ function productionFingerprint(content, label) {
   return {
     workerVersion: uniqueCapture(
       content,
-      /\bWorker\s+`?biner`?\s*:?\s*(?:active\s+)?v(\d+)\b/gi,
+      /\bWorker[^\n]*?\bv(\d+)\b/gi,
       label,
       'active Worker version'
     ),
     databaseUuid: uniqueCapture(
       content,
-      /\bD1\b[^\n]*\bUUID\s+`?([0-9a-f-]{36})`?/gi,
+      /\bUUID\b[^\n]*?([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/gi,
       label,
       'D1 database UUID'
     ),
     migrationHead: uniqueCapture(
       content,
-      /\bapplied migration(?: head)?\s+`?(\d{4})`?/gi,
+      /\bhead\b[^\n]*?(\d{4})/gi,
       label,
       'applied D1 migration head'
     )
