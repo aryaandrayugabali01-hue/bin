@@ -96,7 +96,7 @@ function productionFingerprint(content, label) {
     ),
     migrationHead: captureFromLine(
       lines.join('\n'),
-      line => /\bD1\b/i.test(line) && /migration/i.test(line) && /\bhead\b/i.test(line),
+      line => /\bD1\b/i.test(line) && /migration/i.test(line) && /\bhead\b/i.test(line) && /\bhead\b[^\d\n]*\d{4}/i.test(line),
       /\bhead\b[^\d\n]*?(\d{4})/i,
       label,
       'applied D1 migration head'
