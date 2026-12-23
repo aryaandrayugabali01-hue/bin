@@ -5017,12 +5017,12 @@ function memberKoinMarketRowsHtml(destination='arena'){
  return memberKoinVisibleSymbols().map(item=>{
   const favorite=(state.koinFavorites||[]).includes(item.symbol);
   const quote=item.quote||null;
-  const acceptedQuote=Boolean(item.status==='LIVE'&&quote
+  const acceptedQuote=Boolean(['FRESH','FRESH_FROM_CACHE'].includes(String(item.status||'').toUpperCase())&&quote
    &&String(quote.acceptance_status||'').toUpperCase()==='ACCEPTED'
    &&String(quote.conversion_status||'').toUpperCase()==='AVAILABLE'
-   &&String(quote.freshness_status||'').toUpperCase()==='LIVE');
+   &&['FRESH','FRESH_FROM_CACHE'].includes(String(quote.freshness_status||'').toUpperCase()));
   const price=acceptedQuote&&quote.price_koin?memberKoinFormat(quote.price_koin):'—';
-  const freshness=acceptedQuote?'LIVE':'UNAVAILABLE';
+  const freshness=acceptedQuote?quote.freshness_status:'UNAVAILABLE';
   const provider=acceptedQuote&&quote.provider?quote.provider:item.provider;
   const providerLabel=provider==='Kraken Spot'?'Kraken':'Biquote';
   return '<div class="biner-member-market-row" data-market-symbol-row data-market-category="'+item.category+'" data-koin-symbol-row="'+item.symbol+'">'+
@@ -5287,10 +5287,10 @@ function memberKoinHomeView(){
  const featured=[...favorites,...catalogItems.filter(item=>!favorites.some(fav=>fav.symbol===item.symbol))].slice(0,4);
  const market=featured.map(item=>{
   const quote=item.quote||null;
-  const acceptedQuote=Boolean(item.status==='LIVE'&&quote
+  const acceptedQuote=Boolean(['FRESH','FRESH_FROM_CACHE'].includes(String(item.status||'').toUpperCase())&&quote
    &&String(quote.acceptance_status||'').toUpperCase()==='ACCEPTED'
    &&String(quote.conversion_status||'').toUpperCase()==='AVAILABLE'
-   &&String(quote.freshness_status||'').toUpperCase()==='LIVE');
+   &&['FRESH','FRESH_FROM_CACHE'].includes(String(quote.freshness_status||'').toUpperCase()));
   const price=acceptedQuote&&quote.price_koin?memberKoinFormat(quote.price_koin):'—';
   const freshness=acceptedQuote?'LIVE':'UNAVAILABLE';
   const provider=acceptedQuote&&quote.provider?quote.provider:item.provider;
