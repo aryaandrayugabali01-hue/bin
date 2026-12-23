@@ -373,7 +373,7 @@ test('Member Market Watch keeps the final symbol order, category filters and per
  const actual=[...catalog.matchAll(/symbol: '([A-Z]+)'/g)].map(match=>match[1]);
  assert.deepEqual(actual,expected);
  for(const category of ['METALS','FOREX','CRYPTO'])assert.ok(catalog.includes("category: '"+category+"'"));
- assert.match(ui,/IMMUTABLE_INSTRUMENTS\\.map/);
+ assert.match(ui,/IMMUTABLE_INSTRUMENTS\.map/);
  assert.match(ui,/memberKoinToggleFavorite/);
  assert.match(ui,/localStorage\.setItem\(key,JSON\.stringify\(state\.koinFavorites\)\)/);
  assert.match(ui,/data-koin-favorite-toggle/);
