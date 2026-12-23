@@ -24,18 +24,33 @@ class SqliteD1Statement {
   }
 }
 class SqliteD1 {
-  constructor(database) { this.database=database; this.failNextSettlement=false; this.beforeRun=null; }
+  constructor(database) {
+    this.database=database;
+    this.failNextSettlement=false;
+    this.beforeRun=null;
+    this.batchQueue=Promise.resolve();
+  }
   prepare(sql) { return new SqliteD1Statement(this,sql); }
   async batch(statements) {
-    this.database.exec('BEGIN IMMEDIATE');
+    // A single SQLite connection cannot host overlapping BEGIN IMMEDIATE calls.
+    // Serialize adapter batches to model D1's queued atomic batch execution.
+    const previous=this.batchQueue;
+    let release;
+    this.batchQueue=new Promise(resolve=>{release=resolve;});
+    await previous;
     try {
-      const results=[];
-      for(const statement of statements) results.push(await statement.run());
-      this.database.exec('COMMIT');
-      return results;
-    } catch(error) {
-      this.database.exec('ROLLBACK');
-      throw error;
+      this.database.exec('BEGIN IMMEDIATE');
+      try {
+        const results=[];
+        for(const statement of statements) results.push(await statement.run());
+        this.database.exec('COMMIT');
+        return results;
+      } catch(error) {
+        this.database.exec('ROLLBACK');
+        throw error;
+      }
+    } finally {
+      release();
     }
   }
 }
