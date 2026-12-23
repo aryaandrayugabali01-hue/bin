@@ -372,10 +372,10 @@ test('Member Market Watch displays quotes only after explicit runtime acceptance
  const end=ui.indexOf('function memberKoinApplyMarketFilters(',start);
  assert.ok(start>=0&&end>start);
  const rows=ui.slice(start,end);
- assert.match(rows,/quote\\.acceptance_status/);
- assert.match(rows,/quote\\.conversion_status/);
- assert.match(rows,/acceptedQuote&&quote\\.price_koin/);
- assert.match(rows,/acceptedQuote\\?'LIVE':'UNAVAILABLE'/);
+ assert.match(rows,/quote\.acceptance_status/);
+ assert.match(rows,/quote\.conversion_status/);
+ assert.match(rows,/acceptedQuote&&quote\.price_koin/);
+ assert.match(rows,/acceptedQuote\?'LIVE':'UNAVAILABLE'/);
  const home=blockBetween(ui,'function memberKoinHomeView(){','function memberKoinArenaView(){');
  assert.match(home,/acceptedQuote/);
 });
