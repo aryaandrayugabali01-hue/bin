@@ -423,7 +423,7 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     assert.equal(btcEurCatalog.provider_symbol,null,'exact Kraken pair key remains pending AssetPairs verification');
     assert.equal(btcEurCatalog.provider_mapping_status,'PENDING_VERIFICATION');
 
-    for(const [index,symbol] of finalMarketSymbols.entries(){
+    for(const [index,symbol] of finalMarketSymbols.entries()){
       const created=await api(env,memberA,'/api/koin/rounds','POST',{
         symbol,direction:index%2===0?'UP':'DOWN',stake:'100',durationSeconds:15
       },'round-approved-market-'+String(index).padStart(2,'0')+'-0001');
