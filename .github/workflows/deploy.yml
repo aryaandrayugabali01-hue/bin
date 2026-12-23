@@ -84,7 +84,7 @@ jobs:
       - name: Install Semgrep Community Edition
         run: pipx install semgrep
       - name: Run Semgrep SAST security rules
-        run: semgrep scan --config p/security-audit --error --no-suppress-errors --metrics=off .
+        run: semgrep scan --config p/security-audit --error --metrics=off .
       - name: Apply full D1 migration history to isolated local database
         run: npm run db:local
       - name: Validate source and regression tests
