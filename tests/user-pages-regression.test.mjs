@@ -98,11 +98,17 @@ test('legacy payout proof APIs remain guarded after their upload controls are re
  const admin=blockBetween(ui,'async function adminView(){','async function ownerView(){');
  assert.doesNotMatch(admin,/Unggah bukti payout|admin-withdrawal-proof/);
 });
-test('Koin dashboard does not advertise deposit or payout upload',()=>{
+test('Member Koin dashboard has no legacy finance controls; Owner transaction monitoring is separate and read-only',()=>{
  const admin=blockBetween(ui,'async function adminView(){','async function ownerView(){');
- const owner=blockBetween(ui,'async function ownerView(){','function maskPrivateValue(');
+ const memberStart=ui.indexOf('function memberKoinHomeView(){'),memberEnd=ui.indexOf('function memberKoinLogView(){',memberStart);
  assert.doesNotMatch(admin,/Deposit|Penarikan|Bukti Transfer|Bukti payout/);
- assert.doesNotMatch(owner,/Deposit|Penarikan|Bukti Transfer|Bukti payout/);
+ assert.ok(memberStart>=0&&memberEnd>memberStart);
+ assert.doesNotMatch(ui.slice(memberStart,memberEnd),/Deposit|Penarikan|Bukti Transfer|Bukti payout/);
+ const owner=blockBetween(ui,'async function ownerView(){','function maskPrivateValue(');
+ assert.match(owner,/TRANSAKSI DISETUJUI/);
+ assert.match(owner,/APPROVED/);
+ assert.match(owner,/data-owner-transaction-proof/);
+ assert.match(owner,/api\('\/api\/owner\/transactions\?/);
 });
 test('Transaction history filters use a collection query and search input stays aligned on mobile', () => {
   const transactionView = blockBetween(ui, 'function transactionsView(){', 'function readProofDataUrl(');
