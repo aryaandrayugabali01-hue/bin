@@ -25,6 +25,32 @@ test('Google sign-in entry point reports missing OAuth configuration',async()=>{
 test('Google signup and login expose separate labels through the existing OAuth endpoint',()=>{
  for(const t of ['href="/api/auth/google/start"',"isLogin?'Masuk':'Daftar'","dengan Google</span>",'name="identifier"','name="email"'])assert.ok(ui.includes(t));
 });
+test('Google OAuth start canonicalizes to the configured callback origin before issuing state cookies',async()=>{
+ const response=await app.fetch(new Request('https://www.biner.my.id/api/auth/google/start'),{
+  DB:{},
+  GOOGLE_CLIENT_ID:'qa-google-client',
+  GOOGLE_CLIENT_SECRET:'qa-google-secret',
+  GOOGLE_REDIRECT_URI:'https://biner.my.id/api/auth/google/callback'
+ },{});
+ assert.equal(response.status,302);
+ assert.equal(response.headers.get('Location'),'https://biner.my.id/api/auth/google/start');
+ const cookies=response.headers.get('Set-Cookie')||'';
+ assert.match(cookies,/biner_google_state=;/);
+ assert.match(cookies,/biner_google_nonce=;/);
+ assert.match(cookies,/biner_google_verifier=;/);
+});
+
+test('Google callback rejects a missing host-bound state cookie before exchanging the code',async()=>{
+ const response=await app.fetch(new Request('https://biner.my.id/api/auth/google/callback?code=qa-code&state=qa-state'),{
+  DB:{},
+  GOOGLE_CLIENT_ID:'qa-google-client',
+  GOOGLE_CLIENT_SECRET:'qa-google-secret',
+  GOOGLE_REDIRECT_URI:'https://biner.my.id/api/auth/google/callback'
+ },{});
+ assert.equal(response.status,302);
+ assert.match(response.headers.get('Location')||'',/google_error=state/);
+});
+
 test('Google callback creates a normal zero-Koin user session without legacy wallets',()=>{
  const start=backend.indexOf('async function completeGoogleLogin(request, env) {');
  const end=backend.indexOf('\nasync function ',start+20);
