@@ -88,3 +88,21 @@ A further QA test was added at commit 26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04 t
 ## Run 462 Owner bootstrap binding verification — 2026-12-24T05:38:04+07:00
 
 Cloudflare GET Worker settings and GET Worker secrets were used read-only. Secret names present: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. D1 binding DB is present. Plain vars are empty. OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are not configured. Secret values were not retrieved. This is a production bootstrap blocker; no binding or secret was changed.
+
+
+## Run 463 exact-head CI result — 2026-12-24T06:22:16+07:00
+
+PR #161 head `26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04`; workflow run `51454703398` (Biner CI #2776) completed SUCCESS.
+- Source packing: PASS.
+- Dependency installation: PASS.
+- Full migration history applied to isolated local D1: PASS.
+- `npm run check`: PASS.
+- `npm test`: 462 tests, 462 passed, 0 failed, 0 skipped.
+- Historic Worker v89 rollback-incompatibility regression: PASS.
+- Candidate schema-state matrix: PASS for 0035 auth_epoch/no assignment, 0039 assignment available, and 0040 batch write paths retired.
+- Existing Worker deployment job: SKIPPED.
+- PR #161 remains open, Draft, unmerged; this is QA evidence only, not production acceptance.
+
+Main HEAD `242fe22363af465aa926dbb27acfd1e89f68d711` exact push run `51418185764`: validation PASS; deployment job SKIPPED. Main commit adds the revision-8 ZIP artifact; no production Worker deployment occurred.
+
+The schema matrix proves the PR #161 candidate handles the tested local schema states. It also proves the historic v89 source is not a safe rollback target after auth_epoch and assignment migrations. A production rollback-compatible deployment and release-approved migration sequence remain **BELUM DIKETAHUI / NOT ACCEPTED**.
