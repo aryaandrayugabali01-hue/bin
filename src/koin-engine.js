@@ -1,3 +1,5 @@
+import { getKoinMarketReference } from './market-reference.js';
+
 const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
 
 function reply(data, status = 200) {
@@ -408,6 +410,9 @@ async function startRound(env, user, request, body) {
   return reply({ ok: true, round: publicRound(created), account: await accountSummary(env,user.id) }, 201);
 }
 async function memberHandler(request, env, user, path, method, url) {
+  if (path === '/api/koin/market-reference' && method === 'GET') {
+    return reply(await getKoinMarketReference(url.toString()));
+  }
   if (path === '/api/koin/policy' && method === 'GET') {
     const result = await resolvePolicy(env,user.id);
     if (!result.configured) return reply({ ok:true, configured:false, paused:Boolean(result.paused), reason:result.reason||null, pauseReason:result.pauseReason||null, policy:null });
