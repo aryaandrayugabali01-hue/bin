@@ -158,7 +158,7 @@ async function fetchFxRate(currency) {
     return value;
   } catch (error) {
     if (cached && Date.now() - cached.fetchedAt <= FX_MAX_AGE_MS) {
-      return { ...cached.value, status:'FRESH_FROM_CACHE', error:'FX_PROVIDER_UNAVAILABLE' };
+      return { ...cached.value, status:cached.value.status==='FRESH'?'FRESH_FROM_CACHE':'STALE', error:'FX_PROVIDER_UNAVAILABLE' };
     }
     return null;
   }
@@ -218,7 +218,7 @@ function mapBiquoteQuote(item, tick, fx, now) {
     referencePriceKoin, bidKoin, askKoin,
     sourceEventTimestamp:new Date(timestampMs).toISOString(), sourceObservationDate:null,
     fetchedAt:new Date(now).toISOString(), fxRateDate:fx?.date || null,
-    freshnessStatus:fxUsable ? freshnessStatus : 'UNAVAILABLE',
+    freshnessStatus:fxUsable ? (fx.status==='FRESH_FROM_CACHE'&&freshnessStatus==='FRESH'?'FRESH_FROM_CACHE':freshnessStatus) : 'UNAVAILABLE',
     marketState, unavailableReason:fxUsable ? null : 'FX_RATE_UNAVAILABLE_OR_STALE',
     attribution:'Market data by biquote'
   };
@@ -274,7 +274,7 @@ function mapKrakenQuote(item, trade, fx, now) {
     referencePriceKoin,bidKoin:null,askKoin:null,
     sourceEventTimestamp:new Date(trade.timestampMs).toISOString(),sourceObservationDate:null,
     fetchedAt:new Date(now).toISOString(),fxRateDate:fx?.date||null,
-    freshnessStatus:fxUsable?freshnessStatus:'UNAVAILABLE',
+    freshnessStatus:fxUsable?(fx.status==='FRESH_FROM_CACHE'&&freshnessStatus==='FRESH'?'FRESH_FROM_CACHE':freshnessStatus):'UNAVAILABLE',
     marketState:'unknown',unavailableReason:fxUsable?null:'FX_RATE_UNAVAILABLE_OR_STALE',
     attribution:'Kraken Spot public market data'
   };
@@ -367,7 +367,8 @@ function normalizeKrakenBars(payload) {
 
 async function fetchFxSeries(currency, startDate, endDate) {
   const url=new URL('https://api.frankfurter.dev/v2/rates');
-  url.searchParams.set('from',startDate);
+  const from=new Date(Date.parse(startDate+'T00:00:00Z')-14*24*60*60*1000).toISOString().slice(0,10);
+  url.searchParams.set('from',from);
   url.searchParams.set('to',endDate);
   url.searchParams.set('base',currency.toLowerCase());
   url.searchParams.set('quotes','idr');
