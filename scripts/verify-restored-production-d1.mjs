@@ -18,7 +18,7 @@ try {
   const tables = new Set(db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(row => row.name));
   for (const table of [
     'users','sessions','d1_migrations','koin_accounts','koin_admin_operations','koin_ledger',
-    'koin_policy_versions','koin_policy_control','koin_policy_audit','koin_policy_batches','koin_rounds','admin_user_assignments'
+    'koin_policy_versions','koin_policy_control','koin_policy_audit','koin_policy_batches','koin_rounds','admin_user_assignments','owner_guard'
   ]) assert.ok(tables.has(table), 'restored D1 is missing required table: ' + table);
 
   const userColumns = new Set(db.prepare('PRAGMA table_info(users)').all().map(row => row.name));
@@ -50,6 +50,15 @@ try {
   assert.match(ownerUniqueIndex, /WHERE role = 'owner'/i, 'Owner uniqueness must be scoped only to Owner rows');
   const ownerCount = Number(db.prepare("SELECT COUNT(*) AS count FROM users WHERE role='owner'").get().count);
   assert.ok(ownerCount <= 1, 'restored D1 must contain at most one Owner identity');
+  const ownerGuardSchema = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='owner_guard'").get()?.sql || '';
+  assert.match(ownerGuardSchema, /singleton_id INTEGER PRIMARY KEY/i, 'owner_guard must retain its singleton primary key');
+  assert.match(ownerGuardSchema, /CHECK\s*\(\s*singleton_id\s*=\s*1\s*\)/i, 'owner_guard must constrain singleton_id to 1');
+  const ownerGuardCount = Number(db.prepare('SELECT COUNT(*) AS count FROM owner_guard').get().count);
+  assert.ok(ownerGuardCount <= 1, 'restored D1 must contain at most one owner_guard row');
+  if (ownerGuardCount === 1) {
+    const guardedOwnerCount = Number(db.prepare("SELECT COUNT(*) AS count FROM owner_guard g JOIN users u ON u.id=g.owner_user_id WHERE g.singleton_id=1 AND u.role='owner'").get().count);
+    assert.equal(guardedOwnerCount, 1, 'owner_guard must identify the single Owner identity');
+  }
 
   const activePrivilegedActorCount = Number(db.prepare("SELECT COUNT(*) AS count FROM users WHERE role IN ('admin','owner') AND status='ACTIVE'").get().count);
   const globalPolicies = db.prepare("SELECT id,target_winrate_bp,is_enabled FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL ORDER BY version DESC").all();
@@ -119,6 +128,8 @@ try {
   console.log('PROBABILITY_ONLY_WRITE_GUARDS: PASS');
   console.log('ADMIN_MEMBER_ASSIGNMENT_SCHEMA: PASS');
   console.log('OWNER_SINGLETON_CONSTRAINT: PASS');
+  console.log('OWNER_GUARD_SINGLETON: PASS');
+  console.log('OWNER_GUARD_ROWS: ' + ownerGuardCount);
   console.log('OWNER_IDENTITY_ROWS: ' + ownerCount);
   console.log('ADMIN_MEMBER_ASSIGNMENT_ROWS: ' + assignmentCount);
   console.log('GLOBAL_WINRATE_SEED_50: ' + (seedPolicy ? 'PASS' : (globalPolicies.length > 0 ? 'EXISTING_POLICY_PRESERVED' : 'NO_ACTIVE_PRIVILEGED_ACTOR')));
