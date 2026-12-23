@@ -3,6 +3,7 @@ import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import {
   formatKoin, parseKoinCents, secureRandomInt, toBasisPoints, validateRoundInput,
+  SUPPORTED_KOIN_SYMBOLS,
   MIN_ROUND_STAKE_CENTS, MAX_ROUND_STAKE_CENTS,
   MIN_WIN_PROFIT_PERCENT, MAX_WIN_PROFIT_PERCENT,
   MIN_TOTAL_MULTIPLIER_BP, MAX_TOTAL_MULTIPLIER_BP, jakartaDayRange,
@@ -45,6 +46,8 @@ test('Round stake bounds remain 100–50,000 Koin and accept UP/DOWN aliases', (
 
 test('New rounds accept only the final twelve Market Master v3.0 symbols', () => {
   const expected = ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'];
+  assert.deepEqual(SUPPORTED_KOIN_SYMBOLS, expected);
+  assert.equal(Object.isFrozen(SUPPORTED_KOIN_SYMBOLS), true);
   for (const symbol of expected) {
     assert.equal(validateRoundInput({symbol,direction:'UP',stake:'100',duration:15}).symbol,symbol);
     assert.ok(marketMasterSymbolsMigration.includes("'"+symbol+"'"),'migration must allow '+symbol);
