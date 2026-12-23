@@ -24,7 +24,7 @@ Use source code, migrations, and test results as implementation evidence. Produc
 - Member Koin can be credited through **Admin manual provisioning** or **verified paid Top Up through QRIS Dipay**.
 - The QRIS invoice amount is calculated server-side under the Top Up conversion rule in the active product authority. The conversion factor is backend-only and is not shown in Member balance, market rows, or game screens; the invoice shows the payable nominal amount.
 - Koin is an internal, non-transferable game balance. It cannot be withdrawn, redeemed for cash, transferred between users, or exchanged for an external asset.
-- Koin precision is **0.00**. Round stake minimum is **100.00 Koin** and maximum is **50,000.00 Koin**.
+- Koin precision is **0.00**. Round stake has a **minimum of 100.00** and a **maximum of 50,000.00 Koin**.
 - Product durations are **15, 30, 45, 60, and 300 seconds**. Runtime acceptance currently permits only 15s/30s/45s/60s; 300 seconds remains blocked until Hybrid Resolution Feed acceptance.
 - Initial Admin Winrate Global is **50.00%**. Admin can set Global Winrate and active, verified Per User overrides from 0.00% to 100.00%.
 - Outcome distribution for 15s, 30s, 45s, and 60s is **PROBABILITY only** using the effective Winrate policy. `BATCH_QUOTA` is retired.
@@ -123,13 +123,7 @@ The following are **not yet proven by the source snapshot alone**:
 - A current green CI result for the latest audit-branch HEAD.
 - Production release acceptance, backup/restore evidence, and Worker rollback rehearsal.
 
-Latest audit branch at the time of this README update:
-`qa/gate0-owner-assignment-auth-merge-20261222-run6`
-
-Latest observed branch HEAD before this README commit:
-`64123f8f12b425d7977ad1902c2fc4fdef44db48`
-
-The active QA candidate is branch `qa/d1-direct-test-20261224`, tracked in draft PR #168. The branch is not merged to `main`; its workflow results must be checked against the exact current HEAD. No production deployment is implied by this README update.
+Active QA candidate: branch `qa/d1-direct-test-20261224`, tracked in draft PR #168. The PR is Draft/open and not merged to `main`. Exact-head workflow results are required for each update. The QA Worker is separate from production. No production deployment is implied.
 
 ## Target: make the application usable
 
