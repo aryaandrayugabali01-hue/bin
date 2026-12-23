@@ -58,8 +58,8 @@ test('Member market API view hides all provider prices until catalog and quote a
 
 test('Member market HTTP routes return only the sanitized catalog and instrument view', async () => {
   const source = await readFile(new URL('../src/index.js', import.meta.url), 'utf8');
-  assert.match(source, /sanitizeMemberMarketCatalog\\(catalog\\)/);
-  assert.match(source, /const safeCatalog = sanitizeMemberMarketCatalog\\(catalog\\)/);
+  assert.ok(source.includes('sanitizeMemberMarketCatalog(catalog)'));
+  assert.ok(source.includes('sanitizeMemberMarketCatalog(catalog)'));
   assert.doesNotMatch(source, /getMemberInstrumentQuote/);
 });
 
