@@ -90,3 +90,10 @@ Source-level route check: Member Koin loader does not request GET /api/market; K
 | QA-ROLLBACK-007 | Added isolated local-D1 candidate bridge tests for migration cutoffs 0035, 0039 and 0040 | tests/historic-worker-v89-rollback-compatibility.test.mjs | Commit 26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04; CI 51454703398 queued | Test code committed; no production target | Matrix result pending | Inspect exact-head run and fix any failures |
 
 Current PR #161 head is 26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04. PR remains Draft. The new schema matrix tests use only Wrangler local D1 and synthetic QA users; all commands assert --local and reject --remote.
+
+
+### Run 462 Owner bootstrap binding evidence
+
+| Task ID | Work performed | Files/refs | Result | Blocker | Next action |
+|---|---|---|---|---|---|
+| G0-OWNER-BOOTSTRAP-001 | Queried Cloudflare Worker settings and secret binding names only; did not retrieve secret values | Worker biner settings/secrets API | ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET present; DB binding present; plain vars empty | OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY absent; D1 Owner/owner_guard both zero | Prepare bootstrap/credential change plan for controlled release after Gate 0 QA; no production secret writes during audit |
