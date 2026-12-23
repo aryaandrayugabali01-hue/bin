@@ -346,7 +346,7 @@ test('PR #161 candidate provides a safe Member-only compatibility mode on produc
   const memberPassword = 'qa-member-' + randomBytes(16).toString('hex');
   const nextMemberPassword = 'qa-member-next-' + randomBytes(16).toString('hex');
   const memberId = randomUUID();
-  const memberPhone = '6281234567890';
+  const memberPhone = '081234567890';
   const memberEmail = 'qa-member-' + memberId + '@example.test';
   const salt = randomBytes(16);
   const memberPasswordHash = 'pbkdf2$100000$' + salt.toString('base64') + '$' +
@@ -404,7 +404,7 @@ test('PR #161 candidate provides a safe Member-only compatibility mode on produc
 
     const memberLogin = await api(worker.base, '/api/auth/login', {
       method: 'POST',
-      body: { identifier: memberPhone, password: memberPassword }
+      body: { identifier: '6281234567890', password: memberPassword }
     });
     assert.equal(memberLogin.status,200,
       'existing Member login must remain available in the legacy schema compatibility mode');
