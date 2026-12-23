@@ -86,6 +86,7 @@ Current implementation contract:
 | Callback origin | Constructed from the Worker host receiving the invoice request |
 | Top Up conversion | Backend-only; invoice displays the payable nominal amount |
 | Minimum Top Up | **BELUM DIKETAHUI**; must be explicitly approved before invoice creation |
+| Required runtime variable | `DIPAY_MIN_TOPUP_KOIN`; no default value is permitted |
 | Top Up schema migration | `migrations/0041_koin_topup_qris.sql` |
 | Top Up service | `src/koin-topup.js` |
 | Member UI | `src/ui.js` |
@@ -131,6 +132,8 @@ Latest observed branch HEAD before this README commit:
 The active QA candidate is branch `qa/d1-direct-test-20261224`, tracked in draft PR #168. The branch is not merged to `main`; its workflow results must be checked against the exact current HEAD. No production deployment is implied by this README update.
 
 ## Target: make the application usable
+
+The current QA branch does not have a product-approved minimum Top Up configured, so QRIS invoice creation intentionally remains closed until `DIPAY_MIN_TOPUP_KOIN` is set from a BOS decision. The QA environment also lacks the sandbox API key, so it cannot yet prove a provider-issued invoice or callback credit path.
 
 The shortest safe path to Member-ready production is:
 
