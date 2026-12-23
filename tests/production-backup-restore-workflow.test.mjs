@@ -21,6 +21,11 @@ test('migration 0029 does not invent an initial numeric Global Winrate', () => {
 });
 
 
+test('snapshot workflow uses a supported Semgrep scan command', () => {
+  assert.match(workflow, /semgrep scan --config p\\/security-audit --error --metrics=off \\./);
+  assert.doesNotMatch(workflow, /semgrep scan .*--no-suppress-errors/);
+});
+
 test('snapshot workflow uses supported Cloudflare token fallback and exports production read-only', () => {
   assert.match(workflow, /secrets\.CLOUDFLARE_API_TOKEN \|\| secrets\.CF_API_TOKEN \|\| secrets\.CLOUDFLARE_TOKEN/);
   assert.match(workflow, /wrangler d1 export biner-db --remote/);
@@ -54,6 +59,8 @@ test('restored snapshot verifier requires the four-symbol schema, auth epoch, as
   assert.match(verifier, /0041_owner_singleton_constraint\.sql/);
   assert.match(verifier, /ux_users_single_owner_role/);
   assert.match(verifier, /OWNER_SINGLETON_CONSTRAINT: PASS/);
+  assert.match(verifier, /owner_guard/);
+  assert.match(verifier, /OWNER_GUARD_SINGLETON: PASS/);
 });
 
 
@@ -102,6 +109,7 @@ function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
     'PRAGMA foreign_keys=ON;',
     'CREATE TABLE users(id TEXT PRIMARY KEY, role TEXT, status TEXT, auth_epoch INTEGER NOT NULL DEFAULT 0);',
     ownerSingletonMigration,
+    'CREATE TABLE owner_guard(singleton_id INTEGER PRIMARY KEY CHECK (singleton_id = 1), owner_user_id TEXT NOT NULL REFERENCES users(id));',
     'CREATE TABLE sessions(id TEXT PRIMARY KEY, user_id TEXT, auth_epoch INTEGER NOT NULL DEFAULT 0);',
     'CREATE TABLE d1_migrations(id INTEGER PRIMARY KEY, name TEXT, applied_at TEXT);',
     'CREATE TABLE koin_accounts(user_id TEXT);',
