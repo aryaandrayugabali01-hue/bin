@@ -261,6 +261,24 @@ async function loadMarketSnapshot() {
   return { catalog_version: 'BINER_MARKET_MASTER_V3', acceptance_status: 'PENDING_RUNTIME_QA', fetched_at: new Date(now).toISOString(), instruments };
 }
 
+// Member HTTP responses fail closed until provider, timestamp, freshness, FX and fallback runtime QA is accepted.
+export function sanitizeMemberMarketCatalog(catalog) {
+  const catalogAccepted = String(catalog?.acceptance_status || '').toUpperCase() === 'ACCEPTED';
+  const instruments = Array.isArray(catalog?.instruments) ? catalog.instruments.map(instrument => {
+    const quote = instrument?.quote || null;
+    const accepted = catalogAccepted
+      && String(quote?.acceptance_status || '').toUpperCase() === 'ACCEPTED'
+      && String(quote?.conversion_status || '').toUpperCase() === 'AVAILABLE'
+      && String(quote?.freshness_status || '').toUpperCase() === 'LIVE';
+    return {
+      ...instrument,
+      status: accepted ? 'LIVE' : 'UNAVAILABLE',
+      quote: accepted ? quote : null
+    };
+  }) : [];
+  return { ...catalog, instruments };
+}
+
 export async function getMemberInstrumentCatalog({ force = false } = {}) {
   const now = Date.now();
   if (!force && marketCache.data && now - marketCache.fetchedAt < CACHE_TTL_MS) return marketCache.data;
