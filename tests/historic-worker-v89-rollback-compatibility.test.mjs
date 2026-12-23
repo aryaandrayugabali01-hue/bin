@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { execFileSync, spawn } from 'node:child_process';
-import { cp, copyFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { cp, copyFile, mkdir, mkdtemp, rm, writeFile, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -63,8 +63,8 @@ async function prepareWorkspace(directory, sourceKind) {
     await writeFile(archivePath, archive);
     execFileSync('tar', ['-xf', archivePath, '-C', directory], { cwd: root });
     await rm(archivePath, { force: true });
-    const indexSource = await (await import('node:fs/promises')).readFile(join(directory, 'src/index.js'), 'utf8');
-    const koinSource = await (await import('node:fs/promises')).readFile(join(directory, 'src/koin-engine.js'), 'utf8');
+    const indexSource = await readFile(join(directory, 'src/index.js'), 'utf8');
+    const koinSource = await readFile(join(directory, 'src/koin-engine.js'), 'utf8');
     assert.equal(createHash('sha256').update(indexSource).digest('hex'), HISTORIC_INDEX_SHA256,
       'rollback QA must execute the exact index.js source shipped in active production Worker v89');
     assert.equal(createHash('sha256').update(koinSource).digest('hex'), HISTORIC_KOIN_SHA256,
@@ -83,6 +83,15 @@ function parseWranglerJson(output) {
     try { return JSON.parse(candidate); } catch {}
   }
   throw new Error('Wrangler did not return parseable JSON.');
+}
+
+async function executeSqlFile(cwd, persistDir, filename, sql) {
+  const file = join(cwd, filename);
+  await writeFile(file, sql);
+  runWrangler([
+    'd1', 'execute', 'biner-db', '--local', '--persist-to', persistDir,
+    '--file', file
+  ], cwd);
 }
 
 function queryRows(cwd, persistDir, sql) {
@@ -242,7 +251,7 @@ test('active production Worker v89 is not rollback-compatible after auth_epoch a
         [randomUUID(),ids.memberB,ids.adminB,'ACTIVE',new Date().toISOString(),ids.adminB].map(sqlLiteral).join(',') + ');'
     );
 
-    queryRows(historicWorkspace, persistDir, seed.join('\n'));
+    await executeSqlFile(historicWorkspace, persistDir, 'seed-rollback-fixture.sql', seed.join('\n'));
 
     worker = await startWorker(historicWorkspace, persistDir);
     const historicalAdminResponse = await api(worker.base, '/api/admin/users', {
@@ -257,11 +266,7 @@ test('active production Worker v89 is not rollback-compatible after auth_epoch a
       'v89 rollback exposes Admin B assigned Member because the historical query has no assignment predicate');
     assert.ok(exposedIds.includes(ids.unassignedMember),
       'v89 rollback exposes UNASSIGNED Members because the historical query has no assignment predicate');
-    await stopWorker(worker.child);
-    worker = null;
-
-    const bootstrapResponse = await api(worker?.base || (await startWorker(historicWorkspace, persistDir)).base,
-      '/api/owner/bootstrap', {
+    const bootstrapResponse = await api(worker.base, '/api/owner/bootstrap', {
         method: 'POST',
         cookie: cookie('biner_owner_session', tokens.bootstrapMember),
         body: { bootstrapKey }
@@ -275,6 +280,8 @@ test('active production Worker v89 is not rollback-compatible after auth_epoch a
     assert.equal(ownerState[0]?.role, 'owner', 'historical bootstrap must promote the Member fixture');
 
     // Restart the pinned candidate against the same local migrated D1 to verify its fences.
+    await stopWorker(worker.child);
+    worker = null;
     await prepareWorkspace(candidateWorkspace, 'candidate');
     worker = await startWorker(candidateWorkspace, persistDir);
     const candidateAdminResponse = await api(worker.base, '/api/admin/users', {
