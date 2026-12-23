@@ -123,3 +123,10 @@ test('Member Top Up UI displays invoice creation, payment QR and provider status
   assert.match(ui,/memberKoinTopupDetailView/);
   assert.match(ui,/Koin dikreditkan ke akun setelah Dipay memverifikasi pembayaran live/);
 });
+
+
+test('Dipay invoice creation and status require an explicit boolean sandbox flag', async () => {
+  const source=await readFile(new URL('../src/koin-topup.js',import.meta.url),'utf8');
+  assert.match(source,/typeof invoice\?\.sandbox!=='boolean'\|\|invoice\.sandbox!==sandbox/);
+  assert.match(source,/typeof status\.sandbox!=='boolean'\|\|status\.sandbox!==sandbox/);
+});
