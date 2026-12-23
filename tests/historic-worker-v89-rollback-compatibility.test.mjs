@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID, pbkdf2Sync } from 'node:crypto';
 import { execFileSync, spawn } from 'node:child_process';
 import { cp, copyFile, mkdir, mkdtemp, rm, writeFile, readFile, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -334,7 +334,7 @@ test('active production Worker v89 is not rollback-compatible after auth_epoch a
 });
 
 
-test('PR #161 candidate is not yet a rollback bridge on production D1 migration 0028', {
+test('PR #161 candidate provides a safe Member-only compatibility mode on production D1 migration 0028', {
   skip: !enabled,
   timeout: 300000
 }, async () => {
@@ -342,6 +342,15 @@ test('PR #161 candidate is not yet a rollback bridge on production D1 migration 
   const workspace = join(tempDir, 'candidate-worker');
   const persistDir = join(tempDir, 'd1-state');
   const ownerPassword = 'qa-owner-' + randomBytes(16).toString('hex');
+  const adminPassword = 'qa-admin-' + randomBytes(16).toString('hex');
+  const memberPassword = 'qa-member-' + randomBytes(16).toString('hex');
+  const nextMemberPassword = 'qa-member-next-' + randomBytes(16).toString('hex');
+  const memberId = randomUUID();
+  const memberPhone = '081234567890';
+  const memberEmail = 'qa-member-' + memberId + '@example.test';
+  const salt = randomBytes(16);
+  const memberPasswordHash = 'pbkdf2$100000$' + salt.toString('base64') + '$' +
+    pbkdf2Sync(memberPassword, salt, 100000, 32, 'sha256').toString('base64');
   let worker;
   await mkdir(persistDir, { recursive: true });
 
@@ -350,16 +359,28 @@ test('PR #161 candidate is not yet a rollback bridge on production D1 migration 
     runWrangler([
       'd1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistDir
     ], workspace);
+    await executeSqlFile(workspace, persistDir, 'seed-legacy-member.sql',
+      'INSERT INTO users(id,email,phone,display_name,password_hash,role,status) VALUES(' +
+      [memberId,memberEmail,memberPhone,'QA Legacy Member',memberPasswordHash,'user','ACTIVE'].map(sqlLiteral).join(',') + ');');
     await writeFile(join(workspace, '.dev.vars'), [
       'BINER_BOOTSTRAP_KEY=' + bootstrapKey,
       'OWNER_USERNAME=qa-owner',
-      'OWNER_PASSWORD=' + ownerPassword
-    ].join('\n') + '\n');
+      'OWNER_PASSWORD=' + ownerPassword,
+      'ADMIN_USERNAME=qa-admin',
+      'ADMIN_PASSWORD=' + adminPassword
+    ].join('\\n') + '\\n');
 
     const authEpochColumns = queryRows(workspace, persistDir,
       "SELECT COUNT(*) AS count FROM pragma_table_info('users') WHERE name='auth_epoch'");
+    const sessionEpochColumns = queryRows(workspace, persistDir,
+      "SELECT COUNT(*) AS count FROM pragma_table_info('sessions') WHERE name='auth_epoch'");
     assert.equal(Number(authEpochColumns[0]?.count || 0), 0,
       'the isolated production-0028 schema must not contain users.auth_epoch');
+    assert.equal(Number(sessionEpochColumns[0]?.count || 0), 0,
+      'the isolated production-0028 schema must not contain sessions.auth_epoch');
+    assert.equal(queryRows(workspace,persistDir,
+      "SELECT COUNT(*) AS count FROM sqlite_master WHERE type='table' AND name='admin_user_assignments'")[0]?.count,0,
+      'the isolated production-0028 schema must not contain Admin–Member assignment');
 
     worker = await startWorker(workspace, persistDir);
     const health = await api(worker.base, '/api/health');
@@ -369,16 +390,68 @@ test('PR #161 candidate is not yet a rollback bridge on production D1 migration 
       method: 'POST',
       body: { username: 'qa-owner', password: ownerPassword }
     });
-    assert.equal(ownerLogin.status, 500,
-      'the current candidate reads auth_epoch unconditionally and is not yet compatible with D1 0028');
+    assert.equal(ownerLogin.status, 503,
+      'Owner login must fail closed with a schema requirement, not a SQL 500');
+    assert.equal((await ownerLogin.json()).error.code,'AUTH_SCHEMA_UPGRADE_REQUIRED');
+
+    const adminLogin = await api(worker.base, '/api/admin/login', {
+      method: 'POST',
+      body: { username: 'qa-admin', password: adminPassword }
+    });
+    assert.equal(adminLogin.status,503,
+      'Admin login must remain unavailable until auth_epoch and assignment schema exist');
+    assert.equal((await adminLogin.json()).error.code,'AUTH_SCHEMA_UPGRADE_REQUIRED');
+
+    const memberLogin = await api(worker.base, '/api/auth/login', {
+      method: 'POST',
+      body: { identifier: memberPhone, password: memberPassword }
+    });
+    assert.equal(memberLogin.status,200,
+      'existing Member login must remain available in the legacy schema compatibility mode');
+    const memberToken = decodeURIComponent(String(memberLogin.headers.get('set-cookie')||'').split(';')[0].slice('biner_session='.length));
+    assert.ok(memberToken,'legacy Member login must issue a session cookie');
+    const memberCookie = cookie('biner_session',memberToken);
+
+    const memberMe = await api(worker.base,'/api/auth/me',{cookie:memberCookie});
+    assert.equal(memberMe.status,200,'legacy Member session must authenticate without auth_epoch columns');
+    assert.equal((await memberMe.json()).user.role,'user');
+
+    const koinAccount = await api(worker.base,'/api/koin/account',{cookie:memberCookie});
+    assert.equal(koinAccount.status,503,
+      'Koin API must remain blocked until the approved policy, stake-cap and auth migrations are applied');
+    assert.equal((await koinAccount.json()).error.code,'KOIN_SCHEMA_UPGRADE_REQUIRED');
+
+    const bootstrapResponse = await api(worker.base, '/api/owner/bootstrap', {
+      method: 'POST',
+      cookie: memberCookie,
+      body: { bootstrapKey }
+    });
+    assert.equal(bootstrapResponse.status,503,
+      'Member bootstrap must not promote an account while auth_epoch is unavailable');
+    assert.equal((await bootstrapResponse.json()).error.code,'AUTH_SCHEMA_UPGRADE_REQUIRED');
+
+    const passwordChange = await api(worker.base,'/api/profile/password',{
+      method:'POST',
+      cookie:memberCookie,
+      body:{currentPassword:memberPassword,newPassword:nextMemberPassword}
+    });
+    assert.equal(passwordChange.status,200,
+      'Member password change must work on D1 0028 and revoke all previous sessions');
+    const nextMemberToken = decodeURIComponent(String(passwordChange.headers.get('set-cookie')||'').split(';')[0].slice('biner_session='.length));
+    assert.ok(nextMemberToken,'password change must issue a fresh legacy Member session');
+    const oldSession = await api(worker.base,'/api/auth/me',{cookie:memberCookie});
+    assert.equal(oldSession.status,401,'password change must revoke the previous session on the legacy schema');
+    const freshSession = await api(worker.base,'/api/auth/me',{cookie:cookie('biner_session',nextMemberToken)});
+    assert.equal(freshSession.status,200,'the new Member session must authenticate after password change');
+
     const ownerCount = queryRows(workspace, persistDir,
       "SELECT COUNT(*) AS count FROM users WHERE role='owner'");
     const guardCount = queryRows(workspace, persistDir,
       'SELECT COUNT(*) AS count FROM owner_guard');
     assert.equal(Number(ownerCount[0]?.count || 0), 0,
-      'failed bootstrap must not create an Owner on the old schema');
+      'legacy compatibility mode must not create an Owner');
     assert.equal(Number(guardCount[0]?.count || 0), 0,
-      'failed bootstrap must not create an Owner guard on the old schema');
+      'legacy compatibility mode must not create an Owner guard');
   } finally {
     await stopWorker(worker?.child);
     await rm(tempDir, { recursive: true, force: true });
