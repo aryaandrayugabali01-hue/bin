@@ -52,20 +52,30 @@ test('runtime QA accepts only exact, open, timestamped and reproducible fresh qu
   assert.equal(badMid.status,'INVALID_DATA');
 });
 
-test('runtime QA excludes open and backfilled display candles', () => {
-  const result = validateBiquoteCandles({symbol:'XAUUSD',bars:[
+test('runtime QA excludes open/backfilled candles and requires at least two valid closed bars', () => {
+  const now=Date.parse('2026-12-23T12:01:00.000Z');
+  const result = validateBiquoteCandles({symbol:'XAUUSD',interval:'15m',bars:[
     {openTime:'2026-12-23T11:45:00Z',open:2000,high:2010,low:1995,close:2005,isOpen:false,backfilled:false},
+    {openTime:'2026-12-23T11:30:00Z',open:1990,high:2000,low:1980,close:1995,isOpen:false,backfilled:false},
     {openTime:'2026-12-23T12:00:00Z',open:2005,high:2012,low:2002,close:2010,isOpen:true},
-    {openTime:'2026-12-23T11:30:00Z',open:1990,high:2000,low:1980,close:1995,isOpen:false,backfilled:true}
-  ]});
+    {openTime:'2026-12-23T11:15:00Z',open:1980,high:1990,low:1970,close:1985,isOpen:false,backfilled:true}
+  ]},'XAUUSD','15m',now);
   assert.equal(result.status,'AVAILABLE');
-  assert.equal(result.returned,3);
-  assert.equal(result.valid_closed_non_backfilled,1);
+  assert.equal(result.returned,4);
+  assert.equal(result.valid_closed_non_backfilled,2);
 
-  const none = validateBiquoteCandles({bars:[
+  const onlyOne = validateBiquoteCandles({symbol:'XAUUSD',interval:'15m',bars:[
+    {openTime:'2026-12-23T11:45:00Z',open:2000,high:2010,low:1995,close:2005,isOpen:false,backfilled:false},
     {openTime:'2026-12-23T12:00:00Z',open:2005,high:2012,low:2002,close:2010,isOpen:true}
-  ]});
-  assert.equal(none.status,'UNAVAILABLE');
+  ]},'XAUUSD','15m',now);
+  assert.equal(onlyOne.status,'UNAVAILABLE');
+  assert.equal(onlyOne.valid_closed_non_backfilled,1);
+
+  const mismatch=validateBiquoteCandles({symbol:'XAGUSD',interval:'15m',bars:[
+    {openTime:'2026-12-23T11:45:00Z',open:2000,high:2010,low:1995,close:2005},
+    {openTime:'2026-12-23T11:30:00Z',open:1990,high:2000,low:1980,close:1995}
+  ]},'XAUUSD','15m',now);
+  assert.equal(mismatch.status,'INVALID_DATA');
 });
 
 test('Frankfurter daily reference freshness uses the 72-hour threshold and rejects invalid dates', () => {
