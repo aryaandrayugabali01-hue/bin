@@ -1154,10 +1154,12 @@ if (path === '/api/auth/logout' && method === 'POST') {
       const assignmentAudit=env.DB.prepare(`INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json)
         SELECT lower(hex(randomblob(16))),?,'ADMIN_MEMBER_ASSIGNMENT_RELEASED','USER',user_id,json_object('adminId',?,'reason','ADMIN_DISABLED')
         FROM admin_user_assignments WHERE admin_id=? AND status='ACTIVE'
-          AND EXISTS (SELECT 1 FROM users owner_actor WHERE ${ownerActorPredicate})`).bind(user.id,target.id,target.id,...ownerActorBindings);
+          AND EXISTS (SELECT 1 FROM users admin_target WHERE admin_target.id=? AND admin_target.role='admin' AND admin_target.status='CLOSED')
+          AND EXISTS (SELECT 1 FROM users owner_actor WHERE ${ownerActorPredicate})`).bind(user.id,target.id,target.id,target.id,...ownerActorBindings);
       const releaseAssignments=env.DB.prepare(`UPDATE admin_user_assignments SET status='RELEASED',released_at=?,release_reason='ADMIN_DISABLED',released_by_role='owner',released_by_id=?
         WHERE admin_id=? AND status='ACTIVE'
-          AND EXISTS (SELECT 1 FROM users owner_actor WHERE ${ownerActorPredicate})`).bind(now,user.id,target.id,...ownerActorBindings);
+          AND EXISTS (SELECT 1 FROM users admin_target WHERE admin_target.id=? AND admin_target.role='admin' AND admin_target.status='CLOSED')
+          AND EXISTS (SELECT 1 FROM users owner_actor WHERE ${ownerActorPredicate})`).bind(now,user.id,target.id,target.id,...ownerActorBindings);
       const results=await env.DB.batch([
         env.DB.prepare(`UPDATE users SET status='CLOSED',auth_epoch=auth_epoch+1,updated_at=? WHERE id=? AND role='admin' AND status=?
           AND (status<>'ACTIVE' OR (SELECT COUNT(*) FROM users WHERE role='admin' AND status='ACTIVE')>1)
