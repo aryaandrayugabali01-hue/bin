@@ -172,6 +172,32 @@ function auditStatement(env,actor,action,entityType,entityId,metadata={},request
 async function audit(env,actor,action,entityType,entityId,metadata={},request=null){
   await auditStatement(env,actor,action,entityType,entityId,metadata,request).run();
 }
+const AUDIT_REQUEST_CONTEXT_RETENTION_DAYS = 90;
+const AUDIT_REQUEST_CONTEXT_PURGE_BATCH_SIZE = 10000;
+
+// Keep raw IP and IP-derived request metadata outside immutable audit events.
+// A bounded hourly purge deletes only request context older than the approved 90-day period.
+async function purgeExpiredAuditRequestContext(env) {
+  const now = new Date();
+  const cutoff = new Date(now.getTime() - AUDIT_REQUEST_CONTEXT_RETENTION_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  const createdAt = now.toISOString();
+  const results = await env.DB.batch([
+    env.DB.prepare(`DELETE FROM audit_log_request_context
+      WHERE audit_log_id IN (
+        SELECT audit_log_id
+        FROM audit_log_request_context
+        WHERE recorded_at < ?
+        ORDER BY recorded_at ASC
+        LIMIT ${AUDIT_REQUEST_CONTEXT_PURGE_BATCH_SIZE}
+      )`).bind(cutoff),
+    env.DB.prepare(`INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json,created_at)
+      SELECT ?,NULL,'AUDIT_REQUEST_CONTEXT_PURGED','AUDIT_LOG_REQUEST_CONTEXT',NULL,
+        json_object('retentionDays',?,'cutoff',?,'deletedCount',changes()),?
+      WHERE changes()>0`).bind(uuid(), AUDIT_REQUEST_CONTEXT_RETENTION_DAYS, cutoff, createdAt)
+  ]);
+  return Number(results?.[0]?.meta?.changes || 0);
+}
+
 async function marketData() {
   return getLiveMarketSnapshot();
 }
@@ -1193,8 +1219,24 @@ if (path === '/api/auth/logout' && method === 'POST') {
     if(path==='/api/admin/audit'&&method==='GET'){requireRole(user,['admin']);const logs=await env.DB.prepare("SELECT a.*,COALESCE(u.phone,u.display_name) AS actor_email FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id WHERE a.actor_user_id=? OR (a.entity_type='USER' AND EXISTS (SELECT 1 FROM admin_user_assignments assigned WHERE assigned.user_id=a.entity_id AND assigned.admin_id=? AND assigned.status='ACTIVE')) ORDER BY a.created_at DESC LIMIT 200").bind(user.id,user.id).all();return json({ok:true,logs:logs.results||[]});}
     if (path === '/api/owner/audit' && method === 'GET') {
       requireRole(user, ['owner']);
-      const rows = await env.DB.prepare(`SELECT a.*,COALESCE(u.phone,u.display_name) AS actor_email FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id ORDER BY a.created_at DESC LIMIT 300`).all();
-      return json({ ok: true, logs: rows.results || [] });
+      const rows = await env.DB.prepare(`SELECT a.id,a.actor_user_id,a.action,a.entity_type,a.entity_id,
+        CASE WHEN rc.request_context_json IS NOT NULL
+          THEN json_set(a.metadata_json,'$.request',json(rc.request_context_json))
+          ELSE a.metadata_json END AS metadata_json,
+        a.created_at,COALESCE(u.phone,u.display_name) AS actor_email
+        FROM audit_logs a
+        LEFT JOIN audit_log_request_context rc ON rc.audit_log_id=a.id
+        LEFT JOIN users u ON u.id=a.actor_user_id
+        ORDER BY a.created_at DESC LIMIT 300`).all();
+      const logs = rows.results || [];
+      const viewedIpContext = logs.some(row => {
+        try { return Boolean(JSON.parse(row.metadata_json || '{}')?.request?.ip); }
+        catch { return false; }
+      });
+      if (viewedIpContext) {
+        await audit(env,user,'OWNER_AUDIT_IP_CONTEXT_VIEWED','AUDIT_LOG','LATEST_300',{recordCount:logs.length},request);
+      }
+      return json({ ok: true, logs });
     }
     return fail('Endpoint admin tidak ditemukan.', 404, 'NOT_FOUND');
   }
@@ -1203,7 +1245,13 @@ if (path === '/api/auth/logout' && method === 'POST') {
 }
 
 export default {
-  async scheduled(_controller, env, ctx) {
+  async scheduled(controller, env, ctx) {
+    if (controller?.cron === '0 * * * *') {
+      ctx.waitUntil(purgeExpiredAuditRequestContext(env).catch(error => {
+        console.error('BINER audit request context retention failure', error?.stack || error);
+      }));
+      return;
+    }
     ctx.waitUntil(settleDueRounds(env).catch(error => {
       console.error('BINER Koin scheduled recovery failure', error?.stack || error);
     }));
