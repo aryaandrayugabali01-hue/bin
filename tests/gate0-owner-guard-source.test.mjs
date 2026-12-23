@@ -83,6 +83,8 @@ test('Control login does not expose missing credentials or disabled control-acco
   assert.ok(start >= 0 && end > start);
   assert.doesNotMatch(block, /Akun Owner belum dikonfigurasi|Akun Admin belum dikonfigurasi|CONTROL_LOGIN_NOT_CONFIGURED|Cloudflare Secrets/);
   assert.ok(block.includes("fail('Username atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS')"));
+  assert.ok(block.includes('BINER_CONTROL_LOGIN_CONFIG_REJECTED'));
+  assert.ok(block.includes('CREDENTIAL_PAIR_INCOMPLETE'));
   assert.ok(block.includes('CONTROL_ACCOUNT_DISABLED'));
   assert.ok(block.includes('OWNER_SINGLETON_CONFLICT'));
 });
