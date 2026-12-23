@@ -68,3 +68,27 @@ A new candidate schema-state matrix test was committed as 26c4398a22cb82dcd33fa1
 ## Run 462 Owner bootstrap blocker
 
 Cloudflare Worker settings confirm the Owner credential/bootstrap bindings are absent: OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY. Only Admin and Google secret bindings are present, and no plain vars are configured. Production Owner count and owner_guard count remain zero. Gate 0 remains NO-GO until the Owner bootstrap and role/assignment enforcement are proven in QA and production parity is established under change control.
+
+
+## Run 463 re-evaluation — 2026-12-24T06:22:16+07:00 (Asia/Jakarta)
+
+**Decision remains NO-GO.**
+
+New evidence:
+- The pinned Library ZIP was re-opened and SHA-256 recomputed: exact match `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; 65-entry archive integrity check passed.
+- Current main is `242fe22363af465aa926dbb27acfd1e89f68d711`; the latest commit only adds a revision-8 ZIP artifact. It does not replace the exact pinned Library ZIP or the later explicit BOS amendments.
+- Cloudflare recheck confirms Worker v89 at 100% traffic. D1 read-only migration history ends at 0028; users/sessions lack auth_epoch; admin_user_assignments is absent; 1 Admin and 11 Members exist; Owner and owner_guard remain 0; Koin accounts/ledger/rounds/policies remain empty; legacy wallets remain 18. Read-only query metadata reports rows_written=0.
+- PR #161 exact-head CI `51454703398` is now GREEN on `26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04`: `npm run check` PASS; `npm test` 462/462 PASS; local full migration validation PASS; deployment SKIPPED.
+- The new schema matrix passed at 0035 (auth_epoch without assignment; Admin access fails closed), 0039 (assignment available), and 0040 (BATCH_QUOTA endpoint returns 410). The same test proves historic Worker v89 is not rollback-compatible after auth_epoch and assignment migrations.
+- Cloudflare zone `biner.my.id` is active and the Worker custom domain is enabled. The execution environment still cannot resolve the hostname; curl returns exit 6/HTTP 000 and web retrieval returns internal error. This is a retrieval-environment limitation, not proof of site downtime. No screenshot was captured.
+
+Critical blockers remain:
+1. Production D1 is still at migration 0028; 0031 Global seed and 0032 50,000 cap are not live.
+2. Production Owner is absent; Owner bootstrap bindings and auth_epoch/assignment schema are not live.
+3. Worker v89 source is older than main and lacks current parity, including the atomic GLOBAL pause fix and strict inert Top Up UI.
+4. v89 is proven unsafe as rollback after the approved auth/assignment schema changes; a separately validated rollback-compatible Worker is not yet deployed or release-approved.
+5. Public runtime HTTP/screenshot and same-viewport visual comparison remain BELUM DIKETAHUI.
+6. Approved Market Reference feed mapping/freshness remains incomplete.
+7. Independent security review and live acceptance remain outstanding.
+
+PR #161 remains Draft and unmerged. Its QA result is not production acceptance. No functional release, D1 migration, provisioning, ledger/round mutation or production deployment is authorized. No production Worker, D1, user, balance, ledger, round, settlement, secret or public page was changed in this run.
