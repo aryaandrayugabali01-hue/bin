@@ -544,11 +544,24 @@ async function controlLogin(request, env, role) {
     return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
   }
 
+  if (role === 'owner' && credentials.length === 0) {
+    const reason = Boolean(env.OWNER_USERNAME) !== Boolean(env.OWNER_PASSWORD)
+      ? 'CREDENTIAL_PAIR_INCOMPLETE'
+      : 'CREDENTIALS_NOT_CONFIGURED';
+    console.warn('BINER_CONTROL_LOGIN_CONFIG_REJECTED', JSON.stringify({ role, reason }));
+  }
+
   let preloadedManagedAccount = null;
   if (role === 'admin' && credentials.length === 0 && /^[a-zA-Z0-9_.-]{3,40}$/.test(username)) {
     const fingerprint = await digest('managed-admin:' + username.toLowerCase());
     const email = 'managed-admin-' + fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) + '@internal.biner.invalid';
     preloadedManagedAccount = await env.DB.prepare("SELECT id,email,display_name,role,status,password_hash,auth_epoch FROM users WHERE email=? AND role='admin' LIMIT 1").bind(email).first();
+  }
+  if (role === 'admin' && credentials.length === 0 && !preloadedManagedAccount) {
+    console.warn('BINER_CONTROL_LOGIN_CONFIG_REJECTED', JSON.stringify({
+      role,
+      reason: 'CREDENTIALS_NOT_CONFIGURED_OR_MANAGED_ACCOUNT_MISSING'
+    }));
   }
 
   let matched = credentials.some(item => constantTimeEqual(username, item.username) && constantTimeEqual(password, item.password));
