@@ -4912,8 +4912,9 @@ async function loadMemberKoinData(options={}){
  const includeLedger=options.includeLedger!==false;
  const requests=[api('/api/koin/policy'),api('/api/koin/account'),api('/api/koin/rounds?status=all')];
  if(includeLedger)requests.push(api('/api/koin/ledger?limit=100'));
- const symbolRequestIndex=requests.length;
- requests.push(api('/api/koin/symbols'));
+ const fetchSymbols=!state.koinSymbolsLoaded||options.refreshSymbols===true;
+ let symbolRequestIndex=-1;
+ if(fetchSymbols){symbolRequestIndex=requests.length;requests.push(api('/api/koin/symbols'));}
  const results=await Promise.allSettled(requests);
  if(results[0].status==='fulfilled')state.koinPolicy=results[0].value;
  if(results[1].status==='fulfilled'){state.koinAccount=results[1].value.account||null;state.koinRoundStats=results[1].value.rounds||null;}
@@ -4924,14 +4925,12 @@ async function loadMemberKoinData(options={}){
   state.koinRounds=next;
  }
  if(includeLedger&&results[3]&&results[3].status==='fulfilled')state.koinLedger=Array.isArray(results[3].value.ledger)?results[3].value.ledger:[];
- const symbolResult=results[symbolRequestIndex];
- if(symbolResult&&symbolResult.status==='fulfilled'){
-  state.koinSymbols=Array.isArray(symbolResult.value.symbols)?symbolResult.value.symbols:[];
-  state.koinSymbolsLoaded=true;
+ if(symbolRequestIndex>=0){
+  const symbolResult=results[symbolRequestIndex];
+  const received=symbolResult&&symbolResult.status==='fulfilled'&&Array.isArray(symbolResult.value.symbols)?symbolResult.value.symbols:[];
+  state.koinSymbols=received.length===12?received:[];
+  state.koinSymbolsLoaded=received.length===12;
   if(state.koinSelectedAsset&&!state.koinSymbols.some(instrument=>instrument&&instrument.symbol===state.koinSelectedAsset))state.koinSelectedAsset='';
- }else{
-  state.koinSymbols=[];
-  state.koinSymbolsLoaded=false;
  }
  if(transitioned){
   const fresh=await Promise.allSettled([api('/api/koin/account'),includeLedger?api('/api/koin/ledger?limit=100'):Promise.resolve(null)]);
