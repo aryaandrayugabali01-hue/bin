@@ -69,3 +69,52 @@ The application tables checked were `audit_logs`, `idempotency_requests`, `koin_
 Post-deletion inventory: 8 D1 databases remain. `biner-db` remains present with UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. Other project databases were not modified.
 
 This cleanup frees two D1 database slots but does not change the Neon integration status: the PostgreSQL compatibility adapter, PostgreSQL schema/migrations, Hyperdrive configuration, QA Worker deployment, and end-to-end acceptance are still pending.
+
+## Selected SQLite-compatible QA runtime: Turso / libSQL
+
+The application source currently uses only the D1-style `prepare()` and `batch()` database entry points in `src/index.js`, `src/koin-engine.js`, `src/koin-topup.js`, and `src/admin-member-assignment.js`. It relies on SQLite semantics such as `changes()`, `strftime()`, `INSERT OR IGNORE`, triggers, and D1 migration SQL. For that reason, a SQLite-compatible service is a smaller and safer QA bridge than PostgreSQL.
+
+The branch now contains:
+
+- `src/turso-d1-adapter.js`: maps D1 `prepare/bind/first/all/run/batch/exec` onto libSQL; batch uses the provider's atomic write batch.
+- `scripts/migrate-turso.mjs`: applies the existing numbered SQL migrations in order and records them in `d1_migrations`.
+- `wrangler.qa.jsonc`: separate Worker `biner-qa`, no production D1 binding, `DB_BACKEND=TURSO`, and Dipay sandbox mode.
+- The Worker switches to the libSQL adapter only when `DB_BACKEND=TURSO`; the normal production config continues to use the existing D1 `DB` binding.
+- Dipay callback URLs are derived from the incoming Worker URL, so QA invoices point back to the QA Worker while production requests continue to resolve to `https://biner.my.id/api/dipay/callback`.
+
+### Provision and connect the QA database
+
+Run these commands from a trusted development environment with the Turso CLI installed and authenticated:
+
+```bash
+turso auth login
+turso db create biner-qa
+turso db show biner-qa --url
+turso db tokens create biner-qa
+```
+
+The database URL and token must remain outside Git. Set them in the local shell for the migration run:
+
+```bash
+export TURSO_DATABASE_URL='libsql://<database-host>.turso.io'
+export TURSO_AUTH_TOKEN='<database-scoped-write-token>'
+npm install
+npm run db:turso:migrate
+```
+
+Then set the same database URL and token as secrets on the isolated QA Worker, along with the Dipay sandbox key:
+
+```bash
+npx wrangler secret put TURSO_DATABASE_URL --config wrangler.qa.jsonc
+npx wrangler secret put TURSO_AUTH_TOKEN --config wrangler.qa.jsonc
+npx wrangler secret put DIPAY_SANDBOX_API_KEY --config wrangler.qa.jsonc
+npm run deploy:qa
+```
+
+The expected QA URL is `https://biner-qa.premiumdigital-id.workers.dev`. The QA Worker has a different name and database connection from production. The existing source tests also assert that the QA callback resolves to the QA hostname and the production callback remains `biner.my.id`.
+
+### QA acceptance still required
+
+After Turso credentials are configured and the QA Worker deploys, execute the full test suite, then run live browser/API acceptance for Member login and registration, Owner/Admin role separation, 12 symbols, Koin balance and rounds, and Dipay sandbox invoice/callback/ledger idempotency. A green source CI run alone is not end-to-end acceptance.
+
+The Neon PostgreSQL project provisioned earlier remains available as a separate alternative. It is not the selected QA runtime because the current application and migration set are SQLite/D1-native. No Neon schema or Hyperdrive binding has been deployed.
