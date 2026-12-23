@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import app from '../src/index.js';
+import { handleKoinTopupRequest } from '../src/koin-topup.js';
 
 const guardedEnv = {
   DB: {
@@ -69,6 +70,24 @@ test('Top Up callback rejects an invalid HMAC before invoice or ledger D1 access
   assert.equal((await response.json()).error.code,'DIPAY_SIGNATURE_INVALID');
 });
 
+test('Top Up fails closed when the gateway minimum has not been configured', async () => {
+  const response=await handleKoinTopupRequest(new Request('https://biner.my.id/api/koin/topups',{
+    method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':'qa-minimum-unconfigured-001'},
+    body:JSON.stringify({amountKoin:'100.00'})
+  }),{DIPAY_MODE:'sandbox',DIPAY_SANDBOX_API_KEY:'qa-sandbox-key'},{id:'qa-user',role:'user'});
+  assert.equal(response.status,503);
+  assert.equal((await response.json()).error.code,'TOPUP_MINIMUM_NOT_CONFIGURED');
+});
+
+test('Top Up minimum is enforced from provider configuration, not a hardcoded product amount', async () => {
+  const response=await handleKoinTopupRequest(new Request('https://biner.my.id/api/koin/topups',{
+    method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':'qa-minimum-configured-001'},
+    body:JSON.stringify({amountKoin:'100.00'})
+  }),{DIPAY_MODE:'sandbox',DIPAY_SANDBOX_API_KEY:'qa-sandbox-key',DIPAY_MIN_TOPUP_IDR:'15000'},{id:'qa-user',role:'user'});
+  assert.equal(response.status,400);
+  assert.equal((await response.json()).error.code,'TOPUP_MINIMUM');
+});
+
 test('Top Up callback accepts only POST', async () => {
   const response = await app.fetch(new Request('https://biner.my.id/api/dipay/callback',{method:'GET'}),guardedEnv,{});
   assert.equal(response.status,405);
@@ -81,7 +100,8 @@ test('Top Up API is routed to the authenticated Koin-only service before legacy 
   assert.match(index,/const topupResponse = await handleKoinTopupRequest\(request, env, user\)/);
   assert.match(index,/topUp: \{ enabled: true, provider: 'DIPAY_QRIS'/);
   assert.match(index,/schemaReady: Number\(row\?\.koin_topup_table_count\|\|0\)>0/);
-  assert.match(index,/ready: Number\(row\?\.koin_topup_table_count\|\|0\)>0 && Boolean/);
+  assert.match(index,/minimumConfigured: dipayMinimumConfigured/);
+  assert.match(index,/ready: topupSchemaReady && dipayKeyConfigured && dipayMinimumConfigured/);
   assert.doesNotMatch(index,/idrPerKoin/);
   const topup=await readFile(new URL('../src/koin-topup.js',import.meta.url),'utf8');
   assert.match(topup,/callback_url:DIPAY_CALLBACK_URL/);
@@ -105,6 +125,8 @@ test('Top Up D1 migration expands the immutable ledger event set and preserves e
   const migration=await readFile(new URL('../migrations/0041_koin_topup_qris.sql',import.meta.url),'utf8');
   assert.match(migration,/'TOPUP_CREDIT'/);
   assert.match(migration,/CREATE TABLE koin_topup_orders/);
+  assert.match(migration,/koin_amount_cents INTEGER NOT NULL CHECK\(koin_amount_cents > 0\)/);
+  assert.doesNotMatch(migration,/2000000/);
   assert.match(migration,/UNIQUE\(user_id,idempotency_key\)/);
   assert.match(migration,/koin_admin_operation_apply/);
   assert.match(migration,/koin_round_reserve_stake/);
@@ -116,6 +138,8 @@ test('Top Up D1 migration expands the immutable ledger event set and preserves e
 test('Member Top Up UI displays invoice creation, payment QR and provider status controls', async () => {
   const ui=await readFile(new URL('../src/ui.js',import.meta.url),'utf8');
   assert.match(ui,/id="koin-topup-form"/);
+  assert.match(ui,/topupMinimumKoin\.toFixed\(2\)/);
+  assert.doesNotMatch(ui,/minimum 20\.000 Koin|koinTopupAmount:'20000\.00'/);
   assert.match(ui,/data-koin-topup-open/);
   assert.match(ui,/data-koin-topup-check/);
   assert.match(ui,/function memberKoinTopupDetailView/);
