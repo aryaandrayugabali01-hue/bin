@@ -5698,7 +5698,7 @@ document.addEventListener('change',e=>{if(e.target.id==='transaction-filter'){st
 document.addEventListener('change',e=>{if(e.target.matches('[data-profit-filter]'))updateProfitPreview();});
 document.addEventListener('input',e=>{
  const topupAmount=e.target.closest('[data-koin-topup-amount]');
- if(topupAmount){state.koinTopupAmount=String(topupAmount.value||'');const amount=Number(state.koinTopupAmount.replace(',','.'));const output=document.querySelector('[data-koin-topup-estimate]');if(output)output.textContent='Rp '+money(Number.isFinite(amount)&&amount>0?Math.ceil(amount*100):0,0);return;}
+ if(topupAmount){state.koinTopupAmount=String(topupAmount.value||'');return;}
  const wager=e.target.closest('[data-koin-wager-input]');
  if(wager){state.koinSelectedAmount=String(wager.value||'');const ready=memberKoinCanStart(false);document.querySelectorAll('[data-koin-direction]').forEach(button=>{button.disabled=!ready.ok;});const status=document.querySelector('[data-koin-round-readiness]');if(status)status.textContent=ready.ok?'Pilih NAIK atau TURUN.':ready.reason;return;}
  const marketSearch=e.target.closest('[data-koin-symbol-search],[data-koin-all-symbol-search]');
