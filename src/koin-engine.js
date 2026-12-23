@@ -395,6 +395,23 @@ async function startRound(env, user, request, body) {
   const created = await env.DB.prepare('SELECT * FROM koin_rounds WHERE id=? AND user_id=? LIMIT 1').bind(id,user.id).first();
   return reply({ ok: true, round: publicRound(created), account: await accountSummary(env,user.id) }, 201);
 }
+export function jakartaDayRange(value = new Date()) {
+  const date = value instanceof Date ? value : new Date(value);
+  if (!Number.isFinite(date.getTime())) throw new Error('Tanggal statistik tidak valid');
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  const startMs = Date.UTC(Number(values.year), Number(values.month) - 1, Number(values.day)) - 7 * 60 * 60 * 1000;
+  return {
+    start: new Date(startMs).toISOString(),
+    end: new Date(startMs + 24 * 60 * 60 * 1000).toISOString()
+  };
+}
+
 async function memberHandler(request, env, user, path, method, url) {
   if (path === '/api/koin/policy' && method === 'GET') {
     const result = await resolvePolicy(env,user.id);
@@ -407,16 +424,38 @@ async function memberHandler(request, env, user, path, method, url) {
   }
   if (path === '/api/koin/account' && method === 'GET') {
     await settleDueRounds(env,user.id);
+    const range = jakartaDayRange(new Date());
     const [account, rounds] = await Promise.all([
       accountSummary(env,user.id),
       env.DB.prepare(`SELECT COUNT(*) AS total,
         SUM(CASE WHEN status='RUNNING' THEN 1 ELSE 0 END) AS active,
         SUM(CASE WHEN status='SETTLED' THEN 1 ELSE 0 END) AS finished,
         SUM(CASE WHEN outcome='MENANG' THEN 1 ELSE 0 END) AS wins,
-        SUM(CASE WHEN outcome='KALAH' THEN 1 ELSE 0 END) AS losses
-        FROM koin_rounds WHERE user_id=?`).bind(user.id).first()
+        SUM(CASE WHEN outcome='KALAH' THEN 1 ELSE 0 END) AS losses,
+        SUM(CASE WHEN created_at>=? AND created_at<? THEN 1 ELSE 0 END) AS opened_today,
+        SUM(CASE WHEN status='SETTLED' AND settled_at>=? AND settled_at<? THEN 1 ELSE 0 END) AS settled_today,
+        SUM(CASE WHEN status='SETTLED' AND outcome='MENANG' AND settled_at>=? AND settled_at<? THEN 1 ELSE 0 END) AS wins_today,
+        SUM(CASE WHEN status='SETTLED' AND outcome='KALAH' AND settled_at>=? AND settled_at<? THEN 1 ELSE 0 END) AS losses_today
+        FROM koin_rounds WHERE user_id=?`).bind(
+          range.start,range.end,range.start,range.end,range.start,range.end,range.start,range.end,user.id
+        ).first()
     ]);
-    return reply({ok:true,account,rounds:{total:Number(rounds?.total||0),active:Number(rounds?.active||0),finished:Number(rounds?.finished||0),wins:Number(rounds?.wins||0),losses:Number(rounds?.losses||0),winrate:Number(rounds?.finished||0)?Number((Number(rounds.wins||0)/Number(rounds.finished||0)*100).toFixed(2)):null}});
+    const finishedToday = Number(rounds?.settled_today||0);
+    const winsToday = Number(rounds?.wins_today||0);
+    return reply({
+      ok:true,
+      account,
+      rounds:{
+        total:Number(rounds?.total||0),active:Number(rounds?.active||0),finished:Number(rounds?.finished||0),
+        wins:Number(rounds?.wins||0),losses:Number(rounds?.losses||0),
+        winrate:Number(rounds?.finished||0)?Number((Number(rounds.wins||0)/Number(rounds.finished||0)*100).toFixed(2)):null,
+        today:{
+          start:range.start,end:range.end,opened:Number(rounds?.opened_today||0),finished:finishedToday,
+          wins:winsToday,losses:Number(rounds?.losses_today||0),
+          winrate:finishedToday?Number((winsToday/finishedToday*100).toFixed(2)):null
+        }
+      }
+    });
   }
   if (path === '/api/koin/rounds' && method === 'POST') return startRound(env,user,request,await request.json());
   if (path === '/api/koin/rounds' && method === 'GET') {
@@ -613,13 +652,19 @@ async function adminHandler(request, env, user, path, method, url) {
     try {
       const actorPredicate = currentPrivilegedActorPredicate('actor');
       const actorBindings = currentPrivilegedActorBindings(user);
-      const inserted = await env.DB.prepare(`INSERT INTO koin_admin_operations(
+      await env.DB.prepare(`INSERT INTO koin_admin_operations(
         id,operation_type,target_user_id,amount_cents,reason,actor_user_id,actor_role,idempotency_key,created_at
       ) SELECT ?, 'PROVISION', ?, ?, ?, actor.id, actor.role, ?, ?
         FROM users actor WHERE ${actorPredicate}`).bind(
           opId,target.id,amountCents,reason,requestId,now,...actorBindings
         ).run();
-      if (Number(inserted?.meta?.changes || 0) !== 1) return stalePrivilegedSessionReply();
+      // Read back the durable operation row instead of trusting D1 meta.changes:
+      // trigger-backed ledger/account writes can affect adapter change metadata.
+      const persisted = await env.DB.prepare(`SELECT id FROM koin_admin_operations
+        WHERE id=? AND actor_user_id=? AND actor_role='admin' AND target_user_id=?
+          AND operation_type='PROVISION' AND idempotency_key=? LIMIT 1`)
+        .bind(opId,user.id,target.id,requestId).first();
+      if (!persisted) return stalePrivilegedSessionReply();
     } catch (error) {
       if (String(error).toUpperCase().includes('UNIQUE')) {
         const raced = await env.DB.prepare('SELECT * FROM koin_admin_operations WHERE actor_user_id=? AND idempotency_key=? LIMIT 1').bind(user.id,requestId).first();
@@ -683,4 +728,4 @@ export async function handleKoinRequest(request, env, user) {
   }
 }
 
-export { parseKoinCents, toBasisPoints, secureRandomInt, formatKoin, resolvePolicy, MIN_ROUND_STAKE_CENTS, MAX_ROUND_STAKE_CENTS, MIN_WIN_PROFIT_PERCENT, MAX_WIN_PROFIT_PERCENT, MIN_TOTAL_MULTIPLIER_BP, MAX_TOTAL_MULTIPLIER_BP, randomWinProfitPercent };
+export { parseKoinCents, toBasisPoints, secureRandomInt, formatKoin, resolvePolicy, MIN_ROUND_STAKE_CENTS, MAX_ROUND_STAKE_CENTS, MIN_WIN_PROFIT_PERCENT, MAX_WIN_PROFIT_PERCENT, MIN_TOTAL_MULTIPLIER_BP, MAX_TOTAL_MULTIPLIER_BP, randomWinProfitPercent, jakartaDayRange };
