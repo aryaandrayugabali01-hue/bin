@@ -1239,7 +1239,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
 
 function createRequestRuntimeEnv(baseEnv) {
   if (String(baseEnv.DB_BACKEND || '').trim().toUpperCase() !== 'TURSO') {
-    return { env: baseEnv, close() {} };
+    return { env: baseEnv, ready: Promise.resolve(), close() {} };
   }
 
   const url = String(baseEnv.TURSO_DATABASE_URL || '').trim();
@@ -1253,13 +1253,25 @@ function createRequestRuntimeEnv(baseEnv) {
 
   const client = createLibsqlClient({ url, authToken });
   const database = createTursoD1Adapter(client);
+  const ready = (async () => {
+    // SQLite foreign-key enforcement is connection-scoped; configure each new Worker client.
+    await client.execute('PRAGMA foreign_keys = ON');
+    const result = await client.execute('PRAGMA foreign_keys');
+    const enabled = Number(result.rows?.[0]?.foreign_keys ?? Object.values(result.rows?.[0] || {})[0]);
+    if (enabled !== 1) {
+      throw Object.assign(new Error('Foreign-key enforcement is required for BINER QA.'), {
+        status: 503,
+        code: 'TURSO_FOREIGN_KEYS_DISABLED'
+      });
+    }
+  })();
   const env = new Proxy(baseEnv, {
     get(target, property, receiver) {
       if (property === 'DB') return database;
       return Reflect.get(target, property, receiver);
     }
   });
-  return { env, close() { client.close(); } };
+  return { env, ready, close() { client.close(); } };
 }
 
 export default {
@@ -1273,6 +1285,7 @@ export default {
     }
     ctx.waitUntil((async () => {
       try {
+        await runtime.ready;
         await settleDueRounds(runtime.env);
       } catch (error) {
         console.error('BINER Koin scheduled recovery failure', error?.stack || error);
@@ -1285,6 +1298,7 @@ export default {
     let runtime;
     try {
       runtime = createRequestRuntimeEnv(baseEnv);
+      await runtime.ready;
       const env = runtime.env;
       const url = new URL(request.url);
       if (url.pathname.startsWith('/api/')) return await routeApi(request, env, ctx);
