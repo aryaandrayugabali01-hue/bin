@@ -74,3 +74,20 @@ Conclusion: source-level outcome isolation is confirmed. The Koin UI is currentl
 Production v89 UI source uses six legacy symbols (XAUUSD.vxc, BTCUSD.vxc, CADJPY.vxc, EURUSD.vxc, EURCAD.vxc, XAGUSD.vxc), while current main uses the four approved canonical symbols. The deployed v89 chart remains a placeholder and the Koin UI does not load the generic /api/market feed. The shared market-data module blob is identical between v89 and main, but it does not support direct XAU/USD or EUR/USD mapping and does not include 30m. XAU is only represented as PAXG proxy in the legacy market module.
 
 The outcome engine is independent of this feed. Production v89 koin-engine uses secure random and server-side Winrate; no market-data import or price input is present. Market Reference acceptance remains NO-GO because the deployed UI/catalog and live provider mapping do not meet the approved four-symbol/timeframe contract.
+
+
+## Run 463 provider coverage and licensing recheck — 2026-12-24T06:22:16+07:00
+
+Official provider documentation was checked on 2026-12-24:
+- Twelve Data Forex API v2 describes coverage of 1,300+ fiat pairs, explicitly including EUR/USD, and precious metals including XAU; its candlestick intervals range from 1 minute to 1 month. Exact account-level availability and a live response for the canonical `XAU/USD`, `EUR/USD` and 30m requests have not been tested, so these remain **BELUM DIKETAHUI**. Source: https://support.twelvedata.com/en/articles/12520817-forex-api-v2
+- Twelve Data's current support guidance says external display to users of an app/site requires a Venture or Enterprise business plan; redistribution requires Enterprise+ or a separate agreement. Its business pricing page states non-US market data needs additional commercial approval. The app's required Member-facing display is external display; no applicable subscription, exchange approval or redistribution agreement is evidenced in the project. Sources: https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data and https://twelvedata.com/pricing-business
+- Twelve Data's terms grant data use for internal use by default; external display and redistribution are allowed only where the tier/add-on or separate written agreement expressly permits them. Source: https://twelvedata.com/terms
+- Binance official Spot REST documentation supports 30m klines and public market-data endpoints. This proves the interval is available in Binance's API, not that Binance supplies the required XAU/USD and EUR/USD instruments. Existing source maps GOLD/PAXG to PAXG, which is not an exact XAU/USD mapping. Sources: https://github.com/binance/binance-spot-api-docs/blob/master/rest-api.md and https://github.com/binance/binance-spot-api-docs/blob/master/faqs/market_data_only.md
+
+Assessment:
+- Twelve Data is a candidate source for the required FX/metal symbols, but symbol-specific live responses, account entitlements, commercial display rights, exchange approvals, freshness SLA, rate limits and cache behavior are not verified.
+- Binance can provide 30m bars for supported spot symbols, but it does not resolve the direct XAU/USD and EUR/USD mapping gap.
+- No provider selection, credentials, source code, secrets or runtime configuration were changed.
+- The existing Koin outcome source remains separate from market data; this provider research does not alter that source-level isolation.
+
+**Gate 0 remains NO-GO.** Market acceptance requires exact symbol and timeframe responses, freshness/error behavior, and documented external-display licensing before the visual feed can be accepted.
