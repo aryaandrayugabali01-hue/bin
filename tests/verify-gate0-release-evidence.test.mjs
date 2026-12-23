@@ -13,6 +13,7 @@ function decision(latest = 'GO', historical = 'NO-GO', backup = backupPath, roll
     '',
     '## Run 442 — current Gate 0 decision',
     '**GATE0_DECISION: ' + latest + '.**',
+    'Worker biner v89; D1 binding DB to biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; applied migration head 0028.',
     'BACKUP_RESTORE_EVIDENCE: ' + backup,
     'WORKER_ROLLBACK_EVIDENCE: ' + rollback
   ].join('\n');
@@ -22,6 +23,7 @@ function evidence(run, marker) {
   return [
     '# Run ' + run + ' — evidence',
     '**Timestamp:** 2026-12-23T13:00:00+07:00 (Asia/Jakarta)',
+    'Worker biner v89; D1 binding DB to biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; applied migration head 0028.',
     '',
     marker
   ].join('\n');
@@ -117,5 +119,29 @@ test('rejects a release decision that omits current evidence references', () => 
   assert.throws(
     () => validateReleaseEvidence(input({ decisionText: '## Run 442\n**GATE0_DECISION: GO.**' })),
     /exactly one BACKUP_RESTORE_EVIDENCE/
+  );
+});
+
+test('rejects rollback evidence from a different Worker version', () => {
+  const stale = evidence(442, 'WORKER_ROLLBACK_VERIFIED: PASS').replace('Worker biner v89', 'Worker biner v88');
+  assert.throws(
+    () => validateReleaseEvidence(input({ rollbackEvidenceText: stale })),
+    /fingerprint does not match the latest Gate 0 decision/
+  );
+});
+
+test('rejects backup evidence from a different D1 migration head', () => {
+  const stale = evidence(442, 'BACKUP_RESTORE_VERIFIED: PASS').replace('applied migration head 0028', 'applied migration head 0027');
+  assert.throws(
+    () => validateReleaseEvidence(input({ backupEvidenceText: stale })),
+    /fingerprint does not match the latest Gate 0 decision/
+  );
+});
+
+test('rejects evidence that omits the active production fingerprint', () => {
+  const stale = evidence(442, 'WORKER_ROLLBACK_VERIFIED: PASS').replace(/Worker biner v89;.*$/, 'Worker biner v89.');
+  assert.throws(
+    () => validateReleaseEvidence(input({ rollbackEvidenceText: stale })),
+    /D1 database UUID/
   );
 });
