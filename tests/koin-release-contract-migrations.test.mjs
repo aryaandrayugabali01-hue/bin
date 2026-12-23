@@ -228,7 +228,8 @@ test('Migration 0043 seeds exactly twelve fixed catalog rows without fabricated 
   assert.equal(rows.filter(row=>row.category==='CRYPTO').length,6);
   assert.ok(rows.every(row=>row.is_catalog_fixed===1&&row.resolution_5m_enabled===0));
   assert.ok(rows.every(row=>row.provider_mapping_status==='UNVERIFIED'&&row.availability_status==='UNAVAILABLE'));
-  assert.ok(rows.every(row=>row.pip_size===null&&row.max_spread_pips===null));
+  assert.ok(rows.filter(row=>['AUDUSD','EURUSD','GBPUSD','NZDUSD'].includes(row.symbol)).every(row=>row.pip_size==='0.0001'&&row.max_spread_pips===null));
+  assert.ok(rows.filter(row=>!['AUDUSD','EURUSD','GBPUSD','NZDUSD'].includes(row.symbol)).every(row=>row.pip_size===null&&row.max_spread_pips===null));
   assert.ok(rows.every(row=>row.quote_asset==='USD'||row.quote_asset==='EUR'));
   const btcEur=rows.find(row=>row.symbol==='BTCEUR');
   assert.equal(btcEur.provider_name,'KRAKEN');
