@@ -8,11 +8,13 @@ on:
       - qa/gate0-rev6-owner-topup-qr-clean-20261223
     paths:
       - docs/gate0/evidence/run331-restore-rehearsal.trigger
+      - docs/gate0/evidence/run162-restore-rehearsal.trigger
   pull_request:
     branches:
       - main
     paths:
       - docs/gate0/evidence/run331-restore-rehearsal.trigger
+      - docs/gate0/evidence/run162-restore-rehearsal.trigger
 
 permissions:
   contents: read
