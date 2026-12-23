@@ -50,7 +50,7 @@ test('Koin Member screens do not render legacy IDR, trading or sample-balance co
 
 test('Arena asset selection follows the BINER v1.1 symbol-list mockup', () => {
   const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinModalHtml(kind){');
-  for (const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']) {
+  for (const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD']) {
     assert.ok(arena.includes(symbol), 'missing Arena symbol '+symbol);
   }
   assert.match(arena,/data-koin-symbol-search/);
@@ -58,7 +58,7 @@ test('Arena asset selection follows the BINER v1.1 symbol-list mockup', () => {
   assert.match(arena,/data-koin-symbol-row/);
   assert.match(arena,/Market Reference belum tersedia/);
   const selector=blockBetween(ui,'function memberKoinModalHtml(kind){','function memberKoinConfirmHtml(direction){');
-  for (const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']) assert.ok(selector.includes(symbol),'missing canonical modal symbol '+symbol);
+  for (const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD']) assert.ok(selector.includes(symbol),'missing canonical modal symbol '+symbol);
   for (const legacy of ['XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURCAD.vxc','XAGUSD.vxc']) assert.equal(selector.includes(legacy),false,'legacy symbol must not be selectable: '+legacy);
   assert.match(ui,/if\(b\.dataset\.koinSymbolSelect\)/);
 });
@@ -92,7 +92,7 @@ test('UP and DOWN open an accessible server-backed confirmation sheet', () => {
 test('Arena stage selector is local-only and preview does not submit a round', () => {
   const modal=blockBetween(ui,'function memberKoinModalHtml(kind){','function memberKoinConfirmHtml(direction){');
   assert.match(modal,/data-koin-asset-search/);
-  for (const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']) assert.ok(modal.includes(symbol));
+  for (const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD']) assert.ok(modal.includes(symbol));
   for (const legacy of ['XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURCAD.vxc','XAGUSD.vxc']) assert.equal(modal.includes(legacy),false);
   assert.match(modal,/Market Reference/);
   assert.doesNotMatch(modal,/api\s*\(/);
@@ -281,7 +281,7 @@ test('Arena opens the dedicated All Symbols screen and keeps market values unava
   assert.match(arena,/data-koin-all-symbols-open/);
   assert.match(allSymbols,/data-koin-all-symbol-search/);
   assert.match(allSymbols,/data-koin-all-symbol-select/);
-  for(const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'])assert.ok(allSymbols.includes(symbol));
+  for(const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'])assert.ok(allSymbols.includes(symbol));
   assert.match(allSymbols,/Perubahan/);
   assert.match(allSymbols,/Bid/);
   assert.match(allSymbols,/Ask/);
@@ -342,10 +342,11 @@ test('An uncertain Member round request reuses its original payload and idempote
   assert.match(submit,/Keep the original pending key\/payload after uncertain network or server failures/);
 });
 
-test('Member Market Reference uses the canonical four symbols and does not enable price-based outcome',()=>{
+test('Member Market Reference uses the canonical 12-symbol master and keeps outcome server-authoritative',()=>{
   const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
   const all=blockBetween(ui,'function memberKoinAllSymbolsView(){','function memberKoinModalHtml(kind){');
-  for(const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']){assert.ok(arena.includes(symbol));assert.ok(all.includes(symbol));}
-  assert.match(arena,/harga tidak menentukan hasil ronde/);
-  assert.match(ui,/Market hanya referensi visual/);
+  for(const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD']){assert.ok(arena.includes(symbol));assert.ok(all.includes(symbol));}
+  assert.match(arena,/Grafik hanya referensi visual/);
+  assert.match(arena,/policy Winrate/);
+  assert.match(all,/—/);
 });
