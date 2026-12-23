@@ -23,6 +23,18 @@ const BIQUOTE_SYMBOLS = Object.freeze(MEMBER_MARKET_MASTER
 
 let marketCache = { fetchedAt: 0, data: null };
 let krakenPairCache = { fetchedAt: 0, pairKey: null, metadata: null };
+let candleCache = new Map();
+const DISPLAY_FX_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+let displayFxCache = new Map();
+
+export const MEMBER_MARKET_TIMEFRAMES = Object.freeze([
+ Object.freeze({id:'M1',biquote:'1m',kraken:1,minutes:1}),
+ Object.freeze({id:'M5',biquote:'5m',kraken:5,minutes:5}),
+ Object.freeze({id:'M15',biquote:'15m',kraken:15,minutes:15}),
+ Object.freeze({id:'M30',biquote:'30m',kraken:30,minutes:30}),
+ Object.freeze({id:'H1',biquote:'1h',kraken:60,minutes:60}),
+ Object.freeze({id:'H4',biquote:'4h',kraken:240,minutes:240})
+]);
 
 async function fetchJson(url) {
   const response = await fetch(url, {
@@ -338,9 +350,110 @@ export async function getMemberInstrumentQuote(symbol) {
   return catalog.instruments.find(item => item.symbol === normalized) || null;
 }
 
+
+function normalizeCandle(raw, expectedOpenTime) {
+ const openTime=parseTimestamp(expectedOpenTime);
+ const open=positiveDecimal(raw?.open),high=positiveDecimal(raw?.high),low=positiveDecimal(raw?.low),close=positiveDecimal(raw?.close);
+ if(!openTime||!open||!high||!low||!close)return null;
+ const o=Number(open),h=Number(high),l=Number(low),c=Number(close);
+ if(![o,h,l,c].every(Number.isFinite)||h<Math.max(o,c)||l>Math.min(o,c)||h<l)return null;
+ const volume=raw?.volume==null?0:Number(raw.volume);
+ const tickVolume=raw?.tickVolume==null?Number(raw?.count||0):Number(raw.tickVolume);
+ if(!Number.isFinite(volume)||volume<0||!Number.isFinite(tickVolume)||tickVolume<0)return null;
+ return {openTime,open,high,low,close,volume,tickVolume};
+}
+function validateOrderedCandles(rows,direction){
+ if(!Array.isArray(rows)||rows.length<2)return {valid:false};
+ const timestamps=rows.map(row=>parseTimestamp(row?.openTime));
+ if(timestamps.some(value=>!value))return {valid:false};
+ for(let i=1;i<timestamps.length;i++){
+  if(direction==='DESC'?timestamps[i]>=timestamps[i-1]:timestamps[i]<=timestamps[i-1])return {valid:false};
+ }
+ return {valid:true};
+}
+async function getBiquoteOhlc(item,timeframe){
+ const url=new URL('https://biquote.io/api/'+encodeURIComponent(item.providerSymbol)+'/ohlc');
+ url.searchParams.set('interval',timeframe.biquote);url.searchParams.set('limit','180');
+ const {body}=await fetchJson(url.toString());
+ if(String(body?.symbol||'').toUpperCase()!==item.providerSymbol||String(body?.interval||'').toLowerCase()!==timeframe.biquote||!Array.isArray(body?.bars))throw new Error('INVALID_PROVIDER_RESPONSE');
+ if(!validateOrderedCandles(body.bars,'DESC').valid)throw new Error('INVALID_PROVIDER_ORDER');
+ const bars=[];
+ for(const raw of body.bars){
+  if(raw?.isOpen===true||raw?.backfilled===true)continue;
+  const bar=normalizeCandle(raw,raw?.openTime);
+  if(!bar)throw new Error('INVALID_PROVIDER_CANDLE');
+  bars.push(bar);
+ }
+ return bars.sort((a,b)=>a.openTime-b.openTime);
+}
+async function getKrakenOhlc(item,timeframe){
+ const pair=await getKrakenPair(),url=new URL('https://api.kraken.com/0/public/OHLC');
+ url.searchParams.set('pair',pair.pairKey);url.searchParams.set('interval',String(timeframe.kraken));
+ const {body}=await fetchJson(url.toString());
+ if(Array.isArray(body?.error)&&body.error.length)throw new Error('KRAKEN_OHLC_ERROR');
+ const rows=body?.result?.[pair.pairKey];
+ if(!Array.isArray(rows)||rows.length<3)throw new Error('KRAKEN_OHLC_UNAVAILABLE');
+ // Kraken's final row is the current, uncommitted timeframe.
+ const closedRows=rows.slice(0,-1).map(row=>Array.isArray(row)&&row.length>=8?{
+  openTime:Number(row[0]),open:row[1],high:row[2],low:row[3],close:row[4],volume:row[6],count:row[7]
+ }:null);
+ if(closedRows.some(row=>!row)||!validateOrderedCandles(closedRows,'ASC').valid)throw new Error('INVALID_PROVIDER_ORDER');
+ const bars=closedRows.map(row=>normalizeCandle(row,row.openTime));
+ if(bars.some(bar=>!bar))throw new Error('INVALID_PROVIDER_CANDLE');
+ return bars;
+}
+async function getDisplayFxRate(base){
+ const now=Date.now(),cached=displayFxCache.get(base);
+ if(cached&&now-cached.fetchedAt<DISPLAY_FX_CACHE_TTL_MS)return cached.value;
+ const value=await getFrankfurterRate(base);
+ displayFxCache.set(base,{fetchedAt:now,value});
+ return value;
+}
+function mapDisplayCandles(bars,fx,timeframe,now){
+ if(!Array.isArray(bars)||bars.length<2||!fx||fx.freshness_status!=='FRESH')return {candles:[],freshness_status:fx?.freshness_status==='STALE'?'STALE':'UNAVAILABLE'};
+ const candles=[];
+ for(const bar of bars){
+  const open=ceilKoinAmount(bar.open,fx.rate),high=ceilKoinAmount(bar.high,fx.rate),low=ceilKoinAmount(bar.low,fx.rate),close=ceilKoinAmount(bar.close,fx.rate);
+  if(!open||!high||!low||!close)return {candles:[],freshness_status:'INVALID_DATA'};
+  candles.push({open_time:new Date(bar.openTime).toISOString(),open_koin:open,high_koin:high,low_koin:low,close_koin:close,tick_volume:bar.tickVolume});
+ }
+ const latest=bars[bars.length-1],intervalMs=timeframe.minutes*60000,ageMs=now-(latest.openTime+intervalMs);
+ if(!Number.isFinite(ageMs)||ageMs< -5000)return {candles:[],freshness_status:'INVALID_DATA'};
+ return {candles,freshness_status:ageMs>Math.max(60000,intervalMs*2)?'STALE':'FRESH'};
+}
+export async function getMemberInstrumentCandles(symbol,interval,{force=false}={}){
+ const normalizedSymbol=String(symbol||'').trim().toUpperCase(),item=MEMBER_MARKET_MASTER.find(row=>row.symbol===normalizedSymbol);
+ if(!item)return null;
+ const normalizedInterval=String(interval||'').trim().toUpperCase(),timeframe=MEMBER_MARKET_TIMEFRAMES.find(row=>row.id===normalizedInterval);
+ if(!timeframe)return {ok:false,code:'UNSUPPORTED_INTERVAL',available_timeframes:MEMBER_MARKET_TIMEFRAMES.map(row=>row.id)};
+ const now=Date.now(),cacheKey=normalizedSymbol+':'+normalizedInterval,cached=candleCache.get(cacheKey);
+ if(!force&&cached&&now-cached.fetchedAt<CACHE_TTL_MS){
+  const copy=structuredClone(cached.value);
+  if(copy.freshness_status==='FRESH')copy.freshness_status='FRESH_FROM_CACHE';
+  return copy;
+ }
+ const [marketResult,fxResult]=await Promise.allSettled([
+  item.provider==='Biquote'?getBiquoteOhlc(item,timeframe):getKrakenOhlc(item,timeframe),
+  getDisplayFxRate(item.quoteCurrency)
+ ]);
+ const bars=marketResult.status==='fulfilled'?marketResult.value:null,fx=fxResult.status==='fulfilled'?fxResult.value:null;
+ const mapped=marketResult.status==='fulfilled'?mapDisplayCandles(bars,fx,timeframe,now):{candles:[],freshness_status:'UNAVAILABLE'};
+ const result={
+  ok:true,symbol:item.symbol,display_name:item.name,category:item.category,
+  provider:item.provider==='Kraken'?'Kraken Spot':'Biquote',interval:normalizedInterval,source_currency:item.quoteCurrency,
+  fx_rate_date:fx?.date||null,fetched_at:new Date(now).toISOString(),
+  freshness_status:mapped.freshness_status,acceptance_status:'PENDING_RUNTIME_QA',
+  available_timeframes:MEMBER_MARKET_TIMEFRAMES.map(row=>row.id),candle_count:mapped.candles.length,candles:mapped.candles
+ };
+ if(result.freshness_status==='FRESH'&&result.candle_count>=2)candleCache.set(cacheKey,{fetchedAt:now,value:result});
+ return result;
+}
+
 export function resetMemberMarketCacheForTests() {
   marketCache = { fetchedAt: 0, data: null };
   krakenPairCache = { fetchedAt: 0, pairKey: null, metadata: null };
+  candleCache = new Map();
+  displayFxCache = new Map();
 }
 
 export { ceilKoinAmount, BIQUOTE_SYMBOLS };
