@@ -162,15 +162,20 @@ async function auditBiquoteSymbol(symbol, now) {
   result.ohlc_valid_closed_non_backfilled=Object.values(result.ohlc_by_timeframe).reduce((total,item)=>total+Number(item.valid_closed_non_backfilled||0),0);
   return result;
 }
-function auditKrakenOhlcRows(rows) {
-  if (!Array.isArray(rows) || rows.length < 2) return { status:'UNAVAILABLE', valid_closed:0, returned:Array.isArray(rows)?rows.length:0 };
+function auditKrakenOhlcRows(rows, now = Date.now()) {
+  if (!Array.isArray(rows) || rows.length < 3) return { status:'UNAVAILABLE', valid_closed:0, returned:Array.isArray(rows)?rows.length:0 };
   const closed = rows.slice(0,-1);
-  const valid = closed.filter(row => Array.isArray(row) && row.length >= 6
-    && Number.isFinite(Number(row[0]))
+  const timestamps=closed.map(row=>Array.isArray(row)&&row.length?asIso(Number(row[0])):null);
+  if(timestamps.some(value=>!value) ||
+     timestamps.some((value,index)=>index>0&&value.getTime()<=timestamps[index-1].getTime()) ||
+     timestamps.some(value=>value.getTime()>now+5000)){
+    return {status:'INVALID_DATA',reason:'TIMESTAMP_MISSING_DUPLICATE_OUT_OF_ORDER_OR_FUTURE',valid_closed:0,returned:rows.length};
+  }
+  const valid = closed.filter(row => Array.isArray(row) && row.length >= 8
     && positive(row[1]) && positive(row[2]) && positive(row[3]) && positive(row[4])
     && Number(row[2]) >= Math.max(Number(row[1]),Number(row[4]),Number(row[3]))
     && Number(row[3]) <= Math.min(Number(row[1]),Number(row[4]),Number(row[2])));
-  return { status:valid.length?'AVAILABLE':'UNAVAILABLE',valid_closed:valid.length,returned:rows.length };
+  return {status:valid.length>=2?'AVAILABLE':'UNAVAILABLE',valid_closed:valid.length,returned:rows.length};
 }
 async function auditKraken(now) {
   const result = {
@@ -242,7 +247,7 @@ async function auditKraken(now) {
         continue;
       }
       const rows=body.result?.[pairKey]||[];
-      const audited=auditKrakenOhlcRows(rows);
+      const audited=auditKrakenOhlcRows(rows,now);
       result.ohlc_by_timeframe[timeframe]={...audited,provider_interval:providerInterval};
       if(audited.status==='AVAILABLE')result.available_timeframes.push(timeframe);
     }
