@@ -778,9 +778,8 @@ async function routeApi(request, env, ctx) {
       existingEmail = await env.DB.prepare('SELECT id FROM users WHERE email=? COLLATE NOCASE LIMIT 1').bind(email).first();
       googleIdentity = await env.DB.prepare("SELECT user_id AS id FROM auth_identities WHERE provider='google' AND lower(email)=? LIMIT 1").bind(email).first();
     }
-    if (existingPhone || existingEmail || googleIdentity) {
-      return registrationRejected(existingPhone ? 'PHONE_CONFLICT' : 'EMAIL_CONFLICT');
-    }
+    if (existingPhone) return registrationRejected('PHONE_CONFLICT');
+    if (existingEmail || googleIdentity) return registrationRejected('EMAIL_CONFLICT');
     const passwordHash = await hashPassword(password);
     const userId = uuid();
     const accountEmail = email || ('wa-' + phone.replace(/[^0-9]/g, '') + '@internal.biner.invalid');
