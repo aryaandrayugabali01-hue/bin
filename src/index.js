@@ -1,6 +1,7 @@
 import { APP_HTML } from './ui.js';
 import { renderLegalPage } from './legal-pages.js';
 import { getLiveMarketSnapshot } from './market-data.js';
+import { getKoinMarketReference } from './market-reference.js';
 import { STATIC_ASSETS_CORE } from './static-assets-core.js';
 import { STATIC_ASSETS_EXTRA } from './static-assets-extra.js';
 import { STATIC_ASSETS_BRAND } from './static-assets-brand.js';
@@ -730,6 +731,18 @@ async function routeApi(request, env, ctx) {
     const koinReady = Number(row?.koin_table_count || 0) === 8;
     const policyReady = koinReady && Number(row?.active_global_policy || 0) > 0;
     return json({ ok: true, brand: 'BINER', app: 'BINER Member v1.1', mode: policyReady ? 'KOIN_BACKEND' : 'KOIN_PREVIEW', legacyFeatures: 'DISABLED', realExecution: false, koin: { engine: koinReady ? 'READY' : 'NOT_CONFIGURED', initialProvisioning: 0, provisioning: 'ADMIN_MANUAL', minimumPerRound: 100, maximumPerRound: 50000, closedLoop: true, topUp: { enabled: true, provider: 'DIPAY_QRIS', mode: String(env.DIPAY_MODE||'sandbox').toLowerCase(), configured: Boolean(String(String(env.DIPAY_MODE||'sandbox').toLowerCase()==='live'?env.DIPAY_API_KEY||'':env.DIPAY_SANDBOX_API_KEY||'').trim()), schemaReady: Number(row?.koin_topup_table_count||0)>0, ready: Number(row?.koin_topup_table_count||0)>0 && Boolean(String(String(env.DIPAY_MODE||'sandbox').toLowerCase()==='live'?env.DIPAY_API_KEY||'':env.DIPAY_SANDBOX_API_KEY||'').trim()), minimumKoin: 20000, credit: 'AFTER_VERIFIED_PAID' }, precision: 2 }, rounds: { enabled: policyReady, durationsSeconds: [15, 30, 45, 60, 300] }, adminWinrate: { global: policyReady ? 'CONFIGURED' : 'NOT_CONFIGURED', perUser: koinReady ? 'AVAILABLE' : 'NOT_CONFIGURED' }, payout: { mode: 'SYSTEM_RANDOM_ON_WIN', minimumTotalMultiplier: 1.85, maximumTotalMultiplier: 1.95, step: 0.01, includesStake: true, appliesTo: ['UP','DOWN'], adminConfigurable: false } });
+  }
+  if (path === '/api/koin/market-reference' && method === 'GET') {
+    try {
+      const snapshot = await getKoinMarketReference(url.toString());
+      return json(snapshot, 200, { 'Cache-Control': 'public, max-age=2, stale-while-revalidate=5' });
+    } catch (error) {
+      return fail(
+        error.message || 'Market Reference belum tersedia dari provider publik.',
+        Number(error.status) || 503,
+        error.code || 'MARKET_REFERENCE_UNAVAILABLE'
+      );
+    }
   }
   if (path === '/api/market' && method === 'GET') {
     try {
