@@ -354,7 +354,7 @@ test('PR #161 candidate is not yet a rollback bridge on production D1 migration 
       'BINER_BOOTSTRAP_KEY=' + bootstrapKey,
       'OWNER_USERNAME=qa-owner',
       'OWNER_PASSWORD=' + ownerPassword
-    ].join('\\n') + '\\n');
+    ].join('\n') + '\n');
 
     const authEpochColumns = queryRows(workspace, persistDir,
       "SELECT COUNT(*) AS count FROM pragma_table_info('users') WHERE name='auth_epoch'");
