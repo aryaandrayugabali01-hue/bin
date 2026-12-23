@@ -7,6 +7,7 @@ import { STATIC_ASSETS_BRAND } from './static-assets-brand.js';
 import { handleKoinRequest, settleDueRounds } from './koin-engine.js';
 import { handleKoinTopupRequest, handleDipayTopupCallback } from './koin-topup.js';
 import { claimAdminMember } from './admin-member-assignment.js';
+import { IMMUTABLE_INSTRUMENTS, SUPPORTED_KOIN_SYMBOLS } from './config/catalog.js';
 
 const INVITE_CODE_WHITELIST = Object.freeze(['ibiner', 'binerlive']);
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
@@ -862,6 +863,22 @@ if (path === '/api/auth/logout' && method === 'POST') {
     : isKoinAdminApi
       ? await requireKoinAdminUser(request, env)
       : await requireUser(request, env, sessionName);
+
+  // Catalog access is authenticated and read-only for every application role.
+  const instrumentRoute = /^\\/api\\/(member|admin|owner)\\/instruments(?:\\/.*)?$/.test(path);
+  if (instrumentRoute && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+    return fail('Katalog instrumen bersifat immutable dan hanya dapat diubah melalui source/configuration versioned.', 403, 'CATALOG_IMMUTABLE');
+  }
+  if (path === '/api/member/instruments' && method === 'GET') {
+    return json({
+      ok: true,
+      count: SUPPORTED_KOIN_SYMBOLS.length,
+      supported_koin_symbols: SUPPORTED_KOIN_SYMBOLS,
+      instruments: IMMUTABLE_INSTRUMENTS
+    });
+  }
+  if (instrumentRoute) return fail('Endpoint katalog tidak ditemukan.', 404, 'NOT_FOUND');
+
   const topupResponse = await handleKoinTopupRequest(request, env, user);
   if (topupResponse) return topupResponse;
   const koinResponse = await handleKoinRequest(request, env, user);
