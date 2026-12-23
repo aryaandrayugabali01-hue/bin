@@ -77,8 +77,14 @@ jobs:
           echo "Production runtime changes: $runtime_changed"
       - name: Pack compressed distribution modules from canonical source
         run: npm run source:pack
-      - name: Install dependencies
+      - name: Install dependencies and generate CI lockfile
         run: npm install --no-audit --no-fund
+      - name: Audit npm dependencies (high and critical block CI)
+        run: npm audit --audit-level=high
+      - name: Install Semgrep Community Edition
+        run: pipx install semgrep
+      - name: Run Semgrep SAST security rules
+        run: semgrep scan --config p/security-audit --error --no-suppress-errors --metrics=off .
       - name: Apply full D1 migration history to isolated local database
         run: npm run db:local
       - name: Validate source and regression tests
@@ -126,8 +132,10 @@ jobs:
       - name: Verify Owner authentication mode and singleton state before production D1 migrations
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: node scripts/check-owner-secrets.mjs
-      - name: Install dependencies
+      - name: Install dependencies and generate CI lockfile
         run: npm install --no-audit --no-fund
+      - name: Audit npm dependencies before production migration/deploy
+        run: npm audit --audit-level=high
       - name: Apply pending D1 production migrations
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: npm run db:remote
