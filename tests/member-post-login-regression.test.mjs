@@ -124,7 +124,7 @@ test('Member confirmation contains the exact non-cash Winrate disclosure and eff
       koinPolicy: { policy: { effectiveWinrate: 62.5, source: 'PER_USER' } },
       koinAccount: { provisioned: true, available: '90.00' },
       koinSelectedAmount: '100.00',
-      koinSelectedAsset: 'BTC/USDT',
+      koinSelectedAsset: 'BTCUSD',
       koinSelectedDuration: '60s',
       koinPreviewDirection: 'up',
       koinBusy: false
