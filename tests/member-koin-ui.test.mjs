@@ -473,5 +473,6 @@ test('Member round readiness fails closed for the five-minute Hybrid duration',(
  assert.ok(arena.includes('15s/30s/45s/60s menggunakan Winrate PROBABILITY'));
  assert.match(arena,/data-koin-duration="5m"[^>]*disabled aria-disabled="true"/);
  assert.ok(arena.includes('Durasi 5 menit belum tersedia'));
+ assert.match(ui,/if\(b\.dataset\.koinDuration==='5m'\)/);
  assert.doesNotMatch(arena,/5m memakai Winrate PROBABILITY|2 pip|P0\/P1/);
 });
