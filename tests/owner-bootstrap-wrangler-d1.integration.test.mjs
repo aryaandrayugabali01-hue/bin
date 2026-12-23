@@ -222,6 +222,7 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
   const persistDir = join(tempDir, 'd1-state');
   const memberA = randomUUID();
   const memberB = randomUUID();
+  const memberC = randomUUID();
   const adminId = randomUUID();
   const rogueOwner = randomUUID();
   const memberTokenA = 'qa-member-a-' + randomUUID();
@@ -235,6 +236,7 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
   const rogueHash = hash(rogueToken);
   const emailA = 'qa-owner-a-' + memberA + '@example.test';
   const emailB = 'qa-owner-b-' + memberB + '@example.test';
+  const emailC = 'qa-owner-c-' + memberC + '@example.test';
   const rogueEmail = 'qa-rogue-owner-' + rogueOwner + '@example.test';
   const expires = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
   const bootstrapKey = makeBootstrapKey();
@@ -254,6 +256,8 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
         [memberA,emailA,'QA Member A','local-only-hash','user','ACTIVE'].map(sqlLiteral).join(',') + ');',
       'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
         [memberB,emailB,'QA Member B','local-only-hash','user','ACTIVE'].map(sqlLiteral).join(',') + ');',
+      'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
+        [memberC,emailC,'QA Member C','local-only-hash','user','ACTIVE'].map(sqlLiteral).join(',') + ');',
       'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
         [adminId,'qa-admin-' + adminId + '@example.test','QA Admin','local-only-hash','admin','ACTIVE'].map(sqlLiteral).join(',') + ');',
       'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
@@ -731,7 +735,7 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
 
     // A rejected permanent disable of the last active Admin must not release
     // that Admin's Member assignments or write a release audit.
-    const lastAdminMemberClaim = await api(base, '/api/admin/users/' + memberA + '/claim', {
+    const lastAdminMemberClaim = await api(base, '/api/admin/users/' + memberC + '/claim', {
       cookieName:'biner_admin_session', token:lastAdminToken, origin:base, method:'POST', body:{}
     });
     assert.equal(lastAdminMemberClaim.status, 201, 'the final active Admin can claim an unassigned Member');
@@ -741,9 +745,9 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     assert.equal(blockedLastAdminDisable.status, 409, 'Owner must not permanently disable the last active Admin');
     assert.equal((await blockedLastAdminDisable.json()).error.code, 'LAST_ACTIVE_ADMIN');
     const preservedLastAdminAssignment = queryRows(workspace, persistDir,
-      'SELECT status,admin_id,(SELECT COUNT(*) FROM audit_logs WHERE entity_id=' + sqlLiteral(memberA) +
+      'SELECT status,admin_id,(SELECT COUNT(*) FROM audit_logs WHERE entity_id=' + sqlLiteral(memberC) +
       " AND action='ADMIN_MEMBER_ASSIGNMENT_RELEASED') AS release_audits FROM admin_user_assignments WHERE user_id=" +
-      sqlLiteral(memberA) + " ORDER BY assigned_at DESC LIMIT 1"
+      sqlLiteral(memberC) + " ORDER BY assigned_at DESC LIMIT 1"
     )[0];
     assert.equal(preservedLastAdminAssignment.status, 'ACTIVE', 'rejected last-Admin disable must preserve its Member assignment');
     assert.equal(preservedLastAdminAssignment.admin_id, secondAdminId, 'the assignment must remain with the active Admin');
