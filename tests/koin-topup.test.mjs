@@ -113,15 +113,20 @@ test('Top Up D1 migration expands the immutable ledger event set and preserves e
   assert.match(migration,/koin_ledger_no_delete/);
 });
 
-test('Member Top Up UI displays invoice creation, payment QR and provider status controls', async () => {
+test('Member Top Up UI displays invoice creation, payment QR and automatic provider status checks', async () => {
   const ui=await readFile(new URL('../src/ui.js',import.meta.url),'utf8');
   assert.match(ui,/id="koin-topup-form"/);
   assert.match(ui,/data-koin-topup-open/);
-  assert.match(ui,/data-koin-topup-check/);
+  assert.match(ui,/scheduleMemberKoinTopupStatusCheck/);
+  assert.doesNotMatch(ui,/data-koin-topup-check/);
   assert.match(ui,/function memberKoinTopupDetailView/);
   assert.match(ui,/function openMemberKoinTopup/);
-  assert.match(ui,/memberKoinTopupDetailView/);
-  assert.match(ui,/Koin dikreditkan ke akun setelah Dipay memverifikasi pembayaran live/);
+  const a=ui.indexOf('function memberKoinTopupDetailView(){'),b=ui.indexOf('function memberKoinRoundDetailView(){',a);
+  assert.ok(a>=0&&b>a);
+  const detail=ui.slice(a,b);
+  assert.match(detail,/topup\.qrisImage/);
+  assert.match(detail,/money\(amount,0\)/);
+  assert.doesNotMatch(detail,/Dipay|payUrl|invoiceId|reference|<button/);
 });
 
 
