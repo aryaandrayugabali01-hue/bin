@@ -79,3 +79,17 @@ Missing Owner bootstrap bindings:
 Production D1 still has 0 Owner users and 0 owner_guard rows. The deployed v89 currentUser() resolver does not compare session.auth_epoch with users.auth_epoch and does not enforce Admin–Member assignment. The deployed source commit is 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f. The assignment table is absent in production D1.
 
 This confirms a production Owner bootstrap and privileged-session enforcement blocker. The QA candidate adds schema-aware fail-closed behavior and passed 458/458 tests on its prior exact head; the new 0035/0039/0040 matrix is still running. No secret was created or modified.
+
+
+## Run 463 PR #161 QA schema matrix — 2026-12-24T06:22:16+07:00
+
+PR #161 exact-head CI `51454703398` passed on `26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04`; the dedicated test file blob is `5e11064a759444698d8aea73b5c77841bd44b460`.
+- D1 0028 compatibility test: candidate allows Member-only legacy session operation, revokes old Member sessions on password change, and does not create an Owner or owner_guard.
+- D1 0035 state: Owner login works with auth_epoch; Admin login fails closed with `ADMIN_ASSIGNMENT_SCHEMA_REQUIRED` until assignment migration is present.
+- D1 0039 state: Admin login and claim of an unassigned QA Member succeed; cross-Admin Member visibility is rejected by the test.
+- D1 0040 state: legacy BATCH_QUOTA endpoint returns 410 `LEGACY_FEATURE_DISABLED`.
+- Historic Worker v89 test demonstrates that v89 accepts stale Admin sessions and does not enforce Admin–Member assignment after the newer schema is present. This confirms v89 is not an acceptable rollback target after those migrations.
+
+The CI job ran `npm run check && npm test`: 462/462 passed, 0 failed, 0 skipped. The deployment job was SKIPPED. PR #161 remains Draft and unmerged.
+
+Production remains at migration 0028 with no Owner, no owner_guard, no auth_epoch columns and no assignment table. QA results do not establish production Owner bootstrap or production account isolation. Gate 0 remains NO-GO.
