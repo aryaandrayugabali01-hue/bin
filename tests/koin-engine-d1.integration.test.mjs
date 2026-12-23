@@ -24,19 +24,30 @@ class SqliteD1Statement {
   }
 }
 class SqliteD1 {
-  constructor(database) { this.database=database; this.failNextSettlement=false; this.beforeRun=null; }
+  constructor(database) {
+    this.database=database;
+    this.failNextSettlement=false;
+    this.beforeRun=null;
+    this.batchQueue=Promise.resolve();
+  }
   prepare(sql) { return new SqliteD1Statement(this,sql); }
   async batch(statements) {
-    this.database.exec('BEGIN IMMEDIATE');
-    try {
-      const results=[];
-      for(const statement of statements) results.push(await statement.run());
-      this.database.exec('COMMIT');
-      return results;
-    } catch(error) {
-      this.database.exec('ROLLBACK');
-      throw error;
-    }
+    const execute=async()=>{
+      this.database.exec('BEGIN IMMEDIATE');
+      try {
+        const results=[];
+        for(const statement of statements) results.push(await statement.run());
+        this.database.exec('COMMIT');
+        return results;
+      } catch(error) {
+        this.database.exec('ROLLBACK');
+        throw error;
+      }
+    };
+    // One SQLite connection cannot host overlapping transactions; queue batches like D1's serialized writes.
+    const pending=this.batchQueue.then(execute,execute);
+    this.batchQueue=pending.catch(()=>{});
+    return pending;
   }
 }
 function makeRequest(path,method='GET',body=null,key='') {
