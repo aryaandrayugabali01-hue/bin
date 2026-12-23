@@ -48,3 +48,23 @@ No production deployment, D1 migration, secret update, user provisioning, balanc
 - Follow-up fixes distinguish a failed/unknown schema probe from a confirmed old schema, preserve strict behavior for test doubles, narrow the legacy-schema gate to Admin/Owner login and Owner bootstrap, run the Koin schema gate only after Member authentication, and allow Owner login/bootstrap on auth_epoch schema before the assignment table while keeping Admin login and Owner Admin-management gated on assignment schema.
 - Test fixture phone was normalized to `6281234567890`; the assignment-table count assertion now uses numeric conversion.
 - These fixes are QA-only. No production Worker, D1, secret, user, balance, ledger, round, settlement, or public page was changed.
+
+
+## Run 462 exact-head CI recheck — 2026-12-24T05:24:46+07:00
+
+- CI run 51446023869 completed FAILURE on PR #161 head 266417682ec2e67043c8709f75d25ee29ee66521: 458 tests, 456 passed, 2 failed.
+- Failure 1: tests/google-owner-recovery.test.mjs expected an Owner session cookie, but the mock D1 did not implement the new authSchemaCapabilities() query. The runtime correctly failed closed because the mock returned a schema-probe exception.
+- Failure 2: tests/historic-worker-v89-rollback-compatibility.test.mjs expected existing Member login to succeed, but the fixture stored phone 6281234567890; normalizePhone() canonicalizes that identifier to 081234567890, so the seeded row did not match.
+- QA-only corrections were committed:
+  - d3bb804dade57b1d07777dfaf24acbd0f7bb2172: mock D1 returns the expected auth schema capability row.
+  - 7e28ff556fd580d4095d76508b11d7010786cdea: legacy D1 fixture stores 081234567890 and login submits 6281234567890 to exercise normalization.
+- Latest PR #161 head is 7e28ff556fd580d4095d76508b11d7010786cdea. Exact-head CI 51453170632 is IN_PROGRESS. Source packing, dependency install and full local D1 migration history passed; test step is still running. No test result is claimed until the run completes.
+- The PR remains Draft; deployment job is not authorized.
+
+### Run 462 production read-only snapshot
+
+Cloudflare Worker architecture recheck: Worker biner, active version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, 100% traffic, deployment f5623454-2c7c-451e-a0c2-fb59e28edff1, domain biner.my.id, D1 binding DB to biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+
+D1 read-only inspection confirms 28 applied migrations ending at 0028. users.auth_epoch, sessions.auth_epoch, and admin_user_assignments are absent. Counts: 1 active Admin, 11 active Members, 0 Owner guard rows, 0 Koin accounts, 0 Koin ledger rows, 0 Koin rounds, 18 legacy wallets. The schema still contains legacy distribution_mode, batch_size, batch_id, and batch_position columns. All D1 queries returned rows_written=0.
+
+Gate 0 remains NO-GO. No production deployment, migration, secret update, account provisioning, balance/ledger/round/settlement mutation, or public-page change occurred in Run 462.
