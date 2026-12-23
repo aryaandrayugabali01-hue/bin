@@ -68,6 +68,11 @@ class FakeD1 {
       const user = this.users.find(row => row.phone === args[0]);
       return user ? { id: user.id } : null;
     }
+    if (sql.includes('SELECT id FROM users WHERE email=? COLLATE NOCASE LIMIT 1')) {
+      const user = this.users.find(row => String(row.email || '').toLowerCase() === String(args[0]).toLowerCase());
+      return user ? { id: user.id } : null;
+    }
+    if (sql.includes("SELECT user_id AS id FROM auth_identities WHERE provider='google' AND lower(email)=? LIMIT 1")) return null;
     if (sql.includes('FROM users WHERE phone=?') && sql.includes('password_hash')) {
       return this.users.find(row => row.phone === args[0]) || null;
     }
@@ -301,7 +306,7 @@ test('registration no longer requires invitation codes and ignores legacy invite
     phone:'081234567890', password:'AnotherPass!2026'
   }), env, {});
   assert.equal(duplicate.status, 409);
-  assert.equal((await duplicate.json()).error.code, 'PHONE_EXISTS');
+  assert.equal((await duplicate.json()).error.code, 'REGISTRATION_REJECTED');
   assert.equal(DB.users.length, 2);
 });
  
@@ -399,7 +404,8 @@ test('registration cannot preclaim the reserved internal system email namespace'
     password:'BinerTest!2026'
   }), { DB }, {});
   assert.equal(response.status, 400);
-  assert.equal((await response.json()).error.code, 'RESERVED_EMAIL_DOMAIN');
+  assert.equal((await response.json()).error.code, 'BAD_REQUEST');
+  assert.equal((await response.clone().json()).error.message, 'Format email tidak valid.');
   assert.equal(DB.users.length, 0);
   assert.equal(DB.sessions.length, 0);
 });
@@ -464,4 +470,29 @@ test('successful Owner control login preserves the shared IP rate limit', async 
     username:'another-owner-id', password:'any-password'
   }), env, {});
   assert.equal(blocked.status, 429);
+});
+
+test('duplicate phone and email return the same public registration failure', async () => {
+  const DB = new FakeD1();
+  const env = { DB };
+  const registration = await app.fetch(request('/api/auth/register', {
+    phone:'081234567890', email:'member@example.test', password:'BinerTest!2026'
+  }), env, {});
+  assert.equal(registration.status, 201);
+
+  const duplicatePhone = await app.fetch(request('/api/auth/register', {
+    phone:'081234567890', email:'different@example.test', password:'BinerTest!2026'
+  }), env, {});
+  const duplicateEmail = await app.fetch(request('/api/auth/register', {
+    phone:'081234567891', email:'member@example.test', password:'BinerTest!2026'
+  }), env, {});
+
+  assert.equal(duplicatePhone.status, 409);
+  assert.equal(duplicateEmail.status, 409);
+  const phoneError = (await duplicatePhone.json()).error;
+  const emailError = (await duplicateEmail.json()).error;
+  assert.equal(phoneError.code, 'REGISTRATION_REJECTED');
+  assert.deepEqual(emailError, phoneError);
+  assert.equal(phoneError.message, 'Permintaan pendaftaran tidak dapat diproses. Periksa data dan coba kembali.');
+  assert.equal(DB.users.length, 1);
 });
