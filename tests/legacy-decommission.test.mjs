@@ -69,13 +69,19 @@ test('legacy APIs cannot be reactivated by any runtime flag and reject before D1
 });
 
 test('health and public config always report legacy features as disabled',async()=>{
-  const DB={prepare(sql){return{first:async()=>sql.includes('system_control')?{is_paused:0}:{ok:1}};}};
-  for(const path of ['/api/health','/api/config']){
-    const response=await app.fetch(new Request('https://biner.my.id'+path),{DB,BINER_LEGACY_FEATURES:'enabled'},{});
-    assert.equal(response.status,200);
-    const body=await response.json();
-    assert.equal(body.legacyFeatures,'DISABLED');
-  }
+  const DB={prepare(sql){return{first:async()=>sql.includes('system_control')?{is_paused:0}:sql.includes('sqlite_master')?{koin_table_count:0}:sql.includes('FROM koin_policy_versions')?{active_global_policy:0}:{ok:1}};}};
+  const secrets={
+    ADMIN_USERNAME:'test-admin',ADMIN_PASSWORD:'test-admin-password',
+    OWNER_USERNAME:'test-owner',OWNER_PASSWORD:'test-owner-password',
+    GOOGLE_CLIENT_ID:'test-google-client-id',GOOGLE_CLIENT_SECRET:'test-google-client-secret'
+  };
+  const health=await app.fetch(new Request('https://biner.my.id/api/health'),{DB,...secrets,BINER_LEGACY_FEATURES:'enabled'},{});
+  assert.equal(health.status,503);
+  assert.equal((await health.json()).legacyFeatures,'DISABLED');
+
+  const config=await app.fetch(new Request('https://biner.my.id/api/config'),{DB,BINER_LEGACY_FEATURES:'enabled'},{});
+  assert.equal(config.status,200);
+  assert.equal((await config.json()).legacyFeatures,'DISABLED');
 });
 
 test('Koin configuration stays preview-only with zero initial allocation',async()=>{

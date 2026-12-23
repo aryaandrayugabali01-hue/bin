@@ -1,5 +1,37 @@
 # BINER Execution State
 
+## Run 454 — health readiness, Cron and staging preflight (2026-12-23)
+
+**Branch:** `fix/health-check-secrets-20261223`  
+**Branch HEAD at checkpoint:** `4cb24d6ab15abfa7026e79478201ca444b6a2373`  
+**Base:** `main` at `ecb380da49182cdf749b28ec846e5fab3eb993b9`  
+**Authoritative Library ZIP SHA-256:** `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` (matches pinned baseline).
+
+### Work completed
+
+- `src/index.js`: `GET /api/health` now performs a D1 connectivity probe, verifies the eight required Koin tables and an active Global policy, checks Admin credential-pair consistency, Owner direct credentials or a valid bootstrap key, and Google OAuth client credentials. It returns 200 only when all readiness conditions pass; otherwise 503. Responses contain readiness states only and do not expose secret names or values.
+- `tests/runtime.test.mjs`: added coverage for ready state, incomplete Owner credentials, D1 unavailable, incomplete Koin schema/policy, Cron wiring, and preview config invariants.
+- Existing Cron wiring was verified on main and the deployed Worker: `wrangler.jsonc` already has `triggers.crons: ["* * * * *"]`; `src/index.js` already exports `scheduled()` and calls `settleDueRounds(env)`. Cloudflare reports the deployed `biner` Worker has a `scheduled` handler and the same minutely Cron. No duplicate trigger/handler was added.
+
+### Unresolved blockers / evidence
+
+- PR #159 latest head `10f8169e146d910948cab99811532c5ca7c12207` validation failed 9/480; it proposes a 12-symbol catalog that conflicts with the active four-symbol contract and remains unmerged.
+
+- **Symbol / D1 constraint mismatch:** main `src/koin-engine.js` and Member UI accept four pairs: `BTC/USDT`, `ETH/USDT`, `XAU/USD`, `EUR/USD`. Read-only production D1 inspection shows the `koin_rounds.symbol` CHECK still accepts six legacy `.vxc` symbols instead. Replacing the app whitelist with those six would reject all four symbols the Member UI submits. The correct remedy is a reviewed D1 schema migration that aligns the constraint with the active product contract; it is not safe to perform while latest Gate 0 is NO-GO.
+- **Staging:** no `biner-staging` Worker exists. Both discovered historical staging D1s have old Koin schemas; one allows only 60-second duration and the other six `.vxc` symbols. Their migration histories and compatibility with this branch are not established. No staging deployment or 15-second unattended settlement test was run.
+- **Gate 0:** latest `audit/gate0-v11` HEAD `b172eb0a1e2b8367093f5db4825f4853c85e1bcc` records `GATE0_DECISION: NO-GO` for Run 453. This supersedes the earlier Run 452 GO overlay. Do not replace the current decision with GO without the required owner decision and evidence.
+- **Production:** Worker `biner` remains version 89 and D1 `biner-db` remains at migration 0028. Owner credentials/bootstrap and verified backup/restore plus Worker rollback evidence are incomplete. No production Worker deploy, D1 write/migration, secret change, or traffic change was performed.
+- **Validation:** exact-head CI run `51381962585` PASS; `npm run check && npm test` completed with 426/426 tests passing; deployment job SKIPPED.
+
+### Commits
+
+- `a47012ab7b6a1bf5acc64d293c4c09614bcab14e` — health readiness checks.
+- `4cb24d6ab15abfa7026e79478201ca444b6a2373` — health/Cron regression coverage.
+
+**Next exact action:** open a draft PR to `main` to run exact-head CI (`npm run check && npm test`); review the resulting test report. Keep staging and production blocked until the latest Gate 0 decision and the missing staging/restore/rollback evidence are legitimately resolved.
+
+---
+
 ## Current authoritative snapshot — 2026-12-19
 
 This section supersedes older operational summaries below where they conflict. Historical run entries remain for traceability, not as current product instructions.

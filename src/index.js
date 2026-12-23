@@ -629,16 +629,69 @@ async function routeApi(request, env, ctx) {
   if(paused&&!path.startsWith('/api/owner/'))return fail('Seluruh aplikasi sedang dijeda oleh Owner.',503,'SYSTEM_PAUSED');
 
   if (path === '/api/health' && method === 'GET') {
-    const row = await env.DB.prepare(`SELECT 1 AS ok,
-      (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('koin_accounts','koin_admin_operations','koin_ledger','koin_policy_versions','koin_policy_control','koin_policy_audit','koin_policy_batches','koin_rounds')) AS koin_table_count,
-      (SELECT COUNT(*) FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL AND is_enabled=1
-        AND effective_at<=strftime('%Y-%m-%dT%H:%M:%fZ','now')
-        AND (expires_at IS NULL OR expires_at>strftime('%Y-%m-%dT%H:%M:%fZ','now'))) AS active_global_policy
-      FROM system_control WHERE singleton_id=1`).first();
-    const koinReady = Number(row?.koin_table_count || 0) === 8;
-    const policyReady = koinReady && Number(row?.active_global_policy || 0) > 0;
-    return json({ ok: true, service: 'BINER', database: row?.ok === 1 || row?.is_paused !== undefined, mode: policyReady ? 'KOIN_BACKEND' : 'KOIN_PREVIEW', realExecution: false, legacyFeatures: 'DISABLED', koinEngine: koinReady ? 'READY' : 'NOT_CONFIGURED', adminWinrate: policyReady ? 'CONFIGURED' : 'NOT_CONFIGURED' });
+    const hasSecret = value => typeof value === 'string' && value.trim().length > 0;
+    const adminPairs = [
+      [env.ADMIN_USERNAME, env.ADMIN_PASSWORD],
+      [env.ADMIN_USERNAME2, env.ADMIN_PASSWORD2]
+    ];
+    const adminPairsConsistent = adminPairs.every(([username, password]) =>
+      hasSecret(username) === hasSecret(password)
+    );
+    const adminAuthConfigured = adminPairsConsistent && adminPairs.some(([username, password]) =>
+      hasSecret(username) && hasSecret(password)
+    );
+    const ownerUsernameConfigured = hasSecret(env.OWNER_USERNAME);
+    const ownerPasswordConfigured = hasSecret(env.OWNER_PASSWORD);
+    const ownerPairConsistent = ownerUsernameConfigured === ownerPasswordConfigured;
+    const ownerAuthConfigured = ownerPairConsistent && (
+      ownerUsernameConfigured ||
+      (!ownerUsernameConfigured && !ownerPasswordConfigured && isValidBootstrapKeyFormat(env.BINER_BOOTSTRAP_KEY))
+    );
+    const googleOAuthConfigured = hasSecret(env.GOOGLE_CLIENT_ID) && hasSecret(env.GOOGLE_CLIENT_SECRET);
+    const secretsConfigured = adminAuthConfigured && ownerAuthConfigured && googleOAuthConfigured;
+
+    let databaseConnected = false;
+    let koinTableCount = 0;
+    let activeGlobalPolicy = 0;
+    try {
+      const probe = await env.DB.prepare('SELECT 1 AS ok').first();
+      databaseConnected = Number(probe?.ok) === 1;
+      if (databaseConnected) {
+        const tables = await env.DB.prepare(`SELECT COUNT(*) AS koin_table_count
+          FROM sqlite_master
+          WHERE type='table'
+            AND name IN ('koin_accounts','koin_admin_operations','koin_ledger','koin_policy_versions','koin_policy_control','koin_policy_audit','koin_policy_batches','koin_rounds')`).first();
+        koinTableCount = Number(tables?.koin_table_count || 0);
+        if (koinTableCount === 8) {
+          const policy = await env.DB.prepare(`SELECT COUNT(*) AS active_global_policy
+            FROM koin_policy_versions
+            WHERE scope='GLOBAL' AND target_user_id IS NULL AND is_enabled=1
+              AND effective_at<=strftime('%Y-%m-%dT%H:%M:%fZ','now')
+              AND (expires_at IS NULL OR expires_at>strftime('%Y-%m-%dT%H:%M:%fZ','now'))`).first();
+          activeGlobalPolicy = Number(policy?.active_global_policy || 0);
+        }
+      }
+    } catch (error) {
+      console.error('BINER health dependency check failed', error?.stack || error);
+    }
+
+    const koinReady = databaseConnected && koinTableCount === 8;
+    const policyReady = koinReady && activeGlobalPolicy > 0;
+    const ready = databaseConnected && koinReady && policyReady && secretsConfigured;
+    return json({
+      ok: ready,
+      service: 'BINER',
+      database: databaseConnected,
+      secrets: secretsConfigured ? 'CONFIGURED' : 'INCOMPLETE',
+      mode: ready ? 'KOIN_BACKEND' : 'KOIN_PREVIEW',
+      realExecution: false,
+      legacyFeatures: 'DISABLED',
+      koinEngine: koinReady ? 'READY' : 'NOT_CONFIGURED',
+      adminWinrate: policyReady ? 'CONFIGURED' : 'NOT_CONFIGURED'
+    }, ready ? 200 : 503);
   }
+
+
   if (path === '/api/config' && method === 'GET') {
     const row = await env.DB.prepare(`SELECT
       (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('koin_accounts','koin_admin_operations','koin_ledger','koin_policy_versions','koin_policy_control','koin_policy_audit','koin_policy_batches','koin_rounds')) AS koin_table_count,
