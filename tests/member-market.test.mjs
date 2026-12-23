@@ -241,3 +241,82 @@ test('Koin market conversion rounds upward to hundredths without floating roundi
   assert.equal(ceilKoinAmount('1.10010', '16000'), '176.02');
   assert.equal(ceilKoinAmount('60005', '17500'), '10500875.00');
 });
+
+
+test('Market Reference exposes six chart timeframes independently of Koin round durations',async()=>{
+ const {MEMBER_MARKET_TIMEFRAMES}=await import('../src/member-market.js');
+ assert.deepEqual(MEMBER_MARKET_TIMEFRAMES.map(x=>x.id),['M1','M5','M15','M30','H1','H4']);
+ assert.deepEqual(MEMBER_MARKET_TIMEFRAMES.map(x=>x.biquote),['1m','5m','15m','30m','1h','4h']);
+ assert.deepEqual(MEMBER_MARKET_TIMEFRAMES.map(x=>x.kraken),[1,5,15,30,60,240]);
+});
+
+test('Biquote OHLC omits open/backfilled bars and converts each OHLC value to Koin',async()=>{
+ const {getMemberInstrumentCandles}=await import('../src/member-market.js');
+ resetMemberMarketCacheForTests();
+ const originalFetch=globalThis.fetch,now=Date.now(),step=15*60000,t0=Math.floor(now/step)*step;
+ const date=x=>new Date(x).toISOString(),prices=base=>({open:base,high:String(Number(base)+0.02),low:String(Number(base)-0.02),close:String(Number(base)+0.01)});
+ globalThis.fetch=async input=>{
+  const url=new URL(String(input));
+  if(url.hostname==='biquote.io'){
+   assert.equal(url.pathname,'/api/XAUUSD/ohlc');assert.equal(url.searchParams.get('interval'),'15m');
+   return jsonResponse({symbol:'XAUUSD',interval:'15m',bars:[
+    {...prices('1.1000'),openTime:date(t0),isOpen:true},
+    {...prices('1.1000'),openTime:date(t0-step),isOpen:false,backfilled:false},
+    {...prices('1.1000'),openTime:date(t0-2*step),isOpen:false,backfilled:true},
+    {...prices('1.0900'),openTime:date(t0-3*step),isOpen:false,backfilled:false}
+   ]});
+  }
+  if(url.hostname==='api.frankfurter.dev')return jsonResponse([{date:new Date().toISOString().slice(0,10),base:'USD',quote:'IDR',rate:16000}]);
+  throw new Error('Unexpected provider request '+url.toString());
+ };
+ try{
+  const chart=await getMemberInstrumentCandles('XAUUSD','M15',{force:true});
+  assert.equal(chart.acceptance_status,'PENDING_RUNTIME_QA');assert.equal(chart.freshness_status,'FRESH');assert.equal(chart.available_timeframes.length,6);assert.equal(chart.candle_count,2);
+  assert.equal(chart.candles[0].open_koin,'174.40');assert.equal(chart.candles[1].open_koin,'176.00');
+  assert.ok(chart.candles[0].open_time<chart.candles[1].open_time);
+ }finally{globalThis.fetch=originalFetch;resetMemberMarketCacheForTests();}
+});
+
+test('Kraken BTCEUR OHLC uses verified XBT/EUR metadata and omits current open candle',async()=>{
+ const {getMemberInstrumentCandles}=await import('../src/member-market.js');
+ resetMemberMarketCacheForTests();const originalFetch=globalThis.fetch,now=Math.floor(Date.now()/1000);
+ globalThis.fetch=async input=>{
+  const url=new URL(String(input));
+  if(url.hostname==='api.kraken.com'&&url.pathname==='/0/public/AssetPairs')return jsonResponse({error:[],result:{XXBTZEUR:{altname:'XBTEUR',wsname:'XBT/EUR',base:'XXBT',quote:'ZEUR',pair_decimals:1,tick_size:'0.1'}}});
+  if(url.hostname==='api.kraken.com'&&url.pathname==='/0/public/OHLC'){
+   assert.equal(url.searchParams.get('pair'),'XXBTZEUR');assert.equal(url.searchParams.get('interval'),'15');
+   return jsonResponse({error:[],result:{XXBTZEUR:[
+    [now-1800,'60000.0','60100.0','59900.0','60050.0','60020.0','3.2',15],
+    [now-900,'60050.0','60200.0','60000.0','60100.0','60080.0','4.2',18],
+    [now,'60100.0','60300.0','60050.0','60200.0','60150.0','1.0',3]
+   ],last:123}});
+  }
+  if(url.hostname==='api.frankfurter.dev')return jsonResponse([{date:new Date().toISOString().slice(0,10),base:'EUR',quote:'IDR',rate:17500}]);
+  throw new Error('Unexpected provider request '+url.toString());
+ };
+ try{
+  const chart=await getMemberInstrumentCandles('BTCEUR','M15',{force:true});
+  assert.equal(chart.provider,'Kraken Spot');assert.equal(chart.acceptance_status,'PENDING_RUNTIME_QA');assert.equal(chart.candle_count,2);
+  assert.equal(chart.candles[0].close_koin,'10508750.00');assert.equal(chart.candles[1].close_koin,'10517500.00');
+ }finally{globalThis.fetch=originalFetch;resetMemberMarketCacheForTests();}
+});
+
+test('Market Reference candles fail closed on duplicate provider bars',async()=>{
+ const {getMemberInstrumentCandles}=await import('../src/member-market.js');
+ resetMemberMarketCacheForTests();const originalFetch=globalThis.fetch,now=Date.now(),step=60000,t1=new Date(Math.floor(now/step)*step-step).toISOString(),t2=new Date(Math.floor(now/step)*step-2*step).toISOString();
+ globalThis.fetch=async input=>{
+  const url=new URL(String(input));
+  if(url.hostname==='biquote.io'){const bar={open:'1.1',high:'1.2',low:'1.0',close:'1.15',isOpen:false,backfilled:false};return jsonResponse({symbol:'EURUSD',interval:'1m',bars:[{...bar,openTime:t1},{...bar,openTime:t1},{...bar,openTime:t2}]});}
+  if(url.hostname==='api.frankfurter.dev')return jsonResponse([{date:new Date().toISOString().slice(0,10),base:'USD',quote:'IDR',rate:16000}]);
+  throw new Error('Unexpected provider request '+url.toString());
+ };
+ try{const chart=await getMemberInstrumentCandles('EURUSD','M1',{force:true});assert.equal(chart.freshness_status,'UNAVAILABLE');assert.equal(chart.candle_count,0);}
+ finally{globalThis.fetch=originalFetch;resetMemberMarketCacheForTests();}
+});
+
+test('Unsupported timeframe and unknown symbol never query external providers',async()=>{
+ const {getMemberInstrumentCandles}=await import('../src/member-market.js');
+ resetMemberMarketCacheForTests();const originalFetch=globalThis.fetch;let calls=0;globalThis.fetch=async()=>{calls++;throw Error('unexpected')};
+ try{assert.equal(await getMemberInstrumentCandles('NOPE','M15'),null);const invalid=await getMemberInstrumentCandles('XAUUSD','D1');assert.equal(invalid.code,'UNSUPPORTED_INTERVAL');assert.deepEqual(invalid.available_timeframes,['M1','M5','M15','M30','H1','H4']);assert.equal(calls,0);}
+ finally{globalThis.fetch=originalFetch;resetMemberMarketCacheForTests();}
+});
