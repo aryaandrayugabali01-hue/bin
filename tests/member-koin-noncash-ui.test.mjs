@@ -23,8 +23,16 @@ test('Member game and profile screens keep Koin closed-loop disclosures separate
   assert.match(ui, /KOIN INTERNAL · TOP UP QRIS DIPAY/);
   assert.match(ui, /id="koin-topup-form"/);
   assert.match(ui, /data-koin-topup-open/);
-  assert.match(ui, /data-koin-topup-check/);
+  assert.match(ui, /scheduleMemberKoinTopupStatusCheck/);
+  assert.doesNotMatch(ui, /data-koin-topup-check/);
   assert.match(ui, /function memberKoinTopupDetailView/);
+  const detailStart = ui.indexOf('function memberKoinTopupDetailView(){');
+  const detailEnd = ui.indexOf('function memberKoinRoundDetailView(){', detailStart);
+  assert.ok(detailStart >= 0 && detailEnd > detailStart);
+  const paymentDetail = ui.slice(detailStart, detailEnd);
+  assert.match(paymentDetail, /topup\.qrisImage/);
+  assert.match(paymentDetail, /money\(amount,0\)/);
+  assert.doesNotMatch(paymentDetail, /Dipay|payUrl|invoiceId|reference|<button/);
   assert.doesNotMatch(ui, /Top Up Segera Hadir|disabled aria-disabled="true">Segera Hadir/i);
   assert.doesNotMatch(ui, /1 Koin = Rp100/i);
 });
