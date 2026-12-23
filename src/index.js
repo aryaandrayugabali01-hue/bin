@@ -1,7 +1,7 @@
 import { APP_HTML } from './ui.js';
 import { renderLegalPage } from './legal-pages.js';
 import { getLiveMarketSnapshot } from './market-data.js';
-import { getMemberInstrumentCatalog, getMemberInstrumentCandles, sanitizeMemberMarketCatalog } from './member-market.js';
+import { getMemberInstrumentCatalog, getMemberInstrumentCandleSet, sanitizeMemberMarketCatalog } from './member-market.js';
 import { STATIC_ASSETS_CORE } from './static-assets-core.js';
 import { STATIC_ASSETS_EXTRA } from './static-assets-extra.js';
 import { STATIC_ASSETS_BRAND } from './static-assets-brand.js';
@@ -889,7 +889,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
   if (memberInstrumentCandlesMatch && method === 'GET') {
     const url = new URL(request.url);
     const interval = String(url.searchParams.get('interval') || '').trim().toUpperCase();
-    const candles = await getMemberInstrumentCandles(memberInstrumentCandlesMatch[1], interval);
+    const candles = await getMemberInstrumentCandleSet(memberInstrumentCandlesMatch[1], interval);
     if (!candles) return fail('Simbol tidak ditemukan pada Market Master.', 404, 'INSTRUMENT_NOT_FOUND');
     if (candles.ok === false) return json({ ok: false, error: { code: candles.code, message: 'Interval chart tidak didukung.' }, available_timeframes: candles.available_timeframes }, 400);
     return json(candles);
