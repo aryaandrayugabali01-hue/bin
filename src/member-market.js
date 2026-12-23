@@ -84,13 +84,13 @@ function parseTimestamp(value) {
 
 function freshness({ timestamp, now, marketState, stale, quoteAgeSeconds }) {
   const state = String(marketState || '').toLowerCase();
-  if (state === 'closed' || state === 'market_closed') return 'CLOSED';
+  if (state === 'closed' || state === 'market_closed' || state === 'suspended') return 'UNAVAILABLE';
+  if (!Number.isFinite(timestamp)) return 'UNAVAILABLE';
+  if (timestamp > now + 5000) return 'INVALID_DATA';
   const age = quoteAgeSeconds == null || quoteAgeSeconds === '' ? Number.NaN : Number(quoteAgeSeconds);
-  const ageMs = Number.isFinite(age) && age >= 0
-    ? age * 1000
-    : timestamp == null ? null : Math.max(0, now - timestamp);
-  if (stale === true || ageMs == null || ageMs > MAX_VISUAL_QUOTE_AGE_MS) return ageMs == null ? 'UNKNOWN' : 'STALE';
-  return 'LIVE';
+  const ageMs = Number.isFinite(age) && age >= 0 ? age * 1000 : Math.max(0, now - timestamp);
+  if (stale === true || ageMs > MAX_VISUAL_QUOTE_AGE_MS) return 'STALE';
+  return 'FRESH';
 }
 
 async function getBiquoteTicks() {
@@ -160,6 +160,14 @@ async function getKrakenSpread() {
   return { bid, ask, mid, timestamp, source: 'Kraken Spot', marketState: 'open', pair };
 }
 
+export function frankfurterFreshness(date, now = Date.now()) {
+  const value = String(date || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return 'INVALID_DATA';
+  const observedAt = Date.parse(value + 'T00:00:00.000Z');
+  if (!Number.isFinite(observedAt) || observedAt > now) return 'INVALID_DATA';
+  return now - observedAt > 72 * 60 * 60 * 1000 ? 'STALE' : 'FRESH';
+}
+
 async function getFrankfurterRate(base) {
   const url = 'https://api.frankfurter.dev/v2/rates?base=' + encodeURIComponent(base) + '&quotes=IDR';
   const { body } = await fetchJson(url);
@@ -170,8 +178,17 @@ async function getFrankfurterRate(base) {
   );
   const rate = positiveDecimal(row?.rate);
   const date = String(row?.date || '');
-  if (!rate || !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('Frankfurter ' + base + '/IDR rate is unavailable');
-  return { rate, date };
+  const freshness_status = frankfurterFreshness(date);
+  if (!rate || freshness_status === 'INVALID_DATA') throw new Error('Frankfurter ' + base + '/IDR rate is unavailable or invalid');
+  return { rate, date, freshness_status };
+}
+
+function combineQuoteFreshness(sourceStatus, fx) {
+  if (sourceStatus === 'INVALID_DATA' || sourceStatus === 'STALE' || sourceStatus === 'UNAVAILABLE') return sourceStatus;
+  if (!fx) return 'UNAVAILABLE';
+  const fxStatus = String(fx.freshness_status || 'UNAVAILABLE').toUpperCase();
+  if (fxStatus === 'INVALID_DATA' || fxStatus === 'STALE' || fxStatus === 'UNAVAILABLE') return fxStatus;
+  return 'FRESH';
 }
 
 function mapBiquoteQuote(item, tick, fx, now) {
@@ -181,13 +198,14 @@ function mapBiquoteQuote(item, tick, fx, now) {
   const mid = positiveDecimal(tick.mid) || (bid && ask ? midpoint(bid, ask) : null);
   if (!mid || (bid && ask && Number(ask) < Number(bid))) return null;
   const timestamp = parseTimestamp(tick.timestamp);
-  const status = freshness({
+  const sourceStatus = freshness({
     timestamp,
     now,
     marketState: tick._quoteState,
     stale: tick.stale,
     quoteAgeSeconds: tick._quoteAgeSeconds
   });
+  const status = combineQuoteFreshness(sourceStatus, fx);
   const age = tick._quoteAgeSeconds == null || tick._quoteAgeSeconds === '' ? Number.NaN : Number(tick._quoteAgeSeconds);
   return {
     provider: 'Biquote',
@@ -213,7 +231,8 @@ function mapBiquoteQuote(item, tick, fx, now) {
 
 function mapKrakenQuote(item, tick, fx, now) {
   if (!tick) return null;
-  const status = freshness({ timestamp: tick.timestamp, now, marketState: tick.marketState });
+  const sourceStatus = freshness({ timestamp: tick.timestamp, now, marketState: tick.marketState });
+  const status = combineQuoteFreshness(sourceStatus, fx);
   return {
     provider: 'Kraken Spot',
     provider_symbol: 'XBT/EUR',
@@ -269,10 +288,10 @@ export function sanitizeMemberMarketCatalog(catalog) {
     const accepted = catalogAccepted
       && String(quote?.acceptance_status || '').toUpperCase() === 'ACCEPTED'
       && String(quote?.conversion_status || '').toUpperCase() === 'AVAILABLE'
-      && String(quote?.freshness_status || '').toUpperCase() === 'LIVE';
+      && ['FRESH', 'FRESH_FROM_CACHE'].includes(String(quote?.freshness_status || '').toUpperCase());
     return {
       ...instrument,
-      status: accepted ? 'LIVE' : 'UNAVAILABLE',
+      status: accepted ? quote.freshness_status : 'UNAVAILABLE',
       quote: accepted ? quote : null
     };
   }) : [];
@@ -281,7 +300,24 @@ export function sanitizeMemberMarketCatalog(catalog) {
 
 export async function getMemberInstrumentCatalog({ force = false } = {}) {
   const now = Date.now();
-  if (!force && marketCache.data && now - marketCache.fetchedAt < CACHE_TTL_MS) return marketCache.data;
+  if (!force && marketCache.data && now - marketCache.fetchedAt < CACHE_TTL_MS) {
+    return {
+      ...marketCache.data,
+      instruments: marketCache.data.instruments.map(instrument => {
+        const quote = instrument.quote;
+        if (!quote || quote.freshness_status !== 'FRESH') return instrument;
+        const eventTime = parseTimestamp(quote.source_event_timestamp);
+        if (!eventTime) return { ...instrument, status: 'UNAVAILABLE', quote: { ...quote, freshness_status: 'UNAVAILABLE' } };
+        const ageMs = Math.max(0, now - eventTime);
+        const cachedStatus = ageMs > MAX_VISUAL_QUOTE_AGE_MS ? 'STALE' : 'FRESH_FROM_CACHE';
+        return {
+          ...instrument,
+          status: cachedStatus,
+          quote: { ...quote, quote_age_seconds: Math.floor(ageMs / 1000), freshness_status: cachedStatus }
+        };
+      })
+    };
+  }
   const data = await loadMarketSnapshot();
   marketCache = { fetchedAt: Date.now(), data };
   return data;
