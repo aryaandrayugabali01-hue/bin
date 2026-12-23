@@ -83,3 +83,8 @@ CI run 51453170632 completed SUCCESS on PR #161 head 7e28ff556fd580d4095d76508b1
 The two prior failures in run 51446023869 are resolved by the QA-only test fixture corrections. PR #161 remains Draft and is not merged or deployed.
 
 A further QA test was added at commit 26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04 to exercise the candidate Worker against local D1 schema cutoffs 0035, 0039 and 0040. CI run 51454703398 is QUEUED at this timestamp. The schema-state bridge is not accepted until this exact-head run completes successfully.
+
+
+## Run 462 Owner bootstrap binding verification — 2026-12-24T05:38:04+07:00
+
+Cloudflare GET Worker settings and GET Worker secrets were used read-only. Secret names present: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. D1 binding DB is present. Plain vars are empty. OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are not configured. Secret values were not retrieved. This is a production bootstrap blocker; no binding or secret was changed.
