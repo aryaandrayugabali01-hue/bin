@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
+import { MEMBER_MARKET_MASTER } from '../src/member-market.js';
 
 const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
 
@@ -57,7 +58,9 @@ test('Koin Member screens do not render legacy IDR, trading or sample-balance co
 test('Arena asset selection follows the final 12-symbol Market Watch contract',()=>{
  const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
  const picker=blockBetween(ui,'function memberKoinModalHtml(kind){','function memberKoinConfirmHtml(direction){');
- for(const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'])assert.ok(ui.includes("symbol:'"+symbol+"'"),'missing final symbol '+symbol);
+ assert.deepEqual(MEMBER_MARKET_MASTER.map(item=>item.symbol),['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD']);
+ assert.doesNotMatch(ui,/const MEMBER_MARKET_SYMBOLS = Object.freeze\(/);
+ assert.match(ui,/state\.koinMarketCatalog&&state\.koinMarketCatalog\.instruments/);
  assert.match(arena,/memberKoinMarketRowsHtml\('arena'\)/);
  assert.match(arena,/data-koin-symbol-search/);
  assert.match(ui,/data-koin-symbol-select/);
@@ -301,7 +304,9 @@ test('Arena opens the dedicated All Symbols screen and keeps all 12 values unava
   assert.match(allSymbols,/data-koin-all-symbol-search/);
   assert.match(allSymbols,/memberKoinMarketRowsHtml\('all'\)/);
   assert.match(rows,/data-koin-all-symbol-select/);
-  for(const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'])assert.ok(ui.includes("symbol:'"+symbol+"'"));
+  assert.deepEqual(MEMBER_MARKET_MASTER.map(item=>item.symbol),['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD']);
+ assert.doesNotMatch(ui,/const MEMBER_MARKET_SYMBOLS = Object.freeze\(/);
+ assert.match(ui,/state\.koinMarketCatalog&&state\.koinMarketCatalog\.instruments/);
   assert.match(rows,/UNAVAILABLE/);
   assert.match(allSymbols,/Daftar simbol dan status harga berasal dari API Market Master/);
   assert.match(ui,/data-koin-all-symbol-empty/);
@@ -387,12 +392,14 @@ test('Member Market Watch displays quotes only after explicit runtime acceptance
 
 test('Member Market Watch keeps the final symbol order, category filters and per-account favorites',()=>{
  const expected=['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'];
- const start=ui.indexOf('const MEMBER_MARKET_SYMBOLS = Object.freeze(['),end=ui.indexOf(']);',start);
+ const start=ui.indexOf('function memberKoinVisibleSymbols(){'),end=ui.indexOf('\\n\\nconst MEMBER_MARKET_CATEGORIES',start);
  assert.ok(start>=0&&end>start);
  const catalog=ui.slice(start,end);
- const actual=[...catalog.matchAll(/symbol:'([A-Z]+)'/g)].map(match=>match[1]);
- assert.deepEqual(actual,expected);
- for(const category of ['METALS','FOREX','CRYPTO'])assert.ok(catalog.includes("category:'"+category+"'"));
+ assert.match(catalog,/state\\.koinMarketCatalog&&state\\.koinMarketCatalog\\.instruments/);
+ assert.deepEqual(MEMBER_MARKET_MASTER.map(item=>item.symbol),expected);
+ assert.deepEqual(MEMBER_MARKET_MASTER.reduce((counts,item)=>{counts[item.category]=(counts[item.category]||0)+1;return counts;},{}),{METALS:2,FOREX:4,CRYPTO:6});
+ assert.match(ui,/categoryCounts\\.METALS===2&&categoryCounts\\.FOREX===4&&categoryCounts\\.CRYPTO===6/);
+ assert.doesNotMatch(ui,/const MEMBER_MARKET_SYMBOLS = Object.freeze\\(/);
  assert.match(ui,/memberKoinToggleFavorite/);
  assert.match(ui,/localStorage\.setItem\(key,JSON\.stringify\(state\.koinFavorites\)\)/);
  assert.match(ui,/data-koin-favorite-toggle/);
