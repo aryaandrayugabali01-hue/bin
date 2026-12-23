@@ -8,6 +8,8 @@ import { STATIC_ASSETS_BRAND } from './static-assets-brand.js';
 import { handleKoinRequest, settleDueRounds } from './koin-engine.js';
 import { handleKoinTopupRequest, handleDipayTopupCallback } from './koin-topup.js';
 import { claimAdminMember } from './admin-member-assignment.js';
+import { createClient as createLibsqlClient } from '@libsql/client/web';
+import { createTursoD1Adapter } from './turso-d1-adapter.js';
 
 const INVITE_CODE_WHITELIST = Object.freeze(['ibiner', 'binerlive']);
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
@@ -1235,14 +1237,55 @@ if (path === '/api/auth/logout' && method === 'POST') {
   return fail('Endpoint tidak ditemukan.', 404, 'NOT_FOUND');
 }
 
+function createRequestRuntimeEnv(baseEnv) {
+  if (String(baseEnv.DB_BACKEND || '').trim().toUpperCase() !== 'TURSO') {
+    return { env: baseEnv, close() {} };
+  }
+
+  const url = String(baseEnv.TURSO_DATABASE_URL || '').trim();
+  const authToken = String(baseEnv.TURSO_AUTH_TOKEN || '').trim();
+  if (!url || !authToken) {
+    throw Object.assign(new Error('Konfigurasi database QA Turso belum lengkap.'), {
+      status: 503,
+      code: 'TURSO_CONFIGURATION_MISSING'
+    });
+  }
+
+  const client = createLibsqlClient({ url, authToken });
+  const database = createTursoD1Adapter(client);
+  const env = new Proxy(baseEnv, {
+    get(target, property, receiver) {
+      if (property === 'DB') return database;
+      return Reflect.get(target, property, receiver);
+    }
+  });
+  return { env, close() { client.close(); } };
+}
+
 export default {
-  async scheduled(_controller, env, ctx) {
-    ctx.waitUntil(settleDueRounds(env).catch(error => {
-      console.error('BINER Koin scheduled recovery failure', error?.stack || error);
-    }));
-  },
-  async fetch(request, env, ctx) {
+  async scheduled(_controller, baseEnv, ctx) {
+    let runtime;
     try {
+      runtime = createRequestRuntimeEnv(baseEnv);
+    } catch (error) {
+      console.error('BINER Koin scheduled database setup failure', error?.stack || error);
+      return;
+    }
+    ctx.waitUntil((async () => {
+      try {
+        await settleDueRounds(runtime.env);
+      } catch (error) {
+        console.error('BINER Koin scheduled recovery failure', error?.stack || error);
+      } finally {
+        runtime.close();
+      }
+    })());
+  },
+  async fetch(request, baseEnv, ctx) {
+    let runtime;
+    try {
+      runtime = createRequestRuntimeEnv(baseEnv);
+      const env = runtime.env;
       const url = new URL(request.url);
       if (url.pathname.startsWith('/api/')) return await routeApi(request, env, ctx);
       if (url.pathname === '/favicon.svg') return Response.redirect(new URL('/brand/biner-favicon.webp', url), 301);
@@ -1280,6 +1323,8 @@ export default {
       const status = Number(error?.status) || 500;
       if (status >= 500) console.error('Biner request failure', error?.stack || error);
       return fail(status >= 500 ? 'Terjadi kesalahan server.' : error.message || 'Permintaan gagal.', status, error?.code || 'REQUEST_FAILED');
+    } finally {
+      runtime?.close();
     }
   }
 };
