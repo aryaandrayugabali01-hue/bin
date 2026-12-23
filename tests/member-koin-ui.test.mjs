@@ -53,10 +53,10 @@ test('Koin Member screens do not render legacy IDR, trading or sample-balance co
   assert.match(screens,/Akun Koin belum menerima alokasi Admin/);
 });
 
-test('Arena asset selection follows the four approved visual-only Market Reference symbols',()=>{
+test('Arena asset selection follows all twelve canonical Market Reference symbols',()=>{
  const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
  const picker=blockBetween(ui,'function memberKoinModalHtml(kind){','function memberKoinConfirmHtml(direction){');
- for(const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'])assert.ok(ui.includes("symbol:'"+symbol+"'"),'missing final symbol '+symbol);
+ for(const symbol of ["XAGUSD","XAUUSD","AUDUSD","EURUSD","GBPUSD","NZDUSD","BCHUSD","BTCEUR","BTCUSD","DOGEUSD","ETHUSD","LTCUSD"])assert.ok(ui.includes("symbol:'"+symbol+"'"),'missing final symbol '+symbol);
  assert.match(arena,/memberKoinMarketRowsHtml\('arena'\)/);
  assert.match(arena,/data-koin-symbol-search/);
  assert.match(ui,/data-koin-symbol-select/);
@@ -278,7 +278,7 @@ test('Phase 1 Member visual styles are scoped to authenticated Member pages', ()
 });
 
 
-test('Arena opens the dedicated All Symbols screen and keeps the four approved values unavailable', () => {
+test('Arena opens the dedicated All Symbols screen and keeps all twelve approved values unavailable', () => {
   const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
   const allSymbols=blockBetween(ui,'function memberKoinAllSymbolsView(){','function memberKoinModalHtml(kind){');
   const rows=blockBetween(ui,'function memberKoinMarketRowsHtml(destination=','function memberKoinApplyMarketFilters(');
@@ -286,7 +286,7 @@ test('Arena opens the dedicated All Symbols screen and keeps the four approved v
   assert.match(allSymbols,/data-koin-all-symbol-search/);
   assert.match(allSymbols,/memberKoinMarketRowsHtml\('all'\)/);
   assert.match(rows,/data-koin-all-symbol-select/);
-  for(const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'])assert.ok(ui.includes("symbol:'"+symbol+"'"));
+  for(const symbol of ["XAGUSD","XAUUSD","AUDUSD","EURUSD","GBPUSD","NZDUSD","BCHUSD","BTCEUR","BTCUSD","DOGEUSD","ETHUSD","LTCUSD"])assert.ok(ui.includes("symbol:'"+symbol+"'"));
   assert.match(rows,/UNAVAILABLE/);
   assert.match(allSymbols,/Status semua feed saat ini UNAVAILABLE/);
   assert.match(ui,/data-koin-all-symbol-empty/);
@@ -346,18 +346,18 @@ test('An uncertain Member round request reuses its original payload and idempote
   assert.match(submit,/Keep the original pending key\/payload after uncertain network or server failures/);
 });
 
-test('Member Market Watch uses only four approved visual-only symbols and does not fabricate quotes or outcomes',()=>{
+test('Member Market Watch uses all twelve approved visual-only symbols and does not fabricate quotes or outcomes',()=>{
  const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
  const all=blockBetween(ui,'function memberKoinAllSymbolsView(){','function memberKoinModalHtml(kind){');
- for(const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'])assert.ok(ui.includes("symbol:'"+symbol+"'"));
+ for(const symbol of ["XAGUSD","XAUUSD","AUDUSD","EURUSD","GBPUSD","NZDUSD","BCHUSD","BTCEUR","BTCUSD","DOGEUSD","ETHUSD","LTCUSD"])assert.ok(ui.includes("symbol:'"+symbol+"'"));
  assert.match(arena,/UNAVAILABLE/);
  assert.match(arena,/Market Watch BINER/);
- assert.match(all,/Katalog 4 simbol BINER v1.1 yang disetujui/);
+ assert.match(all,/Katalog 12 simbol BINER v1.1 yang disetujui/);
 });
 
 
 test('Member Market Watch keeps the final symbol order, category filters and per-account favorites',()=>{
- const expected=['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'];
+ const expected=["XAGUSD","XAUUSD","AUDUSD","EURUSD","GBPUSD","NZDUSD","BCHUSD","BTCEUR","BTCUSD","DOGEUSD","ETHUSD","LTCUSD"];
  const start=ui.indexOf('const MEMBER_MARKET_SYMBOLS = Object.freeze(['),end=ui.indexOf(']);',start);
  assert.ok(start>=0&&end>start);
  const catalog=ui.slice(start,end);
@@ -400,10 +400,10 @@ test('Member Home calculates daily P/L from the settled timestamp in the Asia/Ja
  assert.doesNotMatch(home,/String\(round.createdAt\|\|'\'\)\.slice\(0,10\)/);
 });
 
-test('Member Home Market Watch shows only the four approved visual-only symbols',()=>{
+test('Member Home Market Watch previews four entries from the twelve-symbol catalog',()=>{
  const home=blockBetween(ui,'function memberKoinHomeView(){','function memberKoinArenaView(){');
  assert.ok(home.includes('<h2>Market Watch</h2>'));
- assert.match(home,/Pratinjau 4 dari 4 instrumen/);
+ assert.match(home,/Pratinjau 4 dari 12 instrumen/);
  assert.match(home,/UNAVAILABLE/);
  assert.match(home,/data-page="arena"/);
 });
@@ -422,7 +422,7 @@ test('Member notification polling refreshes the Koin inbox renderer and never us
 });
 
 
-test('Member Arena disclosure and Help use the four-symbol visual-only PROBABILITY contract',()=>{
+test('Member Arena disclosure and Help identify the twelve-symbol Market Reference catalog',()=>{
  const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
  const disclosure=blockBetween(ui,'function memberKoinOutcomeDisclosure(winrate){','function memberKoinCanStart(checkDirection=true){');
  assert.match(disclosure,/SIMULASI KOIN NON-TUNAI/);
@@ -433,7 +433,7 @@ test('Member Arena disclosure and Help use the four-symbol visual-only PROBABILI
  assert.ok(arena.includes('15s/30s/45s/60s/5m memakai Winrate PROBABILITY'));
  assert.doesNotMatch(arena,/Hybrid|2 pip|P0\/P1|NONAKTIF/);
  const help=blockBetween(ui,'function memberKoinHelpView(){','function render(){');
- assert.ok(help.includes('BTC/USDT, ETH/USDT, XAU/USD, dan EUR/USD'));
+ assert.ok(help.includes('XAGUSD, XAUUSD, AUDUSD, EURUSD, GBPUSD, NZDUSD, BCHUSD, BTCEUR, BTCUSD, DOGEUSD, ETHUSD, LTCUSD'));
  assert.ok(help.includes('15s, 30s, 45s, 60s, dan 5 menit'));
  assert.match(help,/Winrate PROBABILITY/);
  assert.match(help,/Market Reference hanya referensi visual/);
