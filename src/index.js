@@ -865,7 +865,8 @@ if (path === '/api/auth/logout' && method === 'POST') {
       : await requireUser(request, env, sessionName);
 
   // Catalog access is authenticated and read-only for every application role.
-  const instrumentRoute = /^\\/api\\/(member|admin|owner)\\/instruments(?:\\/.*)?$/.test(path);
+  const instrumentRoute = ['/api/member/instruments', '/api/admin/instruments', '/api/owner/instruments']
+    .some(route => path === route || path.startsWith(route + '/'));
   if (instrumentRoute && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
     return fail('Katalog instrumen bersifat immutable dan hanya dapat diubah melalui source/configuration versioned.', 403, 'CATALOG_IMMUTABLE');
   }
