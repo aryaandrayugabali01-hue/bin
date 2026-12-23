@@ -593,6 +593,14 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     const memberBAfterNoOrigin = await api(base, '/api/auth/me', memberBIsolationAuth);
     assert.equal((await memberBAfterNoOrigin.json()).user.display_name, 'QA Member B');
 
+    // Simulate a legacy/pre-0041 corrupt database only for the negative unguarded-Owner test.
+    // The production migration tests separately prove that the singleton index is active.
+    await executeSqlFile(
+      workspace,
+      persistDir,
+      'drop-owner-singleton-index-before-rogue-fixture.sql',
+      'DROP INDEX IF EXISTS ux_users_single_owner_role;'
+    );
     const rogueSeed = [
       'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
         [rogueOwner,rogueEmail,'QA Rogue Owner','local-only-hash','owner','ACTIVE'].map(sqlLiteral).join(',') + ');',
