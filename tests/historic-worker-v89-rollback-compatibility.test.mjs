@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { execFileSync, spawn } from 'node:child_process';
-import { cp, copyFile, mkdir, mkdtemp, rm, writeFile, readFile } from 'node:fs/promises';
+import { cp, copyFile, mkdir, mkdtemp, rm, writeFile, readFile, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -49,10 +49,18 @@ function runWrangler(args, cwd) {
   }
 }
 
-async function prepareWorkspace(directory, sourceKind) {
+async function prepareWorkspace(directory, sourceKind, migrationLimit = null) {
   await mkdir(directory, { recursive: true });
   await copyFile(join(root, 'wrangler.jsonc'), join(directory, 'wrangler.jsonc'));
-  await cp(join(root, 'migrations'), join(directory, 'migrations'), { recursive: true });
+  const migrationsDirectory = join(directory, 'migrations');
+  await mkdir(migrationsDirectory, { recursive: true });
+  const migrationFiles = (await readdir(join(root, 'migrations')))
+    .filter(name => /^\d+_.+\.sql$/.test(name))
+    .filter(name => migrationLimit == null || Number(name.slice(0, name.indexOf('_'))) <= migrationLimit)
+    .sort();
+  for (const filename of migrationFiles) {
+    await copyFile(join(root, 'migrations', filename), join(migrationsDirectory, filename));
+  }
   if (sourceKind === 'candidate') {
     await cp(join(root, 'src'), join(directory, 'src'), { recursive: true });
   } else {
@@ -319,6 +327,58 @@ test('active production Worker v89 is not rollback-compatible after auth_epoch a
     });
     assert.equal(recoveredOwnerResponse.status, 401,
       'candidate rejects the stale Owner session minted by historical bootstrap');
+  } finally {
+    await stopWorker(worker?.child);
+    await rm(tempDir, { recursive: true, force: true });
+  }
+});
+
+
+test('PR #161 candidate is not yet a rollback bridge on production D1 migration 0028', {
+  skip: !enabled,
+  timeout: 300000
+}, async () => {
+  const tempDir = await mkdtemp(join(tmpdir(), 'biner-candidate-d1-0028-'));
+  const workspace = join(tempDir, 'candidate-worker');
+  const persistDir = join(tempDir, 'd1-state');
+  const ownerPassword = 'qa-owner-' + randomBytes(16).toString('hex');
+  let worker;
+  await mkdir(persistDir, { recursive: true });
+
+  try {
+    await prepareWorkspace(workspace, 'candidate', 28);
+    runWrangler([
+      'd1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistDir
+    ], workspace);
+    await writeFile(join(workspace, '.dev.vars'), [
+      'BINER_BOOTSTRAP_KEY=' + bootstrapKey,
+      'OWNER_USERNAME=qa-owner',
+      'OWNER_PASSWORD=' + ownerPassword
+    ].join('\\n') + '\\n');
+
+    const authEpochColumns = queryRows(workspace, persistDir,
+      "SELECT COUNT(*) AS count FROM pragma_table_info('users') WHERE name='auth_epoch'");
+    assert.equal(Number(authEpochColumns[0]?.count || 0), 0,
+      'the isolated production-0028 schema must not contain users.auth_epoch');
+
+    worker = await startWorker(workspace, persistDir);
+    const health = await api(worker.base, '/api/health');
+    assert.equal(health.status, 200, 'the candidate Worker should start on the 0028 schema');
+
+    const ownerLogin = await api(worker.base, '/api/owner/login', {
+      method: 'POST',
+      body: { username: 'qa-owner', password: ownerPassword }
+    });
+    assert.equal(ownerLogin.status, 500,
+      'the current candidate reads auth_epoch unconditionally and is not yet compatible with D1 0028');
+    const ownerCount = queryRows(workspace, persistDir,
+      "SELECT COUNT(*) AS count FROM users WHERE role='owner'");
+    const guardCount = queryRows(workspace, persistDir,
+      'SELECT COUNT(*) AS count FROM owner_guard');
+    assert.equal(Number(ownerCount[0]?.count || 0), 0,
+      'failed bootstrap must not create an Owner on the old schema');
+    assert.equal(Number(guardCount[0]?.count || 0), 0,
+      'failed bootstrap must not create an Owner guard on the old schema');
   } finally {
     await stopWorker(worker?.child);
     await rm(tempDir, { recursive: true, force: true });
