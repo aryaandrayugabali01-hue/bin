@@ -13,10 +13,19 @@ function sectionFromFirstHeading(content, headingPattern) {
   return lines.slice(start, next < 0 ? undefined : next).join('\n');
 }
 
-export function extractLatestDecisionSection(content) {
-  return sectionFromFirstHeading(content, /^## Run \d+\b/);
+function sectionFromLastHeading(content, headingPattern) {
+  const lines = String(content || '').split(/\r?\n/);
+  const headings = lines.reduce((found, line, index) => {
+    if (headingPattern.test(line)) found.push(index);
+    return found;
+  }, []);
+  if (!headings.length) return null;
+  return lines.slice(headings[headings.length - 1]).join('\n');
 }
 
+export function extractLatestDecisionSection(content) {
+  return sectionFromLastHeading(content, /^## Run \d+\b/);
+}
 function decisionStatus(section) {
   const match = section.match(/^\*\*GATE0_DECISION:\s*(GO|NO-GO)\.\*\*$/m)
     || section.match(/^GATE0_DECISION:\s*(GO|NO-GO)\s*$/m);
