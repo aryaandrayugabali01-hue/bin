@@ -25,15 +25,15 @@ on:
         options: ["NO", "YES"]
         default: "NO"
       gate0_audit_commit:
-        description: "Exact current HEAD SHA of audit/gate0-v11 containing GATE0_DECISION: GO"
+        description: "Exact current HEAD SHA; latest Gate 0 decision must be GO and reference both evidence files"
         required: true
         type: string
       backup_restore_evidence:
-        description: "Evidence path under docs/gate0/evidence with BACKUP_RESTORE_VERIFIED: PASS"
+        description: "Exact backup/restore evidence path referenced by the latest Gate 0 decision"
         required: true
         type: string
       worker_rollback_evidence:
-        description: "Evidence path under docs/gate0/evidence with WORKER_ROLLBACK_VERIFIED: PASS"
+        description: "Exact Worker rollback evidence path referenced by the latest Gate 0 decision"
         required: true
         type: string
       change_reference:
@@ -116,12 +116,7 @@ jobs:
           git fetch --no-tags origin refs/heads/audit/gate0-v11:refs/remotes/origin/audit/gate0-v11
           audit_head="$(git rev-parse refs/remotes/origin/audit/gate0-v11)"
           test "$GATE0_AUDIT_COMMIT" = "$audit_head"
-          decision="$(git show "$GATE0_AUDIT_COMMIT:docs/gate0/GATE0_DECISION.md")"
-          grep -qx 'GATE0_DECISION: GO' <(printf '%s\\n' "$decision")
-          backup="$(git show "$GATE0_AUDIT_COMMIT:$BACKUP_RESTORE_EVIDENCE")"
-          rollback="$(git show "$GATE0_AUDIT_COMMIT:$WORKER_ROLLBACK_EVIDENCE")"
-          grep -qx 'BACKUP_RESTORE_VERIFIED: PASS' <(printf '%s\\n' "$backup")
-          grep -qx 'WORKER_ROLLBACK_VERIFIED: PASS' <(printf '%s\\n' "$rollback")
+          CURRENT_AUDIT_COMMIT="$audit_head" node scripts/verify-gate0-release-evidence.mjs
           echo "Gate 0 and release evidence verified for $CHANGE_REFERENCE"
       - name: Verify Owner authentication mode and singleton state before production D1 migrations
         if: env.CLOUDFLARE_API_TOKEN != ''
