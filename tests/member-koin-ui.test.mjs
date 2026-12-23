@@ -179,17 +179,20 @@ test('Member Log exposes working Games and Dipay Top Up tabs with invoice histor
   assert.ok(ui.includes("state.koinLogTo=field.value"));
 });
 
-test('Member round detail remains available and Top Up opens an invoice detail route', () => {
+test('Member Top Up invoice detail shows only the payment amount and QR code', () => {
+  const detail=blockBetween(ui,'function memberKoinTopupDetailView(){','function memberKoinRoundDetailView(){');
+  assert.match(detail,/topup\.totalIdr\|\|topup\.amountIdr/);
+  assert.match(detail,/topup\.qrisImage/);
+  assert.match(detail,/alt="Kode QRIS"/);
+  assert.doesNotMatch(detail,/Dipay|payUrl|invoiceId|reference|<button|data-koin-topup-check/);
+  assert.match(ui,/scheduleMemberKoinTopupStatusCheck/);
+  assert.match(ui,/memberNavigate\('koin-topup-detail'\)/);
+  assert.ok(ui.includes("api('/api/koin/topups'"));
   const game=blockBetween(ui,'function memberKoinRoundDetailView(){','function memberKoinStatsView(){');
   assert.match(game,/Detail Permainan/);
   assert.match(game,/Saldo sebelum/);
   assert.match(game,/Saldo setelah/);
-  assert.match(ui,/function memberKoinTopupDetailView/);
-  assert.match(ui,/data-koin-topup-check/);
-  assert.match(ui,/memberNavigate\('koin-topup-detail'\)/);
-  assert.ok(ui.includes("api('/api/koin/topups'"));
   assert.match(ui,/data-koin-round-open=/);
-  assert.ok(ui.includes("memberNavigate('koin-round-detail')"));
 });
 
 test('Koin Member layout is scoped and includes the requested phone and desktop breakpoints', () => {
@@ -237,7 +240,7 @@ test('Member round flow is server-backed and Top Up credits only after verified 
   assert.match(ui,/idem:true,idemKey/);
   assert.match(ui,/data-koin-round-confirm/);
   assert.match(ui,/api\('\/api\/koin\/topups'/);
-  assert.match(ui,/data-koin-topup-check/);
+  assert.match(ui,/scheduleMemberKoinTopupStatusCheck/);
 });
 
 test('Member email contact is masked when no phone number is available', () => {
