@@ -240,7 +240,7 @@ CREATE TABLE koin_market_instruments (
   quote_asset TEXT NOT NULL CHECK (quote_asset IN ('USD','EUR')),
   provider_name TEXT NOT NULL CHECK (provider_name IN ('BIQUOTE','KRAKEN')),
   provider_symbol TEXT,
-  provider_mapping_status TEXT NOT NULL CHECK (provider_mapping_status IN ('CANDIDATE','PENDING_VERIFICATION')),
+  provider_mapping_status TEXT NOT NULL CHECK (provider_mapping_status IN ('CANDIDATE','PENDING_VERIFICATION','VERIFIED')),
   pip_size TEXT,
   max_spread_pips TEXT,
   price_mode TEXT NOT NULL CHECK (price_mode IN ('PUBLIC_TICK','PUBLIC_OHLC_DISPLAY','DAILY_FX_REFERENCE','WIDGET_VISUAL')),
@@ -250,19 +250,13 @@ CREATE TABLE koin_market_instruments (
   config_version INTEGER NOT NULL DEFAULT 1 CHECK (config_version >= 1),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   CHECK (
-    (symbol='BTCEUR' AND provider_name='KRAKEN' AND provider_symbol IS NULL
-      AND provider_mapping_status='PENDING_VERIFICATION')
+    (symbol='BTCEUR' AND provider_name='KRAKEN')
     OR
-    (symbol<>'BTCEUR' AND provider_name='BIQUOTE' AND provider_symbol=symbol
-      AND provider_mapping_status='CANDIDATE')
+    (symbol<>'BTCEUR' AND provider_name='BIQUOTE')
   ),
-  CHECK (
-    (symbol IN ('AUDUSD','EURUSD','GBPUSD','NZDUSD') AND pip_size='0.0001')
-    OR
-    (symbol NOT IN ('AUDUSD','EURUSD','GBPUSD','NZDUSD') AND pip_size IS NULL)
-  ),
-  CHECK (max_spread_pips IS NULL),
-  CHECK (resolution_5m_enabled=0 OR (pip_size IS NOT NULL AND max_spread_pips IS NOT NULL))
+  CHECK (resolution_5m_enabled=0 OR (
+    provider_mapping_status='VERIFIED' AND pip_size IS NOT NULL AND max_spread_pips IS NOT NULL
+  ))
 );
 
 INSERT INTO koin_market_instruments (
