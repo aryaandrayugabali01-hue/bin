@@ -30,10 +30,10 @@ test('Market Reference catalog is immutable and contains the exact twelve approv
 });
 
 test('Koin reference conversion rounds up exactly once to two decimals', () => {
-  assert.equal(roundKoinReferencePrice('1.231','1'), '0.02');
-  assert.equal(roundKoinReferencePrice('1.230','1'), '0.02');
-  assert.equal(roundKoinReferencePrice('0.001','1'), '0.01');
-  assert.equal(roundKoinReferencePrice('12.345','1'), '0.13');
+  assert.equal(roundKoinReferencePrice('123.1','1'), '1.24');
+  assert.equal(roundKoinReferencePrice('123.0','1'), '1.23');
+  assert.equal(roundKoinReferencePrice('1','1'), '0.01');
+  assert.equal(roundKoinReferencePrice('1234.5','1'), '12.35');
   assert.equal(roundKoinReferencePrice('1.1','16000'), '176.00');
 });
 
