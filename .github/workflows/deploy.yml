@@ -1,7 +1,7 @@
 name: Biner CI
 on:
   push:
-    branches: [main, 'security/owner-guard-csrf-mainline-20261215']
+    branches: [main, 'security/owner-guard-csrf-mainline-20261215', 'qa/turso-d1-compat-20261224']
   pull_request:
     branches: [main]
   workflow_dispatch:
