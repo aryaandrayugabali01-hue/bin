@@ -86,21 +86,7 @@ async function executeSqlFile(cwd, persistDir, filename, sql) {
 }
 
 function makeBootstrapKey() {
-  for (let attempt = 0; attempt < 100; attempt += 1) {
-    const bytes = randomBytes(32);
-    const values = Array.from(bytes);
-    const deltas = new Map();
-    for (let index = 1; index < values.length; index += 1) {
-      const delta = (values[index] - values[index - 1] + 256) % 256;
-      deltas.set(delta, (deltas.get(delta) || 0) + 1);
-    }
-    const repeatingBlock = Array.from({ length: 16 }, (_, index) => index + 1)
-      .some(size => values.every((value, index) => value === values[index % size]));
-    if (new Set(values).size >= 24 && Math.max(...deltas.values()) < 23 && !repeatingBlock) {
-      return bytes.toString('hex');
-    }
-  }
-  throw new Error('Unable to create a valid synthetic bootstrap key.');
+  return randomBytes(32).toString('hex');
 }
 
 async function freePort() {
@@ -242,7 +228,9 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
   const emailC = 'qa-owner-c-' + memberC + '@example.test';
   const rogueEmail = 'qa-rogue-owner-' + rogueOwner + '@example.test';
   const expires = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
-  const bootstrapKey = makeBootstrapKey();
+  // Isolated QA fixture: proves format validation does not reject repeated-byte patterns.
+  const bootstrapKey = 'ab'.repeat(32);
+  assert.match(bootstrapKey, /^[a-f0-9]{64}$/i);
   let worker;
 
   try {
