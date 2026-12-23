@@ -19,6 +19,7 @@ test('Dipay callback URL is pinned to the incoming QA or production Worker hostn
 });
 
 const guardedEnv = {
+  DIPAY_MIN_TOPUP_KOIN: '100.00', // test-only fixture; the real product minimum is not approved yet
   DB: {
     prepare(sql) {
       if (/SELECT is_paused FROM system_control/.test(sql)) {
