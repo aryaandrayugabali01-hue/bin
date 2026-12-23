@@ -22,8 +22,8 @@ test('migration 0029 does not invent an initial numeric Global Winrate', () => {
 
 
 test('snapshot workflow uses a supported Semgrep scan command', () => {
-  assert.match(workflow, /semgrep scan --config p\\/security-audit --error --metrics=off \\./);
-  assert.doesNotMatch(workflow, /semgrep scan .*--no-suppress-errors/);
+  assert.ok(workflow.includes('semgrep scan --config p/security-audit --error --metrics=off .'));
+  assert.equal(workflow.includes('semgrep scan --no-suppress-errors'), false);
 });
 
 test('snapshot workflow uses supported Cloudflare token fallback and exports production read-only', () => {
