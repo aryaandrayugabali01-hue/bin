@@ -49,19 +49,11 @@ The following old staging databases were exported and checked before deletion. E
 | `biner-gate0-final-staging-20261215` | `8b43b6b2-9530-4d72-a896-43de49484372` | completed |
 | `biner-gate0-staging-20261215` | `81c9ddb6-9d8f-48bf-85e8-d7a6cb57e26c` | completed |
 
-Cloudflare D1 inventory after cleanup: 8 databases. `biner-db` remains present and unchanged.
+Cloudflare D1 inventory after cleanup and QA provisioning: 9 databases. `biner-db` remains present and unchanged.
 
-## Neon alternative retained
+## Unused external database cleanup
 
-A separate empty PostgreSQL project remains provisioned as an alternative:
-- Neon project: `BINER QA`
-- Project ID: `lucky-night-23478786`
-- Region: Singapore (`aws-ap-southeast-1`)
-- Database: `biner_qa`
-- PostgreSQL: 17.12
-- Runtime role: `biner_qa_runtime`
-
-Neon is not the active QA database. The current BINER source and migration set are D1/SQLite-native, so direct D1 QA is the lower-risk route.
+The temporary Neon project `BINER QA` (project ID `lucky-night-23478786`) was deleted on 2026-12-24 after confirming that its `biner_qa` database had zero tables in the public schema. It was no longer needed after the isolated D1 QA Worker passed live acceptance. The active QA database is only `biner-qa-db`.
 
 ## QA deployment pipeline
 
@@ -175,3 +167,11 @@ No change has been made to:
 - Production bindings, secrets, cron schedule, or domain routes
 
 This QA Worker and database are test-only. Their deployment does not authorize a production release.
+
+
+## Database cleanup verification — 2026-12-24
+
+- Deleted obsolete D1 `biner-gate0-final-staging-20261215` and `biner-gate0-staging-20261215` after zero-row checks in all application tables and completed SQL exports.
+- Deleted unused Neon QA project `lucky-night-23478786` after confirming `public_tables=0`.
+- Cloudflare D1 inventory now contains 9 databases, including `biner-qa-db`.
+- Production D1 `biner-db` remains present. Production Worker `biner` retains its previously verified tag.
