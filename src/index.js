@@ -91,11 +91,12 @@ async function authSchemaCapabilities(env) {
         '0032_koin_max_stake_50000.sql',
         '0033_retire_batch_policy_writes.sql'
       )) AS koin_contract_migrations`).first();
+    if (!row) return { known: false, authEpoch: null, adminAssignments: null, koinContract: null };
     return {
       known: true,
-      authEpoch: Number(row?.user_auth_epoch || 0) > 0 && Number(row?.session_auth_epoch || 0) > 0,
-      adminAssignments: Number(row?.admin_assignments || 0) > 0,
-      koinContract: Number(row?.koin_contract_migrations || 0) === 3
+      authEpoch: Number(row.user_auth_epoch || 0) > 0 && Number(row.session_auth_epoch || 0) > 0,
+      adminAssignments: Number(row.admin_assignments || 0) > 0,
+      koinContract: Number(row.koin_contract_migrations || 0) === 3
     };
   } catch {
     // Test doubles and transient schema-probe failures must not be mistaken for D1 0028.
@@ -128,7 +129,7 @@ async function currentUser(request, env, cookieName = 'biner_session') {
       LIMIT 1`)
       .bind(tokenHash, new Date().toISOString()).first();
   }
-  if (capabilities.known && expectedRole !== 'user' && !capabilities.adminAssignments) return null;
+  if (capabilities.known && expectedRole === 'admin' && !capabilities.adminAssignments) return null;
   const tokenHash = await digest(token);
   const user = await env.DB.prepare(`SELECT u.id,
     CASE WHEN ai.email IS NOT NULL THEN ai.email
@@ -448,7 +449,7 @@ async function completeGoogleLogin(request, env) {
     } else {
       await env.DB.prepare('UPDATE auth_identities SET email=?,last_login_at=? WHERE id=?').bind(email, now, identity.identity_id).run();
     }
-    const ownerRecovery = capabilities.known && capabilities.authEpoch && capabilities.adminAssignments
+    const ownerRecovery = capabilities.known && capabilities.authEpoch
       && identity?.role === 'owner' && await isGuardedOwnerGoogleIdentity(env, identity);
     if (!identity || identity.status !== 'ACTIVE' || (identity.role !== 'user' && !ownerRecovery)) {
       return googleLoginErrorRedirect(request, 'account_unavailable');
@@ -735,9 +736,9 @@ async function routeApi(request, env, ctx) {
       return schemaUpgradeRequired('AUTH_SCHEMA_UPGRADE_REQUIRED',
         'Login Admin/Owner memerlukan migration auth_epoch yang belum tersedia pada database ini.');
     }
-    if (capabilities.known && !capabilities.adminAssignments) {
+    if (path === '/api/admin/login' && capabilities.known && !capabilities.adminAssignments) {
       return schemaUpgradeRequired('ADMIN_ASSIGNMENT_SCHEMA_REQUIRED',
-        'Login Admin/Owner menunggu schema assignment Admin–Member.');
+        'Login Admin menunggu schema assignment Admin–Member.');
     }
   }
   if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
@@ -933,9 +934,16 @@ if (path === '/api/auth/logout' && method === 'POST') {
       : await requireUser(request, env, sessionName);
   if (isOwnerBootstrap && user) {
     const capabilities = await authSchemaCapabilities(env);
-    if (capabilities.known && (!capabilities.authEpoch || !capabilities.adminAssignments)) {
+    if (capabilities.known && !capabilities.authEpoch) {
       return schemaUpgradeRequired('AUTH_SCHEMA_UPGRADE_REQUIRED',
-        'Owner bootstrap menunggu auth_epoch dan assignment Admin–Member.');
+        'Owner bootstrap menunggu migration auth_epoch.');
+    }
+  }
+  if ((path === '/api/owner/admins' || /^\\/api\\/owner\\/admins\\/[0-9a-f-]{36}$/i.test(path)) && user) {
+    const capabilities = await authSchemaCapabilities(env);
+    if (capabilities.known && !capabilities.adminAssignments) {
+      return schemaUpgradeRequired('ADMIN_ASSIGNMENT_SCHEMA_REQUIRED',
+        'Owner Admin management menunggu migration assignment Admin–Member.');
     }
   }
   if (path.startsWith('/api/koin/') && user) {
