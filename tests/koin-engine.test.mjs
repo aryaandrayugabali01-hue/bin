@@ -49,6 +49,7 @@ test('New rounds accept the twelve canonical Market Symbol Master symbols and re
   assert.deepEqual(SUPPORTED_KOIN_SYMBOLS,expected);
   for(const symbol of expected){
     assert.equal(validateRoundInput({symbol,direction:'UP',stake:'100',duration:15}).symbol,symbol);
+    assert.equal(validateRoundInput({symbol:'  '+symbol.toLowerCase()+'  ',direction:'UP',stake:'100',duration:15}).symbol,symbol,'symbol input must normalize case and whitespace');
     assert.ok(marketSymbolMasterMigration.includes("'"+symbol+"'"),'migration must include '+symbol);
   }
   for(const legacy of ["BTC/USDT","ETH/USDT","XAU/USD","EUR/USD","XAUUSD.vxc","BTCUSD.vxc","CADJPY.vxc","EURUSD.vxc","EURCAD.vxc","XAGUSD.vxc"]){
