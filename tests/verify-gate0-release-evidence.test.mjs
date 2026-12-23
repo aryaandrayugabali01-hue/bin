@@ -52,6 +52,22 @@ test('latest NO-GO overrides an older historical GO', () => {
   );
 });
 
+test('rejects duplicate Gate 0 status markers in the latest decision section', () => {
+  const ambiguous = decision('GO') + '\nGATE0_DECISION: GO';
+  assert.throws(
+    () => validateReleaseEvidence(input({ decisionText: ambiguous })),
+    /exactly one unambiguous status marker/
+  );
+});
+
+test('rejects contradictory Gate 0 status markers in the latest decision section', () => {
+  const ambiguous = decision('GO') + '\nGATE0_DECISION: NO-GO';
+  assert.throws(
+    () => validateReleaseEvidence(input({ decisionText: ambiguous })),
+    /exactly one unambiguous status marker/
+  );
+});
+
 test('rejects evidence paths that do not match the latest decision references', () => {
   assert.throws(
     () => validateReleaseEvidence(input({ backupEvidencePath: 'docs/gate0/evidence/old-backup.md' })),
