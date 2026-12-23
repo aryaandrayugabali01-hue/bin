@@ -31,6 +31,17 @@ function json(data, status = 200, headers = {}) {
 function fail(message, status = 400, code = 'BAD_REQUEST') {
   return json({ ok: false, error: { code, message } }, status);
 }
+function ownerBootstrapRejected(request, reason) {
+  console.warn('BINER_OWNER_BOOTSTRAP_REJECTED', JSON.stringify({
+    reason,
+    requestId: request?.headers?.get('CF-Ray') || null
+  }));
+  return fail('Permintaan tidak dapat diproses saat ini.', 400, 'AUTH_REQUEST_REJECTED');
+}
+function registrationRejected(reason) {
+  console.warn('BINER_REGISTRATION_REJECTED', reason);
+  return fail('Permintaan pendaftaran tidak dapat diproses. Periksa data dan coba kembali.', 409, 'REGISTRATION_REJECTED');
+}
 async function readJson(request) {
   try { return await request.json(); }
   catch { throw Object.assign(new Error('Format data tidak valid.'), { status: 400 }); }
@@ -517,7 +528,6 @@ async function controlLogin(request, env, role) {
         { username: env.ADMIN_USERNAME2, password: env.ADMIN_PASSWORD2 }
       ];
   const credentials = configured.filter(item => item.username && item.password);
-  if (role === 'owner' && !credentials.length) return fail('Akun Owner belum dikonfigurasi di Cloudflare Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
   const body = await readJson(request);
   const username = String(body.username || '').trim();
   const password = String(body.password || '');
@@ -526,24 +536,21 @@ async function controlLogin(request, env, role) {
     ('control-login:' + role + ':ip:' + ip).slice(0, 220),
     ('control-login:' + role + ':user:' + username.toLowerCase()).slice(0, 220)
   ];
-  let preloadedManagedAccount = null;
-  let managedAccountFound = false;
-  if (role === 'admin' && credentials.length === 0) {
-    if (/^[a-zA-Z0-9_.-]{3,40}$/.test(username)) {
-      const fingerprint = await digest('managed-admin:' + username.toLowerCase());
-      const email = 'managed-admin-' + fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) + '@internal.biner.invalid';
-      preloadedManagedAccount = await env.DB.prepare("SELECT id,email,display_name,role,status,password_hash,auth_epoch FROM users WHERE email=? AND role='admin' LIMIT 1").bind(email).first();
-      managedAccountFound = Boolean(preloadedManagedAccount);
-    }
-    if (!managedAccountFound) {
-      return fail('Akun Admin belum dikonfigurasi. Tambahkan pasangan ADMIN_USERNAME dan ADMIN_PASSWORD (atau ADMIN_USERNAME2 dan ADMIN_PASSWORD2) pada Cloudflare Worker Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
-    }
-  }
-  // Apply the dual rate limit before any managed-account PBKDF2 verification.
-  // Otherwise a blocked username can still force expensive password hashing work.
+
+  // Rate-limit every attempt before querying managed-account state or checking
+  // configured credentials. Missing secrets and unknown usernames receive the
+  // same public response as a password mismatch.
   if (!(await admitDualRateLimitAttempt(env, limiterKeys))) {
     return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
   }
+
+  let preloadedManagedAccount = null;
+  if (role === 'admin' && credentials.length === 0 && /^[a-zA-Z0-9_.-]{3,40}$/.test(username)) {
+    const fingerprint = await digest('managed-admin:' + username.toLowerCase());
+    const email = 'managed-admin-' + fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) + '@internal.biner.invalid';
+    preloadedManagedAccount = await env.DB.prepare("SELECT id,email,display_name,role,status,password_hash,auth_epoch FROM users WHERE email=? AND role='admin' LIMIT 1").bind(email).first();
+  }
+
   let matched = credentials.some(item => constantTimeEqual(username, item.username) && constantTimeEqual(password, item.password));
   let account = null;
   if (!matched && role === 'admin' && /^[a-zA-Z0-9_.-]{3,40}$/.test(username)) {
@@ -553,18 +560,26 @@ async function controlLogin(request, env, role) {
       const email = 'managed-admin-' + fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) + '@internal.biner.invalid';
       managed = await env.DB.prepare("SELECT id,email,display_name,role,status,password_hash,auth_epoch FROM users WHERE email=? AND role='admin' LIMIT 1").bind(email).first();
     }
-    managedAccountFound = Boolean(managed);
     if (managed && managed.status === 'ACTIVE' && await verifyPassword(password, managed.password_hash)) {
       account = managed;
       matched = true;
     }
   }
-  if (role === 'admin' && credentials.length === 0 && !managedAccountFound) {
-    return fail('Akun Admin belum dikonfigurasi. Tambahkan pasangan ADMIN_USERNAME dan ADMIN_PASSWORD (atau ADMIN_USERNAME2 dan ADMIN_PASSWORD2) pada Cloudflare Worker Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
-  }
   if (!matched) return fail('Username atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
+
   await env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(limiterKeys[1]).run();
-  if (!account) account = await ensureControlUser(env, role, username);
+  if (!account) {
+    try {
+      account = await ensureControlUser(env, role, username);
+    } catch (error) {
+      const concealedStateCodes = ['CONTROL_ACCOUNT_DISABLED', 'CONTROL_ROLE_MISMATCH', 'OWNER_SINGLETON_CONFLICT'];
+      if (concealedStateCodes.includes(error?.code)) {
+        console.warn('BINER_CONTROL_LOGIN_STATE_REJECTED', JSON.stringify({ role, reason: error.code }));
+        return fail('Username atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
+      }
+      throw error;
+    }
+  }
   const maxAge = role === 'owner' ? 4 * 60 * 60 : 2 * 60 * 60;
   const cookieName = role === 'owner' ? 'biner_owner_session' : 'biner_admin_session';
   const token = await sessionForUser(env, account.id, maxAge, account.auth_epoch);
@@ -753,15 +768,15 @@ async function routeApi(request, env, ctx) {
     const displayName = String(body.displayName || '').trim().slice(0, 120) || phone;
     if (!/^0[0-9]{9,15}$/.test(phone)) return fail('Format nomor WhatsApp tidak valid. Gunakan nomor aktif dengan kode negara Indonesia atau awalan 08.');
     if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))) return fail('Format email tidak valid.');
-    if (email && email.endsWith('@internal.biner.invalid')) return fail('Domain email internal khusus sistem tidak dapat digunakan untuk pendaftaran.', 400, 'RESERVED_EMAIL_DOMAIN');
+    if (email && email.endsWith('@internal.biner.invalid')) return fail('Format email tidak valid.');
     if (displayName.length < 2) return fail('Nama lengkap minimal 2 karakter.');
     if (password.length < 6 || password.length > 128) return fail('Password harus terdiri dari 6 sampai 128 karakter.');
     const existingPhone = await env.DB.prepare('SELECT id FROM users WHERE phone=? LIMIT 1').bind(phone).first();
-    if (existingPhone) return fail('Nomor WhatsApp sudah terdaftar.', 409, 'PHONE_EXISTS');
+    if (existingPhone) return registrationRejected('PHONE_CONFLICT');
     if (email) {
       const existingEmail = await env.DB.prepare('SELECT id FROM users WHERE email=? COLLATE NOCASE LIMIT 1').bind(email).first();
       const googleIdentity = await env.DB.prepare("SELECT user_id AS id FROM auth_identities WHERE provider='google' AND lower(email)=? LIMIT 1").bind(email).first();
-      if (existingEmail || googleIdentity) return fail('Email sudah terdaftar. Masuk menggunakan metode autentikasi yang sebelumnya dipakai.', 409, 'EMAIL_EXISTS');
+      if (existingEmail || googleIdentity) return registrationRejected('EMAIL_CONFLICT');
     }
     const passwordHash = await hashPassword(password);
     const userId = uuid();
@@ -775,7 +790,7 @@ async function routeApi(request, env, ctx) {
       const registrationBatch = await env.DB.batch(statements);
       if (!(registrationBatch[0]?.meta?.changes > 0)) throw new Error('User registration insert did not complete.');
     } catch (error) {
-      if (String(error).toLowerCase().includes('unique')) return fail('Email atau nomor WhatsApp sudah terdaftar.', 409, 'ACCOUNT_EXISTS');
+      if (String(error).toLowerCase().includes('unique')) return registrationRejected('UNIQUE_CONFLICT');
       throw error;
     }
     const newUserSessionState = await env.DB.prepare("SELECT auth_epoch FROM users WHERE id=? AND status='ACTIVE'").bind(userId).first();
@@ -951,14 +966,14 @@ if (path === '/api/auth/logout' && method === 'POST') {
     const ownerUsernameConfigured = Boolean(env.OWNER_USERNAME);
     const ownerPasswordConfigured = Boolean(env.OWNER_PASSWORD);
     if (ownerUsernameConfigured !== ownerPasswordConfigured) {
-      return fail('Konfigurasi kredensial Owner tidak lengkap. OWNER_USERNAME dan OWNER_PASSWORD harus diisi bersama.', 503, 'OWNER_CREDENTIAL_CONFIGURATION_INVALID');
+      return ownerBootstrapRejected(request, 'OWNER_CREDENTIAL_PAIR_INCOMPLETE');
     }
-    if (ownerUsernameConfigured && ownerPasswordConfigured) return fail('Gunakan halaman login Owner terpisah.', 403, 'OWNER_LOGIN_SEPARATE');
+    if (ownerUsernameConfigured && ownerPasswordConfigured) return ownerBootstrapRejected(request, 'OWNER_DIRECT_LOGIN_CONFIGURED');
     if (!['user', 'owner'].includes(user.role)) {
-      return fail('Hanya akun Member yang dapat menginisialisasi Owner.', 403, 'OWNER_BOOTSTRAP_ROLE_FORBIDDEN');
+      return ownerBootstrapRejected(request, 'OWNER_BOOTSTRAP_ROLE_FORBIDDEN');
     }
     if (!isValidBootstrapKeyFormat(env.BINER_BOOTSTRAP_KEY)) {
-      return fail('Kunci bootstrap Owner belum memenuhi format keamanan 256-bit. Konfigurasikan 32 byte acak dalam 64 karakter hexadecimal.', 503, 'BOOTSTRAP_KEY_CONFIGURATION_INVALID');
+      return ownerBootstrapRejected(request, 'BOOTSTRAP_KEY_CONFIGURATION_INVALID');
     }
     const bootstrapIp = request.headers.get('CF-Connecting-IP') || 'unknown';
     const bootstrapLimiterKeys = [
@@ -971,7 +986,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
     const body = await readJson(request);
     const supplied = String(body.bootstrapKey || '');
     if (!constantTimeEqual(supplied, env.BINER_BOOTSTRAP_KEY)) {
-      return fail('Kode bootstrap tidak valid.', 403, 'INVALID_BOOTSTRAP_KEY');
+      return ownerBootstrapRejected(request, 'INVALID_BOOTSTRAP_KEY');
     }
     await env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(bootstrapLimiterKeys[1]).run();
 
@@ -980,10 +995,10 @@ if (path === '/api/auth/logout' && method === 'POST') {
     const guard = await env.DB.prepare('SELECT owner_user_id FROM owner_guard WHERE singleton_id=1').first();
     if (user.role === 'owner') {
       if (owners.length !== 1 || owners[0].id !== user.id || guard?.owner_user_id !== user.id) {
-        return fail('Konfigurasi Owner tidak konsisten.', 409, 'OWNER_SINGLETON_CONFLICT');
+        return ownerBootstrapRejected(request, 'OWNER_SINGLETON_CONFLICT');
       }
     } else if (owners.length > 0 || (guard && guard.owner_user_id !== user.id)) {
-      return fail('Owner utama sudah ditetapkan.', 409, 'OWNER_ALREADY_INITIALIZED');
+      return ownerBootstrapRejected(request, 'OWNER_ALREADY_INITIALIZED');
     }
 
     const tokenBytes = crypto.getRandomValues(new Uint8Array(32));
@@ -1016,7 +1031,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
       results = await env.DB.batch(statements);
       if (!(results[1]?.meta?.changes > 0)) {
         if (!(await currentSessionActorIsActive(env,user))) return staleSessionGenerationReply();
-        return fail('Owner utama sudah ditetapkan atau akun tidak lagi memenuhi syarat.', 409, 'OWNER_ALREADY_INITIALIZED');
+        return ownerBootstrapRejected(request, 'OWNER_BOOTSTRAP_RACE');
       }
       sessionInsertIndex = 2;
       auditInsertIndex = 3;
@@ -1039,7 +1054,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
         ? await currentOwnerActorIsActive(env,user)
         : await currentSessionActorIsActive(env,user);
       if (!actorStillCurrent) return staleSessionGenerationReply();
-      return fail('Sesi Owner tidak dapat diterbitkan. Periksa konfigurasi Owner.', 409, 'OWNER_SESSION_NOT_ISSUED');
+      return ownerBootstrapRejected(request, 'OWNER_SESSION_NOT_ISSUED');
     }
 
     return json({

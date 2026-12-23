@@ -467,3 +467,25 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - Open: independent Owner security review; Owner and verified Member setup; production policy/migration acceptance; manual snapshot restore run; production D1 restore/undo; Worker rollback; branch protection; public/auth browser and live Market Reference acceptance.
 
 **Next exact action:** finish PR #102 exact-head tests and independent security review; then run the manual snapshot workflow against the current production snapshot into local D1, and gather the remaining production/browser/recovery evidence before any controlled release.
+
+
+## Security hardening work unit — 2026-12-23
+
+**Scope:** conceal account enumeration and Owner configuration state in public authentication and bootstrap errors.  
+**Authority ZIP:** `BINER_Member_v1.1_ACUAN_FINAL_REVISI_6_2026-12-20.zip`  
+**SHA-256 verified in runtime:** `123e345331f9036aac7d33f11abc0925cc2bf99008f61abb936264b99dac5535`  
+**Repository:** `aryaandrayugabali01-hue/bin`  
+**Working branch:** `qa/gate0-rev6-owner-topup-qr-clean-20261223`  
+**Production boundary:** no production Worker deployment, D1 migration, secret change, Owner provisioning, or live data mutation.
+
+### Required changes in this work unit
+
+- Owner/Admin login missing, partial, inactive, disabled, or singleton-conflict conditions must return the same public authentication failure as an incorrect username/password.
+- The public control-login message is `Username atau password tidak sesuai.`, HTTP 401, code `INVALID_CREDENTIALS`.
+- Owner bootstrap configuration, invalid bootstrap key, singleton conflict, and already-initialized conditions use one generic response; constant internal reason codes are retained in Worker logs.
+- Duplicate Member email/phone registration uses one generic public message and code. Internal conflict reason labels are logged without credentials or contact values.
+- Reserved internal email namespace is reported as generic email-format validation.
+- Regression tests compare public status/message/code across failure cases and verify internal reason logging.
+
+**Status:** IN PROGRESS pending exact-head CI.  
+**Next action:** inspect commit and workflow results, fix any regressions, and update this checkpoint with the verified commit and test evidence.

@@ -17,8 +17,9 @@ function controlLoginSource() {
   return login + '\n' + worker.slice(helperStart, helperEnd);
 }
 
-async function invokeControlLogin({ role = 'admin', env = {}, body, managed = null, passwordValid = false }) {
+async function invokeControlLogin({ role = 'admin', env = {}, body, managed = null, passwordValid = false, ensureError = null }) {
   const rateLimitWrites = [];
+  const internalWarnings = [];
   const context = {
     env: {
       ...env,
@@ -46,12 +47,14 @@ async function invokeControlLogin({ role = 'admin', env = {}, body, managed = nu
     constantTimeEqual: (left, right) => left === right,
     digest: async () => 'managed-admin-fingerprint',
     verifyPassword: async () => passwordValid,
-    ensureControlUser: async (_env, _role, username) => ({
-      id: 'control-1', email: username, display_name: username, role, status: 'ACTIVE'
-    }),
+    ensureControlUser: async (_env, _role, username) => {
+      if (ensureError) throw ensureError;
+      return { id: 'control-1', email: username, display_name: username, role, status: 'ACTIVE' };
+    },
     sessionForUser: async () => 'session-token',
     audit: async () => {},
     sessionCookie: () => 'session-cookie',
+    console: { warn: (...args) => internalWarnings.push(args) },
     json: (payload, status, headers) => ({ kind: 'json', payload, status, headers }),
     fail: (message, status, code) => ({ kind: 'fail', message, status, code })
   };
@@ -59,19 +62,57 @@ async function invokeControlLogin({ role = 'admin', env = {}, body, managed = nu
     controlLoginSource() + '\ncontrolLogin(request, env, role);',
     context
   );
-  return { result, rateLimitWrites };
+  return { result, rateLimitWrites, internalWarnings };
 }
 
-test('missing Admin credentials return a configuration error without consuming login attempts', async () => {
-  const { result, rateLimitWrites } = await invokeControlLogin({
+test('missing Admin credentials use the same generic failure as an invalid password', async () => {
+  const missing = await invokeControlLogin({
     env: { ADMIN_USERNAME: 'bineradmin' },
     body: { username: 'bineradmin', password: 'anything' }
   });
+  const invalid = await invokeControlLogin({
+    env: { ADMIN_USERNAME: 'bineradmin', ADMIN_PASSWORD: 'correct-secret' },
+    body: { username: 'bineradmin', password: 'wrong-secret' }
+  });
+  for (const result of [missing.result, invalid.result]) {
+    assert.equal(result.kind, 'fail');
+    assert.equal(result.status, 401);
+    assert.equal(result.code, 'INVALID_CREDENTIALS');
+    assert.equal(result.message, 'Username atau password tidak sesuai.');
+  }
+  assert.equal(missing.rateLimitWrites.length, 1);
+  assert.equal(invalid.rateLimitWrites.length, 1);
+});
+
+test('missing or partial Owner credentials are indistinguishable from an invalid password', async () => {
+  const cases = await Promise.all([
+    invokeControlLogin({ role: 'owner', body: { username: 'owner', password: 'anything' } }),
+    invokeControlLogin({ role: 'owner', env: { OWNER_USERNAME: 'owner' }, body: { username: 'owner', password: 'anything' } }),
+    invokeControlLogin({ role: 'owner', env: { OWNER_USERNAME: 'owner', OWNER_PASSWORD: 'correct-secret' }, body: { username: 'owner', password: 'wrong-secret' } })
+  ]);
+  for (const { result, rateLimitWrites } of cases) {
+    assert.equal(result.kind, 'fail');
+    assert.equal(result.status, 401);
+    assert.equal(result.code, 'INVALID_CREDENTIALS');
+    assert.equal(result.message, 'Username atau password tidak sesuai.');
+    assert.equal(rateLimitWrites.length, 1);
+  }
+});
+
+test('disabled Owner state remains internal and does not change the public login response', async () => {
+  const { result, internalWarnings } = await invokeControlLogin({
+    role: 'owner',
+    env: { OWNER_USERNAME: 'owner', OWNER_PASSWORD: 'correct-secret' },
+    body: { username: 'owner', password: 'correct-secret' },
+    ensureError: Object.assign(new Error('internal disabled Owner state'), {
+      status: 403, code: 'CONTROL_ACCOUNT_DISABLED'
+    })
+  });
   assert.equal(result.kind, 'fail');
-  assert.equal(result.status, 503);
-  assert.equal(result.code, 'CONTROL_LOGIN_NOT_CONFIGURED');
-  assert.match(result.message, /ADMIN_PASSWORD/);
-  assert.equal(rateLimitWrites.length, 0);
+  assert.equal(result.status, 401);
+  assert.equal(result.code, 'INVALID_CREDENTIALS');
+  assert.equal(result.message, 'Username atau password tidak sesuai.');
+  assert.ok(internalWarnings.flat().join(' ').includes('CONTROL_ACCOUNT_DISABLED'));
 });
 
 test('configured Admin credentials with a wrong password remain an authentication failure', async () => {

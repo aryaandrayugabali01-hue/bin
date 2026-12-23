@@ -61,3 +61,22 @@ test('Google OAuth registration does not create legacy multi-asset wallets or in
   assert.doesNotMatch(googleRegistration, /INSERT(?: OR IGNORE)? INTO wallets/i);
   assert.doesNotMatch(googleRegistration, /INSERT INTO ledger/i);
 });
+
+
+test('registration duplicate-account failures do not disclose whether phone or email exists', () => {
+  assert.ok(worker.includes('function registrationRejected(reason)'));
+  assert.ok(worker.includes("registrationRejected('PHONE_CONFLICT')"));
+  assert.ok(worker.includes("registrationRejected('EMAIL_CONFLICT')"));
+  assert.ok(worker.includes("registrationRejected('UNIQUE_CONFLICT')"));
+  assert.ok(worker.includes('BINER_REGISTRATION_REJECTED'));
+  for (const disclosure of [
+    'Nomor WhatsApp sudah terdaftar.',
+    'Email sudah terdaftar.',
+    'Masuk menggunakan metode autentikasi yang sebelumnya dipakai.',
+    'Email atau nomor WhatsApp sudah terdaftar.',
+    'PHONE_EXISTS',
+    'EMAIL_EXISTS',
+    'ACCOUNT_EXISTS',
+    'RESERVED_EMAIL_DOMAIN'
+  ]) assert.equal(worker.includes(disclosure), false, disclosure);
+});

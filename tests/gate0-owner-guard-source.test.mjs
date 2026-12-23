@@ -53,3 +53,36 @@ test('Google Owner session recovery requires the exact active singleton guard', 
   assert.ok(source.includes("'OWNER_GOOGLE_SESSION_RECOVERED'"));
   assert.ok(source.includes("sessionCookie(session, sessionMaxAge, sessionCookieName, ownerRecovery ? 'Strict' : 'Lax')"));
 });
+
+
+test('Owner bootstrap configuration and singleton failures share one generic public response', () => {
+  const start = source.indexOf("if (path === '/api/owner/bootstrap' && method === 'POST') {");
+  const end = source.indexOf("\n  if (path.startsWith('/api/admin/')", start);
+  const block = source.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.ok(source.includes("function ownerBootstrapRejected(request, reason)"));
+  assert.ok(source.includes("Permintaan tidak dapat diproses saat ini."));
+  assert.ok(source.includes("'AUTH_REQUEST_REJECTED'"));
+  for (const reason of [
+    'OWNER_CREDENTIAL_PAIR_INCOMPLETE',
+    'OWNER_DIRECT_LOGIN_CONFIGURED',
+    'BOOTSTRAP_KEY_CONFIGURATION_INVALID',
+    'INVALID_BOOTSTRAP_KEY',
+    'OWNER_SINGLETON_CONFLICT',
+    'OWNER_ALREADY_INITIALIZED',
+    'OWNER_SESSION_NOT_ISSUED'
+  ]) assert.ok(block.includes("ownerBootstrapRejected(request, '"+reason+"')"), reason);
+  assert.doesNotMatch(block, /return fail\(['"](?:Konfigurasi kredensial Owner|Gunakan halaman login Owner|Kunci bootstrap Owner|Kode bootstrap tidak valid|Konfigurasi Owner tidak konsisten|Owner utama sudah ditetapkan|Sesi Owner tidak dapat diterbitkan)/);
+  assert.ok(source.includes('BINER_OWNER_BOOTSTRAP_REJECTED'));
+});
+
+test('Control login does not expose missing credentials or disabled control-account state', () => {
+  const start = source.indexOf('async function controlLogin(');
+  const end = source.indexOf('async function rateLimitAuth(', start);
+  const block = source.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.doesNotMatch(block, /Akun Owner belum dikonfigurasi|Akun Admin belum dikonfigurasi|CONTROL_LOGIN_NOT_CONFIGURED|Cloudflare Secrets/);
+  assert.ok(block.includes("fail('Username atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS')"));
+  assert.ok(block.includes('CONTROL_ACCOUNT_DISABLED'));
+  assert.ok(block.includes('OWNER_SINGLETON_CONFLICT'));
+});
