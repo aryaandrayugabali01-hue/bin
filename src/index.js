@@ -1,7 +1,7 @@
 import { APP_HTML } from './ui.js';
 import { renderLegalPage } from './legal-pages.js';
 import { getLiveMarketSnapshot } from './market-data.js';
-import { getMemberInstrumentCatalog, getMemberInstrumentQuote } from './member-market.js';
+import { getMemberInstrumentCatalog, sanitizeMemberMarketCatalog } from './member-market.js';
 import { STATIC_ASSETS_CORE } from './static-assets-core.js';
 import { STATIC_ASSETS_EXTRA } from './static-assets-extra.js';
 import { STATIC_ASSETS_BRAND } from './static-assets-brand.js';
@@ -868,11 +868,13 @@ if (path === '/api/auth/logout' && method === 'POST') {
 
   if (path === '/api/member/instruments' && method === 'GET') {
     const catalog = await getMemberInstrumentCatalog();
-    return json({ ok: true, ...catalog });
+    return json({ ok: true, ...sanitizeMemberMarketCatalog(catalog) });
   }
-  const memberInstrumentQuoteMatch = path.match(/^\/api\/member\/instruments\/([A-Za-z0-9]+)\/quote$/);
+  const memberInstrumentQuoteMatch = path.match(/^\\/api\\/member\\/instruments\\/([A-Za-z0-9]+)\\/quote$/);
   if (memberInstrumentQuoteMatch && method === 'GET') {
-    const instrument = await getMemberInstrumentQuote(memberInstrumentQuoteMatch[1]);
+    const catalog = await getMemberInstrumentCatalog();
+    const safeCatalog = sanitizeMemberMarketCatalog(catalog);
+    const instrument = safeCatalog.instruments.find(item => item.symbol === memberInstrumentQuoteMatch[1].toUpperCase());
     if (!instrument) return fail('Simbol tidak ditemukan pada Market Master.', 404, 'INSTRUMENT_NOT_FOUND');
     return json({ ok: true, instrument });
   }
