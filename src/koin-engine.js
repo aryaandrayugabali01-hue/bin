@@ -1,3 +1,5 @@
+import { isSupportedKoinSymbol } from './config/catalog.js';
+
 const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
 
 function reply(data, status = 200) {
@@ -282,15 +284,16 @@ const MIN_ROUND_STAKE_CENTS = 100 * 100;
 const MAX_ROUND_STAKE_CENTS = 50000 * 100;
 
 export function validateRoundInput(body) {
-  const symbol = String(body.symbol || '').trim();
-  const suppliedDirection = String(body.direction || '').trim().toUpperCase();
+  const symbol = String(body?.symbol ?? '').trim().toUpperCase();
+  const suppliedDirection = String(body?.direction ?? '').trim().toUpperCase();
   const direction = suppliedDirection === 'UP' ? 'NAIK' : suppliedDirection === 'DOWN' ? 'TURUN' : suppliedDirection;
-  const duration = Number(body.durationSeconds ?? body.duration);
-  const supported = ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'];
-  if (!supported.includes(symbol)) throw Object.assign(new Error('Grafik referensi tidak dikenal.'), { status: 400, code: 'INVALID_SYMBOL' });
+  const duration = Number(body?.durationSeconds ?? body?.duration);
+  if (!isSupportedKoinSymbol(symbol)) throw Object.assign(new Error('Grafik referensi tidak dikenal.'), { status: 400, code: 'INVALID_SYMBOL' });
   if (!['NAIK','TURUN'].includes(direction)) throw Object.assign(new Error('Arah ronde harus UP/DOWN (NAIK/TURUN).'), { status: 400, code: 'INVALID_DIRECTION' });
   if (![15,30,45,60,300].includes(duration)) throw Object.assign(new Error('Durasi ronde tidak didukung.'), { status: 400, code: 'INVALID_DURATION' });
-  const stakeCents = parseKoinCents(body.stake ?? body.amount ?? body.koin);
+  // The five-minute Hybrid Resolution Feed is not runtime-accepted yet. Fail closed.
+  if (duration === 300) throw Object.assign(new Error('Resolusi ronde 5 menit belum lulus validasi feed.'), { status: 503, code: 'MARKET_RESOLUTION_NOT_READY' });
+  const stakeCents = parseKoinCents(body?.stake ?? body?.amount ?? body?.koin);
   if (stakeCents < MIN_ROUND_STAKE_CENTS || stakeCents > MAX_ROUND_STAKE_CENTS) {
     throw Object.assign(new Error('Modal ronde harus antara 100,00 dan 50.000,00 Koin.'), {
       status: 400, code: 'KOIN_STAKE_OUT_OF_RANGE'
