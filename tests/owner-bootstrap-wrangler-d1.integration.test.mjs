@@ -354,8 +354,10 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
       cookieName:'biner_owner_session', token:firstOwnerToken, origin:base, method:'POST',
       body:{username:adminBUsername,password:adminBPassword}
     });
-    assert.equal(createdAdminA.status, 201);
-    assert.equal(createdAdminB.status, 201);
+    const createdAdminABody = await createdAdminA.clone().json().catch(error=>({parseError:String(error)}));
+    const createdAdminBBody = await createdAdminB.clone().json().catch(error=>({parseError:String(error)}));
+    assert.equal(createdAdminA.status, 201, 'Admin A creation failed: '+JSON.stringify(createdAdminABody));
+    assert.equal(createdAdminB.status, 201, 'Admin B creation failed: '+JSON.stringify(createdAdminBBody));
     const adminAId = (await createdAdminA.json()).admin.id;
     const adminALogin = await api(base, '/api/admin/login', {
       origin:base, method:'POST', body:{username:adminAUsername,password:adminAPassword}
