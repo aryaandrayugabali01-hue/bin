@@ -15,6 +15,14 @@ if (!url || !authToken) {
 const client = createClient({ url, authToken });
 
 try {
+  // Match D1's enforced foreign-key behavior before any migration transaction starts.
+  await client.execute('PRAGMA foreign_keys = ON');
+  const foreignKeys = await client.execute('PRAGMA foreign_keys');
+  const foreignKeyEnabled = Number(foreignKeys.rows?.[0]?.foreign_keys ?? Object.values(foreignKeys.rows?.[0] || {})[0]);
+  if (foreignKeyEnabled !== 1) {
+    throw new Error('Turso/libSQL foreign-key enforcement is unavailable or disabled.');
+  }
+
   await client.execute(
     'CREATE TABLE IF NOT EXISTS d1_migrations (' +
     'id INTEGER PRIMARY KEY AUTOINCREMENT, ' +
