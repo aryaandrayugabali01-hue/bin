@@ -745,6 +745,7 @@ test('Owner control login provisions or adopts exactly one guard-bound Owner on 
     },
     {
       name:'multiple Owner rows rejected',
+      legacyDuplicateOwners:true,
       seedSql: [
         'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
           [randomUUID(),'owner-one@example.test','Owner One','local-hash','owner','ACTIVE'].map(sqlLiteral).join(',') + ');',
@@ -781,6 +782,15 @@ test('Owner control login provisions or adopts exactly one guard-bound Owner on 
         'd1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistDir
       ], workspace);
 
+      if (scenario.legacyDuplicateOwners) {
+        // Recreate a corrupt pre-0041 database only for this fail-closed negative test.
+        await executeSqlFile(
+          workspace,
+          persistDir,
+          'drop-owner-singleton-index.sql',
+          'DROP INDEX IF EXISTS ux_users_single_owner_role;'
+        );
+      }
       if (scenario.seedSql) {
         await executeSqlFile(workspace, persistDir, 'seed-owner-scenario.sql', scenario.seedSql);
       }

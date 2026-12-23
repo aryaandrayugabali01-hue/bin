@@ -17,8 +17,10 @@ try {
 
   const tables = new Set(db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(row => row.name));
   for (const table of [
-    'users','sessions','d1_migrations','koin_accounts','koin_admin_operations','koin_ledger',
-    'koin_policy_versions','koin_policy_control','koin_policy_audit','koin_policy_batches','koin_rounds','admin_user_assignments','owner_guard'
+    'users','sessions','d1_migrations','audit_logs','audit_log_request_context',
+    'koin_accounts','koin_admin_operations','koin_ledger','koin_policy_versions','koin_policy_control',
+    'koin_policy_audit','koin_policy_batches','koin_rounds','koin_market_instruments',
+    'admin_user_assignments','owner_guard'
   ]) assert.ok(tables.has(table), 'restored D1 is missing required table: ' + table);
 
   const userColumns = new Set(db.prepare('PRAGMA table_info(users)').all().map(row => row.name));
@@ -26,8 +28,10 @@ try {
   assert.ok(userColumns.has('auth_epoch'), 'restored users table is missing auth_epoch');
   assert.ok(sessionColumns.has('auth_epoch'), 'restored sessions table is missing auth_epoch');
 
+  const auditLogsType = db.prepare("SELECT type FROM sqlite_master WHERE name='audit_logs'").get()?.type;
+  assert.equal(auditLogsType,'table','audit_logs must remain a physical table for D1 batch and export semantics');
   const migrations = db.prepare('SELECT id,name FROM d1_migrations ORDER BY id').all();
-  assert.ok(migrations.length >= 38, 'restored local database must include four-symbol compatibility, auth epoch, assignment, batch-retirement and Owner singleton migrations');
+  assert.ok(migrations.length >= 40, 'restored local database must include twelve-symbol, audit-retention, auth, assignment, batch-retirement and Owner singleton migrations');
   for (const name of [
     '0031_seed_global_winrate_50.sql',
     '0032_koin_max_stake_50000.sql',
@@ -37,10 +41,12 @@ try {
     '0038_koin_market_master_v3_symbols.sql',
     '0039_admin_user_assignments.sql',
     '0040_retire_batch_quota_write_paths.sql',
-    '0041_owner_singleton_constraint.sql'
+    '0041_owner_singleton_constraint.sql',
+    '0042_audit_request_context_retention.sql',
+    '0043_expand_koin_market_symbol_master_to_12.sql'
   ]) assert.ok(migrations.some(row => row.name === name), 'restored local D1 is missing required migration: ' + name);
-  assert.equal(migrations.at(-1)?.name, '0041_owner_singleton_constraint.sql',
-    'integrated local schema must include the final Owner singleton constraint migration');
+  assert.equal(migrations.at(-1)?.name, '0043_expand_koin_market_symbol_master_to_12.sql',
+    'integrated local schema must include the final canonical twelve-symbol migration');
 
   const userCount = Number(db.prepare('SELECT COUNT(*) AS count FROM users').get().count);
   assert.ok(userCount > 0, 'production snapshot must preserve user records');
@@ -86,18 +92,26 @@ try {
     : (globalPolicies.length > 0 ? 'NO_EFFECTIVE_POLICY' : 'NOT_CONFIGURED');
 
   const roundSchema = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='koin_rounds'").get()?.sql || '';
-  const approvedSymbols = ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'];
-  const historicalSymbols = ['XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc'];
+  const approvedSymbols = ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'];
+  const historicalSymbols = ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD','XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc'];
   for (const symbol of [...approvedSymbols,...historicalSymbols]) {
-    assert.ok(roundSchema.includes("'" + symbol + "'"), 'approved or historical symbol missing from restored schema: ' + symbol);
-  }
-  for (const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD']) {
-    assert.equal(roundSchema.includes("'" + symbol + "'"), false, 'unapproved symbol must not be a new-round schema option: ' + symbol);
+    assert.ok(roundSchema.includes("'" + symbol + "'"), 'canonical or historical symbol missing from restored schema: ' + symbol);
   }
   const canonicalSymbolInsert = db.prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='koin_round_canonical_symbols_only_insert'").get()?.sql || '';
   assert.match(canonicalSymbolInsert,/KOIN_ROUND_SYMBOL_NOT_ALLOWED/);
   for (const symbol of approvedSymbols) assert.ok(canonicalSymbolInsert.includes("'" + symbol + "'"));
   for (const symbol of historicalSymbols) assert.equal(canonicalSymbolInsert.includes("'" + symbol + "'"),false);
+
+  const marketRows = db.prepare('SELECT symbol,category,provider_name,provider_symbol,provider_mapping_status,pip_size,max_spread_pips,availability_status,resolution_5m_enabled,is_catalog_fixed,sort_order FROM koin_market_instruments ORDER BY sort_order').all();
+  assert.deepEqual(marketRows.map(row=>row.symbol),approvedSymbols,'restored market master must contain exact twelve-symbol order');
+  assert.equal(marketRows.filter(row=>row.category==='METALS').length,2);
+  assert.equal(marketRows.filter(row=>row.category==='FOREX').length,4);
+  assert.equal(marketRows.filter(row=>row.category==='CRYPTO').length,6);
+  assert.ok(marketRows.every(row=>row.provider_mapping_status==='UNVERIFIED'&&row.availability_status==='UNAVAILABLE'));
+  assert.ok(marketRows.every(row=>row.pip_size===null&&row.max_spread_pips===null&&row.resolution_5m_enabled===0&&row.is_catalog_fixed===1));
+  const btcEur = marketRows.find(row=>row.symbol==='BTCEUR');
+  assert.equal(btcEur.provider_name,'KRAKEN');
+  assert.equal(btcEur.provider_symbol,null);
 
   const stakeTrigger = db.prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='koin_round_validate_stake_bounds'").get()?.sql || '';
   assert.match(stakeTrigger,/NEW[.]stake_cents > 5000000/);
@@ -122,7 +136,10 @@ try {
   console.log('RESTORED_LOCAL_MIGRATION_HISTORY: PASS');
   console.log('RESTORED_LOCAL_INTEGRITY_CHECK: PASS');
   console.log('RESTORED_LOCAL_FOREIGN_KEYS: PASS');
-  console.log('CANONICAL_KOIN_SYMBOL_SCHEMA: PASS');
+  console.log('TWELVE_SYMBOL_KOIN_SCHEMA: PASS');
+  console.log('TWELVE_SYMBOL_MARKET_MASTER: PASS');
+  console.log('MARKET_FEEDS_UNVERIFIED_AND_DISABLED: PASS');
+  console.log('AUDIT_LOGS_PHYSICAL_TABLE: PASS');
   console.log('KOIN_MAX_STAKE_50000: PASS');
   console.log('BATCH_POLICY_RETIREMENT: PASS');
   console.log('PROBABILITY_ONLY_WRITE_GUARDS: PASS');

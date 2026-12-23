@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 
@@ -217,21 +217,31 @@ test('Migration 0043 seeds exactly twelve fixed catalog rows without fabricated 
  const db=new DatabaseSync(':memory:');
  try{
   const start=marketSymbolMasterMigration.indexOf('CREATE TABLE koin_market_instruments');
-  db.exec(marketSymbolMasterMigration.slice(start));
+  const end=marketSymbolMasterMigration.indexOf('-- Rebuild of koin_rounds removes table-attached triggers',start);
+  assert.ok(start>=0&&end>start,'market master block must be isolated from round-table triggers');
+  db.exec(marketSymbolMasterMigration.slice(start,end));
   const rows=db.prepare('SELECT * FROM koin_market_instruments ORDER BY sort_order').all();
   assert.equal(rows.length,12);
   assert.deepEqual(rows.map(row=>row.symbol),["XAGUSD","XAUUSD","AUDUSD","EURUSD","GBPUSD","NZDUSD","BCHUSD","BTCEUR","BTCUSD","DOGEUSD","ETHUSD","LTCUSD"]);
   assert.equal(rows.filter(row=>row.category==='METALS').length,2);
   assert.equal(rows.filter(row=>row.category==='FOREX').length,4);
   assert.equal(rows.filter(row=>row.category==='CRYPTO').length,6);
-  assert.ok(rows.every(row=>row.is_catalog_fixed===1&&row.resolution_5m_enabled===0&&row.max_spread_pips===null));
-  assert.ok(rows.filter(row=>['AUDUSD','EURUSD','GBPUSD','NZDUSD'].includes(row.symbol)).every(row=>row.pip_size==='0.0001'));
+  assert.ok(rows.every(row=>row.is_catalog_fixed===1&&row.resolution_5m_enabled===0));
+  assert.ok(rows.every(row=>row.provider_mapping_status==='UNVERIFIED'&&row.availability_status==='UNAVAILABLE'));
+  assert.ok(rows.every(row=>row.pip_size===null&&row.max_spread_pips===null));
+  assert.ok(rows.every(row=>row.quote_asset==='USD'||row.quote_asset==='EUR'));
   const btcEur=rows.find(row=>row.symbol==='BTCEUR');
   assert.equal(btcEur.provider_name,'KRAKEN');
   assert.equal(btcEur.provider_symbol,null);
-  assert.equal(btcEur.provider_mapping_status,'PENDING_VERIFICATION');
+  assert.equal(btcEur.provider_mapping_status,'UNVERIFIED');
+  assert.equal(btcEur.availability_status,'UNAVAILABLE');
   assert.throws(()=>db.prepare("UPDATE koin_market_instruments SET display_name='Changed' WHERE symbol='XAUUSD'").run(),/KOIN_MARKET_CATALOG_FIXED/);
   assert.throws(()=>db.prepare("DELETE FROM koin_market_instruments WHERE symbol='XAUUSD'").run(),/KOIN_MARKET_CATALOG_FIXED/);
   assert.throws(()=>db.prepare("INSERT INTO koin_market_instruments(symbol,display_name,category,base_asset,quote_asset,provider_name,provider_symbol,provider_mapping_status,price_mode,sort_order) VALUES('USDJPY','USDJPY','FOREX','USD','JPY','BIQUOTE','USDJPY','CANDIDATE','PUBLIC_TICK',13)").run(),/KOIN_MARKET_CATALOG_FIXED/);
  }finally{db.close();}
+});
+
+test('Migration numbering contains one canonical 0043 file',async()=>{
+ const names=(await readdir(new URL('../migrations/',import.meta.url))).filter(name=>/^0043_.+\.sql$/.test(name)).sort();
+ assert.deepEqual(names,['0043_expand_koin_market_symbol_master_to_12.sql']);
 });

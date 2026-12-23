@@ -230,52 +230,60 @@ BEGIN
 END;
 
 
--- Immutable canonical instrument catalog. Provider values are candidates until runtime QA;
--- unknown tick sizes/spreads and the exact Kraken BTCEUR pair key deliberately remain NULL.
+-- Immutable canonical instrument catalog. Provider mappings remain unverified until
+-- runtime evidence is collected; do not invent pip size, spread or feed availability.
 CREATE TABLE koin_market_instruments (
-  symbol TEXT PRIMARY KEY CHECK (symbol IN ('XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD')),
+  symbol TEXT PRIMARY KEY CHECK (symbol IN (
+    'XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD',
+    'BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'
+  )),
   display_name TEXT NOT NULL,
   category TEXT NOT NULL CHECK (category IN ('METALS','FOREX','CRYPTO')),
   base_asset TEXT NOT NULL,
   quote_asset TEXT NOT NULL CHECK (quote_asset IN ('USD','EUR')),
   provider_name TEXT NOT NULL CHECK (provider_name IN ('BIQUOTE','KRAKEN')),
   provider_symbol TEXT,
-  provider_mapping_status TEXT NOT NULL CHECK (provider_mapping_status IN ('CANDIDATE','PENDING_VERIFICATION','VERIFIED')),
+  provider_mapping_status TEXT NOT NULL CHECK (provider_mapping_status IN ('UNVERIFIED','VERIFIED')),
   pip_size TEXT,
   max_spread_pips TEXT,
   price_mode TEXT NOT NULL CHECK (price_mode IN ('PUBLIC_TICK','PUBLIC_OHLC_DISPLAY','DAILY_FX_REFERENCE','WIDGET_VISUAL')),
+  availability_status TEXT NOT NULL DEFAULT 'UNAVAILABLE'
+    CHECK (availability_status IN ('FRESH','FRESH_FROM_CACHE','STALE','UNAVAILABLE','INVALID_DATA','RECONCILIATION_PENDING')),
   resolution_5m_enabled INTEGER NOT NULL DEFAULT 0 CHECK (resolution_5m_enabled IN (0,1)),
   is_catalog_fixed INTEGER NOT NULL DEFAULT 1 CHECK (is_catalog_fixed=1),
   sort_order INTEGER NOT NULL UNIQUE CHECK (sort_order BETWEEN 1 AND 12),
   config_version INTEGER NOT NULL DEFAULT 1 CHECK (config_version >= 1),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   CHECK (
-    (symbol='BTCEUR' AND provider_name='KRAKEN')
+    (symbol='BTCEUR' AND provider_name='KRAKEN' AND provider_symbol IS NULL)
     OR
-    (symbol<>'BTCEUR' AND provider_name='BIQUOTE')
+    (symbol<>'BTCEUR' AND provider_name='BIQUOTE' AND provider_symbol=symbol)
   ),
   CHECK (resolution_5m_enabled=0 OR (
-    provider_mapping_status='VERIFIED' AND pip_size IS NOT NULL AND max_spread_pips IS NOT NULL
+    provider_mapping_status='VERIFIED'
+    AND pip_size IS NOT NULL
+    AND max_spread_pips IS NOT NULL
+    AND availability_status='FRESH'
   ))
 );
 
 INSERT INTO koin_market_instruments (
   symbol,display_name,category,base_asset,quote_asset,provider_name,provider_symbol,
-  provider_mapping_status,pip_size,max_spread_pips,price_mode,resolution_5m_enabled,
-  is_catalog_fixed,sort_order,config_version
+  provider_mapping_status,pip_size,max_spread_pips,price_mode,availability_status,
+  resolution_5m_enabled,is_catalog_fixed,sort_order,config_version
 ) VALUES
-  ('XAGUSD','Silver vs US Dollar','METALS','XAG','USD','BIQUOTE','XAGUSD','CANDIDATE',NULL,NULL,'PUBLIC_TICK',0,1,1,1),
-  ('XAUUSD','Gold vs US Dollar','METALS','XAU','USD','BIQUOTE','XAUUSD','CANDIDATE',NULL,NULL,'PUBLIC_TICK',0,1,2,1),
-  ('AUDUSD','Australian Dollar vs US Dollar','FOREX','AUD','USD','BIQUOTE','AUDUSD','CANDIDATE','0.0001',NULL,'PUBLIC_TICK',0,1,3,1),
-  ('EURUSD','Euro vs US Dollar','FOREX','EUR','USD','BIQUOTE','EURUSD','CANDIDATE','0.0001',NULL,'PUBLIC_TICK',0,1,4,1),
-  ('GBPUSD','Great Britain Pound vs US Dollar','FOREX','GBP','USD','BIQUOTE','GBPUSD','CANDIDATE','0.0001',NULL,'PUBLIC_TICK',0,1,5,1),
-  ('NZDUSD','New Zealand Dollar vs US Dollar','FOREX','NZD','USD','BIQUOTE','NZDUSD','CANDIDATE','0.0001',NULL,'PUBLIC_TICK',0,1,6,1),
-  ('BCHUSD','Bitcoin Cash vs US Dollar','CRYPTO','BCH','USD','BIQUOTE','BCHUSD','CANDIDATE',NULL,NULL,'PUBLIC_TICK',0,1,7,1),
-  ('BTCEUR','Bitcoin vs Euro','CRYPTO','BTC','EUR','KRAKEN',NULL,'PENDING_VERIFICATION',NULL,NULL,'PUBLIC_TICK',0,1,8,1),
-  ('BTCUSD','Bitcoin vs US Dollar','CRYPTO','BTC','USD','BIQUOTE','BTCUSD','CANDIDATE',NULL,NULL,'PUBLIC_TICK',0,1,9,1),
-  ('DOGEUSD','Dogecoin vs US Dollar','CRYPTO','DOGE','USD','BIQUOTE','DOGEUSD','CANDIDATE',NULL,NULL,'PUBLIC_TICK',0,1,10,1),
-  ('ETHUSD','Ethereum vs US Dollar','CRYPTO','ETH','USD','BIQUOTE','ETHUSD','CANDIDATE',NULL,NULL,'PUBLIC_TICK',0,1,11,1),
-  ('LTCUSD','Litecoin vs US Dollar','CRYPTO','LTC','USD','BIQUOTE','LTCUSD','CANDIDATE',NULL,NULL,'PUBLIC_TICK',0,1,12,1);
+  ('XAGUSD','Silver vs US Dollar','METALS','XAG','USD','BIQUOTE','XAGUSD','UNVERIFIED',NULL,NULL,'PUBLIC_TICK','UNAVAILABLE',0,1,1,1),
+  ('XAUUSD','Gold vs US Dollar','METALS','XAU','USD','BIQUOTE','XAUUSD','UNVERIFIED',NULL,NULL,'PUBLIC_TICK','UNAVAILABLE',0,1,2,1),
+  ('AUDUSD','Australian Dollar vs US Dollar','FOREX','AUD','USD','BIQUOTE','AUDUSD','UNVERIFIED',NULL,NULL,'PUBLIC_TICK','UNAVAILABLE',0,1,3,1),
+  ('EURUSD','Euro vs US Dollar','FOREX','EUR','USD','BIQUOTE','EURUSD','UNVERIFIED',NULL,NULL,'PUBLIC_TICK','UNAVAILABLE',0,1,4,1),
+  ('GBPUSD','Great Britain Pound vs US Dollar','FOREX','GBP','USD','BIQUOTE','GBPUSD','UNVERIFIED',NULL,NULL,'PUBLIC_TICK','UNAVAILABLE',0,1,5,1),
+  ('NZDUSD','New Zealand Dollar vs US Dollar','FOREX','NZD','USD','BIQUOTE','NZDUSD','UNVERIFIED',NULL,NULL,'PUBLIC_TICK','UNAVAILABLE',0,1,6,1),
+  ('BCHUSD','Bitcoin Cash vs US Dollar','CRYPTO','BCH','USD','BIQUOTE','BCHUSD','UNVERIFIED',NULL,NULL,'PUBLIC_TICK','UNAVAILABLE',0,1,7,1),
+  ('BTCEUR','Bitcoin vs Euro','CRYPTO','BTC','EUR','KRAKEN',NULL,'UNVERIFIED',NULL,NULL,'PUBLIC_TICK','UNAVAILABLE',0,1,8,1),
+  ('BTCUSD','Bitcoin vs US Dollar','CRYPTO','BTC','USD','BIQUOTE','BTCUSD','UNVERIFIED',NULL,NULL,'PUBLIC_TICK','UNAVAILABLE',0,1,9,1),
+  ('DOGEUSD','Dogecoin vs US Dollar','CRYPTO','DOGE','USD','BIQUOTE','DOGEUSD','UNVERIFIED',NULL,NULL,'PUBLIC_TICK','UNAVAILABLE',0,1,10,1),
+  ('ETHUSD','Ethereum vs US Dollar','CRYPTO','ETH','USD','BIQUOTE','ETHUSD','UNVERIFIED',NULL,NULL,'PUBLIC_TICK','UNAVAILABLE',0,1,11,1),
+  ('LTCUSD','Litecoin vs US Dollar','CRYPTO','LTC','USD','BIQUOTE','LTCUSD','UNVERIFIED',NULL,NULL,'PUBLIC_TICK','UNAVAILABLE',0,1,12,1);
 
 CREATE TRIGGER koin_market_instruments_no_insert
 BEFORE INSERT ON koin_market_instruments
