@@ -1206,7 +1206,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
       const type=String(url.searchParams.get('type')||'all').toLowerCase();
       if(!['all','deposit','withdrawal'].includes(type))return fail('Jenis transaksi tidak valid.',400,'INVALID_TRANSACTION_TYPE');
       const from=String(url.searchParams.get('from')||''),to=String(url.searchParams.get('to')||'');
-      const validDate=value=>!value||(/^\\d{4}-\\d{2}-\\d{2}$/.test(value)&&!Number.isNaN(Date.parse(value+'T00:00:00Z')));
+      const validDate=value=>!value||(/^\d{4}-\d{2}-\d{2}$/.test(value)&&!Number.isNaN(Date.parse(value+'T00:00:00Z')));
       if(!validDate(from)||!validDate(to)||(from&&to&&from>to))return fail('Rentang tanggal tidak valid.',400,'INVALID_DATE_RANGE');
       const page=Math.max(1,Math.min(10000,Number.parseInt(url.searchParams.get('page')||'1',10)||1));
       const limit=Math.max(1,Math.min(50,Number.parseInt(url.searchParams.get('limit')||'25',10)||25));
@@ -1251,7 +1251,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
       const totalCount=Number(depositCount.results?.[0]?.count||0)+Number(withdrawalCount.results?.[0]?.count||0);
       return json({ok:true,items:(itemsResult.results||[]).map(row=>({...row,proof_available:Number(row.proof_available)===1})),page,limit,total_count:totalCount,summary:{deposits:depositSummary.results||[],withdrawals:withdrawalSummary.results||[]},privacy:{ipLocation:'TIDAK TERSEDIA ketika audit historis tidak memiliki metadata request saat pengajuan/approval',locationPrecision:'Perkiraan berdasarkan metadata IP; bukan GPS'}});
     }
-    const ownerTransactionProof=path.match(/^\\/api\\/owner\\/transactions\\/([0-9a-f-]{36})\\/proof$/i);
+    const ownerTransactionProof=path.match(/^\/api\/owner\/transactions\/([0-9a-f-]{36})\/proof$/i);
     if(ownerTransactionProof&&method==='GET'){
       requireRole(user,['owner']);
       const type=String(url.searchParams.get('type')||'').toUpperCase();
@@ -1261,7 +1261,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
         :await env.DB.prepare("SELECT payout_proof_data_url AS proof FROM withdrawal_requests WHERE id=? AND status='APPROVED'").bind(ownerTransactionProof[1]).first();
       const proof=String(row?.proof||'');
       if(!proof)return fail('Bukti transaksi yang disetujui tidak tersedia.',404,'TRANSACTION_PROOF_NOT_FOUND');
-      if(proof.length>8_000_000||!/^data:image\\/(?:jpeg|png|webp|gif|avif);base64,/i.test(proof))return fail('Format bukti transaksi tidak valid.',415,'TRANSACTION_PROOF_INVALID');
+      if(proof.length>8_000_000||!/^data:image\/(?:jpeg|png|webp|gif|avif);base64,/i.test(proof))return fail('Format bukti transaksi tidak valid.',415,'TRANSACTION_PROOF_INVALID');
       await audit(env,user,'OWNER_TRANSACTION_PROOF_VIEWED','LEGACY_TRANSACTION',ownerTransactionProof[1],{type},request);
       return json({ok:true,proofDataUrl:proof,type});
     }
