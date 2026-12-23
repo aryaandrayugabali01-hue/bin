@@ -43,6 +43,9 @@ test('Member Home computes daily figures from rounds settled within the WIB cale
   const symbolStart = ui.indexOf('const MEMBER_MARKET_SYMBOLS = Object.freeze([');
   const symbolEnd = ui.indexOf(']);', symbolStart) + 3;
   const symbols = ui.slice(symbolStart, symbolEnd);
+  const marketQuoteHelper = blockBetween(ui, 'function memberKoinMarketQuote(symbol){', 'function memberKoinMarketPrice(');
+  const marketPriceHelper = blockBetween(ui, 'function memberKoinMarketPrice(quote){', 'function memberKoinMarketQuoteDetails(');
+  const marketStatusHelper = blockBetween(ui, 'function memberKoinMarketQuoteStatus(quote){', 'function memberKoinMarketRowsHtml(');
   const home = blockBetween(ui, 'function memberKoinHomeView(){', 'function memberKoinArenaView(){');
   const fixedNow = Date.parse('2026-12-22T05:00:00.000Z');
   class FrozenDate extends Date {
@@ -67,7 +70,7 @@ test('Member Home computes daily figures from rounds settled within the WIB cale
     memberKoinRoundCard: round => '<article>' + round.id + '</article>',
     memberKoinNotice: () => ''
   };
-  vm.runInNewContext(helpers + formatHelper + numberHelper + outcomeHelpers + symbols + home + `
+  vm.runInNewContext(helpers + formatHelper + numberHelper + outcomeHelpers + marketQuoteHelper + marketPriceHelper + marketStatusHelper + symbols + home + `
     this.html = memberKoinHomeView();
   `, sandbox);
   assert.match(sandbox.html, /Hari Ini · WIB/);
