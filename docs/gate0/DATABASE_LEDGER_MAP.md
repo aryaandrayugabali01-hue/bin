@@ -81,3 +81,18 @@ Contains scope, target user, version, target winrate basis points, distribution 
 - No production Koin balances or rounds exist to reconcile.
 
 **Safety:** no DML, DDL, migration, account provisioning, or ledger mutation was performed.
+
+
+## Run 463 production D1 read-only recheck — 2026-12-24T06:22:16+07:00
+
+D1 Studio was used for read-only migration, schema and non-PII count checks.
+- Applied migration history ends at ID 28, `0028_winrate_multiplier_contract.sql`.
+- `users` has no `auth_epoch` column.
+- `sessions` has no `auth_epoch` column.
+- `admin_user_assignments` does not exist; the read-only probe returned `no such table`.
+- Users by role/status: 1 ACTIVE Admin and 11 ACTIVE Members; Owner count 0; owner_guard rows 0.
+- Koin accounts 0; Koin ledger 0; Koin rounds 0; policy versions 0; policy audit 0; archived batch rows 0.
+- Legacy wallets 18; legacy deposit requests 0; legacy withdrawal requests 0; legacy legacy-ledger rows 0.
+- The database currently exposes 24 application tables; the Koin tables exist structurally, but runtime account/round/policy data is empty.
+
+All successful D1 queries were SELECT or reporting PRAGMA only. D1 Studio query metadata reported `rows_written=0`; `changed_db=false`. No migration, DDL, DML, user provisioning, balance, ledger, round or settlement mutation occurred.
