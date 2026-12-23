@@ -68,3 +68,18 @@ Cloudflare Worker architecture recheck: Worker biner, active version dbe2fa7d-8d
 D1 read-only inspection confirms 28 applied migrations ending at 0028. users.auth_epoch, sessions.auth_epoch, and admin_user_assignments are absent. Counts: 1 active Admin, 11 active Members, 0 Owner guard rows, 0 Koin accounts, 0 Koin ledger rows, 0 Koin rounds, 18 legacy wallets. The schema still contains legacy distribution_mode, batch_size, batch_id, and batch_position columns. All D1 queries returned rows_written=0.
 
 Gate 0 remains NO-GO. No production deployment, migration, secret update, account provisioning, balance/ledger/round/settlement mutation, or public-page change occurred in Run 462.
+
+
+## Run 462 exact-head CI result — 2026-12-24T05:36:02+07:00
+
+CI run 51453170632 completed SUCCESS on PR #161 head 7e28ff556fd580d4095d76508b11d7010786cdea:
+- npm run source:pack: PASS.
+- npm install --no-audit --no-fund: PASS.
+- Full local D1 migration history through 0040: PASS.
+- npm run check: PASS.
+- npm test: 458/458 PASS, 0 failed, 0 skipped.
+- Worker deployment job: SKIPPED.
+
+The two prior failures in run 51446023869 are resolved by the QA-only test fixture corrections. PR #161 remains Draft and is not merged or deployed.
+
+A further QA test was added at commit 26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04 to exercise the candidate Worker against local D1 schema cutoffs 0035, 0039 and 0040. CI run 51454703398 is QUEUED at this timestamp. The schema-state bridge is not accepted until this exact-head run completes successfully.
