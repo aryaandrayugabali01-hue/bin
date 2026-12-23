@@ -1200,6 +1200,82 @@ if (path === '/api/auth/logout' && method === 'POST') {
       return json({ok:true,system:{paused,reason:paused?reason:'',updatedBy:user.id,updatedAt:now}});
     }
     if(path==='/api/admin/audit'&&method==='GET'){requireRole(user,['admin']);const logs=await env.DB.prepare("SELECT a.*,COALESCE(u.phone,u.display_name) AS actor_email FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id WHERE a.actor_user_id=? OR (a.entity_type='USER' AND EXISTS (SELECT 1 FROM admin_user_assignments assigned WHERE assigned.user_id=a.entity_id AND assigned.admin_id=? AND assigned.status='ACTIVE')) ORDER BY a.created_at DESC LIMIT 200").bind(user.id,user.id).all();return json({ok:true,logs:logs.results||[]});}
+
+    if(path==='/api/owner/transactions'&&method==='GET'){
+      requireRole(user,['owner']);
+      const type=String(url.searchParams.get('type')||'all').toLowerCase();
+      if(!['all','deposit','withdrawal'].includes(type))return fail('Jenis transaksi tidak valid.',400,'INVALID_TRANSACTION_TYPE');
+      const from=String(url.searchParams.get('from')||''),to=String(url.searchParams.get('to')||'');
+      const validDate=value=>!value||(/^\\d{4}-\\d{2}-\\d{2}$/.test(value)&&!Number.isNaN(Date.parse(value+'T00:00:00Z')));
+      if(!validDate(from)||!validDate(to)||(from&&to&&from>to))return fail('Rentang tanggal tidak valid.',400,'INVALID_DATE_RANGE');
+      const page=Math.max(1,Math.min(10000,Number.parseInt(url.searchParams.get('page')||'1',10)||1));
+      const limit=Math.max(1,Math.min(50,Number.parseInt(url.searchParams.get('limit')||'25',10)||25));
+      const offset=(page-1)*limit;
+      const dateClause=alias=>` AND (?='' OR date(${alias}.reviewed_at)>=date(?)) AND (?='' OR date(${alias}.reviewed_at)<=date(?))`;
+      const filters=[from,from,to,to],selects=[];
+      const selectDeposit=`SELECT d.id,'DEPOSIT' AS kind,d.asset,d.amount_units,d.status,d.created_at,d.reviewed_at AS approved_at,
+        u.id AS user_id,u.display_name AS user_name,u.email AS user_email,d.reviewed_by AS admin_id,admin.display_name AS admin_name,
+        (SELECT json_extract(al.metadata_json,'$.request.ip') FROM audit_logs al WHERE al.entity_id=d.id AND al.actor_user_id=d.user_id AND al.action LIKE '%DEPOSIT%' ORDER BY al.created_at ASC LIMIT 1) AS user_ip,
+        (SELECT json_extract(al.metadata_json,'$.request.city') FROM audit_logs al WHERE al.entity_id=d.id AND al.actor_user_id=d.user_id AND al.action LIKE '%DEPOSIT%' ORDER BY al.created_at ASC LIMIT 1) AS user_city,
+        (SELECT json_extract(al.metadata_json,'$.request.region') FROM audit_logs al WHERE al.entity_id=d.id AND al.actor_user_id=d.user_id AND al.action LIKE '%DEPOSIT%' ORDER BY al.created_at ASC LIMIT 1) AS user_region,
+        (SELECT json_extract(al.metadata_json,'$.request.country') FROM audit_logs al WHERE al.entity_id=d.id AND al.actor_user_id=d.user_id AND al.action LIKE '%DEPOSIT%' ORDER BY al.created_at ASC LIMIT 1) AS user_country,
+        (SELECT json_extract(al.metadata_json,'$.request.ip') FROM audit_logs al WHERE al.entity_id=d.id AND al.actor_user_id=d.reviewed_by AND al.action LIKE '%DEPOSIT%' ORDER BY al.created_at DESC LIMIT 1) AS admin_ip,
+        (SELECT json_extract(al.metadata_json,'$.request.city') FROM audit_logs al WHERE al.entity_id=d.id AND al.actor_user_id=d.reviewed_by AND al.action LIKE '%DEPOSIT%' ORDER BY al.created_at DESC LIMIT 1) AS admin_city,
+        (SELECT json_extract(al.metadata_json,'$.request.region') FROM audit_logs al WHERE al.entity_id=d.id AND al.actor_user_id=d.reviewed_by AND al.action LIKE '%DEPOSIT%' ORDER BY al.created_at DESC LIMIT 1) AS admin_region,
+        (SELECT json_extract(al.metadata_json,'$.request.country') FROM audit_logs al WHERE al.entity_id=d.id AND al.actor_user_id=d.reviewed_by AND al.action LIKE '%DEPOSIT%' ORDER BY al.created_at DESC LIMIT 1) AS admin_country,
+        CASE WHEN d.proof_data_url IS NOT NULL AND d.proof_data_url<>'' THEN 1 ELSE 0 END AS proof_available
+        FROM deposit_requests d LEFT JOIN users u ON u.id=d.user_id LEFT JOIN users admin ON admin.id=d.reviewed_by
+        WHERE d.status='APPROVED' ${dateClause('d')}`;
+      const selectWithdrawal=`SELECT w.id,'WITHDRAWAL' AS kind,w.asset,w.amount_units,w.status,w.created_at,w.reviewed_at AS approved_at,
+        u.id AS user_id,u.display_name AS user_name,u.email AS user_email,w.reviewed_by AS admin_id,admin.display_name AS admin_name,
+        (SELECT json_extract(al.metadata_json,'$.request.ip') FROM audit_logs al WHERE al.entity_id=w.id AND al.actor_user_id=w.user_id AND al.action LIKE '%WITHDRAW%' ORDER BY al.created_at ASC LIMIT 1) AS user_ip,
+        (SELECT json_extract(al.metadata_json,'$.request.city') FROM audit_logs al WHERE al.entity_id=w.id AND al.actor_user_id=w.user_id AND al.action LIKE '%WITHDRAW%' ORDER BY al.created_at ASC LIMIT 1) AS user_city,
+        (SELECT json_extract(al.metadata_json,'$.request.region') FROM audit_logs al WHERE al.entity_id=w.id AND al.actor_user_id=w.user_id AND al.action LIKE '%WITHDRAW%' ORDER BY al.created_at ASC LIMIT 1) AS user_region,
+        (SELECT json_extract(al.metadata_json,'$.request.country') FROM audit_logs al WHERE al.entity_id=w.id AND al.actor_user_id=w.user_id AND al.action LIKE '%WITHDRAW%' ORDER BY al.created_at ASC LIMIT 1) AS user_country,
+        (SELECT json_extract(al.metadata_json,'$.request.ip') FROM audit_logs al WHERE al.entity_id=w.id AND al.actor_user_id=w.reviewed_by AND al.action LIKE '%WITHDRAW%' ORDER BY al.created_at DESC LIMIT 1) AS admin_ip,
+        (SELECT json_extract(al.metadata_json,'$.request.city') FROM audit_logs al WHERE al.entity_id=w.id AND al.actor_user_id=w.reviewed_by AND al.action LIKE '%WITHDRAW%' ORDER BY al.created_at DESC LIMIT 1) AS admin_city,
+        (SELECT json_extract(al.metadata_json,'$.request.region') FROM audit_logs al WHERE al.entity_id=w.id AND al.actor_user_id=w.reviewed_by AND al.action LIKE '%WITHDRAW%' ORDER BY al.created_at DESC LIMIT 1) AS admin_region,
+        (SELECT json_extract(al.metadata_json,'$.request.country') FROM audit_logs al WHERE al.entity_id=w.id AND al.actor_user_id=w.reviewed_by AND al.action LIKE '%WITHDRAW%' ORDER BY al.created_at DESC LIMIT 1) AS admin_country,
+        CASE WHEN w.payout_proof_data_url IS NOT NULL AND w.payout_proof_data_url<>'' THEN 1 ELSE 0 END AS proof_available
+        FROM withdrawal_requests w LEFT JOIN users u ON u.id=w.user_id LEFT JOIN users admin ON admin.id=w.reviewed_by
+        WHERE w.status='APPROVED' ${dateClause('w')}`;
+      if(type==='all'||type==='deposit')selects.push(selectDeposit);
+      if(type==='all'||type==='withdrawal')selects.push(selectWithdrawal);
+      const [itemsResult,depositCount,withdrawalCount,depositSummary,withdrawalSummary]=await Promise.all([
+        env.DB.prepare(selects.join(' UNION ALL ')+' ORDER BY approved_at DESC LIMIT ? OFFSET ?').bind(...filters,...(type==='all'?filters:[]),limit,offset).all(),
+        type==='withdrawal'?Promise.resolve({results:[{count:0}]}):env.DB.prepare("SELECT COUNT(*) AS count FROM deposit_requests d WHERE d.status='APPROVED'"+dateClause('d')).bind(...filters).all(),
+        type==='deposit'?Promise.resolve({results:[{count:0}]}):env.DB.prepare("SELECT COUNT(*) AS count FROM withdrawal_requests w WHERE w.status='APPROVED'"+dateClause('w')).bind(...filters).all(),
+        env.DB.prepare("SELECT asset,COUNT(*) AS count,SUM(amount_units) AS total_units FROM deposit_requests WHERE status='APPROVED' GROUP BY asset ORDER BY asset").all(),
+        env.DB.prepare("SELECT asset,COUNT(*) AS count,SUM(amount_units) AS total_units FROM withdrawal_requests WHERE status='APPROVED' GROUP BY asset ORDER BY asset").all()
+      ]);
+      const totalCount=Number(depositCount.results?.[0]?.count||0)+Number(withdrawalCount.results?.[0]?.count||0);
+      return json({ok:true,items:(itemsResult.results||[]).map(row=>({...row,proof_available:Number(row.proof_available)===1})),page,limit,total_count:totalCount,summary:{deposits:depositSummary.results||[],withdrawals:withdrawalSummary.results||[]},privacy:{ipLocation:'TIDAK TERSEDIA ketika audit historis tidak memiliki metadata request saat pengajuan/approval',locationPrecision:'Perkiraan berdasarkan metadata IP; bukan GPS'}});
+    }
+    const ownerTransactionProof=path.match(/^\\/api\\/owner\\/transactions\\/([0-9a-f-]{36})\\/proof$/i);
+    if(ownerTransactionProof&&method==='GET'){
+      requireRole(user,['owner']);
+      const type=String(url.searchParams.get('type')||'').toUpperCase();
+      if(!['DEPOSIT','WITHDRAWAL'].includes(type))return fail('Jenis transaksi tidak valid.',400,'INVALID_TRANSACTION_TYPE');
+      const row=type==='DEPOSIT'
+        ?await env.DB.prepare("SELECT proof_data_url AS proof FROM deposit_requests WHERE id=? AND status='APPROVED'").bind(ownerTransactionProof[1]).first()
+        :await env.DB.prepare("SELECT payout_proof_data_url AS proof FROM withdrawal_requests WHERE id=? AND status='APPROVED'").bind(ownerTransactionProof[1]).first();
+      const proof=String(row?.proof||'');
+      if(!proof)return fail('Bukti transaksi yang disetujui tidak tersedia.',404,'TRANSACTION_PROOF_NOT_FOUND');
+      if(proof.length>8_000_000||!/^data:image\\/(?:jpeg|png|webp|gif|avif);base64,/i.test(proof))return fail('Format bukti transaksi tidak valid.',415,'TRANSACTION_PROOF_INVALID');
+      await audit(env,user,'OWNER_TRANSACTION_PROOF_VIEWED','LEGACY_TRANSACTION',ownerTransactionProof[1],{type},request);
+      return json({ok:true,proofDataUrl:proof,type});
+    }
+    if(path==='/api/owner/wallet-reconciliation'&&method==='GET'){
+      requireRole(user,['owner']);
+      const rows=await env.DB.prepare(`SELECT w.asset,COUNT(*) AS wallet_accounts,
+        COALESCE(SUM(w.available_units),0) AS available_units,COALESCE(SUM(w.locked_units),0) AS locked_units,
+        COALESCE(l.available_delta,0) AS ledger_available_delta,COALESCE(l.locked_delta,0) AS ledger_locked_delta,
+        CASE WHEN COALESCE(SUM(w.available_units),0)=COALESCE(l.available_delta,0)
+          AND COALESCE(SUM(w.locked_units),0)=COALESCE(l.locked_delta,0) THEN 'MATCH' ELSE 'MISMATCH' END AS status
+        FROM wallets w LEFT JOIN (SELECT asset,SUM(available_delta) AS available_delta,SUM(locked_delta) AS locked_delta FROM ledger GROUP BY asset) l ON l.asset=w.asset
+        GROUP BY w.asset,l.available_delta,l.locked_delta ORDER BY w.asset`).all();
+      return json({ok:true,assets:rows.results||[],readOnly:true});
+    }
     if (path === '/api/owner/audit' && method === 'GET') {
       requireRole(user, ['owner']);
       const rows = await env.DB.prepare(`SELECT a.*,COALESCE(u.phone,u.display_name) AS actor_email FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id ORDER BY a.created_at DESC LIMIT 300`).all();
