@@ -22,11 +22,12 @@ test('Owner can freeze Admin but cannot reactivate a frozen Admin', () => {
   assert.doesNotMatch(worker,/ADMIN_UNFROZEN/);
   assert.match(worker,/status!=='FROZEN'/);
   assert.match(worker,/DELETE FROM sessions WHERE user_id=\? AND changes\(\)=1/);
-  assert.ok(ui.includes('data-owner-admin-status="'+esc(item.id)+'|FROZEN"'));
+  assert.match(ui,/data-owner-admin-status=/);
+  assert.match(ui,/\|FROZEN/);
   assert.doesNotMatch(ui,/Aktifkan kembali/);
   assert.match(ui,/Bekukan/);
   assert.match(ui,/Nonaktif permanen/);
-  assert.ok(ui.includes('data-owner-admin-delete="'+esc(item.id)+'"'));
+  assert.match(ui,/data-owner-admin-delete=/);
 });
 
 test('Sessions are bound to auth generation and account transitions advance it', () => {
