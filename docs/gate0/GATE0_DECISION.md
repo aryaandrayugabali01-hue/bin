@@ -32,3 +32,16 @@
 ## Release decision
 
 No functional round, ledger, provisioning, schema/data migration, or production deployment is authorized by this Gate 0 result. Continue safe QA/source verification until every critical matrix item is evidenced.
+
+
+## Run 462 re-evaluation — 2026-12-24T05:24:46+07:00
+
+**Decision remains NO-GO.**
+
+New evidence:
+- Active Worker v89 / 100% and its D1 binding were re-read from Cloudflare deployment architecture.
+- Production D1 migration history and actual columns were re-read; latest applied migration remains 0028, with no auth_epoch or assignment table.
+- Production Koin account, ledger and round tables remain empty; legacy wallets remain present.
+- PR #161's latest exact-head CI is still in progress after two test-fixture failures were isolated and corrected. This does not establish rollback compatibility yet.
+
+No critical Gate 0 item is newly closed by these checks. Public HTTP/screenshot baseline, complete Market Reference mapping/freshness, and a green exact-head rollback bridge across schema states remain outstanding. Production was not changed.
