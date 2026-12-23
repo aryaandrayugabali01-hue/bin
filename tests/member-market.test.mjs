@@ -8,7 +8,8 @@ import {
   getMemberInstrumentQuote,
   resetMemberMarketCacheForTests,
   ceilKoinAmount,
-  sanitizeMemberMarketCatalog
+  sanitizeMemberMarketCatalog,
+  frankfurterFreshness
 } from '../src/member-market.js';
 import { SUPPORTED_KOIN_SYMBOLS } from '../src/koin-engine.js';
 
@@ -23,6 +24,15 @@ function jsonResponse(body, headers = {}) {
     headers: { 'Content-Type': 'application/json', ...headers }
   });
 }
+
+test('Frankfurter reference rates enforce the 72-hour freshness and date validity contract', () => {
+  const now = Date.parse('2026-12-23T12:00:00.000Z');
+  assert.equal(frankfurterFreshness('2026-12-22', now), 'FRESH');
+  assert.equal(frankfurterFreshness('2026-12-20', now), 'STALE');
+  assert.equal(frankfurterFreshness('2026-12-24', now), 'INVALID_DATA');
+  assert.equal(frankfurterFreshness('2026-02-30', now), 'INVALID_DATA');
+  assert.equal(frankfurterFreshness('bad-date', now), 'INVALID_DATA');
+});
 
 test('Market Master exposes exactly twelve immutable canonical instruments', () => {
   assert.deepEqual(MEMBER_MARKET_MASTER.map(item => item.symbol), EXPECTED_SYMBOLS);
@@ -39,7 +49,7 @@ test('Member market API view hides all provider prices until catalog and quote a
     symbol: 'BTCEUR', name: 'Bitcoin vs Euro', category: 'CRYPTO', provider: 'Kraken', status: 'LIVE',
     quote: {
       provider: 'Kraken Spot', acceptance_status: 'PENDING_RUNTIME_QA', conversion_status: 'AVAILABLE',
-      freshness_status: 'LIVE', source_bid: '60000.0', source_ask: '60010.0', source_mid: '60005.0', price_koin: '10500875.00'
+      freshness_status: 'FRESH', source_bid: '60000.0', source_ask: '60010.0', source_mid: '60005.0', price_koin: '10500875.00'
     }
   };
   const pending = sanitizeMemberMarketCatalog({
@@ -52,7 +62,7 @@ test('Member market API view hides all provider prices until catalog and quote a
     catalog_version: 'BINER_MARKET_MASTER_V3', acceptance_status: 'ACCEPTED',
     instruments: [{ ...rawInstrument, quote: { ...rawInstrument.quote, acceptance_status: 'ACCEPTED' } }]
   });
-  assert.equal(accepted.instruments[0].status, 'LIVE');
+  assert.equal(accepted.instruments[0].status, 'FRESH');
   assert.equal(accepted.instruments[0].quote.price_koin, '10500875.00');
 });
 
@@ -122,7 +132,7 @@ test('Market API maps eleven Biquote quotes and exact Kraken Spot XBT/EUR metada
 
     const biquote = catalog.instruments.find(item => item.symbol === 'XAUUSD');
     assert.equal(biquote.provider, 'Biquote');
-    assert.equal(biquote.status, 'LIVE');
+    assert.equal(biquote.status, 'FRESH');
     assert.equal(biquote.quote.source_bid, '1.10000');
     assert.equal(biquote.quote.source_ask, '1.10020');
     assert.equal(biquote.quote.source_mid, '1.10010');
@@ -132,7 +142,7 @@ test('Market API maps eleven Biquote quotes and exact Kraken Spot XBT/EUR metada
     const btceur = catalog.instruments.find(item => item.symbol === 'BTCEUR');
     assert.equal(btceur.provider, 'Kraken');
     assert.equal(btceur.providerSymbol, 'XBT/EUR');
-    assert.equal(btceur.status, 'LIVE');
+    assert.equal(btceur.status, 'FRESH');
     assert.equal(btceur.quote.provider_pair_key, 'XXBTZEUR');
     assert.equal(btceur.quote.pair_metadata.wsname, 'XBT/EUR');
     assert.equal(btceur.quote.pair_metadata.altname, 'XBTEUR');
@@ -142,6 +152,7 @@ test('Market API maps eleven Biquote quotes and exact Kraken Spot XBT/EUR metada
 
     const quote = await getMemberInstrumentQuote('BTCEUR');
     assert.equal(quote.symbol, 'BTCEUR');
+    assert.equal(quote.quote.freshness_status, 'FRESH_FROM_CACHE');
     assert.equal(calls.filter(url => url.pathname === '/0/public/AssetPairs').length, 1);
   } finally {
     globalThis.fetch = originalFetch;
