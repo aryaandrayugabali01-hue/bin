@@ -78,7 +78,11 @@ test('Arena trading layout follows the v1.1 25:75 balance and wager arrangement'
   assert.match(arena,/data-koin-direction="up"/);
   assert.match(arena,/data-koin-direction="down"/);
   assert.match(arena,/Pengali total otomatis 1,85x–1,95x saat MENANG/);
-  assert.match(arena,/Grafik referensi belum tersedia/);
+  assert.match(arena,/biner-arena-v11-market-chart/);
+  assert.match(arena,/Market Reference visual/);
+  assert.match(ui,/data-koin-market-timeframe/);
+  assert.match(ui,/loadMemberInstrumentCandles/);
+  assert.doesNotMatch(ui,/const MEMBER_MARKET_SYMBOLS = Object.freeze/);
 });
 
 test('UP and DOWN open an accessible server-backed confirmation sheet', () => {
