@@ -230,6 +230,22 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     assert.equal(Number(accountA.reserved_cents),0);
     assert.equal(Number(database.prepare("SELECT COUNT(*) AS count FROM koin_ledger WHERE user_id=? AND event_type='PROVISION'").get(memberAId).count),1);
 
+    const beforeFiveMinuteAccount=database.prepare('SELECT available_cents,reserved_cents FROM koin_accounts WHERE user_id=?').get(memberAId);
+    const beforeFiveMinuteRounds=Number(database.prepare('SELECT COUNT(*) AS count FROM koin_rounds WHERE user_id=?').get(memberAId).count);
+    const beforeFiveMinuteLedger=Number(database.prepare('SELECT COUNT(*) AS count FROM koin_ledger WHERE user_id=?').get(memberAId).count);
+    const fiveMinuteRejected=await api(env,memberA,'/api/koin/rounds','POST',{
+      symbol:'XAUUSD',direction:'UP',stake:'100',durationSeconds:300
+    },'round-five-minute-hybrid-not-ready-0001');
+    assert.equal(fiveMinuteRejected.status,503);
+    assert.equal(fiveMinuteRejected.body.error.code,'KOIN_HYBRID_5M_NOT_READY');
+    assert.deepEqual(
+      database.prepare('SELECT available_cents,reserved_cents FROM koin_accounts WHERE user_id=?').get(memberAId),
+      beforeFiveMinuteAccount,
+      'rejected five-minute round must not reserve Koin'
+    );
+    assert.equal(Number(database.prepare('SELECT COUNT(*) AS count FROM koin_rounds WHERE user_id=?').get(memberAId).count),beforeFiveMinuteRounds);
+    assert.equal(Number(database.prepare('SELECT COUNT(*) AS count FROM koin_ledger WHERE user_id=?').get(memberAId).count),beforeFiveMinuteLedger);
+
     const roundA=await api(env,memberA,'/api/koin/rounds','POST',{
       symbol:'XAUUSD',direction:'UP',stake:'1000',durationSeconds:15
     },'round-member-a-idempotency-0001');
