@@ -3587,6 +3587,8 @@ body.user-portal-active .biner-arena-v11-chart p{position:relative;max-width:78%
 body.user-portal-active .biner-arena-v11-duration{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 body.user-portal-active .biner-arena-v11-duration button{min-width:0;min-height:34px;padding:3px 2px;border:1px solid #09647b;border-radius:999px;background:#073044;color:#d5e9ef;font-size:10px;font-weight:850}
 body.user-portal-active .biner-arena-v11-duration button.is-active{border-color:#00c7d8;background:#00bfd0;color:#00232a}
+body.user-portal-active .biner-arena-v11-market-timeframes{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+body.user-portal-active .biner-arena-v11-market-timeframes button{font-size:9px;min-height:32px}
 body.user-portal-active .biner-arena-v11-wager{display:grid;grid-template-columns:25% 75%;gap:0;min-height:75px;padding:8px;border:1px solid #00bcd0;border-radius:12px;background:#062737}
 body.user-portal-active .biner-arena-v11-balance{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:2px 8px 2px 2px;border-right:1px solid #087e94}
 body.user-portal-active .biner-arena-v11-balance small{color:#93acb8;font-size:10px;font-weight:800}
@@ -3881,7 +3883,7 @@ function memberKoinMarketCandleSvg(candles,symbol){
  const bars=rows.map((row,index)=>{const up=Number(row.close)>=Number(row.open),color=up?'#12dca1':'#f04b62',cx=x(index),openY=y(row.open),closeY=y(row.close),highY=y(row.high),lowY=y(row.low),bodyTop=Math.min(openY,closeY),bodyHeight=Math.max(2,Math.abs(openY-closeY));return '<line x1="'+cx.toFixed(1)+'" y1="'+highY.toFixed(1)+'" x2="'+cx.toFixed(1)+'" y2="'+lowY.toFixed(1)+'" stroke="'+color+'" stroke-width="2"/><rect x="'+(cx-4).toFixed(1)+'" y="'+bodyTop.toFixed(1)+'" width="8" height="'+bodyHeight.toFixed(1)+'" rx="1" fill="'+color+'"/>';}).join('');
  const last=rows[rows.length-1],lastY=y(Number(last.close)),priceLine='<line x1="0" y1="'+lastY.toFixed(1)+'" x2="920" y2="'+lastY.toFixed(1)+'" stroke="#0cecb4" stroke-width="1.5" stroke-dasharray="5 5"/>';
  const labels=[0,Math.floor((rows.length-1)/3),Math.floor((rows.length-1)*2/3),rows.length-1].filter((v,i,a)=>a.indexOf(v)===i).map(index=>{const time=Date.parse(rows[index].open_time),label=Number.isFinite(time)?new Date(time).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';return '<text x="'+x(index).toFixed(1)+'" y="248" text-anchor="middle" fill="#b8cada" font-size="12" font-family="system-ui,sans-serif">'+esc(label)+'</text>';}).join('');
- return '<svg class="biner-member-market-candles" style="width:100%;height:auto;display:block" viewBox="0 0 940 260" preserveAspectRatio="none" role="img" aria-label="Candlestick Market Reference '+esc(symbol)+'">'+grid+bars+priceLine+labels+'</svg>';
+ return '<svg class="biner-member-market-candles" style="width:100%;height:228px;display:block" viewBox="0 0 940 260" preserveAspectRatio="none" role="img" aria-label="Candlestick Market Reference '+esc(symbol)+'">'+grid+bars+priceLine+labels+'</svg>';
 }
 async function loadMemberInstrumentCandles(force=false){
  const symbol=String(state.koinSelectedAsset||'').toUpperCase(),interval=String(state.koinMarketTimeframe||'M15').toUpperCase();
@@ -3900,7 +3902,7 @@ async function loadMemberInstrumentCandles(force=false){
   state.koinMarketCandles=bars.map(bar=>({open_time:String(bar.open_time||''),t:Date.parse(bar.open_time),open:Number(bar.open_koin),high:Number(bar.high_koin),low:Number(bar.low_koin),close:Number(bar.close_koin),volume:0})).filter(bar=>Number.isFinite(bar.t)&&[bar.open,bar.high,bar.low,bar.close].every(v=>Number.isFinite(v)&&v>0));
   if(state.koinMarketCandles.length<2)state.koinMarketCandlesError=state.koinMarketCandlesStatus==='STALE'?'Data candle terakhir sudah stale.':'Belum tersedia OHLC valid dari provider untuk timeframe ini.';
  }catch(error){
-  if(requestId===state.koinMarketCandlesRequestId){state.koinMarketCandlesStatus='UNAVAILABLE';state.koinMarketCandlesError=error.message||'Market Reference tidak tersedia.';state.koinMarketTimeframes=['M1','M5','M15','M30','H1','H4'];}
+  if(requestId===state.koinMarketCandlesRequestId){state.koinMarketCandlesStatus='UNAVAILABLE';state.koinMarketCandlesError=error.message||'Market Reference tidak tersedia.';state.koinMarketTimeframes=[];}
  }finally{
   if(requestId===state.koinMarketCandlesRequestId){state.koinMarketCandlesLoaded=true;state.koinMarketCandlesLoading=false;if(state.user&&state.user.role==='user'&&state.page==='arena'&&state.koinArenaMode==='trading')render();}
  }
