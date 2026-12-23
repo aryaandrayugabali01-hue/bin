@@ -92,3 +92,8 @@ Critical blockers remain:
 7. Independent security review and live acceptance remain outstanding.
 
 PR #161 remains Draft and unmerged. Its QA result is not production acceptance. No functional release, D1 migration, provisioning, ledger/round mutation or production deployment is authorized. No production Worker, D1, user, balance, ledger, round, settlement, secret or public page was changed in this run.
+
+
+### Run 463 Market Reference licensing finding
+
+Official provider documentation now confirms a plausible coverage path: Twelve Data describes EUR/USD and XAU support and intraday intervals beginning at 1m, while Binance supports 30m klines for its supported spot symbols. This does not establish that the current project account can request the exact canonical symbols or that the app has the necessary external-display rights. Twelve Data requires Venture/Enterprise for app-user external display, Enterprise+ or a separate agreement for redistribution, and additional approval for non-US market data. No such entitlement or exchange approval is evidenced. Market Reference therefore remains a critical NO-GO item; no provider was selected and no code, credentials or secrets were changed.
