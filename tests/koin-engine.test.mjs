@@ -96,7 +96,14 @@ test('CSPRNG helper returns only integers inside each exclusive bound', () => {
 test('Due-round settlement persists separate profit percentage and total multiplier', async () => {
   async function runFor(outcome) {
     const updates = [];
+    let batchCalls = 0;
     const DB = {
+      async batch(statements) {
+        batchCalls++;
+        const results = [];
+        for (const statement of statements) results.push(await statement.run());
+        return results;
+      },
       prepare(sql) {
         const statement = {
           values: [],
@@ -115,6 +122,7 @@ test('Due-round settlement persists separate profit percentage and total multipl
       }
     };
     assert.equal(await settleDueRounds({ DB }), 1);
+    assert.equal(batchCalls, 1);
     assert.equal(updates.length, 1);
     return updates[0];
   }
@@ -136,6 +144,11 @@ test('Due-round settlement persists separate profit percentage and total multipl
 test('Concurrent settlement calls can transition one due round only once', async () => {
   let status='RUNNING', ledgerRows=0, updates=0;
   const DB = {
+    async batch(statements) {
+      const results = [];
+      for (const statement of statements) results.push(await statement.run());
+      return results;
+    },
     prepare(sql) {
       const statement={values:[],bind(...values){this.values=values;return this;},
         async all(){return {results:status==='RUNNING'?[{id:'round-concurrent',user_id:'member-1',stake_cents:10000,planned_outcome:'MENANG'}]:[]};},
@@ -160,6 +173,11 @@ test('Concurrent settlement calls can transition one due round only once', async
 test('A failed due-round update remains eligible for cron recovery', async () => {
   let status='RUNNING', calls=0, ledgerRows=0;
   const DB={
+    async batch(statements){
+      const results=[];
+      for(const statement of statements)results.push(await statement.run());
+      return results;
+    },
     prepare(sql){
       const statement={values:[],bind(...values){this.values=values;return this;},
         async all(){return {results:status==='RUNNING'?[{id:'round-recovery',user_id:'member-1',stake_cents:10000,planned_outcome:'KALAH'}]:[]};},
