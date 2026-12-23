@@ -143,6 +143,7 @@ test('Member Top Up UI displays invoice creation, payment QR and provider status
   assert.match(log,/Nominal pembayaran dan QRIS hanya ditampilkan pada detail invoice/);
   assert.match(detail,/\['Pembayaran','Rp '\+money\(topup\.amountIdr,0\)\]/);
   assert.match(detail,/alt="QRIS Dipay"/);
+  assert.doesNotMatch(ui,/data-koin-topup-estimate|paymentEstimate/);
   assert.match(ui,/id="koin-topup-form"/);
   assert.match(ui,/data-koin-topup-open/);
   assert.match(ui,/data-koin-topup-check/);
