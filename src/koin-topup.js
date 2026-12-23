@@ -3,7 +3,6 @@ import { parseKoinCents, formatKoin } from './koin-engine.js';
 const DIPAY_BASE_URL = 'https://www.dipayuk.com/api';
 const DIPAY_CALLBACK_URL = 'https://biner.my.id/api/dipay/callback';
 const IDR_PER_KOIN = 100;
-const MIN_TOPUP_KOIN_CENTS = 2000000; // Rp2.000.000 minimum, using Rp100 per Koin.
 
 function fail(message, status = 400, code = 'BAD_REQUEST') {
   return new Response(JSON.stringify({ ok:false, error:{code,message} }), {
@@ -139,9 +138,11 @@ async function createTopup(env,user,request,body){
   const selectedMode=mode(env),sandbox=selectedMode==='sandbox';
   apiKey(env,sandbox);
   const amountKoinCents=parseKoinCents(body.amountKoin??body.koin);
-  if(amountKoinCents<MIN_TOPUP_KOIN_CENTS)throw Object.assign(new Error('Top Up minimum 20.000,00 Koin.'),{status:400,code:'TOPUP_MINIMUM'});
   const amountIdr=amountKoinCents*IDR_PER_KOIN/100;
-  if(!Number.isSafeInteger(amountIdr)||amountIdr<2000000)throw Object.assign(new Error('Nominal Top Up berada di luar batas sistem.'),{status:400,code:'TOPUP_AMOUNT_INVALID'});
+  if(!Number.isSafeInteger(amountIdr)||amountIdr<=0)throw Object.assign(new Error('Nominal Top Up berada di luar batas sistem.'),{status:400,code:'TOPUP_AMOUNT_INVALID'});
+  const minimumIdr=Number(env.DIPAY_MIN_TOPUP_IDR);
+  if(!Number.isSafeInteger(minimumIdr)||minimumIdr<=0)throw Object.assign(new Error('Minimum Top Up Dipay belum dikonfigurasi.'),{status:503,code:'TOPUP_MINIMUM_NOT_CONFIGURED'});
+  if(amountIdr<minimumIdr)throw Object.assign(new Error('Nominal Top Up di bawah minimum gateway.'),{status:400,code:'TOPUP_MINIMUM'});
   const idem=String(request.headers.get('Idempotency-Key')||'').trim();
   if(!/^[A-Za-z0-9._:-]{16,128}$/.test(idem))throw Object.assign(new Error('Idempotency-Key wajib 16–128 karakter.'),{status:400,code:'INVALID_IDEMPOTENCY_KEY'});
   const existing=await env.DB.prepare('SELECT * FROM koin_topup_orders WHERE user_id=? AND idempotency_key=? LIMIT 1').bind(user.id,idem).first();
