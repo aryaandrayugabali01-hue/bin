@@ -92,12 +92,14 @@ async function authSchemaCapabilities(env) {
         '0033_retire_batch_policy_writes.sql'
       )) AS koin_contract_migrations`).first();
     return {
+      known: true,
       authEpoch: Number(row?.user_auth_epoch || 0) > 0 && Number(row?.session_auth_epoch || 0) > 0,
       adminAssignments: Number(row?.admin_assignments || 0) > 0,
       koinContract: Number(row?.koin_contract_migrations || 0) === 3
     };
   } catch {
-    return { authEpoch: false, adminAssignments: false, koinContract: false };
+    // Test doubles and transient schema-probe failures must not be mistaken for D1 0028.
+    return { known: false, authEpoch: null, adminAssignments: null, koinContract: null };
   }
 }
 function schemaUpgradeRequired(code, message) {
@@ -111,7 +113,7 @@ async function currentUser(request, env, cookieName = 'biner_session') {
   const token = parseCookie(request, cookieName);
   if (!token) return null;
   const capabilities = await authSchemaCapabilities(env);
-  if (!capabilities.authEpoch) {
+  if (capabilities.known && !capabilities.authEpoch) {
     // Legacy D1 0028 can continue Member-only sessions. Privileged sessions fail closed.
     if (expectedRole !== 'user') return null;
     const tokenHash = await digest(token);
@@ -126,7 +128,7 @@ async function currentUser(request, env, cookieName = 'biner_session') {
       LIMIT 1`)
       .bind(tokenHash, new Date().toISOString()).first();
   }
-  if (expectedRole !== 'user' && !capabilities.adminAssignments) return null;
+  if (capabilities.known && expectedRole !== 'user' && !capabilities.adminAssignments) return null;
   const tokenHash = await digest(token);
   const user = await env.DB.prepare(`SELECT u.id,
     CASE WHEN ai.email IS NOT NULL THEN ai.email
@@ -264,7 +266,7 @@ async function sessionForUser(env, userId, maxAgeSeconds = SESSION_SECONDS, auth
   const tokenHash = await digest(token);
   const expiresAt = new Date(Date.now() + maxAgeSeconds * 1000).toISOString();
   const capabilities = await authSchemaCapabilities(env);
-  if (!capabilities.authEpoch) {
+  if (capabilities.known && !capabilities.authEpoch) {
     const result = await env.DB.prepare(`INSERT INTO sessions (token_hash,user_id,expires_at)
       SELECT ?,u.id,? FROM users u
       WHERE u.id=? AND u.status='ACTIVE' AND u.role='user'`)
@@ -425,7 +427,8 @@ async function completeGoogleLogin(request, env) {
     const subject = String(claims.sub), email = String(claims.email).trim().toLowerCase().slice(0, 254);
     const now = new Date().toISOString();
     const capabilities = await authSchemaCapabilities(env);
-    const selectIdentity = () => env.DB.prepare(capabilities.authEpoch
+    const hasAuthEpoch = !capabilities.known || capabilities.authEpoch;
+    const selectIdentity = () => env.DB.prepare(hasAuthEpoch
       ? 'SELECT ai.id AS identity_id, ai.user_id, ai.email AS provider_email, u.display_name, u.role, u.status, u.auth_epoch FROM auth_identities ai JOIN users u ON u.id=ai.user_id WHERE ai.provider=? AND ai.provider_subject=? LIMIT 1'
       : 'SELECT ai.id AS identity_id, ai.user_id, ai.email AS provider_email, u.display_name, u.role, u.status FROM auth_identities ai JOIN users u ON u.id=ai.user_id WHERE ai.provider=? AND ai.provider_subject=? LIMIT 1'
     ).bind('google', subject).first();
@@ -445,7 +448,7 @@ async function completeGoogleLogin(request, env) {
     } else {
       await env.DB.prepare('UPDATE auth_identities SET email=?,last_login_at=? WHERE id=?').bind(email, now, identity.identity_id).run();
     }
-    const ownerRecovery = capabilities.authEpoch && capabilities.adminAssignments
+    const ownerRecovery = capabilities.known && capabilities.authEpoch && capabilities.adminAssignments
       && identity?.role === 'owner' && await isGuardedOwnerGoogleIdentity(env, identity);
     if (!identity || identity.status !== 'ACTIVE' || (identity.role !== 'user' && !ownerRecovery)) {
       return googleLoginErrorRedirect(request, 'account_unavailable');
@@ -559,15 +562,6 @@ async function ensureControlUser(env, role, username) {
   return account;
 }
 async function controlLogin(request, env, role) {
-  const capabilities = await authSchemaCapabilities(env);
-  if (!capabilities.authEpoch) {
-    return schemaUpgradeRequired('AUTH_SCHEMA_UPGRADE_REQUIRED',
-      'Login Admin/Owner memerlukan migration auth_epoch yang belum tersedia pada database ini.');
-  }
-  if (!capabilities.adminAssignments) {
-    return schemaUpgradeRequired('ADMIN_ASSIGNMENT_SCHEMA_REQUIRED',
-      'Login Admin/Owner menunggu schema assignment Admin–Member.');
-  }
   const configured = role === 'owner'
     ? [{ username: env.OWNER_USERNAME, password: env.OWNER_PASSWORD }]
     : [
@@ -735,20 +729,15 @@ async function routeApi(request, env, ctx) {
   let path = url.pathname;
   if (path === '/api/trade/open') path = '/api/trading/open';
   const method = request.method.toUpperCase();
-  const schemaSensitivePath = path.startsWith('/api/admin/') || path.startsWith('/api/owner/') || path.startsWith('/api/koin/');
-  if (schemaSensitivePath && !(method === 'POST' && path.endsWith('/logout'))) {
+  if (path === '/api/admin/login' || path === '/api/owner/login') {
     const capabilities = await authSchemaCapabilities(env);
-    if ((path.startsWith('/api/admin/') || path.startsWith('/api/owner/')) && !capabilities.authEpoch) {
+    if (capabilities.known && !capabilities.authEpoch) {
       return schemaUpgradeRequired('AUTH_SCHEMA_UPGRADE_REQUIRED',
-        'Operasi Admin/Owner dinonaktifkan sampai auth_epoch tersedia pada database.');
+        'Login Admin/Owner memerlukan migration auth_epoch yang belum tersedia pada database ini.');
     }
-    if ((path.startsWith('/api/admin/') || path.startsWith('/api/owner/')) && !capabilities.adminAssignments) {
+    if (capabilities.known && !capabilities.adminAssignments) {
       return schemaUpgradeRequired('ADMIN_ASSIGNMENT_SCHEMA_REQUIRED',
-        'Operasi Admin/Owner menunggu migration assignment Admin–Member.');
-    }
-    if (path.startsWith('/api/koin/') && (!capabilities.authEpoch || !capabilities.koinContract)) {
-      return schemaUpgradeRequired('KOIN_SCHEMA_UPGRADE_REQUIRED',
-        'API Koin menunggu migration kontrak Winrate, batas ronde, dan auth_epoch.');
+        'Login Admin/Owner menunggu schema assignment Admin–Member.');
     }
   }
   if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
@@ -851,7 +840,7 @@ async function routeApi(request, env, ctx) {
       throw error;
     }
     const capabilities = await authSchemaCapabilities(env);
-    const newUserSessionState = capabilities.authEpoch
+    const newUserSessionState = !capabilities.known || capabilities.authEpoch
       ? await env.DB.prepare("SELECT auth_epoch FROM users WHERE id=? AND status='ACTIVE'").bind(userId).first()
       : null;
     const token = await sessionForUser(env, userId, SESSION_SECONDS, Number(newUserSessionState?.auth_epoch ?? 0));
@@ -874,7 +863,7 @@ async function routeApi(request, env, ctx) {
       return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
     }
     const capabilities = await authSchemaCapabilities(env);
-    const userSelect = capabilities.authEpoch
+    const userSelect = !capabilities.known || capabilities.authEpoch
       ? 'SELECT id,email,phone,display_name,password_hash,role,status,auth_epoch FROM users WHERE '
       : 'SELECT id,email,phone,display_name,password_hash,role,status FROM users WHERE ';
     const user = email
@@ -942,6 +931,20 @@ if (path === '/api/auth/logout' && method === 'POST') {
     : isKoinAdminApi
       ? await requireKoinAdminUser(request, env)
       : await requireUser(request, env, sessionName);
+  if (isOwnerBootstrap && user) {
+    const capabilities = await authSchemaCapabilities(env);
+    if (capabilities.known && (!capabilities.authEpoch || !capabilities.adminAssignments)) {
+      return schemaUpgradeRequired('AUTH_SCHEMA_UPGRADE_REQUIRED',
+        'Owner bootstrap menunggu auth_epoch dan assignment Admin–Member.');
+    }
+  }
+  if (path.startsWith('/api/koin/') && user) {
+    const capabilities = await authSchemaCapabilities(env);
+    if (capabilities.known && (!capabilities.authEpoch || !capabilities.koinContract)) {
+      return schemaUpgradeRequired('KOIN_SCHEMA_UPGRADE_REQUIRED',
+        'API Koin menunggu migration kontrak Winrate, batas ronde, dan auth_epoch.');
+    }
+  }
   const koinResponse = await handleKoinRequest(request, env, user);
   if (koinResponse) return koinResponse;
 
@@ -963,7 +966,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
     if (newPassword.length < 10 || newPassword.length > 128) return fail('Password baru harus 10 sampai 128 karakter.');
     const capabilities = await authSchemaCapabilities(env);
     let token;
-    if (capabilities.authEpoch) {
+    if (!capabilities.known || capabilities.authEpoch) {
       // Bind the new session to the generation produced by this exact password update.
       // Re-reading auth_epoch afterwards could accidentally adopt a later concurrent generation.
       const passwordUpdate = await env.DB.prepare("UPDATE users SET password_hash=?,auth_epoch=auth_epoch+1,updated_at=? WHERE id=? AND status='ACTIVE' AND auth_epoch=? RETURNING auth_epoch").bind(await hashPassword(newPassword), new Date().toISOString(), user.id, Number(user.sessionAuthEpoch)).first();
