@@ -1,71 +1,106 @@
-# BINER QA Database — Neon
+# BINER QA Environment
 
-Status: database provisioned and reachable; application runtime is not yet connected.
+Updated: 2026-12-24
 
-## Provisioned QA resource
+## Active QA runtime
 
-- Provider: Neon PostgreSQL
-- Project: `BINER QA`
+- Worker name: `biner-qa`
+- QA hostname: `https://biner-qa.premiumdigital-id.workers.dev`
+- Runtime: Cloudflare Workers
+- Database: Cloudflare D1 `biner-qa-db`
+- D1 UUID: `9e9c1359-db5b-4837-a53e-bc63ef38a07a`
+- D1 region: APAC
+- Worker config: `wrangler.qa.jsonc`
+- Binding: `DB` points only to the QA D1 UUID above
+- Payment mode: `DIPAY_MODE=sandbox`
+- Cron: every minute
+- Production Worker: `biner` (separate configuration and resource)
+- Production D1: `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`
+
+The QA Worker uses the same D1 runtime semantics as production. No PostgreSQL adapter or alternate database runtime is required for this direct QA route.
+
+## QA database preparation
+
+All 38 migration files present in the repository were applied to `biner-qa-db`, through:
+
+- `0038_koin_market_master_v3_symbols.sql`
+- `0039_admin_user_assignments.sql`
+- `0040_retire_batch_quota_write_paths.sql`
+- `0041_koin_topup_qris.sql`
+
+The database contains the expected tables including `users`, `owner_guard`, `system_control`, `admin_user_assignments`, `koin_accounts`, `koin_ledger`, `koin_rounds`, `koin_policy_control`, `koin_policy_versions`, and `koin_topup_orders`.
+
+Post-migration counts at verification time:
+- Migration history: 38 records.
+- Users: 0.
+- Koin rounds: 0.
+- Koin accounts: 0.
+- Koin ledger entries: 0.
+- Top Up orders: 0.
+
+The `0010_align_user_wallets_with_shariaearn.sql` migration contains a historical, narrowly scoped reversal for one specific demo account. That record is unrelated to a fresh QA database. The equivalent schema preparation and safe wallet asset alignment were applied to QA, while the historical account-specific reversal was skipped. The migration filename was recorded in the QA migration ledger. This is an explicit QA-only adaptation; it does not modify the repository's migration file or production history.
+
+## Old D1 staging cleanup
+
+The following old staging databases were exported and checked before deletion. Each had zero records in all 9 application tables.
+
+| Deleted database | UUID | Export |
+|---|---|---|
+| `biner-gate0-final-staging-20261215` | `8b43b6b2-9530-4d72-a896-43de49484372` | completed |
+| `biner-gate0-staging-20261215` | `81c9ddb6-9d8f-48bf-85e8-d7a6cb57e26c` | completed |
+
+Cloudflare D1 inventory after cleanup: 8 databases. `biner-db` remains present and unchanged.
+
+## Neon alternative retained
+
+A separate empty PostgreSQL project remains provisioned as an alternative:
+- Neon project: `BINER QA`
 - Project ID: `lucky-night-23478786`
-- Region: `aws-ap-southeast-1` (Singapore)
+- Region: Singapore (`aws-ap-southeast-1`)
+- Database: `biner_qa`
 - PostgreSQL: 17.12
-- Branch: `qa` (`br-shy-flower-bip7usrz`)
-- Database: `biner_qa`
-- Runtime role: `biner_qa_runtime` (read/write, scoped to `biner_qa`)
-- Direct endpoint host: `ep-purple-hill-bi1kji38.c-5.ap-southeast-1.aws.neon.tech`
-- Port: `5432`
-- Neon connection smoke test: PASS (`current_database()`, runtime role, and server version returned successfully).
+- Runtime role: `biner_qa_runtime`
 
-No production Worker, production D1 database, production bindings, production secrets, or domain routing were modified.
+Neon is not the active QA database. The current BINER source and migration set are D1/SQLite-native, so direct D1 QA is the lower-risk route.
 
-## Integration boundary
+## QA deployment pipeline
 
-The current BINER Worker source is D1-native. It calls `env.DB.prepare()`, `.bind()`, `.first()`, `.all()`, `.run()`, and `env.DB.batch()`. Its schema migrations are SQLite/D1 SQL. Neon is PostgreSQL, so setting `DATABASE_URL` alone does not make the current source compatible.
+The dedicated branch `qa/d1-direct-test-20261224` has a separate QA configuration and workflow path.
 
-The source audit found these database API call counts in the current QA branch:
+On push to that branch, the workflow:
+1. Runs source packing, validation and regression tests.
+2. Applies pending migrations only to `biner-qa-db`.
+3. Deploys only the Worker `biner-qa` using `wrangler.qa.jsonc`.
 
-| Source | prepare | batch |
-|---|---:|---:|
-| `src/index.js` | 89 | 13 |
-| `src/koin-engine.js` | 42 | 2 |
-| `src/koin-topup.js` | 19 | 1 |
-| `src/admin-member-assignment.js` | 5 | 1 |
+The production release job remains limited to manual dispatch on `main` and its existing Gate 0 approval checks.
 
-The QA branch therefore needs a tested D1-compatible PostgreSQL adapter and PostgreSQL-native migrations before a Worker can safely use Neon. Runtime SQL differences include positional bind parameters, `changes()`, `INSERT OR IGNORE`, and D1 batch transaction semantics. Trigger migrations also need PostgreSQL equivalents.
+## QA secrets required
 
-## Worker connection
+Set secrets on the QA Worker only; do not commit values:
+- `DIPAY_SANDBOX_API_KEY` — required for invoice creation in Dipay sandbox.
+- `BINER_BOOTSTRAP_KEY` or the approved direct Owner credential pair `OWNER_USERNAME` + `OWNER_PASSWORD` — required to initialize Owner access on the empty QA database.
+- `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` — required only if Google OAuth is part of the acceptance run.
 
-The supported Cloudflare path is Hyperdrive connected to the Neon direct (non-pooler) endpoint. Create a Hyperdrive configuration named `biner-qa-neon` using:
+Use Wrangler with the QA configuration, e.g.:
 
-- Host: `ep-purple-hill-bi1kji38.c-5.ap-southeast-1.aws.neon.tech`
-- Port: `5432`
-- Database: `biner_qa`
-- Username: `biner_qa_runtime`
-- Password: obtain from Neon Console / role credentials; do not commit it or place it in source control.
-- PostgreSQL connection pooling: use the direct, non-pooler host; let Hyperdrive manage pooling.
-- SQL response caching: disabled for QA.
+```bash
+npx wrangler secret put DIPAY_SANDBOX_API_KEY --config wrangler.qa.jsonc
+npx wrangler secret put BINER_BOOTSTRAP_KEY --config wrangler.qa.jsonc
+```
 
-After creating Hyperdrive, put its ID only in a dedicated `wrangler.qa.jsonc` binding named `HYPERDRIVE`. The QA Worker must have a distinct name (for example, `biner-qa`) and must not inherit the production D1 binding. The current application still expects `env.DB`; it must be wired to the PostgreSQL adapter before deployment.
+Never place production Dipay credentials on the QA Worker.
 
-## Required completion gates
+## Acceptance status
 
-1. Implement and unit-test the PostgreSQL adapter for the exact D1 methods used by BINER, including atomic batch behavior and row-count metadata.
-2. Port the current migration set to PostgreSQL, preserving all role, Koin ledger, round reservation/settlement, assignment, auth, audit, and Top Up invariants. Replace SQLite triggers with equivalent PostgreSQL functions/triggers and test them.
-3. Run the full regression suite against Neon, deploy only the dedicated QA Worker, then test the Member UI, Owner/Admin, 12-symbol catalog, Koin, Dipay sandbox invoice/callback, idempotency, and ledger behavior end to end.
+Database schema preparation is complete. QA Worker deployment and application acceptance are not yet verified.
 
-Neon project provisioning is complete. The Worker adapter, PostgreSQL migrations, Hyperdrive binding, QA deployment, and application end-to-end tests remain pending. This document is not a production release approval.
+Required live QA checks:
+- Public page opens on QA hostname.
+- Member registration and login work.
+- Owner bootstrap and Admin/member separation work.
+- All 12 canonical symbols are shown and accepted by the backend.
+- 15/30/45/60-second rounds work; 5-minute rounds remain disabled pending Hybrid Resolution Feed QA.
+- Top Up creates Dipay sandbox invoices, callback resolves to QA hostname, sandbox callback cannot credit Koin, and live-only ledger credit is not exercised in QA.
+- Idempotency, ledger, settlement, and scheduled recovery work.
 
-## Cloudflare staging cleanup — 2026-12-24
-
-Two obsolete BINER D1 staging databases were removed after a full table census and successful D1 SQL exports:
-
-| Database | UUID | App tables checked | Rows in every app table | Export |
-|---|---|---:|---:|---|
-| `biner-gate0-final-staging-20261215` | `8b43b6b2-9530-4d72-a896-43de49484372` | 9 | 0 | completed |
-| `biner-gate0-staging-20261215` | `81c9ddb6-9d8f-48bf-85e8-d7a6cb57e26c` | 9 | 0 | completed |
-
-The application tables checked were `audit_logs`, `idempotency_requests`, `koin_accounts`, `koin_ledger`, `koin_policies`, `koin_policy_batches`, `koin_recovery_events`, `koin_rounds`, and `users`. All had zero rows in both databases. The two D1 SQL exports completed before deletion and their Cloudflare export bookmarks were recorded during this operation.
-
-Post-deletion inventory: 8 D1 databases remain. `biner-db` remains present with UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. Other project databases were not modified.
-
-This cleanup frees two D1 database slots but does not change the Neon integration status: the PostgreSQL compatibility adapter, PostgreSQL schema/migrations, Hyperdrive configuration, QA Worker deployment, and end-to-end acceptance are still pending.
+This document is not production release authorization. No change to `biner.my.id`, Worker `biner`, production D1 `biner-db`, production bindings, or production secrets is implied.
