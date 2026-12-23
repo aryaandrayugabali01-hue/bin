@@ -10,6 +10,7 @@ import { validateRoundInput } from '../src/koin-engine.js';
 
 const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
 const index = await readFile(new URL('../src/index.js', import.meta.url), 'utf8');
+const topup = await readFile(new URL('../src/koin-topup.js', import.meta.url), 'utf8');
 const qrisDecision = await readFile(new URL('../docs/BOS_DECISION_2026-12-24_QRIS_TOPUP_REQUIRED.md', import.meta.url), 'utf8');
 
 const expectedSymbols = [
@@ -75,7 +76,17 @@ test('Instrument catalog is read-only and its read route is behind authenticatio
   assert.match(index, /path === '\/api\/member\/instruments' && method === 'GET'/);
 });
 
-test('QRIS Dipay top-up is an active BOS requirement and cannot be treated as disabled', () => {
+test('QRIS Dipay top-up remains wired, signature-verified and idempotent', () => {
+  assert.match(index, /handleKoinTopupRequest/);
+  assert.match(index, /handleDipayTopupCallback/);
+  assert.match(index, /path === '\/api\/dipay\/callback'/);
+  assert.match(topup, /export async function handleKoinTopupRequest/);
+  assert.match(topup, /export async function handleDipayTopupCallback/);
+  const signaturePosition = topup.indexOf("if(!equalHex(signed,request.headers.get('X-Dipay-Signature')))");
+  const settlementPosition = topup.indexOf("settleTopup(env,row,payment,'WEBHOOK')");
+  assert.ok(signaturePosition >= 0 && settlementPosition > signaturePosition);
+  assert.match(topup, /'TOPUP_CREDIT'/);
+  assert.match(topup, /topup:'\+String\(row\.provider_invoice_id\)/);
   assert.match(qrisDecision, /QRIS Dipay/);
   assert.match(qrisDecision, /wajib dapat diisi ulang/i);
   assert.match(qrisDecision, /mengesampingkan/i);
