@@ -3853,13 +3853,21 @@ async function loadMemberInstrumentCatalog(){
  if(state.koinMarketCatalogLoaded||state.koinMarketCatalogLoading)return;
  state.koinMarketCatalogLoading=true;
  try{
-  state.koinMarketCatalog=await api('/api/member/instruments');
-  state.koinMarketCatalogLoaded=Array.isArray(state.koinMarketCatalog.instruments)&&state.koinMarketCatalog.instruments.length===12;
-  if(!state.koinMarketCatalogLoaded)state.koinMarketCatalogError='Katalog instrumen belum lengkap.';
+  const result=await api('/api/member/instruments');
+  const instruments=Array.isArray(result.instruments)?result.instruments:[];
+  const uniqueSymbols=new Set(instruments.map(item=>String(item&&item.symbol||'')));
+  if(instruments.length!==12||uniqueSymbols.size!==12||MEMBER_MARKET_SYMBOLS.some(item=>!uniqueSymbols.has(item.symbol))){
+   state.koinMarketCatalog=null;
+   state.koinMarketCatalogError='Integritas katalog API tidak cocok dengan Market Master 12 simbol.';
+  }else{
+   state.koinMarketCatalog=result;
+   state.koinMarketCatalogError='';
+  }
  }catch(error){
+  state.koinMarketCatalog=null;
   state.koinMarketCatalogError=error.message||'Market Reference belum tersedia.';
-  state.koinMarketCatalogLoaded=true;
  }finally{
+  state.koinMarketCatalogLoaded=true;
   state.koinMarketCatalogLoading=false;
   if(state.user&&state.user.role==='user'&&['arena','all-symbols'].includes(state.page))render();
  }
@@ -5293,7 +5301,7 @@ function memberKoinArenaView(){
    '<label class="biner-arena-v11-search"><span>⌕</span><input type="search" data-koin-symbol-search value="'+esc(state.koinSymbolSearch||'')+'" placeholder="Cari kode atau nama simbol..." autocomplete="off" aria-label="Cari simbol"></label>'+
    memberKoinMarketFiltersHtml()+
    '<div class="biner-arena-v11-symbol-list" data-koin-symbol-list>'+rows+'</div><p class="biner-arena-v11-data-note" data-koin-symbol-empty hidden>Simbol tidak ditemukan pada filter ini.</p>'+
-   '<div class="biner-arena-v11-disclosure">Semua simbol tampil dengan status UNAVAILABLE sampai provider dan mapping lulus QA runtime. Katalog read-only; harga belum tersedia sebelum feed lolos QA.</div></div>';
+   '<div class="biner-arena-v11-disclosure">Katalog 12 simbol bersifat read-only. Status harga ditampilkan dari API provider. '+(state.koinMarketCatalogError?esc(state.koinMarketCatalogError):state.koinMarketCatalogLoading?'Memuat data provider…':'Feed tanpa timestamp/freshness valid tetap UNAVAILABLE.')+'</div></div>';
  }
  const description=selectedSymbol.name+' · '+selectedSymbol.category;
  const durations=['15s','30s','45s','60s','5m'].map(duration=>{
@@ -5316,12 +5324,12 @@ function memberKoinAllSymbolsView(){
   memberKoinMarketFiltersHtml()+
   '<section class="biner-koin-panel biner-all-symbols-table" aria-label="Katalog 12 simbol">'+rows+
   '<p class="biner-all-symbols-empty" data-koin-all-symbol-empty hidden>Simbol tidak ditemukan pada filter ini.</p></section>'+
-  '<p class="biner-arena-v11-disclosure">Status semua feed saat ini UNAVAILABLE / belum diverifikasi. Bid, Ask, Mid, chart, dan harga Koin hanya akan ditampilkan setelah provider QA lulus. Favorit disimpan per akun pada perangkat ini.</p></div>';
+  '<p class="biner-arena-v11-disclosure">Daftar simbol dan status harga berasal dari API Market Master. Feed tanpa timestamp/freshness valid tetap UNAVAILABLE. Favorit disimpan per akun pada perangkat ini.</p></div>';
 }
 
 function memberKoinModalHtml(kind){
  if(kind==='preview')return memberKoinConfirmHtml(state.koinPreviewDirection||'');
- const content='<label class="biner-koin-asset-search">Cari simbol<input type="search" data-koin-asset-search placeholder="Cari simbol..." autocomplete="off"></label><p class="biner-koin-asset-empty" data-koin-asset-empty hidden>Simbol tidak ditemukan.</p><div class="biner-koin-asset-list">'+memberKoinVisibleSymbols().map(item=>'<button type="button" class="biner-koin-asset-option'+(String(state.koinSelectedAsset||'')===item.symbol?' is-selected':'')+'" data-koin-asset-select="'+item.symbol+'"><span><b>'+item.symbol+'</b><small>'+item.name+' · '+item.category+'</small></span><em>UNAVAILABLE</em></button>').join('')+'</div><p>Market Reference hanya referensi visual, bukan penentu hasil. Semua 12 instrumen memakai katalog final; feed harga belum tersedia sebelum QA runtime lulus.</p>';
+ const content='<label class="biner-koin-asset-search">Cari simbol<input type="search" data-koin-asset-search placeholder="Cari simbol..." autocomplete="off"></label><p class="biner-koin-asset-empty" data-koin-asset-empty hidden>Simbol tidak ditemukan.</p><div class="biner-koin-asset-list">'+memberKoinVisibleSymbols().map(item=>'<button type="button" class="biner-koin-asset-option'+(String(state.koinSelectedAsset||'')===item.symbol?' is-selected':'')+'" data-koin-asset-select="'+item.symbol+'"><span><b>'+item.symbol+'</b><small>'+item.name+' · '+item.category+'</small></span><em>'+String(item.status||'UNAVAILABLE')+'</em></button>').join('')+'</div><p>Market Reference hanya referensi visual, bukan penentu hasil. Status setiap simbol bersumber dari API provider dan tetap UNAVAILABLE bila validasi timestamp/freshness gagal.</p>';
  return '<div class="biner-koin-modal-backdrop"><section class="biner-koin-modal" role="dialog" aria-modal="true" aria-labelledby="biner-koin-modal-title"><div class="biner-koin-modal-head"><small>BINER · PILIH GRAFIK</small><button type="button" class="biner-koin-modal-close" data-koin-modal-close aria-label="Tutup dialog">×</button></div><h2 id="biner-koin-modal-title">Pilih Simbol</h2>'+content+'<div class="biner-koin-modal-footer"><button type="button" data-koin-modal-close>Tutup</button></div></section></div>';
 }
 function memberKoinConfirmHtml(direction){
