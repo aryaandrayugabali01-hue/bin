@@ -96,7 +96,8 @@ test('Top Up API is routed to the authenticated Koin-only service before legacy 
   assert.match(index,/path === '\/api\/dipay\/callback'\) return await handleDipayTopupCallback/);
   assert.match(index,/const topupResponse = await handleKoinTopupRequest\(request, env, user\)/);
   assert.match(index,/topUp: \{ enabled: true, provider: 'DIPAY_QRIS'/);
-  assert.match(index,/schemaReady: Number\(row\?\.koin_topup_table_count\|\|0\)>0/);
+  assert.match(index,/const topupSchemaReady = Number\(row\?\.koin_topup_table_count\|\|0\)>0/);
+  assert.match(index,/schemaReady: topupSchemaReady/);
   assert.match(index,/minimumConfigured: minimumTopupConfigured/);
   assert.match(index,/ready: topupSchemaReady && Boolean\(dipayCredential\) && minimumTopupConfigured/);
   assert.match(index,/minimumKoin: minimumTopupConfigured \? minimumTopupKoinCents \/ 100 : null/);
