@@ -870,7 +870,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
     const catalog = await getMemberInstrumentCatalog();
     return json({ ok: true, ...sanitizeMemberMarketCatalog(catalog) });
   }
-  const memberInstrumentQuoteMatch = path.match(/^\\/api\\/member\\/instruments\\/([A-Za-z0-9]+)\\/quote$/);
+  const memberInstrumentQuoteMatch = path.match(/^\/api\/member\/instruments\/([A-Za-z0-9]+)\/quote$/);
   if (memberInstrumentQuoteMatch && method === 'GET') {
     const catalog = await getMemberInstrumentCatalog();
     const safeCatalog = sanitizeMemberMarketCatalog(catalog);
