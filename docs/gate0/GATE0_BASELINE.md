@@ -147,3 +147,9 @@ Consequences confirmed from deployed v89 source:
 - v89 and main both implement profit component 85–95 inclusive in 1% steps and total multiplier 1.85x–1.95x including stake.
 
 The source map for the active deployment was previously established in Run 459; this run rechecked the four runtime-critical files. Main source behavior must not be described as deployed behavior until a release is accepted.
+
+
+## Run 462 CI and schema-matrix status — 2026-12-24T05:36:02+07:00
+
+- PR #161 exact-head run 51453170632 completed SUCCESS on 7e28ff556fd580d4095d76508b11d7010786cdea. npm run source:pack, npm run check, full local D1 migration chain through 0040, and npm test all passed; 458 tests passed, 0 failed. Deployment was skipped.
+- A further local-only candidate bridge test for migration cutoffs 0035, 0039 and 0040 was committed at 26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04. Its CI run 51454703398 is queued. The candidate bridge is not yet accepted for those intermediate schema states.
