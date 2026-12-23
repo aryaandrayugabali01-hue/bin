@@ -568,8 +568,10 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
       body:{ bootstrapKey },
       ip:'203.0.113.12'
     });
-    assert.equal(secondMemberAttempt.status, 409, 'a second Member must not claim the singleton Owner');
-    assert.equal((await secondMemberAttempt.json()).error.code, 'OWNER_ALREADY_INITIALIZED');
+    assert.equal(secondMemberAttempt.status, 400, 'a second Member must not receive Owner singleton state');
+    const secondMemberError = (await secondMemberAttempt.json()).error;
+    assert.equal(secondMemberError.code, 'AUTH_REQUEST_REJECTED');
+    assert.equal(secondMemberError.message, 'Permintaan tidak dapat diproses saat ini.');
     const memberBAuth = await api(base, '/api/auth/me', {
       cookieName:'biner_session', token:memberTokenBActive
     });
@@ -778,7 +780,7 @@ test('Owner control login provisions or adopts exactly one guard-bound Owner on 
         'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
           [randomUUID(),'owner-two@example.test','Owner Two','local-hash','owner','ACTIVE'].map(sqlLiteral).join(',') + ');'
       ].join('\n'),
-      status:409, code:'OWNER_SINGLETON_CONFLICT', ownerCount:2, guardCount:0
+      status:401, code:'INVALID_CREDENTIALS', ownerCount:2, guardCount:0
     },
     {
       name:'inactive legacy Owner rejected',
@@ -786,7 +788,7 @@ test('Owner control login provisions or adopts exactly one guard-bound Owner on 
         'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
           [randomUUID(),'inactive-owner@example.test','Inactive Owner','local-hash','owner','FROZEN'].map(sqlLiteral).join(',') + ');'
       ].join('\n'),
-      status:403, code:'CONTROL_ACCOUNT_DISABLED', ownerCount:1, guardCount:0
+      status:401, code:'INVALID_CREDENTIALS', ownerCount:1, guardCount:0
     }
   ];
 
@@ -845,6 +847,7 @@ test('Owner control login provisions or adopts exactly one guard-bound Owner on 
       } else {
         const payload = await login.json();
         assert.equal(payload.error.code, scenario.code, scenario.name + ': error code must be stable');
+        assert.equal(payload.error.message, 'Username atau password tidak sesuai.', scenario.name + ': public failure must be generic');
       }
 
       const state = queryRows(workspace, persistDir,
