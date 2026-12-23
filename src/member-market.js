@@ -62,14 +62,11 @@ function midpoint(bid, ask) {
   const scale = Math.max(b.scale, a.scale);
   const bInt = b.integer * (10n ** BigInt(scale - b.scale));
   const aInt = a.integer * (10n ** BigInt(scale - a.scale));
-  const sum = bInt + aInt;
-  const denominator = 2n * (10n ** BigInt(scale));
-  const whole = sum / 2n;
-  const remainder = sum % 2n;
-  if (!remainder) return (whole / (10n ** BigInt(scale))).toString() + '.' +
-    String(whole % (10n ** BigInt(scale))).padStart(scale, '0');
-  const numeric = Number(bid) / 2 + Number(ask) / 2;
-  return Number.isFinite(numeric) ? String(numeric) : null;
+  const outputScale = scale + 1;
+  const scaled = (bInt + aInt) * 5n;
+  const divisor = 10n ** BigInt(outputScale);
+  return (scaled / divisor).toString() + '.' +
+    String(scaled % divisor).padStart(outputScale, '0');
 }
 
 function positiveDecimal(value) {
@@ -204,6 +201,7 @@ function mapBiquoteQuote(item, tick, fx, now) {
     quote_age_seconds: Number.isFinite(age) && age >= 0 ? age : timestamp ? Math.max(0, Math.floor((now - timestamp) / 1000)) : null,
     market_state: tick._quoteState || null,
     freshness_status: status,
+    acceptance_status: 'PENDING_RUNTIME_QA',
     fx_rate: fx?.rate || null,
     fx_rate_date: fx?.date || null,
     bid_koin: bid && fx ? ceilKoinAmount(bid, fx.rate) : null,
@@ -259,7 +257,7 @@ async function loadMarketSnapshot() {
       : mapKrakenQuote(item, tick, fx, now);
     return { ...item, status: quote?.freshness_status || 'UNAVAILABLE', quote };
   });
-  return { catalog_version: 'BINER_MARKET_MASTER_V3', fetched_at: new Date(now).toISOString(), instruments };
+  return { catalog_version: 'BINER_MARKET_MASTER_V3', acceptance_status: 'PENDING_RUNTIME_QA', fetched_at: new Date(now).toISOString(), instruments };
 }
 
 export async function getMemberInstrumentCatalog({ force = false } = {}) {
