@@ -7,12 +7,12 @@ BINER is a mobile-first, closed-loop Koin game platform built on the existing Cl
 **Product target:** BINER Member v1.1  
 **Execution status:** Gate 0 is NOT GO until the Koin ledger, reservation/recovery, round outcome engine, and Admin Winrate persistence pass their invariants and regression tests.
 
-The legacy wallet, deposit/withdrawal, exchange, Dipay, Long/Short trading, Admin settlement, and MOU features have been retired from the active runtime and deployed to the existing Worker. Release evidence, route coverage, preserved data, and remaining physical-cleanup limits are recorded in [Legacy Feature Retirement](docs/LEGACY_FEATURE_RETIREMENT.md).
+The legacy IDR wallet, deposit/withdrawal, exchange, Long/Short trading, Admin settlement, and MOU routes remain retired. Member Koin Top Up is a separate QRIS Dipay flow enabled only by the BOS amendment dated 22 December 2026; it credits the closed-loop Koin account only after a verified live payment and never credits the legacy IDR wallet. Release evidence and remaining blockers are recorded in [Gate 0 status](docs/GATE0_STATUS_2026-12-23.md).
 
 ## Active product rules
 
 - Koin is the internal game balance. Initial Member Koin provisioning is **0**.
-- Koin credit is intended to come from manual Admin provisioning only. Member self-service top-up and payment checkout are disabled.
+- Koin credits are available through manual Admin provisioning and the superseding Member QRIS Dipay Top Up amendment dated 22 December 2026. Top Up uses 1 Koin = Rp100 and has a 20,000 Koin minimum. Only a verified live paid invoice credits Koin; sandbox payments never credit production. Koin remains closed-loop, non-transferable, and non-withdrawable.
 - Koin balance/game precision is **0.00**.
 - Each round uses one of the approved durations: 15, 30, 45, 60, or 300 seconds.
 - Each round has a minimum of 100.00 and maximum of 50,000.00 Koin for new rounds.
@@ -21,9 +21,9 @@ The legacy wallet, deposit/withdrawal, exchange, Dipay, Long/Short trading, Admi
 - On MENANG, the system randomly selects a total multiplier from **1.85x through 1.95x inclusive**, in 0.01x increments. The multiplier **includes the original stake**. The profit component is therefore 85%–95% of the stake. On KALAH, the round returns 0 Koin.
 - The multiplier is system-only. There is no Admin payout/multiplier setting, no Global or Per User multiplier override, and no API input for changing it.
 - Each round stores an immutable snapshot of the effective Winrate and the fixed multiplier rule. Admin Winrate versions and changes are audited.
-- Market Reference symbols and prices are visual references only. They do not create a Koin valuation, IDR/Rupiah conversion, trade signal, or round outcome. Koin has no cash or economic exchange value.
+- The final Market Master contains exactly 12 canonical symbols: XAGUSD, XAUUSD, AUDUSD, EURUSD, GBPUSD, NZDUSD, BCHUSD, BTCEUR, BTCUSD, DOGEUSD, ETHUSD, and LTCUSD. For 15s/30s/45s/60s rounds, Market Reference is visual only. Exactly 5-minute rounds use the approved server-side Hybrid 2-pip resolver only after its Resolution Feed passes provider, mapping, timestamp, freshness, and fallback checks; otherwise the round fails closed. Market data does not create a general Koin cash value or change the payout factor.
 
-See [BINER v1.1 Product Clarification — 19 December 2026](docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-19.md), [Product Amendment — 15 December 2026](docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md), the reference package manifest, and execution checkpoint for the exact active authority and implementation state.
+The immutable product baseline remains BINER Member Revision 6. The BOS amendment dated 22 December 2026 supersedes the disabled Top Up placeholder only for Member Koin Top Up; every other Revision 6 provision and its applicable later amendments remain active.
 
 ## Current runtime boundaries
 
