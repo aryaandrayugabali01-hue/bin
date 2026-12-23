@@ -49,3 +49,9 @@ test('Owner wallet reconciliation is read-only and compares wallet balances to l
  assert.match(route,/MISMATCH/);
  assert.doesNotMatch(route,/UPDATE |INSERT INTO|DELETE FROM/);
 });
+
+test('Trade chart refresh remains incremental',()=>{
+ assert.match(ui,/const backgroundUpdate=Boolean\(force&&sameMarket\)/);
+ assert.match(ui,/if\(!backgroundUpdate\)render\(\)/);
+ assert.match(ui,/if\(backgroundUpdate\)updateTradeMarketElements\(\);else render\(\)/);
+});
