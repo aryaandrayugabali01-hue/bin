@@ -77,6 +77,6 @@ test('Instrument catalog is read-only and its read route is behind authenticatio
 
 test('QRIS Dipay top-up is an active BOS requirement and cannot be treated as disabled', () => {
   assert.match(qrisDecision, /QRIS Dipay/);
-  assert.match(qrisDecision, /wajib aktif/i);
+  assert.match(qrisDecision, /wajib dapat diisi ulang/i);
   assert.match(qrisDecision, /mengesampingkan/i);
 });
