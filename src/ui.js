@@ -3869,7 +3869,7 @@ async function loadMemberInstrumentCatalog(){
  }finally{
   state.koinMarketCatalogLoaded=true;
   state.koinMarketCatalogLoading=false;
-  if(state.user&&state.user.role==='user'&&['arena','all-symbols'].includes(state.page))render();
+  if(state.user&&state.user.role==='user'&&['home','arena','all-symbols'].includes(state.page))render();
  }
 }
 function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.remove('hidden');clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>el.classList.add('hidden'),3200)}
