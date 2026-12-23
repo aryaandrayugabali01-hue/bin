@@ -52,6 +52,7 @@ function parseEffectiveAt(value, fallback = isoNow()) {
   }
   return date.toISOString();
 }
+
 // Fence privileged writes against a session revoked after currentUser() resolved it.
 // The predicate is evaluated by the same SQL statement/transaction as the protected
 // write, so a successful Owner freeze cannot be followed by a stale Admin mutation.
@@ -64,8 +65,7 @@ function currentPrivilegedActorPredicate(alias = 'actor') {
     ))`;
 }
 function currentPrivilegedActorBindings(user) {
-  const rawEpoch = user?.sessionAuthEpoch;
-  const epoch = Number(rawEpoch);
+  const epoch = Number(user?.sessionAuthEpoch);
   return [user?.id || '', user?.role || '', Number.isSafeInteger(epoch) && epoch >= 0 ? epoch : -1];
 }
 function stalePrivilegedSessionReply() {
@@ -281,20 +281,15 @@ function randomWinProfitPercent() {
 const MIN_ROUND_STAKE_CENTS = 100 * 100;
 const MAX_ROUND_STAKE_CENTS = 50000 * 100;
 
-export const SUPPORTED_KOIN_SYMBOLS = Object.freeze([
-  'XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD',
-  'BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'
-]);
-
 export function validateRoundInput(body) {
   const symbol = String(body.symbol || '').trim();
   const suppliedDirection = String(body.direction || '').trim().toUpperCase();
   const direction = suppliedDirection === 'UP' ? 'NAIK' : suppliedDirection === 'DOWN' ? 'TURUN' : suppliedDirection;
   const duration = Number(body.durationSeconds ?? body.duration);
-  if (!SUPPORTED_KOIN_SYMBOLS.includes(symbol)) throw Object.assign(new Error('Grafik referensi tidak dikenal.'), { status: 400, code: 'INVALID_SYMBOL' });
+  const supported = ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'];
+  if (!supported.includes(symbol)) throw Object.assign(new Error('Grafik referensi tidak dikenal.'), { status: 400, code: 'INVALID_SYMBOL' });
   if (!['NAIK','TURUN'].includes(direction)) throw Object.assign(new Error('Arah ronde harus UP/DOWN (NAIK/TURUN).'), { status: 400, code: 'INVALID_DIRECTION' });
   if (![15,30,45,60,300].includes(duration)) throw Object.assign(new Error('Durasi ronde tidak didukung.'), { status: 400, code: 'INVALID_DURATION' });
-  if (duration === 300) throw Object.assign(new Error('Ronde 5 menit belum aktif: Resolution Feed Hybrid belum lulus validasi runtime.'), { status: 503, code: 'MARKET_RESOLUTION_NOT_READY' });
   const stakeCents = parseKoinCents(body.stake ?? body.amount ?? body.koin);
   if (stakeCents < MIN_ROUND_STAKE_CENTS || stakeCents > MAX_ROUND_STAKE_CENTS) {
     throw Object.assign(new Error('Modal ronde harus antara 100,00 dan 50.000,00 Koin.'), {
@@ -306,6 +301,10 @@ export function validateRoundInput(body) {
 async function startRound(env, user, request, body) {
   const idem = validIdempotencyKey(request);
   const input = validateRoundInput(body);
+  const actorEpoch = Number(user?.sessionAuthEpoch);
+  if (!Number.isSafeInteger(actorEpoch) || actorEpoch < 0) {
+    return errorReply('Sesi akun tidak lagi aktif. Silakan login kembali.',401,'SESSION_GENERATION_CHANGED');
+  }
   const findExisting = () => env.DB.prepare('SELECT * FROM koin_rounds WHERE user_id=? AND idempotency_key=? LIMIT 1').bind(user.id, idem).first();
   const existingReply = async (row) => {
     const samePayload = row.symbol === input.symbol && row.direction === input.direction
@@ -361,12 +360,19 @@ async function startRound(env, user, request, body) {
     AND EXISTS (
       SELECT 1 FROM system_control
       WHERE singleton_id=1 AND is_paused=0
+    )
+    AND EXISTS (
+      SELECT 1 FROM users member
+      WHERE member.id=? AND member.role='user' AND member.status='ACTIVE' AND member.auth_epoch=?
     )`)
       .bind(id,user.id,input.symbol,input.direction,input.stakeCents,input.duration,outcome,
         policy.scope,policy.effectiveWinrateBp,policy.policyVersion,policy.globalPolicyVersion,
         policy.userPolicyVersion,'PROBABILITY',policy.effectiveAt,now,policy.targetUserId,
-        JSON.stringify(policySnapshot),idem,now,end,now).run();
+        JSON.stringify(policySnapshot),idem,now,end,now,user.id,actorEpoch).run();
     if(!(result.meta?.changes>0)){
+      const actorStillCurrent = await env.DB.prepare("SELECT 1 AS ok FROM users WHERE id=? AND role='user' AND status='ACTIVE' AND auth_epoch=? LIMIT 1")
+        .bind(user.id,actorEpoch).first();
+      if (!actorStillCurrent) return errorReply('Sesi akun tidak lagi aktif. Silakan login kembali.',401,'SESSION_GENERATION_CHANGED');
       const [control,system]=await Promise.all([
         env.DB.prepare('SELECT is_paused,reason,updated_at FROM koin_policy_control WHERE singleton_id=1').first(),
         env.DB.prepare('SELECT is_paused,reason FROM system_control WHERE singleton_id=1').first()
@@ -385,16 +391,6 @@ async function startRound(env, user, request, body) {
   const created = await env.DB.prepare('SELECT * FROM koin_rounds WHERE id=? AND user_id=? LIMIT 1').bind(id,user.id).first();
   return reply({ ok: true, round: publicRound(created), account: await accountSummary(env,user.id) }, 201);
 }
-function jakartaDayRange(value = new Date()) {
-  const instant = new Date(value);
-  if (!Number.isFinite(instant.getTime())) throw new TypeError('Tanggal statistik tidak valid.');
-  const day = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit'
-  }).format(instant);
-  const start = new Date(day + 'T00:00:00+07:00');
-  return { start: start.toISOString(), end: new Date(start.getTime() + 86400000).toISOString() };
-}
-
 async function memberHandler(request, env, user, path, method, url) {
   if (path === '/api/koin/policy' && method === 'GET') {
     const result = await resolvePolicy(env,user.id);
@@ -407,20 +403,14 @@ async function memberHandler(request, env, user, path, method, url) {
   }
   if (path === '/api/koin/account' && method === 'GET') {
     await settleDueRounds(env,user.id);
-    const dayRange = jakartaDayRange();
     const [account, rounds] = await Promise.all([
       accountSummary(env,user.id),
-      env.DB.prepare(`SELECT
-        SUM(CASE WHEN created_at>=? AND created_at<? THEN 1 ELSE 0 END) AS total,
-        SUM(CASE WHEN status='RUNNING' AND created_at>=? AND created_at<? THEN 1 ELSE 0 END) AS active,
-        SUM(CASE WHEN status='SETTLED' AND settled_at>=? AND settled_at<? THEN 1 ELSE 0 END) AS finished,
-        SUM(CASE WHEN outcome='MENANG' AND settled_at>=? AND settled_at<? THEN 1 ELSE 0 END) AS wins,
-        SUM(CASE WHEN outcome='KALAH' AND settled_at>=? AND settled_at<? THEN 1 ELSE 0 END) AS losses
-        FROM koin_rounds WHERE user_id=?`).bind(
-          dayRange.start,dayRange.end,dayRange.start,dayRange.end,
-          dayRange.start,dayRange.end,dayRange.start,dayRange.end,
-          dayRange.start,dayRange.end,user.id
-        ).first()
+      env.DB.prepare(`SELECT COUNT(*) AS total,
+        SUM(CASE WHEN status='RUNNING' THEN 1 ELSE 0 END) AS active,
+        SUM(CASE WHEN status='SETTLED' THEN 1 ELSE 0 END) AS finished,
+        SUM(CASE WHEN outcome='MENANG' THEN 1 ELSE 0 END) AS wins,
+        SUM(CASE WHEN outcome='KALAH' THEN 1 ELSE 0 END) AS losses
+        FROM koin_rounds WHERE user_id=?`).bind(user.id).first()
     ]);
     return reply({ok:true,account,rounds:{total:Number(rounds?.total||0),active:Number(rounds?.active||0),finished:Number(rounds?.finished||0),wins:Number(rounds?.wins||0),losses:Number(rounds?.losses||0),winrate:Number(rounds?.finished||0)?Number((Number(rounds.wins||0)/Number(rounds.finished||0)*100).toFixed(2)):null}});
   }
@@ -507,31 +497,31 @@ async function insertPolicy(env, user, request, body, scope) {
     enabled:Boolean(previousEffective.is_enabled),effectiveAt:previousEffective.effective_at,expiresAt:previousEffective.expires_at
   } : null;
   const eventType = enabled ? (latest ? 'POLICY_CREATED' : 'POLICY_ENABLED') : 'POLICY_DISABLED';
-  const actorPredicate=currentPrivilegedActorPredicate('actor');
-  const actorBindings=currentPrivilegedActorBindings(user);
-  const insert=env.DB.prepare(`INSERT INTO koin_policy_versions(
+  const actorPredicate = currentPrivilegedActorPredicate('actor');
+  const actorBindings = currentPrivilegedActorBindings(user);
+  const insert = env.DB.prepare(`INSERT INTO koin_policy_versions(
     id,scope,target_user_id,version,target_winrate_bp,distribution_mode,batch_size,is_enabled,
     effective_at,expires_at,reason,actor_user_id,actor_role,request_id,created_at
   ) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?
-    WHERE EXISTS(SELECT 1 FROM users actor WHERE ${actorPredicate})`).bind(id,scope,target,version,targetBp,mode,batchSize,enabled,
+    WHERE EXISTS (SELECT 1 FROM users actor WHERE ${actorPredicate})`).bind(id,scope,target,version,targetBp,mode,batchSize,enabled,
     effectiveAt,expiresAt,reason,user.id,user.role,requestId,now,...actorBindings);
-  const audit=env.DB.prepare(`INSERT INTO koin_policy_audit(
+  const audit = env.DB.prepare(`INSERT INTO koin_policy_audit(
     id,event_type,actor_user_id,actor_role,scope,target_user_id,version_before,version_after,
     before_json,after_json,reason,effective_at,request_id,created_at
   ) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE changes()=1`).bind(uuid(),eventType,user.id,user.role,scope,target,
-    latest?Number(latest.version):null,version,JSON.stringify(before||{}),JSON.stringify(after),reason,effectiveAt,requestId,now);
+    latest ? Number(latest.version) : null,version,JSON.stringify(before||{}),JSON.stringify(after),reason,effectiveAt,requestId,now);
   let results;
-  try{results=await env.DB.batch([insert,audit]);}
-  catch(error){
-    if(String(error).toUpperCase().includes('UNIQUE'))return errorReply('Idempotency-Key sudah pernah dipakai untuk perubahan policy.',409,'POLICY_REQUEST_REPLAY');
+  try { results = await env.DB.batch([insert,audit]); }
+  catch (error) {
+    if (String(error).toUpperCase().includes('UNIQUE')) return errorReply('Idempotency-Key sudah pernah dipakai untuk perubahan policy.',409,'POLICY_REQUEST_REPLAY');
     throw error;
   }
-  if(Number(results?.[0]?.meta?.changes||0)!==1)return stalePrivilegedSessionReply();
+  if (Number(results[0]?.meta?.changes || 0) !== 1) return stalePrivilegedSessionReply();
   return reply({ok:true,policy:after,previous:before},201);
 }
 async function adminHandler(request, env, user, path, method, url) {
-  if(path==='/api/admin/koin/overview'&&method==='GET'){
-    const [control,global,accounts,rounds,audit]=await Promise.all([
+  if (path === '/api/admin/koin/overview' && method === 'GET') {
+    const [control, global, accounts, rounds, audit] = await Promise.all([
       env.DB.prepare('SELECT is_paused,reason,updated_by,updated_at FROM koin_policy_control WHERE singleton_id=1').first(),
       currentPolicyRow(env,'GLOBAL',null,isoNow()),
       env.DB.prepare(`SELECT COUNT(*) AS accounts,COALESCE(SUM(a.available_cents),0) AS available,COALESCE(SUM(a.reserved_cents),0) AS reserved
@@ -565,29 +555,29 @@ async function adminHandler(request, env, user, path, method, url) {
     if (path === '/api/admin/koin/policies/global' && method === 'POST') return insertPolicy(env,user,request,await request.json(),'GLOBAL');
   if (path === '/api/admin/koin/policies/per-user' && method === 'POST') return insertPolicy(env,user,request,await request.json(),'PER_USER');
   if (path === '/api/admin/koin/pause' && method === 'POST') {
-    const requestId=validIdempotencyKey(request);
-    const body=await request.json();
-    const paused=body.paused===true||String(body.paused).toLowerCase()==='true';
-    const reason=String(body.reason||'').trim().slice(0,1000);
-    if(reason.length<5)return errorReply('Alasan perubahan status pause wajib minimal 5 karakter.',400,'POLICY_REASON_REQUIRED');
-    const previous=await env.DB.prepare('SELECT is_paused,reason,updated_at FROM koin_policy_control WHERE singleton_id=1').first();
-    const now=isoNow();
-    const after={paused,reason:paused?reason:'',updatedBy:user.id,updatedAt:now};
-    const actorPredicate=currentPrivilegedActorPredicate('actor');
-    const actorBindings=currentPrivilegedActorBindings(user);
-    const update=env.DB.prepare(`UPDATE koin_policy_control SET is_paused=?,reason=?,updated_by=?,updated_at=?
-      WHERE singleton_id=1 AND EXISTS(SELECT 1 FROM users actor WHERE ${actorPredicate})`)
+    const requestId = validIdempotencyKey(request);
+    const body = await request.json();
+    const paused = body.paused === true || String(body.paused).toLowerCase()==='true';
+    const reason = String(body.reason||'').trim().slice(0,1000);
+    if (reason.length < 5) return errorReply('Alasan perubahan status pause wajib minimal 5 karakter.',400,'POLICY_REASON_REQUIRED');
+    const previous = await env.DB.prepare('SELECT is_paused,reason,updated_at FROM koin_policy_control WHERE singleton_id=1').first();
+    const now = isoNow();
+    const after = {paused,reason:paused?reason:'',updatedBy:user.id,updatedAt:now};
+    const actorPredicate = currentPrivilegedActorPredicate('actor');
+    const actorBindings = currentPrivilegedActorBindings(user);
+    const update = env.DB.prepare(`UPDATE koin_policy_control SET is_paused=?,reason=?,updated_by=?,updated_at=?
+      WHERE singleton_id=1 AND EXISTS (SELECT 1 FROM users actor WHERE ${actorPredicate})`)
       .bind(paused?1:0,paused?reason:'',user.id,now,...actorBindings);
-    const audit=env.DB.prepare(`INSERT INTO koin_policy_audit(
+    const audit = env.DB.prepare(`INSERT INTO koin_policy_audit(
       id,event_type,actor_user_id,actor_role,scope,target_user_id,version_before,version_after,
       before_json,after_json,reason,effective_at,request_id,created_at
     ) SELECT ?,?,?,?, 'GLOBAL',NULL,NULL,NULL,?,?,?,?,?,? WHERE changes()=1`).bind(uuid(),paused?'GLOBAL_PAUSED':'GLOBAL_RESUMED',user.id,user.role,
       JSON.stringify({paused:Number(previous?.is_paused||0)===1,reason:previous?.reason||''}),JSON.stringify(after),
       reason||'Global pause control changed',now,requestId,now);
     let results;
-    try{results=await env.DB.batch([update,audit]);}
-    catch(error){if(String(error).toUpperCase().includes('UNIQUE'))return errorReply('Idempotency-Key sudah pernah digunakan.',409,'POLICY_REQUEST_REPLAY');throw error;}
-    if(Number(results?.[0]?.meta?.changes||0)!==1)return stalePrivilegedSessionReply();
+    try { results = await env.DB.batch([update,audit]); }
+    catch (error) { if (String(error).toUpperCase().includes('UNIQUE')) return errorReply('Idempotency-Key sudah pernah digunakan.',409,'POLICY_REQUEST_REPLAY'); throw error; }
+    if (Number(results[0]?.meta?.changes || 0) !== 1) return stalePrivilegedSessionReply();
     return reply({ok:true,control:after});
   }
   const provision = path.match(new RegExp('^/api/admin/koin/accounts/([0-9a-f-]{36})/provision$', 'i'));
@@ -606,24 +596,26 @@ async function adminHandler(request, env, user, path, method, url) {
         && operation.reason === reason;
       if (!samePayload) return errorReply('Idempotency-Key sudah digunakan untuk provisioning dengan parameter berbeda.',409,'IDEMPOTENCY_KEY_REUSED');
       const target = await env.DB.prepare(`SELECT u.id,u.display_name FROM users u WHERE u.id=? AND u.role='user'
-        AND EXISTS(SELECT 1 FROM admin_user_assignments a WHERE a.user_id=u.id AND a.admin_id=? AND a.status='ACTIVE') LIconst accountMatch=path.match(/^\\/api\\/admin\\/koin\\/accounts\\/([0-9a-f-]{36})$/i);
-  if(accountMatch&&method==='GET'){
-    const detail = await loadAssignedAdminMemberDetail(env,user.id,accountMatch[1]);
-    if(!detail)return assignedMemberNotFound();
-    return reply({ok:true,...detail});
-  }
- actorBindings=currentPrivilegedActorBindings(user);
-      const inserted=await env.DB.prepare(`INSERT INTO koin_admin_operations(
+        AND EXISTS(SELECT 1 FROM admin_user_assignments a WHERE a.user_id=u.id AND a.admin_id=? AND a.status='ACTIVE') LIMIT 1`).bind(targetId,user.id).first();
+      if(!target)return assignedMemberNotFound();
+      return reply({ok:true,replayed:true,operationId:operation.id,targetUserId:target.id,targetUserName:target.display_name,
+        amountKoin:formatKoin(amountCents),account:await accountSummary(env,target.id)});
+    };
+    if (existing) return replayProvision(existing);
+    const target = await env.DB.prepare(`SELECT u.id,u.display_name FROM users u WHERE u.id=? AND u.role='user' AND u.status='ACTIVE'
+      AND EXISTS(SELECT 1 FROM admin_user_assignments a WHERE a.user_id=u.id AND a.admin_id=? AND a.status='ACTIVE') LIMIT 1`).bind(targetId,user.id).first();
+    if(!target)return assignedMemberNotFound();
+    const opId = uuid(), now = isoNow();
+    try {
+      const actorPredicate = currentPrivilegedActorPredicate('actor');
+      const actorBindings = currentPrivilegedActorBindings(user);
+      const inserted = await env.DB.prepare(`INSERT INTO koin_admin_operations(
         id,operation_type,target_user_id,amount_cents,reason,actor_user_id,actor_role,idempotency_key,created_at
       ) SELECT ?, 'PROVISION', ?, ?, ?, actor.id, actor.role, ?, ?
-        FROM users actor WHERE ${actorPredicate}`).bind(opId,target.id,amountCents,reason,requestId,now,...actorBindings).run();
-      if(Number(inserted?.meta?.changes||0)!==1){
-        // D1 may include AFTER INSERT trigger effects in meta.changes; verify the durable operation identity.
-        const persisted=await env.DB.prepare(`SELECT id FROM koin_admin_operations
-          WHERE id=? AND actor_user_id=? AND actor_role=? AND target_user_id=? AND amount_cents=? AND idempotency_key=? LIMIT 1`)
-          .bind(opId,user.id,user.role,target.id,amountCents,requestId).first();
-        if(!persisted)return stalePrivilegedSessionReply();
-      }
+        FROM users actor WHERE ${actorPredicate}`).bind(
+          opId,target.id,amountCents,reason,requestId,now,...actorBindings
+        ).run();
+      if (Number(inserted?.meta?.changes || 0) !== 1) return stalePrivilegedSessionReply();
     } catch (error) {
       if (String(error).toUpperCase().includes('UNIQUE')) {
         const raced = await env.DB.prepare('SELECT * FROM koin_admin_operations WHERE actor_user_id=? AND idempotency_key=? LIMIT 1').bind(user.id,requestId).first();
@@ -638,13 +630,9 @@ async function adminHandler(request, env, user, path, method, url) {
   }
   const accountMatch=path.match(/^\/api\/admin\/koin\/accounts\/([0-9a-f-]{36})$/i);
   if(accountMatch&&method==='GET'){
-    const id=accountMatch[1];
-    const target=await env.DB.prepare(`SELECT id,display_name,status,is_verified FROM users u WHERE u.id=? AND u.role='user'
-      AND EXISTS(SELECT 1 FROM admin_user_assignments a WHERE a.user_id=u.id AND a.admin_id=? AND a.status='ACTIVE') LIMIT 1`).bind(id,user.id).first();
-    if(!target)return assignedMemberNotFound();
-    const [account,ledger]=await Promise.all([accountSummary(env,id),
-      env.DB.prepare('SELECT event_type,delta_available_cents,delta_reserved_cents,reference_id,actor_user_id,note,created_at FROM koin_ledger WHERE user_id=? ORDER BY created_at DESC LIMIT 50').bind(id).all()]);
-    return reply({ok:true,user:target,account,ledger:ledger.results||[]});
+    const detail = await loadAssignedAdminMemberDetail(env,user.id,accountMatch[1]);
+    if(!detail)return assignedMemberNotFound();
+    return reply({ok:true,...detail});
   }
     if (path === '/api/admin/koin/audit' && method === 'GET') {
     const limit = Number(url.searchParams.get('limit')||100);
@@ -691,4 +679,4 @@ export async function handleKoinRequest(request, env, user) {
   }
 }
 
-export { parseKoinCents, toBasisPoints, secureRandomInt, formatKoin, resolvePolicy, jakartaDayRange, MIN_ROUND_STAKE_CENTS, MAX_ROUND_STAKE_CENTS, MIN_WIN_PROFIT_PERCENT, MAX_WIN_PROFIT_PERCENT, MIN_TOTAL_MULTIPLIER_BP, MAX_TOTAL_MULTIPLIER_BP, randomWinProfitPercent };
+export { parseKoinCents, toBasisPoints, secureRandomInt, formatKoin, resolvePolicy, MIN_ROUND_STAKE_CENTS, MAX_ROUND_STAKE_CENTS, MIN_WIN_PROFIT_PERCENT, MAX_WIN_PROFIT_PERCENT, MIN_TOTAL_MULTIPLIER_BP, MAX_TOTAL_MULTIPLIER_BP, randomWinProfitPercent };
