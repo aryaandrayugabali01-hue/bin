@@ -31,7 +31,7 @@ test('snapshot restore and current migration history run local-only after produc
   assert.match(workflow, /wrangler d1 execute biner-db --local --file/);
   assert.match(workflow, /npm run db:local/);
   assert.match(workflow, /wrangler d1 export biner-db --local/);
-  assert.match(workflow, /ref: main/);
+  assert.match(workflow, /ref: \$\{\{ github\.event\.pull_request\.head\.sha \|\| github\.sha \}\}/);
   assert.match(workflow, /Remove production snapshot files from ephemeral runner/);
 });
 
@@ -214,18 +214,22 @@ test('restore verifier rejects the 50 percent seed without its immutable audit e
   assert.match(result.stderr, /initial Global Winrate must have an immutable audit event/);
 });
 
-test('audit-branch sentinel triggers only the isolated restore workflow', () => {
-  assert.match(workflow, /on:\s*\n\s*workflow_dispatch:\s*\n\s*push:\s*\n\s*branches:\s*\n\s*-\s*audit\/gate0-v11\s*\n\s*paths:\s*\n\s*-\s*docs\/gate0\/evidence\/run331-restore-rehearsal\.trigger/);
+test('audit and PR candidate sentinels trigger only the isolated restore workflow', () => {
+  assert.match(workflow, /on:\s*\n\s*workflow_dispatch:\s*\n\s*push:/);
+  assert.match(workflow, /-\s*audit\/gate0-v11/);
+  assert.match(workflow, /-\s*qa\/gate0-rev6-owner-topup-qr-clean-20261223/);
+  assert.match(workflow, /run331-restore-rehearsal\.trigger/);
+  assert.match(workflow, /run162-restore-rehearsal\.trigger/);
   assert.match(workflow, /wrangler d1 export biner-db --remote/);
   assert.match(workflow, /wrangler d1 execute biner-db --local --file/);
   assert.doesNotMatch(workflow, /wrangler d1 execute biner-db --remote/);
   assert.doesNotMatch(workflow, /wrangler d1 migrations apply biner-db --remote/);
 });
 
-test('restore rehearsal PR trigger is limited to one audit sentinel branch', () => {
-  // One-file sentinel is never merged; the workflow checks out current main for local restore.
-  assert.match(workflow, /pull_request:\s*\n\s*branches:\s*\n\s*-\s*main\s*\n\s*paths:\s*\n\s*-\s*docs\/gate0\/evidence\/run331-restore-rehearsal\.trigger/);
-  assert.match(workflow, /github\.head_ref == 'audit\/restore-trigger-run331'/);
+test('restore rehearsal PR trigger checks out the exact approved candidate commit', () => {
+  assert.match(workflow, /pull_request:\s*\n\s*branches:\s*\n\s*-\s*main/);
+  assert.match(workflow, /github\.head_ref == 'audit\/restore-trigger-run331' \|\| github\.head_ref == 'qa\/gate0-rev6-owner-topup-qr-clean-20261223'/);
+  assert.match(workflow, /ref: \$\{\{ github\.event\.pull_request\.head\.sha \|\| github\.sha \}\}/);
   assert.doesNotMatch(workflow, /wrangler d1 execute biner-db --remote/);
   assert.doesNotMatch(workflow, /wrangler d1 migrations apply biner-db --remote/);
 });
