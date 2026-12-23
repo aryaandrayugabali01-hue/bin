@@ -131,6 +131,9 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     }
     assert.equal(usersInserted,true);
     admin.sessionAuthEpoch=Number(database.prepare('SELECT auth_epoch FROM users WHERE id=?').get(adminId).auth_epoch);
+    for (const member of [memberA,memberB,memberC]) {
+      member.sessionAuthEpoch=Number(database.prepare('SELECT auth_epoch FROM users WHERE id=?').get(member.id).auth_epoch);
+    }
     const explicitGlobal=await api(env,admin,'/api/admin/koin/policies/global','POST',{
       targetWinrate:50,
       reason:'QA fixture: explicit Admin Global policy after auth generation migration'
