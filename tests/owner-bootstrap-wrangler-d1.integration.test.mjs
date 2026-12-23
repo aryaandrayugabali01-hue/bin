@@ -143,7 +143,12 @@ async function startWorker(cwd, persistDir) {
     }
     try {
       const response = await fetch(base + '/api/health', { signal: AbortSignal.timeout(1500) });
-      if (response.status < 600) return { child, base, logs: () => logs };
+      if (response.status < 600) {
+        await new Promise(resolve => setTimeout(resolve, 250));
+        if (child.exitCode !== null) throw new Error('Wrangler local Worker exited after its first readiness response:\n' + logs);
+        const confirmation = await fetch(base + '/api/health', { signal: AbortSignal.timeout(1500) });
+        if (confirmation.status < 600) return { child, base, logs: () => logs };
+      }
     } catch {}
     await new Promise(resolve => setTimeout(resolve, 250));
   }
@@ -182,12 +187,22 @@ async function api(base, path, options = {}) {
   if (options.origin !== undefined) headers.Origin = options.origin;
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
   if (options.headers && typeof options.headers === 'object') Object.assign(headers, options.headers);
-  return fetch(base + path, {
-    method: options.method || 'GET',
-    headers,
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
-    signal: AbortSignal.timeout(10000)
-  });
+  const method = String(options.method || 'GET').toUpperCase();
+  for (let attempt = 0; attempt < (method === 'GET' ? 3 : 1); attempt += 1) {
+    try {
+      return await fetch(base + path, {
+        method,
+        headers,
+        body: options.body === undefined ? undefined : JSON.stringify(options.body),
+        signal: AbortSignal.timeout(10000)
+      });
+    } catch (error) {
+      // Retry only idempotent reads on a transient local listener reset. Never replay a mutation.
+      if (method !== 'GET' || attempt === 2 || !(error instanceof TypeError)) throw error;
+      await new Promise(resolve => setTimeout(resolve, 200 * (attempt + 1)));
+    }
+  }
+  throw new Error('GET request exhausted the local Worker connection retry budget.');
 }
 
 function ownerCookie(response) {
