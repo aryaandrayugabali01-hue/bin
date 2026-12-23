@@ -46,6 +46,13 @@ test('Every supported canonical symbol validates and historical aliases are reje
   }
 });
 
+test('API readiness advertises only operational round durations and explicitly disables five-minute Hybrid', () => {
+  assert.match(index,/durationsSeconds: \[15, 30, 45, 60\]/);
+  assert.match(index,/hybridResolution: \{ enabled: false, reason: 'MARKET_RESOLUTION_NOT_READY' \}/);
+  assert.doesNotMatch(index,/durationsSeconds: \[15, 30, 45, 60, 300\]/);
+  assert.match(ui,/Ronde 5 menit saat ini NONAKTIF/);
+});
+
 test('Provider candidates do not invent Kraken keys, pip sizes, spreads or 5m readiness', () => {
   const btceur = IMMUTABLE_INSTRUMENTS.find(item => item.symbol === 'BTCEUR');
   assert.equal(btceur.provider, 'Kraken Spot');
