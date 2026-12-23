@@ -1,4 +1,5 @@
 import { PUBLIC_HEADER_HTML, PUBLIC_FOOTER_HTML, BINER_BRAND_DARK_HTML, BINER_BRAND_LIGHT_HTML, PUBLIC_SHELL_CSS } from './public-shell.js';
+import { IMMUTABLE_INSTRUMENTS } from './config/catalog.js';
 export const APP_HTML = `<!doctype html>
 <html lang="id">
 <head>
@@ -4911,20 +4912,14 @@ function memberKoinHeader(eyebrow,title,description){
  return (secondary?memberBackControl():'')+'<header class="biner-koin-heading"><div><small>'+esc(eyebrow)+'</small><h1>'+esc(title)+'</h1><p>'+esc(description)+'</p></div>'+badge+'</header>';
 }
 
-const MEMBER_MARKET_SYMBOLS = Object.freeze([
- Object.freeze({symbol:'XAGUSD',name:'Silver vs US Dollar',category:'METALS',provider:'Biquote'}),
- Object.freeze({symbol:'XAUUSD',name:'Gold vs US Dollar',category:'METALS',provider:'Biquote'}),
- Object.freeze({symbol:'AUDUSD',name:'Australian Dollar vs US Dollar',category:'FOREX',provider:'Biquote'}),
- Object.freeze({symbol:'EURUSD',name:'Euro vs US Dollar',category:'FOREX',provider:'Biquote'}),
- Object.freeze({symbol:'GBPUSD',name:'Great Britain Pound vs US Dollar',category:'FOREX',provider:'Biquote'}),
- Object.freeze({symbol:'NZDUSD',name:'New Zealand Dollar vs US Dollar',category:'FOREX',provider:'Biquote'}),
- Object.freeze({symbol:'BCHUSD',name:'Bitcoin Cash vs US Dollar',category:'CRYPTO',provider:'Biquote'}),
- Object.freeze({symbol:'BTCEUR',name:'Bitcoin vs Euro',category:'CRYPTO',provider:'Kraken'}),
- Object.freeze({symbol:'BTCUSD',name:'Bitcoin vs US Dollar',category:'CRYPTO',provider:'Biquote'}),
- Object.freeze({symbol:'DOGEUSD',name:'Dogecoin vs US Dollar',category:'CRYPTO',provider:'Biquote'}),
- Object.freeze({symbol:'ETHUSD',name:'Ethereum vs US Dollar',category:'CRYPTO',provider:'Biquote'}),
- Object.freeze({symbol:'LTCUSD',name:'Litecoin vs US Dollar',category:'CRYPTO',provider:'Biquote'})
-]);
+const MEMBER_MARKET_SYMBOLS = Object.freeze(
+ IMMUTABLE_INSTRUMENTS.map(instrument => Object.freeze({
+  symbol: instrument.symbol,
+  name: instrument.displayName,
+  category: instrument.category,
+  provider: instrument.provider
+ }))
+);
 const MEMBER_MARKET_CATEGORIES = Object.freeze([
  ['ALL','Semua'],['METALS','Metals'],['FOREX','Forex'],['CRYPTO','Crypto']
 ]);
