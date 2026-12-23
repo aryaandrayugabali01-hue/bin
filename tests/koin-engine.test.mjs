@@ -63,6 +63,16 @@ test('New rounds accept only the final twelve Market Master v3.0 symbols', () =>
   assert.match(marketMasterSymbolsMigration,/NEW[.]stake_cents > 5000000/);
 });
 
+test('Five-minute rounds fail closed until the Hybrid Resolution Feed passes runtime QA', () => {
+  assert.throws(
+    () => validateRoundInput({ symbol: 'XAUUSD', direction: 'UP', stake: '100', duration: 300 }),
+    error => error.code === 'HYBRID_RESOLUTION_NOT_READY' && error.status === 503
+  );
+  for (const duration of [15,30,45,60]) {
+    assert.equal(validateRoundInput({ symbol: 'XAUUSD', direction: 'UP', stake: '100', duration }).duration, duration);
+  }
+});
+
 test('Winrate accepts only a percentage from 0–100 with two decimals', () => {
   assert.equal(toBasisPoints('0'),0);
   assert.equal(toBasisPoints('63.2'),6320);
