@@ -26,6 +26,9 @@ let krakenPairCache = { fetchedAt: 0, pairKey: null, metadata: null };
 let candleCache = new Map();
 const DISPLAY_FX_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 let displayFxCache = new Map();
+let displayFxPending = new Map();
+let timeframeAvailabilityCache = new Map();
+const TIMEFRAME_AVAILABILITY_TTL_MS = 60 * 1000;
 
 export const MEMBER_MARKET_TIMEFRAMES = Object.freeze([
  Object.freeze({id:'M1',biquote:'1m',kraken:1,minutes:1}),
@@ -405,9 +408,14 @@ async function getKrakenOhlc(item,timeframe){
 async function getDisplayFxRate(base){
  const now=Date.now(),cached=displayFxCache.get(base);
  if(cached&&now-cached.fetchedAt<DISPLAY_FX_CACHE_TTL_MS)return cached.value;
- const value=await getFrankfurterRate(base);
- displayFxCache.set(base,{fetchedAt:now,value});
- return value;
+ const pending=displayFxPending.get(base);
+ if(pending)return pending;
+ const task=getFrankfurterRate(base).then(value=>{
+  displayFxCache.set(base,{fetchedAt:Date.now(),value});
+  return value;
+ }).finally(()=>displayFxPending.delete(base));
+ displayFxPending.set(base,task);
+ return task;
 }
 function mapDisplayCandles(bars,fx,timeframe,now){
  if(!Array.isArray(bars)||bars.length<2||!fx||fx.freshness_status!=='FRESH')return {candles:[],freshness_status:fx?.freshness_status==='STALE'?'STALE':'UNAVAILABLE'};
@@ -443,10 +451,49 @@ export async function getMemberInstrumentCandles(symbol,interval,{force=false}={
   provider:item.provider==='Kraken'?'Kraken Spot':'Biquote',interval:normalizedInterval,source_currency:item.quoteCurrency,
   fx_rate_date:fx?.date||null,fetched_at:new Date(now).toISOString(),
   freshness_status:mapped.freshness_status,acceptance_status:'PENDING_RUNTIME_QA',
-  available_timeframes:mapped.candles.length>=2?MEMBER_MARKET_TIMEFRAMES.map(row=>row.id):[],candle_count:mapped.candles.length,candles:mapped.candles
+  available_timeframes:mapped.candles.length>=2?[normalizedInterval]:[],candle_count:mapped.candles.length,candles:mapped.candles
  };
  if(result.freshness_status==='FRESH'&&result.candle_count>=2)candleCache.set(cacheKey,{fetchedAt:now,value:result});
  return result;
+}
+
+
+export async function getMemberInstrumentCandleSet(symbol,interval,{force=false}={}) {
+ const normalizedSymbol=String(symbol||'').trim().toUpperCase();
+ const item=MEMBER_MARKET_MASTER.find(row=>row.symbol===normalizedSymbol);
+ if(!item)return null;
+ const normalizedInterval=String(interval||'').trim().toUpperCase();
+ const selectedIndex=MEMBER_MARKET_TIMEFRAMES.findIndex(row=>row.id===normalizedInterval);
+ if(selectedIndex<0)return {
+  ok:false,code:'UNSUPPORTED_INTERVAL',
+  available_timeframes:MEMBER_MARKET_TIMEFRAMES.map(row=>row.id)
+ };
+ const now=Date.now();
+ let available=timeframeAvailabilityCache.get(normalizedSymbol);
+ if(force||!available||now-available.fetchedAt>=TIMEFRAME_AVAILABILITY_TTL_MS){
+  const checks=await Promise.allSettled(MEMBER_MARKET_TIMEFRAMES.map(frame=>
+   getMemberInstrumentCandles(normalizedSymbol,frame.id,{force})
+  ));
+  const availableTimeframes=checks.reduce((list,result,index)=>{
+   if(result.status!=='fulfilled')return list;
+   const chart=result.value;
+   if(chart?.ok===true&&chart.candle_count>=2&&
+      ['FRESH','FRESH_FROM_CACHE'].includes(String(chart.freshness_status||'').toUpperCase())){
+    list.push(MEMBER_MARKET_TIMEFRAMES[index].id);
+   }
+   return list;
+  },[]);
+  available={fetchedAt:Date.now(),timeframes:availableTimeframes};
+  timeframeAvailabilityCache.set(normalizedSymbol,available);
+  const selected=checks[selectedIndex];
+  const chart=selected?.status==='fulfilled'?selected.value:
+   await getMemberInstrumentCandles(normalizedSymbol,normalizedInterval,{force:false});
+  if(!chart)return null;
+  return {...chart,available_timeframes:[...available.timeframes]};
+ }
+ const chart=await getMemberInstrumentCandles(normalizedSymbol,normalizedInterval,{force});
+ if(!chart)return null;
+ return {...chart,available_timeframes:[...available.timeframes]};
 }
 
 export function resetMemberMarketCacheForTests() {
@@ -454,6 +501,8 @@ export function resetMemberMarketCacheForTests() {
   krakenPairCache = { fetchedAt: 0, pairKey: null, metadata: null };
   candleCache = new Map();
   displayFxCache = new Map();
+  displayFxPending = new Map();
+  timeframeAvailabilityCache = new Map();
 }
 
 export { ceilKoinAmount, BIQUOTE_SYMBOLS };
