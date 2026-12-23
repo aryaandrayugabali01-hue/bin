@@ -80,3 +80,13 @@ Source-level route check: Member Koin loader does not request GET /api/market; K
 | G0-TOPUP-002 | Inspected deployed Member Log Top Up path | v89 src/ui.js lines 4987–5003; main src/ui.js line 5176 | v89 exposes clickable preview detail; main has disabled Segera Hadir button; no Top Up API is called | Strict inert-placeholder acceptance not met in v89 | Include non-destructive UI correction in approved post-Gate0 work |
 | G0-MARKET-003 | Verified deployed UI and feed source | v89 src/ui.js, src/market-data.js, src/koin-engine.js | v89 six-symbol catalog and placeholder chart; market-data module lacks XAU/EUR/30m; outcome path is market-independent | Approved visual feed not implemented | Continue provider and freshness acceptance audit |
 | G0-BATCH-002 | Read archive table and policy/round counts | D1 koin_policy_batches, koin_policy_versions, koin_rounds | 0 batch archive rows, 0 policy rows, 0 round batch references; rows_written=0 | v89 batch GET endpoint still exposes archive table | Preserve data; main 410 behavior must be proven before release |
+
+
+### Run 462 CI closure and next schema matrix
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| QA-ROLLBACK-006 | Closed the two fixture regressions from CI 51446023869 | PR #161 tests/google-owner-recovery.test.mjs; tests/historic-worker-v89-rollback-compatibility.test.mjs | CI 51453170632 on 7e28ff556fd580d4095d76508b11d7010786cdea; source:pack PASS; npm run check PASS; npm test 458/458 PASS | Exact-head CI green; deployment skipped | Candidate not yet tested on intermediate D1 schemas | Wait for matrix run 51454703398 |
+| QA-ROLLBACK-007 | Added isolated local-D1 candidate bridge tests for migration cutoffs 0035, 0039 and 0040 | tests/historic-worker-v89-rollback-compatibility.test.mjs | Commit 26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04; CI 51454703398 queued | Test code committed; no production target | Matrix result pending | Inspect exact-head run and fix any failures |
+
+Current PR #161 head is 26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04. PR remains Draft. The new schema matrix tests use only Wrangler local D1 and synthetic QA users; all commands assert --local and reject --remote.
