@@ -125,3 +125,25 @@ PR/CI recheck:
 - PR #166 and #169 remain Draft; #166 includes 12-symbol/QRIS Top Up changes that conflict with current BOS authority; #169 is audit-only and based on #166.
 
 The current public baseline is still incomplete: the web retrieval tool could not fetch https://biner.my.id/ in this run, and no same-viewport screenshot/hash comparison was captured. This is a retrieval limitation, not evidence that the site is down.
+
+
+## Run 462 deployed-v89 source parity correction
+
+The active Worker v89 source is commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f, not the current main HEAD. Four critical files were re-fetched at the deployed source commit and compared with main:
+
+| File | Deployed v89 blob | Main blob | Same? |
+|---|---|---|---|
+| src/index.js | 10ba2752bc426e1678fba64361c849df13e9471e | c2cd7b2ba170b2858e347dc96e1bc340ec1b2735 | NO |
+| src/ui.js | 851cf271f31aa8fbd5b17cbb80eb60ef197c5c65 | bb73f7d4692acde9a56854ede8ba950310c8e3b9 | NO |
+| src/koin-engine.js | 4affc928b4700af7db2c58a5f0486c3e5c7fb45f | 07a9fea0b6a4a8b0b222da3aff28221cf8c749b4 | NO |
+| src/market-data.js | d6913319fcdf4268022f8ef6cee02b157f24fc43 | d6913319fcdf4268022f8ef6cee02b157f24fc43 | YES |
+
+Consequences confirmed from deployed v89 source:
+- v89 Koin stake maximum is 100,000.00 Koin; main is 50,000.00. Production /api/config also advertises 100,000.00.
+- v89 round symbols are XAUUSD.vxc, BTCUSD.vxc, CADJPY.vxc, EURUSD.vxc, EURCAD.vxc, XAGUSD.vxc; main uses BTC/USDT, ETH/USDT, XAU/USD, EUR/USD.
+- v89 startRound() checks policy pause in resolvePolicy(), then inserts with a plain VALUES statement. It does not include the atomic koin_policy_control.is_paused=0 predicate present in current main. The PR #103 atomic GLOBAL pause fix is therefore not deployed in v89.
+- v89 GET /api/admin/koin/batches reads koin_policy_batches; current main returns 410 LEGACY_FEATURE_DISABLED. Production koin_policy_batches has 0 rows; no batch write statement was found in v89 koin-engine source.
+- v89 Member Log exposes a clickable “Pratinjau Detail Top Up” route and a separate koin-topup-detail page. It has no payment/Top Up API or ledger mutation, but it is not the required inert “Segera Hadir” placeholder. Current main replaces it with a disabled button.
+- v89 and main both implement profit component 85–95 inclusive in 1% steps and total multiplier 1.85x–1.95x including stake.
+
+The source map for the active deployment was previously established in Run 459; this run rechecked the four runtime-critical files. Main source behavior must not be described as deployed behavior until a release is accepted.
