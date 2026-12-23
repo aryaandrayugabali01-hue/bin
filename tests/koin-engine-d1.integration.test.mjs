@@ -407,8 +407,23 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     assert.equal(policyAfterDisableB.body.policy.scope,'GLOBAL');
     assert.equal(policyAfterDisableB.body.policy.effectiveWinrate,0);
 
-    const finalMarketSymbols=['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'];
-    for(const [index,symbol] of finalMarketSymbols.entries()){
+    const finalMarketSymbols=["XAGUSD","XAUUSD","AUDUSD","EURUSD","GBPUSD","NZDUSD","BCHUSD","BTCEUR","BTCUSD","DOGEUSD","ETHUSD","LTCUSD"];
+    const catalogRows=database.prepare('SELECT symbol,category,sort_order,provider_name,provider_symbol,provider_mapping_status,pip_size,max_spread_pips,resolution_5m_enabled,is_catalog_fixed FROM koin_market_instruments ORDER BY sort_order').all();
+    assert.deepEqual(catalogRows.map(row=>row.symbol),finalMarketSymbols,'D1 catalog must contain exactly the 12 canonical symbols in approved order');
+    assert.deepEqual(catalogRows.map(row=>row.sort_order),Array.from({length:12},(_,index)=>index+1));
+    assert.equal(catalogRows.filter(row=>row.category==='METALS').length,2);
+    assert.equal(catalogRows.filter(row=>row.category==='FOREX').length,4);
+    assert.equal(catalogRows.filter(row=>row.category==='CRYPTO').length,6);
+    assert.ok(catalogRows.every(row=>Number(row.is_catalog_fixed)===1));
+    assert.ok(catalogRows.every(row=>Number(row.resolution_5m_enabled)===0));
+    assert.ok(catalogRows.every(row=>row.max_spread_pips===null));
+    assert.ok(catalogRows.filter(row=>['AUDUSD','EURUSD','GBPUSD','NZDUSD'].includes(row.symbol)).every(row=>row.pip_size==='0.0001'));
+    const btcEurCatalog=catalogRows.find(row=>row.symbol==='BTCEUR');
+    assert.equal(btcEurCatalog.provider_name,'KRAKEN');
+    assert.equal(btcEurCatalog.provider_symbol,null,'exact Kraken pair key remains pending AssetPairs verification');
+    assert.equal(btcEurCatalog.provider_mapping_status,'PENDING_VERIFICATION');
+
+    for(const [index,symbol] of finalMarketSymbols.entries(){
       const created=await api(env,memberA,'/api/koin/rounds','POST',{
         symbol,direction:index%2===0?'UP':'DOWN',stake:'100',durationSeconds:15
       },'round-approved-market-'+String(index).padStart(2,'0')+'-0001');
@@ -416,7 +431,7 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
       assert.equal(created.body.round.symbol,symbol);
       assert.equal(created.body.round.policy.distributionMode,'PROBABILITY');
     }
-    const retiredMarketSymbols=['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD','XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc'];
+    const retiredMarketSymbols=["BTC/USDT","ETH/USDT","XAU/USD","EUR/USD","XAUUSD.vxc","BTCUSD.vxc","CADJPY.vxc","EURUSD.vxc","EURCAD.vxc","XAGUSD.vxc"];
     for(const [index,symbol] of retiredMarketSymbols.entries()){
       const rejected=await api(env,memberA,'/api/koin/rounds','POST',{
         symbol,direction:index%2===0?'UP':'DOWN',stake:'100',durationSeconds:15
