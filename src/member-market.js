@@ -88,7 +88,10 @@ function freshness({ timestamp, now, marketState, stale, quoteAgeSeconds }) {
   if (!Number.isFinite(timestamp)) return 'UNAVAILABLE';
   if (timestamp > now + 5000) return 'INVALID_DATA';
   const age = quoteAgeSeconds == null || quoteAgeSeconds === '' ? Number.NaN : Number(quoteAgeSeconds);
-  const ageMs = Number.isFinite(age) && age >= 0 ? age * 1000 : Math.max(0, now - timestamp);
+  if (quoteAgeSeconds != null && (!Number.isFinite(age) || age < 0)) return 'INVALID_DATA';
+  const eventAgeMs = Math.max(0, now - timestamp);
+  const declaredAgeMs = Number.isFinite(age) ? age * 1000 : 0;
+  const ageMs = Math.max(eventAgeMs, declaredAgeMs);
   if (stale === true || ageMs > MAX_VISUAL_QUOTE_AGE_MS) return 'STALE';
   return 'FRESH';
 }
@@ -223,10 +226,11 @@ function mapBiquoteQuote(item, tick, fx, now) {
     fx_rate: fx?.rate || null,
     source_observation_date: fx?.date || null,
     fx_rate_date: fx?.date || null,
-    bid_koin: bid && fx ? ceilKoinAmount(bid, fx.rate) : null,
-    ask_koin: ask && fx ? ceilKoinAmount(ask, fx.rate) : null,
-    price_koin: fx ? ceilKoinAmount(mid, fx.rate) : null,
-    conversion_status: fx ? 'AVAILABLE' : 'UNAVAILABLE'
+    fx_freshness_status: fx?.freshness_status || 'UNAVAILABLE',
+    bid_koin: status === 'FRESH' ? ceilKoinAmount(bid, fx.rate) : null,
+    ask_koin: status === 'FRESH' ? ceilKoinAmount(ask, fx.rate) : null,
+    price_koin: status === 'FRESH' ? ceilKoinAmount(mid, fx.rate) : null,
+    conversion_status: status === 'FRESH' ? 'AVAILABLE' : 'UNAVAILABLE'
   };
 }
 
@@ -249,10 +253,12 @@ function mapKrakenQuote(item, tick, fx, now) {
     freshness_status: status,
     acceptance_status: 'PENDING_RUNTIME_QA',
     fx_rate: fx?.rate || null,
+    source_observation_date: fx?.date || null,
     fx_rate_date: fx?.date || null,
-    bid_koin: fx ? ceilKoinAmount(tick.bid, fx.rate) : null,
-    ask_koin: fx ? ceilKoinAmount(tick.ask, fx.rate) : null,
-    price_koin: fx ? ceilKoinAmount(tick.mid, fx.rate) : null,
+    fx_freshness_status: fx?.freshness_status || 'UNAVAILABLE',
+    bid_koin: status === 'FRESH' ? ceilKoinAmount(tick.bid, fx.rate) : null,
+    ask_koin: status === 'FRESH' ? ceilKoinAmount(tick.ask, fx.rate) : null,
+    price_koin: status === 'FRESH' ? ceilKoinAmount(tick.mid, fx.rate) : null,
     conversion_status: fx ? 'AVAILABLE' : 'UNAVAILABLE',
     pair_metadata: tick.pair?.metadata || null
   };
