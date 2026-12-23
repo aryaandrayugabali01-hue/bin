@@ -81,3 +81,18 @@ The deployed Worker v89 source identity is commit 2b4168843f69db3d09b3993bd6bd2b
 The current main and deployed-v89 src/index.js, src/ui.js and src/koin-engine.js blobs differ. The public baseline source identity must therefore be recorded against v89 commit 2b416… until a new deployment is accepted. The source map for v89 was previously matched to that commit in Run 459.
 
 Source-only content risk: deployed legal pages still describe wallet, deposit, withdrawal, exchange and sandbox trading concepts. The public pages remain frozen under the current authority; this is recorded as a review risk, not changed in this audit. Runtime HTTP and screenshot capture remain blocked by DNS resolution failure in this execution environment.
+
+
+## Run 463 domain and HTTP retrieval recheck — 2026-12-24T06:22:16+07:00
+
+Cloudflare control-plane checks:
+- Zone `biner.my.id` exists and is `active`, not paused.
+- Worker architecture confirms the custom domain `biner.my.id` is enabled for Worker `biner`.
+- Read-only DNS record listing returned a Worker-generated proxied AAAA record `100::` and a TXT verification record. No DNS record was changed.
+
+Runtime retrieval attempts:
+- Local `getent ahosts biner.my.id` returned no address.
+- `curl -I -L https://biner.my.id/` and `curl https://biner.my.id/robots.txt` failed with exit 6, HTTP 000, due to hostname resolution failure in this execution environment.
+- Web retrieval for `/`, `/robots.txt`, `/sitemap.xml`, `/privacy`, and `/terms` returned internal retrieval errors.
+
+These failures are limitations of the available retrieval environment and are **not evidence that the production site is down**. Cloudflare zone and Worker custom-domain configuration are verified, but runtime HTTP status, browser screenshots, screenshot SHA-256, and same-viewport visual comparison remain **BELUM DIKETAHUI**. Public baseline remains NO-GO.
