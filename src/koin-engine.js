@@ -11,6 +11,24 @@ function errorReply(message, status = 400, code = 'BAD_REQUEST') {
 function assignedMemberNotFound(){return errorReply('Member tidak ditemukan atau tidak ditangani Admin ini.',404,'MEMBER_NOT_FOUND_OR_NOT_ASSIGNED');}
 function uuid() { return crypto.randomUUID(); }
 function isoNow() { return new Date().toISOString(); }
+
+export function jakartaDayRange(value = new Date()) {
+  const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);
+  if (!Number.isFinite(date.getTime())) {
+    throw new RangeError('Tanggal statistik tidak valid.');
+  }
+  const jakartaOffsetMs = 7 * 60 * 60 * 1000;
+  const jakartaDate = new Date(date.getTime() + jakartaOffsetMs);
+  const startMs = Date.UTC(
+    jakartaDate.getUTCFullYear(),
+    jakartaDate.getUTCMonth(),
+    jakartaDate.getUTCDate()
+  ) - jakartaOffsetMs;
+  return {
+    start: new Date(startMs).toISOString(),
+    end: new Date(startMs + 24 * 60 * 60 * 1000).toISOString()
+  };
+}
 function validIdempotencyKey(request) {
   const key = String(request.headers.get('Idempotency-Key') || '').trim();
   if (!/^[A-Za-z0-9._:-]{16,128}$/.test(key)) {
@@ -637,7 +655,7 @@ async function adminHandler(request, env, user, path, method, url) {
         FROM users actor WHERE ${actorPredicate}`).bind(
           opId,target.id,amountCents,reason,requestId,now,...actorBindings
         ).run();
-      if (Number(inserted?.meta?.changes || 0) !== 1) return stalePrivilegedSessionReply();
+      if (Number(inserted?.meta?.changes || 0) < 1) return stalePrivilegedSessionReply();
     } catch (error) {
       if (String(error).toUpperCase().includes('UNIQUE')) {
         const raced = await env.DB.prepare('SELECT * FROM koin_admin_operations WHERE actor_user_id=? AND idempotency_key=? LIMIT 1').bind(user.id,requestId).first();
@@ -701,4 +719,4 @@ export async function handleKoinRequest(request, env, user) {
   }
 }
 
-export { parseKoinCents, toBasisPoints, secureRandomInt, formatKoin, resolvePolicy, MIN_ROUND_STAKE_CENTS, MAX_ROUND_STAKE_CENTS, MIN_WIN_PROFIT_PERCENT, MAX_WIN_PROFIT_PERCENT, MIN_TOTAL_MULTIPLIER_BP, MAX_TOTAL_MULTIPLIER_BP, randomWinProfitPercent };
+export { parseKoinCents, toBasisPoints, secureRandomInt, formatKoin, resolvePolicy, MIN_ROUND_STAKE_CENTS, MAX_ROUND_STAKE_CENTS, MIN_WIN_PROFIT_PERCENT, MAX_WIN_PROFIT_PERCENT, MIN_TOTAL_MULTIPLIER_BP, MAX_TOTAL_MULTIPLIER_BP, randomWinProfitPercent, jakartaDayRange };
