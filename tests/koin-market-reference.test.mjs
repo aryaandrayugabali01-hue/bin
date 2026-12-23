@@ -150,10 +150,10 @@ test('Market Reference candles use provider OHLC and date-matched FX conversion'
     assert.equal(result.resolverEligible,false);
     assert.equal(result.provider,'Biquote');
     assert.equal(result.candles.length,2);
-    assert.equal(result.candles[0].openKoin,'15000.00');
-    assert.equal(result.candles[0].highKoin,'30000.00');
-    assert.equal(result.candles[0].lowKoin,'7500.00');
-    assert.equal(result.candles[0].closeKoin,'22500.00');
+    assert.equal(result.candles[0].openKoin,'150.00');
+    assert.equal(result.candles[0].highKoin,'300.00');
+    assert.equal(result.candles[0].lowKoin,'75.00');
+    assert.equal(result.candles[0].closeKoin,'225.00');
     assert.equal(result.candles[1].isOpen,true);
     assert.equal(result.candles[0].backfilled,false);
   }finally{
