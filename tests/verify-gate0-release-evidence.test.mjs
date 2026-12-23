@@ -138,6 +138,17 @@ test('rejects backup evidence from a different D1 migration head', () => {
   );
 });
 
+test('rejects evidence from a different D1 database UUID', () => {
+  const stale = evidence(442, 'BACKUP_RESTORE_VERIFIED: PASS').replace(
+    '25ca82bc-ff0a-48ef-8a53-71cfa9832485',
+    '11111111-1111-4111-8111-111111111111'
+  );
+  assert.throws(
+    () => validateReleaseEvidence(input({ backupEvidenceText: stale })),
+    /fingerprint does not match the latest Gate 0 decision/
+  );
+});
+
 test('rejects evidence that omits the active production fingerprint', () => {
   const stale = evidence(442, 'WORKER_ROLLBACK_VERIFIED: PASS').replace(/Worker biner v89;.*$/, 'Worker biner v89.');
   assert.throws(
