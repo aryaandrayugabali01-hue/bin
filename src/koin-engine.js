@@ -224,7 +224,8 @@ const MIN_ROUND_STAKE_CENTS = 100 * 100;
 const MAX_ROUND_STAKE_CENTS = 50000 * 100;
 
 export const SUPPORTED_KOIN_SYMBOLS = Object.freeze([
-  'BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'
+  'XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD',
+  'BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'
 ]);
 
 export function validateRoundInput(body) {
