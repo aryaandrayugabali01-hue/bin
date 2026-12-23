@@ -63,7 +63,7 @@ test('Arena asset selection follows the final 12-symbol Market Watch contract',(
  assert.match(ui,/data-koin-symbol-select/);
  assert.match(ui,/data-koin-symbol-row/);
  assert.match(arena,/UNAVAILABLE/);
- assert.match(picker,/MEMBER_MARKET_SYMBOLS\.map/);
+ assert.match(picker,/memberKoinVisibleSymbols\(\)\.map/);
  assert.match(ui,/if\(b\.dataset\.koinSymbolSelect\)/);
 });
 
@@ -96,7 +96,7 @@ test('UP and DOWN open an accessible server-backed confirmation sheet', () => {
 test('Arena stage selector uses the final catalog and preview does not submit a round',()=>{
  const modal=blockBetween(ui,'function memberKoinModalHtml(kind){','function memberKoinConfirmHtml(direction){');
  assert.match(modal,/data-koin-asset-search/);
- assert.match(modal,/MEMBER_MARKET_SYMBOLS\.map/);
+ assert.match(modal,/memberKoinVisibleSymbols\(\)\.map/);
  assert.match(modal,/UNAVAILABLE/);
  assert.doesNotMatch(modal,/XAUUSD\.vxc|BTCUSD\.vxc|CADJPY\.vxc|EURCAD\.vxc|XAGUSD\.vxc/);
  assert.doesNotMatch(modal,/api\s*\(/);
@@ -299,7 +299,7 @@ test('Arena opens the dedicated All Symbols screen and keeps all 12 values unava
   assert.match(rows,/data-koin-all-symbol-select/);
   for(const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'])assert.ok(ui.includes("symbol:'"+symbol+"'"));
   assert.match(rows,/UNAVAILABLE/);
-  assert.match(allSymbols,/Status semua feed saat ini UNAVAILABLE/);
+  assert.match(allSymbols,/Daftar simbol dan status harga berasal dari API Market Master/);
   assert.match(ui,/data-koin-all-symbol-empty/);
   const navTarget=blockBetween(ui,'function memberNavTarget(page){','function memberKoinHeader(');
   assert.doesNotMatch(navTarget,/route==='all-symbols'/);
