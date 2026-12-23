@@ -167,7 +167,7 @@ async function createTopup(env,user,request,body){
     if(!/^[A-Za-z0-9_-]{6,100}$/.test(invoiceId)||responseRef!==ref||Number(invoice?.amount)!==amountIdr||
        !Number.isSafeInteger(total)||total<amountIdr||!Number.isSafeInteger(fee)||fee<0||
        !Number.isSafeInteger(net)||net<0||!Number.isSafeInteger(uniqueCode)||uniqueCode<0||
-       !qrisImage||!payUrl||!Number.isFinite(Date.parse(expiresAt))||String(invoice?.status||'')!=='pending'||Boolean(invoice?.sandbox)!==sandbox)
+       !qrisImage||!payUrl||!Number.isFinite(Date.parse(expiresAt))||String(invoice?.status||'')!=='pending'||typeof invoice?.sandbox!=='boolean'||invoice.sandbox!==sandbox)
       throw Object.assign(new Error('Respons invoice Dipay tidak sesuai kontrak.'),{status:502,code:'DIPAY_INVALID_INVOICE_RESPONSE'});
     const checked=isoNow();
     const updated=await env.DB.prepare(`UPDATE koin_topup_orders SET provider_invoice_id=?,provider_status='pending',
@@ -192,7 +192,7 @@ async function checkTopupStatus(env,row){
     const sandbox=Number(row.provider_sandbox)===1;
     const status=await dipayGet(env,'/status',{id:row.provider_invoice_id},sandbox);
     if(String(status.id||'')!==String(row.provider_invoice_id)||String(status.ref||'')!==String(row.provider_ref)||
-       Number(status.amount)!==Number(row.amount_idr_units)||Number(status.total)!==Number(row.provider_total_units)||Boolean(status.sandbox)!==sandbox)
+       Number(status.amount)!==Number(row.amount_idr_units)||Number(status.total)!==Number(row.provider_total_units)||typeof status.sandbox!=='boolean'||status.sandbox!==sandbox)
       throw Object.assign(new Error('Respons status Dipay tidak cocok dengan invoice Top Up.'),{status:502,code:'DIPAY_STATUS_MISMATCH'});
     const value=String(status.status||'').toLowerCase();
     if(value==='paid')await settleTopup(env,row,status,'STATUS_API');
