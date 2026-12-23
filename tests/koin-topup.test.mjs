@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import app from '../src/index.js';
+import { dipayCallbackUrl } from '../src/koin-topup.js';
 
 const guardedEnv = {
   DB: {
@@ -84,7 +85,7 @@ test('Top Up API is routed to the authenticated Koin-only service before legacy 
   assert.match(index,/ready: Number\(row\?\.koin_topup_table_count\|\|0\)>0 && Boolean/);
   assert.doesNotMatch(index,/idrPerKoin/);
   const topup=await readFile(new URL('../src/koin-topup.js',import.meta.url),'utf8');
-  assert.match(topup,/callback_url:DIPAY_CALLBACK_URL/);
+  assert.match(topup,/callback_url:dipayCallbackUrl\(request\)/);
 });
 
 test('Top Up credits the Koin account and append-only Koin ledger, never the legacy IDR wallet', async () => {
@@ -122,4 +123,11 @@ test('Member Top Up UI displays invoice creation, payment QR and provider status
   assert.match(ui,/function openMemberKoinTopup/);
   assert.match(ui,/memberKoinTopupDetailView/);
   assert.match(ui,/Koin dikreditkan ke akun setelah Dipay memverifikasi pembayaran live/);
+});
+
+test('Dipay callback URL follows the Worker request origin for isolated QA deployments', () => {
+  const request = new Request('https://biner-qa.premiumdigital-id.workers.dev/api/koin/topups', { method: 'POST' });
+  assert.equal(dipayCallbackUrl(request), 'https://biner-qa.premiumdigital-id.workers.dev/api/dipay/callback');
+  const production = new Request('https://biner.my.id/api/koin/topups', { method: 'POST' });
+  assert.equal(dipayCallbackUrl(production), 'https://biner.my.id/api/dipay/callback');
 });
