@@ -82,6 +82,7 @@ test('missing Admin credentials use the same generic failure as an invalid passw
   }
   assert.equal(missing.rateLimitWrites.length, 1);
   assert.equal(invalid.rateLimitWrites.length, 1);
+  assert.ok(missing.internalWarnings.flat().join(' ').includes('CREDENTIALS_NOT_CONFIGURED_OR_MANAGED_ACCOUNT_MISSING'));
 });
 
 test('missing or partial Owner credentials are indistinguishable from an invalid password', async () => {
@@ -97,6 +98,8 @@ test('missing or partial Owner credentials are indistinguishable from an invalid
     assert.equal(result.message, 'Username atau password tidak sesuai.');
     assert.equal(rateLimitWrites.length, 1);
   }
+  assert.ok(cases[0].internalWarnings.flat().join(' ').includes('CREDENTIALS_NOT_CONFIGURED'));
+  assert.ok(cases[1].internalWarnings.flat().join(' ').includes('CREDENTIAL_PAIR_INCOMPLETE'));
 });
 
 test('disabled Owner state remains internal and does not change the public login response', async () => {
