@@ -7,12 +7,14 @@ const migration = await readFile(new URL('../migrations/0042_audit_request_conte
 const wrangler = await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
 const policyMigration = await readFile(new URL('../migrations/0023_koin_engine.sql', import.meta.url), 'utf8');
 
-test('audit event history stays immutable while request context is detached', () => {
-  assert.match(migration, /ALTER TABLE audit_logs RENAME TO audit_log_events/);
-  assert.match(migration, /CREATE TRIGGER audit_log_events_no_update[\s\S]*?BEFORE UPDATE ON audit_log_events/);
-  assert.match(migration, /CREATE TRIGGER audit_log_events_no_delete[\s\S]*?BEFORE DELETE ON audit_log_events/);
-  assert.match(migration, /json_remove\(metadata_json,'\$\.request'\)/);
-  assert.doesNotMatch(migration, /DELETE\s+FROM\s+(?:audit_log_events|koin_policy_audit)/i);
+test('audit_logs remains a physical append-only table while request context is detached', () => {
+  assert.match(migration, /CREATE TABLE audit_log_request_context[\\s\\S]*?REFERENCES audit_logs\\(id\\)/);
+  assert.match(migration, /CREATE TRIGGER audit_logs_capture_request_context[\\s\\S]*?AFTER INSERT ON audit_logs/);
+  assert.match(migration, /CREATE TRIGGER audit_logs_no_update[\\s\\S]*?BEFORE UPDATE ON audit_logs/);
+  assert.match(migration, /CREATE TRIGGER audit_logs_no_delete[\\s\\S]*?BEFORE DELETE ON audit_logs/);
+  assert.match(migration, /json_remove\\(metadata_json,'\\$\\.request'\\)/);
+  assert.doesNotMatch(migration, /CREATE VIEW audit_logs|ALTER TABLE audit_logs RENAME TO/i);
+  assert.doesNotMatch(migration, /DELETE\\s+FROM\\s+(?:audit_logs|koin_policy_audit)/i);
 });
 
 test('request context migration retains only the recent 90-day window', () => {
