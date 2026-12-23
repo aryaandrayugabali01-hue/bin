@@ -1114,7 +1114,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
         if(!(await currentOwnerActorIsActive(env,user)))return staleSessionGenerationReply();
         return fail('ID Admin sudah pernah digunakan.',409,'ADMIN_ID_EXISTS');
       }
-      if(Number(results[1]?.meta?.changes||0)!==1)throw new Error('Admin creation audit was not committed.');
+      if(Number(results[1]?.meta?.changes||0)<1)throw new Error('Admin creation audit was not committed.');
       return json({ok:true,admin:{id,username,status:'ACTIVE',createdAt:now}},201);
     }
     const ownerAdminStatus=path.match(/^\/api\/owner\/admins\/([0-9a-f-]+)\/status$/i);
