@@ -1,7 +1,7 @@
 name: Biner CI
 on:
   push:
-    branches: [main, 'security/owner-guard-csrf-mainline-20261215']
+    branches: [main, 'security/owner-guard-csrf-mainline-20261215', 'qa/gate0-v11-12-symbol-contract-20261222-run10']
   pull_request:
     branches: [main]
   workflow_dispatch:
