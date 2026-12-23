@@ -104,3 +104,74 @@ Required live QA checks:
 - Idempotency, ledger, settlement, and scheduled recovery work.
 
 This document is not production release authorization. No change to `biner.my.id`, Worker `biner`, production D1 `biner-db`, production bindings, or production secrets is implied.
+
+## Live QA deployment — verified
+
+- Dedicated Worker: `biner-qa`
+- QA Worker tag: `de6dae0d98cc48e0b643fa811cb4e935`
+- QA URL: `https://biner-qa.premiumdigital-id.workers.dev`
+- Public subdomain: enabled
+- Scheduled settlement handler: `* * * * *`
+- Worker handlers: `fetch` and `scheduled`
+- QA D1 binding: `DB` → `biner-qa-db` UUID `9e9c1359-db5b-4837-a53e-bc63ef38a07a`
+
+GitHub Actions:
+- QA deploy run: `51413647537` — **success**. Source packing, syntax checks, QA-critical regression tests, QA migrations, and deployment of only `biner-qa` passed.
+- Live acceptance run: `51414171788` — **success**. QA public page, `/api/health`, `/api/config`, D1 health, Koin schema readiness, sandbox mode, and Top Up schema readiness passed.
+- Full branch CI run `51414171776` is separate from the targeted QA acceptance run and was still running at the time of this update. Do not treat the targeted QA acceptance as proof that the entire historical regression suite is green.
+
+Cloudflare verification after deployment:
+- Worker `biner-qa` tag: `de6dae0d98cc48e0b643fa811cb4e935`.
+- Production Worker `biner` tag remained `5d4bea48959840cbb2876063c5557553`.
+- Production D1 `biner-db` remains UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- D1 inventory: 9 databases, including the new QA D1; old two BINER staging databases remain deleted.
+- QA Worker secret inventory contains `BINER_BOOTSTRAP_KEY` only. `DIPAY_SANDBOX_API_KEY` is not installed.
+- QA `/api/config`: Top Up `schemaReady=true`, `mode=sandbox`, `configured=false`, `ready=false`.
+
+## Manual Member and Owner QA setup
+
+The QA database is intentionally empty. To initialize a test Owner without writing any bootstrap identity into SQL:
+
+1. Open `https://biner-qa.premiumdigital-id.workers.dev`, register a QA Member, and sign in.
+2. While signed in, open the browser developer console and execute this request using the one-time QA bootstrap key supplied by the QA operator:
+
+```javascript
+fetch('/api/owner/bootstrap', {
+  method: 'POST',
+  credentials: 'same-origin',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ bootstrapKey: '<QA_BOOTSTRAP_KEY>' })
+}).then(async response => ({
+  status: response.status,
+  body: await response.json()
+})).then(console.log);
+```
+
+3. Open `/owner`. Create an Admin account in the Owner portal. Sign out, then sign in at `/admin` using the new Admin credentials. The Admin must activate the Global Winrate policy (initial target 50%) and assign/provision a QA Member before Koin rounds can be tested.
+
+The QA bootstrap key is a Worker secret and is intentionally not stored in this repository or this document. It is separate from every production credential. After the Owner account is initialized and verified, rotate/remove the bootstrap secret on QA.
+
+## Remaining QA requirement: Dipay sandbox
+
+Member Koin Top Up is available in the QA UI and the D1 schema is ready. Invoice creation remains unconfigured until `DIPAY_SANDBOX_API_KEY` is installed on Worker `biner-qa`. Configure it using the QA Wrangler file only:
+
+```bash
+npx wrangler secret put DIPAY_SANDBOX_API_KEY --config wrangler.qa.jsonc
+```
+
+Then repeat an end-to-end sandbox invoice test and confirm:
+- The invoice callback URL points to `https://biner-qa.premiumdigital-id.workers.dev/api/dipay/callback`.
+- Sandbox payment confirmation never credits Koin.
+- The QA Koin ledger remains unchanged after a sandbox callback.
+
+No live Dipay key belongs on the QA Worker. Production payment acceptance remains a separate gated activity.
+
+## Production isolation
+
+No change has been made to:
+- `https://biner.my.id`
+- Production Worker `biner`
+- Production D1 `biner-db`
+- Production bindings, secrets, cron schedule, or domain routes
+
+This QA Worker and database are test-only. Their deployment does not authorize a production release.
