@@ -160,6 +160,50 @@ test('Market API maps eleven Biquote quotes and exact Kraken Spot XBT/EUR metada
   }
 });
 
+test('Provider ticks older than five seconds are stale and have no converted Koin price', async () => {
+  resetMemberMarketCacheForTests();
+  const originalFetch = globalThis.fetch;
+  const now = Date.now();
+  const staleTimestamp = new Date(now - 6000).toISOString();
+  const staleSeconds = Math.floor((now - 6000) / 1000);
+  globalThis.fetch = async input => {
+    const url = new URL(String(input));
+    if (url.hostname === 'biquote.io' && url.pathname === '/api/latest') {
+      const quotes = Object.fromEntries(BIQUOTE_SYMBOLS.map(symbol => [symbol, {
+        symbol, bid: '1.10000', ask: '1.10020', mid: '1.10010', timestamp: staleTimestamp,
+        source: 'Biquote stale QA fixture', marketState: 'open', stale: false, quoteAgeSeconds: 6
+      }]));
+      return jsonResponse(quotes, { 'X-Quote-State': 'live', 'X-Quote-Age-Seconds': '6' });
+    }
+    if (url.hostname === 'api.kraken.com' && url.pathname === '/0/public/AssetPairs') {
+      return jsonResponse({ error: [], result: { XXBTZEUR: {
+        altname: 'XBTEUR', wsname: 'XBT/EUR', base: 'XXBT', quote: 'ZEUR', pair_decimals: 1, tick_size: '0.1'
+      } } });
+    }
+    if (url.hostname === 'api.kraken.com' && url.pathname === '/0/public/Spread') {
+      return jsonResponse({ error: [], result: { XXBTZEUR: [[staleSeconds, '60000.0', '60010.0']] } });
+    }
+    if (url.hostname === 'api.frankfurter.dev') {
+      const base = url.searchParams.get('base');
+      return jsonResponse([{ date: '2026-12-23', base, quote: 'IDR', rate: base === 'EUR' ? 17500 : 16000 }]);
+    }
+    throw new Error('Unexpected provider request: ' + url.toString());
+  };
+  try {
+    const catalog = await getMemberInstrumentCatalog({ force: true });
+    for (const symbol of ['XAUUSD', 'BTCEUR']) {
+      const instrument = catalog.instruments.find(item => item.symbol === symbol);
+      assert.equal(instrument.status, 'STALE');
+      assert.equal(instrument.quote.freshness_status, 'STALE');
+      assert.equal(instrument.quote.price_koin, null);
+      assert.equal(instrument.quote.conversion_status, 'UNAVAILABLE');
+    }
+  } finally {
+    globalThis.fetch = originalFetch;
+    resetMemberMarketCacheForTests();
+  }
+});
+
 test('BTCEUR fails closed when Kraken AssetPairs does not verify exact XBT/EUR', async () => {
   resetMemberMarketCacheForTests();
   const originalFetch = globalThis.fetch;
