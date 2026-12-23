@@ -27,7 +27,6 @@ const source = {
   legacyPre0028: { sql: legacyPre0028Sql },
   v88: { sql: deployedSettlementSql },
   v89: { sql: deployedSettlementSql },
-  main: { sql: deployedSettlementSql }
 };
 
 const applySettlement = `CREATE TRIGGER koin_round_apply_settlement AFTER UPDATE OF status ON koin_rounds
@@ -71,7 +70,6 @@ test('Cloudflare v88 and v89 Worker bundle and source-map bytes are identical de
   assert.equal(deployedBundle.v88.source_map_sha256,deployedBundle.v89.source_map_sha256);
   assert.notEqual(deployedBundle.v88.etag,deployedBundle.v89.etag);
   assert.equal(source.v88.sql,source.v89.sql);
-  assert.equal(source.v89.sql,source.main.sql);
   assert.match(source.v88.sql,/win_profit_percent/);
   assert.match(source.v88.sql,/total_multiplier_bp/);
   assert.doesNotMatch(source.v88.sql,/payout_factor_bp/);
@@ -81,12 +79,12 @@ test('legacy pre-0028 payout-factor settlement shape is rejected by D1 0028 with
   const db=dbFor0028();try{seed(db);assert.throws(()=>db.prepare(source.legacyPre0028.sql).run('MENANG',90,9000,19000,settledAt,'round-qa-1',settledAt),/KOIN_ROUND_SNAPSHOT_IMMUTABLE/);assert.equal(db.prepare("SELECT status FROM koin_rounds WHERE id='round-qa-1'").get().status,'RUNNING');assert.deepEqual(acct(db),{available_cents:0,reserved_cents:10000});assert.equal(events(db).length,0);}finally{db.close();}
 });
 
-test('deployed v88/v89/current-main MENANG settlement credits once and replay is idempotent',()=>{
-  const db=dbFor0028();try{seed(db);const p=['MENANG',90,19000,9000,19000,settledAt,'round-qa-1',settledAt];assert.equal(Number(db.prepare(source.v88.sql).run(...p).changes),1);assert.deepEqual(acct(db),{available_cents:19000,reserved_cents:0});assert.deepEqual(events(db),[{event_type:'ROUND_SETTLED_WIN',delta_available_cents:19000,delta_reserved_cents:-10000,idempotency_key:'round:round-qa-1:settlement'}]);assert.equal(Number(db.prepare(source.v89.sql).run(...p).changes),0);assert.equal(Number(db.prepare(source.main.sql).run(...p).changes),0);assert.equal(events(db).length,1);}finally{db.close();}
+test('deployed v88/v89 MENANG settlement credits once and replay is idempotent',()=>{
+  const db=dbFor0028();try{seed(db);const p=['MENANG',90,19000,9000,19000,settledAt,'round-qa-1',settledAt];assert.equal(Number(db.prepare(source.v88.sql).run(...p).changes),1);assert.deepEqual(acct(db),{available_cents:19000,reserved_cents:0});assert.deepEqual(events(db),[{event_type:'ROUND_SETTLED_WIN',delta_available_cents:19000,delta_reserved_cents:-10000,idempotency_key:'round:round-qa-1:settlement'}]);assert.equal(Number(db.prepare(source.v89.sql).run(...p).changes),0);assert.equal(events(db).length,1);}finally{db.close();}
 });
 
-test('v89 KALAH settlement consumes reservation without payout or refund',()=>{
-  const db=dbFor0028();try{seed(db,'round-loss','XAUUSD.vxc','KALAH');db.prepare(source.v89.sql).run('KALAH',null,null,0,0,settledAt,'round-loss',settledAt);assert.deepEqual(acct(db),{available_cents:0,reserved_cents:0});assert.deepEqual(events(db),[{event_type:'ROUND_SETTLED_LOSS',delta_available_cents:0,delta_reserved_cents:-10000,idempotency_key:'round:round-loss:settlement'}]);}finally{db.close();}
+test('deployed v88/v89 KALAH settlement consumes reservation without payout or refund',()=>{
+  const db=dbFor0028();try{seed(db,'round-loss','XAUUSD.vxc','KALAH');db.prepare(source.v88.sql).run('KALAH',null,null,0,0,settledAt,'round-loss',settledAt);assert.deepEqual(acct(db),{available_cents:0,reserved_cents:0});assert.deepEqual(events(db),[{event_type:'ROUND_SETTLED_LOSS',delta_available_cents:0,delta_reserved_cents:-10000,idempotency_key:'round:round-loss:settlement'}]);}finally{db.close();}
 });
 
 test('current-main canonical symbol is rejected by production D1 0028 before migration 0030',()=>{
