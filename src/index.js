@@ -939,7 +939,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
         'Owner bootstrap menunggu migration auth_epoch.');
     }
   }
-  if ((path === '/api/owner/admins' || /^\\/api\\/owner\\/admins\\/[0-9a-f-]{36}$/i.test(path)) && user) {
+  if ((path === '/api/owner/admins' || path.startsWith('/api/owner/admins/')) && user) {
     const capabilities = await authSchemaCapabilities(env);
     if (capabilities.known && !capabilities.adminAssignments) {
       return schemaUpgradeRequired('ADMIN_ASSIGNMENT_SCHEMA_REQUIRED',
