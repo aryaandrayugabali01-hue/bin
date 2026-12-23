@@ -5278,7 +5278,7 @@ function memberKoinHomeView(){
  const total=accountLoaded?memberKoinFormat(account.total??0):'—';
  const available=accountLoaded?memberKoinFormat(account.available??0):'—';
  const reserved=accountLoaded?memberKoinFormat(account.inUse??0):'—';
- const catalogItems=memberKoinVisibleSymbols();
+ const catalogItems=typeof memberKoinVisibleSymbols==='function'?memberKoinVisibleSymbols():MEMBER_MARKET_SYMBOLS;
  const favorites=catalogItems.filter(item=>(state.koinFavorites||[]).includes(item.symbol));
  const featured=[...favorites,...catalogItems.filter(item=>!favorites.some(fav=>fav.symbol===item.symbol))].slice(0,4);
  const market=featured.map(item=>{
