@@ -164,7 +164,7 @@ export function frankfurterFreshness(date, now = Date.now()) {
   const value = String(date || '');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return 'INVALID_DATA';
   const observedAt = Date.parse(value + 'T00:00:00.000Z');
-  if (!Number.isFinite(observedAt) || observedAt > now) return 'INVALID_DATA';
+  if (!Number.isFinite(observedAt) || new Date(observedAt).toISOString().slice(0, 10) !== value || observedAt > now) return 'INVALID_DATA';
   return now - observedAt > 72 * 60 * 60 * 1000 ? 'STALE' : 'FRESH';
 }
 
@@ -221,6 +221,7 @@ function mapBiquoteQuote(item, tick, fx, now) {
     freshness_status: status,
     acceptance_status: 'PENDING_RUNTIME_QA',
     fx_rate: fx?.rate || null,
+    source_observation_date: fx?.date || null,
     fx_rate_date: fx?.date || null,
     bid_koin: bid && fx ? ceilKoinAmount(bid, fx.rate) : null,
     ask_koin: ask && fx ? ceilKoinAmount(ask, fx.rate) : null,
