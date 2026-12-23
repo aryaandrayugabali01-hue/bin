@@ -13,12 +13,13 @@ class SqliteD1Statement {
   async first() { return this.adapter.database.prepare(this.sql).get(...this.values) || null; }
   async all() { return { results: this.adapter.database.prepare(this.sql).all(...this.values) }; }
   async run() {
+    if (this.adapter.beforeRun) await this.adapter.beforeRun(this.sql,this.values);
     const result = this.adapter.database.prepare(this.sql).run(...this.values);
     return { success:true, meta:{changes:Number(result.changes)} };
   }
 }
 class SqliteD1 {
-  constructor(database) { this.database=database; this.beforeBatch=null; }
+  constructor(database) { this.database=database; this.beforeBatch=null; this.beforeRun=null; }
   prepare(sql) { return new SqliteD1Statement(this, sql); }
   async batch(statements) {
     if (this.beforeBatch) {
@@ -200,4 +201,49 @@ test('revoked Admin generation cannot change Member status after currentUser has
   assert.equal(database.prepare('SELECT status FROM users WHERE id=?').get(memberId).status,'ACTIVE');
   assert.equal(Number(database.prepare("SELECT COUNT(*) AS count FROM audit_logs WHERE action='USER_FROZEN'").get().count),0);
   assert.equal(Number(database.prepare('SELECT COUNT(*) AS count FROM sessions WHERE user_id=?').get(adminId).count),0);
+});
+
+test('revoked Member generation cannot create a Koin round after currentUser has resolved', async t => {
+  const {database,env}=await makeEnvironment();
+  t.after(()=>database.close());
+  const adminId=randomUUID(),memberId=randomUUID();
+  const memberToken='member-round-race-token-0000000000000000000001';
+  insertUser(database,adminId,'admin','qa-round-race-admin@example.test');
+  insertUser(database,memberId,'user','qa-round-race-member@example.test');
+  await insertSession(database,memberToken,memberId);
+  database.prepare('INSERT INTO koin_accounts(user_id,available_cents,reserved_cents) VALUES(?,?,0)')
+    .run(memberId,25000);
+  const now=new Date(Date.now()-1000).toISOString();
+  database.prepare(`INSERT INTO koin_policy_versions(
+    id,scope,target_user_id,version,target_winrate_bp,distribution_mode,batch_size,
+    is_enabled,effective_at,expires_at,reason,actor_user_id,actor_role,request_id,created_at
+  ) VALUES(?,'GLOBAL',NULL,1,5000,'PROBABILITY',NULL,1,?,NULL,'QA global policy',?,'admin',?,?)`)
+    .run(randomUUID(),now,adminId,'qa-round-race-policy-'+randomUUID(),now);
+
+  env.DB.beforeRun=async sql=>{
+    if(String(sql).trimStart().startsWith('INSERT INTO koin_rounds')){
+      env.DB.beforeRun=null;
+      database.prepare("UPDATE users SET status='FROZEN',auth_epoch=auth_epoch+1 WHERE id=?").run(memberId);
+      database.prepare('DELETE FROM sessions WHERE user_id=?').run(memberId);
+    }
+  };
+  const response=await worker.fetch(new Request('https://biner.test/api/koin/rounds',{
+    method:'POST',
+    headers:{
+      Cookie:'biner_session='+encodeURIComponent(memberToken),
+      Origin:'https://biner.test',
+      'Sec-Fetch-Site':'same-origin',
+      'Content-Type':'application/json',
+      'Idempotency-Key':'qa-round-session-generation-race-0001'
+    },
+    body:JSON.stringify({symbol:'XAU/USD',direction:'NAIK',stake:'100',durationSeconds:15})
+  }),env,context);
+  const body=await response.json();
+  assert.equal(response.status,401,JSON.stringify(body));
+  assert.equal(body.error?.code,'SESSION_GENERATION_CHANGED');
+  assert.equal(Number(database.prepare('SELECT COUNT(*) AS count FROM koin_rounds WHERE user_id=?').get(memberId).count),0);
+  const account=database.prepare('SELECT available_cents,reserved_cents FROM koin_accounts WHERE user_id=?').get(memberId);
+  assert.equal(Number(account.available_cents),25000);
+  assert.equal(Number(account.reserved_cents),0);
+  assert.equal(Number(database.prepare('SELECT COUNT(*) AS count FROM koin_ledger WHERE user_id=?').get(memberId).count),0);
 });
