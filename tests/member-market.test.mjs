@@ -8,6 +8,7 @@ import {
   resetMemberMarketCacheForTests,
   ceilKoinAmount
 } from '../src/member-market.js';
+import { SUPPORTED_KOIN_SYMBOLS } from '../src/koin-engine.js';
 
 const EXPECTED_SYMBOLS = [
   'XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD',
@@ -28,6 +29,7 @@ test('Market Master exposes exactly twelve immutable canonical instruments', () 
   assert.equal(MEMBER_MARKET_MASTER.find(item => item.symbol === 'BTCEUR')?.providerSymbol, 'XBT/EUR');
   assert.equal(Object.isFrozen(MEMBER_MARKET_MASTER), true);
   assert.equal(MEMBER_MARKET_MASTER.every(Object.isFrozen), true);
+  assert.deepEqual(SUPPORTED_KOIN_SYMBOLS, EXPECTED_SYMBOLS);
 });
 
 test('Market API maps eleven Biquote quotes and exact Kraken Spot XBT/EUR metadata', async () => {
