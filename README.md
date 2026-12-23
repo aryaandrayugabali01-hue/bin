@@ -8,9 +8,11 @@ BINER is a mobile-first Member, Admin, and Owner application running on the exis
 
 ## Current product authority
 
-The active product baseline is the BINER Member v1.1 reference package Revisi 6 (20 December 2026), SHA-256:
+The current execution reference archive is `BINER_Member_v1.1_ACUAN_FINAL_REVISI_8_2026-12-24.zip`, SHA-256:
 
-`123e345331f9036aac7d33f11abc0925cc2bf99008f61abb936264b99dac5533`
+`e1194d621f1ad96e9220086e3949d8652acd198f77aa28d5f2460cfbd7641934`
+
+The ZIP contains the immutable 11 December baseline (64/64 files in its embedded manifest independently verified) plus the dated `00_ACUAN_TERKINI/` addenda and changelogs. **Archive filename and internal document revision metadata differ:** the 24 December status document labels itself package revision 7 and bases itself on Revisi 6; the acceptance checklist and RBAC logic note retain Revisi 6 labels. Treat the dated 24 December status and current-scope documents as the highest authority for the decisions they explicitly update. Do not infer that every historical file was rewritten as Revisi 8.
 
 Later explicit BOS decisions supersede an earlier package rule only for the scope they change. In particular, the BOS decision dated **22 December 2026** enables paid Member Koin Top Up through QRIS Dipay. This decision supersedes the earlier disabled/placeholder Top Up rule in the reference package and older repository documentation. The payment feature is a Koin-specific flow; it does not restore the retired legacy IDR wallet, deposit/withdrawal, exchange, or trading modules.
 
@@ -20,10 +22,10 @@ Use source code, migrations, and test results as implementation evidence. Produc
 
 - A new Member starts with **0.00 Koin**.
 - Member Koin can be credited through **Admin manual provisioning** or **verified paid Top Up through QRIS Dipay**.
-- Top Up pricing uses **1 Koin = Rp100**. This is the Top Up purchase-price rule, not a market-price signal or a cash-out entitlement.
+- The QRIS invoice amount is calculated server-side under the Top Up conversion rule in the active product authority. The conversion factor is backend-only and is not shown in Member balance, market rows, or game screens; the invoice shows the payable nominal amount.
 - Koin is an internal, non-transferable game balance. It cannot be withdrawn, redeemed for cash, transferred between users, or exchanged for an external asset.
-- Koin precision is **0.00**. Round stake range is **100.00–50,000.00 Koin**.
-- Approved round durations are **15, 30, 45, 60, and 300 seconds**.
+- Koin precision is **0.00**. Round stake minimum is **100.00 Koin** and maximum is **50,000.00 Koin**.
+- Product durations are **15, 30, 45, 60, and 300 seconds**. Runtime acceptance currently permits only 15s/30s/45s/60s; 300 seconds remains blocked until Hybrid Resolution Feed acceptance.
 - Initial Admin Winrate Global is **50.00%**. Admin can set Global Winrate and active, verified Per User overrides from 0.00% to 100.00%.
 - Outcome distribution for 15s, 30s, 45s, and 60s is **PROBABILITY only** using the effective Winrate policy. `BATCH_QUOTA` is retired.
 - On MENANG, the system selects a total multiplier from **1.85x through 1.95x inclusive**, in 0.01x increments. The multiplier includes the original stake; profit is 0.85x–0.95x of the stake. On KALAH, the round returns 0 Koin.
@@ -56,10 +58,10 @@ Provider boundaries:
 
 - **Biquote** is the Market Reference provider for the 11 symbols other than BTCEUR. Provider-native symbol mapping, live status, Bid/Ask/Mid, spread, source, UTC event timestamp, market state, tick size, and OHLC availability must be verified at runtime.
 - **Kraken Spot** is used for BTCEUR through the exact `XBT/EUR` pair. The pair key must be verified through Kraken `AssetPairs`; the implementation must not invent Bid/Ask when only last-trade data is available.
-- **Frankfurter** supplies daily USD/IDR and EUR/IDR reference rates for display-price normalization only. Its data is not an instrument feed or a 5-minute resolution source. A rate older than 72 hours is stale.
+- **Frankfurter** supplies date-matched daily FX reference rates for backend normalization of Market Reference display values only. This is not an instrument feed or a 5-minute resolution source. A rate older than 72 hours is stale.
 - **TradingView** is a visual widget only. It is not a source of server-side outcome decisions.
 
-Market Reference endpoint: `GET /api/koin/market-reference`. The current module and Member UI expose quotes and reference candles. Market Reference must remain separate from outcome resolution. The 5-minute Hybrid mode requires its own server-side Resolution Feed, same-source P0/P1 evidence, fresh timestamps, and the inclusive 2.00-pip decision rule. The 5-minute outcome path remains **NO-GO per symbol** until provider runtime evidence and acceptance pass. Stale data, source changes, disconnects, or provider errors must lead to pending/reconciliation, not an invented outcome or automatic refund.
+Market Reference symbols and prices are visual references only. Endpoint: `GET /api/koin/market-reference`. The current module and Member UI expose quotes and reference candles. Market Reference must remain separate from outcome resolution. The 5-minute Hybrid mode requires its own server-side Resolution Feed, same-source P0/P1 evidence, fresh timestamps, and the inclusive 2.00-pip decision rule. The 5-minute outcome path remains **NO-GO per symbol** until provider runtime evidence and acceptance pass. Stale data, source changes, disconnects, or provider errors must lead to pending/reconciliation, not an invented outcome or automatic refund.
 
 ## Member Koin Top Up — QRIS Dipay
 
@@ -79,9 +81,11 @@ Current implementation contract:
 | Member invoice create/list | `POST /api/koin/topups`, `GET /api/koin/topups` |
 | Member invoice status | `GET /api/koin/topups/{id}/status` |
 | Dipay callback | `POST /api/dipay/callback` |
-| Callback URL sent to Dipay | `https://biner.my.id/api/dipay/callback` |
-| Top Up pricing | `1 Koin = Rp100` |
-| Minimum Top Up in source | `20,000 Koin` = `Rp2,000,000` |
+| Production callback URL | `https://biner.my.id/api/dipay/callback` |
+| QA callback URL | `https://biner-qa.premiumdigital-id.workers.dev/api/dipay/callback` |
+| Callback origin | Constructed from the Worker host receiving the invoice request |
+| Top Up conversion | Backend-only; invoice displays the payable nominal amount |
+| Minimum Top Up | **BELUM DIKETAHUI**; must be explicitly approved before invoice creation |
 | Top Up schema migration | `migrations/0041_koin_topup_qris.sql` |
 | Top Up service | `src/koin-topup.js` |
 | Member UI | `src/ui.js` |
@@ -92,9 +96,10 @@ Worker configuration:
 - `DIPAY_MODE`: `sandbox` or `live`.
 - `DIPAY_SANDBOX_API_KEY`: sandbox credential stored as a Worker Secret.
 - `DIPAY_API_KEY`: live credential stored as a Worker Secret.
+- `DIPAY_MIN_TOPUP_KOIN`: explicit product minimum, numeric Koin amount. Keep unset until BOS approves the minimum; absence must keep invoice creation disabled/fail-closed.
 - Optional settings: `DIPAY_FEE_BY` (`customer` or `merchant`) and `DIPAY_QRIS_TYPE` (`qris` or `qris_custom`).
 
-Keep sandbox and live credentials separate. Never put API keys in source, README, browser code, or client-visible configuration. The `/api/config` Top Up readiness flag currently checks the presence of the migration table and mode-specific key; it is a configuration check, not proof of a successful live payment. Live readiness requires end-to-end payment and callback evidence.
+Keep sandbox and live credentials separate. Never put API keys in source, README, browser code, or client-visible configuration. The `/api/config` Top Up readiness flag requires the migration table, mode-specific key, and explicit `DIPAY_MIN_TOPUP_KOIN` configuration; it is a configuration check, not proof of a successful live payment. Live readiness requires end-to-end payment and callback evidence.
 
 ## Implementation status on the current audit branch
 
@@ -123,7 +128,7 @@ Latest audit branch at the time of this README update:
 Latest observed branch HEAD before this README commit:
 `64123f8f12b425d7977ad1902c2fc4fdef44db48`
 
-The latest observed commit status did not provide a successful check result. Re-check GitHub Actions after this documentation commit. No production deployment is implied by this README update.
+The active QA candidate is branch `qa/d1-direct-test-20261224`, tracked in draft PR #168. The branch is not merged to `main`; its workflow results must be checked against the exact current HEAD. No production deployment is implied by this README update.
 
 ## Target: make the application usable
 
@@ -161,7 +166,7 @@ npm run db:local
 npm run dev
 ```
 
-Use unique local-only credentials in `.dev.vars`. Production Admin/Owner credentials and Dipay API keys belong in Worker Secrets. The separate control portals are `/admin/login` and `/owner/login`. Keep bootstrap and payment credentials server-side.
+Use unique local-only credentials in `.dev.vars`. Production Admin/Owner credentials and Dipay API keys belong in Worker Secrets. The separate control portals are `/admin/login` and `/owner/login`. `BINER_BOOTSTRAP_KEY` is a legacy, one-time bootstrap credential only; it is not a normal Owner login flow and should be rotated/removed after Owner initialization. Keep bootstrap and payment credentials server-side.
 
 Validate:
 
