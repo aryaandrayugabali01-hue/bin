@@ -1117,7 +1117,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
       const id=ownerAdminStatus[1];
       const body=await readJson(request);
       const status=String(body.status||'').toUpperCase();
-      if(!/^[0-9a-f-]{36}$/i.test(id)||!['ACTIVE','FROZEN'].includes(status))return fail('Status Admin tidak valid.',400,'INVALID_ADMIN_STATUS');
+      if(!/^[0-9a-f-]{36}$/i.test(id)||status!=='FROZEN')return fail('Status Admin tidak valid.',400,'INVALID_ADMIN_STATUS');
       const target=await env.DB.prepare("SELECT id,display_name,status,role FROM users WHERE id=? AND role='admin' LIMIT 1").bind(id).first();
       if(!target)return fail('Akun Admin tidak ditemukan.',404,'ADMIN_NOT_FOUND');
       if(target.status==='CLOSED')return fail('Akun Admin sudah dinonaktifkan permanen.',409,'ADMIN_CLOSED');
@@ -1136,21 +1136,9 @@ if (path === '/api/auth/logout' && method === 'POST') {
           if(!(await currentOwnerActorIsActive(env,user)))return staleSessionGenerationReply();
           return fail('Minimal satu akun Admin aktif harus dipertahankan.',409,'LAST_ACTIVE_ADMIN');
         }
-      }else{
-        const results=await env.DB.batch([
-          env.DB.prepare(`UPDATE users SET status='ACTIVE',auth_epoch=auth_epoch+1,updated_at=? WHERE id=? AND role='admin' AND status='FROZEN'
-            AND EXISTS (SELECT 1 FROM users owner_actor WHERE ${ownerActorPredicate})`).bind(now,id,...ownerActorBindings),
-          auditStatement(env,user,'ADMIN_UNFROZEN','CONTROL_ACCOUNT',id,{username:target.display_name,previousStatus:target.status,status:'ACTIVE'},request,true),
-          env.DB.prepare('DELETE FROM sessions WHERE user_id=? AND changes()=1').bind(id)
-        ]);
-        if(Number(results[0]?.meta?.changes||0)!==1){
-          if(!(await currentOwnerActorIsActive(env,user)))return staleSessionGenerationReply();
-          return fail('Status Admin berubah; muat ulang daftar Admin.',409,'ADMIN_STATUS_CHANGED');
-        }
       }
       return json({ok:true,admin:{id:target.id,status},changed:true});
-    }
-    const ownerAdminDelete=path.match(/^\/api\/owner\/admins\/([0-9a-f-]+)$/i);
+        const ownerAdminDelete=path.match(/^\/api\/owner\/admins\/([0-9a-f-]+)$/i);
     if(ownerAdminDelete&&method==='DELETE'){
       requireRole(user,['owner']);
       const target=await env.DB.prepare("SELECT id,display_name,status,role FROM users WHERE id=? LIMIT 1").bind(ownerAdminDelete[1]).first();
