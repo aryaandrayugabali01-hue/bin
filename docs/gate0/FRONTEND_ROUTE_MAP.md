@@ -47,3 +47,16 @@ Relevant source-level test files present in the repository/QA branches include `
 ## 6. Shared/legacy UI risk
 
 `src/ui.js` also contains legacy wallet, deposit, withdrawal, exchange, and trading renderers with Rp/IDR and “DATA CONTOH” strings. The current Member drawer lists only the Koin navigation, but full direct-route reachability and absence of legacy UI in all Member states have not been browser-tested. The shared file also owns public/auth rendering; no changes are approved before public baseline capture.
+
+
+## Run 462 deployed-v89 correction
+
+The production Worker v89 UI source is commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f (src/ui.js blob 851cf271f31aa8fbd5b17cbb80eb60ef197c5c65), not the current main UI blob bb73f7d4692acde9a56854ede8ba950310c8e3b9.
+
+- Production v89 Arena lists six legacy symbols: XAUUSD.vxc, BTCUSD.vxc, CADJPY.vxc, EURUSD.vxc, EURCAD.vxc and XAGUSD.vxc. Current main has the four canonical symbols.
+- Production v89 chart values are placeholders; no live Koin Market Reference feed is loaded.
+- Production v89 Log has a clickable “Pratinjau Detail Top Up” action, and the Member route allowlist/render map includes koin-topup-detail. That page is a visual detail preview, not an inert disabled “Segera Hadir” control. No Top Up/payment API call is made by this UI.
+- Current main Log renders a disabled “Segera Hadir” button and does not expose the clickable detail action.
+- Shared src/ui.js still contains legacy wallet/IDR/DATA CONTOH templates for non-Koin routes. The Member route guard and renderer override are source-visible; browser verification of every direct/secondary route remains BELUM DIKETAHUI.
+
+The table above describes current main renderers; the deployed-v89 differences listed here must be used for production baseline and release parity.
