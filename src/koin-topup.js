@@ -1,9 +1,12 @@
 import { parseKoinCents, formatKoin } from './koin-engine.js';
 
 const DIPAY_BASE_URL = 'https://www.dipayuk.com/api';
-const DIPAY_CALLBACK_URL = 'https://biner.my.id/api/dipay/callback';
 const IDR_PER_KOIN = 100;
 const MIN_TOPUP_KOIN_CENTS = 2000000; // Rp2.000.000 minimum, using Rp100 per Koin.
+
+export function dipayCallbackUrl(request) {
+  return new URL('/api/dipay/callback', request.url).toString();
+}
 
 function fail(message, status = 400, code = 'BAD_REQUEST') {
   return new Response(JSON.stringify({ ok:false, error:{code,message} }), {
@@ -160,7 +163,7 @@ async function createTopup(env,user,request,body){
     const feeBy=String(env.DIPAY_FEE_BY||'customer').trim().toLowerCase();
     const qrisType=String(env.DIPAY_QRIS_TYPE||'qris').trim().toLowerCase();
     if(!['customer','merchant'].includes(feeBy)||!['qris','qris_custom'].includes(qrisType))throw Object.assign(new Error('Konfigurasi QRIS Dipay tidak valid.'),{status:503,code:'DIPAY_CONFIGURATION_INVALID'});
-    const invoice=await dipayGet(env,'/create',{amount:amountIdr,ref,note:'Top Up '+formatKoin(amountKoinCents)+' Koin BINER',callback_url:DIPAY_CALLBACK_URL,fee_by:feeBy,qris_type:qrisType},sandbox);
+    const invoice=await dipayGet(env,'/create',{amount:amountIdr,ref,note:'Top Up '+formatKoin(amountKoinCents)+' Koin BINER',callback_url:dipayCallbackUrl(request),fee_by:feeBy,qris_type:qrisType},sandbox);
     const invoiceId=String(invoice?.id||''),responseRef=String(invoice?.ref||'');
     const total=Number(invoice?.total),fee=Number(invoice?.fee||0),net=Number(invoice?.net||0),uniqueCode=Number(invoice?.unique_code||0);
     const qrisImage=trustedUrl(invoice?.qris_image),payUrl=trustedUrl(invoice?.pay_url),expiresAt=String(invoice?.expires_at||'');
