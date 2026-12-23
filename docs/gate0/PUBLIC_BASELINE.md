@@ -1,0 +1,67 @@
+# PUBLIC_BASELINE.md — Gate 0
+
+**Tanggal audit:** 2026-12-24  
+**Timestamp:** 2026-12-24T04:35:00+07:00 (Asia/Jakarta)  
+**Auditor:** BINER Gate 0 execution  
+**Repository:** `aryaandrayugabali01-hue/bin`  
+**Branch:** `audit/gate0-v11`  
+**Production source baseline:** main `242fe22363af465aa926dbb27acfd1e89f68d711`  
+**Worker:** `biner` v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic  
+**Domain:** `https://biner.my.id`
+
+## 1. Baseline halaman publik
+
+Source ownership was inspected in `src/index.js`, `src/ui.js`, `src/legal-pages.js`, and the three static asset modules. Runtime HTTP status and screenshot capture were not available in this run; values are deliberately marked BELUM DIKETAHUI rather than inferred from source responses.
+
+| Route/URL | Source-declared behavior | Runtime status | Screenshot file | Viewport/device | Catatan |
+|---|---|---|---|---|---|
+| `/` | `APP_HTML`, public landing when unauthenticated | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | `src/index.js`, `src/ui.js` |
+| `/index.html` | `APP_HTML` | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | Shared app entry |
+| `/admin` | `APP_HTML`, Admin portal selected by path | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | Auth/shared entry |
+| `/owner` | `APP_HTML`, Owner portal selected by path | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | Auth/shared entry |
+| `/admin/login` | `APP_HTML` | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | Auth route |
+| `/owner/login` | `APP_HTML` | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | Auth route |
+| `/privacy` | Legal privacy HTML | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | `src/legal-pages.js` |
+| `/privacy-policy` | Legal privacy HTML alias | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | `src/legal-pages.js` |
+| `/terms` | Legal terms HTML | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | `src/legal-pages.js` |
+| `/terms-of-service` | Legal terms HTML alias | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | `src/legal-pages.js` |
+| `/favicon.svg` | 301 redirect to `/brand/biner-favicon.webp` | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | Source-declared redirect |
+| `/manifest.webmanifest` | Web app manifest | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | Source-declared 200 |
+| `/mou/{uuid}` | 410 retired route | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | Source-declared 410; not a public content page |
+| Static asset paths | Resolved from `STATIC_ASSETS_BRAND`, `STATIC_ASSETS_CORE`, `STATIC_ASSETS_EXTRA` | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | Exact route inventory still required |
+
+## 2. Hash dan bukti
+
+| File screenshot/evidence | SHA-256 | Waktu pengambilan | Catatan |
+|---|---|---|---|
+| No screenshot captured | BELUM ADA | BELUM DIKETAHUI | Browser capture not available |
+| `src/index.js` source blob | `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735` | 2026-12-24 | Source identity, not screenshot hash |
+| `src/ui.js` source blob | `bb73f7d4692acde9a56854ede8ba950310c8e3b9` | 2026-12-24 | Shared UI source identity |
+
+## 3. Hasil regresi
+
+| Route | Sebelum | Setelah audit non-destruktif | Sama? | Bukti/perbedaan |
+|---|---|---|---|---|
+| All public routes | BELUM DIKETAHUI | BELUM DIKETAHUI | BELUM DIKETAHUI | Same-viewport screenshots and HTTP smoke test not captured |
+
+## 4. Source ownership and protection
+
+- Public/app shell: `src/index.js` serves `APP_HTML` from `src/ui.js`.
+- Legal pages: `src/legal-pages.js`.
+- Brand/core/extra assets: `src/static-assets-brand.js`, `src/static-assets-core.js`, `src/static-assets-extra.js`.
+- `src/ui.js` is shared by public landing, auth, Member, Admin, and Owner portals. Changes to this file require explicit public/auth regression proof.
+- Approved public pages remain frozen. No public/auth source file was changed in production during this run.
+
+## 5. Keputusan proteksi
+
+- [ ] Public route runtime baseline recorded.
+- [ ] Same-viewport screenshots and SHA-256 evidence recorded.
+- [x] Source ownership mapped.
+- [x] No production public-page change made.
+- [ ] Visual before/after comparison completed.
+
+## 6. Persetujuan Gate 0
+
+**Status:** NO-GO  
+**Alasan:** HTTP smoke tests, screenshots, screenshot hashes, and same-device visual comparison remain BELUM DIKETAHUI.  
+**Timestamp:** 2026-12-24T04:35:00+07:00

@@ -1,0 +1,83 @@
+# Database and Ledger Map — BINER v1.1 Gate 0
+
+**Database:** Cloudflare D1 `biner-db`  
+**UUID:** `25ca82bc-ff0a-48ef-8a53-71cfa9832485`  
+**Applied production migration:** 0028  
+**Inspection mode:** SELECT/PRAGMA only; `rows_written=0`; `changed_db=false`.
+
+## 1. Production migration and table state
+
+The production database contains 24 tables. Applied migration history ends at `0028_winrate_multiplier_contract.sql`. The repository main contains migrations 0031, 0032, and 0033, but they are not live. PR #161 proposes 0035, 0039, and 0040 on a QA branch.
+
+Production has:
+- 12 user records: 1 Admin and 11 Member.
+- 0 Owner and 0 `owner_guard` rows.
+- No `users.auth_epoch` or `sessions.auth_epoch` columns.
+- No `admin_user_assignments` table.
+- 0 Koin accounts, ledger rows, rounds, policy versions, or Koin admin operations.
+- 18 legacy `wallets` rows; legacy `ledger`, deposits, withdrawals, exchange trades, notifications, and idempotency rows are 0.
+
+## 2. Actual Koin schema
+
+### `koin_accounts`
+
+| Column | Type | Meaning |
+|---|---|---|
+| `user_id` | TEXT PK | Member account key |
+| `available_cents` | INTEGER NOT NULL DEFAULT 0 | Available Koin in integer hundredths |
+| `reserved_cents` | INTEGER NOT NULL DEFAULT 0 | Koin reserved for active rounds |
+| `created_at`, `updated_at` | TEXT | Timestamps |
+
+This is a materialized balance table. Source `accountSummary()` reads `koin_accounts`; it does not compute the balance by summing ledger rows.
+
+### `koin_ledger`
+
+Contains `id`, `user_id`, `event_type`, `delta_available_cents`, `delta_reserved_cents`, post-event available/reserved balances, reference type/ID, actor, idempotency key, note, and timestamp. Triggers reject UPDATE and DELETE. It is an immutable event/audit record.
+
+### `koin_rounds`
+
+Contains round/user IDs, symbol, direction, stake cents, duration, technical status, planned/terminal outcome, policy scope and versions, effective winrate, legacy batch columns, policy timestamps/target/snapshot, legacy `payout_factor_bp`, win amount, total payout, idempotency key, start/end/settled timestamps, `win_profit_percent`, and `total_multiplier_bp`.
+
+### `koin_policy_versions`
+
+Contains scope, target user, version, target winrate basis points, distribution mode, legacy batch size, enabled flag, effective/expiry time, reason, actor, request ID, and creation time. Production row count is 0.
+
+### Other policy/owner tables
+
+- `koin_policy_control`: singleton global pause control.
+- `koin_policy_audit`: immutable policy audit history.
+- `koin_policy_batches`: legacy table still present in migration 0028.
+- `owner_guard`: singleton Owner guard table, currently empty.
+- `admin_user_assignments`: absent in production.
+
+## 3. Production trigger findings
+
+- `koin_round_validate_reservation`: rejects a new round unless the account has enough available Koin.
+- `koin_round_reserve_stake`: after round insert, decreases available and increases reserved; appends `ROUND_RESERVED` ledger event.
+- `koin_round_validate_settlement`: permits only RUNNING → SETTLED, checks immutable round/policy fields, planned outcome, due time, reserved balance, and win/loss payout arithmetic.
+- `koin_round_apply_settlement`: on the terminal transition, releases reserved stake; MENANG credits total payout, KALAH credits zero; appends one settlement ledger event.
+- `koin_ledger_no_update` / `koin_ledger_no_delete`: ledger is immutable.
+- `koin_policy_versions_no_update` / `koin_policy_versions_no_delete`: policy versions are immutable.
+- `koin_policy_config_only_winrate`: new policy rows are restricted to probability/winrate fields.
+- `koin_round_probability_only`: new rounds must be PROBABILITY and cannot use batch IDs/positions.
+- `koin_round_validate_stake_bounds`: current production maximum is 10,000,000 cents = 100,000.00 Koin.
+
+## 4. Accounting semantics
+
+- Unit: integer hundredths of Koin; no Rupiah/IDR value or exchange rate.
+- Reservation: a new round debits available cents and moves the same amount into reserved cents; total available + reserved is unchanged at reservation.
+- MENANG settlement: reserved stake is released and total payout (stake + profit) is credited to available. Net effect versus pre-round available is the profit component.
+- KALAH settlement: reserved stake is released with no available credit; the full stake is consumed.
+- Payout arithmetic in migration 0028 uses integer ceiling to one cent. The current authority sets profit component `r=0.85–0.95` inclusive in 0.01 steps, `N=M×r`, `H=M+N`, total return 1.85x–1.95x including stake.
+- Idempotency is enforced by round request keys and unique constraints; terminal transition only settles a RUNNING round.
+- Scheduled settlement is invoked by the Worker cron and also by Member read endpoints. Restart/reconnect recovery must be confirmed with QA tests.
+
+## 5. Migration parity blockers
+
+- Migration 0031 Global 50.00% seed: not applied; no production policy row exists.
+- Migration 0032 maximum stake 50,000.00 Koin: not applied; production trigger still allows 100,000.00.
+- Migration 0033 batch-write retirement: not applied; API source returns 410 for batch endpoint, but legacy `koin_policy_batches` table has not received the 0033 write-block triggers.
+- Migration 0035 auth generation and 0039 Admin–Member assignment: absent from production.
+- No production Koin balances or rounds exist to reconcile.
+
+**Safety:** no DML, DDL, migration, account provisioning, or ledger mutation was performed.

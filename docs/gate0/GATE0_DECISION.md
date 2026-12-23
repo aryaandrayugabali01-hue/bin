@@ -1,0 +1,34 @@
+# Gate 0 Decision — BINER v1.1
+
+**Decision timestamp:** 2026-12-24T04:35:00+07:00  
+**Decision:** **NO-GO**
+
+## Decision matrix
+
+| Area | Evidence | Status |
+|---|---|---|
+| Baseline identity | Main SHA, Worker v89/version/deployment/100% traffic, D1 binding/UUID, migration 0028 | PARTIAL |
+| Public baseline | Source route map exists; HTTP smoke tests/screenshots/hash/visual comparison missing | NO-GO |
+| Frontend route map | Nine current renderers identified; exact 14 states and 3 Admin Winrate screens not fully proven | PARTIAL |
+| Worker/API inventory | Main handlers and Koin endpoints mapped; external consumers and every request/response/error contract not fully tested | PARTIAL |
+| Database/ledger | Actual production schema, triggers, row counts and migration history inspected read-only | PARTIAL |
+| Outcome/Admin | Source supports probability/global/per-user and separate payout; production Global seed absent | PARTIAL |
+| Market Reference | Current providers/symbols/intervals mapped; approved XAU/USD/EUR/USD/30m feed not implemented | NO-GO |
+| Auth/account isolation | Production Owner, auth_epoch, assignment absent; PR #161 QA bridge pending CI | NO-GO |
+| QA/release/rollback | Main CI PASS; exact-head PR161 CI pending; v89 incompatible post-migration; restore chain not accepted | NO-GO |
+| Migration parity | Production 0028 vs main 0031–0033 and candidate 0035/0039 | NO-GO |
+
+## Critical blockers
+
+1. Production D1 remains at migration 0028; Global Winrate 50% seed and 50,000 Koin cap are not live.
+2. Owner does not exist; owner_guard is empty; Owner/bootstrap bindings are absent from Worker v89.
+3. auth_epoch and Admin–Member assignment schema are absent in production.
+4. The v89 Worker is not a safe rollback target after the approved auth/assignment migrations.
+5. Public HTTP/screenshot baseline is incomplete.
+6. Market Reference lacks the approved XAU/USD and EUR/USD mappings and 30m interval; the Koin UI currently shows placeholder feed.
+7. Exact UI acceptance for all 9 screens, 14 derived states, and 3 Admin Winrate screens is not fully evidenced.
+8. PR #166 includes unauthorized 12-symbol and QRIS Top Up changes; PR #169 is based on that branch and is audit-only.
+
+## Release decision
+
+No functional round, ledger, provisioning, schema/data migration, or production deployment is authorized by this Gate 0 result. Continue safe QA/source verification until every critical matrix item is evidenced.

@@ -1,0 +1,49 @@
+# Frontend Route Map — BINER v1.1 Gate 0
+
+**Source baseline:** main `242fe22363af465aa926dbb27acfd1e89f68d711`  
+**Primary source:** `src/ui.js` (blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9`)  
+**Worker entry:** `src/index.js`  
+**CSS ownership:** inline styles in `src/ui.js`; no separate Member stylesheet was identified.
+
+## 1. Nine required Member artboards
+
+| Artboard | Current state/route key | Current renderer | Data source / API | Loading, error, empty state | Gate 0 finding |
+|---|---|---|---|---|---|
+| 01 Beranda Gim | `home` | `memberKoinHomeView()` | `loadMemberKoinData()`: `/api/koin/policy`, `/api/koin/account`, `/api/koin/rounds`; ledger optional | Empty round card; shared `koinError`; Promise.allSettled | Renderer exists; production Koin account/policy data absent |
+| 02 Arena Tantangan | `arena` | `memberKoinArenaView()` | Local four-symbol list; policy/account state; no Koin market-feed request identified | Symbol-empty state; disabled start when policy/account unavailable | Four canonical symbols shown; live reference chart is placeholder |
+| 03 Ronde Berjalan | `contracts` | `memberKoinRoundsView()` | `state.koinRounds`, `state.koinAccount` from Koin APIs | Empty active-round state | Route key is legacy-named `contracts`; no production rounds exist |
+| 04 Log Ronde | `results` | `memberKoinLogView()` | `state.koinRounds`, `state.koinAccount` | Empty completed-round state; date/result filters | Includes a Top Up tab whose content is disabled “Segera Hadir”; no active top-up action in this view |
+| 05 Statistik & Performa | `profit` | `memberKoinStatsView()` | Local aggregation of settled rounds | Empty period state | Statistics are derived from the currently loaded round set |
+| 06 Tas Koin | `sim-wallet` | `memberKoinBagView()` | `/api/koin/account`, `/api/koin/ledger` | Empty ledger state; unprovisioned account state | UI copy says balance is calculated from ledger, but backend `accountSummary()` reads materialized `koin_accounts` |
+| 07 Profil & Keamanan | `profile` plus `account-settings`, `koin-password`, `koin-verification`, `koin-settings` | `memberKoinProfileView()` and secondary renderers | `/api/auth/me`, `PATCH /api/profile`, `POST /api/profile/password` | Auth/session failure and form validation | Route ownership is in shared UI |
+| 08 Notifikasi | `messages` | `memberKoinNotificationsView()` | `GET/POST /api/notifications`; polling in UI | Empty notification state and unread count | User-scoped query uses session-derived user ID |
+| 09 Pusat Bantuan | `help` | `memberKoinHelpView()` | Static FAQ content | Search-empty state | No backend dependency identified |
+
+## 2. Secondary states
+
+Source includes these secondary route keys: `all-symbols`, `koin-round-detail`, `koin-ledger-detail`, `koin-notification-detail`, `account-settings`, `koin-password`, `koin-verification`, and `koin-settings`. Modal states include preview/confirmation, terminal result, and logout confirmation. The exact mapping of all 14 approved derived states to the ZIP mockups is **BELUM DIKETAHUI** and must be checked against all 26 mockups before acceptance.
+
+## 3. Navigation ownership and current gaps
+
+- Shared bottom navigation is in `src/ui.js`, with current order Home → Arena → Log → Profil.
+- Required order is Beranda → Log → Arena → Profil. Current middle tabs are reversed.
+- `memberNavTarget()` maps secondary routes to parent tabs; the current implementation can keep a parent tab highlighted on a secondary screen. Required behavior is no highlighted tab on secondary screens.
+- Member drawer is `globalMenu()`; its Member links include Home, Arena, Log, Profil, Data Akun, Ubah Kata Sandi, Verifikasi, Notifikasi, Pengaturan, and Bantuan.
+- `memberNavigate()` owns back-stack behavior; `memberBack()` owns secondary navigation fallback.
+- Preview and confirmation use `memberKoinModalHtml()` / `memberKoinConfirmHtml()`; direction selection replaces the same backdrop. Exact mobile bottom-sheet geometry still requires screenshot/viewport verification.
+
+## 4. Data fetching and polling
+
+- `loadMemberKoinData()` uses `Promise.allSettled` for policy, account, rounds, and optional ledger.
+- `updateMemberKoinPolling()` polls every 2 seconds while a round is active and every 30 seconds otherwise.
+- Notification polling is in `pollUserNotifications()`.
+- No client-side market cache for the Koin symbol list was identified; the current Koin arena displays “Market Reference belum tersedia”.
+- Shared API helper and state are embedded in `src/ui.js`.
+
+## 5. Existing tests
+
+Relevant source-level test files present in the repository/QA branches include `member-koin-ui.test.mjs`, `member-koin-noncash-ui.test.mjs`, `user-navigation.test.mjs`, `user-runtime.test.mjs`, and `notifications-runtime.test.mjs`. Per-artboard test coverage and viewport acceptance are **BELUM DIKETAHUI**.
+
+## 6. Shared/legacy UI risk
+
+`src/ui.js` also contains legacy wallet, deposit, withdrawal, exchange, and trading renderers with Rp/IDR and “DATA CONTOH” strings. The current Member drawer lists only the Koin navigation, but full direct-route reachability and absence of legacy UI in all Member states have not been browser-tested. The shared file also owns public/auth rendering; no changes are approved before public baseline capture.

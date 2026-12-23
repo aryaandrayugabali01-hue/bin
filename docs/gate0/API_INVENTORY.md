@@ -1,0 +1,78 @@
+# Worker/API Inventory — BINER v1.1 Gate 0
+
+**Worker source baseline:** main `src/index.js` blob `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735`; Koin engine `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`.
+
+## 1. Public/system endpoints
+
+| Method + path | Auth | Purpose | Verified behavior |
+|---|---|---|---|
+| GET `/api/health` | Public | Worker/D1/Koin readiness | Returns readiness mode; runtime smoke test not captured |
+| GET `/api/config` | Public | Client configuration | Source declares non-cash Koin, 100–50,000 stake, Top Up disabled |
+| GET `/api/market` | Public | Visual market data | Uses legacy market-data provider module; not used by outcome engine |
+
+## 2. Authentication and account endpoints
+
+| Method + path | Auth/role | Source behavior |
+|---|---|---|
+| POST `/api/auth/register` | Public | Member registration; rate-limited |
+| POST `/api/auth/login` | Public | Member password login; rate-limited |
+| POST `/api/auth/logout` | Member session | Deletes current session token |
+| GET `/api/auth/me` | Member session | Resolves user from server-side session |
+| GET `/api/auth/google/start` | Public | Starts Google OIDC |
+| GET `/api/auth/google/callback` | OAuth state/nonce | Completes Google login |
+| GET/POST `/api/admin/login` | Admin control session | Control login/session check |
+| POST `/api/admin/logout` | Admin session | Deletes Admin session |
+| GET/POST `/api/owner/login` | Owner control session | Owner login/session check |
+| POST `/api/owner/logout` | Owner session | Deletes Owner session |
+| POST `/api/owner/bootstrap` | Eligible Member/Owner session + bootstrap key | Owner singleton bootstrap/recovery |
+
+## 3. Member Koin endpoints
+
+| Method + path | Auth | Owner enforcement / idempotency |
+|---|---|---|
+| GET `/api/koin/policy` | Member | Target user comes from authenticated server session |
+| GET `/api/koin/account` | Member | Query scoped by session-derived `user.id` |
+| POST `/api/koin/rounds` | Member | Requires `Idempotency-Key`; inserts user ID from session, not request body |
+| GET `/api/koin/rounds` | Member | Filters by session-derived user ID |
+| GET `/api/koin/rounds/{uuid}` | Member | Query includes both round ID and session-derived user ID |
+| GET `/api/koin/ledger` | Member | Query scoped by session-derived user ID |
+
+## 4. Admin Koin endpoints
+
+| Method + path | Auth/role | Purpose |
+|---|---|---|
+| GET `/api/admin/koin/overview` | Admin | Assigned-account/policy/round overview in candidate assignment-aware code |
+| GET `/api/admin/koin/policies` | Admin | Policy history |
+| POST `/api/admin/koin/policies/global` | Admin | Global policy version |
+| POST `/api/admin/koin/policies/per-user` | Admin | Per-user override |
+| POST `/api/admin/koin/pause` | Admin | Global pause |
+| POST `/api/admin/koin/accounts/{uuid}/provision` | Admin | Manual Koin provisioning; idempotency key required |
+| GET `/api/admin/koin/accounts/{uuid}` | Admin | Assigned Member account detail |
+| GET `/api/admin/koin/audit` | Admin | Policy audit |
+| GET `/api/admin/koin/batches` | Admin | Returns 410 retired feature |
+
+**Production caveat:** the deployed v89 and current main baseline do not yet have `admin_user_assignments`; the assignment-aware enforcement is in the PR #161 QA candidate, not production.
+
+## 5. General Admin/Owner endpoints
+
+- Admin: `GET /api/admin/users`, `POST /api/admin/users/{uuid}/status`, `GET/POST /api/admin/invites`, `GET /api/admin/audit`.
+- Owner: `GET/POST /api/owner/admins`, `DELETE /api/owner/admins/{uuid}`, `GET/POST /api/owner/system`, `GET /api/owner/audit`.
+- Legacy financial routes (wallet, transactions, deposit, withdrawal, exchange, old trading, and retired Dipay invoice/callback paths) are guarded as disabled/410 in source.
+
+## 6. Security and reliability observations
+
+- Mutating API requests check same-origin and Fetch Metadata; cross-origin mutations are rejected.
+- Registration and login use `auth_attempts` rate-limit state.
+- Member Koin queries derive the target user from the authenticated session.
+- Round creation, policy mutation, and provisioning use idempotency keys in source.
+- Koin round settlement is a conditional RUNNING → SETTLED transition, with D1 triggers applying account/ledger effects.
+- CORS/security headers are centralized in `src/index.js`.
+- API rate limits for every Koin endpoint and retry policy for external consumers are **BELUM DIKETAHUI**.
+- External consumers outside this repository are **BELUM DIKETAHUI**.
+- Production v89 has no `auth_epoch` and no Admin–Member assignment enforcement; current production owner/resource isolation is therefore not at v1.1 acceptance.
+
+## 7. API mapping gaps
+
+- Runtime request/response schemas and error codes for every endpoint still need an endpoint-by-endpoint test capture.
+- Owner enforcement on every production route remains unproven.
+- A/B account isolation must be tested against the QA candidate with synthetic accounts and direct resource-ID tampering.
