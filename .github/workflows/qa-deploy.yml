@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: biner-qa-\${{ github.ref }}
+  group: biner-qa-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -16,7 +16,7 @@ jobs:
     name: Validate and deploy isolated BINER QA Worker
     runs-on: ubuntu-latest
     env:
-      CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
