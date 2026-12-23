@@ -8,14 +8,14 @@ const rollbackPath = 'docs/gate0/evidence/run442-rollback.md';
 
 function decision(latest = 'GO', historical = 'NO-GO', backup = backupPath, rollback = rollbackPath) {
   return [
-    '## Run 441 — historical decision',
-    '**GATE0_DECISION: ' + historical + '.**',
-    '',
     '## Run 442 — current Gate 0 decision',
     '**GATE0_DECISION: ' + latest + '.**',
     'BACKUP_RESTORE_EVIDENCE: ' + backup,
-    'WORKER_ROLLBACK_EVIDENCE: ' + rollback
-  ].join('\\n');
+    'WORKER_ROLLBACK_EVIDENCE: ' + rollback,
+    '',
+    '## Run 441 — historical decision',
+    '**GATE0_DECISION: ' + historical + '.**'
+  ].join('\n');
 }
 
 function evidence(run, marker) {
