@@ -2,7 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import app from '../src/index.js';
-import { dipayCallbackUrl } from '../src/koin-topup.js';
+import { dipayCallbackUrl, configuredMinimumTopupKoinCents } from '../src/koin-topup.js';
+
+test('Top Up minimum stays unknown until an explicit product configuration is supplied', () => {
+  assert.equal(configuredMinimumTopupKoinCents({}), null);
+  assert.equal(configuredMinimumTopupKoinCents({DIPAY_MIN_TOPUP_KOIN:'250.01'}), 25001);
+  assert.equal(configuredMinimumTopupKoinCents({DIPAY_MIN_TOPUP_KOIN:'0'}), null);
+  assert.equal(configuredMinimumTopupKoinCents({DIPAY_MIN_TOPUP_KOIN:'invalid'}), null);
+});
 
 test('Dipay callback URL is pinned to the incoming QA or production Worker hostname', () => {
   const production = dipayCallbackUrl(new Request('https://biner.my.id/api/koin/topups'));
@@ -89,7 +96,9 @@ test('Top Up API is routed to the authenticated Koin-only service before legacy 
   assert.match(index,/const topupResponse = await handleKoinTopupRequest\(request, env, user\)/);
   assert.match(index,/topUp: \{ enabled: true, provider: 'DIPAY_QRIS'/);
   assert.match(index,/schemaReady: Number\(row\?\.koin_topup_table_count\|\|0\)>0/);
-  assert.match(index,/ready: Number\(row\?\.koin_topup_table_count\|\|0\)>0 && Boolean/);
+  assert.match(index,/minimumConfigured: minimumTopupConfigured/);
+  assert.match(index,/ready: topupSchemaReady && Boolean\(dipayCredential\) && minimumTopupConfigured/);
+  assert.match(index,/minimumKoin: minimumTopupConfigured \? minimumTopupKoinCents \/ 100 : null/);
   assert.doesNotMatch(index,/idrPerKoin/);
   const topup=await readFile(new URL('../src/koin-topup.js',import.meta.url),'utf8');
   assert.match(topup,/callback_url:dipayCallbackUrl\(request\)/);
