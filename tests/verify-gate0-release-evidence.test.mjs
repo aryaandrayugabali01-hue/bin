@@ -150,7 +150,7 @@ test('rejects evidence from a different D1 database UUID', () => {
 });
 
 test('rejects evidence that omits the active production fingerprint', () => {
-  const stale = evidence(442, 'WORKER_ROLLBACK_VERIFIED: PASS').replace(/Worker biner v89;.*$/, 'Worker biner v89.');
+  const stale = evidence(442, 'WORKER_ROLLBACK_VERIFIED: PASS').replace(/Worker biner v89;[^\\n]*/, 'Worker biner v89.');
   assert.throws(
     () => validateReleaseEvidence(input({ rollbackEvidenceText: stale })),
     /D1 database UUID/
