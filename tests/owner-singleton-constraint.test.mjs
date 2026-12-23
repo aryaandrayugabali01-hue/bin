@@ -108,8 +108,9 @@ test('migration fails closed on legacy duplicate Owners without changing their r
     insert.run('owner-1', 'owner1@example.test', 'Owner 1');
     insert.run('owner-2', 'owner2@example.test', 'Owner 2');
 
+    const migration = await readSql('migrations/0041_owner_singleton_constraint.sql');
     assert.throws(
-      () => db.exec(await readSql('migrations/0041_owner_singleton_constraint.sql')),
+      () => db.exec(migration),
       /UNIQUE constraint failed/
     );
 
