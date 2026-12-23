@@ -160,3 +160,32 @@ The source map for the active deployment was previously established in Run 459; 
 Read-only Cloudflare Worker settings for biner show secret bindings ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, plus D1 binding DB. No plain variable names are configured. OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent. No secret values were retrieved or printed.
 
 This matches the production D1 snapshot: Owner users 0 and owner_guard rows 0. Owner bootstrap cannot be completed from the current deployed Worker configuration. No Cloudflare setting or secret was changed.
+
+
+## Run 463 revalidation — 2026-12-24T06:22:16+07:00 (Asia/Jakarta)
+
+Authoritative package re-opened from Library path `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` (original filename `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`).
+- SHA-256: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` — exact match.
+- Size: 7,873,015 bytes; ZIP has 65 entries; `unzip -t` reports no errors.
+- Root README within the package is `BINER_Rencana_Pengerjaan_Member_v1.1/README.md`.
+- The newer revision-8 ZIP added to main by commit `242fe22363af465aa926dbb27acfd1e89f68d711` is not substituted for the pinned Library package. The explicit 15/19 December BOS amendments remain authoritative only within their stated scope.
+
+Current GitHub:
+- Main HEAD: `242fe22363af465aa926dbb27acfd1e89f68d711`; this commit adds the revision-8 ZIP artifact only.
+- Audit branch before this update: `6d6ae1528bf223c295e2bece9d13ab42e9278d9f`.
+- Main push CI run `51418185764`: validation success; production deployment job skipped.
+- PR #127 is merged. PR #161 remains open/Draft/unmerged at head `26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04`.
+
+Current Cloudflare:
+- Worker `biner`: deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` (v89), 100% traffic.
+- D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`.
+- Read-only D1 migration ledger ends at `0028_winrate_multiplier_contract.sql`.
+- `users.auth_epoch` and `sessions.auth_epoch` are absent; `admin_user_assignments` table is absent.
+- Role/status counts: 1 ACTIVE Admin, 11 ACTIVE Members; no Owner; `owner_guard` has 0 rows.
+- Koin accounts, Koin ledger, Koin rounds, policy versions, policy audit, and archived batch rows are all 0. Legacy wallets: 18; legacy deposits, withdrawals and ledger rows: 0.
+- D1 Studio reported `rowsWritten=0` for all successful read-only queries. No production data was changed.
+
+QA:
+- PR #161 exact-head run `51454703398` completed SUCCESS on `26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04`.
+- `npm run check` PASS; `npm test` PASS: 462 tests, 462 passed, 0 failed, 0 skipped.
+- Isolated local D1 schema cutoffs 0035, 0039 and 0040 passed. Worker deployment job was SKIPPED.
