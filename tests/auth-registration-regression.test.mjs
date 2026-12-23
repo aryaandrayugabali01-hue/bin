@@ -80,3 +80,16 @@ test('registration duplicate-account failures do not disclose whether phone or e
     'RESERVED_EMAIL_DOMAIN'
   ]) assert.equal(worker.includes(disclosure), false, disclosure);
 });
+
+
+test('registration checks both supplied contact identifiers before returning one conflict response', () => {
+  const start = worker.indexOf("if (path === '/api/auth/register' && method === 'POST')");
+  const end = worker.indexOf("if (path === '/api/auth/login' && method === 'POST')", start);
+  const block = worker.slice(start, end);
+  const phoneCheck = block.indexOf('const existingPhone =');
+  const emailCheck = block.indexOf('existingEmail =');
+  const googleCheck = block.indexOf('googleIdentity =');
+  const conflictResponse = block.indexOf('if (existingPhone || existingEmail || googleIdentity)');
+  assert.ok(phoneCheck >= 0 && emailCheck > phoneCheck && googleCheck > emailCheck);
+  assert.ok(conflictResponse > googleCheck);
+});
