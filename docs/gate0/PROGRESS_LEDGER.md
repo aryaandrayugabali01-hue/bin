@@ -438,3 +438,13 @@ Next exact work: finish run #253 and CI #2861; verify the new bootstrap regressi
 - Scanned the Member Koin view block: no Rp, IDR, DATA CONTOH, QRIS, Dipay, invoice or checkout labels/calls. Top Up is an inert placeholder with a disabled “Segera Hadir” button.
 - Verified PRATINJAU direction persistence: modal close does not clear `state.koinPreviewDirection`; the next PRATINJAU can reuse a prior NAIK/TURUN selection. Exact required disclosure wording is also absent.
 - No source changes were made for these UI findings before Gate 0 GO. Production remains unchanged.
+
+
+## Run 470 supplement — 14 derived states and technical recovery UI — 2026-12-24T11:12:09+07:00
+
+- Mapped all 14 derived states from `02_MATRIKS/03_MATRIKS_23_ARTBOARD.md` to source functions in `src/ui.js`. Drawer, symbol picker, preview/confirm, loading, active round, result, round detail, ledger detail, notification detail, profile subpages, logout confirmation, empty states and Top Up placeholder have source counterparts; processing/reconciliation is only represented by transient busy/error/idempotency state.
+- Found active-round UI filters only `RUNNING`, has no countdown, and round cards render any non-RUNNING/non-MENANG/non-KALAH status as “SELESAI”. This may hide or mislabel technical statuses; logged as a UI acceptance gap.
+- Profile subpages include Account, Password, Verification and Settings; device/session management and persisted preference controls are not evidenced.
+- Top Up tab is an inert placeholder with a disabled action; Member Koin view block contains no payment API calls or monetary labels.
+- Admin Winrate backend pause/schedule/disable controls exist; current Admin UI does not expose them. Three Admin artboards are represented by combined Global/Per User sections plus a generic Audit tab.
+- No code changes were made for these UI gaps before Gate 0 GO.

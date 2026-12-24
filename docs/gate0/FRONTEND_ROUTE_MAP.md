@@ -135,3 +135,25 @@ Verified Admin UI behavior:
 - Top Up appears in the Member Log tab as an inert “Top Up Segera Hadir” panel; its action button is disabled and the Member Koin view block contains no payment/QRIS/Dipay/invoice/checkout calls.
 - A source scan of the Member Koin view block found no `Rp`, `IDR`, or `DATA CONTOH` labels. Legacy finance strings remain in shared UI source outside the authenticated Member render allowlist.
 
+
+
+### Run 470 supplement — 14 derived-state mapping from ZIP matrix
+
+| ZIP artboard | Source implementation | Evidence / gap |
+|---|---|---|
+| 10 Drawer menu | `globalMenu()`, `state.globalMenuOpen`, `data-global-nav` | Member links include Home, Arena, Log, Profil, Data Akun, Password, Verifikasi, Notifikasi, Pengaturan, Bantuan |
+| 11 Symbol picker | `memberKoinModalHtml('stage')`, `memberKoinAllSymbolsView` | Four approved symbols shown; market values remain placeholders |
+| 12 Preview/Confirm | `memberKoinConfirmHtml()` | One shared preview/confirm sheet; direction may persist after Batal (gap above) |
+| 13 Submit loading | `state.koinBusy`, confirm button disabled state | Button shows Memproses; no separate screen |
+| 14 Round processing / technical state | `submitMemberKoinRound()`, `state.koinBusy`, `state.koinError`, idempotency state in sessionStorage | No dedicated persistent pending/reconnect/reconciliation screen; recovery state parity remains BELUM DIKETAHUI |
+| 15 Active round | `memberKoinRoundsView()`, `memberKoinRoundCard()` | Filters only `status==='RUNNING'`; card has duration but no countdown/remaining-time field |
+| 16 Outcome | `memberKoinOutcomeModalHtml()` | Visible MENANG/KALAH; internal WIN/LOSS presentation keys |
+| 17 Round detail | `memberKoinRoundDetailView()` | Detail view exists; server/API field parity still requires tests |
+| 18 Ledger detail | `memberKoinLedgerDetailView()` | Detail view exists; account-owner isolation remains Gate 0 critical |
+| 19 Notification detail | `memberKoinNotificationDetailView()` | Detail view exists; server ownership remains Gate 0 critical |
+| 20 Profile subpages | `memberKoinAccountView()`, `memberKoinPasswordView()`, `memberKoinVerificationView()`, `memberKoinSettingsView()` | Account/password/verification/settings present; device/session management and persisted preference controls are not evidenced |
+| 21 Logout confirmation | `memberKoinLogoutConfirmHtml()` | Confirmation modal exists |
+| 22 Empty states | `memberKoinEmptyState()` and per-view empty branches | Shared empty-state helper exists |
+| 23 Top Up placeholder | `memberKoinLogView()` | Top Up tab opens inert placeholder; action button is disabled; no payment API call in Member Koin view |
+
+Additional technical-state defect: `memberKoinRoundCard()` maps any non-RUNNING result without MENANG/KALAH to “SELESAI”; `memberKoinRoundsView()` only lists RUNNING rounds. PENDING/PROCESSING/RECONCILIATION records could therefore be hidden or mislabeled rather than shown as technical states. This requires regression and recovery-state implementation after Gate 0 GO.

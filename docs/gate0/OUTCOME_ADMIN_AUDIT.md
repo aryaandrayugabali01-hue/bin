@@ -161,3 +161,14 @@ Frontend gap:
 - Global, Per User and Audit Log artboards are represented by a combined Winrate tab plus a generic Audit tab, rather than three independently addressable screens.
 
 These are source-level findings from current main, not proof that the same endpoints/UI are deployed in Worker v89. No policy or pause mutation was performed.
+
+
+### Run 470 supplement — technical-state rendering gap
+
+The Member UI currently:
+- Lists only RUNNING rounds in `memberKoinRoundsView()`; PENDING/PROCESSING/reconciliation records are not included in that active list.
+- Displays “SELESAI” for any round-card status other than RUNNING/MENANG/KALAH, even if the record has no terminal outcome. This conflates technical states with terminal presentation and does not meet the locked recovery contract.
+- Has no countdown/remaining-time display in `memberKoinRoundCard()`; it shows duration only.
+- Uses `state.koinBusy` and sessionStorage idempotency during submit, but a dedicated persistent reconnect/recovery view and server-record reconciliation UX are not evidenced.
+
+Backend terminal outcome logic remains MENANG/KALAH and idempotent settlement is implemented in source; these UI gaps do not prove a backend outcome defect. No round or settlement mutation was performed.
