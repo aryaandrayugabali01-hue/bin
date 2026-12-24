@@ -19,7 +19,7 @@ Source ownership was inspected in `src/index.js`, `src/ui.js`, `src/legal-pages.
 | `/index.html` | `APP_HTML` | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | Shared app entry |
 | `/admin` | `APP_HTML`, Admin portal selected by path | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | Auth/shared entry |
 | `/owner` | `APP_HTML`, Owner portal selected by path | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | Auth/shared entry |
-| `/admin/login` | `APP_HTML` | 200 | BELUM ADA | 1440x900 status capture only | Auth route; title Biner | BINER; route-render verification pending |
+| `/admin/login` | `APP_HTML` | 200 | docs/gate0/screenshots/run465-admin-login-1440x900.svg | 1440x900, DPR 1 | Auth route; title Admin Login | Biner; password input rendered |
 | `/owner/login` | `APP_HTML` | 200 | BELUM ADA | 1440x900 status capture only | Auth route; title Owner Login | Biner |
 | `/privacy` | Legal privacy HTML | 200 | docs/gate0/screenshots/run465-public-privacy-1440x900.svg | 1440x900, DPR 1 | `src/legal-pages.js` |
 | `/privacy-policy` | Legal privacy HTML alias | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | `src/legal-pages.js` |
@@ -135,3 +135,11 @@ Additional Browser Rendering status checks:
 - The three screenshots are audit-only files. No public or auth page source was modified.
 
 Remaining public-baseline gaps: /index.html, /admin, /owner, /privacy-policy, /terms-of-service, /favicon.svg, /manifest.webmanifest, /mou/{uuid}, static assets, route-specific Admin login rendering, mobile viewport, and pixel/SSIM comparison. Gate 0 remains NO-GO until the complete route matrix and visual comparison are evidenced.
+
+
+### Run 465 Admin login screenshot — 2026-12-24T08:44:15.035+07:00
+
+- Browser Rendering route: /admin/login, HTTP 200, title Admin Login | Biner, password input present after waiting for the password selector.
+- Screenshot: docs/gate0/screenshots/run465-admin-login-1440x900.svg, viewport 1440x900, DPR 1.
+- Underlying PNG SHA-256: f82ea715bbd5dfd8ebe2b3cb4961d2c2a9e0c99fddd6fd939b38b20303db783d.
+- GitHub audit commit: 167e12c1413eb2404fabf9331eab74e9d7cfeda0.
