@@ -107,3 +107,15 @@ Production Owner bootstrap and Admin assignment remain blocked by the current pr
 Cloudflare Worker settings API (read-only) returned these secret binding names only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Owner-specific secret names `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent. Secret values were not requested or exposed.
 
 Worker settings also confirm compatibility date `2026-11-16`, `nodejs_compat`, D1 binding `DB` to the existing `biner-db`, and observability enabled. This confirms the Owner bootstrap configuration blocker at the deployed Worker level.
+
+
+## Run 465 deployed Auth/Owner binding recheck — 2026-12-24T08:39:22.419+07:00
+
+Cloudflare Worker settings were read without retrieving any secret values. Binding names/types:
+- DB — D1, existing database UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+- Secret names present: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET.
+- Owner-specific secret names absent: OWNER_USERNAME, OWNER_PASSWORD, BINER_BOOTSTRAP_KEY.
+
+Production D1 aggregate confirms 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner, 0 owner_guard, no users/sessions auth_epoch and no admin_user_assignments table. Therefore deployed Owner login/bootstrap and Admin–Member assignment are not operationally provisioned in the current production snapshot.
+
+PR #161 exact head c689cc453851ceef7daeade857dc12f03a1a0ae4 now has CI run 51473969498 / #2786 SUCCESS. The PR remains Draft; review list and review threads are empty. Its 37-file diff includes auth/session generation, Owner bootstrap, assignment, Koin engine, UI and migrations. Green CI is QA evidence only, not an independent security approval or production release authorization.
