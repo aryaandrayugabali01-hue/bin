@@ -325,3 +325,9 @@ This closes the design-level release-order finding only in the QA branch. Exact-
 
 Admin GLOBAL Koin policy pause is **PASS** in current main: round insertion atomically checks `koin_policy_control.is_paused=0`, and the integration test injects a pause immediately before INSERT and proves no round, reserve or ledger mutation occurs. PR #103 itself is closed/unmerged; the behavior is already present in main source/tests, so no historical PR cherry-pick is required. PR #170 retains this guard and adds the separate Owner-level `system_control` predicate to the atomic round INSERT.
 
+### Run 468 — production Worker provenance and Owner secret blocker
+
+The active Cloudflare deployment is v89 at 100%, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment ID `f5623454-2c7c-451e-a0c2-fb59e28edff1`. Worker version metadata does not contain a commit SHA or repository annotation, so the source commit that produced v89 remains BELUM DIKETAHUI.
+
+The deployed Worker settings contain Admin and Google secret names only. `OWNER_USERNAME`, `OWNER_PASSWORD` and `BINER_BOOTSTRAP_KEY` are absent. Owner bootstrap remains a production release blocker. No secret values were retrieved or changed.
+
