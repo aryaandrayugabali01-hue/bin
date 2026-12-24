@@ -489,3 +489,28 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 **Safety:** no public page, production Worker, D1 schema/data, balance, ledger, round, settlement, user, secret, or account was changed. No production migration/deployment/provisioning occurred.
 
 **Gate 0:** NO-GO. **Next exact task:** complete Gate 0 item 3 by mapping the current-main frontend routes and source ownership for all 9 Member artboards, 14 derived states and 3 Admin Winrate screens; record unproven states explicitly.
+
+
+## Run 477 — frontend source coverage, production D1 and public baseline — 2026-12-24T17:28:20+07:00
+
+**Task:** G0-477-FRONTEND-SOURCE-COVERAGE-D1-PUBLIC-RECHECK  
+**Authority:** Library ZIP `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS.  
+**Repository:** main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch before this run `1c13023de0cb3c684aae3c745b1e0c0bdbc23578`.  
+**Production snapshot:** Worker `biner` v89 / 100%; version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028.
+
+**Completed this run**
+- Reopened and hashed the exact authority ZIP; `unzip -t` passed.
+- Mapped all nine Member artboards, fourteen derived states and three Admin Winrate mockups to current-main source line ranges; recorded CSS ownership, loader/polling and test declaration inventory.
+- Rechecked production D1 tables, migration head, user/session schema, role aggregate, Owner guard and Koin row counts using SELECT/PRAGMA only.
+- Confirmed active Cloudflare zone and enabled Worker custom domain; retried public DNS/HTTP from this environment and recorded resolver failure without inferring downtime.
+- Rechecked GitHub CI: audit branch CI #2928 SUCCESS; QA PR #170 CI #2903 476/476 SUCCESS; isolated restore #278 SUCCESS; no submitted reviews on PR #60 or #170.
+
+**Evidence:** `docs/gate0/evidence/run477-frontend-source-coverage-d1-public-recheck-20261224.md` plus updates to Gate 0 route map, baseline, database, auth, public, QA and decision files.
+
+**Tests/verification:** ZIP SHA/integrity PASS; D1 reads `rows_written=0`, `changed_db=false`; audit CI #2928 PASS; candidate CI #2903 476/476 PASS; restore #278 PASS; restore #297 SKIPPED. No source code test was rerun locally in this documentation-only audit unit.
+
+**Safety:** public pages, auth pages, production Worker, D1 schema/data, balances, ledger, rounds, settlements, users, secrets, domain, bindings and traffic were not changed. No production DML/DDL/migration/deployment/provisioning was performed.
+
+**Decision:** Gate 0 remains **NO-GO**.
+
+**Next exact task:** continue Gate 0 item 2 by completing the public route HTTP/screenshot baseline from an external browser/network vantage; in parallel retain PR #170 as QA-only pending independent security review and positive rollback acceptance.
