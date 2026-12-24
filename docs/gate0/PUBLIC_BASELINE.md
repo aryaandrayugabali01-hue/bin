@@ -365,3 +365,9 @@ Direct web retrieval of `https://biner.my.id/`, `/privacy`, and `/terms` failed 
 ## Run 484 follow-up — Browser Rendering rate limit
 
 Cloudflare Browser Rendering screenshot POST for `https://biner.my.id/` returned HTTP 429, Ray ID `a6f15b16a981f963-SJC`, API error code 2001. Cloudflare instructed a wait of 23,144 seconds before retry. No screenshot was captured in this attempt; no repeat request will be sent inside that window. Existing screenshot artifacts remain unchanged. Public baseline stays incomplete.
+
+## Run 485 — current public retrieval and screenshot status
+
+A fresh direct web open of `https://biner.my.id/` returned an internal retrieval error without an HTTP status. This does not establish downtime and does not supersede Run478's successful Browser Rendering HTTP smoke evidence. Cloudflare Browser Rendering remains within the previously reported 23,144-second retry window, so no new screenshot request was sent and no screenshot/visual comparison is claimed.
+
+The public baseline remains PARTIAL / NO-GO: full 360/390/430/desktop route captures and same-viewport pixel/SSIM comparison are still incomplete. No public page, route, Worker setting or traffic was changed. Full current-run evidence: [Run 485](evidence/run485-deployed-v89-api-owner-d1-pr171-20261225.md).
