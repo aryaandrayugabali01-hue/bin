@@ -292,3 +292,11 @@ Authoritative package: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 ver
 Run mode: read-only / QA source review. Public pages, production Worker, D1, balances, ledger, rounds, settlements and users were not changed. No production secret values were read or changed.
 
 Next exact work: reconcile PR #161 with current main and rerun exact-head CI, then complete an independent security review and verify the rollback-compatible Owner/auth bridge. After that, close the remaining public 360/430 visual evidence and market provider/licensing evidence. Gate 0 remains NO-GO.
+
+
+### Run 466 final commit and CI closeout
+
+- Audit branch: `audit/gate0-v11`; head at closeout: `57b8559a713ee374c8b852bc2a3b1c53e47c6f04`; PR #60 remains Draft against current main `242fe22363af465aa926dbb27acfd1e89f68d711`.
+- Run 466 report commits: PUBLIC_BASELINE `210c42d809976bcd145984087d4f1519f09c67d0`; FRONTEND_ROUTE_MAP `0f02d2fd465b1b655cc6034679a69d0b43b53cd7`; OUTCOME_ADMIN_AUDIT `f7f3b100fa2bc0e045c2dcee0d2fe6687c7f1549`; MARKET_REFERENCE_AUDIT `3da6eb032316387af15fa834122602f16a3655c3`; DATABASE_LEDGER_MAP `73a2f8793bef0a5b61f7729422face98f4c17640`; AUTH_ISOLATION_AUDIT `e869fab1af0379b2a3a2499c3dad0737897ddc70`; QA_RELEASE_BASELINE `26035687192524c9353f5d61b6923d2102320329`; PROGRESS_LEDGER `d22b00f2f59f63f7871cd390eb027e9b59f1b5fb`; GATE0_DECISION `57b8559a713ee374c8b852bc2a3b1c53e47c6f04`.
+- Current-main CI run #2714 for `242fe22363af465aa926dbb27acfd1e89f68d711`: SUCCESS. PR #161 exact-head CI run #2786: SUCCESS. Audit PR #60 validate run #2829 for `57b8559a713ee374c8b852bc2a3b1c53e47c6f04`: IN_PROGRESS at closeout; its deployment workflow run #234 was SKIPPED.
+- All Run 466 commits are documentation-only on the existing audit branch. No production deployment or database mutation occurred.
