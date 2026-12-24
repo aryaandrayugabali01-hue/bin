@@ -642,3 +642,13 @@ No public/auth page, production Worker, D1, binding, secret, user, balance, ledg
 - No runtime source/test changes; no public/production Worker/D1/user/balance/ledger/round/settlement/secret/binding/domain/traffic changes.
 - Blockers: production parity, Owner bootstrap, auth_epoch, assignment, 50,000 cap, complete batch retirement, schema-aware rollback, independent human review, public visual baseline, Market Reference acceptance and live release acceptance.
 - Next exact task: `G0-484-PUBLIC-VISUAL-BASELINE-001` — obtain same-device 360/390/430/desktop screenshots and visual comparison once Browser Rendering rate limit permits; if blocked, continue the independent API/Owner route inventory and QA evidence.
+
+
+### Run 483 supplement — rollback proof refined
+
+- Task ID: `G0-483-ROLLBACK-BRIDGE-REVIEW`.
+- Reviewed exact candidate test `tests/historic-worker-v89-rollback-compatibility.test.mjs` lines 600–820 and PR #170 body.
+- Verified positive rehearsal: retain schema-aware candidate Worker on isolated D1 0028; apply 0035/0039/0040 to same clone; restart the unchanged retained candidate; Member session, Owner/Admin login, assignment and post-freeze auth_epoch revocation pass.
+- QA rollback result: **PASS for retained schema-aware candidate build**. Production v89 remains unsafe after those migrations. No production rollback or deployment.
+- PR #170 still Draft/unmerged; formal independent human review remains outstanding.
+- Next exact task remains public visual baseline or independent security review; Gate 0 stays NO-GO.
