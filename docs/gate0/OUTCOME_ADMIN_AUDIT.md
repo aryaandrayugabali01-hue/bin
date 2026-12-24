@@ -232,3 +232,15 @@ Fresh production trigger inspection confirms:
 - Production still has only a no-delete trigger on `koin_policy_batches`; no insert/update retirement triggers are live. The batch table is empty, and active policy/round triggers reject BATCH_QUOTA use. This remains a production parity/defense-in-depth gap.
 
 These are schema/source findings; live policy/outcome/settlement behavior remains untested because production policy/account/round rows are empty. No outcome or ledger mutation was performed.
+
+
+## Run 478 — production trigger parity and runtime readiness — 2026-12-24T11:37:44.481Z (2026-12-24T18:37:44.481+07:00)
+
+- GET /api/health returns KOIN_PREVIEW, Koin engine READY, Admin Winrate NOT_CONFIGURED.
+- No production Koin accounts, ledger, rounds, policy versions or policy audit rows.
+- koin_policy_config_only_winrate and koin_round_probability_only are live; round trigger requires PROBABILITY and payout snapshot 1.85x–1.95x including stake.
+- Stake max remains 100,000.00 Koin; migration 0032 pending.
+- Batch table has only no-delete protection; insert/update retirement triggers absent; migration 0033 pending.
+- Live sampling, active-round invariance, settlement idempotency and restart recovery remain untested because production Koin data is empty.
+
+Full evidence: [Run 478](evidence/run478-production-api-d1-public-http-20261224.md).
