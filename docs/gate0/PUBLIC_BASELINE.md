@@ -259,3 +259,12 @@ A fresh DNS and HTTP retry was made from the available execution environment. DN
 This is a retrieval-environment limitation, not evidence of production downtime. Runtime HTTP status, browser screenshots, screenshot hashes for the route set, and same-viewport visual comparison remain BELUM DIKETAHUI. No public page was changed.
 
 Full evidence: [Run 475 evidence](evidence/run475-production-d1-ci-recheck-20261224.md).
+
+
+## Run 476 — public URL reachability recheck — 2026-12-24T16:31:09+07:00
+
+- Attempted direct public URL retrieval for `https://biner.my.id/` through the web retrieval path; the tool returned an internal access error and no HTTP response/status. This is **not** evidence that the site is down; HTTP status remains **BELUM DIKETAHUI**.
+- Cloudflare control-plane architecture reports the existing custom domain as enabled, but configuration is not a successful public HTTP smoke test.
+- No browser viewport or screenshot was available. Screenshot SHA-256 and visual before/after comparison remain **BELUM DIKETAHUI**.
+- Public routes are still mapped from source only; public baseline remains NO-GO until runtime HTTP status and screenshots are captured at consistent viewports.
+- No public page or Worker configuration was changed.
