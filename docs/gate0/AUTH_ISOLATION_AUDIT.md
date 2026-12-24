@@ -246,3 +246,10 @@ Full evidence: [Run 475 evidence](evidence/run475-production-d1-ci-recheck-20261
 ## Run 476 — fresh production Owner/role aggregate — 2026-12-24T16:31:09+07:00
 
 Read-only D1 aggregate confirms 1 ACTIVE Admin and 11 ACTIVE Members, with no Owner role row and 0 `owner_guard` rows. Current table inventory also contains no `admin_user_assignments` table. This is aggregate-only evidence; no PII was queried or exposed. Production Owner/bootstrap and Admin–Member assignment remain NO-GO.
+
+
+## Run 477 — fresh production auth schema and role aggregate
+
+Current production D1 still has no Owner role row and zero `owner_guard` rows. `admin_user_assignments` is absent; `users.auth_epoch` and `sessions.auth_epoch` are absent. The aggregate contains 1 ACTIVE Admin and 11 ACTIVE Members. No personal records were selected. All checks were read-only with `rows_written=0` and `changed_db=false`.
+
+PR #170 remains Draft/open with zero submitted reviews; its QA tests do not establish production Owner bootstrap or assignment. Auth/account-isolation remains **NO-GO**. See [Run 477 evidence](evidence/run477-frontend-source-coverage-d1-public-recheck-20261224.md).
