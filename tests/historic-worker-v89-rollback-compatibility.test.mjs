@@ -368,7 +368,7 @@ test('Unified PR #166 candidate provides a safe Member-only compatibility mode o
       'OWNER_PASSWORD=' + ownerPassword,
       'ADMIN_USERNAME=qa-admin',
       'ADMIN_PASSWORD=' + adminPassword
-    ].join('\\n') + '\\n');
+    ].join('\n') + '\n');
 
     const authEpochColumns = queryRows(workspace, persistDir,
       "SELECT COUNT(*) AS count FROM pragma_table_info('users') WHERE name='auth_epoch'");
@@ -562,7 +562,7 @@ test('Unified PR #166 candidate bridges the 0035, 0039 and 0040 schema states', 
 });
 
 
-test('schema-aware Worker retained before migration 0035/0039 is a safe rollback build after migrations', {
+test('schema-aware Worker retained before migrations 0035/0039/0041 remains a safe rollback build', {
   skip: !enabled,
   timeout: 300000
 }, async t => {
@@ -669,17 +669,29 @@ test('schema-aware Worker retained before migration 0035/0039 is a safe rollback
     "SELECT name FROM d1_migrations WHERE name IN (" +
     "'0035_auth_session_generation.sql'," +
     "'0039_admin_user_assignments.sql'," +
-    "'0040_retire_batch_quota_write_paths.sql') ORDER BY name"
+    "'0040_retire_batch_quota_write_paths.sql'," +
+    "'0041_koin_topup_qris.sql') ORDER BY name"
   ).map(row => row.name);
   assert.deepEqual(migrated, [
     '0035_auth_session_generation.sql',
     '0039_admin_user_assignments.sql',
-    '0040_retire_batch_quota_write_paths.sql'
+    '0040_retire_batch_quota_write_paths.sql',
+    '0041_koin_topup_qris.sql'
   ]);
   const assignmentSchema = queryRows(migrationWorkspace, persistDir,
     "SELECT name FROM sqlite_master WHERE type='table' AND name='admin_user_assignments'"
   );
   assert.equal(assignmentSchema.length, 1);
+
+  const topupSchema = queryRows(migrationWorkspace, persistDir,
+    "SELECT name FROM sqlite_master WHERE type='table' AND name='koin_topup_orders'"
+  );
+  assert.equal(topupSchema.length, 1, 'migration 0041 Top Up order table must survive the rollback database');
+  const ledgerSchema = queryRows(migrationWorkspace, persistDir,
+    "SELECT sql FROM sqlite_master WHERE type='table' AND name='koin_ledger'"
+  )[0]?.sql || '';
+  assert.match(ledgerSchema, /TOPUP_CREDIT/,
+    'migration 0041 must preserve the append-only TOPUP_CREDIT ledger event');
 
   // Stage 3: roll back to the exact Worker build retained from before migration.
   // No source rebuild/copy is done here; the same directory and source hashes are reused.
