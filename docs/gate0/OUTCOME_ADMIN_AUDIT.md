@@ -244,3 +244,16 @@ These are schema/source findings; live policy/outcome/settlement behavior remain
 - Live sampling, active-round invariance, settlement idempotency and restart recovery remain untested because production Koin data is empty.
 
 Full evidence: [Run 478](evidence/run478-production-api-d1-public-http-20261224.md).
+
+
+## Run 481 — production outcome/policy trigger verification — 2026-12-24
+
+Production D1 trigger inspection confirms:
+- `koin_policy_config_only_winrate` rejects non-PROBABILITY Global policies and any batch size on Global/Per User policy INSERT.
+- `koin_round_probability_only` rejects non-PROBABILITY rounds and batch references on INSERT, and requires payout fields to be settled by the system.
+- `koin_round_validate_settlement` validates only terminal MENANG/KALAH settlement, immutable policy snapshot, and the profit component `win_profit_percent` in the inclusive range 85–95 (0.85–0.95, step 0.01); total multiplier is 1.85x–1.95x including stake. This is separate from Admin effective winrate and is consistent with BOS's 19 December correction.
+- Production still lacks policy versions, audit rows, Koin accounts and rounds. `koin_policy_batches` has only a no-delete trigger; INSERT/UPDATE retirement guards are absent. Existing policy/round insert guards do not by themselves prevent later UPDATEs from reintroducing batch fields.
+
+Candidate PR #170 migration 0040 adds policy/round INSERT and UPDATE guards, batch INSERT/UPDATE/DELETE guards, and immutability for legacy BATCH_QUOTA policy rows. Candidate CI/restore pass, but the migration is not live. Production outcome acceptance therefore remains partial/NO-GO.
+
+All production D1 inspection was SELECT-only (`rows_written=0`, `changed_db=false`). Full evidence: [Run 481](evidence/run481-current-recheck-20261224.md).
