@@ -296,7 +296,7 @@ test('production deployment uses a least-privilege token and deploys schema-awar
   function step(name) {
     const start = steps.indexOf('      - name: ' + name);
     assert.ok(start >= 0, 'missing production deployment step: ' + name);
-    const next = steps.indexOf('\\n      - name:', start + 1);
+    const next = steps.indexOf('\n      - name:', start + 1);
     return steps.slice(start, next < 0 ? undefined : next);
   }
 
@@ -305,19 +305,19 @@ test('production deployment uses a least-privilege token and deploys schema-awar
   const install = step('Install dependencies');
   const workerDeploy = step('Deploy schema-aware Worker before production D1 migrations');
   const d1Migrations = step('Apply pending D1 production migrations after Worker deployment');
-  assert.match(credential, /secrets\\.CLOUDFLARE_API_TOKEN \\|\\| secrets\\.CF_API_TOKEN \\|\\| secrets\\.CLOUDFLARE_TOKEN/);
+  assert.match(credential, /secrets\.CLOUDFLARE_API_TOKEN \|\| secrets\.CF_API_TOKEN \|\| secrets\.CLOUDFLARE_TOKEN/);
   assert.match(ownerPreflight, /CLOUDFLARE_API_TOKEN/);
   assert.match(workerDeploy, /CLOUDFLARE_API_TOKEN/);
   assert.match(d1Migrations, /CLOUDFLARE_API_TOKEN/);
   assert.doesNotMatch(install, /CLOUDFLARE_API_TOKEN|CF_API_TOKEN|CLOUDFLARE_TOKEN/,
     'dependency installation must not inherit the Cloudflare production token');
-  assert.match(workerDeploy, /steps\\.cloudflare-token\\.outputs\\.available == 'true'/);
-  assert.match(d1Migrations, /steps\\.cloudflare-token\\.outputs\\.available == 'true'/);
+  assert.match(workerDeploy, /steps\.cloudflare-token\.outputs\.available == 'true'/);
+  assert.match(d1Migrations, /steps\.cloudflare-token\.outputs\.available == 'true'/);
   assert.ok(steps.indexOf('Deploy schema-aware Worker before production D1 migrations') <
     steps.indexOf('Apply pending D1 production migrations after Worker deployment'),
     'schema-aware Worker must be deployed before remote D1 migrations');
 
-  assert.match(deployWorkflow, /inputs\\.release_authorized == 'YES'/);
-  assert.match(deployWorkflow, /inputs\\.approve_d1_migrations == 'YES'/);
-  assert.match(deployWorkflow, /inputs\\.approve_worker_deploy == 'YES'/);
+  assert.match(deployWorkflow, /inputs\.release_authorized == 'YES'/);
+  assert.match(deployWorkflow, /inputs\.approve_d1_migrations == 'YES'/);
+  assert.match(deployWorkflow, /inputs\.approve_worker_deploy == 'YES'/);
 });
