@@ -152,3 +152,10 @@ Current PR #161 head is 26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04. PR remains Dra
 1. Poll exact-head PR #161 CI `51473969498` and close any regression.
 2. Independently review Owner bootstrap/credential path, assignment triggers, auth_epoch race and the broad Koin/UI diff.
 3. Continue public baseline capture and Market Reference acceptance evidence; Gate 0 remains NO-GO until all critical items are evidenced.
+
+### Run 464 follow-up — official Market Reference evidence
+- Official Twelve Data Forex API v2: 1,300+ fiat pairs, EUR/USD named, XAU precious metals, 1m-to-1month candlesticks; exact live entitlement/response still unverified.
+- Official Twelve Data Commodity page: XAU/USD trial symbol; intraday range 1m-to-8h includes 30m; production entitlement still unverified.
+- Official Twelve Data crypto page: BTC/USD trial symbol, not evidence for BTC/USDT or ETH/USDT. Existing Binance exact-pair path remains candidate for those two symbols.
+- Current support/licensing docs: Venture/Enterprise for external display; Enterprise+ for redistribution; app/API classification requires written clarification. No provider selection or source/secret change.
+- Evidence URLs: https://support.twelvedata.com/en/articles/12520817-forex-api-v2 ; https://twelvedata.com/exchanges/commodity?group=core ; https://twelvedata.com/exchanges/DIGITAL_CURRENCY?group=core ; https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data ; https://twelvedata.com/terms
