@@ -1,15 +1,14 @@
-BINER exact production-v89 artifact rollback rehearsal.
+BINER exact deployed Worker v89 rollback rehearsal — retry after read-only snapshot workflow correction.
 Candidate branch: qa/biner-v11-12-symbols-qris-sync-20261224
-Run against the exact commit that contains this sentinel.
+Candidate commit: supplied by the push event.
 Read-only production operations:
-- Export production D1 biner-db to ephemeral runner storage and verify exact pre-migration baseline 0028.
-- Fetch the currently active Worker biner version ID dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b at 100% traffic using Cloudflare Get Worker Version include=modules.
+- Export production D1 biner-db and verify schema 0028 baseline before migration.
+- Fetch active Worker biner version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b through the Cloudflare version API.
 - Verify the deployed index.js module SHA-256 da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7.
-Local-only rehearsal:
-- Restore the production snapshot into isolated local D1.
-- Apply exact candidate migrations through 0041.
-- Execute the retrieved deployed-v89 bundle against the migrated clone.
-- Verify v89 auth/assignment incompatibility and preserve Koin ledger and paid Top Up invariants.
-- Execute the schema-aware candidate Worker against the same migrated clone and verify the auth/assignment fences.
-No production D1 writes, migrations, Worker deploys, traffic changes, secrets changes, Owner/Admin provisioning, Koin balance/ledger/round mutations or payment actions are permitted.
-Remove all snapshot and raw Worker artifacts from runner temp storage after test; retain only test logs and metadata/hash evidence.
+Local-only rollback rehearsal:
+- Restore production snapshot to isolated local D1 and apply exact candidate migration chain through 0041.
+- Run actual deployed v89 artifact against the migrated local clone.
+- Verify v89 auth/session-generation and Admin assignment incompatibility, and verify Koin ledger and paid Top Up records remain unchanged.
+- Run the schema-aware candidate Worker on the same migrated clone and verify current auth/assignment fences.
+All Cloudflare credentials are limited to the snapshot-export and version-fetch GET steps. No production D1 writes, migrations, Worker deployments, traffic changes, secrets changes, provisioning, Koin writes or payment actions.
+Remove SQL snapshots, raw Worker bundle and temporary metadata after the job; retain only CI logs and non-secret hash evidence.
