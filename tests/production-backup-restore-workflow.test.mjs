@@ -251,5 +251,5 @@ test('production D1 export uses Cloudflare read-only polling API with bounded re
   assert.match(exporter,/PRODUCTION_D1_EXPORT_SHA256/);
   assert.match(exporter,/attempt <= 3/);
   assert.match(exporter,/poll <= 300/);
-  assert.match(exporter,/mode: 'd1'/);
+  assert.match(exporter,/compatibility: 'd1'/);
 });
