@@ -334,11 +334,11 @@ test('Owner bootstrap fails closed on D1 0028 before rate-limit or account write
   const state = queryRows(workspace, persist,
     "SELECT (SELECT COUNT(*) FROM users WHERE role='owner') AS owners," +
     " (SELECT COUNT(*) FROM owner_guard WHERE singleton_id=1) AS guards," +
-    " (SELECT COUNT(*) FROM auth_attempts) AS auth_attempts," +
+    " (SELECT COUNT(*) FROM auth_attempts WHERE key LIKE 'owner-bootstrap:%') AS owner_bootstrap_attempts," +
     " (SELECT COUNT(*) FROM sessions WHERE user_id=(SELECT id FROM users WHERE display_name='QA Bootstrap Member 0028')) AS member_sessions"
   )[0];
   assert.equal(Number(state.owners), 0);
   assert.equal(Number(state.guards), 0);
-  assert.equal(Number(state.auth_attempts), 0, 'schema preflight must run before bootstrap rate-limit writes');
+  assert.equal(Number(state.owner_bootstrap_attempts), 0, 'schema preflight must run before Owner bootstrap rate-limit writes; registration uses a separate limiter key');
   assert.equal(Number(state.member_sessions), 1, 'failed preflight must preserve the Member session');
 });
