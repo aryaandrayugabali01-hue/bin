@@ -154,3 +154,31 @@ D1 binding `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, was queried 
 - Query metadata reported `rowsWritten=0`; `changed_db=false`. No DDL, DML, migration, provisioning or other production mutation was performed.
 
 This live snapshot confirms the production-parity blocker; it does not authorize a migration or Worker deployment.
+
+
+## Run 467 — live D1 schema, migration and trigger verification — 2026-12-24T09:27:57+07:00
+
+Cloudflare D1 API was re-read against the existing production database using SELECT-only SQL.
+
+Identity:
+- Database: `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`.
+- D1 metadata: production version, 24 tables, file size 442,368 bytes, read replication disabled, region APAC.
+- Applied migration ledger contains exactly 28 entries, ending at `0028_winrate_multiplier_contract.sql` (2026-12-15 04:30:11). Main contains 0029–0033, which are not applied in production.
+
+Live row counts (aggregate only; no PII read):
+- `users`: 12 (1 ACTIVE admin, 11 ACTIVE user); `sessions`: 11; `auth_identities`: 5.
+- `owner_guard`: 0; `admin_user_assignments`: table absent; `users.auth_epoch` and `sessions.auth_epoch`: absent.
+- `koin_accounts`, `koin_admin_operations`, `koin_ledger`, `koin_rounds`, `koin_policy_versions`, `koin_policy_audit`, `koin_policy_batches`: all 0 rows.
+- `koin_policy_control`: one singleton row, `is_paused=0`; this is not a Global Winrate policy and does not seed 50.00%.
+- Legacy `wallets`: 18; `ledger`, `deposit_requests`, `withdrawal_requests`, `exchange_trades`, `user_notifications`, and `idempotency_requests`: 0 rows.
+- `koin_topup_orders`: absent.
+
+Production trigger evidence:
+- `koin_policy_config_only_winrate` rejects non-PROBABILITY GLOBAL policy inserts and rejects mode/batch fields on PER_USER policy inserts.
+- `koin_round_probability_only` rejects non-PROBABILITY round inserts and any batch ID/position. It also checks the immutable payout snapshot range of 18,500–19,500 bp.
+- `koin_round_validate_stake_bounds` currently allows 10,000–10,000,000 cents (100.00–100,000.00 Koin). Main migration 0032 changes the upper bound to 5,000,000 cents (50,000.00 Koin); migration 0032 is not live.
+- `koin_policy_batches` remains as a zero-row compatibility table. Main migration 0033 adds explicit INSERT/UPDATE retirement triggers; migration 0033 is not live. The deployed v89 source has a read-only legacy batch-list endpoint, while no batch-write path was found in its Koin engine.
+- Reservation, settlement and immutability triggers are present: `koin_round_reserve_stake`, `koin_round_apply_settlement`, `koin_ledger_no_update`, `koin_ledger_no_delete`, `koin_policy_versions_no_update`, and `koin_policy_versions_no_delete`.
+- The settlement trigger enforces the 85–95 profit-component range and 18,500–19,500 bp total return, separate from effective Admin Winrate. No production Koin rows exist to prove end-to-end settlement behavior.
+
+Every successful D1 query returned `rows_written=0` and `changed_db=false`. No DDL, DML, migration, provisioning, balance, ledger, round, settlement or user mutation was performed.
