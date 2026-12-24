@@ -389,3 +389,14 @@ Cloudflare Worker Script Content v2 returned the active v89 bundled `index.js`: 
 ### Run 482 — D1 recovery metadata
 
 Cloudflare D1 metadata GET confirms the existing `biner-db` is on the `production` storage subsystem. The current Time Travel bookmark GET succeeds. Retention plan and exact recovery window remain BELUM DIKETAHUI. No live restore was attempted; restore-in-place is destructive. Candidate PR #170's restore rehearsal remains isolated local D1 only.
+
+
+## Run 483 — current identity and production recheck — 2026-12-24T23:29:40+07:00
+
+- Authority package reopened from Library; SHA-256 exact match `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; 65 entries; archive integrity PASS.
+- Current main: `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run head: `fb294c991a47005ffca925b66a9ccb8e62008e1f`.
+- Worker `biner` v89 remains at 100% traffic; active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+- Domain `biner.my.id`; D1 binding `DB` → `biner-db`; UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; production migration head 0028.
+- Mode: Cloudflare control-plane GET and D1 SELECT-only; QA source/workflow review; audit-branch documentation only.
+- D1 query metadata: `rowsWritten=0`; no production DDL/DML/migration; `changed_db=false`.
+- No production/public resource changed. Full evidence: [Run 483](evidence/run483-library-live-d1-pr-recheck-20261224.md).
