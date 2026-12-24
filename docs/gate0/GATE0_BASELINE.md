@@ -330,3 +330,15 @@ Cloudflare control plane confirms the `biner.my.id` zone is active and the enabl
 ### Run 477 audit-branch post-update identity
 
 The Run 477 documentation commits advanced `audit/gate0-v11` / PR #60 to `dee9e9e505cc85ff7c38a02613370a3fa218adc1`. This is an audit-only branch head; main remains `242fe22363af465aa926dbb27acfd1e89f68d711`. No production deployment or runtime change resulted.
+
+
+## Run 478 — Cloudflare identity and production baseline — 2026-12-24T11:37:44.481Z (2026-12-24T18:37:44.481+07:00)
+
+- main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch parent `622aeed6248d80d3c424ab284ec13c505ddcaf37`.
+- Worker biner v89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic.
+- Zone biner.my.id active, not paused; proxied AAAA 100::.
+- D1 biner-db UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; migration head 0028.
+- Live public HTTP smoke succeeds through Cloudflare Browser Rendering; screenshot binary persistence partial due rate limit.
+- D1 rows_written=0; changed_db=false.
+
+Full evidence: [Run 478](evidence/run478-production-api-d1-public-http-20261224.md).
