@@ -533,3 +533,11 @@ Existing candidate QA evidence remains separate: prior exact-head CI/restore on 
 - Production snapshot restore job #387, run ID `51679321532`: SKIPPED.
 - Added four Gate 0 market-isolation assertions. These are source-contract tests only; they do not claim a live market feed exists.
 - PR #170 exact-head CI #3066, run ID `51670111299`: PASS; deployment SKIPPED.
+
+## Run 490 — exact-head candidate CI and review status
+
+- PR #170 head: `871f5634118a59d36845db4f1bd9db47b892d93f`; Biner CI run `51670111299` / #3066: SUCCESS, 426/426 (per Run 489 exact-head evidence); deploy job not requested.
+- PR #170 remains Draft/open. Formal review submissions: 0; inline review threads: 0. Independent human security review is outstanding.
+- Audit branch head before Run 490 documentation update: `40ec21fdb92d1581411c24cef7974081bfb44ebe`. This run did not claim a new test execution; the D1 parity query was read-only.
+- No production Worker deployment, D1 migration, Owner provisioning, secret change, or public-page modification.
+- Full evidence: [Run 490](evidence/run490-public-baseline-d1-owner-review-20261225.md).

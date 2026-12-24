@@ -844,3 +844,24 @@ No public/auth page, production Worker, D1 schema/data, secret, binding, user, b
 
 
 | G0-489-MARKET-REFERENCE-PROVIDER-ENTITLEMENT-001 | 2026-12-25 05:31 WIB | Completed source/provider audit; added `tests/gate0-market-reference-isolation.test.mjs`; commit `77b2e53ead2ce2e5f4534b3d262be6eca0bec26c`; CI #3072 `51679321526` PASS (426/426), local D1 migration PASS, deploy SKIPPED | Blockers: provider entitlements/agreements BELUM DIKETAHUI; exact BTC/USDT and ETH/USDT catalog proof BELUM DIKETAHUI; Koin feed remains placeholder; legacy module lacks 30m and direct XAU/USD/EUR/USD; upstream timestamp/freshness contract missing | Next: `G0-490-PUBLIC-BASELINE-SCREENSHOT-HASH-001` |
+
+## Run 490 — 2026-12-25T06:25:54.379+07:00 (Asia/Jakarta)
+
+| Task ID | Work performed | Evidence | Result | Blocker | Next action |
+|---|---|---|---|---|---|
+| G0-490-AUTHORITY-001 | Reopened the exact Library ZIP and verified SHA-256/archive integrity | ZIP SHA `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; 65 entries | PASS | None | Continue Gate 0 |
+| G0-490-CF-001 | Rechecked deployed Worker architecture/version/traffic, custom domain and D1 binding | Cloudflare Worker diagram; v89/100%, D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` | PASS for identity | Production source/schema parity remains incomplete | Keep release locked |
+| G0-490-D1-001 | Ran read-only production D1 parity SELECT | Latest 0028; Owner/guard/assignment/auth_epoch absent; Koin account/ledger/round/policy rows 0; rows_written=0 | PASS for snapshot | Owner and schema parity NO-GO | No production writes |
+| G0-490-PUBLIC-001 | Retried current public screenshot at 390×844 | HTTP 429, Ray ID `a6f35a68f944e1eb-ORD`, Retry-After 2200s | PARTIAL | Screenshot API rate limit; no image/hash | Retry after window expires |
+| G0-490-OWNER-REVIEW-001 | Rechecked PR #170 exact head, CI, formal reviews and review threads | Head `871f5634118a59d36845db4f1bd9db47b892d93f`; run `51670111299` PASS; 0 reviews / 0 threads | PASS for status evidence | Independent human security review absent; production v89/D1 0028 lacks Owner/assignment parity | Keep PR Draft |
+| G0-490-DOCS-001 | Persisted Run 490 evidence and refreshed existing Gate 0 reports on audit branch | `docs/gate0/*`, Run 490 evidence | PENDING | Commit below | Verify branch head and report links |
+
+### Run 490 change boundary
+
+- Public/auth pages: unchanged.
+- Production Worker/version/traffic/bindings/secrets/domain: unchanged.
+- Production D1 schema/data: unchanged; SELECT-only; `rows_written=0`; `changed_db=false`.
+- Balances, ledger, rounds, settlements and users: unchanged.
+- No runtime source or test file changed.
+
+**Next exact task:** `G0-491-PUBLIC-BASELINE-SCREENSHOT-HASH-001` — retry screenshot after the 2,200-second limit expires; if still blocked, continue independent rollback/QA evidence.

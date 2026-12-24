@@ -380,3 +380,12 @@ A Cloudflare Workers Observability aggregate for the 24-hour window ending 2026-
 A fresh Browser Rendering POST /content for https://biner.my.id/ returned HTTP 429 (error 2001), Ray ID a6f1ffed8e3bf70b-DFW, Retry-After 16,392 seconds. This is an API rate limit; origin status remains BELUM DIKETAHUI from this capture attempt. No screenshot or same-viewport visual comparison was produced. No public route was modified.
 
 Full evidence: evidence/run486-api-external-consumers-live-d1-20261225.md.
+
+## Run 490 — current screenshot retry
+
+- Request: Cloudflare Browser Rendering POST `/screenshot` for `https://biner.my.id/`, viewport 390×844, DPR 1, full-page PNG.
+- Result: HTTP 429, error 2001, Ray ID `a6f35a68f944e1eb-ORD`, `Retry-After: 2200` seconds.
+- No screenshot was returned; no new SHA-256 exists for this attempt. Existing Run465 artifacts/hashes remain unchanged.
+- This is an API capture rate limit, not an origin availability result. The root route HTTP status is BELUM DIKETAHUI from this attempt.
+- Retry only after the 2,200-second window has elapsed. Same-viewport before/after pixel/SSIM comparison and remaining route/viewport coverage remain PARTIAL / NO-GO.
+- Full evidence: [Run 490](evidence/run490-public-baseline-d1-owner-review-20261225.md).

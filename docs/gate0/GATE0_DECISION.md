@@ -857,3 +857,16 @@ Full source and D1 evidence: [Run 487](evidence/run487-frontend-artboard-state-c
 | Live Member feed and freshness | Member UI remains placeholder; no upstream event timestamp, approved stale threshold or Member connection/error state. | NO-GO |
 
 Overall Gate 0 remains **NO-GO**. No functional round, ledger, provisioning, schema or production data work is authorized by this evidence.
+
+## Run 490 — decision refresh (2026-12-25T06:25:54.379+07:00)
+
+| Gate 0 area | Fresh evidence | Status |
+|---|---|---|
+| Authority / identity | Exact ZIP SHA + CRC PASS; main SHA, audit branch, Worker v89/100%, domain and D1 UUID rechecked | PASS for snapshot |
+| Public baseline | Browser Rendering screenshot request 429 / Retry-After 2200s; no new screenshot or visual comparison | PARTIAL / NO-GO |
+| Frontend / API | Existing source map retained; candidate UI/API is not production parity evidence | PARTIAL / NO-GO |
+| Database / ledger | D1 0028; Owner/guard/assignment/auth_epoch absent; Koin account/ledger/round/policy rows 0 | NO-GO |
+| Auth / Owner | PR #170 candidate CI passed, but no independent review and no production Owner/assignment parity | NO-GO |
+| QA / rollback | Candidate CI pass only; no production release/rollback acceptance in this run | PARTIAL / NO-GO |
+
+**Overall decision: NO-GO.** No functional round, ledger, provisioning, schema/data migration, Owner bootstrap, production deployment or traffic shift is authorized. Full evidence: [Run 490](evidence/run490-public-baseline-d1-owner-review-20261225.md).

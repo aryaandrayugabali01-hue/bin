@@ -452,3 +452,13 @@ Authority ZIP SHA-256 remains 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b
 - Audit branch test commit: `77b2e53ead2ce2e5f4534b3d262be6eca0bec26c`.
 - Cloudflare Worker `biner`: v89 at 100%; custom domain `biner.my.id`; D1 binding `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; `workers.dev` remains enabled in the current architecture diagram.
 - D1 latest applied migration: `0028`; inspection read-only, rows_written=0, changed_db=false.
+
+## Run 490 — refreshed identity and D1 snapshot
+
+- Timestamp: 2026-12-25T06:25:54.379+07:00 (2026-12-24T23:25:54.379Z).
+- Authority ZIP SHA-256: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS, 65 entries.
+- Main HEAD: `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run HEAD: `40ec21fdb92d1581411c24cef7974081bfb44ebe`.
+- Worker `biner` v89 / 100%; version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+- Domain `biner.my.id`; D1 binding `DB` → `biner-db`; UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Production D1 SELECT snapshot: migration 0028; no Owner/guard/assignment/auth_epoch; Koin account/ledger/round/policy-version rows 0. `rows_written=0`; `changed_db=false`.
+- Mode: production read-only Cloudflare GET + D1 SELECT; QA candidate source/review inspection; audit-branch documentation only.

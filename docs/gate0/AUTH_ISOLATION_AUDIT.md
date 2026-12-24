@@ -349,3 +349,11 @@ Full evidence: evidence/run486-api-external-consumers-live-d1-20261225.md.
 Candidate PR #170 source and tests are QA-only. New notification A/B test commit 871f5634118a59d36845db4f1bd9db47b892d93f is awaiting CI run 51670111299; validation is still in progress. Production D1 confirms no Owner, no owner_guard, no auth_epoch columns and no admin_user_assignments table. Production account/ledger/round/policy rows remain zero. External HTTP consumers remain BELUM DIKETAHUI.
 
 **Decision:** Member A/B query ownership is supported by inspected source and candidate tests, but production Owner/Admin assignment isolation is not release-ready. Gate 0 remains NO-GO. Full evidence: evidence/run488-api-owner-isolation-20261225.md.
+
+## Run 490 — production parity and PR #170 review recheck
+
+Production D1 SELECT confirms migration 0028, 0 Owner rows, 0 owner_guard rows, no `admin_user_assignments`, no `users.auth_epoch` or `sessions.auth_epoch`, and zero Koin account/ledger/round/policy-version rows. `rows_written=0`; `changed_db=false`.
+
+PR #170 remains Draft/open at exact head `871f5634118a59d36845db4f1bd9db47b892d93f`. Exact-head CI `51670111299` passed, but formal review submissions and inline review threads are both empty. The candidate source includes Owner singleton/session-generation checks and Admin–Member assignment enforcement, but these candidate controls are not deployed to Worker v89/D1 0028. Independent human security review and production Owner/assignment acceptance remain NO-GO.
+
+Full evidence: [Run 490](evidence/run490-public-baseline-d1-owner-review-20261225.md).
