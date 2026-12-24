@@ -229,3 +229,8 @@ This is a confirmed UI acceptance gap, not a production runtime change. It is re
 ## Run 484 — Live source, Worker, D1, and Arena regression recheck (2026-12-25)
 
 Current main `src/ui.js` evidence: Arena asset selection and confirmation sheet exist, but preview previously reused `state.koinPreviewDirection` and Batal only removed the DOM sheet. Confirmation disclosure was shorter than the exact approved sentence. QA-only correction is on PR #171: preview resets direction, Batal clears it, close is blocked after a potentially accepted idempotent request, exact disclosure includes effective Winrate and GLOBAL/PER USER, and logout resets the in-memory lock. PR #171 remains Draft and CI is pending; this fix is not in main or production.
+
+
+## Run 484 follow-up — PR #171 CI result
+
+PR #171 head `bac86f68f18ff92a20111ab383a43f51368b5d12` passed CI run `51634650716`: validate PASS, production deploy SKIPPED. The tested changes remain on the QA branch and are not part of main or production.
