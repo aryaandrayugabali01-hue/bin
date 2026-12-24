@@ -25,7 +25,7 @@ test('migration 0029 does not invent an initial numeric Global Winrate', () => {
 
 test('snapshot workflow uses supported Cloudflare token fallback and exports production read-only', () => {
   assert.match(workflow, /secrets\.CLOUDFLARE_API_TOKEN \|\| secrets\.CF_API_TOKEN \|\| secrets\.CLOUDFLARE_TOKEN/);
-  assert.match(workflow, /wrangler d1 export biner-db --remote/);
+  assert.match(workflow, /node scripts\/export-production-d1-snapshot[.]mjs/);
   assert.doesNotMatch(workflow, /wrangler d1 execute biner-db --remote/);
   assert.doesNotMatch(workflow, /CLOUDFLARE_D1_BACKUP_TOKEN/);
 });
@@ -196,7 +196,7 @@ test('restore verifier rejects the 50 percent seed without its immutable audit e
 test('audit and clean-main QA sentinels trigger only the isolated restore workflow', () => {
   assert.match(workflow, /on:\s*\n\s*workflow_dispatch:\s*\n\s*push:\s*\n\s*branches:\s*\n\s*-\s*audit\/gate0-v11\s*\n\s*-\s*qa\/gate0-owner-auth-clean-main-20261224-run468/);
   assert.match(workflow, /paths:\s*\n\s*-\s*docs\/gate0\/evidence\/run331-restore-rehearsal\.trigger\s*\n\s*-\s*docs\/gate0\/evidence\/run468-restore-rehearsal\.trigger/);
-  assert.match(workflow, /wrangler d1 export biner-db --remote/);
+  assert.match(workflow, /node scripts\/export-production-d1-snapshot[.]mjs/);
   assert.match(workflow, /wrangler d1 execute biner-db --local --file/);
   assert.doesNotMatch(workflow, /wrangler d1 execute biner-db --remote/);
   assert.doesNotMatch(workflow, /wrangler d1 migrations apply biner-db --remote/);
@@ -214,7 +214,7 @@ test('clean-main Owner/auth candidate can run an isolated production-snapshot re
   assert.match(workflow, /qa\/gate0-owner-auth-clean-main-20261224-run468/);
   assert.match(workflow, /run468-restore-rehearsal\.trigger/);
   assert.match(workflow, /github\.event\.pull_request\.head\.sha \|\| github\.sha/);
-  assert.match(workflow, /wrangler d1 export biner-db --remote/);
+  assert.match(workflow, /node scripts\/export-production-d1-snapshot[.]mjs/);
   assert.match(workflow, /wrangler d1 execute biner-db --local --file/);
   assert.doesNotMatch(workflow, /wrangler d1 execute biner-db --remote/);
   assert.doesNotMatch(workflow, /wrangler d1 migrations apply biner-db --remote/);
