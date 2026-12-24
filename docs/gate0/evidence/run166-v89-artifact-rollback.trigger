@@ -12,3 +12,5 @@ Local-only rollback rehearsal:
 - Run the schema-aware candidate Worker on the same migrated clone and verify current auth/assignment fences.
 All Cloudflare credentials are limited to the snapshot-export and version-fetch GET steps. No production D1 writes, migrations, Worker deployments, traffic changes, secrets changes, provisioning, Koin writes or payment actions.
 Remove SQL snapshots, raw Worker bundle and temporary metadata after the job; retain only CI logs and non-secret hash evidence.
+
+Retry 2: exporter, snapshot variable aliases and SQLite integrity validation corrected. Execute on exact current branch HEAD.
