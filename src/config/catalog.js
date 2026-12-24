@@ -60,8 +60,9 @@ const catalogRows = [
   },
   {
     symbol: 'DOGEUSD', displayName: 'Dogecoin vs US Dollar', baseAsset: 'DOGE', quoteAsset: 'USD',
-    category: 'CRYPTO', provider: 'Biquote', providerSymbol: 'DOGEUSD',
-    providerSymbolStatus: 'CANDIDATE', fxReferencePair: 'USD/IDR',
+    category: 'CRYPTO', provider: 'Kraken Spot', providerSymbol: null,
+    providerSymbolHint: 'XDG/USD', providerSymbolLookup: 'AssetPairs',
+    providerSymbolStatus: 'PENDING_ASSET_PAIRS_LOOKUP', fxReferencePair: 'USD/IDR',
     feedStatus: 'UNVERIFIED', pipSize: null, maxSpreadPips: null, is5mEnabled: false, sortOrder: 10
   },
   {
