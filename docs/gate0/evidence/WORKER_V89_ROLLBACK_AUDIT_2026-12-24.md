@@ -82,3 +82,80 @@ A compatible rollback target must be built and tested against a restored product
 ## Safety boundary
 
 This audit performed no production D1 write, migration, Worker upload/deployment, traffic split, secret update, route change, or balance mutation. The raw Worker source and production data are not committed to this repository; only the SHA-256 and compatibility findings are recorded.
+
+## 2026-12-24T08:00+07:00 — Latest Cloudflare artifact and restored-candidate reconciliation
+
+### Authoritative active Worker artifact
+
+The Cloudflare Workers Versions and Deployments APIs were re-read directly. The active deployment still assigns 100% traffic to version 89.
+
+- Active deployment ID: `f5623454-2c7c-451e-a0c2-fb59e28edff1`, created `2026-12-15T04:30:16.168586Z`.
+- Active version: `89`, ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, created `2026-12-15T04:30:15.055542Z`.
+- Cloudflare version `resources.script.etag`: `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`.
+- Latest read-only `GET /accounts/{account_id}/workers/scripts/biner` multipart response: 2,570,802 bytes; response SHA-256 `98448975e6dce75325592dbdd7a8a9f7544eabc0ef4ded9775a304a84ce790a6`.
+- Multipart parts: `index.js` (1,204,895 bytes; SHA-256 `da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7`) and `index.js.map` (1,365,540 bytes; SHA-256 `148e7bd4b18a18c8d1ec089705861855f78f77b9c4a24b68bef3520c641d2742`). The multipart response digest is a capture fingerprint; the Cloudflare version ETag remains the authoritative platform identifier.
+- Version bindings: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and D1 `DB`. No `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY`, `DIPAY_API_KEY`, or `DIPAY_SANDBOX_API_KEY` binding is present in version 89.
+
+### Direct source proof for rollback failure
+
+The current downloaded v89 `index.js` contains these unscoped paths:
+
+```sql
+-- currentUser() in Worker v89
+SELECT u.id, u.phone, u.display_name, u.role, u.status, u.created_at,
+       u.bank, u.account_number, u.account_name, u.is_verified
+FROM sessions s
+JOIN users u ON u.id=s.user_id
+WHERE s.token_hash=? AND s.expires_at>? AND u.status='ACTIVE'
+LIMIT 1;
+```
+
+The v89 resolver does not compare `sessions.auth_epoch` with `users.auth_epoch`.
+
+```sql
+-- GET /api/admin/users in Worker v89
+SELECT id,phone,display_name,role,status,created_at,is_verified
+FROM users
+ORDER BY created_at DESC
+LIMIT 200;
+```
+
+There is no active-assignment predicate in this query. The v89 Admin Koin overview also aggregates all `koin_accounts` and `koin_rounds` globally; its provisioning path selects a Member by ID and role/status without an assignment predicate. Candidate migration 0039 introduces assignment-aware enforcement, but it cannot retrofit missing application-level read scoping into v89.
+
+The downloaded v89 bundle contains none of `auth_epoch`, `admin_user_assignments`, `koin_topup_orders`, `TOPUP_CREDIT`, or `DIPAY_MIN_TOPUP_IDR`. Its `/api/config` source advertises `maximumPerRound: 1e5`, `durationsSeconds: [15,30,45,60,300]`, and `topUp: "DISABLED"`. Its Member Arena hardcodes the six legacy `.vxc` symbols. These behaviors conflict with the Revisi 8 contract and the candidate migrations/runtime.
+
+### Read-only production D1 state at this recheck
+
+- Latest migration: `0028_winrate_multiplier_contract.sql`.
+- Users: 12 total; 1 active Admin; 11 active Member; 0 Owner.
+- `owner_guard`: table exists, 0 rows.
+- `users.auth_epoch` and `sessions.auth_epoch`: absent.
+- `admin_user_assignments`: table absent.
+- `koin_topup_orders`: table absent.
+- `koin_accounts`, `koin_ledger`, `koin_rounds`: tables exist, each 0 rows.
+- Each D1 inspection query was SELECT-only; metadata reported `rows_written=0` and `changed_db=false`.
+
+### Restore rehearsal #177 mapped to the current candidate
+
+Restore run `51429600382` (#177), triggered by push commit `e147bebeb67835d7ae81f8ccdc2a62ae45880ba8`, completed successfully after exporting the production D1 snapshot read-only and restoring/migrating only the isolated local clone.
+
+- `BACKUP_RESTORE_VERIFIED: PASS`
+- `RESTORED_LOCAL_MIGRATION_HISTORY: PASS`
+- `RESTORED_LOCAL_INTEGRITY_CHECK: PASS`
+- `RESTORED_LOCAL_FOREIGN_KEYS: PASS`
+- `CANONICAL_KOIN_SYMBOL_SCHEMA: PASS`
+- `ADMIN_MEMBER_ASSIGNMENT_SCHEMA: PASS`
+- `GLOBAL_POLICY_STATE: CONFIGURED`
+- `npm run check && npm test`: 485/485 passed, 0 failed.
+
+The restore-trigger commit's blobs are identical to the current PR #166 candidate for migrations 0035, 0038, 0039, 0040, and 0041; `src/index.js`, `src/koin-topup.js`, `src/admin-member-assignment.js`, `src/config/catalog.js`, `scripts/verify-restored-production-d1.mjs`, and `package.json`. The UI file differs because PR #166 later corrected the bottom-navigation label to Home; current exact-head CI #2817 passed 489/489 tests after that UI correction. Therefore run #177 is valid evidence for the candidate's database migration chain and backend runtime blobs, but it is not a rollback test of Worker v89.
+
+### Final rollback decision
+
+`BACKUP_RESTORE_VERIFIED: PASS`
+
+`WORKER_ROLLBACK_VERIFIED: FAIL`
+
+Worker v89 is not an acceptable rollback target once the candidate schema is applied. The failure is evidenced by the deployed v89 artifact itself: it does not enforce auth generation or Admin–Member read scope, does not implement the new twelve-symbol contract, and has no paid Koin Top Up endpoint. Release must remain blocked until a rollback-capable Worker build that understands the migrated schema is separately built and tested against this restored clone.
+
+No production Worker, D1, user, session, account balance, ledger, round, payment, binding, secret, route, or traffic configuration was changed by these checks.
