@@ -237,3 +237,19 @@ test('production backup is verified as exact D1 0028 before restore and candidat
   assert.match(baseline,/foreign_key_check/);
   assert.match(baseline,/integrity_check/);
 });
+
+
+test('production D1 export uses Cloudflare read-only polling API with bounded retries and signed URL download', async () => {
+  const workflow = await readFile(new URL('../.github/workflows/biner-gate0-production-restore.yml', import.meta.url), 'utf8');
+  const exporter = await readFile(new URL('../scripts/export-production-d1-snapshot.mjs', import.meta.url), 'utf8');
+  assert.match(workflow,/node scripts\/export-production-d1-snapshot\.mjs/);
+  assert.doesNotMatch(workflow,/wrangler d1 export biner-db --remote/);
+  assert.match(exporter,/\/d1\/database\/' \+ database[.]database_id \+ '\/export/);
+  assert.match(exporter,/output_format: 'polling'/);
+  assert.match(exporter,/current_bookmark: bookmark/);
+  assert.match(exporter,/result[.]result[?][.]signed_url/);
+  assert.match(exporter,/PRODUCTION_D1_EXPORT_SHA256/);
+  assert.match(exporter,/attempt <= 3/);
+  assert.match(exporter,/poll <= 300/);
+  assert.match(exporter,/mode: 'd1'/);
+});
