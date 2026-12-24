@@ -20,18 +20,25 @@ test('migration 0029 does not invent an initial numeric Global Winrate', () => {
 });
 
 
-test('snapshot workflow uses supported Cloudflare token fallback and exports production read-only', () => {
+test('snapshot export and deployed Worker artifact use read-only Cloudflare API steps', async () => {
+  const artifactFetcher = await readFile(new URL('../scripts/fetch-deployed-worker-v89-artifact.mjs', import.meta.url), 'utf8');
   assert.match(workflow, /secrets\.CLOUDFLARE_API_TOKEN \|\| secrets\.CF_API_TOKEN \|\| secrets\.CLOUDFLARE_TOKEN/);
-  assert.match(workflow, /wrangler d1 export biner-db --remote/);
+  assert.match(workflow, /node scripts\/export-production-d1-snapshot[.]mjs/);
+  assert.match(workflow, /node scripts\/fetch-deployed-worker-v89-artifact[.]mjs/);
+  assert.match(artifactFetcher, /dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b/);
+  assert.match(artifactFetcher, /da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7/);
+  assert.match(artifactFetcher, /include=modules/);
+  assert.match(artifactFetcher, /content_base64/);
+  assert.match(artifactFetcher, /createHash\('sha256'\)/);
   assert.doesNotMatch(workflow, /wrangler d1 execute biner-db --remote/);
-  assert.doesNotMatch(workflow, /CLOUDFLARE_D1_BACKUP_TOKEN/);
+  assert.doesNotMatch(workflow, /wrangler d1 migrations apply biner-db --remote/);
 });
 
 test('snapshot restore and current migration history run local-only after production export', () => {
   assert.match(workflow, /wrangler d1 execute biner-db --local --file/);
   assert.match(workflow, /npm run db:local/);
   assert.match(workflow, /wrangler d1 export biner-db --local/);
-  assert.match(workflow, /ref: main/);
+  assert.match(workflow, /ref: \$\{\{ github\.event\.pull_request\.head\.sha \|\| github\.sha \}\}/);
   assert.match(workflow, /Remove production snapshot files from ephemeral runner/);
 });
 
@@ -220,9 +227,14 @@ test('restore verifier rejects the 50 percent seed without its immutable audit e
   assert.match(result.stderr, /initial Global Winrate must have an immutable audit event/);
 });
 
-test('audit-branch sentinel triggers only the isolated restore workflow', () => {
-  assert.match(workflow, /on:\s*\n\s*workflow_dispatch:\s*\n\s*push:\s*\n\s*branches:\s*\n\s*-\s*audit\/gate0-v11\s*\n\s*paths:\s*\n\s*-\s*docs\/gate0\/evidence\/run331-restore-rehearsal\.trigger/);
-  assert.match(workflow, /wrangler d1 export biner-db --remote/);
+test('audit and unified candidate sentinels trigger the isolated exact-head restore workflow', () => {
+  assert.match(workflow, /on:\s*\n\s*workflow_dispatch:\s*\n\s*push:/);
+  assert.match(workflow, /audit\/gate0-v11/);
+  assert.match(workflow, /qa\/biner-v11-12-symbols-qris-sync-20261224/);
+  assert.match(workflow, /run331-restore-rehearsal\.trigger/);
+  assert.match(workflow, /run166-v89-artifact-rollback\.trigger/);
+  assert.match(workflow, /node scripts\/export-production-d1-snapshot[.]mjs/);
+  assert.match(workflow, /node scripts\/fetch-deployed-worker-v89-artifact[.]mjs/);
   assert.match(workflow, /wrangler d1 execute biner-db --local --file/);
   assert.doesNotMatch(workflow, /wrangler d1 execute biner-db --remote/);
   assert.doesNotMatch(workflow, /wrangler d1 migrations apply biner-db --remote/);
@@ -234,4 +246,32 @@ test('restore rehearsal PR trigger is limited to one audit sentinel branch', () 
   assert.match(workflow, /github\.head_ref == 'audit\/restore-trigger-run331'/);
   assert.doesNotMatch(workflow, /wrangler d1 execute biner-db --remote/);
   assert.doesNotMatch(workflow, /wrangler d1 migrations apply biner-db --remote/);
+});
+
+test('production rollback rehearsal uses the exact active v89 module bytes and restored D1 snapshot', () => {
+  assert.match(workflow, /Fetch exact active production Worker v89 artifact \(read-only\)/);
+  assert.match(workflow, /BINER_V89_ARTIFACT_PATH/);
+  assert.match(workflow, /BINER_V89_ARTIFACT_METADATA_PATH/);
+  assert.match(workflow, /BINER_PRODUCTION_D1_SNAPSHOT_SQL/);
+  assert.match(workflow, /Run exact-head candidate and deployed-v89 rollback regression suite/);
+  assert.match(workflow, /Remove production snapshot and deployed-v89 artifact from ephemeral runner/);
+  assert.match(workflow, /dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b/);
+});
+
+test('Cloudflare token is not job-scoped and is limited to the two read-only export/fetch steps', () => {
+  const jobStart = workflow.indexOf('  restore-and-acceptance:');
+  const stepsStart = workflow.indexOf('    steps:', jobStart);
+  assert.ok(jobStart >= 0 && stepsStart > jobStart);
+  assert.doesNotMatch(workflow.slice(jobStart, stepsStart), /CLOUDFLARE_API_TOKEN|CF_API_TOKEN|CLOUDFLARE_TOKEN/);
+  const steps = workflow.slice(stepsStart);
+  function step(name) {
+    const start = steps.indexOf('      - name: ' + name);
+    assert.ok(start >= 0, 'missing workflow step: ' + name);
+    const next = steps.indexOf('\n      - name:', start + 1);
+    return steps.slice(start, next < 0 ? undefined : next);
+  }
+  assert.match(step('Export production D1 snapshot (read-only)'), /CLOUDFLARE_API_TOKEN/);
+  assert.match(step('Fetch exact active production Worker v89 artifact (read-only)'), /CLOUDFLARE_API_TOKEN/);
+  assert.doesNotMatch(step('Install exact candidate dependencies'), /CLOUDFLARE_API_TOKEN|CF_API_TOKEN|CLOUDFLARE_TOKEN/);
+  assert.doesNotMatch(step('Run exact-head candidate and deployed-v89 rollback regression suite'), /CLOUDFLARE_API_TOKEN/);
 });
