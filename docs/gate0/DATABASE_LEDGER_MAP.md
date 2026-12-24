@@ -115,3 +115,11 @@ Read-only counts:
 `users` columns do not include `auth_epoch`; this is consistent with migration 0028. D1 query metadata reports `rows_written=0` and `changed_db=false` for all reads.
 
 Source: Cloudflare D1 query endpoint and D1 Studio read-only snapshot, 2026-12-24T00:35Z.
+
+## Run 464 restored-snapshot migration proof — PASS
+
+Workflow #201 (`51475611177`) exported the production D1 snapshot read-only (64,393 bytes; SHA-256 `b803ad82b529062ee645fd6877a2a107135797433e449538099e0e732ecf75b5`), restored it to isolated local D1, then applied current main migrations through 0033.
+
+Verified restored clone: SQLite integrity PASS; foreign-key check PASS; migration history PASS; Global Winrate seed 50.00% PASS; exactly one active Global policy; 12 user rows and one active privileged actor preserved; Koin accounts/ledger/rounds remain zero. No production DML or migration was executed.
+
+Candidate migrations 0035/0039/0040 remain a separate rollback/restore acceptance item.
