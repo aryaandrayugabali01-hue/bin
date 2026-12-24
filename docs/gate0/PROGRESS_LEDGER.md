@@ -480,3 +480,10 @@ No production Worker, D1, public/auth page, secrets, user, balance, ledger, roun
 1. Recheck Biner CI #2887 and restore rehearsal #265 on exact head `80a2951b8757357542f893a0b886c7435618e4ca`.
 2. If either fails, fetch the failing job logs, isolate the first root cause, fix only the QA branch and rerun exact-head CI/restore.
 3. If both pass, document the verified rollback build boundary and request independent security review; continue public 360/430 and Market Reference evidence. Gate 0 remains NO-GO until the full decision matrix is evidenced.
+
+## Run 471 supplement — Market Reference provider and UI wiring — 2026-12-24T11:27:10+07:00
+
+| Task ID | Work performed | Evidence | Result / blocker | Next action |
+|---|---|---|---|---|
+| G0-MARKET-471 | Rechecked current-main market source, Member Arena usage and official provider docs | `src/market-data.js` blob `d6913319fcdf4268022f8ef6cee02b157f24fc43`; `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9`; Twelve Data and Binance public docs | Current source lacks 30m, exact XAU/USD and EUR/USD; Arena displays “Market Reference belum tersedia”; Twelve Data external-display plan/licensing and Binance display rights remain unverified | Keep market Gate 0 NO-GO; complete licensed provider/entitlement and freshness/error evidence before implementation |
+| G0-CI-471B | Rechecked latest clean-main Owner/auth candidate after superseding trigger commits | PR #170 branch latest observed at `3dfc878db38b48a3744835a4e8f54b1017f6162c`; CI #2889 and restore #266 both in progress; previous #2887 was cancelled by newer commits | Candidate continues to advance; no final exact-head result yet | Poll the latest exact-head CI and restore, inspect first failure if present |
