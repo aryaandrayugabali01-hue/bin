@@ -345,3 +345,10 @@ A second read-only `sqlite_master` query returned:
 - No trigger was returned for `koin_policy_control`.
 
 The active policy/round triggers block BATCH_QUOTA policy/round use, but table-level batch immutability is incomplete in production. This is a schema parity/defense-in-depth gap; no DML was attempted.
+
+
+## Run 477 — fresh schema and account-isolation read-only confirmation
+
+A new Cloudflare D1 read-only snapshot reconfirmed migration 0028 as the live head. The 26-table inventory includes `koin_policy_batches`, `wallets` and legacy `ledger`; the assignment table `admin_user_assignments` is absent. `users` and `sessions` do not contain `auth_epoch`. Koin account, Admin operation, ledger, round, policy-version, policy-audit and historical batch row counts are all zero. The role aggregate is 1 ACTIVE Admin and 11 ACTIVE Members; `owner_guard` is empty.
+
+All queries were SELECT/PRAGMA only, with `rows_written=0` and `changed_db=false`. This confirms the previously recorded production parity blockers; it is not live settlement or ledger reconciliation evidence. See [Run 477 evidence](evidence/run477-frontend-source-coverage-d1-public-recheck-20261224.md).
