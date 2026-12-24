@@ -124,3 +124,26 @@ Other critical blockers remain production D1 0028/100,000 cap, missing Owner/own
 No public page, production Worker, D1 schema/data, balance, ledger, round, settlement, user, secret, binding, domain or traffic was changed. All production D1 queries were SELECT-only with `rows_written=0` and `changed_db=false`.
 
 **Next exact task:** `G0-488-API-OWNER-ISOLATION-001` - finish the deployed-v89 API/role/owner matrix and synthetic A/B negative coverage, including every Koin balance/round/log/ledger/stats/notification/profile resource; record external consumers as BELUM DIKETAHUI unless a real caller is proven. Retry Browser Rendering public screenshots only after its provider Retry-After window expires.
+
+
+## 8. Exact source ranges and persistence commits
+
+Source line ranges inspected on main `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9`:
+
+- Inline global shell, bottom navigation and Member CSS: approximately lines 3200-3835; bottom navigation markup at 3797-3801.
+- Admin Winrate renderer and generic audit panel: lines 4590-4725.
+- Member back stack and `memberNavTarget()`: lines 4840-4885.
+- Koin readiness, `loadMemberKoinData()`, polling, round card and submit/idempotency: lines 4885-5024.
+- Round/ledger/notification detail helpers: lines 5025-5055.
+- Member Home, Arena, symbol picker and preview/confirm sheet: lines 5060-5135.
+- Log and round detail renderers: lines 5160-5195 and subsequent Member detail/profile/notification/help renderers through approximately 5300.
+- Main `render()`, authenticated Member allowlist and delegated click/input/submit handlers: lines 5300-5520.
+
+Persistence commit chain on `audit/gate0-v11`:
+- Frontend route map: `c437ff90c13911a51d405923565ee7c4b902a80e`.
+- Baseline identity addendum: `c84caa680c74171e56f92f4435dd6517a3089c6a`.
+- Gate 0 decision addendum: `237cdec77146653638d650d1a42c5edaf588b22a`.
+- Progress ledger addendum: `7dbd868bc6bd1e2070b59c80d671aaffe4174a33`.
+- Evidence file initial commit: `f4920402c00903a66248790dabd6621e76818a52`.
+
+No GitHub Actions run was triggered by these Markdown-only commits. No test command is claimed as executed in this run.
