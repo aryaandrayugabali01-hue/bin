@@ -280,3 +280,14 @@ Current-main `src/ui.js` source confirms:
 The current test suite verifies preview non-mutation and confirmation presence, but lacks assertions for direction reset on Batal and the exact disclosure wording. The server-side policy/outcome and payout fields remain separate in source; live production acceptance is still blocked by D1 0028, absent Owner/assignment/auth_epoch and zero Koin accounts/policies/rounds.
 
 No source code, test, production Worker or D1 state was changed in this recheck. Gate 0 remains NO-GO.
+
+
+## Run 483 — production trigger and candidate retirement recheck — 2026-12-24T23:29:40+07:00
+
+Production D1 still has the probability-only round trigger and immutable payout snapshot guard. The live round trigger requires a total multiplier snapshot between 18,500 and 19,500 bp; this is the total return including stake and is not the Admin Winrate target. Production has no policy-version, policy-audit, Koin-account or round rows, so live acceptance remains unproven.
+
+The live `koin_policy_batches` table has only a no-delete trigger; INSERT/UPDATE retirement guards are absent. Candidate migration 0040 adds INSERT/UPDATE retirement guards to policy, round and batch write paths and preserves historical batch rows as archive-only. Migration 0040 is not applied to production.
+
+The BOS 19 December override remains authoritative for profit component `r=0.85–0.95`, step 0.01, with `N=M×r` and `H=M+N`; Admin Winrate 0–100% remains a separate outcome distribution setting.
+
+Full evidence: [Run 483](evidence/run483-library-live-d1-pr-recheck-20261224.md). Outcome/Admin matrix remains PARTIAL / NO-GO.
