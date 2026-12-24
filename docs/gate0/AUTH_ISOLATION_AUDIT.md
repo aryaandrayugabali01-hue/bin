@@ -147,3 +147,23 @@ Read-only D1 aggregate evidence:
 PR #161 review status was rechecked: exact head `c689cc453851ceef7daeade857dc12f03a1a0ae4`, CI #2786 SUCCESS, 76 commits ahead / 1 behind current main, Draft, zero review submissions and zero review threads. Its base branch is the QA candidate branch that contains the unauthorized 12-symbol/QRIS Top Up scope. The PR head must not be treated as a clean auth-only release candidate. No direct bypass was found in the previously inspected candidate paths, but independent security review and clean-main reconciliation remain open.
 
 No production account, role, session, assignment, Koin balance, ledger, round or Owner record was changed.
+
+## Run 468 — clean-main Owner/auth candidate and live schema recheck — 2026-12-24T10:23:06+07:00
+
+Production D1 was rechecked with aggregate SELECTs only. It remains at migration 0028; `users.auth_epoch` and `sessions.auth_epoch` are absent; `admin_user_assignments` is absent; `owner_guard` has zero rows. There is one ACTIVE Admin and eleven ACTIVE Members, with no Owner. Koin account/operation/ledger/round/policy tables remain empty. All queries report `rows_written=0` and `changed_db=false`.
+
+The earlier PR #161 candidate was not used as a branch base. A clean QA branch was created directly from current main:
+- Branch: `qa/gate0-owner-auth-clean-main-20261224-run468`
+- Commit: `410b46d0c1b30a0827a923f246f3e81ffa8b11cd`
+- PR: #170, Draft, open, mergeable, not merged.
+- Base: `main` at `242fe22363af465aa926dbb27acfd1e89f68d711`.
+- Scope: auth session generation, stale-session write fencing, singleton Owner bootstrap/control, exclusive Admin–Member assignment, assignment-scoped Koin admin operations, PROBABILITY-only migration guards, and regression tests.
+
+The clean branch tree was reconstructed from the candidate's 37-file diff against current main. It excludes `migrations/0038_koin_market_master_v3_symbols.sql`, `migrations/0041_koin_topup_qris.sql`, `src/koin-topup.js`, Top Up detail UI and the legacy `.vxc` market catalog. `src/ui.js` changes are limited to Owner Admin freeze/reactivate controls; the public page source is not part of the intended change. Legacy Dipay/finance API paths remain blocked by the central HTTP 410 guard.
+
+Migration 0031 in the clean candidate seeds Global 50.00% only when an ACTIVE Admin exists, matching the Admin-only policy actor guard in migration 0039. Migration 0035 adds session generation fields; migration 0039 adds exclusive Admin assignment and server-side assignment guards; migration 0040 makes BATCH_QUOTA write paths archive-only. These are QA branch files only and have not been applied to production.
+
+PR #170 Actions #2834 was still running at the time of this audit. The source-pack and full local migration-history steps had passed; regression test execution was in progress. Independent security review has not yet been submitted. Production Owner bootstrap secret names remain absent from the deployed Worker settings, and no Owner account/guard exists.
+
+Decision: source-level reconciliation has progressed, but production auth/Owner/account isolation is still NO-GO. No production role, session, assignment, secret or user record was changed.
+
