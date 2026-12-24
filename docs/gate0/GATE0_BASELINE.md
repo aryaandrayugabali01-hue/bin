@@ -353,3 +353,15 @@ Full evidence: [Run 478](evidence/run478-production-api-d1-public-http-20261224.
 - Read-only D1 snapshot reconfirmed 24 application tables, no Owner/owner_guard, no auth_epoch or assignment table, no Koin account/ledger/round/policy data, and 18 legacy wallet rows.
 - Mode: production read-only inspection; QA candidate tests and restore run against isolated local D1 only.
 - Full evidence: [Run 480](evidence/run480-d1-market-public-ci-recheck-20261224.md).
+
+
+## Run 481 — refreshed baseline identity — 2026-12-24T21:30:30+07:00
+
+- Authority ZIP SHA-256 verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS, 65 entries.
+- Repository main: `242fe22363af465aa926dbb27acfd1e89f68d711`.
+- Audit branch: `audit/gate0-v11`, previous head `8b6b769786310653c8a0b8880817e97bc54d2e6b`.
+- Worker `biner`: version 89, 100% traffic; domain `biner.my.id`; D1 binding `DB` → `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Mode: read-only Cloudflare architecture and D1 SELECT; repository changes limited to this existing audit branch.
+- Production public pages, Worker, D1, users, balances, ledger, rounds, settlements, secrets, domain and bindings were not changed.
+
+Full evidence: [Run 481](evidence/run481-current-recheck-20261224.md).
