@@ -301,3 +301,8 @@ No API, session, user or Koin state was changed. Gate 0 remains NO-GO.
 ## Run 484 — Live source, Worker, D1, and Arena regression recheck (2026-12-25)
 
 Source-level main audit confirms authenticated session-derived Member identity and per-user SQL predicates for account, rounds, round detail, and ledger. Admin Koin routes accept Admin/Owner roles. Production identity remains incomplete: 0 Owner, owner_guard 0 rows, no Admin–Member assignment table, and active Worker v89 has no OWNER_USERNAME / OWNER_PASSWORD / BINER_BOOTSTRAP_KEY bindings. PR #170 remains Draft with no submitted review; production Owner/assignment acceptance is unverified.
+
+
+## Run 484 follow-up — PR #170 candidate QA and CI verification
+
+PR #170 candidate source adds auth_epoch capability gating, fail-closed privileged sessions while legacy D1 0028 is active, Owner bootstrap credential/key validation, and exclusive Admin–Member assignment triggers. Its migrations 0035, 0039, and 0040 are present on the QA branch; candidate CI and isolated restore pass. Active production Worker v89 still lacks OWNER_USERNAME, OWNER_PASSWORD, and BINER_BOOTSTRAP_KEY bindings; production D1 lacks auth_epoch and admin_user_assignments. No independent review has been submitted.
