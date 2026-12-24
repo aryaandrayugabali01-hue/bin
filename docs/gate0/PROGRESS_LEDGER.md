@@ -367,3 +367,9 @@ Rollback boundary remains: v89 is valid only before auth/assignment migrations; 
 | G0-WORKER-468 | Queried Cloudflare Worker deployment and version APIs read-only | Active deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, v89 ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic, created `2026-12-15T04:30:16.168586Z`; previous v88–v85 listed | PASS for active version; deployed source commit and previous-version auth compatibility remain BELUM DIKETAHUI |
 | G0-OWNER-SECRETS-468 | Queried Worker settings binding names only | Present: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; absent: `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY` | Owner release preflight blocker confirmed; no values retrieved and no secret changed |
 
+### Run 468 — outcome/payout source reconciliation — 2026-12-24T10:48+07:00
+
+| Task ID | Work performed | Evidence | Result |
+|---|---|---|---|
+| G0-OUTCOME-468 | Rechecked current-main Admin Winrate, payout and round snapshot code | `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`, lines 37–45, 173–194, 241–280; current-main D1 integration pause test lines 320–346 | PASS at source level: Winrate 0–100% is separate from profit r=85–95; total return 1.85x–1.95x; immutable policy snapshot; atomic GLOBAL pause. Production Worker source parity remains BELUM DIKETAHUI because v89 metadata has no commit SHA. |
+
