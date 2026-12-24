@@ -737,3 +737,8 @@ The QA rollback item is now **PASS for the schema-aware candidate Worker retaine
 - Production `koin_policy_control` singleton is unpaused; no policy version/audit/round rows exist. The live payout trigger requires RANDOM_PER_WIN and 1.85x–1.95x total return snapshot, separate from Admin Winrate.
 - Legacy wallet count is 18; legacy ledger/deposit/withdrawal/exchange rows are zero. No migration or mutation was executed.
 - Schema-aware rollback QA is PASS for the retained candidate build; v89 remains an unsafe rollback target after auth/assignment migrations. Overall Gate 0 remains **NO-GO**.
+
+
+### Run 483 supplement — market licensing status
+
+Current general market code is not the Koin Member Market Reference. Kraken public endpoints are unauthenticated but rate-limited; Binance market-data terms require commercial licensing for commercial use and restrict derivative-feed exploitation; CoinGecko paid commercial plans require attribution, with redistribution/custom rights separate. BINER entitlements and compliance are not evidenced. The Koin Market Reference remains NO-GO independently of symbol/timeframe gaps.
