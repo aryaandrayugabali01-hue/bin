@@ -461,3 +461,20 @@ All additional reads were SELECT-only; rows written 0. No production state chang
 Production D1 recheck is SELECT-only. Latest migration is 0028 (2026-12-15 04:30:11). Koin tables exist but all have zero rows: accounts 0, Admin operations 0, ledger 0, policy versions 0, policy audit 0, policy batches 0, rounds 0. Role aggregates: 1 ACTIVE Admin, 11 ACTIVE User, 0 Owner; owner_guard 0; assignment table absent; Global pause is_paused=0.
 
 Schema parity gaps: stake trigger maximum remains 10,000,000 cents (100,000.00 Koin); round symbol CHECK contains only legacy .vxc values; only koin_policy_batches_no_delete exists, with no INSERT/UPDATE retirement triggers. Main migrations 0030–0033 exist but are not applied to production. All query metadata reported rowsWritten=0.
+
+## Run 485 — fresh production D1 schema and trigger snapshot
+
+Read-only D1 Studio recheck on 2026-12-25T01:27:48+07:00 confirms the latest applied migration is `0028_winrate_multiplier_contract.sql` and the database still has 24 application tables. The `users` and `sessions` schemas have no `auth_epoch`; `admin_user_assignments` is absent. Owner count and `owner_guard` count are both zero.
+
+Production Koin data counts are zero for `koin_accounts`, `koin_ledger`, `koin_rounds`, `koin_policy_versions`, `koin_policy_audit`, and `koin_policy_batches`. The `koin_policy_control` singleton exists and is unpaused.
+
+Fresh trigger inspection confirms:
+- `koin_accounts` has a no-delete trigger.
+- `koin_ledger` rejects UPDATE and DELETE.
+- `koin_policy_versions` rejects UPDATE and DELETE; insert policy is PROBABILITY-only with no batch size.
+- `koin_rounds` rejects non-PROBABILITY/batch round inserts and client-supplied payout values; the immutable snapshot requires RANDOM_PER_WIN and total multiplier 18,500–19,500 bp.
+- Reservation and settlement triggers move integer-cent balances and append ledger events.
+- Settlement validation requires the immutable planned outcome, due time, and 85–95 profit component; loss has no payout and win total includes stake.
+- `koin_round_validate_stake_bounds` remains 10,000–10,000,000 cents (100.00–100,000.00 Koin). The approved 50,000.00 maximum is not live.
+
+All queries were SELECT/PRAGMA/schema reads with `rowsWritten=0`; `rows_written=0`, `changed_db=false`. No migration or mutation was run. Full evidence: [Run 485](evidence/run485-deployed-v89-api-owner-d1-pr171-20261225.md).
