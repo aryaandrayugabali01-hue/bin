@@ -421,3 +421,13 @@ Evidence: [Run 481](evidence/run481-current-recheck-20261224.md).
 ### Run 481 — independent reviewer discovery
 
 PR #170 still has zero formal review submissions and no requested reviewers. Current main has no `.github/CODEOWNERS`, root `CODEOWNERS`, `SECURITY.md`, `.github/SECURITY.md`, or `CONTRIBUTING.md` reviewer/maintainer guidance. The available repository connector did not expose the collaborator roster. No independent human reviewer identity is evidenced, so no review was fabricated or requested from the connected bot account. Formal review remains a release blocker.
+
+## Run 482 — exact-head CI, restore and review recheck — 2026-12-24T22:26:49+07:00
+
+- Current main HEAD remains `242fe22363af465aa926dbb27acfd1e89f68d711`; main CI run `51418185764` completed SUCCESS, deployment job SKIPPED.
+- PR #170 exact candidate HEAD `406af69609ba0d32a52e94439fcb9a07d5fc7442`: Biner CI `51587208446` completed SUCCESS; full local migration and regression validation passed; deployment SKIPPED.
+- PR #170 isolated production snapshot restore `51587199599` completed SUCCESS. It verified the production snapshot at schema 0028, restored only to isolated local D1, applied candidate migrations, and passed integrity/foreign-key and regression steps. PR evidence reports 477 passed, 0 failed.
+- PR #170 remains Draft/open/unmerged. Formal review submissions and inline review threads are empty. Independent human security approval remains outstanding.
+- No production deployment, D1 migration, secret update or account/Koin mutation occurred.
+
+Gate 0 remains NO-GO. Full evidence: [Run 482](evidence/run482-live-readonly-20261224.md).
