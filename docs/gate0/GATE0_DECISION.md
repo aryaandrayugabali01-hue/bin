@@ -479,3 +479,16 @@ No public/auth page, production Worker, D1, balance, ledger, round, settlement, 
 | T472-D9 | docs/gate0/MARKET_REFERENCE_AUDIT.md | 9979280d7a3e8450500ae933db23fe72dbe5ae2d | Supported 1min/5min/15min/30min/1h intervals documented; BTC/USDT and ETH/USDT exact account access remains unverified | Verify with existing provider account entitlement |
 
 All audit documents remain on audit/gate0-v11; no audit-only commit was pushed to main and no production deployment was triggered.
+
+
+## Run 473 — exact package, current production evidence and QA correction — 2026-12-24T13:27:59+07:00
+
+- Exact Library package `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` was materialized; SHA-256 matches `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` PASS.
+- GitHub main remains `242fe22363af465aa926dbb27acfd1e89f68d711`. Audit branch HEAD before this documentation update was `cd7cae542e3ec431adaac317f3d5629da2ed9865`.
+- Cloudflare confirms Worker `biner` v89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` remains at migration 0028.
+- Fresh D1 inspection confirms 24 application tables, no `users.auth_epoch` or `sessions.auth_epoch`, no `admin_user_assignments`, 0 Owner guard rows, and 0 Koin accounts/ledger/rounds/policy versions/batches. The live stake cap remains 100,000.00 Koin; the batch table lacks insert/update retirement triggers.
+- PR #170 is Draft/open/unmerged on exact head `052530bc658c8eec0f74c70e2dbb408b568032ad`. CI #2894 failed 475/476 due only to a multiline-regex assertion in the rollback workflow test; the assertion was corrected in that commit. Exact-head CI #51527018719 is IN_PROGRESS.
+- Exact-head candidate restore has not yet run; the workflow active on main is limited to the audit branch trigger and checks out main. Independent security review remains absent.
+- Public HTTP remains BELUM DIKETAHUI after current web search/open returned no usable HTTP response. Market display rights and exact symbol entitlements remain BELUM DIKETAHUI despite refreshed official provider documentation.
+
+**Decision remains NO-GO.** Critical blockers: production migration parity (0031/0032/0033/0035/0039/0040), Owner/bootstrap and assignment, exact-head restore/positive rollback, independent security review, public HTTP/screenshots/visual comparison, Market Reference entitlement and freshness, and complete Member/Admin acceptance. No production Worker, D1, user, balance, ledger, round, settlement, secret or public-page change occurred.
