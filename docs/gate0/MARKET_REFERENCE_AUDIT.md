@@ -300,3 +300,13 @@ Current official provider documentation was rechecked:
 This confirms a possible catalogue/plan path, not BINER's actual account entitlement. Exact BTC/USDT and ETH/USDT account access, exchange-specific permission, applicable external-display rights, provider timestamps, freshness/stale threshold, refresh cadence, disconnect/rate-limit handling and fallback remain **BELUM DIKETAHUI**. No account credentials or API keys were inspected. No market provider, source, secret or production setting was changed.
 
 **Decision remains NO-GO.** Market Reference stays visual-only and must not determine round outcome, payout or Koin value. Full evidence: [Run 481](evidence/run481-current-recheck-20261224.md).
+
+
+### Run 481 — current-main and deployed v89 market source comparison
+
+- Current main `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9` displays the required four Member symbols (BTC/USDT, ETH/USDT, XAU/USD, EUR/USD), but its Member chart states that the visual feed is not connected and prices do not determine outcomes.
+- Current main `src/market-data.js` blob `d6913319fcdf4268022f8ef6cee02b157f24fc43` is the legacy trade feed: Binance/Kraken, required bases PAXG/BTC/ETH/BNB/SOL/XRP, intervals 1m/5m/15m/1h/4h/1d/1w/1M. It maps GOLD to PAXG proxy and does not provide the exact XAU/USD + EUR/USD Member contract or 30m timeframe.
+- Direct deployed v89 source inspection shows Member Arena symbols XAUUSD.vxc, BTCUSD.vxc, CADJPY.vxc, EURUSD.vxc, EURCAD.vxc and XAGUSD.vxc. It is not the current-main four-symbol Member UI.
+- The legacy market provider data path and current Member visual placeholder are not a validated provider integration. Provider account entitlement and external-display rights remain BELUM DIKETAHUI; freshness/stale/disconnect/rate-limit handling for the four required Member symbols is not implemented/proven.
+
+Market Reference remains a separate visual-only stream. No market price may determine outcome, payout or Koin value. No provider secret or production code was changed.
