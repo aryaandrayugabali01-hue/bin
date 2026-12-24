@@ -263,3 +263,12 @@ test('production restore checkout retains full Git history for the pinned v89 ro
   assert.match(rollback,/HISTORIC_WORKER_COMMIT/);
   assert.match(rollback,/execFileSync\('git',\s*\[\s*'archive'/);
 });
+
+test('production Cloudflare export credential is scoped only to the read-only export step', () => {
+  const job = workflow.match(/restore-and-acceptance:[\\s\\S]*?(?=\\n  [a-zA-Z0-9_-]+:|$)/)?.[0] || '';
+  assert.doesNotMatch(job.split('steps:')[0], /CLOUDFLARE_API_TOKEN|CF_API_TOKEN|CLOUDFLARE_TOKEN/);
+  const installStep = job.match(/- name: Install exact candidate dependencies[\\s\\S]*?(?=\\n      - name:|$)/)?.[0] || '';
+  assert.doesNotMatch(installStep, /CLOUDFLARE_API_TOKEN|CF_API_TOKEN|CLOUDFLARE_TOKEN/);
+  const exportStep = job.match(/- name: Export production D1 snapshot \\(read-only\\)[\\s\\S]*?(?=\\n      - name:|$)/)?.[0] || '';
+  assert.match(exportStep, /CLOUDFLARE_API_TOKEN: \\$\\{\\{ secrets\\.CLOUDFLARE_API_TOKEN \\|\\| secrets\\.CF_API_TOKEN \\|\\| secrets\\.CLOUDFLARE_TOKEN \\}\\}/);
+});
