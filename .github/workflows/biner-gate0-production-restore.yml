@@ -47,15 +47,9 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Export production D1 snapshot (read-only)
-        shell: bash
-        run: |
-          set -euo pipefail
-          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::No supported Cloudflare API token secret is configured."; exit 1; }
-          npx wrangler d1 export biner-db --remote --output="$RUNNER_TEMP/biner-production.sql"
-          test -s "$RUNNER_TEMP/biner-production.sql"
-          echo "Production snapshot exported to ephemeral runner storage."
-          echo "Snapshot bytes: $(wc -c < "$RUNNER_TEMP/biner-production.sql")"
-          echo "Snapshot SHA-256: $(sha256sum "$RUNNER_TEMP/biner-production.sql" | cut -d' ' -f1)"
+        env:
+          BINER_PRODUCTION_D1_SNAPSHOT: ${{ runner.temp }}/biner-production.sql
+        run: node scripts/export-production-d1-snapshot.mjs
 
       - name: Verify exported production snapshot is exactly D1 0028 before migration
         env:
