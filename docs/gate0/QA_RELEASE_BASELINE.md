@@ -129,3 +129,16 @@ The schema matrix proves the PR #161 candidate handles the tested local schema s
 - PR #161 exact head `c689cc453851ceef7daeade857dc12f03a1a0ae4`, run #2786 / `51473969498`: PASS, `npm run check` PASS, `npm test` 464/464 PASS, full local migration history PASS, deployment SKIPPED. New Owner control-login integration tests #229 and #230 both PASS.
 - Main exact commit `242fe22363af465aa926dbb27acfd1e89f68d711`, run #2714 / `51418185764`: PASS, `npm run check` PASS, `npm test` 422/422 PASS, deployment SKIPPED.
 - Current-main production restore rehearsal triggered on audit branch commit `eb21746d9f101b8909aef0ca05e63b709e60d5da`, workflow run #201 / `51475611177`: QUEUED at last poll. Production export is read-only; restore/migrations/tests run only on isolated local D1.
+
+## Run 464 current-main production snapshot restore — PASS
+
+Existing workflow run #201 / `51475611177` completed SUCCESS on audit trigger commit `eb21746d9f101b8909aef0ca05e63b709e60d5da`.
+- Production D1 export (read-only): 64,393 bytes; SHA-256 `b803ad82b529062ee645fd6877a2a107135797433e449538099e0e732ecf75b5`.
+- Restored snapshot only into isolated local D1; applied current main migrations through `0033_retire_batch_policy_writes.sql`.
+- SQLite integrity and foreign-key checks PASS.
+- Global Winrate seed: PASS; one configured active Global policy; active privileged actors: 1; restored users: 12.
+- Koin accounts/ledger/rounds remain 0; no user provisioning, Koin seeding or settlement occurred.
+- `npm run source:pack` PASS; `npm run check` PASS; `npm test` 422/422 PASS.
+- Workflow has no production deployment step; ephemeral SQL snapshots were removed at completion.
+
+This closes the current-main production snapshot restore rehearsal. It does not yet prove the Owner/assignment candidate migrations 0035/0039/0040 or v89 rollback compatibility after those migrations.
