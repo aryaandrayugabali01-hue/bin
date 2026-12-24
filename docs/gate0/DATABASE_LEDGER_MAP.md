@@ -352,3 +352,18 @@ The active policy/round triggers block BATCH_QUOTA policy/round use, but table-l
 A new Cloudflare D1 read-only snapshot reconfirmed migration 0028 as the live head. The 26-table inventory includes `koin_policy_batches`, `wallets` and legacy `ledger`; the assignment table `admin_user_assignments` is absent. `users` and `sessions` do not contain `auth_epoch`. Koin account, Admin operation, ledger, round, policy-version, policy-audit and historical batch row counts are all zero. The role aggregate is 1 ACTIVE Admin and 11 ACTIVE Members; `owner_guard` is empty.
 
 All queries were SELECT/PRAGMA only, with `rows_written=0` and `changed_db=false`. This confirms the previously recorded production parity blockers; it is not live settlement or ledger reconciliation evidence. See [Run 477 evidence](evidence/run477-frontend-source-coverage-d1-public-recheck-20261224.md).
+
+
+## Run 478 — direct production schema/trigger and legacy-row recheck — 2026-12-24T11:37:44.481Z (2026-12-24T18:37:44.481+07:00)
+
+- 24 application tables; migration head 0028. Migrations 0029–0033 in main are not applied in production.
+- owner_guard rows 0; admin_user_assignments absent; users.auth_epoch and sessions.auth_epoch absent.
+- Koin accounts, ledger, rounds, policy versions, policy audit and batch rows all zero.
+- Legacy wallets has 18 rows; legacy ledger, deposit_requests, withdrawal_requests and exchange_trades each zero. Only counts were read; no wallet amounts or personal data were selected.
+- Stake trigger permits 10,000,000 cents (100,000.00 Koin); approved maximum is 5,000,000 cents; migration 0032 pending.
+- koin_policy_batches_no_delete is the only batch-table write guard; insert/update retirement triggers absent; migration 0033 pending.
+- Policy/round triggers enforce PROBABILITY and 1.85x–1.95x payout snapshot.
+- koin_rounds.symbol still contains legacy .vxc symbols; migration 0030 pending. Global 50.00% seed 0031 pending.
+- D1 SELECT-only; rows_written=0; changed_db=false.
+
+Full evidence: [Run 478](evidence/run478-production-api-d1-public-http-20261224.md).
