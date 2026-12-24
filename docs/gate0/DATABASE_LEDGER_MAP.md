@@ -394,3 +394,14 @@ All production queries were read-only; every query reported rows_written=0. No m
 - Batch table has only a no-delete trigger; INSERT/UPDATE retirement guards are absent. Global policy and new-round triggers reject batch policy/round use, but table-level retirement remains incomplete.
 - Every SELECT-only response returned `rows_written=0` and `changed_db=false`.
 - Full SQL/source evidence: [Run 480](evidence/run480-d1-market-public-ci-recheck-20261224.md).
+
+
+## Run 481 — production D1 schema and trigger recheck — 2026-12-24T21:30:30+07:00
+
+Read-only D1 queries reconfirmed migration high-water mark `0028_winrate_multiplier_contract.sql`; `users.auth_epoch`, `sessions.auth_epoch`, and `admin_user_assignments` are absent. Production role counts remain 1 ACTIVE Admin and 11 ACTIVE Members; `owner_guard` is empty.
+
+The deployed `koin_round_validate_stake_bounds` trigger still allows up to **10,000,000 cents = 100,000.00 Koin**, above the approved 5,000,000-cent / 50,000.00 Koin maximum. `koin_policy_batches` still has only a no-delete trigger; direct INSERT/UPDATE retirement guards are absent. Existing policy/round triggers enforce PROBABILITY on insert and the payout snapshot/85–95 profit component on settlement, but production has not received candidate migration 0032/0033/0040.
+
+Koin account, ledger, round, policy-version and policy-audit counts remain zero; legacy wallets remain present from the prior full inventory. Every D1 query returned `rows_written=0`; no DDL/DML/migration ran and `changed_db=false`.
+
+Candidate migrations 0032, 0033 and 0040 were inspected in PR #170 source only; none is live. Gate 0 remains NO-GO. Full evidence: [Run 481](evidence/run481-current-recheck-20261224.md).
