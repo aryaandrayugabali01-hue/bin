@@ -1,5 +1,5 @@
 GATE0_CANDIDATE_RESTORE: RUN
 CANDIDATE_BRANCH: qa/biner-v11-12-symbols-qris-sync-20261224
-CANDIDATE_PARENT: 096f8b94b1e9ce3d2a5be5e449d321d7587ffcdf
+CANDIDATE_PARENT: 98eb0b782c2f58c243b0333dbca2039f494b90f9
 ROLLBACK_BUNDLE_BUILD: REQUIRED
-PURPOSE: Re-run exact-candidate production D1 read-only export, isolated local restore through migration 0041, and regression verification after adding the no-upload Wrangler dry-run build artifact.
+PURPOSE: Re-run exact-head production D1 read-only export, isolated local restore through migration 0041, full regression suite, and pinned v89 negative / retained schema-aware Worker positive rollback proof. No production writes or deployment.
