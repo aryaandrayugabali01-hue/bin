@@ -15,20 +15,24 @@ Source ownership was inspected in `src/index.js`, `src/ui.js`, `src/legal-pages.
 
 | Route/URL | Source-declared behavior | Runtime status | Screenshot file | Viewport/device | Catatan |
 |---|---|---|---|---|---|
-| `/` | `APP_HTML`, public landing when unauthenticated | 200 | desktop + mobile screenshots in Run 465 evidence | 1440x900 and 390x844, DPR 1 | `src/index.js`, `src/ui.js`; title Biner | BINER |
-| `/index.html` | `APP_HTML` | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | Shared app entry |
-| `/admin` | `APP_HTML`, Admin portal selected by path | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | Auth/shared entry |
-| `/owner` | `APP_HTML`, Owner portal selected by path | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | Auth/shared entry |
+| `/` | `APP_HTML`, public landing when unauthenticated | 200 (Run 478 Browser Rendering) | `run465-public-root-loaded-1440x900.svg`; `run465-public-root-loaded-390x844.svg` | 1440×900 and 390×844, DPR 1 | `src/index.js`, `src/ui.js`; title Biner | BINER |
+| `/index.html` | `APP_HTML` | 200 (Run 478 Browser Rendering) | BELUM ADA | BELUM DIKETAHUI | Shared app entry |
+| `/admin` | `APP_HTML`, Admin portal selected by path | 200 (Run 478 Browser Rendering) | BELUM ADA | BELUM DIKETAHUI | Auth/shared entry |
+| `/owner` | `APP_HTML`, Owner portal selected by path | 200 (Run 478 Browser Rendering) | BELUM ADA | BELUM DIKETAHUI | Auth/shared entry |
 | `/admin/login` | `APP_HTML` | 200 | docs/gate0/screenshots/run465-admin-login-1440x900.svg | 1440x900, DPR 1 | Auth route; title Admin Login | Biner; password input rendered |
 | `/owner/login` | `APP_HTML` | 200 | docs/gate0/screenshots/run465-owner-login-1440x900.svg | 1440x900, DPR 1 | Auth route; title Owner Login | Biner; password input rendered |
 | `/privacy` | Legal privacy HTML | 200 | docs/gate0/screenshots/run465-public-privacy-1440x900.svg | 1440x900, DPR 1 | `src/legal-pages.js` |
-| `/privacy-policy` | Legal privacy HTML alias | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | `src/legal-pages.js` |
+| `/privacy-policy` | Legal privacy HTML alias | 200 (Run 478 Browser Rendering) | BELUM ADA | BELUM DIKETAHUI | `src/legal-pages.js` |
 | `/terms` | Legal terms HTML | 200 | docs/gate0/screenshots/run465-public-terms-1440x900.svg | 1440x900, DPR 1 | `src/legal-pages.js` |
-| `/terms-of-service` | Legal terms HTML alias | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | `src/legal-pages.js` |
-| `/favicon.svg` | 301 redirect to `/brand/biner-favicon.webp` | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | Source-declared redirect |
-| `/manifest.webmanifest` | Web app manifest | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | Source-declared 200 |
-| `/mou/{uuid}` | 410 retired route | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | Source-declared 410; not a public content page |
-| Static asset paths | Resolved from `STATIC_ASSETS_BRAND`, `STATIC_ASSETS_CORE`, `STATIC_ASSETS_EXTRA` | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | Exact route inventory still required |
+| `/terms-of-service` | Legal terms HTML alias | 200 (Run 478 Browser Rendering) | BELUM ADA | BELUM DIKETAHUI | `src/legal-pages.js` |
+| `/favicon.svg` | 301 redirect to `/brand/biner-favicon.webp` | 200 final after redirect (Run 478) | BELUM ADA | BELUM DIKETAHUI | Source-declared redirect |
+| `/manifest.webmanifest` | Web app manifest | 200 (Run 478 Browser Rendering) | BELUM ADA | BELUM DIKETAHUI | Source-declared 200 |
+| `/mou/{uuid}` | 410 retired route | 410 (Run 478 Browser Rendering) | BELUM ADA | BELUM DIKETAHUI | Source-declared 410; not a public content page |
+| `/not-found` | Unknown route | 404 (Run 478 Browser Rendering) | BELUM ADA | BELUM DIKETAHUI | Negative-route smoke test |
+
+## Run 481 — Run478 route-status evidence
+
+The last successful Browser Rendering route smoke run (2026-12-24T18:37:44.481+07:00) returned HTTP 200 for `/`, `/index.html`, `/privacy`, `/privacy-policy`, `/terms`, `/terms-of-service`, `/admin`, `/owner`, `/admin/login`, `/owner/login`, `/favicon.svg` (final 200 after redirect), and `/manifest.webmanifest`; `/mou/{uuid}` returned 410 and `/not-found` returned 404. Public GET APIs `/api/health`, `/api/config`, and `/api/market` returned 200. A later Run481 web retrieval attempt did not return an HTTP status; this does not supersede the successful Browser Rendering evidence or prove downtime.
 
 ## 2. Hash dan bukti
 
