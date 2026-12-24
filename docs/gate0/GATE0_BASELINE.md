@@ -400,3 +400,13 @@ Cloudflare D1 metadata GET confirms the existing `biner-db` is on the `productio
 - Mode: Cloudflare control-plane GET and D1 SELECT-only; QA source/workflow review; audit-branch documentation only.
 - D1 query metadata: `rowsWritten=0`; no production DDL/DML/migration; `changed_db=false`.
 - No production/public resource changed. Full evidence: [Run 483](evidence/run483-library-live-d1-pr-recheck-20261224.md).
+
+
+## Run 484 — Live source, Worker, D1, and Arena regression recheck (2026-12-25)
+
+- Reopened the exact Library ZIP and verified SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive CRC check passed.
+- Current main HEAD at recheck: `242fe22363af465aa926dbb27acfd1e89f68d711`.
+- Active Worker version 89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment ID `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic.
+- D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest applied migration 0028.
+- Active Worker secret binding names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner bootstrap names are absent. Secret values were not accessed.
+- Full evidence: `docs/gate0/evidence/run484-live-source-worker-d1-arena-recheck-20261225.md`.
