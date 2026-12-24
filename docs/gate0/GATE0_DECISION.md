@@ -531,3 +531,10 @@ No production resource or data was changed. Full evidence: [Run 475 evidence](ev
 - Current bottom-nav order and tests contradict the locked Beranda → Log → Arena → Profil order. Secondary/detail parent-tab highlighting is also incomplete.
 - The source map and evidence are recorded in [Run 476 frontend audit](evidence/run476-frontend-artboard-audit-20261224.md).
 - Frontend matrix status is **NO-GO** pending full mockup, browser and responsive acceptance. No source code or production resource was changed.
+
+
+## Run 476 — API ownership and route cross-check
+
+Current-main source inspection confirms session-derived Member ownership for policy, account, round creation/list/detail and ledger reads; Admin Koin endpoints are role-gated and target Member IDs are validated. The source inventory is recorded in [API_INVENTORY.md](API_INVENTORY.md) and the Run 476 evidence addendum.
+
+The dedicated Koin policy audit endpoint exists but is not wired to the Admin UI; the current Audit tab uses generic Admin audit. The Global pause API exists but the Admin Winrate screen does not expose its state/control. External consumers, per-endpoint Koin rate limits and production-v89 API parity remain unverified. API matrix remains **PARTIAL**; overall Gate 0 remains **NO-GO**.
