@@ -101,3 +101,14 @@ These five inspected suites contain 50 test declarations in total. They are sour
 | G0-476-05 | Production D1 `biner-db` | Table inventory + migration SELECT | 24 tables; migration 0028; rows_written=0 | Continue production parity evidence |
 
 **Safety:** public pages, auth pages, production Worker, production D1 schema/data, balances, ledger, rounds, settlements, users, secrets and traffic were not changed. No source-code changes were made.
+
+
+## 9. Run 476 API/session ownership cross-check addendum
+
+The same current-main source baseline was cross-checked against `src/index.js` and `src/koin-engine.js`. The Member Koin API inventory and Admin Koin endpoints are now recorded in [API_INVENTORY.md](../API_INVENTORY.md). Session ownership is source-proven for Member policy/account/round/detail/ledger reads: handlers bind the owner from server-resolved `user.id`; no Member Koin route accepts a client-supplied account owner. Admin target IDs are separately validated as Member accounts.
+
+Source-level findings:
+- `GET /api/admin/koin/audit` exists, but `adminView()` does not call it; the Admin Audit tab calls generic `GET /api/admin/audit`.
+- `POST /api/admin/koin/pause` exists and `GET /api/admin/koin/overview` returns `control.paused`, but current Admin Winrate UI does not render this pause state/control.
+- Current-main route code returns HTTP 410 for `GET /api/admin/koin/batches`.
+- External consumers, Koin-specific rate limits, live HTTP/error capture and production-v89 parity remain BELUM DIKETAHUI / NO-GO.
