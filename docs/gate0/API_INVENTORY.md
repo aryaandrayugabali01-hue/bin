@@ -208,3 +208,33 @@ Full evidence: [Run 483](evidence/run483-library-live-d1-pr-recheck-20261224.md)
 ## Run 484 — Live source, Worker, D1, and Arena regression recheck (2026-12-25)
 
 Current main source evidence: `src/index.js` selects the session cookie and resolves the authenticated user before dispatching to `handleKoinRequest`. Admin Koin uses `requireKoinAdminUser`; Member Koin uses `requireUser`. `src/koin-engine.js` applies role checks and scopes Member account, round, round detail, and ledger reads by session-derived `user.id`; no client-supplied user_id is used for Member ownership. Admin batch GET returns 410 / LEGACY_FEATURE_DISABLED. This is source-level evidence only; production Worker v89 is a separate deployed version and still needs endpoint-by-endpoint runtime verification.
+
+## Run 485 — direct deployed-v89 API inventory
+
+Cloudflare Script Content v2 was read directly from active Worker v89. The exact deployed `index.js` is 1,204,895 bytes with SHA-256 `da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7`.
+
+Actual deployed Koin paths found:
+
+| Scope | Method | Path |
+|---|---|---|
+| Member | GET | `/api/koin/policy` |
+| Member | GET | `/api/koin/account` |
+| Member | POST | `/api/koin/rounds` |
+| Member | GET | `/api/koin/rounds` |
+| Member | GET | `/api/koin/rounds/:id` |
+| Member | GET | `/api/koin/ledger` |
+| Admin | GET | `/api/admin/koin/overview` |
+| Admin | GET | `/api/admin/koin/policies` |
+| Admin | POST | `/api/admin/koin/policies/global` |
+| Admin | POST | `/api/admin/koin/policies/per-user` |
+| Admin | POST | `/api/admin/koin/pause` |
+| Admin | GET | `/api/admin/koin/audit` |
+| Admin | GET | `/api/admin/koin/batches` (legacy read-only listing) |
+
+Deployed-v89 source confirms Member session ownership: the cookie is hashed and joined through `sessions.user_id` to `users.id`; `startRound()`, policy resolution, account reads, idempotency and round creation use the resolved `user.id`. The deployed session query has no `auth_epoch` check. Admin Koin dispatch checks only the Admin/Owner role; Admin–Member assignment enforcement is absent from v89.
+
+The active version binding metadata does not include `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY`. The deployed source contains `POST /api/owner/bootstrap` and Owner login code, but the required bindings are absent. Production Owner readiness remains NO-GO.
+
+The deployed route inventory also contains legacy `POST /api/dipay/invoices`; exact external consumers and its current use are BELUM DIKETAHUI. It is not treated as an active Koin Top Up endpoint. The legacy batch-list endpoint remains in v89; this does not establish an active BATCH_QUOTA policy. Current-main source and deployed v89 are not runtime-equivalent.
+
+No endpoint was invoked with a mutating method. Full artifact, route and D1 evidence: [Run 485](evidence/run485-deployed-v89-api-owner-d1-pr171-20261225.md).
