@@ -60,3 +60,15 @@ The production Worker v89 UI source is commit 2b4168843f69db3d09b3993bd6bd2bf1c3
 - Shared src/ui.js still contains legacy wallet/IDR/DATA CONTOH templates for non-Koin routes. The Member route guard and renderer override are source-visible; browser verification of every direct/secondary route remains BELUM DIKETAHUI.
 
 The table above describes current main renderers; the deployed-v89 differences listed here must be used for production baseline and release parity.
+
+## Run 464 deployed-v89 Member route parity finding — 2026-12-24
+
+Production v89 source is mapped to GitHub commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`, `src/ui.js` blob `851cf271f31aa8fbd5b17cbb80eb60ef197c5c65`.
+
+Two Member-specific deviations are source-proven:
+1. `render()` allows `koin-topup-detail` for a logged-in Member and maps it to `memberKoinTopUpDetailView`. `memberKoinLogView()` renders a clickable `data-koin-log-detail="topup"` control, and the click handler calls `memberNavigate('koin-topup-detail')`. This exposes a Top Up detail page rather than only the approved inert disabled placeholder.
+2. `memberKoinHomeView()` uses five legacy symbols (`XAUUSD.vxc`, `BTCUSD.vxc`, `EURUSD.vxc`, `XAGUSD.vxc`, `ETHUSD.vxc`) instead of the four canonical visual references (`BTC/USDT`, `ETH/USDT`, `XAU/USD`, `EUR/USD`).
+
+Current main `src/ui.js` has removed `koin-topup-detail`, `memberKoinTopUpDetailView`, and `data-koin-log-detail`; its active Member view uses the four canonical symbols and a disabled `Segera Hadir` button. `tests/product-contract-reconciliation.test.mjs` asserts these route-removal and active-view invariants. This is a code parity fix in main, not yet present in deployed Worker v89.
+
+Release impact: production Member UI parity is NO-GO until a reviewed and approved deployment candidate proves the inert Top Up route and canonical symbol list while preserving the frozen public/auth blocks.
