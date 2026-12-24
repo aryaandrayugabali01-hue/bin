@@ -149,5 +149,16 @@ This closes the current-main production snapshot restore rehearsal. It does not 
 - Current main commit 242fe22363af465aa926dbb27acfd1e89f68d711: workflow run 51418185764 (#2714) SUCCESS. Validate job 158879574249 ran the exact command npm run check && npm test; source check and regression tests passed. Test summary: 422 tests, 422 pass, 0 fail, 0 cancelled, 0 skipped. The same job applied the full D1 migration history to an isolated local database successfully. Deploy existing BINER Worker job was SKIPPED.
 - package.json scripts verified: check = node --check src/index.js && node --check src/ui.js && node --check src/koin-engine.js; test = node --test tests/*.test.mjs; db:local = wrangler d1 migrations apply biner-db --local.
 - PR #161 exact head c689cc453851ceef7daeade857dc12f03a1a0ae4: CI run 51473969498 (#2786) SUCCESS; validate job 159069888828 reports 464 tests, 464 pass, 0 fail, 0 cancelled, 0 skipped. PR remains Draft and has no review submissions/review threads.
-- PR #166 exact head 0fdf74f8bbe8f5baeef3739d21ca9efccb83500c: CI run 51473969498? No; the current run #2785 associated with PR #166 is FAIL. PR #169 is stacked on #166 and audit-only. Neither is eligible for merge/deploy.
+- PR #166 exact head 0fdf74f8bbe8f5baeef3739d21ca9efccb83500c: CI run ID 51469583224 / #2785 is FAIL. PR #169 is stacked on #166 and audit-only. Neither is eligible for merge/deploy.
 - This is CI/QA evidence only. It does not prove production schema parity, Owner bootstrap, independent security review, v89 rollback compatibility, market-feed licensing/freshness, or live acceptance.
+
+
+### Run 465 PR #166 failure detail — 2026-12-24T08:48:52.540+07:00
+
+Exact PR #166 head 0fdf74f8bbe8f5baeef3739d21ca9efccb83500c maps to CI run ID 51469583224 / run #2785. The validate job 159055200926 failed after the isolated local D1 migration step passed. The test summary is 489 tests with 5 failures, including:
+1. compiled BINER stylesheet duplicate declarations;
+2. Member Home daily P/L Asia/Jakarta settled timestamp calculation;
+3. Member deep-navy/metallic design-token assertion;
+4. Member/public primary accent palette assertion;
+5. live candlestick chart overlays/price scale/local time axis/volume bars.
+The branch also still contains QRIS/top-up payment flow and the 12-symbol product scope, both outside the current BOS authority. This is a candidate-branch QA finding only; no fix or merge was applied during Gate 0.
