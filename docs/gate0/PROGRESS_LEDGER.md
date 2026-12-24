@@ -428,3 +428,13 @@ Next exact work: obtain the candidate restore rehearsal through an enabled exist
 The candidate snapshot restore workflow exports production D1 read-only and performs restore/migrations only on isolated local D1. No production Worker, D1, secrets, public/auth page, user, balance, ledger, round, settlement or traffic was changed. Latest production D1 read-only metadata remains `rows_written=0`, `changed_db=false`.
 
 Next exact work: finish run #253 and CI #2861; verify the new bootstrap regression result; close Worker rollback compatibility; obtain independent security review; finish public visual and Market Reference evidence. Gate 0 remains NO-GO.
+
+
+## Run 470 supplement — Admin policy controls and Member UI scan — 2026-12-24T11:06:31+07:00
+
+- Verified `/api/admin/koin/pause` exists in `src/koin-engine.js`; it uses an idempotency key, writes `koin_policy_control`, and appends GLOBAL_PAUSED/GLOBAL_RESUMED audit in one D1 batch. Round creation checks the global control before policy resolution.
+- Verified `insertPolicy()` supports `enabled`, `effectiveAt`, `expiresAt`, and reason. The current Admin UI exposes only a target slider and fixed hidden reason; it does not expose pause, enable/disable override or schedule/expiry controls.
+- Verified the Admin UI combines Global and Per User in one Winrate tab, with a generic Audit tab; three Admin artboards are not yet one-to-one separate screens.
+- Scanned the Member Koin view block: no Rp, IDR, DATA CONTOH, QRIS, Dipay, invoice or checkout labels/calls. Top Up is an inert placeholder with a disabled “Segera Hadir” button.
+- Verified PRATINJAU direction persistence: modal close does not clear `state.koinPreviewDirection`; the next PRATINJAU can reuse a prior NAIK/TURUN selection. Exact required disclosure wording is also absent.
+- No source changes were made for these UI findings before Gate 0 GO. Production remains unchanged.

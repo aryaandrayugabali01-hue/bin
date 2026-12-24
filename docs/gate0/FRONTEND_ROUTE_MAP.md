@@ -120,3 +120,18 @@ Top Up appears only as the Log tab's inert “Top Up Segera Hadir” placeholder
 3. Member Market Reference values and chart remain placeholders; see MARKET_REFERENCE_AUDIT.md.
 
 All nine artboards are represented in the view map; exact per-artboard CSS ownership, loading/error/empty test coverage and 14 derived-state/mockup parity remain to be fully evidenced.
+
+
+### Run 470 supplement — Admin Winrate screens and inert Top Up
+
+The Admin console in `src/ui.js` uses `adminView()` with tabs `dashboard`, `users`, `winrate`, and `audit-log`. The Winrate tab contains both Global and Per User sliders plus two policy-history tables; the Audit tab is a generic Admin audit table. This is not yet a one-to-one three-screen implementation of artboards 24/25/26.
+
+Verified Admin UI behavior:
+- Target sliders accept 0–100 with step 0.01.
+- The UI submits `targetWinrate` and a fixed hidden reason; it does not expose a reason editor, `effectiveAt`, `expiresAt`, or an explicit disable-override action.
+- The backend `insertPolicy()` supports `enabled=false`, `effectiveAt`, `expiresAt`, and reason; those controls are not exposed by this UI.
+- `adminView()` fetches `koinOverview.control` but does not render `control.paused`; no Admin Winrate pause control is present in the UI.
+- The separate Owner `/api/owner/system` pause is application-wide and is not a substitute for the Admin Global Koin policy pause.
+- Top Up appears in the Member Log tab as an inert “Top Up Segera Hadir” panel; its action button is disabled and the Member Koin view block contains no payment/QRIS/Dipay/invoice/checkout calls.
+- A source scan of the Member Koin view block found no `Rp`, `IDR`, or `DATA CONTOH` labels. Legacy finance strings remain in shared UI source outside the authenticated Member render allowlist.
+

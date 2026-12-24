@@ -146,3 +146,18 @@ This confirms the current-main source contract for Winrate, payout and atomic Ad
 - The new Owner bootstrap schema preflight is unrelated to round outcomes and is under local-D1 CI/restore verification in PR #170.
 
 No outcome/ledger implementation was changed in this run. Gate 0 remains NO-GO.
+
+
+### Run 470 supplement — Global pause and Admin policy controls
+
+Backend source supports:
+- `POST /api/admin/koin/pause` with an idempotency key and required reason; it updates the singleton `koin_policy_control` and appends `GLOBAL_PAUSED` / `GLOBAL_RESUMED` to `koin_policy_audit` atomically.
+- Round creation checks `koin_policy_control.is_paused` before policy resolution, so Global pause blocks new rounds regardless of Per User override.
+- `insertPolicy()` accepts Global/Per User scope, target, 0–100% target, `enabled`, `effectiveAt`, `expiresAt`, reason, idempotency and append-only policy audit. Per User precedence and expiry fall back to Global in `currentPolicyRow()`.
+
+Frontend gap:
+- Current Admin Winrate UI has no visible control for `/api/admin/koin/pause`, does not render the returned `control.paused` state, and does not expose `enabled=false`, `effectiveAt` or `expiresAt`. It uses a fixed hidden reason.
+- The Owner app-wide pause is a distinct endpoint and cannot be treated as proof of Admin Global Winrate pause UX.
+- Global, Per User and Audit Log artboards are represented by a combined Winrate tab plus a generic Audit tab, rather than three independently addressable screens.
+
+These are source-level findings from current main, not proof that the same endpoints/UI are deployed in Worker v89. No policy or pause mutation was performed.

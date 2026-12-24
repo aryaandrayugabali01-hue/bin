@@ -181,3 +181,12 @@ Decision: the legacy public/trading market module is not the approved Koin Marke
 - Provider terms/licensing/entitlement and explicit provider-specific rate-limit policy are **BELUM DIKETAHUI** from repository evidence.
 
 **Gate 0 result:** visual-only outcome separation is supported by source; exact Member Market Reference feed, four-symbol mapping, 30m timeframe, stale/error/disconnect UI and provider licensing remain unverified/incomplete. No market implementation was changed before Gate 0 GO.
+
+
+### Run 470 supplement — Member feed wiring and visual-only proof
+
+- The Member refresh path skips `/api/market` when an authenticated Member is active; `/api/market` is wired to the legacy `getLiveMarketSnapshot()` module.
+- The Member Koin home, Arena and All Symbols views show the four approved symbol labels but display placeholders (`—`, “Feed visual belum tersedia”, “Market Reference belum tersedia”). No Koin chart or 1m/5m/15m/30m/1H timeframe selector is rendered.
+- The shared Member Koin source block has no Rp/IDR or DATA CONTOH text; the old PAXG/IDR/legacy trade UI remains outside the authenticated Member page allowlist.
+- The server round engine does not call the market module. Outcome resolution uses the stored policy snapshot and server randomness; Market Reference is not an outcome input.
+- Market data remains a Gate 0 gap even though the outcome/data separation is source-verified.

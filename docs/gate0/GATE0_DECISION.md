@@ -387,3 +387,10 @@ Remaining critical blockers:
 8. Public live HTTP and 360/430 visual comparison remain unavailable/incomplete.
 
 No production Worker, D1, public/auth page, secret, user, balance, ledger, round, settlement or traffic changed. Gate 0 cannot move to functional implementation or production migration until every critical item is evidenced and the decision matrix is GO.
+
+
+### Run 470 supplement — Admin Winrate UX and Member shell
+
+Backend Global pause and policy schedule/disable capabilities are present in current main source, and round creation checks the global pause before resolving Per User/Global policy. The current Admin UI does not expose those controls or render pause status; it combines Global and Per User into one Winrate tab and uses a generic Audit tab. The Member UI has no live Market Reference feed, has a stale direction on PRATINJAU after modal close, and does not contain the required disclosure wording verbatim. These are source-level UI acceptance gaps; no implementation was started before Gate 0 GO.
+
+The Member Koin view block contains no Rp/IDR or DATA CONTOH labels; legacy finance UI is excluded from the authenticated Member render allowlist. Top Up is an inert placeholder with a disabled button. These partial passes do not offset the remaining critical Gate 0 blockers.
