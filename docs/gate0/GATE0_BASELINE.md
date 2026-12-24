@@ -370,3 +370,8 @@ Full evidence: [Run 481](evidence/run481-current-recheck-20261224.md).
 ### Run 481 — direct Worker version metadata
 
 Cloudflare Get Worker Script Version confirms active v89 metadata: created `2026-12-15T04:30:15.055542Z`, source `wrangler`, handlers `scheduled` and `fetch`, script etag `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`. The active version exposes only the secret binding names `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`; Owner bootstrap binding names are absent. Secret values were not accessed.
+
+
+### Run 481 — exact deployed Worker source identity
+
+Cloudflare Worker Script Content v2 returned the active v89 bundled `index.js`: 1,204,895 bytes, SHA-256 `da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7`. GitHub deployment run #1232 / `49463356231` succeeded on source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` and records the same Cloudflare version ID. Current main `242fe22363af465aa926dbb27acfd1e89f68d711` is a different commit; production source parity is not established. The exact deployed bundle digest is pinned in PR #170's artifact-verification source.
