@@ -747,3 +747,8 @@ Current general market code is not the Koin Member Market Reference. Kraken publ
 ## Run 484 — Live source, Worker, D1, and Arena regression recheck (2026-12-25)
 
 **GATE0_DECISION: NO-GO.** Production D1 remains migration 0028; canonical symbol migration 0030, Global seed 0031, 50,000 cap 0032, and batch write-retirement 0033 are not live. Worker v89 has no Owner bootstrap bindings; production has 0 Owner, 0 owner_guard rows, and no Admin–Member assignment table. Public visual comparison and Market Reference entitlement are incomplete. PR #170 has no independent security review; PR #171 CI is pending. No functional round/ledger/schema/data production change is authorized by this decision.
+
+
+## Run 484 follow-up — PR #170 candidate QA and CI verification
+
+PR #170 QA evidence improved: exact head `406af69609ba0d32a52e94439fcb9a07d5fc7442`, Biner CI #51587208446 SUCCESS, isolated restore #51587199599 SUCCESS, deployment job SKIPPED. This does not clear production blockers: Worker v89 lacks Owner bootstrap secret bindings; D1 remains 0028 without auth_epoch/assignment and without migrations 0030–0033; no independent review exists. Gate 0 remains NO-GO.
