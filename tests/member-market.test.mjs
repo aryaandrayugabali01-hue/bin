@@ -36,9 +36,11 @@ test('Frankfurter reference rates enforce the 72-hour freshness and date validit
 
 test('Market Master exposes exactly twelve immutable canonical instruments', () => {
   assert.deepEqual(MEMBER_MARKET_MASTER.map(item => item.symbol), EXPECTED_SYMBOLS);
-  assert.equal(BIQUOTE_SYMBOLS.length, 11);
+  assert.equal(BIQUOTE_SYMBOLS.length, 10);
   assert.equal(MEMBER_MARKET_MASTER.find(item => item.symbol === 'BTCEUR')?.provider, 'Kraken Spot');
   assert.equal(MEMBER_MARKET_MASTER.find(item => item.symbol === 'BTCEUR')?.providerSymbol, 'XBT/EUR');
+  assert.equal(MEMBER_MARKET_MASTER.find(item => item.symbol === 'DOGEUSD')?.provider, 'Kraken Spot');
+  assert.equal(MEMBER_MARKET_MASTER.find(item => item.symbol === 'DOGEUSD')?.providerSymbol, 'XDG/USD');
   assert.equal(Object.isFrozen(MEMBER_MARKET_MASTER), true);
   assert.equal(MEMBER_MARKET_MASTER.every(Object.isFrozen), true);
   assert.deepEqual(SUPPORTED_KOIN_SYMBOLS, EXPECTED_SYMBOLS);
@@ -74,7 +76,7 @@ test('Member market HTTP routes return only the sanitized catalog and instrument
   assert.match(source, /memberInstrumentQuoteMatch/);
 });
 
-test('Market API maps eleven Biquote quotes and exact Kraken Spot XBT/EUR metadata', async () => {
+test('Market API maps ten Biquote quotes and exact Kraken Spot XBT/EUR plus XDG/USD metadata', async () => {
   resetMemberMarketCacheForTests();
   const originalFetch = globalThis.fetch;
   const now = Date.now();
@@ -108,14 +110,26 @@ test('Market API maps eleven Biquote quotes and exact Kraken Spot XBT/EUR metada
           quote: 'ZEUR',
           pair_decimals: 1,
           tick_size: '0.1'
+        },
+        XDGUSD: {
+          altname: 'XDGUSD',
+          wsname: 'XDG/USD',
+          base: 'XXDG',
+          quote: 'ZUSD',
+          pair_decimals: 5,
+          tick_size: '0.00001'
         }
       } });
     }
     if (url.hostname === 'api.kraken.com' && url.pathname === '/0/public/Spread') {
-      assert.equal(url.searchParams.get('pair'), 'XXBTZEUR');
-      return jsonResponse({ error: [], result: {
+      const pair = url.searchParams.get('pair');
+      if (pair === 'XXBTZEUR') return jsonResponse({ error: [], result: {
         XXBTZEUR: [[nowSeconds, '60000.0', '60010.0']]
       } });
+      if (pair === 'XDGUSD') return jsonResponse({ error: [], result: {
+        XDGUSD: [[nowSeconds, '0.10000', '0.10020']]
+      } });
+      throw new Error('Unexpected Kraken pair: ' + pair);
     }
     if (url.hostname === 'api.frankfurter.dev') {
       const base = url.searchParams.get('base');
@@ -151,10 +165,17 @@ test('Market API maps eleven Biquote quotes and exact Kraken Spot XBT/EUR metada
     assert.equal(btceur.quote.source_ask, '60010.0');
     assert.equal(btceur.quote.price_koin, '10500875.00');
 
+    const doge = catalog.instruments.find(item => item.symbol === 'DOGEUSD');
+    assert.equal(doge.provider, 'Kraken Spot');
+    assert.equal(doge.providerSymbol, 'XDG/USD');
+    assert.equal(doge.quote.provider_pair_key, 'XDGUSD');
+    assert.equal(doge.quote.pair_metadata.wsname, 'XDG/USD');
+    assert.equal(doge.quote.price_koin, '1601.60');
+
     const quote = await getMemberInstrumentQuote('BTCEUR');
     assert.equal(quote.symbol, 'BTCEUR');
     assert.equal(quote.quote.freshness_status, 'FRESH_FROM_CACHE');
-    assert.equal(calls.filter(url => url.pathname === '/0/public/AssetPairs').length, 1);
+    assert.equal(calls.filter(url => url.pathname === '/0/public/AssetPairs').length, 2);
   } finally {
     globalThis.fetch = originalFetch;
     resetMemberMarketCacheForTests();
