@@ -96,11 +96,12 @@ Never run a remote migration, destructive operation, or production data mutation
 
 ## 8. Main branch, CI, and deployment
 
-The current .github/workflows/deploy.yml runs validation on pushes and pull requests to main; a push to main can also deploy the existing Worker biner when a supported Cloudflare token secret is configured.
+The current `.github/workflows/deploy.yml` runs validation on pushes to `main` (and the configured security branch) and pull requests targeting `main`. **A push to `main` does not deploy production.** The production job runs only for `workflow_dispatch` on `main`, after `validate` succeeds, and requires `release_authorized=YES`, `approve_d1_migrations=YES`, `approve_worker_deploy=YES`, the exact current `audit/gate0-v11` HEAD containing the literal `GATE0_DECISION: GO`, verified backup/restore and Worker rollback evidence paths, a change reference, and a supported Cloudflare API token. If the token is absent, production migration and deployment steps are skipped.
 
 Therefore:
-- Before a main-branch change, inspect the workflow and know whether the push can deploy production.
-- A docs-only commit does not prove source correctness and may still trigger the existing workflow.
+- Before a main-branch change, inspect the workflow; pushes and PRs trigger validation, but do not deploy production.
+- A docs-only commit still triggers validation on push/PR, but it does not run the production D1 migration or Worker deployment job.
+- Production release is a separate manual dispatch with all explicit release inputs and evidence listed above; a CI pass or merged PR does not authorize it.
 - Prefer a review branch and pull request for risky source, schema, or infrastructure changes.
 - Never state that a change is production-safe merely because it changes documentation.
 - After a main merge or deploy, inspect the workflow run and Worker deployment version/traffic before reporting production status.

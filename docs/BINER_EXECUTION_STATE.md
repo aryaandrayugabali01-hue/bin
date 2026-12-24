@@ -1,37 +1,60 @@
 # BINER Execution State
 
-## Current authoritative snapshot — 2026-12-19
+## Current authoritative snapshot — 2026-12-20 14:26 WIB
 
-This section supersedes older operational summaries below where they conflict. Historical run entries remain for traceability, not as current product instructions.
+This is the only current operational snapshot. Later entries may replace it. Everything below the historical-baseline heading is retained as dated evidence and must not be treated as a current status or independent product decision.
 
-### Active product decisions
+### Product authority in force
 
-- Winning profit component: **0.85–0.95 inclusive**, step 0.01; total winning return is **1.85x–1.95x including stake**. The ZIP's 0.89–0.95 value is obsolete. This range is not Winrate.
-- Admin Global/Per User Winrate is a separate 0.00%–100.00% outcome-distribution setting. Admin does not configure the multiplier.
-- Outcome distribution is **PROBABILITY only**; `BATCH_QUOTA` is retired. Retained batch tables/columns are historical compatibility only.
-- Current documented new-round cap is **100.00–50,000.00 Koin**; current main code and migration 0032 enforce 50,000.
-- Current 15 December amendment documents initial Global Winrate 50.00%; migration 0031 applies that seed only when no Global policy exists and an active Admin/Owner actor is available.
-- Initial Member Koin is 0; only manual Admin provisioning credits Koin. Top Up remains disabled “Segera Hadir”.
-- Koin is closed-loop, non-cash, non-transferable and has no IDR/Rupiah valuation or conversion. Market Reference is visual only and cannot determine outcomes or Koin value.
-- The 11 December ZIP remains immutable. Later dated BOS amendments are authoritative only for their stated scope.
+- Immutable reference: `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`, SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`. Latest verification at Run 361: ZIP integrity PASS; manifest revision 7, 64/64 file hashes and byte lengths PASS.
+- 15 December amendment remains active for its stated scope: `PROBABILITY` only; `BATCH_QUOTA` retired; Global Winrate initial value 50.00%; new-round stake 100.00–50,000.00 Koin; initial Member Koin 0; manual Admin provisioning only; Top Up disabled; Koin closed-loop and non-cash.
+- 19 December BOS clarification supersedes only the old payout-range/equal-likelihood/settlement-timing clauses: profit component (r=0.85–0.95) inclusive, step 0.01; (N=M×r); (H=M+N), total return 1.85x–1.95x including stake. Admin Winrate 0.00%–100.00% is separate from payout.
+- Product-level sampling distribution, RNG/entropy/seed requirement and factor-lock timing are **BELUM DIKETAHUI**. Do not infer uniform sampling or a mandatory timing from source implementation.
+- Koin has no Rp/IDR value, exchange rate, transfer, cash-out, deposit, withdrawal, checkout or active top-up. Market Reference is visual only.
 
-### Current source and production evidence
+### Current source and production identity
 
-- Current repository main HEAD at audit start: `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; exact-head GitHub Actions run #1925 succeeded.
-- Audit branch: `fix/product-contract-reconciliation-20261219`, based on that main HEAD.
-- Production Worker: `biner`, version **89**, ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, **100% traffic**, created 2026-12-15T04:30:16Z.
-- Production D1: `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`. Read-only migration check shows the applied head is **0028**; migrations 0029–0033 in current main are not applied.
-- Read-only production counts: 5 users; 0 owner_guard rows; 0 Koin accounts, Admin Koin operations, Koin ledger rows, Koin rounds, policy versions, or policy audit rows.
-- D1 Studio SELECT metadata reported `rows_written=0`; `changed_db=false`. No production balances, ledger, rounds, policies, users, Worker or public pages were changed in this reconciliation.
-- Because production remains at migration 0028 and Worker version 89 predates the current main-head changes, production does not yet prove the 50,000 cap, 0031 Global seed, or 0033 batch-policy retirement. These remain release blockers, not reasons to mutate production during Gate 0.
+- Repository: `aryaandrayugabali01-hue/bin`, branch `main`, HEAD `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`.
+- Production Worker: `biner`, version 89, ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic; domain `biner.my.id`.
+- Production D1: `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`; applied migration head is **0028**. Main migrations 0029–0033 are not live. Candidate migration 0034 is not live.
+- Run 361 aggregate D1 evidence: 11 users (1 active Admin, 10 active Members), Owner=0, `owner_guard`=0; `users` and `sessions` lack `auth_epoch`; Koin account, Admin operation, ledger, policy, policy audit and round tables are empty. Read-only queries reported no writes.
+- Live D1 stake trigger still permits up to 100,000.00 Koin, not the approved 50,000.00 cap. Live round symbol constraint still uses legacy `.vxc` symbols. Migrations 0030–0033 are not live.
+- Production Owner/bootstrap secret names are absent from the Worker settings snapshot. Secret values were not read.
 
-### Evidence for the payout correction
+### Current blockers and candidate evidence
 
-- `src/koin-engine.js` defines profit bounds 85–95 and total multiplier bounds 18500–19500 basis points.
-- `tests/koin-engine.test.mjs` checks the 85–95 profit component and 1.85x–1.95x total return.
-- `tests/member-koin-ui.test.mjs` checks active Member Koin screens for absence of IDR, Rupiah and “DATA CONTOH” content; legacy simulator functions remain in source but the authenticated Member view map overrides those routes with the Koin screens.
-- Active Member UI displays the total 1.85x–1.95x multiplier. The profit component is not presented as Admin Winrate.
+- **Live role security: NO-GO.** Deployed Worker v89 does not bind each session-cookie namespace to the expected role; Owner-cookie substitution into the Admin cookie namespace can reach Admin Koin APIs. The Admin directory API returns all roles and relies on client filtering. Owner does not yet exist in production, but the bypass must be fixed before Owner provisioning.
+- **Current security candidate:** PR #133, head `5760b4f2f9d17453dd1d80a76d8de2b3824707e7`. Exact-head Actions run #2177 passed source packing, isolated full local-D1 migration history, `npm run check`, and `npm test` (434/434). Deployment job SKIPPED. PR remains open/unmerged; 11 reviews are COMMENTED and no independent APPROVED security review is recorded. Candidate code is not production evidence.
+- **Public baseline: PARTIAL.** Run 361 captured Home at 390×844. A complete same-build pixel/SSIM comparison and authenticated Admin/Owner captures remain incomplete.
+- **Market Reference: NO-GO.** Production does not yet have canonical symbol/migration parity; provider rights, freshness and required interval/symbol acceptance remain unresolved.
+- **Recovery: NO-GO.** D1 Time Travel bookmark and production-export/isolated-local-restore rehearsal exist. Production replacement restore and compatible Worker rollback have not been rehearsed.
+- Main push CI run #2146 completed successfully. CI success does not change production Worker/D1 state or Gate 0 decision.
 
+### Gate 0 decision
+
+**GATE0_DECISION: NO-GO.** The critical source/deployment parity, Owner role/bootstrap, market acceptance, public visual/authenticated baseline, production restore/Worker rollback and live acceptance requirements remain open. No production migration, data mutation, Koin provisioning, round/settlement activation or Worker deployment is authorized by this snapshot.
+
+### Next exact actions
+
+1. Continue isolated QA and security review of PR #133; resolve independent security review and confirm the role/cookie boundary against the exact candidate head.
+2. Close remaining Gate 0 source-to-production parity, public baseline, market and restore/rollback acceptance items using the existing Worker/D1 only.
+3. Recompute the full decision matrix from fresh evidence; keep NO-GO until every critical row is evidenced PASS.
+
+## 2026-12-20 PR #137 validation and Run 361 blocker continuation
+
+- **PR #137:** validation repair is committed on `chore/authority-docs-cleanup-20261220`, head `15662b0bad401bb59f759d826929c8120e91264d`. Initial head `3f4d99c329616f0c16fcd0e40606ac14cba81b8c`; Actions run #2178 failed because `tests/product-contract-reconciliation.test.mjs` still read the three duplicate decision files deleted by this PR. The workflow's local D1 migration step passed, and that first test run had 414 passed / 1 failed.
+- **Fix:** updated that regression test to use the active 15/19 December amendments, the single technical contract, and migration 0031. No product rules, runtime source, migrations, production configuration or D1 state changed. The 3f4 test branch had missing Wrangler in its isolated worktree; installed the repository's existing dependencies without changing package manifests or lockfiles.
+- **Verification:** `node --test tests/product-contract-reconciliation.test.mjs` — 8 passed; `npm run source:pack && npm run check && CI=true npm test && git diff --check` — **422 passed, 0 failed, 0 skipped**. Exact-head GitHub Actions workflow-dispatch run [#2180](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/50600994445) also passed the full isolated D1 migration and regression steps; all three release-approval inputs were `NO` and the production deploy job was skipped. The automatic PR event run #2179 ended `action_required` without jobs, and `gh pr checks` still reported no PR checks; therefore full source/test validation is evidenced on this exact head, but the normal PR status-check integration remains **belum diketahui/unreported**. `npm run source:pack` modified only generated compressed bundles in the isolated worktree; those outputs were not included in the docs/test correction.
+- **Review status:** PR #137 contains documentation and regression-test changes only. GitHub's configured Codex review failed to start due usage limits, so it is unavailable rather than an approved review. PR remains open; no merge or deploy occurred.
+- **Run 361 operational decision/evidence (as recorded by PR #137's updated current snapshot):** reference ZIP manifest revision 7 was reported verified 64/64; production D1 at migration 0028, 11 users (1 Admin, 10 Members), zero Owner and `owner_guard`, missing `auth_epoch` on users/sessions, 100,000 Koin live stake trigger versus 50,000 approved cap, and legacy `.vxc` live symbol constraint. Production Owner/bootstrap secret *names* were absent from the settings snapshot; secret values were not read. This Run 361 source was embedded in PR #137; `gh run view 361` returned 404 and the available Actions run listing did not identify a run number 361, so the underlying run artifact was not independently retrieved in this session. Per-execution ZIP file is also unavailable locally, so its hash could not be recomputed here.
+- **Gate 0 continuation:** remain **NO-GO**. PR #133 is open at `5760b4f2f9d17453dd1d80a76d8de2b3824707e`; exact-head CI run #2177 passed 422/422 with deploy skipped, but no independent APPROVED security review is recorded. Candidate fixes role-cookie separation, CSRF checks, Admin directory filtering and adds local-tested migration 0034 auth epochs; none is production evidence. Remaining blockers are production role/session security and Owner bootstrap, schema/migration parity 0029–0034, 50k stake cap and canonical symbols, complete visual/market acceptance, and production restore plus compatible Worker rollback rehearsal. No production secrets, accounts, Koin data, D1, or Worker traffic were changed.
+- **Next exact action:** resolve PR #137's unreported native status/review state without weakening protection; continue Gate 0 with independent review and release-safe acceptance of PR #133 and close remaining production-parity/recovery evidence without production mutations.
+
+---
+
+## Historical checkpoint baseline — retained for traceability
+
+The sections below contain earlier checkpoint entries and audit records. Their facts and decisions apply only at their stated timestamps; they are not the current operational status. The active product amendments and the current snapshot above take precedence.
 
 **Checkpoint initialized:** 2026-12-11  
 **Repository:** aryaandrayugabali01-hue/bin  
