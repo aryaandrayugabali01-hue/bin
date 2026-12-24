@@ -207,3 +207,14 @@ Source: Cloudflare Worker architecture diagram and read-only Workers/D1 API call
 ### Run 464 Worker settings confirmation
 - Read-only Worker settings show secret binding names `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` only; no `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY` binding. Values were not read.
 - Compatibility date `2026-11-16`, flag `nodejs_compat`, D1 binding `DB`, and observability enabled.
+
+
+## Run 465 live identity recheck — 2026-12-24T08:39:22.419+07:00
+
+- Authoritative Library ZIP: /biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; archive integrity PASS.
+- Repository: aryaandrayugabali01-hue/bin; main 242fe22363af465aa926dbb27acfd1e89f68d711; audit branch audit/gate0-v11 at 262c163dbab5cc2f1995cd89090298f3ea57ea75 before Run 465 documentation commits.
+- Worker biner: v89 / 100%; version ID dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b; deployment ID f5623454-2c7c-451e-a0c2-fb59e28edff1; custom domain biner.my.id.
+- D1 binding DB -> biner-db; UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; applied migration head 0028.
+- Mode: production metadata and SQL inspection read-only; no QA mutation and no production deployment.
+- Run 465 D1 evidence: role counts 1 ACTIVE Admin / 11 ACTIVE Member / 0 Owner; owner_guard 0; auth_epoch absent on users and sessions; assignment table absent; 18 legacy wallets; Koin accounts/ledger/rounds/policy versions/policy audit/legacy batches 0; policy_control singleton exists with is_paused=0. All SELECT/PRAGMA queries returned rows_written=0 and changed_db=false.
+- Timestamp UTC 2026-12-24T01:39:22.414Z; Asia/Jakarta 2026-12-24T08:39:22.419+07:00.
