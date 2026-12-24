@@ -730,3 +730,13 @@ Cloudflare Browser Rendering screenshot POST for `https://biner.my.id/` returned
 No public/auth page, production Worker, D1 schema/data, secret, binding, user, balance, ledger, round, settlement, domain or traffic changed. All D1 queries were read-only with rows_written=0 and changed_db=false.
 
 **Next exact task:** `G0-486-API-EXTERNAL-CONSUMERS-001` — map remaining deployed-v89 routes to source call sites and tests; mark external consumers BELUM DIKETAHUI unless proven. Continue independent review, public visual baseline and Market Reference entitlement/freshness checks.
+
+### Run 485 supplement — dynamic route and legacy API guard verification
+
+- Task ID: `G0-485-API-ROUTES-002`.
+- Re-read deployed-v89 regex handlers for `GET /api/koin/rounds/{uuid}`, `POST /api/admin/koin/accounts/{uuid}/provision`, and `GET /api/admin/koin/accounts/{uuid}`.
+- Verified legacy Dipay invoice/callback/status and wallet/deposit/withdrawal/exchange/trading paths are intercepted and return 410 `LEGACY_FEATURE_DISABLED`; they are not active Koin Top Up endpoints.
+- Verified plain `GET /api/market` is legacy snapshot data, while `symbol`/ `rates` query variants are blocked; it is not the Koin Market Reference API.
+- External consumers remain BELUM DIKETAHUI.
+- Evidence file updated: `docs/gate0/evidence/run485-deployed-v89-api-owner-d1-pr171-20261225.md`; API inventory updated.
+- No mutating endpoint was invoked; no production state changed.
