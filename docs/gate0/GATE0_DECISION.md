@@ -462,3 +462,20 @@ Critical blockers remain: production schema and stake-cap parity; Owner/bootstra
 No public/auth page, production Worker, D1, balance, ledger, round, settlement, user, secret or traffic was changed. No production deployment or migration occurred.
 
 **Next exact task:** poll CI #2894 on the updated PR #170 head; if green, trigger and verify a new production-export/read-only-local-restore rehearsal on that exact head, then inspect the remaining Owner, public and Market Reference blockers.
+
+
+### Run 472 audit-branch commit ledger
+
+| Task | File | Commit SHA | Check/result | Next |
+|---|---|---|---|---|
+| T472-D1 | docs/gate0/GATE0_BASELINE.md | 196a8d25dc350ae79d0ce1096419598cf568f9d5 | Worker/D1 identity and read-only schema evidence recorded | Keep current-main and deployed-version parity checked |
+| T472-D2 | docs/gate0/PUBLIC_BASELINE.md | 70e136f2a3d9de66fca41f8acd56170d0b969d6f | Seven public/API URLs failed DNS resolution in this runtime; screenshot evidence remains pending | Retry from a network/browser with domain resolution |
+| T472-D3 | docs/gate0/DATABASE_LEDGER_MAP.md | e870f14673e4d32fd16553c67d6ed786ccb06abd | D1 0028, 24 tables, legacy wallet and Koin schema gaps recorded | Complete schema/source parity after QA restore |
+| T472-D4 | docs/gate0/OUTCOME_ADMIN_AUDIT.md | 7a0aa302d1c288ea1234f553f7683533a32c3f07 | Live policy/round/account data absence and pause state recorded | Verify candidate outcome policy only after Gate 0 prerequisites |
+| T472-D5 | docs/gate0/AUTH_ISOLATION_AUDIT.md | a3d0a8784291f0a4e748134757d5218ae6b39498 | Owner/bootstrap and auth_epoch blockers plus QA test fixes recorded | Poll exact-head CI and rerun restore |
+| T472-D6 | docs/gate0/QA_RELEASE_BASELINE.md | 94e493cebeb820955eb91e504b7b32d8fb3e6611 | CI #2894 in progress; prior restore #265 source stage failed 4 tests | Verify exact-head CI, then restore rehearsal |
+| T472-D7 | docs/gate0/MARKET_REFERENCE_AUDIT.md | d4448376e7ca550d315e3ba2e9742ac5d28c18b9 | Provider external-display licensing blocker recorded | Verify account entitlements and exact symbols |
+| T472-D8 | docs/gate0/GATE0_DECISION.md | 13bc255b0da9e3462285d1d8a97cd5e7671a93e5 | NO-GO matrix and Run 472 progress recorded | Continue first unresolved critical item |
+| T472-D9 | docs/gate0/MARKET_REFERENCE_AUDIT.md | 9979280d7a3e8450500ae933db23fe72dbe5ae2d | Supported 1min/5min/15min/30min/1h intervals documented; BTC/USDT and ETH/USDT exact account access remains unverified | Verify with existing provider account entitlement |
+
+All audit documents remain on audit/gate0-v11; no audit-only commit was pushed to main and no production deployment was triggered.
