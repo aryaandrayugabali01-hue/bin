@@ -65,3 +65,36 @@ Thus the candidate's source-level UI tests pass, but an actual public browser sc
 | Worker v89 rollback compatibility | FAIL — see rollback audit |
 
 No DNS record, Worker route, custom domain, deployment, traffic allocation, D1 data, binding, or secret was modified.
+
+## 5. Additional candidate acceptance gaps
+
+### Owner authentication preflight
+
+The candidate's `scripts/check-owner-secrets.mjs` accepts either:
+- direct `OWNER_USERNAME` and `OWNER_PASSWORD` secret bindings together; or
+- `BINER_BOOTSTRAP_KEY` when no Owner exists.
+
+A pre-existing Owner requires direct credentials for subsequent login/recovery. Production v89 currently has no Owner and none of these three bindings. The Owner preflight therefore cannot pass until an approved Owner authentication mode is configured. No secret value was requested, printed, created, or changed during this audit.
+
+### Dipay payment acceptance
+
+The current `tests/koin-topup.test.mjs` exercises:
+- dashboard test callback acknowledgment;
+- global-pause callback guard;
+- missing credentials and missing sandbox flag;
+- invalid HMAC rejection;
+- minimum-not-configured fail-closed behavior and provider-configured minimum enforcement;
+- POST-only callback handling;
+- source/migration/UI wiring assertions.
+
+That file does not execute a successful signed `invoice.paid` settlement against a transactional D1 test database, nor prove duplicate valid callback delivery results in exactly one balance credit and one `TOPUP_CREDIT` row. It also does not perform a successful end-to-end Dipay invoice creation/status roundtrip against a provider sandbox. CI passing is source/regression evidence, not live payment acceptance.
+
+Production has no `DIPAY_API_KEY`, no `DIPAY_SANDBOX_API_KEY`, and Revisi 8 leaves the minimum Top Up **BELUM DIKETAHUI**. The system correctly fails closed while `DIPAY_MIN_TOPUP_IDR` is unset.
+
+`DIPAY_LIVE_PAYMENT_VERIFIED: NOT_CAPTURED`
+
+### Market-provider acceptance
+
+The candidate's twelve-symbol catalog is immutable and ordered per Revisi 8, but each feed is marked `UNVERIFIED`. The BTCEUR provider symbol remains `PENDING_ASSET_PAIRS_LOOKUP`; the other provider-symbol mappings are candidates only. Five-minute Hybrid is disabled in the current runtime and is rejected by the Koin engine until resolution feed evidence is accepted.
+
+`MARKET_PROVIDER_ACCEPTANCE: NOT_CAPTURED`
