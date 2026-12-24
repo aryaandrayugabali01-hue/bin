@@ -481,3 +481,8 @@ After the Run 483 documentation updates, PR #60 head is `b7e24a859b888f94477769e
 ## Run 484 — Live source, Worker, D1, and Arena regression recheck (2026-12-25)
 
 PR #171 is open Draft on `qa/gate0-preview-disclosure-20261225-run11`, head `bac86f68f18ff92a20111ab383a43f51368b5d12`. CI run `51634650716` is in progress; validate job has not completed, so no test PASS is claimed. The PR changes only `src/ui.js` and `tests/member-koin-ui.test.mjs`; it fixes preview direction reset, exact disclosure, pending-request close protection, and logout lock reset. The production deploy workflow is workflow_dispatch-only on main and requires explicit Gate 0 GO, backup/restore evidence, rollback evidence, and separate migration/deploy approvals. No deployment was requested.
+
+
+## Run 484 follow-up — PR #170 candidate QA and CI verification
+
+PR #170 exact current head is `406af69609ba0d32a52e94439fcb9a07d5fc7442`. Its Biner CI run `51587208446` completed SUCCESS; validate job PASS and production deploy job SKIPPED. Restore run `51587199599` completed SUCCESS on the same head. The candidate contains migrations 0035 (auth session generation), 0039 (Admin–Member assignment), and 0040 (BATCH_QUOTA write retirement). PR remains Draft with zero submitted reviews. PR #171 run `51634650716` remains in progress at last check.
