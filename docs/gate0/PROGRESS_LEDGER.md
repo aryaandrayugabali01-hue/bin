@@ -354,3 +354,9 @@ Next exact work: close PR #170 exact-head CI, inspect Owner/auth/assignment race
 
 Rollback boundary remains: v89 is valid only before auth/assignment migrations; after 0035/0039 the schema-aware Worker is the only approved rollback baseline. Actual Cloudflare version ID and rollback rehearsal remain BELUM DIKETAHUI. No production changes.
 
+### Run 468 — existing atomic GLOBAL Koin pause evidence — 2026-12-24T10:42+07:00
+
+| Task ID | Work performed | Evidence | Result |
+|---|---|---|---|
+| G0-PAUSE-468 | Verified the 15 Dec/PR #103 atomic Admin GLOBAL Koin pause fix already exists in current main | `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`, lines 262–280; `tests/koin-engine-d1.integration.test.mjs` blob `38a62bec534743d95de08b3d90ef016b9dd3b1cd`, lines 320–346 | PASS. PR #103 itself is closed/unmerged, but its atomic source/test behavior is present in main; no cherry-pick required. |
+
