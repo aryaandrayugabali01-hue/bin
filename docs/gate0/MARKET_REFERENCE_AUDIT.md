@@ -365,3 +365,16 @@ Official public sources checked 2026-12-24:
 - [Twelve Data intraday intervals](https://support.twelvedata.com/en/articles/5656039-how-to-get-historical-prices)
 
 **Decision:** Market Reference remains NO-GO. Required exact symbols, 30m interval, Koin Member integration, source entitlement, timestamp/freshness contract and stale/error/disconnect UI acceptance are incomplete. Full evidence: [Run 483](evidence/run483-library-live-d1-pr-recheck-20261224.md).
+
+
+## Run 483 supplement — provider terms and source entitlement review
+
+The source module's provider chain is Kraken → Binance → CoinGecko. Public provider documentation was checked on 2026-12-24:
+
+- Kraken confirms its public REST market-data endpoints are unauthenticated and rate-limited by IP/pair for OHLC/trades; this establishes access mechanics, not a complete external-display license conclusion. Sources: [Kraken public endpoints](https://support.kraken.com/articles/360000919986-public-endpoint-examples-you-can-try-them-directly-in-a-web-browser-), [Kraken API rate limits](https://support.kraken.com/gb/articles/206548367-what-are-the-api-rate-limits-).
+- Binance's current API Market Data Terms state commercial dataset use requires a commercial licence discussion and restrict commercial exploitation/redistribution of datasets and derivative feeds. Source: [Binance API Market Data Terms](https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf).
+- CoinGecko's current licensing guidance permits public display under paid commercial plans with prominent attribution; redistribution, resale and white-label use require separately agreed custom rights. Source: [CoinGecko licensing guidance](https://support.coingecko.com/articles/1043089972-what-are-the-differences-between-commercial-and-custom-licenses).
+
+BINER's provider-account entitlements, any Binance commercial licence, and any CoinGecko paid-plan/attribution rights remain BELUM DIKETAHUI. No evidence of an attribution element for the Koin Member Market Reference exists because the Koin Arena is not connected to the general market endpoint.
+
+The current code's 5-second cache and 60-second stale fallback are source facts for the general market module only. They do not establish a Koin Member freshness SLA or user-facing stale/error/disconnect behavior.
