@@ -806,3 +806,25 @@ No public/auth page, production Worker, D1 schema/data, secret, binding, user, b
 | G0-487-REVIEW-001 | Rechecked PR #170 formal reviews and review threads | GitHub PR #170 reviews and threads | 0 formal reviews; 0 threads | Independent human security reviewer still missing | Keep PR #170 Draft; do not treat remediation comment as approval |
 | G0-487-QA-001 | Rechecked exact-head CI for PR #170 and PR #171 | PR #170 head `406af69609ba0d32a52e94439fcb9a07d5fc7442`, run `51587208446`; PR #171 head `bac86f68f18ff92a20111ab383a43f51368b5d12`, run `51634650716` | Both Biner CI SUCCESS; PR #170 isolated restore `51587199599` SUCCESS; deployment skipped | Both PRs remain Draft/unmerged; no live acceptance | Keep QA evidence separate from production acceptance |
 
+
+
+## Run 488 - 2026-12-25T04:24:32+07:00 (Asia/Jakarta)
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-488-AUTHORITY-001 | Reopened exact Library ZIP, verified SHA and archive integrity, reread README, Master Plan, product decisions, revision notes, Admin Winrate spec, Gate 0 checklist, data/API invariants, QA and artboard register | Library ZIP SHA 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad | unzip -t PASS; 65 entries | PASS | None | Continue Gate 0 |
+| G0-488-CF-001 | Rechecked deployed Worker architecture, version/traffic, D1 binding and current production D1 schema with read-only Cloudflare calls | Worker biner v89/100%; D1 UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485 | SELECT-only; rows_written=0; changed_db=false | PASS for identity snapshot | Owner/auth_epoch/assignment absent; 0028 cap 100,000; batch INSERT/UPDATE guards absent | Keep production locked |
+| G0-488-API-001 | Compared deployed-v89 and PR #170 candidate Member/Admin API ownership source; mapped role/session/assignment gates | v89 blobs 10ba2752bc426e1678fba64361c849df13e9471e and 4affc928b4700af7db2c58a5f0486c3e5c7fb45f; candidate src/index.js, koin-engine.js, admin-member-assignment.js | Source lines and blob SHAs recorded in Run 488 evidence | PASS for source mapping | v89 Admin assignment/auth_epoch enforcement absent; external consumers unknown | Continue external-consumer and market audit |
+| G0-488-AB-001 | Added explicit A/B notification test for foreign user_id query/body tampering and cross-user notification ID denial | PR #170 tests/notifications-runtime.test.mjs lines 178–221 | Commit 871f5634118a59d36845db4f1bd9db47b892d93f; CI #3066 / 51670111299 IN_PROGRESS | Awaiting exact-head test result | Validate step still running | Poll exact-head CI; update status only from completed result |
+| G0-488-DOCS-001 | Updated API inventory, auth isolation, decision matrix, QA baseline, identity baseline, progress ledger and added evidence report | docs/gate0/*; evidence/run488-api-owner-isolation-20261225.md | Audit branch audit/gate0-v11 | Persisted | Gate 0 remains NO-GO | Continue next incomplete independent Gate 0 item |
+
+### Run 488 change boundary
+
+- Public/auth pages: unchanged.
+- Production Worker/deployment/traffic/bindings/secrets/domain: unchanged.
+- Production D1 schema/data: unchanged; SELECT-only; rows_written=0; changed_db=false.
+- Production users, balances, ledger, rounds, settlements: unchanged.
+- QA-only candidate change: one regression test added to PR #170 branch; no runtime source change.
+- No local npm test result is claimed; GitHub exact-head CI is still running.
+
+**Next exact task:** G0-489-MARKET-REFERENCE-PROVIDER-ENTITLEMENT-001 while the public screenshot Retry-After window remains active; retry the public baseline capture after the provider limit expires. External API consumers remain BELUM DIKETAHUI unless a real caller is proven.
