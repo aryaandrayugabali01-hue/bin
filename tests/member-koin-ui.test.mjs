@@ -375,3 +375,8 @@ test('Batal is blocked while a submitted idempotent round request may have been 
   assert.match(submit,/document\.querySelectorAll\('\[data-koin-modal-close\]'\)/);
   assert.match(ui,/if\(memberKoinRequestPending\(\)\)return/);
 });
+
+test('Logout resets the in-memory round lock for the next authenticated account', () => {
+  assert.ok(ui.includes("state.koinBusy=false;state.koinRequestPending=false;state.koinPreviewDirection='';state.user=null;"));
+  assert.match(ui,/function memberKoinRequestPending\(\)/);
+});
