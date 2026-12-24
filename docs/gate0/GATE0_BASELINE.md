@@ -230,3 +230,15 @@ Source: Cloudflare Worker architecture diagram and read-only Workers/D1 API call
 - Current main includes migrations 0029–0033. In particular, 0031 Global Winrate 50.00% seed, 0032 50,000 Koin cap and 0033 batch-table write retirement are not live.
 - Main CI #2714 succeeded. PR #161 exact-head CI #2786 succeeded; PR #166 exact-head CI #2827 succeeded but includes unauthorized Top Up/QRIS and 12-symbol scope. PR #161 remains Draft, has no review submissions/threads, and is 76 commits ahead / 1 behind main.
 - D1 SQL was read-only; all successful query metadata reported `rows_written=0`, `changed_db=false`. No production configuration or data was changed.
+
+## Run 468 current production identity — 2026-12-24T10:23:06+07:00
+
+- Repository main: `aryaandrayugabali01-hue/bin`, full SHA `242fe22363af465aa926dbb27acfd1e89f68d711`.
+- Existing audit branch: `audit/gate0-v11`, head at this run start `0dd1a5c66560f94008bc2b3f2c8b7ef890663204`.
+- QA branch: `qa/gate0-owner-auth-clean-main-20261224-run468`, commit `410b46d0c1b30a0827a923f246f3e81ffa8b11cd`; PR #170 Draft against main.
+- Worker: `biner`, v89, 100% traffic; custom domain `biner.my.id`; D1 binding `DB` -> `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- D1 metadata: version `production`, 442,368 bytes, read replication disabled; applied migration 0028. Current Time Travel bookmark endpoint succeeded; value omitted from the public audit record.
+- Run mode: production Worker/D1 metadata and aggregate SQL were read-only; source/CI work was on non-production branches. No production configuration or data mutation.
+
+Current production auth/Koin parity remains NO-GO: one ACTIVE Admin, eleven ACTIVE Members, zero Owner/owner_guard, no auth_epoch columns, no Admin assignment table and no Koin account/ledger/round/policy rows.
+
