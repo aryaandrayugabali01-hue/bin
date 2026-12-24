@@ -612,3 +612,21 @@ The audit branch's latest documentation-only head is `dee9e9e505cc85ff7c38a02613
 | QA/rollback | Audit head CI 51577361121 PASS; PR #170 CI 476/476 and restore PASS; PR #170 has no submitted reviews; v89 rollback tests fail after auth/assignment migrations | NO-GO |
 
 Overall decision: GATE 0 NO-GO. The exact-head audit CI correction closes only the documentation-branch validation item. It does not authorize functional schema changes or deployment. A safe post-migration rollback bridge, Owner/bootstrap bindings, production parity, public visual evidence, Market Reference acceptance and independent security review remain open.
+
+
+## Run 480 — decision matrix re-evaluation — 2026-12-24T20:22:08+07:00
+
+| Gate area | Fresh evidence | Decision |
+|---|---|---|
+| Authority / identity | Exact ZIP hash and archive integrity verified; main SHA, audit branch, Worker v89/100%, domain and D1 UUID refreshed | PASS for authority identity; production baseline still partial |
+| Public baseline | Five direct route retrieval attempts returned no HTTP status; Browser Rendering remains rate-limited; screenshots/visual comparison incomplete | NO-GO |
+| Frontend | Existing source map and UI gaps remain; no new browser acceptance evidence | NO-GO |
+| API / ownership | PR #170 exact-head CI/restore pass; production Owner/auth_epoch/assignment absent; formal independent review absent | NO-GO |
+| Database / ledger | Migration 0028; cap 100,000; batch INSERT/UPDATE guards absent; Owner/auth/assignment schema absent; no Koin rows | NO-GO |
+| Outcome / Admin | New-round trigger is PROBABILITY-only and payout snapshot is 1.85x–1.95x; no live policy/account/round data and Global seed absent | PARTIAL / NO-GO |
+| Market Reference | XAU/USD and EUR/USD public trial-symbol coverage; exact BTC/USDT/ETH/USDT account access, external-display rights and freshness policy unverified | NO-GO |
+| QA / rollback | PR #170 exact-head CI and isolated restore PASS; P1 token scoping fixed; no formal independent review and no production rollback acceptance | PARTIAL / NO-GO |
+
+**Overall decision: GATE 0 NO-GO.** Critical items remain production parity and Owner bootstrap, public screenshot/visual evidence, Market Reference entitlement/freshness, formal independent security review and live acceptance. No production or public resource was changed.
+
+Full evidence: [Run 480](evidence/run480-d1-market-public-ci-recheck-20261224.md).
