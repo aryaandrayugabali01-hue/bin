@@ -448,3 +448,8 @@ Next exact work: finish run #253 and CI #2861; verify the new bootstrap regressi
 - Top Up tab is an inert placeholder with a disabled action; Member Koin view block contains no payment API calls or monetary labels.
 - Admin Winrate backend pause/schedule/disable controls exist; current Admin UI does not expose them. Three Admin artboards are represented by combined Global/Per User sections plus a generic Audit tab.
 - No code changes were made for these UI gaps before Gate 0 GO.
+
+
+## Run 470 supplement — deployed Worker source identity — 2026-12-24T11:12:39+07:00
+
+Cloudflare Worker version metadata for active v89 reports `source=wrangler` and `triggered_by=version_upload`, created `2026-12-15T04:30:15Z`; it does not expose a Git commit SHA. Worker-to-main source parity remains BELUM DIKETAHUI. Active deployment ID and D1 binding/UUID are recorded in GATE0_BASELINE.md. No Worker or D1 change was made.

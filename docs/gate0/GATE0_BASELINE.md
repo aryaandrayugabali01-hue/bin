@@ -262,3 +262,12 @@ Worker binding/secret-name inventory:
 
 This confirms production v89 and 100% traffic. Owner bootstrap cannot pass the release preflight until an approved Owner authentication mode is configured. No settings or secrets were changed.
 
+
+
+### Run 470 — deployed Worker metadata clarification (2026-12-24T11:12:39+07:00)
+
+- Active Worker `biner`: version v89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; active deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; traffic 100%.
+- Cloudflare version metadata reports `source=wrangler`, `triggered_by=version_upload`, created `2026-12-15T04:30:15Z`; it does not expose a Git commit SHA or source revision. Deployed source-to-repository commit parity is therefore **BELUM DIKETAHUI**.
+- Custom domain: `biner.my.id`; D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Current main: `242fe22363af465aa926dbb27acfd1e89f68d711`. Audit branch after Run 470 state mapping: `da19152bb2c98f6ec7c6c642415c98aaf6be350d`.
+- Production D1 latest migration remains 0028. Latest direct aggregate SELECT returned `rows_written=0`, `changed_db=false`, `changes=0`.
