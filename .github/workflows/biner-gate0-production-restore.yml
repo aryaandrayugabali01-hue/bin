@@ -19,7 +19,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: biner-gate0-production-restore
+  # Each exact candidate gets its own read-only snapshot/isolated-restore rehearsal.
+  # This prevents a slow historical regression suite from blocking a newer candidate.
+  group: biner-gate0-production-restore-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
