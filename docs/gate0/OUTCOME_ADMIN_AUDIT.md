@@ -291,3 +291,12 @@ The live `koin_policy_batches` table has only a no-delete trigger; INSERT/UPDATE
 The BOS 19 December override remains authoritative for profit component `r=0.85–0.95`, step 0.01, with `N=M×r` and `H=M+N`; Admin Winrate 0–100% remains a separate outcome distribution setting.
 
 Full evidence: [Run 483](evidence/run483-library-live-d1-pr-recheck-20261224.md). Outcome/Admin matrix remains PARTIAL / NO-GO.
+
+
+## Run 483 supplement — Global pause state and exact payout trigger
+
+Production D1 has one `koin_policy_control` singleton row with `is_paused=0`, empty reason and no actor ID; `system_control` is also unpaused. This is a live state snapshot only; there are no Koin policy-version/audit/round rows to demonstrate an effective policy lifecycle.
+
+The live `koin_round_probability_only` trigger rejects non-PROBABILITY and batch round fields, rejects client-set payout fields, and requires a snapshot with `RANDOM_PER_WIN`, `includes_stake=1`, and total multiplier range 18,500–19,500 bp. `koin_policy_config_only_winrate` separately constrains the policy distribution mode. These controls establish separation between the payout snapshot and Admin Winrate configuration; they do not prove a working production outcome/settlement lifecycle because the relevant production records are empty.
+
+Production batch retirement remains incomplete: only `koin_policy_batches_no_delete` exists. Candidate migration 0040 supplies INSERT/UPDATE guards but is not live.
