@@ -133,3 +133,22 @@ Current PR #161 head is 26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04. PR remains Dra
 |---|---|---|---|---|---|
 | G0-MARKET-004 | Checked current official Twelve Data Forex API coverage, business licensing and Binance Spot interval documentation | Twelve Data Forex API v2; Twelve Data Terms/Pricing; Binance Spot REST docs | EUR/USD and XAU are listed in Twelve Data coverage; intervals span 1m–1month; Binance supports 30m | Exact account-level symbol responses, freshness SLA, external-display plan, exchange approval and any redistribution rights are unverified | Keep feed acceptance NO-GO; obtain exact provider response and licensing evidence before integration |
 
+
+## Run 464 — 2026-12-24 07:30 WIB (Asia/Jakarta)
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-AUTHORITY-006 | Re-materialized and re-hashed exact Library authority ZIP; read root README, manifest, master plan, product decision, audit checklist, API invariants, QA and change-control docs | `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; nested `BINER_Rencana_Pengerjaan_Member_v1.1/README.md` | SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS; 65 entries | Verified; BOS 19 Dec payout correction and 15 Dec probability amendment retained as explicit overrides | README/manifest legacy payout term is superseded only by BOS 19 Dec correction | Keep exact ZIP immutable and apply only explicit BOS overrides |
+| G0-OWNER-LOGIN-008 | Added real Wrangler/D1 integration coverage for configured Owner control login and D1 0028 fail-closed behavior | `tests/owner-control-login-d1.integration.test.mjs` on PR #161 branch | Commit `c689cc453851ceef7daeade857dc12f03a1a0ae4`; CI `51473969498` IN_PROGRESS | Test committed; CI not yet complete | Need exact-head full migration + runtime regression result | Poll CI, fix any test failure, retain PR Draft until independent review |
+| G0-PR-SCOPE-002 | Re-read PR #161 metadata and changed-file inventory | PR #161, GitHub files endpoint | Head `c689cc453851ceef7daeade857dc12f03a1a0ae4`; 37 files, 3,123 additions, 248 deletions, 76 commits | Verified broad diff includes auth, assignment, Koin engine, UI and migrations | Product/security scope review and reconciliation with PR #127 still open | Keep Draft; do not merge until review and Gate 0 acceptance |
+
+### Run 464 snapshot
+- Main remains `242fe22363af465aa926dbb27acfd1e89f68d711`.
+- Audit branch prior to this documentation commit: `11cf8f482567fdabf6ad744f413b8bd8bd3fff45`.
+- Worker v89 / 100% and D1 migration 0028 remain the last verified production snapshot from Run 463; this run did not invoke a production mutation or deployment.
+- Production changes: none; D1 writes: 0; changed_db=false.
+
+### Next exact task
+1. Poll exact-head PR #161 CI `51473969498` and close any regression.
+2. Independently review Owner bootstrap/credential path, assignment triggers, auth_epoch race and the broad Koin/UI diff.
+3. Continue public baseline capture and Market Reference acceptance evidence; Gate 0 remains NO-GO until all critical items are evidenced.
