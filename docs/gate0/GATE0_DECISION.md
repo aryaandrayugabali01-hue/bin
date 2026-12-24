@@ -97,3 +97,26 @@ PR #161 remains Draft and unmerged. Its QA result is not production acceptance. 
 ### Run 463 Market Reference licensing finding
 
 Official provider documentation now confirms a plausible coverage path: Twelve Data describes EUR/USD and XAU support and intraday intervals beginning at 1m, while Binance supports 30m klines for its supported spot symbols. This does not establish that the current project account can request the exact canonical symbols or that the app has the necessary external-display rights. Twelve Data requires Venture/Enterprise for app-user external display, Enterprise+ or a separate agreement for redistribution, and additional approval for non-US market data. No such entitlement or exchange approval is evidenced. Market Reference therefore remains a critical NO-GO item; no provider was selected and no code, credentials or secrets were changed.
+
+## Run 464 re-evaluation — 2026-12-24T07:30:13+07:00 (Asia/Jakarta)
+
+**Decision remains NO-GO.**
+
+Authority package:
+- Re-materialized `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` from Library.
+- SHA-256 verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- Archive integrity passed; 65 archive entries including MANIFEST.json. Active README is `BINER_Rencana_Pengerjaan_Member_v1.1/README.md`; manifest revision 7. Explicit BOS amendments continue to supersede only the covered legacy payout term and retired decisions.
+
+QA:
+- PR #161 previous exact head `26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04`, CI `51454703398`: validate PASS; full migration validation PASS; `npm run check` PASS; `npm test` 462/462 PASS; Worker deployment SKIPPED.
+- Added `tests/owner-control-login-d1.integration.test.mjs` at new PR head `c689cc453851ceef7daeade857dc12f03a1a0ae4`. It exercises configured Owner credential login, singleton owner_guard, logout/re-login on isolated full-migration D1, and verifies Admin/Owner login fail closed with 503 on D1 0028 before privileged account/auth-attempt writes.
+- Exact-head CI `51473969498` is IN_PROGRESS. Source packing PASS; dependency installation in progress. No result is claimed yet.
+
+Scope review:
+- PR #161 remains Draft/unmerged and now changes 37 files (3,123 additions, 248 deletions, 76 commits). Its diff includes `src/index.js`, `src/koin-engine.js`, `src/ui.js`, migrations 0031/0035/0039/0040 and QA. It is not a narrow auth-only diff; independent product/security review and reconciliation with current product PR #127 remain required before merge.
+
+Production:
+- No new production operation was performed in this run. No public page, Worker, D1, secret, user, balance, ledger, round, settlement or traffic was changed.
+- Existing critical blockers remain: production D1 migration 0028, missing Owner/auth_epoch/assignment, v89 rollback incompatibility after schema upgrade, public HTTP/screenshot baseline unavailable from current capture environment, incomplete Market Reference acceptance and missing live acceptance.
+
+**Gate 0 remains NO-GO.** The new Owner login integration test is QA evidence only until exact-head CI completes and the independent review is closed.
