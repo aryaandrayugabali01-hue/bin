@@ -125,3 +125,16 @@ PR #170 remains blocked on a genuine separate human security review. The connect
 No public page, production Worker, D1 data/schema, binding, secret, domain, traffic, user, balance, ledger, round, or settlement was changed. PR #170 and PR #171 were not merged or deployed.
 
 **Next exact task:** `G0-486-API-EXTERNAL-CONSUMERS-001` — map remaining deployed-v89 API routes to source call sites and repository tests; record external consumers as BELUM DIKETAHUI unless proven. Continue the independent PR #170 security-review blocker, public visual baseline, and Market Reference entitlement/freshness checks in parallel.
+
+## Run 485 supplement — dynamic routes and legacy finance guard
+
+A second pass over the deployed-v89 bundle identified dynamic Koin paths:
+- `GET /api/koin/rounds/{uuid}`
+- `POST /api/admin/koin/accounts/{uuid}/provision`
+- `GET /api/admin/koin/accounts/{uuid}`
+
+The v89 provisioning handler uses the target UUID from the path and an idempotency key, but no Admin–Member assignment enforcement is present.
+
+Clarification on legacy finance endpoints: `POST /api/dipay/invoices`, `POST /api/dipay/callback`, and `GET /api/dipay/invoices/{uuid}/status` are intercepted by `isLegacyFinancialApiRoute()` and return HTTP 410 `LEGACY_FEATURE_DISABLED` before their old handlers. Legacy wallet/deposit/withdrawal/exchange/trading paths are similarly blocked. These paths are not active Koin Top Up APIs. Plain `GET /api/market` remains a separate legacy public snapshot; query variants using `symbol` or `rates` are blocked and it is not the Koin Market Reference API.
+
+External consumers remain BELUM DIKETAHUI. No endpoint was invoked with a mutating request.
