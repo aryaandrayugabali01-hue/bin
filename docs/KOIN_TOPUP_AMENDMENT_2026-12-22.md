@@ -5,7 +5,8 @@
 ## Product and payment contract
 
 - Top Up is a paid QRIS Dipay flow that credits the existing closed-loop Koin account, not the legacy IDR wallet.
-- Conversion follows the previously approved rule: **1 Koin = Rp100**. Minimum purchase: **20,000 Koin = Rp2,000,000**. Fractional Koin precision is 0.01 Koin; API rounds and validates through the existing Koin integer-cents parser.
+- Conversion follows the approved rule: **1 Koin = Rp100**. Fractional Koin precision is 0.01 Koin; API parses and validates through the existing Koin integer-cents parser.
+- **Minimum Top Up is BELUM DIKETAHUI under the later authoritative Revisi 8 decision dated 24 December 2026.** The earlier 20,000 Koin / Rp2,000,000 proposal in this 22 December amendment is historical and superseded; it must not be treated as an approved minimum. `DIPAY_MIN_TOPUP_IDR` remains unset until the minimum is explicitly decided.
 - DIPAY classic merchant contract recorded in the existing `docs/DIPAY_INTEGRATION_STATUS.md`: base URL `https://www.dipayuk.com/api`; GET `/create` and `/status`; API key sent as `apikey`; callback `https://biner.my.id/api/dipay/callback`; HMAC-SHA256 over the raw callback body in `X-Dipay-Signature`.
 - Invoice identity, reference, amount, total, sandbox flag and `paid` status must all match before credit. Sandbox payment never credits production Koin. Live credit is idempotent per invoice and appends `TOPUP_CREDIT` to `koin_ledger` atomically with the account increment.
 - Koin remains non-transferable and non-withdrawable. No legacy wallet IDR credit, manual admin approval of QRIS invoices, or cash-out route is included.
