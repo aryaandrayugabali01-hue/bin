@@ -461,3 +461,22 @@ Cloudflare Worker version metadata for active v89 reports `source=wrangler` and 
 - Deploy log recorded Worker version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, matching active Cloudflare v89. Production Worker source parity is now VERIFIED.
 - The exact historical v89 rollback test pins the same commit and source hashes; it demonstrates that v89 is unsafe after auth_epoch/assignment migrations. Keep the first schema-aware Worker as the only post-migration rollback baseline.
 - This closes Gate 0 identity/source mapping and clarifies rollback risk. No current-run production change was performed.
+
+## Run 471 — current authority, D1 enforcement and QA candidate recheck — 2026-12-24T11:26:12+07:00
+
+| Task ID | Work performed | Files/refs | Commit / test / query | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-PKG-471 | Re-materialized and re-hashed exact Library ZIP; re-read root README and public-baseline template | `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` | SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` PASS | PASS | None | Continue using exact package plus explicit BOS overrides |
+| G0-IDENTITY-471 | Rechecked main, audit branch, PR #127/#103, Worker version/deployment and deployed source | GitHub main/audit refs; PR #127; Cloudflare Worker; deploy run #1232 | main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit start `258cc25faa2a81898231dd6549f60ac0344fa5a6`; Worker v89 / 100%; deployed source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` | Verified | Production v89 predates current-main atomic pause and auth/assignment changes | Retain v89 only for D1 0028 rollback boundary |
+| G0-DB-471 | Read production migration ledger, role counts, schema and Koin triggers with SELECT only | Cloudflare D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` | Latest 0028; roles 1 Admin/11 Member; Owner/guard 0; Koin accounts/ledger/rounds/policies/audit/batches 0; stake trigger 100–100,000 Koin; all `rows_written=0` | Verified | 50,000 cap, Owner/assignment, policy seed and full batch-table retirement not live | Keep migration parity NO-GO |
+| G0-OUTCOME-471 | Verified live policy/round/settlement triggers and main atomic pause predicate | D1 trigger definitions; main `src/koin-engine.js`; deployed-v89 `src/koin-engine.js` | Main blob `07a9fea0...` contains atomic `INSERT ... WHERE is_paused=0`; v89 blob `4affc928...` lacks it | Partial | Production v89 is not at main parity; batch table insert/update retirement incomplete | Preserve exact source/deployment evidence |
+| G0-AUTH-471 | Rechecked clean-main Owner/auth candidate | PR #170, branch `qa/gate0-owner-auth-clean-main-20261224-run468` | Exact head `80a2951b8757357542f893a0b886c7435618e4ca`; CI #2887 and restore #265 running | In progress | No independent review; production schema/secret/Owner absent | Wait for exact-head CI/restore result, then inspect logs |
+| G0-PUBLIC-471 | Re-attempted public URL retrieval | Web open: root, robots, sitemap, privacy, terms | Internal inaccessible-URL errors; no HTTP response | BELUM DIKETAHUI | Current live HTTP and 360/430 visual evidence unavailable in this run | Preserve prior Browser Run evidence; retry when browser route available |
+
+No production Worker, D1, public/auth page, secrets, user, balance, ledger, round, settlement or traffic was changed.
+
+### Next exact task
+
+1. Recheck Biner CI #2887 and restore rehearsal #265 on exact head `80a2951b8757357542f893a0b886c7435618e4ca`.
+2. If either fails, fetch the failing job logs, isolate the first root cause, fix only the QA branch and rerun exact-head CI/restore.
+3. If both pass, document the verified rollback build boundary and request independent security review; continue public 360/430 and Market Reference evidence. Gate 0 remains NO-GO until the full decision matrix is evidenced.
