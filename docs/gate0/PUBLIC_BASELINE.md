@@ -360,3 +360,8 @@ Full execution record: [Run 483](evidence/run483-library-live-d1-pr-recheck-2026
 ## Run 484 — Live source, Worker, D1, and Arena regression recheck (2026-12-25)
 
 Direct web retrieval of `https://biner.my.id/`, `/privacy`, and `/terms` failed in this run; HTTP status remains BELUM DIKETAHUI from this retrieval channel. Existing screenshot artifacts remain available in this branch, but same-viewport before/after visual comparison and full route smoke evidence remain incomplete. No public page was modified.
+
+
+## Run 484 follow-up — Browser Rendering rate limit
+
+Cloudflare Browser Rendering screenshot POST for `https://biner.my.id/` returned HTTP 429, Ray ID `a6f15b16a981f963-SJC`, API error code 2001. Cloudflare instructed a wait of 23,144 seconds before retry. No screenshot was captured in this attempt; no repeat request will be sent inside that window. Existing screenshot artifacts remain unchanged. Public baseline stays incomplete.
