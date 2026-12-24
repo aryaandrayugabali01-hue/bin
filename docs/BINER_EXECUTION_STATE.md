@@ -467,3 +467,25 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - Open: independent Owner security review; Owner and verified Member setup; production policy/migration acceptance; manual snapshot restore run; production D1 restore/undo; Worker rollback; branch protection; public/auth browser and live Market Reference acceptance.
 
 **Next exact action:** finish PR #102 exact-head tests and independent security review; then run the manual snapshot workflow against the current production snapshot into local D1, and gather the remaining production/browser/recovery evidence before any controlled release.
+
+## Run 471 — production D1 and clean-main QA recheck — 2026-12-24T15:27:52+07:00
+
+**Task:** G0-471-PROD-D1-QA — revalidate live production schema and close the current clean-main QA/restore evidence loop.
+
+**Authority:** Reopened Library package `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` verified.
+
+**Repository:** `main` baseline `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch `audit/gate0-v11` before this run `eee4fcfdbd4347fd5c23d31e53bb2ffbd9c15168`. QA PR #170 current head `ac0578cf36d11941dfa71f3c0e3b91313ff0016f`.
+
+**Production:** Worker `biner` v89 at 100%; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`, migration 0028. Fresh SELECT-only D1 checks confirm 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner, 0 owner_guard, no auth_epoch, no admin_user_assignments, and zero Koin account/operation/ledger/round/policy/audit/batch rows. The production DDL still contains legacy BATCH_QUOTA table/columns/constraints. All successful D1 reads: rows_written=0; changed_db=false.
+
+**QA:** CI #2899 / `51527018719` passed 476/476; current-head CI #2903 / `51530445599` passed 476/476; current-head restore #278 / `51530436078` passed with read-only production export and isolated local restore, migration/integrity/foreign-key verification and Global 50.00% seed verification. Worker deployment skipped. PR #170 remains Draft/unmerged.
+
+**Public baseline:** DNS/HTTP retry failed with resolver exit 6 / HTTP 000 for the tested route set. This does not establish site downtime; runtime status and screenshot comparison remain BELUM DIKETAHUI.
+
+**Files:** new evidence file `docs/gate0/evidence/run471-production-d1-ci-recheck-20261224.md`; this checkpoint and Gate 0 reports updated on `audit/gate0-v11`.
+
+**Tests:** exact-head CI 476/476 PASS; isolated restore verification PASS; production D1 rows_written=0 / changed_db=false. No local or production source code changed in this work unit.
+
+**Safety:** no public page, production Worker, D1 schema/data, balance, ledger, round, settlement, user, secret, or account was changed. No production migration/deployment/provisioning occurred.
+
+**Gate 0:** NO-GO. **Next exact task:** complete Gate 0 item 3 by mapping the current-main frontend routes and source ownership for all 9 Member artboards, 14 derived states and 3 Admin Winrate screens; record unproven states explicitly.
