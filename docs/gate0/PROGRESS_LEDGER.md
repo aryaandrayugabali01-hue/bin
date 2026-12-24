@@ -175,3 +175,10 @@ Current PR #161 head is 26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04. PR remains Dra
 - PR #103 closed unmerged as redundant; current main `src/koin-engine.js` confirms the atomic GLOBAL pause `INSERT ... SELECT ... WHERE EXISTS ... is_paused=0` predicate.
 - PR #102 is open/non-mergeable, 61 ahead and 24 behind current main, and has no independent approval. Do not merge wholesale.
 - PR #161 is Draft/unmerged, has no reviews, and is 76 ahead / 1 behind main. Exact-head CI `51473969498` is still running; keep it QA-only.
+
+### Run 464 follow-up — production Member UI parity
+- Re-read deployed-v89 source mapped to commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`, `src/ui.js` blob `851cf271f31aa8fbd5b17cbb80eb60ef197c5c65`.
+- Confirmed reachable Member Top Up detail: clickable `data-koin-log-detail="topup"` -> `memberNavigate('koin-topup-detail')` -> `memberKoinTopUpDetailView`; route is whitelisted in Member `render()`.
+- Confirmed production-v89 Member home still lists five legacy `.vxc` symbols; current main uses the four canonical symbols.
+- Current main has removed the detail route and test `tests/product-contract-reconciliation.test.mjs` asserts no `koin-topup-detail`, `memberKoinTopUpDetailView`, or `data-koin-log-detail`; production Worker v89 is not yet updated.
+- No production UI or Worker change was made. This is a release parity blocker to be closed after Gate 0 through reviewed deployment change-control.
