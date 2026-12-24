@@ -845,3 +845,15 @@ Full source and D1 evidence: [Run 487](evidence/run487-frontend-artboard-state-c
 | Public / market / rollback | Public screenshot comparison, Market Reference rights/freshness and full live acceptance remain incomplete | NO-GO |
 
 **Overall decision remains NO-GO.** No production migration, provisioning, ledger/round mutation, Worker deployment or traffic change is authorized. Full evidence: evidence/run488-api-owner-isolation-20261225.md.
+
+
+## Run 489 decision update — 25 December 2026
+
+| Area | Evidence | Decision |
+|---|---|---|
+| Market Reference outcome isolation | `src/koin-engine.js` has no market-data dependency; Koin Member loader does not call `/api/market`; new Gate 0 regression test passed in CI #3072 (426/426). | PASS for isolation only |
+| Canonical symbols/timeframes | Legacy source maps GOLD to PAXG and lacks 30m; exact BTC/USDT and ETH/USDT catalog proof not retrieved. | NO-GO |
+| Provider licensing | Twelve Data external display requires Venture/Enterprise plus exchange/non-US approval; Binance commercial use requires a written enterprise data licence; CoinGecko commercial display requires paid plan and attribution. BINER entitlement documents are unavailable. | NO-GO |
+| Live Member feed and freshness | Member UI remains placeholder; no upstream event timestamp, approved stale threshold or Member connection/error state. | NO-GO |
+
+Overall Gate 0 remains **NO-GO**. No functional round, ledger, provisioning, schema or production data work is authorized by this evidence.
