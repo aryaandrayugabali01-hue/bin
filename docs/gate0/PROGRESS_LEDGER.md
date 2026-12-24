@@ -562,3 +562,19 @@ No production Worker, D1, public/auth page, secret, user, balance, ledger, round
 All D1 statements were SELECT/PRAGMA only; rows_written=0. No production Worker, D1, public/auth page, user, balance, ledger, round, settlement, secret value, domain, binding or traffic was changed.
 
 Next exact tasks: independent security review PR #170; safe rollback target/procedure after migrations 0035/0039/0040; complete public screenshots and visual comparison after Browser Rendering quota clears; complete Market Reference entitlement/freshness proof. Gate 0 remains NO-GO.
+
+
+## Run 480 — production D1, candidate CI, public retrieval and market-source recheck — 2026-12-24T20:22:08+07:00
+
+| Task ID | Work performed | Files/refs | Commit / test / query | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-480-AUTHORITY-001 | Re-materialized exact Library ZIP; verified hash and archive integrity; reopened root README and governing documents | Pinned Library ZIP | SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` PASS | PASS | Historical clauses remain superseded only by exact BOS amendments | Keep authority overlay |
+| G0-480-IDENTITY-001 | Re-read main/audit refs and Cloudflare Worker architecture | GitHub refs; Worker biner | main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit pre-run `4c9df6af8a9d9bda72707f8000ec6fa6f87764dc`; v89/100%; D1 UUID verified | PASS for snapshot | Worker remains older than current main/candidate | Keep production parity NO-GO |
+| G0-480-DB-001 | Read actual D1 migrations, schema, triggers, columns and non-PII counts | D1 biner-db; SELECT only | Migration 0028; 24 app tables; no auth_epoch/assignment; Owner 0; 1 Admin/11 Members; Koin data 0; legacy wallets 18; cap 100,000; batch table only no-delete trigger | PASS for evidence collection | 50,000 cap, Owner/assignment and batch retirement not live | Keep migrations QA-only |
+| G0-480-QA-001 | Rechecked PR #170 candidate, CI, restore and token-scope regression | PR #170; QA branch; Actions 51587208446 / 51587199599 | Exact head `406af69609ba0d32a52e94439fcb9a07d5fc7442`; CI PASS; restore PASS; formal review array empty | PASS for QA only | PR Draft; no independent formal review; production remains v89/0028 | Obtain separate human review before release |
+| G0-480-PUBLIC-001 | Retried public route retrieval | `biner.my.id` root, robots, sitemap, health and config | Web retrieval returned inaccessible URL; no HTTP status | Partial | Browser Rendering rate limit; no complete screenshot/visual baseline | Retry after provider quota clears |
+| G0-480-MARKET-001 | Rechecked official Twelve Data symbol, interval, licensing and plan documentation | Official provider support, terms and pricing pages | Search 2026-12-24 | Partial | Exact account entitlement, external display rights and freshness remain BELUM DIKETAHUI | Keep Market Reference NO-GO |
+
+D1 query metadata: `rows_written=0`; `changed_db=false`. No production Worker, D1, public/auth page, user, balance, ledger, round, settlement, secret, domain, binding or traffic was changed.
+
+**Next exact task:** obtain a formal independent review of PR #170, then complete public screenshots/visual comparison after Browser Rendering quota clears. In parallel, close exact provider entitlement/freshness evidence and keep production migration/Owner parity blocked until approved change-control. Gate 0 remains **NO-GO**.
