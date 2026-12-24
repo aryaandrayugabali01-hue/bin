@@ -329,3 +329,39 @@ Sources:
 - https://twelvedata.com/terms
 
 Full evidence: [Run 482](evidence/run482-live-readonly-20261224.md).
+
+
+## Run 483 — current-main and deployed-v89 market feed source audit — 2026-12-24T23:29:40+07:00
+
+Source recheck:
+
+- Current main `src/market-data.js` blob: `d6913319fcdf4268022f8ef6cee02b157f24fc43`.
+- Deployed Worker v89 source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` has the same `src/market-data.js` blob SHA. This establishes source parity for the market module, not Koin Member UI integration.
+- `src/index.js` imports `getLiveMarketSnapshot()`; public `GET /api/market` returns that general market snapshot. The Member Koin Arena has no request to this endpoint and still shows “Market Reference belum tersedia”.
+
+Existing market module behavior:
+
+- Snapshot provider order: Kraken → Binance → CoinGecko.
+- Snapshot base list: PAXG, BTC, ETH, BNB, SOL, XRP; mapped output symbols are base + USDT, plus USDT/USD.
+- Gold is represented as PAXG proxy in the existing module, not exact XAU/USD. EUR/USD is not in the snapshot base list.
+- Chart feed supports PAXG/BTC/ETH/BNB/SOL/XRP/GOLD; GOLD maps to PAXG proxy. EUR/USD is unsupported.
+- Chart intervals are 1m, 5m, 15m, 1H, 4H, 1D, 1W, 1M. Required 30m is absent.
+- Snapshot cache TTL is 5 seconds; stale cached fallback is allowed up to 60 seconds, after which the API returns unavailable. Chart cache also uses a 5-second fresh window and up to 60 seconds stale fallback.
+- These existing routes are legacy/general market data, not the required Koin Member visual reference. No outcome/payout/Koin code reads this market feed.
+
+Exact required Koin symbols are BTC/USDT, ETH/USDT, XAU/USD, EUR/USD. Current feed can provide BTC/USDT and ETH/USDT in concatenated Binance-style output, but no exact XAU/USD or EUR/USD feed. PAXG proxy is not an acceptable substitute for XAU/USD. The 30m timeframe is also absent. The Koin Member UI is not connected to the general `/api/market` response.
+
+Twelve Data is not the current BINER integration. Its current public documentation is recorded only as provider research:
+- Individual Basic/Grow/Pro/Ultra plans are personal/internal-use; external display to app users requires a business plan.
+- Business Venture/Enterprise permit external display subject to exchange licensing; redistribution requires Enterprise+ / separate rights.
+- Official time-series documentation supports 1min, 5min, 15min, 30min and 1h intervals.
+- Public symbol search results show BTC/USD, ETH/USD, XAU/USD and EUR/USD; exact BTC/USDT and ETH/USDT coverage remains unconfirmed from the retrieved catalog results. The official `/cryptocurrencies` reference endpoint is the authoritative pair-list lookup.
+- BINER account entitlement and any separate exchange licensing remain BELUM DIKETAHUI.
+
+Official public sources checked 2026-12-24:
+- [Twelve Data Terms of Use](https://twelvedata.com/terms)
+- [Twelve Data business pricing](https://twelvedata.com/pricing-business)
+- [Twelve Data symbol catalog guidance](https://support.twelvedata.com/en/articles/5620513-how-to-find-all-available-symbols-at-twelve-data)
+- [Twelve Data intraday intervals](https://support.twelvedata.com/en/articles/5656039-how-to-get-historical-prices)
+
+**Decision:** Market Reference remains NO-GO. Required exact symbols, 30m interval, Koin Member integration, source entitlement, timestamp/freshness contract and stale/error/disconnect UI acceptance are incomplete. Full evidence: [Run 483](evidence/run483-library-live-d1-pr-recheck-20261224.md).
