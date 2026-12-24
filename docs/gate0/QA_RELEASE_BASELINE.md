@@ -353,3 +353,8 @@ This was a source inventory only; no test command was run in this run. The lates
 - Audit PR #60 latest commit `2fe9ee9ec923960125a12586ce846eef13956ed8` has no workflow run/status yet. Earlier audit-branch CI #2919 / run `51556517872` was cancelled during “Validate source and regression tests”; it is not a pass.
 - Current-run local test execution was blocked because the execution environment could not resolve `github.com`; no test pass is claimed for the latest audit docs commit.
 - No production deployment, D1 migration, data mutation or traffic change occurred.
+
+
+## Run 476 — final audit-branch CI status
+
+The latest audit PR #60 head is `d38c3e4a841dfb9bb38c61ad1417f09998fa2409`. No workflow run is registered for that exact commit. The earlier Biner CI #2924 on commit `94629bbce35dd3fbcc1a52db75d64966601aa232` was cancelled before the test step completed when the audit branch advanced. This is not a pass. Existing exact-head QA candidate PR #170 CI #2903 (476/476) and isolated restore #278 remain successful, but they do not validate the latest documentation commit.
