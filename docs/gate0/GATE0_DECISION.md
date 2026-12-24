@@ -286,3 +286,28 @@ Decision matrix impact:
 No production public/auth page, Worker, D1, secret, user, balance, ledger, round, settlement or traffic was changed. Every successful D1 query reported `rows_written=0`, `changed_db=false`.
 
 **Next exact work:** reconcile the Owner/auth candidate into a clean QA branch based on current main, excluding inherited QRIS/Top Up/12-symbol scope; run the full approved migration chain and exact-head CI; obtain independent security review; then prove rollback from the current v89/migration-0028 state and continue the remaining public visual/Market Reference acceptance. Gate 0 stays NO-GO until every critical item has evidence.
+
+## Run 468 — Gate 0 decision after clean-main Owner/auth reconciliation — 2026-12-24T10:23:06+07:00
+
+Gate 0 remains **NO-GO**.
+
+Progress recorded:
+- Exact pinned ZIP was reopened and SHA-256 verified.
+- Current production Worker v89 / 100%, D1 production storage version, D1 UUID/binding and migration 0028 were rechecked.
+- Production D1 read-only aggregate checks reconfirmed no Owner, no auth_epoch, no Admin assignment table and no Koin operational rows; all query metadata reports zero writes.
+- Current-main production snapshot export and local restore rehearsal #201 passed integrity, foreign-key, migration, Global seed, stake cap and batch retirement checks; current-main tests passed 422/422.
+- PR #170 is a clean-main QA branch directly based on current main, containing Owner/auth generation, assignment and regression coverage without QRIS/Top Up/12-symbol changes. Exact-head CI #2834 was still in progress at this decision update.
+
+Remaining critical NO-GO items:
+1. PR #170 exact-head CI completion and independent security review.
+2. Candidate migrations 0035/0039 restore rehearsal against a production snapshot in isolated local D1.
+3. Owner bootstrap configuration and Owner account/guard/assignment readiness in production.
+4. Worker rollback compatibility after auth_epoch/assignment schema changes; v89 is known not to enforce those new guards.
+5. Complete public route screenshot/visual comparison at 360/390/430 and desktop.
+6. Market Reference provider, licensing, timestamp/freshness and error-state evidence.
+7. End-to-end Koin account/ledger/round acceptance after Gate 0 GO.
+
+The D1 Time Travel bookmark endpoint is available on the production-storage database. Cloudflare documents 7-day retention on Workers Free and 30-day retention on Workers Paid; account plan tier is BELUM DIKETAHUI. Restore is destructive in-place, so only local/QA restore/undo rehearsals are acceptable before any production change.
+
+No production Worker, D1, public page, secret, balance, ledger, round, settlement or user was changed. PR #170 is Draft/unmerged; no Gate 0 GO is claimed.
+
