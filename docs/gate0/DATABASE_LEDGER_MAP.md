@@ -300,3 +300,13 @@ Fresh Cloudflare D1 SELECT-only queries reconfirmed exactly 28 applied migration
 The live `sqlite_master` DDL confirms that the production-0028 schema still contains `koin_policy_batches`, and both policy and round `distribution_mode` constraints still permit `BATCH_QUOTA`; round batch columns remain. This is a migration-parity blocker against the 15 December retirement amendment. It does not establish that current-main API/source writes use the retired mode.
 
 All successful reads reported `rows_written=0` and `changed_db=false`. Full evidence: [Run 475 evidence](evidence/run475-production-d1-ci-recheck-20261224.md).
+
+
+## Run 476 — fresh production D1 read-only counts — 2026-12-24T16:31:09+07:00
+
+- Re-read table inventory: 24 tables; no `admin_user_assignments` table.
+- Re-read `d1_migrations`: 28 rows, latest `0028_winrate_multiplier_contract.sql`.
+- Aggregate role/status: 1 ACTIVE Admin, 11 ACTIVE Members, no Owner row.
+- Counts: `owner_guard=0`, `koin_accounts=0`, `koin_ledger=0`, `koin_rounds=0`, `koin_policy_versions=0`, `koin_policy_audit=0`, `koin_policy_batches=0`.
+- Every query was SELECT-only with `rows_written=0`; database unchanged.
+- Evidence was gathered from production D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; no schema/data mutation occurred.
