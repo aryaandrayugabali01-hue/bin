@@ -468,9 +468,9 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 
 **Next exact action:** finish PR #102 exact-head tests and independent security review; then run the manual snapshot workflow against the current production snapshot into local D1, and gather the remaining production/browser/recovery evidence before any controlled release.
 
-## Run 471 — production D1 and clean-main QA recheck — 2026-12-24T15:27:52+07:00
+## Run 475 — production D1 and clean-main QA recheck — 2026-12-24T15:27:52+07:00
 
-**Task:** G0-471-PROD-D1-QA — revalidate live production schema and close the current clean-main QA/restore evidence loop.
+**Task:** G0-475-PROD-D1-QA — revalidate live production schema and close the current clean-main QA/restore evidence loop.
 
 **Authority:** Reopened Library package `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` verified.
 
@@ -482,7 +482,7 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 
 **Public baseline:** DNS/HTTP retry failed with resolver exit 6 / HTTP 000 for the tested route set. This does not establish site downtime; runtime status and screenshot comparison remain BELUM DIKETAHUI.
 
-**Files:** new evidence file `docs/gate0/evidence/run471-production-d1-ci-recheck-20261224.md`; this checkpoint and Gate 0 reports updated on `audit/gate0-v11`.
+**Files:** new evidence file `docs/gate0/evidence/run475-production-d1-ci-recheck-20261224.md`; this checkpoint and Gate 0 reports updated on `audit/gate0-v11`.
 
 **Tests:** exact-head CI 476/476 PASS; isolated restore verification PASS; production D1 rows_written=0 / changed_db=false. No local or production source code changed in this work unit.
 
