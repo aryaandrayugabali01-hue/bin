@@ -33,7 +33,8 @@ test('Privacy Policy and Terms use the same dark navy public design tokens', () 
     assert.match(html, /#0d223a/);
     assert.match(html, /#173a5c/);
     assert.match(html, /#00d5e8/);
-    assert.match(html, /#ff6b2c/);
+    assert.match(html, /#00d5e8/);
+    assert.doesNotMatch(html, new RegExp(['#ff','6b2c'].join(''), 'i'));
     assert.match(html, /background:linear-gradient\(150deg,#102b48,#0a1d33\)/);
   }
   assert.match(renderLegalPage('privacy'), /Kebijakan Privasi/);
@@ -48,6 +49,23 @@ test('Stage 1 audit log records the reconciled local simulator fixtures and open
   assert.match(stage1Audit, /Tahap 2 belum dimulai/);
 });
 
+
+test('Member and public primary accents follow the active navy/cyan palette with no orange CTA', () => {
+  const retiredOrange = ['#ff'+'6b2c', '#e8'+'5b29', '#ef'+'5a2a', '#ff'+'8a3d'];
+  for (const color of retiredOrange) {
+    assert.equal(ui.toLowerCase().includes(color), false, 'retired orange accent remains: ' + color);
+  }
+  assert.doesNotMatch(ui, /rgba\\(255\\s*,\\s*107\\s*,\\s*44/i);
+  assert.match(ui, /button\\{[^}]*linear-gradient\\(115deg,#00d5e8,#0891b2\\)!important/);
+  assert.match(ui, /nx-public-nav a\\.nx-public-nav-cta\\{background:#00d5e8!important/);
+  assert.match(ui, /\.biner-koin-preview-button\\{[^}]*linear-gradient\\(135deg,#00d5e8,#0891b2\\)/);
+  assert.match(ui, /fill="#00d5e8"/);
+});
+
+test('Market reference labels in Member UI do not reintroduce deprecated broker suffixes', () => {
+  assert.doesNotMatch(ui, /(?:XAGUSD|XAUUSD|AUDUSD|EURUSD|GBPUSD|NZDUSD|BCHUSD|BTCEUR|BTCUSD|DOGEUSD|ETHUSD|LTCUSD)\\.vxc/i);
+});
+
 test('Member and public styles prevent page-level horizontal overflow and respect reduced motion', () => {
   assert.match(ui, /html,body\{width:100%;min-width:0;max-width:100%;overflow-x:hidden/);
   assert.match(ui, /\.biner-prototype-table-wrap\{max-width:100%;overflow-x:auto/);
@@ -60,7 +78,8 @@ test('Stage 1 uses one canonical BINER v1.1 design-token root and mobile breakpo
   assert.match(ui, /--panel:#0d223a/);
   assert.match(ui, /--panel2:#173a5c/);
   assert.match(ui, /--blue:#00d5e8/);
-  assert.match(ui, /--gold:#ff6b2c/);
+  assert.match(ui, /--gold:#00d5e8/);
+  assert.match(ui, /--accent:#00d5e8/);
   assert.match(ui, /--green:#20b981/);
   assert.match(ui, /--red:#ef5b63/);
   assert.match(ui, /--soft:rgba\(130,164,197,\.10\)/);
@@ -438,7 +457,7 @@ test('Admin and Owner login portals use the v1.1 dark control shell and the matc
   assert.match(ui, /const authBrandHtml = isControl \?/);
   const patch = ui.slice(ui.indexOf('/* BINER Admin/Owner control portal · v1.1 dark operational shell */'), ui.indexOf('</style>'));
   assert.ok(patch.length > 0, 'Admin portal v1.1 CSS is present');
-  for (const token of ['#071629','#0d223a','#173a5c','#00d5e8','#ff6b2c','object-fit:contain!important','auth-control-back']) {
+  for (const token of ['#071629','#0d223a','#173a5c','#00d5e8','object-fit:contain!important','auth-control-back']) {
     assert.ok(patch.includes(token), 'missing Admin portal visual token: ' + token);
   }
   assert.match(ui, /async function adminView\(\)/);
