@@ -715,3 +715,18 @@ No public/auth page, production Worker, D1, binding, secret, user, balance, ledg
 ## Run 484 follow-up — Browser Rendering rate limit
 
 Cloudflare Browser Rendering screenshot POST for `https://biner.my.id/` returned HTTP 429, Ray ID `a6f15b16a981f963-SJC`, API error code 2001. Cloudflare instructed a wait of 23,144 seconds before retry. No screenshot was captured in this attempt; no repeat request will be sent inside that window. Existing screenshot artifacts remain unchanged. Public baseline stays incomplete.
+
+## Run 485 — 2026-12-25T01:27:48+07:00 (Asia/Jakarta)
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-485-ZIP-001 | Reopened exact Library ZIP and verified SHA-256 and archive integrity | `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` | SHA `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` PASS | PASS | None | Continue Gate 0 |
+| G0-485-WORKER-001 | Retrieved actual deployed v89 script content and calculated exact module SHA-256 | Cloudflare Script Content v2; Worker `biner` v89 | `index.js` 1,204,895 bytes; SHA `da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7` | PASS for artifact identity; API/auth parity PARTIAL | v89 lacks auth_epoch/Owner guard/assignment and Owner secret bindings | Map remaining API consumers and release parity |
+| G0-485-DB-001 | Rechecked applied migration, auth columns, Owner, assignment, Koin rows, triggers and control state using SELECT/PRAGMA only | Production D1 `biner-db` | Migration 0028; 24 tables; Owner 0; owner_guard 0; assignment/auth_epoch absent; Koin accounts/ledger/round/policy/audit/batch rows 0; live max 100,000.00 Koin; rows_written=0 | PASS for read-only evidence; production parity NO-GO | 50,000 cap and Global seed not live; Koin rows empty | Keep data/schema locked |
+| G0-485-PR171-001 | Rechecked Arena UI candidate CI and test output | PR #171, head `bac86f68f18ff92a20111ab383a43f51368b5d12` | CI `51634650716`: 426/426; deploy SKIPPED | QA PASS | Draft/unmerged; browser acceptance and formal review absent | Keep QA-only |
+| G0-485-PR170-001 | Rechecked Owner/assignment candidate CI, restore and review state | PR #170, head `406af69609ba0d32a52e94439fcb9a07d5fc7442` | CI `51587208446` SUCCESS; restore `51587199599` SUCCESS; 477/477 reported; deploy SKIPPED; reviews/threads empty | QA PASS, review NO-GO | Separate human security review and production parity absent | Keep QA-only |
+| G0-485-DOCS-001 | Persisted this run's evidence and updated Gate 0 records | `docs/gate0/evidence/run485-deployed-v89-api-owner-d1-pr171-20261225.md` and four Gate 0 reports | Evidence commit `4caa63cf7110108ac522cf251aa4709981f3cbad`; report commits recorded in GitHub history | PASS | Gate 0 remains NO-GO | Continue item 4 and item 8 |
+
+No public/auth page, production Worker, D1 schema/data, secret, binding, user, balance, ledger, round, settlement, domain or traffic changed. All D1 queries were read-only with rows_written=0 and changed_db=false.
+
+**Next exact task:** `G0-486-API-EXTERNAL-CONSUMERS-001` — map remaining deployed-v89 routes to source call sites and tests; mark external consumers BELUM DIKETAHUI unless proven. Continue independent review, public visual baseline and Market Reference entitlement/freshness checks.
