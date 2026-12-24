@@ -128,7 +128,7 @@ for (const master of MEMBER_MARKET_MASTER) {
     && instrument.quote
     && String(instrument.quote.provider_symbol || '') === String(master.providerSymbol || '')
     && (master.provider !== 'Kraken Spot'
-      || (instrument.quote.provider_pair_key && instrument.quote.pair_metadata?.wsname === 'XBT/EUR')));
+      || (instrument.quote.provider_pair_key && instrument.quote.pair_metadata?.wsname === master.providerSymbol)));
   const status = quote.visual_quote_data_ready && ohlc.visual_ohlc_data_ready && mappingMatches
     ? 'RAW_RUNTIME_DATA_PASS_PENDING_REVIEW'
     : 'UNAVAILABLE_OR_PENDING';
