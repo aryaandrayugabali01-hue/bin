@@ -371,3 +371,10 @@ These are QA/audit results only. They do not prove production Owner/assignment, 
 ### Run 477 post-update CI status correction
 
 After the Run 477 evidence commits, the audit branch advanced to `dee9e9e505cc85ff7c38a02613370a3fa218adc1`; PR #60 now points to that head. No workflow run/status is registered for this latest documentation-only commit. CI #2928 passed on the immediately preceding audit commit `1c13023de0cb3c684aae3c745b1e0c0bdbc23578`; it is not claimed as validation of the new documentation head. PR #60 remains Draft/open with no reviews.
+
+
+## Run 478 — latest audit branch validation
+
+- Audit branch head: `da45f11e4e0ca9c3f7fb26b3cf37b945ac3c8c87`.
+- PR #60 validation run `51577038792` is queued; deployment job is not part of this audit-only update.
+- PR #170 remains Draft with no submitted independent review. Production deploy remains prohibited while Gate 0 is NO-GO.
