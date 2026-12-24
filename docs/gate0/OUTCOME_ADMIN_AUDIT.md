@@ -83,3 +83,16 @@ Current main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4
 - `src/koin-engine.js` does not import or reference `market-data`; Market Reference is not an outcome input.
 
 These are current-main source proofs, not production deployment proofs. Worker v89 still has the older non-atomic pause path and remains on D1 migration 0028. Gate 0 remains NO-GO.
+
+
+## Run 466 — Arena preview state and disclosure findings — 2026-12-24T08:56:18+07:00
+
+Current-main `src/ui.js` source review confirms:
+
+1. PRATINJAU and confirmation use one bottom-sheet renderer: `memberKoinModalHtml('preview')` delegates to `memberKoinConfirmHtml()`. The sheet itself does not send a request; only `data-koin-round-confirm` calls `submitMemberKoinRound()`, which sends one POST to `/api/koin/rounds` with an idempotency key.
+2. A stale-direction bug remains. Selecting NAIK/TURUN sets `state.koinPreviewDirection`; Batal removes the sheet but does not clear that state; the next PRATINJAU call reuses `state.koinPreviewDirection||''`. PRATINJAU therefore does not reliably open without direction.
+3. Batal and NAIK/TURUN controls are not disabled while `state.koinBusy` is true. The user can close or alter the sheet after the request has started. The request is not cancelled, but the UI does not enforce the BOS rule that Batal only closes before request acceptance.
+4. The visible disclosure is currently: “SIMULASI KOIN NON-TUNAI. Hasil ditentukan server melalui snapshot policy. Grafik hanya referensi visual.” A separate field shows the effective winrate and GLOBAL/PER USER source. The exact required wording is not present: “Hasil ronde mengikuti winrate simulasi yang dikonfigurasi Admin. Winrate efektif untuk akun ini: [nilai]% ([GLOBAL/PER USER]). Market Reference hanya referensi visual, bukan penentu hasil.” Exact copy acceptance remains open.
+5. The current source still implements the corrected profit component independently from Admin Winrate: `MIN_WIN_PROFIT_PERCENT=85`, `MAX_WIN_PROFIT_PERCENT=95`, one-percent steps; total multiplier 1.85x–1.95x including stake. The same 85–95 bounds are present in migration 0028 and the Koin engine tests. This matches the 19 December BOS correction.
+
+These are source-level findings, not production acceptance. No code, round, ledger, balance, policy or production resource was changed. Gate 0 remains NO-GO.
