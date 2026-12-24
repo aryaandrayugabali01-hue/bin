@@ -249,3 +249,21 @@ The 0030–0033 migration files were read from current main; the production fact
 - Production policy trigger `koin_policy_config_only_winrate` rejects non-PROBABILITY GLOBAL policies and PER_USER batch fields. Round trigger `koin_round_probability_only` rejects non-PROBABILITY/batch rounds and requires the 1.85x–1.95x payout snapshot. However, the legacy `koin_policy_batches` table has only a no-delete trigger in production; the 0033/0040 full batch write-retirement path is not live. Direct legacy batch-table insert/update retirement is therefore not proven.
 - Production settlement trigger requires terminal MENANG/KALAH, immutable policy snapshot, no client payout factor, and winning profit component 85–95 with total multiplier 18,500–19,500 bp. No live round/account rows exist to demonstrate runtime settlement or recovery.
 - Read-only D1 query metadata for this run: `rows_written=0`; no production DDL/DML/migration was performed.
+
+## Run 472 — production schema and ledger snapshot — 2026-12-24T12:34:21.709+07:00 (Asia/Jakarta; UTC 2026-12-24T05:34:21.709Z)
+
+Read-only Cloudflare D1 inspection reconfirmed database biner-db (25ca82bc-ff0a-48ef-8a53-71cfa9832485) at migration 0028_winrate_multiplier_contract.sql; 24 application tables are present.
+
+- users.auth_epoch: absent.
+- sessions.auth_epoch: absent.
+- admin_user_assignments: absent.
+- owner_guard: present, 0 rows.
+- koin_accounts, koin_ledger, koin_rounds, koin_policy_versions: present, each 0 rows.
+- koin_policy_batches: present, 0 rows; only the no-delete trigger exists. Insert/update retirement triggers from the approved retirement migration are absent.
+- Legacy wallets: 18 rows.
+- Live koin_round_validate_stake_bounds trigger accepts 100,000.00 Koin maximum (stake_cents <= 10,000,000), not the approved 50,000.00 Koin cap.
+- Applied migrations 0031, 0032, 0033, 0035, 0039 and 0040 are absent from d1_migrations.
+- koin_policy_control contains one row with is_paused=0; no policy-version or round data exists.
+
+All statements were SELECT/metadata reads. Cloudflare query metadata reports rows_written=0; changed_db=false. No DDL, DML, migration, provisioning or restore was run against production. Balance source/ledger reconciliation for actual Member Koin remains BELUM DIKETAHUI because production Koin accounts and ledger are empty; legacy wallet rows are not treated as Koin balance evidence.
+
