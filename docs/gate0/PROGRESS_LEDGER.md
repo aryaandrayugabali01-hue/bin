@@ -530,3 +530,19 @@ No production Worker, D1, public/auth page, secret, user, balance, ledger, round
 2. Complete public HTTP/screenshot baseline at fixed viewport and record SHA-256 evidence.
 3. Resolve Market Reference entitlement, exact symbols, 30m mapping, freshness and stale/error fallback.
 4. Complete production Owner/bootstrap, auth_epoch, assignment, 50,000 cap and batch-retirement parity through approved change-control; Gate 0 remains NO-GO.
+
+
+## Run 478 — production API, D1 parity and public HTTP baseline — 2026-12-24T11:37:44.481Z (2026-12-24T18:37:44.481+07:00)
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-478-PROD-API-DB-PUBLIC | Reopened exact ZIP and verified SHA; refreshed Worker version/traffic, D1 schema and triggers; counted legacy tables without personal data; smoke-tested public routes/APIs; captured screenshot evidence | Run 478 evidence; API_INVENTORY; DATABASE_LEDGER_MAP; OUTCOME_ADMIN_AUDIT; MARKET_REFERENCE_AUDIT; PUBLIC_BASELINE; GATE0_BASELINE; GATE0_DECISION | Commit pending; validation #51567056049 PASS; D1 SELECT-only | Public HTTP baseline captured; production parity gaps confirmed | No Owner/guard; max stake 100,000 live; no batch insert/update guards; 18 legacy wallet rows; market mapping/licensing; screenshot binary persistence; independent review | Continue protected API method/role/error contracts and Owner/auth QA; persist screenshot assets after Browser Rendering quota resets; Gate 0 NO-GO |
+
+### Run 478 verification boundary
+
+- Authority SHA matched; ZIP integrity PASS.
+- main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch parent `622aeed6248d80d3c424ab284ec13c505ddcaf37`.
+- Worker biner v89 / 100%; D1 biner-db UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028.
+- D1 SELECT-only: rows_written=0; changed_db=false.
+- Public/auth pages, Worker, D1, balances, ledger, rounds, settlements, users, secrets, domain, bindings and traffic unchanged.
+- Next exact task: continue protected API route/method/role/error contracts and external-consumer inventory from source; perform Owner/auth QA without production writes; persist screenshots after Browser Rendering quota resets.
