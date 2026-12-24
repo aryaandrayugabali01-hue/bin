@@ -132,3 +132,18 @@ Reviewed the PR #161 candidate at head `c689cc453851ceef7daeade857dc12f03a1a0ae4
 - `migrations/0039_admin_user_assignments.sql` enforces one ACTIVE assignment per Member, validates Admin/Member roles, restricts release to Owner, and prevents assignment-history deletion. Koin provisioning and PER_USER policy writes are guarded by assignment ownership in the candidate source/migration path.
 
 No direct authorization bypass was found in the inspected paths. This is a preliminary source review only, not the required independent security review. PR #161 is 76 commits ahead and 1 commit behind current main, so it must be reconciled with current main and revalidated before review/merge. Production remains on migration 0028 with no auth_epoch columns, no assignment table and zero Owner guard rows; the candidate is not production-ready.
+
+
+## Run 467 — production account and Owner isolation recheck — 2026-12-24T09:27:57+07:00
+
+Read-only D1 aggregate evidence:
+- User roles/status: 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner.
+- `owner_guard` has 0 rows. `admin_user_assignments` is absent.
+- `users.auth_epoch` and `sessions.auth_epoch` are absent from the live table definitions.
+- There are 11 session rows and 5 Google auth identity rows; no account identifiers or personal records were selected.
+- Koin accounts, Admin provisioning operations, ledger, rounds and policy versions have zero rows. Legacy wallets remain 18 rows.
+- The live Worker v89 exposes only the Admin/Google secret binding names documented in the previous settings audit; Owner bootstrap binding names remain absent.
+
+PR #161 review status was rechecked: exact head `c689cc453851ceef7daeade857dc12f03a1a0ae4`, CI #2786 SUCCESS, 76 commits ahead / 1 behind current main, Draft, zero review submissions and zero review threads. Its base branch is the QA candidate branch that contains the unauthorized 12-symbol/QRIS Top Up scope. The PR head must not be treated as a clean auth-only release candidate. No direct bypass was found in the previously inspected candidate paths, but independent security review and clean-main reconciliation remain open.
+
+No production account, role, session, assignment, Koin balance, ledger, round or Owner record was changed.
