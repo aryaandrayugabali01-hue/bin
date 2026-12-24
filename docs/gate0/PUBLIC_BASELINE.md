@@ -15,15 +15,15 @@ Source ownership was inspected in `src/index.js`, `src/ui.js`, `src/legal-pages.
 
 | Route/URL | Source-declared behavior | Runtime status | Screenshot file | Viewport/device | Catatan |
 |---|---|---|---|---|---|
-| `/` | `APP_HTML`, public landing when unauthenticated | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | `src/index.js`, `src/ui.js` |
+| `/` | `APP_HTML`, public landing when unauthenticated | 200 | docs/gate0/screenshots/run465-public-root-1440x900.svg | 1440x900, DPR 1 | `src/index.js`, `src/ui.js`; title Biner | BINER |
 | `/index.html` | `APP_HTML` | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | Shared app entry |
 | `/admin` | `APP_HTML`, Admin portal selected by path | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | Auth/shared entry |
 | `/owner` | `APP_HTML`, Owner portal selected by path | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | Auth/shared entry |
-| `/admin/login` | `APP_HTML` | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | Auth route |
-| `/owner/login` | `APP_HTML` | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | Auth route |
-| `/privacy` | Legal privacy HTML | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | `src/legal-pages.js` |
+| `/admin/login` | `APP_HTML` | 200 | BELUM ADA | 1440x900 status capture only | Auth route; title Biner | BINER; route-render verification pending |
+| `/owner/login` | `APP_HTML` | 200 | BELUM ADA | 1440x900 status capture only | Auth route; title Owner Login | Biner |
+| `/privacy` | Legal privacy HTML | 200 | docs/gate0/screenshots/run465-public-privacy-1440x900.svg | 1440x900, DPR 1 | `src/legal-pages.js` |
 | `/privacy-policy` | Legal privacy HTML alias | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | `src/legal-pages.js` |
-| `/terms` | Legal terms HTML | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | `src/legal-pages.js` |
+| `/terms` | Legal terms HTML | 200 | docs/gate0/screenshots/run465-public-terms-1440x900.svg | 1440x900, DPR 1 | `src/legal-pages.js` |
 | `/terms-of-service` | Legal terms HTML alias | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | `src/legal-pages.js` |
 | `/favicon.svg` | 301 redirect to `/brand/biner-favicon.webp` | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | Source-declared redirect |
 | `/manifest.webmanifest` | Web app manifest | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | Source-declared 200 |
@@ -117,3 +117,21 @@ Capture method: Cloudflare Browser Rendering, Chromium, production URL, JavaScri
 Desktop root screenshot: docs/gate0/screenshots/run465-public-root-1440x900.svg. Underlying PNG SHA-256: eeb65b817176af86adb7559a39767daf8836fa6b518568250112fb28594851ed. GitHub commit: 4dc4e1156ce8341d5c165453f65e9114b44763bd. Screenshot file was re-fetched successfully from the audit branch after creation.
 
 The root HTML still advertises “BINER digital asset wallet and trading platform” in its public meta description. This is recorded as the existing frozen public baseline; no public/auth source was modified. /admin/login and /owner/login, mobile screenshot, and quantitative pixel/SSIM comparison remain pending.
+
+
+## Run 465 screenshot and route-status completion — 2026-12-24T08:43:19.371+07:00
+
+Three desktop baseline screenshots are now stored on this audit branch at the same 1440x900 viewport and DPR 1:
+
+| Route | Screenshot artifact | SHA-256 of embedded PNG |
+|---|---|---|
+| / | docs/gate0/screenshots/run465-public-root-1440x900.svg | eeb65b817176af86adb7559a39767daf8836fa6b518568250112fb28594851ed |
+| /privacy | docs/gate0/screenshots/run465-public-privacy-1440x900.svg | b83d344fff49edf3acf2555e3ed2de43ebdd14041218f05112108e9e43efc830 |
+| /terms | docs/gate0/screenshots/run465-public-terms-1440x900.svg | f53886a0e36d555cc39ebb97cbdc75dde7d5250c147721b85b442845f3676cbe |
+
+Additional Browser Rendering status checks:
+- /admin/login returned HTTP 200, final URL unchanged, CF-Ray a6ebe74468ba5e03-LAX. Title remained Biner | BINER and HTML length matched the root shell, so actual Admin login rendering still needs a selector/screenshot check.
+- /owner/login returned HTTP 200, title Owner Login | Biner, CF-Ray a6ebe77fb868dfa4-DTW; HTML includes Owner and a password input.
+- The three screenshots are audit-only files. No public or auth page source was modified.
+
+Remaining public-baseline gaps: /index.html, /admin, /owner, /privacy-policy, /terms-of-service, /favicon.svg, /manifest.webmanifest, /mou/{uuid}, static assets, route-specific Admin login rendering, mobile viewport, and pixel/SSIM comparison. Gate 0 remains NO-GO until the complete route matrix and visual comparison are evidenced.
