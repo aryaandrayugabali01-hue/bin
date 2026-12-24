@@ -168,3 +168,9 @@ PR #169 remains a 2-file audit-only overlay but is stacked on PR #166 branch `qa
 To obtain a current-main restore proof without testing the superseded Top Up candidate, triggered existing workflow `BINER Gate 0 Production Snapshot Restore` from main-based audit branch commit `eb21746d9f101b8909aef0ca05e63b709e60d5da`. Run #201 / `51475611177` is QUEUED. The workflow exports production D1 read-only, restores only to local D1, applies current main migrations, verifies integrity/Global 50%/50,000 cap/PROBABILITY-only/four canonical symbols, and runs source/check/tests; it has no deployment job.
 
 Gate 0 remains NO-GO pending restore workflow completion, public HTTP/screenshot baseline, Owner/assignment/auth_epoch production parity, market licensing/live acceptance, and rollback-compatible Worker evidence.
+
+## Run 464 outcome-engine authority recheck — 2026-12-24
+
+Current main source confirms the latest BOS payout correction exactly: Admin Winrate determines only MENANG/KALAH probability; independent profit component 85–95; total return 1.85x–1.95x; integer-cent BigInt ceiling arithmetic; PROBABILITY only; no active BATCH_QUOTA engine code; and atomic GLOBAL pause in round INSERT. Market data is not imported by the outcome engine.
+
+Production v89 has not received the current-main atomic pause fix or full product/schema parity. These current-main proofs do not close production Gate 0. Gate 0 remains NO-GO.
