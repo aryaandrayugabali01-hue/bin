@@ -416,3 +416,8 @@ Evidence: [Run 481](evidence/run481-current-recheck-20261224.md).
 - Direct Cloudflare Script Content v2 retrieval verified deployed v89 `index.js` at 1,204,895 bytes, SHA-256 `da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7`.
 - GitHub deployment run #1232 / `49463356231` succeeded on source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` and recorded the same Cloudflare version ID.
 - PR #170 exact-head compatibility rehearsal establishes that v89 is not a safe rollback after migrations 0035/0039/0040; only the retained schema-aware candidate passed the isolated rollback rehearsal. No production rollback/deployment occurred.
+
+
+### Run 481 — independent reviewer discovery
+
+PR #170 still has zero formal review submissions and no requested reviewers. Current main has no `.github/CODEOWNERS`, root `CODEOWNERS`, `SECURITY.md`, `.github/SECURITY.md`, or `CONTRIBUTING.md` reviewer/maintainer guidance. The available repository connector did not expose the collaborator roster. No independent human reviewer identity is evidenced, so no review was fabricated or requested from the connected bot account. Formal review remains a release blocker.
