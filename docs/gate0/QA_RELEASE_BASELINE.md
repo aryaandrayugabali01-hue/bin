@@ -443,3 +443,16 @@ Subsequent commits through `4734451dba860422ff63106cad9fa055660ba953` changed on
 Cloudflare D1 database metadata GET reports `version=production`; read-only GET of the current Time Travel bookmark succeeded. This proves the live database exposes a Time Travel bookmark endpoint. The bookmark value was not stored in the repository. The account plan and exact 7-day/30-day retention window remain BELUM DIKETAHUI. No in-place production restore was attempted because Cloudflare documents it as destructive. PR #170's isolated local export/restore rehearsal remains the only restore test executed.
 
 Official docs: https://developers.cloudflare.com/d1/reference/time-travel/ and https://developers.cloudflare.com/d1/best-practices/import-export-data/.
+
+
+## Run 483 — exact-head CI, restore and rollback review — 2026-12-24T23:29:40+07:00
+
+- Audit PR #60 head `fb294c991a47005ffca925b66a9ccb8e62008e1f`: Biner CI #3029 / run `51617184814` SUCCESS. Source pack, dependency install, full migrations on isolated local D1, and source/regression validation completed. Worker deploy SKIPPED; restore workflow #349 SKIPPED for the docs-only change.
+- PR #170 exact candidate HEAD `406af69609ba0d32a52e94439fcb9a07d5fc7442`: CI #2950 / `51587208446` SUCCESS; deployment SKIPPED.
+- PR #170 restore #310 / `51587199599` SUCCESS. Production snapshot export was read-only; snapshot was verified at 0028, restored only into isolated local D1, candidate migrations applied, integrity/foreign-key/policy checks passed; PR evidence reports 477/477 tests.
+- PR #170 remains Draft/unmerged with zero formal reviews and zero inline review threads.
+- Candidate rollback test proves v89 is unsafe after auth_epoch/assignment migrations 0035/0039; v89 accepts stale Admin session, cross-Admin/unassigned Member listing, and copied Member identity in Owner cookie namespace. Candidate rejects those cases.
+- Local git clone was attempted but failed DNS resolution for github.com; GitHub Actions exact-head validation remains the executable test evidence. No local test is claimed.
+- No production deployment, migration, secret update, Owner provisioning or Koin mutation occurred.
+
+Gate 0 remains NO-GO pending independent human review, safe schema-aware rollback, production parity, public visual baseline, Market Reference acceptance and live release acceptance. Full evidence: [Run 483](evidence/run483-library-live-d1-pr-recheck-20261224.md).
