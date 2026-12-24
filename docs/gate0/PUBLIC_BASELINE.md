@@ -114,7 +114,7 @@ Capture method: Cloudflare Browser Rendering, Chromium, production URL, JavaScri
 | /privacy | 200 | Kebijakan Privasi | BINER | CF-Ray a6ebe2610b28228b-SJC; content length 19368 bytes |
 | /terms | 200 | Syarat dan Ketentuan | BINER | CF-Ray a6ebe2b2cf737a92-DTW; content length 19794 bytes |
 
-Desktop root screenshot: docs/gate0/screenshots/run465-public-root-loaded-1440x900.svg. Underlying PNG SHA-256: eeb65b817176af86adb7559a39767daf8836fa6b518568250112fb28594851ed. GitHub commit: 4dc4e1156ce8341d5c165453f65e9114b44763bd. Screenshot file was re-fetched successfully from the audit branch after creation.
+Desktop root screenshot: docs/gate0/screenshots/run465-public-root-loaded-1440x900.svg. Underlying PNG SHA-256: 78a7cb561f6cf782abd28af45279363371dd566d74f5f695bbe2c212446b9b75. GitHub commit: ca6437aae5d7e0b85d1e9d6094a9ef72533682ab. Screenshot file was re-fetched successfully from the audit branch after creation.
 
 The root HTML still advertises “BINER digital asset wallet and trading platform” in its public meta description. This is recorded as the existing frozen public baseline; no public/auth source was modified. /admin/login and /owner/login, mobile screenshot, and quantitative pixel/SSIM comparison remain pending.
 
@@ -125,7 +125,7 @@ Three desktop baseline screenshots are now stored on this audit branch at the sa
 
 | Route | Screenshot artifact | SHA-256 of embedded PNG |
 |---|---|---|
-| / | docs/gate0/screenshots/run465-public-root-1440x900.svg | eeb65b817176af86adb7559a39767daf8836fa6b518568250112fb28594851ed |
+| / | docs/gate0/screenshots/run465-public-root-loaded-1440x900.svg | 78a7cb561f6cf782abd28af45279363371dd566d74f5f695bbe2c212446b9b75 |
 | /privacy | docs/gate0/screenshots/run465-public-privacy-1440x900.svg | b83d344fff49edf3acf2555e3ed2de43ebdd14041218f05112108e9e43efc830 |
 | /terms | docs/gate0/screenshots/run465-public-terms-1440x900.svg | f53886a0e36d555cc39ebb97cbdc75dde7d5250c147721b85b442845f3676cbe |
 
@@ -174,7 +174,7 @@ Cloudflare Browser Run / Playwright navigated the routes directly and recorded f
 
 Source-declared static asset inventory (HTTP status not yet individually verified): /brand/biner-logo-dark.webp, /brand/biner-logo-dark-wide.webp, /brand/biner-logo-light.webp, /brand/biner-logo-light-wide.webp; /coins/bnb.svg, /coins/btc.svg, /coins/eth.svg, /coins/paxg.svg, /coins/sol.svg, /coins/usdt.svg, /coins/xrp.svg; /hero/02-alternative-transactions.webp, /hero/03-expert-support.webp, /hero/1795070629700.webp, /hero/1795070738028.webp, /hero/biner-landing-cta.svg, /hero/biner-landing-hero.svg, /hero/biner-landing-promo.svg, /hero/biner-market-workspace.webp; /run-block/assets/list-hover.svg, /run-block/assets/list.svg.
 
-Mobile root screenshot: docs/gate0/screenshots/run465-public-root-loaded-390x844.svg, viewport 390x844, isMobile=true, hasTouch=true, DPR 1; underlying PNG SHA-256 f8ff99781457fcd95ff4f4370fdf65c934113c886a1d9a945766e4ef9cdf42a3; commit ef86377d449cccb704c8a9825f783f1dad66aeea.
+Mobile root screenshot: docs/gate0/screenshots/run465-public-root-loaded-390x844.svg, viewport 390x844, isMobile=true, hasTouch=true, DPR 1; underlying PNG SHA-256 2f693f0db3a703c9d9c949c7d6cc4e8826745bfebb271e07c4a9a100422406d9; commit 4e42ded9b881f2215ccd57621715b1775440695f.
 
 Desktop screenshot hashes and artifacts are listed above. Static asset HTTP verification and before/after pixel/SSIM comparison remain pending. Sitemap 404 is a recorded existing public baseline result, not modified in this run.
 
