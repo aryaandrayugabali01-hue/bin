@@ -29,6 +29,7 @@ Source ownership was inspected in `src/index.js`, `src/ui.js`, `src/legal-pages.
 | `/manifest.webmanifest` | Web app manifest | 200 (Run 478 Browser Rendering) | BELUM ADA | BELUM DIKETAHUI | Source-declared 200 |
 | `/mou/{uuid}` | 410 retired route | 410 (Run 478 Browser Rendering) | BELUM ADA | BELUM DIKETAHUI | Source-declared 410; not a public content page |
 | `/not-found` | Unknown route | 404 (Run 478 Browser Rendering) | BELUM ADA | BELUM DIKETAHUI | Negative-route smoke test |
+| Static asset paths | Resolved from `STATIC_ASSETS_BRAND`, `STATIC_ASSETS_CORE`, `STATIC_ASSETS_EXTRA` | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | Individual asset path inventory and smoke coverage remain open |
 
 ## Run 481 — Run478 route-status evidence
 
