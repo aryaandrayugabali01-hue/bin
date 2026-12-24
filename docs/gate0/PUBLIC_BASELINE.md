@@ -177,3 +177,14 @@ Source-declared static asset inventory (HTTP status not yet individually verifie
 Mobile root screenshot: docs/gate0/screenshots/run465-public-root-390x844.svg, viewport 390x844, isMobile=true, hasTouch=true, DPR 1; underlying PNG SHA-256 f8ff99781457fcd95ff4f4370fdf65c934113c886a1d9a945766e4ef9cdf42a3; commit ef86377d449cccb704c8a9825f783f1dad66aeea.
 
 Desktop screenshot hashes and artifacts are listed above. Static asset HTTP verification and before/after pixel/SSIM comparison remain pending. Sitemap 404 is a recorded existing public baseline result, not modified in this run.
+
+
+## Run 465 source-declared static asset HTTP verification — 2026-12-24T08:48:52.540+07:00
+
+Browser Run / Playwright same-origin GET verified all 22 source-declared static assets returned HTTP 200:
+- Brand (5/5): biner-favicon.webp, biner-logo-dark.webp, biner-logo-dark-wide.webp, biner-logo-light.webp, biner-logo-light-wide.webp.
+- Coin icons (7/7): bnb.svg, btc.svg, eth.svg, paxg.svg, sol.svg, usdt.svg, xrp.svg.
+- Hero/landing assets (8/8): 02-alternative-transactions.webp, 03-expert-support.webp, 1795070629700.webp, 1795070738028.webp, biner-landing-cta.svg, biner-landing-hero.svg, biner-landing-promo.svg, biner-market-workspace.webp.
+- Run-block assets (2/2): list-hover.svg, list.svg.
+
+Content types were consistent with image/webp or image/svg+xml. No source or production asset was modified. Combined with the 16 route probes above, the known public route/static asset matrix is now verified. Remaining work is route-specific screenshots for all routes only if required, mobile viewport coverage beyond the root, and before/after pixel/SSIM comparison.
