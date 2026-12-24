@@ -241,3 +241,8 @@ PR #170 current QA head `ac0578cf36d11941dfa71f3c0e3b91313ff0016f` passed exact-
 Production remains on migration 0028 with no Owner, zero owner_guard rows, no auth_epoch columns, and no admin_user_assignments table. Therefore candidate QA proves the tested code path only; it does not prove production bootstrap, assignment, or live account isolation. PR #170 remains Draft/unmerged and independent security review remains outstanding.
 
 Full evidence: [Run 475 evidence](evidence/run475-production-d1-ci-recheck-20261224.md).
+
+
+## Run 476 — fresh production Owner/role aggregate — 2026-12-24T16:31:09+07:00
+
+Read-only D1 aggregate confirms 1 ACTIVE Admin and 11 ACTIVE Members, with no Owner role row and 0 `owner_guard` rows. Current table inventory also contains no `admin_user_assignments` table. This is aggregate-only evidence; no PII was queried or exposed. Production Owner/bootstrap and Admin–Member assignment remain NO-GO.
