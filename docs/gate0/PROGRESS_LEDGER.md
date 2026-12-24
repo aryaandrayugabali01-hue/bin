@@ -617,3 +617,12 @@ No public/auth page, production Worker, D1, binding, secret, user, balance, ledg
 - No runtime source/test/production data changed. Gate 0 remains NO-GO.
 
 - Run482 decision-matrix refresh commit: `77b77c1e7fb560cf33a92e427ad4e3e6b1f95570`; matrix remains NO-GO across public baseline, frontend, API/admin assignment, production D1/ledger, market, auth/Owner and release acceptance.
+
+### Run 482 D1 recovery capability check — 2026-12-24T22:31+07:00
+
+- Task ID: `G0-482-D1-RESTORE-001`.
+- Cloudflare GET database metadata: D1 version `production`, 24 application tables, file size 442,368 bytes.
+- Cloudflare GET current Time Travel bookmark: SUCCESS; bookmark value not persisted.
+- No restore executed; live Time Travel restore overwrites production in place. Retention tier remains BELUM DIKETAHUI.
+- Official docs: D1 Time Travel and import/export guides (linked in QA_RELEASE_BASELINE).
+- No production data changed. Next: document retention plan and complete non-destructive export/restore runbook using the existing local QA process.
