@@ -830,3 +830,18 @@ Full source and D1 evidence: [Run 487](evidence/run487-frontend-artboard-state-c
 - PR #170 formal review submissions: 0; review threads: 0. Independent human security approval remains outstanding.
 - PR #171 exact head `bac86f68f18ff92a20111ab383a43f51368b5d12`: Biner CI `51634650716` SUCCESS; PR remains Draft/unmerged; deployment not requested.
 - These are QA-only results. Gate 0 remains NO-GO because production parity, Owner/assignment, public visual baseline, Market Reference rights/freshness, independent review and live acceptance are unresolved.
+
+
+## Run 488 — API / Owner isolation decision update
+
+| Gate 0 area | Run 488 evidence | Decision |
+|---|---|---|
+| Baseline identity | Main SHA 242fe22363af465aa926dbb27acfd1e89f68d711; Worker biner v89/100%; D1 UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; exact ZIP SHA verified | PASS for snapshot |
+| API inventory | Deployed-v89 Member routes use session-derived user.id; Admin Koin role checks lack assignment enforcement; external consumers unknown | PARTIAL / NO-GO |
+| Member A/B isolation | Candidate tests cover balance/stats, round list/detail, ledger, profile and notifications; new notification A/B test CI pending | PARTIAL until exact-head CI passes |
+| Admin/Owner isolation | Candidate PR #170 adds assignment/auth_epoch/Owner guard; production v89 and D1 lack these controls | NO-GO |
+| Database / ledger | D1 0028; no Owner/guard/auth_epoch/assignment; Koin data and policies empty; legacy wallets 18 | NO-GO |
+| QA / review | PR #170 Biner CI run 51670111299 in progress; no new test result yet; independent formal review still absent | PARTIAL / NO-GO |
+| Public / market / rollback | Public screenshot comparison, Market Reference rights/freshness and full live acceptance remain incomplete | NO-GO |
+
+**Overall decision remains NO-GO.** No production migration, provisioning, ledger/round mutation, Worker deployment or traffic change is authorized. Full evidence: evidence/run488-api-owner-isolation-20261225.md.
