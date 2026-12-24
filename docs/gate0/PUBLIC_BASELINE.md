@@ -337,3 +337,8 @@ The Run 465 screenshot artifacts are persisted in `docs/gate0/screenshots/`; the
 Run 478 recorded HTTP 200 for the canonical public/auth/legal routes and public GET APIs, HTTP 410 for the retired MOU route, and HTTP 404 for an unknown route. A fresh web retrieval in Run 481 for `/`, `/privacy`, and `/terms` returned no HTTP status. This does not prove downtime.
 
 **Still NO-GO:** screenshots are not persisted for every public route; 360px and 430px captures are missing; same-viewport before/after pixel or SSIM comparison has not been run. Existing screenshots and hashes improve evidence completeness but do not close the public baseline gate.
+
+
+### Run 481 — direct Browser Rendering API retry
+
+The Cloudflare Browser Rendering screenshot API was retried directly for the root route at 390×844, DPR 1. It returned HTTP 429, Ray ID `a6f05f90bb722c47-SJC`, with `Retry-After: 33446` seconds. No new screenshot was produced. Existing Run465 screenshot artifacts remain hashed and Run478 route smoke statuses remain recorded; same-viewport current comparison and complete 360/390/430/desktop captures remain NO-GO until the retry window expires.
