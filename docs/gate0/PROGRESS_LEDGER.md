@@ -710,3 +710,8 @@ No public/auth page, production Worker, D1, binding, secret, user, balance, ledg
 - PR #171 CI #51634650716: SUCCESS; validate PASS; production deployment SKIPPED.
 - `npm run check` and `npm test` are covered by the successful validate job, alongside source packing and local D1 migration.
 - PR #171 remains Draft/unreviewed; no merge or deployment occurred.
+
+
+## Run 484 follow-up — Browser Rendering rate limit
+
+Cloudflare Browser Rendering screenshot POST for `https://biner.my.id/` returned HTTP 429, Ray ID `a6f15b16a981f963-SJC`, API error code 2001. Cloudflare instructed a wait of 23,144 seconds before retry. No screenshot was captured in this attempt; no repeat request will be sent inside that window. Existing screenshot artifacts remain unchanged. Public baseline stays incomplete.
