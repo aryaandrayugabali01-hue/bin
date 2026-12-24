@@ -212,3 +212,11 @@ No production policy, outcome, ledger or round rows exist. Runtime distribution,
 - Production `koin_policy_batches` has a no-delete trigger only; no insert/update retirement triggers are live. Candidate migration 0040 adds these guards and passed the exact-head local restore rehearsal.
 - Current-main candidate source and local migration tests pass; production policy versions and rounds remain empty, so live GLOBAL/PER_USER distribution, outcome, settlement and technical recovery remain unverified.
 - Exact-head PR #170 CI and restore both pass on `ac0578cf36d11941dfa71f3c0e3b91313ff0016f`; independent review remains absent.
+
+## Run 475 — production schema versus retired BATCH_QUOTA policy — 2026-12-24
+
+The current production D1 schema is still migration 0028. A fresh SELECT of `sqlite_master` confirms the historical `koin_policy_batches` table and `BATCH_QUOTA` values remain in the live `koin_policy_versions.distribution_mode` and `koin_rounds.distribution_mode` constraints, with legacy batch columns still present. Production has zero policy-version, policy-audit, batch, and round rows. This is a schema parity gap against the active 15 December BOS amendment; it is not evidence that batch mode should be used or restored.
+
+The clean-main QA candidate PR #170 passed 476/476 tests and its isolated restore verifier passed, but neither result changes production. Gate 0 remains NO-GO pending approved migration and deployment change control after all critical checks pass.
+
+Full evidence: [Run 475 evidence](evidence/run475-production-d1-ci-recheck-20261224.md).
