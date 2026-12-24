@@ -96,3 +96,17 @@ Current-main `src/ui.js` source review confirms:
 5. The current source still implements the corrected profit component independently from Admin Winrate: `MIN_WIN_PROFIT_PERCENT=85`, `MAX_WIN_PROFIT_PERCENT=95`, one-percent steps; total multiplier 1.85x–1.95x including stake. The same 85–95 bounds are present in migration 0028 and the Koin engine tests. This matches the 19 December BOS correction.
 
 These are source-level findings, not production acceptance. No code, round, ledger, balance, policy or production resource was changed. Gate 0 remains NO-GO.
+
+
+## Run 467 — production policy/round trigger verification — 2026-12-24T09:27:57+07:00
+
+Live D1 schema inspection confirms the following:
+- Policy version, policy audit, round and Koin ledger tables exist but contain zero rows. `koin_policy_control` contains one singleton row with `is_paused=0`; no Global policy version exists.
+- `koin_policy_config_only_winrate` rejects new non-PROBABILITY GLOBAL policy versions and rejects distribution/batch fields on PER_USER policy versions.
+- `koin_round_probability_only` rejects new rounds unless `distribution_mode='PROBABILITY'` and batch ID/position are null. The legacy `koin_policy_batches` table remains present but empty.
+- Migration 0033, which adds explicit INSERT/UPDATE retirement triggers to `koin_policy_batches`, is present in main but not applied to production. No batch write path was found in the deployed v89 Koin engine; v89 still exposes a read-only batch-list endpoint.
+- Production round settlement trigger validates profit component 85–95 and total return 18,500–19,500 bp, with payout factor field required to remain null. This is separate from Admin Winrate.
+- Production stake-bound trigger still caps new rounds at 100,000.00 Koin. Main migration 0032 sets 50,000.00 Koin but is not applied.
+- Migration 0031 Global Winrate 50.00% seed is not applied; production has zero policy versions. The pause singleton being unpaused does not imply a default Winrate is active.
+
+All evidence came from SELECT-only reads; every successful query reported `rows_written=0`, `changed_db=false`. Because the policy/account/round tables are empty, trigger presence is schema evidence only and not end-to-end production acceptance.
