@@ -343,3 +343,14 @@ Next exact work: close PR #170 exact-head CI, inspect Owner/auth/assignment race
 |---|---|---|---|
 | G0-MARKET-468 | Re-read current-main market provider, API route, Koin UI and regression test source | `src/market-data.js` blob `d6913319fcdf4268022f8ef6cee02b157f24fc43`, lines 1–3, 175–183, 217–332; `src/index.js` blob `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735`, lines 598–600 and 653–659; `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9`, lines 5079–5109; Member Koin test blob `504ba906ad31609dc993dbb60da262a347087d00`, lines 345–350 | Confirmed the legacy provider is not the Koin feed; Koin symbols remain visual placeholders and required 30m/XAU/USD/EUR/USD mapping is not implemented. Outcome engine remains independent. |
 
+### Run 468 — release-order and Owner preflight compatibility work — 2026-12-24T10:39+07:00
+
+| Task ID | Work performed | Evidence | Result / blocker |
+|---|---|---|---|
+| G0-ROLLBACK-468 | Reconciled current deployment order with v89 rollback compatibility | Current `.github/workflows/deploy.yml` applies D1 migrations before Worker; candidate `tests/historic-worker-v89-rollback-compatibility.test.mjs` proves v89 is not safe after 0035/0039 | Critical release-order defect found |
+| G0-PREFLIGHT-468 | Fixed Owner preflight for production D1 0028 | PR #170 `scripts/check-owner-secrets.mjs` now probes `sqlite_master` before querying `owner_guard`; new `tests/check-owner-secrets-schema-compatibility.test.mjs` covers absent/present guard, malformed counts and `rows_written=0` | Implemented in QA branch; CI pending |
+| G0-WORKER-FIRST-468 | Reordered candidate release workflow | PR #170 `.github/workflows/deploy.yml` now deploys schema-aware Worker before remote migrations; `tests/package-lifecycle-hygiene.test.mjs` asserts preflight < Worker deploy < D1 migration | Implemented in QA branch; CI pending |
+| G0-MEMBER-0028-468 | Added Member auth continuity regression | `tests/owner-control-login-d1.integration.test.mjs` now verifies registration, session lookup and login on local D1 0028 while Admin/Owner fail closed | Implemented in QA branch; CI pending |
+
+Rollback boundary remains: v89 is valid only before auth/assignment migrations; after 0035/0039 the schema-aware Worker is the only approved rollback baseline. Actual Cloudflare version ID and rollback rehearsal remain BELUM DIKETAHUI. No production changes.
+
