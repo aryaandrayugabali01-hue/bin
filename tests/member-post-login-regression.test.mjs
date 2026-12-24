@@ -41,6 +41,8 @@ test('Member Home computes daily figures from rounds settled within the WIB cale
   const formatHelper = blockBetween(ui, 'function memberKoinFormat(value){', 'function memberKoinNumber(value){');
   const numberHelper = blockBetween(ui, 'function memberKoinNumber(value){', 'function memberKoinDurationSeconds(value){');
   const outcomeHelpers = blockBetween(ui, 'function memberKoinIsSettledOutcome(round){', 'function memberKoinMetric(');
+  const visibleSymbols = blockBetween(ui, 'function memberKoinVisibleSymbols(){', 'function memberKoinMarketCandleSvg(');
+  const visibleSymbols = blockBetween(ui, 'function memberKoinVisibleSymbols(){', 'function memberKoinMarketCandleSvg(');
   const symbols = 'const MEMBER_MARKET_SYMBOLS = ' + JSON.stringify(
     IMMUTABLE_INSTRUMENTS.map(instrument => ({
       symbol: instrument.symbol,
@@ -73,7 +75,7 @@ test('Member Home computes daily figures from rounds settled within the WIB cale
     memberKoinRoundCard: round => '<article>' + round.id + '</article>',
     memberKoinNotice: () => ''
   };
-  vm.runInNewContext(helpers + formatHelper + numberHelper + outcomeHelpers + symbols + home + `
+  vm.runInNewContext(helpers + formatHelper + numberHelper + outcomeHelpers + symbols + visibleSymbols + home + `
     this.html = memberKoinHomeView();
   `, sandbox);
   assert.match(sandbox.html, /Hari Ini · WIB/);
@@ -122,7 +124,7 @@ test('Member Home uses positive, negative, and neutral color states for daily Ko
       memberKoinRoundCard: round => '<article>' + round.id + '</article>',
       memberKoinNotice: () => ''
     };
-    vm.runInNewContext(helpers + formatHelper + numberHelper + outcomeHelpers + symbols + home + 'this.html=memberKoinHomeView();', sandbox);
+    vm.runInNewContext(helpers + formatHelper + numberHelper + outcomeHelpers + symbols + visibleSymbols + home + 'this.html=memberKoinHomeView();', sandbox);
     return sandbox.html;
   }
   const positive = renderHome([{id:'win',status:'SETTLED',outcome:'MENANG',winAmount:'5.00',stake:'10.00',settledAt:'2026-12-22T04:30:00.000Z'}]);
