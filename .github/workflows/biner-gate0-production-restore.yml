@@ -55,6 +55,14 @@ jobs:
           echo "Snapshot bytes: $(wc -c < "$RUNNER_TEMP/biner-production.sql")"
           echo "Snapshot SHA-256: $(sha256sum "$RUNNER_TEMP/biner-production.sql" | cut -d' ' -f1)"
 
+      - name: Verify exported production snapshot is exactly D1 0028 before migration
+        env:
+          BINER_PRODUCTION_D1_SNAPSHOT: ${{ runner.temp }}/biner-production.sql
+          CLOUDFLARE_API_TOKEN: ''
+          CF_API_TOKEN: ''
+          CLOUDFLARE_TOKEN: ''
+        run: node scripts/verify-production-0028-snapshot.mjs
+
       - name: Restore snapshot and apply exact candidate migrations
         shell: bash
         env:
