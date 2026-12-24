@@ -159,3 +159,9 @@ Current PR #161 head is 26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04. PR remains Dra
 - Official Twelve Data crypto page: BTC/USD trial symbol, not evidence for BTC/USDT or ETH/USDT. Existing Binance exact-pair path remains candidate for those two symbols.
 - Current support/licensing docs: Venture/Enterprise for external display; Enterprise+ for redistribution; app/API classification requires written clarification. No provider selection or source/secret change.
 - Evidence URLs: https://support.twelvedata.com/en/articles/12520817-forex-api-v2 ; https://twelvedata.com/exchanges/commodity?group=core ; https://twelvedata.com/exchanges/DIGITAL_CURRENCY?group=core ; https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data ; https://twelvedata.com/terms
+
+### Run 464 follow-up — live Cloudflare/D1 verification
+- Cloudflare Worker architecture and API read-only checks: Worker `biner` v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100%; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; D1 binding `DB` -> `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; `biner.my.id` and workers.dev enabled; cron `* * * * *`.
+- D1 read-only query: latest migration 0028; 24 tables; 1 Admin, 11 Members, 0 Owner; owner_guard 0; assignment table absent; Koin accounts/ledger/rounds/policies all 0; `rows_written=0`, `changed_db=false`.
+- Public URL capture retried: web access error, not an HTTP status. Public baseline remains incomplete.
+- New Owner credential integration test commit `c689cc453851ceef7daeade857dc12f03a1a0ae4`; exact-head CI `51473969498` remains in the test step at last poll.
