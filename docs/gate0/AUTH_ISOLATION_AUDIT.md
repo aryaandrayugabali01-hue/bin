@@ -322,3 +322,12 @@ The active Worker version metadata contains no `OWNER_USERNAME`, `OWNER_PASSWORD
 PR #170 candidate HEAD `406af69609ba0d32a52e94439fcb9a07d5fc7442` has passing exact-head CI and isolated restore evidence, but remains Draft/unmerged. GitHub formal review submissions and inline review threads are empty; separate human security approval remains outstanding.
 
 Full evidence: [Run 485](evidence/run485-deployed-v89-api-owner-d1-pr171-20261225.md). Production auth/ownership Gate 0 remains NO-GO.
+
+
+## Run 486 — Owner binding and review-state recheck
+
+Cloudflare Worker settings GET returned only ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and D1 binding DB. OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent; secret values were not read. Production D1 still has no Owner account, no owner_guard row, no users.auth_epoch, no sessions.auth_epoch and no admin_user_assignments table.
+
+PR #170 remains Draft/unmerged. Exact-head CI is green and isolated restore passed, but GitHub formal review submissions and inline review threads remain empty. No independent human security approval is evidenced. The current production Worker remains v89 and does not enforce auth_epoch or Admin–Member assignment. Auth/Owner Gate 0 remains NO-GO.
+
+Full evidence: evidence/run486-api-external-consumers-live-d1-20261225.md.

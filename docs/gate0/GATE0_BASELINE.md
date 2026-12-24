@@ -410,3 +410,16 @@ Cloudflare D1 metadata GET confirms the existing `biner-db` is on the `productio
 - D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest applied migration 0028.
 - Active Worker secret binding names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner bootstrap names are absent. Secret values were not accessed.
 - Full evidence: `docs/gate0/evidence/run484-live-source-worker-d1-arena-recheck-20261225.md`.
+
+
+## Run 486 — refreshed baseline identity
+
+- Authority ZIP re-opened and SHA-256 reverified: 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; 65 archive entries; ZIP CRC integrity PASS.
+- Current main: 242fe22363af465aa926dbb27acfd1e89f68d711.
+- Audit branch pre-run head: 68c215528628e38a40f64f4deeb17066a9522050.
+- Worker biner v89, active version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, deployment f5623454-2c7c-451e-a0c2-fb59e28edff1 at 100%.
+- D1 binding DB → biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; migration head 0028.
+- Worker settings binding names: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, DB. Owner bootstrap secret names are absent; secret values were not accessed.
+- Read-only mode: Cloudflare GET, D1 SELECT/PRAGMA, GitHub source/workflow inspection, aggregate telemetry and audit-branch docs only.
+- D1 meta: rows_written=0; changed_db=false.
+- Full evidence: evidence/run486-api-external-consumers-live-d1-20261225.md.

@@ -501,3 +501,16 @@ PR #171 CI run `51634650716` completed SUCCESS. The `validate` job passed; the p
 - No local test is claimed. No production deployment, D1 write/migration, secret change, Owner provisioning, balance/ledger/round mutation or public-page change occurred.
 
 Gate 0 remains NO-GO pending production parity, Owner/assignment and auth-generation readiness, independent PR #170 security review, public visual comparison, Market Reference acceptance and release/rollback acceptance. Full evidence: [Run 485](evidence/run485-deployed-v89-api-owner-d1-pr171-20261225.md).
+
+
+## Run 486 — exact-head CI and public capture recheck
+
+- Main CI run 51418185764: validate PASS; npm run check and npm test completed; 422 tests passed, 0 failed; deployment job SKIPPED.
+- PR #170 head 406af69609ba0d32a52e94439fcb9a07d5fc7442: CI run 51587208446 PASS, 477/477 tests; isolated restore run 51587199599 PASS; deployment SKIPPED. PR remains Draft/unmerged; reviews and review threads empty.
+- PR #171 head bac86f68f18ff92a20111ab383a43f51368b5d12: CI run 51634650716 PASS, 426/426 tests; deployment SKIPPED. PR remains Draft/unmerged.
+- PR #103 is closed/unmerged; current main contains its atomic pause behavior, but deployed v89 does not.
+- Cloudflare Observability surfaced one GET /api/ response with status 500; event details did not expose a safe error template. Root cause is BELUM DIKETAHUI.
+- Browser Rendering content capture returned 429 with Retry-After 16,392 seconds. No visual capture was performed.
+- No production deployment, D1 mutation, public/auth page change, or user/Koin data change occurred.
+
+Gate 0 remains NO-GO pending production parity, public visual comparison, complete frontend route/state coverage, market reference acceptance, independent Owner/Auth review and rollback/live acceptance.

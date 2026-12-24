@@ -315,3 +315,12 @@ Live D1 triggers confirm PROBABILITY-only round insertion, null batch fields, im
 The 19 December authority remains: `r=0.85–0.95` inclusive, step 0.01; `N=M×r`; `H=M+N`; Admin Winrate 0–100% remains the separate server-side MENANG/KALAH distribution setting. No Koin outcome is applied to money or assets.
 
 No production state changed. Gate 0 remains PARTIAL / NO-GO. Full evidence: [Run 485](evidence/run485-deployed-v89-api-owner-d1-pr171-20261225.md).
+
+
+## Run 486 — atomic pause and batch retirement production parity
+
+Current-main src/koin-engine.js blob 07a9fea0b6a4a8b0b222da3aff28221cf8c749b4 has the atomic GLOBAL pause predicate at lines 193–200: the round insert is conditional on the singleton policy-control row existing and is_paused=0. Deployed-v89 src/koin-engine.js blob 4affc928b4700af7db2c58a5f0486c3e5c7fb45f has the earlier insert path and lacks that same-statement predicate. PR #103 is closed/unmerged as redundant; current main already contains the fix. Production parity remains open until a reviewed release candidate is accepted.
+
+The live D1 policy trigger rejects BATCH_QUOTA policy inserts and the live round trigger rejects batch round inserts. However, the koin_policy_batches table has only a no-delete trigger. Main migration 0033_retire_batch_policy_writes.sql adds the missing INSERT/UPDATE guards and is not applied. No Koin policy or round rows exist in production, so effective Global/Per User precedence, scheduled policy transitions, immutable round snapshots and settlement recovery have not been demonstrated with live records.
+
+Full evidence: evidence/run486-api-external-consumers-live-d1-20261225.md.

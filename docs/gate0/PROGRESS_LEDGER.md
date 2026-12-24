@@ -740,3 +740,26 @@ No public/auth page, production Worker, D1 schema/data, secret, binding, user, b
 - External consumers remain BELUM DIKETAHUI.
 - Evidence file updated: `docs/gate0/evidence/run485-deployed-v89-api-owner-d1-pr171-20261225.md`; API inventory updated.
 - No mutating endpoint was invoked; no production state changed.
+
+
+### Run 486 — API consumer, D1 and market evidence
+
+| Task ID | Work | Evidence | Result | Blocker |
+|---|---|---|---|---|
+| G0-486-PKG-001 | Reopened authoritative ZIP and verified SHA/CRC | SHA 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; 65 entries | PASS | None |
+| G0-486-DEPLOY-001 | Rechecked Worker version, traffic and settings | v89, version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, deployment f5623454-2c7c-451e-a0c2-fb59e28edff1, 100%; Owner binding names absent | PASS / parity NO-GO | Production v89 remains stale |
+| G0-486-API-001 | Re-mapped deployed-v89 Koin and legacy routes | src/index.js blob 10ba2752bc426e1678fba64361c849df13e9471e; src/koin-engine.js blob 4affc928b4700af7db2c58a5f0486c3e5c7fb45f | PASS for source map | External HTTP consumers unknown |
+| G0-486-TELEMETRY-001 | Queried aggregate request telemetry without PII fields | 24h grouped path/method/status; /api/market 34, /api/notifications 27, auth/me 24×200 and 23×401; one /api/ 500 | PASS for aggregate evidence | Caller identity and 500 cause unknown |
+| G0-486-DB-001 | Rechecked actual D1 table SQL, triggers and migration head | SELECT/PRAGMA; migration 0028; canonical symbol check, 100,000 cap, batch no-delete only; 0030–0033 pending | PASS for snapshot | Production schema parity NO-GO |
+| G0-486-MARKET-001 | Compared Koin UI symbols with general provider module | src/ui.js placeholders; src/market-data.js lacks XAU/USD, EUR/USD and 30m | PASS for source finding | Feed/entitlements/freshness unknown |
+| G0-486-PAUSE-001 | Compared current-main and deployed-v89 atomic pause code | Main src/koin-engine.js lines 193–200 has is_paused=0 predicate; v89 lacks it | PASS for mismatch proof | Production release parity open |
+| G0-486-CI-001 | Rechecked main and PR candidate CI | Main 422/422; PR #170 477/477 plus restore; PR #171 426/426; all deploy jobs SKIPPED | PASS for CI | PR #170 review absent; PRs unmerged |
+| G0-486-PUBLIC-001 | Retried public baseline capture | Browser Rendering 429, Ray ID a6f1ffed8e3bf70b-DFW, Retry-After 16,392s; telemetry public routes only | PARTIAL | Screenshot/visual comparison blocked |
+| G0-486-DOCS-001 | Persisted Run 486 evidence and updated Gate 0 reports | Evidence commit f5c286828ce097ebea3f5f5b5ecd66db149d0ec9 | PASS | Gate 0 remains NO-GO |
+
+**Evidence commit:** f5c286828ce097ebea3f5f5b5ecd66db149d0ec9  
+**Files updated in evidence commit:** API_INVENTORY.md, DATABASE_LEDGER_MAP.md, MARKET_REFERENCE_AUDIT.md, PUBLIC_BASELINE.md, GATE0_DECISION.md, evidence/run486-api-external-consumers-live-d1-20261225.md.
+
+**Production state:** public pages NO; Worker NO; D1 schema/data NO; balances/ledger/rounds/settlements/users NO; bindings/secrets NO; traffic NO. D1 rows_written=0; changed_db=false.
+
+**Next exact task:** G0-487-FRONTEND-ARTBOARD-STATE-COVERAGE-001 — complete the 14 derived-state to mockup mapping, the three Admin Winrate screens, per-artboard data/loading/error/empty states, CSS ownership and route-preservation tests. Public screenshots remain blocked by the active Browser Rendering Retry-After window; resume that capture only after the wait expires.
