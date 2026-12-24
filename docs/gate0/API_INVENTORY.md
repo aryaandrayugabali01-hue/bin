@@ -238,3 +238,16 @@ The active version binding metadata does not include `OWNER_USERNAME`, `OWNER_PA
 The deployed route inventory also contains legacy `POST /api/dipay/invoices`; exact external consumers and its current use are BELUM DIKETAHUI. It is not treated as an active Koin Top Up endpoint. The legacy batch-list endpoint remains in v89; this does not establish an active BATCH_QUOTA policy. Current-main source and deployed v89 are not runtime-equivalent.
 
 No endpoint was invoked with a mutating method. Full artifact, route and D1 evidence: [Run 485](evidence/run485-deployed-v89-api-owner-d1-pr171-20261225.md).
+
+### Run 485 supplement — dynamic routes and legacy finance guard
+
+A second pass over the deployed-v89 bundle found these dynamic Koin paths:
+- `GET /api/koin/rounds/{uuid}`
+- `POST /api/admin/koin/accounts/{uuid}/provision`
+- `GET /api/admin/koin/accounts/{uuid}`
+
+The provisioning handler requires an idempotency key, validates a positive amount and a reason, and resolves the target Member from the path UUID. No Admin–Member assignment check or `admin_user_assignments` reference exists in the deployed bundle.
+
+The legacy finance path correction is important: `POST /api/dipay/invoices`, `POST /api/dipay/callback`, and `GET /api/dipay/invoices/{uuid}/status` are present in the route guard but return HTTP 410 `LEGACY_FEATURE_DISABLED` before the old handlers. The same early guard blocks legacy wallet/deposit/withdrawal/exchange/trading paths. These are not active Koin Top Up endpoints. Plain `GET /api/market` is separate legacy market data; requests with `symbol` or `rates` query parameters are also blocked. It is not the Koin Market Reference contract.
+
+External consumers of any legacy or Koin endpoint remain BELUM DIKETAHUI. Full direct artifact evidence: [Run 485](evidence/run485-deployed-v89-api-owner-d1-pr171-20261225.md).
