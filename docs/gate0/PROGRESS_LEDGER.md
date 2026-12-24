@@ -169,3 +169,9 @@ Current PR #161 head is 26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04. PR remains Dra
 ### Run 464 follow-up — deployed secret-name inventory
 - Read-only Worker settings confirm secret names only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; Owner secret names absent. No secret values accessed or changed.
 - Worker compatibility date `2026-11-16`, `nodejs_compat`, D1 binding `DB`, observability enabled.
+
+### Run 464 follow-up — PR authority and branch ancestry
+- PR #127 confirmed merged at `2026-12-19T06:30:17Z`, merge commit `5a8f3a8b0f4a66e071bf9d99edd460bf5b9e0efd`; product reconciliation is already in main.
+- PR #103 closed unmerged as redundant; current main `src/koin-engine.js` confirms the atomic GLOBAL pause `INSERT ... SELECT ... WHERE EXISTS ... is_paused=0` predicate.
+- PR #102 is open/non-mergeable, 61 ahead and 24 behind current main, and has no independent approval. Do not merge wholesale.
+- PR #161 is Draft/unmerged, has no reviews, and is 76 ahead / 1 behind main. Exact-head CI `51473969498` is still running; keep it QA-only.
