@@ -342,3 +342,9 @@ Run 478 recorded HTTP 200 for the canonical public/auth/legal routes and public 
 ### Run 481 — direct Browser Rendering API retry
 
 The Cloudflare Browser Rendering screenshot API was retried directly for the root route at 390×844, DPR 1. It returned HTTP 429, Ray ID `a6f05f90bb722c47-SJC`, with `Retry-After: 33446` seconds. No new screenshot was produced. Existing Run465 screenshot artifacts remain hashed and Run478 route smoke statuses remain recorded; same-viewport current comparison and complete 360/390/430/desktop captures remain NO-GO until the retry window expires.
+
+## Run 482 — direct retrieval retry — 2026-12-24T22:26:49+07:00
+
+A fresh direct web retrieval of `https://biner.my.id/` returned an internal retrieval error without an HTTP status. This is not evidence of site downtime and does not supersede Run 478 Browser Rendering HTTP smoke results. No current screenshot was captured in this attempt. Same-viewport comparison and the remaining 360/390/430/desktop screenshot coverage are still incomplete. No WAF, route, public page or Worker setting was changed.
+
+Full evidence: [Run 482](evidence/run482-live-readonly-20261224.md). Public baseline remains NO-GO.
