@@ -146,3 +146,24 @@ Current-main source confirms the legacy market endpoint is not wired into the Ko
 - The Koin engine remains independent of market data. No outcome or payout dependency was introduced.
 
 Provider selection, exact live responses, account entitlement, external-display licensing, timestamps/freshness, stale handling, rate limits and all five required timeframe acceptance remain BELUM DIKETAHUI. No provider, secret or runtime configuration was changed.
+
+## Run 468 — exact current-main Market Reference wiring audit — 2026-12-24T10:23:06+07:00
+
+Current main source was re-read at exact blob SHAs:
+- `src/market-data.js`: `d6913319fcdf4268022f8ef6cee02b157f24fc43`.
+- `src/index.js`: `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735`.
+- `src/ui.js`: `bb73f7d4692acde9a56854ede8ba950310c8e3b9`.
+- `tests/member-koin-ui.test.mjs`: `504ba906ad31609dc993dbb60da262a347087d00`.
+
+Verified source facts:
+- `src/market-data.js` lines 1–3 maps chart intervals to 1m, 5m, 15m, 1H, 4H, 1D, 1W and 1M; there is no 30m interval.
+- Legacy market ticker lines 179–183 maps PAXG, BTC, ETH, BNB, SOL and XRP, plus a USDT/USD reference. Binance, Kraken and CoinGecko are tried in order at lines 217–297. Ticker cache TTL is 5 seconds and maximum stale age 60 seconds at lines 175–177 and 299–332.
+- Legacy chart requests lines 55–87 use Binance; lines 132–173 use Kraken. `GOLD` and `PAXG` map to PAXGUSDT/PAXGUSD, not direct XAU/USD.
+- `src/index.js` lines 598–600 only marks `/api/market` as retired when `rates` or `symbol` query parameters are supplied. Plain GET `/api/market` remains a legacy public snapshot endpoint at lines 653–659.
+- Koin Arena lines 5079–5096 and All Symbols lines 5099–5109 show the four required symbols, but quote, Bid, Ask and chart data remain placeholders. No freshness timestamp or refresh/error state is wired.
+- The Koin Member loader fetches policy/account/rounds/optional ledger, not `/api/market`; current Koin UI does not consume the legacy market snapshot.
+- Koin engine remains separate from `src/market-data.js`; no price or market provider is used for outcome.
+- Current Member UI tests lines 345–350 assert canonical four symbols and visual-only outcome isolation, but do not test a live provider or freshness behavior.
+
+Decision: the legacy public/trading market module is not the approved Koin Market Reference provider. The required direct BTC/USDT, ETH/USDT, XAU/USD, EUR/USD feed with 1m/5m/15m/30m/1H intervals remains unimplemented in Koin Member. Provider selection, exact live responses, timestamp semantics, stale threshold, refresh, missing/disconnected/rate-limit handling and external display rights remain BELUM DIKETAHUI. Market Reference remains NO-GO; outcome isolation remains source-confirmed.
+
