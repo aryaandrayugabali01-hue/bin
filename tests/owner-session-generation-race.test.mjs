@@ -43,7 +43,12 @@ async function makeEnvironment(extra = {}) {
   const database = new DatabaseSync(':memory:');
   const names = (await readdir(new URL('../migrations/', import.meta.url)))
     .filter(name => /^\d{4}_.+\.sql$/.test(name)).sort();
-  for (const name of names) database.exec(await readFile(new URL('../migrations/'+name, import.meta.url), 'utf8'));
+  database.exec('CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at TEXT NOT NULL)');
+  for (const [index, name] of names.entries()) {
+    database.exec(await readFile(new URL('../migrations/'+name, import.meta.url), 'utf8'));
+    database.prepare('INSERT INTO d1_migrations(id,name,applied_at) VALUES(?,?,?)')
+      .run(index + 1, name, '2026-12-24T00:00:00.000Z');
+  }
   return { database, env:{ DB:new SqliteD1(database), ...extra } };
 }
 async function tokenHash(token) {
