@@ -210,3 +210,12 @@ The public route matrix is still incomplete for /index.html, /admin, /owner, /pr
 Desktop screenshots are now captured for the five canonical views at 1440x900, DPR 1: public root, Privacy, Terms, Admin login and Owner login. Their underlying PNG SHA-256 values and audit-branch paths are recorded in PUBLIC_BASELINE.md. All five routes returned HTTP 200; Admin and Owner login forms were verified with password-input selectors.
 
 This materially closes the canonical desktop capture gap, but the complete public route inventory still includes aliases, static assets and retired MOU route checks. Mobile capture and same-viewport before/after pixel/SSIM comparison remain outstanding. Gate 0 remains NO-GO.
+
+
+## Run 465 route and CI evidence update — 2026-12-24T08:47:52.911+07:00
+
+Public baseline now includes five canonical desktop screenshots, one 390x844 mobile root screenshot, and a 16-path route matrix: 14 HTTP 200, sitemap.xml 404, and retired MOU path 410. Admin and Owner login selectors were verified. Remaining public-baseline work is individual status verification for the other 22 source-declared static assets and same-viewport before/after pixel/SSIM comparison.
+
+Current main CI #2714 is green: exact npm run check && npm test, 422/422 tests pass, full D1 migration history applies successfully to isolated local D1, production deploy job skipped. PR #161 CI #2786 is green with 464/464 tests pass, but the PR is Draft and has no independent reviews. PR #166 CI #2785 fails and still carries the unauthorized 12-symbol/QRIS scope; PR #169 is stacked audit-only.
+
+Gate 0 remains NO-GO because production D1 is still at 0028 with no Owner/auth_epoch/assignment, Worker v89 lacks Owner secret names, the candidate rollback/restore path is not proven safe, Market Reference provider rights/freshness are unverified, and complete functional acceptance is not yet evidenced.
