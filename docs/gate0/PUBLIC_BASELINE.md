@@ -355,3 +355,8 @@ Full evidence: [Run 482](evidence/run482-live-readonly-20261224.md). Public base
 A fresh web open of `https://biner.my.id/` returned an internal retrieval error and no HTTP status. This is not evidence of site downtime. Run 478 remains the latest successful HTTP smoke evidence. No new screenshot or same-viewport visual comparison was captured in this run. Public baseline remains PARTIAL / NO-GO. No public page or routing configuration was changed.
 
 Full execution record: [Run 483](evidence/run483-library-live-d1-pr-recheck-20261224.md).
+
+
+## Run 484 — Live source, Worker, D1, and Arena regression recheck (2026-12-25)
+
+Direct web retrieval of `https://biner.my.id/`, `/privacy`, and `/terms` failed in this run; HTTP status remains BELUM DIKETAHUI from this retrieval channel. Existing screenshot artifacts remain available in this branch, but same-viewport before/after visual comparison and full route smoke evidence remain incomplete. No public page was modified.
