@@ -408,7 +408,8 @@ async function insertPolicy(env, user, request, body, scope) {
 }
 async function adminHandler(request, env, user, path, method, url) {
   if (path === '/api/admin/koin/overview' && method === 'GET') {
-    await settleDueRounds(env);
+    // Dashboard reads must remain side-effect free. Scheduled recovery owns
+    // settlement; opening or refreshing Admin must never settle a round.
     const [control, global, accounts, rounds, audit] = await Promise.all([
       env.DB.prepare('SELECT is_paused,reason,updated_by,updated_at FROM koin_policy_control WHERE singleton_id=1').first(),
       currentPolicyRow(env,'GLOBAL',null,isoNow()),
@@ -528,7 +529,7 @@ export async function handleKoinRequest(request, env, user) {
   const method = request.method.toUpperCase();
   try {
     if (path.startsWith('/api/admin/koin/')) {
-      if (!['admin','owner'].includes(user.role)) return errorReply('Akses Admin tidak diizinkan.',403,'FORBIDDEN');
+      if (user.role !== 'admin') return errorReply('Endpoint ini hanya tersedia untuk sesi Admin.',403,'FORBIDDEN');
       return await adminHandler(request,env,user,path,method,url) || errorReply('Endpoint Admin Koin tidak ditemukan.',404,'NOT_FOUND');
     }
     if (path.startsWith('/api/koin/')) {

@@ -7,6 +7,14 @@ test('Admin console exposes only Member, Winrate status and audit sections',()=>
  for(const marker of ["nav=[['dashboard','⌂','Ringkasan'],['users','♙','Anggota'],['winrate','％','Winrate'],['audit-log','▤','Audit']]","panel('dashboard',","panel('users',","panel('winrate',","panel('audit-log',"])assert.ok(admin.includes(marker),'missing Admin section '+marker);
  assert.ok(admin.includes("api('/api/admin/users')"));
  assert.ok(admin.includes("api('/api/admin/audit')"));
+ assert.ok(admin.includes("api('/api/admin/koin/audit?limit=100')"));
+ assert.ok(admin.includes('id="nx-admin-notice-panel"'));
+ assert.ok(admin.includes('data-admin-notifications-toggle'));
+ assert.ok(admin.includes('data-admin-notifications-read-all'));
+ assert.ok(admin.includes('data-admin-notification-read'));
+ assert.ok(admin.includes("id='admin-koin-pause-form'")||admin.includes('id="admin-koin-pause-form"'));
+ assert.ok(admin.includes("data-admin-tab"));
+ assert.ok(admin.includes("Audit Policy Koin"));
  assert.ok(admin.includes('id="admin-koin-global-form"'));
  assert.ok(admin.includes('id="admin-koin-user-form"'));
  assert.ok(admin.includes('PENGALI OTOMATIS SISTEM'));
