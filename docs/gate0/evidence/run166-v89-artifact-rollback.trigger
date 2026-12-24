@@ -14,3 +14,5 @@ All Cloudflare credentials are limited to the snapshot-export and version-fetch 
 Remove SQL snapshots, raw Worker bundle and temporary metadata after the job; retain only CI logs and non-secret hash evidence.
 
 Retry 2: exporter, snapshot variable aliases and SQLite integrity validation corrected. Execute on exact current branch HEAD.
+
+Retry 3: exact current head includes the Member visible-symbol test fix and the updated artifact/token-scope workflow assertions. Re-run restore and v89 compatibility checks on this commit.
