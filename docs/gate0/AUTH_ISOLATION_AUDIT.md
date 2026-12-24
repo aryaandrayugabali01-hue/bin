@@ -253,3 +253,10 @@ Read-only D1 aggregate confirms 1 ACTIVE Admin and 11 ACTIVE Members, with no Ow
 Current production D1 still has no Owner role row and zero `owner_guard` rows. `admin_user_assignments` is absent; `users.auth_epoch` and `sessions.auth_epoch` are absent. The aggregate contains 1 ACTIVE Admin and 11 ACTIVE Members. No personal records were selected. All checks were read-only with `rows_written=0` and `changed_db=false`.
 
 PR #170 remains Draft/open with zero submitted reviews; its QA tests do not establish production Owner bootstrap or assignment. Auth/account-isolation remains **NO-GO**. See [Run 477 evidence](evidence/run477-frontend-source-coverage-d1-public-recheck-20261224.md).
+
+
+## Run 480 — Owner/auth production parity and QA candidate — 2026-12-24T20:22:08+07:00
+
+Production D1 still has no Owner row or owner_guard record, no `users.auth_epoch`, no `sessions.auth_epoch`, and no `admin_user_assignments` table. Current production remains on migration 0028. PR #170 candidate head `406af69609ba0d32a52e94439fcb9a07d5fc7442` passed exact-head CI and isolated restore, but the candidate remains Draft/unmerged and has no formal independent review submission. This is QA evidence only; production Owner/bootstrap and Admin–Member assignment acceptance remains NO-GO.
+
+Full evidence: [Run 480](evidence/run480-d1-market-public-ci-recheck-20261224.md).
