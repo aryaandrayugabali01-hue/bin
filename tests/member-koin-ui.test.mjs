@@ -15,7 +15,12 @@ test('Authenticated Member is routed to the v1.1 Koin-mode screens and detail ro
   assert.match(ui,/data-nav="arena"/);
   assert.match(ui,/\['arena','▥','Arena'\]/);
   assert.match(ui,/const primary=\['home','results','arena','profile'\]/);
-  assert.match(ui,/if\(route==='trade'\)return 'arena'/);
+  const navTarget=blockBetween(ui,'function memberNavTarget(page){','function memberKoinHeader(');
+  assert.match(navTarget,/if\(\['home','arena','results','profile'\]\.includes\(route\)\)return route;/);
+  assert.match(navTarget,/return '';/);
+  for(const page of ['trade','legacy-trade','all-symbols','koin-round-detail','koin-notification-detail','koin-ledger-detail']) {
+    assert.doesNotMatch(navTarget,new RegExp("route==='"+page+"'"));
+  }
   assert.match(ui,/koin-round-detail/);
   assert.doesNotMatch(ui,/koin-topup-detail|memberKoinTopUpDetailView|data-koin-log-detail/);
   assert.match(ui,/memberKoinRoundDetailView/);
@@ -288,7 +293,9 @@ test('Arena opens the dedicated All Symbols screen and keeps market values unava
   assert.match(allSymbols,/—/);
   assert.match(ui,/data-koin-all-symbol-empty/);
   assert.match(ui,/memberKoinAllSymbolsView/);
-  assert.match(ui,/route==='all-symbols'/);
+  const navTarget=blockBetween(ui,'function memberNavTarget(page){','function memberKoinHeader(');
+  assert.doesNotMatch(navTarget,/route==='all-symbols'/);
+  assert.match(navTarget,/return '';/);
 });
 
 test('Selecting an All Symbols row returns to Arena with the selected asset only', () => {

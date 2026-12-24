@@ -1,0 +1,562 @@
+import assert from 'node:assert/strict';
+import { createHash, randomBytes, randomUUID, pbkdf2Sync } from 'node:crypto';
+import { execFileSync, spawn } from 'node:child_process';
+import { cp, copyFile, mkdir, mkdtemp, rm, writeFile, readFile, readdir } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import net from 'node:net';
+import test from 'node:test';
+
+const HISTORIC_WORKER_COMMIT = '2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f';
+const HISTORIC_INDEX_SHA256 = '364ef8680c91e1c89856bdfa8a794de00640525d49f227eac60dac0464fc278e';
+const HISTORIC_KOIN_SHA256 = '9b95404287d9ee2d05014cb500f4bd05b1ac3044670bd1320c84ed85c7caeca6';
+const enabled = process.env.CI === 'true' || process.env.BINER_HISTORIC_ROLLBACK_QA === '1';
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const wrangler = join(root, 'node_modules', '.bin', 'wrangler');
+const bootstrapKey = randomBytes(32).toString('hex');
+
+function sqlLiteral(value) {
+  return "'" + String(value).replaceAll("'", "''") + "'";
+}
+
+function runWrangler(args, cwd) {
+  assert.ok(args.includes('--local'), 'all rollback compatibility QA D1 commands must use local D1');
+  assert.ok(!args.includes('--remote'), 'rollback compatibility QA must never target production D1');
+  try {
+    return execFileSync(wrangler, args, {
+      cwd,
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+      env: {
+        ...process.env,
+        CI: 'true',
+        NO_COLOR: '1',
+        WRANGLER_SEND_METRICS: 'false',
+        CLOUDFLARE_API_TOKEN: '',
+        CF_API_TOKEN: '',
+        CLOUDFLARE_TOKEN: ''
+      },
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
+  } catch (error) {
+    throw new Error([
+      'wrangler ' + args.join(' ') + ' failed:',
+      error.stdout?.toString(),
+      error.stderr?.toString(),
+      error.message
+    ].filter(Boolean).join('\n'));
+  }
+}
+
+async function prepareWorkspace(directory, sourceKind, migrationLimit = null) {
+  await mkdir(directory, { recursive: true });
+  await copyFile(join(root, 'wrangler.jsonc'), join(directory, 'wrangler.jsonc'));
+  const migrationsDirectory = join(directory, 'migrations');
+  await mkdir(migrationsDirectory, { recursive: true });
+  const migrationFiles = (await readdir(join(root, 'migrations')))
+    .filter(name => /^\d+_.+\.sql$/.test(name))
+    .filter(name => migrationLimit == null || Number(name.slice(0, name.indexOf('_'))) <= migrationLimit)
+    .sort();
+  for (const filename of migrationFiles) {
+    await copyFile(join(root, 'migrations', filename), join(migrationsDirectory, filename));
+  }
+  if (sourceKind === 'candidate') {
+    await cp(join(root, 'src'), join(directory, 'src'), { recursive: true });
+  } else {
+    const archive = execFileSync('git', [
+      'archive', '--format=tar', HISTORIC_WORKER_COMMIT, 'src'
+    ], { cwd: root, maxBuffer: 64 * 1024 * 1024 });
+    const archivePath = join(directory, 'historic-source.tar');
+    await writeFile(archivePath, archive);
+    execFileSync('tar', ['-xf', archivePath, '-C', directory], { cwd: root });
+    await rm(archivePath, { force: true });
+    const indexSource = await readFile(join(directory, 'src/index.js'), 'utf8');
+    const koinSource = await readFile(join(directory, 'src/koin-engine.js'), 'utf8');
+    assert.equal(createHash('sha256').update(indexSource).digest('hex'), HISTORIC_INDEX_SHA256,
+      'rollback QA must execute the exact index.js source shipped in active production Worker v89');
+    assert.equal(createHash('sha256').update(koinSource).digest('hex'), HISTORIC_KOIN_SHA256,
+      'rollback QA must execute the exact koin-engine.js source shipped in active production Worker v89');
+  }
+  await writeFile(join(directory, '.dev.vars'), 'BINER_BOOTSTRAP_KEY=' + bootstrapKey + '\n');
+}
+
+function parseWranglerJson(output) {
+  const candidates = [output.trim()];
+  const arrayStart = output.indexOf('[');
+  const objectStart = output.indexOf('{');
+  if (arrayStart >= 0) candidates.push(output.slice(arrayStart).trim());
+  if (objectStart >= 0) candidates.push(output.slice(objectStart).trim());
+  for (const candidate of candidates) {
+    try { return JSON.parse(candidate); } catch {}
+  }
+  throw new Error('Wrangler did not return parseable JSON.');
+}
+
+async function executeSqlFile(cwd, persistDir, filename, sql) {
+  const file = join(cwd, filename);
+  await writeFile(file, sql);
+  runWrangler([
+    'd1', 'execute', 'biner-db', '--local', '--persist-to', persistDir,
+    '--file', file
+  ], cwd);
+}
+
+function queryRows(cwd, persistDir, sql) {
+  const output = runWrangler([
+    'd1', 'execute', 'biner-db', '--local', '--persist-to', persistDir,
+    '--command', sql, '--json'
+  ], cwd);
+  const parsed = parseWranglerJson(output);
+  return (Array.isArray(parsed) ? parsed : [parsed])
+    .flatMap(item => item.results || item.result?.results || []);
+}
+
+async function freePort() {
+  const server = net.createServer();
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  const port = server.address().port;
+  await new Promise(resolve => server.close(resolve));
+  return port;
+}
+
+async function startWorker(cwd, persistDir) {
+  const port = await freePort();
+  const base = 'http://127.0.0.1:' + port;
+  const child = spawn(wrangler, [
+    'dev', '--local', '--ip', '127.0.0.1', '--port', String(port),
+    '--persist-to', persistDir, '--log-level', 'error'
+  ], {
+    cwd,
+    env: {
+      ...process.env,
+      CI: 'true',
+      NO_COLOR: '1',
+      WRANGLER_SEND_METRICS: 'false',
+      CLOUDFLARE_API_TOKEN: '',
+      CF_API_TOKEN: '',
+      CLOUDFLARE_TOKEN: ''
+    },
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+  let logs = '';
+  child.stdout.on('data', chunk => { logs += chunk.toString(); });
+  child.stderr.on('data', chunk => { logs += chunk.toString(); });
+  for (let attempt = 0; attempt < 100; attempt += 1) {
+    if (child.exitCode !== null) throw new Error('Historical/candidate Worker exited before readiness:\n' + logs);
+    try {
+      const response = await fetch(base + '/api/health', { signal: AbortSignal.timeout(1500) });
+      if (response.status < 600) return { child, base, logs: () => logs };
+    } catch {}
+    await new Promise(resolve => setTimeout(resolve, 250));
+  }
+  child.kill('SIGTERM');
+  throw new Error('Worker did not become ready:\n' + logs);
+}
+
+async function stopWorker(child) {
+  if (!child || child.exitCode !== null) return;
+  await new Promise(resolve => {
+    const timer = setTimeout(() => {
+      child.kill('SIGKILL');
+      resolve();
+    }, 5000);
+    timer.unref();
+    child.once('exit', () => {
+      clearTimeout(timer);
+      resolve();
+    });
+    child.kill('SIGTERM');
+  });
+}
+
+function cookie(name, token) {
+  return name + '=' + encodeURIComponent(token);
+}
+
+async function api(base, path, options = {}) {
+  const headers = {
+    'CF-Connecting-IP': '203.0.113.77',
+    'Sec-Fetch-Site': 'same-origin',
+    Origin: base
+  };
+  if (options.cookie) headers.Cookie = options.cookie;
+  if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+  return fetch(base + path, {
+    method: options.method || 'GET',
+    headers,
+    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    signal: AbortSignal.timeout(10000)
+  });
+}
+
+test('active production Worker v89 is not rollback-compatible after auth_epoch and assignment migrations', {
+  skip: !enabled,
+  timeout: 300000
+}, async t => {
+  const tempDir = await mkdtemp(join(tmpdir(), 'biner-historic-worker-v89-'));
+  const historicWorkspace = join(tempDir, 'historic-worker');
+  const candidateWorkspace = join(tempDir, 'candidate-worker');
+  const persistDir = join(tempDir, 'd1-state');
+  await mkdir(persistDir, { recursive: true });
+
+  const ids = {
+    adminA: randomUUID(),
+    adminB: randomUUID(),
+    memberA: randomUUID(),
+    memberB: randomUUID(),
+    bootstrapMember: randomUUID(),
+    unassignedMember: randomUUID()
+  };
+  const tokens = {
+    adminAStale: 'qa-v89-admin-stale-' + randomUUID(),
+    adminAFresh: 'qa-current-admin-' + randomUUID(),
+    adminB: 'qa-v89-admin-b-' + randomUUID(),
+    bootstrapMember: 'qa-v89-member-bootstrap-' + randomUUID(),
+    unassignedMember: 'qa-current-member-' + randomUUID()
+  };
+  const hash = token => createHash('sha256').update(token).digest('base64');
+  const expires = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+  let worker;
+
+  try {
+    await prepareWorkspace(historicWorkspace, 'historic');
+    runWrangler([
+      'd1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistDir
+    ], historicWorkspace);
+
+    const seed = [
+      ['adminA', 'admin', 1],
+      ['adminB', 'admin', 0],
+      ['memberA', 'user', 0],
+      ['memberB', 'user', 0],
+      ['bootstrapMember', 'user', 1],
+      ['unassignedMember', 'user', 0]
+    ].map(([key, role, epoch]) => {
+      const id = ids[key];
+      const email = 'qa-' + key + '-' + id + '@example.test';
+      return 'INSERT INTO users(id,email,display_name,password_hash,role,status,auth_epoch) VALUES(' +
+        [id,email,'QA ' + key,'local-only-hash',role,'ACTIVE',epoch].map(sqlLiteral).join(',') + ');';
+    });
+
+    seed.push(
+      'INSERT INTO sessions(token_hash,user_id,expires_at,auth_epoch) VALUES(' +
+        [hash(tokens.adminAStale),ids.adminA,expires,0].map(sqlLiteral).join(',') + ');',
+      'INSERT INTO sessions(token_hash,user_id,expires_at,auth_epoch) VALUES(' +
+        [hash(tokens.adminAFresh),ids.adminA,expires,1].map(sqlLiteral).join(',') + ');',
+      'INSERT INTO sessions(token_hash,user_id,expires_at,auth_epoch) VALUES(' +
+        [hash(tokens.adminB),ids.adminB,expires,0].map(sqlLiteral).join(',') + ');',
+      'INSERT INTO sessions(token_hash,user_id,expires_at,auth_epoch) VALUES(' +
+        [hash(tokens.bootstrapMember),ids.bootstrapMember,expires,0].map(sqlLiteral).join(',') + ');',
+      'INSERT INTO sessions(token_hash,user_id,expires_at,auth_epoch) VALUES(' +
+        [hash(tokens.unassignedMember),ids.unassignedMember,expires,0].map(sqlLiteral).join(',') + ');',
+      'INSERT INTO admin_user_assignments(id,user_id,admin_id,status,assigned_at,assigned_by_id) VALUES(' +
+        [randomUUID(),ids.memberA,ids.adminA,'ACTIVE',new Date().toISOString(),ids.adminA].map(sqlLiteral).join(',') + ');',
+      'INSERT INTO admin_user_assignments(id,user_id,admin_id,status,assigned_at,assigned_by_id) VALUES(' +
+        [randomUUID(),ids.memberB,ids.adminB,'ACTIVE',new Date().toISOString(),ids.adminB].map(sqlLiteral).join(',') + ');'
+    );
+
+    await executeSqlFile(historicWorkspace, persistDir, 'seed-rollback-fixture.sql', seed.join('\n'));
+
+    worker = await startWorker(historicWorkspace, persistDir);
+    const historicalAdminResponse = await api(worker.base, '/api/admin/users', {
+      cookie: cookie('biner_admin_session', tokens.adminAStale)
+    });
+    assert.equal(historicalAdminResponse.status, 200,
+      'v89 ignores users.auth_epoch and accepts a stale Admin session after generation rotation');
+    const historicalAdminBody = await historicalAdminResponse.json();
+    const exposedIds = (historicalAdminBody.users || []).map(user => user.id);
+    assert.ok(exposedIds.includes(ids.memberA), 'Admin A should see its assigned Member');
+    assert.ok(exposedIds.includes(ids.memberB),
+      'v89 rollback exposes Admin B assigned Member because the historical query has no assignment predicate');
+    assert.ok(exposedIds.includes(ids.unassignedMember),
+      'v89 rollback exposes UNASSIGNED Members because the historical query has no assignment predicate');
+    const bootstrapResponse = await api(worker.base, '/api/owner/bootstrap', {
+        method: 'POST',
+        cookie: cookie('biner_owner_session', tokens.bootstrapMember),
+        body: { bootstrapKey }
+      });
+    assert.equal(bootstrapResponse.status, 200,
+      'v89 accepts a Member session copied into the Owner cookie namespace and ignores its stale auth_epoch');
+    const bootstrapBody = await bootstrapResponse.json();
+    assert.equal(bootstrapBody.role, 'owner');
+    const ownerState = queryRows(historicWorkspace, persistDir,
+      "SELECT u.role,g.owner_user_id FROM users u JOIN owner_guard g ON g.owner_user_id=u.id WHERE u.id='" + ids.bootstrapMember + "'");
+    assert.equal(ownerState[0]?.role, 'owner', 'historical bootstrap must promote the Member fixture');
+
+    // Restart the pinned candidate against the same local migrated D1 to verify its fences.
+    await stopWorker(worker.child);
+    worker = null;
+    await prepareWorkspace(candidateWorkspace, 'candidate');
+    worker = await startWorker(candidateWorkspace, persistDir);
+    const candidateAdminResponse = await api(worker.base, '/api/admin/users', {
+      cookie: cookie('biner_admin_session', tokens.adminAFresh)
+    });
+    assert.equal(candidateAdminResponse.status, 200);
+    const candidateAdminBody = await candidateAdminResponse.json();
+    assert.deepEqual((candidateAdminBody.users || []).map(user => user.id), [ids.memberA],
+      'candidate lists only Members actively assigned to this Admin');
+    assert.ok((candidateAdminBody.unassigned || []).some(user => user.id === ids.unassignedMember),
+      'candidate exposes unassigned Members only in the explicit claim queue');
+    assert.ok(!(candidateAdminBody.users || []).some(user => user.id === ids.memberB),
+      'candidate does not expose another Admin assignment');
+
+    const staleSessionResponse = await api(worker.base, '/api/admin/users', {
+      cookie: cookie('biner_admin_session', tokens.adminAStale)
+    });
+    assert.equal(staleSessionResponse.status, 401,
+      'candidate rejects the same stale Admin generation accepted by v89');
+
+    const copiedMemberCookieResponse = await api(worker.base, '/api/owner/bootstrap', {
+      method: 'POST',
+      cookie: cookie('biner_owner_session', tokens.unassignedMember),
+      body: { bootstrapKey }
+    });
+    assert.equal(copiedMemberCookieResponse.status, 401,
+      'candidate rejects Member identity in the Owner cookie namespace');
+    const unassignedState = queryRows(candidateWorkspace, persistDir,
+      "SELECT role FROM users WHERE id='" + ids.unassignedMember + "'");
+    assert.equal(unassignedState[0]?.role, 'user',
+      'candidate must leave the Member role unchanged after rejecting copied Owner cookie');
+
+    const recoveredOwnerResponse = await api(worker.base, '/api/owner/login', {
+      cookie: cookie('biner_owner_session', tokens.bootstrapMember)
+    });
+    assert.equal(recoveredOwnerResponse.status, 401,
+      'candidate rejects the stale Owner session minted by historical bootstrap');
+  } finally {
+    await stopWorker(worker?.child);
+    await rm(tempDir, { recursive: true, force: true });
+  }
+});
+
+
+test('PR #161 candidate provides a safe Member-only compatibility mode on production D1 migration 0028', {
+  skip: !enabled,
+  timeout: 300000
+}, async () => {
+  const tempDir = await mkdtemp(join(tmpdir(), 'biner-candidate-d1-0028-'));
+  const workspace = join(tempDir, 'candidate-worker');
+  const persistDir = join(tempDir, 'd1-state');
+  const ownerPassword = 'qa-owner-' + randomBytes(16).toString('hex');
+  const adminPassword = 'qa-admin-' + randomBytes(16).toString('hex');
+  const memberPassword = 'qa-member-' + randomBytes(16).toString('hex');
+  const nextMemberPassword = 'qa-member-next-' + randomBytes(16).toString('hex');
+  const memberId = randomUUID();
+  const memberPhone = '081234567890';
+  const memberEmail = 'qa-member-' + memberId + '@example.test';
+  const salt = randomBytes(16);
+  const memberPasswordHash = 'pbkdf2$100000$' + salt.toString('base64') + '$' +
+    pbkdf2Sync(memberPassword, salt, 100000, 32, 'sha256').toString('base64');
+  let worker;
+  await mkdir(persistDir, { recursive: true });
+
+  try {
+    await prepareWorkspace(workspace, 'candidate', 28);
+    runWrangler([
+      'd1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistDir
+    ], workspace);
+    await executeSqlFile(workspace, persistDir, 'seed-legacy-member.sql',
+      'INSERT INTO users(id,email,phone,display_name,password_hash,role,status) VALUES(' +
+      [memberId,memberEmail,memberPhone,'QA Legacy Member',memberPasswordHash,'user','ACTIVE'].map(sqlLiteral).join(',') + ');');
+    await writeFile(join(workspace, '.dev.vars'), [
+      'BINER_BOOTSTRAP_KEY=' + bootstrapKey,
+      'OWNER_USERNAME=qa-owner',
+      'OWNER_PASSWORD=' + ownerPassword,
+      'ADMIN_USERNAME=qa-admin',
+      'ADMIN_PASSWORD=' + adminPassword
+    ].join('\\n') + '\\n');
+
+    const authEpochColumns = queryRows(workspace, persistDir,
+      "SELECT COUNT(*) AS count FROM pragma_table_info('users') WHERE name='auth_epoch'");
+    const sessionEpochColumns = queryRows(workspace, persistDir,
+      "SELECT COUNT(*) AS count FROM pragma_table_info('sessions') WHERE name='auth_epoch'");
+    assert.equal(Number(authEpochColumns[0]?.count || 0), 0,
+      'the isolated production-0028 schema must not contain users.auth_epoch');
+    assert.equal(Number(sessionEpochColumns[0]?.count || 0), 0,
+      'the isolated production-0028 schema must not contain sessions.auth_epoch');
+    assert.equal(Number(queryRows(workspace,persistDir,
+      "SELECT COUNT(*) AS count FROM sqlite_master WHERE type='table' AND name='admin_user_assignments'")[0]?.count || 0),0,
+      'the isolated production-0028 schema must not contain Admin–Member assignment');
+
+    worker = await startWorker(workspace, persistDir);
+    const health = await api(worker.base, '/api/health');
+    assert.equal(health.status, 200, 'the candidate Worker should start on the 0028 schema');
+
+    const ownerLogin = await api(worker.base, '/api/owner/login', {
+      method: 'POST',
+      body: { username: 'qa-owner', password: ownerPassword }
+    });
+    assert.equal(ownerLogin.status, 503,
+      'Owner login must fail closed with a schema requirement, not a SQL 500');
+    assert.equal((await ownerLogin.json()).error.code,'AUTH_SCHEMA_UPGRADE_REQUIRED');
+
+    const adminLogin = await api(worker.base, '/api/admin/login', {
+      method: 'POST',
+      body: { username: 'qa-admin', password: adminPassword }
+    });
+    assert.equal(adminLogin.status,503,
+      'Admin login must remain unavailable until auth_epoch and assignment schema exist');
+    assert.equal((await adminLogin.json()).error.code,'AUTH_SCHEMA_UPGRADE_REQUIRED');
+
+    const memberLogin = await api(worker.base, '/api/auth/login', {
+      method: 'POST',
+      body: { identifier: '6281234567890', password: memberPassword }
+    });
+    assert.equal(memberLogin.status,200,
+      'existing Member login must remain available in the legacy schema compatibility mode');
+    const memberToken = decodeURIComponent(String(memberLogin.headers.get('set-cookie')||'').split(';')[0].slice('biner_session='.length));
+    assert.ok(memberToken,'legacy Member login must issue a session cookie');
+    const memberCookie = cookie('biner_session',memberToken);
+
+    const memberMe = await api(worker.base,'/api/auth/me',{cookie:memberCookie});
+    assert.equal(memberMe.status,200,'legacy Member session must authenticate without auth_epoch columns');
+    assert.equal((await memberMe.json()).user.role,'user');
+
+    const koinAccount = await api(worker.base,'/api/koin/account',{cookie:memberCookie});
+    assert.equal(koinAccount.status,503,
+      'Koin API must remain blocked until the approved policy, stake-cap and auth migrations are applied');
+    assert.equal((await koinAccount.json()).error.code,'KOIN_SCHEMA_UPGRADE_REQUIRED');
+
+    const bootstrapResponse = await api(worker.base, '/api/owner/bootstrap', {
+      method: 'POST',
+      cookie: memberCookie,
+      body: { bootstrapKey }
+    });
+    assert.equal(bootstrapResponse.status,503,
+      'Member bootstrap must not promote an account while auth_epoch is unavailable');
+    assert.equal((await bootstrapResponse.json()).error.code,'AUTH_SCHEMA_UPGRADE_REQUIRED');
+
+    const passwordChange = await api(worker.base,'/api/profile/password',{
+      method:'POST',
+      cookie:memberCookie,
+      body:{currentPassword:memberPassword,newPassword:nextMemberPassword}
+    });
+    assert.equal(passwordChange.status,200,
+      'Member password change must work on D1 0028 and revoke all previous sessions');
+    const nextMemberToken = decodeURIComponent(String(passwordChange.headers.get('set-cookie')||'').split(';')[0].slice('biner_session='.length));
+    assert.ok(nextMemberToken,'password change must issue a fresh legacy Member session');
+    const oldSession = await api(worker.base,'/api/auth/me',{cookie:memberCookie});
+    assert.equal(oldSession.status,401,'password change must revoke the previous session on the legacy schema');
+    const freshSession = await api(worker.base,'/api/auth/me',{cookie:cookie('biner_session',nextMemberToken)});
+    assert.equal(freshSession.status,200,'the new Member session must authenticate after password change');
+
+    const ownerCount = queryRows(workspace, persistDir,
+      "SELECT COUNT(*) AS count FROM users WHERE role='owner'");
+    const guardCount = queryRows(workspace, persistDir,
+      'SELECT COUNT(*) AS count FROM owner_guard');
+    assert.equal(Number(ownerCount[0]?.count || 0), 0,
+      'legacy compatibility mode must not create an Owner');
+    assert.equal(Number(guardCount[0]?.count || 0), 0,
+      'legacy compatibility mode must not create an Owner guard');
+  } finally {
+    await stopWorker(worker?.child);
+    await rm(tempDir, { recursive: true, force: true });
+  }
+});
+
+
+test('PR #161 candidate bridges the 0035, 0039 and 0040 schema states', {
+  skip: !enabled,
+  timeout: 300000
+}, async t => {
+  const states = [
+    { label: '0035 auth_epoch present, assignment absent', limit: 35, adminStatus: 503 },
+    { label: '0039 assignment present', limit: 39, adminStatus: 200 },
+    { label: '0040 batch write paths retired', limit: 40, adminStatus: 200, batchRetired: true }
+  ];
+
+  for (const state of states) {
+    await t.test(state.label, { timeout: 90000 }, async () => {
+      const tempDir = await mkdtemp(join(tmpdir(), 'biner-schema-bridge-' + state.limit + '-'));
+      const workspace = join(tempDir, 'candidate-worker');
+      const persistDir = join(tempDir, 'd1-state');
+      const ownerPassword = 'qa-owner-' + randomBytes(16).toString('hex');
+      const adminPassword = 'qa-admin-' + randomBytes(16).toString('hex');
+      const memberPassword = 'qa-member-' + randomBytes(16).toString('hex');
+      const memberId = randomUUID();
+      const memberPhone = '081234567890';
+      const memberEmail = 'qa-member-' + memberId + '@example.test';
+      const salt = randomBytes(16);
+      const memberPasswordHash = 'pbkdf2$100000$' + salt.toString('base64') + '$' +
+        pbkdf2Sync(memberPassword, salt, 100000, 32, 'sha256').toString('base64');
+      let worker;
+
+      try {
+        await mkdir(persistDir, { recursive: true });
+        await prepareWorkspace(workspace, 'candidate', state.limit);
+        runWrangler([
+          'd1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistDir
+        ], workspace);
+        await executeSqlFile(workspace, persistDir, 'seed-schema-bridge-member.sql',
+          'INSERT INTO users(id,email,phone,display_name,password_hash,role,status) VALUES(' +
+          [memberId, memberEmail, memberPhone, 'QA Schema Bridge Member', memberPasswordHash, 'user', 'ACTIVE'].map(sqlLiteral).join(',') + ');');
+        await writeFile(join(workspace, '.dev.vars'), [
+          'BINER_BOOTSTRAP_KEY=' + bootstrapKey,
+          'OWNER_USERNAME=qa-owner',
+          'OWNER_PASSWORD=' + ownerPassword,
+          'ADMIN_USERNAME=qa-admin',
+          'ADMIN_PASSWORD=' + adminPassword
+        ].join('\n') + '\n');
+
+        worker = await startWorker(workspace, persistDir);
+
+        const ownerLogin = await api(worker.base, '/api/owner/login', {
+          method: 'POST',
+          body: { username: 'qa-owner', password: ownerPassword }
+        });
+        assert.equal(ownerLogin.status, 200,
+          'Owner login should be available after auth_epoch migration');
+        const ownerToken = decodeURIComponent(String(ownerLogin.headers.get('set-cookie') || '').split(';')[0].slice('biner_owner_session='.length));
+        assert.ok(ownerToken, 'Owner login should issue a generation-bound session');
+
+        const memberLogin = await api(worker.base, '/api/auth/login', {
+          method: 'POST',
+          body: { identifier: '6281234567890', password: memberPassword }
+        });
+        assert.equal(memberLogin.status, 200, 'Member login should work with auth_epoch');
+        const memberToken = decodeURIComponent(String(memberLogin.headers.get('set-cookie') || '').split(';')[0].slice('biner_session='.length));
+        assert.ok(memberToken, 'Member login should issue a session');
+        const memberAccount = await api(worker.base, '/api/koin/account', {
+          cookie: cookie('biner_session', memberToken)
+        });
+        assert.equal(memberAccount.status, 200,
+          'Koin account read should be available after the 0031–0033 contract migrations');
+
+        const adminLogin = await api(worker.base, '/api/admin/login', {
+          method: 'POST',
+          body: { username: 'qa-admin', password: adminPassword }
+        });
+        assert.equal(adminLogin.status, state.adminStatus);
+        if (state.adminStatus === 503) {
+          assert.equal((await adminLogin.json()).error.code, 'ADMIN_ASSIGNMENT_SCHEMA_REQUIRED',
+            'Admin login must fail closed until migration 0039 creates assignment schema');
+          return;
+        }
+
+        const adminToken = decodeURIComponent(String(adminLogin.headers.get('set-cookie') || '').split(';')[0].slice('biner_admin_session='.length));
+        assert.ok(adminToken, 'Admin login should issue a generation-bound session after assignment schema exists');
+        const claim = await api(worker.base, '/api/admin/users/' + memberId + '/claim', {
+          method: 'POST',
+          cookie: cookie('biner_admin_session', adminToken)
+        });
+        assert.equal(claim.status, 201, 'Admin should be able to claim an unassigned QA Member');
+        assert.equal((await claim.json()).assignment.adminId.length > 0, true);
+
+        if (state.batchRetired) {
+          const batches = await api(worker.base, '/api/admin/koin/batches', {
+            cookie: cookie('biner_admin_session', adminToken)
+          });
+          assert.equal(batches.status, 410, 'BATCH_QUOTA endpoint must be retired after migration 0040');
+          assert.equal((await batches.json()).error.code, 'LEGACY_FEATURE_DISABLED');
+        }
+      } finally {
+        await stopWorker(worker?.child);
+        await rm(tempDir, { recursive: true, force: true });
+      }
+    });
+  }
+});

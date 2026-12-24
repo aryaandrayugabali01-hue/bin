@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -11,6 +11,9 @@ const workflow = await readFile(new URL('../.github/workflows/biner-gate0-produc
 const verifier = await readFile(new URL('../scripts/verify-restored-production-d1.mjs', import.meta.url), 'utf8');
 
 const globalPolicyMigration = await readFile(new URL('../migrations/0029_global_winrate_requires_explicit_admin_configuration.sql', import.meta.url), 'utf8');
+const migrationNames = readdirSync(new URL('../migrations/', import.meta.url))
+  .filter(name => /^\d{4}_.+\.sql$/.test(name))
+  .sort();
 
 test('migration 0029 does not invent an initial numeric Global Winrate', () => {
   assert.match(globalPolicyMigration, /preserve migration slot 0029/i);
@@ -35,12 +38,14 @@ test('snapshot restore and current migration history run local-only after produc
   assert.match(workflow, /Remove production snapshot files from ephemeral runner/);
 });
 
-test('restored snapshot verifier requires migrations through 0033, canonical symbols, seed, stake cap and batch retirement', () => {
+test('restored snapshot verifier requires the complete current migration chain, assignment schema, canonical symbols, seed, stake cap and batch retirement', () => {
   assert.match(verifier, /PRAGMA integrity_check/);
   assert.match(verifier, /PRAGMA foreign_key_check/);
-  assert.match(verifier, /0033_retire_batch_policy_writes\.sql/);
+  assert.match(verifier, /0035_auth_session_generation\.sql/);
   assert.match(verifier, /effective_at<=/);
   assert.match(verifier, /global-winrate-default-50-20261218/);
+  assert.match(verifier, /role='admin' AND status='ACTIVE'/);
+  assert.doesNotMatch(verifier, /role IN \('admin','owner'\)/);
   assert.match(verifier, /POLICY_ENABLED/);
   assert.match(verifier, /NEW\[\.\]stake_cents > 5000000/);
   assert.match(verifier, /BTC\/USDT/);
@@ -52,17 +57,10 @@ test('restored snapshot verifier requires migrations through 0033, canonical sym
 const verifierPath = fileURLToPath(new URL('../scripts/verify-restored-production-d1.mjs', import.meta.url));
 
 function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
-  const migrations = Array.from({ length: 33 }, (_, index) => {
-    const id = index + 1;
-    const names = {
-      30:'0030_koin_canonical_market_reference_symbols.sql',
-      31:'0031_seed_global_winrate_50.sql',
-      32:'0032_koin_max_stake_50000.sql',
-      33:'0033_retire_batch_policy_writes.sql'
-    };
-    const name = names[id] || 'migration_' + String(id).padStart(4, '0') + '.sql';
-    return "INSERT INTO d1_migrations(id,name,applied_at) VALUES(" + id + ",'" + name + "','2026-12-18T00:00:00.000Z');";
-  }).join('\n');
+  const migrations = migrationNames.map((name, index) =>
+    "INSERT INTO d1_migrations(id,name,applied_at) VALUES(" + (index + 1) + ",'" +
+    name.replaceAll("'", "''") + "','2026-12-18T00:00:00.000Z');"
+  ).join('\n');
 
   const seed = policyInsert === 'seed'
     ? `
@@ -87,8 +85,10 @@ function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
 
   return [
     'PRAGMA foreign_keys=ON;',
-    'CREATE TABLE users(id TEXT PRIMARY KEY, role TEXT, status TEXT);',
+    'CREATE TABLE users(id TEXT PRIMARY KEY, role TEXT, status TEXT, auth_epoch INTEGER NOT NULL DEFAULT 0);',
+    'CREATE TABLE sessions(id TEXT PRIMARY KEY, user_id TEXT, auth_epoch INTEGER NOT NULL DEFAULT 0);',
     'CREATE TABLE d1_migrations(id INTEGER PRIMARY KEY, name TEXT, applied_at TEXT);',
+    'CREATE TABLE admin_user_assignments(id TEXT PRIMARY KEY,user_id TEXT,admin_id TEXT,status TEXT);',
     'CREATE TABLE koin_accounts(user_id TEXT);',
     'CREATE TABLE koin_admin_operations(id TEXT);',
     'CREATE TABLE koin_ledger(id TEXT);',
@@ -163,18 +163,18 @@ test('restore verifier preserves an explicitly configured Global policy at a non
   assert.match(result.stdout, /GLOBAL_WINRATE_SEED_50: EXISTING_POLICY_PRESERVED/);
 });
 
-test('restore verifier seeds and accepts the audited Global policy when only an active Owner exists', () => {
-  const result = runRestoreVerifier('seed','owner');
+test('restore verifier does not require a Global seed when only an active Owner exists', () => {
+  const result = runRestoreVerifier('','owner');
   assert.equal(result.status, 0, result.stderr || result.stdout);
-  assert.match(result.stdout, /GLOBAL_POLICY_STATE: CONFIGURED/);
-  assert.match(result.stdout, /GLOBAL_WINRATE_SEED_50: PASS/);
-  assert.match(result.stdout, /ACTIVE_PRIVILEGED_ACTOR_COUNT: 1/);
+  assert.match(result.stdout, /GLOBAL_POLICY_STATE: NOT_CONFIGURED/);
+  assert.match(result.stdout, /GLOBAL_WINRATE_SEED_50: NO_ACTIVE_ADMIN_ACTOR/);
+  assert.match(result.stdout, /ACTIVE_ADMIN_ACTOR_COUNT: 0/);
 });
 
-test('restore verifier rejects a missing Global policy when an active privileged actor exists', () => {
-  const result = runRestoreVerifier('');
+test('restore verifier rejects a missing Global policy when an active Admin exists', () => {
+  const result = runRestoreVerifier('','admin');
   assert.notEqual(result.status, 0);
-  assert.ok(result.stderr.includes('active Admin/Owner with no prior Global policy must receive the approved 50% seed'));
+  assert.ok(result.stderr.includes('an active Admin with no prior Global policy must receive the approved 50% seed'));
 });
 
 test('restore verifier rejects the 50 percent seed without its immutable audit event', () => {
