@@ -114,3 +114,10 @@ The schema matrix proves the PR #161 candidate handles the tested local schema s
 - The new integration test exercises configured Owner credentials against full local migrations and verifies Admin/Owner login fail closed on local D1 0028 before privileged account/auth-attempt writes.
 - Public baseline direct URL capture retried through the current web environment; `https://biner.my.id/` returned a web access error, not an HTTP status. Public routes, screenshots, hashes and same-viewport visual comparison remain BELUM DIKETAHUI from this capture environment.
 - Cloudflare architecture confirms the active Worker version 89 at 100% traffic; no production deployment was attempted.
+
+## Run 464 PR and exact-head validation reconciliation — 2026-12-24
+
+- PR #127: merged 19 Dec 2026 at 06:30:17 UTC, merge commit `5a8f3a8b0f4a66e071bf9d99edd460bf5b9e0efd`; this is the active product reconciliation already in main.
+- PR #103: closed unmerged as redundant; its atomic GLOBAL pause predicate is confirmed in current main `src/koin-engine.js`.
+- PR #102: open, non-mergeable, 61 ahead / 24 behind current main, no independent approval; not a safe wholesale merge source.
+- PR #161: Draft, no reviews, 76 ahead / 1 behind current main. Previous exact head CI 462/462 PASS. New head `c689cc453851ceef7daeade857dc12f03a1a0ae4` CI run `51473969498` is still validating the new Owner credential D1 integration test; no final result yet.
