@@ -125,9 +125,10 @@ for (const master of MEMBER_MARKET_MASTER) {
     && instrument.provider === master.provider
     && instrument.name === master.name
     && instrument.category === master.category
-    && (master.provider === 'Kraken Spot'
-      ? instrument.quote?.provider_symbol === 'XBT/EUR' || master.providerSymbol === 'XBT/EUR'
-      : instrument.quote?.provider_symbol === master.providerSymbol));
+    && instrument.quote
+    && String(instrument.quote.provider_symbol || '') === String(master.providerSymbol || '')
+    && (master.provider !== 'Kraken Spot'
+      || (instrument.quote.provider_pair_key && instrument.quote.pair_metadata?.wsname === 'XBT/EUR')));
   const status = quote.visual_quote_data_ready && ohlc.visual_ohlc_data_ready && mappingMatches
     ? 'RAW_RUNTIME_DATA_PASS_PENDING_REVIEW'
     : 'UNAVAILABLE_OR_PENDING';
