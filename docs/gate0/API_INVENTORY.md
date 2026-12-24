@@ -268,3 +268,12 @@ Cloudflare Observability 24-hour aggregates showed GET /api/market 200 (34), GET
 Current-main koin-engine.js contains the atomic GLOBAL pause INSERT ... SELECT predicate at lines 193–200; deployed v89 does not. PR #103 is closed/unmerged because the fix is already in main. Production Worker remains on the older version.
 
 Full evidence: evidence/run486-api-external-consumers-live-d1-20261225.md.
+
+
+## Run 488 — deployed-v89 API ownership and candidate A/B evidence
+
+Deployed v89 Member identity is derived from the hashed session cookie and server-side session join. Member Koin account/policy/round/detail/ledger, profile and notification operations inspected in the deployed source bind to the authenticated user.id. The deployed Admin Koin paths authorize by role but do not enforce Admin–Member assignment. v89 has no auth_epoch validation or Owner guard predicate.
+
+PR #170 candidate adds auth_epoch and Owner guard checks plus assignment-scoped Admin Koin operations. Candidate A/B regression evidence now covers account and aggregate statistics, round list/detail, ledger, profile and notifications; Admin A/B assignment/provisioning/policy isolation is also covered. The new notifications A/B regression is in tests/notifications-runtime.test.mjs lines 178–221, commit 871f5634118a59d36845db4f1bd9db47b892d93f. CI run 51670111299 remains IN_PROGRESS at the source/regression step; no PASS is claimed yet.
+
+Production D1 still lacks users.auth_epoch, sessions.auth_epoch and admin_user_assignments; owner_guard has zero rows. External HTTP consumers remain BELUM DIKETAHUI. Full source, SQL and candidate evidence: evidence/run488-api-owner-isolation-20261225.md.
