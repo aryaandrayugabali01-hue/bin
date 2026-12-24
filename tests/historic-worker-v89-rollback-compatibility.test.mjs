@@ -351,7 +351,8 @@ test('active production Worker v89 is not rollback-compatible after auth_epoch a
         'INSERT INTO koin_ledger(id,user_id,event_type,delta_available_cents,delta_reserved_cents,balance_available_after_cents,balance_reserved_after_cents,reference_type,reference_id,actor_user_id,idempotency_key,note,created_at) ' +
           'SELECT ' + [ 'qa-ledger-topup-' + randomUUID(),productionMember.id ].map(sqlLiteral).join(',') +
           ",'TOPUP_CREDIT',5000,0,a.available_cents,a.reserved_cents,'TOPUP'," +
-          [topupId,'', 'topup:' + topupId, 'Paid Top Up ledger fixture for rollback compatibility.',topupAt].map(sqlLiteral).join(',') +
+          sqlLiteral(topupId) + ',NULL,' +
+          ['topup:' + topupId, 'Paid Top Up ledger fixture for rollback compatibility.',topupAt].map(sqlLiteral).join(',') +
           ' FROM koin_accounts a WHERE a.user_id=' + sqlLiteral(productionMember.id) + ';'
       ].join('\n');
       await executeSqlFile(historicWorkspace, persistDir, 'seed-post-0041-topup.sql', topupSeed);
