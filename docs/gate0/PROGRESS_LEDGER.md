@@ -189,3 +189,7 @@ Current PR #161 head is 26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04. PR remains Dra
 - PR #161 exact-head CI #2786 (`51473969498`) passed 464/464, including new Owner credential login/logout/re-login on isolated D1 and D1 0028 fail-closed tests. PR #161 remains Draft with no independent review and is not the application PR.
 - Main CI #2714 (`51418185764`) passed 422/422; deployment skipped.
 - Triggered existing mainline restore workflow from audit branch commit `eb21746d9f101b8909aef0ca05e63b709e60d5da`; run #201 (`51475611177`) queued. It uses production D1 read-only export and local-only restore/migrations/tests.
+
+### Run 464 follow-up — outcome engine source proof
+- Current main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4` rechecked: `secureRandomInt(10000)` vs effective Admin Winrate; separate `randomWinProfitPercent()` 85–95 inclusive; total multiplier 18,500–19,500 bp; BigInt integer-cent ceiling; PROBABILITY only; no active BATCH_QUOTA; no market-data import; atomic GLOBAL pause predicate in round INSERT.
+- These proofs are main-only. Production Worker v89 remains on older code/schema and is not updated.
