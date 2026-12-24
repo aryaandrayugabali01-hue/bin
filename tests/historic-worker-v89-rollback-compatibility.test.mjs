@@ -437,7 +437,8 @@ test('active production Worker v89 is not rollback-compatible after auth_epoch a
         'The deployed v89 rollback artifact must not alter paid Top Up records after migration 0041.');
       const postV89DumpPath = join(tempDir, 'post-v89-local.sql');
       runWrangler([
-        'd1', 'export', 'biner-db', '--local', '--output', postV89DumpPath
+        'd1', 'export', 'biner-db', '--local', '--persist-to', persistDir,
+        '--output', postV89DumpPath
       ], historicWorkspace);
       const postV89Db = new DatabaseSync(':memory:');
       try {
