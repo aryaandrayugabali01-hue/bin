@@ -300,3 +300,21 @@ Next exact work: reconcile PR #161 with current main and rerun exact-head CI, th
 - Run 466 report commits: PUBLIC_BASELINE `210c42d809976bcd145984087d4f1519f09c67d0`; FRONTEND_ROUTE_MAP `0f02d2fd465b1b655cc6034679a69d0b43b53cd7`; OUTCOME_ADMIN_AUDIT `f7f3b100fa2bc0e045c2dcee0d2fe6687c7f1549`; MARKET_REFERENCE_AUDIT `3da6eb032316387af15fa834122602f16a3655c3`; DATABASE_LEDGER_MAP `73a2f8793bef0a5b61f7729422face98f4c17640`; AUTH_ISOLATION_AUDIT `e869fab1af0379b2a3a2499c3dad0737897ddc70`; QA_RELEASE_BASELINE `26035687192524c9353f5d61b6923d2102320329`; PROGRESS_LEDGER `d22b00f2f59f63f7871cd390eb027e9b59f1b5fb`; GATE0_DECISION `57b8559a713ee374c8b852bc2a3b1c53e47c6f04`.
 - Current-main CI run #2714 for `242fe22363af465aa926dbb27acfd1e89f68d711`: SUCCESS. PR #161 exact-head CI run #2786: SUCCESS. Audit PR #60 validate run #2829 for `57b8559a713ee374c8b852bc2a3b1c53e47c6f04`: IN_PROGRESS at closeout; its deployment workflow run #234 was SKIPPED.
 - All Run 466 commits are documentation-only on the existing audit branch. No production deployment or database mutation occurred.
+
+
+### Run 467 progress ledger — 2026-12-24T09:27:57+07:00
+
+| Task ID | Work executed | Evidence | Result / blocker |
+|---|---|---|---|
+| G0-PKG-467 | Reopened exact pinned Library ZIP and verified integrity | SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; 65 entries; `unzip -t` PASS | PASS |
+| G0-IDENTITY-467 | Re-read Worker deployment/version and D1 metadata | Worker v89 / 100%; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; DB binding `DB` | PASS for identity; production parity NO-GO |
+| G0-DB-467 | Inspected production table schema, migration history, trigger definitions and aggregate row counts using SELECT only | Latest migration 0028; 24 tables; Koin account/ledger/round/policy rows 0; 1 Admin/11 Members/0 Owner; owner_guard 0; 18 legacy wallets; all successful query metadata rows_written=0, changed_db=false | Evidence captured; 0031/0032/0033 not live; no Owner/assignment/auth_epoch |
+| G0-OUTCOME-467 | Verified live DB outcome and payout guard triggers | PROBABILITY-only policy/round insert guards; payout 85–95 and total return 18500–19500 bp; live stake cap still 100,000.00 Koin | Partial; no policy/account/round rows and cap mismatch |
+| G0-CI-467 | Rechecked exact-head CI and PR state | Main #2714 SUCCESS; PR #161 #2786 SUCCESS (464/464); PR #166 #2827 SUCCESS (492/492); PR #161 no reviews, 76 ahead/1 behind; PR #166 includes unauthorized Top Up/QRIS and 12-symbol scope | QA green does not authorize merge/deploy |
+| G0-SEC-467 | Rechecked Owner/auth production prerequisites | No Owner, empty owner_guard, no auth_epoch or assignment table | NO-GO |
+
+Run mode: production metadata and SQL inspection read-only; GitHub source/CI review; no QA or production mutation.
+
+Files updated on existing audit branch: `docs/gate0/DATABASE_LEDGER_MAP.md`, `GATE0_BASELINE.md`, `AUTH_ISOLATION_AUDIT.md`, `OUTCOME_ADMIN_AUDIT.md`, `QA_RELEASE_BASELINE.md`, `GATE0_DECISION.md`, and this progress ledger.
+
+Next exact work: create/reconcile a clean-main QA candidate for Owner/auth/assignment without inherited unapproved Top Up or 12-symbol changes, then exact-head CI and independent security review; preserve the current v89/0028 rollback baseline.
