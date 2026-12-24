@@ -492,3 +492,19 @@ All audit documents remain on audit/gate0-v11; no audit-only commit was pushed t
 - Public HTTP remains BELUM DIKETAHUI after current web search/open returned no usable HTTP response. Market display rights and exact symbol entitlements remain BELUM DIKETAHUI despite refreshed official provider documentation.
 
 **Decision remains NO-GO.** Critical blockers: production migration parity (0031/0032/0033/0035/0039/0040), Owner/bootstrap and assignment, exact-head restore/positive rollback, independent security review, public HTTP/screenshots/visual comparison, Market Reference entitlement and freshness, and complete Member/Admin acceptance. No production Worker, D1, user, balance, ledger, round, settlement, secret or public-page change occurred.
+
+## Run 474 — decision matrix update
+
+| Gate 0 area | Latest evidence | Decision |
+|---|---|---|
+| Baseline identity | ZIP hash, main SHA, Worker v89/100%, D1 UUID and migration 0028 reverified | PASS for snapshot identity |
+| Public baseline | Cloudflare zone/custom domain active; HTTP status and screenshots unavailable | NO-GO |
+| Frontend / Top Up | Deployed v89 still exposes clickable Top Up detail preview; current main placeholder is inert | NO-GO |
+| API | Deployed v89 early guard returns 410 for legacy deposit/withdrawal/exchange/Dipay routes | Partial; route inventory and live HTTP proof incomplete |
+| Database / ledger | 0028 live; stake max 100,000; batch insert/update retirement absent; no Koin rows | NO-GO |
+| Owner / auth / assignment | Owner 0; auth_epoch absent; assignment table absent; no Owner secret binding | NO-GO |
+| Outcome / Admin | Settlement trigger validates 85–95 profit and 1.85x–1.95x total return; no live policy/round data | Partial; live acceptance unavailable |
+| Market Reference | Provider entitlement, exact symbols, 30m mapping and freshness remain unverified | NO-GO |
+| QA / rollback | Exact-head CI 476/476 PASS and production snapshot restore/local migration rehearsal PASS; no independent PR review | PASS for QA rehearsal only |
+
+**Overall decision: NO-GO.** Exact-head QA and restore are now proven, but production parity, Owner, public baseline, Market Reference and independent security review remain incomplete.
