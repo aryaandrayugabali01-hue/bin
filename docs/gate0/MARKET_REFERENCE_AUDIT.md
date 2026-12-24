@@ -113,3 +113,23 @@ Assessment:
 - Deployed Worker v89 source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`, `src/ui.js` blob `851cf271f31aa8fbd5b17cbb80eb60ef197c5c65`, shows `memberKoinHomeView()` using `XAUUSD.vxc`, `BTCUSD.vxc`, `EURUSD.vxc`, `XAGUSD.vxc`, and `ETHUSD.vxc`.
 - Current main `src/ui.js` uses exactly `BTC/USDT`, `ETH/USDT`, `XAU/USD`, and `EUR/USD` in the active Member Koin home view. This confirms a deployed UI parity gap, not merely an API-provider question.
 - No market price is used as outcome input in the current main Koin engine; market data remains a visual reference. Runtime provider freshness and licensing acceptance remain open.
+
+
+## Run 465 official provider and licensing recheck — 2026-12-24T08:41:14.544+07:00
+
+Current official Twelve Data documentation was rechecked on 2026-12-24:
+
+- Forex API v2 support page lists EUR/USD and precious metals including XAU, states intraday intervals from 1-minute to 1-month, and says API/WebSocket redistribution requires a separate licensing agreement: https://support.twelvedata.com/en/articles/12520817-forex-api-v2
+- Individual pricing page states Basic/Grow/Pro/Ultra are for personal/internal use; data shown to customers, app users or the public requires a business plan: https://twelvedata.com/pricing
+- Business pricing page states Venture/Enterprise support external display subject to exchange licensing; Enterprise+ is the redistribution tier; non-US market data requires additional commercial approval: https://twelvedata.com/pricing-business
+- Support usage guide explicitly classifies app users outside the company as external use and identifies Venture/Enterprise for external use and Enterprise+ for redistribution: https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data
+- The commodity marketing page separately says “No licensing” for commodity data: https://twelvedata.com/commodities. This conflicts in wording with the support and business-pricing restrictions above; it is not sufficient evidence for external Member display rights. Written confirmation for the exact XAU/USD feed, usage and exchange permissions is still required.
+
+The documented interval set includes 1min, 5min, 15min, 30min and 1h, so the five required timeframes have a plausible provider API representation. This does not prove account-level entitlement or exact live responses for both canonical symbols.
+
+Source recheck:
+- Current main src/market-data.js blob: d6913319fcdf4268022f8ef6cee02b157f24fc43; it still uses Kraken, Binance and CoinGecko legacy mappings and has no direct XAU/USD or EUR/USD mapping.
+- Current main src/ui.js blob: bb73f7d4692acde9a56854ede8ba950310c8e3b9; Koin Home lists BTC/USDT, ETH/USDT, XAU/USD and EUR/USD as Market Reference placeholders, with no live quote value.
+- Worker settings expose no market-provider secret binding name. Secret values were not read.
+
+Decision: provider coverage is plausible, but external display licensing, exact symbol responses, timestamps/freshness, stale handling and all five timeframe acceptance remain BELUM DIKETAHUI. No provider selection, API integration, secret change or production modification is made. Market Reference remains NO-GO and strictly visual-only; outcome engine stays independent.
