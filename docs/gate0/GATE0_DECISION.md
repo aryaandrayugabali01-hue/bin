@@ -630,3 +630,22 @@ Overall decision: GATE 0 NO-GO. The exact-head audit CI correction closes only t
 **Overall decision: GATE 0 NO-GO.** Critical items remain production parity and Owner bootstrap, public screenshot/visual evidence, Market Reference entitlement/freshness, formal independent security review and live acceptance. No production or public resource was changed.
 
 Full evidence: [Run 480](evidence/run480-d1-market-public-ci-recheck-20261224.md).
+
+
+## Run 481 — decision matrix refresh — 2026-12-24T21:30:30+07:00
+
+| Gate area | Fresh evidence | Decision |
+|---|---|---|
+| Authority / identity | Exact ZIP SHA and archive integrity reverified; current main, audit branch, Worker v89/100%, domain and D1 UUID rechecked | PASS for identity snapshot |
+| Public baseline | Eight persisted Run465 screenshot artifacts now have verified SHA-256; Run478 route/API smoke results exist; 360/430 capture and same-viewport visual comparison remain incomplete | PARTIAL / NO-GO |
+| Frontend | Existing nine-screen/fourteen-state source map remains; full artboard acceptance and responsive visual proof remain incomplete | NO-GO |
+| API / ownership | PR #170 candidate CI/restore pass; production Owner/auth_epoch/assignment absent; external consumers and full deployed API parity remain open | NO-GO |
+| Database / ledger | Production migration 0028; 100,000 Koin live cap; no batch INSERT/UPDATE retirement guards; Koin account/ledger/round/policy data empty | NO-GO |
+| Auth / Owner | 0 Owner, 0 owner_guard, no auth_epoch columns or Admin–Member assignment table | NO-GO |
+| Outcome / Admin | Production PROBABILITY/payout triggers are present, but initial Global 50% seed and full candidate schema parity are not live; no live Koin policy/account/round data | PARTIAL / NO-GO |
+| Market Reference | Official provider use-rights rechecked; account entitlement, exact BTC/USDT/ETH/USDT, exchange rights and freshness behavior remain BELUM DIKETAHUI | NO-GO |
+| QA / rollback | Audit CI #2967 PASS; PR #170 CI #2950 and isolated restore #310 PASS; formal independent review absent; v89 rollback compatibility after schema upgrade not accepted | PARTIAL / NO-GO |
+
+**Overall: GATE 0 NO-GO.** Production schema/Worker parity, Owner/auth/assignment, stake cap and batch retirement, public visual comparison, Market Reference entitlement/freshness, independent security review and live acceptance remain critical.
+
+No production/public resource was changed. Full evidence: [Run 481](evidence/run481-current-recheck-20261224.md).
