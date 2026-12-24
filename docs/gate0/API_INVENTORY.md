@@ -110,3 +110,9 @@ Current main source confirms two separate market surfaces:
 
 The exact Koin Market Reference endpoint, response schema, provider, cache, freshness/stale policy, rate limit and external consumers are **BELUM DIKETAHUI**. The legacy endpoint must not be treated as the Koin Market Reference API. The Koin outcome engine remains independent of market data.
 
+## Run 474 — deployed-v89 legacy financial API retirement
+
+- Deployed v89 source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`, `src/index.js`, defines `LEGACY_DISABLED_API_ROUTES` and calls `isLegacyFinancialApiRoute()` at the start of `routeApi()`, before route-specific handlers.
+- The early guard returns HTTP 410 with `LEGACY_FEATURE_DISABLED` for legacy wallet, transaction, deposit, withdrawal, exchange, trading and old Admin/Owner financial routes. It also blocks Dipay callback, invoice creation and invoice status paths.
+- The deployed source still contains old Dipay constants and dead/legacy UI code; the API guard prevents the covered paths from reaching their old handlers. Exact public HTTP responses remain unverified because direct public HTTP retrieval is unavailable in this audit run.
+- This proves the listed legacy APIs are source-blocked in v89, not that every external consumer or unlisted route has been inventoried. Complete endpoint inventory, live HTTP smoke tests, CORS/security and external-consumer evidence remain open.
