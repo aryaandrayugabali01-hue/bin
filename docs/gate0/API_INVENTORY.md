@@ -175,3 +175,17 @@ The exact Koin Market Reference endpoint, response schema, provider, cache, fres
 - Auth rate limiting exists; no dedicated Koin endpoint limiter found. External consumers and per-route retry contracts remain BELUM DIKETAHUI.
 
 Full evidence: [Run 478](evidence/run478-production-api-d1-public-http-20261224.md).
+
+## Run 482 — current-main session ownership and Admin assignment delta — 2026-12-24
+
+Current main source was re-read at HEAD `242fe22363af465aa926dbb27acfd1e89f68d711`.
+
+- `src/index.js` `currentUser()` hashes the session cookie and joins `sessions.user_id` to `users.id`; Member identity is server-derived. Current-main session query does not check `auth_epoch`.
+- `src/koin-engine.js` `validateRoundInput()` accepts symbol/direction/duration/stake only. `startRound()` scopes idempotency lookup, policy resolution, account lookup, insert and returned round to `user.id`; no client `user_id` is accepted as Member owner.
+- GET policy/account/round list/round detail/ledger paths bind `user.id`. Round detail SQL binds both round ID and session user ID, returning 404 for a foreign round ID.
+- `src/index.js` profile update and password update bind `user.id`; notification list/read/mark-all queries bind `user.id`.
+- Current main Koin Admin APIs accept a target UUID for Per User policy, provisioning and account detail, but do not enforce Admin–Member assignment. Global overview and policy listing also include unassigned users' aggregate/Per User data.
+- PR #170 candidate adds assignment scoping to Admin Koin overview, Per User policy listing/creation, manual provisioning, account detail and policy audit. This candidate is QA-only and not deployed.
+- Current-main `tests/koin-engine.test.mjs` includes one foreign-round detail ownership regression (lines 213–223), plus idempotency and settlement tests. Full A/B regression coverage for balance, ledger, stats, profile and notifications is not evidenced by this test file; repository-wide coverage remains BELUM DIKETAHUI.
+
+Full source and D1 evidence: [Run 482](evidence/run482-live-readonly-20261224.md). Production API/assignment parity remains NO-GO.
