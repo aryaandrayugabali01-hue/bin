@@ -486,3 +486,8 @@ PR #171 is open Draft on `qa/gate0-preview-disclosure-20261225-run11`, head `bac
 ## Run 484 follow-up — PR #170 candidate QA and CI verification
 
 PR #170 exact current head is `406af69609ba0d32a52e94439fcb9a07d5fc7442`. Its Biner CI run `51587208446` completed SUCCESS; validate job PASS and production deploy job SKIPPED. Restore run `51587199599` completed SUCCESS on the same head. The candidate contains migrations 0035 (auth session generation), 0039 (Admin–Member assignment), and 0040 (BATCH_QUOTA write retirement). PR remains Draft with zero submitted reviews. PR #171 run `51634650716` remains in progress at last check.
+
+
+## Run 484 follow-up — PR #171 CI result
+
+PR #171 CI run `51634650716` completed SUCCESS. The `validate` job passed; the production deployment job was SKIPPED. The workflow validates source packing, local D1 migration, `npm run check`, and `npm test`. PR #171 remains Draft and unreviewed; the passing CI is QA evidence only and does not authorize merge or deployment.
