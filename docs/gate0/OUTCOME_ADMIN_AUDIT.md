@@ -172,3 +172,13 @@ The Member UI currently:
 - Uses `state.koinBusy` and sessionStorage idempotency during submit, but a dedicated persistent reconnect/recovery view and server-record reconciliation UX are not evidenced.
 
 Backend terminal outcome logic remains MENANG/KALAH and idempotent settlement is implemented in source; these UI gaps do not prove a backend outcome defect. No round or settlement mutation was performed.
+
+## Run 471 — live trigger and current-main pause parity — 2026-12-24T11:26:12+07:00
+
+- Production D1 triggers inspected read-only:
+  - `koin_policy_config_only_winrate` rejects GLOBAL policy writes unless `distribution_mode='PROBABILITY'` and `batch_size IS NULL`; PER_USER rejects distribution/batch fields.
+  - `koin_round_probability_only` rejects non-PROBABILITY or batch-linked rounds and rejects client-supplied payout fields; the immutable snapshot must declare random-per-win payout and total multiplier bounds 18,500–19,500 bp.
+  - `koin_round_validate_settlement` accepts only the planned MENANG/KALAH outcome, checks due time and reserved balance, and validates winning profit component 85–95 and total multiplier 18,500–19,500 bp.
+  - `koin_round_validate_stake_bounds` remains 10,000–10,000,000 cents, so the production upper bound is still 100,000.00 Koin.
+- Current main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4` creates a round using `INSERT ... SELECT ... WHERE EXISTS (SELECT 1 FROM koin_policy_control WHERE singleton_id=1 AND is_paused=0)`; this is the atomic GLOBAL pause acceptance guard. Historical deployed-v89 source `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` uses a plain VALUES insert and lacks that atomic predicate. Current-main source evidence does not prove production v89 behavior.
+- Production has no policy/account/round rows, so effective Global/Per User distribution, payout, settlement idempotency and technical recovery have not been exercised against live records. Gate 0 remains NO-GO.
