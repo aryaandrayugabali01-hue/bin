@@ -237,3 +237,10 @@ A fresh read-only curl probe was run for /, /robots.txt, /sitemap.xml, /privacy,
 
 Cloudflare Worker architecture still reports the custom domain biner.my.id enabled on Worker biner. The DNS/retrieval failure is therefore an execution-environment resolution limitation, not proof that production is down. Runtime HTTP status remains BELUM DIKETAHUI. No new screenshot, screenshot SHA-256, same-viewport visual diff or SSIM evidence was captured. Existing committed screenshot evidence and source ownership map are unchanged. No public/auth source or production resource was changed.
 
+
+
+## Run 473 — public-domain retrieval retry — 2026-12-24T13:27:59+07:00
+
+A fresh public web search for `site:biner.my.id BINER` returned no indexed results. A direct web open of `https://biner.my.id` returned an internal inaccessible-URL error and no HTTP response. Therefore HTTP status, response headers, and current visual rendering remain BELUM DIKETAHUI; this is not evidence that the production site is down. No public page was modified.
+
+Required evidence still open: HTTP/smoke status for every approved public route, screenshots at matching 360/390/430/desktop viewports, screenshot SHA-256, and same-viewport visual comparison.
