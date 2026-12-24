@@ -211,3 +211,16 @@ Deployed v89 bundle (direct Cloudflare content read; SHA-256 recorded in GATE0_B
 - Legacy finance strings and old trade routes are present in the deployed bundle; authenticated Member route isolation must be verified against the deployed artifact, not inferred from current main.
 
 Production v89 therefore does not match the current-main Member UI contract. No production deployment or public/auth page change occurred. Gate 0 remains NO-GO.
+
+## Run 482 — Arena preview/confirm source acceptance recheck — 2026-12-24
+
+Current-main source identity: `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9`.
+
+- `memberKoinModalHtml('preview')` at lines 5111–5115 passes `state.koinPreviewDirection || ''` into the confirmation renderer. The preview therefore inherits a previous direction if that state was not cleared.
+- `memberKoinConfirmHtml()` at lines 5117–5127 renders the policy value separately, but its disclosure at line 5126 does not contain the required exact text with effective percentage and GLOBAL/PER USER source.
+- The delegated click handler at line 5372 sets `state.koinPreviewDirection` and immediately opens the confirmation overlay when NAIK/TURUN is clicked. The same handler closes the overlay by removing its DOM node only; it does not clear `state.koinPreviewDirection`. The next PRATINJAU can therefore reopen with the previous direction.
+- Only `data-koin-round-confirm` calls `submitMemberKoinRound()`; opening preview and selecting direction do not submit a round.
+- `tests/member-koin-ui.test.mjs` lines 80–103 and 216–229 cover the confirmation dialog and non-mutating preview, but do not assert direction reset on Batal or the verbatim disclosure sentence.
+- The Member-renderer test at lines 29–48 checks that the nine Koin pages do not render legacy IDR/Rp/DATA CONTOH content; Top Up disabled placeholder is checked at lines 157–182. Legacy prototype strings remain elsewhere in the shared `src/ui.js`, so the authenticated render allow-list remains part of the acceptance proof.
+
+This is a confirmed UI acceptance gap, not a production runtime change. It is recorded for the post-Gate-0 UI phase; no code was changed. Gate 0 remains NO-GO.
