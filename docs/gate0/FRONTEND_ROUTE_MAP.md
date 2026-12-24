@@ -174,3 +174,18 @@ Additional technical-state defect: `memberKoinRoundCard()` maps any non-RUNNING 
 - Bottom navigation source order is Home → Arena → Log → Profil, and current tests assert that order. Locked order is Beranda → Log → Arena → Profil. `memberNavTarget()` also maps round detail and all-symbols/profile subpages to parent tabs.
 - Existing source-level UI test inventory: five inspected suites, 50 test declarations. Browser/screenshot acceptance at 360/390/430/desktop remains BELUM DIKETAHUI.
 - No frontend code changed. Gate 0 remains NO-GO.
+
+
+## Run 476 — visual mockup comparison and public-baseline reachability
+
+The exact package mockup overview images were opened and visually inspected:
+
+| Reference | SHA-256 |
+|---|---|
+| `09_MOCKUP_REFERENSI/00_Overview_9_Layar_Utama.png` | `6359bd777fe47a180516fa80064d14a161bd888bcfc611b8dc687f164e945868` |
+| `09_MOCKUP_REFERENSI/00_Overview_14_State_Turunan.png` | `99b1fbeb5264852ef095b6050caacabd5a9628df8d6c728dd996144fb3c40893` |
+| `09_MOCKUP_REFERENSI/00_Overview_3_Admin_Winrate.png` | `8b23abc4c2c1178f5dfe35c846b88ee02be9d934b27c0ebc6b6b3bfc6905ca9d` |
+
+Visual comparison confirms the mockup bottom navigation is **Beranda → Log → Arena → Profil**. The current-main source is **Home → Arena → Log → Profil**. The 03 Ronde Berjalan mockup displays active-round countdown cards; current `memberKoinRoundCard()` has no countdown field. The three Admin mockups are distinct Global, Per User and Audit Log screens; current source consolidates Global/Per User and does not wire the dedicated Koin policy audit view.
+
+These hashes identify ZIP reference mockups only. They are not production/browser screenshots and do not close the public visual baseline.
