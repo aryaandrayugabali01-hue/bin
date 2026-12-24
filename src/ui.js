@@ -502,7 +502,6 @@ body.auth-screen .top{display:none}
   linear-gradient(135deg,#075a69 0%,#103d65 52%,#132d61 100%);
  box-shadow:0 16px 35px rgba(0,0,0,.25);
 }
-.nx-home-eyebrow{color:#7dece3}
 .nx-home-portfolio>small{color:#b7d6e4}
 .nx-home-portfolio>strong{font-size:clamp(28px,7vw,35px);color:#fff}
 .nx-home-balances{color:#b8d1e1;gap:16px}
@@ -2100,7 +2099,7 @@ body.nx-user-drawer-open #global-menu-panel{z-index:132!important;pointer-events
 /* Owner keeps the shared header brand and notifications, without the unused menu/profile controls. */
 
 
-/* User bottom navigation: exactly Home, Trading and Profile. */
+/* User bottom navigation: Beranda, Arena, Log and Profil. */
 
 
 body.user-portal-active #bottom .navbtn{min-height:58px;padding:7px 4px}
@@ -3832,8 +3831,8 @@ body.user-portal-active .biner-log-v11-topup-qr small{color:#425267;font-size:10
   </g>
  </svg>
 </div>
-<header class="top nx-global-header"><div class="wrap topin"><button type="button" class="nx-global-menu-toggle" data-global-menu-toggle aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="global-menu-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><a class="nx-global-brand" href="/" aria-label="BINER Home">${BINER_BRAND_DARK_HTML}</a><div class="nx-global-actions"><span id="whoami" class="nx-global-user sr-only">Guest</span><span id="global-notification-slot" class="nx-global-notification-slot"></span><button type="button" class="nx-global-profile" data-global-profile aria-label="Buka profil atau akun"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3 21c.5-4.4 3.6-7 9-7s8.5 2.6 9 7z"/></svg></button></div></div><div id="global-menu-panel" class="nx-global-menu-panel" hidden></div><div id="global-notifications-root" class="nx-global-notifications-root"></div></header><main id="app" class="wrap main"><div class="empty">Memuat Biner…</div></main><nav id="bottom" class="bottom" aria-label="Navigasi utama"><div class="bottomin">
-<button type="button" class="navbtn active" data-nav="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+<header class="top nx-global-header"><div class="wrap topin"><button type="button" class="nx-global-menu-toggle" data-global-menu-toggle aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="global-menu-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><a class="nx-global-brand" href="/" aria-label="BINER Beranda">${BINER_BRAND_DARK_HTML}</a><div class="nx-global-actions"><span id="whoami" class="nx-global-user sr-only">Guest</span><span id="global-notification-slot" class="nx-global-notification-slot"></span><button type="button" class="nx-global-profile" data-global-profile aria-label="Buka profil atau akun"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3 21c.5-4.4 3.6-7 9-7s8.5 2.6 9 7z"/></svg></button></div></div><div id="global-menu-panel" class="nx-global-menu-panel" hidden></div><div id="global-notifications-root" class="nx-global-notifications-root"></div></header><main id="app" class="wrap main"><div class="empty">Memuat Biner…</div></main><nav id="bottom" class="bottom" aria-label="Navigasi utama"><div class="bottomin">
+<button type="button" class="navbtn active" data-nav="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Beranda</span></button>
 <button type="button" class="navbtn" data-nav="arena"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20v-5M10 20V9M16 20V4M22 20V2"/></svg><span>Arena</span></button>
 <button type="button" class="navbtn" data-nav="results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h15m-4-3 4 3-4 3"/><path d="M20 17H5m4-3-4 3 4 3"/></svg><span>Log</span></button>
 <button type="button" class="navbtn" data-nav="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 3.5-6 8-6s7.2 2 8 6"/></svg><span>Profil</span></button>
@@ -3976,7 +3975,7 @@ function messagesView(){
 function globalMenu(){
  if(!state.user)return '';
  if(state.portal==='user'&&state.user.role==='user'){
-  const links=[['home','⌂','Home'],['arena','▥','Arena'],['results','⌁','Log'],['profile','◉','Profil'],['account-settings','♙','Data Akun'],['koin-password','♢','Ubah Kata Sandi'],['koin-verification','✓','Verifikasi Akun'],['messages','✉','Notifikasi'],['koin-settings','⚙','Pengaturan'],['help','?','Pusat Bantuan']];
+  const links=[['home','⌂','Beranda'],['arena','▥','Arena'],['results','⌁','Log'],['profile','◉','Profil'],['account-settings','♙','Data Akun'],['koin-password','♢','Ubah Kata Sandi'],['koin-verification','✓','Verifikasi Akun'],['messages','✉','Notifikasi'],['koin-settings','⚙','Pengaturan'],['help','?','Pusat Bantuan']];
   return '<div class="nx-user-navigation-drawer"><button type="button" class="nx-global-menu-close" data-global-menu-close aria-label="Tutup menu navigasi">×</button><div class="nx-global-menu-title"><b>BINER MENU</b><small>'+esc(state.user.display_name||'Akun User')+'</small></div><div class="nx-user-navigation-links">'+links.map(function(item){return '<button type="button" data-global-nav="'+item[0]+'" '+(state.page===item[0]?'aria-current="page"':'')+'><span aria-hidden="true">'+item[1]+'</span><b>'+item[2]+'</b>'+(state.page===item[0]?'<i>Aktif</i>':'')+'</button>';}).join('')+'</div><div class="nx-user-drawer-footer">BINER · GAME KOIN INTERNAL</div></div>';
  }
  if(state.portal==='admin'){
