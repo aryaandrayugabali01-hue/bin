@@ -238,3 +238,14 @@ Current main's migration directory contains migrations 0029–0033, while produc
 - Candidate PR #170 adds 0040 to strengthen batch write retirement and 0035/0039 for auth generation and Admin–Member assignment. None of those candidate migrations are live.
 
 The 0030–0033 migration files were read from current main; the production facts above were confirmed from the live D1 schema and trigger inventory. No migration was executed against production.
+
+## Run 471 — production D1 read-only confirmation — 2026-12-24T11:26:12+07:00
+
+- `d1_migrations` schema is `(id, name, applied_at)`; latest applied row is migration 0028, `0028_winrate_multiplier_contract.sql`, at `2026-12-15 04:30:11` UTC.
+- Current role counts: 1 ACTIVE `admin`, 11 ACTIVE `user`; no Owner. `owner_guard` row count 0. `users.auth_epoch` and `sessions.auth_epoch` are absent; no `admin_user_assignments` table.
+- Current production Koin data rows: `koin_accounts=0`, `koin_ledger=0`, `koin_rounds=0`, `koin_policy_versions=0`, `koin_policy_audit=0`, `koin_policy_batches=0`.
+- Schema confirms integer-cent storage: `koin_accounts.available_cents/reserved_cents`; ledger deltas and after-balances are integer cents. Account and ledger rows are empty, so production balance-source reconciliation and actual Member provisioning semantics remain unproven.
+- Production `koin_round_validate_stake_bounds` still enforces 10,000–10,000,000 cents (100.00–100,000.00 Koin), not the approved 100.00–50,000.00 Koin.
+- Production policy trigger `koin_policy_config_only_winrate` rejects non-PROBABILITY GLOBAL policies and PER_USER batch fields. Round trigger `koin_round_probability_only` rejects non-PROBABILITY/batch rounds and requires the 1.85x–1.95x payout snapshot. However, the legacy `koin_policy_batches` table has only a no-delete trigger in production; the 0033/0040 full batch write-retirement path is not live. Direct legacy batch-table insert/update retirement is therefore not proven.
+- Production settlement trigger requires terminal MENANG/KALAH, immutable policy snapshot, no client payout factor, and winning profit component 85–95 with total multiplier 18,500–19,500 bp. No live round/account rows exist to demonstrate runtime settlement or recovery.
+- Read-only D1 query metadata for this run: `rows_written=0`; no production DDL/DML/migration was performed.
