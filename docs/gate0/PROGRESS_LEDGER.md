@@ -596,3 +596,11 @@ D1 query metadata: `rows_written=0`; `changed_db=false`. No production Worker, D
 No public/auth page, production Worker, D1, binding, secret, user, balance, ledger, round, settlement or traffic was changed. D1 reads were SELECT-only; rows_written=0 and changed_db=false.
 
 **Next exact task:** continue Gate 0 item 4 and item 8 with deployed-v89 API/session ownership evidence and QA synthetic A/B isolation tests; continue public baseline capture when browser access is available. Do not proceed to functional round/ledger/schema changes while any critical Gate 0 item remains open.
+
+### Run 482 CI closure addendum — 2026-12-24T22:28+07:00
+
+- Audit branch Biner CI `51615301320` on pre-final docs-only head `86c77b1985c9e36872089a80cdd8c82c4ac2234f`: SUCCESS.
+- Job log confirms `npm run source:pack` PASS; `npm run check && npm test` PASS; 422/422 tests, 0 failures.
+- Full migration history ran only against isolated local D1; Worker production deploy job SKIPPED.
+- Later commits through `4734451dba860422ff63106cad9fa055660ba953` are Markdown-only; runtime source/tests are unchanged from the successful CI head.
+- Gate 0 remains NO-GO due production D1/Owner/auth/assignment/public/market/rollback/review blockers.
