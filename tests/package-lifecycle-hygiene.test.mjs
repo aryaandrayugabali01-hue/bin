@@ -26,5 +26,5 @@ test('database scripts and application test commands remain intact', () => {
   assert.equal(packageJson.scripts['db:local'], 'wrangler d1 migrations apply biner-db --local');
   assert.equal(packageJson.scripts['db:remote'], 'wrangler d1 migrations apply biner-db --remote');
   assert.equal(packageJson.scripts.check, 'node --check src/index.js && node --check src/ui.js && node --check src/config/catalog.js && node --check src/member-market.js && node --check src/koin-engine.js && node --check src/admin-member-assignment.js');
-  assert.equal(packageJson.scripts.test, 'npm run source:pack && node --test tests/*.test.mjs');
+  assert.equal(packageJson.scripts.test, 'npm run source:pack && node --test --test-concurrency=1 tests/*.test.mjs');
 });
