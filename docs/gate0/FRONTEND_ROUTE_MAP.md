@@ -25,9 +25,8 @@ Source includes these secondary route keys: `all-symbols`, `koin-round-detail`, 
 
 ## 3. Navigation ownership and current gaps
 
-- Shared bottom navigation is in `src/ui.js`, with current order Home → Arena → Log → Profil.
-- Required order is Beranda → Log → Arena → Profil. Current middle tabs are reversed.
-- `memberNavTarget()` maps secondary routes to parent tabs; the current implementation can keep a parent tab highlighted on a secondary screen. Required behavior is no highlighted tab on secondary screens.
+- Shared bottom navigation markup is in `src/ui.js` lines 3797–3801; actual order is Home → Arena → Log → Profil. Required order is Beranda → Log → Arena → Profil, so the middle tabs are reversed.
+- `memberNavTarget()` maps `all-symbols` to Arena, `koin-round-detail` to Log, and account/password/verification/settings subpages to Profil. These secondary/detail states keep a parent tab highlighted; other secondary states return an empty target. This is not fully compliant with the no-highlight rule for secondary/detail screens.
 - Member drawer is `globalMenu()`; its Member links include Home, Arena, Log, Profil, Data Akun, Ubah Kata Sandi, Verifikasi, Notifikasi, Pengaturan, and Bantuan.
 - `memberNavigate()` owns back-stack behavior; `memberBack()` owns secondary navigation fallback.
 - Preview and confirmation use `memberKoinModalHtml()` / `memberKoinConfirmHtml()`; direction selection replaces the same backdrop. Exact mobile bottom-sheet geometry still requires screenshot/viewport verification.
@@ -164,3 +163,14 @@ Additional technical-state defect: `memberKoinRoundCard()` maps any non-RUNNING 
 - The same deployed v89 source contains legacy deposit/withdraw/exchange views in the bundle, but the authenticated Member page allow-list excludes those routes; the early API guard separately rejects the legacy financial APIs with 410.
 - Current main / PR #170 candidate has regression coverage in `tests/member-koin-noncash-ui.test.mjs` and `tests/member-koin-ui.test.mjs`: Top Up must render a disabled `Segera Hadir` button, and `koin-topup-detail`, `memberKoinTopUpDetailView`, and `data-koin-log-detail` must be absent. Exact-head CI passed these tests.
 - Production remains on v89, so the current-main inert placeholder is not yet live. No production deployment was made.
+
+
+## Run 476 — current-main frontend artboard audit — 2026-12-24T16:31:09+07:00
+
+- Reopened the exact Library ZIP and verified SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity passed.
+- Current main `242fe22363af465aa926dbb27acfd1e89f68d711`; `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9`; `src/index.js` blob `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735`.
+- Nine primary Member renderers and all fourteen derived-state source functions are mapped in [Run 476 evidence](evidence/run476-frontend-artboard-audit-20261224.md).
+- Three Admin Winrate mockups are not three separate screens in current main: Global and Per User share one Winrate panel; the Audit tab is generic Admin audit, not the dedicated policy audit view. Pause, effective scheduling, expiry/disable and editable reason controls are absent from this UI.
+- Bottom navigation source order is Home → Arena → Log → Profil, and current tests assert that order. Locked order is Beranda → Log → Arena → Profil. `memberNavTarget()` also maps round detail and all-symbols/profile subpages to parent tabs.
+- Existing source-level UI test inventory: five inspected suites, 50 test declarations. Browser/screenshot acceptance at 360/390/430/desktop remains BELUM DIKETAHUI.
+- No frontend code changed. Gate 0 remains NO-GO.
