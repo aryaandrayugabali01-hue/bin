@@ -334,3 +334,14 @@ Cloudflare D1 read-only query against `sqlite_master` returned 13 triggers on `k
 - Production tables and trigger definitions are present, but current row counts remain zero for accounts, ledger, rounds, policies and policy audit. This is schema/source evidence, not live settlement acceptance.
 - Production stake cap remains 100,000.00 Koin; required cap is 50,000.00 Koin. **Gate 0 NO-GO** until production migration parity and live acceptance are proven.
 - All D1 queries in this run were SELECT-only; `rows_written=0`, `changed_db=false`.
+
+
+### Run 476 policy/batch trigger cross-check
+
+A second read-only `sqlite_master` query returned:
+- `koin_policy_config_only_winrate` rejects Global policy inserts unless `distribution_mode='PROBABILITY'` and `batch_size IS NULL`; Per User policy inserts require both distribution mode and batch size to be null.
+- `koin_policy_versions_no_update` and `koin_policy_versions_no_delete` protect policy versions.
+- `koin_policy_batches_no_delete` exists, but there is no production insert/update retirement trigger on `koin_policy_batches`. The table is still present and has 0 rows. Current-main API returns 410 for the legacy batch read route; historical v89 API behavior is separately documented.
+- No trigger was returned for `koin_policy_control`.
+
+The active policy/round triggers block BATCH_QUOTA policy/round use, but table-level batch immutability is incomplete in production. This is a schema parity/defense-in-depth gap; no DML was attempted.
