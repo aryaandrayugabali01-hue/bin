@@ -6,6 +6,7 @@ import {
   fetchOwnerState,
   resolveOwnerAuthMode,
   OWNER_AUTH_SECRET_NAMES,
+  OWNER_GUARD_SCHEMA_SQL,
   OWNER_STATE_SQL
 } from '../scripts/check-owner-secrets.mjs';
 
@@ -47,7 +48,7 @@ test('Bootstrap-only mode is valid only while the Owner singleton is uninitializ
 test('Existing Owner without direct credentials cannot pass release preflight', () => {
   assert.equal(
     resolveOwnerAuthMode([secret('BINER_BOOTSTRAP_KEY')], {
-      ownerCount: 1, ownerGuardCount: 0, activeOwnerCount: 1, guardMatchCount: 0
+      ownerCount: 1, ownerGuardCount: 1, activeOwnerCount: 1, guardMatchCount: 1
     }).reason,
     'OWNER_REAUTH_CREDENTIALS_REQUIRED'
   );
@@ -128,45 +129,52 @@ test('Cloudflare secret lookup returns only name and type metadata', async () =>
   assert.equal(JSON.stringify(bindings).includes('must-not-escape'), false);
 });
 
-test('D1 Owner-state lookup uses one SELECT and verifies zero writes', async () => {
-  let requestUrl = '';
-  let requestOptions = {};
+test('D1 Owner-state lookup probes schema then performs one guarded SELECT and verifies zero writes', async () => {
+  const calls = [];
+  const fetchImpl = async (url, options) => {
+    calls.push({ url, options, sql: JSON.parse(options.body).sql });
+    const sql = JSON.parse(options.body).sql;
+    const row = sql === OWNER_GUARD_SCHEMA_SQL
+      ? { owner_guard_table_count: 1 }
+      : { owner_count: 0, owner_guard_count: 0, active_owner_count: 0, guard_match_count: 0 };
+    return {
+      ok: true, status: 200,
+      json: async () => ({ success: true, result: [{
+        results: [row], meta: { changed_db: false, rows_written: 0 }
+      }] })
+    };
+  };
   const state = await fetchOwnerState({
-    accountId: 'account-qa', databaseId: 'database-qa', token: 'synthetic-token',
-    fetchImpl: async (url, options) => {
-      requestUrl = url;
-      requestOptions = options;
-      return {
-        ok: true,
-        status: 200,
-        json: async () => ({
-          success: true,
-          result: [{
-            results: [{ owner_count: 0, owner_guard_count: 0, active_owner_count: 0, guard_match_count: 0 }],
-            meta: { changed_db: false, rows_written: 0 }
-          }]
-        })
-      };
-    }
+    accountId: 'account-qa', databaseId: 'database-qa', token: 'synthetic-token', fetchImpl
   });
-  assert.match(requestUrl, /accounts\/account-qa\/d1\/database\/database-qa\/query$/);
-  assert.equal(requestOptions.method, 'POST');
-  assert.deepEqual(JSON.parse(requestOptions.body), { sql: OWNER_STATE_SQL });
+  assert.equal(calls.length, 2);
+  assert.match(calls[0].url, /accounts\/account-qa\/d1\/database\/database-qa\/query$/);
+  assert.equal(calls[0].options.method, 'POST');
+  assert.deepEqual(JSON.parse(calls[0].options.body), { sql: OWNER_GUARD_SCHEMA_SQL });
+  assert.deepEqual(JSON.parse(calls[1].options.body), { sql: OWNER_STATE_SQL });
+  assert.match(OWNER_GUARD_SCHEMA_SQL, /^SELECT/);
   assert.match(OWNER_STATE_SQL, /^SELECT/);
   assert.deepEqual(state, uninitialized);
 });
 
-test('D1 Owner-state lookup accepts a SELECT when changed_db is true but rows_written is zero', async () => {
+test('D1 Owner-state lookup accepts changed_db true only when rows_written remains zero', async () => {
+  let call = 0;
   const state = await fetchOwnerState({
     accountId: 'account-qa', databaseId: 'database-qa', token: 'synthetic-token',
-    fetchImpl: async () => ({
-      ok: true, status: 200,
-      json: async () => ({ success: true, result: [{
-        results: [{ owner_count: 0, owner_guard_count: 0, active_owner_count: 0, guard_match_count: 0 }],
-        meta: { changed_db: true, rows_written: 0 }
-      }] })
-    })
+    fetchImpl: async () => {
+      call += 1;
+      const row = call === 1
+        ? { owner_guard_table_count: 1 }
+        : { owner_count: 0, owner_guard_count: 0, active_owner_count: 0, guard_match_count: 0 };
+      return {
+        ok: true, status: 200,
+        json: async () => ({ success: true, result: [{
+          results: [row], meta: { changed_db: true, rows_written: 0 }
+        }] })
+      };
+    }
   });
+  assert.equal(call, 2);
   assert.deepEqual(state, uninitialized);
 });
 
