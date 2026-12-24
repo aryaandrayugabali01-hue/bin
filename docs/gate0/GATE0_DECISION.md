@@ -311,3 +311,7 @@ The D1 Time Travel bookmark endpoint is available on the production-storage data
 
 No production Worker, D1, public page, secret, balance, ledger, round, settlement or user was changed. PR #170 is Draft/unmerged; no Gate 0 GO is claimed.
 
+### Run 468 Market Reference decision update — 2026-12-24T10:23:06+07:00
+
+The current-main Market Reference audit confirms that the legacy public market module is not connected to Koin Member. It exposes PAXG/BTC/ETH/BNB/SOL/XRP/USDT and legacy chart intervals without 30m; the Koin Arena and All Symbols screens display unavailable placeholders for the four approved symbols. No Koin quote timestamp, freshness threshold, stale/error state or provider endpoint is wired. Market Reference remains a critical NO-GO item. The outcome engine is source-isolated from market data.
+
