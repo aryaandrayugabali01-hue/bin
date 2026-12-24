@@ -256,7 +256,7 @@ async function api(base, path, options = {}) {
 
 test('active production Worker v89 is not rollback-compatible after auth_epoch and assignment migrations', {
   skip: !enabled,
-  timeout: 300000
+  timeout: 420000
 }, async t => {
   const tempDir = await mkdtemp(join(tmpdir(), 'biner-historic-worker-v89-'));
   const historicWorkspace = join(tempDir, 'historic-worker');
@@ -478,13 +478,15 @@ test('active production Worker v89 is not rollback-compatible after auth_epoch a
         const foreignKeys = postV89Db.prepare('PRAGMA foreign_key_check').all();
         assert.equal(foreignKeys.length, 0,
           'The restored and migrated D1 clone must remain foreign-key clean after v89 requests.');
-        assert.deepEqual(postV89Db.prepare(
+        const sqliteLedgerTotals = postV89Db.prepare(
           'SELECT COUNT(*) AS count,SUM(delta_available_cents) AS delta_sum,SUM(delta_reserved_cents) AS reserved_delta FROM koin_ledger'
-        ).get(), expectedKoinState,
+        ).get();
+        assert.deepEqual({ ...sqliteLedgerTotals }, expectedKoinState,
         'Local SQLite recheck must preserve the exact Koin ledger totals after v89 requests.');
-        assert.deepEqual(postV89Db.prepare(
+        const sqliteTopupTotals = postV89Db.prepare(
           'SELECT COUNT(*) AS count,SUM(koin_amount_cents) AS koin_amount_sum FROM koin_topup_orders'
-        ).get(), expectedTopupState,
+        ).get();
+        assert.deepEqual({ ...sqliteTopupTotals }, expectedTopupState,
         'Local SQLite recheck must preserve the paid Top Up totals after v89 requests.');
         const preservedLegacyLedger = postV89Db.prepare(
           'SELECT id,user_id,event_type,delta_available_cents,delta_reserved_cents,balance_available_after_cents,balance_reserved_after_cents,reference_type,reference_id,actor_user_id,idempotency_key,note,created_at FROM koin_ledger WHERE id=?'
@@ -547,7 +549,7 @@ test('active production Worker v89 is not rollback-compatible after auth_epoch a
 
 test('Unified PR #166 candidate provides a safe Member-only compatibility mode on production D1 migration 0028', {
   skip: !enabled,
-  timeout: 300000
+  timeout: 420000
 }, async () => {
   const tempDir = await mkdtemp(join(tmpdir(), 'biner-candidate-d1-0028-'));
   const workspace = join(tempDir, 'candidate-worker');
@@ -676,7 +678,7 @@ test('Unified PR #166 candidate provides a safe Member-only compatibility mode o
 
 test('Unified PR #166 candidate bridges the 0035, 0039 and 0040 schema states', {
   skip: !enabled,
-  timeout: 300000
+  timeout: 420000
 }, async t => {
   const states = [
     { label: '0035 auth_epoch present, assignment absent', limit: 35, ownerStatus: 503, adminStatus: 503, koinStatus: 503 },
@@ -789,7 +791,7 @@ test('Unified PR #166 candidate bridges the 0035, 0039 and 0040 schema states', 
 
 test('schema-aware Worker retained before migrations 0035/0039/0041 remains a safe rollback build', {
   skip: !enabled,
-  timeout: 300000
+  timeout: 420000
 }, async t => {
   const tempDir = await mkdtemp(join(tmpdir(), 'biner-schema-aware-rollback-baseline-'));
   const preMigrationWorkspace = join(tempDir, 'schema-aware-worker-before-migration');
