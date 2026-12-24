@@ -200,3 +200,29 @@ Current PR #161 head is 26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04. PR remains Dra
 - Preserved 12 user rows and one active privileged actor; Global policies 1 / active Global policies 1; Koin accounts/ledger/rounds remain 0.
 - `npm run source:pack` PASS; `npm run check` PASS; `npm test` 422/422 PASS; deployment SKIPPED; ephemeral snapshot files removed.
 - This closes current-main backup/restore rehearsal only; restore of the PR #161 candidate migrations 0035/0039/0040 and rollback bridge remains open.
+
+
+## Run 465 — 2026-12-24T08:39:22.419+07:00 (Asia/Jakarta)
+
+| Task ID | Work performed | Evidence | Result | Blocker | Next action |
+|---|---|---|---|---|---|
+| G0-DB-006 | Re-read production D1 migration head, policy control, policy tables, roles, auth columns and non-PII row counts using SELECT/PRAGMA only | Cloudflare D1 biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; migration 0028; rows_written=0, changed_db=false | 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner, 0 owner_guard; users/sessions.auth_epoch absent; assignment table absent; 18 legacy wallets; Koin accounts/ledger/rounds/policies/audit/batches 0; pause control row exists and is not paused | Production remains at 0028; no Global policy version or Member Koin account exists | Keep production schema/data locked; complete candidate restore/rollback proof |
+| G0-OWNER-009 | Re-read Worker settings binding names only | Worker biner settings API | DB binding points to existing D1; only ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET secret names; OWNER_USERNAME, OWNER_PASSWORD, BINER_BOOTSTRAP_KEY absent | No deployed Owner credential/bootstrap configuration; Owner absent from D1 | Keep Owner production parity NO-GO; candidate PR #161 remains QA-only |
+| G0-PUBLIC-005 | Used Cloudflare Browser Rendering against production public routes | Root / HTTP 200; /privacy HTTP 200; /terms HTTP 200; titles and CF-Ray captured | First successful live HTTP evidence obtained; prior local DNS failure was environment-specific, not site downtime | Fixed-viewport screenshots and /admin/login + /owner/login status still pending | Capture same-viewport screenshots and complete remaining canonical routes |
+| G0-PR-REVIEW-003 | Rechecked current QA PRs and exact-head CI | PR #161 head c689cc453851ceef7daeade857dc12f03a1a0ae4; CI #2786 PASS; PR #166 CI #2785 FAIL; PR #169 stacked on #166 | PR #161 exact-head CI is green, but no reviews/review threads; PR #166 still contains 12-symbol + QRIS scope outside current authority | Independent security review and candidate restore/rollback acceptance remain open; PR #166 is not merge-eligible | Review PR #161 auth/assignment diff; keep #166/#169 unmerged |
+
+### Run 465 production identity
+- Main head: 242fe22363af465aa926dbb27acfd1e89f68d711.
+- Audit branch head before this run's report updates: 262c163dbab5cc2f1995cd89090298f3ea57ea75.
+- Worker: biner, version 89, active version ID dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, deployment f5623454-2c7c-451e-a0c2-fb59e28edff1, traffic 100%.
+- D1 binding: DB -> biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; migration head 0028_winrate_multiplier_contract.sql.
+- Read-only query metadata: every successful D1 query returned rows_written=0 and changed_db=false.
+- Browser Rendering returned root/Privacy/Terms HTTP 200. Root response metadata includes title Biner | BINER, final URL https://biner.my.id/, and CF-Ray a6ebe0479d05e9b7-DTW. Root public meta description still says BINER digital asset wallet and trading platform; record as frozen public baseline, not a change in this run.
+
+### Run 465 safety boundary
+- Public pages/auth pages: not modified.
+- Production Worker: not deployed or changed.
+- Production D1: SELECT/PRAGMA only; rows_written=0; changed_db=false.
+- Users, balances, Koin accounts, ledger, rounds, settlements: not changed.
+- No production secrets were read or changed; only secret binding names were inspected.
+- Gate 0 remains NO-GO.
