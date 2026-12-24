@@ -659,3 +659,8 @@ Cloudflare Script Content v2 and GitHub deployment run #1232 establish that acti
 ### Run 481 — deployed Member UI and Market Reference parity blocker
 
 Direct deployed v89 bundle inspection confirms the active Member Arena still uses legacy `.vxc` symbols and the active Member Log still exposes a Top Up detail route/view. Current main has the four required Member symbols and a disabled “Segera Hadir” Top Up placeholder, but its Member market feed is still explicitly unavailable. The legacy `src/market-data.js` supports PAXG/BTC/ETH/BNB/SOL/XRP and legacy intervals, not the exact four-symbol/five-timeframe Member contract. Production frontend and market parity remain **NO-GO** until a reviewed candidate is accepted and deployment/rollback evidence proves the exact current-main contract.
+
+
+### Run 481 — public screenshot capture retry status
+
+Direct Cloudflare Browser Rendering API capture at 390×844 returned HTTP 429 with a 33,446-second retry window. No current screenshot or visual comparison was produced. Existing historical screenshot hashes and Run478 HTTP route smoke evidence remain available; the public baseline gate stays NO-GO.
