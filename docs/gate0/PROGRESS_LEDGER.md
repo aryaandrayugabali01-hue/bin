@@ -785,3 +785,15 @@ No public/auth page, production Worker, D1 schema/data, secret, binding, user, b
 - Main PR #127 exact-head CI 421/421 is recorded from the merge commit message; this run did not execute `npm run check` or `npm test`.
 
 **Next exact task:** `G0-488-API-OWNER-ISOLATION-001` - complete deployed-v89 route/method/auth/role/owner matrix and synthetic A/B negative coverage for every Koin balance, round, log, ledger, stats, notification and profile resource. Record external consumers as BELUM DIKETAHUI unless a real caller is proven. Retry public screenshot capture only after Browser Rendering Retry-After expires.
+
+
+### Run 487 persistence commit IDs
+
+- `FRONTEND_ROUTE_MAP.md`: `c437ff90c13911a51d405923565ee7c4b902a80e`.
+- `GATE0_BASELINE.md`: `c84caa680c74171e56f92f4435dd6517a3089c6a`.
+- `GATE0_DECISION.md`: `237cdec77146653638d650d1a42c5edaf588b22a`.
+- Initial `PROGRESS_LEDGER.md` Run 487 entry: `7dbd868bc6bd1e2070b59c80d671aaffe4174a33`.
+- `evidence/run487-frontend-artboard-state-coverage-20261225.md`: `f4920402c00903a66248790dabd6621e76818a52`.
+- Evidence addendum with exact source ranges and commit chain: `3ddbbfd6f959f238336d5d064d7e131c76ab223d`.
+- GitHub Actions lookup for the evidence commit push event returned zero workflow runs. This run did not execute `npm run check` or `npm test`.
+
