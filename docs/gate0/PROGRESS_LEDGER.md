@@ -337,3 +337,9 @@ No production Worker, D1, balance, ledger, round, settlement, user, secret or pu
 
 Next exact work: close PR #170 exact-head CI, inspect Owner/auth/assignment race tests and migration compatibility results, then perform independent security review. Gate 0 remains NO-GO until Owner readiness, public baseline, Market Reference, migration/restore/rollback and live acceptance evidence are all complete.
 
+### Run 468 Market Reference follow-up — 2026-12-24T10:23:06+07:00
+
+| Task ID | Work performed | Evidence | Result / blocker |
+|---|---|---|---|
+| G0-MARKET-468 | Re-read current-main market provider, API route, Koin UI and regression test source | `src/market-data.js` blob `d6913319fcdf4268022f8ef6cee02b157f24fc43`, lines 1–3, 175–183, 217–332; `src/index.js` blob `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735`, lines 598–600 and 653–659; `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9`, lines 5079–5109; Member Koin test blob `504ba906ad31609dc993dbb60da262a347087d00`, lines 345–350 | Confirmed the legacy provider is not the Koin feed; Koin symbols remain visual placeholders and required 30m/XAU/USD/EUR/USD mapping is not implemented. Outcome engine remains independent. |
+
