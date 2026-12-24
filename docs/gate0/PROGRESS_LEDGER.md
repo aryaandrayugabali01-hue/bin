@@ -318,3 +318,22 @@ Run mode: production metadata and SQL inspection read-only; GitHub source/CI rev
 Files updated on existing audit branch: `docs/gate0/DATABASE_LEDGER_MAP.md`, `GATE0_BASELINE.md`, `AUTH_ISOLATION_AUDIT.md`, `OUTCOME_ADMIN_AUDIT.md`, `QA_RELEASE_BASELINE.md`, `GATE0_DECISION.md`, and this progress ledger.
 
 Next exact work: create/reconcile a clean-main QA candidate for Owner/auth/assignment without inherited unapproved Top Up or 12-symbol changes, then exact-head CI and independent security review; preserve the current v89/0028 rollback baseline.
+
+## Run 468 — clean-main Owner/auth QA reconciliation — 2026-12-24T10:23:06+07:00 (Asia/Jakarta)
+
+| Task ID | Work executed | Evidence | Result / blocker |
+|---|---|---|---|
+| G0-PKG-468 | Reopened the pinned Library ZIP and rechecked integrity | Original name `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`; Library copy `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` PASS | PASS |
+| G0-IDENTITY-468 | Rechecked current GitHub main, Worker and D1 metadata | Main `242fe22363af465aa926dbb27acfd1e89f68d711`; Worker `biner` v89 / 100% traffic; D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`, version `production`, file size 442,368 bytes, read replication disabled | PASS for identity; runtime parity remains NO-GO |
+| G0-DB-468 | Re-ran production schema/role/Koin checks through D1 API and D1 Studio | Migration count 28, latest `0028_winrate_multiplier_contract.sql`; 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner; no `auth_epoch`, no `admin_user_assignments`, 0 Owner guard; all Koin accounts/operations/ledger/round/policy rows 0; 18 legacy wallets | Production schema and data remain pre-Gate-0 |
+| G0-DB-READONLY-468 | Verified read-only query metadata | All D1 query results: `rows_written=0`, `changed_db=false`; no PII selected | PASS; production unchanged |
+| G0-RESTORE-468 | Inspected exact workflow/job evidence for current-main restore rehearsal | Actions run `51475611177` / #201; production export 64,393 bytes, SHA-256 `b803ad82b529062ee645fd6877a2a107135797433e449538099e0e732ecf75b5`; restore into local D1, current-main migrations, integrity/foreign-key checks, Global 50% seed, 50,000 cap, batch retirement all PASS; current-main suite 422/422 PASS | Current-main restore rehearsal PASS; candidate 0035/0039 restore rehearsal still pending |
+| G0-TT-468 | Checked D1 production metadata and Time Travel bookmark endpoint | D1 version `production`; current bookmark endpoint returned successfully; bookmark value not stored in public audit docs. Official Cloudflare docs state Time Travel retention 7 days Free / 30 days Paid and restore overwrites in place | Recovery capability exists; account retention tier and non-production undo rehearsal remain BELUM DIKETAHUI |
+| G0-AUTH-468 | Reconciled Owner/auth candidate against current main | Created clean-main branch `qa/gate0-owner-auth-clean-main-20261224-run468`, commit `410b46d0c1b30a0827a923f246f3e81ffa8b11cd`; PR #170 Draft, 37 files, 3,123 additions / 248 deletions, based directly on current main | QA candidate isolated from the older unapproved Top Up/QRIS branch ancestry |
+| G0-SCOPE-468 | Checked clean candidate product boundary | No migration 0041, no `src/koin-topup.js`, no Top Up detail route, no legacy `.vxc` symbol catalog; Dipay/finance callbacks remain behind the existing HTTP 410 retirement guard | PASS for excluded product scope |
+| G0-CI-468 | Started exact-head CI for clean-main candidate | PR #170 run #2834 / Actions `51500507923`; source pack, dependency install and full local migration history completed; source/regression tests were in progress at check time | CI pending; no merge or deploy |
+
+No production Worker, D1, balance, ledger, round, settlement, user, secret or public route was changed. PR #161 remains Draft and unreviewed; its 76-ahead/1-behind ancestry is not used as the base for PR #170.
+
+Next exact work: close PR #170 exact-head CI, inspect Owner/auth/assignment race tests and migration compatibility results, then perform independent security review. Gate 0 remains NO-GO until Owner readiness, public baseline, Market Reference, migration/restore/rollback and live acceptance evidence are all complete.
+
