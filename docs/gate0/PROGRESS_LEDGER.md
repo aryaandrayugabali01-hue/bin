@@ -652,3 +652,16 @@ No public/auth page, production Worker, D1, binding, secret, user, balance, ledg
 - QA rollback result: **PASS for retained schema-aware candidate build**. Production v89 remains unsafe after those migrations. No production rollback or deployment.
 - PR #170 still Draft/unmerged; formal independent human review remains outstanding.
 - Next exact task remains public visual baseline or independent security review; Gate 0 stays NO-GO.
+
+
+### Run 483 supplement — live market/control and legacy data audit
+
+- Task ID: `G0-483-MARKET-CONTROL-SUPPLEMENT`.
+- Re-read current main and deployed-v89 `src/market-data.js`; both resolve to blob `d6913319fcdf4268022f8ef6cee02b157f24fc43`.
+- Confirmed provider order Kraken → Binance → CoinGecko; 5-second cache; stale fallback up to 60 seconds; output bases PAXG/BTC/ETH/BNB/SOL/XRP plus USDT; PAXG gold proxy; no EUR/USD; no 30m interval.
+- Confirmed Koin Member Arena does not call public `GET /api/market`; the required visual feed remains unconnected.
+- Read current public Twelve Data terms/pricing/catalog/interval docs. External display and redistribution licensing constraints recorded; exact BTC/USDT and ETH/USDT provider catalog support remains BELUM DIKETAHUI. Twelve Data is not established as current BINER provider.
+- D1 read-only counts: 18 legacy wallets; 0 legacy ledger/deposit/withdrawal/exchange rows; system_control and koin_policy_control each have one unpaused singleton row.
+- Exact payout trigger requires RANDOM_PER_WIN and total multiplier 18,500–19,500 bp; batch INSERT/UPDATE guards absent in production.
+- No production writes; rowsWritten=0; changed_db=false.
+- Next exact task: `G0-484-PUBLIC-VISUAL-BASELINE-001` — same-device public screenshots/visual comparison; if browser remains rate-limited, continue the exact API route/security inventory and provider entitlement/source checks.
