@@ -435,14 +435,18 @@ test('Unified PR #166 candidate provides a safe Member-only compatibility mode o
       cookie:memberCookie,
       body:{currentPassword:memberPassword,newPassword:nextMemberPassword}
     });
-    assert.equal(passwordChange.status,200,
-      'Member password change must work on D1 0028 and revoke all previous sessions');
-    const nextMemberToken = decodeURIComponent(String(passwordChange.headers.get('set-cookie')||'').split(';')[0].slice('biner_session='.length));
-    assert.ok(nextMemberToken,'password change must issue a fresh legacy Member session');
-    const oldSession = await api(worker.base,'/api/auth/me',{cookie:memberCookie});
-    assert.equal(oldSession.status,401,'password change must revoke the previous session on the legacy schema');
-    const freshSession = await api(worker.base,'/api/auth/me',{cookie:cookie('biner_session',nextMemberToken)});
-    assert.equal(freshSession.status,200,'the new Member session must authenticate after password change');
+    const passwordChangeBody = await passwordChange.json();
+    assert.equal(passwordChange.status,503,JSON.stringify(passwordChangeBody));
+    assert.equal(passwordChangeBody.error.code,'AUTH_SCHEMA_UPGRADE_REQUIRED',
+      'password mutation stays closed until auth_epoch can revoke old sessions safely');
+    const legacySessionAfterPasswordGuard = await api(worker.base,'/api/auth/me',{cookie:memberCookie});
+    assert.equal(legacySessionAfterPasswordGuard.status,200,
+      'legacy Member login/session remain available while password mutation is schema-gated');
+    const unchangedPassword = queryRows(workspace,persistDir,
+      "SELECT password_hash FROM users WHERE id=" + sqlLiteral(memberId)
+    )[0];
+    assert.equal(unchangedPassword.password_hash,memberPasswordHash,
+      'blocked password mutation must not alter the stored password hash');
 
     const ownerCount = queryRows(workspace, persistDir,
       "SELECT COUNT(*) AS count FROM users WHERE role='owner'");
@@ -464,9 +468,9 @@ test('Unified PR #166 candidate bridges the 0035, 0039 and 0040 schema states', 
   timeout: 300000
 }, async t => {
   const states = [
-    { label: '0035 auth_epoch present, assignment absent', limit: 35, adminStatus: 503 },
-    { label: '0039 assignment present', limit: 39, adminStatus: 200 },
-    { label: '0040 batch write paths retired', limit: 40, adminStatus: 200, batchRetired: true }
+    { label: '0035 auth_epoch present, assignment absent', limit: 35, ownerStatus: 503, adminStatus: 503, koinStatus: 503 },
+    { label: '0039 assignment present, final Koin guard pending 0040', limit: 39, ownerStatus: 200, adminStatus: 200, koinStatus: 503 },
+    { label: '0040 batch write paths retired and Koin contract complete', limit: 40, ownerStatus: 200, adminStatus: 200, koinStatus: 200, batchRetired: true }
   ];
 
   for (const state of states) {
@@ -508,10 +512,16 @@ test('Unified PR #166 candidate bridges the 0035, 0039 and 0040 schema states', 
           method: 'POST',
           body: { username: 'qa-owner', password: ownerPassword }
         });
-        assert.equal(ownerLogin.status, 200,
-          'Owner login should be available after auth_epoch migration');
-        const ownerToken = decodeURIComponent(String(ownerLogin.headers.get('set-cookie') || '').split(';')[0].slice('biner_owner_session='.length));
-        assert.ok(ownerToken, 'Owner login should issue a generation-bound session');
+        assert.equal(ownerLogin.status,state.ownerStatus,
+          'Owner availability must follow both auth_epoch and Admin–Member assignment migrations');
+        if(state.ownerStatus===503){
+          const ownerBody=await ownerLogin.json();
+          assert.equal(ownerBody.error.code,'ADMIN_ASSIGNMENT_SCHEMA_REQUIRED',
+            'Owner login must remain fail-closed until the assignment schema exists');
+        }else{
+          const ownerToken = decodeURIComponent(String(ownerLogin.headers.get('set-cookie') || '').split(';')[0].slice('biner_owner_session='.length));
+          assert.ok(ownerToken, 'Owner login should issue a generation-bound session');
+        }
 
         const memberLogin = await api(worker.base, '/api/auth/login', {
           method: 'POST',
@@ -523,8 +533,12 @@ test('Unified PR #166 candidate bridges the 0035, 0039 and 0040 schema states', 
         const memberAccount = await api(worker.base, '/api/koin/account', {
           cookie: cookie('biner_session', memberToken)
         });
-        assert.equal(memberAccount.status, 200,
-          'Koin account read should be available after the 0031–0033 contract migrations');
+        assert.equal(memberAccount.status,state.koinStatus,
+          'Koin availability must wait for the complete policy, assignment and retirement migration set');
+        if(state.koinStatus===503){
+          const memberAccountBody=await memberAccount.json();
+          assert.equal(memberAccountBody.error.code,'KOIN_SCHEMA_UPGRADE_REQUIRED');
+        }
 
         const adminLogin = await api(worker.base, '/api/admin/login', {
           method: 'POST',
