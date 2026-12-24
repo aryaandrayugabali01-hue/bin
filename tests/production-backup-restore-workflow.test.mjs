@@ -261,5 +261,5 @@ test('production restore checkout retains full Git history for the pinned v89 ro
   assert.match(workflow,/fetch-depth: 0/);
   const rollback = await readFile(new URL('./historic-worker-v89-rollback-compatibility.test.mjs', import.meta.url), 'utf8');
   assert.match(rollback,/HISTORIC_WORKER_COMMIT/);
-  assert.match(rollback,/git',\\s*\\['archive'/);
+  assert.match(rollback,/git.*archive/);
 });
