@@ -242,3 +242,23 @@ Source: Cloudflare Worker architecture diagram and read-only Workers/D1 API call
 
 Current production auth/Koin parity remains NO-GO: one ACTIVE Admin, eleven ACTIVE Members, zero Owner/owner_guard, no auth_epoch columns, no Admin assignment table and no Koin account/ledger/round/policy rows.
 
+### Run 468 — exact Cloudflare Worker deployment identity
+
+Cloudflare Worker deployment API read-only result:
+- Active deployment ID: `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+- Created: `2026-12-15T04:30:16.168586Z` (11:30:16.168 WIB).
+- Source: `wrangler`.
+- Traffic: 100% to Worker version 89.
+- Active Worker version ID: `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`.
+- Previous listed versions: v88 `e24e7101-f494-4947-844a-e8c5a5b2721d`; v87 `ef5783cc-b298-446b-8ca7-211a37d29ec0`; v86 `b5486f7c-3ea0-4021-b19f-e35e0872cae9`; v85 `ccf849c3-666f-4c8f-b0d3-8d109dc9a55a`.
+- Version/deployment annotations contain no `workers/commit_sha`, repository URL or PR number. The source commit that produced v89 is therefore BELUM DIKETAHUI.
+- Worker settings: compatibility date `2026-11-16`, flag `nodejs_compat`, usage model `standard`.
+
+Worker binding/secret-name inventory:
+- D1 binding `DB`.
+- Secret names present: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
+- Owner secret names absent: `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY`.
+- Secret values were not retrieved or recorded.
+
+This confirms production v89 and 100% traffic. Owner bootstrap cannot pass the release preflight until an approved Owner authentication mode is configured. No settings or secrets were changed.
+
