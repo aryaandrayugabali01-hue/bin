@@ -434,3 +434,12 @@ Cloudflare D1 metadata GET confirms the existing `biner-db` is on the `productio
 - D1 latest applied migration 0028. SELECT-only counts and trigger details are in [Run 487 evidence](evidence/run487-frontend-artboard-state-coverage-20261225.md); `rows_written=0`, `changed_db=false`.
 - Mode: read-only production inspection plus source/documentation audit on existing `audit/gate0-v11`. No deployment or production mutation.
 
+
+
+## Run 488 — current Cloudflare identity and D1 read-only snapshot
+
+Cloudflare architecture read at 2026-12-24T21:27:10.647Z: Worker biner, active version 89 at 100%, deployment ID f5623454-2c7c-451e-a0c2-fb59e28edff1, version ID dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b; custom domain biner.my.id; D1 binding DB -> biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; cron * * * * *. Main branch exact head 242fe22363af465aa926dbb27acfd1e89f68d711.
+
+Direct D1 SELECT-only check: latest migration 0028; 1 active Admin, 11 active Members, no Owner; owner_guard 0; users.auth_epoch and sessions.auth_epoch absent; admin_user_assignments absent; Koin accounts/ledger/rounds/policies/audit/batches all 0; legacy wallets 18; legacy ledger 0; system pause false. Batch retirement has only a no-delete trigger; Admin operation validation has no assignment predicate; stake bound remains 100,000 Koin. D1 rows_written=0 and changed_db=false.
+
+Authority ZIP SHA-256 remains 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; archive integrity PASS (65 entries). BOS amendments of 15 and 19 December remain controlling for the exact product values they supersede. Full evidence: evidence/run488-api-owner-isolation-20261225.md.
