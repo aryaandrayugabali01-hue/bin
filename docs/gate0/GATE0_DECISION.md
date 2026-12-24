@@ -136,3 +136,6 @@ Cloudflare confirms Worker `biner` version 89 (ID `dbe2fa7d-8dcc-4e80-925c-49ca5
 Production D1 recheck confirms migration 0028, no `auth_epoch`, no `admin_user_assignments`, 0 Owner/owner_guard, 1 Admin and 11 Members, and zero rows in Koin accounts, ledger, rounds and policy versions. D1 reads report zero rows written and `changed_db=false`.
 
 Direct web capture of `https://biner.my.id/` still returns an access error; HTTP status/screenshot baseline remains unknown. Gate 0 remains NO-GO.
+
+### Run 464 Owner configuration evidence
+Cloudflare Worker settings confirm only the four secret names `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`. Owner login/bootstrap secret names are absent. This is a deployed configuration blocker; secret values were not read and no secret mutation was made.
