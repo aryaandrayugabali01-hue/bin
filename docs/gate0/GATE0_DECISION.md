@@ -578,3 +578,20 @@ The deployed D1 triggers enforce the corrected payout range and PROBABILITY-only
 ### Run 477 post-update CI boundary
 
 The audit branch's latest documentation-only head is `dee9e9e505cc85ff7c38a02613370a3fa218adc1`. No CI run is registered for this exact head. The preceding audit head `1c13023de0cb3c684aae3c745b1e0c0bdbc23578` passed Biner CI #2928. QA PR #170 CI/restore evidence remains separate. This does not change the overall **NO-GO** decision.
+
+
+## Run 478 — decision matrix update — 2026-12-24T11:37:44.481Z (2026-12-24T18:37:44.481+07:00)
+
+| Gate area | New evidence | Decision |
+|---|---|---|
+| Identity | Worker v89/100%, version/deployment ID and D1 UUID confirmed; zone active | PARTIAL |
+| Public baseline | Page/auth/static routes and three public GET APIs smoke-tested; homepage screenshot hash captured; screenshot assets not persisted | PARTIAL / NO-GO |
+| Frontend | Existing source map remains; public screenshots are not Member artboard acceptance | NO-GO |
+| API | Public GET APIs return 200; deployed config exposes max 100,000 Koin; protected APIs/external consumers not exhaustively tested | NO-GO |
+| Database/ledger | Migration 0028; 18 legacy wallet rows; Koin data empty; cap and batch write guards absent | NO-GO |
+| Outcome/Admin | Probability and payout snapshot triggers live, but no active policy/accounts/rounds for live acceptance | NO-GO |
+| Market | Live Kraken legacy feed non-stale but not approved four-symbol contract; licensing/freshness unresolved | NO-GO |
+| Auth/Owner | 0 Owner, 0 owner_guard, assignment/auth_epoch absent; independent review absent | NO-GO |
+| QA/rollback | Audit validation PASS; deploy SKIPPED; independent review and production rollback acceptance absent | PARTIAL / NO-GO |
+
+**Overall: GATE 0 NO-GO.** Full evidence: [Run 478](evidence/run478-production-api-d1-public-http-20261224.md).
