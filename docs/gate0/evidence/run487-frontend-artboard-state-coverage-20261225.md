@@ -147,3 +147,12 @@ Persistence commit chain on `audit/gate0-v11`:
 - Evidence file initial commit: `f4920402c00903a66248790dabd6621e76818a52`.
 
 No GitHub Actions run was triggered by these Markdown-only commits. No test command is claimed as executed in this run.
+
+
+## 9. Independent review and QA candidate recheck
+
+- PR #170 remains Draft/open at exact candidate head `406af69609ba0d32a52e94439fcb9a07d5fc7442`.
+- Current formal review query returned **0 review submissions** and **0 review threads**. The PR body confirms the connected author account cannot submit its own formal approval; a separate human reviewer is still required.
+- PR #170 exact-head Biner CI run `51587208446` is SUCCESS. Its isolated production-snapshot restore run `51587199599` is SUCCESS per the PR's exact-head evidence. Deployment remains SKIPPED.
+- PR #171 remains Draft/open. Exact head `bac86f68f18ff92a20111ab383a43f51368b5d12`; Biner CI run `51634650716` is SUCCESS. It is QA-only and unmerged, so the mainline preview-direction reset, exact disclosure and in-flight close protection gaps remain.
+- These QA passes do not change the production Worker v89 / D1 0028 snapshot and do not close independent security review or live acceptance.
