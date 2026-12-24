@@ -664,3 +664,8 @@ Direct deployed v89 bundle inspection confirms the active Member Arena still use
 ### Run 481 — public screenshot capture retry status
 
 Direct Cloudflare Browser Rendering API capture at 390×844 returned HTTP 429 with a 33,446-second retry window. No current screenshot or visual comparison was produced. Existing historical screenshot hashes and Run478 HTTP route smoke evidence remain available; the public baseline gate stays NO-GO.
+
+
+### Run 481 — independent review remains unresolved
+
+PR #170 has zero formal review submissions and no requested reviewers. No repository CODEOWNERS, SECURITY or CONTRIBUTING guidance identifies a reviewer. The connected secondary GitHub identity is a bot account, not evidence of an independent human reviewer. Gate 0 remains NO-GO pending a genuine separate human review.
