@@ -551,3 +551,8 @@ The dedicated Koin policy audit endpoint exists but is not wired to the Admin UI
 ## Run 476 — database/ledger decision correction
 
 Fresh production trigger inspection confirms a materialized `koin_accounts` balance with immutable ledger events and atomic trigger-driven reserve/settlement behavior. It also confirms a production cap of 100,000.00 Koin, not the locked 50,000.00 maximum. The database/ledger matrix is therefore **NO-GO** pending migration 0032 and exact production parity. Full trigger evidence: [DATABASE_LEDGER_MAP.md](DATABASE_LEDGER_MAP.md).
+
+
+## Run 476 — outcome/policy production-trigger reconciliation
+
+The deployed D1 triggers enforce the corrected payout range and PROBABILITY-only policy/round creation, but the live batch table lacks insert/update retirement guards and the 50,000 Koin cap is not applied. Current production policy/account/round data is empty, so live outcome/settlement acceptance remains unproven. Outcome/Admin matrix remains **PARTIAL** and Gate 0 remains **NO-GO**.
