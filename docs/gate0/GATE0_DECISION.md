@@ -752,3 +752,8 @@ Current general market code is not the Koin Member Market Reference. Kraken publ
 ## Run 484 follow-up — PR #170 candidate QA and CI verification
 
 PR #170 QA evidence improved: exact head `406af69609ba0d32a52e94439fcb9a07d5fc7442`, Biner CI #51587208446 SUCCESS, isolated restore #51587199599 SUCCESS, deployment job SKIPPED. This does not clear production blockers: Worker v89 lacks Owner bootstrap secret bindings; D1 remains 0028 without auth_epoch/assignment and without migrations 0030–0033; no independent review exists. Gate 0 remains NO-GO.
+
+
+## Run 484 follow-up — PR #171 CI result
+
+PR #171 CI #51634650716 completed SUCCESS (validate PASS, production deploy SKIPPED). The Arena preview/disclosure regression fix is now QA-green but remains Draft/unreviewed and is not merged. Gate 0 remains NO-GO because production D1 parity, Owner bootstrap/assignment, public visual baseline, Market Reference entitlement, and independent review for PR #170 remain open.
