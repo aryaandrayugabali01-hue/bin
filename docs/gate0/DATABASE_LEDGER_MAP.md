@@ -141,3 +141,16 @@ All statements below were SELECT or PRAGMA only against the existing biner-db UU
 - Query metadata: rows_written=0, changed_db=false on every successful query. No production DDL/DML/migration was run.
 
 Interpretation: production remains on the pre-auth-generation/pre-assignment schema and has no Owner or Koin ledger/account state. The main-branch restore rehearsal through migration 0033 does not prove production parity or PR #161 candidate rollback safety.
+
+
+## Run 466 — production D1 read-only recheck — 2026-12-24T08:56:18+07:00
+
+D1 binding `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, was queried with SELECT-only statements:
+
+- Latest applied migration remains `0028_winrate_multiplier_contract.sql`, applied at `2026-12-15 04:30:11`. Migrations 0030, 0031, 0032 and 0033 are not applied in production.
+- `users.auth_epoch` and `sessions.auth_epoch` are absent; `admin_user_assignments` is absent; the `owner_guard` table exists but has zero rows.
+- Row counts: users 12; owner_guard 0; koin_accounts 0; koin_admin_operations 0; koin_ledger 0; koin_rounds 0; koin_policy_versions 0; koin_policy_audit 0.
+- The live schema therefore has no Owner assignment/auth-generation layer and no Koin account, provisioning, ledger, round or policy rows. Existing tables do not prove the current main migration chain is deployed.
+- Query metadata reported `rowsWritten=0`; `changed_db=false`. No DDL, DML, migration, provisioning or other production mutation was performed.
+
+This live snapshot confirms the production-parity blocker; it does not authorize a migration or Worker deployment.
