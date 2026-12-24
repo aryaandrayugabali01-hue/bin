@@ -219,3 +219,21 @@ test('clean-main Owner/auth candidate can run an isolated production-snapshot re
   assert.doesNotMatch(workflow, /wrangler d1 execute biner-db --remote/);
   assert.doesNotMatch(workflow, /wrangler d1 migrations apply biner-db --remote/);
 });
+
+
+test('production backup is verified as exact D1 0028 before restore and candidate migrations', async () => {
+  const workflow = await readFile(new URL('../.github/workflows/biner-gate0-production-restore.yml', import.meta.url), 'utf8');
+  const baseline = await readFile(new URL('../scripts/verify-production-0028-snapshot.mjs', import.meta.url), 'utf8');
+  assert.match(workflow,/Verify exported production snapshot is exactly D1 0028 before migration/);
+  assert.match(workflow,/node scripts\/verify-production-0028-snapshot\.mjs/);
+  assert.ok(workflow.indexOf('Verify exported production snapshot is exactly D1 0028 before migration') <
+    workflow.indexOf('Restore snapshot and apply exact candidate migrations'));
+  assert.match(baseline,/0028_winrate_multiplier_contract\.sql/);
+  assert.match(baseline,/PRODUCTION_D1_SNAPSHOT_BASELINE_0028: PASS/);
+  assert.match(baseline,/users[.]auth_epoch/);
+  assert.match(baseline,/sessions[.]auth_epoch/);
+  assert.match(baseline,/admin_user_assignments/);
+  assert.match(baseline,/owner_guard/);
+  assert.match(baseline,/foreign_key_check/);
+  assert.match(baseline,/integrity_check/);
+});
