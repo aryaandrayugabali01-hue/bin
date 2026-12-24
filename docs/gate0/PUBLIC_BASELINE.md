@@ -277,3 +277,31 @@ Cloudflare confirms the zone `biner.my.id` is active and its enabled production 
 Source-defined route families and expected source statuses are recorded in [Run 477 evidence](evidence/run477-frontend-source-coverage-d1-public-recheck-20261224.md): root landing/auth, legal pages, Admin/Owner auth shells, public GET APIs, favicon redirect, manifest, retired MOU route and unknown-route 404.
 
 Live HTTP could not be measured in this environment: `getent ahosts biner.my.id` exited 2; `curl -I https://biner.my.id/` exited 6; the web open attempt reported the URL inaccessible. This does not establish site downtime. No live status, browser screenshot, screenshot hash or visual comparison is claimed. Public baseline remains **NO-GO**.
+
+
+## Run 478 — live public HTTP baseline — 2026-12-24T11:37:44.481Z (2026-12-24T18:37:44.481+07:00)
+
+Cloudflare Browser Rendering / Playwright successfully navigated the deployed domain.
+
+| Route | Result | Content type |
+|---|---:|---|
+| `/` | 200 | text/html |
+| `/index.html` | 200 | text/html |
+| `/privacy` | 200 | text/html |
+| `/privacy-policy` | 200 | text/html |
+| `/terms` | 200 | text/html |
+| `/terms-of-service` | 200 | text/html |
+| `/admin` | 200 | text/html |
+| `/owner` | 200 | text/html |
+| `/admin/login` | 200 | text/html |
+| `/owner/login` | 200 | text/html |
+| `/favicon.svg` | 200 final → /brand/biner-favicon.webp | image/webp |
+| `/manifest.webmanifest` | 200 | application/manifest+json |
+| `/mou/{uuid}` | 410 | text/plain |
+| `/not-found` | 404 | application/json |
+
+Public GET APIs: /api/health 200 (KOIN_PREVIEW; Admin Winrate NOT_CONFIGURED); /api/config 200 (deployed max stake 100,000 Koin; rounds disabled; Top Up disabled); /api/market 200 (Kraken, live, non-stale).
+
+Homepage screenshot 390×844 captured; 448,401 bytes; SHA-256 `e42d0e0034f8c81c9c389fd2313a8eec89a545a085b19ad89fc04e7dda6f4446`. Six screenshots were generated in memory but binary assets were not persisted before the Browser Rendering rate limit (HTTP 429, 44,702-second retry window). Remaining screenshot hashes/assets are BELUM DIKETAHUI.
+
+Full evidence: [Run 478](evidence/run478-production-api-d1-public-http-20261224.md).
