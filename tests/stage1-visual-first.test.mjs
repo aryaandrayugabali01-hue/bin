@@ -63,8 +63,8 @@ test('Member and public primary accents follow the active navy/cyan palette with
   const bottomStart = ui.indexOf('<nav id="bottom"');
   const bottomEnd = ui.indexOf('</nav>', bottomStart);
   const bottomNav = ui.slice(bottomStart, bottomEnd);
-  assert.match(bottomNav, /data-nav="home"[\\s\\S]*?<span>Home<\\/span>[\\s\\S]*?data-nav="arena"[\\s\\S]*?<span>Arena<\\/span>[\\s\\S]*?data-nav="results"[\\s\\S]*?<span>Log<\\/span>[\\s\\S]*?data-nav="profile"[\\s\\S]*?<span>Profil<\\/span>/);
-  assert.doesNotMatch(bottomNav, /<span>Beranda<\\/span>/);
+  assert.match(bottomNav, /data-nav="home"[\s\S]*?<span>Home<\/span>[\s\S]*?data-nav="arena"[\s\S]*?<span>Arena<\/span>[\s\S]*?data-nav="results"[\s\S]*?<span>Log<\/span>[\s\S]*?data-nav="profile"[\s\S]*?<span>Profil<\/span>/);
+  assert.doesNotMatch(bottomNav, /<span>Beranda<\/span>/);
 });
 
 test('Market reference labels in Member UI do not reintroduce deprecated broker suffixes', () => {
