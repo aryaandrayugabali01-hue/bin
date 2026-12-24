@@ -325,3 +325,8 @@ Main remains `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch prior head
 Fresh read-only checks confirm 26 tables; no `admin_user_assignments`; no `auth_epoch` on users/sessions; 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner, 0 owner_guard; and zero Koin account/operation/ledger/round/policy/audit/batch rows. D1 reads report `rows_written=0` and `changed_db=false`.
 
 Cloudflare control plane confirms the `biner.my.id` zone is active and the enabled custom Worker domain maps to service `biner`. Public HTTP remains unmeasured: local DNS resolution failed (resolver exit 2; curl exit 6) and web open was inaccessible. This is an execution-environment lookup failure, not evidence of site downtime. No production resource changed.
+
+
+### Run 477 audit-branch post-update identity
+
+The Run 477 documentation commits advanced `audit/gate0-v11` / PR #60 to `dee9e9e505cc85ff7c38a02613370a3fa218adc1`. This is an audit-only branch head; main remains `242fe22363af465aa926dbb27acfd1e89f68d711`. No production deployment or runtime change resulted.
