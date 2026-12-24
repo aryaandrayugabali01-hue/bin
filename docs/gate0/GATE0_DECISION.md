@@ -822,3 +822,11 @@ Full evidence: [Run 485](evidence/run485-deployed-v89-api-owner-d1-pr171-2026122
 No functional round, ledger, provisioning, schema/data migration, Owner bootstrap or production deployment is authorized by this decision. No public/auth page, Worker, D1, user, balance, ledger, round, settlement, secret, binding, domain or traffic was changed.
 
 Full source and D1 evidence: [Run 487](evidence/run487-frontend-artboard-state-coverage-20261225.md). Next task: `G0-488-API-OWNER-ISOLATION-001`.
+
+
+### Run 487 independent-review / QA follow-up
+
+- PR #170 exact head `406af69609ba0d32a52e94439fcb9a07d5fc7442`: Biner CI `51587208446` SUCCESS; isolated restore `51587199599` SUCCESS; deployment SKIPPED.
+- PR #170 formal review submissions: 0; review threads: 0. Independent human security approval remains outstanding.
+- PR #171 exact head `bac86f68f18ff92a20111ab383a43f51368b5d12`: Biner CI `51634650716` SUCCESS; PR remains Draft/unmerged; deployment not requested.
+- These are QA-only results. Gate 0 remains NO-GO because production parity, Owner/assignment, public visual baseline, Market Reference rights/freshness, independent review and live acceptance are unresolved.
