@@ -127,3 +127,8 @@ The same deployed v89 bundle was searched read-only after its SHA-256 was verifi
 - Current main `src/market-data.js` blob `d6913319fcdf4268022f8ef6cee02b157f24fc43` is still a legacy Binance/Kraken trade feed (PAXG/BTC/ETH/BNB/SOL/XRP and legacy intervals); it is not a validated Member Market Reference adapter.
 
 This confirms a production Worker/UI parity defect, not merely an unknown. No source, deployment, public page, D1 or account data was changed.
+
+
+## 12. Browser Rendering API retry
+
+A direct Cloudflare Browser Rendering screenshot API request for `https://biner.my.id/` at 390×844, DPR 1 returned HTTP 429 (Ray ID `a6f05f90bb722c47-SJC`) with `Retry-After: 33446` seconds. No screenshot was produced. The retry is deferred until the provider's stated window expires; repeated attempts before then are expected to be rejected. Existing Run465 screenshot artifacts and Run478 route smoke evidence remain valid historical evidence, but same-viewport current comparison is still open.
