@@ -51,7 +51,7 @@ test('Stage 1 audit log records the reconciled local simulator fixtures and open
 
 
 test('Member and public primary accents follow the active navy/cyan palette with no orange CTA', () => {
-  const retiredOrange = ['#ff'+'6b2c', '#e8'+'5b29', '#ef'+'5a2a', '#ff'+'8a3d'];
+  const retiredOrange = ['#ff'+'6b2c', '#e8'+'5b29', '#ef'+'5a2a', '#ff'+'8a3d', '#ff'+'d88d', '#ff'+'e2a2', '#ff'+'956c', '#ff'+'e02f'];
   for (const color of retiredOrange) {
     assert.equal(ui.toLowerCase().includes(color), false, 'retired orange accent remains: ' + color);
   }
