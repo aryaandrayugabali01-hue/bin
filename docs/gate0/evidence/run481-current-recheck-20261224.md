@@ -101,3 +101,12 @@ No public/auth page, production Worker, D1, balance, ledger, round, settlement, 
 Cloudflare's read-only Get Worker Script Version API confirmed version 89 metadata: created `2026-12-15T04:30:15.055542Z`, source `wrangler`, handlers `scheduled` and `fetch`, script etag `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`. Active secret binding names are `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`; no Owner bootstrap binding is present. Secret values were not read.
 
 PR #170 candidate workflow blob `15656c9642159c4798d8f2b37a8e117c9f1db2ec` was inspected directly. The Cloudflare token is absent from job-level environment and dependency-install steps, and present only on the read-only production snapshot export step. Regression test blob `eedef5e8c974e9eda775419b9b6cd1c07bbec7e1` explicitly asserts that scope. This verifies the QA candidate's P1 remediation; production/main remains unchanged until the reviewed candidate is accepted.
+
+
+## 9. Deployed Worker v89 bundle provenance
+
+The Cloudflare Worker Script Content v2 endpoint was read directly for the active `biner` script. The returned multipart bundle contains `index.js` only: **1,204,895 bytes**, SHA-256 `da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7`. This exactly matches the digest pinned by the PR #170 deployed-artifact verification script.
+
+GitHub deployment workflow run #1232 / `49463356231` is SUCCESS on source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`; its workflow records the active Cloudflare version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`. Thus Worker v89 source provenance is now evidenced, not merely inferred from a stale run summary.
+
+The deployed source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` differs from current main `242fe22363af465aa926dbb27acfd1e89f68d711`. Production parity remains NO-GO. PR #170's exact-head rollback test proves v89 is not a safe rollback target after auth_epoch and Admin–Member assignment migrations; the schema-aware candidate is the QA rollback target only.
