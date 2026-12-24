@@ -679,3 +679,23 @@ PR #170's exact-head CI and isolated restore are green on QA candidate HEAD `406
 The public baseline remains incomplete after a direct retrieval error without HTTP status; the approved Market Reference feed and account-specific external-display rights remain unverified. No production/public state was changed. Detailed current evidence: [Run 482](evidence/run482-live-readonly-20261224.md).
 
 **Gate 0 remains NO-GO.** No functional round, ledger, provisioning, schema/data migration, or production deployment is authorized by this decision.
+
+
+### Run 482 decision matrix refresh — 2026-12-24T22:30+07:00
+
+| Gate 0 area | Current result | Evidence / remaining blocker |
+|---|---|---|
+| 1. Baseline identity | VERIFIED | Main SHA, Worker v89/100%, domain, D1 binding/UUID and timestamp refreshed in Run482. |
+| 2. Public baseline | PARTIAL / NO-GO | Run478 HTTP evidence remains; fresh retrieval returned no HTTP status; 360/430 and same-viewport comparison incomplete. |
+| 3. Frontend map | PARTIAL / NO-GO | Nine artboards mapped; nav order mismatch, Admin screens consolidated, preview direction reset and exact disclosure gaps remain. |
+| 4. API inventory | PARTIAL / NO-GO | Member session ownership is source-proven; Admin assignment absent on main; live v89 route/error/CORS and external-consumer proof incomplete. |
+| 5. Database/ledger | NO-GO | Production migration 0028; stake cap 100,000.00; batch INSERT/UPDATE retirement guards absent; no Koin accounts/ledger/round/policy rows. |
+| 6. Outcome/Admin | PARTIAL / NO-GO | Main source has probability-only server outcome and separate profit component; production has no policies/rounds to prove live acceptance; Admin UI is incomplete. |
+| 7. Market Reference | NO-GO | Provider capability/rights partially researched; exact four-symbol responses, entitlement, freshness and stale/error/fallback remain BELUM DIKETAHUI. |
+| 8. Auth/account isolation | NO-GO | Production Owner, auth_epoch and assignment absent. Main Member queries use session user; full A/B coverage not evidenced. PR #170 is QA-only and unreviewed. |
+| 9. QA/release | PARTIAL / NO-GO | Main/audit and PR #170 tests/restore pass in isolated QA; independent security review, production rollback and live acceptance remain open. |
+| 10. Decision | **NO-GO** | Multiple critical items are not production-evidenced. |
+
+Product authority remains PROBABILITY-only, closed-loop non-cash, initial Global 50.00%, stake 100.00–50,000.00 Koin, manual Admin provisioning, Top Up disabled, and payout component r=0.85–0.95 (step 0.01) separate from Admin Winrate. No legacy BATCH_QUOTA or Rupiah conversion decision is restored.
+
+No production or public resource was changed. Gate 0 does not authorize functional round/ledger implementation, provisioning, schema/data migration or deployment.
