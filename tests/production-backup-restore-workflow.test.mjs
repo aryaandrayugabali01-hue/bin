@@ -248,14 +248,16 @@ test('restore rehearsal PR trigger is limited to one audit sentinel branch', () 
   assert.doesNotMatch(workflow, /wrangler d1 migrations apply biner-db --remote/);
 });
 
-test('production rollback rehearsal uses the exact active v89 module bytes and restored D1 snapshot', () => {
+test('production rollback rehearsal uses the exact active v89 module bytes and restored D1 snapshot', async () => {
+  const artifactFetcher = await readFile(new URL('../scripts/fetch-deployed-worker-v89-artifact.mjs', import.meta.url), 'utf8');
   assert.match(workflow, /Fetch exact active production Worker v89 artifact \(read-only\)/);
   assert.match(workflow, /BINER_V89_ARTIFACT_PATH/);
   assert.match(workflow, /BINER_V89_ARTIFACT_METADATA_PATH/);
   assert.match(workflow, /BINER_PRODUCTION_D1_SNAPSHOT_SQL/);
   assert.match(workflow, /Run exact-head candidate and deployed-v89 rollback regression suite/);
   assert.match(workflow, /Remove production snapshot and deployed-v89 artifact from ephemeral runner/);
-  assert.match(workflow, /dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b/);
+  assert.match(artifactFetcher, /dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b/);
+  assert.match(artifactFetcher, /da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7/);
 });
 
 test('Cloudflare token is not job-scoped and is limited to the two read-only export/fetch steps', () => {
@@ -273,5 +275,9 @@ test('Cloudflare token is not job-scoped and is limited to the two read-only exp
   assert.match(step('Export production D1 snapshot (read-only)'), /CLOUDFLARE_API_TOKEN/);
   assert.match(step('Fetch exact active production Worker v89 artifact (read-only)'), /CLOUDFLARE_API_TOKEN/);
   assert.doesNotMatch(step('Install exact candidate dependencies'), /CLOUDFLARE_API_TOKEN|CF_API_TOKEN|CLOUDFLARE_TOKEN/);
-  assert.doesNotMatch(step('Run exact-head candidate and deployed-v89 rollback regression suite'), /CLOUDFLARE_API_TOKEN/);
+  const regressionStep = step('Run exact-head candidate and deployed-v89 rollback regression suite');
+  assert.doesNotMatch(regressionStep, /secrets\./);
+  assert.match(regressionStep, /CLOUDFLARE_API_TOKEN:\s*''/);
+  assert.match(regressionStep, /CF_API_TOKEN:\s*''/);
+  assert.match(regressionStep, /CLOUDFLARE_TOKEN:\s*''/);
 });
