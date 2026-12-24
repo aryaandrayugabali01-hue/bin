@@ -291,3 +291,15 @@ The active Cloudflare version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` is now m
 - Production D1 migration ledger ends at `0028_winrate_multiplier_contract.sql`, applied `2026-12-15 04:30:11` (UTC). Role aggregate remains 1 ACTIVE Admin and 11 ACTIVE Members; 0 active Owners; `owner_guard` has 0 rows; `auth_epoch` is absent from users/sessions; `admin_user_assignments` is absent. Koin accounts, ledger, rounds, policy versions, policy audit and batch rows are all 0.
 - Live round stake trigger is still 10,000–10,000,000 cents (100.00–100,000.00 Koin), exceeding the approved 50,000.00 Koin maximum. All D1 queries in this run were SELECT-only; metadata reports `rows_written=0`.
 - Clean-main QA PR #170 branch `qa/gate0-owner-auth-clean-main-20261224-run468` is at exact head `80a2951b8757357542f893a0b886c7435618e4ca`, based on current main. Biner CI #2887 and snapshot restore #265 are running on that exact head; source pack, dependency installation, full local migrations, production export, exact-0028 snapshot verification, local restore and migration verification have passed so far. Regression suites are still running.
+
+## Run 472 — live identity and D1 revalidation — 2026-12-24T12:34:21.709+07:00 (Asia/Jakarta; UTC 2026-12-24T05:34:21.709Z)
+
+- Reopened Library authority /biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; original filename BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad. sha256sum matched and unzip -t reported no compressed-data errors.
+- Current main remains 242fe22363af465aa926dbb27acfd1e89f68d711.
+- QA branch qa/gate0-owner-auth-clean-main-20261224-run468 is 42 commits ahead of main; latest audit-created candidate commit is ef2026699db84971639f9ae6df01bc5bbe5031c3.
+- Cloudflare read-only architecture: Worker biner; active deployment f5623454-2c7c-451e-a0c2-fb59e28edff1; 100% traffic to version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b (v89); custom domain biner.my.id; D1 binding DB -> biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; cron * * * * *. No traffic/deployment change.
+- Production D1 SELECT/metadata snapshot: 24 application tables; latest applied migration 0028; 1 active Admin, 11 active Members, 0 active Owner; owner_guard 0; admin_user_assignments absent; users.auth_epoch and sessions.auth_epoch absent; Koin accounts/ledger/rounds/policy versions 0; legacy wallets 18. Migrations 0031/0032/0033/0035/0039/0040 are not applied.
+- Trigger evidence: stake validation still permits stake_cents up to 10,000,000 (100,000.00 Koin); approved maximum is 5,000,000 (50,000.00 Koin). koin_policy_batches has only its no-delete trigger; insert/update retirement triggers are absent. koin_policy_control has one row with is_paused=0.
+- Worker settings expose only Admin/Google secret binding names; Owner credential/bootstrap names remain absent. Secret values were not read.
+- All production D1 inspection was read-only; query metadata reports rows_written=0; changed_db=false. No production Worker, D1, user, balance, ledger, round, settlement, secret, traffic, public or auth page was changed.
+
