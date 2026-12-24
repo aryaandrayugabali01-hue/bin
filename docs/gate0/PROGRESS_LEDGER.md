@@ -797,3 +797,12 @@ No public/auth page, production Worker, D1 schema/data, secret, binding, user, b
 - Evidence addendum with exact source ranges and commit chain: `3ddbbfd6f959f238336d5d064d7e131c76ab223d`.
 - GitHub Actions lookup for the evidence commit push event returned zero workflow runs. This run did not execute `npm run check` or `npm test`.
 
+
+
+### Run 487 independent-review and QA status refresh
+
+| Task ID | Work | Evidence | Result | Blocker | Next action |
+|---|---|---|---|---|---|
+| G0-487-REVIEW-001 | Rechecked PR #170 formal reviews and review threads | GitHub PR #170 reviews and threads | 0 formal reviews; 0 threads | Independent human security reviewer still missing | Keep PR #170 Draft; do not treat remediation comment as approval |
+| G0-487-QA-001 | Rechecked exact-head CI for PR #170 and PR #171 | PR #170 head `406af69609ba0d32a52e94439fcb9a07d5fc7442`, run `51587208446`; PR #171 head `bac86f68f18ff92a20111ab383a43f51368b5d12`, run `51634650716` | Both Biner CI SUCCESS; PR #170 isolated restore `51587199599` SUCCESS; deployment skipped | Both PRs remain Draft/unmerged; no live acceptance | Keep QA evidence separate from production acceptance |
+
