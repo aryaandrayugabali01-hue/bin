@@ -1,0 +1,44 @@
+name: BINER Market Reference Live QA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'qa/biner-v11-12-symbols-qris-sync-20261224'
+    paths:
+      - 'docs/gate0/evidence/run-market-reference-live-qa.trigger'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: biner-market-reference-live-qa-\${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  verify-public-provider-feeds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact candidate commit
+        uses: actions/checkout@v4
+        with:
+          ref: \${{ github.sha }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Collect live quote, FX and M15 OHLC evidence
+        continue-on-error: true
+        run: node scripts/market-reference-live-qa.mjs
+
+      - name: Upload live Market Reference evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: biner-market-reference-live-qa-\${{ github.sha }}
+          path: artifacts/market-reference-live-qa/
+          if-no-files-found: error
+          retention-days: 30
