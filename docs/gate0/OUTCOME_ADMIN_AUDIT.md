@@ -305,3 +305,13 @@ Production batch retirement remains incomplete: only `koin_policy_batches_no_del
 ## Run 484 — Live source, Worker, D1, and Arena regression recheck (2026-12-25)
 
 Current main `src/koin-engine.js` separates Admin effective Winrate from the random winning profit component: 85–95 inclusive, step 1; total multiplier 1.85x–1.95x including stake. New-round source validation is PROBABILITY only, canonical symbols, and 100.00–50,000.00 Koin. Main migrations 0030 (symbols), 0031 (Global 50.00% seed), 0032 (50,000 cap), and 0033 (batch write retirement) are present but production D1 remains at 0028. Production table still accepts legacy symbols and its batch table has only a DELETE guard. Runtime acceptance remains NO-GO.
+
+## Run 485 — deployed-v89 outcome and payout parity
+
+Direct deployed-v89 source inspection confirms `startRound()` resolves policy on the server, checks the global pause state and effective policy, checks the session-owned Koin account, and stores the effective policy snapshot. The deployed Member handler scopes round and ledger reads to the session-derived `user.id`. This is source evidence only; production Koin account, policy-version, audit and round tables are all empty.
+
+Live D1 triggers confirm PROBABILITY-only round insertion, null batch fields, immutable policy/round snapshots, 1.85x–1.95x total-return bounds, integer-cent reservation/settlement, and 85–95 profit-component settlement validation. Admin Winrate is held separately in the policy snapshot. However, production still has the 100,000.00 Koin stake maximum, no Global policy seed, and no active Koin records. The live batch table still lacks INSERT/UPDATE retirement guards; the v89 read-only batch-list endpoint remains exposed.
+
+The 19 December authority remains: `r=0.85–0.95` inclusive, step 0.01; `N=M×r`; `H=M+N`; Admin Winrate 0–100% remains the separate server-side MENANG/KALAH distribution setting. No Koin outcome is applied to money or assets.
+
+No production state changed. Gate 0 remains PARTIAL / NO-GO. Full evidence: [Run 485](evidence/run485-deployed-v89-api-owner-d1-pr171-20261225.md).
