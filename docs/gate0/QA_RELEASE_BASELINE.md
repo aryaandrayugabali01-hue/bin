@@ -366,3 +366,8 @@ The latest audit PR #60 head is `d38c3e4a841dfb9bb38c61ad1417f09998fa2409`. No w
 - QA PR #170 head `ac0578cf36d11941dfa71f3c0e3b91313ff0016f`: Biner CI #2903 / run `51530445599` completed SUCCESS; exact candidate suite reports 476/476. Restore #278 / run `51530436078` completed SUCCESS with read-only production export, exact-0028 verification, isolated local restore, candidate migrations and integrity/Global-policy checks. Deployment was skipped. PR #170 remains Draft/open with zero submitted reviews.
 
 These are QA/audit results only. They do not prove production Owner/assignment, public browser baseline, market provider acceptance, production parity or release rollback. No production deployment or migration occurred.
+
+
+### Run 477 post-update CI status correction
+
+After the Run 477 evidence commits, the audit branch advanced to `dee9e9e505cc85ff7c38a02613370a3fa218adc1`; PR #60 now points to that head. No workflow run/status is registered for this latest documentation-only commit. CI #2928 passed on the immediately preceding audit commit `1c13023de0cb3c684aae3c745b1e0c0bdbc23578`; it is not claimed as validation of the new documentation head. PR #60 remains Draft/open with no reviews.
