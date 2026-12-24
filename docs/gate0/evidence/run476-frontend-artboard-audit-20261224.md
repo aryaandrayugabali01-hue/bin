@@ -130,3 +130,10 @@ This confirms the existing production snapshot remains below Owner, assignment, 
 ## 11. Run 476 workflow recheck
 
 PR #170 remains Draft at exact head `ac0578cf36d11941dfa71f3c0e3b91313ff0016f`; CI #2903 (476/476) and isolated restore #278 remain PASS from the existing evidence. PR #60 latest audit docs commit `2fe9ee9ec923960125a12586ce846eef13956ed8` has no workflow status; prior docs-branch CI #2919 was cancelled before tests completed. Local GitHub retrieval was blocked by DNS resolution, so this run did not execute local tests. No test result is claimed for the latest audit docs commit.
+
+
+## 12. Run 476 mockup comparison and public URL check
+
+The 9-screen, 14-state and 3-Admin overview PNGs from the authoritative ZIP were visually inspected and hashed. The mockups confirm the required bottom order Beranda → Log → Arena → Profil and three separate Admin Winrate screens. Current-main source differs in the nav order, active-round countdown and Admin screen separation. The exact reference image hashes and comparison are recorded in [FRONTEND_ROUTE_MAP.md](../FRONTEND_ROUTE_MAP.md).
+
+A direct retrieval attempt for `https://biner.my.id/` returned an internal tool access error without an HTTP status. Domain configuration exists in Cloudflare, but public HTTP status, browser screenshots and visual comparison remain BELUM DIKETAHUI. No public page was changed.
