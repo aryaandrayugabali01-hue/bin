@@ -358,3 +358,11 @@ This was a source inventory only; no test command was run in this run. The lates
 ## Run 476 — final audit-branch CI status
 
 The latest audit PR #60 head is `d38c3e4a841dfb9bb38c61ad1417f09998fa2409`. No workflow run is registered for that exact commit. The earlier Biner CI #2924 on commit `94629bbce35dd3fbcc1a52db75d64966601aa232` was cancelled before the test step completed when the audit branch advanced. This is not a pass. Existing exact-head QA candidate PR #170 CI #2903 (476/476) and isolated restore #278 remain successful, but they do not validate the latest documentation commit.
+
+
+## Run 477 — exact-head workflow and review refresh
+
+- Audit PR #60 head `1c13023de0cb3c684aae3c745b1e0c0bdbc23578`: Biner CI #2928 / run `51557834009` completed SUCCESS; source packing, dependency installation, full local D1 migrations and source/regression validation completed. Restore workflow #297 / run `51557834220` was skipped. PR #60 remains Draft/open with no submitted reviews.
+- QA PR #170 head `ac0578cf36d11941dfa71f3c0e3b91313ff0016f`: Biner CI #2903 / run `51530445599` completed SUCCESS; exact candidate suite reports 476/476. Restore #278 / run `51530436078` completed SUCCESS with read-only production export, exact-0028 verification, isolated local restore, candidate migrations and integrity/Global-policy checks. Deployment was skipped. PR #170 remains Draft/open with zero submitted reviews.
+
+These are QA/audit results only. They do not prove production Owner/assignment, public browser baseline, market provider acceptance, production parity or release rollback. No production deployment or migration occurred.
