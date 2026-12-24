@@ -14,8 +14,8 @@
 | Database/ledger | Actual production schema, triggers, row counts and migration history inspected read-only | PARTIAL |
 | Outcome/Admin | Source supports probability/global/per-user and separate payout; production Global seed absent | PARTIAL |
 | Market Reference | Current providers/symbols/intervals mapped; approved XAU/USD/EUR/USD/30m feed not implemented | NO-GO |
-| Auth/account isolation | Production Owner, auth_epoch, assignment absent; PR #161 QA bridge pending CI | NO-GO |
-| QA/release/rollback | Main CI PASS; exact-head PR161 CI pending; v89 incompatible post-migration; restore chain not accepted | NO-GO |
+| Auth/account isolation | Fresh production D1 confirms 0 Owner/owner_guard and no assignment table; PR #170 QA candidate CI/restore pass on isolated clone only; independent security review absent | NO-GO |
+| QA/release/rollback | PR #170 exact-head CI #2903 (476/476) and isolated restore #278 PASS; deployment skipped; latest PR #60 docs commit has no CI run; independent security review and production rollback parity remain open | NO-GO |
 | Migration parity | Production 0028 vs main 0031–0033 and candidate 0035/0039 | NO-GO |
 
 ## Critical blockers
@@ -538,3 +538,11 @@ No production resource or data was changed. Full evidence: [Run 475 evidence](ev
 Current-main source inspection confirms session-derived Member ownership for policy, account, round creation/list/detail and ledger reads; Admin Koin endpoints are role-gated and target Member IDs are validated. The source inventory is recorded in [API_INVENTORY.md](API_INVENTORY.md) and the Run 476 evidence addendum.
 
 The dedicated Koin policy audit endpoint exists but is not wired to the Admin UI; the current Audit tab uses generic Admin audit. The Global pause API exists but the Admin Winrate screen does not expose its state/control. External consumers, per-endpoint Koin rate limits and production-v89 API parity remain unverified. API matrix remains **PARTIAL**; overall Gate 0 remains **NO-GO**.
+
+
+## Run 476 — current QA/rollback evidence reconciliation
+
+- Rechecked PR #170: still Draft/open/unmerged at `ac0578cf36d11941dfa71f3c0e3b91313ff0016f`, based on main `242fe22363af465aa926dbb27acfd1e89f68d711`.
+- Exact-head Biner CI #2903 / run `51530445599`: completed SUCCESS, 476/476 tests. Existing production snapshot restore #278 / run `51530436078` remains PASS from the prior exact-head evidence; deployment was skipped.
+- PR #60 audit branch latest commit `2fe9ee9ec923960125a12586ce846eef13956ed8` has no workflow run/status yet. The earlier docs-branch CI #2919 was cancelled before test completion. No current-run test pass is claimed for the latest docs commit.
+- QA candidate success does not close production Owner, assignment, migration parity, public baseline, Market Reference, independent review or live acceptance. Overall decision remains **NO-GO**.
