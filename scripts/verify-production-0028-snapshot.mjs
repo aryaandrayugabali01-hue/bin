@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 
-const snapshotPath = process.env.BINER_PRODUCTION_D1_SNAPSHOT_SQL;
-assert.ok(snapshotPath, 'BINER_PRODUCTION_D1_SNAPSHOT_SQL must point to the read-only production D1 export.');
+const snapshotPath = process.env.BINER_PRODUCTION_D1_SNAPSHOT_SQL || process.env.BINER_PRODUCTION_D1_SNAPSHOT;
+assert.ok(snapshotPath, 'BINER_PRODUCTION_D1_SNAPSHOT or BINER_PRODUCTION_D1_SNAPSHOT_SQL must point to the read-only production D1 export.');
 
 const db = new DatabaseSync(':memory:');
 try {
