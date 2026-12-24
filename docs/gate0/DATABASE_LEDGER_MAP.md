@@ -292,3 +292,11 @@ The direct Cloudflare queries reported `rows_written=0`, `changed_db=false`, `ch
 - `koin_policy_batches_no_delete` exists, but no `koin_policy_batches` INSERT/UPDATE retirement trigger exists in production. Migration 0040's retirement guards are not live.
 - Settlement trigger validates only planned MENANG/KALAH, RUNNING→SETTLED, immutable snapshot, `payout_factor_bp IS NULL`, profit component 85–95 and total multiplier 18,500–19,500 bp. Reserve and settlement triggers write ledger events atomically on accepted round lifecycle; no production round or ledger rows exist to prove live settlement/recovery.
 - All queries were SELECT-only; `rows_written=0`; no production DB change. Exact-head restore evidence is recorded in the Run 474 evidence file.
+
+## Run 475 — live D1 schema confirmation — 2026-12-24T15:27:52+07:00
+
+Fresh Cloudflare D1 SELECT-only queries reconfirmed exactly 28 applied migrations, ending at `0028_winrate_multiplier_contract.sql`. Aggregate role/status: 1 ACTIVE Admin and 11 ACTIVE Members; no Owner. Counts: `owner_guard` 0; Koin accounts/admin operations/ledger/rounds/policy versions/policy audit/batch rows all 0; `admin_user_assignments` is absent. `users.auth_epoch` and `sessions.auth_epoch` are absent.
+
+The live `sqlite_master` DDL confirms that the production-0028 schema still contains `koin_policy_batches`, and both policy and round `distribution_mode` constraints still permit `BATCH_QUOTA`; round batch columns remain. This is a migration-parity blocker against the 15 December retirement amendment. It does not establish that current-main API/source writes use the retired mode.
+
+All successful reads reported `rows_written=0` and `changed_db=false`. Full evidence: [Run 475 evidence](evidence/run475-production-d1-ci-recheck-20261224.md).
