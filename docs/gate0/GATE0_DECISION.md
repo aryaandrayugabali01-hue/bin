@@ -573,3 +573,8 @@ The deployed D1 triggers enforce the corrected payout range and PROBABILITY-only
 | QA/rollback | Audit CI #2928 PASS; PR #170 CI #2903 476/476 PASS and restore #278 PASS; independent review absent; production rollback not accepted | PARTIAL / NO-GO |
 
 **Overall: GATE 0 NO-GO.** No production Worker, D1, user, balance, ledger, round, settlement, secret, domain, binding, traffic or public page was changed. Full evidence: [Run 477](evidence/run477-frontend-source-coverage-d1-public-recheck-20261224.md).
+
+
+### Run 477 post-update CI boundary
+
+The audit branch's latest documentation-only head is `dee9e9e505cc85ff7c38a02613370a3fa218adc1`. No CI run is registered for this exact head. The preceding audit head `1c13023de0cb3c684aae3c745b1e0c0bdbc23578` passed Biner CI #2928. QA PR #170 CI/restore evidence remains separate. This does not change the overall **NO-GO** decision.
