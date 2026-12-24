@@ -331,3 +331,9 @@ The active Cloudflare deployment is v89 at 100%, version ID `dbe2fa7d-8dcc-4e80-
 
 The deployed Worker settings contain Admin and Google secret names only. `OWNER_USERNAME`, `OWNER_PASSWORD` and `BINER_BOOTSTRAP_KEY` are absent. Owner bootstrap remains a production release blocker. No secret values were retrieved or changed.
 
+### Run 468 — outcome and payout matrix update
+
+Current-main source verifies the BOS 19 December payout correction: r=85–95 inclusive, step 1; profit is rounded up in integer cents; total return is 1.85x–1.95x including stake. Admin Winrate is independently constrained to 0.00–100.00% and drives server-side MENANG/KALAH probability. The immutable round policy snapshot records the separate payout rule. Atomic Admin GLOBAL pause is also source/test verified.
+
+These are source-level PASS items only. The deployed v89 source commit is not annotated in Cloudflare metadata, so live parity remains BELUM DIKETAHUI. Production D1 remains at 0028; migrations 0031/0032 are not live. Gate 0 remains NO-GO.
+
