@@ -157,3 +157,10 @@ Verified Admin UI behavior:
 | 23 Top Up placeholder | `memberKoinLogView()` | Top Up tab opens inert placeholder; action button is disabled; no payment API call in Member Koin view |
 
 Additional technical-state defect: `memberKoinRoundCard()` maps any non-RUNNING result without MENANG/KALAH to “SELESAI”; `memberKoinRoundsView()` only lists RUNNING rounds. PENDING/PROCESSING/RECONCILIATION records could therefore be hidden or mislabeled rather than shown as technical states. This requires regression and recovery-state implementation after Gate 0 GO.
+
+## Run 474 — deployed-v89 Top Up UI parity
+
+- Deployed Worker v89 source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` renders a Member Log Top Up tab with an active `Pratinjau Detail Top Up` button. The click handler navigates to `koin-topup-detail`, which renders a detail page. This violates the locked requirement that Top Up be only an inert disabled `Segera Hadir` placeholder with no modal/detail navigation.
+- The same deployed v89 source contains legacy deposit/withdraw/exchange views in the bundle, but the authenticated Member page allow-list excludes those routes; the early API guard separately rejects the legacy financial APIs with 410.
+- Current main / PR #170 candidate has regression coverage in `tests/member-koin-noncash-ui.test.mjs` and `tests/member-koin-ui.test.mjs`: Top Up must render a disabled `Segera Hadir` button, and `koin-topup-detail`, `memberKoinTopUpDetailView`, and `data-koin-log-detail` must be absent. Exact-head CI passed these tests.
+- Production remains on v89, so the current-main inert placeholder is not yet live. No production deployment was made.
