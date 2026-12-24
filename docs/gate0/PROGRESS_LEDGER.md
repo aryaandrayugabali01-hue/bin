@@ -626,3 +626,19 @@ No public/auth page, production Worker, D1, binding, secret, user, balance, ledg
 - No restore executed; live Time Travel restore overwrites production in place. Retention tier remains BELUM DIKETAHUI.
 - Official docs: D1 Time Travel and import/export guides (linked in QA_RELEASE_BASELINE).
 - No production data changed. Next: document retention plan and complete non-destructive export/restore runbook using the existing local QA process.
+
+
+### Run 483 — authority, live D1 and candidate security recheck — 2026-12-24T23:29:40+07:00
+
+- Task ID: `G0-483-AUTH-D1-PR-RECHECK`.
+- Authority: reopened exact Library ZIP; SHA-256 matched; archive integrity PASS (65 entries).
+- Files inspected: ZIP root README, Master Plan, product decisions, revision notes, Admin Winrate spec, Gate 0 checklist and QA acceptance.
+- GitHub: main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run head `fb294c991a47005ffca925b66a9ccb8e62008e1f`; PR #127 merged; PR #60 remains Draft; PR #170 remains Draft/unmerged with zero reviews/threads.
+- Cloudflare: Worker v89/100%; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; migration 0028.
+- D1 SQL: seven SELECT-only steps; owner_guard 0; assignment table absent; auth_epoch absent on users/sessions; 1 Admin/11 Member; Koin accounts/ledger/rounds/policies 0; live cap 100,000 Koin; only batch no-delete trigger. `rowsWritten=0`, `changed_db=false`.
+- Candidate source reviewed: assignment claim, Owner secret preflight, migrations 0039/0040 and historic v89 rollback regression.
+- Test evidence: audit CI #3029 PASS on exact pre-run audit head; PR170 CI #2950 PASS and isolated restore #310 PASS; PR170 deploy SKIPPED; audit restore #349 SKIPPED. No local clone/test because GitHub DNS resolution failed in this runtime.
+- Files updated in this run: `docs/gate0/evidence/run483-library-live-d1-pr-recheck-20261224.md`, `GATE0_BASELINE.md`, `DATABASE_LEDGER_MAP.md`, `QA_RELEASE_BASELINE.md`, `API_INVENTORY.md`, `PUBLIC_BASELINE.md`, `OUTCOME_ADMIN_AUDIT.md`, `GATE0_DECISION.md`, `PROGRESS_LEDGER.md`.
+- No runtime source/test changes; no public/production Worker/D1/user/balance/ledger/round/settlement/secret/binding/domain/traffic changes.
+- Blockers: production parity, Owner bootstrap, auth_epoch, assignment, 50,000 cap, complete batch retirement, schema-aware rollback, independent human review, public visual baseline, Market Reference acceptance and live release acceptance.
+- Next exact task: `G0-484-PUBLIC-VISUAL-BASELINE-001` — obtain same-device 360/390/430/desktop screenshots and visual comparison once Browser Rendering rate limit permits; if blocked, continue the independent API/Owner route inventory and QA evidence.
