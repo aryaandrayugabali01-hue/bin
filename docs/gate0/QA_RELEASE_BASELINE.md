@@ -316,3 +316,15 @@ Next: complete exact-head CI `51527018719`; inspect logs if it fails. Then obtai
 - Restored snapshot and applied the candidate migration chain only to local D1. Restore verifier PASS for migration history, integrity, foreign keys and Global 50.00% seed (one active Global policy row). Exact candidate regression suite 476/476 PASS.
 - PR #170 has no review submissions, no inline review threads and no comments; independent security review remains outstanding. PR remains Draft.
 - No production Worker deployment or D1 migration occurred. Full log evidence: `docs/gate0/evidence/run474-exact-head-restore-and-production-recheck-2026-12-24.md`.
+
+## Run 475 — exact-head QA and restore status — 2026-12-24T15:27:52+07:00
+
+Clean-main QA PR #170 current head `ac0578cf36d11941dfa71f3c0e3b91313ff0016f`:
+- CI #2899 / `51527018719` on source candidate `052530bc658c8eec0f74c70e2dbb408b568032ad`: SUCCESS; source pack, dependency install, full isolated local D1 migration history, `npm run check`, and `npm test` passed; 476/476 tests.
+- CI #2903 / `51530445599` on current head `ac0578c`: SUCCESS; 476/476 tests, 0 failed, 0 skipped.
+- Restore #278 / `51530436078` on current head: SUCCESS; production export was read-only, exact D1-0028 baseline and snapshot integrity/foreign keys passed; candidate migrations and verifier ran only on isolated local D1; Global 50.00% seed and one active Global policy verified; 476/476 candidate tests passed.
+- Existing Worker deployment job: SKIPPED in both CI runs. PR #170 remains Draft and unmerged.
+
+The restore snapshot SHA-256 was `b803ad82b529062ee645fd6877a2a107135797433e449538099e0e732ecf75b5`. This evidence closes candidate exact-head CI and isolated restore rehearsal only. Production D1/Worker parity, Owner provisioning, migration/deploy approvals, independent security review, public HTTP/visual baseline, Market Reference acceptance and live acceptance remain open.
+
+Full evidence: [Run 475 evidence](evidence/run475-production-d1-ci-recheck-20261224.md).
