@@ -315,3 +315,9 @@ No production Worker, D1, public page, secret, balance, ledger, round, settlemen
 
 The current-main Market Reference audit confirms that the legacy public market module is not connected to Koin Member. It exposes PAXG/BTC/ETH/BNB/SOL/XRP/USDT and legacy chart intervals without 30m; the Koin Arena and All Symbols screens display unavailable placeholders for the four approved symbols. No Koin quote timestamp, freshness threshold, stale/error state or provider endpoint is wired. Market Reference remains a critical NO-GO item. The outcome engine is source-isolated from market data.
 
+### Run 468 — rollback compatibility decision update
+
+A critical release-order defect is now evidenced: current main applies D1 migrations before Worker deployment, while the candidate proves v89 is not rollback-compatible after auth generation/assignment schema changes. PR #170 corrects the QA release sequence to deploy the schema-aware Worker first, then apply migrations. It also makes Owner preflight compatible with the current D1 0028 schema and adds a Member-auth continuity regression for the transition window.
+
+This closes the design-level release-order finding only in the QA branch. Exact-head CI for these latest changes is pending; candidate migration restore rehearsal, actual Cloudflare version ID capture and post-migration rollback rehearsal remain open. Production release remains NO-GO.
+
