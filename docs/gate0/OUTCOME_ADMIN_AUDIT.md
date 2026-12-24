@@ -71,3 +71,15 @@ Confirmed in deployed v89:
 - Migration 0028's source includes probability-only policy/round insert triggers and settlement snapshot/payout validation. Production is at 0028; migration 0033's additional archive-table guards are not live.
 
 This source/deployment gap is a critical Gate 0 blocker. No new round, ledger, provisioning or migration work is authorized until the production parity and rollback matrix is accepted.
+
+## Run 464 current-main source verification — 2026-12-24
+
+Current main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4` confirms:
+- Outcome distribution uses `secureRandomInt(10000) < policy.effectiveWinrateBp` and emits only `MENANG` or `KALAH`.
+- `distributionMode` is hard-set to `PROBABILITY`; `BATCH_QUOTA` does not occur in the active engine source.
+- Profit component is independently sampled by `randomWinProfitPercent()` from inclusive 85–95, separate from Admin Winrate.
+- Total multiplier bounds are 18,500–19,500 basis points (1.85x–1.95x); win profit uses integer-cent BigInt ceiling division `(stake_cents * profit_percent + 99) / 100`, and total return is stake plus profit.
+- Round INSERT contains an atomic `WHERE EXISTS` check on `koin_policy_control.singleton_id=1 AND is_paused=0`; GLOBAL pause is enforced in the write predicate in current main.
+- `src/koin-engine.js` does not import or reference `market-data`; Market Reference is not an outcome input.
+
+These are current-main source proofs, not production deployment proofs. Worker v89 still has the older non-atomic pause path and remains on D1 migration 0028. Gate 0 remains NO-GO.
