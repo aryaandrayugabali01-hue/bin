@@ -311,3 +311,8 @@ The active Cloudflare version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` is now m
 - Worker `biner`: active v89, 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`.
 - Domain `biner.my.id`; D1 binding `DB`; D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; applied migration 0028.
 - Mode: production read-only inspection and isolated QA local D1 restore. No production writes or deployment.
+
+
+## Run 476 — Cloudflare production architecture refresh — 2026-12-24T16:31:09+07:00
+
+The existing Worker architecture was re-read through the Cloudflare control plane. The deployed snapshot remains the same Worker version and traffic split recorded in the prior baseline; the custom domain, D1 binding and scheduled trigger were returned by the architecture source. The full architecture card is displayed with this execution. No Worker configuration, binding, domain, trigger, traffic or deployment was changed.
