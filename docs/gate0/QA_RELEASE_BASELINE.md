@@ -382,7 +382,7 @@ After the Run 477 evidence commits, the audit branch advanced to `dee9e9e505cc85
 
 ## Run 478 — exact latest audit-head validation
 
-- Latest audit branch head: `b05d0ccf59316d7e84ec5daff0d156ff258d16c7`.
-- Biner CI run `51577162749` is in progress on exact head `63e63e33aac449d70b2f2738f5021e3c6f491f97`; validate job is running. The earlier run `51577106720` on prior head `b05d0cc` was cancelled after subsequent commits. Restore workflow `51577162801` is skipped by its non-destructive path filter.
-- Previous audit head validation `51567056049` passed; it does not substitute for the exact latest-head run.
+- Latest audit branch head at this documentation update: `d09525fb41f7f913413aa1b70127150437a86c70`.
+- Biner CI run `51577162749` is in progress on preceding audit head `63e63e33aac449d70b2f2738f5021e3c6f491f97`; the current branch head `d09525fb41f7f913413aa1b70127150437a86c70` has not yet been validated. The earlier run `51577106720` on prior head `b05d0cc` was cancelled after subsequent commits. Restore workflow `51577162801` is skipped by its non-destructive path filter.
+- Previous audit head validation `51567056049` passed; it does not substitute for validation of current head.
 - PR #170 remains Draft with zero submitted reviews. Production deployment remains outside this audit-only branch.
