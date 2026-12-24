@@ -119,3 +119,16 @@ Cloudflare Worker settings were read without retrieving any secret values. Bindi
 Production D1 aggregate confirms 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner, 0 owner_guard, no users/sessions auth_epoch and no admin_user_assignments table. Therefore deployed Owner login/bootstrap and Admin–Member assignment are not operationally provisioned in the current production snapshot.
 
 PR #161 exact head c689cc453851ceef7daeade857dc12f03a1a0ae4 now has CI run 51473969498 / #2786 SUCCESS. The PR remains Draft; review list and review threads are empty. Its 37-file diff includes auth/session generation, Owner bootstrap, assignment, Koin engine, UI and migrations. Green CI is QA evidence only, not an independent security approval or production release authorization.
+
+
+## Run 466 — PR #161 static auth/ownership review — 2026-12-24T08:56:18+07:00
+
+Reviewed the PR #161 candidate at head `c689cc453851ceef7daeade857dc12f03a1a0ae4` (37 changed files; exact-head CI run #2786 passed; PR remains Draft and has no submitted reviews). Inspected the session resolver, Owner bootstrap, Admin assignment routes, assignment migration and Koin handlers:
+
+- `src/index.js` Owner bootstrap (lines 1025–1124) checks the bootstrap key, rate limits by IP and user, enforces the singleton Owner/guard relation, checks session generation, issues an Owner-only cookie and writes an audit event.
+- Admin Member list/claim/status routes (lines 1130–1174) derive the acting Admin from the authenticated session and filter Member access by an ACTIVE `admin_user_assignments` row. Status writes recheck the Admin session epoch in the same SQL write batch.
+- Owner Admin lifecycle routes (lines 1185–1290) require the Owner role and singleton guard, increment auth_epoch when Admin status changes, revoke sessions, and release assignments on permanent Admin disable.
+- `src/koin-engine.js` uses a server-session actor predicate with role/status/auth_epoch and Owner guard (lines 59–72). Member account/round handlers bind ownership to the authenticated `user.id`; Admin queries filter by active assignment. The inspected Member round/account/history paths do not consume a client-supplied `user_id`.
+- `migrations/0039_admin_user_assignments.sql` enforces one ACTIVE assignment per Member, validates Admin/Member roles, restricts release to Owner, and prevents assignment-history deletion. Koin provisioning and PER_USER policy writes are guarded by assignment ownership in the candidate source/migration path.
+
+No direct authorization bypass was found in the inspected paths. This is a preliminary source review only, not the required independent security review. PR #161 is 76 commits ahead and 1 commit behind current main, so it must be reconciled with current main and revalidated before review/merge. Production remains on migration 0028 with no auth_epoch columns, no assignment table and zero Owner guard rows; the candidate is not production-ready.
