@@ -189,3 +189,10 @@ The exact package mockup overview images were opened and visually inspected:
 Visual comparison confirms the mockup bottom navigation is **Beranda → Log → Arena → Profil**. The current-main source is **Home → Arena → Log → Profil**. The 03 Ronde Berjalan mockup displays active-round countdown cards; current `memberKoinRoundCard()` has no countdown field. The three Admin mockups are distinct Global, Per User and Audit Log screens; current source consolidates Global/Per User and does not wire the dedicated Koin policy audit view.
 
 These hashes identify ZIP reference mockups only. They are not production/browser screenshots and do not close the public visual baseline.
+
+
+## Run 477 — source-line, CSS and test-coverage supplement
+
+Current-main `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9` is 5,520 lines. Exact source ownership for the nine artboards and fourteen derived states, SPA route keys, loader/polling, CSS ranges, test declarations and remaining UI gaps is recorded in [Run 477 evidence](evidence/run477-frontend-source-coverage-d1-public-recheck-20261224.md).
+
+The 64 direct test declarations counted across eight Member/Admin/product-contract suites are inventory only, not browser acceptance. Current-main test gaps include old Home → Arena → Log order, a stale unconfigured-Global expectation, no mainline `member-koin-noncash-ui.test.mjs`, and no 360/390/430/desktop screenshot acceptance. The Admin mockups remain one combined Winrate panel plus generic Audit; policy pause/schedule/expiry/disable/reason controls are not exposed. Gate 0 UI acceptance remains **PARTIAL / NO-GO**.
