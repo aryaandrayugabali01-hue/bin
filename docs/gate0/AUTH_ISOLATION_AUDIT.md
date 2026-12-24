@@ -101,3 +101,9 @@ Production D1 read-only account counts: 1 ACTIVE Admin, 11 ACTIVE Members, 0 Own
 New QA integration test `tests/owner-control-login-d1.integration.test.mjs` (PR #161 head `c689cc453851ceef7daeade857dc12f03a1a0ae4`) covers secret-configured Owner control login, singleton owner_guard creation, logout/re-login without duplicate Owner, and fail-closed Admin/Owner login on D1 0028. CI is still running; this test is not yet accepted as passing evidence.
 
 Production Owner bootstrap and Admin assignment remain blocked by the current production schema and missing Owner account/guard. No user record or secret was changed.
+
+### Run 464 Cloudflare Worker binding/secret-name recheck
+
+Cloudflare Worker settings API (read-only) returned these secret binding names only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Owner-specific secret names `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent. Secret values were not requested or exposed.
+
+Worker settings also confirm compatibility date `2026-11-16`, `nodejs_compat`, D1 binding `DB` to the existing `biner-db`, and observability enabled. This confirms the Owner bootstrap configuration blocker at the deployed Worker level.
