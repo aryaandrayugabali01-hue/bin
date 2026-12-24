@@ -274,3 +274,13 @@ All D1 checks were SELECT-only (`rows_written=0`, `changed_db=false`). No user, 
 ### Run 481 — deployed Owner bootstrap binding verification
 
 Cloudflare's direct active-version metadata lists only `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET` as secret bindings. `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent. This matches the production D1 finding of 0 Owner and 0 `owner_guard` rows. No secret values were read or changed. Owner bootstrap remains a production blocker.
+
+## Run 482 — production Owner/auth and candidate recheck — 2026-12-24T22:26:49+07:00
+
+Cloudflare active Worker settings were read via GET. Only `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET` secret names are present; Owner bootstrap names are absent. No secret values were read.
+
+Live D1 aggregate and schema SELECTs confirm 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner, 0 owner_guard rows, no `users.auth_epoch`, no `sessions.auth_epoch`, and no `admin_user_assignments` table. No personal records were selected.
+
+PR #170 candidate HEAD `406af69609ba0d32a52e94439fcb9a07d5fc7442` remains Draft/unmerged. Exact-head CI `51587208446` and isolated production-snapshot restore `51587199599` both completed SUCCESS; PR evidence reports 477/477 tests, with deployment skipped. GitHub review submissions and inline review threads remain empty. A separate formal human security review is still required.
+
+Production account/role/session/assignment state was not changed. Gate 0 remains NO-GO. Full evidence: [Run 482](evidence/run482-live-readonly-20261224.md).
