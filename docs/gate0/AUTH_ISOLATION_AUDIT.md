@@ -93,3 +93,11 @@ PR #161 exact-head CI `51454703398` passed on `26c4398a22cb82dcd33fa1c1657ee2ac8
 The CI job ran `npm run check && npm test`: 462/462 passed, 0 failed, 0 skipped. The deployment job was SKIPPED. PR #161 remains Draft and unmerged.
 
 Production remains at migration 0028 with no Owner, no owner_guard, no auth_epoch columns and no assignment table. QA results do not establish production Owner bootstrap or production account isolation. Gate 0 remains NO-GO.
+
+## Run 464 live account and Owner login verification — 2026-12-24
+
+Production D1 read-only account counts: 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner. `owner_guard` has 0 rows; `admin_user_assignments` table is absent; `users.auth_epoch` is absent on migration 0028.
+
+New QA integration test `tests/owner-control-login-d1.integration.test.mjs` (PR #161 head `c689cc453851ceef7daeade857dc12f03a1a0ae4`) covers secret-configured Owner control login, singleton owner_guard creation, logout/re-login without duplicate Owner, and fail-closed Admin/Owner login on D1 0028. CI is still running; this test is not yet accepted as passing evidence.
+
+Production Owner bootstrap and Admin assignment remain blocked by the current production schema and missing Owner account/guard. No user record or secret was changed.
