@@ -236,7 +236,7 @@ test('revoked Member generation cannot create a Koin round after currentUser has
       'Content-Type':'application/json',
       'Idempotency-Key':'qa-round-session-generation-race-0001'
     },
-    body:JSON.stringify({symbol:'XAU/USD',direction:'NAIK',stake:'100',durationSeconds:15})
+    body:JSON.stringify({symbol:'XAUUSD',direction:'NAIK',stake:'100',durationSeconds:15})
   }),env,context);
   const body=await response.json();
   assert.equal(response.status,401,JSON.stringify(body));
