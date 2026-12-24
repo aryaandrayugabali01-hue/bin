@@ -182,3 +182,31 @@ Production trigger evidence:
 - The settlement trigger enforces the 85–95 profit-component range and 18,500–19,500 bp total return, separate from effective Admin Winrate. No production Koin rows exist to prove end-to-end settlement behavior.
 
 Every successful D1 query returned `rows_written=0` and `changed_db=false`. No DDL, DML, migration, provisioning, balance, ledger, round, settlement or user mutation was performed.
+
+## Run 468 — production D1 and Time Travel metadata recheck — 2026-12-24T10:23:06+07:00
+
+Cloudflare D1 metadata for `biner-db` (UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`) returned:
+- Storage version: `production`.
+- File size: 442,368 bytes.
+- Read replication: disabled.
+- Current Time Travel bookmark endpoint: successful. The bookmark value is intentionally omitted from this audit artifact.
+- Applied migration history: 28 rows, latest `0028_winrate_multiplier_contract.sql`.
+
+Aggregate SELECT results:
+- 1 ACTIVE Admin; 11 ACTIVE Members; 0 Owner; no `owner_guard` row.
+- No `auth_epoch` column on users or sessions; no `admin_user_assignments` table.
+- `koin_accounts`, `koin_admin_operations`, `koin_ledger`, `koin_rounds`, `koin_policy_versions`, `koin_policy_audit` and `koin_policy_batches` all have 0 rows.
+- Legacy `wallets` has 18 rows.
+
+Every successful query returned `rows_written=0` and `changed_db=false`. No production DDL/DML, migration, balance or ledger mutation occurred.
+
+Restore evidence:
+- GitHub Actions run `51475611177` / #201 exported the production D1 snapshot read-only to ephemeral runner storage (64,393 bytes; SHA-256 `b803ad82b529062ee645fd6877a2a107135797433e449538099e0e732ecf75b5`).
+- The snapshot was restored only into isolated local D1, current-main migrations were applied locally, and the restored clone verifier passed integrity, foreign-key, migration-history, Global 50% seed, 50,000 Koin cap and BATCH_QUOTA retirement checks. Current-main tests passed 422/422.
+- The workflow removed the exported and restored SQL files from ephemeral runner storage after validation.
+- This proves a current-main local restore rehearsal, not production restore execution and not the new 0035/0039 candidate migration rehearsal.
+
+Cloudflare's current D1 documentation states Time Travel is available on production-storage D1, with retention of 7 days on Workers Free and 30 days on Workers Paid; restoring overwrites the database in place and returns a prior bookmark for undo. Account plan/retention tier is BELUM DIKETAHUI. No restore was attempted against production. Reference: https://developers.cloudflare.com/d1/reference/time-travel/ (last updated 2026-12-08).
+
+Current D1 version is `production`, so the Time Travel endpoint is available. Restore/undo must still be rehearsed only on an isolated local/QA copy. Production migration head remains 0028; Gate 0 remains NO-GO.
+
