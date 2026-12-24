@@ -723,3 +723,8 @@ D1 metadata identifies the production storage subsystem and the current Time Tra
 PR #127 is confirmed merged on 2026-12-19 at merge commit `5a8f3a8b0f4a66e071bf9d99edd460bf5b9e0efd`. BOS amendments remain scoped and current; no withdrawn batch policy or Rupiah conversion is restored.
 
 No production Worker, D1, public page, user, balance, ledger, round, settlement, secret, binding, domain or traffic changed. Full evidence: [Run 483](evidence/run483-library-live-d1-pr-recheck-20261224.md).
+
+
+### Run 483 rollback evidence clarification
+
+The QA rollback item is now **PASS for the schema-aware candidate Worker retained before migrations**: the exact candidate is tested on isolated D1 at 0028, the same database is advanced through 0035/0039/0040, and the unchanged retained candidate is restarted and passes Member session, Owner/Admin login, assignment, and auth-generation revocation checks. This does **not** make Worker v89 a safe rollback target; v89 is explicitly proven unsafe after those migrations. Production rollback/deployment and independent candidate review remain outstanding. Overall Gate 0 remains **NO-GO**.
