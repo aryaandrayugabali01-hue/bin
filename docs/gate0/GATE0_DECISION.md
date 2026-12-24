@@ -406,3 +406,27 @@ The ZIP matrix's 14 derived states are now mapped to current source functions. R
 Worker v89 is no longer an unknown source artifact: GitHub Actions deploy run #1232 checked out commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`, applied migration 0028 and deployed version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, which matches active Cloudflare v89. The historical rollback test is therefore tied to the actual deployed source, not a guessed commit.
 
 The test confirms v89 is unsafe after migrations 0035/0039 because it lacks auth_epoch and assignment fencing. This closes the source-identification question but confirms a critical rollback constraint: the first schema-aware Worker must be retained as the post-migration rollback baseline. Candidate snapshot restore and source tests remain in progress; production migration/deploy is still prohibited during Gate 0.
+
+### Run 471 — updated decision — 2026-12-24T11:26:12+07:00
+
+**GATE0_DECISION: NO-GO**
+
+New evidence:
+- Exact authoritative Library ZIP hash and archive integrity reverified.
+- Current main remains `242fe22363af465aa926dbb27acfd1e89f68d711`; PR #127 is merged. The atomic GLOBAL pause predicate is present in current-main `src/koin-engine.js`, while the actual deployed v89 source commit predates it.
+- Production D1 SELECT confirms migration 0028, 1 active Admin, 11 active Members, 0 Owner, no auth_epoch/assignment schema, and zero Koin account/ledger/round/policy rows.
+- Production round stake trigger still permits 100,000.00 Koin; the approved maximum is 50,000.00 Koin. Production batch table still lacks the full 0033/0040 insert/update retirement controls.
+- Candidate PR #170 current exact head `80a2951b8757357542f893a0b886c7435618e4ca` is based on main. CI #2887 and restore rehearsal #265 are in progress after passing migration and snapshot prerequisites; neither has final source/regression acceptance yet.
+- Fresh web retrieval of the public root, robots, sitemap, privacy and terms URLs was inaccessible; HTTP status remains BELUM DIKETAHUI.
+
+Critical blockers remain:
+1. Production D1 schema and stake-cap parity are incomplete.
+2. Owner/bootstrap/auth_epoch/Admin assignment are not live; Owner bindings and Owner account are absent.
+3. Current production v89 lacks current-main atomic pause and new auth/assignment enforcement; v89 is not a safe post-migration rollback target.
+4. Exact-head CI and restore/rollback acceptance for the clean-main candidate are pending.
+5. Independent security review of PR #170 is absent.
+6. Public same-viewport 360/390/430/desktop screenshot comparison and pixel/SSIM evidence remain incomplete.
+7. Approved Market Reference symbols/timeframes/provider entitlement/freshness and failure-state evidence remain incomplete.
+8. Member 14-state and three Admin Winrate screen acceptance gaps remain open.
+
+No production Worker, D1, secret, public/auth page, user, balance, ledger, round, settlement or traffic changed. All production D1 checks in this run were SELECT-only with `rows_written=0`. Gate 0 remains NO-GO.
