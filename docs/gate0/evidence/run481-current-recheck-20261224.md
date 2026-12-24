@@ -110,3 +110,8 @@ The Cloudflare Worker Script Content v2 endpoint was read directly for the activ
 GitHub deployment workflow run #1232 / `49463356231` is SUCCESS on source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`; its workflow records the active Cloudflare version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`. Thus Worker v89 source provenance is now evidenced, not merely inferred from a stale run summary.
 
 The deployed source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` differs from current main `242fe22363af465aa926dbb27acfd1e89f68d711`. Production parity remains NO-GO. PR #170's exact-head rollback test proves v89 is not a safe rollback target after auth_epoch and Admin–Member assignment migrations; the schema-aware candidate is the QA rollback target only.
+
+
+## 10. BOS payout correction reconciliation
+
+The active 19 December BOS correction is applied over the immutable 11 December ZIP wherever the exact payout term conflicts: profit component `r=0.85–0.95` inclusive in `0.01` steps; `N=M×r`; `H=M+N`; total return 1.85x–1.95x including stake. Admin effective Winrate remains a separate server-side MENANG/KALAH distribution percentage, not a payout factor. Production settlement trigger currently enforces `win_profit_percent` 85–95 and total multiplier 18,500–19,500 basis points. No 0.89 lower bound was restored.
