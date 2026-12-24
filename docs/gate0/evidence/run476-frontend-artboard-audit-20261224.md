@@ -137,3 +137,10 @@ PR #170 remains Draft at exact head `ac0578cf36d11941dfa71f3c0e3b91313ff0016f`; 
 The 9-screen, 14-state and 3-Admin overview PNGs from the authoritative ZIP were visually inspected and hashed. The mockups confirm the required bottom order Beranda → Log → Arena → Profil and three separate Admin Winrate screens. Current-main source differs in the nav order, active-round countdown and Admin screen separation. The exact reference image hashes and comparison are recorded in [FRONTEND_ROUTE_MAP.md](../FRONTEND_ROUTE_MAP.md).
 
 A direct retrieval attempt for `https://biner.my.id/` returned an internal tool access error without an HTTP status. Domain configuration exists in Cloudflare, but public HTTP status, browser screenshots and visual comparison remain BELUM DIKETAHUI. No public page was changed.
+
+
+## 13. Run 476 actual production Koin trigger audit
+
+A fresh read-only `sqlite_master` query returned 13 Koin-related triggers. Production enforces PROBABILITY-only round creation and rejects batch fields, reserves stake on round INSERT, applies settlement on a conditional RUNNING → SETTLED transition, validates the immutable policy snapshot and 85–95 profit percent / 1.85x–1.95x total payout, and protects ledger/admin-operation immutability.
+
+The same trigger inventory proves the live stake cap is still 100,000.00 Koin (10,000,000 cents), above the locked 50,000.00 Koin maximum. The account model is materialized in `koin_accounts`, with immutable `koin_ledger` event history. Current production account/ledger/round/policy counts remain zero. Detailed trigger findings are recorded in [DATABASE_LEDGER_MAP.md](../DATABASE_LEDGER_MAP.md). Read-only only; rows_written=0, changed_db=false.
