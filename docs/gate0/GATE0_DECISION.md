@@ -434,3 +434,31 @@ No production Worker, D1, secret, public/auth page, user, balance, ledger, round
 ### Run 471 supplement — Market Reference source and licensing evidence — 2026-12-24T11:27:10+07:00
 
 Current-main source does not meet the required visual reference contract: it lacks 30m, exact XAU/USD and EUR/USD, and the Member Arena is not wired to the existing market module. Twelve Data documentation supports the required interval set but commercial external display requires an eligible business plan and exchange licensing; actual entitlement is BELUM DIKETAHUI. Binance supports 30m candles, but the current source uses a PAXG proxy for GOLD and does not implement EUR/USD. No market-provider account entitlement or external-display license has been proven. Market Reference remains a critical NO-GO item; it must remain visual-only and must never influence outcomes, payouts or Koin value.
+
+### Run 472 — updated decision — 2026-12-24T12:34:21.709+07:00 (Asia/Jakarta; UTC 2026-12-24T05:34:21.709Z)
+
+**GATE0_DECISION: NO-GO**
+
+New verified evidence:
+- Exact authority ZIP hash matches 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; archive integrity check passed.
+- Cloudflare still serves Worker biner v89 at 100% on biner.my.id, bound to D1 biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+- Live D1 remains migration 0028. Owner/auth_epoch/assignment schema and Owner bootstrap configuration are absent; approved Koin schema parity and 50,000.00 cap are not live; batch insert/update retirement triggers are absent.
+- Read-only production queries report rows_written=0; changed_db=false.
+- PR #170 received two QA-only test corrections (4732a1452b72d697e3358058acc374bd67b5a51f, ef2026699db84971639f9ae6df01bc5bbe5031c3). Exact-head CI #2894 is in progress after source pack, dependency install and isolated migration steps passed. Prior restore #265 failed in source tests; a new exact-head restore rehearsal remains pending.
+- Current provider documentation confirms user-facing Twelve Data display needs Venture/Enterprise and applicable exchange licensing; Binance's 4 December 2026 API Market Data Terms require a separate written enterprise license for commercial use. Account entitlements and written permissions remain BELUM DIKETAHUI.
+- Public HTTP retrieval still fails at DNS resolution in this execution environment; same-viewport screenshots/hash comparison remain incomplete.
+
+Critical blockers remain: production schema and stake-cap parity; Owner/bootstrap/auth generation/Admin assignment; schema-aware Worker rollback target and exact-head restore proof; independent security review; public HTTP/screenshots; licensed four-symbol/five-timeframe Market Reference; and full Member/Admin mockup/state acceptance.
+
+#### Run 472 execution progress ledger
+| Task | Files/resources | Commit / command / evidence | Result | Next |
+|---|---|---|---|---|
+| T472-01 Authority integrity | Library ZIP | sha256sum; unzip -t | SHA exact; archive PASS | Reverify on next run |
+| T472-02 Production identity/schema | Cloudflare Worker + D1 | Worker architecture API; D1 SELECT/metadata | v89/100%, D1 0028, 24 tables, rows_written=0, changed_db=false | Continue parity/rollback evidence |
+| T472-03 Owner/auth QA regression | QA branch; two test files | Commits 4732a145... and ef202669...; CI #2894 / 51518474665 | Fixes committed; CI in progress | Poll exact-head CI |
+| T472-04 Public baseline | biner.my.id | curl 7 routes; web open | DNS exit 6 / HTTP 000; runtime status unknown | Retry via supported browser/network |
+| T472-05 Market licensing | Twelve Data / Binance terms | Official docs checked 2026-12-24 | User-display licensing requires plan/permission; entitlements unknown | Verify existing entitlement without exposing credentials |
+
+No public/auth page, production Worker, D1, balance, ledger, round, settlement, user, secret or traffic was changed. No production deployment or migration occurred.
+
+**Next exact task:** poll CI #2894 on the updated PR #170 head; if green, trigger and verify a new production-export/read-only-local-restore rehearsal on that exact head, then inspect the remaining Owner, public and Market Reference blockers.
