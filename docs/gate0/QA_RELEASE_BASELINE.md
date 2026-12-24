@@ -514,3 +514,10 @@ Gate 0 remains NO-GO pending production parity, Owner/assignment and auth-genera
 - No production deployment, D1 mutation, public/auth page change, or user/Koin data change occurred.
 
 Gate 0 remains NO-GO pending production parity, public visual comparison, complete frontend route/state coverage, market reference acceptance, independent Owner/Auth review and rollback/live acceptance.
+
+
+## Run 488 — exact-head API isolation regression
+
+PR #170 head 871f5634118a59d36845db4f1bd9db47b892d93f adds an A/B notification ownership regression in tests/notifications-runtime.test.mjs. GitHub Actions Biner CI run #3066 / 51670111299 is IN_PROGRESS. Source packing, npm install and full local D1 migration completed; the validate source/regression step is still running. No PASS is claimed for the new test until the exact-head run completes.
+
+Existing candidate QA evidence remains separate: prior exact-head CI/restore on 406af69609ba0d32a52e94439fcb9a07d5fc7442 passed 477 tests and isolated restore; PR #170 remains Draft/unmerged with no independent formal review. Local clone attempt could not resolve github.com, so no local test command was run in this session. No production deploy job was requested.
