@@ -137,11 +137,11 @@ jobs:
           audit_head="$(git rev-parse refs/remotes/origin/audit/gate0-v11)"
           test "$GATE0_AUDIT_COMMIT" = "$audit_head"
           decision="$(git show "$GATE0_AUDIT_COMMIT:docs/gate0/GATE0_DECISION.md")"
-          grep -qx 'GATE0_DECISION: GO' <(printf '%s\\n' "$decision")
+          grep -qx 'GATE0_DECISION: GO' <(printf '%s\n' "$decision")
           backup="$(git show "$GATE0_AUDIT_COMMIT:$BACKUP_RESTORE_EVIDENCE")"
           rollback="$(git show "$GATE0_AUDIT_COMMIT:$WORKER_ROLLBACK_EVIDENCE")"
-          grep -qx 'BACKUP_RESTORE_VERIFIED: PASS' <(printf '%s\\n' "$backup")
-          grep -qx 'WORKER_ROLLBACK_VERIFIED: PASS' <(printf '%s\\n' "$rollback")
+          grep -qx 'BACKUP_RESTORE_VERIFIED: PASS' <(printf '%s\n' "$backup")
+          grep -qx 'WORKER_ROLLBACK_VERIFIED: PASS' <(printf '%s\n' "$rollback")
           echo "Gate 0 and release evidence verified for $CHANGE_REFERENCE"
       - name: Detect Cloudflare deployment credential
         id: cloudflare-token
