@@ -841,3 +841,6 @@ No public/auth page, production Worker, D1 schema/data, secret, binding, user, b
 - Gate 0 baseline update: eff1a8f36bc38a007abf36249a7556c8aba7f808.
 - Candidate PR #170 regression commit: 871f5634118a59d36845db4f1bd9db47b892d93f; exact-head CI #3066 / 51670111299 remains IN_PROGRESS at the validate step. Do not mark the new test PASS until the run completes.
 - Audit PR #60 remains Draft with latest head before this addendum recorded as 1cf5c97bdfbb4c7a9b157884c983e6ccac83c9a0; update its body after the final ledger commit.
+
+
+| G0-489-MARKET-REFERENCE-PROVIDER-ENTITLEMENT-001 | 2026-12-25 05:31 WIB | Completed source/provider audit; added `tests/gate0-market-reference-isolation.test.mjs`; commit `77b2e53ead2ce2e5f4534b3d262be6eca0bec26c`; CI #3072 `51679321526` PASS (426/426), local D1 migration PASS, deploy SKIPPED | Blockers: provider entitlements/agreements BELUM DIKETAHUI; exact BTC/USDT and ETH/USDT catalog proof BELUM DIKETAHUI; Koin feed remains placeholder; legacy module lacks 30m and direct XAU/USD/EUR/USD; upstream timestamp/freshness contract missing | Next: `G0-490-PUBLIC-BASELINE-SCREENSHOT-HASH-001` |
