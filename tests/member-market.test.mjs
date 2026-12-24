@@ -198,12 +198,16 @@ test('Provider ticks older than five seconds are stale and have no converted Koi
       return jsonResponse(quotes, { 'X-Quote-State': 'live', 'X-Quote-Age-Seconds': '6' });
     }
     if (url.hostname === 'api.kraken.com' && url.pathname === '/0/public/AssetPairs') {
-      return jsonResponse({ error: [], result: { XXBTZEUR: {
-        altname: 'XBTEUR', wsname: 'XBT/EUR', base: 'XXBT', quote: 'ZEUR', pair_decimals: 1, tick_size: '0.1'
-      } } });
+      return jsonResponse({ error: [], result: {
+        XXBTZEUR: { altname: 'XBTEUR', wsname: 'XBT/EUR', base: 'XXBT', quote: 'ZEUR', pair_decimals: 1, tick_size: '0.1' },
+        XDGUSD: { altname: 'XDGUSD', wsname: 'XDG/USD', base: 'XXDG', quote: 'ZUSD', pair_decimals: 5, tick_size: '0.00001' }
+      } });
     }
     if (url.hostname === 'api.kraken.com' && url.pathname === '/0/public/Spread') {
-      return jsonResponse({ error: [], result: { XXBTZEUR: [[staleSeconds, '60000.0', '60010.0']] } });
+      const pair = url.searchParams.get('pair');
+      if (pair === 'XXBTZEUR') return jsonResponse({ error: [], result: { XXBTZEUR: [[staleSeconds, '60000.0', '60010.0']] } });
+      if (pair === 'XDGUSD') return jsonResponse({ error: [], result: { XDGUSD: [[staleSeconds, '0.10000', '0.10020']] } });
+      throw new Error('Unexpected Kraken pair: ' + pair);
     }
     if (url.hostname === 'api.frankfurter.dev') {
       const base = url.searchParams.get('base');
@@ -213,7 +217,7 @@ test('Provider ticks older than five seconds are stale and have no converted Koi
   };
   try {
     const catalog = await getMemberInstrumentCatalog({ force: true });
-    for (const symbol of ['XAUUSD', 'BTCEUR']) {
+    for (const symbol of ['XAUUSD', 'BTCEUR', 'DOGEUSD']) {
       const instrument = catalog.instruments.find(item => item.symbol === symbol);
       assert.equal(instrument.status, 'STALE');
       assert.equal(instrument.quote.freshness_status, 'STALE');
@@ -250,6 +254,9 @@ test('BTCEUR fails closed when Kraken AssetPairs does not verify exact XBT/EUR',
     const btceur = catalog.instruments.find(item => item.symbol === 'BTCEUR');
     assert.equal(btceur.status, 'UNAVAILABLE');
     assert.equal(btceur.quote, null);
+    const doge = catalog.instruments.find(item => item.symbol === 'DOGEUSD');
+    assert.equal(doge.status, 'UNAVAILABLE');
+    assert.equal(doge.quote, null);
   } finally {
     globalThis.fetch = originalFetch;
     resetMemberMarketCacheForTests();
@@ -320,6 +327,30 @@ test('Kraken BTCEUR OHLC uses verified XBT/EUR metadata and omits current open c
   const chart=await getMemberInstrumentCandles('BTCEUR','M15',{force:true});
   assert.equal(chart.provider,'Kraken Spot');assert.equal(chart.acceptance_status,'PENDING_RUNTIME_QA');assert.equal(chart.candle_count,2);
   assert.equal(chart.candles[0].close_koin,'10508750.00');assert.equal(chart.candles[1].close_koin,'10517500.00');
+ }finally{globalThis.fetch=originalFetch;resetMemberMarketCacheForTests();}
+});
+
+test('Kraken DOGEUSD OHLC uses verified XDG/USD metadata and omits current open candle',async()=>{
+ const {getMemberInstrumentCandles}=await import('../src/member-market.js');
+ resetMemberMarketCacheForTests();const originalFetch=globalThis.fetch,now=Math.floor(Date.now()/1000);
+ globalThis.fetch=async input=>{
+  const url=new URL(String(input));
+  if(url.hostname==='api.kraken.com'&&url.pathname==='/0/public/AssetPairs')return jsonResponse({error:[],result:{XDGUSD:{altname:'XDGUSD',wsname:'XDG/USD',base:'XXDG',quote:'ZUSD',pair_decimals:5,tick_size:'0.00001'}}});
+  if(url.hostname==='api.kraken.com'&&url.pathname==='/0/public/OHLC'){
+   assert.equal(url.searchParams.get('pair'),'XDGUSD');assert.equal(url.searchParams.get('interval'),'15');
+   return jsonResponse({error:[],result:{XDGUSD:[
+    [now-1800,'0.10000','0.12000','0.09000','0.11000','0.10500','1000',15],
+    [now-900,'0.11000','0.13000','0.10000','0.12000','0.11500','1200',18],
+    [now,'0.12000','0.14000','0.11000','0.13000','0.12500','1400',20]
+   ],last:456}});
+  }
+  if(url.hostname==='api.frankfurter.dev')return jsonResponse([{date:new Date().toISOString().slice(0,10),base:'USD',quote:'IDR',rate:16000}]);
+  throw new Error('Unexpected provider request '+url.toString());
+ };
+ try{
+  const chart=await getMemberInstrumentCandles('DOGEUSD','M15',{force:true});
+  assert.equal(chart.provider,'Kraken Spot');assert.equal(chart.acceptance_status,'PENDING_RUNTIME_QA');assert.equal(chart.candle_count,2);
+  assert.equal(chart.candles[0].close_koin,'1760.00');assert.equal(chart.candles[1].close_koin,'1920.00');
  }finally{globalThis.fetch=originalFetch;resetMemberMarketCacheForTests();}
 });
 
