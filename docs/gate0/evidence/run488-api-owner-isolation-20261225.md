@@ -8,6 +8,7 @@
 
 - Repository: aryaandrayugabali01-hue/bin
 - Current main: 242fe22363af465aa926dbb27acfd1e89f68d711
+- PR #127 merge commit 5a8f3a8b0f4a66e071bf9d99edd460bf5b9e0efd is an ancestor of current main; GitHub compare reports main six commits ahead and zero behind, so the product reconciliation is present in current main.
 - Audit branch: audit/gate0-v11; latest observed audit PR #60 head 910c996a20e44f4562c883bce4585dc5edb519c7
 - QA candidate PR #170 branch: qa/gate0-owner-auth-clean-main-20261224-run468
 - QA candidate head after this run's regression-test commit: 871f5634118a59d36845db4f1bd9db47b892d93f
