@@ -373,3 +373,19 @@ Rollback boundary remains: v89 is valid only before auth/assignment migrations; 
 |---|---|---|---|
 | G0-OUTCOME-468 | Rechecked current-main Admin Winrate, payout and round snapshot code | `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`, lines 37–45, 173–194, 241–280; current-main D1 integration pause test lines 320–346 | PASS at source level: Winrate 0–100% is separate from profit r=85–95; total return 1.85x–1.95x; immutable policy snapshot; atomic GLOBAL pause. Production Worker source parity remains BELUM DIKETAHUI because v89 metadata has no commit SHA. |
 
+### Run 468 — CI failure analysis and remediation — 2026-12-24T10:50+07:00
+
+PR #170 exact-head CI #2837 initially failed 6 tests. Evidence showed:
+- One Wrangler/D1 local integration test collided on the `direct:1:default` socket while multiple test files ran concurrently.
+- Owner preflight tests still assumed a single SQL query and an Owner without a guard; the new schema-aware preflight correctly requires the singleton guard for an existing Owner.
+- Restore workflow tests still asserted `ref: main` and the old single-branch trigger.
+
+Remediation committed to PR #170:
+- `package.json` test script now runs `node --test --test-concurrency=1` to serialize Wrangler/D1 integration suites.
+- `tests/owner-secret-preflight.test.mjs` now verifies schema probe + guarded state query.
+- `tests/production-backup-restore-workflow.test.mjs` now verifies exact candidate checkout and both approved sentinel branches.
+- New Owner preflight schema-compatibility tests remain included.
+- Member registration/session/login on D1 0028 is explicitly tested.
+
+Latest exact-head CI #2848 (`51503029896`) had passed source packing, dependency install and full local migration history; the serialized source/regression test step was still running at the time of this update.
+
