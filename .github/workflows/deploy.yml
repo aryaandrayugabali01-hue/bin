@@ -115,8 +115,6 @@ jobs:
       inputs.release_authorized == 'YES' &&
       inputs.approve_d1_migrations == 'YES' &&
       inputs.approve_worker_deploy == 'YES'
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -145,17 +143,37 @@ jobs:
           grep -qx 'BACKUP_RESTORE_VERIFIED: PASS' <(printf '%s\\n' "$backup")
           grep -qx 'WORKER_ROLLBACK_VERIFIED: PASS' <(printf '%s\\n' "$rollback")
           echo "Gate 0 and release evidence verified for $CHANGE_REFERENCE"
-      - name: Verify Owner authentication mode and singleton state before production D1 migrations
-        if: env.CLOUDFLARE_API_TOKEN != ''
+      - name: Detect Cloudflare deployment credential
+        id: cloudflare-token
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
+        shell: bash
+        run: |
+          if [[ -n "$CLOUDFLARE_API_TOKEN" ]]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Verify Owner authentication mode and singleton state before production deployment
+        if: steps.cloudflare-token.outputs.available == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
         run: node scripts/check-owner-secrets.mjs
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Apply pending D1 production migrations
-        if: env.CLOUDFLARE_API_TOKEN != ''
-        run: npm run db:remote
-      - name: Deploy Worker biner to production
-        if: env.CLOUDFLARE_API_TOKEN != ''
+      # Deploy the schema-aware Worker while production D1 is still on schema 0028.
+      # This preserves Member compatibility and fails closed for Owner/Admin until
+      # auth_epoch and Admin–Member assignment migrations are applied.
+      - name: Deploy schema-aware Worker before production D1 migrations
+        if: steps.cloudflare-token.outputs.available == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
         run: npm run deploy
+      - name: Apply pending D1 production migrations after Worker deployment
+        if: steps.cloudflare-token.outputs.available == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
+        run: npm run db:remote
       - name: Report missing Cloudflare token
-        if: env.CLOUDFLARE_API_TOKEN == ''
-        run: echo "::notice::Cloudflare deployment skipped because no supported API token secret is configured."
+        if: steps.cloudflare-token.outputs.available != 'true'
+        run: echo "::notice::Cloudflare deployment and D1 migrations were skipped because no supported API token secret is configured."
