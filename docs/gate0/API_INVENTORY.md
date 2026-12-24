@@ -189,3 +189,17 @@ Current main source was re-read at HEAD `242fe22363af465aa926dbb27acfd1e89f68d71
 - Current-main `tests/koin-engine.test.mjs` includes one foreign-round detail ownership regression (lines 213–223), plus idempotency and settlement tests. Full A/B regression coverage for balance, ledger, stats, profile and notifications is not evidenced by this test file; repository-wide coverage remains BELUM DIKETAHUI.
 
 Full source and D1 evidence: [Run 482](evidence/run482-live-readonly-20261224.md). Production API/assignment parity remains NO-GO.
+
+
+## Run 483 — Admin assignment and Owner preflight candidate review — 2026-12-24T23:29:40+07:00
+
+PR #170 candidate source was reviewed at exact HEAD `406af69609ba0d32a52e94439fcb9a07d5fc7442`.
+
+- `src/admin-member-assignment.js` requires an Admin actor with a valid session auth epoch, conditionally claims an eligible Member, records assignment/audit in a D1 batch, and checks the active assignment before returning success.
+- Migration 0039 enforces one active assignment per Member and adds assignment checks to Koin Admin operations, Per User policy and audit writes. Owner-guarded release preserves assignment history.
+- Candidate Admin Member detail uses an assignment-scoped query; the candidate regression test verifies Admin A cannot read Admin B's assigned Member or a released assignment.
+- `scripts/check-owner-secrets.mjs` reads only Worker secret names/types and Owner state; secret values are not accessed. It requires direct Owner credentials after a singleton Owner exists, with bootstrap key only for initial claim.
+- Current production still has no assignment table/auth_epoch/Owner bootstrap bindings. Candidate behavior is QA-only and not deployed.
+- Candidate rollback test establishes that v89 does not enforce session generation or assignment after migrations 0035/0039. A safe rollback bridge remains required.
+
+Full evidence: [Run 483](evidence/run483-library-live-d1-pr-recheck-20261224.md). API/Owner production parity remains NO-GO.
