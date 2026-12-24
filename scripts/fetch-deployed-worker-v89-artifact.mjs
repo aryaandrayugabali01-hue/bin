@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 
 const EXPECTED_WORKER = 'biner';
@@ -31,7 +31,9 @@ async function cloudflareJson(url, token, label) {
 
 async function main() {
   const token = required('CLOUDFLARE_API_TOKEN');
-  const accountId = required('CF_ACCOUNT_ID');
+  const wranglerConfig = JSON.parse(await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
+  const accountId = String(process.env.CF_ACCOUNT_ID || wranglerConfig.account_id || '').trim();
+  assert.ok(accountId, 'CF_ACCOUNT_ID or wrangler.jsonc account_id is required.');
   const versionId = process.env.CF_WORKER_VERSION_ID || EXPECTED_VERSION_ID;
   const workerName = process.env.CF_WORKER_NAME || EXPECTED_WORKER;
   const artifactPath = resolve(required('BINER_V89_ARTIFACT_PATH'));
