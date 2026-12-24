@@ -76,3 +76,17 @@ Release impact: production Member UI parity is NO-GO until a reviewed and approv
 ## Run 464 candidate/production route reconciliation
 
 Production v89 `src/ui.js` still exposes the clickable Top Up detail route and five legacy `.vxc` symbols (see deployed-v89 source proof above). Current main removes the detail route and displays the four canonical symbols. PR #166 reintroduces a QRIS Top Up form, invoice/detail controls and 12-symbol market catalog, which conflicts with the current BOS authority; PR #166 remains Draft and must not be merged or deployed until reconciled.
+
+
+## Run 466 — Member route reachability and Arena interaction audit — 2026-12-24T08:56:18+07:00
+
+Current-main source evidence (`src/ui.js`, blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9`):
+
+- `memberNavTarget()` at line 4867 returns a selected bottom-nav target only for `home`, `arena`, `results`, and `profile`; secondary screens such as `contracts`, `profit`, `sim-wallet`, `messages`, `help` and detail screens return an empty target. Profile settings subroutes map back to Profile.
+- `render()` at line 5356 applies the Member page allowlist and replaces the legacy `contracts/results/profit/sim-wallet/help/profile/messages` view functions with the Koin Member views for an authenticated Member. The active Koin view functions contain no Rp, IDR or DATA CONTOH output. Legacy IDR/fixture renderers remain elsewhere in the shared file, but the source-level Member renderer does not select them. Browser-level direct/secondary-route smoke remains pending.
+- The Member Log view at lines 5165–5182 exposes a Top Up tab that only shows the disabled “Segera Hadir” placeholder; this view has no active Top Up API call. Production v89 still has the older clickable Top Up detail route, as recorded in the existing production comparison.
+- Arena preview and confirm are rendered by the same `memberKoinConfirmHtml()` sheet: `memberKoinModalHtml('preview')` returns that same sheet. However, the click handler at line 5372 does not clear `state.koinPreviewDirection` when opening PRATINJAU or closing Batal. After a previous NAIK/TURUN selection, PRATINJAU can reopen with the stale direction selected. This violates the requirement that PRATINJAU always opens without a direction.
+- The same sheet leaves Batal and the direction selectors enabled while `state.koinBusy` is true. Batal can therefore close the sheet after the request has been sent, and direction can be changed while the request is in flight. These controls need a post-submit locked state in a later approved implementation phase.
+- `memberKoinConfirmHtml()` at lines 5117–5126 displays the effective percentage and GLOBAL/PER USER source, but its disclosure copy is shorter than the exact BOS-required sentence. See OUTCOME_ADMIN_AUDIT.md.
+
+No frontend source was changed during Gate 0. The above are source-level findings; browser interaction tests and screenshots at 360/390/430 remain pending.
