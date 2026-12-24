@@ -430,3 +430,7 @@ Critical blockers remain:
 8. Member 14-state and three Admin Winrate screen acceptance gaps remain open.
 
 No production Worker, D1, secret, public/auth page, user, balance, ledger, round, settlement or traffic changed. All production D1 checks in this run were SELECT-only with `rows_written=0`. Gate 0 remains NO-GO.
+
+### Run 471 supplement — Market Reference source and licensing evidence — 2026-12-24T11:27:10+07:00
+
+Current-main source does not meet the required visual reference contract: it lacks 30m, exact XAU/USD and EUR/USD, and the Member Arena is not wired to the existing market module. Twelve Data documentation supports the required interval set but commercial external display requires an eligible business plan and exchange licensing; actual entitlement is BELUM DIKETAHUI. Binance supports 30m candles, but the current source uses a PAXG proxy for GOLD and does not implement EUR/USD. No market-provider account entitlement or external-display license has been proven. Market Reference remains a critical NO-GO item; it must remain visual-only and must never influence outcomes, payouts or Koin value.
