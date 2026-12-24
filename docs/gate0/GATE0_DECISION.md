@@ -699,3 +699,7 @@ The public baseline remains incomplete after a direct retrieval error without HT
 Product authority remains PROBABILITY-only, closed-loop non-cash, initial Global 50.00%, stake 100.00–50,000.00 Koin, manual Admin provisioning, Top Up disabled, and payout component r=0.85–0.95 (step 0.01) separate from Admin Winrate. No legacy BATCH_QUOTA or Rupiah conversion decision is restored.
 
 No production or public resource was changed. Gate 0 does not authorize functional round/ledger implementation, provisioning, schema/data migration or deployment.
+
+### Run 482 — D1 recovery evidence addendum
+
+D1 metadata identifies the production storage subsystem and the current Time Travel bookmark endpoint is available. This closes the question of whether the live D1 exposes Time Travel, but not the account's retention tier, an approved restore runbook or rollback rehearsal against an isolated copy of the current production export. No destructive restore was performed. Gate 0 remains NO-GO.
