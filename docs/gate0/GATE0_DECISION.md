@@ -128,3 +128,11 @@ Official Twelve Data pages now establish that XAU/USD is listed as a trial Commo
 Current Twelve Data terms/support classify Basic/Grow/Pro/Ultra as internal-use plans, Venture/Enterprise as external-use plans, and Enterprise+ as redistribution. Whether BINER's Member-facing quote delivery through its app/API is external display or redistribution requires written provider confirmation; no applicable entitlement or agreement is evidenced.
 
 Existing BINER market-data source and Koin UI remain unchanged; exact XAU/USD/EUR/USD feed, timestamp freshness and all five approved timeframe acceptance remain open. No production change was made. Gate 0 remains NO-GO.
+
+## Run 464 Cloudflare and D1 live recheck — 2026-12-24T07:35:21+07:00
+
+Cloudflare confirms Worker `biner` version 89 (ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`) at 100%, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, D1 binding `DB` to `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, custom domain `biner.my.id`, workers.dev hostname enabled, and cron `* * * * *`.
+
+Production D1 recheck confirms migration 0028, no `auth_epoch`, no `admin_user_assignments`, 0 Owner/owner_guard, 1 Admin and 11 Members, and zero rows in Koin accounts, ledger, rounds and policy versions. D1 reads report zero rows written and `changed_db=false`.
+
+Direct web capture of `https://biner.my.id/` still returns an access error; HTTP status/screenshot baseline remains unknown. Gate 0 remains NO-GO.
