@@ -471,3 +471,8 @@ A deeper source review of `tests/historic-worker-v89-rollback-compatibility.test
 **Updated QA conclusion:** schema-aware rollback rehearsal PASS on isolated D1 for the retained candidate Worker build. The active v89 Worker remains an unsafe rollback target after 0035/0039/0040. Production rollback was not performed. The candidate build is not yet an approved release/rollback target because PR #170 remains Draft and has no independent formal security review.
 
 Full evidence: [Run 483](evidence/run483-library-live-d1-pr-recheck-20261224.md).
+
+
+## Run 483 final CI state — latest audit head
+
+After the Run 483 documentation updates, PR #60 head is `b7e24a859b888f94477769e86660d8c2f831466f`. Biner CI #3036 / run `51626548231` is QUEUED (validate job queued); no result is claimed yet. Restore #356 / run `51626547990` is SKIPPED because the changes are documentation-only. Earlier exact pre-Run-483 audit head CI #3029 remains PASS. No deploy job was requested or run.
