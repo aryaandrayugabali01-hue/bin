@@ -405,3 +405,16 @@ The deployed `koin_round_validate_stake_bounds` trigger still allows up to **10,
 Koin account, ledger, round, policy-version and policy-audit counts remain zero; legacy wallets remain present from the prior full inventory. Every D1 query returned `rows_written=0`; no DDL/DML/migration ran and `changed_db=false`.
 
 Candidate migrations 0032, 0033 and 0040 were inspected in PR #170 source only; none is live. Gate 0 remains NO-GO. Full evidence: [Run 481](evidence/run481-current-recheck-20261224.md).
+
+## Run 482 — production D1 trigger and ledger recheck — 2026-12-24T22:26:49+07:00
+
+The live D1 migration ledger ends at `0028_winrate_multiplier_contract.sql`. Read-only `sqlite_master` and aggregate SELECTs reconfirmed 24 application tables, no assignment table, and no auth_epoch columns.
+
+- Stake trigger maximum remains 10,000,000 cents = 100,000.00 Koin; approved maximum is 5,000,000 cents = 50,000.00 Koin.
+- The probability-only round insert trigger and Global/Per User policy insert guard are present.
+- Batch table has only its no-delete trigger. Batch INSERT/UPDATE retirement triggers are absent, so the complete BATCH_QUOTA retirement is not live.
+- `koin_accounts`, `koin_ledger`, `koin_rounds`, `koin_policy_versions`, `koin_policy_audit`, `koin_policy_batches`, and `koin_admin_operations` each have zero rows. Policy control and system control each have one unpaused row.
+- Settlement/reservation triggers exist, including immutable snapshot and 85–95 profit component / 1.85x–1.95x total-return checks. These schema constraints do not establish live round acceptance because there are no production Koin accounts or rounds.
+- All D1 statements were SELECT-only; rows_written=0 and changed_db=false. No migration or mutation was run.
+
+Full evidence: [Run 482](evidence/run482-live-readonly-20261224.md). Gate 0 remains NO-GO.
