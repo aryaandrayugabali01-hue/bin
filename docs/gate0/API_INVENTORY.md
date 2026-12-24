@@ -203,3 +203,8 @@ PR #170 candidate source was reviewed at exact HEAD `406af69609ba0d32a52e94439fc
 - Candidate rollback test establishes that v89 does not enforce session generation or assignment after migrations 0035/0039. A safe rollback bridge remains required.
 
 Full evidence: [Run 483](evidence/run483-library-live-d1-pr-recheck-20261224.md). API/Owner production parity remains NO-GO.
+
+
+## Run 484 — Live source, Worker, D1, and Arena regression recheck (2026-12-25)
+
+Current main source evidence: `src/index.js` selects the session cookie and resolves the authenticated user before dispatching to `handleKoinRequest`. Admin Koin uses `requireKoinAdminUser`; Member Koin uses `requireUser`. `src/koin-engine.js` applies role checks and scopes Member account, round, round detail, and ledger reads by session-derived `user.id`; no client-supplied user_id is used for Member ownership. Admin batch GET returns 410 / LEGACY_FEATURE_DISABLED. This is source-level evidence only; production Worker v89 is a separate deployed version and still needs endpoint-by-endpoint runtime verification.
