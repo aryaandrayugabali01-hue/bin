@@ -23,7 +23,7 @@ test('migration 0029 does not invent an initial numeric Global Winrate', () => {
 test('snapshot export and deployed Worker artifact use read-only Cloudflare API steps', async () => {
   const artifactFetcher = await readFile(new URL('../scripts/fetch-deployed-worker-v89-artifact.mjs', import.meta.url), 'utf8');
   assert.match(workflow, /secrets\.CLOUDFLARE_API_TOKEN \|\| secrets\.CF_API_TOKEN \|\| secrets\.CLOUDFLARE_TOKEN/);
-  assert.match(workflow, /node scripts\/export-production-d1-snapshot[.]mjs/);
+  assert.match(workflow, /wrangler d1 export biner-db --remote/);
   assert.match(workflow, /node scripts\/fetch-deployed-worker-v89-artifact[.]mjs/);
   assert.match(artifactFetcher, /dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b/);
   assert.match(artifactFetcher, /da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7/);
@@ -233,7 +233,7 @@ test('audit and unified candidate sentinels trigger the isolated exact-head rest
   assert.match(workflow, /qa\/biner-v11-12-symbols-qris-sync-20261224/);
   assert.match(workflow, /run331-restore-rehearsal\.trigger/);
   assert.match(workflow, /run166-v89-artifact-rollback\.trigger/);
-  assert.match(workflow, /node scripts\/export-production-d1-snapshot[.]mjs/);
+  assert.match(workflow, /wrangler d1 export biner-db --remote/);
   assert.match(workflow, /node scripts\/fetch-deployed-worker-v89-artifact[.]mjs/);
   assert.match(workflow, /wrangler d1 execute biner-db --local --file/);
   assert.doesNotMatch(workflow, /wrangler d1 execute biner-db --remote/);
