@@ -703,3 +703,23 @@ No production or public resource was changed. Gate 0 does not authorize function
 ### Run 482 — D1 recovery evidence addendum
 
 D1 metadata identifies the production storage subsystem and the current Time Travel bookmark endpoint is available. This closes the question of whether the live D1 exposes Time Travel, but not the account's retention tier, an approved restore runbook or rollback rehearsal against an isolated copy of the current production export. No destructive restore was performed. Gate 0 remains NO-GO.
+
+
+## Run 483 — decision matrix refresh — 2026-12-24T23:29:40+07:00
+
+| Gate 0 area | Fresh evidence | Decision |
+|---|---|---|
+| 1. Baseline identity | Exact authority ZIP SHA/integrity; main SHA; audit head; Worker v89/100%; domain and D1 UUID rechecked | PASS for identity snapshot |
+| 2. Public baseline | Fresh web retrieval returned no HTTP status; Run478 remains latest successful smoke; no new screenshot or visual comparison | PARTIAL / NO-GO |
+| 3. Frontend | Existing 9-screen/14-state source map and UI gaps remain; no browser acceptance run | PARTIAL / NO-GO |
+| 4. API inventory | Candidate assignment/Owner preflight source inspected; production assignment/auth_epoch/Owner absent; candidate QA only | PARTIAL / NO-GO |
+| 5. Database/ledger | D1 0028; live cap 100,000 Koin; batch INSERT/UPDATE guards absent; Koin account/ledger/round/policy tables empty | NO-GO |
+| 6. Outcome/Admin | PROBABILITY and payout snapshot guards present; no live policy/round data; candidate batch retirement not live | PARTIAL / NO-GO |
+| 7. Market Reference | No new entitlement, four-symbol response, freshness or fallback proof | NO-GO |
+| 8. Auth/account isolation | No production Owner, auth_epoch or assignment table; PR170 candidate remains Draft/unreviewed | NO-GO |
+| 9. QA/release | Audit CI #3029 PASS; PR170 CI #2950 and isolated restore #310 PASS; restore/deploy jobs skipped on docs-only audit; independent review absent | PARTIAL / NO-GO |
+| 10. Decision | Multiple critical production/security/visual/market items remain unproven | **NO-GO** |
+
+PR #127 is confirmed merged on 2026-12-19 at merge commit `5a8f3a8b0f4a66e071bf9d99edd460bf5b9e0efd`. BOS amendments remain scoped and current; no withdrawn batch policy or Rupiah conversion is restored.
+
+No production Worker, D1, public page, user, balance, ledger, round, settlement, secret, binding, domain or traffic changed. Full evidence: [Run 483](evidence/run483-library-live-d1-pr-recheck-20261224.md).
