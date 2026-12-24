@@ -6,12 +6,15 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import net from 'node:net';
+import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { startLockedLocalWorker, releaseLocalWorkerSocketLock } from './helpers/wrangler-worker-lock.mjs';
 
 const HISTORIC_WORKER_COMMIT = '2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f';
 const HISTORIC_INDEX_SHA256 = '364ef8680c91e1c89856bdfa8a794de00640525d49f227eac60dac0464fc278e';
 const HISTORIC_KOIN_SHA256 = '9b95404287d9ee2d05014cb500f4bd05b1ac3044670bd1320c84ed85c7caeca6';
+const DEPLOYED_V89_VERSION_ID = 'dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b';
+const DEPLOYED_V89_MODULE_SHA256 = 'da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7';
 const enabled = process.env.CI === 'true' || process.env.BINER_HISTORIC_ROLLBACK_QA === '1';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const wrangler = join(root, 'node_modules', '.bin', 'wrangler');
@@ -65,19 +68,32 @@ async function prepareWorkspace(directory, sourceKind, migrationLimit = null) {
   if (sourceKind === 'candidate') {
     await cp(join(root, 'src'), join(directory, 'src'), { recursive: true });
   } else {
-    const archive = execFileSync('git', [
-      'archive', '--format=tar', HISTORIC_WORKER_COMMIT, 'src'
-    ], { cwd: root, maxBuffer: 64 * 1024 * 1024 });
-    const archivePath = join(directory, 'historic-source.tar');
-    await writeFile(archivePath, archive);
-    execFileSync('tar', ['-xf', archivePath, '-C', directory], { cwd: root });
-    await rm(archivePath, { force: true });
-    const indexSource = await readFile(join(directory, 'src/index.js'), 'utf8');
-    const koinSource = await readFile(join(directory, 'src/koin-engine.js'), 'utf8');
-    assert.equal(createHash('sha256').update(indexSource).digest('hex'), HISTORIC_INDEX_SHA256,
-      'rollback QA must execute the exact index.js source shipped in active production Worker v89');
-    assert.equal(createHash('sha256').update(koinSource).digest('hex'), HISTORIC_KOIN_SHA256,
-      'rollback QA must execute the exact koin-engine.js source shipped in active production Worker v89');
+    const deployedArtifactPath = process.env.BINER_V89_ARTIFACT_PATH;
+    if (deployedArtifactPath) {
+      const metadataPath = process.env.BINER_V89_ARTIFACT_METADATA_PATH;
+      assert.ok(metadataPath, 'Deployed Worker artifact metadata path is required.');
+      const metadata = JSON.parse(await readFile(metadataPath, 'utf8'));
+      assert.equal(metadata.versionId, DEPLOYED_V89_VERSION_ID,
+        'Rollback QA must use the exact active production Worker v89 version.');
+      assert.equal(metadata.moduleSha256, DEPLOYED_V89_MODULE_SHA256,
+        'Rollback QA must use the verified Cloudflare-deployed v89 module bytes.');
+      await mkdir(join(directory, 'src'), { recursive: true });
+      await copyFile(deployedArtifactPath, join(directory, 'src/index.js'));
+    } else {
+      const archive = execFileSync('git', [
+        'archive', '--format=tar', HISTORIC_WORKER_COMMIT, 'src'
+      ], { cwd: root, maxBuffer: 64 * 1024 * 1024 });
+      const archivePath = join(directory, 'historic-source.tar');
+      await writeFile(archivePath, archive);
+      execFileSync('tar', ['-xf', archivePath, '-C', directory], { cwd: root });
+      await rm(archivePath, { force: true });
+      const indexSource = await readFile(join(directory, 'src/index.js'), 'utf8');
+      const koinSource = await readFile(join(directory, 'src/koin-engine.js'), 'utf8');
+      assert.equal(createHash('sha256').update(indexSource).digest('hex'), HISTORIC_INDEX_SHA256,
+        'fallback rollback QA source must match the pinned historic index.js');
+      assert.equal(createHash('sha256').update(koinSource).digest('hex'), HISTORIC_KOIN_SHA256,
+        'fallback rollback QA source must match the pinned historic koin-engine.js');
+    }
   }
   await writeFile(join(directory, '.dev.vars'), 'BINER_BOOTSTRAP_KEY=' + bootstrapKey + '\n');
 }
@@ -234,13 +250,119 @@ test('active production Worker v89 is not rollback-compatible after auth_epoch a
   };
   const hash = token => createHash('sha256').update(token).digest('base64');
   const expires = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+  const productionSnapshotPath = process.env.BINER_PRODUCTION_D1_SNAPSHOT_SQL || '';
+  const useRestoredProductionSnapshot = Boolean(productionSnapshotPath);
+  let expectedKoinState = null;
+  let expectedTopupState = null;
+  let preservedLedgerId = null;
   let worker;
 
   try {
-    await prepareWorkspace(historicWorkspace, 'historic');
+    if (useRestoredProductionSnapshot) {
+      const snapshotDb = new DatabaseSync(':memory:');
+      try {
+        snapshotDb.exec(await readFile(productionSnapshotPath, 'utf8'));
+        const latest = snapshotDb.prepare('SELECT name FROM d1_migrations ORDER BY id DESC LIMIT 1').get()?.name;
+        assert.equal(latest, '0028_winrate_multiplier_contract.sql',
+          'The read-only production snapshot must be the verified pre-migration D1 0028 baseline.');
+        const ownerCount = Number(snapshotDb.prepare("SELECT COUNT(*) AS count FROM users WHERE role='owner'").get()?.count || 0);
+        const guardCount = Number(snapshotDb.prepare('SELECT COUNT(*) AS count FROM owner_guard').get()?.count || 0);
+        const userColumns = new Set(snapshotDb.prepare('PRAGMA table_info(users)').all().map(row => row.name));
+        const sessionColumns = new Set(snapshotDb.prepare('PRAGMA table_info(sessions)').all().map(row => row.name));
+        assert.equal(ownerCount, 0, 'The production snapshot must not contain an initialized Owner.');
+        assert.equal(guardCount, 0, 'The production snapshot must not contain an Owner guard row.');
+        assert.ok(!userColumns.has('auth_epoch'), 'The production baseline must not already contain users.auth_epoch.');
+        assert.ok(!sessionColumns.has('auth_epoch'), 'The production baseline must not already contain sessions.auth_epoch.');
+        assert.equal(Number(snapshotDb.prepare("SELECT COUNT(*) AS count FROM sqlite_master WHERE type='table' AND name='admin_user_assignments'").get()?.count || 0), 0);
+        assert.equal(Number(snapshotDb.prepare("SELECT COUNT(*) AS count FROM sqlite_master WHERE type='table' AND name='koin_topup_orders'").get()?.count || 0), 0);
+        assert.ok(Number(snapshotDb.prepare('SELECT COUNT(*) AS count FROM users').get()?.count || 0) > 0,
+          'The production snapshot must preserve existing users.');
+      } finally {
+        snapshotDb.close();
+      }
+    }
+
+    await prepareWorkspace(historicWorkspace, 'historic', useRestoredProductionSnapshot ? 40 : null);
+    if (useRestoredProductionSnapshot) {
+      runWrangler([
+        'd1', 'execute', 'biner-db', '--local', '--persist-to', persistDir,
+        '--file', productionSnapshotPath
+      ], historicWorkspace);
+    }
     runWrangler([
       'd1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistDir
     ], historicWorkspace);
+
+    if (useRestoredProductionSnapshot) {
+      const productionMember = queryRows(historicWorkspace, persistDir,
+        "SELECT id FROM users WHERE role='user' AND status='ACTIVE' ORDER BY created_at LIMIT 1")[0];
+      const productionAdmin = queryRows(historicWorkspace, persistDir,
+        "SELECT id FROM users WHERE role='admin' AND status='ACTIVE' ORDER BY created_at LIMIT 1")[0];
+      assert.ok(productionMember?.id, 'The restored production snapshot must contain an active Member for the ledger-preservation check.');
+      assert.ok(productionAdmin?.id, 'The restored production snapshot must contain an active Admin actor for the ledger-preservation check.');
+
+      preservedLedgerId = 'qa-ledger-before-0041-' + randomUUID();
+      const provisionRef = 'qa-provision-before-0041-' + randomUUID();
+      const provisionIdempotency = 'qa-provision-idem-before-0041-' + randomUUID();
+      const provisionAt = new Date().toISOString();
+      const legacyLedgerSeed = [
+        'INSERT INTO koin_accounts(user_id,available_cents,reserved_cents,created_at,updated_at) VALUES(' +
+          [productionMember.id,250000,0,provisionAt,provisionAt].map(sqlLiteral).join(',') +
+          ') ON CONFLICT(user_id) DO UPDATE SET available_cents=koin_accounts.available_cents+250000,updated_at=excluded.updated_at;',
+        'INSERT INTO koin_ledger(id,user_id,event_type,delta_available_cents,delta_reserved_cents,balance_available_after_cents,balance_reserved_after_cents,reference_type,reference_id,actor_user_id,idempotency_key,note,created_at) ' +
+          'SELECT ' + [preservedLedgerId,productionMember.id].map(sqlLiteral).join(',') +
+          ",'PROVISION',250000,0,a.available_cents,a.reserved_cents,'ADMIN_OPERATION'," +
+          [provisionRef,productionAdmin.id,provisionIdempotency,'Ledger fixture created before the 0041 table rebuild.',provisionAt].map(sqlLiteral).join(',') +
+          ' FROM koin_accounts a WHERE a.user_id=' + sqlLiteral(productionMember.id) + ';'
+      ].join('\n');
+      await executeSqlFile(historicWorkspace, persistDir, 'seed-pre-0041-ledger.sql', legacyLedgerSeed);
+
+      const before0041 = queryRows(historicWorkspace, persistDir,
+        'SELECT id,user_id,event_type,delta_available_cents,delta_reserved_cents,balance_available_after_cents,balance_reserved_after_cents,reference_type,reference_id,actor_user_id,idempotency_key,note,created_at FROM koin_ledger WHERE id=' + sqlLiteral(preservedLedgerId)
+      )[0];
+      assert.ok(before0041, 'The pre-0041 legacy ledger fixture must exist before the ledger rebuild.');
+      await copyFile(join(root, 'migrations', '0041_koin_topup_qris.sql'),
+        join(historicWorkspace, 'migrations', '0041_koin_topup_qris.sql'));
+      runWrangler([
+        'd1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistDir
+      ], historicWorkspace);
+
+      const after0041 = queryRows(historicWorkspace, persistDir,
+        'SELECT id,user_id,event_type,delta_available_cents,delta_reserved_cents,balance_available_after_cents,balance_reserved_after_cents,reference_type,reference_id,actor_user_id,idempotency_key,note,created_at FROM koin_ledger WHERE id=' + sqlLiteral(preservedLedgerId)
+      )[0];
+      assert.deepEqual(after0041, before0041,
+        'Migration 0041 must preserve every legacy ledger field and row across the table rebuild.');
+      const ledgerSql = queryRows(historicWorkspace, persistDir,
+        "SELECT sql FROM sqlite_master WHERE type='table' AND name='koin_ledger'")[0]?.sql || '';
+      assert.match(ledgerSql, /TOPUP_CREDIT/,
+        'Migration 0041 must retain the TOPUP_CREDIT event contract.');
+
+      const topupId = 'qa-topup-paid-' + randomUUID();
+      const topupInvoice = 'qa-invoice-' + randomUUID();
+      const topupRef = 'qa-provider-ref-' + randomUUID();
+      const topupIdempotency = 'qa-topup-idem-' + randomUUID();
+      const topupAt = new Date().toISOString();
+      const topupSeed = [
+        'INSERT INTO koin_topup_orders(id,user_id,koin_amount_cents,amount_idr_units,provider_name,provider_invoice_id,provider_ref,provider_status,provider_paid_at,provider_credit_token,provider_credited_at,idempotency_key) VALUES(' +
+          [topupId,productionMember.id,5000,5000,'DIPAY',topupInvoice,topupRef,'paid',topupAt,'qa-credit-token-' + randomUUID(),topupAt,topupIdempotency].map(sqlLiteral).join(',') +
+          ');',
+        'UPDATE koin_accounts SET available_cents=available_cents+5000,updated_at=' + sqlLiteral(topupAt) +
+          ' WHERE user_id=' + sqlLiteral(productionMember.id) + ';',
+        'INSERT INTO koin_ledger(id,user_id,event_type,delta_available_cents,delta_reserved_cents,balance_available_after_cents,balance_reserved_after_cents,reference_type,reference_id,actor_user_id,idempotency_key,note,created_at) ' +
+          'SELECT ' + [ 'qa-ledger-topup-' + randomUUID(),productionMember.id ].map(sqlLiteral).join(',') +
+          ",'TOPUP_CREDIT',5000,0,a.available_cents,a.reserved_cents,'TOPUP'," +
+          [topupId,'', 'topup:' + topupId, 'Paid Top Up ledger fixture for rollback compatibility.',topupAt].map(sqlLiteral).join(',') +
+          ' FROM koin_accounts a WHERE a.user_id=' + sqlLiteral(productionMember.id) + ';'
+      ].join('\n');
+      await executeSqlFile(historicWorkspace, persistDir, 'seed-post-0041-topup.sql', topupSeed);
+      expectedKoinState = queryRows(historicWorkspace, persistDir,
+        'SELECT COUNT(*) AS count,SUM(delta_available_cents) AS delta_sum,SUM(delta_reserved_cents) AS reserved_delta FROM koin_ledger'
+      )[0];
+      expectedTopupState = queryRows(historicWorkspace, persistDir,
+        'SELECT COUNT(*) AS count,SUM(koin_amount_cents) AS koin_amount_sum FROM koin_topup_orders'
+      )[0];
+      assert.ok(Number(expectedTopupState.count) >= 1, 'The restored rollback clone must contain the paid Top Up fixture.');
+    }
 
     const seed = [
       ['adminA', 'admin', 1],
@@ -300,6 +422,27 @@ test('active production Worker v89 is not rollback-compatible after auth_epoch a
     const ownerState = queryRows(historicWorkspace, persistDir,
       "SELECT u.role,g.owner_user_id FROM users u JOIN owner_guard g ON g.owner_user_id=u.id WHERE u.id='" + ids.bootstrapMember + "'");
     assert.equal(ownerState[0]?.role, 'owner', 'historical bootstrap must promote the Member fixture');
+
+    if (useRestoredProductionSnapshot) {
+      const afterKoinState = queryRows(historicWorkspace, persistDir,
+        'SELECT COUNT(*) AS count,SUM(delta_available_cents) AS delta_sum,SUM(delta_reserved_cents) AS reserved_delta FROM koin_ledger'
+      )[0];
+      const afterTopupState = queryRows(historicWorkspace, persistDir,
+        'SELECT COUNT(*) AS count,SUM(koin_amount_cents) AS koin_amount_sum FROM koin_topup_orders'
+      )[0];
+      assert.deepEqual(afterKoinState, expectedKoinState,
+        'The deployed v89 rollback artifact must not corrupt Koin ledger rows after migration 0041.');
+      assert.deepEqual(afterTopupState, expectedTopupState,
+        'The deployed v89 rollback artifact must not alter paid Top Up records after migration 0041.');
+      const integrity = queryRows(historicWorkspace, persistDir, 'PRAGMA integrity_check')[0]?.integrity_check;
+      assert.equal(integrity, 'ok', 'The restored and migrated D1 clone must remain SQLite-integrity clean after v89 requests.');
+      const foreignKeys = queryRows(historicWorkspace, persistDir, 'PRAGMA foreign_key_check');
+      assert.equal(foreignKeys.length, 0, 'The restored and migrated D1 clone must remain foreign-key clean after v89 requests.');
+      console.log('PRODUCTION_SNAPSHOT_0028_RESTORED_AND_MIGRATED_0041: PASS');
+      console.log('PRE_0041_LEDGER_ROW_PRESERVED: PASS');
+      console.log('V89_ARTIFACT_AUTHENTICATED_FROM_CLOUDFLARE_DEPLOYMENT: PASS');
+      console.log('POST_0041_LEDGER_AND_TOPUP_INVARIANTS_AFTER_V89: PASS');
+    }
 
     // Restart the pinned candidate against the same local migrated D1 to verify its fences.
     await stopWorker(worker.child);
