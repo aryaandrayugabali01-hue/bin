@@ -378,3 +378,8 @@ The source module's provider chain is Kraken → Binance → CoinGecko. Public p
 BINER's provider-account entitlements, any Binance commercial licence, and any CoinGecko paid-plan/attribution rights remain BELUM DIKETAHUI. No evidence of an attribution element for the Koin Member Market Reference exists because the Koin Arena is not connected to the general market endpoint.
 
 The current code's 5-second cache and 60-second stale fallback are source facts for the general market module only. They do not establish a Koin Member freshness SLA or user-facing stale/error/disconnect behavior.
+
+
+## Run 484 — Live source, Worker, D1, and Arena regression recheck (2026-12-25)
+
+Current Member source `src/ui.js` renders BTC/USDT, ETH/USDT, XAU/USD, and EUR/USD as visual-only placeholders with quote value `—` and text `Feed visual belum tersedia`. Arena and All Symbols state explicitly that the chart is not an outcome source. A verified live Member feed, per-symbol provider mapping, 1m/5m/15m/30m/1H coverage, stale threshold, external-display entitlement, and error/fallback behavior remain BELUM DIKETAHUI. General trading market data is not evidence of a compliant Member Market Reference feed.
