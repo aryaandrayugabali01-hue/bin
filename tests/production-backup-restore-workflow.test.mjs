@@ -265,10 +265,22 @@ test('production restore checkout retains full Git history for the pinned v89 ro
 });
 
 test('production Cloudflare export credential is scoped only to the read-only export step', () => {
-  const job = workflow.match(/restore-and-acceptance:[\\s\\S]*?(?=\\n  [a-zA-Z0-9_-]+:|$)/)?.[0] || '';
-  assert.doesNotMatch(job.split('steps:')[0], /CLOUDFLARE_API_TOKEN|CF_API_TOKEN|CLOUDFLARE_TOKEN/);
-  const installStep = job.match(/- name: Install exact candidate dependencies[\\s\\S]*?(?=\\n      - name:|$)/)?.[0] || '';
+  const jobStart = workflow.indexOf('  restore-and-acceptance:');
+  const stepsStart = workflow.indexOf('    steps:', jobStart);
+  assert.ok(jobStart >= 0 && stepsStart > jobStart, 'restore workflow job and steps must exist');
+  const jobScope = workflow.slice(jobStart, stepsStart);
+  assert.doesNotMatch(jobScope, /CLOUDFLARE_API_TOKEN|CF_API_TOKEN|CLOUDFLARE_TOKEN/);
+
+  const steps = workflow.slice(stepsStart);
+  function step(name) {
+    const start = steps.indexOf('      - name: ' + name);
+    assert.ok(start >= 0, 'missing workflow step: ' + name);
+    const next = steps.indexOf('\n      - name:', start + 1);
+    return steps.slice(start, next < 0 ? undefined : next);
+  }
+
+  const installStep = step('Install exact candidate dependencies');
   assert.doesNotMatch(installStep, /CLOUDFLARE_API_TOKEN|CF_API_TOKEN|CLOUDFLARE_TOKEN/);
-  const exportStep = job.match(/- name: Export production D1 snapshot \\(read-only\\)[\\s\\S]*?(?=\\n      - name:|$)/)?.[0] || '';
-  assert.match(exportStep, /CLOUDFLARE_API_TOKEN: \\$\\{\\{ secrets\\.CLOUDFLARE_API_TOKEN \\|\\| secrets\\.CF_API_TOKEN \\|\\| secrets\\.CLOUDFLARE_TOKEN \\}\\}/);
+  const exportStep = step('Export production D1 snapshot (read-only)');
+  assert.ok(exportStep.includes('CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}'));
 });
