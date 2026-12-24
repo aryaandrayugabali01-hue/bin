@@ -375,3 +375,13 @@ Cloudflare Get Worker Script Version confirms active v89 metadata: created `2026
 ### Run 481 — exact deployed Worker source identity
 
 Cloudflare Worker Script Content v2 returned the active v89 bundled `index.js`: 1,204,895 bytes, SHA-256 `da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7`. GitHub deployment run #1232 / `49463356231` succeeded on source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` and records the same Cloudflare version ID. Current main `242fe22363af465aa926dbb27acfd1e89f68d711` is a different commit; production source parity is not established. The exact deployed bundle digest is pinned in PR #170's artifact-verification source.
+
+## Run 482 live identity recheck — 2026-12-24T22:26:49+07:00
+
+- Pinned Library ZIP re-opened; SHA-256 exact match `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS.
+- Main HEAD remains `242fe22363af465aa926dbb27acfd1e89f68d711`; existing audit branch `audit/gate0-v11`.
+- Cloudflare GET confirms Worker `biner` v89 / 100%, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, domain `biner.my.id`, D1 binding `DB` → `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Secret binding names only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; no Owner bootstrap names. Values were not read.
+- D1 migration high-water mark remains 0028; 24 application tables; production Owner/auth_epoch/assignment and Koin account/ledger/round/policy data remain absent.
+- SELECT-only D1 metadata: rows_written=0; no DDL/DML/migration issued; changed_db=false.
+- Gate 0 remains NO-GO. Full evidence: [Run 482](evidence/run482-live-readonly-20261224.md).
