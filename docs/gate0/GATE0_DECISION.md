@@ -508,3 +508,17 @@ All audit documents remain on audit/gate0-v11; no audit-only commit was pushed t
 | QA / rollback | Exact-head CI 476/476 PASS and production snapshot restore/local migration rehearsal PASS; no independent PR review | PASS for QA rehearsal only |
 
 **Overall decision: NO-GO.** Exact-head QA and restore are now proven, but production parity, Owner, public baseline, Market Reference and independent security review remain incomplete.
+
+## Run 475 re-evaluation — 2026-12-24T15:27:52+07:00 (Asia/Jakarta)
+
+**Decision remains NO-GO.**
+
+New evidence:
+- Reopened and re-hashed the pinned Library ZIP; SHA-256 matches `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- Re-read the deployed Worker architecture: version 89 remains at 100% traffic. Production D1 SELECT-only recheck confirms 28 migrations through 0028; 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner, 0 owner_guard; no auth_epoch or admin_user_assignments; zero Koin accounts, admin operations, ledger, rounds, policy versions, policy audit or batch rows. The live schema still permits legacy BATCH_QUOTA values/columns.
+- PR #170 clean-main QA current head `ac0578cf36d11941dfa71f3c0e3b91313ff0016f` passed CI #2903 (`51530445599`), 476/476 tests; current-head restore #278 (`51530436078`) passed on isolated local D1. Both deployment jobs were skipped.
+- Public DNS/HTTP retry remains blocked by resolver failure in this execution environment; runtime statuses and fresh screenshots remain BELUM DIKETAHUI.
+
+Remaining critical blockers: production migration and Worker parity; Owner bootstrap and Admin–Member assignment; public runtime/screenshot/visual baseline; approved Market Reference provider/freshness/licensing evidence; complete 9-screen/14-state/3-Admin UI acceptance; independent security review; and live release acceptance.
+
+No production resource or data was changed. Full evidence: [Run 475 evidence](evidence/run475-production-d1-ci-recheck-20261224.md).
