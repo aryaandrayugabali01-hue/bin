@@ -133,3 +133,16 @@ Source recheck:
 - Worker settings expose no market-provider secret binding name. Secret values were not read.
 
 Decision: provider coverage is plausible, but external display licensing, exact symbol responses, timestamps/freshness, stale handling and all five timeframe acceptance remain BELUM DIKETAHUI. No provider selection, API integration, secret change or production modification is made. Market Reference remains NO-GO and strictly visual-only; outcome engine stays independent.
+
+
+## Run 466 — Koin market-feed wiring check — 2026-12-24T08:56:18+07:00
+
+Current-main source confirms the legacy market endpoint is not wired into the Koin Member feed:
+
+- `src/index.js` lines 797–803 expose `GET /api/market` through the existing `marketData()` provider wrapper.
+- `src/ui.js` lines 4063–4073 call `/api/market` only when `state.user` is false. For an authenticated Member, the refresh path skips that request.
+- `memberKoinHomeView()` at line 5060 and `memberKoinArenaView()` at line 5079 render placeholders (“Feed visual belum tersedia” / “Market Reference belum tersedia”) for BTC/USDT, ETH/USDT, XAU/USD and EUR/USD. No Koin quote, timestamp, stale threshold, refresh or error state is wired to those views.
+- The legacy trading chart calls `/api/market?symbol=...` at line 3844, but Member navigation maps the legacy trade entry to Arena; that request is not the Koin reference feed.
+- The Koin engine remains independent of market data. No outcome or payout dependency was introduced.
+
+Provider selection, exact live responses, account entitlement, external-display licensing, timestamps/freshness, stale handling, rate limits and all five required timeframe acceptance remain BELUM DIKETAHUI. No provider, secret or runtime configuration was changed.
