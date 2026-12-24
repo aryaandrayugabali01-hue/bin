@@ -294,3 +294,16 @@ The candidate regression `tests/historic-worker-v89-rollback-compatibility.test.
 - This run corrected items (1) and (2) on the QA branch and triggered exact-head CI. The next restore rehearsal must run against the same exact candidate head only after CI is green.
 - No production D1 writes/migrations, Worker deployment, Owner provisioning, secret mutation, balance/ledger/round/settlement mutation, or public/auth page change occurred.
 
+
+
+## Run 473 — exact-head CI failure diagnosis and test-only correction — 2026-12-24T13:27:59+07:00
+
+- PR #170 remains Draft/open/unmerged, based on main `242fe22363af465aa926dbb27acfd1e89f68d711`. Current QA head after the correction is `052530bc658c8eec0f74c70e2dbb408b568032ad`.
+- CI #2894 / Actions `51518474665` completed with 475 passed and 1 failed out of 476. The single failure was `tests/production-backup-restore-workflow.test.mjs:258`, test “production restore checkout retains full Git history for the pinned v89 rollback source”.
+- Root cause was a brittle test regex `/git.*archive/` that did not match a valid multiline `execFileSync('git', [ 'archive', ... ])` invocation because dot does not span newlines. The rollback source extraction code itself contains the pinned `git archive` call and verifies the exact historical v89 source hashes.
+- Corrected only the test assertion to `/execFileSync\\('git',\\s*\\[\\s*'archive'/` in commit `052530bc658c8eec0f74c70e2dbb408b568032ad`. This is a QA test correction; no application runtime, migration or public/auth source was changed by this commit.
+- New exact-head Biner CI run `51527018719` is IN_PROGRESS on commit `052530bc658c8eec0f74c70e2dbb408b568032ad`; it is not yet an acceptance pass.
+- The production snapshot restore workflow on current main only listens to `audit/gate0-v11` and the `run331-restore-rehearsal.trigger` path, and checks out main. The candidate-aware restore workflow exists only in the QA branch; no current-head restore rehearsal has yet been triggered for `052530bc...`.
+- Independent security review of PR #170 remains absent. No production Worker deployment, D1 mutation, Owner provisioning, secret mutation or public/auth page change occurred.
+
+Next: complete exact-head CI `51527018719`; inspect logs if it fails. Then obtain an exact-head candidate restore rehearsal through an existing permitted workflow path, and retain PR #170 as Draft until independent review and positive rollback proof are complete.
