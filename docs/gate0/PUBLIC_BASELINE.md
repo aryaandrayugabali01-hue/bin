@@ -219,3 +219,14 @@ Result: source-level public/auth rendering parity is verified for the compared s
 A fresh public lookup for `site:biner.my.id BINER Member` returned no indexed results. Direct web open of `https://biner.my.id` was inaccessible. Container HTTP probes for `/`, `/robots.txt`, `/sitemap.xml`, `/favicon.ico`, `/login`, `/register`, `/member` and `/api/health` failed DNS resolution (curl exit 6, HTTP 000).
 
 This is a network/tool limitation and does not prove the production domain is down. Current public HTTP status remains **BELUM DIKETAHUI** in this execution. Existing screenshot and source-block parity evidence remain unchanged. Remaining 360/430 viewport capture and pixel/SSIM comparison are still open. No public route or page was changed.
+
+## Run 471 — fresh public-domain retrieval attempt — 2026-12-24T11:26:12+07:00
+
+A fresh web retrieval was attempted for the existing public domain:
+- `https://biner.my.id/`
+- `https://biner.my.id/robots.txt`
+- `https://biner.my.id/sitemap.xml`
+- `https://biner.my.id/privacy`
+- `https://biner.my.id/terms`
+
+The retrieval tool returned an internal inaccessible-URL error for all five URLs. This is not an HTTP response and does not establish a 4xx/5xx status or site downtime. Current HTTP status from this run is **BELUM DIKETAHUI**. Existing Browser Run route probes, static-asset checks and run465 screenshots remain the available evidence. No public page or route was changed.
