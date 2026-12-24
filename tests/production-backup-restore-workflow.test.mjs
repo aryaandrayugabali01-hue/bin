@@ -39,7 +39,7 @@ test('snapshot restore and current migration history run local-only after produc
   assert.match(workflow, /npm run db:local/);
   assert.match(workflow, /wrangler d1 export biner-db --local/);
   assert.match(workflow, /ref: \$\{\{ github\.event\.pull_request\.head\.sha \|\| github\.sha \}\}/);
-  assert.match(workflow, /Remove production snapshot files from ephemeral runner/);
+  assert.match(workflow, /Remove production snapshot and deployed-v89 artifact from ephemeral runner/);
 });
 
 test('restored snapshot verifier requires auth, Market Master, assignment, retirement and Dipay Top Up 0041', () => {
@@ -241,7 +241,7 @@ test('audit and unified candidate sentinels trigger the isolated exact-head rest
 });
 
 test('restore rehearsal PR trigger is limited to one audit sentinel branch', () => {
-  // One-file sentinel is never merged; the workflow checks out current main for local restore.
+  // The one-file sentinel is never merged; the workflow checks out the exact triggering candidate commit.
   assert.match(workflow, /pull_request:\s*\n\s*branches:\s*\n\s*-\s*main\s*\n\s*paths:\s*\n\s*-\s*docs\/gate0\/evidence\/run331-restore-rehearsal\.trigger/);
   assert.match(workflow, /github\.head_ref == 'audit\/restore-trigger-run331'/);
   assert.doesNotMatch(workflow, /wrangler d1 execute biner-db --remote/);
