@@ -300,3 +300,8 @@ Production D1 has one `koin_policy_control` singleton row with `is_paused=0`, em
 The live `koin_round_probability_only` trigger rejects non-PROBABILITY and batch round fields, rejects client-set payout fields, and requires a snapshot with `RANDOM_PER_WIN`, `includes_stake=1`, and total multiplier range 18,500–19,500 bp. `koin_policy_config_only_winrate` separately constrains the policy distribution mode. These controls establish separation between the payout snapshot and Admin Winrate configuration; they do not prove a working production outcome/settlement lifecycle because the relevant production records are empty.
 
 Production batch retirement remains incomplete: only `koin_policy_batches_no_delete` exists. Candidate migration 0040 supplies INSERT/UPDATE guards but is not live.
+
+
+## Run 484 — Live source, Worker, D1, and Arena regression recheck (2026-12-25)
+
+Current main `src/koin-engine.js` separates Admin effective Winrate from the random winning profit component: 85–95 inclusive, step 1; total multiplier 1.85x–1.95x including stake. New-round source validation is PROBABILITY only, canonical symbols, and 100.00–50,000.00 Koin. Main migrations 0030 (symbols), 0031 (Global 50.00% seed), 0032 (50,000 cap), and 0033 (batch write retirement) are present but production D1 remains at 0028. Production table still accepts legacy symbols and its batch table has only a DELETE guard. Runtime acceptance remains NO-GO.
