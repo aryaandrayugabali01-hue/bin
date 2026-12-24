@@ -980,7 +980,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
       ...sanitizeMemberMarketCatalog(catalog)
     });
   }
-  const memberInstrumentCandlesMatch = path.match(/^\\/api\\/member\\/instruments\\/([A-Za-z0-9]+)\\/candles$/);
+  const memberInstrumentCandlesMatch = path.match(/^\/api\/member\/instruments\/([A-Za-z0-9]+)\/candles$/);
   if (memberInstrumentCandlesMatch && method === 'GET') {
     const url = new URL(request.url);
     const interval = String(url.searchParams.get('interval') || '').trim().toUpperCase();
@@ -991,7 +991,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
     }
     return json(candles);
   }
-  const memberInstrumentQuoteMatch = path.match(/^\\/api\\/member\\/instruments\\/([A-Za-z0-9]+)\\/quote$/);
+  const memberInstrumentQuoteMatch = path.match(/^\/api\/member\/instruments\/([A-Za-z0-9]+)\/quote$/);
   if (memberInstrumentQuoteMatch && method === 'GET') {
     const catalog = sanitizeMemberMarketCatalog(await getMemberInstrumentCatalog());
     const instrument = catalog.instruments.find(item => item.symbol === memberInstrumentQuoteMatch[1].toUpperCase());
