@@ -110,3 +110,14 @@ Live D1 schema inspection confirms the following:
 - Migration 0031 Global Winrate 50.00% seed is not applied; production has zero policy versions. The pause singleton being unpaused does not imply a default Winrate is active.
 
 All evidence came from SELECT-only reads; every successful query reported `rows_written=0`, `changed_db=false`. Because the policy/account/round tables are empty, trigger presence is schema evidence only and not end-to-end production acceptance.
+
+## Run 468 — atomic Admin GLOBAL pause verified in current main — 2026-12-24T10:42+07:00
+
+The approved PR #103 atomic Koin GLOBAL pause behavior is present in current main even though PR #103 itself is closed and unmerged. No cherry-pick is required.
+
+Evidence:
+- Current main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`, lines 262–280, uses `INSERT INTO koin_rounds ... SELECT ... WHERE EXISTS (SELECT 1 FROM koin_policy_control WHERE singleton_id=1 AND is_paused=0)`. If the atomic insert is rejected, the handler returns `KOIN_POLICY_PAUSED`.
+- Current main `tests/koin-engine-d1.integration.test.mjs` blob `38a62bec534743d95de08b3d90ef016b9dd3b1cd`, lines 320–346, injects a pause after policy resolution and immediately before the round INSERT, then verifies HTTP 503 / `KOIN_POLICY_PAUSED` and unchanged account, round and ledger counts.
+
+Decision: Admin GLOBAL Koin policy pause race protection is source- and regression-test-verified in main. This is separate from the Owner-level `system_control` pause, which is a broader application pause. PR #170 adds the Owner pause predicate to the round INSERT as additional protection; it retains the current-main atomic Koin policy pause predicate.
+
