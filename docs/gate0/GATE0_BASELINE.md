@@ -189,3 +189,17 @@ QA:
 - PR #161 exact-head run `51454703398` completed SUCCESS on `26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04`.
 - `npm run check` PASS; `npm test` PASS: 462 tests, 462 passed, 0 failed, 0 skipped.
 - Isolated local D1 schema cutoffs 0035, 0039 and 0040 passed. Worker deployment job was SKIPPED.
+
+## Run 464 live Cloudflare identity recheck — 2026-12-24T07:35:21+07:00
+
+Cloudflare API read-only result:
+- Worker `biner`, deployed version number 89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic.
+- Current deployment ID `f5623454-2c7c-451e-a0c2-fb59e28edff1`, created `2026-12-15T04:30:16.168586Z`.
+- Custom domain `biner.my.id` enabled; workers.dev hostname `biner.premiumdigital-id.workers.dev` enabled.
+- D1 binding `DB` points to `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Cron trigger `* * * * *`.
+- D1 metadata: production version, 442,368-byte file, read replication disabled.
+- Direct public URL open from the current web capture environment returned an access error; HTTP status and screenshots remain BELUM DIKETAHUI.
+- D1 schema/migration read was SELECT-only; `rows_written=0`, `changed_db=false`.
+
+Source: Cloudflare Worker architecture diagram and read-only Workers/D1 API calls. No deployment or configuration mutation was called.
