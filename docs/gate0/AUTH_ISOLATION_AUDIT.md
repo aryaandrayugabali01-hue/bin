@@ -233,3 +233,11 @@ Commits: 4732a1452b72d697e3358058acc374bd67b5a51f and ef2026699db84971639f9ae6df
 - GitHub reports 0 review submissions, 0 inline review threads and 0 comments on PR #170. Independent security review is still outstanding; QA pass is not security acceptance.
 - Production D1 has 0 Owner and 0 `owner_guard` rows; `auth_epoch` is absent from users/sessions; `admin_user_assignments` is absent. Worker settings expose only existing Admin/Google secret binding names; no Owner credential/bootstrap binding is present.
 - No production user, session, role, secret or assignment was changed.
+
+## Run 475 — clean-main Owner/auth candidate verification — 2026-12-24
+
+PR #170 current QA head `ac0578cf36d11941dfa71f3c0e3b91313ff0016f` passed exact-head CI #2903 / `51530445599`: 476/476 tests, 0 failed, 0 skipped; Worker deployment skipped. Current-head restore #278 / `51530436078` also passed using a read-only production D1 export and isolated local D1 restore. The restored candidate verified migration history, integrity, foreign keys, Global 50.00% policy seed, and one active Global policy.
+
+Production remains on migration 0028 with no Owner, zero owner_guard rows, no auth_epoch columns, and no admin_user_assignments table. Therefore candidate QA proves the tested code path only; it does not prove production bootstrap, assignment, or live account isolation. PR #170 remains Draft/unmerged and independent security review remains outstanding.
+
+Full evidence: [Run 475 evidence](evidence/run475-production-d1-ci-recheck-20261224.md).
