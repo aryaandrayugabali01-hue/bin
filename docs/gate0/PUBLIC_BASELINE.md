@@ -212,3 +212,10 @@ Compared the deployed-v89 source snapshot with current main and the PR #161 cand
 - Current main `src/ui.js` blob is `bb73f7d4692acde9a56854ede8ba950310c8e3b9`; deployed-v89 blob is `851cf271f31aa8fbd5b17cbb80eb60ef197c5c65`; PR #161 blob is `42b3d2f8747b9b93508dbcd46ce85c9874f9f02c`.
 
 Result: source-level public/auth rendering parity is verified for the compared source blocks and shared files. The whole Member UI file is not identical, by design. Pixel/SSIM comparison of screenshots and the remaining 360/430 viewport captures are still pending; this does not close the visual baseline item. No public source, screenshot, Worker or production resource was changed.
+
+
+### Run 469 — live public probe result
+
+A fresh public lookup for `site:biner.my.id BINER Member` returned no indexed results. Direct web open of `https://biner.my.id` was inaccessible. Container HTTP probes for `/`, `/robots.txt`, `/sitemap.xml`, `/favicon.ico`, `/login`, `/register`, `/member` and `/api/health` failed DNS resolution (curl exit 6, HTTP 000).
+
+This is a network/tool limitation and does not prove the production domain is down. Current public HTTP status remains **BELUM DIKETAHUI** in this execution. Existing screenshot and source-block parity evidence remain unchanged. Remaining 360/430 viewport capture and pixel/SSIM comparison are still open. No public route or page was changed.

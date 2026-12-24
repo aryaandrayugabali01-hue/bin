@@ -244,3 +244,17 @@ Cloudflare's read-only deployment/version API confirms:
 
 Current Worker settings include only Admin and Google secret names; Owner direct credentials/bootstrap key names are absent. No values were retrieved. No deployment, version promotion or secret change occurred.
 
+
+
+### Run 469 — exact-head Owner/auth QA and restore-workflow status
+
+- PR #170 remains Draft/open/unmerged, based on main `242fe22363af465aa926dbb27acfd1e89f68d711`, current head after QA trigger commit `273ac2f9a14250c79dc2826e5e2596292270ec24`; 43 changed files, 16 commits.
+- Exact source head `2690d0dfc321a31e221d027e2fc95f13bfe24678` completed Biner CI #2848 / Actions `51503029896`: source pack PASS, `npm run check` PASS, full D1 migration history in isolated local D1 PASS, `npm test` 471 passed / 0 failed / 0 skipped / 0 todo. Production deployment job was SKIPPED.
+- The follow-up PR validation for marker commit `273ac2f9a14250c79dc2826e5e2596292270ec24` started as CI #2854 / Actions `51504272518`; source pack, dependency installation and full local migration history passed, and the test step was still in progress at this audit timestamp.
+- PR #170 has 0 submitted reviews. It is not merge-ready without independent security review.
+- Candidate migration restore rehearsal is still pending. The workflow version on main currently triggers only for branch `audit/gate0-v11` and path `docs/gate0/evidence/run331-restore-rehearsal.trigger`, and checks out `main`. PR #170 contains a candidate-aware workflow revision, but that revision is not active on the default branch. The Run 469 trigger file on the QA branch therefore did not start a restore workflow. No production D1 write or restore was attempted.
+- Production Worker remains v89 / 100%; no Worker deployment or version promotion occurred. No production D1 migration, Owner provisioning, secret mutation, Koin provisioning, balance/ledger/round mutation or public-page change occurred.
+
+### Run 469 — public live-probe limitation
+
+The current public lookup returned no indexed `biner.my.id` result; direct web open was inaccessible. Container HTTP probes could not resolve `biner.my.id` and returned curl exit 6 / HTTP 000 for the tested routes. This is a tool/environment network limitation; production HTTP status is BELUM DIKETAHUI. Existing committed screenshots and source-block parity evidence remain the baseline. Remaining 360/430 viewport captures and pixel/SSIM comparison are still open.

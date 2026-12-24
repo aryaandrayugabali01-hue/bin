@@ -337,3 +337,23 @@ Current-main source verifies the BOS 19 December payout correction: r=85–95 in
 
 These are source-level PASS items only. The deployed v89 source commit is not annotated in Cloudflare metadata, so live parity remains BELUM DIKETAHUI. Production D1 remains at 0028; migrations 0031/0032 are not live. Gate 0 remains NO-GO.
 
+
+
+### Run 469 — updated decision
+
+**GATE0_DECISION: NO-GO**
+
+New evidence closes the exact-head QA validation sub-item for the clean-main Owner/auth candidate: PR #170 source head `2690d0dfc321a31e221d027e2fc95f13bfe24678` passed CI #2848 with 471/471 tests, `npm run check`, source packing and full local D1 migration history. The QA trigger commit `273ac2f9a14250c79dc2826e5e2596292270ec24` is under a follow-up CI #2854; it does not change runtime source.
+
+Critical NO-GO items remain:
+1. Production D1 is still at migration 0028; `auth_epoch` and `admin_user_assignments` are absent, `owner_guard` has no row, and no Owner exists.
+2. Production Owner secret names `OWNER_USERNAME`, `OWNER_PASSWORD` and `BINER_BOOTSTRAP_KEY` are absent. No values were read or changed.
+3. Production stake trigger still permits up to 100,000.00 Koin; approved maximum is 50,000.00 Koin.
+4. No Koin accounts, ledger events, rounds or policy versions exist in production; live Member/Koin acceptance cannot be claimed.
+5. Candidate migrations 0035/0039 have not completed a restore rehearsal from the production 0028 snapshot. The default-branch restore workflow is not candidate-aware; the candidate-aware workflow exists only in the Draft PR.
+6. PR #170 has 0 independent reviews and remains Draft/unmerged. CI success is not a security review or production release authorization.
+7. Worker v89 remains active at 100%; its metadata has no source commit SHA. Post-migration Worker rollback compatibility is not proven.
+8. Public live HTTP/screenshot refresh is unavailable in this execution environment; existing screenshots do not yet cover all required 360/390/430 and pixel/SSIM comparisons.
+9. Market Reference provider, entitlement/licensing, approved symbol mapping, timestamp/freshness and error-state evidence remain incomplete.
+
+No production Worker, D1, public/auth page, secret, balance, ledger, round, settlement, user or traffic changed. Latest direct D1 SELECT metadata: `rows_written=0`, `changed_db=false`.

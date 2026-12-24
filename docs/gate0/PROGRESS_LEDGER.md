@@ -389,3 +389,25 @@ Remediation committed to PR #170:
 
 Latest exact-head CI #2848 (`51503029896`) had passed source packing, dependency install and full local migration history; the serialized source/regression test step was still running at the time of this update.
 
+
+
+## Run 469 — production recheck, PR #170 exact-head CI and restore trigger — 2026-12-24T10:50:34+07:00 (Asia/Jakarta)
+
+Authoritative package reopened from Library: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` PASS (65 entries). Root README confirms it is the highest authority; the 19 December BOS overrides remain limited to their stated product decisions.
+
+| Task ID | Work executed | Evidence | Result / blocker |
+|---|---|---|---|
+| G0-IDENTITY-469 | Re-read current main, audit branch, Worker and D1 identities | Main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch parent before this update `97c3d4bd08888139772cb109e2e19db4462e110b`; Worker `biner` v89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100%; D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` | Identity PASS; deployed Worker source commit remains BELUM DIKETAHUI |
+| G0-PKG-469 | Reopened and verified exact Library ZIP | SHA-256 above; archive integrity PASS | PASS |
+| G0-DB-469 | Rechecked production schema, migration, roles, controls and operational Koin rows | D1 Studio: 24 application tables plus internal `_cf_KV`; latest migration 0028; 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner; `owner_guard` table exists but has 0 rows; `admin_user_assignments` absent; `auth_epoch` absent from users/sessions; Koin account/ledger/round/policy/audit/batch rows all 0; `koin_policy_control` and `system_control` each have one row | NO-GO: production is still pre-Owner/assignment and has no live Koin accounts or policy |
+| G0-DB-READONLY-469 | Confirmed direct D1 API metadata for the latest aggregate SELECT | `latest_migration=28`, `owners=0`, `owner_guard_rows=0`, `koin_accounts=0`, `koin_ledger=0`, `koin_rounds=0`, `policy_versions=0`; metadata `rows_written=0`, `changed_db=false` | PASS; no production write |
+| G0-OUTCOME-469 | Rechecked live trigger/schema contract | New policy/round insert triggers require PROBABILITY; settlement trigger validates profit component 85–95 and total multiplier 18500–19500 bp; live stake trigger still allows 10000–10000000 cents (100.00–100000.00 Koin) | Source/database guard partial PASS; production cap mismatch with approved 50,000.00 remains NO-GO |
+| G0-AUTH-469 | Rechecked deployed Worker secret names only | Present: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; absent: `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY`; no secret values requested | Owner bootstrap/recovery remains blocked by missing Owner secret-name configuration |
+| G0-CI-469 | Closed exact-head PR #170 validation result | Run #2848 / Actions `51503029896`, source head `2690d0dfc321a31e221d027e2fc95f13bfe24678`; source pack, `npm run check`, full local migration history and `npm test` PASS; 471 passed, 0 failed, 0 skipped, 0 todo; production deploy job SKIPPED | Candidate validation PASS on that exact source head |
+| G0-RESTORE-469 | Added QA-only restore trigger file to PR #170 branch | Commit `273ac2f9a14250c79dc2826e5e2596292270ec24`; file `docs/gate0/evidence/run469-restore-rehearsal.trigger`; new PR CI #2854 started and passed source pack/dependency install/full local migrations before test step began | Restore rehearsal did not trigger: main's active restore workflow only watches `audit/gate0-v11` + `run331-restore-rehearsal.trigger` and checks out main; the candidate-aware workflow is only present in PR #170, not main |
+| G0-SEC-469 | Rechecked independent review status for PR #170 | GitHub review list contains 0 reviews; PR remains Draft/unmerged | Independent security review remains a release blocker |
+| G0-PUBLIC-469 | Re-attempted live public-domain probe | Web search for `site:biner.my.id BINER Member` returned no results; web open of `https://biner.my.id` inaccessible; container DNS resolution failed for root, robots, sitemap, favicon, login, register, member and health routes | Environment could not reach domain; HTTP status is BELUM DIKETAHUI, not evidence that production is down; existing screenshot evidence remains, 360/430 and pixel/SSIM comparisons open |
+
+No production Worker, D1, public page, secret, balance, ledger, round, settlement, user or traffic was changed. All production D1 reads were SELECT-only; latest direct API metadata confirms `rows_written=0` and `changed_db=false`.
+
+Next exact work: obtain the candidate restore rehearsal through an enabled existing GitHub Actions workflow path; complete independent security review of PR #170; verify Worker rollback against candidate migrations 0035/0039; close public 360/430 visual comparison and Market Reference provider/licensing/freshness evidence. Gate 0 remains NO-GO.

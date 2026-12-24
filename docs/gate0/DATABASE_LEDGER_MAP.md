@@ -210,3 +210,19 @@ Cloudflare's current D1 documentation states Time Travel is available on product
 
 Current D1 version is `production`, so the Time Travel endpoint is available. Restore/undo must still be rehearsed only on an isolated local/QA copy. Production migration head remains 0028; Gate 0 remains NO-GO.
 
+
+
+### Run 469 — exact production schema and row-state recheck
+
+Read-only D1 inspection on 2026-12-24T10:50+07:00 confirms:
+- Latest applied migration: `0028_winrate_multiplier_contract.sql`.
+- 24 application tables plus Cloudflare internal `_cf_KV`.
+- `owner_guard` table exists but is empty; `admin_user_assignments` does not exist.
+- `users` and `sessions` do not contain `auth_epoch`.
+- Aggregate roles: 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner.
+- `koin_accounts`, `koin_ledger`, `koin_rounds`, `koin_policy_versions`, `koin_policy_audit` and `koin_policy_batches` each contain 0 rows.
+- `koin_policy_control` and `system_control` each contain one singleton row.
+- `koin_accounts` uses integer `available_cents` and `reserved_cents` materialized balance fields. The table has no production account rows.
+- The active round insert trigger enforces PROBABILITY-only new rounds and validates the 0.85–0.95 profit component / 1.85x–1.95x total-return snapshot. The live stake-bound trigger is still 10,000–10,000,000 cents (100.00–100,000.00 Koin), so the approved 50,000.00 maximum is not live.
+
+Direct Cloudflare D1 API aggregate SELECT metadata: `rows_written=0`, `changed_db=false`, `changes=0`. No user-level or PII rows were selected. No migration, DDL, DML, provisioning, ledger, balance, round or settlement mutation occurred.

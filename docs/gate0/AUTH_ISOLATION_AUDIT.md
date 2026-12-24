@@ -181,3 +181,15 @@ Cloudflare Worker settings were read without requesting secret values. Present s
 
 The Owner release preflight therefore remains blocked on production configuration even after the QA schema-aware preflight fix. No secrets were created, changed or exposed.
 
+
+
+### Run 469 — live Owner/auth prerequisites and clean-main QA result
+
+- Production D1 has 0 Owner records and 0 rows in the existing `owner_guard` singleton table. The table exists in migration 0028; the blocker is the missing Owner/guard row and missing auth-generation/assignment schema, not a missing `owner_guard` table.
+- Production `users` and `sessions` have no `auth_epoch` column; `admin_user_assignments` is absent.
+- Production Worker secret-name inventory contains Admin and Google names only. Owner names `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent. Secret values were never requested.
+- PR #170's clean-main candidate includes migration 0035 auth generation, migration 0039 Admin–Member assignment, schema-aware Owner preflight and assignment-scoped Koin Admin guards. Exact source head `2690d0dfc321a31e221d027e2fc95f13bfe24678` passed CI #2848 (471/471; check and full local migrations PASS). PR remains Draft and has 0 independent reviews.
+- The QA marker commit `273ac2f9a14250c79dc2826e5e2596292270ec24` does not change runtime auth code. Candidate restore remains pending because the default-branch restore workflow does not yet activate the candidate-aware workflow revision.
+- Production Owner bootstrap and account isolation remain NO-GO until the approved Owner configuration, schema rollout, Worker compatibility, assignment data and cross-account live acceptance are proven under change control.
+
+No production user, session, Owner record, assignment, secret, Worker, D1 row or public/auth page was changed.
