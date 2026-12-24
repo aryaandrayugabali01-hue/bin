@@ -237,3 +237,11 @@ Current PR #161 head is 26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04. PR remains Dra
 | G0-ARTIFACT-001 | Stored screenshot artifacts on audit branch | docs/gate0/screenshots/run465-public-root-1440x900.svg; run465-public-privacy-1440x900.svg; run465-public-terms-1440x900.svg | Audit-only commits; no production change | Continue same-viewport route capture |
 
 Screenshot commits: root 4dc4e1156ce8341d5c165453f65e9114b44763bd; privacy bb48711fdd82807775c36acfd97a959c6635c6b5; terms be1e2bb32897b06e929f8ae296f900c55ff127b0.
+
+
+### Run 465 Admin route rendering follow-up — 2026-12-24T08:44:15.035+07:00
+
+| Task ID | Work performed | Evidence | Result | Remaining |
+|---|---|---|---|---|
+| G0-PUBLIC-008 | Waited for the Admin login password selector and captured a fixed-viewport screenshot | /admin/login HTTP 200; title Admin Login | Biner; password input present; PNG SHA-256 f82ea715bbd5dfd8ebe2b3cb4961d2c2a9e0c99fddd6fd939b38b20303db783d | Route-specific Admin login rendering verified and screenshot committed | Owner login screenshot; aliases/static routes; mobile screenshot; visual comparison |
+
