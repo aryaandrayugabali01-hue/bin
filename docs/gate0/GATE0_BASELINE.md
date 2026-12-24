@@ -423,3 +423,14 @@ Cloudflare D1 metadata GET confirms the existing `biner-db` is on the `productio
 - Read-only mode: Cloudflare GET, D1 SELECT/PRAGMA, GitHub source/workflow inspection, aggregate telemetry and audit-branch docs only.
 - D1 meta: rows_written=0; changed_db=false.
 - Full evidence: evidence/run486-api-external-consumers-live-d1-20261225.md.
+
+
+## Run 487 identity refresh - 2026-12-25T03:29:17+07:00
+
+- Authority ZIP SHA-256: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; 65 entries; `unzip -t` PASS.
+- Latest repository commit search after 2026-12-19 returns PR #127 merge `5a8f3a8b0f4a66e071bf9d99edd460bf5b9e0efd`. Exact main ref HEAD is not returned by the search API; treat this as the latest observed commit, not a separately fetched Git ref.
+- Worker `biner`: version 89 / 100% traffic; version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+- Domain `biner.my.id`; D1 binding `DB` -> `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- D1 latest applied migration 0028. SELECT-only counts and trigger details are in [Run 487 evidence](evidence/run487-frontend-artboard-state-coverage-20261225.md); `rows_written=0`, `changed_db=false`.
+- Mode: read-only production inspection plus source/documentation audit on existing `audit/gate0-v11`. No deployment or production mutation.
+
