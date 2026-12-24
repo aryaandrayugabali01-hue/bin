@@ -88,3 +88,11 @@ Critical blockers confirmed in this run:
 No public page, production Worker, production D1, binding, secret, user, balance, ledger, round, settlement or traffic was changed. No Owner or Koin provisioning was performed.
 
 **Next exact work item:** continue Gate 0 public-baseline capture/visual comparison and deployed-source/API parity evidence; keep the production release decision NO-GO until the critical matrix is fully evidenced.
+
+## 8. D1 backup and Time Travel capability recheck
+
+- Cloudflare D1 database metadata GET confirms database version `production`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, 24 application tables, file size 442,368 bytes, read replication disabled.
+- Read-only GET to `/time_travel/bookmark` succeeded and returned a current bookmark. The bookmark value is intentionally not persisted in the repository or this report.
+- Cloudflare's current D1 docs state Time Travel is always enabled for production-storage D1, with point-in-time restore retention of 7 days on Workers Free and 30 days on Workers Paid. The actual account plan/retention window is BELUM DIKETAHUI.
+- No Time Travel restore was attempted because it overwrites the live database in place. The separate PR #170 restore rehearsal remains the safe isolated-local restore evidence.
+- Current docs: https://developers.cloudflare.com/d1/reference/time-travel/ and https://developers.cloudflare.com/d1/best-practices/import-export-data/.
