@@ -8,6 +8,7 @@ import { handleKoinRequest, settleDueRounds } from './koin-engine.js';
 import { handleKoinTopupRequest, handleDipayTopupCallback } from './koin-topup.js';
 import { claimAdminMember } from './admin-member-assignment.js';
 import { IMMUTABLE_INSTRUMENTS, SUPPORTED_KOIN_SYMBOLS } from './config/catalog.js';
+import { getMemberInstrumentCatalog, getMemberInstrumentCandles, sanitizeMemberMarketCatalog } from './member-market.js';
 
 const INVITE_CODE_WHITELIST = Object.freeze(['ibiner', 'binerlive']);
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
@@ -971,12 +972,31 @@ if (path === '/api/auth/logout' && method === 'POST') {
     return fail('Katalog instrumen bersifat immutable dan hanya dapat diubah melalui source/configuration versioned.', 403, 'CATALOG_IMMUTABLE');
   }
   if (path === '/api/member/instruments' && method === 'GET') {
+    const catalog = await getMemberInstrumentCatalog();
     return json({
       ok: true,
       count: SUPPORTED_KOIN_SYMBOLS.length,
       supported_koin_symbols: SUPPORTED_KOIN_SYMBOLS,
-      instruments: IMMUTABLE_INSTRUMENTS
+      ...sanitizeMemberMarketCatalog(catalog)
     });
+  }
+  const memberInstrumentCandlesMatch = path.match(/^\\/api\\/member\\/instruments\\/([A-Za-z0-9]+)\\/candles$/);
+  if (memberInstrumentCandlesMatch && method === 'GET') {
+    const url = new URL(request.url);
+    const interval = String(url.searchParams.get('interval') || '').trim().toUpperCase();
+    const candles = await getMemberInstrumentCandles(memberInstrumentCandlesMatch[1], interval);
+    if (!candles) return fail('Simbol tidak ditemukan pada Market Master.', 404, 'INSTRUMENT_NOT_FOUND');
+    if (candles.ok === false) {
+      return json({ ok: false, error: { code: candles.code, message: 'Interval chart tidak didukung.' }, available_timeframes: candles.available_timeframes }, 400);
+    }
+    return json(candles);
+  }
+  const memberInstrumentQuoteMatch = path.match(/^\\/api\\/member\\/instruments\\/([A-Za-z0-9]+)\\/quote$/);
+  if (memberInstrumentQuoteMatch && method === 'GET') {
+    const catalog = sanitizeMemberMarketCatalog(await getMemberInstrumentCatalog());
+    const instrument = catalog.instruments.find(item => item.symbol === memberInstrumentQuoteMatch[1].toUpperCase());
+    if (!instrument) return fail('Simbol tidak ditemukan pada Market Master.', 404, 'INSTRUMENT_NOT_FOUND');
+    return json({ ok: true, instrument });
   }
   if (instrumentRoute) return fail('Endpoint katalog tidak ditemukan.', 404, 'NOT_FOUND');
 
