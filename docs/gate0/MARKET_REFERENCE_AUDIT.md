@@ -394,3 +394,14 @@ The chart module accepts PAXG, BTC, ETH, BNB, SOL, XRP and GOLD. GOLD is a PAXG 
 The four canonical symbols and five required timeframes are therefore not implemented as a verified Koin feed. Provider account entitlements, attribution and external-display rights remain BELUM DIKETAHUI. Market Reference remains visual-only by product authority and is not an outcome or Koin-value source.
 
 Full source evidence: evidence/run486-api-external-consumers-live-d1-20261225.md.
+
+
+## Run 489 — 25 December 2026
+
+- Current main source audit confirms the legacy market module does not meet the canonical Member contract: no 30m interval, GOLD maps to PAXG, and the trade-market allowlist does not provide direct XAU/USD or EUR/USD.
+- Member Koin UI remains placeholder and does not consume the generic public `GET /api/market` route. The server-side Koin outcome engine has no market-data dependency.
+- Provider review: Twelve Data external display requires a Business tier (Venture/Enterprise), exchange licensing and additional approval for non-US price data; redistribution requires separate agreement. Binance API Market Data Terms (last updated 4 December 2026) exclude commercial use without a separate written enterprise data licence. CoinGecko paid commercial display requires attribution; redistribution needs custom rights. BINER account entitlements and executed agreements remain BELUM DIKETAHUI.
+- Exact BTC/USDT and ETH/USDT catalog membership remains BELUM DIKETAHUI; direct Twelve Data catalog and Binance exchangeInfo probes were not accessible in this run.
+- Added `tests/gate0-market-reference-isolation.test.mjs` at commit `77b2e53ead2ce2e5f4534b3d262be6eca0bec26c`. CI #3072 / run `51679321526` PASS: `npm run check && npm test`, 426/426 tests; local D1 migration validation PASS; production deploy SKIPPED.
+- Overall decision remains NO-GO because provider entitlement, exact pair proof, live Member feed, 30m mapping and upstream timestamp/freshness behavior are not evidenced.
+- Detailed evidence: `docs/gate0/evidence/run489-market-reference-provider-entitlement-20261225.md`.
