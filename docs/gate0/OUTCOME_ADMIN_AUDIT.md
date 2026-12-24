@@ -182,3 +182,10 @@ Backend terminal outcome logic remains MENANG/KALAH and idempotent settlement is
   - `koin_round_validate_stake_bounds` remains 10,000–10,000,000 cents, so the production upper bound is still 100,000.00 Koin.
 - Current main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4` creates a round using `INSERT ... SELECT ... WHERE EXISTS (SELECT 1 FROM koin_policy_control WHERE singleton_id=1 AND is_paused=0)`; this is the atomic GLOBAL pause acceptance guard. Historical deployed-v89 source `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` uses a plain VALUES insert and lacks that atomic predicate. Current-main source evidence does not prove production v89 behavior.
 - Production has no policy/account/round rows, so effective Global/Per User distribution, payout, settlement idempotency and technical recovery have not been exercised against live records. Gate 0 remains NO-GO.
+
+## Run 472 — live Admin/outcome state recheck — 2026-12-24T12:34:21.709+07:00 (Asia/Jakarta; UTC 2026-12-24T05:34:21.709Z)
+
+Production D1 currently has one koin_policy_control singleton row with is_paused=0, but koin_policy_versions, koin_rounds, koin_accounts and koin_ledger each contain 0 rows. The applied schema remains 0028; Global seed 0031, 50,000.00 stake cap 0032, batch write retirement 0033, auth generation 0035, assignment 0039 and final batch retirement 0040 are not live. The production round-stake trigger still permits 100,000.00 Koin, and koin_policy_batches lacks insert/update retirement triggers.
+
+Current-main source has the atomic GLOBAL pause predicate, but the deployed v89 source is older and does not include that fix. Production policy/outcome behavior therefore must not be inferred from current-main source. No policy, outcome, ledger or round data was changed.
+
