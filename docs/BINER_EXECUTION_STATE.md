@@ -1,5 +1,62 @@
 # BINER Execution State
 
+## CURRENT AUTHORITATIVE SNAPSHOT — 2026-12-21 (WIB), REVISION 6
+
+This block supersedes earlier "current" snapshots below where they conflict. Earlier run records remain historical evidence and must not be presented as current production state.
+
+### Current package identity and integrity
+
+- Current authority: `docs/BINER_Member_v1.1_ACUAN_FINAL_REVISI_6_2026-12-20.zip`.
+- SHA-256: `123e345331f9036aac7d33f11abc0925cc2bf99008f61abb936264b99dac5533`; size 8,996,262 bytes.
+- ZIP integrity: PASS; 82 archive entries (81 files + manifest); current manifest verification 81/81; preserved 11 December baseline 64/64.
+- Included local RBAC/Admin-assignment test model: 19 passed, seven subtests passed. The test source expressly says it does not exercise the live Worker or D1.
+- Detailed inventory and integrity proof: `docs/BASELINE_MANIFEST.md`. Current discrepancy report: `docs/REV6_REFERENCE_AUDIT_2026-12-21.md`.
+
+### Active product authority
+
+- Product Koin is closed-loop, non-cash, non-transferable. Initial Member Koin is 0.00; only manual Admin provisioning credits Koin; Top Up/payment/invoice/QRIS is disabled.
+- Winrate Global and Per User are Admin-only. Global default 50.00%. Per User applies only to an eligible User in that Admin's exclusive assignment.
+- Global Pause/Resume is Owner-only. Owner does not inherit Admin permissions and must be rejected from every `/api/admin/*` endpoint.
+- Owner has exactly four menus: HOME, TRANSAKSI, KELOLA ADMIN and KONTROL SISTEM; only the explicit permission allowlist applies.
+- Admin-to-Admin account, session, role, password and private-audit isolation is mandatory.
+- Every User may have at most one active Admin. Claim is atomic; reads, search, aggregates, exports and writes are assignment-scoped; deactivating/deleting an Admin releases assigned Users to UNASSIGNED. No transfer/reassignment route.
+- 12-symbol immutable Master: XAGUSD, XAUUSD, AUDUSD, EURUSD, GBPUSD, NZDUSD, BCHUSD, BTCEUR, BTCUSD, DOGEUSD, ETHUSD, LTCUSD.
+- Backend-only `INTERNAL_NOMINAL_PER_COIN_IDR=100` normalizes displayed reference prices. It does not give Koin cash value or a conversion right; never present Rp/IDR/equivalent value to Members.
+- 15s/30s/45s/60s use PROBABILITY only. Exactly 5m uses Hybrid server-side resolution: same-source P0/P1, fresh/valid/stable source, immutable per-symbol pip/spread configuration, market outcome only at `PIP_COUNT >= 2.00`; below threshold uses Probability only when all gates pass. Feed failure, stale data or source change yields `RECONCILIATION_PENDING`, never an invented outcome or Probability fallback.
+- Payout remains separate from Winrate: profit component 0.85–0.95 inclusive; total return 1.85x–1.95x including stake. Stake 100.00–50,000.00 Koin.
+
+### Repository implementation audit — verified on main
+
+- Repository `aryaandrayugabali01-hue/bin`; main HEAD observed: `ecb380da49182cdf749b28ec846e5fab3eb993b9`.
+- Revision 6 ZIP in `docs/` is byte-identical to the uploaded archive.
+- Current source checks found these blocking mismatches:
+  1. `src/index.js` falls back from an Admin session to an Owner session for `/api/admin/koin/*`; `src/koin-engine.js` also allows roles `admin` and `owner` for that namespace. This violates strict role isolation.
+  2. Admin Winrate, Koin provisioning and Global Pause are all routed under `/api/admin/koin/*`. Owner must not access Winrate/provisioning; Global Pause/Resume must be an Owner-only endpoint under Owner permission scope.
+  3. No `admin_user_assignments`/equivalent assignment table, assignment claim/release guard or assignment scope was found in `src/index.js`, `src/koin-engine.js`, `src/ui.js`, or the 33 numbered migrations inspected. `GET /api/admin/users` lists all users, and status mutation is not scoped to an assigned User.
+  4. Owner UI in `src/ui.js` exposes only three menus (Ringkasan, Kelola Admin, Kontrol Sistem); TRANSAKSI is absent. Owner data calls only system/admin/audit endpoints, not approved transaction monitoring or wallet reconciliation.
+  5. Owner Admin-delete handler rejects deletion of the last active Admin, conflicting with the explicit Revision 6 permission.
+  6. Koin round validator and current database catalog allow four new canonical symbols (plus historical symbols), not the Revision 6 12-symbol Master.
+  7. Five-minute rounds are accepted but `startRound()` always applies Probability. No P0/P1 resolver, pip threshold, source-stability/freshness gate, or `RECONCILIATION_PENDING` path was found.
+  8. Current market provider module does not establish the required Biquote 11-symbol + Kraken exact XBT/EUR + Frankfurter reference-FX contract or per-symbol runtime acceptance.
+  9. Migration 0031 selects an active Admin or Owner as actor for the initial Global Winrate seed, with Owner as fallback; this conflicts with the Revision 6 Admin-only Winrate permission.
+- Source hashes and exact file findings are recorded in `docs/REV6_REFERENCE_AUDIT_2026-12-21.md`.
+
+### Release state and boundaries
+
+- **GATE 0: NO-GO.** Critical role, assignment, Owner, symbol and Hybrid 5m acceptance items are not implemented/proven on current main.
+- Production Worker/D1 state was not independently re-read during this Revision 6 audit. The older 19 December snapshot (Worker v89, D1 migration 0028) is historical only; current live Worker version, active traffic, D1 migration head, Owner identity/guard state, and provider secret availability are **BELUM DIKETAHUI** in this execution.
+- No production D1 read/write was performed for this audit; no schema/data/balance/ledger/round/settlement change; no Worker deployment or traffic change.
+- No code change was made to runtime in this documentation reconciliation branch. Do not merge runtime work or release based only on the included 19 local logic tests.
+- The earlier PR #139 member-dashboard daily-statistics patch is separate and does not close Revision 6 RBAC, assignment, Owner, 12-symbol or Hybrid blockers. Its current CI/merge status must be checked again before claiming acceptance.
+
+### Exact next work unit
+
+Implement strict Admin/Owner route separation, atomic exclusive Admin-to-User assignment and scoped Admin operations first; then implement Owner's four-menu approved-transaction/read-only reconciliation console, 12-symbol provider adapters, and gated Hybrid 5m resolver. Add D1 integration, security and source regressions, complete Gate 0 evidence, and only then request approval for any controlled release.
+
+---
+
+# BINER Execution State
+
 ## Current authoritative snapshot — 2026-12-19
 
 This section supersedes older operational summaries below where they conflict. Historical run entries remain for traceability, not as current product instructions.

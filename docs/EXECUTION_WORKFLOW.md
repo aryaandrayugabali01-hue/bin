@@ -8,7 +8,7 @@
 
 Keep these categories separate:
 
-1. **Product authority:** the active BINER Member v1.1 reference package. Its root README is the highest authority within that package; detailed documents and mockups follow it. The package MANIFEST records the exact files and hashes. The 99_ARSIP_NON_AKTIF folder is historical, not an active instruction.
+1. **Product authority:** current package `docs/BINER_Member_v1.1_ACUAN_FINAL_REVISI_6_2026-12-20.zip`, SHA-256 `123e345331f9036aac7d33f11abc0925cc2bf99008f61abb936264b99dac5533`. Its root README and `00_ACUAN_TERKINI/` are current authority; 11 December baseline files are preserved historical reference, and `99_ARSIP_NON_AKTIF` is not active.
 2. **Later BOS decisions:** an explicit, dated BOS decision may amend an earlier product rule only in the exact scope it addresses. Record the decision and its effective scope in the execution checkpoint and a dedicated specification/addendum before implementing it.
 3. **Implementation evidence:** current repository source, migrations, test results, D1 state, Worker configuration, and deployment records establish what is actually implemented. Product documents do not prove implementation.
 4. **Operating procedure:** AGENTS.md and this document govern how work is resumed, executed, tested, and recorded. They do not override product decisions.
@@ -23,16 +23,15 @@ Do these checks once at the start of each session:
 2. Inspect the current repository branch, latest commit, clean/dirty state, and differences from the checkpoint. In Git use: **git status --short --branch**, **git rev-parse HEAD**, and **git log -1 --oneline**. When using GitHub tools, retrieve the same information from the branch and commit endpoints.
 3. Compare the actual project state with the checkpoint. Verify only changed files, changed migrations, changed configuration, relevant live service state, and stale evidence that could affect the current task.
 
-At every execution, reopen the exact Library ZIP, verify its filename and SHA-256, then resume from the latest checkpoint. Do not repeat unrelated baseline inventory when its evidence is still current.
+At every execution, reopen the exact Revision 6 ZIP in `docs/` (and its Library copy when available), recompute SHA-256, verify the file identity, and read the active `00_ACUAN_TERKINI/` authority relevant to the task. Current pinned SHA-256: `123e345331f9036aac7d33f11abc0925cc2bf99008f61abb936264b99dac5533`. Do not substitute the preserved 11 December archive or a same-named package with a different hash.
 
 ## 3. Reference ZIP policy: reopen and hash every execution
 
-- Every execution must reopen the exact authoritative Library ZIP, confirm the current Library filename and original source filename, and recompute SHA-256.
-- The required pinned SHA-256 is recorded in BASELINE_MANIFEST.md. A matching hash confirms the same immutable package; reuse the prior 64-file manifest verification, but still read the active authority documents relevant to the current task.
-- If the hash differs, a manifest entry is missing, or a required document cannot be read, create a dated comparison record and verify all manifest entries before applying product rules.
-- Do not ask the user to re-upload a file already available in the Library. If it is genuinely unavailable, record the exact blocker and continue independent checks.
-- The ZIP is specification/mockup material, not source code or a deployment artifact. Do not rebuild application code from mockups.
-- Later explicit BOS amendments supersede the ZIP only within the exact scope they state. Keep the ZIP immutable and record each amendment in a dated addendum and the execution checkpoint.
+- Every execution must reopen the current Revision 6 archive and recompute SHA-256. The pinned identity is recorded in `docs/BASELINE_MANIFEST.md`.
+- A matching SHA-256 allows reuse of the prior 81-file manifest verification; still read the relevant current authority documents. A different hash or missing manifest entry requires full manifest verification and a dated comparison record.
+- Do not request another upload when the exact archive is already available in the conversation, Library or repository. Record the precise blocker if no readable copy exists.
+- The ZIP is specification/mockup/test-reference material, not application source, database export, migration bundle or deployment artifact. Run only tests/scripts it explicitly includes; do not treat a model test as Worker/D1 acceptance.
+- Later explicit BOS decisions supersede the ZIP only within their stated scope. Record the effective scope in the dated addendum and current execution checkpoint.
 
 ## 4. Persistent checkpoint and task ledger
 
@@ -96,7 +95,7 @@ Never run a remote migration, destructive operation, or production data mutation
 
 ## 8. Main branch, CI, and deployment
 
-The current .github/workflows/deploy.yml runs validation on pushes and pull requests to main; a push to main can also deploy the existing Worker biner when a supported Cloudflare token secret is configured.
+The current `.github/workflows/deploy.yml` validates pull requests and pushes. Production migration and Worker deployment are gated behind a manual `workflow_dispatch` with `release_authorized=YES`, `approve_d1_migrations=YES`, `approve_worker_deploy=YES`, the exact current audit-branch commit containing `GATE0_DECISION: GO`, verified D1 backup/restore and Worker rollback evidence, and a change reference. A normal push to `main` does not deploy production under the current workflow.
 
 Therefore:
 - Before a main-branch change, inspect the workflow and know whether the push can deploy production.
