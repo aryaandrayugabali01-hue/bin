@@ -321,3 +321,7 @@ A critical release-order defect is now evidenced: current main applies D1 migrat
 
 This closes the design-level release-order finding only in the QA branch. Exact-head CI for these latest changes is pending; candidate migration restore rehearsal, actual Cloudflare version ID capture and post-migration rollback rehearsal remain open. Production release remains NO-GO.
 
+### Run 468 — Admin GLOBAL pause matrix update
+
+Admin GLOBAL Koin policy pause is **PASS** in current main: round insertion atomically checks `koin_policy_control.is_paused=0`, and the integration test injects a pause immediately before INSERT and proves no round, reserve or ledger mutation occurs. PR #103 itself is closed/unmerged; the behavior is already present in main source/tests, so no historical PR cherry-pick is required. PR #170 retains this guard and adds the separate Owner-level `system_control` predicate to the atomic round INSERT.
+
