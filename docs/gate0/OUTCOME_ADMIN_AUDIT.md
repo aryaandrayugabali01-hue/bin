@@ -268,3 +268,15 @@ Current main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4
 - New-round stake constants are 100.00–50,000.00 Koin.
 
 This is current-main source evidence only. Production Worker v89 is proven to run a different source commit, and production D1's stake trigger still permits 100,000.00 Koin. Current-main correctness does not close production parity or Gate 0.
+
+## Run 482 — current-main Arena disclosure and preview state verification — 2026-12-24
+
+Current-main `src/ui.js` source confirms:
+- Preview uses `state.koinPreviewDirection` when constructing the confirmation sheet (line 5112).
+- The exact required disclosure is not rendered verbatim. The current text says the result is determined by the server through policy and the graph is visual-only, while the effective Winrate and GLOBAL/PER USER source are shown in a separate field (lines 5122–5126).
+- The Batal/close handler removes the overlay but does not reset `state.koinPreviewDirection`; a later PRATINJAU can inherit the prior direction. NAIK/TURUN opens the same confirmation overlay immediately.
+- The only round submission action is the explicit `data-koin-round-confirm` handler; preview itself does not create a round or reserve Koin.
+
+The current test suite verifies preview non-mutation and confirmation presence, but lacks assertions for direction reset on Batal and the exact disclosure wording. The server-side policy/outcome and payout fields remain separate in source; live production acceptance is still blocked by D1 0028, absent Owner/assignment/auth_epoch and zero Koin accounts/policies/rounds.
+
+No source code, test, production Worker or D1 state was changed in this recheck. Gate 0 remains NO-GO.
