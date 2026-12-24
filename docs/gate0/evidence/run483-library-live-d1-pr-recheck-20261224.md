@@ -104,3 +104,36 @@ Critical blockers:
 6. Full live Member/Admin acceptance is not evidenced.
 
 No public page, production Worker, D1, binding, secret, user, balance, ledger, round, settlement, domain, traffic or account configuration was changed.
+
+
+## 9. Supplemental live control and Market Reference evidence — 2026-12-24T23:29+07:00
+
+Additional production D1 read-only counts:
+- Legacy wallets: 18.
+- Legacy ledger, deposit requests, withdrawal requests and exchange trades: 0 rows each.
+- `system_control` singleton: unpaused.
+- `koin_policy_control` singleton: unpaused, empty reason and no actor ID.
+
+Exact trigger SQL:
+- Stake bound: 10,000–10,000,000 cents.
+- Probability-only round trigger rejects batch fields and client-set payout values; snapshot must specify RANDOM_PER_WIN, includes stake, and 18,500–19,500 bp total multiplier.
+- Policy trigger separates Global PROBABILITY configuration from Per User winrate-only configuration.
+- Production batch table has only no-delete trigger; INSERT/UPDATE retirement triggers are absent.
+
+Current-main and deployed-v89 market source:
+- `src/market-data.js` blob `d6913319fcdf4268022f8ef6cee02b157f24fc43` is identical in current main and deployed-v89 source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`.
+- Existing provider chain is Kraken → Binance → CoinGecko. Snapshot output uses PAXG/BTC/ETH/BNB/SOL/XRP plus USDT; PAXG is a gold proxy, not XAU/USD. EUR/USD is absent.
+- Chart intervals omit 30m. Cache fresh TTL is 5 seconds; stale fallback is capped at 60 seconds.
+- The Member Koin Arena does not call public `GET /api/market`; its Market Reference remains a placeholder. Existing feed is not the required Koin visual feed.
+- Twelve Data is not proven to be the current BINER provider. Its public business pricing/terms require Venture or Enterprise for external display (subject to exchange licensing) and Enterprise+ for redistribution; exact BTC/USDT and ETH/USDT pair support remains unverified from the retrieved public catalog. Official time-series docs support 1min/5min/15min/30min/1h.
+- Official source links are recorded in `MARKET_REFERENCE_AUDIT.md`.
+
+## 10. Rollback QA clarification
+
+The candidate's positive schema-aware rollback test retains the candidate Worker at migration 0028, applies migrations 0035/0039/0040 to the same isolated D1 clone, then restarts the unchanged retained Worker. Member session, Owner/Admin login, assignment and post-freeze auth_epoch revocation pass. This is **PASS for the retained schema-aware candidate build in isolated QA**. Worker v89 remains unsafe after these migrations. No production rollback occurred.
+
+## 11. Final Run 483 disposition
+
+- D1 SELECT-only: `rowsWritten=0`; `changed_db=false`.
+- No public page, production Worker, D1, binding, secret, user, balance, ledger, round, settlement, domain, traffic or account configuration changed.
+- Gate 0 remains **NO-GO** due production parity, Owner/auth_epoch/assignment, cap/batch retirement, public visual baseline, exact Market Reference, independent security review and live acceptance.
