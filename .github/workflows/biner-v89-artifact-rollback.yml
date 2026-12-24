@@ -1,0 +1,121 @@
+name: BINER v89 Artifact Rollback After Migration 0041
+# Production D1 export and Worker artifact retrieval are read-only.
+# All restore, migrations and compatibility requests run against isolated local D1.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - qa/biner-v11-12-symbols-qris-sync-20261224
+    paths:
+      - docs/gate0/evidence/run469-v89-artifact-rollback.trigger
+
+permissions:
+  contents: read
+
+concurrency:
+  group: biner-v89-artifact-rollback-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  deployed-artifact-rollback:
+    name: Verify deployed Worker v89 against restored D1 through 0041
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout exact triggering candidate commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install candidate dependencies without Cloudflare credentials
+        env:
+          CLOUDFLARE_API_TOKEN: ''
+          CF_API_TOKEN: ''
+          CLOUDFLARE_TOKEN: ''
+        run: npm install --no-audit --no-fund
+
+      - name: Export production D1 snapshot (read-only)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
+          CF_API_TOKEN: ''
+          CLOUDFLARE_TOKEN: ''
+          BINER_PRODUCTION_D1_SNAPSHOT_SQL: ${{ runner.temp }}/biner-production.sql
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          npx wrangler d1 export biner-db --remote --output="$BINER_PRODUCTION_D1_SNAPSHOT_SQL"
+          test -s "$BINER_PRODUCTION_D1_SNAPSHOT_SQL"
+          echo "Production D1 export completed (read-only)."
+          echo "Snapshot bytes: $(wc -c < "$BINER_PRODUCTION_D1_SNAPSHOT_SQL")"
+          echo "Snapshot SHA-256: $(sha256sum "$BINER_PRODUCTION_D1_SNAPSHOT_SQL" | cut -d' ' -f1)"
+
+      - name: Verify snapshot is exactly production D1 schema 0028
+        env:
+          BINER_PRODUCTION_D1_SNAPSHOT_SQL: ${{ runner.temp }}/biner-production.sql
+          CLOUDFLARE_API_TOKEN: ''
+          CF_API_TOKEN: ''
+          CLOUDFLARE_TOKEN: ''
+        run: node scripts/verify-production-0028-snapshot.mjs
+
+      - name: Fetch exact deployed production Worker v89 artifact (read-only)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
+          CF_API_TOKEN: ''
+          CLOUDFLARE_TOKEN: ''
+          CF_ACCOUNT_ID: '67d2069a9ae076d3ce63a9aca629ea8b'
+          CF_WORKER_NAME: 'biner'
+          CF_WORKER_VERSION_ID: 'dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b'
+          BINER_V89_ARTIFACT_PATH: ${{ runner.temp }}/biner-v89-index.js
+          BINER_V89_ARTIFACT_METADATA_PATH: ${{ runner.temp }}/biner-v89-metadata.json
+        run: node scripts/fetch-deployed-worker-v89-artifact.mjs
+
+      - name: Restore D1 snapshot and apply candidate migrations to isolated local D1
+        env:
+          CLOUDFLARE_API_TOKEN: ''
+          CF_API_TOKEN: ''
+          CLOUDFLARE_TOKEN: ''
+          BINER_PRODUCTION_D1_SNAPSHOT_SQL: ${{ runner.temp }}/biner-production.sql
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx wrangler d1 execute biner-db --local --file="$BINER_PRODUCTION_D1_SNAPSHOT_SQL"
+          npm run db:local
+          npx wrangler d1 export biner-db --local --output="$RUNNER_TEMP/biner-restored-local.sql"
+          test -s "$RUNNER_TEMP/biner-restored-local.sql"
+          echo "Production snapshot restored and candidate migrations applied only to isolated local D1."
+
+      - name: Verify restored local D1 through migration 0041
+        env:
+          BINER_RESTORED_D1_SQL: ${{ runner.temp }}/biner-restored-local.sql
+          CLOUDFLARE_API_TOKEN: ''
+          CF_API_TOKEN: ''
+          CLOUDFLARE_TOKEN: ''
+        run: node scripts/verify-restored-production-d1.mjs
+
+      - name: Test actual deployed v89 artifact against migrated local D1
+        env:
+          CI: 'true'
+          BINER_HISTORIC_ROLLBACK_QA: '1'
+          BINER_V89_ARTIFACT_PATH: ${{ runner.temp }}/biner-v89-index.js
+          BINER_V89_ARTIFACT_METADATA_PATH: ${{ runner.temp }}/biner-v89-metadata.json
+          BINER_PRODUCTION_D1_SNAPSHOT_SQL: ${{ runner.temp }}/biner-production.sql
+          CLOUDFLARE_API_TOKEN: ''
+          CF_API_TOKEN: ''
+          CLOUDFLARE_TOKEN: ''
+        run: |
+          npm run check
+          npm test
+
+      - name: Remove production snapshot and deployed artifact from ephemeral runner
+        if: always()
+        shell: bash
+        run: |
+          rm -f "$RUNNER_TEMP/biner-production.sql" "$RUNNER_TEMP/biner-restored-local.sql"
+          rm -f "$RUNNER_TEMP/biner-v89-index.js" "$RUNNER_TEMP/biner-v89-metadata.json"
