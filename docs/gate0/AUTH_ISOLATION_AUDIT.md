@@ -216,3 +216,14 @@ The candidate test `historic-worker-v89-rollback-compatibility.test.mjs` pins th
 - Current clean-main QA PR #170 head is `80a2951b8757357542f893a0b886c7435618e4ca`, based on main `242fe22363af465aa926dbb27acfd1e89f68d711`. Source now performs the Owner bootstrap auth-schema capability check before the bootstrap handler/rate-limit path and returns `AUTH_SCHEMA_UPGRADE_REQUIRED` when auth_epoch is absent or the probe is unknown (`src/index.js`, route dispatch preflight).
 - The QA candidate includes local D1 0028 fail-closed coverage, auth_epoch session-generation tests, Owner singleton checks and Admin–Member assignment tests. Exact-head CI #2887 and production-snapshot restore rehearsal #265 are in progress; both have passed their setup/migration prerequisites but the source/regression suite is not yet complete.
 - PR #170 has no submitted independent review. No production Owner provisioning, secret mutation, schema migration or session/account change occurred. Production cross-account A/B acceptance remains unproven.
+
+## Run 472 — Owner/auth production and QA recheck — 2026-12-24T12:34:21.709+07:00 (Asia/Jakarta; UTC 2026-12-24T05:34:21.709Z)
+
+Production D1 SELECT confirms 0 active Owner, 0 owner_guard rows, no users.auth_epoch, no sessions.auth_epoch, and no admin_user_assignments table. Active Worker v89 settings expose ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and D1 binding DB; OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent. Secret values were not read.
+
+Two isolated QA-only test corrections were committed on PR #170 branch:
+- tests/owner-control-login-d1.integration.test.mjs now asserts absence of owner-bootstrap:% rate-limit rows rather than requiring the entire auth_attempts table to be empty; the separate Member registration limiter legitimately creates its own row.
+- tests/owner-session-generation-race.test.mjs now creates and populates Wrangler-compatible d1_migrations metadata while applying migrations to its in-memory SQLite fixture. Without this metadata, authSchemaCapabilities() treated the complete test schema as unknown and returned 503 before the intended session-generation race assertion.
+
+Commits: 4732a1452b72d697e3358058acc374bd67b5a51f and ef2026699db84971639f9ae6df01bc5bbe5031c3. Exact-head CI #2894 / Actions 51518474665 is running; source packing, dependency installation and full local migration history passed, regression tests are in progress. PR #170 remains Draft with no independent review. Production Owner/bootstrap/account state was not changed.
+
