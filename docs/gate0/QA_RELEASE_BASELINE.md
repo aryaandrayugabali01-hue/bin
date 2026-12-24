@@ -215,3 +215,22 @@ This rehearsal covers the current-main migration set only. It does not yet prove
 
 No production deployment or migration was performed. PR #170 remains Draft pending exact-head CI and independent security review.
 
+## Run 468 — auth-schema rollout ordering and rollback boundary — 2026-12-24T10:39+07:00
+
+The current main release workflow applies remote D1 migrations before deploying the Worker. The exact candidate test `tests/historic-worker-v89-rollback-compatibility.test.mjs` confirms Worker v89 is not a safe rollback target after auth generation and Admin assignment migrations: v89 does not enforce the new `auth_epoch` and assignment rules.
+
+A QA-only fix is now present in PR #170:
+- `.github/workflows/deploy.yml` deploys the schema-aware Worker before applying remote D1 migrations.
+- The candidate Worker preserves Member registration/session lookup on D1 0028, while Admin and Owner login fail closed until `auth_epoch` and assignment schema are present.
+- After migrations 0035/0039, the same Worker enforces session generation and Admin–Member assignment.
+- `scripts/check-owner-secrets.mjs` now probes `sqlite_master` before querying `owner_guard`, because D1 0028 does not contain that table. An Owner record without its singleton guard is still rejected.
+- New regression tests cover missing-guard preflight, read-only metadata, Member login on D1 0028, and Worker-before-migration release order.
+
+The intended rollback boundary is:
+1. Before migration 0035/0039, v89 is valid only with D1 0028.
+2. After migration 0035/0039, v89 is not a valid rollback target.
+3. The first schema-aware Worker deployment must remain available as the post-migration rollback baseline; its actual Cloudflare version ID is BELUM DIKETAHUI until an authorized deployment.
+4. During the Worker-first transition on D1 0028, Member authentication remains available; Admin/Owner and Koin endpoints fail closed until the migration completes. This is a controlled temporary service limitation.
+
+PR #170 exact-head CI for the updated branch was still running at this audit update. No production Worker deployment, D1 migration or secret change occurred. Candidate restore rehearsal and Cloudflare version rollback rehearsal remain pending.
+
