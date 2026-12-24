@@ -167,3 +167,11 @@ PR #170 Actions #2834 was still running at the time of this audit. The source-pa
 
 Decision: source-level reconciliation has progressed, but production auth/Owner/account isolation is still NO-GO. No production role, session, assignment, secret or user record was changed.
 
+### Run 468 — schema-aware release preflight and session compatibility
+
+The release preflight previously referenced `owner_guard` directly, so it could not run against current production D1 0028 where that table does not exist. PR #170 adds a read-only `sqlite_master` schema probe and a no-guard state query. It accepts the uninitialized zero-Owner state only; if an Owner record exists without the singleton guard, preflight fails.
+
+The candidate Worker uses a deliberate D1 0028 compatibility boundary: Member registration/session lookup remains available; Admin and Owner login fail closed before privileged account writes until auth generation and assignment migrations are present. New tests exercise this boundary. The release workflow is changed on the QA branch to deploy the schema-aware Worker before migrations, preventing v89 from remaining active after the new auth/assignment schema is applied.
+
+This change is QA-only and pending exact-head CI. Production still has no Owner guard or Admin assignments. Owner secret names/values are not configured or changed in this run. Production role enforcement remains NO-GO until migration, deployment and live acceptance evidence exist.
+
