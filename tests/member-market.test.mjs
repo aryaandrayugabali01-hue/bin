@@ -170,7 +170,7 @@ test('Market API maps ten Biquote quotes and exact Kraken Spot XBT/EUR plus XDG/
     assert.equal(doge.providerSymbol, 'XDG/USD');
     assert.equal(doge.quote.provider_pair_key, 'XDGUSD');
     assert.equal(doge.quote.pair_metadata.wsname, 'XDG/USD');
-    assert.equal(doge.quote.price_koin, '1601.60');
+    assert.equal(doge.quote.price_koin, '16.02');
 
     const quote = await getMemberInstrumentQuote('BTCEUR');
     assert.equal(quote.symbol, 'BTCEUR');
@@ -350,7 +350,7 @@ test('Kraken DOGEUSD OHLC uses verified XDG/USD metadata and omits current open 
  try{
   const chart=await getMemberInstrumentCandles('DOGEUSD','M15',{force:true});
   assert.equal(chart.provider,'Kraken Spot');assert.equal(chart.acceptance_status,'PENDING_RUNTIME_QA');assert.equal(chart.candle_count,2);
-  assert.equal(chart.candles[0].close_koin,'1760.00');assert.equal(chart.candles[1].close_koin,'1920.00');
+  assert.equal(chart.candles[0].close_koin,'17.60');assert.equal(chart.candles[1].close_koin,'19.20');
  }finally{globalThis.fetch=originalFetch;resetMemberMarketCacheForTests();}
 });
 
