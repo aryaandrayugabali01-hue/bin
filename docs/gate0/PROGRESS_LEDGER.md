@@ -505,3 +505,28 @@ No production Worker, D1, public/auth page, secrets, user, balance, ledger, roun
 No production Worker, D1, public/auth page, secret, user, balance, ledger, round, settlement or traffic was changed. Production D1 statements were SELECT/PRAGMA metadata only; all returned `rows_written=0`, `changed_db=false`. No production migration, DDL, DML, provisioning or deployment occurred.
 
 **Next exact task:** poll CI #51527018719 on PR #170 exact head `052530bc658c8eec0f74c70e2dbb408b568032ad`. If green, pursue the exact-head candidate restore rehearsal and independent security review; continue public HTTP/screenshot and Market Reference entitlement evidence. Gate 0 remains NO-GO.
+
+## Run 474 — 2026-12-24 14:34 WIB (Asia/Jakarta)
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| QA-EXACT-HEAD-001 | Rechecked PR #170 exact head and CI | PR #170 head `ac0578cf36d11941dfa71f3c0e3b91313ff0016f`; CI run #2903 `51530445599` | `npm run check` PASS; `npm test` 476/476 PASS; deploy skipped | Exact-head CI PASS | PR remains Draft; 0 reviews, 0 threads, 0 comments | Obtain independent security review and keep release gated |
+| QA-RESTORE-EXACT-HEAD-001 | Ran production D1 export and isolated local restore against exact PR #170 head | Restore workflow #278 `51530436078`; `docs/gate0/evidence/run474-exact-head-restore-and-production-recheck-2026-12-24.md` | Snapshot 64,393 bytes; SHA `b803ad82b529062ee645fd6877a2a107135797433e449538099e0e732ecf75b5`; integrity/FK PASS; Global 50% seed PASS; 476/476 PASS | Exact-head restore PASS; production export read-only; migrations local-only | Production D1 remains 0028; Owner/auth_epoch/assignment and 50k cap absent | Complete independent review and production change-control evidence |
+| G0-DB-006 | Re-read production D1 migration head, trigger definitions, non-PII counts and Worker binding names | Cloudflare D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; Worker `biner` | Latest migration 0028; 24 app tables; 1 Admin, 11 Members, 0 Owner, 0 Owner guard, 0 Koin accounts/ledger/rounds/policies, 18 legacy wallets; rows_written=0 | Verified read-only | Stake cap remains 100,000; batch table lacks INSERT/UPDATE retirement triggers | Keep Gate 0 NO-GO; validate candidate migrations only on local D1 |
+| G0-PROD-UI-001 | Compared deployed v89 UI/API against locked non-cash Top Up contract | v89 source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`; `src/index.js`, `src/ui.js` | API legacy finance guard returns 410; Top Up tab/detail action remains clickable | API blocked; UI inertness FAIL | v89 not at current-main disabled placeholder | Include exact UI parity in release acceptance; no production deployment during Gate 0 |
+| G0-PUBLIC-005 | Rechecked Cloudflare zone, DNS and public retrieval | Cloudflare zone/DNS; web open `https://biner.my.id` | Zone active, custom domain enabled, proxied AAAA record; HTTP retrieval error | Configuration verified; HTTP/screenshot unknown | No browser-capable screenshot and web retrieval unavailable | Retry fixed-viewport public smoke/screenshots |
+
+### Run 474 snapshot
+
+- Authority ZIP SHA verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS.
+- Main: `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch prior head: `5c76c1b1ff6b3761173003bb51ef0d3ae0303fa0`.
+- Worker v89 / 100%; active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+- D1 migration 0028; database UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; rows_written=0; changed_db=false.
+- No production Worker, D1, user, balance, ledger, round, settlement, secret or public-page change.
+
+### Next exact task
+
+1. Obtain independent security review for PR #170; no review submissions currently exist.
+2. Complete public HTTP/screenshot baseline at fixed viewport and record SHA-256 evidence.
+3. Resolve Market Reference entitlement, exact symbols, 30m mapping, freshness and stale/error fallback.
+4. Complete production Owner/bootstrap, auth_epoch, assignment, 50,000 cap and batch-retirement parity through approved change-control; Gate 0 remains NO-GO.
