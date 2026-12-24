@@ -260,3 +260,12 @@ PR #170 remains Draft/open with zero submitted reviews; its QA tests do not esta
 Production D1 still has no Owner row or owner_guard record, no `users.auth_epoch`, no `sessions.auth_epoch`, and no `admin_user_assignments` table. Current production remains on migration 0028. PR #170 candidate head `406af69609ba0d32a52e94439fcb9a07d5fc7442` passed exact-head CI and isolated restore, but the candidate remains Draft/unmerged and has no formal independent review submission. This is QA evidence only; production Owner/bootstrap and Admin–Member assignment acceptance remains NO-GO.
 
 Full evidence: [Run 480](evidence/run480-d1-market-public-ci-recheck-20261224.md).
+
+
+## Run 481 — production auth/Owner isolation recheck — 2026-12-24
+
+Read-only D1 inspection confirms: no Owner role row, `owner_guard` count 0, no `users.auth_epoch`, no `sessions.auth_epoch`, and no `admin_user_assignments` table. Production currently has 1 ACTIVE Admin and 11 ACTIVE Members. No user identity or personal record was selected.
+
+PR #170's isolated QA candidate adds auth generation and assignment enforcement, and its exact-head CI/restore are green, but production schema and Worker v89 have not been upgraded. The candidate remains Draft/unmerged and has no formal independent review submission. Production ownership parity is therefore still NO-GO.
+
+All D1 checks were SELECT-only (`rows_written=0`, `changed_db=false`). No user, session, role, assignment, credential or secret was modified. Full evidence: [Run 481](evidence/run481-current-recheck-20261224.md).
