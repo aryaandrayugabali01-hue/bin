@@ -230,3 +230,10 @@ A fresh web retrieval was attempted for the existing public domain:
 - `https://biner.my.id/terms`
 
 The retrieval tool returned an internal inaccessible-URL error for all five URLs. This is not an HTTP response and does not establish a 4xx/5xx status or site downtime. Current HTTP status from this run is **BELUM DIKETAHUI**. Existing Browser Run route probes, static-asset checks and run465 screenshots remain the available evidence. No public page or route was changed.
+
+## Run 472 — public HTTP retrieval recheck — 2026-12-24T12:34:21.709+07:00 (Asia/Jakarta; UTC 2026-12-24T05:34:21.709Z)
+
+A fresh read-only curl probe was run for /, /robots.txt, /sitemap.xml, /privacy, /terms, /api/health, and /api/config using curl -L --max-time 12. Every request returned curl HTTP 000, exit code 6, with Could not resolve host: biner.my.id. A fresh web open of https://biner.my.id/ returned an internal retrieval error.
+
+Cloudflare Worker architecture still reports the custom domain biner.my.id enabled on Worker biner. The DNS/retrieval failure is therefore an execution-environment resolution limitation, not proof that production is down. Runtime HTTP status remains BELUM DIKETAHUI. No new screenshot, screenshot SHA-256, same-viewport visual diff or SSIM evidence was captured. Existing committed screenshot evidence and source ownership map are unchanged. No public/auth source or production resource was changed.
+
