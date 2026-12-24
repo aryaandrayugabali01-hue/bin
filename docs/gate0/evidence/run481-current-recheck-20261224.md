@@ -115,3 +115,15 @@ The deployed source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` differs fr
 ## 10. BOS payout correction reconciliation
 
 The active 19 December BOS correction is applied over the immutable 11 December ZIP wherever the exact payout term conflicts: profit component `r=0.85–0.95` inclusive in `0.01` steps; `N=M×r`; `H=M+N`; total return 1.85x–1.95x including stake. Admin effective Winrate remains a separate server-side MENANG/KALAH distribution percentage, not a payout factor. Production settlement trigger currently enforces `win_profit_percent` 85–95 and total multiplier 18,500–19,500 basis points. No 0.89 lower bound was restored.
+
+
+## 11. Direct deployed v89 Member UI contract inspection
+
+The same deployed v89 bundle was searched read-only after its SHA-256 was verified:
+
+- Member Log contains a clickable `data-koin-log-detail="topup"` action labelled “Pratinjau Detail Top Up”; a `koin-topup-detail` route and `memberKoinTopUpDetailView()` renderer are present. This is not the approved inert “Segera Hadir” placeholder.
+- Deployed Member Arena symbols are `XAUUSD.vxc`, `BTCUSD.vxc`, `CADJPY.vxc`, `EURUSD.vxc`, `EURCAD.vxc`, and `XAGUSD.vxc`, not the four approved Member symbols.
+- Current main `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9` instead maps the Member render allowlist to v1.1 Member views, uses the four approved symbols, and renders Top Up as a disabled “Segera Hadir” button. Its Member chart remains an explicit unconnected visual placeholder.
+- Current main `src/market-data.js` blob `d6913319fcdf4268022f8ef6cee02b157f24fc43` is still a legacy Binance/Kraken trade feed (PAXG/BTC/ETH/BNB/SOL/XRP and legacy intervals); it is not a validated Member Market Reference adapter.
+
+This confirms a production Worker/UI parity defect, not merely an unknown. No source, deployment, public page, D1 or account data was changed.
