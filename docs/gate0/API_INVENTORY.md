@@ -101,3 +101,12 @@ Production v89 source differs from current main:
 Current main already contains the product reconciliation merged in PR #127. PR #166's current branch adds a new `src/koin-topup.js`, POST/GET `/api/koin/topups` routes, Dipay invoice/callback/status flow, and migration 0041. This is a QA candidate only and conflicts with the current locked contract that Top Up/payment/QRIS are disabled. No production v89 Top Up API was found; its old Member Top Up detail UI is a route-only page with no Top Up backend.
 
 PR #166 also adds migration 0038 and a 12-symbol catalog; this conflicts with the four approved visual reference symbols. The current main API inventory remains the authoritative product baseline; the candidate endpoints/migration must not be treated as approved production API.
+
+## Run 468 — Market API consumer boundary — 2026-12-24T10:23:06+07:00
+
+Current main source confirms two separate market surfaces:
+- Plain `GET /api/market` remains a legacy public snapshot endpoint in `src/index.js` lines 653–659 and calls `getLiveMarketSnapshot()`. It returns the legacy Binance/Kraken/CoinGecko symbol set. Requests with `rates` or `symbol` query parameters are caught by the legacy 410 guard at lines 598–600 and 614–616.
+- Koin Member does not call the legacy market endpoint. Its loader reads Koin policy/account/rounds/optional ledger; Koin Arena/All Symbols render unavailable visual placeholders. No Koin market quote endpoint or provider contract is currently evidenced.
+
+The exact Koin Market Reference endpoint, response schema, provider, cache, freshness/stale policy, rate limit and external consumers are **BELUM DIKETAHUI**. The legacy endpoint must not be treated as the Koin Market Reference API. The Koin outcome engine remains independent of market data.
+
