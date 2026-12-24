@@ -162,3 +162,12 @@ Exact PR #166 head 0fdf74f8bbe8f5baeef3739d21ca9efccb83500c maps to CI run ID 51
 4. Member/public primary accent palette assertion;
 5. live candlestick chart overlays/price scale/local time axis/volume bars.
 The branch also still contains QRIS/top-up payment flow and the 12-symbol product scope, both outside the current BOS authority. This is a candidate-branch QA finding only; no fix or merge was applied during Gate 0.
+
+
+## Run 466 — PR #161 current-head QA/release check — 2026-12-24T08:56:18+07:00
+
+- PR #161 is still Draft at head `c689cc453851ceef7daeade857dc12f03a1a0ae4`, with 37 changed files.
+- Exact-head GitHub Actions run #2786 (`51473969498`) completed successfully: `validate` passed; `Deploy existing BINER Worker` was skipped. This is QA evidence only.
+- GitHub compare against current main `242fe22363af465aa926dbb27acfd1e89f68d711` reports 76 commits ahead and 1 commit behind. The branch must be reconciled with current main and CI rerun before independent review or merge.
+- GitHub PR review endpoint returned no submitted reviews. Independent security review remains open.
+- No PR merge, production deployment, D1 migration, secret change or account provisioning was performed.
