@@ -20,7 +20,7 @@ Source ownership was inspected in `src/index.js`, `src/ui.js`, `src/legal-pages.
 | `/admin` | `APP_HTML`, Admin portal selected by path | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | Auth/shared entry |
 | `/owner` | `APP_HTML`, Owner portal selected by path | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | Auth/shared entry |
 | `/admin/login` | `APP_HTML` | 200 | docs/gate0/screenshots/run465-admin-login-1440x900.svg | 1440x900, DPR 1 | Auth route; title Admin Login | Biner; password input rendered |
-| `/owner/login` | `APP_HTML` | 200 | BELUM ADA | 1440x900 status capture only | Auth route; title Owner Login | Biner |
+| `/owner/login` | `APP_HTML` | 200 | docs/gate0/screenshots/run465-owner-login-1440x900.svg | 1440x900, DPR 1 | Auth route; title Owner Login | Biner; password input rendered |
 | `/privacy` | Legal privacy HTML | 200 | docs/gate0/screenshots/run465-public-privacy-1440x900.svg | 1440x900, DPR 1 | `src/legal-pages.js` |
 | `/privacy-policy` | Legal privacy HTML alias | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | `src/legal-pages.js` |
 | `/terms` | Legal terms HTML | 200 | docs/gate0/screenshots/run465-public-terms-1440x900.svg | 1440x900, DPR 1 | `src/legal-pages.js` |
@@ -143,3 +143,9 @@ Remaining public-baseline gaps: /index.html, /admin, /owner, /privacy-policy, /t
 - Screenshot: docs/gate0/screenshots/run465-admin-login-1440x900.svg, viewport 1440x900, DPR 1.
 - Underlying PNG SHA-256: f82ea715bbd5dfd8ebe2b3cb4961d2c2a9e0c99fddd6fd939b38b20303db783d.
 - GitHub audit commit: 167e12c1413eb2404fabf9331eab74e9d7cfeda0.
+### Run 465 Owner login screenshot — 2026-12-24T08:44:46.378+07:00
+
+- Browser Rendering route: /owner/login, HTTP 200, title Owner Login | Biner, password input present.
+- Screenshot: docs/gate0/screenshots/run465-owner-login-1440x900.svg, viewport 1440x900, DPR 1.
+- Underlying PNG SHA-256: 8c392d3aa99a5bd5ed294d8c4d80287db8821bf6590cbd62f17f9cd17d9ed001.
+- GitHub audit commit: ba35f2bd8e76b94e5f98eed8ba2e082d6b2af8b8.
