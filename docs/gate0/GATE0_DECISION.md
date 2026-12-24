@@ -357,3 +357,10 @@ Critical NO-GO items remain:
 9. Market Reference provider, entitlement/licensing, approved symbol mapping, timestamp/freshness and error-state evidence remain incomplete.
 
 No production Worker, D1, public/auth page, secret, balance, ledger, round, settlement, user or traffic changed. Latest direct D1 SELECT metadata: `rows_written=0`, `changed_db=false`.
+
+
+### Run 469 supplement — migration parity remains critical
+
+The current-main migration inventory confirms 0030 canonical symbols, 0031 Global 50% seed, 0032 50,000.00 cap and 0033 batch write retirement are all pending on production D1 0028. The live round symbol CHECK still contains only legacy .vxc symbols; the live stake trigger still permits 100,000.00 Koin; and the batch table lacks the insert/update retirement triggers introduced by 0033. Existing live policy/round triggers already reject new BATCH_QUOTA policy/round inserts, but this is not full database-level retirement of the legacy batch table.
+
+This additional production parity evidence keeps Gate 0 **NO-GO**. No production migration or write was performed.

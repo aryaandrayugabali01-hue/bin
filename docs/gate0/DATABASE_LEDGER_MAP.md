@@ -226,3 +226,15 @@ Read-only D1 inspection on 2026-12-24T10:50+07:00 confirms:
 - The active round insert trigger enforces PROBABILITY-only new rounds and validates the 0.85–0.95 profit component / 1.85x–1.95x total-return snapshot. The live stake-bound trigger is still 10,000–10,000,000 cents (100.00–100,000.00 Koin), so the approved 50,000.00 maximum is not live.
 
 Direct Cloudflare D1 API aggregate SELECT metadata: `rows_written=0`, `changed_db=false`, `changes=0`. No user-level or PII rows were selected. No migration, DDL, DML, provisioning, ledger, balance, round or settlement mutation occurred.
+
+
+### Run 469 supplement — pending migration parity
+
+Current main's migration directory contains migrations 0029–0033, while production D1 is still at 0028. Therefore the following source contracts are not live in production:
+- 0030 canonical Market Reference symbols: main migration expands the round-symbol CHECK to include BTC/USDT, ETH/USDT, XAU/USD and EUR/USD while retaining historical .vxc rows. Production 0028 still has only the six .vxc symbols in the round-symbol CHECK.
+- 0031 initial Global 50.00% seed: not applied.
+- 0032 50,000.00 Koin stake cap: not applied; live trigger still caps at 100,000.00 Koin.
+- 0033 explicit BATCH_QUOTA write retirement: not applied. Production already blocks new BATCH_QUOTA policy versions and rounds through existing triggers, but the live `koin_policy_batches` table has only its no-delete trigger; insert/update retirement triggers are absent.
+- Candidate PR #170 adds 0040 to strengthen batch write retirement and 0035/0039 for auth generation and Admin–Member assignment. None of those candidate migrations are live.
+
+The 0030–0033 migration files were read from current main; the production facts above were confirmed from the live D1 schema and trigger inventory. No migration was executed against production.
