@@ -763,3 +763,25 @@ No public/auth page, production Worker, D1 schema/data, secret, binding, user, b
 **Production state:** public pages NO; Worker NO; D1 schema/data NO; balances/ledger/rounds/settlements/users NO; bindings/secrets NO; traffic NO. D1 rows_written=0; changed_db=false.
 
 **Next exact task:** G0-487-FRONTEND-ARTBOARD-STATE-COVERAGE-001 — complete the 14 derived-state to mockup mapping, the three Admin Winrate screens, per-artboard data/loading/error/empty states, CSS ownership and route-preservation tests. Public screenshots remain blocked by the active Browser Rendering Retry-After window; resume that capture only after the wait expires.
+
+
+## Run 487 - 2026-12-25T03:29:17+07:00 (Asia/Jakarta)
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-487-AUTHORITY-001 | Reopened exact Library ZIP; verified SHA and archive integrity; read governing docs, artboard register, state matrix and API invariants | Library ZIP; SHA `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` | `unzip -t` PASS; 65 entries | PASS | None | Continue Gate 0 |
+| G0-487-FRONTEND-001 | Completed source mapping for 9 Member artboards, 14 derived states and 3 Admin Winrate mockups; inspected UI routes, APIs, loading/error/empty behavior, CSS, navigation and tests | `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9`; `FRONTEND_ROUTE_MAP.md`; Run 487 evidence | Inspected 28 Member UI, 6 navigation, 6 Admin slider, 19 Koin engine, 6 notification and 8 product-contract test declarations | Mapping persisted; no code/test changed | Navigation order/test mismatch; secondary tab highlighting; no countdown/technical recovery view; Admin screens incomplete; browser viewport evidence absent | Fix only after Gate 0 GO |
+| G0-487-D1-001 | Rechecked production D1 migration, aggregate non-PII counts and Koin triggers with SELECT only | D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` | Latest migration 0028; rows_written=0; changed_db=false | PASS for read-only snapshot | 100,000 Koin cap; no batch INSERT/UPDATE retirement; Owner guard 0; Koin data rows 0 | Keep production data/schema locked |
+| G0-487-REPO-001 | Rechecked latest observed repository commit and deployed Worker architecture | Main latest observed commit `5a8f3a8b0f4a66e071bf9d99edd460bf5b9e0efd`; Worker v89 / 100% | PR #127 merge commit; commit message records 421/421 exact-head CI; no CI rerun | PASS for source identity snapshot | Worker v89 still not current-main parity | Continue release parity review |
+| G0-487-DOCS-001 | Updated existing audit-branch frontend map, baseline, decision matrix and progress ledger; added evidence report | `docs/gate0/FRONTEND_ROUTE_MAP.md`, `GATE0_BASELINE.md`, `GATE0_DECISION.md`, `PROGRESS_LEDGER.md`, `evidence/run487-frontend-artboard-state-coverage-20261225.md` | Commits returned by GitHub Contents API below | PASS | Gate 0 remains NO-GO | Continue API/Owner isolation matrix |
+
+### Run 487 production change boundary
+
+- Public pages/auth pages: unchanged.
+- Worker deployment/version/traffic/bindings/secrets/domain: unchanged.
+- D1 schema/data: unchanged; SELECT-only; rows_written=0; changed_db=false.
+- Balances, ledger, rounds, settlements and users: unchanged.
+- No source runtime file or test was modified.
+- Main PR #127 exact-head CI 421/421 is recorded from the merge commit message; this run did not execute `npm run check` or `npm test`.
+
+**Next exact task:** `G0-488-API-OWNER-ISOLATION-001` - complete deployed-v89 route/method/auth/role/owner matrix and synthetic A/B negative coverage for every Koin balance, round, log, ledger, stats, notification and profile resource. Record external consumers as BELUM DIKETAHUI unless a real caller is proven. Retry public screenshot capture only after Browser Rendering Retry-After expires.
