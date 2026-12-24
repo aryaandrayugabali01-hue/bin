@@ -378,3 +378,11 @@ After the Run 477 evidence commits, the audit branch advanced to `dee9e9e505cc85
 - Audit branch head: `da45f11e4e0ca9c3f7fb26b3cf37b945ac3c8c87`.
 - PR #60 validation run `51577038792` is queued; deployment job is not part of this audit-only update.
 - PR #170 remains Draft with no submitted independent review. Production deploy remains prohibited while Gate 0 is NO-GO.
+
+
+## Run 478 — exact latest audit-head validation
+
+- Latest audit branch head: `b05d0ccf59316d7e84ec5daff0d156ff258d16c7`.
+- Biner CI run `51577106720` is pending on that exact head; the audit restore workflow `51577106721` is skipped by its non-destructive path filter.
+- Previous audit head validation `51567056049` passed; it does not substitute for the exact latest-head run.
+- PR #170 remains Draft with zero submitted reviews. Production deployment remains outside this audit-only branch.
