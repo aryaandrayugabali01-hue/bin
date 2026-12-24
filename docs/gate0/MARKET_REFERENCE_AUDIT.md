@@ -275,3 +275,13 @@ This is a legacy market feed, not the approved four-reference contract BTC/USDT,
 Exchange entitlement, external display/redistribution license, exact symbol equivalence and approved freshness policy remain BELUM DIKETAHUI. No provider or secret changed.
 
 Full evidence: [Run 478](evidence/run478-production-api-d1-public-http-20261224.md).
+
+
+## Run 480 — current official source and licensing recheck — 2026-12-24T20:22:08+07:00
+
+- Twelve Data's official Forex API v2 documentation lists EUR/USD and precious-metal coverage including XAU, with intraday candle intervals from 1 minute to 1 month. The official exchange reference pages identify XAU/USD and EUR/USD as trial symbols.
+- Exact BTC/USDT and ETH/USDT access for the existing account is not proven by public catalog pages; provider documentation explicitly distinguishes public symbol catalogs from plan entitlement.
+- Current Terms and Pricing require external display to be covered by an eligible business tier, redistribution add-on or separate written agreement. A commodity marketing page says no additional license is needed for commodity data, so the public documentation has a scope conflict. No account-specific entitlement or written clarification is available.
+- BINER's own freshness/stale thresholds, timestamps, refresh cadence, reconnect and fallback remain BELUM DIKETAHUI.
+- Market Reference remains visual-only and NO-GO; it must not influence outcome, payout or Koin value.
+- Sources: https://support.twelvedata.com/en/articles/12520817-forex-api-v2 ; https://support.twelvedata.com/en/articles/5620513-how-to-find-all-available-symbols-at-twelve-data ; https://twelvedata.com/terms ; https://twelvedata.com/pricing ; https://twelvedata.com/exchanges/commodity?group=reference ; https://twelvedata.com/exchanges/physical_currency?group=reference .
