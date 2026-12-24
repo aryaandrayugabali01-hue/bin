@@ -120,11 +120,11 @@ The schema matrix proves the PR #161 candidate handles the tested local schema s
 - PR #127: merged 19 Dec 2026 at 06:30:17 UTC, merge commit `5a8f3a8b0f4a66e071bf9d99edd460bf5b9e0efd`; this is the active product reconciliation already in main.
 - PR #103: closed unmerged as redundant; its atomic GLOBAL pause predicate is confirmed in current main `src/koin-engine.js`.
 - PR #102: open, non-mergeable, 61 ahead / 24 behind current main, no independent approval; not a safe wholesale merge source.
-- PR #161: Draft, no reviews, 76 ahead / 1 behind current main. Previous exact head CI 462/462 PASS. New head `c689cc453851ceef7daeade857dc12f03a1a0ae4` CI run `51473969498` is still validating the new Owner credential D1 integration test; no final result yet.
+- PR #161: Draft, no reviews, 76 ahead / 1 behind current main. Previous exact head CI 462/462 PASS. New head `c689cc453851ceef7daeade857dc12f03a1a0ae4` CI run `51473969498` / #2786 is SUCCESS; exact head has 464 tests passed, 0 failed, 0 skipped. PR remains Draft and has no independent review.
 
 ## Run 464 current application and restore CI status — 2026-12-24
 
-- PR #166 exact head `0fdf74f8bbe8f5baeef3739d21ca9efccb83500c`, run #2785 / `51469583224`: FAIL, 5 test failures. D1 migration validation PASS; production deploy SKIPPED. Failures: duplicate `.nx-home-eyebrow` CSS declaration; Member Home date expectation mismatch; `--gold` palette expectation; Koin preview gradient expectation; moving-average color expectation.
+- PR #166 exact head `0fdf74f8bbe8f5baeef3739d21ca9efccb83500c`, run #2785 / `51469583224`: FAIL, 5 test failures. D1 migration validation PASS; production deploy SKIPPED. Failures from the exact job log: duplicate CSS declarations in the compiled stylesheet; Member Home daily P/L Asia/Jakarta settled-timestamp calculation; deep-navy/metallic Stage 1 token assertion; navy/cyan primary accent assertion; live candlestick chart overlays/price scale/local time axis/volume bars.
 - PR #166 contains migration 0041, `src/koin-topup.js`, QRIS/Dipay Top Up UI/API and 12-symbol catalog. This is noncompliant with latest BOS 19 Dec authority and remains Draft; the CI failure is not the only merge blocker.
 - PR #161 exact head `c689cc453851ceef7daeade857dc12f03a1a0ae4`, run #2786 / `51473969498`: PASS, `npm run check` PASS, `npm test` 464/464 PASS, full local migration history PASS, deployment SKIPPED. New Owner control-login integration tests #229 and #230 both PASS.
 - Main exact commit `242fe22363af465aa926dbb27acfd1e89f68d711`, run #2714 / `51418185764`: PASS, `npm run check` PASS, `npm test` 422/422 PASS, deployment SKIPPED.
