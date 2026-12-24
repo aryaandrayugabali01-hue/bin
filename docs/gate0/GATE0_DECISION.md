@@ -148,3 +148,11 @@ Cloudflare Worker settings confirm only the four secret names `ADMIN_PASSWORD`, 
 - PR #161 remains Draft/unmerged with no submitted review or review threads. Its branch is 76 commits ahead and 1 behind current main `242fe22363af465aa926dbb27acfd1e89f68d711`; exact-head test run `51473969498` is still in progress. It includes product/Koin/UI/migration changes as well as auth/assignment and needs independent review before any merge.
 
 These PR states do not change the production Gate 0 decision. Production D1 remains 0028 and Owner/assignment/auth_epoch are absent. Gate 0 remains NO-GO.
+
+## Run 464 production-v89 Member UI parity finding — 2026-12-24
+
+Source-mapped production Worker v89 (`2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`) still exposes the clickable Member Top Up detail route: `memberKoinLogView` renders `data-koin-log-detail="topup"`; the click handler navigates to `koin-topup-detail`; `render()` whitelists and renders `memberKoinTopUpDetailView`. This conflicts with the locked inert-only Top Up placeholder.
+
+The same deployed Member home source uses five legacy `.vxc` symbols rather than the four canonical visual references. Current main already removes the Top Up detail route and uses the four canonical symbols, and `tests/product-contract-reconciliation.test.mjs` asserts that state. Production v89 has not received that code.
+
+This is a production parity blocker for Gate 0/live acceptance. No deployment was attempted. Gate 0 remains NO-GO.
