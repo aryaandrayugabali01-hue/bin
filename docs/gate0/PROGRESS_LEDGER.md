@@ -411,3 +411,20 @@ Authoritative package reopened from Library: `BINER_Member_v1.1_ACUAN_FINAL_Gate
 No production Worker, D1, public page, secret, balance, ledger, round, settlement, user or traffic was changed. All production D1 reads were SELECT-only; latest direct API metadata confirms `rows_written=0` and `changed_db=false`.
 
 Next exact work: obtain the candidate restore rehearsal through an enabled existing GitHub Actions workflow path; complete independent security review of PR #170; verify Worker rollback against candidate migrations 0035/0039; close public 360/430 visual comparison and Market Reference provider/licensing/freshness evidence. Gate 0 remains NO-GO.
+
+
+## Run 470 — Owner bootstrap fail-closed fix, candidate snapshot restore and UI/market source audit — 2026-12-24T11:04:04+07:00
+
+| Task ID | Work executed | Evidence | Result |
+|---|---|---|---|
+| G0-OWNER-470 | Reproduced an Owner bootstrap schema gap in clean-main candidate | `src/index.js`: `/api/owner/bootstrap` previously reached auth_epoch writes on D1 0028 without a schema preflight; Admin/Owner login already failed closed | Bug found; a Member session plus configured bootstrap key could receive an SQL error during Worker-first rollout instead of a controlled 503 |
+| G0-OWNER-FIX-470 | Added explicit auth-schema preflight to Owner bootstrap | Commit `5faf8ab81c5a08e42c4fcbcd03460b5ab79c74f2`; returns `AUTH_SCHEMA_UPGRADE_REQUIRED` when schema probe is unknown or auth_epoch is absent | Fix committed to QA PR #170 branch; no production change |
+| G0-OWNER-TEST-470 | Added D1 0028 local integration regression | `tests/owner-control-login-d1.integration.test.mjs`: uses local-only Wrangler D1, synthetic Member session and random 256-bit bootstrap key; asserts 503, 0 Owner, 0 owner_guard rows, 0 auth_attempts and Member session preserved | Included in candidate head `fa548f2d9aef761a107dfab7465a5875fc36b172`; CI #2861 running |
+| G0-RESTORE-470 | Triggered exact candidate production snapshot restore rehearsal | Run #253 / Actions `51505247523`, commit `fa548f2d9aef761a107dfab7465a5875fc36b172`; production export read-only PASS; local restore and exact candidate migrations PASS; integrity/migration/Global policy verification PASS | Candidate source/regression suite still running; no production D1 writes |
+| G0-CI-470 | Checked candidate and audit CI | PR #170 CI #2848 PASS 471/471; #2854 PASS 471/471; #2860 cancelled by superseding commit; #2861 in progress. Audit PR #60 CI #2859 PASS; deployment job SKIPPED | Exact candidate source checks progressing; audit docs validated |
+| G0-MARKET-470 | Audited current main market module, Koin UI and round engine | `src/market-data.js`, `src/index.js`, `src/ui.js`, `src/koin-engine.js` | Koin UI feed is placeholder/unwired; market provider supports legacy PAXG/BTC/ETH/BNB/SOL/XRP, not the exact 4-symbol/5-timeframe contract; round outcome is independent of market data |
+| G0-FRONTEND-470 | Audited Member view routing, bottom navigation, Top Up placeholder and preview | `src/ui.js`: userArea view allowlist, `memberNavigate`, `memberNavTarget`, `memberKoinHomeView`, `memberKoinArenaView`, `memberKoinLogView` | 9 artboards map to internal page states; bottom nav mapping matches Home/Arena/Log/Profile; legacy finance pages are excluded from authenticated Member render allowlist; two UI acceptance gaps recorded below |
+
+The candidate snapshot restore workflow exports production D1 read-only and performs restore/migrations only on isolated local D1. No production Worker, D1, secrets, public/auth page, user, balance, ledger, round, settlement or traffic was changed. Latest production D1 read-only metadata remains `rows_written=0`, `changed_db=false`.
+
+Next exact work: finish run #253 and CI #2861; verify the new bootstrap regression result; close Worker rollback compatibility; obtain independent security review; finish public visual and Market Reference evidence. Gate 0 remains NO-GO.

@@ -134,3 +134,15 @@ Current main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4
 
 This confirms the current-main source contract for Winrate, payout and atomic Admin GLOBAL pause. It does not prove that the deployed Worker v89 runs this exact source because Cloudflare v89 metadata contains no commit SHA. Production D1 remains at 0028, so migration 0031 seed and 0032 database-level 50,000 cap are not live. Live Worker stake enforcement and live policy behavior remain BELUM DIKETAHUI until deployment/source parity is proven.
 
+
+
+### Run 470 — server outcome and Member disclosure cross-check
+
+- `src/koin-engine.js` validates the four canonical symbols, resolves the accepted round's `planned_outcome` from server-side `secureRandomInt(10000) < policy.effectiveWinrateBp`, and settles from the stored server record. No market price, candle, ticker or client-supplied outcome participates in the decision.
+- Settlement selects the profit component independently for MENANG from 85–95 inclusive; KALAH receives no profit. This is separate from the effective Admin Winrate distribution.
+- `src/ui.js` maps server MENANG/KALAH to internal WIN/LOSS presentation keys, but the result modal visibly renders MENANG/KALAH. No draw/expired terminal outcome is present in the inspected result renderer.
+- The required pre-confirmation disclosure is not exact in the current UI copy; the current wording and separate effective-policy field are documented in FRONTEND_ROUTE_MAP.md.
+- The PRATINJAU direction persistence issue is documented in FRONTEND_ROUTE_MAP.md. It is a UI acceptance defect, not a server outcome defect.
+- The new Owner bootstrap schema preflight is unrelated to round outcomes and is under local-D1 CI/restore verification in PR #170.
+
+No outcome/ledger implementation was changed in this run. Gate 0 remains NO-GO.

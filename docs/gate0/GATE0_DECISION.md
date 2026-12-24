@@ -364,3 +364,26 @@ No production Worker, D1, public/auth page, secret, balance, ledger, round, sett
 The current-main migration inventory confirms 0030 canonical symbols, 0031 Global 50% seed, 0032 50,000.00 cap and 0033 batch write retirement are all pending on production D1 0028. The live round symbol CHECK still contains only legacy .vxc symbols; the live stake trigger still permits 100,000.00 Koin; and the batch table lacks the insert/update retirement triggers introduced by 0033. Existing live policy/round triggers already reject new BATCH_QUOTA policy/round inserts, but this is not full database-level retirement of the legacy batch table.
 
 This additional production parity evidence keeps Gate 0 **NO-GO**. No production migration or write was performed.
+
+
+### Run 470 — updated decision
+
+**GATE0_DECISION: NO-GO**
+
+Positive evidence added:
+- Candidate production snapshot export was read-only; restore into isolated local D1, exact candidate migrations and restored-clone integrity/Global-policy verification all passed in Actions run #253. Candidate source/regression suite remains in progress.
+- Owner bootstrap D1-0028 fail-closed gap was fixed on QA PR #170 with a regression test; current source CI #2861 remains in progress.
+- Audit documentation CI #2859 passed with deployment skipped.
+- Source audit confirms round outcome is server-side probability and independent of Market Reference data.
+
+Remaining critical blockers:
+1. Production D1 is still at 0028; Owner/auth_epoch/Admin assignment, 50% seed, 50,000 cap, canonical symbols and full batch-write retirement are not live.
+2. Owner credentials/bootstrap secret names are absent; production has 0 Owner and 0 owner_guard rows.
+3. Production stake cap remains 100,000.00 Koin.
+4. Candidate restore regression suite and source CI must finish; Worker rollback compatibility after 0035/0039 remains unproven.
+5. PR #170 has 0 independent reviews and remains Draft.
+6. Member Market Reference feed/timeframes and provider licensing are incomplete.
+7. UI has PRATINJAU direction persistence and exact disclosure-copy gaps; 14 derived states/mockup parity still needs evidence.
+8. Public live HTTP and 360/430 visual comparison remain unavailable/incomplete.
+
+No production Worker, D1, public/auth page, secret, user, balance, ledger, round, settlement or traffic changed. Gate 0 cannot move to functional implementation or production migration until every critical item is evidenced and the decision matrix is GO.

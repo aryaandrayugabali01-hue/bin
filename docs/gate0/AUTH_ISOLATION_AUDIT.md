@@ -193,3 +193,12 @@ The Owner release preflight therefore remains blocked on production configuratio
 - Production Owner bootstrap and account isolation remain NO-GO until the approved Owner configuration, schema rollout, Worker compatibility, assignment data and cross-account live acceptance are proven under change control.
 
 No production user, session, Owner record, assignment, secret, Worker, D1 row or public/auth page was changed.
+
+
+### Run 470 — Owner bootstrap fail-closed regression
+
+A source audit found that `POST /api/owner/bootstrap` used auth_epoch-dependent writes without an explicit schema capability preflight. On D1 0028, a Member with a configured bootstrap key could reach a SQL error rather than a controlled fail-closed 503. This was reproduced by code-path analysis against the verified D1 0028 schema.
+
+QA fix committed on PR #170 branch as `5faf8ab81c5a08e42c4fcbcd03460b5ab79c74f2`: Owner bootstrap now returns `AUTH_SCHEMA_UPGRADE_REQUIRED` when the schema probe is unknown or auth_epoch is absent, before rate-limit or Owner writes. Added local-D1 regression test creates a synthetic Member session on migration 0028, supplies a random 256-bit bootstrap key, and asserts 503, zero Owner, zero owner_guard rows, zero auth_attempts and preserved Member session.
+
+The fix is under CI #2861 and candidate production-snapshot restore run #253. No production Owner, session, user, secret or D1 row was changed. Independent security review remains outstanding.

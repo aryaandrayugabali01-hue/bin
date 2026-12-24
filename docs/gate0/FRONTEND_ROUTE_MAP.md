@@ -90,3 +90,33 @@ Current-main source evidence (`src/ui.js`, blob `bb73f7d4692acde9a56854ede8ba950
 - `memberKoinConfirmHtml()` at lines 5117–5126 displays the effective percentage and GLOBAL/PER USER source, but its disclosure copy is shorter than the exact BOS-required sentence. See OUTCOME_ADMIN_AUDIT.md.
 
 No frontend source was changed during Gate 0. The above are source-level findings; browser interaction tests and screenshots at 360/390/430 remain pending.
+
+
+### Run 470 — Member page-state and navigation evidence
+
+The authenticated Member area is rendered by `render()` in `src/ui.js` when `state.user.role==='user'` and `state.portal==='user'`. The nine artboards map to internal `state.page` values and view functions:
+
+| Artboard | Internal page state | Rendered view |
+|---|---|---|
+| 01 Beranda Gim | `home` | `memberKoinHomeView` |
+| 02 Arena Tantangan | `arena` | `memberKoinArenaView` |
+| 03 Ronde Berjalan | `contracts` | `memberKoinRoundsView` |
+| 04 Log Ronde | `results` | `memberKoinLogView` |
+| 05 Statistik & Performa | `profit` | `memberKoinStatsView` |
+| 06 Tas Koin | `sim-wallet` | `memberKoinBagView` |
+| 07 Profil & Keamanan | `profile` | `memberKoinProfileView`; secondary account/security pages use `account-settings`, `koin-password`, `koin-verification`, `koin-settings` |
+| 08 Notifikasi | `messages` | `memberKoinNotificationsView` |
+| 09 Pusat Bantuan | `help` | `memberKoinHelpView` |
+
+These are SPA state routes, not independently addressable URL paths: `memberNavigate()` changes `state.page` and back-stack state without updating pathname. Direct deep-link/reload behavior for each artboard is therefore BELUM DIKETAHUI. Shared shell and bottom navigation are owned by `src/ui.js`; the exact data refresh implementation is `loadMemberKoinData()`.
+
+The bottom navigation markup order is Home → Arena → Log → Profil. `memberNavTarget()` maps only home/arena/results/profile to active tabs; secondary page states return an empty active target. This matches the required active-tab behavior. The authenticated Member render allowlist excludes legacy `transactions`, `deposit`, `exchange`, `withdraw`, `trade` and `legacy-trade` views. Legacy templates containing Rp/IDR and DATA CONTOH remain in the shared UI source for other/public legacy routes, but normal authenticated Member rendering resets those page states to `home`; browser proof remains pending.
+
+Top Up appears only as the Log tab's inert “Top Up Segera Hadir” placeholder with a disabled button; no Top Up API or modal is invoked from that tab.
+
+**UI acceptance gaps identified (not changed before Gate 0 GO):**
+1. `data-koin-preview` passes the persisted `state.koinPreviewDirection` into `memberKoinConfirmHtml()`; the close/Batal handler removes the modal but does not clear the direction. After a previous NAIK/TURUN selection, a later PRATINJAU can reopen with the old direction selected instead of blank.
+2. The confirmation disclosure currently says “SIMULASI KOIN NON-TUNAI. Hasil ditentukan server melalui snapshot policy. Grafik hanya referensi visual.” The required BOS wording about Admin-configured simulation and effective `[value]% ([GLOBAL/PER USER])` is not present verbatim, although effective winrate and source are shown in a separate field.
+3. Member Market Reference values and chart remain placeholders; see MARKET_REFERENCE_AUDIT.md.
+
+All nine artboards are represented in the view map; exact per-artboard CSS ownership, loading/error/empty test coverage and 14 derived-state/mockup parity remain to be fully evidenced.

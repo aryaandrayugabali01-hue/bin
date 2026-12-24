@@ -258,3 +258,13 @@ Current Worker settings include only Admin and Google secret names; Owner direct
 ### Run 469 — public live-probe limitation
 
 The current public lookup returned no indexed `biner.my.id` result; direct web open was inaccessible. Container HTTP probes could not resolve `biner.my.id` and returned curl exit 6 / HTTP 000 for the tested routes. This is a tool/environment network limitation; production HTTP status is BELUM DIKETAHUI. Existing committed screenshots and source-block parity evidence remain the baseline. Remaining 360/430 viewport captures and pixel/SSIM comparison are still open.
+
+
+### Run 470 — QA and restore rehearsal progress
+
+- PR #170 exact candidate head `fa548f2d9aef761a107dfab7465a5875fc36b172` contains the Owner bootstrap D1-0028 fail-closed fix and regression test. Biner CI #2861 / Actions `51505256086` is in progress; source packing, dependency install and full local migration history have passed; regression tests are running.
+- Candidate production snapshot restore run #253 / Actions `51505247523` successfully checked out the exact candidate commit, exported production D1 read-only, restored the snapshot into isolated local D1, applied candidate migrations, and passed restored-clone integrity/migration/Global-policy verification. Exact candidate source/regression tests are still running.
+- Prior exact candidate CI #2848 and #2854 both passed 471/471. #2860 was cancelled by the superseding candidate commit; #2861 is the authoritative current source CI.
+- Audit PR #60 CI #2859 passed; deployment job SKIPPED. Audit PR remains Draft and unmerged.
+- Candidate restore workflow is read-only against production D1; restore, migrations and verification are local-only. The workflow removes exported snapshot files from ephemeral runner storage at completion.
+- No production Worker/D1 deployment, migration, Owner provisioning, secret change, Koin allocation, balance/ledger/round/settlement mutation or public/auth page change occurred.

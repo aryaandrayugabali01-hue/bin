@@ -167,3 +167,17 @@ Verified source facts:
 
 Decision: the legacy public/trading market module is not the approved Koin Market Reference provider. The required direct BTC/USDT, ETH/USDT, XAU/USD, EUR/USD feed with 1m/5m/15m/30m/1H intervals remains unimplemented in Koin Member. Provider selection, exact live responses, timestamp semantics, stale threshold, refresh, missing/disconnected/rate-limit handling and external display rights remain BELUM DIKETAHUI. Market Reference remains NO-GO; outcome isolation remains source-confirmed.
 
+
+
+### Run 470 — source-level market provider and Koin UI audit
+
+**Current source evidence (main `242fe22363af465aa926dbb27acfd1e89f68d711`):**
+- `src/market-data.js` legacy ticker providers are Kraken → Binance → CoinGecko. Required bases are PAXG, BTC, ETH, BNB, SOL and XRP, plus a fixed USDT quote. There is no EUR/USD provider mapping.
+- Legacy chart providers are Binance then Kraken. Supported chart symbols are PAXG, BTC, ETH, BNB, SOL, XRP and GOLD (GOLD is explicitly a PAXG proxy). Supported intervals are 1m, 5m, 15m, 1H, 4H, 1D, 1W and 1M. 30m and EUR/USD are absent; XAU/USD is not a direct XAU/USD feed.
+- Provider request timeouts are 5 seconds for ticker requests and 7 seconds for chart requests. Cache TTL is 5 seconds; stale cached data may be served for up to 60 seconds. Fallback providers are attempted sequentially; when all fail and cache is too old, the API returns unavailable/503.
+- `src/index.js` exposes `/api/market` through `getLiveMarketSnapshot()`, which is used by public/legacy UI. The Member refresh path in `src/ui.js` skips the market request when an authenticated Member is active.
+- Member Koin screens `memberKoinHomeView`, `memberKoinArenaView` and `memberKoinAllSymbolsView` display BTC/USDT, ETH/USDT, XAU/USD and EUR/USD but render `—` / “Feed visual belum tersedia” / “Market Reference belum tersedia”. No chart, timeframe selector, bid/ask or live price is currently wired into these Koin views.
+- `src/koin-engine.js` accepts exactly BTC/USDT, ETH/USDT, XAU/USD and EUR/USD as round reference symbols. Outcome is selected server-side with `secureRandomInt(10000) < policy.effectiveWinrateBp`; settlement reads the stored `planned_outcome` and never reads market price or candle data. This supports the visual-only boundary.
+- Provider terms/licensing/entitlement and explicit provider-specific rate-limit policy are **BELUM DIKETAHUI** from repository evidence.
+
+**Gate 0 result:** visual-only outcome separation is supported by source; exact Member Market Reference feed, four-symbol mapping, 30m timeframe, stale/error/disconnect UI and provider licensing remain unverified/incomplete. No market implementation was changed before Gate 0 GO.
