@@ -227,3 +227,9 @@ Two isolated QA-only test corrections were committed on PR #170 branch:
 
 Commits: 4732a1452b72d697e3358058acc374bd67b5a51f and ef2026699db84971639f9ae6df01bc5bbe5031c3. Exact-head CI #2894 / Actions 51518474665 is running; source packing, dependency installation and full local migration history passed, regression tests are in progress. PR #170 remains Draft with no independent review. Production Owner/bootstrap/account state was not changed.
 
+## Run 474 — Owner/auth candidate review status
+
+- PR #170 exact head `ac0578cf36d11941dfa71f3c0e3b91313ff0016f` passes exact-head CI and local D1 restore rehearsal. Tests cover Owner bootstrap, auth generation, assignment schema, Member-A/Member-B isolation and rollback compatibility.
+- GitHub reports 0 review submissions, 0 inline review threads and 0 comments on PR #170. Independent security review is still outstanding; QA pass is not security acceptance.
+- Production D1 has 0 Owner and 0 `owner_guard` rows; `auth_epoch` is absent from users/sessions; `admin_user_assignments` is absent. Worker settings expose only existing Admin/Google secret binding names; no Owner credential/bootstrap binding is present.
+- No production user, session, role, secret or assignment was changed.
