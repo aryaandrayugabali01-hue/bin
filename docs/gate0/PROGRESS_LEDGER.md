@@ -703,3 +703,10 @@ No public/auth page, production Worker, D1, binding, secret, user, balance, ledg
 - Isolated restore #51587199599: SUCCESS on the same head.
 - PR #170 remains Draft with no submitted reviews.
 - Active Worker v89 still lacks Owner bootstrap secret bindings; production D1 still 0028.
+
+
+## Run 484 follow-up — PR #171 CI result
+
+- PR #171 CI #51634650716: SUCCESS; validate PASS; production deployment SKIPPED.
+- `npm run check` and `npm test` are covered by the successful validate job, alongside source packing and local D1 migration.
+- PR #171 remains Draft/unreviewed; no merge or deployment occurred.
