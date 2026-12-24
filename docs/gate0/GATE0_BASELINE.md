@@ -365,3 +365,8 @@ Full evidence: [Run 478](evidence/run478-production-api-d1-public-http-20261224.
 - Production public pages, Worker, D1, users, balances, ledger, rounds, settlements, secrets, domain and bindings were not changed.
 
 Full evidence: [Run 481](evidence/run481-current-recheck-20261224.md).
+
+
+### Run 481 — direct Worker version metadata
+
+Cloudflare Get Worker Script Version confirms active v89 metadata: created `2026-12-15T04:30:15.055542Z`, source `wrangler`, handlers `scheduled` and `fetch`, script etag `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`. The active version exposes only the secret binding names `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`; Owner bootstrap binding names are absent. Secret values were not accessed.
