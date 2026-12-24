@@ -64,7 +64,7 @@ test('Arena asset selection follows the final 12-symbol Market Watch contract',(
  assert.match(ui,/data-koin-symbol-select/);
  assert.match(ui,/data-koin-symbol-row/);
  assert.match(arena,/UNAVAILABLE/);
- assert.match(picker,/MEMBER_MARKET_SYMBOLS\.map/);
+ assert.match(picker,/memberKoinVisibleSymbols\(\)\.map/);
  assert.match(ui,/if\(b\.dataset\.koinSymbolSelect\)/);
 });
 
@@ -79,7 +79,9 @@ test('Arena trading layout follows the v1.1 25:75 balance and wager arrangement'
   assert.match(arena,/data-koin-direction="up"/);
   assert.match(arena,/data-koin-direction="down"/);
   assert.match(arena,/Pengali total otomatis 1,85x–1,95x saat MENANG/);
-  assert.match(arena,/Grafik referensi belum tersedia/);
+  assert.match(arena,/biner-arena-v11-market-chart/);
+  assert.match(arena,/chartMarkup/);
+  assert.match(arena,/chartDisclosure/);
 });
 
 test('UP and DOWN open an accessible server-backed confirmation sheet', () => {
@@ -97,7 +99,7 @@ test('UP and DOWN open an accessible server-backed confirmation sheet', () => {
 test('Arena stage selector uses the final catalog and preview does not submit a round',()=>{
  const modal=blockBetween(ui,'function memberKoinModalHtml(kind){','function memberKoinConfirmHtml(direction){');
  assert.match(modal,/data-koin-asset-search/);
- assert.match(modal,/MEMBER_MARKET_SYMBOLS\.map/);
+ assert.match(modal,/memberKoinVisibleSymbols\(\)\.map/);
  assert.match(modal,/UNAVAILABLE/);
  assert.doesNotMatch(modal,/XAUUSD\.vxc|BTCUSD\.vxc|CADJPY\.vxc|EURCAD\.vxc|XAGUSD\.vxc/);
  assert.doesNotMatch(modal,/api\s*\(/);
@@ -468,7 +470,7 @@ test('Member Stats uses WIB midnight for Hari Ini and rolling 7/30-day windows',
 
 test('Member round readiness accepts only symbols from the final Market Watch registry',()=>{
  const ready=blockBetween(ui,'function memberKoinCanStart(checkDirection=true){','function memberKoinOutcomeRecord(round){');
- assert.match(ready,/MEMBER_MARKET_SYMBOLS\.some/);
+ assert.match(ready,/memberKoinVisibleSymbols\(\)\.some/);
  assert.doesNotMatch(ready,/Katalog 12 simbol final belum tersambung/);
  assert.match(ready,/Ronde 5 menit belum aktif/);
  const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
