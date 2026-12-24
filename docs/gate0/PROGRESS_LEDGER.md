@@ -193,3 +193,10 @@ Current PR #161 head is 26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04. PR remains Dra
 ### Run 464 follow-up — outcome engine source proof
 - Current main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4` rechecked: `secureRandomInt(10000)` vs effective Admin Winrate; separate `randomWinProfitPercent()` 85–95 inclusive; total multiplier 18,500–19,500 bp; BigInt integer-cent ceiling; PROBABILITY only; no active BATCH_QUOTA; no market-data import; atomic GLOBAL pause predicate in round INSERT.
 - These proofs are main-only. Production Worker v89 remains on older code/schema and is not updated.
+
+### Run 464 follow-up — current-main restore rehearsal completed
+- Workflow #201 / `51475611177`: SUCCESS. Production snapshot export read-only, 64,393 bytes, SHA-256 `b803ad82b529062ee645fd6877a2a107135797433e449538099e0e732ecf75b5`.
+- Restored to isolated local D1 and applied current main migrations through 0033; SQLite integrity, foreign keys, migration history, canonical four-symbol schema, 50,000 cap, BATCH_QUOTA retirement, and Global Winrate 50% all PASS.
+- Preserved 12 user rows and one active privileged actor; Global policies 1 / active Global policies 1; Koin accounts/ledger/rounds remain 0.
+- `npm run source:pack` PASS; `npm run check` PASS; `npm test` 422/422 PASS; deployment SKIPPED; ephemeral snapshot files removed.
+- This closes current-main backup/restore rehearsal only; restore of the PR #161 candidate migrations 0035/0039/0040 and rollback bridge remains open.
