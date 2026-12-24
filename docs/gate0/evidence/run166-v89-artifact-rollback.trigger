@@ -22,3 +22,5 @@ Retry 4: local post-v89 SQL export now explicitly uses the same Wrangler --persi
 Retry 5: post-v89 integrity/foreign-key verification now opens the exact SQLite file under the isolated Wrangler persist directory by identifying the koin_ledger table. No unsupported d1 export persistence flag is used.
 
 Retry 6: stop the v89 local Worker before opening its persisted SQLite file for integrity and foreign-key checks; candidate Worker restarts on the same clone afterward.
+
+Retry 7: candidate release workflow now deploys the schema-aware Worker before remote D1 migrations, limits Cloudflare credentials to individual read-only/preflight/deploy/migrate steps, and has an assertion against dependency-install token exposure. Re-run the complete restore/rollback rehearsal on this exact branch head.
