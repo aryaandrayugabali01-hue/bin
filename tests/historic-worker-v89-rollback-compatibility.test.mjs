@@ -250,7 +250,7 @@ test('active production Worker v89 is not rollback-compatible after auth_epoch a
   };
   const hash = token => createHash('sha256').update(token).digest('base64');
   const expires = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
-  const productionSnapshotPath = process.env.BINER_PRODUCTION_D1_SNAPSHOT_SQL || '';
+  const productionSnapshotPath = process.env.BINER_PRODUCTION_D1_SNAPSHOT_SQL || process.env.BINER_PRODUCTION_D1_SNAPSHOT || '';
   const useRestoredProductionSnapshot = Boolean(productionSnapshotPath);
   let expectedKoinState = null;
   let expectedTopupState = null;
