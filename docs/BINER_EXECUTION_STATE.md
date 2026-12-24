@@ -514,3 +514,6 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 **Decision:** Gate 0 remains **NO-GO**.
 
 **Next exact task:** continue Gate 0 item 2 by completing the public route HTTP/screenshot baseline from an external browser/network vantage; in parallel retain PR #170 as QA-only pending independent security review and positive rollback acceptance.
+
+
+**Post-update CI boundary:** audit branch / PR #60 now points to `dee9e9e505cc85ff7c38a02613370a3fa218adc1`. No CI run is registered for this exact documentation-only head. The preceding audit commit `1c13023de0cb3c684aae3c745b1e0c0bdbc23578` passed CI #2928. The new report commits are not represented as test-passing.
