@@ -190,3 +190,26 @@ Decision: the legacy public/trading market module is not the approved Koin Marke
 - The shared Member Koin source block has no Rp/IDR or DATA CONTOH text; the old PAXG/IDR/legacy trade UI remains outside the authenticated Member page allowlist.
 - The server round engine does not call the market module. Outcome resolution uses the stored policy snapshot and server randomness; Market Reference is not an outcome input.
 - Market data remains a Gate 0 gap even though the outcome/data separation is source-verified.
+
+## Run 471 — exact symbol/timeframe and external-display licensing recheck — 2026-12-24T11:27:10+07:00
+
+### Current source evidence
+
+- Current-main `src/market-data.js` blob: `d6913319fcdf4268022f8ef6cee02b157f24fc43`.
+- Implemented chart intervals are `1m`, `5m`, `15m`, `1H`, `4H`, `1D`, `1W`, `1M`; the required `30m` interval is absent.
+- Supported symbols are `PAXG`, `BTC`, `ETH`, `BNB`, `SOL`, `XRP`, and `GOLD`. `GOLD` is mapped to PAXG, a proxy, not the exact required `XAU/USD`; `EUR/USD` is unsupported.
+- Provider paths are Binance Spot and Kraken for candle snapshots, with CoinGecko as a ticker fallback. The candle cache is 5 seconds; a cached candle can be returned as stale for up to 60 seconds after provider errors.
+- Current-main `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9` does not call `getLiveTradeMarketData` from the Member Koin view. Arena rows display “Market Reference belum tersedia”; no live reference feed is wired into the Member Arena.
+
+### Current public provider documentation
+
+- Twelve Data documents time-series intervals `1min`, `5min`, `15min`, `30min`, and `1h`; its support page says intraday history varies by instrument and should be checked through `/earliest_timestamp`. Sources: https://twelvedata.com/docs/statistic-functions/linearregintercept and https://support.twelvedata.com/en/articles/5656039-how-to-get-historical-prices (checked 2026-12-24).
+- Twelve Data's business pricing states Venture/Enterprise plans are required for external display to customers/users, subject to exchange licensing; non-US regional data may require additional approval, and redistribution requires a separate agreement. Its Terms of Use also restrict external display/redistribution to qualifying subscriptions/add-ons. Sources: https://twelvedata.com/pricing-business and https://twelvedata.com/terms (checked 2026-12-24).
+- Binance Spot `GET /api/v3/klines` supports `1m`, `5m`, `15m`, `30m`, and `1h`, among other intervals. Source: https://github.com/binance/binance-spot-api-docs/blob/master/rest-api.md (checked 2026-12-24).
+
+### Remaining unknowns / decision
+
+- Exact XAU/USD and EUR/USD symbol availability, exchange/source mapping, timestamps, freshness policy and error behavior have not been proven for a licensed production provider.
+- Twelve Data plan, exchange entitlements and external-display rights for this application are BELUM DIKETAHUI. Binance external-display rights for this use are also BELUM DIKETAHUI.
+- No provider credentials or account plan were inspected. No market data API was called with production secrets.
+- Market Reference remains visual only and is not used by round outcome, payout or Koin valuation. Market Gate 0 item remains **NO-GO** until exact symbols/timeframes, licensed access, timestamp/freshness, stale/disconnect/rate-limit handling and UI wiring are evidenced.
