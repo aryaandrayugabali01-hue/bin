@@ -250,3 +250,12 @@ Screenshot commits: root 4dc4e1156ce8341d5c165453f65e9114b44763bd; privacy bb487
 |---|---|---|---|---|
 | G0-PUBLIC-009 | Captured Owner login at the same desktop viewport and waited for the password input | /owner/login HTTP 200; title Owner Login | Biner; PNG SHA-256 8c392d3aa99a5bd5ed294d8c4d80287db8821bf6590cbd62f17f9cd17d9ed001 | Five canonical desktop views now have screenshots | Remaining public aliases/static routes, mobile viewport, pixel/SSIM comparison |
 
+
+### Run 465 route matrix, mobile screenshot and CI follow-up — 2026-12-24T08:47:52.911+07:00
+
+| Task ID | Work performed | Evidence | Result | Remaining |
+|---|---|---|---|---|
+| G0-PUBLIC-010 | Probed 16 canonical/alias/static routes in one Browser Run Playwright session | 14 routes HTTP 200; sitemap.xml 404; retired MOU path 410 | Route matrix recorded in PUBLIC_BASELINE.md | Individual status for remaining 22 source-declared assets; visual comparison |
+| G0-PUBLIC-011 | Captured mobile root baseline | 390x844, mobile/touch, DPR 1; PNG SHA-256 f8ff99781457fcd95ff4f4370fdf65c934113c886a1d9a945766e4ef9cdf42a3 | Screenshot committed to audit branch | Additional mobile widths 360/430 can be captured after current baseline |
+| G0-QA-006 | Inspected exact GitHub Actions job logs | Main #2714: npm run check && npm test, 422/422 pass; local full migration history pass; deploy job skipped. PR161 #2786: 464/464 pass | Current main and Owner/assignment candidate CI are green | PR161 independent security review and production rollback proof; PR166 remains failing |
+
