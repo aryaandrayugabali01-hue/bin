@@ -234,3 +234,13 @@ The intended rollback boundary is:
 
 PR #170 exact-head CI for the updated branch was still running at this audit update. No production Worker deployment, D1 migration or secret change occurred. Candidate restore rehearsal and Cloudflare version rollback rehearsal remain pending.
 
+### Run 468 — exact Worker deployment and rollback inventory
+
+Cloudflare's read-only deployment/version API confirms:
+- Active deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, created `2026-12-15T04:30:16.168586Z`, source `wrangler`.
+- 100% traffic to Worker v89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`.
+- Previous versions v88/v87/v86/v85 are listed, but their auth_epoch/assignment compatibility is BELUM DIKETAHUI.
+- Version metadata has no commit SHA, repository URL or PR number; deployed source commit is BELUM DIKETAHUI.
+
+Current Worker settings include only Admin and Google secret names; Owner direct credentials/bootstrap key names are absent. No values were retrieved. No deployment, version promotion or secret change occurred.
+
