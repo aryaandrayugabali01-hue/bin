@@ -578,3 +578,21 @@ Next exact tasks: independent security review PR #170; safe rollback target/proc
 D1 query metadata: `rows_written=0`; `changed_db=false`. No production Worker, D1, public/auth page, user, balance, ledger, round, settlement, secret, domain, binding or traffic was changed.
 
 **Next exact task:** obtain a formal independent review of PR #170, then complete public screenshots/visual comparison after Browser Rendering quota clears. In parallel, close exact provider entitlement/freshness evidence and keep production migration/Owner parity blocked until approved change-control. Gate 0 remains **NO-GO**.
+
+
+## Run 482 — 2026-12-24T22:26:49+07:00 (Asia/Jakarta)
+
+| Task ID | Work performed | Files/refs | Commit / test / query | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-482-PKG-001 | Reopened pinned Library ZIP; verified SHA-256 and archive integrity | `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` | SHA `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` PASS | Verified | None | Continue exact package authority |
+| G0-482-IDENTITY-001 | Re-read main/audit branch, active Worker deployment and D1 binding | GitHub main/audit refs; Cloudflare Worker settings/deployments/versions | Main `242fe22363af465aa926dbb27acfd1e89f68d711`; Worker v89/100%; version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` | Verified | Worker remains v89 | Continue deployed-source/API parity |
+| G0-482-DB-001 | Read live D1 schema, migration ledger, trigger definitions and aggregate counts | D1 biner-db; SELECT-only D1 Studio | Migration 0028; 24 app tables; no Owner/guard/auth_epoch/assignment; zero Koin accounts/ledger/rounds/policies; live stake max 100,000 Koin; batch INSERT/UPDATE retirement guards absent; rows_written=0; changed_db=false | Verified read-only | 50,000 cap and full batch retirement not live | Keep schema/mutation Gate 0 NO-GO |
+| G0-482-AUTH-001 | Rechecked Owner bootstrap binding names and PR #170 candidate review/QA state | Cloudflare Worker settings; PR #170; Actions 51587208446/51587199599 | CI PASS; isolated restore PASS; 477/477 tests reported; review submissions/threads empty | QA only | Production Owner/auth_epoch/assignment absent; independent security review missing | Obtain separate formal security review and keep PR Draft |
+| G0-482-MARKET-001 | Rechecked official Twelve Data API coverage, interval and display licensing | Official Forex API v2, historical intervals, Terms, Pricing and support | EUR/USD/XAU and 30m capability documented; business-tier external display; Enterprise+ redistribution | Partial | Exact account entitlement, BTC/ETH/XAU/EUR live responses, freshness/fallback unknown | Keep market Gate 0 NO-GO |
+| G0-482-PUBLIC-001 | Retried direct public-domain retrieval | `https://biner.my.id/` | Internal retrieval error; no HTTP status or screenshot | Partial | Browser/screenshot capture unavailable | Continue other independent Gate 0 checks |
+| G0-482-UI-001 | Inspected current-main Arena preview/confirm source and existing tests | `src/ui.js` blob `bb73f7d469acde9a56854ede8ba950310c8e3b9`; `tests/member-koin-ui.test.mjs` | Lines 5111–5127 and click handler 5372; tests 80–103, 216–229 | Confirmed UI gaps: Batal does not reset preview direction; exact disclosure sentence is absent; tests do not cover either condition | Functional UI work remains post-Gate0 | Carry gaps into Phase 1 acceptance; do not modify UI before Gate 0 GO |
+| G0-482-DOCS-001 | Updated Gate 0 evidence and decision records | 10 Gate 0 docs/evidence files listed in Run482 evidence | Evidence commit `b16eb705246523dc8d2f1c84069bbbed3924d1da`; latest docs commits through `71f165a78679ddf21120ac755791faad7c2c88c5` | PASS | Gate 0 remains NO-GO | Continue item 4/8 deployed API and ownership proof |
+
+No public/auth page, production Worker, D1, binding, secret, user, balance, ledger, round, settlement or traffic was changed. D1 reads were SELECT-only; rows_written=0 and changed_db=false.
+
+**Next exact task:** continue Gate 0 item 4 and item 8 with deployed-v89 API/session ownership evidence and QA synthetic A/B isolation tests; continue public baseline capture when browser access is available. Do not proceed to functional round/ledger/schema changes while any critical Gate 0 item remains open.
