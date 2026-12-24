@@ -226,3 +226,10 @@ Gate 0 remains NO-GO because production D1 is still at 0028 with no Owner/auth_e
 The known public route/static asset inventory is now verified: 16 route probes (14 HTTP 200, sitemap.xml 404, retired MOU route 410) and 22/22 source-declared static assets HTTP 200. Five canonical desktop screenshots and one mobile root screenshot are stored on the audit branch with SHA-256 evidence. The remaining public baseline gap is same-viewport before/after visual comparison and additional mobile widths; public/auth source remains untouched.
 
 PR #166 exact-head run 51469583224 / #2785 failed: 489 tests, 5 failures (duplicate CSS declarations, Asia/Jakarta daily P/L, Stage 1 navy/metallic tokens, navy/cyan accent palette, candlestick overlays/price scale/time axis/volume bars). Its QRIS/top-up and 12-symbol scope remains outside authority. PR #161 is CI-green but still has no independent security review and remains Draft.
+
+
+## Run 465 fully rendered public content risk — 2026-12-24T08:51:52.268+07:00
+
+The root public baseline is now captured after the page finishes rendering, at desktop 1440x900 and mobile 390x844. The earlier spinner-only captures are marked superseded. The rendered public page visibly promotes digital-asset wallet, market prices, trading, leverage and Long/Short. This differs from the closed-loop non-cash BINER Member contract. It is recorded as a critical scope/brand risk; public pages remain frozen and were not changed. The relationship between the existing public trading marketing surface and the new Member game remains BELUM DIKETAHUI.
+
+Gate 0 remains NO-GO. Public route and asset status checks are complete for the source-declared matrix, but visual comparison and 360/430 responsive baselines remain open.
