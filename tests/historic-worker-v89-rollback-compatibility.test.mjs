@@ -560,3 +560,209 @@ test('PR #161 candidate bridges the 0035, 0039 and 0040 schema states', {
     });
   }
 });
+
+
+test('schema-aware Worker retained before migration 0035/0039 is a safe rollback build after migrations', {
+  skip: !enabled,
+  timeout: 300000
+}, async t => {
+  const tempDir = await mkdtemp(join(tmpdir(), 'biner-schema-aware-rollback-baseline-'));
+  const preMigrationWorkspace = join(tempDir, 'schema-aware-worker-before-migration');
+  const migrationWorkspace = join(tempDir, 'migration-runner');
+  const persistDir = join(tempDir, 'production-0028-clone');
+  const ownerUsername = 'qa-owner-rollback';
+  const ownerPassword = 'QA-Owner-Rollback-2026!';
+  const adminUsername = 'qa-admin-rollback';
+  const adminPassword = 'QA-Admin-Rollback-2026!';
+  const memberCredentials = {
+    email: 'qa-rollback-member@example.test',
+    phone: '081234567895',
+    password: 'QA-Member-Rollback-2026!',
+    displayName: 'QA Rollback Member'
+  };
+  let worker;
+
+  t.after(async () => {
+    await stopWorker(worker?.child);
+    await rm(tempDir, { recursive: true, force: true });
+  });
+
+  await mkdir(persistDir, { recursive: true });
+  await prepareWorkspace(preMigrationWorkspace, 'candidate', 28);
+  await writeFile(join(preMigrationWorkspace, '.dev.vars'), [
+    'BINER_BOOTSTRAP_KEY=' + bootstrapKey,
+    'OWNER_USERNAME=' + ownerUsername,
+    'OWNER_PASSWORD=' + ownerPassword,
+    'ADMIN_USERNAME=' + adminUsername,
+    'ADMIN_PASSWORD=' + adminPassword
+  ].join('\n') + '\n');
+
+  runWrangler([
+    'd1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistDir
+  ], preMigrationWorkspace);
+
+  const baselineMigration = queryRows(preMigrationWorkspace, persistDir,
+    'SELECT id,name FROM d1_migrations ORDER BY id DESC LIMIT 1'
+  )[0];
+  assert.equal(Number(baselineMigration.id), 28);
+  assert.equal(baselineMigration.name, '0028_winrate_multiplier_contract.sql');
+
+  const rollbackIndexHash = createHash('sha256')
+    .update(await readFile(join(preMigrationWorkspace, 'src/index.js')))
+    .digest('hex');
+  const rollbackKoinHash = createHash('sha256')
+    .update(await readFile(join(preMigrationWorkspace, 'src/koin-engine.js')))
+    .digest('hex');
+
+  // Stage 1: deploy/run the schema-aware build while the cloned database is still at 0028.
+  worker = await startWorker(preMigrationWorkspace, persistDir);
+  const healthBefore = await api(worker.base, '/api/health');
+  assert.equal(healthBefore.status, 200);
+
+  const registration = await api(worker.base, '/api/auth/register', {
+    method: 'POST',
+    body: memberCredentials
+  });
+  const registrationBody = await registration.json();
+  assert.equal(registration.status, 201, JSON.stringify(registrationBody));
+  const memberId = registrationBody.user.id;
+  const memberCookieValue = String(registration.headers.get('set-cookie') || '').match(/(?:^|,\s*)biner_session=([^;]+)/)?.[1];
+  assert.ok(memberCookieValue, 'Member registration must issue a cookie on D1 0028');
+  const memberCookie = cookie('biner_session', decodeURIComponent(memberCookieValue));
+
+  const memberBefore = await api(worker.base, '/api/auth/me', { cookie: memberCookie });
+  assert.equal(memberBefore.status, 200, 'Member session must work before migrations');
+
+  const ownerBefore = await api(worker.base, '/api/owner/login', {
+    method: 'POST',
+    body: { username: ownerUsername, password: ownerPassword }
+  });
+  assert.equal(ownerBefore.status, 503);
+  assert.equal((await ownerBefore.json()).error.code, 'AUTH_SCHEMA_UPGRADE_REQUIRED');
+
+  const adminBefore = await api(worker.base, '/api/admin/login', {
+    method: 'POST',
+    body: { username: adminUsername, password: adminPassword }
+  });
+  assert.equal(adminBefore.status, 503);
+  assert.equal((await adminBefore.json()).error.code, 'AUTH_SCHEMA_UPGRADE_REQUIRED');
+
+  const preMigrationState = queryRows(preMigrationWorkspace, persistDir,
+    "SELECT (SELECT COUNT(*) FROM users WHERE role='owner') AS owners," +
+    " (SELECT COUNT(*) FROM owner_guard WHERE singleton_id=1) AS guards," +
+    " (SELECT COUNT(*) FROM users WHERE role='admin') AS admins"
+  )[0];
+  assert.equal(Number(preMigrationState.owners), 0);
+  assert.equal(Number(preMigrationState.guards), 0);
+  assert.equal(Number(preMigrationState.admins), 0);
+
+  await stopWorker(worker.child);
+  worker = null;
+
+  // Stage 2: apply the exact candidate migration history to the same isolated 0028 clone.
+  await prepareWorkspace(migrationWorkspace, 'candidate');
+  runWrangler([
+    'd1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistDir
+  ], migrationWorkspace);
+
+  const migrated = queryRows(migrationWorkspace, persistDir,
+    "SELECT name FROM d1_migrations WHERE name IN (" +
+    "'0035_auth_session_generation.sql'," +
+    "'0039_admin_user_assignments.sql'," +
+    "'0040_retire_batch_quota_write_paths.sql') ORDER BY name"
+  ).map(row => row.name);
+  assert.deepEqual(migrated, [
+    '0035_auth_session_generation.sql',
+    '0039_admin_user_assignments.sql',
+    '0040_retire_batch_quota_write_paths.sql'
+  ]);
+  const assignmentSchema = queryRows(migrationWorkspace, persistDir,
+    "SELECT name FROM sqlite_master WHERE type='table' AND name='admin_user_assignments'"
+  );
+  assert.equal(assignmentSchema.length, 1);
+
+  // Stage 3: roll back to the exact Worker build retained from before migration.
+  // No source rebuild/copy is done here; the same directory and source hashes are reused.
+  assert.equal(createHash('sha256')
+    .update(await readFile(join(preMigrationWorkspace, 'src/index.js')))
+    .digest('hex'), rollbackIndexHash);
+  assert.equal(createHash('sha256')
+    .update(await readFile(join(preMigrationWorkspace, 'src/koin-engine.js')))
+    .digest('hex'), rollbackKoinHash);
+
+  worker = await startWorker(preMigrationWorkspace, persistDir);
+  const healthAfterRollback = await api(worker.base, '/api/health');
+  assert.equal(healthAfterRollback.status, 200);
+
+  const memberAfterRollback = await api(worker.base, '/api/auth/me', { cookie: memberCookie });
+  assert.equal(memberAfterRollback.status, 200,
+    'the Member session minted on D1 0028 must remain valid under auth_epoch default 0 after rollback');
+
+  const ownerLogin = await api(worker.base, '/api/owner/login', {
+    method: 'POST',
+    body: { username: ownerUsername, password: ownerPassword }
+  });
+  const ownerBody = await ownerLogin.json();
+  assert.equal(ownerLogin.status, 200, JSON.stringify(ownerBody));
+  const ownerCookieValue = String(ownerLogin.headers.get('set-cookie') || '').match(/(?:^|,\s*)biner_owner_session=([^;]+)/)?.[1];
+  assert.ok(ownerCookieValue);
+  const ownerCookie = cookie('biner_owner_session', decodeURIComponent(ownerCookieValue));
+  const ownerMe = await api(worker.base, '/api/owner/login', { cookie: ownerCookie });
+  assert.equal(ownerMe.status, 200);
+  assert.equal((await ownerMe.json()).user.role, 'owner');
+
+  const adminLogin = await api(worker.base, '/api/admin/login', {
+    method: 'POST',
+    body: { username: adminUsername, password: adminPassword }
+  });
+  const adminBody = await adminLogin.json();
+  assert.equal(adminLogin.status, 200, JSON.stringify(adminBody));
+  const adminCookieValue = String(adminLogin.headers.get('set-cookie') || '').match(/(?:^|,\s*)biner_admin_session=([^;]+)/)?.[1];
+  assert.ok(adminCookieValue);
+  const adminCookie = cookie('biner_admin_session', decodeURIComponent(adminCookieValue));
+
+  const claim = await api(worker.base, '/api/admin/users/' + memberId + '/claim', {
+    method: 'POST',
+    cookie: adminCookie
+  });
+  const claimBody = await claim.json();
+  assert.equal(claim.status, 201, JSON.stringify(claimBody));
+  assert.equal(claimBody.assignment.adminId, adminBody.user.id);
+
+  const adminList = await api(worker.base, '/api/admin/users', { cookie: adminCookie });
+  const adminListBody = await adminList.json();
+  assert.equal(adminList.status, 200, JSON.stringify(adminListBody));
+  assert.deepEqual((adminListBody.users || []).map(user => user.id), [memberId]);
+
+  const assignment = queryRows(migrationWorkspace, persistDir,
+    "SELECT user_id,admin_id,status FROM admin_user_assignments WHERE user_id=" + sqlLiteral(memberId)
+  )[0];
+  assert.equal(assignment.user_id, memberId);
+  assert.equal(assignment.admin_id, adminBody.user.id);
+  assert.equal(assignment.status, 'ACTIVE');
+
+  // Prove the retained rollback build still applies generation fencing after migration.
+  const freeze = await api(worker.base, '/api/admin/users/' + memberId + '/status', {
+    method: 'POST',
+    cookie: adminCookie,
+    body: { status: 'FROZEN' }
+  });
+  assert.equal(freeze.status, 200, await freeze.text());
+
+  const revokedMemberSession = await api(worker.base, '/api/auth/me', { cookie: memberCookie });
+  assert.equal(revokedMemberSession.status, 401,
+    'pre-migration Member session must be revoked when Admin freezes the Member after auth_epoch is active');
+
+  const finalState = queryRows(migrationWorkspace, persistDir,
+    "SELECT (SELECT COUNT(*) FROM users WHERE role='owner') AS owners," +
+    " (SELECT COUNT(*) FROM owner_guard WHERE singleton_id=1) AS guards," +
+    " (SELECT COUNT(*) FROM users WHERE role='admin' AND status='ACTIVE') AS active_admins," +
+    " (SELECT auth_epoch FROM users WHERE id=" + sqlLiteral(memberId) + ") AS member_epoch," +
+    " (SELECT COUNT(*) FROM sessions WHERE user_id=" + sqlLiteral(memberId) + ") AS member_sessions"
+  )[0];
+  assert.equal(Number(finalState.owners), 1);
+  assert.equal(Number(finalState.guards), 1);
+  assert.equal(Number(finalState.active_admins), 1);
+  assert.equal(Number(finalState.member_epoch), 1);
+  assert.equal(Number(finalState.member_sessions), 0);
+});
