@@ -665,3 +665,13 @@ No public/auth page, production Worker, D1, binding, secret, user, balance, ledg
 - Exact payout trigger requires RANDOM_PER_WIN and total multiplier 18,500–19,500 bp; batch INSERT/UPDATE guards absent in production.
 - No production writes; rowsWritten=0; changed_db=false.
 - Next exact task: `G0-484-PUBLIC-VISUAL-BASELINE-001` — same-device public screenshots/visual comparison; if browser remains rate-limited, continue the exact API route/security inventory and provider entitlement/source checks.
+
+
+### Run 483 supplement — provider licensing evidence
+
+- Task ID: `G0-483-MARKET-LICENSING-001`.
+- Checked official Kraken public market-data/rate-limit docs, Binance API Market Data Terms and CoinGecko commercial/custom licensing guidance on 2026-12-24.
+- Current provider source chain remains Kraken → Binance → CoinGecko; the Koin Arena is not wired to it.
+- BINER's Binance commercial licence and CoinGecko paid-plan/attribution rights are BELUM DIKETAHUI. Kraken public access does not by itself close the complete external-display rights review.
+- No provider account or credentials were accessed; no source/runtime/production changes.
+- Gate 0 market item remains NO-GO.
