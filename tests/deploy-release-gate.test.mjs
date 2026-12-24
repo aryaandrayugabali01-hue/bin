@@ -45,3 +45,16 @@ test('main validation applies the full migration history only to isolated local 
   assert.match(workflow, /run: npm run db:remote/);
   assert.match(workflow, /github\.event_name == 'workflow_dispatch'/);
 });
+
+
+test('QA validation builds and retains a schema-aware Worker artifact without deployment', () => {
+  const deployStart = workflow.indexOf('  deploy-production:');
+  assert.notEqual(deployStart, -1);
+  const validation = workflow.slice(0, deployStart);
+  assert.match(validation, /wrangler deploy --dry-run --outdir/);
+  assert.match(validation, /actions\/upload-artifact@v4/);
+  assert.match(validation, /name: biner-schema-aware-worker-\$\{\{ github\.sha \}\}/);
+  assert.match(validation, /retention-days: 30/);
+  assert.match(validation, /CLOUDFLARE_API_TOKEN: ""/);
+  assert.doesNotMatch(validation, /wrangler deploy(?! --dry-run)/);
+});
