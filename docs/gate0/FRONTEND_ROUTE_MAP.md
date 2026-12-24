@@ -224,3 +224,8 @@ Current-main source identity: `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba9503
 - The Member-renderer test at lines 29–48 checks that the nine Koin pages do not render legacy IDR/Rp/DATA CONTOH content; Top Up disabled placeholder is checked at lines 157–182. Legacy prototype strings remain elsewhere in the shared `src/ui.js`, so the authenticated render allow-list remains part of the acceptance proof.
 
 This is a confirmed UI acceptance gap, not a production runtime change. It is recorded for the post-Gate-0 UI phase; no code was changed. Gate 0 remains NO-GO.
+
+
+## Run 484 — Live source, Worker, D1, and Arena regression recheck (2026-12-25)
+
+Current main `src/ui.js` evidence: Arena asset selection and confirmation sheet exist, but preview previously reused `state.koinPreviewDirection` and Batal only removed the DOM sheet. Confirmation disclosure was shorter than the exact approved sentence. QA-only correction is on PR #171: preview resets direction, Batal clears it, close is blocked after a potentially accepted idempotent request, exact disclosure includes effective Winrate and GLOBAL/PER USER, and logout resets the in-memory lock. PR #171 remains Draft and CI is pending; this fix is not in main or production.
