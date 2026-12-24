@@ -174,3 +174,9 @@ Gate 0 remains NO-GO pending restore workflow completion, public HTTP/screenshot
 Current main source confirms the latest BOS payout correction exactly: Admin Winrate determines only MENANG/KALAH probability; independent profit component 85–95; total return 1.85x–1.95x; integer-cent BigInt ceiling arithmetic; PROBABILITY only; no active BATCH_QUOTA engine code; and atomic GLOBAL pause in round INSERT. Market data is not imported by the outcome engine.
 
 Production v89 has not received the current-main atomic pause fix or full product/schema parity. These current-main proofs do not close production Gate 0. Gate 0 remains NO-GO.
+
+## Run 464 restore rehearsal decision — 2026-12-24
+
+Current-main production snapshot restore is now **PASS**: workflow #201 / `51475611177` exported the production snapshot read-only, restored it only to local D1, applied current main migrations through 0033, passed SQLite integrity/foreign-key checks, seeded exactly one Global 50.00% policy, preserved 12 users, and left Koin accounts/ledger/rounds at zero. `npm run source:pack`, `npm run check`, and `npm test` 422/422 also passed. Snapshot SHA-256: `b803ad82b529062ee645fd6877a2a107135797433e449538099e0e732ecf75b5`.
+
+This closes only the current-main restore path. It does not close restore/rollback compatibility for candidate auth_epoch/assignment migrations 0035/0039/0040, and does not create Owner or assignment rows. Public HTTP/screenshot, market licensing/live feed, and production parity remain open. Gate 0 remains NO-GO.
