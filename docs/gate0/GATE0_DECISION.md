@@ -654,3 +654,8 @@ No production/public resource was changed. Full evidence: [Run 481](evidence/run
 ### Run 481 — deployed Worker source parity finding
 
 Cloudflare Script Content v2 and GitHub deployment run #1232 establish that active Worker v89 contains the exact `index.js` bundle SHA-256 `da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7`, deployed from commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`. Current main remains `242fe22363af465aa926dbb27acfd1e89f68d711`; therefore production parity is explicitly **NO-GO**. PR #170's exact-head isolated rollback proof also establishes that v89 cannot be used as rollback after auth_epoch/assignment migrations.
+
+
+### Run 481 — deployed Member UI and Market Reference parity blocker
+
+Direct deployed v89 bundle inspection confirms the active Member Arena still uses legacy `.vxc` symbols and the active Member Log still exposes a Top Up detail route/view. Current main has the four required Member symbols and a disabled “Segera Hadir” Top Up placeholder, but its Member market feed is still explicitly unavailable. The legacy `src/market-data.js` supports PAXG/BTC/ETH/BNB/SOL/XRP and legacy intervals, not the exact four-symbol/five-timeframe Member contract. Production frontend and market parity remain **NO-GO** until a reviewed candidate is accepted and deployment/rollback evidence proves the exact current-main contract.
