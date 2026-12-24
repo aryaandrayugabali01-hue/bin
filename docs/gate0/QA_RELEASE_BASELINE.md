@@ -176,3 +176,14 @@ The branch also still contains QRIS/top-up payment flow and the 12-symbol produc
 ### Run 466 audit-branch CI closeout
 
 The documentation-only updates on `audit/gate0-v11` are at head `57b8559a713ee374c8b852bc2a3b1c53e47c6f04`, based on current main `242fe22363af465aa926dbb27acfd1e89f68d711`. GitHub Actions validate run #2829 was still IN_PROGRESS at closeout; the associated deployment workflow run #234 was SKIPPED. Main run #2714 and PR #161 run #2786 remain SUCCESS. No deployment job was run against production.
+
+
+## Run 467 — exact-head CI and release-candidate review — 2026-12-24T09:27:57+07:00
+
+- Current main `242fe22363af465aa926dbb27acfd1e89f68d711`: GitHub Actions run #2714 SUCCESS; this commit adds the revision-8 ZIP artifact only. The pinned Library ZIP remains the 11 December Gate 0 package.
+- PR #161 head `c689cc453851ceef7daeade857dc12f03a1a0ae4`: run #2786 SUCCESS; 464/464 tests pass per the audit evidence. PR remains Draft; review submissions and review threads are empty; compare against main is 76 ahead / 1 behind. Its base is the QA candidate branch carrying unapproved QRIS Top Up and 12-symbol changes. It is not merge-ready.
+- PR #166 head `ae4470d4dd12ba89dc037ee3963071f00eb71cbd`: run #2827 SUCCESS; 492/492 tests pass per the PR exact-head report. The same head includes payment/invoice/callback code, migration 0041 and 12-symbol catalog; this conflicts with the active BOS product boundary and remains Draft/unmerged.
+- PR #169 is an audit-only restore trigger based on PR #166; it must not be merged. Its restore evidence does not prove Worker v89 rollback compatibility.
+- No exact-head QA evidence authorizes a production deployment. Worker v89 and D1 migration 0028 remain active. Production rollback, Owner bootstrap, auth-generation and assignment parity are unresolved.
+
+No production deployment, D1 mutation, secret mutation, traffic shift, account provisioning, Koin credit, round creation or settlement was performed.
