@@ -202,7 +202,7 @@ test('audit-branch sentinel triggers only the isolated restore workflow', () => 
 });
 
 test('restore rehearsal PR trigger is limited to one audit sentinel branch', () => {
-  // One-file sentinel is never merged; the workflow checks out current main for local restore.
+  // One-file sentinel is never merged; the workflow checks out the exact triggering candidate for local restore.
   assert.match(workflow, /pull_request:\s*\n\s*branches:\s*\n\s*-\s*main\s*\n\s*paths:\s*\n\s*-\s*docs\/gate0\/evidence\/run331-restore-rehearsal\.trigger/);
   assert.match(workflow, /github\.head_ref == 'audit\/restore-trigger-run331'/);
   assert.doesNotMatch(workflow, /wrangler d1 execute biner-db --remote/);
