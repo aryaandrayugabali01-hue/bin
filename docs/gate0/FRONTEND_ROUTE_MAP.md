@@ -196,3 +196,18 @@ These hashes identify ZIP reference mockups only. They are not production/browse
 Current-main `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9` is 5,520 lines. Exact source ownership for the nine artboards and fourteen derived states, SPA route keys, loader/polling, CSS ranges, test declarations and remaining UI gaps is recorded in [Run 477 evidence](evidence/run477-frontend-source-coverage-d1-public-recheck-20261224.md).
 
 The 64 direct test declarations counted across eight Member/Admin/product-contract suites are inventory only, not browser acceptance. Current-main test gaps include old Home → Arena → Log order, a stale unconfigured-Global expectation, no mainline `member-koin-noncash-ui.test.mjs`, and no 360/390/430/desktop screenshot acceptance. The Admin mockups remain one combined Winrate panel plus generic Audit; policy pause/schedule/expiry/disable/reason controls are not exposed. Gate 0 UI acceptance remains **PARTIAL / NO-GO**.
+
+
+## Run 481 — current-main versus deployed v89 Member UI parity
+
+Current main source:
+- `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9` contains the v1.1 Member-specific Home/Arena/Log functions. The Member Arena list uses exactly BTC/USDT, ETH/USDT, XAU/USD and EUR/USD; its chart explicitly says the visual feed is not connected and prices do not determine outcomes.
+- The Member Log Top Up state is an inert disabled “Segera Hadir” button. The Member-specific section has no Rupiah amount or DATA CONTOH rows; older legacy/prototype functions still exist elsewhere in the same shared file and remain subject to render-allowlist regression proof.
+- Current main Koin engine source is separately mapped in OUTCOME_ADMIN_AUDIT.
+
+Deployed v89 bundle (direct Cloudflare content read; SHA-256 recorded in GATE0_BASELINE):
+- The deployed Member Arena still lists XAUUSD.vxc, BTCUSD.vxc, CADJPY.vxc, EURUSD.vxc, EURCAD.vxc and XAGUSD.vxc rather than the four approved symbols.
+- The deployed Member Log exposes a “Pratinjau Detail Top Up” button, routes to `koin-topup-detail`, and renders a dedicated Top Up detail view. This violates the approved inert-disabled placeholder contract.
+- Legacy finance strings and old trade routes are present in the deployed bundle; authenticated Member route isolation must be verified against the deployed artifact, not inferred from current main.
+
+Production v89 therefore does not match the current-main Member UI contract. No production deployment or public/auth page change occurred. Gate 0 remains NO-GO.
