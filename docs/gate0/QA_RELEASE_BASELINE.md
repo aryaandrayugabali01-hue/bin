@@ -456,3 +456,18 @@ Official docs: https://developers.cloudflare.com/d1/reference/time-travel/ and h
 - No production deployment, migration, secret update, Owner provisioning or Koin mutation occurred.
 
 Gate 0 remains NO-GO pending independent human review, safe schema-aware rollback, production parity, public visual baseline, Market Reference acceptance and live release acceptance. Full evidence: [Run 483](evidence/run483-library-live-d1-pr-recheck-20261224.md).
+
+
+## Run 483 supplement — schema-aware rollback rehearsal clarification
+
+A deeper source review of `tests/historic-worker-v89-rollback-compatibility.test.mjs` lines 600–820 confirms the candidate includes a positive schema-aware rollback rehearsal, not only the negative v89 test:
+
+1. The candidate Worker is first retained and run against an isolated clone at migration 0028. Member registration/session works; Owner and Admin login fail closed with `AUTH_SCHEMA_UPGRADE_REQUIRED`.
+2. Migrations 0035, 0039 and 0040 are applied to the same isolated D1 clone.
+3. The exact retained candidate source is restarted against the migrated clone without rebuilding or changing its source hashes.
+4. The retained candidate supports Owner/Admin login and assignment after migration; the pre-migration Member session remains valid until a subsequent Admin freeze increments `auth_epoch`, after which the old Member session is rejected.
+5. The same test verifies the assigned Admin sees only the assigned Member.
+
+**Updated QA conclusion:** schema-aware rollback rehearsal PASS on isolated D1 for the retained candidate Worker build. The active v89 Worker remains an unsafe rollback target after 0035/0039/0040. Production rollback was not performed. The candidate build is not yet an approved release/rollback target because PR #170 remains Draft and has no independent formal security review.
+
+Full evidence: [Run 483](evidence/run483-library-live-d1-pr-recheck-20261224.md).
