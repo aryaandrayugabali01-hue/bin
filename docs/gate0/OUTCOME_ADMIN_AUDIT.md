@@ -189,3 +189,18 @@ Production D1 currently has one koin_policy_control singleton row with is_paused
 
 Current-main source has the atomic GLOBAL pause predicate, but the deployed v89 source is older and does not include that fix. Production policy/outcome behavior therefore must not be inferred from current-main source. No policy, outcome, ledger or round data was changed.
 
+
+
+## Run 473 — BOS authority overlay and live outcome-trigger reconciliation — 2026-12-24T13:27:59+07:00
+
+The immutable 11 December ZIP remains the design/acceptance reference, but the explicit BOS amendments of 15 and 19 December override only the exact conflicting decisions below:
+
+- Active distribution mode is PROBABILITY only. BATCH_QUOTA is retired; historical tables/columns are compatibility remnants only and must not drive policy or new rounds.
+- Initial Global Winrate is 50.00%; new-round stake range is 100.00–50,000.00 Koin; Member starting Koin is 0; Admin provisioning is manual; Top Up remains disabled.
+- Profit component is `r=0.85–0.95` inclusive, step 0.01. `N=M×r`; `H=M+N`; total return is 1.85x–1.95x including stake. This replaces the ZIP's older 0.89–0.95 value.
+- Admin Winrate 0.00%–100.00% is a separate server-side MENANG/KALAH distribution setting, never a payout factor.
+- Koin has no Rupiah/IDR value or exchange rate. Market Reference is visual only and cannot determine outcome, payout or Koin value.
+
+Fresh production trigger inspection confirms that the 0028 schema enforces PROBABILITY on Global policy and rejects batch fields on Per User policy; new rounds are constrained to PROBABILITY and cannot carry batch identifiers. The payout snapshot/settlement triggers enforce the 85–95 profit component and 1.85x–1.95x total return. However, `koin_policy_batches` remains writable at the table level except for delete (no insert/update retirement triggers), and the live stake trigger still allows 100,000.00 Koin. These are production-parity blockers, not evidence that the retired batch policy is active in current API source.
+
+No production policy, outcome, ledger or round rows exist. Runtime distribution, payout, settlement idempotency and technical recovery remain unverified against live records. No policy or outcome implementation was changed in this run.
