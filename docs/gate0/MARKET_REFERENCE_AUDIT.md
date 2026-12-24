@@ -310,3 +310,22 @@ This confirms a possible catalogue/plan path, not BINER's actual account entitle
 - The legacy market provider data path and current Member visual placeholder are not a validated provider integration. Provider account entitlement and external-display rights remain BELUM DIKETAHUI; freshness/stale/disconnect/rate-limit handling for the four required Member symbols is not implemented/proven.
 
 Market Reference remains a separate visual-only stream. No market price may determine outcome, payout or Koin value. No provider secret or production code was changed.
+
+## Run 482 — current provider capability and use-rights recheck — 2026-12-24T22:26:49+07:00
+
+Official Twelve Data documentation was rechecked:
+- Forex API v2 states coverage includes EUR/USD and precious metals including XAU; its intraday candle range starts at one minute and extends to one month.
+- Historical-data documentation explicitly lists 30-minute intervals.
+- Individual Basic/Grow/Pro/Ultra plans are for personal/internal use; displaying data to app users or the public requires a business plan.
+- Twelve Data support identifies Venture/Enterprise for external display and Enterprise+ for redistribution.
+
+These pages establish a possible provider capability and the licensing distinction, not BINER's account entitlement. Exact live responses for BTC/USDT, ETH/USDT, XAU/USD and EUR/USD, exchange permissions, attribution, freshness/stale policy, disconnect/rate-limit handling and fallback remain BELUM DIKETAHUI. No provider, API key, secret or market source was changed. Market Reference remains visual-only and NO-GO.
+
+Sources:
+- https://support.twelvedata.com/en/articles/12520817-forex-api-v2
+- https://support.twelvedata.com/en/articles/5656039-how-to-get-historical-prices
+- https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data
+- https://twelvedata.com/pricing
+- https://twelvedata.com/terms
+
+Full evidence: [Run 482](evidence/run482-live-readonly-20261224.md).
