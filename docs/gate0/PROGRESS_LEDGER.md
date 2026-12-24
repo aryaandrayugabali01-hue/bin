@@ -244,4 +244,9 @@ Screenshot commits: root 4dc4e1156ce8341d5c165453f65e9114b44763bd; privacy bb487
 | Task ID | Work performed | Evidence | Result | Remaining |
 |---|---|---|---|---|
 | G0-PUBLIC-008 | Waited for the Admin login password selector and captured a fixed-viewport screenshot | /admin/login HTTP 200; title Admin Login | Biner; password input present; PNG SHA-256 f82ea715bbd5dfd8ebe2b3cb4961d2c2a9e0c99fddd6fd939b38b20303db783d | Route-specific Admin login rendering verified and screenshot committed | Owner login screenshot; aliases/static routes; mobile screenshot; visual comparison |
+### Run 465 Owner login screenshot follow-up — 2026-12-24T08:44:46.378+07:00
+
+| Task ID | Work performed | Evidence | Result | Remaining |
+|---|---|---|---|---|
+| G0-PUBLIC-009 | Captured Owner login at the same desktop viewport and waited for the password input | /owner/login HTTP 200; title Owner Login | Biner; PNG SHA-256 8c392d3aa99a5bd5ed294d8c4d80287db8821bf6590cbd62f17f9cd17d9ed001 | Five canonical desktop views now have screenshots | Remaining public aliases/static routes, mobile viewport, pixel/SSIM comparison |
 
