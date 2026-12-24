@@ -1,0 +1,170 @@
+import { chromium } from 'playwright';
+import { mkdir, writeFile, readFile, appendFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { join } from 'node:path';
+
+const baseUrl = String(process.env.PUBLIC_BASE_URL || 'https://biner.my.id').replace(/\/+$/, '');
+const outputDir = 'artifacts/public-visual-baseline';
+await mkdir(outputDir, { recursive: true });
+
+const routes = [
+  { name: 'home', path: '/' },
+  { name: 'login', path: '/?auth=login' },
+  { name: 'register', path: '/?auth=register' },
+  { name: 'privacy', path: '/privacy' },
+  { name: 'terms', path: '/terms' }
+];
+const viewports = [
+  { name: 'desktop', width: 1365, height: 900, deviceScaleFactor: 1, isMobile: false, hasTouch: false },
+  { name: 'mobile', width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
+];
+const manifest = {
+  schema: 'BINER_PUBLIC_VISUAL_BASELINE_V1',
+  generated_at: new Date().toISOString(),
+  base_url: baseUrl,
+  git_sha: process.env.GITHUB_SHA || null,
+  routes_expected: routes.length,
+  viewports_expected: viewports.length,
+  overall_status: 'NO_GO',
+  captures: []
+};
+
+function sha256(bytes) {
+  return createHash('sha256').update(bytes).digest('hex');
+}
+function cleanError(error) {
+  return String(error?.message || error || 'Unknown error').replace(/[\r\n]+/g, ' ').slice(0, 260);
+}
+function safeName(value) {
+  return String(value).replace(/[^a-z0-9-]/gi, '-').toLowerCase();
+}
+
+let browser;
+try {
+  browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+  for (const viewport of viewports) {
+    const context = await browser.newContext({
+      viewport: { width: viewport.width, height: viewport.height },
+      deviceScaleFactor: viewport.deviceScaleFactor,
+      isMobile: viewport.isMobile,
+      hasTouch: viewport.hasTouch,
+      reducedMotion: 'reduce'
+    });
+    for (const route of routes) {
+      const page = await context.newPage();
+      page.setDefaultNavigationTimeout(45000);
+      page.setDefaultTimeout(10000);
+      const consoleErrors = [];
+      const pageErrors = [];
+      const failedRequests = [];
+      page.on('console', message => {
+        if (message.type() === 'error') consoleErrors.push(message.text().slice(0, 240));
+      });
+      page.on('pageerror', error => pageErrors.push(cleanError(error)));
+      page.on('requestfailed', request => {
+        failedRequests.push({ url: request.url().slice(0, 240), error: request.failure()?.errorText || 'request failed' });
+      });
+
+      const url = baseUrl + route.path;
+      let response = null;
+      let navigationError = null;
+      try {
+        response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+        await page.waitForTimeout(1200);
+        await page.evaluate(() => document.fonts && document.fonts.ready);
+      } catch (error) {
+        navigationError = cleanError(error);
+      }
+
+      let title = '';
+      let bodyText = '';
+      let documentInfo = {};
+      try {
+        title = await page.title();
+        bodyText = await page.locator('body').innerText({ timeout: 4000 });
+        documentInfo = await page.evaluate(() => ({
+          documentReadyState: document.readyState,
+          documentWidth: document.documentElement.scrollWidth,
+          documentHeight: document.documentElement.scrollHeight,
+          appRootPresent: Boolean(document.querySelector('#app')),
+          globalHeaderPresent: Boolean(document.querySelector('.nx-global-header,.top')),
+          mainContentPresent: Boolean(document.querySelector('main'))
+        }));
+      } catch (error) {
+        navigationError = navigationError || cleanError(error);
+      }
+
+      const screenshotName = viewport.name + '-' + route.name + '.png';
+      const screenshotPath = join(outputDir, screenshotName);
+      let screenshotHash = null;
+      let screenshotError = null;
+      try {
+        await page.screenshot({ path: screenshotPath, type: 'png', fullPage: true, animations: 'disabled', timeout: 30000 });
+        screenshotHash = sha256(await readFile(screenshotPath));
+      } catch (error) {
+        screenshotError = cleanError(error);
+      }
+
+      const status = response?.status() ?? null;
+      const captureOk = status === 200 && bodyText.trim().length > 20 && Boolean(screenshotHash);
+      manifest.captures.push({
+        viewport: viewport.name,
+        width: viewport.width,
+        height: viewport.height,
+        route: route.name,
+        path: route.path,
+        url,
+        http_status: status,
+        title,
+        body_text_length: bodyText.length,
+        body_text_sha256: sha256(Buffer.from(bodyText)),
+        document: documentInfo,
+        console_errors: consoleErrors.slice(0, 20),
+        page_errors: pageErrors.slice(0, 20),
+        failed_requests: failedRequests.slice(0, 20),
+        navigation_error: navigationError,
+        screenshot_file: screenshotHash ? screenshotName : null,
+        screenshot_sha256: screenshotHash,
+        screenshot_error: screenshotError,
+        capture_status: captureOk ? 'PASS' : 'NO_GO'
+      });
+      await page.close();
+    }
+    await context.close();
+  }
+} catch (error) {
+  manifest.browser_error = cleanError(error);
+} finally {
+  if (browser) await browser.close().catch(() => {});
+}
+
+const passed = manifest.captures.length === routes.length * viewports.length
+  && manifest.captures.every(item => item.capture_status === 'PASS');
+manifest.overall_status = passed ? 'PASS' : 'NO_GO';
+manifest.generated_at = new Date().toISOString();
+const json = JSON.stringify(manifest, null, 2) + '\n';
+await writeFile(join(outputDir, 'manifest.json'), json);
+
+const table = [
+  '# BINER Public Visual Baseline',
+  '',
+  '- Generated: ' + manifest.generated_at,
+  '- Base URL: ' + baseUrl,
+  '- Git SHA: ' + (manifest.git_sha || 'not provided'),
+  '- Result: **' + manifest.overall_status + '**',
+  '- Captures: ' + manifest.captures.filter(item => item.capture_status === 'PASS').length + '/' + (routes.length * viewports.length),
+  '',
+  '| Viewport | Route | HTTP | Screenshot | Console errors | Page errors | Result |',
+  '|---|---|---:|---|---:|---:|---|',
+  ...manifest.captures.map(item => '| ' + item.viewport + ' | ' + item.path + ' | ' + (item.http_status ?? 'N/A')
+    + ' | ' + (item.screenshot_file || 'missing')
+    + ' | ' + item.console_errors.length
+    + ' | ' + item.page_errors.length
+    + ' | ' + item.capture_status + ' |'),
+  ''
+].join('\n') + '\n';
+await writeFile(join(outputDir, 'manifest.md'), table);
+if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, table);
+console.log('PUBLIC_VISUAL_BASELINE: ' + manifest.overall_status);
+console.log('PUBLIC_VISUAL_BASELINE_CAPTURES: ' + manifest.captures.filter(item => item.capture_status === 'PASS').length + '/' + (routes.length * viewports.length));
+console.log('PUBLIC_VISUAL_BASELINE_MANIFEST_SHA256: ' + sha256(json));
