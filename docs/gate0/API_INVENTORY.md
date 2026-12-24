@@ -116,3 +116,49 @@ The exact Koin Market Reference endpoint, response schema, provider, cache, fres
 - The early guard returns HTTP 410 with `LEGACY_FEATURE_DISABLED` for legacy wallet, transaction, deposit, withdrawal, exchange, trading and old Admin/Owner financial routes. It also blocks Dipay callback, invoice creation and invoice status paths.
 - The deployed source still contains old Dipay constants and dead/legacy UI code; the API guard prevents the covered paths from reaching their old handlers. Exact public HTTP responses remain unverified because direct public HTTP retrieval is unavailable in this audit run.
 - This proves the listed legacy APIs are source-blocked in v89, not that every external consumer or unlisted route has been inventoried. Complete endpoint inventory, live HTTP smoke tests, CORS/security and external-consumer evidence remain open.
+
+
+## Run 476 — current-main Koin API/session ownership cross-check — 2026-12-24T16:31:09+07:00
+
+**Source:** main `src/index.js` blob `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735`; `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`.
+
+### Koin Member routes
+
+| Method + path | Source | Verified contract |
+|---|---|---|
+| GET `/api/koin/policy` | `memberHandler()`, lines 293–300 | Resolves effective policy using session-derived `user.id`; returns configured/paused and effective winrate/source/version. |
+| GET `/api/koin/account` | lines 302–314 | Settles due rounds for that session user, then returns materialized account summary and round counts. |
+| POST `/api/koin/rounds` | `validateRoundInput()` lines 200–215; `startRound()` lines 217–290 | Validates four canonical symbols, NAIK/TURUN, five durations and 100.00–50,000.00 stake; requires Idempotency-Key; target account is `user.id`, not a body-supplied user ID. |
+| GET `/api/koin/rounds` | lines 316–324 | Supports all/active/finished; every query is scoped to session `user.id`. |
+| GET `/api/koin/rounds/{uuid}` | lines 325–330 | Query includes both round ID and session `user.id`; foreign round IDs return 404. |
+| GET `/api/koin/ledger` | lines 332–339 | Limit 1–100; query scoped to session `user.id`. |
+
+### Koin Admin routes
+
+| Method + path | Source | Verified contract |
+|---|---|---|
+| GET `/api/admin/koin/overview` | `adminHandler()`, lines 410–428 | Returns Global control pause, effective Global policy, account and round aggregates, policy-audit count. |
+| GET `/api/admin/koin/policies` | lines 430–438 | Returns up to 100 Global and 100 Per User policy versions. |
+| POST `/api/admin/koin/policies/global` | lines 440–441; `insertPolicy()` | Requires reason (5+ chars), idempotency; rejects payout/multiplier/batch fields; creates versioned policy. |
+| POST `/api/admin/koin/policies/per-user` | lines 440–441; `insertPolicy()` | Same policy validation; target must be an active, verified Member. |
+| POST `/api/admin/koin/pause` | lines 442–460 | Requires idempotency and reason; updates Global pause and writes policy audit atomically with D1 batch. |
+| POST `/api/admin/koin/accounts/{uuid}/provision` | lines 462–500 | Manual provisioning only; validates active Member, amount/reason and idempotency. |
+| GET `/api/admin/koin/accounts/{uuid}` | lines 502–511 | Admin account/ledger lookup by target UUID; Admin role is checked by the route wrapper. |
+| GET `/api/admin/koin/audit` | lines 513–517 | Dedicated Koin policy audit endpoint exists; UI does not call it. |
+| GET `/api/admin/koin/batches` | lines 519–520 | Returns HTTP 410 `LEGACY_FEATURE_DISABLED`; no active batch execution endpoint. |
+
+### Session and isolation proof
+
+- `routeApi()` resolves the Member session through `requireUser()`; Admin Koin requests use `requireKoinAdminUser()`. Both read the signed session cookie and resolve the account server-side.
+- `handleKoinRequest()` rejects non-Member roles for `/api/koin/*` and rejects roles other than Admin/Owner for `/api/admin/koin/*`.
+- Member round/account/ledger/policy queries bind `user.id` from the authenticated session. No Member Koin endpoint accepts a client `user_id` as the account owner.
+- Per User policy and Admin provisioning intentionally accept a target Member ID; source validates the target role/status (and verification for Per User policy).
+- Round creation uses a single INSERT with a `koin_policy_control.is_paused=0` predicate, and its policy snapshot records PROBABILITY/effective policy. Duplicate idempotency requests replay the existing user-scoped round.
+- `insertPolicy()` accepts `enabled`, `effectiveAt`, `expiresAt`, and reason, while rejecting payout/multiplier/distribution/batch input. The current Admin UI does not expose all of these supported controls.
+
+### Remaining API evidence gaps
+
+- This is current-main source evidence, not deployed-v89 runtime proof. Production Worker/D1 parity is still NO-GO.
+- No dedicated Koin route rate limiter was found in the inspected `koin-engine.js` handlers; exact rate-limit policy across all API paths remains **BELUM DIKETAHUI**.
+- External consumers, live HTTP response/error capture, complete CORS behavior, and endpoint-by-endpoint retry behavior remain **BELUM DIKETAHUI**.
+- The Admin UI uses generic `GET /api/admin/audit` and does not call the existing `GET /api/admin/koin/audit`; the dedicated Admin Winrate Audit screen is not wired.
