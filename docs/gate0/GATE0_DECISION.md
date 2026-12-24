@@ -156,3 +156,15 @@ Source-mapped production Worker v89 (`2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`)
 The same deployed Member home source uses five legacy `.vxc` symbols rather than the four canonical visual references. Current main already removes the Top Up detail route and uses the four canonical symbols, and `tests/product-contract-reconciliation.test.mjs` asserts that state. Production v89 has not received that code.
 
 This is a production parity blocker for Gate 0/live acceptance. No deployment was attempted. Gate 0 remains NO-GO.
+
+## Run 464 application-candidate and restore workflow recheck — 2026-12-24
+
+PR #166 is still Draft/open at head `0fdf74f8bbe8f5baeef3739d21ca9efccb83500c` on `qa/biner-v11-12-symbols-qris-sync-20261224`; it is 249 commits ahead and 1 behind current main. Its own scope/body and diff add a 12-symbol catalog and QRIS/Dipay Koin Top Up, including migration 0038, migration 0041, `src/koin-topup.js`, and top-up UI/API. These are directly inconsistent with the latest BOS authority (four visual symbols, Top Up disabled, no QRIS/payment). It is not eligible for merge/deploy under the active contract.
+
+Latest PR #166 exact-head CI is run #2785 / `51469583224`, **FAIL** with 5 tests: duplicate `.nx-home-eyebrow` CSS declaration; stale Member Home date assertion; palette token assertion; preview gradient assertion; moving-average color assertion. Full D1 migration application passed; production deployment was skipped. This run supersedes older green CI #2757.
+
+PR #169 remains a 2-file audit-only overlay but is stacked on PR #166 branch `qa/biner-v11-12-symbols-qris-sync-20261224`, not independently based on current main. Its inherited candidate therefore includes the same 12-symbol/QRIS changes. PR #177 lookup returned 404 (not found).
+
+To obtain a current-main restore proof without testing the superseded Top Up candidate, triggered existing workflow `BINER Gate 0 Production Snapshot Restore` from main-based audit branch commit `eb21746d9f101b8909aef0ca05e63b709e60d5da`. Run #201 / `51475611177` is QUEUED. The workflow exports production D1 read-only, restores only to local D1, applies current main migrations, verifies integrity/Global 50%/50,000 cap/PROBABILITY-only/four canonical symbols, and runs source/check/tests; it has no deployment job.
+
+Gate 0 remains NO-GO pending restore workflow completion, public HTTP/screenshot baseline, Owner/assignment/auth_epoch production parity, market licensing/live acceptance, and rollback-compatible Worker evidence.
