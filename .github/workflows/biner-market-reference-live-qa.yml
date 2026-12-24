@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: biner-market-reference-live-qa-\${{ github.sha }}
+  group: biner-market-reference-live-qa-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
@@ -23,7 +23,7 @@ jobs:
       - name: Checkout exact candidate commit
         uses: actions/checkout@v4
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -38,7 +38,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: biner-market-reference-live-qa-\${{ github.sha }}
+          name: biner-market-reference-live-qa-${{ github.sha }}
           path: artifacts/market-reference-live-qa/
           if-no-files-found: error
           retention-days: 30
