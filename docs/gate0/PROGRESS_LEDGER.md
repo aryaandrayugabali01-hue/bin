@@ -546,3 +546,19 @@ No production Worker, D1, public/auth page, secret, user, balance, ledger, round
 - D1 SELECT-only: rows_written=0; changed_db=false.
 - Public/auth pages, Worker, D1, balances, ledger, rounds, settlements, users, secrets, domain, bindings and traffic unchanged.
 - Next exact task: continue protected API route/method/role/error contracts and external-consumer inventory from source; perform Owner/auth QA without production writes; persist screenshots after Browser Rendering quota resets.
+
+
+## Run 479 — current production D1/API/Owner/CI recheck — 2026-12-24T19:23:05+07:00 (Asia/Jakarta)
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-479-AUTHORITY-001 | Re-opened exact Library ZIP, verified SHA-256 and inspected root README, Master Plan and Gate 0 checklist | Library ZIP; root README; 00_MASTER_PLAN; 03_AUDIT_TAHAP_0 checklist | SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad | Verified | README's historical payout range and BATCH_QUOTA text are superseded by later BOS amendments | Apply only exact later BOS overrides |
+| G0-479-CI-001 | Rechecked exact audit and QA candidate CI/restore | PR #60, PR #170; Actions 51577361121, 51530445599, 51530436078 | Audit head 4258978a624277bebdb5beb8c83542857c252bb2 CI SUCCESS; PR #170 head ac0578cf36d11941dfa71f3c0e3b91313ff0016f CI 476/476 PASS; restore PASS | Verified | PR #170 Draft, zero submitted reviews | Obtain independent security review |
+| G0-479-DB-001 | Re-read production D1 migration history, schemas, triggers and non-PII counts | D1 biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; SELECT/PRAGMA | Migration 0028; 24 tables; no auth_epoch/assignment; max stake 100,000; batch table only no-delete trigger; Koin accounts/ledger/rounds/policies/batches 0; 1 Admin/11 Member | Verified read-only | Owner, cap, batch retirement and schema parity remain open | Keep migration QA-only |
+| G0-479-OWNER-001 | Re-read Worker script settings, names/types only | Cloudflare Worker biner settings GET | ADMIN_PASSWORD, ADMIN_USERNAME, DB, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET present; Owner/bootstrap bindings absent | Verified | No Owner bootstrap capability in active Worker settings | Keep Owner acceptance NO-GO |
+| G0-479-API-001 | Compared current-main and deployed-v89 API source with PR #170 candidate | src/index.js, src/koin-engine.js, assignment and isolation tests | Current main Admin detail not assignment-scoped; PR #170 candidate adds assignment-aware query and auth_epoch fencing | Security delta confirmed | Production v89/main parity absent | Independent review and rollback bridge |
+| G0-479-PUBLIC-001 | Retried fixed-viewport screenshot capture | Cloudflare Browser Rendering; public URL web open | HTTP 429, retry window 41,587 seconds; no new screenshot | Partial | Remaining screenshot assets and visual comparison | Retry after rate limit clears |
+
+All D1 statements were SELECT/PRAGMA only; rows_written=0. No production Worker, D1, public/auth page, user, balance, ledger, round, settlement, secret value, domain, binding or traffic was changed.
+
+Next exact tasks: independent security review PR #170; safe rollback target/procedure after migrations 0035/0039/0040; complete public screenshots and visual comparison after Browser Rendering quota clears; complete Market Reference entitlement/freshness proof. Gate 0 remains NO-GO.
