@@ -385,3 +385,7 @@ Cloudflare Worker Script Content v2 returned the active v89 bundled `index.js`: 
 - D1 migration high-water mark remains 0028; 24 application tables; production Owner/auth_epoch/assignment and Koin account/ledger/round/policy data remain absent.
 - SELECT-only D1 metadata: rows_written=0; no DDL/DML/migration issued; changed_db=false.
 - Gate 0 remains NO-GO. Full evidence: [Run 482](evidence/run482-live-readonly-20261224.md).
+
+### Run 482 — D1 recovery metadata
+
+Cloudflare D1 metadata GET confirms the existing `biner-db` is on the `production` storage subsystem. The current Time Travel bookmark GET succeeds. Retention plan and exact recovery window remain BELUM DIKETAHUI. No live restore was attempted; restore-in-place is destructive. Candidate PR #170's restore rehearsal remains isolated local D1 only.
