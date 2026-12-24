@@ -303,3 +303,11 @@ The active Cloudflare version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` is now m
 - Worker settings expose only Admin/Google secret binding names; Owner credential/bootstrap names remain absent. Secret values were not read.
 - All production D1 inspection was read-only; query metadata reports rows_written=0; changed_db=false. No production Worker, D1, user, balance, ledger, round, settlement, secret, traffic, public or auth page was changed.
 
+## Run 474 — baseline identity recheck
+
+- Timestamp: `2026-12-24T07:34:32Z` / `2026-12-24 14:34:32 WIB`.
+- Authority ZIP: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS.
+- Main SHA: `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch prior head `5c76c1b1ff6b3761173003bb51ef0d3ae0303fa0`.
+- Worker `biner`: active v89, 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`.
+- Domain `biner.my.id`; D1 binding `DB`; D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; applied migration 0028.
+- Mode: production read-only inspection and isolated QA local D1 restore. No production writes or deployment.
