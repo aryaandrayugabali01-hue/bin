@@ -275,3 +275,20 @@ Screenshot commits: root 4dc4e1156ce8341d5c165453f65e9114b44763bd; privacy bb487
 | G0-PUBLIC-013 | Re-captured root after waiting for actual page render, replacing loader-only screenshots as baseline | Desktop 1440x900 PNG SHA-256 78a7cb561f6cf782abd28af45279363371dd566d74f5f695bbe2c212446b9b75; mobile 390x844 PNG SHA-256 2f693f0db3a703c9d9c949c7d6cc4e8826745bfebb271e07c4a9a100422406d9 | Fully rendered root screenshots committed | Visual comparison and remaining 360/430 viewport capture |
 | G0-PUBLIC-RISK-001 | Recorded public product-scope mismatch | Rendered public root promotes digital-asset wallet, market prices, leverage and Long/Short; Member contract is closed-loop non-cash game | Risk recorded; public pages remain frozen | Product ownership/scope relation BELUM DIKETAHUI; no public change made |
 
+
+
+## Run 466 — 2026-12-24T08:56:18+07:00
+
+Authoritative package: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 verified as `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+
+| Task ID | Work completed | Evidence | Result / blocker |
+|---|---|---|---|
+| G0-PUBLIC-014 | Compared deployed-v89, current-main and PR #161 public/auth source blocks | `src/public-shell.js`, `src/legal-pages.js`, `src/static-assets-brand.js` identical; `src/ui.js` public/auth functions and render branch identical; fingerprints recorded in PUBLIC_BASELINE.md | Source-level parity PASS; pixel/SSIM and 360/430 captures remain open |
+| G0-DB-007 | Rechecked live D1 schema and counts using SELECT-only queries | Latest migration 0028; no auth_epoch/assignment schema; 12 users; all Koin/Owner rows zero; rowsWritten=0 | Production parity NO-GO; changed_db=false |
+| G0-AUTH-010 | Static review of PR #161 Owner bootstrap, Admin assignment and Koin ownership paths | PR head c689cc; source line ranges recorded in AUTH_ISOLATION_AUDIT.md; CI #2786 passed; no reviews submitted | No bypass found in inspected paths; independent security review and branch reconciliation remain open |
+| G0-UI-004 | Audited Member route map and Arena confirmation flow | Current main src/ui.js lines 4867, 5117–5126, 5356–5372 | Found stale direction on PRATINJAU, Batal/direction controls remain active while request is busy, and disclosure copy is shorter than required |
+| G0-MARKET-004 | Verified Koin market-feed wiring | GET /api/market is legacy; Member refresh skips it; Koin Home/Arena render placeholders | Koin feed provider/freshness/licensing remains BELUM DIKETAHUI |
+
+Run mode: read-only / QA source review. Public pages, production Worker, D1, balances, ledger, rounds, settlements and users were not changed. No production secret values were read or changed.
+
+Next exact work: reconcile PR #161 with current main and rerun exact-head CI, then complete an independent security review and verify the rollback-compatible Owner/auth bridge. After that, close the remaining public 360/430 visual evidence and market provider/licensing evidence. Gate 0 remains NO-GO.
