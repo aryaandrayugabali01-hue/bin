@@ -435,3 +435,22 @@ Cloudflare D1 Studio was run against the existing `biner-db` UUID `25ca82bc-ff0a
 - Probability-only round trigger and payout snapshot guard are present; the snapshot requires 18,500–19,500 bp total multiplier, separate from Admin Winrate.
 
 All seven D1 steps were SELECT-only and reported `rowsWritten=0`; no production mutation. Full evidence: [Run 483](evidence/run483-library-live-d1-pr-recheck-20261224.md).
+
+
+## Run 483 supplement — legacy rows and control-state inspection — 2026-12-24T23:29:40+07:00
+
+Additional SELECT-only counts:
+
+- Legacy `wallets`: 18 rows.
+- Legacy `ledger`, `deposit_requests`, `withdrawal_requests`, `exchange_trades`: 0 rows each.
+- `system_control`: one singleton row, `is_paused=0`.
+- `koin_policy_control`: one singleton row, `is_paused=0`, empty reason, no actor ID; updated `2026-12-15T02:12:53.627Z`.
+
+Exact live trigger definitions re-read:
+
+- `koin_round_validate_stake_bounds`: 10,000–10,000,000 cents.
+- `koin_round_probability_only`: rejects non-PROBABILITY/batch fields and any client-supplied payout values; requires immutable snapshot `payout_rule.mode=RANDOM_PER_WIN`, `includes_stake=1`, min total multiplier 18,500 bp, max 19,500 bp.
+- `koin_policy_config_only_winrate`: GLOBAL policy requires PROBABILITY and no batch size; PER_USER policy has no distribution mode and no batch size.
+- `koin_policy_batches_no_delete`: only DELETE protection exists. INSERT/UPDATE guards are absent in production.
+
+All additional reads were SELECT-only; rows written 0. No production state changed.
