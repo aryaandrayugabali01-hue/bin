@@ -3851,7 +3851,8 @@ const key=()=>crypto.randomUUID();
 const idemCache=new Map();
 function idemFor(id,payload){const sig=JSON.stringify(payload);const old=idemCache.get(id);if(old&&old.sig===sig)return old.key;let saved=null;try{saved=JSON.parse(sessionStorage.getItem('biner-idem:'+id)||'null')}catch{}if(saved&&saved.sig===sig&&typeof saved.key==='string'){idemCache.set(id,saved);return saved.key}const next={sig,key:key()};idemCache.set(id,next);try{sessionStorage.setItem('biner-idem:'+id,JSON.stringify(next))}catch{}return next.key}
 function clearIdem(id){idemCache.delete(id);try{sessionStorage.removeItem('biner-idem:'+id)}catch{}}
-async function api(path,options={}
+async function api(path,options={}){const headers={'Content-Type':'application/json',...(options.headers||{})};if(options.idem){if(!options.idemKey)throw new Error('Kunci idempotensi transaksi belum dibuat.');headers['Idempotency-Key']=options.idemKey}const r=await fetch(path,{...options,headers,credentials:'include',body:options.body?JSON.stringify(options.body):undefined});const data=await r.json().catch(()=>({ok:false,error:{message:'Respons server tidak valid'}}));if(!r.ok||data.ok===false){const error=new Error(data.error?.message||data.message||'Permintaan gagal');error.code=data.error?.code||data.code||null;error.status=r.status;throw error}return data}
+
 async function loadMemberInstrumentCatalog(force=false){
  if((state.koinMarketCatalogLoaded&&!force)||state.koinMarketCatalogLoading)return;
  if(!force&&Number(state.koinMarketCatalogRetryAt||0)>Date.now())return;
@@ -3926,7 +3927,7 @@ function memberKoinStartMarketRefresh(){
    void loadMemberInstrumentCandles(true);
   }
  },15000);
-}){const headers={'Content-Type':'application/json',...(options.headers||{})};if(options.idem){if(!options.idemKey)throw new Error('Kunci idempotensi transaksi belum dibuat.');headers['Idempotency-Key']=options.idemKey}const r=await fetch(path,{...options,headers,credentials:'include',body:options.body?JSON.stringify(options.body):undefined});const data=await r.json().catch(()=>({ok:false,error:{message:'Respons server tidak valid'}}));if(!r.ok||data.ok===false){const error=new Error(data.error?.message||data.message||'Permintaan gagal');error.code=data.error?.code||data.code||null;error.status=r.status;throw error}return data}
+}
 function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.remove('hidden');clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>el.classList.add('hidden'),3200)}
 function amount(){return Number(String(state.margin).replace(',','.'))||0}
 function tradeNumber(value){const n=Number(String(value??'').replace(',','.'));return Number.isFinite(n)?n:0}
