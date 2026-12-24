@@ -11,7 +11,7 @@
 | Public baseline | Source route map exists; HTTP smoke tests/screenshots/hash/visual comparison missing | NO-GO |
 | Frontend route map | Nine renderers and fourteen source states mapped; bottom-nav order is wrong, secondary/detail highlighting is partial, and three Admin Winrate artboards are not separate accepted screens | NO-GO |
 | Worker/API inventory | Main handlers and Koin endpoints mapped; external consumers and every request/response/error contract not fully tested | PARTIAL |
-| Database/ledger | Actual production schema, triggers, row counts and migration history inspected read-only | PARTIAL |
+| Database/ledger | Production triggers confirm reservation/settlement and immutable ledger; live stake cap is 100,000.00 Koin instead of required 50,000.00; Koin rows remain empty | NO-GO |
 | Outcome/Admin | Source supports probability/global/per-user and separate payout; production Global seed absent | PARTIAL |
 | Market Reference | Current providers/symbols/intervals mapped; approved XAU/USD/EUR/USD/30m feed not implemented | NO-GO |
 | Auth/account isolation | Fresh production D1 confirms 0 Owner/owner_guard and no assignment table; PR #170 QA candidate CI/restore pass on isolated clone only; independent security review absent | NO-GO |
@@ -546,3 +546,8 @@ The dedicated Koin policy audit endpoint exists but is not wired to the Admin UI
 - Exact-head Biner CI #2903 / run `51530445599`: completed SUCCESS, 476/476 tests. Existing production snapshot restore #278 / run `51530436078` remains PASS from the prior exact-head evidence; deployment was skipped.
 - PR #60 audit branch latest commit `2fe9ee9ec923960125a12586ce846eef13956ed8` has no workflow run/status yet. The earlier docs-branch CI #2919 was cancelled before test completion. No current-run test pass is claimed for the latest docs commit.
 - QA candidate success does not close production Owner, assignment, migration parity, public baseline, Market Reference, independent review or live acceptance. Overall decision remains **NO-GO**.
+
+
+## Run 476 — database/ledger decision correction
+
+Fresh production trigger inspection confirms a materialized `koin_accounts` balance with immutable ledger events and atomic trigger-driven reserve/settlement behavior. It also confirms a production cap of 100,000.00 Koin, not the locked 50,000.00 maximum. The database/ledger matrix is therefore **NO-GO** pending migration 0032 and exact production parity. Full trigger evidence: [DATABASE_LEDGER_MAP.md](DATABASE_LEDGER_MAP.md).
