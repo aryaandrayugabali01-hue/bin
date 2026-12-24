@@ -762,3 +762,25 @@ PR #171 CI #51634650716 completed SUCCESS (validate PASS, production deploy SKIP
 ## Run 484 follow-up — Browser Rendering rate limit
 
 Cloudflare Browser Rendering screenshot POST for `https://biner.my.id/` returned HTTP 429, Ray ID `a6f15b16a981f963-SJC`, API error code 2001. Cloudflare instructed a wait of 23,144 seconds before retry. No screenshot was captured in this attempt; no repeat request will be sent inside that window. Existing screenshot artifacts remain unchanged. Public baseline stays incomplete.
+
+## Run 485 re-evaluation — 2026-12-25T01:27:48+07:00 (Asia/Jakarta)
+
+**Decision remains NO-GO.**
+
+| Gate 0 area | Fresh evidence | Decision |
+|---|---|---|
+| Baseline identity | Main `242fe223...`; Worker v89 at 100%; exact v89 artifact SHA reverified; D1 UUID and domain re-read | PASS for identity snapshot |
+| Public baseline | Prior Run478 HTTP smoke evidence remains; screenshot/visual comparison still incomplete; current browser rendering retry is rate-limited | PARTIAL / NO-GO |
+| Frontend | PR #171 CI passed 426/426 on exact head; candidate remains Draft/unmerged and source-level tests do not replace browser acceptance | PARTIAL / NO-GO |
+| API / ownership | v89 actual Member session identity is server-derived; v89 lacks auth_epoch and Admin–Member assignment checks; legacy batch GET remains | PARTIAL / NO-GO |
+| Database / ledger | D1 latest migration 0028; no auth_epoch/assignment; zero Koin accounts/ledger/round/policy/audit rows; live stake max 100,000.00 Koin | NO-GO |
+| Outcome / Admin | Production schema triggers enforce PROBABILITY, immutable snapshots and payout bounds; no policy/round rows exist to prove live acceptance | PARTIAL / NO-GO |
+| Market Reference | Exact four-symbol/five-timeframe provider entitlement, freshness and fallback remain BELUM DIKETAHUI | NO-GO |
+| Auth / Owner | 0 Owner, 0 owner_guard, Owner secret bindings absent; no assignment table/auth_epoch; PR #170 QA-only and formally unreviewed | NO-GO |
+| QA / rollback | Main CI and PR #171 CI pass; PR #170 CI/isolated restore pass; independent review and production rollback acceptance remain open | PARTIAL / NO-GO |
+
+The direct deployed-v89 bundle hash is `da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7`. The production D1 stake trigger remains 10,000–10,000,000 cents (100.00–100,000.00 Koin), not the required 50,000.00 maximum. The live schema's PROBABILITY/payout/ledger triggers are not equivalent to a fully accepted Member/Owner production release while the relevant data and auth parity are absent.
+
+No production/public resource was changed. D1 rows_written=0; changed_db=false. PR #170 and #171 remain unmerged. **No functional round, ledger, provisioning, schema/data migration, production deployment or traffic shift is authorized by this decision.**
+
+Full evidence: [Run 485](evidence/run485-deployed-v89-api-owner-d1-pr171-20261225.md).
