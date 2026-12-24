@@ -72,3 +72,7 @@ Two Member-specific deviations are source-proven:
 Current main `src/ui.js` has removed `koin-topup-detail`, `memberKoinTopUpDetailView`, and `data-koin-log-detail`; its active Member view uses the four canonical symbols and a disabled `Segera Hadir` button. `tests/product-contract-reconciliation.test.mjs` asserts these route-removal and active-view invariants. This is a code parity fix in main, not yet present in deployed Worker v89.
 
 Release impact: production Member UI parity is NO-GO until a reviewed and approved deployment candidate proves the inert Top Up route and canonical symbol list while preserving the frozen public/auth blocks.
+
+## Run 464 candidate/production route reconciliation
+
+Production v89 `src/ui.js` still exposes the clickable Top Up detail route and five legacy `.vxc` symbols (see deployed-v89 source proof above). Current main removes the detail route and displays the four canonical symbols. PR #166 reintroduces a QRIS Top Up form, invoice/detail controls and 12-symbol market catalog, which conflicts with the current BOS authority; PR #166 remains Draft and must not be merged or deployed until reconciled.
