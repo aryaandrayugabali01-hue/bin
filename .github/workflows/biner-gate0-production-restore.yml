@@ -67,7 +67,7 @@ jobs:
           npm run db:local
           npx wrangler d1 export biner-db --local --output="$RUNNER_TEMP/biner-restored-local.sql"
           test -s "$RUNNER_TEMP/biner-restored-local.sql"
-          echo "Snapshot restore and current-main local migrations completed."
+          echo "Snapshot restore and exact candidate local migrations completed."
 
       - name: Verify restored clone integrity, migration and Global policy
         shell: bash
