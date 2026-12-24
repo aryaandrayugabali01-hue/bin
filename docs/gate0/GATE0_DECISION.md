@@ -728,3 +728,12 @@ No production Worker, D1, public page, user, balance, ledger, round, settlement,
 ### Run 483 rollback evidence clarification
 
 The QA rollback item is now **PASS for the schema-aware candidate Worker retained before migrations**: the exact candidate is tested on isolated D1 at 0028, the same database is advanced through 0035/0039/0040, and the unchanged retained candidate is restarted and passes Member session, Owner/Admin login, assignment, and auth-generation revocation checks. This does **not** make Worker v89 a safe rollback target; v89 is explicitly proven unsafe after those migrations. Production rollback/deployment and independent candidate review remain outstanding. Overall Gate 0 remains **NO-GO**.
+
+
+### Run 483 supplement — current market feed and control-state findings
+
+- The current and deployed-v89 `src/market-data.js` blobs match, but the module's general provider chain is Kraken → Binance → CoinGecko and its symbol set is PAXG/BTC/ETH/BNB/SOL/XRP plus USDT. The Koin Member Arena does not consume `GET /api/market`.
+- Existing market data lacks exact XAU/USD and EUR/USD, uses PAXG as a gold proxy, and does not expose 30m. Exact Koin Market Reference integration/entitlement remains NO-GO.
+- Production `koin_policy_control` singleton is unpaused; no policy version/audit/round rows exist. The live payout trigger requires RANDOM_PER_WIN and 1.85x–1.95x total return snapshot, separate from Admin Winrate.
+- Legacy wallet count is 18; legacy ledger/deposit/withdrawal/exchange rows are zero. No migration or mutation was executed.
+- Schema-aware rollback QA is PASS for the retained candidate build; v89 remains an unsafe rollback target after auth/assignment migrations. Overall Gate 0 remains **NO-GO**.
