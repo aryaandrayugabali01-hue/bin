@@ -267,3 +267,11 @@ Screenshot commits: root 4dc4e1156ce8341d5c165453f65e9114b44763bd; privacy bb487
 | G0-PUBLIC-012 | Verified all source-declared static assets by same-origin GET in Browser Run | 22/22 assets HTTP 200; content types image/webp or image/svg+xml | Static asset status matrix complete | Visual comparison and additional responsive viewport baseline |
 | G0-QA-007 | Inspected PR #166 exact-head failed workflow log | Run 51469583224 / #2785; 489 tests, 5 failed | Exact failure classes recorded: duplicate CSS declarations, daily P/L timezone, Stage 1 tokens, accent palette, candlestick chart overlays | PR #166 remains blocked and product-contract-incompatible |
 
+
+### Run 465 fully rendered public root correction — 2026-12-24T08:51:52.268+07:00
+
+| Task ID | Work performed | Evidence | Result | Remaining |
+|---|---|---|---|---|
+| G0-PUBLIC-013 | Re-captured root after waiting for actual page render, replacing loader-only screenshots as baseline | Desktop 1440x900 PNG SHA-256 78a7cb561f6cf782abd28af45279363371dd566d74f5f695bbe2c212446b9b75; mobile 390x844 PNG SHA-256 2f693f0db3a703c9d9c949c7d6cc4e8826745bfebb271e07c4a9a100422406d9 | Fully rendered root screenshots committed | Visual comparison and remaining 360/430 viewport capture |
+| G0-PUBLIC-RISK-001 | Recorded public product-scope mismatch | Rendered public root promotes digital-asset wallet, market prices, leverage and Long/Short; Member contract is closed-loop non-cash game | Risk recorded; public pages remain frozen | Product ownership/scope relation BELUM DIKETAHUI; no public change made |
+
