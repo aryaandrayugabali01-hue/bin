@@ -263,5 +263,20 @@ test('Admin and Owner credential login fail closed on D1 0028 before privileged 
   assert.equal(Number(state.owners), 0);
   assert.equal(Number(state.managed_admins), 0);
   assert.equal(Number(state.guards), 0);
-  assert.equal(Number(state.auth_attempts), 0, 'schema preflight must run before rate-limit or account mutation');
+  assert.equal(Number(state.auth_attempts), 0, 'Admin/Owner schema preflight must run before rate-limit or account mutation');
+
+  const memberCredentials = { phone:'081234567893', password:'QA-Member-Only-2026!', displayName:'QA Member 0028' };
+  const registration = await api(worker.base, '/api/auth/register', { method:'POST', body:memberCredentials });
+  assert.equal(registration.status, 201, 'Member registration must remain available on D1 0028 during Worker-first rollout');
+  const registeredCookie = String(registration.headers.get('set-cookie') || '').split(';')[0];
+  assert.match(registeredCookie, /^biner_session=/);
+  const registeredMe = await api(worker.base, '/api/auth/me', { cookie:registeredCookie });
+  assert.equal(registeredMe.status, 200, 'Member session lookup must remain available on D1 0028');
+
+  const memberLogin = await api(worker.base, '/api/auth/login', { method:'POST', body:memberCredentials });
+  assert.equal(memberLogin.status, 200, 'Member login must remain available on D1 0028 during Worker-first rollout');
+  const memberCookie = String(memberLogin.headers.get('set-cookie') || '').split(';')[0];
+  assert.match(memberCookie, /^biner_session=/);
+  const memberMe = await api(worker.base, '/api/auth/me', { cookie:memberCookie });
+  assert.equal(memberMe.status, 200, 'new Member session must be recognized by the legacy-schema compatibility path');
 });
