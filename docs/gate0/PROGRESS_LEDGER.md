@@ -693,3 +693,13 @@ No public/auth page, production Worker, D1, binding, secret, user, balance, ledg
 - Task: Fix Arena preview and disclosure acceptance. Result: QA branch `qa/gate0-preview-disclosure-20261225-run11`; PR #171; commits include `084cc85a4a3ad03a5bad8ec83818aac5d6fd267a`, `3c12508e7332a4644cb10185815bfde60d359bdf`, and final head `bac86f68f18ff92a20111ab383a43f51368b5d12`. CI #51634650716 in progress.
 - Blockers: production parity, Owner/bootstrap/assignment, public visual baseline, Market Reference entitlement, independent security review, PR #171 CI.
 - Next exact task: poll CI #51634650716; then continue Owner/assignment security review and public/market evidence.
+
+
+## Run 484 follow-up — PR #170 candidate QA and CI verification
+
+- PR #170 candidate rechecked at exact head `406af69609ba0d32a52e94439fcb9a07d5fc7442`.
+- Candidate migrations: 0035_auth_session_generation.sql, 0039_admin_user_assignments.sql, 0040_retire_batch_quota_write_paths.sql.
+- Biner CI #51587208446: SUCCESS; validate PASS; production deploy SKIPPED.
+- Isolated restore #51587199599: SUCCESS on the same head.
+- PR #170 remains Draft with no submitted reviews.
+- Active Worker v89 still lacks Owner bootstrap secret bindings; production D1 still 0028.
