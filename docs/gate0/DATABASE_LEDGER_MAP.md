@@ -96,3 +96,22 @@ D1 Studio was used for read-only migration, schema and non-PII count checks.
 - The database currently exposes 24 application tables; the Koin tables exist structurally, but runtime account/round/policy data is empty.
 
 All successful D1 queries were SELECT or reporting PRAGMA only. D1 Studio query metadata reported `rows_written=0`; `changed_db=false`. No migration, DDL, DML, user provisioning, balance, ledger, round or settlement mutation occurred.
+
+## Run 464 production D1 recheck — 2026-12-24T07:35:21+07:00
+
+Live D1 `biner-db` metadata confirms the production database UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, 442,368 bytes, and 24 application tables. Latest applied migration is `0028_winrate_multiplier_contract.sql`.
+
+Schema inventory includes `users`, `sessions`, `owner_guard`, `wallets`, legacy `ledger`, `koin_accounts`, `koin_ledger`, `koin_rounds`, `koin_policy_versions`, `koin_policy_audit`, `koin_policy_control`, `koin_policy_batches`, `koin_admin_operations`, and other legacy application tables.
+
+Read-only counts:
+- users: 1 active Admin and 11 active Members; 0 Owner.
+- owner_guard rows: 0.
+- `admin_user_assignments` table: absent.
+- `koin_accounts`: 0 rows.
+- `koin_ledger`: 0 rows.
+- `koin_rounds`: 0 rows.
+- `koin_policy_versions`: 0 rows.
+
+`users` columns do not include `auth_epoch`; this is consistent with migration 0028. D1 query metadata reports `rows_written=0` and `changed_db=false` for all reads.
+
+Source: Cloudflare D1 query endpoint and D1 Studio read-only snapshot, 2026-12-24T00:35Z.
