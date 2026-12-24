@@ -226,3 +226,14 @@ Current PR #161 head is 26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04. PR remains Dra
 - Users, balances, Koin accounts, ledger, rounds, settlements: not changed.
 - No production secrets were read or changed; only secret binding names were inspected.
 - Gate 0 remains NO-GO.
+
+
+### Run 465 public screenshot follow-up — 2026-12-24T08:43:34.378+07:00
+
+| Task ID | Work performed | Evidence | Result | Remaining |
+|---|---|---|---|---|
+| G0-PUBLIC-006 | Captured fixed-viewport desktop public screenshots through Cloudflare Browser Rendering and committed audit-only artifacts | Root PNG SHA-256 eeb65b817176af86adb7559a39767daf8836fa6b518568250112fb28594851ed; Privacy b83d344fff49edf3acf2555e3ed2de43ebdd14041218f05112108e9e43efc830; Terms f53886a0e36d555cc39ebb97cbdc75dde7d5250c147721b85b442845f3676cbe | Three screenshots saved at 1440x900, DPR 1 | Admin route rendering, other aliases/static routes, mobile screenshot and pixel/SSIM comparison |
+| G0-PUBLIC-007 | Verified auth route HTTP response metadata | /admin/login 200; /owner/login 200; Browser Rendering CF-Ray recorded | HTTP route status known | Admin login DOM/title needs validation; no auth was attempted |
+| G0-ARTIFACT-001 | Stored screenshot artifacts on audit branch | docs/gate0/screenshots/run465-public-root-1440x900.svg; run465-public-privacy-1440x900.svg; run465-public-terms-1440x900.svg | Audit-only commits; no production change | Continue same-viewport route capture |
+
+Screenshot commits: root 4dc4e1156ce8341d5c165453f65e9114b44763bd; privacy bb48711fdd82807775c36acfd97a959c6635c6b5; terms be1e2bb32897b06e929f8ae296f900c55ff127b0.
