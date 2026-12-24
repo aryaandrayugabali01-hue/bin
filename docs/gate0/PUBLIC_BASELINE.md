@@ -244,3 +244,10 @@ Cloudflare Worker architecture still reports the custom domain biner.my.id enabl
 A fresh public web search for `site:biner.my.id BINER` returned no indexed results. A direct web open of `https://biner.my.id` returned an internal inaccessible-URL error and no HTTP response. Therefore HTTP status, response headers, and current visual rendering remain BELUM DIKETAHUI; this is not evidence that the production site is down. No public page was modified.
 
 Required evidence still open: HTTP/smoke status for every approved public route, screenshots at matching 360/390/430/desktop viewports, screenshot SHA-256, and same-viewport visual comparison.
+
+## Run 474 — Cloudflare DNS and public retrieval recheck
+
+- Cloudflare zone `biner.my.id` is active and not paused; Worker custom domain is enabled.
+- DNS inventory returned a proxied AAAA record (`100::`) and the Google site-verification TXT record. This is configuration evidence, not an HTTP smoke-test result.
+- Public web search did not return the target application. Direct web open of `https://biner.my.id` returned an internal retrieval error. HTTP status, page rendering, route smoke tests and same-viewport screenshots remain BELUM DIKETAHUI.
+- No public page or DNS configuration was changed.
