@@ -331,3 +331,21 @@ Cloudflare Worker settings GET returned only ADMIN_PASSWORD, ADMIN_USERNAME, GOO
 PR #170 remains Draft/unmerged. Exact-head CI is green and isolated restore passed, but GitHub formal review submissions and inline review threads remain empty. No independent human security approval is evidenced. The current production Worker remains v89 and does not enforce auth_epoch or Admin–Member assignment. Auth/Owner Gate 0 remains NO-GO.
 
 Full evidence: evidence/run486-api-external-consumers-live-d1-20261225.md.
+
+
+## Run 488 — A/B account ownership matrix
+
+| Resource | Candidate evidence | Production-v89 result |
+|---|---|---|
+| Balance + aggregate stats | koin-engine-d1.integration.test.mjs lines 323–336; foreign user_id ignored for A and B | Member session-scoped in inspected source; auth_epoch absent |
+| Round log/list | same test lines 338–342 | Member session-scoped |
+| Round detail | same test lines 240–242; foreign Member receives 404 ROUND_NOT_FOUND | Member session-scoped |
+| Ledger | same test lines 343–350; A/B rows remain separate | Member session-scoped |
+| Profile | user-runtime.test.mjs lines 64–83; A/B body user_id spoof ignored | Profile update uses resolved user.id |
+| Notifications | notifications-runtime.test.mjs lines 178–221; A/B session, query/body tampering, foreign ID 404 and mark-all scope | Reads and writes use resolved user.id |
+| Admin assignment | admin-user-assignment.test.mjs lines 46–85; cross-Admin provisioning/policy/detail denied | v89 has no assignment table or predicate |
+| Role portal | role-isolation.test.mjs lines 61–130 | v89 has separate role cookies but no auth_epoch/Owner guard generation check |
+
+Candidate PR #170 source and tests are QA-only. New notification A/B test commit 871f5634118a59d36845db4f1bd9db47b892d93f is awaiting CI run 51670111299; validation is still in progress. Production D1 confirms no Owner, no owner_guard, no auth_epoch columns and no admin_user_assignments table. Production account/ledger/round/policy rows remain zero. External HTTP consumers remain BELUM DIKETAHUI.
+
+**Decision:** Member A/B query ownership is supported by inspected source and candidate tests, but production Owner/Admin assignment isolation is not release-ready. Gate 0 remains NO-GO. Full evidence: evidence/run488-api-owner-isolation-20261225.md.
