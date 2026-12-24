@@ -96,3 +96,9 @@ Runtime retrieval attempts:
 - Web retrieval for `/`, `/robots.txt`, `/sitemap.xml`, `/privacy`, and `/terms` returned internal retrieval errors.
 
 These failures are limitations of the available retrieval environment and are **not evidence that the production site is down**. Cloudflare zone and Worker custom-domain configuration are verified, but runtime HTTP status, browser screenshots, screenshot SHA-256, and same-viewport visual comparison remain **BELUM DIKETAHUI**. Public baseline remains NO-GO.
+
+## Run 464 public HTTP capture retry — 2026-12-24
+
+Direct web open of `https://biner.my.id/` was retried in this run and returned a web access error. This is not an HTTP response and does not prove the site is down. Current HTTP status, response headers, screenshots, screenshot SHA-256, and same-viewport visual comparison remain BELUM DIKETAHUI from this capture environment. Earlier route-status evidence from Run 445 is retained as historical, not treated as a fresh Run 464 baseline.
+
+No public route or component was changed.
