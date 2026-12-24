@@ -233,3 +233,24 @@ PR #166 exact-head run 51469583224 / #2785 failed: 489 tests, 5 failures (duplic
 The root public baseline is now captured after the page finishes rendering, at desktop 1440x900 and mobile 390x844. The earlier spinner-only captures are marked superseded. The rendered public page visibly promotes digital-asset wallet, market prices, trading, leverage and Long/Short. This differs from the closed-loop non-cash BINER Member contract. It is recorded as a critical scope/brand risk; public pages remain frozen and were not changed. The relationship between the existing public trading marketing surface and the new Member game remains BELUM DIKETAHUI.
 
 Gate 0 remains NO-GO. Public route and asset status checks are complete for the source-declared matrix, but visual comparison and 360/430 responsive baselines remain open.
+
+
+## Run 466 decision update — 2026-12-24T08:56:18+07:00
+
+New evidence added this run:
+
+- Public/auth source parity is now verified between deployed v89, current main and PR #161 for the shared public shell, legal pages, brand assets, public landing function, auth view and unauthenticated render branch. Pixel/SSIM comparison and 360/430 viewport captures remain open.
+- Live D1 recheck confirms migration head 0028; auth_epoch and Admin assignment schema are absent; Owner guard has zero rows; Koin account, provisioning, ledger, round and policy tables have zero rows. SELECT metadata reports rowsWritten=0 and changed_db=false.
+- PR #161 exact-head CI #2786 passed, but the PR remains Draft, has no independent review, and is 76 commits ahead / 1 behind current main. It is not merge-ready.
+- Current-main Member source has two Arena confirmation-state defects (stale direction can survive Batal into the next PRATINJAU; Batal/direction controls remain enabled while a request is busy) and the disclosure copy does not match the exact required BOS sentence. These require a later approved implementation/test phase.
+- Koin Market Reference remains a placeholder: authenticated Member refresh does not call the legacy `/api/market` endpoint, and the Koin engine does not consume market data. Provider entitlement, external-display rights, exact symbols/timeframes and freshness remain open.
+
+Decision matrix impact:
+- Public/auth source ownership: PASS at source-block level; visual baseline: PARTIAL.
+- Auth/Owner/assignment: NO-GO (production schema and Owner guard absent; PR #161 review/reconciliation incomplete).
+- Database/ledger and production parity: NO-GO (production still migration 0028, no Koin/Owner rows).
+- Market data: NO-GO (Koin feed not wired and licensing/entitlement unverified).
+- Arena disclosure/preview acceptance: NO-GO (source-level defects recorded; not yet fixed or regression-tested).
+- Restore/rollback and production live acceptance: NO-GO.
+
+**Gate 0 remains NO-GO.** No production Worker, D1, public page, balance, ledger, round, settlement, user or secret was changed in this run.
