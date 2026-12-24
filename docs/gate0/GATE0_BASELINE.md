@@ -438,7 +438,7 @@ Cloudflare D1 metadata GET confirms the existing `biner-db` is on the `productio
 
 ## Run 488 — current Cloudflare identity and D1 read-only snapshot
 
-Cloudflare architecture read at 2026-12-24T21:27:10.647Z: Worker biner, active version 89 at 100%, deployment ID f5623454-2c7c-451e-a0c2-fb59e28edff1, version ID dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b; custom domain biner.my.id; D1 binding DB -> biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; cron * * * * *. Main branch exact head 242fe22363af465aa926dbb27acfd1e89f68d711.
+Cloudflare architecture read at 2026-12-24T21:27:10.647Z: Worker biner, active version 89 at 100%, deployment ID f5623454-2c7c-451e-a0c2-fb59e28edff1, version ID dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b; custom domain biner.my.id; D1 binding DB -> biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; cron * * * * *. Main branch exact head 242fe22363af465aa926dbb27acfd1e89f68d711. PR #127 merge commit 5a8f3a8b0f4a66e071bf9d99edd460bf5b9e0efd is an ancestor of current main; GitHub compare reports current main six commits ahead and zero commits behind.
 
 Direct D1 SELECT-only check: latest migration 0028; 1 active Admin, 11 active Members, no Owner; owner_guard 0; users.auth_epoch and sessions.auth_epoch absent; admin_user_assignments absent; Koin accounts/ledger/rounds/policies/audit/batches all 0; legacy wallets 18; legacy ledger 0; system pause false. Batch retirement has only a no-delete trigger; Admin operation validation has no assignment predicate; stake bound remains 100,000 Koin. D1 rows_written=0 and changed_db=false.
 
