@@ -285,3 +285,18 @@ Full evidence: [Run 478](evidence/run478-production-api-d1-public-http-20261224.
 - BINER's own freshness/stale thresholds, timestamps, refresh cadence, reconnect and fallback remain BELUM DIKETAHUI.
 - Market Reference remains visual-only and NO-GO; it must not influence outcome, payout or Koin value.
 - Sources: https://support.twelvedata.com/en/articles/12520817-forex-api-v2 ; https://support.twelvedata.com/en/articles/5620513-how-to-find-all-available-symbols-at-twelve-data ; https://twelvedata.com/terms ; https://twelvedata.com/pricing ; https://twelvedata.com/exchanges/commodity?group=reference ; https://twelvedata.com/exchanges/physical_currency?group=reference .
+
+
+## Run 481 — official Twelve Data use-rights recheck — 2026-12-24
+
+Current official provider documentation was rechecked:
+
+- [Terms of Use](https://twelvedata.com/terms): external display/redistribution must be expressly authorized by the subscription tier, data add-on or separate written agreement.
+- [How you can use the data](https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data): Venture/Enterprise are the tiers for external display; Enterprise+ is required when data is passed into another party's system.
+- [Individual pricing](https://twelvedata.com/pricing): individual plans are for personal/internal use; showing data to app users or the public requires a business plan.
+- [Business pricing](https://twelvedata.com/pricing-business): external display remains subject to exchange licensing.
+- [Forex API v2](https://support.twelvedata.com/en/articles/12520817-forex-api-v2): coverage includes EUR/USD and precious metals such as XAU, with intraday intervals from 1 minute to 1 month.
+
+This confirms a possible catalogue/plan path, not BINER's actual account entitlement. Exact BTC/USDT and ETH/USDT account access, exchange-specific permission, applicable external-display rights, provider timestamps, freshness/stale threshold, refresh cadence, disconnect/rate-limit handling and fallback remain **BELUM DIKETAHUI**. No account credentials or API keys were inspected. No market provider, source, secret or production setting was changed.
+
+**Decision remains NO-GO.** Market Reference stays visual-only and must not determine round outcome, payout or Koin value. Full evidence: [Run 481](evidence/run481-current-recheck-20261224.md).
