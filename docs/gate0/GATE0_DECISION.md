@@ -757,3 +757,8 @@ PR #170 QA evidence improved: exact head `406af69609ba0d32a52e94439fcb9a07d5fc74
 ## Run 484 follow-up — PR #171 CI result
 
 PR #171 CI #51634650716 completed SUCCESS (validate PASS, production deploy SKIPPED). The Arena preview/disclosure regression fix is now QA-green but remains Draft/unreviewed and is not merged. Gate 0 remains NO-GO because production D1 parity, Owner bootstrap/assignment, public visual baseline, Market Reference entitlement, and independent review for PR #170 remain open.
+
+
+## Run 484 follow-up — Browser Rendering rate limit
+
+Cloudflare Browser Rendering screenshot POST for `https://biner.my.id/` returned HTTP 429, Ray ID `a6f15b16a981f963-SJC`, API error code 2001. Cloudflare instructed a wait of 23,144 seconds before retry. No screenshot was captured in this attempt; no repeat request will be sent inside that window. Existing screenshot artifacts remain unchanged. Public baseline stays incomplete.
