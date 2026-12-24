@@ -269,3 +269,8 @@ Read-only D1 inspection confirms: no Owner role row, `owner_guard` count 0, no `
 PR #170's isolated QA candidate adds auth generation and assignment enforcement, and its exact-head CI/restore are green, but production schema and Worker v89 have not been upgraded. The candidate remains Draft/unmerged and has no formal independent review submission. Production ownership parity is therefore still NO-GO.
 
 All D1 checks were SELECT-only (`rows_written=0`, `changed_db=false`). No user, session, role, assignment, credential or secret was modified. Full evidence: [Run 481](evidence/run481-current-recheck-20261224.md).
+
+
+### Run 481 — deployed Owner bootstrap binding verification
+
+Cloudflare's direct active-version metadata lists only `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET` as secret bindings. `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent. This matches the production D1 finding of 0 Owner and 0 `owner_guard` rows. No secret values were read or changed. Owner bootstrap remains a production blocker.
