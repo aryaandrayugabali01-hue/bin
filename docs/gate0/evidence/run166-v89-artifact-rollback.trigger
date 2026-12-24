@@ -24,3 +24,4 @@ Retry 5: post-v89 integrity/foreign-key verification now opens the exact SQLite 
 Retry 6: stop the v89 local Worker before opening its persisted SQLite file for integrity and foreign-key checks; candidate Worker restarts on the same clone afterward.
 
 Retry 7: candidate release workflow now deploys the schema-aware Worker before remote D1 migrations, limits Cloudflare credentials to individual read-only/preflight/deploy/migrate steps, and has an assertion against dependency-install token exposure. Re-run the complete restore/rollback rehearsal on this exact branch head.
+Retry 8: normalize SQLite aggregate rows to ordinary objects before invariant comparison; increase the shared Wrangler local Worker lock wait and rehearsal timeout to prevent parallel-test lock starvation; align Owner preflight assertions with the current deploy-before-migration workflow. Re-run actual deployed v89 artifact rollback compatibility on the exact triggering HEAD.
