@@ -96,6 +96,7 @@ test('Member Home uses positive, negative, and neutral color states for daily Ko
   const formatHelper = blockBetween(ui, 'function memberKoinFormat(value){', 'function memberKoinNumber(value){');
   const numberHelper = blockBetween(ui, 'function memberKoinNumber(value){', 'function memberKoinDurationSeconds(value){');
   const outcomeHelpers = blockBetween(ui, 'function memberKoinIsSettledOutcome(round){', 'function memberKoinMetric(');
+  const visibleSymbols = blockBetween(ui, 'function memberKoinVisibleSymbols(){', 'function memberKoinMarketCandleSvg(');
   const symbols = 'const MEMBER_MARKET_SYMBOLS = ' + JSON.stringify(
     IMMUTABLE_INSTRUMENTS.map(instrument => ({
       symbol: instrument.symbol,
