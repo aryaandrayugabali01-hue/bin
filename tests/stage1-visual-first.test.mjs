@@ -55,15 +55,15 @@ test('Member and public primary accents follow the active navy/cyan palette with
   for (const color of retiredOrange) {
     assert.equal(ui.toLowerCase().includes(color), false, 'retired orange accent remains: ' + color);
   }
-  assert.doesNotMatch(ui, /rgba\\(255\\s*,\\s*107\\s*,\\s*44/i);
-  assert.match(ui, /button\\{[^}]*linear-gradient\\(115deg,#00d5e8,#0891b2\\)!important/);
-  assert.match(ui, /nx-public-nav a\\.nx-public-nav-cta\\{background:#00d5e8!important/);
-  assert.match(ui, /\.biner-koin-preview-button\\{[^}]*linear-gradient\\(135deg,#00d5e8,#0891b2\\)/);
+  assert.doesNotMatch(ui, /rgba\(255\s*,\s*107\s*,\s*44/i);
+  assert.match(ui, /button\{[^}]*linear-gradient\(115deg,#00d5e8,#0891b2\)!important/);
+  assert.match(ui, /nx-public-nav a\.nx-public-nav-cta\{background:#00d5e8!important/);
+  assert.match(ui, /\.biner-koin-preview-button\{[^}]*linear-gradient\(135deg,#00d5e8,#0891b2\)/);
   assert.match(ui, /fill="#00d5e8"/);
 });
 
 test('Market reference labels in Member UI do not reintroduce deprecated broker suffixes', () => {
-  assert.doesNotMatch(ui, /(?:XAGUSD|XAUUSD|AUDUSD|EURUSD|GBPUSD|NZDUSD|BCHUSD|BTCEUR|BTCUSD|DOGEUSD|ETHUSD|LTCUSD)\\.vxc/i);
+  assert.doesNotMatch(ui, /(?:XAGUSD|XAUUSD|AUDUSD|EURUSD|GBPUSD|NZDUSD|BCHUSD|BTCEUR|BTCUSD|DOGEUSD|ETHUSD|LTCUSD)\.vxc/i);
 });
 
 test('Member and public styles prevent page-level horizontal overflow and respect reduced motion', () => {
