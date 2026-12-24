@@ -205,3 +205,8 @@ The public baseline has moved from no runtime evidence to partial live evidence.
 The Admin login path returned HTTP 200 but retained the generic Biner title and root-shell HTML length; route-specific Admin login DOM is not yet proven. Owner login returned HTTP 200 with title Owner Login | Biner and password input present.
 
 The public route matrix is still incomplete for /index.html, /admin, /owner, /privacy-policy, /terms-of-service, /favicon.svg, /manifest.webmanifest, /mou/{uuid}, and static assets. Mobile capture and before/after pixel/SSIM comparison are outstanding. This closes only part of the public baseline; Gate 0 remains NO-GO.
+## Run 465 five-view desktop baseline — 2026-12-24T08:44:46.378+07:00
+
+Desktop screenshots are now captured for the five canonical views at 1440x900, DPR 1: public root, Privacy, Terms, Admin login and Owner login. Their underlying PNG SHA-256 values and audit-branch paths are recorded in PUBLIC_BASELINE.md. All five routes returned HTTP 200; Admin and Owner login forms were verified with password-input selectors.
+
+This materially closes the canonical desktop capture gap, but the complete public route inventory still includes aliases, static assets and retired MOU route checks. Mobile capture and same-viewport before/after pixel/SSIM comparison remain outstanding. Gate 0 remains NO-GO.
