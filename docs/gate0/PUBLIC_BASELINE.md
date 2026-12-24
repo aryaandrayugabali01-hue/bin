@@ -114,7 +114,7 @@ Capture method: Cloudflare Browser Rendering, Chromium, production URL, JavaScri
 | /privacy | 200 | Kebijakan Privasi | BINER | CF-Ray a6ebe2610b28228b-SJC; content length 19368 bytes |
 | /terms | 200 | Syarat dan Ketentuan | BINER | CF-Ray a6ebe2b2cf737a92-DTW; content length 19794 bytes |
 
-Desktop root screenshot: docs/gate0/screenshots/run465-public-root-1440x900.svg. Underlying PNG SHA-256: eeb65b817176af86adb7559a39767daf8836fa6b518568250112fb28594851ed. GitHub commit: 4dc4e1156ce8341d5c165453f65e9114b44763bd. Screenshot file was re-fetched successfully from the audit branch after creation.
+Desktop root screenshot: docs/gate0/screenshots/run465-public-root-loaded-1440x900.svg. Underlying PNG SHA-256: eeb65b817176af86adb7559a39767daf8836fa6b518568250112fb28594851ed. GitHub commit: 4dc4e1156ce8341d5c165453f65e9114b44763bd. Screenshot file was re-fetched successfully from the audit branch after creation.
 
 The root HTML still advertises “BINER digital asset wallet and trading platform” in its public meta description. This is recorded as the existing frozen public baseline; no public/auth source was modified. /admin/login and /owner/login, mobile screenshot, and quantitative pixel/SSIM comparison remain pending.
 
@@ -174,7 +174,7 @@ Cloudflare Browser Run / Playwright navigated the routes directly and recorded f
 
 Source-declared static asset inventory (HTTP status not yet individually verified): /brand/biner-logo-dark.webp, /brand/biner-logo-dark-wide.webp, /brand/biner-logo-light.webp, /brand/biner-logo-light-wide.webp; /coins/bnb.svg, /coins/btc.svg, /coins/eth.svg, /coins/paxg.svg, /coins/sol.svg, /coins/usdt.svg, /coins/xrp.svg; /hero/02-alternative-transactions.webp, /hero/03-expert-support.webp, /hero/1795070629700.webp, /hero/1795070738028.webp, /hero/biner-landing-cta.svg, /hero/biner-landing-hero.svg, /hero/biner-landing-promo.svg, /hero/biner-market-workspace.webp; /run-block/assets/list-hover.svg, /run-block/assets/list.svg.
 
-Mobile root screenshot: docs/gate0/screenshots/run465-public-root-390x844.svg, viewport 390x844, isMobile=true, hasTouch=true, DPR 1; underlying PNG SHA-256 f8ff99781457fcd95ff4f4370fdf65c934113c886a1d9a945766e4ef9cdf42a3; commit ef86377d449cccb704c8a9825f783f1dad66aeea.
+Mobile root screenshot: docs/gate0/screenshots/run465-public-root-loaded-390x844.svg, viewport 390x844, isMobile=true, hasTouch=true, DPR 1; underlying PNG SHA-256 f8ff99781457fcd95ff4f4370fdf65c934113c886a1d9a945766e4ef9cdf42a3; commit ef86377d449cccb704c8a9825f783f1dad66aeea.
 
 Desktop screenshot hashes and artifacts are listed above. Static asset HTTP verification and before/after pixel/SSIM comparison remain pending. Sitemap 404 is a recorded existing public baseline result, not modified in this run.
 
@@ -188,3 +188,13 @@ Browser Run / Playwright same-origin GET verified all 22 source-declared static 
 - Run-block assets (2/2): list-hover.svg, list.svg.
 
 Content types were consistent with image/webp or image/svg+xml. No source or production asset was modified. Combined with the 16 route probes above, the known public route/static asset matrix is now verified. Remaining work is route-specific screenshots for all routes only if required, mobile viewport coverage beyond the root, and before/after pixel/SSIM comparison.
+## Run 465 fully rendered root screenshot correction — 2026-12-24T08:51:52.268+07:00
+
+The first root captures were taken after domcontentloaded only and showed the loading spinner. They are retained as diagnostic loading-state artifacts but are superseded as the public baseline by the fully rendered captures below. The final captures wait for the public app shell and an additional 3 seconds.
+
+| Viewport | Final screenshot artifact | SHA-256 of embedded PNG | Commit |
+|---|---|---|---|
+| Desktop 1440x900, DPR 1 | docs/gate0/screenshots/run465-public-root-loaded-1440x900.svg | 78a7cb561f6cf782abd28af45279363371dd566d74f5f695bbe2c212446b9b75 | ca6437aae5d7e0b85d1e9d6094a9ef72533682ab |
+| Mobile 390x844, mobile/touch, DPR 1 | docs/gate0/screenshots/run465-public-root-loaded-390x844.svg | 2f693f0db3a703c9d9c949c7d6cc4e8826745bfebb271e07c4a9a100422406d9 | 4e42ded9b881f2215ccd57621715b1775440695f |
+
+Rendered public root visibly promotes a digital-asset wallet, market prices, trading, leverage and Long/Short features. This conflicts in product description with the current BINER Member closed-loop non-cash game contract. The public pages are frozen by BOS authority; this is recorded as a critical scope/brand risk and no public page was changed. Whether the public trading marketing site is a separate product scope or must later be reconciled is BELUM DIKETAHUI.
