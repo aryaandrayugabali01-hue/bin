@@ -182,3 +182,10 @@ Current PR #161 head is 26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04. PR remains Dra
 - Confirmed production-v89 Member home still lists five legacy `.vxc` symbols; current main uses the four canonical symbols.
 - Current main has removed the detail route and test `tests/product-contract-reconciliation.test.mjs` asserts no `koin-topup-detail`, `memberKoinTopUpDetailView`, or `data-koin-log-detail`; production Worker v89 is not yet updated.
 - No production UI or Worker change was made. This is a release parity blocker to be closed after Gate 0 through reviewed deployment change-control.
+
+### Run 464 follow-up — current PR and restore workflow
+- PR #166 latest head `0fdf74f8bbe8f5baeef3739d21ca9efccb83500c`, 249 ahead / 1 behind main, Draft. Diff adds migration 0041 + `src/koin-topup.js` QRIS/Dipay Top Up and 12-symbol catalog, contradicting BOS 19 Dec (Top Up disabled, four symbols). Latest CI #2785 (`51469583224`) fails 5 tests; migration validation passed; deploy skipped.
+- PR #169 is two-file audit overlay stacked on PR #166 branch, not independently main-based. PR #177 returned 404/not found.
+- PR #161 exact-head CI #2786 (`51473969498`) passed 464/464, including new Owner credential login/logout/re-login on isolated D1 and D1 0028 fail-closed tests. PR #161 remains Draft with no independent review and is not the application PR.
+- Main CI #2714 (`51418185764`) passed 422/422; deployment skipped.
+- Triggered existing mainline restore workflow from audit branch commit `eb21746d9f101b8909aef0ca05e63b709e60d5da`; run #201 (`51475611177`) queued. It uses production D1 read-only export and local-only restore/migrations/tests.
