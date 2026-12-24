@@ -112,3 +112,16 @@ Source-level findings:
 - `POST /api/admin/koin/pause` exists and `GET /api/admin/koin/overview` returns `control.paused`, but current Admin Winrate UI does not render this pause state/control.
 - Current-main route code returns HTTP 410 for `GET /api/admin/koin/batches`.
 - External consumers, Koin-specific rate limits, live HTTP/error capture and production-v89 parity remain BELUM DIKETAHUI / NO-GO.
+
+
+## 10. Run 476 fresh production D1 read-only count addendum
+
+Cloudflare D1 Studio re-read the production table inventory and migration ledger, then ran seven read-only aggregate/count statements. Results:
+- 24 application tables; the table inventory does not contain `admin_user_assignments`.
+- 28 applied migrations, ending at `0028_winrate_multiplier_contract.sql`.
+- User aggregate: 1 ACTIVE Admin and 11 ACTIVE Member accounts; no Owner role row.
+- `owner_guard`: 0 rows.
+- `koin_accounts`, `koin_ledger`, `koin_rounds`, `koin_policy_versions`, `koin_policy_audit`, and `koin_policy_batches`: 0 rows each.
+- All statements were SELECT-only; `rows_written=0` and `changed_db=false`.
+
+This confirms the existing production snapshot remains below Owner, assignment, Global seed, and Koin provisioning parity. No user records or personal data were returned.
