@@ -128,12 +128,15 @@ jobs:
         run: node scripts/check-owner-secrets.mjs
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Apply pending D1 production migrations
-        if: env.CLOUDFLARE_API_TOKEN != ''
-        run: npm run db:remote
+      # Deploy the schema-aware Worker first. On D1 0028 it preserves Member auth
+      # and fails closed for Admin/Owner; after 0035/0039 it enforces auth_epoch
+      # and Admin–Member assignment. This prevents v89 from serving the new schema.
       - name: Deploy Worker biner to production
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: npm run deploy
+      - name: Apply pending D1 production migrations
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npm run db:remote
       - name: Report missing Cloudflare token
         if: env.CLOUDFLARE_API_TOKEN == ''
         run: echo "::notice::Cloudflare deployment skipped because no supported API token secret is configured."
