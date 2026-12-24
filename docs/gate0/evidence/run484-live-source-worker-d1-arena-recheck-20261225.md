@@ -100,3 +100,11 @@ Critical blockers:
 **Production change statement:** public pages NO; Worker NO; D1 NO; balances NO; ledger NO; rounds NO; settlements NO; users NO; secrets/bindings NO; traffic NO.
 
 **Next exact work:** complete PR #171 CI; obtain independent security review for PR #170; finish public visual baseline and Market Reference entitlement; then complete production parity/Owner/assignment/rollback evidence before any Gate 0 GO decision.
+
+## 8. PR #170 candidate QA follow-up
+
+- Exact head: `406af69609ba0d32a52e94439fcb9a07d5fc7442`.
+- Candidate migrations: `0035_auth_session_generation.sql`, `0039_admin_user_assignments.sql`, `0040_retire_batch_quota_write_paths.sql`.
+- Biner CI run `51587208446`: SUCCESS; validate PASS; production deployment job SKIPPED.
+- Isolated restore run `51587199599`: SUCCESS on the same head.
+- PR #170 remains Draft and has zero submitted reviews. These QA results do not prove production deployment parity or independent security approval.
