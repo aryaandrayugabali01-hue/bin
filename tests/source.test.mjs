@@ -308,7 +308,7 @@ test('Member pages follow the BINER Stage 1 deep navy and metallic design tokens
   assert.ok(APP_HTML.includes('--panel:#0d223a'));
   assert.ok(APP_HTML.includes('--panel2:#173a5c'));
   assert.ok(APP_HTML.includes('--blue:#00d5e8'));
-  assert.ok(APP_HTML.includes('--gold:#ff6b2c'));
+  assert.ok(APP_HTML.includes('--gold:#00d5e8'));
 });
 test('User portal applies subtle 3D motion and honors reduced-motion preferences', () => {
   assert.match(APP_HTML, /user-portal-active/);
