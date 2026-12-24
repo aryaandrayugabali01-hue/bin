@@ -324,7 +324,12 @@ test('Owner bootstrap fails closed on D1 0028 before rate-limit or account write
   });
   assert.equal(bootstrap.status, 503);
   const payload = await bootstrap.json();
-  assert.equal(payload.error.code, 'AUTH_SCHEMA_UPGRADE_REQUIRED');
+  assert.equal(payload?.ok, false, 'bootstrap must fail closed on D1 0028');
+  assert.equal(
+    payload?.error?.code ?? payload?.code ?? payload?.errorCode,
+    'AUTH_SCHEMA_UPGRADE_REQUIRED',
+    'Unexpected bootstrap response: ' + JSON.stringify(payload)
+  );
 
   const state = queryRows(workspace, persist,
     "SELECT (SELECT COUNT(*) FROM users WHERE role='owner') AS owners," +
