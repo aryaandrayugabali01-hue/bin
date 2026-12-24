@@ -120,3 +120,11 @@ Production:
 - Existing critical blockers remain: production D1 migration 0028, missing Owner/auth_epoch/assignment, v89 rollback incompatibility after schema upgrade, public HTTP/screenshot baseline unavailable from current capture environment, incomplete Market Reference acceptance and missing live acceptance.
 
 **Gate 0 remains NO-GO.** The new Owner login integration test is QA evidence only until exact-head CI completes and the independent review is closed.
+
+## Run 464 market licensing recheck — 2026-12-24
+
+Official Twelve Data pages now establish that XAU/USD is listed as a trial Commodity symbol, EUR/USD is in Forex API v2 coverage, and 30m is within the published intraday interval range. This is provider coverage evidence only, not account entitlement or successful live response evidence.
+
+Current Twelve Data terms/support classify Basic/Grow/Pro/Ultra as internal-use plans, Venture/Enterprise as external-use plans, and Enterprise+ as redistribution. Whether BINER's Member-facing quote delivery through its app/API is external display or redistribution requires written provider confirmation; no applicable entitlement or agreement is evidenced.
+
+Existing BINER market-data source and Koin UI remain unchanged; exact XAU/USD/EUR/USD feed, timestamp freshness and all five approved timeframe acceptance remain open. No production change was made. Gate 0 remains NO-GO.
