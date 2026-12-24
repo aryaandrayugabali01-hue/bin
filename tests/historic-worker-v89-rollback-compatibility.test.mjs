@@ -129,6 +129,37 @@ function queryRows(cwd, persistDir, sql) {
     .flatMap(item => item.results || item.result?.results || []);
 }
 
+async function findLocalD1DatabaseFile(persistDir) {
+  async function walk(directory) {
+    const files = [];
+    for (const entry of await readdir(directory, { withFileTypes: true })) {
+      const fullPath = join(directory, entry.name);
+      if (entry.isDirectory()) files.push(...await walk(fullPath));
+      else if (entry.isFile() && entry.name.endsWith('.sqlite')) files.push(fullPath);
+    }
+    return files;
+  }
+
+  const matches = [];
+  for (const filePath of await walk(persistDir)) {
+    let database;
+    try {
+      database = new DatabaseSync(filePath);
+      const row = database.prepare(
+        "SELECT 1 AS ok FROM sqlite_master WHERE type='table' AND name='koin_ledger' LIMIT 1"
+      ).get();
+      if (row?.ok === 1) matches.push(filePath);
+    } catch {
+      // Miniflare may also keep internal SQLite files beside the D1 database.
+    } finally {
+      database?.close();
+    }
+  }
+  assert.equal(matches.length, 1,
+    'Expected exactly one persisted local D1 SQLite database containing koin_ledger; found ' + matches.length);
+  return matches[0];
+}
+
 async function freePort() {
   const server = net.createServer();
   await new Promise((resolve, reject) => {
@@ -435,14 +466,9 @@ test('active production Worker v89 is not rollback-compatible after auth_epoch a
         'The deployed v89 rollback artifact must not corrupt Koin ledger rows after migration 0041.');
       assert.deepEqual(afterTopupState, expectedTopupState,
         'The deployed v89 rollback artifact must not alter paid Top Up records after migration 0041.');
-      const postV89DumpPath = join(tempDir, 'post-v89-local.sql');
-      runWrangler([
-        'd1', 'export', 'biner-db', '--local', '--persist-to', persistDir,
-        '--output', postV89DumpPath
-      ], historicWorkspace);
-      const postV89Db = new DatabaseSync(':memory:');
+      const postV89DatabasePath = await findLocalD1DatabaseFile(persistDir);
+      const postV89Db = new DatabaseSync(postV89DatabasePath);
       try {
-        postV89Db.exec(await readFile(postV89DumpPath, 'utf8'));
         postV89Db.exec('PRAGMA foreign_keys = ON');
         const integrity = postV89Db.prepare('PRAGMA integrity_check').get()?.integrity_check;
         assert.equal(integrity, 'ok',
@@ -465,7 +491,6 @@ test('active production Worker v89 is not rollback-compatible after auth_epoch a
           'The legacy ledger row created before migration 0041 must remain present after v89 rollback requests.');
       } finally {
         postV89Db.close();
-        await rm(postV89DumpPath, { force: true });
       }
       console.log('PRODUCTION_SNAPSHOT_0028_RESTORED_AND_MIGRATED_0041: PASS');
       console.log('PRE_0041_LEDGER_ROW_PRESERVED: PASS');
