@@ -1,0 +1,83 @@
+name: BINER Gate 0 Unified Candidate Snapshot Restore
+# Production D1 is exported read-only. Restore and migrations run only on isolated local D1.
+on:
+  push:
+    branches:
+      - qa/biner-v11-12-symbols-qris-sync-20261224
+    paths:
+      - docs/gate0/evidence/unified-pr166-restore.trigger
+      - .github/workflows/biner-gate0-candidate-restore.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: biner-gate0-unified-candidate-restore
+  cancel-in-progress: false
+
+jobs:
+  restore-and-acceptance:
+    name: Restore production snapshot against exact unified candidate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact candidate commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Verify exact candidate checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          echo "Candidate HEAD: $GITHUB_SHA"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install candidate dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Export production D1 snapshot (read-only)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::No supported Cloudflare API token secret is configured."; exit 1; }
+          npx wrangler d1 export biner-db --remote --output="$RUNNER_TEMP/biner-production.sql"
+          test -s "$RUNNER_TEMP/biner-production.sql"
+          echo "Production snapshot exported read-only."
+          echo "Snapshot bytes: $(wc -c < "$RUNNER_TEMP/biner-production.sql")"
+          echo "Snapshot SHA-256: $(sha256sum "$RUNNER_TEMP/biner-production.sql" | cut -d' ' -f1)"
+
+      - name: Restore snapshot and apply candidate migrations locally
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx wrangler d1 execute biner-db --local --file="$RUNNER_TEMP/biner-production.sql"
+          npm run db:local
+          npx wrangler d1 export biner-db --local --output="$RUNNER_TEMP/biner-restored-local.sql"
+          test -s "$RUNNER_TEMP/biner-restored-local.sql"
+          echo "Production snapshot restored to isolated local D1; candidate migrations completed."
+
+      - name: Verify restored candidate schema and Global policy
+        env:
+          BINER_RESTORED_D1_SQL: ${{ runner.temp }}/biner-restored-local.sql
+        run: node scripts/verify-restored-production-d1.mjs
+
+      - name: Run exact candidate source and regression suite
+        run: |
+          npm run source:pack
+          npm run check
+          npm test
+
+      - name: Remove production snapshot files from ephemeral runner
+        if: always()
+        shell: bash
+        run: |
+          rm -f "$RUNNER_TEMP/biner-production.sql" "$RUNNER_TEMP/biner-restored-local.sql"

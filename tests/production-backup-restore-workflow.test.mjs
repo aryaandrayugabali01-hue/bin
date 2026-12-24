@@ -184,18 +184,24 @@ test('restore verifier preserves an explicitly configured Global policy at a non
   assert.match(result.stdout, /GLOBAL_WINRATE_SEED_50: EXISTING_POLICY_PRESERVED/);
 });
 
-test('restore verifier seeds and accepts the audited Global policy when only an active Owner exists', () => {
-  const result = runRestoreVerifier('seed','owner');
+test('restore verifier does not seed Global Winrate when only an active Owner exists', () => {
+  const result = runRestoreVerifier('','owner');
   assert.equal(result.status, 0, result.stderr || result.stdout);
-  assert.match(result.stdout, /GLOBAL_POLICY_STATE: CONFIGURED/);
-  assert.match(result.stdout, /GLOBAL_WINRATE_SEED_50: PASS/);
-  assert.match(result.stdout, /ACTIVE_PRIVILEGED_ACTOR_COUNT: 1/);
+  assert.match(result.stdout, /GLOBAL_POLICY_STATE: NOT_CONFIGURED/);
+  assert.match(result.stdout, /GLOBAL_WINRATE_SEED_50: NO_ACTIVE_ADMIN_ACTOR/);
+  assert.match(result.stdout, /ACTIVE_ADMIN_ACTOR_COUNT: 0/);
 });
 
-test('restore verifier rejects a missing Global policy when an active privileged actor exists', () => {
+test('restore verifier rejects a Global 50 percent seed attributed to Owner', () => {
+  const result = runRestoreVerifier('seed','owner');
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /first Global Winrate seed must be attributed to an Admin, never Owner/);
+});
+
+test('restore verifier rejects a missing Global policy when an active Admin exists', () => {
   const result = runRestoreVerifier('');
   assert.notEqual(result.status, 0);
-  assert.ok(result.stderr.includes('active Admin/Owner with no prior Global policy must receive the approved 50% seed'));
+  assert.ok(result.stderr.includes('an active Admin with no prior Global policy must receive the approved 50% seed'));
 });
 
 test('restore verifier rejects the 50 percent seed without its immutable audit event', () => {
