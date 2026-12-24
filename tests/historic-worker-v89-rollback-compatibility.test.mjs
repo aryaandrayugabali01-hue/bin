@@ -435,10 +435,37 @@ test('active production Worker v89 is not rollback-compatible after auth_epoch a
         'The deployed v89 rollback artifact must not corrupt Koin ledger rows after migration 0041.');
       assert.deepEqual(afterTopupState, expectedTopupState,
         'The deployed v89 rollback artifact must not alter paid Top Up records after migration 0041.');
-      const integrity = queryRows(historicWorkspace, persistDir, 'PRAGMA integrity_check')[0]?.integrity_check;
-      assert.equal(integrity, 'ok', 'The restored and migrated D1 clone must remain SQLite-integrity clean after v89 requests.');
-      const foreignKeys = queryRows(historicWorkspace, persistDir, 'PRAGMA foreign_key_check');
-      assert.equal(foreignKeys.length, 0, 'The restored and migrated D1 clone must remain foreign-key clean after v89 requests.');
+      const postV89DumpPath = join(tempDir, 'post-v89-local.sql');
+      runWrangler([
+        'd1', 'export', 'biner-db', '--local', '--output', postV89DumpPath
+      ], historicWorkspace);
+      const postV89Db = new DatabaseSync(':memory:');
+      try {
+        postV89Db.exec(await readFile(postV89DumpPath, 'utf8'));
+        postV89Db.exec('PRAGMA foreign_keys = ON');
+        const integrity = postV89Db.prepare('PRAGMA integrity_check').get()?.integrity_check;
+        assert.equal(integrity, 'ok',
+          'The restored and migrated D1 clone must remain SQLite-integrity clean after v89 requests.');
+        const foreignKeys = postV89Db.prepare('PRAGMA foreign_key_check').all();
+        assert.equal(foreignKeys.length, 0,
+          'The restored and migrated D1 clone must remain foreign-key clean after v89 requests.');
+        assert.deepEqual(postV89Db.prepare(
+          'SELECT COUNT(*) AS count,SUM(delta_available_cents) AS delta_sum,SUM(delta_reserved_cents) AS reserved_delta FROM koin_ledger'
+        ).get(), expectedKoinState,
+        'Local SQLite recheck must preserve the exact Koin ledger totals after v89 requests.');
+        assert.deepEqual(postV89Db.prepare(
+          'SELECT COUNT(*) AS count,SUM(koin_amount_cents) AS koin_amount_sum FROM koin_topup_orders'
+        ).get(), expectedTopupState,
+        'Local SQLite recheck must preserve the paid Top Up totals after v89 requests.');
+        const preservedLegacyLedger = postV89Db.prepare(
+          'SELECT id,user_id,event_type,delta_available_cents,delta_reserved_cents,balance_available_after_cents,balance_reserved_after_cents,reference_type,reference_id,actor_user_id,idempotency_key,note,created_at FROM koin_ledger WHERE id=?'
+        ).get(preservedLedgerId);
+        assert.ok(preservedLegacyLedger,
+          'The legacy ledger row created before migration 0041 must remain present after v89 rollback requests.');
+      } finally {
+        postV89Db.close();
+        await rm(postV89DumpPath, { force: true });
+      }
       console.log('PRODUCTION_SNAPSHOT_0028_RESTORED_AND_MIGRATED_0041: PASS');
       console.log('PRE_0041_LEDGER_ROW_PRESERVED: PASS');
       console.log('V89_ARTIFACT_AUTHENTICATED_FROM_CLOUDFLARE_DEPLOYMENT: PASS');
