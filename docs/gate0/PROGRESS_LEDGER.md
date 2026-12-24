@@ -360,3 +360,10 @@ Rollback boundary remains: v89 is valid only before auth/assignment migrations; 
 |---|---|---|---|
 | G0-PAUSE-468 | Verified the 15 Dec/PR #103 atomic Admin GLOBAL Koin pause fix already exists in current main | `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`, lines 262–280; `tests/koin-engine-d1.integration.test.mjs` blob `38a62bec534743d95de08b3d90ef016b9dd3b1cd`, lines 320–346 | PASS. PR #103 itself is closed/unmerged, but its atomic source/test behavior is present in main; no cherry-pick required. |
 
+### Run 468 — exact Worker version and Owner secret inventory — 2026-12-24T10:45+07:00
+
+| Task ID | Work performed | Evidence | Result / blocker |
+|---|---|---|---|
+| G0-WORKER-468 | Queried Cloudflare Worker deployment and version APIs read-only | Active deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, v89 ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic, created `2026-12-15T04:30:16.168586Z`; previous v88–v85 listed | PASS for active version; deployed source commit and previous-version auth compatibility remain BELUM DIKETAHUI |
+| G0-OWNER-SECRETS-468 | Queried Worker settings binding names only | Present: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; absent: `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY` | Owner release preflight blocker confirmed; no values retrieved and no secret changed |
+
