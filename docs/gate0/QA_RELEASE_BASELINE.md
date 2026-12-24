@@ -106,3 +106,11 @@ PR #161 head `26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04`; workflow run `514547033
 Main HEAD `242fe22363af465aa926dbb27acfd1e89f68d711` exact push run `51418185764`: validation PASS; deployment job SKIPPED. Main commit adds the revision-8 ZIP artifact; no production Worker deployment occurred.
 
 The schema matrix proves the PR #161 candidate handles the tested local schema states. It also proves the historic v89 source is not a safe rollback target after auth_epoch and assignment migrations. A production rollback-compatible deployment and release-approved migration sequence remain **BELUM DIKETAHUI / NOT ACCEPTED**.
+
+## Run 464 current CI and public baseline recheck — 2026-12-24
+
+- Previous exact-head PR #161 CI `51454703398` is green: source packing, dependency install, full local D1 migrations, `npm run check`, and `npm test` 462/462 PASS; deployment skipped.
+- Added `tests/owner-control-login-d1.integration.test.mjs` on PR #161 head `c689cc453851ceef7daeade857dc12f03a1a0ae4`. New CI `51473969498` / run #2786 has source packing, dependency install and full isolated D1 migrations PASS; test step remains IN_PROGRESS at the last poll. Final result is not yet known.
+- The new integration test exercises configured Owner credentials against full local migrations and verifies Admin/Owner login fail closed on local D1 0028 before privileged account/auth-attempt writes.
+- Public baseline direct URL capture retried through the current web environment; `https://biner.my.id/` returned a web access error, not an HTTP status. Public routes, screenshots, hashes and same-viewport visual comparison remain BELUM DIKETAHUI from this capture environment.
+- Cloudflare architecture confirms the active Worker version 89 at 100% traffic; no production deployment was attempted.
