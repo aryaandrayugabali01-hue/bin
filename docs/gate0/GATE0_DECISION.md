@@ -556,3 +556,20 @@ Fresh production trigger inspection confirms a materialized `koin_accounts` bala
 ## Run 476 — outcome/policy production-trigger reconciliation
 
 The deployed D1 triggers enforce the corrected payout range and PROBABILITY-only policy/round creation, but the live batch table lacks insert/update retirement guards and the 50,000 Koin cap is not applied. Current production policy/account/round data is empty, so live outcome/settlement acceptance remains unproven. Outcome/Admin matrix remains **PARTIAL** and Gate 0 remains **NO-GO**.
+
+
+## Run 477 — decision matrix refresh — 2026-12-24T17:28:20+07:00
+
+| Gate 0 area | New evidence | Current decision |
+|---|---|---|
+| Baseline identity | Current main/audit SHAs, Worker v89/100%, domain, D1 binding/UUID rechecked | PASS for identity snapshot |
+| Public baseline | Active Cloudflare zone/custom Worker domain and source route map; DNS/HTTP client lookup fails, no screenshots | NO-GO |
+| Frontend | Nine artboards and fourteen derived states source-mapped; 64 direct test declarations inventoried; nav order, secondary highlight, disclosure, round technical-state, market placeholder and three Admin-screen gaps remain | PARTIAL / NO-GO |
+| API | Session-scoped Member routes and candidate CI evidence remain source-level; production assignment/Owner parity absent | PARTIAL / NO-GO |
+| Database/ledger | Fresh D1 read: migration 0028; cap and schema parity gaps; all Koin records empty | NO-GO |
+| Auth/ownership | No Owner/guard, no auth_epoch, no Admin assignment table | NO-GO |
+| Outcome/Admin | Source and D1 trigger evidence exist; no live policy/round/ledger data; Admin UI incomplete | PARTIAL / NO-GO |
+| Market Reference | Exact provider entitlement, freshness and live feed remain BELUM DIKETAHUI | NO-GO |
+| QA/rollback | Audit CI #2928 PASS; PR #170 CI #2903 476/476 PASS and restore #278 PASS; independent review absent; production rollback not accepted | PARTIAL / NO-GO |
+
+**Overall: GATE 0 NO-GO.** No production Worker, D1, user, balance, ledger, round, settlement, secret, domain, binding, traffic or public page was changed. Full evidence: [Run 477](evidence/run477-frontend-source-coverage-d1-public-recheck-20261224.md).
