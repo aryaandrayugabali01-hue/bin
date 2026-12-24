@@ -162,3 +162,16 @@ The exact Koin Market Reference endpoint, response schema, provider, cache, fres
 - No dedicated Koin route rate limiter was found in the inspected `koin-engine.js` handlers; exact rate-limit policy across all API paths remains **BELUM DIKETAHUI**.
 - External consumers, live HTTP response/error capture, complete CORS behavior, and endpoint-by-endpoint retry behavior remain **BELUM DIKETAHUI**.
 - The Admin UI uses generic `GET /api/admin/audit` and does not call the existing `GET /api/admin/koin/audit`; the dedicated Admin Winrate Audit screen is not wired.
+
+
+## Run 478 — live production API/session recheck — 2026-12-24T11:37:44.481Z (2026-12-24T18:37:44.481+07:00)
+
+- GET /api/health → 200; KOIN_PREVIEW, Koin engine READY, Admin Winrate NOT_CONFIGURED.
+- GET /api/config → 200; deployed maximumPerRound=100000, rounds.enabled=false, Top Up DISABLED, initialProvisioning=0. This differs from current-main source (50,000).
+- GET /api/market → 200; source Kraken, live=true, stale=false; response preview includes PAXGUSDT, BTCUSDT, ETHUSDT, BNBUSDT, SOLUSDT and XRPUSDT; full list not captured.
+- currentUser() resolves user from hashed session cookie joined to sessions.user_id; Owner requires owner_guard and exactly one Owner.
+- requireKoinAdminUser() resolves Admin/Owner session; handleKoinRequest() enforces role boundaries.
+- Mutating requests reject mismatched Origin or Sec-Fetch-Site=cross-site. Shared headers do not define Access-Control-Allow-Origin; non-browser cross-origin behavior remains BELUM DIKETAHUI.
+- Auth rate limiting exists; no dedicated Koin endpoint limiter found. External consumers and per-route retry contracts remain BELUM DIKETAHUI.
+
+Full evidence: [Run 478](evidence/run478-production-api-d1-public-http-20261224.md).
