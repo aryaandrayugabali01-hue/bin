@@ -604,3 +604,14 @@ No public/auth page, production Worker, D1, binding, secret, user, balance, ledg
 - Full migration history ran only against isolated local D1; Worker production deploy job SKIPPED.
 - Later commits through `4734451dba860422ff63106cad9fa055660ba953` are Markdown-only; runtime source/tests are unchanged from the successful CI head.
 - Gate 0 remains NO-GO due production D1/Owner/auth/assignment/public/market/rollback/review blockers.
+
+
+### Run 482 API/account-isolation addendum — 2026-12-24T22:30+07:00
+
+- Current-main source recheck: `src/index.js` blob `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735`; `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`.
+- Member account ownership is session-derived and Koin queries bind `user.id`; profile and notification paths are similarly scoped. Current main has no auth_epoch session check.
+- Main Admin Koin routes do not enforce Admin–Member assignment for target account detail/provision/Per User policy. PR #170 candidate adds these assignment predicates, but remains QA-only.
+- Main test `tests/koin-engine.test.mjs` proves foreign round detail isolation; full A/B negative coverage for balance, ledger, stats, profile and notifications remains BELUM DIKETAHUI.
+- API inventory commit: `f9b6bf6e12b803379659f90776790985f2ec4833`.
+- Auth isolation audit commit: `14e3244c33407f209af9ea8075ba3774d9394a9b`.
+- No runtime source/test/production data changed. Gate 0 remains NO-GO.
