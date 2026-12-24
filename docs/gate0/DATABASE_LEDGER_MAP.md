@@ -123,3 +123,21 @@ Workflow #201 (`51475611177`) exported the production D1 snapshot read-only (64,
 Verified restored clone: SQLite integrity PASS; foreign-key check PASS; migration history PASS; Global Winrate seed 50.00% PASS; exactly one active Global policy; 12 user rows and one active privileged actor preserved; Koin accounts/ledger/rounds remain zero. No production DML or migration was executed.
 
 Candidate migrations 0035/0039/0040 remain a separate rollback/restore acceptance item.
+
+
+## Run 465 live production D1 snapshot — 2026-12-24T08:39:22.419+07:00
+
+All statements below were SELECT or PRAGMA only against the existing biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+
+- Applied migration head: ID 28, 0028_winrate_multiplier_contract.sql, applied_at 2026-12-15 04:30:11; preceding latest rows include 0027, 0026, 0025 and 0024.
+- User role/status aggregate: admin / ACTIVE = 1; user / ACTIVE = 11; Owner = 0.
+- owner_guard rows = 0; admin_user_assignments table absent.
+- users.auth_epoch absent; sessions.auth_epoch absent.
+- koin_policy_control: singleton row 1 exists, is_paused=0; this does not create a Global policy version.
+- koin_policy_versions=0; koin_policy_audit=0; koin_policy_batches=0; rounds with batch_id = 0.
+- koin_accounts=0; koin_ledger=0; koin_rounds=0; koin_admin_operations=0.
+- Legacy wallets=18; legacy ledger=0; deposit requests=0; withdrawal requests=0; exchange trades=0; user notifications=0; idempotency requests=0.
+- users schema still contains legacy account fields (email, display_name, password_hash, role, status, phone, bank/account fields, verification flag) but no auth_epoch. sessions contains token_hash, user_id, expires_at, created_at only. koin_accounts stores available_cents and reserved_cents as INTEGER columns, but no production account rows exist.
+- Query metadata: rows_written=0, changed_db=false on every successful query. No production DDL/DML/migration was run.
+
+Interpretation: production remains on the pre-auth-generation/pre-assignment schema and has no Owner or Koin ledger/account state. The main-branch restore rehearsal through migration 0033 does not prove production parity or PR #161 candidate rollback safety.
