@@ -66,6 +66,16 @@ class GoogleOwnerRecoveryD1 {
   }
 
   async first(sql, args) {
+    if (sql.includes("pragma_table_info('users')") && sql.includes("pragma_table_info('sessions')")) {
+      return {
+        user_auth_epoch:1,
+        session_auth_epoch:1,
+        admin_assignments:1,
+        topup_orders:1,
+        koin_contract_migrations:7,
+        topup_migration:1
+      };
+    }
     if (sql.includes('SELECT is_paused FROM system_control')) return { is_paused:0 };
     if (sql.includes('FROM auth_identities ai JOIN users u')) return { ...this.identity };
     if (sql.includes('FROM owner_guard g') && sql.includes('JOIN users u')) {
