@@ -1,0 +1,2 @@
+Run 464 candidate restore trigger — 2026-12-24T07:36+07:00 Asia/Jakarta.
+Candidate is pinned to c689cc453851ceef7daeade857dc12f03a1a0ae4. Production D1 export is read-only; restore, migrations and tests run only on isolated local D1. Verify migrations through 0040, auth_epoch, Owner guard/assignment schema, no Owner/assignment/Koin seed, Global 50%, 50,000 cap, four canonical symbols, PROBABILITY-only and no QRIS Top Up schema.
