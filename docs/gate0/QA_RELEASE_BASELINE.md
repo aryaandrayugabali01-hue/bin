@@ -476,3 +476,8 @@ Full evidence: [Run 483](evidence/run483-library-live-d1-pr-recheck-20261224.md)
 ## Run 483 final CI state — latest audit head
 
 After the Run 483 documentation updates, PR #60 head is `b7e24a859b888f94477769e86660d8c2f831466f`. Biner CI #3036 / run `51626548231` is QUEUED (validate job queued); no result is claimed yet. Restore #356 / run `51626547990` is SKIPPED because the changes are documentation-only. Earlier exact pre-Run-483 audit head CI #3029 remains PASS. No deploy job was requested or run.
+
+
+## Run 484 — Live source, Worker, D1, and Arena regression recheck (2026-12-25)
+
+PR #171 is open Draft on `qa/gate0-preview-disclosure-20261225-run11`, head `bac86f68f18ff92a20111ab383a43f51368b5d12`. CI run `51634650716` is in progress; validate job has not completed, so no test PASS is claimed. The PR changes only `src/ui.js` and `tests/member-koin-ui.test.mjs`; it fixes preview direction reset, exact disclosure, pending-request close protection, and logout lock reset. The production deploy workflow is workflow_dispatch-only on main and requires explicit Gate 0 GO, backup/restore evidence, rollback evidence, and separate migration/deploy approvals. No deployment was requested.
