@@ -328,3 +328,20 @@ Clean-main QA PR #170 current head `ac0578cf36d11941dfa71f3c0e3b91313ff0016f`:
 The restore snapshot SHA-256 was `b803ad82b529062ee645fd6877a2a107135797433e449538099e0e732ecf75b5`. This evidence closes candidate exact-head CI and isolated restore rehearsal only. Production D1/Worker parity, Owner provisioning, migration/deploy approvals, independent security review, public HTTP/visual baseline, Market Reference acceptance and live acceptance remain open.
 
 Full evidence: [Run 475 evidence](evidence/run475-production-d1-ci-recheck-20261224.md).
+
+
+## Run 476 — current-main frontend test coverage inventory — 2026-12-24T16:31:09+07:00
+
+Source-level suites inspected on main `242fe22363af465aa926dbb27acfd1e89f68d711`:
+
+| Test file | Lines | Test declarations | Relevant scope |
+|---|---:|---:|---|
+| `tests/member-koin-ui.test.mjs` | 352 | 28 | Member renderers, Arena, confirmation, navigation, Log, Profile, notifications, market reference |
+| `tests/user-navigation.test.mjs` | 84 | 6 | Four-tab navigation, drawer, notification inbox, back stack |
+| `tests/user-runtime.test.mjs` | 86 | 2 | Session-owned profile/runtime |
+| `tests/notifications-runtime.test.mjs` | 171 | 6 | Notification ownership and read idempotency |
+| `tests/product-contract-reconciliation.test.mjs` | 118 | 8 | Product amendments, non-cash UI, payout, retired batch mode, public/auth source freeze |
+
+The five inspected suites contain 50 test declarations. Both Member navigation suites currently assert Home → Arena → Log → Profil, which conflicts with the locked Beranda → Log → Arena → Profil order. Browser/screenshot coverage for 360/390/430/desktop is **BELUM DIKETAHUI**. `tests/member-koin-noncash-ui.test.mjs` is not present on current main; QA-only references to that file are not counted as main coverage.
+
+This was a source inventory only; no test command was run in this run. The latest previously recorded exact-head candidate CI and isolated restore result remains 476/476 PASS on PR #170, not a new Run 476 test execution. Full source findings: [Run 476 frontend audit](evidence/run476-frontend-artboard-audit-20261224.md).
