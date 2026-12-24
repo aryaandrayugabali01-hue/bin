@@ -91,3 +91,20 @@ Assessment:
 - The existing Koin outcome source remains separate from market data; this provider research does not alter that source-level isolation.
 
 **Gate 0 remains NO-GO.** Market acceptance requires exact symbol and timeframe responses, freshness/error behavior, and documented external-display licensing before the visual feed can be accepted.
+
+## Run 464 official provider recheck — 2026-12-24
+
+New official Twelve Data documentation was checked on this run:
+- Forex API v2 says its feed covers 1,300+ fiat pairs and precious metals including XAU, with aggregated candlesticks from 1 minute to 1 month. It explicitly names EUR/USD coverage. This supports candidate symbol coverage, but does not prove the project's account entitlement or a successful live response for every exact requested interval. Source: https://support.twelvedata.com/en/articles/12520817-forex-api-v2
+- Twelve Data's Commodity exchange page lists `XAU/USD` as a trial symbol and says intraday data spans 1 minute to 8 hours, which includes the requested 30-minute interval. A trial symbol is not evidence that the production account is entitled to call it. Source: https://twelvedata.com/exchanges/commodity?group=core
+- Twelve Data's current Crypto exchange page lists BTC/USD as its trial symbol; the official source retrieved here does not establish BTC/USDT or ETH/USDT. Keep Binance as the existing candidate for those exact USDT pairs. Source: https://twelvedata.com/exchanges/DIGITAL_CURRENCY?group=core
+- Twelve Data's current support article, updated this week, states Basic/Grow/Pro/Ultra are internal-use plans; Venture/Enterprise permit external use; Enterprise+ permits redistribution. Its current Terms define redistribution broadly as publication, distribution, or provision of data to third parties and require explicit authorization for external display/redistribution. Because BINER would show data to Member users through its UI/API, exact classification and required rights need written provider confirmation. Sources: https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data and https://twelvedata.com/terms
+- The individual pricing page also states that data shown to customers, clients, app/site users or the public requires a business plan. Source: https://twelvedata.com/pricing
+
+Assessment:
+- Candidate source coverage is now evidenced for XAU/USD (Twelve Data Commodity) and EUR/USD (Twelve Data Forex API v2); exact live response, per-symbol entitlement, 1m/5m/15m/30m/1H response behavior, event timestamps and stale threshold remain BELUM DIKETAHUI.
+- Existing source remains Kraken/Binance/CoinGecko and still does not implement the required direct XAU/USD + EUR/USD Koin feed. Koin UI still does not consume the legacy `/api/market` module.
+- No provider was selected or integrated. No API key, secret, source code, Worker, D1 or production configuration was changed.
+- Market feed remains strictly visual and isolated from outcome logic.
+
+**Gate 0 remains NO-GO.** Provider coverage is partly clarified, but external display/redistribution rights and live API evidence remain open.
