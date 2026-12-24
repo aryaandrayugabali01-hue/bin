@@ -24,7 +24,7 @@ const BIQUOTE_SYMBOLS = Object.freeze(MEMBER_MARKET_MASTER
   .map(item => item.providerSymbol));
 
 let marketCache = { fetchedAt: 0, data: null };
-let krakenPairCache = { fetchedAt: 0, pairKey: null, metadata: null };
+let krakenPairCache = new Map();
 let candleCache = new Map();
 const DISPLAY_FX_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 let displayFxCache = new Map();
@@ -132,20 +132,35 @@ async function getBiquoteTicks() {
   return output;
 }
 
-async function getKrakenPair() {
+async function getKrakenPair(item) {
+  const hint = String(item?.providerSymbol || '').trim().toUpperCase();
+  const parts = hint.match(/^([A-Z0-9]+)\/([A-Z0-9]+)$/);
+  if (!parts) throw new Error('Kraken provider pair hint is invalid');
+  const baseSymbol = parts[1];
+  const quoteSymbol = parts[2];
+  const expected = {
+    query: baseSymbol + quoteSymbol,
+    wsname: baseSymbol + '/' + quoteSymbol,
+    altname: baseSymbol + quoteSymbol,
+    base: baseSymbol === 'XBT' ? 'XXBT' : baseSymbol === 'XDG' ? 'XXDG' : baseSymbol,
+    quote: quoteSymbol === 'USD' ? 'ZUSD' : quoteSymbol === 'EUR' ? 'ZEUR' : quoteSymbol
+  };
   const now = Date.now();
-  if (krakenPairCache.pairKey && now - krakenPairCache.fetchedAt < 60 * 60 * 1000) return krakenPairCache;
-  const { body } = await fetchJson('https://api.kraken.com/0/public/AssetPairs?pair=XBTEUR');
+  const cached = krakenPairCache.get(hint);
+  if (cached && now - cached.fetchedAt < 60 * 60 * 1000) return cached;
+  const url = new URL('https://api.kraken.com/0/public/AssetPairs');
+  url.searchParams.set('pair', expected.query);
+  const { body } = await fetchJson(url.toString());
   if (Array.isArray(body?.error) && body.error.length) throw new Error('Kraken AssetPairs returned an error');
-  const matches = Object.entries(body?.result || {}).filter(([, item]) =>
-    String(item?.wsname || '').toUpperCase() === 'XBT/EUR' &&
-    String(item?.altname || '').toUpperCase() === 'XBTEUR' &&
-    String(item?.base || '').toUpperCase() === 'XXBT' &&
-    String(item?.quote || '').toUpperCase() === 'ZEUR'
+  const matches = Object.entries(body?.result || {}).filter(([, row]) =>
+    String(row?.wsname || '').toUpperCase() === expected.wsname &&
+    String(row?.altname || '').toUpperCase() === expected.altname &&
+    String(row?.base || '').toUpperCase() === expected.base &&
+    String(row?.quote || '').toUpperCase() === expected.quote
   );
-  if (matches.length !== 1) throw new Error('Kraken did not return one exact XBT/EUR Spot pair');
+  if (matches.length !== 1) throw new Error('Kraken did not return one exact ' + expected.wsname + ' Spot pair');
   const pair = matches[0];
-  krakenPairCache = {
+  const resolved = {
     fetchedAt: now,
     pairKey: pair[0],
     metadata: {
@@ -158,25 +173,28 @@ async function getKrakenPair() {
       pairDecimals: pair[1].pair_decimals ?? null
     }
   };
-  return krakenPairCache;
+  krakenPairCache.set(hint, resolved);
+  return resolved;
 }
 
-async function getKrakenSpread() {
-  const pair = await getKrakenPair();
+
+async function getKrakenSpread(item) {
+  const pair = await getKrakenPair(item);
   const url = 'https://api.kraken.com/0/public/Spread?pair=' + encodeURIComponent(pair.pairKey);
   const { body } = await fetchJson(url);
   if (Array.isArray(body?.error) && body.error.length) throw new Error('Kraken Spread returned an error');
   const rows = body?.result?.[pair.pairKey];
-  if (!Array.isArray(rows) || !rows.length) throw new Error('Kraken XBT/EUR spread is unavailable');
+  if (!Array.isArray(rows) || !rows.length) throw new Error('Kraken ' + item.providerSymbol + ' spread is unavailable');
   const row = rows[rows.length - 1];
-  if (!Array.isArray(row) || row.length < 3) throw new Error('Kraken XBT/EUR spread response is invalid');
+  if (!Array.isArray(row) || row.length < 3) throw new Error('Kraken ' + item.providerSymbol + ' spread response is invalid');
   const timestamp = parseTimestamp(Number(row[0]));
   const bid = positiveDecimal(row[1]);
   const ask = positiveDecimal(row[2]);
   const mid = bid && ask ? midpoint(bid, ask) : null;
-  if (!timestamp || !bid || !ask || !mid || Number(ask) < Number(bid)) throw new Error('Kraken XBT/EUR quote failed validation');
+  if (!timestamp || !bid || !ask || !mid || Number(ask) < Number(bid)) throw new Error('Kraken ' + item.providerSymbol + ' quote failed validation');
   return { bid, ask, mid, timestamp, source: 'Kraken Spot', marketState: 'open', pair };
 }
+
 
 export function frankfurterFreshness(date, now = Date.now()) {
   const value = String(date || '');
@@ -255,7 +273,7 @@ function mapKrakenQuote(item, tick, fx, now) {
   const status = combineQuoteFreshness(sourceStatus, fx);
   return {
     provider: 'Kraken Spot',
-    provider_symbol: 'XBT/EUR',
+    provider_symbol: item.providerSymbol,
     provider_pair_key: tick.pair?.pairKey || null,
     source: tick.source,
     source_bid: tick.bid,
@@ -279,28 +297,39 @@ function mapKrakenQuote(item, tick, fx, now) {
   };
 }
 
+
 async function loadMarketSnapshot() {
   const now = Date.now();
-  const [biquoteResult, krakenResult, usdFxResult, eurFxResult] = await Promise.allSettled([
-    getBiquoteTicks(),
-    getKrakenSpread(),
-    getFrankfurterRate('USD'),
-    getFrankfurterRate('EUR')
+  const krakenItems = MEMBER_MARKET_MASTER.filter(item => item.provider === 'Kraken Spot');
+  const [biquoteResult, krakenResults, usdFxResult, eurFxResult] = await Promise.all([
+    getBiquoteTicks().then(value => ({ status: 'fulfilled', value })).catch(reason => ({ status: 'rejected', reason })),
+    Promise.all(krakenItems.map(item => getKrakenSpread(item)
+      .then(value => ({ status: 'fulfilled', symbol: item.symbol, value }))
+      .catch(reason => ({ status: 'rejected', symbol: item.symbol, reason }))),
+    getFrankfurterRate('USD').then(value => ({ status: 'fulfilled', value })).catch(reason => ({ status: 'rejected', reason })),
+    getFrankfurterRate('EUR').then(value => ({ status: 'fulfilled', value })).catch(reason => ({ status: 'rejected', reason }))
   ]);
   const biquoteTicks = biquoteResult.status === 'fulfilled' ? biquoteResult.value : {};
-  const krakenTick = krakenResult.status === 'fulfilled' ? krakenResult.value : null;
+  const krakenTicks = new Map(krakenResults.filter(result => result.status === 'fulfilled')
+    .map(result => [result.symbol, result.value]));
   const usdFx = usdFxResult.status === 'fulfilled' ? usdFxResult.value : null;
   const eurFx = eurFxResult.status === 'fulfilled' ? eurFxResult.value : null;
   const instruments = MEMBER_MARKET_MASTER.map(item => {
-    const tick = item.provider === 'Biquote' ? biquoteTicks[item.providerSymbol] : krakenTick;
+    const tick = item.provider === 'Biquote' ? biquoteTicks[item.providerSymbol] : krakenTicks.get(item.symbol);
     const fx = item.quoteCurrency === 'EUR' ? eurFx : usdFx;
     const quote = item.provider === 'Biquote'
       ? mapBiquoteQuote(item, tick, fx, now)
       : mapKrakenQuote(item, tick, fx, now);
     return { ...item, status: quote?.freshness_status || 'UNAVAILABLE', quote };
   });
-  return { catalog_version: 'BINER_MARKET_MASTER_V3', acceptance_status: MEMBER_MARKET_MASTER.every(item => item.providerSymbolStatus === 'ACCEPTED') ? 'ACCEPTED' : 'PENDING_RUNTIME_QA', fetched_at: new Date(now).toISOString(), instruments };
+  return {
+    catalog_version: 'BINER_MARKET_MASTER_V3',
+    acceptance_status: MEMBER_MARKET_MASTER.every(item => item.providerSymbolStatus === 'ACCEPTED') ? 'ACCEPTED' : 'PENDING_RUNTIME_QA',
+    fetched_at: new Date(now).toISOString(),
+    instruments
+  };
 }
+
 
 // Member HTTP responses fail closed until provider, timestamp, freshness, FX and fallback runtime QA is accepted.
 export function sanitizeMemberMarketCatalog(catalog) {
@@ -389,7 +418,7 @@ async function getBiquoteOhlc(item,timeframe){
  return bars.sort((a,b)=>a.openTime-b.openTime);
 }
 async function getKrakenOhlc(item,timeframe){
- const pair=await getKrakenPair(),url=new URL('https://api.kraken.com/0/public/OHLC');
+ const pair=await getKrakenPair(item),url=new URL('https://api.kraken.com/0/public/OHLC');
  url.searchParams.set('pair',pair.pairKey);url.searchParams.set('interval',String(timeframe.kraken));
  const {body}=await fetchJson(url.toString());
  if(Array.isArray(body?.error)&&body.error.length)throw new Error('KRAKEN_OHLC_ERROR');
@@ -404,6 +433,7 @@ async function getKrakenOhlc(item,timeframe){
  if(bars.some(bar=>!bar))throw new Error('INVALID_PROVIDER_CANDLE');
  return bars;
 }
+
 async function getDisplayFxRate(base){
  const now=Date.now(),cached=displayFxCache.get(base);
  if(cached&&now-cached.fetchedAt<DISPLAY_FX_CACHE_TTL_MS)return cached.value;
@@ -453,7 +483,7 @@ export async function getMemberInstrumentCandles(symbol,interval,{force=false}={
 
 export function resetMemberMarketCacheForTests() {
   marketCache = { fetchedAt: 0, data: null };
-  krakenPairCache = { fetchedAt: 0, pairKey: null, metadata: null };
+  krakenPairCache = new Map();
   candleCache = new Map();
   displayFxCache = new Map();
 }
