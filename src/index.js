@@ -1023,6 +1023,11 @@ if (path === '/api/auth/logout' && method === 'POST') {
     return json({ ok: true, notificationId, marked: true });
   }
   if (path === '/api/owner/bootstrap' && method === 'POST') {
+    const bootstrapCapabilities = await authSchemaCapabilities(env);
+    if (!bootstrapCapabilities.known || !bootstrapCapabilities.authEpoch) {
+      return schemaUpgradeRequired('AUTH_SCHEMA_UPGRADE_REQUIRED',
+        'Bootstrap Owner memerlukan migration auth_epoch yang belum tersedia pada database ini.');
+    }
     const ownerUsernameConfigured = Boolean(env.OWNER_USERNAME);
     const ownerPasswordConfigured = Boolean(env.OWNER_PASSWORD);
     if (ownerUsernameConfigured !== ownerPasswordConfigured) {

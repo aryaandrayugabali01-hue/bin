@@ -6,6 +6,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import net from 'node:net';
 import test from 'node:test';
+import { randomBytes } from 'node:crypto';
 
 const enabled = process.env.CI === 'true' || process.env.BINER_OWNER_LOGIN_D1_INTEGRATION === '1';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -279,4 +280,60 @@ test('Admin and Owner credential login fail closed on D1 0028 before privileged 
   assert.match(memberCookie, /^biner_session=/);
   const memberMe = await api(worker.base, '/api/auth/me', { cookie:memberCookie });
   assert.equal(memberMe.status, 200, 'new Member session must be recognized by the legacy-schema compatibility path');
+});
+
+
+test('Owner bootstrap fails closed on D1 0028 before rate-limit or account writes', {
+  skip: !enabled,
+  timeout: 240000
+}, async t => {
+  const temp = await mkdtemp(join(tmpdir(), 'biner-owner-bootstrap-0028-'));
+  const workspace = join(temp, 'workspace');
+  const persist = join(temp, 'd1');
+  const bootstrapKey = randomBytes(32).toString('hex');
+  let worker;
+  t.after(async () => {
+    await stopWorker(worker?.child);
+    await rm(temp, { recursive: true, force: true });
+  });
+
+  const migrations = await prepareWorkspace(workspace, 28);
+  assert.ok(migrations.some(name => name.startsWith('0028_')));
+  await mkdir(persist, { recursive: true });
+  await writeFile(join(workspace, '.dev.vars'), 'BINER_BOOTSTRAP_KEY=' + bootstrapKey + '\\n');
+  runWrangler(['d1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persist], workspace);
+  worker = await startWorker(workspace, persist);
+
+  const memberCredentials = {
+    phone: '081234567894',
+    password: 'QA-Member-Only-2026!',
+    displayName: 'QA Bootstrap Member 0028'
+  };
+  const registration = await api(worker.base, '/api/auth/register', {
+    method: 'POST',
+    body: memberCredentials
+  });
+  assert.equal(registration.status, 201, await registration.text());
+  const memberCookie = String(registration.headers.get('set-cookie') || '').split(';')[0];
+  assert.match(memberCookie, /^biner_session=/);
+
+  const bootstrap = await api(worker.base, '/api/owner/bootstrap', {
+    method: 'POST',
+    cookie: memberCookie,
+    body: { bootstrapKey }
+  });
+  assert.equal(bootstrap.status, 503);
+  const payload = await bootstrap.json();
+  assert.equal(payload.error.code, 'AUTH_SCHEMA_UPGRADE_REQUIRED');
+
+  const state = queryRows(workspace, persist,
+    "SELECT (SELECT COUNT(*) FROM users WHERE role='owner') AS owners," +
+    " (SELECT COUNT(*) FROM owner_guard WHERE singleton_id=1) AS guards," +
+    " (SELECT COUNT(*) FROM auth_attempts) AS auth_attempts," +
+    " (SELECT COUNT(*) FROM sessions WHERE user_id=(SELECT id FROM users WHERE display_name='QA Bootstrap Member 0028')) AS member_sessions"
+  )[0];
+  assert.equal(Number(state.owners), 0);
+  assert.equal(Number(state.guards), 0);
+  assert.equal(Number(state.auth_attempts), 0, 'schema preflight must run before bootstrap rate-limit writes');
+  assert.equal(Number(state.member_sessions), 1, 'failed preflight must preserve the Member session');
 });
