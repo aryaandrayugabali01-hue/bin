@@ -102,3 +102,18 @@ These failures are limitations of the available retrieval environment and are **
 Direct web open of `https://biner.my.id/` was retried in this run and returned a web access error. This is not an HTTP response and does not prove the site is down. Current HTTP status, response headers, screenshots, screenshot SHA-256, and same-viewport visual comparison remain BELUM DIKETAHUI from this capture environment. Earlier route-status evidence from Run 445 is retained as historical, not treated as a fresh Run 464 baseline.
 
 No public route or component was changed.
+
+
+## Run 465 browser baseline — 2026-12-24T08:40:43.350+07:00 (Asia/Jakarta)
+
+Capture method: Cloudflare Browser Rendering, Chromium, production URL, JavaScript enabled, viewport 1440×900, deviceScaleFactor 1, waitUntil domcontentloaded. Content endpoint supplied HTTP response status and final URL. Screenshot is stored as an SVG wrapper with the original PNG embedded as a data URI so the audit branch keeps the binary pixels intact.
+
+| Route | HTTP | Title | Response evidence |
+|---|---:|---|---|
+| / | 200 | Biner | BINER | CF-Ray a6ebe0479d05e9b7-DTW; content length 570802 bytes |
+| /privacy | 200 | Kebijakan Privasi | BINER | CF-Ray a6ebe2610b28228b-SJC; content length 19368 bytes |
+| /terms | 200 | Syarat dan Ketentuan | BINER | CF-Ray a6ebe2b2cf737a92-DTW; content length 19794 bytes |
+
+Desktop root screenshot: docs/gate0/screenshots/run465-public-root-1440x900.svg. Underlying PNG SHA-256: eeb65b817176af86adb7559a39767daf8836fa6b518568250112fb28594851ed. GitHub commit: 4dc4e1156ce8341d5c165453f65e9114b44763bd. Screenshot file was re-fetched successfully from the audit branch after creation.
+
+The root HTML still advertises “BINER digital asset wallet and trading platform” in its public meta description. This is recorded as the existing frozen public baseline; no public/auth source was modified. /admin/login and /owner/login, mobile screenshot, and quantitative pixel/SSIM comparison remain pending.
