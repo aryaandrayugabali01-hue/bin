@@ -18,3 +18,5 @@ Retry 2: exporter, snapshot variable aliases and SQLite integrity validation cor
 Retry 3: exact current head includes the Member visible-symbol test fix and the updated artifact/token-scope workflow assertions. Re-run restore and v89 compatibility checks on this commit.
 
 Retry 4: local post-v89 SQL export now explicitly uses the same Wrangler --persist-to directory as the tested Worker and D1 clone. Re-run exact-head test.
+
+Retry 5: post-v89 integrity/foreign-key verification now opens the exact SQLite file under the isolated Wrangler persist directory by identifying the koin_ledger table. No unsupported d1 export persistence flag is used.
