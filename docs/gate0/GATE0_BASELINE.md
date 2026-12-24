@@ -203,3 +203,7 @@ Cloudflare API read-only result:
 - D1 schema/migration read was SELECT-only; `rows_written=0`, `changed_db=false`.
 
 Source: Cloudflare Worker architecture diagram and read-only Workers/D1 API calls. No deployment or configuration mutation was called.
+
+### Run 464 Worker settings confirmation
+- Read-only Worker settings show secret binding names `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` only; no `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY` binding. Values were not read.
+- Compatibility date `2026-11-16`, flag `nodejs_compat`, D1 binding `DB`, and observability enabled.
