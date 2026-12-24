@@ -230,3 +230,16 @@ The current BINER Member feed is user-facing. The actual Twelve Data subscriptio
 - Required UI timeframes map to supported Twelve Data intervals: 1m -> 1min, 5m -> 5min, 15m -> 15min, 30m -> 30min, 1H -> 1h. Provider support for an interval does not prove account entitlement, symbol availability or external-display licensing.
 - Official references: [Twelve Data supported symbols](https://support.twelvedata.com/en/articles/5620513-how-to-find-all-available-symbols-at-twelve-data), [Twelve Data supported intervals](https://support.twelvedata.com/en/articles/5656039-how-to-get-historical-prices), [Twelve Data crypto coverage](https://twelvedata.com/cryptocurrency).
 
+
+
+## Run 473 — current official provider terms and display-rights recheck — 2026-12-24T13:27:59+07:00
+
+Current official Twelve Data pages were rechecked on 24 December 2026:
+
+- [Business pricing](https://twelvedata.com/pricing-business) identifies Venture as including external display data access and Enterprise as including external distribution. The page states that external display is subject to exchange licensing and that data for regions outside the United States may require additional commercial approval.
+- [Individual pricing](https://twelvedata.com/pricing) describes Basic/Grow/Pro/Ultra as personal/internal-use plans; data shown to app users requires a business plan. Basic is not licensed for commercial use.
+- [Twelve Data API documentation](https://twelvedata.com/docs/momentum-indicators) confirms the interval vocabulary includes 1min, 5min, 15min, 30min and 1h. This establishes interval support only, not entitlement or exact symbol coverage for the existing BINER account.
+- [Twelve Data XAU/USD market page](https://twelvedata.com/markets/300755/commodity/xau-usd) confirms a listed Gold Spot / US Dollar instrument. Exact live account access, EUR/USD, BTC/USDT and ETH/USDT symbol mapping, exchange entitlements and rate limits remain BELUM DIKETAHUI.
+- [Binance API Market Data Terms](https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf), version 1.0 last updated 4 December 2026, state that covered datasets are non-commercial under CC BY-NC-SA 4.0 and commercial use requires a separate written enterprise data licence. [Binance Vision FAQ dated 21 December 2026](https://data.binance.vision/faq.pdf) distinguishes covered REST/WebSocket API data from historical archives and points to the applicable API Market Data Terms.
+
+The exact BINER display-rights entitlement, written exchange permissions, freshness/stale thresholds, reconnect behaviour and provider fallback remain unverified. Market Reference remains visual-only and must not feed outcome, payout or Koin calculations.
