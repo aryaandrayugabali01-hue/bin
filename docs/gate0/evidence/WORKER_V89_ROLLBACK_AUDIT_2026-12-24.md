@@ -83,7 +83,7 @@ A compatible rollback target must be built and tested against a restored product
 
 This audit performed no production D1 write, migration, Worker upload/deployment, traffic split, secret update, route change, or balance mutation. The raw Worker source and production data are not committed to this repository; only the SHA-256 and compatibility findings are recorded.
 
-## 2026-12-24T08:00+07:00 — Latest Cloudflare artifact and restored-candidate reconciliation
+## 24 December 2026 — Latest Cloudflare artifact and restored-candidate reconciliation
 
 ### Authoritative active Worker artifact
 
