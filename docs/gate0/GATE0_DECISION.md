@@ -649,3 +649,8 @@ Full evidence: [Run 480](evidence/run480-d1-market-public-ci-recheck-20261224.md
 **Overall: GATE 0 NO-GO.** Production schema/Worker parity, Owner/auth/assignment, stake cap and batch retirement, public visual comparison, Market Reference entitlement/freshness, independent security review and live acceptance remain critical.
 
 No production/public resource was changed. Full evidence: [Run 481](evidence/run481-current-recheck-20261224.md).
+
+
+### Run 481 — deployed Worker source parity finding
+
+Cloudflare Script Content v2 and GitHub deployment run #1232 establish that active Worker v89 contains the exact `index.js` bundle SHA-256 `da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7`, deployed from commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`. Current main remains `242fe22363af465aa926dbb27acfd1e89f68d711`; therefore production parity is explicitly **NO-GO**. PR #170's exact-head isolated rollback proof also establishes that v89 cannot be used as rollback after auth_epoch/assignment migrations.
