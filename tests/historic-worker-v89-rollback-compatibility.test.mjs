@@ -502,6 +502,13 @@ test('active production Worker v89 is not rollback-compatible after auth_epoch a
       console.log('POST_0041_LEDGER_AND_TOPUP_INVARIANTS_AFTER_V89: PASS');
     }
 
+    // The historical Worker must be stopped before the candidate reuses the shared Wrangler socket.
+    // This is required both for a restored production snapshot and for ordinary CI fallback mode.
+    if (worker) {
+      await stopWorker(worker.child);
+      worker = null;
+    }
+
     // Restart the pinned candidate against the same local migrated D1 to verify its fences.
     await prepareWorkspace(candidateWorkspace, 'candidate');
     worker = await startWorker(candidateWorkspace, persistDir);
