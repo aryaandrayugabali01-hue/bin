@@ -5,11 +5,13 @@ on:
   push:
     branches:
       - audit/gate0-v11
+      - audit/restore-trigger-run331
     paths:
       - docs/gate0/evidence/run331-restore-rehearsal.trigger
   pull_request:
     branches:
       - main
+      - qa/biner-v11-12-symbols-qris-sync-20261224
     paths:
       - docs/gate0/evidence/run331-restore-rehearsal.trigger
 
