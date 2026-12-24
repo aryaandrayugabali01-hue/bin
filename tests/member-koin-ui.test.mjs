@@ -405,7 +405,7 @@ test('Member market filters are reapplied after route renders so category and se
 
 test('Member Home calculates daily P/L from the settled timestamp in the Asia/Jakarta calendar',()=>{
  const home=blockBetween(ui,'function memberKoinHomeView(){','function memberKoinArenaView(){');
- assert.match(home,/memberKoinWibDate\(new Date\(\)\)/);
+ assert.match(home,/const now=Date\.now\(\),today=memberKoinWibDate\(new Date\(now\)\)/);
  assert.ok(home.includes('memberKoinWibDate(round.settledAt||round.createdAt)===today'));
  assert.doesNotMatch(home,/String\(round.createdAt\|\|'\'\)\.slice\(0,10\)/);
 });
