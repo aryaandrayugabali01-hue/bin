@@ -259,3 +259,30 @@ Decision matrix impact:
 ### Run 466 audit-document CI status
 
 The existing audit branch `audit/gate0-v11` now contains the Run 466 evidence at head `57b8559a713ee374c8b852bc2a3b1c53e47c6f04`. Its validation run #2829 was still in progress at closeout; the deployment workflow run #234 was skipped. Current main CI #2714 and PR #161 exact-head CI #2786 are successful. This does not change the Gate 0 decision: NO-GO.
+
+
+## Run 467 re-evaluation — 2026-12-24T09:27:57+07:00 (Asia/Jakarta)
+
+**Decision remains NO-GO.**
+
+New verified evidence:
+- Pinned Library ZIP SHA-256 matches exactly; archive integrity passes.
+- Worker biner v89 remains at 100% traffic; D1 biner-db remains at migration 0028.
+- Live D1 contains 24 tables. Koin tables and policy/round triggers exist, but account, provisioning, ledger, round, policy version, policy audit and batch rows are all zero. There is one unpaused global control singleton but no Global policy version.
+- Live user counts are 1 ACTIVE Admin, 11 ACTIVE Members and 0 Owner. Owner guard is empty, auth_epoch is absent and Admin assignment table is absent.
+- Production trigger inspection confirms PROBABILITY-only new policy/round enforcement and the 85–95 profit-component / 1.85x–1.95x total-return bounds. The production stake cap remains 100,000.00 Koin; migration 0032's 50,000.00 cap and migration 0031's Global 50.00% seed are not live. Migration 0033's explicit batch-table write retirement is also not live.
+- PR #161 CI #2786 is green, but its head is 76 commits ahead / 1 behind main, its base branch carries unapproved Top Up/12-symbol changes, and it has no independent review. PR #166 CI #2827 is green but its scope conflicts with the active BOS authority. PR #169 remains audit-only.
+
+Decision matrix impact:
+- Baseline identity: PASS for repo/Worker/D1 identity; migration parity remains NO-GO.
+- Database/ledger: PARTIAL for schema/trigger mapping; NO-GO for production parity and live Koin acceptance.
+- Outcome/Admin: PARTIAL; production DB guards support probability-only and corrected payout bounds, but no active Global policy is seeded and the stake cap is wrong.
+- Auth/ownership: NO-GO; no Owner, auth_epoch or Admin assignment in production.
+- QA/release/rollback: NO-GO; green QA candidates are not clean-main, independently reviewed, or proven rollback-compatible with v89.
+- Public baseline: PARTIAL; route/asset probes and screenshots exist, but 360/430 viewport and pixel/SSIM comparisons remain open.
+- Market Reference: NO-GO; approved Koin feed, provider entitlement, freshness and 30m timeframe remain unverified.
+- Member acceptance: NO-GO; stale preview direction, busy-state controls and exact disclosure copy remain source-level defects without accepted regression tests.
+
+No production public/auth page, Worker, D1, secret, user, balance, ledger, round, settlement or traffic was changed. Every successful D1 query reported `rows_written=0`, `changed_db=false`.
+
+**Next exact work:** reconcile the Owner/auth candidate into a clean QA branch based on current main, excluding inherited QRIS/Top Up/12-symbol scope; run the full approved migration chain and exact-head CI; obtain independent security review; then prove rollback from the current v89/migration-0028 state and continue the remaining public visual/Market Reference acceptance. Gate 0 stays NO-GO until every critical item has evidence.
