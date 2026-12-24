@@ -251,3 +251,11 @@ Required evidence still open: HTTP/smoke status for every approved public route,
 - DNS inventory returned a proxied AAAA record (`100::`) and the Google site-verification TXT record. This is configuration evidence, not an HTTP smoke-test result.
 - Public web search did not return the target application. Direct web open of `https://biner.my.id` returned an internal retrieval error. HTTP status, page rendering, route smoke tests and same-viewport screenshots remain BELUM DIKETAHUI.
 - No public page or DNS configuration was changed.
+
+## Run 475 runtime retrieval retry — 2026-12-24T15:27:52+07:00
+
+A fresh DNS and HTTP retry was made from the available execution environment. DNS resolution failed; curl returned exit 6 / HTTP 000 for `/`, `/privacy`, `/terms`, `/login`, `/robots.txt`, `/sitemap.xml`, `/api/health`, `/api/config`, and `/api/market`.
+
+This is a retrieval-environment limitation, not evidence of production downtime. Runtime HTTP status, browser screenshots, screenshot hashes for the route set, and same-viewport visual comparison remain BELUM DIKETAHUI. No public page was changed.
+
+Full evidence: [Run 475 evidence](evidence/run475-production-d1-ci-recheck-20261224.md).
