@@ -139,3 +139,12 @@ Direct web capture of `https://biner.my.id/` still returns an access error; HTTP
 
 ### Run 464 Owner configuration evidence
 Cloudflare Worker settings confirm only the four secret names `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`. Owner login/bootstrap secret names are absent. This is a deployed configuration blocker; secret values were not read and no secret mutation was made.
+
+## Run 464 PR authority reconciliation — 2026-12-24
+
+- PR #127 is confirmed **MERGED** on `2026-12-19T06:30:17Z`, merge commit `5a8f3a8b0f4a66e071bf9d99edd460bf5b9e0efd`. Its body explicitly pins BOS's 15/19 Dec product rules and states no production deployment/migration/Owner provisioning is authorized by that merge.
+- PR #103 is **closed, not merged**, because its atomic GLOBAL pause fix was already present in current main. Current main `src/koin-engine.js` was re-read and its round INSERT is a conditional `INSERT ... SELECT ... WHERE EXISTS (SELECT 1 FROM koin_policy_control WHERE singleton_id=1 AND is_paused=0)`, making pause part of the acceptance statement. PR #103 remains historical evidence, not a cherry-pick target.
+- PR #102 is open but `mergeable=false`; its branch is 61 commits ahead and 24 behind current main, with merge base `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`. Its review history contains no approval and explicitly warns against merging it wholesale. Preserve only individually reviewed auth fixes.
+- PR #161 remains Draft/unmerged with no submitted review or review threads. Its branch is 76 commits ahead and 1 behind current main `242fe22363af465aa926dbb27acfd1e89f68d711`; exact-head test run `51473969498` is still in progress. It includes product/Koin/UI/migration changes as well as auth/assignment and needs independent review before any merge.
+
+These PR states do not change the production Gate 0 decision. Production D1 remains 0028 and Owner/assignment/auth_epoch are absent. Gate 0 remains NO-GO.
