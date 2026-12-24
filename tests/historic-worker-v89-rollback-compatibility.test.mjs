@@ -456,6 +456,8 @@ test('active production Worker v89 is not rollback-compatible after auth_epoch a
     assert.equal(ownerState[0]?.role, 'owner', 'historical bootstrap must promote the Member fixture');
 
     if (useRestoredProductionSnapshot) {
+      await stopWorker(worker.child);
+      worker = null;
       const afterKoinState = queryRows(historicWorkspace, persistDir,
         'SELECT COUNT(*) AS count,SUM(delta_available_cents) AS delta_sum,SUM(delta_reserved_cents) AS reserved_delta FROM koin_ledger'
       )[0];
@@ -499,8 +501,6 @@ test('active production Worker v89 is not rollback-compatible after auth_epoch a
     }
 
     // Restart the pinned candidate against the same local migrated D1 to verify its fences.
-    await stopWorker(worker.child);
-    worker = null;
     await prepareWorkspace(candidateWorkspace, 'candidate');
     worker = await startWorker(candidateWorkspace, persistDir);
     const candidateAdminResponse = await api(worker.base, '/api/admin/users', {
