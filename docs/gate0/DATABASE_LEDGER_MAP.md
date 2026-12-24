@@ -454,3 +454,10 @@ Exact live trigger definitions re-read:
 - `koin_policy_batches_no_delete`: only DELETE protection exists. INSERT/UPDATE guards are absent in production.
 
 All additional reads were SELECT-only; rows written 0. No production state changed.
+
+
+## Run 484 — Live source, Worker, D1, and Arena regression recheck (2026-12-25)
+
+Production D1 recheck is SELECT-only. Latest migration is 0028 (2026-12-15 04:30:11). Koin tables exist but all have zero rows: accounts 0, Admin operations 0, ledger 0, policy versions 0, policy audit 0, policy batches 0, rounds 0. Role aggregates: 1 ACTIVE Admin, 11 ACTIVE User, 0 Owner; owner_guard 0; assignment table absent; Global pause is_paused=0.
+
+Schema parity gaps: stake trigger maximum remains 10,000,000 cents (100,000.00 Koin); round symbol CHECK contains only legacy .vxc values; only koin_policy_batches_no_delete exists, with no INSERT/UPDATE retirement triggers. Main migrations 0030–0033 exist but are not applied to production. All query metadata reported rowsWritten=0.
