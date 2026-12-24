@@ -307,3 +307,12 @@ The candidate regression `tests/historic-worker-v89-rollback-compatibility.test.
 - Independent security review of PR #170 remains absent. No production Worker deployment, D1 mutation, Owner provisioning, secret mutation or public/auth page change occurred.
 
 Next: complete exact-head CI `51527018719`; inspect logs if it fails. Then obtain an exact-head candidate restore rehearsal through an existing permitted workflow path, and retain PR #170 as Draft until independent review and positive rollback proof are complete.
+
+## Run 474 — exact-head QA and restore acceptance
+
+- PR #170 exact head: `ac0578cf36d11941dfa71f3c0e3b91313ff0016f`, base main `242fe22363af465aa926dbb27acfd1e89f68d711`.
+- BINER CI #2903 / run `51530445599`: PASS; source packing PASS; `npm run check` PASS; `npm test` 476/476 PASS; 0 failed, 0 skipped; deployment skipped.
+- Production Snapshot Restore workflow #278 / run `51530436078`: PASS on the exact same branch and SHA. Production export was read-only; 64,393-byte snapshot SHA-256 `b803ad82b529062ee645fd6877a2a107135797433e449538099e0e732ecf75b5`; exact D1 0028 baseline, integrity and foreign keys PASS.
+- Restored snapshot and applied the candidate migration chain only to local D1. Restore verifier PASS for migration history, integrity, foreign keys and Global 50.00% seed (one active Global policy row). Exact candidate regression suite 476/476 PASS.
+- PR #170 has no review submissions, no inline review threads and no comments; independent security review remains outstanding. PR remains Draft.
+- No production Worker deployment or D1 migration occurred. Full log evidence: `docs/gate0/evidence/run474-exact-head-restore-and-production-recheck-2026-12-24.md`.
