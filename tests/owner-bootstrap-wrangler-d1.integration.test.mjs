@@ -176,7 +176,9 @@ async function api(base, path, options = {}) {
     'CF-Connecting-IP': options.ip || '203.0.113.10',
     'Sec-Fetch-Site': options.fetchSite || 'same-origin'
   };
-  if (options.cookieName && options.token) {
+  if (options.cookieHeader) {
+    headers.Cookie = options.cookieHeader;
+  } else if (options.cookieName && options.token) {
     headers.Cookie = cookieHeader(options.cookieName, options.token);
   }
   if (options.origin !== undefined) headers.Origin = options.origin;
@@ -220,16 +222,21 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
   const persistDir = join(tempDir, 'd1-state');
   const memberA = randomUUID();
   const memberB = randomUUID();
+  const memberC = randomUUID();
+  const adminId = randomUUID();
   const rogueOwner = randomUUID();
   const memberTokenA = 'qa-member-a-' + randomUUID();
   const memberTokenB = 'qa-member-b-' + randomUUID();
+  const adminToken = 'qa-admin-' + randomUUID();
   const rogueToken = 'qa-rogue-owner-' + randomUUID();
   const hash = token => createHash('sha256').update(token).digest('base64');
   const memberHashA = hash(memberTokenA);
   const memberHashB = hash(memberTokenB);
+  const adminHash = hash(adminToken);
   const rogueHash = hash(rogueToken);
   const emailA = 'qa-owner-a-' + memberA + '@example.test';
   const emailB = 'qa-owner-b-' + memberB + '@example.test';
+  const emailC = 'qa-owner-c-' + memberC + '@example.test';
   const rogueEmail = 'qa-rogue-owner-' + rogueOwner + '@example.test';
   const expires = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
   const bootstrapKey = makeBootstrapKey();
@@ -249,10 +256,16 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
         [memberA,emailA,'QA Member A','local-only-hash','user','ACTIVE'].map(sqlLiteral).join(',') + ');',
       'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
         [memberB,emailB,'QA Member B','local-only-hash','user','ACTIVE'].map(sqlLiteral).join(',') + ');',
+      'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
+        [memberC,emailC,'QA Member C','local-only-hash','user','ACTIVE'].map(sqlLiteral).join(',') + ');',
+      'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
+        [adminId,'qa-admin-' + adminId + '@example.test','QA Admin','local-only-hash','admin','ACTIVE'].map(sqlLiteral).join(',') + ');',
       'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
         [memberHashA,memberA,expires].map(sqlLiteral).join(',') + ');',
       'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
         [memberHashB,memberB,expires].map(sqlLiteral).join(',') + ');',
+      'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
+        [adminHash,adminId,expires].map(sqlLiteral).join(',') + ');',
       'INSERT INTO user_notifications (id,user_id,title,body,type,dedupe_key) VALUES (' +
         ['qa-notification-a',memberA,'QA A notification','Member A only','info','qa-notification-a'].map(sqlLiteral).join(',') + ');',
       'INSERT INTO user_notifications (id,user_id,title,body,type,dedupe_key) VALUES (' +
@@ -342,6 +355,59 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     });
     assert.equal(ownerRoute.status, 200, 'new Owner cookie must pass guard-bound Owner authorization');
 
+    // The three portal cookies are role-bound. Copying another role's valid token
+    // into a different portal namespace must never authenticate that portal.
+    const adminPortal = await api(base, '/api/admin/login', {
+      cookieName:'biner_admin_session', token:adminToken
+    });
+    assert.equal(adminPortal.status, 200, 'Admin session must authenticate the Admin portal');
+    const adminMemberClaim = await api(base, '/api/admin/users/'+memberB+'/claim', {
+      cookieName:'biner_admin_session', token:adminToken, origin:base, method:'POST', body:{}
+    });
+    assert.equal(adminMemberClaim.status, 201, 'Admin must explicitly claim an unassigned Member before it appears in the assigned list');
+    assert.equal((await adminMemberClaim.json()).assignment.userId, memberB);
+    const adminMemberList = await api(base, '/api/admin/users', {
+      cookieName:'biner_admin_session', token:adminToken
+    });
+    assert.equal(adminMemberList.status, 200);
+    const adminMemberListBody = await adminMemberList.json();
+    assert.deepEqual(adminMemberListBody.users.map(item => item.id), [memberB],
+      'Admin API must return Member rows only, never Admin or Owner account records');
+    const ownerPortal = await api(base, '/api/owner/login', {
+      cookieName:'biner_owner_session', token:firstOwnerToken
+    });
+    assert.equal(ownerPortal.status, 200, 'Owner session must authenticate the Owner portal');
+
+    const crossRolePortalCases = [
+      ['/api/auth/me', 'biner_session', adminToken, 'Admin token in Member cookie'],
+      ['/api/auth/me', 'biner_session', firstOwnerToken, 'Owner token in Member cookie'],
+      ['/api/admin/login', 'biner_admin_session', memberTokenB, 'Member token in Admin cookie'],
+      ['/api/admin/login', 'biner_admin_session', firstOwnerToken, 'Owner token in Admin cookie'],
+      ['/api/owner/login', 'biner_owner_session', memberTokenB, 'Member token in Owner cookie'],
+      ['/api/owner/login', 'biner_owner_session', adminToken, 'Admin token in Owner cookie']
+    ];
+    for (const [path, cookieName, token, description] of crossRolePortalCases) {
+      const response = await api(base, path, { cookieName, token });
+      assert.equal(response.status, 401, description + ' must be rejected');
+    }
+
+    const adminKoinOverview = await api(base, '/api/admin/koin/overview', {
+      cookieName:'biner_admin_session', token:adminToken
+    });
+    assert.equal(adminKoinOverview.status, 200, 'Admin role must reach the Admin Koin API');
+    const ownerKoinOverviewBeforeMemberChecks = await api(base, '/api/admin/koin/overview', {
+      cookieName:'biner_owner_session', token:firstOwnerToken
+    });
+    assert.equal(ownerKoinOverviewBeforeMemberChecks.status, 403, 'Owner role must not access the Admin Koin API');
+    const ownerTokenInAdminNamespace = await api(base, '/api/admin/koin/overview', {
+      cookieName:'biner_admin_session', token:firstOwnerToken
+    });
+    assert.equal(ownerTokenInAdminNamespace.status, 401, 'Owner token must not bypass Admin cookie role binding');
+    const adminTokenInOwnerNamespace = await api(base, '/api/owner/admins', {
+      cookieName:'biner_owner_session', token:adminToken
+    });
+    assert.equal(adminTokenInOwnerNamespace.status, 401, 'Admin role must not reach Owner-only account management');
+
     const memberKoinAccount = await api(base, '/api/koin/account', {
       cookieName:'biner_session', token:memberTokenB
     });
@@ -351,8 +417,7 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     const ownerKoinOverview = await api(base, '/api/admin/koin/overview', {
       cookieName:'biner_owner_session', token:firstOwnerToken
     });
-    assert.equal(ownerKoinOverview.status, 200, 'guard-bound Owner session must reach Admin Koin control API');
-    assert.equal((await ownerKoinOverview.json()).ok, true);
+    assert.equal(ownerKoinOverview.status, 403, 'guard-bound Owner session must not access Admin Koin control API');
 
     const memberKoinAdminDenied = await api(base, '/api/admin/koin/overview', {
       cookieName:'biner_session', token:memberTokenB
@@ -362,7 +427,7 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     const memberTokenInAdminCookie = await api(base, '/api/admin/koin/overview', {
       cookieName:'biner_admin_session', token:memberTokenB
     });
-    assert.equal(memberTokenInAdminCookie.status, 403, 'copying a Member token into the Admin cookie namespace must still fail role enforcement');
+    assert.equal(memberTokenInAdminCookie.status, 401, 'copying a Member token into the Admin cookie namespace must fail authentication');
 
     const revokedMemberSession = await api(base, '/api/auth/me', {
       cookieName:'biner_session', token:memberTokenA
@@ -431,19 +496,374 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     const memberBAfterSibling = await api(base, '/api/auth/me', memberBIsolationAuth);
     assert.equal((await memberBAfterSibling.json()).user.display_name, 'QA Member B');
 
-    // No-Origin server-to-server requests remain supported; this path is isolated local QA.
+    // Cookie-authenticated mutations without same-origin request context fail closed.
     const noOriginMutation = await fetch(base + '/api/profile', {
       method:'PATCH',
       headers:{
         Cookie:cookieHeader('biner_session', memberTokenB),
         'Content-Type':'application/json'
       },
-      body:JSON.stringify({ name:'QA Member B Server Updated' }),
+      body:JSON.stringify({ name:'Blocked no-origin mutation' }),
       signal:AbortSignal.timeout(10000)
     });
-    assert.equal(noOriginMutation.status, 200);
+    assert.equal(noOriginMutation.status, 403);
+    assert.equal((await noOriginMutation.json()).error.code, 'CROSS_ORIGIN_FORBIDDEN');
     const memberBAfterNoOrigin = await api(base, '/api/auth/me', memberBIsolationAuth);
-    assert.equal((await memberBAfterNoOrigin.json()).user.display_name, 'QA Member B Server Updated');
+    assert.equal((await memberBAfterNoOrigin.json()).user.display_name, 'QA Member B');
+
+    // Explicit same-origin browser context remains accepted.
+    const sameOriginMutation = await fetch(base + '/api/profile', {
+      method:'PATCH',
+      headers:{
+        Cookie:cookieHeader('biner_session', memberTokenB),
+        Origin:base,
+        'Sec-Fetch-Site':'same-origin',
+        'Content-Type':'application/json'
+      },
+      body:JSON.stringify({ name:'QA Member B Same Origin Updated' }),
+      signal:AbortSignal.timeout(10000)
+    });
+    assert.equal(sameOriginMutation.status, 200);
+    const memberBAfterSameOrigin = await api(base, '/api/auth/me', memberBIsolationAuth);
+    assert.equal((await memberBAfterSameOrigin.json()).user.display_name, 'QA Member B Same Origin Updated');
+
+    // Apply the same cookie-authenticated CSRF matrix to Admin and Owner sessions.
+    // Invalid business payloads below ensure a bypass cannot create or change accounts.
+    const adminCookieForCsrf = cookieHeader('biner_admin_session', adminToken);
+    const ownerCookieForCsrf = cookieHeader('biner_owner_session', recoveredOwnerToken);
+    const controlCountsBeforeCsrf = queryRows(workspace, persistDir,
+      "SELECT (SELECT COUNT(*) FROM users WHERE role='admin') AS admins," +
+      " (SELECT COUNT(*) FROM users WHERE role='owner') AS owners"
+    )[0];
+    const roleCsrfCases = [
+      {
+        label:'Admin same-site sibling origin',
+        path:'/api/admin/invites',
+        cookie:adminCookieForCsrf,
+        context:{Origin:'https://sibling.biner.my.id','Sec-Fetch-Site':'same-site'}
+      },
+      {
+        label:'Admin missing request context',
+        path:'/api/admin/invites',
+        cookie:adminCookieForCsrf,
+        context:{}
+      },
+      {
+        label:'Owner same-site sibling origin',
+        path:'/api/owner/admins',
+        cookie:ownerCookieForCsrf,
+        context:{Origin:'https://sibling.biner.my.id','Sec-Fetch-Site':'same-site'}
+      },
+      {
+        label:'Owner missing request context',
+        path:'/api/owner/admins',
+        cookie:ownerCookieForCsrf,
+        context:{}
+      }
+    ];
+    for (const item of roleCsrfCases) {
+      const blocked = await fetch(base + item.path, {
+        method:'POST',
+        headers:{
+          Cookie:item.cookie,
+          'Content-Type':'application/json',
+          'CF-Connecting-IP':'203.0.113.13',
+          ...item.context
+        },
+        body:'{}',
+        signal:AbortSignal.timeout(10000)
+      });
+      assert.equal(blocked.status, 403, item.label + ' must be blocked before the role handler');
+      assert.equal((await blocked.json()).error.code, 'CROSS_ORIGIN_FORBIDDEN');
+    }
+
+    // Same-origin Admin and Owner requests pass the context guard and reach
+    // their existing validation/locked handlers without mutating control users.
+    const adminSameOriginContext = await fetch(base + '/api/admin/invites', {
+      method:'POST',
+      headers:{
+        Cookie:adminCookieForCsrf,
+        Origin:base,
+        'Sec-Fetch-Site':'same-origin',
+        'Content-Type':'application/json'
+      },
+      body:'{}',
+      signal:AbortSignal.timeout(10000)
+    });
+    assert.equal(adminSameOriginContext.status, 403);
+    assert.equal((await adminSameOriginContext.json()).error.code, 'INVITATION_WHITELIST_LOCKED');
+
+    const ownerSameOriginContext = await fetch(base + '/api/owner/admins', {
+      method:'POST',
+      headers:{
+        Cookie:ownerCookieForCsrf,
+        Origin:base,
+        'Sec-Fetch-Site':'same-origin',
+        'Content-Type':'application/json'
+      },
+      body:'{}',
+      signal:AbortSignal.timeout(10000)
+    });
+    assert.equal(ownerSameOriginContext.status, 400);
+    assert.equal((await ownerSameOriginContext.json()).error.code, 'INVALID_ADMIN_ID');
+
+    const controlCountsAfterCsrf = queryRows(workspace, persistDir,
+      "SELECT (SELECT COUNT(*) FROM users WHERE role='admin') AS admins," +
+      " (SELECT COUNT(*) FROM users WHERE role='owner') AS owners"
+    )[0];
+    assert.equal(Number(controlCountsAfterCsrf.admins), Number(controlCountsBeforeCsrf.admins));
+    assert.equal(Number(controlCountsAfterCsrf.owners), Number(controlCountsBeforeCsrf.owners));
+
+    // Owner may freeze/reactivate Admin accounts, but has no Admin-status
+    // control over Member accounts. Admin itself cannot manage another Admin.
+    const ownerHeaders = { cookieName:'biner_owner_session', token:recoveredOwnerToken, origin:base };
+
+    // Admin account creation and its immutable audit record must commit or roll back together.
+    const failedCreateUsername = 'qa-audit-failure-' + randomUUID().slice(0,8);
+    const failedCreateFingerprint = createHash('sha256').update('managed-admin:' + failedCreateUsername.toLowerCase())
+      .digest('base64').replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0,24);
+    const failedCreateEmail = 'managed-admin-' + failedCreateFingerprint + '@internal.biner.invalid';
+    await executeSqlFile(workspace, persistDir, 'create-fail-admin-create-audit.sql',
+      "CREATE TRIGGER qa_fail_admin_create_audit BEFORE INSERT ON audit_logs WHEN NEW.action='ADMIN_CREATED' BEGIN SELECT RAISE(ABORT,'qa forced Admin create audit failure'); END;"
+    );
+    const failedAdminCreate = await api(base, '/api/owner/admins', {
+      ...ownerHeaders,
+      method:'POST',
+      body:{ username:failedCreateUsername, password:'qa-admin-password-2026' }
+    });
+    assert.equal(failedAdminCreate.status, 500, 'failed Admin creation audit must abort the complete account-creation batch');
+    const failedAdminCreateState = queryRows(workspace, persistDir,
+      'SELECT (SELECT COUNT(*) FROM users WHERE email=' + sqlLiteral(failedCreateEmail) + ') AS account_count,' +
+      ' (SELECT COUNT(*) FROM audit_logs WHERE action=' + sqlLiteral('ADMIN_CREATED') +
+      ' AND metadata_json LIKE ' + sqlLiteral('%' + failedCreateUsername + '%') + ') AS audit_count'
+    )[0];
+    assert.equal(Number(failedAdminCreateState.account_count), 0, 'failed audit must roll back the newly inserted Admin account');
+    assert.equal(Number(failedAdminCreateState.audit_count), 0, 'failed audit must not leave a partial ADMIN_CREATED record');
+    await executeSqlFile(workspace, persistDir, 'drop-fail-admin-create-audit.sql', 'DROP TRIGGER qa_fail_admin_create_audit;');
+
+    const secondAdminResponse = await api(base, '/api/owner/admins', {
+      ...ownerHeaders,
+      method:'POST',
+      body:{ username:'qa-freeze-' + randomUUID().slice(0,8), password:'qa-admin-password-2026' }
+    });
+    assert.equal(secondAdminResponse.status, 201, 'Owner must be able to create a second Admin for the active-admin safety test');
+    const secondAdminId = (await secondAdminResponse.json()).admin.id;
+    const secondAdminAudit = queryRows(workspace, persistDir,
+      "SELECT COUNT(*) AS count FROM audit_logs WHERE action='ADMIN_CREATED' AND entity_id=" + sqlLiteral(secondAdminId)
+    )[0];
+    assert.equal(Number(secondAdminAudit.count), 1, 'successful Admin creation must write exactly one immutable audit record');
+
+    const ownerCannotFreezeMember = await api(base, '/api/owner/admins/' + memberB + '/status', {
+      ...ownerHeaders, method:'POST', body:{ status:'FROZEN' }
+    });
+    assert.equal(ownerCannotFreezeMember.status, 404, 'Owner status endpoint must only resolve role=admin targets');
+    assert.equal((await ownerCannotFreezeMember.json()).error.code, 'ADMIN_NOT_FOUND');
+
+    const adminCannotManageAdmin = await api(base, '/api/admin/users/' + adminId + '/status', {
+      cookieName:'biner_admin_session', token:adminToken, origin:base,
+      method:'POST', body:{ status:'FROZEN' }
+    });
+    assert.equal(adminCannotManageAdmin.status, 404, 'Admin Member-management endpoint hides non-Member or unassigned targets');
+    assert.equal((await adminCannotManageAdmin.json()).error.code, 'MEMBER_NOT_FOUND_OR_NOT_ASSIGNED');
+
+    const adminCannotUseOwnerFreeze = await api(base, '/api/owner/admins/' + adminId + '/status', {
+      cookieName:'biner_admin_session', token:adminToken, origin:base,
+      method:'POST', body:{ status:'FROZEN' }
+    });
+    assert.equal(adminCannotUseOwnerFreeze.status, 401, 'Admin session must not enter Owner Admin-management endpoint');
+
+    await executeSqlFile(workspace, persistDir, 'create-fail-admin-freeze-audit.sql',
+      "CREATE TRIGGER qa_fail_admin_freeze_audit BEFORE INSERT ON audit_logs WHEN NEW.action='ADMIN_FROZEN' BEGIN SELECT RAISE(ABORT,'qa forced Admin freeze audit failure'); END;"
+    );
+    const failedAuditFreeze = await api(base, '/api/owner/admins/' + adminId + '/status', {
+      ...ownerHeaders, method:'POST', body:{ status:'FROZEN' }
+    });
+    assert.equal(failedAuditFreeze.status, 500, 'failed audit insert must abort the complete Admin freeze batch');
+    const adminAfterAuditFailure = queryRows(workspace, persistDir,
+      'SELECT status,auth_epoch,(SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(adminId) + ') AS sessions FROM users WHERE id=' + sqlLiteral(adminId)
+    )[0];
+    assert.equal(adminAfterAuditFailure.status, 'ACTIVE', 'failed audit must roll back the Admin status change');
+    assert.equal(Number(adminAfterAuditFailure.auth_epoch), 0, 'failed audit must roll back the auth generation increment');
+    assert.ok(Number(adminAfterAuditFailure.sessions)>0, 'failed audit must preserve the Admin sessions');
+    await executeSqlFile(workspace, persistDir, 'drop-fail-admin-freeze-audit.sql', 'DROP TRIGGER qa_fail_admin_freeze_audit;');
+
+    const freezeFirstAdmin = await api(base, '/api/owner/admins/' + adminId + '/status', {
+      ...ownerHeaders, method:'POST', body:{ status:'FROZEN' }
+    });
+    assert.equal(freezeFirstAdmin.status, 200, 'Owner must be able to freeze an Admin account');
+    assert.equal((await freezeFirstAdmin.json()).admin.status, 'FROZEN');
+    const frozenAdminState = queryRows(workspace, persistDir,
+      'SELECT status,auth_epoch,(SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(adminId) + ') AS sessions FROM users WHERE id=' + sqlLiteral(adminId)
+    )[0];
+    assert.equal(frozenAdminState.status, 'FROZEN');
+    assert.equal(Number(frozenAdminState.auth_epoch), 1, 'freezing Admin must advance the auth generation');
+    assert.equal(Number(frozenAdminState.sessions), 0, 'freezing Admin must revoke all existing sessions');
+    const frozenAdminPortal = await api(base, '/api/admin/koin/overview', {
+      cookieName:'biner_admin_session', token:adminToken
+    });
+    assert.equal(frozenAdminPortal.status, 401, 'frozen Admin session must no longer authenticate');
+
+    const lastAdminToken = 'qa-last-active-admin-' + randomUUID();
+    const lastAdminTokenHash = hash(lastAdminToken);
+    await executeSqlFile(workspace, persistDir, 'seed-last-active-admin-session.sql',
+      'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
+        [lastAdminTokenHash,secondAdminId,expires].map(sqlLiteral).join(',') + ');'
+    );
+    const lastAdminBefore = queryRows(workspace, persistDir,
+      'SELECT status,(SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(secondAdminId) + ') AS sessions,' +
+      " (SELECT COUNT(*) FROM audit_logs WHERE entity_id=" + sqlLiteral(secondAdminId) + " AND action='ADMIN_FROZEN') AS frozen_audits FROM users WHERE id=" + sqlLiteral(secondAdminId)
+    )[0];
+    assert.equal(lastAdminBefore.status, 'ACTIVE');
+    assert.equal(Number(lastAdminBefore.sessions), 1);
+
+    const blockLastActiveAdmin = await api(base, '/api/owner/admins/' + secondAdminId + '/status', {
+      ...ownerHeaders, method:'POST', body:{ status:'FROZEN' }
+    });
+    assert.equal(blockLastActiveAdmin.status, 409, 'Owner must not freeze the last active Admin');
+    assert.equal((await blockLastActiveAdmin.json()).error.code, 'LAST_ACTIVE_ADMIN');
+    const lastAdminAfter = queryRows(workspace, persistDir,
+      'SELECT status,(SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(secondAdminId) + ') AS sessions,' +
+      " (SELECT COUNT(*) FROM audit_logs WHERE entity_id=" + sqlLiteral(secondAdminId) + " AND action='ADMIN_FROZEN') AS frozen_audits FROM users WHERE id=" + sqlLiteral(secondAdminId)
+    )[0];
+    assert.equal(lastAdminAfter.status, 'ACTIVE', 'rejected last-Admin freeze must preserve the Admin status');
+    assert.equal(Number(lastAdminAfter.sessions), Number(lastAdminBefore.sessions), 'rejected last-Admin freeze must preserve all Admin sessions');
+    assert.equal(Number(lastAdminAfter.frozen_audits), Number(lastAdminBefore.frozen_audits), 'rejected last-Admin freeze must not write a false ADMIN_FROZEN audit event');
+    const lastAdminSessionStillWorks = await api(base, '/api/admin/koin/overview', {
+      cookieName:'biner_admin_session', token:lastAdminToken
+    });
+    assert.equal(lastAdminSessionStillWorks.status, 200, 'the last active Admin session must remain valid after a rejected freeze');
+
+    // A rejected permanent disable of the last active Admin must not release
+    // that Admin's Member assignments or write a release audit.
+    const lastAdminMemberClaim = await api(base, '/api/admin/users/' + memberC + '/claim', {
+      cookieName:'biner_admin_session', token:lastAdminToken, origin:base, method:'POST', body:{}
+    });
+    assert.equal(lastAdminMemberClaim.status, 201, 'the final active Admin can claim an unassigned Member');
+    const blockedLastAdminDisable = await api(base, '/api/owner/admins/' + secondAdminId, {
+      ...ownerHeaders, method:'DELETE'
+    });
+    assert.equal(blockedLastAdminDisable.status, 409, 'Owner must not permanently disable the last active Admin');
+    assert.equal((await blockedLastAdminDisable.json()).error.code, 'LAST_ACTIVE_ADMIN');
+    const preservedLastAdminAssignment = queryRows(workspace, persistDir,
+      'SELECT status,admin_id,(SELECT COUNT(*) FROM audit_logs WHERE entity_id=' + sqlLiteral(memberC) +
+      " AND action='ADMIN_MEMBER_ASSIGNMENT_RELEASED') AS release_audits FROM admin_user_assignments WHERE user_id=" +
+      sqlLiteral(memberC) + " ORDER BY assigned_at DESC LIMIT 1"
+    )[0];
+    assert.equal(preservedLastAdminAssignment.status, 'ACTIVE', 'rejected last-Admin disable must preserve its Member assignment');
+    assert.equal(preservedLastAdminAssignment.admin_id, secondAdminId, 'the assignment must remain with the active Admin');
+    assert.equal(Number(preservedLastAdminAssignment.release_audits), 0, 'rejected last-Admin disable must not write an assignment-release audit');
+    const finalAdminAfterRejectedDisable = queryRows(workspace, persistDir,
+      'SELECT status,(SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(secondAdminId) + ') AS sessions FROM users WHERE id=' + sqlLiteral(secondAdminId)
+    )[0];
+    assert.equal(finalAdminAfterRejectedDisable.status, 'ACTIVE', 'the final Admin must remain active');
+    assert.equal(Number(finalAdminAfterRejectedDisable.sessions), 1, 'the rejected disable must preserve the final Admin session');
+
+    // Simulate an Admin login that passed its ACTIVE check before freeze,
+    // but inserted its session after the freeze batch had already revoked sessions.
+    const lateAdminToken = 'qa-late-admin-session-' + randomUUID();
+    const lateAdminTokenHash = hash(lateAdminToken);
+    await executeSqlFile(workspace, persistDir, 'seed-late-admin-session-after-freeze.sql',
+      'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
+        [lateAdminTokenHash,adminId,expires].map(sqlLiteral).join(',') + ');'
+    );
+    const lateSessionBeforeReactivate = queryRows(workspace, persistDir,
+      'SELECT COUNT(*) AS sessions FROM sessions WHERE user_id=' + sqlLiteral(adminId)
+    )[0];
+    assert.equal(Number(lateSessionBeforeReactivate.sessions), 1, 'synthetic late login session must exist while Admin is frozen');
+
+    const unfreezeFirstAdmin = await api(base, '/api/owner/admins/' + adminId + '/status', {
+      ...ownerHeaders, method:'POST', body:{ status:'ACTIVE' }
+    });
+    assert.equal(unfreezeFirstAdmin.status, 200, 'Owner must be able to reactivate a frozen Admin');
+    assert.equal((await unfreezeFirstAdmin.json()).admin.status, 'ACTIVE');
+    const lateSessionAfterReactivate = queryRows(workspace, persistDir,
+      'SELECT (SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(adminId) + ') AS sessions,(SELECT auth_epoch FROM users WHERE id=' + sqlLiteral(adminId) + ') AS auth_epoch'
+    )[0];
+    assert.equal(Number(lateSessionAfterReactivate.sessions), 0, 'reactivation must revoke a session inserted after freeze by a racing login');
+    assert.equal(Number(lateSessionAfterReactivate.auth_epoch), 2, 'reactivation must advance the auth generation again');
+    const lateAdminPortal = await api(base, '/api/admin/koin/overview', {
+      cookieName:'biner_admin_session', token:lateAdminToken
+    });
+    assert.equal(lateAdminPortal.status, 401, 'late login session must not become valid after reactivation');
+    // Reproduce the exact sessionForUser INSERT after reactivation with a login
+    // that captured auth_epoch=0 before the freeze/reactivation transition.
+    const staleLoginToken = 'qa-stale-login-after-reactivate-' + randomUUID();
+    const staleLoginTokenHash = hash(staleLoginToken);
+    await executeSqlFile(workspace, persistDir, 'seed-stale-login-after-reactivate.sql',
+      'INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch) ' +
+      'SELECT ' + sqlLiteral(staleLoginTokenHash) + ',u.id,' + sqlLiteral(expires) + ',u.auth_epoch ' +
+      'FROM users u WHERE u.id=' + sqlLiteral(adminId) + " AND u.status='ACTIVE' AND u.auth_epoch=0;"
+    );
+    const staleLoginSessionCount = queryRows(workspace, persistDir,
+      'SELECT COUNT(*) AS sessions FROM sessions WHERE token_hash=' + sqlLiteral(staleLoginTokenHash)
+    )[0];
+    assert.equal(Number(staleLoginSessionCount.sessions), 0, 'sessionForUser must reject a pre-freeze auth epoch after reactivation');
+    const staleLoginPortal = await api(base, '/api/admin/koin/overview', {
+      cookieName:'biner_admin_session', token:staleLoginToken
+    });
+    assert.equal(staleLoginPortal.status, 401, 'a login that captured a stale auth generation must not authenticate after reactivation');
+
+    const staleAfterReactivateToken = 'qa-stale-after-reactivate-' + randomUUID();
+    await executeSqlFile(workspace, persistDir, 'seed-stale-after-reactivate-session.sql',
+      'INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch) VALUES (' +
+        [hash(staleAfterReactivateToken),adminId,expires,0].map(sqlLiteral).join(',') + ');'
+    );
+    const staleAfterReactivatePortal = await api(base, '/api/admin/koin/overview', {
+      cookieName:'biner_admin_session', token:staleAfterReactivateToken
+    });
+    assert.equal(staleAfterReactivatePortal.status, 401, 'a pre-freeze auth generation inserted after reactivation must remain unauthorized');
+
+    const freezeSecondAdmin = await api(base, '/api/owner/admins/' + secondAdminId + '/status', {
+      ...ownerHeaders, method:'POST', body:{ status:'FROZEN' }
+    });
+    assert.equal(freezeSecondAdmin.status, 200, 'Owner may freeze another Admin while one active Admin remains');
+    const unfreezeSecondAdmin = await api(base, '/api/owner/admins/' + secondAdminId + '/status', {
+      ...ownerHeaders, method:'POST', body:{ status:'ACTIVE' }
+    });
+    assert.equal(unfreezeSecondAdmin.status, 200, 'Owner may reactivate the frozen Admin');
+    const invalidAdminStatus = await api(base, '/api/owner/admins/' + secondAdminId + '/status', {
+      ...ownerHeaders, method:'POST', body:{ status:'CLOSED' }
+    });
+    assert.equal(invalidAdminStatus.status, 400, 'temporary freeze endpoint must not silently become permanent disable');
+
+    // Concurrent permanent-disable requests must never remove the final active Admin.
+    const concurrentAdminToken = 'qa-concurrent-disable-admin-' + randomUUID();
+    const concurrentAdminTokenHash = hash(concurrentAdminToken);
+    const concurrentSecondAdminToken = 'qa-concurrent-disable-second-admin-' + randomUUID();
+    const concurrentSecondAdminTokenHash = hash(concurrentSecondAdminToken);
+    await executeSqlFile(workspace, persistDir, 'seed-concurrent-disable-admin-sessions.sql', [
+      'INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch) SELECT ' +
+        [concurrentAdminTokenHash,adminId,expires].map(sqlLiteral).join(',') + ',auth_epoch FROM users WHERE id=' + sqlLiteral(adminId) + ';',
+      'INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch) SELECT ' +
+        [concurrentSecondAdminTokenHash,secondAdminId,expires].map(sqlLiteral).join(',') + ',auth_epoch FROM users WHERE id=' + sqlLiteral(secondAdminId) + ';'
+    ].join('\n'));
+    const adminSessionsBeforeConcurrentDisable=queryRows(workspace,persistDir,
+      'SELECT id,(SELECT COUNT(*) FROM sessions s WHERE s.user_id=users.id) AS sessions FROM users WHERE role=\'admin\' ORDER BY id'
+    );
+    const [disableFirstAdmin,disableSecondAdmin] = await Promise.all([
+      api(base, '/api/owner/admins/' + adminId, { ...ownerHeaders, method:'DELETE' }),
+      api(base, '/api/owner/admins/' + secondAdminId, { ...ownerHeaders, method:'DELETE' })
+    ]);
+    const disableStatuses=[disableFirstAdmin.status,disableSecondAdmin.status].sort((a,b)=>a-b);
+    assert.deepEqual(disableStatuses,[200,409], 'exactly one concurrent Admin disable may succeed');
+    const adminStates=queryRows(workspace,persistDir,
+      "SELECT id,status,(SELECT COUNT(*) FROM sessions s WHERE s.user_id=users.id) AS sessions," +
+      " (SELECT COUNT(*) FROM audit_logs a WHERE a.entity_id=users.id AND a.action='ADMIN_DISABLED') AS disabled_audits FROM users WHERE role='admin' ORDER BY id"
+    );
+    const activeAdminStates=adminStates.filter(row=>row.status==='ACTIVE');
+    const closedAdminStates=adminStates.filter(row=>row.status==='CLOSED');
+    assert.equal(activeAdminStates.length,1,'one active Admin must remain after concurrent permanent-disable requests');
+    assert.equal(closedAdminStates.length,1,'exactly one Admin must be permanently disabled');
+    assert.equal(Number(closedAdminStates[0].sessions),0,'the successfully disabled Admin sessions must be revoked');
+    assert.equal(Number(closedAdminStates[0].disabled_audits),1,'the successfully disabled Admin must have one audit event');
+    const expectedRemainingSessions=Number(adminSessionsBeforeConcurrentDisable.find(row=>row.id===activeAdminStates[0].id)?.sessions||0);
+    assert.equal(Number(activeAdminStates[0].sessions),expectedRemainingSessions,'the Admin whose disable was rejected must retain every pre-existing session');
+    assert.equal(Number(activeAdminStates[0].disabled_audits),0,'the rejected concurrent disable must not write a false audit event');
+    const remainingAdminAuth=activeAdminStates[0].id===adminId?concurrentAdminToken:concurrentSecondAdminToken;
+    const remainingAdminPortal=await api(base,'/api/admin/koin/overview',{
+      cookieName:'biner_admin_session',token:remainingAdminAuth
+    });
+    assert.equal(remainingAdminPortal.status,200,'the remaining active Admin session must continue to authenticate');
 
     const rogueSeed = [
       'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
@@ -524,8 +944,9 @@ test('Concurrent Member Owner bootstrap claims exactly one singleton on isolated
     const base = worker.base;
     const responses = await Promise.all(memberIds.map((id, index) =>
       api(base, '/api/owner/bootstrap', {
-        cookieName:'biner_session',
-        token:memberTokens[index],
+        cookieHeader: index === 0
+          ? cookieHeader('biner_session', memberTokens[index]) + '; ' + cookieHeader('biner_owner_session', 'stale-owner-cookie')
+          : cookieHeader('biner_session', memberTokens[index]),
         origin:base,
         method:'POST',
         body:{ bootstrapKey },
@@ -942,6 +1363,89 @@ test('Member registration atomically rate limits concurrent attempts by IP', {
     )[0];
     assert.equal(Number(successfulState.users), 1);
     assert.equal(Number(successfulState.sessions), 1);
+  } finally {
+    await stopWorker(worker?.child);
+    await rm(tempDir, { recursive: true, force: true });
+  }
+});
+
+
+test('Password-change session cannot adopt a later auth generation', {
+  skip: !enabled,
+  timeout: 300000
+}, async () => {
+  const tempDir = await mkdtemp(join(tmpdir(), 'biner-password-generation-race-'));
+  const workspace = join(tempDir, 'workspace');
+  const persistDir = join(tempDir, 'd1-state');
+  const phone = '081234567896';
+  let worker;
+
+  try {
+    await prepareWorkspace(workspace);
+    await mkdir(persistDir, { recursive: true });
+    runWrangler([
+      'd1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistDir
+    ], workspace);
+
+    worker = await startWorker(workspace, persistDir);
+    const registration = await api(worker.base, '/api/auth/register', {
+      method: 'POST',
+      origin: worker.base,
+      ip: '203.0.113.96',
+      body: { phone, password: 'MemberOld!2026', displayName: 'QA Password Race' }
+    });
+    assert.equal(registration.status, 201);
+    const registrationBody = await registration.json();
+    const userId = registrationBody.user.id;
+    const memberCookie = (registration.headers.get('set-cookie') || '').split(';')[0];
+    assert.match(memberCookie, /^biner_session=/);
+
+    await executeSqlFile(
+      workspace,
+      persistDir,
+      'advance-auth-epoch-after-password-update.sql',
+      'CREATE TRIGGER qa_advance_epoch_after_password_update ' +
+      'AFTER UPDATE OF password_hash ON users ' +
+      'WHEN NEW.id=' + sqlLiteral(userId) + ' ' +
+      'BEGIN UPDATE users SET auth_epoch=auth_epoch+1 WHERE id=NEW.id; END;'
+    );
+
+    const changed = await api(worker.base, '/api/profile/password', {
+      method: 'POST',
+      origin: worker.base,
+      ip: '203.0.113.96',
+      cookieHeader: memberCookie,
+      body: { currentPassword: 'MemberOld!2026', newPassword: 'MemberNew!2026' }
+    });
+    assert.equal(changed.status, 401, 'a concurrent generation change must invalidate the password-change session');
+    assert.equal((await changed.json()).error.code, 'SESSION_GENERATION_CHANGED');
+
+    const afterChange = queryRows(
+      workspace,
+      persistDir,
+      'SELECT auth_epoch,(SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(userId) + ') AS session_count ' +
+      'FROM users WHERE id=' + sqlLiteral(userId)
+    )[0];
+    assert.equal(Number(afterChange.auth_epoch), 2, 'the synthetic concurrent generation must be visible');
+    assert.equal(Number(afterChange.session_count), 0, 'no session from the stale password-change generation may survive');
+
+    const login = await api(worker.base, '/api/auth/login', {
+      method: 'POST',
+      origin: worker.base,
+      ip: '203.0.113.97',
+      body: { phone, password: 'MemberNew!2026' }
+    });
+    assert.equal(login.status, 200, 'the new password remains usable after a forced re-login');
+    const loginCookie = (login.headers.get('set-cookie') || '').split(';')[0];
+    const me = await api(worker.base, '/api/auth/me', { cookieHeader: loginCookie });
+    assert.equal(me.status, 200, 'fresh login must bind to the current auth generation');
+    const currentSession = queryRows(
+      workspace,
+      persistDir,
+      'SELECT s.auth_epoch FROM sessions s WHERE s.user_id=' + sqlLiteral(userId)
+    );
+    assert.equal(currentSession.length, 1);
+    assert.equal(Number(currentSession[0].auth_epoch), 2);
   } finally {
     await stopWorker(worker?.child);
     await rm(tempDir, { recursive: true, force: true });

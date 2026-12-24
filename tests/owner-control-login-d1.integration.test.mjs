@@ -1,0 +1,267 @@
+import assert from 'node:assert/strict';
+import { execFileSync, spawn } from 'node:child_process';
+import { cp, copyFile, mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import net from 'node:net';
+import test from 'node:test';
+
+const enabled = process.env.CI === 'true' || process.env.BINER_OWNER_LOGIN_D1_INTEGRATION === '1';
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const wrangler = join(root, 'node_modules', '.bin', 'wrangler');
+
+function runWrangler(args, cwd) {
+  assert.ok(args.includes('--local'), 'Owner login integration must use local D1 only');
+  assert.ok(!args.includes('--remote'), 'Owner login integration must never target production D1');
+  return execFileSync(wrangler, args, {
+    cwd,
+    encoding: 'utf8',
+    maxBuffer: 32 * 1024 * 1024,
+    env: {
+      ...process.env,
+      CI: 'true',
+      NO_COLOR: '1',
+      WRANGLER_SEND_METRICS: 'false',
+      CLOUDFLARE_API_TOKEN: '',
+      CF_API_TOKEN: '',
+      CLOUDFLARE_TOKEN: ''
+    },
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+}
+
+async function prepareWorkspace(directory, migrationLimit = null) {
+  await mkdir(directory, { recursive: true });
+  await copyFile(join(root, 'wrangler.jsonc'), join(directory, 'wrangler.jsonc'));
+  await cp(join(root, 'src'), join(directory, 'src'), { recursive: true });
+  const migrationsDirectory = join(directory, 'migrations');
+  await mkdir(migrationsDirectory, { recursive: true });
+  const migrations = (await readdir(join(root, 'migrations')))
+    .filter(name => /^\d{4}_.+\.sql$/.test(name))
+    .filter(name => migrationLimit === null || Number(name.slice(0, 4)) <= migrationLimit)
+    .sort();
+  for (const filename of migrations) {
+    await copyFile(join(root, 'migrations', filename), join(migrationsDirectory, filename));
+  }
+  return migrations;
+}
+
+function parseWranglerJson(output) {
+  const candidates = [output.trim()];
+  const arrayStart = output.indexOf('[');
+  const objectStart = output.indexOf('{');
+  if (arrayStart >= 0) candidates.push(output.slice(arrayStart).trim());
+  if (objectStart >= 0) candidates.push(output.slice(objectStart).trim());
+  for (const candidate of candidates) {
+    try { return JSON.parse(candidate); } catch {}
+  }
+  throw new Error('Wrangler did not return parseable JSON.');
+}
+
+function queryRows(cwd, persistDir, sql) {
+  const output = runWrangler([
+    'd1', 'execute', 'biner-db', '--local', '--persist-to', persistDir,
+    '--command', sql, '--json'
+  ], cwd);
+  const parsed = parseWranglerJson(output);
+  return (Array.isArray(parsed) ? parsed : [parsed])
+    .flatMap(item => item.results || item.result?.results || []);
+}
+
+async function freePort() {
+  const server = net.createServer();
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  const port = server.address().port;
+  await new Promise(resolve => server.close(resolve));
+  return port;
+}
+
+async function startWorker(cwd, persistDir) {
+  const port = await freePort();
+  const base = 'http://127.0.0.1:' + port;
+  const child = spawn(wrangler, [
+    'dev', '--local', '--ip', '127.0.0.1', '--port', String(port),
+    '--persist-to', persistDir, '--log-level', 'error'
+  ], {
+    cwd,
+    env: {
+      ...process.env,
+      CI: 'true',
+      NO_COLOR: '1',
+      WRANGLER_SEND_METRICS: 'false',
+      CLOUDFLARE_API_TOKEN: '',
+      CF_API_TOKEN: '',
+      CLOUDFLARE_TOKEN: ''
+    },
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+  let logs = '';
+  child.stdout.on('data', chunk => { logs += chunk.toString(); });
+  child.stderr.on('data', chunk => { logs += chunk.toString(); });
+  for (let attempt = 0; attempt < 100; attempt += 1) {
+    if (child.exitCode !== null) throw new Error('Local Worker exited before readiness:\n' + logs);
+    try {
+      const response = await fetch(base + '/api/health', { signal: AbortSignal.timeout(1500) });
+      if (response.status < 600) return { child, base, logs: () => logs };
+    } catch {}
+    await new Promise(resolve => setTimeout(resolve, 250));
+  }
+  child.kill('SIGTERM');
+  throw new Error('Local Worker did not become ready:\n' + logs);
+}
+
+async function stopWorker(child) {
+  if (!child || child.exitCode !== null) return;
+  await new Promise(resolve => {
+    const timer = setTimeout(() => {
+      child.kill('SIGKILL');
+      resolve();
+    }, 5000);
+    timer.unref();
+    child.once('exit', () => {
+      clearTimeout(timer);
+      resolve();
+    });
+    child.kill('SIGTERM');
+  });
+}
+
+async function api(base, path, { method = 'GET', body, cookie } = {}) {
+  const headers = { 'CF-Connecting-IP': '203.0.113.88' };
+  if (cookie) headers.Cookie = cookie;
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+    headers.Origin = base;
+    headers['Sec-Fetch-Site'] = 'same-origin';
+  }
+  return fetch(base + path, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+    signal: AbortSignal.timeout(10000)
+  });
+}
+
+function ownerCookie(response) {
+  const value = response.headers.get('set-cookie') || '';
+  const match = value.match(/(?:^|,\s*)biner_owner_session=([^;]+)/);
+  assert.ok(match, 'Owner login must issue the role-specific HttpOnly cookie');
+  return 'biner_owner_session=' + decodeURIComponent(match[1]);
+}
+
+test('configured Owner credentials create one guarded Owner and support logout/re-login on local D1', {
+  skip: !enabled,
+  timeout: 240000
+}, async t => {
+  const temp = await mkdtemp(join(tmpdir(), 'biner-owner-control-login-'));
+  const workspace = join(temp, 'workspace');
+  const persist = join(temp, 'd1');
+  const username = 'qa-owner-control';
+  const password = 'QA-Owner-Only-2026!';
+  let worker;
+  t.after(async () => {
+    await stopWorker(worker?.child);
+    await rm(temp, { recursive: true, force: true });
+  });
+
+  await prepareWorkspace(workspace);
+  await mkdir(persist, { recursive: true });
+  await writeFile(join(workspace, '.dev.vars'),
+    'OWNER_USERNAME=' + username + '\nOWNER_PASSWORD=' + password + '\n');
+  runWrangler(['d1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persist], workspace);
+  worker = await startWorker(workspace, persist);
+
+  const first = await api(worker.base, '/api/owner/login', {
+    method: 'POST',
+    body: { username, password }
+  });
+  assert.equal(first.status, 200, await first.text());
+  const firstCookie = ownerCookie(first);
+  const firstSession = await api(worker.base, '/api/owner/login', { cookie: firstCookie });
+  assert.equal(firstSession.status, 200);
+  const firstUser = (await firstSession.json()).user;
+  assert.equal(firstUser.role, 'owner');
+
+  const firstState = queryRows(workspace, persist,
+    "SELECT (SELECT COUNT(*) FROM users WHERE role='owner') AS owners," +
+    " (SELECT COUNT(*) FROM owner_guard WHERE singleton_id=1) AS guards," +
+    " (SELECT COUNT(*) FROM sessions WHERE user_id=(SELECT owner_user_id FROM owner_guard WHERE singleton_id=1)) AS sessions," +
+    " (SELECT COUNT(*) FROM audit_logs WHERE action='OWNER_LOGIN') AS login_audits"
+  )[0];
+  assert.equal(Number(firstState.owners), 1);
+  assert.equal(Number(firstState.guards), 1);
+  assert.equal(Number(firstState.sessions), 1);
+  assert.equal(Number(firstState.login_audits), 1);
+
+  const logout = await api(worker.base, '/api/owner/logout', {
+    method: 'POST',
+    cookie: firstCookie,
+    body: {}
+  });
+  assert.equal(logout.status, 200);
+  const second = await api(worker.base, '/api/owner/login', {
+    method: 'POST',
+    body: { username, password }
+  });
+  assert.equal(second.status, 200, await second.text());
+  const secondSession = await api(worker.base, '/api/owner/login', {
+    cookie: ownerCookie(second)
+  });
+  assert.equal(secondSession.status, 200);
+  assert.equal((await secondSession.json()).user.id, firstUser.id);
+
+  const finalState = queryRows(workspace, persist,
+    "SELECT (SELECT COUNT(*) FROM users WHERE role='owner') AS owners," +
+    " (SELECT COUNT(*) FROM owner_guard WHERE singleton_id=1) AS guards"
+  )[0];
+  assert.equal(Number(finalState.owners), 1, 're-login must not create a second Owner');
+  assert.equal(Number(finalState.guards), 1, 're-login must preserve the singleton owner_guard');
+});
+
+test('Admin and Owner credential login fail closed on D1 0028 before privileged account writes', {
+  skip: !enabled,
+  timeout: 240000
+}, async t => {
+  const temp = await mkdtemp(join(tmpdir(), 'biner-owner-login-0028-'));
+  const workspace = join(temp, 'workspace');
+  const persist = join(temp, 'd1');
+  let worker;
+  t.after(async () => {
+    await stopWorker(worker?.child);
+    await rm(temp, { recursive: true, force: true });
+  });
+
+  const migrations = await prepareWorkspace(workspace, 28);
+  assert.ok(migrations.some(name => name.startsWith('0028_')));
+  await mkdir(persist, { recursive: true });
+  await writeFile(join(workspace, '.dev.vars'),
+    'ADMIN_USERNAME=qa-admin-0028\nADMIN_PASSWORD=QA-Admin-Only-2026!\n' +
+    'OWNER_USERNAME=qa-owner-0028\nOWNER_PASSWORD=QA-Owner-Only-2026!\n');
+  runWrangler(['d1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persist], workspace);
+  worker = await startWorker(workspace, persist);
+
+  for (const [path, credentials] of [
+    ['/api/admin/login', { username: 'qa-admin-0028', password: 'QA-Admin-Only-2026!' }],
+    ['/api/owner/login', { username: 'qa-owner-0028', password: 'QA-Owner-Only-2026!' }]
+  ]) {
+    const response = await api(worker.base, path, { method: 'POST', body: credentials });
+    assert.equal(response.status, 503);
+    const payload = await response.json();
+    assert.equal(payload.error.code, 'AUTH_SCHEMA_UPGRADE_REQUIRED');
+  }
+
+  const state = queryRows(workspace, persist,
+    "SELECT (SELECT COUNT(*) FROM users WHERE role='owner') AS owners," +
+    " (SELECT COUNT(*) FROM users WHERE role='admin' AND email LIKE '%@internal.biner.invalid') AS managed_admins," +
+    " (SELECT COUNT(*) FROM owner_guard WHERE singleton_id=1) AS guards," +
+    " (SELECT COUNT(*) FROM auth_attempts) AS auth_attempts"
+  )[0];
+  assert.equal(Number(state.owners), 0);
+  assert.equal(Number(state.managed_admins), 0);
+  assert.equal(Number(state.guards), 0);
+  assert.equal(Number(state.auth_attempts), 0, 'schema preflight must run before rate-limit or account mutation');
+});
