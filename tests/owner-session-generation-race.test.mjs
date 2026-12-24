@@ -1,3 +1,4 @@
+// Revisi 8: round-race coverage uses the canonical no-slash Market Master symbol.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readdir, readFile } from 'node:fs/promises';
