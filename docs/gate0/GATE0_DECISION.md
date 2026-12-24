@@ -801,3 +801,24 @@ Full evidence: [Run 485](evidence/run485-deployed-v89-api-owner-d1-pr171-2026122
 | QA / rollback | Main and PR candidate CI pass; PR deployments skipped; independent review, production parity and restore/live acceptance incomplete | PARTIAL / NO-GO |
 
 **Overall decision: NO-GO.** No functional round, ledger, provisioning, schema/data migration, Owner bootstrap, production deployment or traffic shift is authorized during Gate 0. Continue with the first incomplete independently verifiable Gate 0 item. Full evidence: evidence/run486-api-external-consumers-live-d1-20261225.md.
+
+
+## Run 487 re-evaluation - 2026-12-25T03:29:17+07:00
+
+**Overall decision remains NO-GO.**
+
+| Gate area | Fresh Run 487 evidence | Status |
+|---|---|---|
+| Authority / identity | Exact Library ZIP SHA and archive integrity verified; latest main commit search returns PR #127 merge `5a8f3a8b0f4a66e071bf9d99edd460bf5b9e0efd`; Worker v89/100%; D1 binding UUID rechecked | PASS for snapshot |
+| Public baseline | Direct web retrieval still gives inaccessible URL without HTTP status; prior Browser Rendering 429 Retry-After window remains active | PARTIAL / NO-GO |
+| Frontend | All 9 artboards, 14 derived states and 3 Admin mockups mapped to source; navigation order, detail highlighting, technical states, countdown, exact disclosure and Admin screen gaps are confirmed | PARTIAL / NO-GO |
+| API / ownership | Member APIs mapped in frontend; complete deployed-v89 route/role/owner and external-consumer proof remains open | PARTIAL / NO-GO |
+| Database / ledger | Production migration 0028; 100,000 Koin max; Koin accounts/ledger/rounds/policies/audit/batches 0; legacy wallets 18; batch no-delete only | NO-GO |
+| Outcome / Admin | Production triggers enforce payout snapshot and PROBABILITY-only round insert, but no policy/round rows, Global seed or batch write-retirement guards | PARTIAL / NO-GO |
+| Auth / Owner | Owner guard 0; Owner/bootstrap/auth_epoch/assignment parity remains absent in production | NO-GO |
+| Market Reference | UI remains placeholder; exact provider entitlement, four-symbol response and freshness/fallback remain BELUM DIKETAHUI | NO-GO |
+| QA / rollback | Main PR #127 CI 421/421 is historical exact-head evidence; no browser acceptance or production rollback/live acceptance in this run | PARTIAL / NO-GO |
+
+No functional round, ledger, provisioning, schema/data migration, Owner bootstrap or production deployment is authorized by this decision. No public/auth page, Worker, D1, user, balance, ledger, round, settlement, secret, binding, domain or traffic was changed.
+
+Full source and D1 evidence: [Run 487](evidence/run487-frontend-artboard-state-coverage-20261225.md). Next task: `G0-488-API-OWNER-ISOLATION-001`.
