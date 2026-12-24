@@ -367,3 +367,19 @@ All queries were SELECT/PRAGMA only, with `rows_written=0` and `changed_db=false
 - D1 SELECT-only; rows_written=0; changed_db=false.
 
 Full evidence: [Run 478](evidence/run478-production-api-d1-public-http-20261224.md).
+
+
+## Run 479 — fresh production schema/trigger verification — 2026-12-24T19:23:05+07:00
+
+Cloudflare D1 Studio re-read the production schema with SELECT/PRAGMA only:
+
+- Applied migration high-water mark: 0028 (0028_winrate_multiplier_contract.sql).
+- Application table inventory: 24 tables. admin_user_assignments is absent.
+- users columns do not include auth_epoch; sessions columns do not include auth_epoch.
+- koin_rounds retains historical batch_id, batch_position, payout_factor_bp, win_profit_percent, and total_multiplier_bp columns. koin_policy_versions retains distribution_mode and batch_size; koin_policy_batches remains present.
+- koin_round_validate_stake_bounds allows 10,000–10,000,000 cents, i.e. 100.00–100,000.00 Koin. The approved maximum is 5,000,000 cents (50,000.00 Koin); migration 0032 is not live.
+- koin_round_probability_only requires PROBABILITY and null batch IDs/positions for new rounds; koin_policy_config_only_winrate requires Global PROBABILITY with null batch_size and Per User with null distribution/batch fields.
+- koin_policy_batches_no_delete is present. No INSERT or UPDATE retirement trigger exists on koin_policy_batches; migration 0033 is not live.
+- Production row counts: owner_guard=0, koin_accounts=0, koin_ledger=0, koin_rounds=0, koin_policy_versions=0, koin_policy_batches=0. Aggregate user roles: 1 ACTIVE Admin, 11 ACTIVE Members, no Owner role row.
+
+All production queries were read-only; every query reported rows_written=0. No migration, DDL, DML, provisioning or production state change occurred. The production stake cap, Owner/auth/assignment schema and batch-table retirement remain Gate 0 blockers.
