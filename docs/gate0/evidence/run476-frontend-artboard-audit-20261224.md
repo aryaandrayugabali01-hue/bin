@@ -125,3 +125,8 @@ Cloudflare D1 Studio re-read the production table inventory and migration ledger
 - All statements were SELECT-only; `rows_written=0` and `changed_db=false`.
 
 This confirms the existing production snapshot remains below Owner, assignment, Global seed, and Koin provisioning parity. No user records or personal data were returned.
+
+
+## 11. Run 476 workflow recheck
+
+PR #170 remains Draft at exact head `ac0578cf36d11941dfa71f3c0e3b91313ff0016f`; CI #2903 (476/476) and isolated restore #278 remain PASS from the existing evidence. PR #60 latest audit docs commit `2fe9ee9ec923960125a12586ce846eef13956ed8` has no workflow status; prior docs-branch CI #2919 was cancelled before tests completed. Local GitHub retrieval was blocked by DNS resolution, so this run did not execute local tests. No test result is claimed for the latest audit docs commit.
