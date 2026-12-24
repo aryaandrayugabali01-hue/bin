@@ -34,7 +34,7 @@ test('snapshot restore and current migration history run local-only after produc
   assert.match(workflow, /wrangler d1 execute biner-db --local --file/);
   assert.match(workflow, /npm run db:local/);
   assert.match(workflow, /wrangler d1 export biner-db --local/);
-  assert.match(workflow, /ref: main/);
+  assert.match(workflow, /ref: \\$\\{\\{ github\\.event\\.pull_request\\.head\\.sha \\|\\| github\\.sha \\}\\}/);
   assert.match(workflow, /Remove production snapshot files from ephemeral runner/);
 });
 
@@ -205,6 +205,16 @@ test('restore rehearsal PR trigger is limited to one audit sentinel branch', () 
   // One-file sentinel is never merged; the workflow checks out current main for local restore.
   assert.match(workflow, /pull_request:\s*\n\s*branches:\s*\n\s*-\s*main\s*\n\s*paths:\s*\n\s*-\s*docs\/gate0\/evidence\/run331-restore-rehearsal\.trigger/);
   assert.match(workflow, /github\.head_ref == 'audit\/restore-trigger-run331'/);
+  assert.doesNotMatch(workflow, /wrangler d1 execute biner-db --remote/);
+  assert.doesNotMatch(workflow, /wrangler d1 migrations apply biner-db --remote/);
+});
+
+test('clean-main Owner/auth candidate can run an isolated production-snapshot restore rehearsal on push', () => {
+  assert.match(workflow, /qa\/gate0-owner-auth-clean-main-20261224-run468/);
+  assert.match(workflow, /run468-restore-rehearsal\.trigger/);
+  assert.match(workflow, /github\.event\.pull_request\.head\.sha \|\| github\.sha/);
+  assert.match(workflow, /wrangler d1 export biner-db --remote/);
+  assert.match(workflow, /wrangler d1 execute biner-db --local --file/);
   assert.doesNotMatch(workflow, /wrangler d1 execute biner-db --remote/);
   assert.doesNotMatch(workflow, /wrangler d1 migrations apply biner-db --remote/);
 });
