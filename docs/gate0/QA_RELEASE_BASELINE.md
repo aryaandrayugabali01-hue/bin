@@ -187,3 +187,31 @@ The documentation-only updates on `audit/gate0-v11` are at head `57b8559a713ee37
 - No exact-head QA evidence authorizes a production deployment. Worker v89 and D1 migration 0028 remain active. Production rollback, Owner bootstrap, auth-generation and assignment parity are unresolved.
 
 No production deployment, D1 mutation, secret mutation, traffic shift, account provisioning, Koin credit, round creation or settlement was performed.
+
+## Run 468 — current-main restore and clean Owner/auth QA branch — 2026-12-24T10:23:06+07:00
+
+### Current-main restore rehearsal
+GitHub Actions run `51475611177` / #201 completed successfully. The job exported production D1 read-only, restored the export into local D1, applied current-main migrations locally, exported the local clone for verification, and removed both SQL artifacts from ephemeral runner storage.
+
+Exact job output:
+- `BACKUP_RESTORE_VERIFIED: PASS`
+- `RESTORED_LOCAL_MIGRATION_HISTORY: PASS`
+- `RESTORED_LOCAL_INTEGRITY_CHECK: PASS`
+- `RESTORED_LOCAL_FOREIGN_KEYS: PASS`
+- `CANONICAL_KOIN_SYMBOL_SCHEMA: PASS`
+- `KOIN_MAX_STAKE_50000: PASS`
+- `BATCH_POLICY_RETIREMENT: PASS`
+- `GLOBAL_WINRATE_SEED_50: PASS`
+- Current-main regression suite: 422 tests, 0 failures.
+
+This rehearsal covers the current-main migration set only. It does not yet prove migration 0035/0039 restore compatibility or production Worker rollback after auth generation changes.
+
+### Clean-main Owner/auth QA candidate
+- PR #170: `https://github.com/aryaandrayugabali01-hue/bin/pull/170`.
+- Branch `qa/gate0-owner-auth-clean-main-20261224-run468`, head `410b46d0c1b30a0827a923f246f3e81ffa8b11cd`.
+- Base main `242fe22363af465aa926dbb27acfd1e89f68d711`; 37 files, 3,123 additions, 248 deletions.
+- Candidate excludes QRIS/Top Up migration 0041, `src/koin-topup.js`, Top Up detail UI and the legacy `.vxc` catalog.
+- Actions run #2834 / `51500507923` had passed source packing, dependency installation and full local migration history; source/regression tests were still in progress at the last poll.
+
+No production deployment or migration was performed. PR #170 remains Draft pending exact-head CI and independent security review.
+
