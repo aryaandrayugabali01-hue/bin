@@ -213,3 +213,13 @@ Decision: the legacy public/trading market module is not the approved Koin Marke
 - Twelve Data plan, exchange entitlements and external-display rights for this application are BELUM DIKETAHUI. Binance external-display rights for this use are also BELUM DIKETAHUI.
 - No provider credentials or account plan were inspected. No market data API was called with production secrets.
 - Market Reference remains visual only and is not used by round outcome, payout or Koin valuation. Market Gate 0 item remains **NO-GO** until exact symbols/timeframes, licensed access, timestamp/freshness, stale/disconnect/rate-limit handling and UI wiring are evidenced.
+
+## Run 472 — current provider licensing recheck — 2026-12-24T12:34:21.709+07:00 (Asia/Jakarta; UTC 2026-12-24T05:34:21.709Z)
+
+Official provider terms were rechecked on 24 December 2026:
+
+- Twelve Data's current support guidance says displaying prices or charts to users on a public website, app or client portal requires a Venture or Enterprise plan; datasets may additionally require exchange-specific licensing. See [How you can use the data](https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data) and [Commercial and personal usage](https://support.twelvedata.com/en/articles/5332349-commercial-and-personal-usage). Its [Terms of Use](https://twelvedata.com/terms) (last updated 28 November 2026) permits external display/redistribution only where the subscription tier, add-on or separate written agreement expressly authorizes it.
+- Binance's [API Market Data Terms](https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf) version 1.0, last updated 4 December 2026, grants a CC BY-NC-SA 4.0 non-commercial license; commercial utilization requires a separate written enterprise data license. The terms prohibit commercial exploitation/hosting of derivative real-time or historical feeds and integration into commercial financial products or consumer-facing trading software (sections 3–4).
+
+The current BINER Member feed is user-facing. The actual Twelve Data subscription tier, exchange add-ons, Binance enterprise license and any written external-display permission for this application are BELUM DIKETAHUI. Neither provider may be assumed licensed for production display. This is a critical Market Reference blocker independent of the technical symbol/timeframe gaps. No provider credentials were inspected and no market API call or production source change was made.
+
