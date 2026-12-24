@@ -253,3 +253,13 @@ test('production D1 export uses Cloudflare read-only polling API with bounded re
   assert.match(exporter,/poll <= 300/);
   assert.match(exporter,/compatibility: 'd1'/);
 });
+
+
+test('production restore checkout retains full Git history for the pinned v89 rollback source', async () => {
+  const workflow = await readFile(new URL('../.github/workflows/biner-gate0-production-restore.yml', import.meta.url), 'utf8');
+  assert.match(workflow,/Checkout exact triggering candidate commit and v89 history/);
+  assert.match(workflow,/fetch-depth: 0/);
+  const rollback = await readFile(new URL('./historic-worker-v89-rollback-compatibility.test.mjs', import.meta.url), 'utf8');
+  assert.match(rollback,/HISTORIC_WORKER_COMMIT/);
+  assert.match(rollback,/git',\\s*\\['archive'/);
+});
