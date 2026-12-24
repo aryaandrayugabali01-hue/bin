@@ -742,3 +742,8 @@ The QA rollback item is now **PASS for the schema-aware candidate Worker retaine
 ### Run 483 supplement — market licensing status
 
 Current general market code is not the Koin Member Market Reference. Kraken public endpoints are unauthenticated but rate-limited; Binance market-data terms require commercial licensing for commercial use and restrict derivative-feed exploitation; CoinGecko paid commercial plans require attribution, with redistribution/custom rights separate. BINER entitlements and compliance are not evidenced. The Koin Market Reference remains NO-GO independently of symbol/timeframe gaps.
+
+
+## Run 484 — Live source, Worker, D1, and Arena regression recheck (2026-12-25)
+
+**GATE0_DECISION: NO-GO.** Production D1 remains migration 0028; canonical symbol migration 0030, Global seed 0031, 50,000 cap 0032, and batch write-retirement 0033 are not live. Worker v89 has no Owner bootstrap bindings; production has 0 Owner, 0 owner_guard rows, and no Admin–Member assignment table. Public visual comparison and Market Reference entitlement are incomplete. PR #170 has no independent security review; PR #171 CI is pending. No functional round/ledger/schema/data production change is authorized by this decision.
