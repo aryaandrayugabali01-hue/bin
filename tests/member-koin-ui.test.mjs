@@ -349,3 +349,29 @@ test('Member Market Reference uses the canonical four symbols and does not enabl
   assert.match(arena,/harga tidak menentukan hasil ronde/);
   assert.match(ui,/Market hanya referensi visual/);
 });
+
+
+test('PRATINJAU opens without a direction and Batal clears the previous selection', () => {
+  assert.match(ui,/if\(kind==='preview'\)return memberKoinConfirmHtml\(''\)/);
+  assert.match(ui,/if\(kind==='preview'\)state\.koinPreviewDirection=''/);
+  assert.match(ui,/if\(b\.hasAttribute\('data-koin-modal-close'\)\)\{if\(memberKoinRequestPending\(\)\)return;state\.koinPreviewDirection='';/);
+});
+
+test('Member confirmation uses the exact approved non-cash Winrate disclosure', () => {
+  const confirm=blockBetween(ui,'function memberKoinConfirmHtml(direction){','function memberKoinOutcomeModalHtml(outcome,result){');
+  assert.match(confirm,/SIMULASI KOIN NON-TUNAI\. Hasil ronde mengikuti winrate simulasi yang dikonfigurasi Admin\./);
+  assert.match(confirm,/Winrate efektif untuk akun ini:/);
+  assert.match(confirm,/Market Reference hanya referensi visual, bukan penentu hasil\./);
+  assert.match(confirm,/policy\.scope\|\|policy\.source/);
+  assert.match(confirm,/PER USER/);
+});
+
+test('Batal is blocked while a submitted idempotent round request may have been accepted', () => {
+  const submit=blockBetween(ui,'async function submitMemberKoinRound(){','async function openMemberKoinRound(roundId){');
+  assert.match(ui,/function memberKoinRequestPending\(\)/);
+  assert.match(ui,/const closeDisabled=memberKoinRequestPending\(\)/);
+  assert.match(submit,/state\.koinRequestPending=true/);
+  assert.match(submit,/state\.koinRequestPending=false/);
+  assert.match(submit,/document\.querySelectorAll\('\[data-koin-modal-close\]'\)/);
+  assert.match(ui,/if\(memberKoinRequestPending\(\)\)return/);
+});
