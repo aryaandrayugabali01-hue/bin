@@ -345,3 +345,11 @@ Source-level suites inspected on main `242fe22363af465aa926dbb27acfd1e89f68d711`
 The five inspected suites contain 50 test declarations. Both Member navigation suites currently assert Home → Arena → Log → Profil, which conflicts with the locked Beranda → Log → Arena → Profil order. Browser/screenshot coverage for 360/390/430/desktop is **BELUM DIKETAHUI**. `tests/member-koin-noncash-ui.test.mjs` is not present on current main; QA-only references to that file are not counted as main coverage.
 
 This was a source inventory only; no test command was run in this run. The latest previously recorded exact-head candidate CI and isolated restore result remains 476/476 PASS on PR #170, not a new Run 476 test execution. Full source findings: [Run 476 frontend audit](evidence/run476-frontend-artboard-audit-20261224.md).
+
+
+## Run 476 — workflow status recheck
+
+- PR #170 remains Draft/open/unmerged at `ac0578cf36d11941dfa71f3c0e3b91313ff0016f`. Exact-head CI #2903 / run `51530445599` remains SUCCESS with 476/476 tests; isolated production-snapshot restore #278 / run `51530436078` remains PASS. Worker deployment was skipped.
+- Audit PR #60 latest commit `2fe9ee9ec923960125a12586ce846eef13956ed8` has no workflow run/status yet. Earlier audit-branch CI #2919 / run `51556517872` was cancelled during “Validate source and regression tests”; it is not a pass.
+- Current-run local test execution was blocked because the execution environment could not resolve `github.com`; no test pass is claimed for the latest audit docs commit.
+- No production deployment, D1 migration, data mutation or traffic change occurred.
