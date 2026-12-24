@@ -95,3 +95,9 @@ Production v89 source differs from current main:
 - GET /api/config in v89 advertises maximumPerRound=100000; current main advertises 50000.
 - v89 POST /api/koin/rounds uses the six legacy .vxc symbols and does not have the current-main atomic policy-pause INSERT predicate. Current main has the predicate, but it is not deployed.
 - Legacy financial endpoints, including Dipay callback/invoice and wallet/deposit/withdrawal/exchange/trading routes, are guarded to return 410 in v89 source. The Top Up preview page in the UI is not backed by a Top Up API.
+
+## Run 464 PR #166 and production API parity correction
+
+Current main already contains the product reconciliation merged in PR #127. PR #166's current branch adds a new `src/koin-topup.js`, POST/GET `/api/koin/topups` routes, Dipay invoice/callback/status flow, and migration 0041. This is a QA candidate only and conflicts with the current locked contract that Top Up/payment/QRIS are disabled. No production v89 Top Up API was found; its old Member Top Up detail UI is a route-only page with no Top Up backend.
+
+PR #166 also adds migration 0038 and a 12-symbol catalog; this conflicts with the four approved visual reference symbols. The current main API inventory remains the authoritative product baseline; the candidate endpoints/migration must not be treated as approved production API.
