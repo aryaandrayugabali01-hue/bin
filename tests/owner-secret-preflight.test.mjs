@@ -210,12 +210,12 @@ test('Owner preflight fails closed on Cloudflare API errors or malformed respons
 });
 
 test('Release workflow checks Owner authentication mode and singleton state before production migration/deploy', () => {
-  const preflight = workflow.indexOf('Verify Owner authentication mode and singleton state before production D1 migrations');
-  const migration = workflow.indexOf('Apply pending D1 production migrations');
-  const deploy = workflow.indexOf('Deploy Worker biner to production');
-  assert.notEqual(preflight, -1);
-  assert.ok(preflight < migration);
-  assert.ok(preflight < deploy);
+  const preflight = workflow.indexOf('Verify Owner authentication mode and singleton state before production deployment');
+  const deploy = workflow.indexOf('Deploy schema-aware Worker before production D1 migrations');
+  const migration = workflow.indexOf('Apply pending D1 production migrations after Worker deployment');
+  assert.ok(preflight >= 0, 'Owner authentication preflight must be present.');
+  assert.ok(deploy > preflight, 'Owner preflight must run before Worker deployment.');
+  assert.ok(migration > deploy, 'Schema-aware Worker must deploy before production D1 migrations.');
   assert.match(workflow, /node scripts\/check-owner-secrets\.mjs/);
-  assert.match(workflow, /if: env\.CLOUDFLARE_API_TOKEN != ''/);
+  assert.match(workflow, /if: steps\.cloudflare-token\.outputs\.available == 'true'/);
 });
