@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createHash } from 'node:crypto';
 import app from '../src/index.js';
+
+const ownerTokenHash = createHash('sha256').update('owner-token').digest('base64');
+const adminTokenHash = createHash('sha256').update('admin-token').digest('base64');
 
 const env = {
   BINER_LEGACY_FEATURES: 'enabled',
@@ -8,6 +12,34 @@ const env = {
     prepare(sql) {
       if (sql.includes('SELECT is_paused FROM system_control')) {
         return { first: async () => ({ is_paused: 0 }) };
+      }
+      if (sql.includes('FROM sessions s JOIN users u')) {
+        const statement = {
+          values: [],
+          bind(...values) { this.values = values; return this; },
+          first: async function () {
+            if (this.values[0] === ownerTokenHash) return ({
+              id: 'qa-owner',
+              email: 'owner@biner.test',
+              phone: null,
+              display_name: 'QA Owner',
+              role: 'owner',
+              status: 'ACTIVE',
+              session_auth_epoch: 0
+            });
+            if (this.values[0] === adminTokenHash) return ({
+              id: 'qa-admin',
+              email: 'admin@biner.test',
+              phone: null,
+              display_name: 'QA Admin',
+              role: 'admin',
+              status: 'ACTIVE',
+              session_auth_epoch: 0
+            });
+            return null;
+          }
+        };
+        return statement;
       }
       throw new Error('Unauthenticated request reached a protected database query: ' + sql);
     }
@@ -17,6 +49,8 @@ const env = {
 const cases = [
   { path: '/api/admin/users', cookie: 'biner_session=user-token', role: 'User' },
   { path: '/api/admin/users', cookie: 'biner_owner_session=owner-token', role: 'Owner' },
+  { path: '/api/admin/koin/overview', cookie: 'biner_owner_session=owner-token', role: 'Owner' },
+  { path: '/api/admin/koin/overview', cookie: 'biner_admin_session=owner-token', role: 'Owner token copied into Admin cookie' },
   { path: '/api/owner/system', cookie: 'biner_session=user-token', role: 'User' },
   { path: '/api/owner/system', cookie: 'biner_admin_session=admin-token', role: 'Admin' },
   { path: '/api/admin/login', cookie: 'biner_owner_session=owner-token', role: 'Owner' },
@@ -44,4 +78,50 @@ test('role-specific API routes reject direct access without any session cookie',
     const response = await app.fetch(new Request('https://biner.web.id' + path), env, {});
     assert.equal(response.status, 401, 'missing session must reject ' + path);
   }
+});
+
+test('Owner session copied into the Admin cookie namespace cannot access non-Koin Admin APIs', async () => {
+  for (const path of ['/api/admin/users', '/api/admin/audit']) {
+    const response = await app.fetch(
+      new Request('https://biner.web.id' + path, {
+        method: 'GET',
+        headers: { cookie: 'biner_admin_session=owner-token' }
+      }),
+      env,
+      {}
+    );
+    assert.equal(response.status, 403, 'Owner token copied into Admin cookie must not access ' + path);
+    const body = await response.json();
+    assert.equal(body.ok, false);
+  }
+});
+
+test('Admin session copied into the Owner cookie namespace cannot access Owner APIs', async () => {
+  for (const path of ['/api/owner/system', '/api/owner/admins']) {
+    const response = await app.fetch(
+      new Request('https://biner.web.id' + path, {
+        method: 'GET',
+        headers: { cookie: 'biner_owner_session=admin-token' }
+      }),
+      env,
+      {}
+    );
+    assert.equal(response.status, 403, 'Admin token copied into Owner cookie must not access ' + path);
+    const body = await response.json();
+    assert.equal(body.ok, false);
+  }
+});
+
+test('Owner session token copied into Admin cookie cannot access Admin Koin overview', async () => {
+  const response = await app.fetch(
+    new Request('https://biner.web.id/api/admin/koin/overview', {
+      method: 'GET',
+      headers: { cookie: 'biner_admin_session=owner-token' }
+    }),
+    env,
+    {}
+  );
+  assert.equal(response.status, 401);
+  const body = await response.json();
+  assert.equal(body.ok, false);
 });
