@@ -305,7 +305,7 @@ async function loadMarketSnapshot() {
     getBiquoteTicks().then(value => ({ status: 'fulfilled', value })).catch(reason => ({ status: 'rejected', reason })),
     Promise.all(krakenItems.map(item => getKrakenSpread(item)
       .then(value => ({ status: 'fulfilled', symbol: item.symbol, value }))
-      .catch(reason => ({ status: 'rejected', symbol: item.symbol, reason }))),
+      .catch(reason => ({ status: 'rejected', symbol: item.symbol, reason })))),
     getFrankfurterRate('USD').then(value => ({ status: 'fulfilled', value })).catch(reason => ({ status: 'rejected', reason })),
     getFrankfurterRate('EUR').then(value => ({ status: 'fulfilled', value })).catch(reason => ({ status: 'rejected', reason }))
   ]);
