@@ -6,7 +6,7 @@ import { join } from 'node:path';
 const LOCK_DIR = join(tmpdir(), 'biner-wrangler-direct-socket.lock');
 const OWNER_FILE = join(LOCK_DIR, 'owner');
 
-export async function acquireLocalWorkerSocketLock({ waitMs = 180000, staleMs = 600000 } = {}) {
+export async function acquireLocalWorkerSocketLock({ waitMs = 300000, staleMs = 600000 } = {}) {
   const deadline = Date.now() + waitMs;
   while (Date.now() < deadline) {
     try {
