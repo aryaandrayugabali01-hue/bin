@@ -828,3 +828,16 @@ No public/auth page, production Worker, D1 schema/data, secret, binding, user, b
 - No local npm test result is claimed; GitHub exact-head CI is still running.
 
 **Next exact task:** G0-489-MARKET-REFERENCE-PROVIDER-ENTITLEMENT-001 while the public screenshot Retry-After window remains active; retry the public baseline capture after the provider limit expires. External API consumers remain BELUM DIKETAHUI unless a real caller is proven.
+
+
+### Run 488 persistence and ancestry addendum
+
+- Main branch exact HEAD: 242fe22363af465aa926dbb27acfd1e89f68d711. PR #127 merge commit 5a8f3a8b0f4a66e071bf9d99edd460bf5b9e0efd is an ancestor; compare reports main six commits ahead, zero behind.
+- Run 488 evidence file initial commit: 86df44eab10754e4ce4fc828f2acdec8320366d3; evidence/baseline ancestry addendum commit: 1cf5c97bdfbb4c7a9b157884c983e6ccac83c9a0.
+- API inventory update: b71575671cd835fbd081a265604f8ce1e7880fe9.
+- Auth isolation update: 1d05e060323bbe97096b6ed537cb9aa4bab6785c.
+- Gate 0 decision update: 76b7f5f1aec600584dd6486d98ddaaa03049ba3b.
+- QA release update: ec88c9e4a630038c22d80aeda241aa52d90bbbd9.
+- Gate 0 baseline update: eff1a8f36bc38a007abf36249a7556c8aba7f808.
+- Candidate PR #170 regression commit: 871f5634118a59d36845db4f1bd9db47b892d93f; exact-head CI #3066 / 51670111299 remains IN_PROGRESS at the validate step. Do not mark the new test PASS until the run completes.
+- Audit PR #60 remains Draft with latest head before this addendum recorded as 1cf5c97bdfbb4c7a9b157884c983e6ccac83c9a0; update its body after the final ledger commit.
