@@ -108,3 +108,7 @@ Critical blockers:
 - Biner CI run `51587208446`: SUCCESS; validate PASS; production deployment job SKIPPED.
 - Isolated restore run `51587199599`: SUCCESS on the same head.
 - PR #170 remains Draft and has zero submitted reviews. These QA results do not prove production deployment parity or independent security approval.
+
+## 9. PR #171 CI completion
+
+CI run `51634650716` completed SUCCESS. The `validate` job passed; the production deployment job was SKIPPED. The validate workflow includes source packing, local D1 migrations, `npm run check`, and `npm test`. PR #171 remains Draft and unreviewed; no merge or deployment occurred.
