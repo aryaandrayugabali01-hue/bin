@@ -75,9 +75,11 @@ test('registration rate limit and market UI avoid claiming a live OHLC chart', (
   assert.match(APP_HTML, /state\.marketLive=data\.isLive===true/);
   assert.match(APP_HTML, /state\.marketStale=Boolean\(data\.stale\)/);
   assert.match(APP_HTML, /state\.marketSource=String\(data\.source\|\|''\)/);
-  assert.match(APP_HTML, /tradeCandleSvg\(m\?\.candles,price\)/);
-  assert.match(APP_HTML, /data-open-trade-side="LONG"/);
-  assert.match(APP_HTML, /data-trade-period/);
+  const arena=APP_HTML.slice(APP_HTML.indexOf('function memberKoinArenaView(){'),APP_HTML.indexOf('function memberKoinAllSymbolsView(){'));
+  for(const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'])assert.ok(arena.includes(symbol));
+  assert.match(arena,/Market Reference/);
+  assert.match(arena,/hasil ronde ditentukan server melalui policy Winrate/i);
+  assert.doesNotMatch(arena,/data-open-trade-side|data-trade-period|OHLC live/i);
   assert.doesNotMatch(APP_HTML, /Chart OHLC belum terhubung|Ilustrasi kedalaman · bukan antrean bursa/);
 });
 
@@ -151,46 +153,14 @@ test('invitation migration history remains retained while registration no longer
  assert.doesNotMatch(worker.slice(start,end),/inviteCode|invite_codes|INVALID_INVITE_CODE/i);
  assert.doesNotMatch(ui,/Arsip Kode Undangan|admin-invite-form/);
 });
-test('Hero carousel uses the four optimized WebP assets with one matching frame', async () => {
-  const files = [
-    '../public/hero/1795070738028.webp',
-    '../public/hero/02-alternative-transactions.webp',
-    '../public/hero/03-expert-support.webp',
-    '../public/hero/1795070629700.webp'
-  ];
-  for (const file of files) {
-    const webp = await readFile(new URL(file, import.meta.url));
-    assert.equal(webp.subarray(0, 4).toString('ascii'), 'RIFF');
-    assert.equal(webp.subarray(8, 12).toString('ascii'), 'WEBP');
-    assert.ok(webp.byteLength < 100_000, 'each optimized Hero image must remain below 100 KB');
-  }
-  assert.match(APP_HTML, /HERO_SLIDES=\[/);
-  for (const image of [
-    '/hero/1795070738028.webp',
-    '/hero/02-alternative-transactions.webp',
-    '/hero/03-expert-support.webp',
-    '/hero/1795070629700.webp'
-  ]) assert.ok(APP_HTML.includes("image:'" + image + "'"));
-  const heroStart = APP_HTML.indexOf('function heroCarouselView(){');
-  const heroEnd = APP_HTML.indexOf('\nfunction heroReducedMotion', heroStart);
-  const heroView = APP_HTML.slice(heroStart, heroEnd);
-  assert.ok(heroStart >= 0 && heroEnd > heroStart);
-  assert.doesNotMatch(heroView, /nx-hero-copy|GESER UNTUK MELIHAT/);
-  assert.match(heroView, /class="nx-hero-indicators"/);
-  assert.match(heroView, /data-hero-go=/);
-  assert.match(heroView, /decoding="async"/);
-  assert.match(APP_HTML, /nx-hero-track/);
-  assert.match(APP_HTML, /scroll-snap-type:x mandatory/);
-  assert.match(APP_HTML, /window\.setInterval\(function\(\)\{heroGoTo/);
-  assert.match(APP_HTML, /prefers-reduced-motion: reduce/);
-  assert.match(APP_HTML, /id="nx-hero-carousel"/);
-  assert.match(APP_HTML, /\.nx-hero-slide\{[^}]*aspect-ratio:1200\/896/);
-  assert.match(APP_HTML, /\.nx-hero-art\{position:absolute/);
-  assert.match(APP_HTML, /\.nx-hero-art:after\{display:none/);
-  assert.match(APP_HTML, /\.nx-hero-art img\{[^}]*object-fit:cover;[^}]*opacity:1;[^}]*filter:none/);
-  assert.match(APP_HTML, /\.nx-hero-controls\{position:absolute/);
-  assert.match(APP_HTML, /\.nx-hero-controls>span\{display:none/);
-  assert.match(APP_HTML, /\.nx-hero-controls\{padding:0\}/);
+test('Public landing uses the responsive static hero artwork after legacy Member carousel retirement', async () => {
+  const hero = await readFile(new URL('../public/hero/biner-landing-hero.svg', import.meta.url), 'utf8');
+  assert.match(hero, /<svg[\s>]/i);
+  assert.match(hero, /viewBox=/i);
+  assert.doesNotMatch(hero, /<script|<foreignObject/i);
+  assert.ok(APP_HTML.includes('src="/hero/biner-landing-hero.svg"'));
+  assert.ok(APP_HTML.includes('function publicLandingView()'));
+  assert.doesNotMatch(APP_HTML, /HERO_SLIDES|heroCarouselView|initHeroCarousel|data-hero-go/);
 });
 
 test('Owner transaction IP lookups have a supporting audit entity index', () => {
@@ -225,30 +195,13 @@ test('Header uses the full Biner wordmark and a working notification bell withou
   assert.match(APP_HTML, /toast\(message\)/);
 });
 
-test('ShariaEarn Trade reference: live refresh, mobile two-panel layout and persistent position notifications', () => {
-  assert.match(APP_HTML, /nx-trade-market-grid/);
-  assert.match(APP_HTML, /nx-trade-chart-panel/);
-  assert.match(APP_HTML, /nx-trade-book-panel/);
-  assert.match(APP_HTML, /nx-trade-action-footer/);
-  assert.match(APP_HTML, /nx-trade-multipliers/);
-  assert.match(APP_HTML, /nx-trade-quantity/);
-  assert.match(APP_HTML, /tradeMarketTimer=window\.setInterval/);
-  assert.match(APP_HTML, /15000/);
-  assert.match(APP_HTML, /data-notifications-toggle/);
-  assert.match(APP_HTML, /data-notification-read/);
-  assert.match(APP_HTML, /data-notifications-read-all/);
-});
 
-test('Trade audit parity: Home asset selection, pending confirmation and 15-second market refresh', () => {
-  assert.match(APP_HTML, /BINER SIMULATOR · MEMBER AREA/);
-  assert.match(APP_HTML, /data-page="trade" data-symbol=/);
-  assert.match(APP_HTML, /Pengajuan Trade Diterima/);
-  assert.match(APP_HTML, /TRANSAKSI SEDANG DIPROSES/);
-  assert.match(APP_HTML, /tradeMarketRequestId/);
-  assert.match(APP_HTML, /15000/);
-  assert.match(marketModule, /asks: validOrderRows\(depth\.asks, 'Binance'\)/);
-  assert.match(marketModule, /asks: validOrderRows\(book\.asks, 'Kraken'\)/);
-  assert.match(APP_HTML, /function tradeOrderQtyDigits\(symbol\)/);
+test('Current Member UI uses the closed-loop Koin screens and no legacy trading bundle',()=>{
+ assert.ok(APP_HTML.includes('function memberKoinHomeView()'));
+ assert.ok(APP_HTML.includes('function memberKoinArenaView()'));
+ assert.ok(APP_HTML.includes('function memberKoinLogView()'));
+ assert.ok(APP_HTML.includes('submitMemberKoinRound'));
+ for(const stale of ['function tradeView(','function legacyTradeView(','tradeMarketTimer','nx-trade-page','data-open-trade-side','Saldo Simulasi Virtual'])assert.equal(APP_HTML.includes(stale),false,'legacy UI remains: '+stale);
 });
 
 test('Owner console exposes operational audit and access controls without finance details',()=>{
@@ -318,10 +271,14 @@ test('User portal applies subtle 3D motion and honors reduced-motion preferences
   assert.match(APP_HTML, /prefers-reduced-motion:reduce/);
 });
 
-test('legacy transaction notes are normalized so historical mode labels do not appear in User history', () => {
-  assert.match(APP_HTML, /cleanVisibleNote/);
-  assert.match(APP_HTML, /settlementNote=cleanVisibleNote/);
-  assert.doesNotMatch(worker, /Posisi trading simulasi|Biaya pembukaan posisi sandbox/);
+test('Active Member Log derives history from Koin rounds and no legacy transaction note parser remains',()=>{
+  const start=APP_HTML.indexOf('function memberKoinLogView(){'),end=APP_HTML.indexOf('function memberKoinRoundDetailView(){',start);
+  const log=APP_HTML.slice(start,end);
+  assert.ok(start>=0&&end>start);
+  assert.match(log,/state\\.koinRounds/);
+  assert.match(log,/Permainan/);
+  assert.doesNotMatch(log,/cleanVisibleNote|settlementNote=|Saldo IDR|USDT/);
+  assert.doesNotMatch(worker,/Posisi trading simulasi|Biaya pembukaan posisi sandbox/);
 });
 
 test('BINER favicon, profile mark and PWA icon use the same optimized WebP artwork', async () => {
@@ -334,7 +291,7 @@ test('BINER favicon, profile mark and PWA icon use the same optimized WebP artwo
   assert.equal(entry.type, 'image/webp');
   assert.match(worker, /Response\.redirect\(new URL\('\/brand\/biner-favicon\.webp', url\), 301\)/);
   assert.match(worker, /src: '\/brand\/biner-favicon\.webp', sizes: '96x96', type: 'image\/webp'/);
-  assert.match(APP_HTML, /class="nx-profile-logo"><img src="\/brand\/biner-favicon\.webp"/);
+  assert.match(APP_HTML, /class="biner-profile-v11-avatar"/);
   assert.doesNotMatch(APP_HTML, /<symbol id="nx-logo-mark"|<symbol id="nx-logo-lockup"|<use href="#nx-logo-/);
 });
 
@@ -399,7 +356,7 @@ test('Dipay callback remains retired even for provider test events and every HTT
 
 test('public browser chrome follows the BINER Stage 1 dark navy palette while boot starts neutral', () => {
   assert.ok(APP_HTML.includes('<meta name="theme-color" content="#ffffff">'));
-  assert.ok(APP_HTML.includes("initialPublicLanding=isPublicLandingRoute()"));
+  assert.ok(APP_HTML.includes("const landing=isPublicLandingRoute()"));
   assert.ok(APP_HTML.includes("themeColor.content='#071629'"));
 });
 
