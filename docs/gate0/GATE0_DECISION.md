@@ -669,3 +669,13 @@ Direct Cloudflare Browser Rendering API capture at 390×844 returned HTTP 429 wi
 ### Run 481 — independent review remains unresolved
 
 PR #170 has zero formal review submissions and no requested reviewers. No repository CODEOWNERS, SECURITY or CONTRIBUTING guidance identifies a reviewer. The connected secondary GitHub identity is a bot account, not evidence of an independent human reviewer. Gate 0 remains NO-GO pending a genuine separate human review.
+
+## Run 482 re-evaluation — 2026-12-24T22:26:49+07:00 (Asia/Jakarta)
+
+**Decision remains NO-GO.** Current live checks reconfirmed Worker v89 at 100%, D1 migration 0028, 0 Owner/owner_guard, no auth_epoch or assignment table, zero Koin accounts/ledger/rounds/policies, 100,000.00 Koin live stake maximum, and incomplete batch-table retirement. Worker secret names still contain no Owner bootstrap bindings.
+
+PR #170's exact-head CI and isolated restore are green on QA candidate HEAD `406af69609ba0d32a52e94439fcb9a07d5fc7442` (477/477 reported; deployment skipped), but the PR remains Draft/unmerged with zero formal review submissions and zero inline review threads. Candidate QA does not establish production parity or independent security acceptance.
+
+The public baseline remains incomplete after a direct retrieval error without HTTP status; the approved Market Reference feed and account-specific external-display rights remain unverified. No production/public state was changed. Detailed current evidence: [Run 482](evidence/run482-live-readonly-20261224.md).
+
+**Gate 0 remains NO-GO.** No functional round, ledger, provisioning, schema/data migration, or production deployment is authorized by this decision.
