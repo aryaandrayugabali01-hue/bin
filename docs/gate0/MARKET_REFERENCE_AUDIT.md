@@ -108,3 +108,8 @@ Assessment:
 - Market feed remains strictly visual and isolated from outcome logic.
 
 **Gate 0 remains NO-GO.** Provider coverage is partly clarified, but external display/redistribution rights and live API evidence remain open.
+
+### Production-v89 symbol mismatch — direct source evidence
+- Deployed Worker v89 source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`, `src/ui.js` blob `851cf271f31aa8fbd5b17cbb80eb60ef197c5c65`, shows `memberKoinHomeView()` using `XAUUSD.vxc`, `BTCUSD.vxc`, `EURUSD.vxc`, `XAGUSD.vxc`, and `ETHUSD.vxc`.
+- Current main `src/ui.js` uses exactly `BTC/USDT`, `ETH/USDT`, `XAU/USD`, and `EUR/USD` in the active Member Koin home view. This confirms a deployed UI parity gap, not merely an API-provider question.
+- No market price is used as outcome input in the current main Koin engine; market data remains a visual reference. Runtime provider freshness and licensing acceptance remain open.
