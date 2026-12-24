@@ -15,7 +15,7 @@ Source ownership was inspected in `src/index.js`, `src/ui.js`, `src/legal-pages.
 
 | Route/URL | Source-declared behavior | Runtime status | Screenshot file | Viewport/device | Catatan |
 |---|---|---|---|---|---|
-| `/` | `APP_HTML`, public landing when unauthenticated | 200 | docs/gate0/screenshots/run465-public-root-1440x900.svg | 1440x900, DPR 1 | `src/index.js`, `src/ui.js`; title Biner | BINER |
+| `/` | `APP_HTML`, public landing when unauthenticated | 200 | desktop + mobile screenshots in Run 465 evidence | 1440x900 and 390x844, DPR 1 | `src/index.js`, `src/ui.js`; title Biner | BINER |
 | `/index.html` | `APP_HTML` | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | Shared app entry |
 | `/admin` | `APP_HTML`, Admin portal selected by path | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | Auth/shared entry |
 | `/owner` | `APP_HTML`, Owner portal selected by path | BELUM DIKETAHUI | BELUM ADA | BELUM DIKETAHUI | Auth/shared entry |
@@ -149,3 +149,31 @@ Remaining public-baseline gaps: /index.html, /admin, /owner, /privacy-policy, /t
 - Screenshot: docs/gate0/screenshots/run465-owner-login-1440x900.svg, viewport 1440x900, DPR 1.
 - Underlying PNG SHA-256: 8c392d3aa99a5bd5ed294d8c4d80287db8821bf6590cbd62f17f9cd17d9ed001.
 - GitHub audit commit: ba35f2bd8e76b94e5f98eed8ba2e082d6b2af8b8.
+## Run 465 complete canonical route matrix — 2026-12-24T08:47:52.911+07:00
+
+Cloudflare Browser Run / Playwright navigated the routes directly and recorded final response status and title:
+
+| Route | HTTP | Title / final URL |
+|---|---:|---|
+| / | 200 | Biner | BINER |
+| /index.html | 200 | Biner | BINER |
+| /admin | 200 | Biner | BINER (SPA shell) |
+| /owner | 200 | Biner | BINER (SPA shell) |
+| /admin/login | 200 | Admin Login | Biner (password selector present after wait) |
+| /owner/login | 200 | Owner Login | Biner (password selector present after wait) |
+| /privacy | 200 | Kebijakan Privasi | BINER |
+| /privacy-policy | 200 | Kebijakan Privasi | BINER |
+| /terms | 200 | Syarat dan Ketentuan | BINER |
+| /terms-of-service | 200 | Syarat dan Ketentuan | BINER |
+| /favicon.svg | 200 | Redirects to /brand/biner-favicon.webp |
+| /manifest.webmanifest | 200 | Manifest response |
+| /robots.txt | 200 | Robots response |
+| /sitemap.xml | 404 | No sitemap response |
+| /mou/00000000-0000-0000-0000-000000000000 | 410 | Retired route |
+| /brand/biner-favicon.webp | 200 | Favicon asset |
+
+Source-declared static asset inventory (HTTP status not yet individually verified): /brand/biner-logo-dark.webp, /brand/biner-logo-dark-wide.webp, /brand/biner-logo-light.webp, /brand/biner-logo-light-wide.webp; /coins/bnb.svg, /coins/btc.svg, /coins/eth.svg, /coins/paxg.svg, /coins/sol.svg, /coins/usdt.svg, /coins/xrp.svg; /hero/02-alternative-transactions.webp, /hero/03-expert-support.webp, /hero/1795070629700.webp, /hero/1795070738028.webp, /hero/biner-landing-cta.svg, /hero/biner-landing-hero.svg, /hero/biner-landing-promo.svg, /hero/biner-market-workspace.webp; /run-block/assets/list-hover.svg, /run-block/assets/list.svg.
+
+Mobile root screenshot: docs/gate0/screenshots/run465-public-root-390x844.svg, viewport 390x844, isMobile=true, hasTouch=true, DPR 1; underlying PNG SHA-256 f8ff99781457fcd95ff4f4370fdf65c934113c886a1d9a945766e4ef9cdf42a3; commit ef86377d449cccb704c8a9825f783f1dad66aeea.
+
+Desktop screenshot hashes and artifacts are listed above. Static asset HTTP verification and before/after pixel/SSIM comparison remain pending. Sitemap 404 is a recorded existing public baseline result, not modified in this run.
