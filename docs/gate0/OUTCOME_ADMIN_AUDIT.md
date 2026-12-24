@@ -121,3 +121,16 @@ Evidence:
 
 Decision: Admin GLOBAL Koin policy pause race protection is source- and regression-test-verified in main. This is separate from the Owner-level `system_control` pause, which is a broader application pause. PR #170 adds the Owner pause predicate to the round INSERT as additional protection; it retains the current-main atomic Koin policy pause predicate.
 
+## Run 468 — current-main payout and probability source audit — 2026-12-24T10:48+07:00
+
+Current main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4` was re-read. Source evidence:
+- Admin Winrate parser `toBasisPoints` lines 37–45 accepts 0.00–100.00 with two decimals and stores basis points.
+- Per-round profit component constants lines 187–194 are 85–95 inclusive, integer step 1; `randomWinProfitPercent()` uses secure random integer selection.
+- Winning settlement lines 173–182 computes `win_amount_cents = ceil(stake_cents × r / 100)`, total payout as stake plus profit, and stores the selected profit percentage and total multiplier. This is the BOS 19 Dec correction: 1.85x–1.95x total return including stake.
+- Round policy snapshot lines 241–259 records effective Admin Winrate, policy scope/version/effective time, PROBABILITY mode and a separate payout rule.
+- Outcome selection line 260 uses `secureRandomInt(10000) < effectiveWinrateBp`; this is separate from the 85–95 profit component.
+- Atomic Admin GLOBAL pause check lines 262–280 is in the round INSERT itself, and the race regression test is present as recorded above.
+- Server source stake validation lines 196–214 is 100.00–50,000.00 Koin, with integer hundredths.
+
+This confirms the current-main source contract for Winrate, payout and atomic Admin GLOBAL pause. It does not prove that the deployed Worker v89 runs this exact source because Cloudflare v89 metadata contains no commit SHA. Production D1 remains at 0028, so migration 0031 seed and 0032 database-level 50,000 cap are not live. Live Worker stake enforcement and live policy behavior remain BELUM DIKETAHUI until deployment/source parity is proven.
+
