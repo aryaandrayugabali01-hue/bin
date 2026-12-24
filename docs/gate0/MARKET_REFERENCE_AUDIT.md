@@ -223,3 +223,10 @@ Official provider terms were rechecked on 24 December 2026:
 
 The current BINER Member feed is user-facing. The actual Twelve Data subscription tier, exchange add-ons, Binance enterprise license and any written external-display permission for this application are BELUM DIKETAHUI. Neither provider may be assumed licensed for production display. This is a critical Market Reference blocker independent of the technical symbol/timeframe gaps. No provider credentials were inspected and no market API call or production source change was made.
 
+
+### Run 472 technical catalogue addendum — 2026-12-24T05:35:50.666Z
+
+- Twelve Data's current official reference catalogue documents EUR/USD through the forex_pairs endpoint and XAU/USD through the commodities endpoint; its public search page also lists EUR/USD and XAU/USD. The crypto catalogue is broad, but the current official example/trial symbol is BTC/USD and the public docs do not establish the exact required BTC/USDT and ETH/USDT access for this account. Those two exact pairs remain BELUM DIKETAHUI until checked through the account's authenticated symbol/plan response.
+- Required UI timeframes map to supported Twelve Data intervals: 1m -> 1min, 5m -> 5min, 15m -> 15min, 30m -> 30min, 1H -> 1h. Provider support for an interval does not prove account entitlement, symbol availability or external-display licensing.
+- Official references: [Twelve Data supported symbols](https://support.twelvedata.com/en/articles/5620513-how-to-find-all-available-symbols-at-twelve-data), [Twelve Data supported intervals](https://support.twelvedata.com/en/articles/5656039-how-to-get-historical-prices), [Twelve Data crypto coverage](https://twelvedata.com/cryptocurrency).
+
