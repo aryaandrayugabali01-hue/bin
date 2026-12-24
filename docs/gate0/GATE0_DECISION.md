@@ -254,3 +254,8 @@ Decision matrix impact:
 - Restore/rollback and production live acceptance: NO-GO.
 
 **Gate 0 remains NO-GO.** No production Worker, D1, public page, balance, ledger, round, settlement, user or secret was changed in this run.
+
+
+### Run 466 audit-document CI status
+
+The existing audit branch `audit/gate0-v11` now contains the Run 466 evidence at head `57b8559a713ee374c8b852bc2a3b1c53e47c6f04`. Its validation run #2829 was still in progress at closeout; the deployment workflow run #234 was skipped. Current main CI #2714 and PR #161 exact-head CI #2786 are successful. This does not change the Gate 0 decision: NO-GO.
