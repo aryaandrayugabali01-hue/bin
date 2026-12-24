@@ -306,3 +306,19 @@ Source-level main audit confirms authenticated session-derived Member identity a
 ## Run 484 follow-up — PR #170 candidate QA and CI verification
 
 PR #170 candidate source adds auth_epoch capability gating, fail-closed privileged sessions while legacy D1 0028 is active, Owner bootstrap credential/key validation, and exclusive Admin–Member assignment triggers. Its migrations 0035, 0039, and 0040 are present on the QA branch; candidate CI and isolated restore pass. Active production Worker v89 still lacks OWNER_USERNAME, OWNER_PASSWORD, and BINER_BOOTSTRAP_KEY bindings; production D1 lacks auth_epoch and admin_user_assignments. No independent review has been submitted.
+
+## Run 485 — deployed-v89 session and Owner parity
+
+Direct inspection of active Worker v89 confirms that Member identity is resolved from the hashed session cookie and the server-side `sessions.user_id` join. Member Koin operations bind to that resolved `user.id`; no client-supplied Member owner is used by the inspected paths.
+
+The deployed v89 session query does not enforce `auth_epoch` and does not include the current-main Owner-guard predicate. Admin Koin dispatch checks `user.role` for Admin/Owner but has no Admin–Member assignment predicate. Production D1 confirms:
+- 0 users with role Owner;
+- 0 `owner_guard` rows;
+- no `users.auth_epoch` or `sessions.auth_epoch`;
+- no `admin_user_assignments` table.
+
+The active Worker version metadata contains no `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY` binding names. Secret values were not read. Owner bootstrap/login remains unavailable on the active v89 configuration until the required release path and production acceptance are completed.
+
+PR #170 candidate HEAD `406af69609ba0d32a52e94439fcb9a07d5fc7442` has passing exact-head CI and isolated restore evidence, but remains Draft/unmerged. GitHub formal review submissions and inline review threads are empty; separate human security approval remains outstanding.
+
+Full evidence: [Run 485](evidence/run485-deployed-v89-api-owner-d1-pr171-20261225.md). Production auth/ownership Gate 0 remains NO-GO.
