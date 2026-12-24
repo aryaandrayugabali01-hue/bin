@@ -175,3 +175,9 @@ The candidate Worker uses a deliberate D1 0028 compatibility boundary: Member re
 
 This change is QA-only and pending exact-head CI. Production still has no Owner guard or Admin assignments. Owner secret names/values are not configured or changed in this run. Production role enforcement remains NO-GO until migration, deployment and live acceptance evidence exist.
 
+### Run 468 — deployed Owner secret-name inventory
+
+Cloudflare Worker settings were read without requesting secret values. Present secret names are `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. The required Owner names `OWNER_USERNAME`, `OWNER_PASSWORD` and `BINER_BOOTSTRAP_KEY` are absent. No secret value was read or recorded.
+
+The Owner release preflight therefore remains blocked on production configuration even after the QA schema-aware preflight fix. No secrets were created, changed or exposed.
+
