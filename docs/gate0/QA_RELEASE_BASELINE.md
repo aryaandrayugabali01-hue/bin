@@ -397,3 +397,15 @@ After the Run 477 evidence commits, the audit branch advanced to `dee9e9e505cc85
 - No production export was imported to production; restore/migrations ran only on isolated local D1. No deployment occurred.
 
 Full evidence: [Run 480](evidence/run480-d1-market-public-ci-recheck-20261224.md).
+
+
+## Run 481 — exact-head CI and independent review recheck
+
+- Audit branch `audit/gate0-v11`, head `8b6b769786310653c8a0b8880817e97bc54d2e6b`: Biner CI #2967 / run `51594632058` completed SUCCESS. Restore workflow #314 / run `51594632048` was SKIPPED for this documentation-only audit head.
+- PR #170 remains Draft/open/unmerged at exact candidate head `406af69609ba0d32a52e94439fcb9a07d5fc7442`, based on main `242fe22363af465aa926dbb27acfd1e89f68d711`.
+- PR #170 exact-head Biner CI #2950 / run `51587208446`: SUCCESS. Isolated production-snapshot restore #310 / run `51587199599`: SUCCESS; 477 regression tests passed; deployment skipped.
+- The P1 Cloudflare-token scope remediation is present in the candidate workflow and regression test: the token is scoped to the read-only export step, not job scope or dependency installation.
+- GitHub formal review submissions for PR #170 remain empty. The finding/remediation comment is not an independent formal review. Separate human security approval remains required.
+- No production deployment, production D1 write/migration, secret change, account provisioning or data mutation was performed. Gate 0 remains NO-GO.
+
+Evidence: [Run 481](evidence/run481-current-recheck-20261224.md).
