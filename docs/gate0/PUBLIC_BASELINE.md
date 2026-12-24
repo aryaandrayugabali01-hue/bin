@@ -305,3 +305,10 @@ Public GET APIs: /api/health 200 (KOIN_PREVIEW; Admin Winrate NOT_CONFIGURED); /
 Homepage screenshot 390×844 captured; 448,401 bytes; SHA-256 `e42d0e0034f8c81c9c389fd2313a8eec89a545a085b19ad89fc04e7dda6f4446`. Six screenshots were generated in memory but binary assets were not persisted before the Browser Rendering rate limit (HTTP 429, 44,702-second retry window). Remaining screenshot hashes/assets are BELUM DIKETAHUI.
 
 Full evidence: [Run 478](evidence/run478-production-api-d1-public-http-20261224.md).
+
+
+## Run 480 — public retrieval retry — 2026-12-24T20:22:08+07:00
+
+Direct web retrieval was attempted for `/`, `/robots.txt`, `/sitemap.xml`, `/api/health` and `/api/config`. Each returned an inaccessible-URL retrieval error and no HTTP response/status. This does not establish site downtime. The prior Browser Rendering HTTP 429 retry window remains active; no new fixed-viewport screenshot or visual comparison is claimed. Public baseline remains NO-GO. No public page or Worker configuration was changed.
+
+Full evidence: [Run 480](evidence/run480-d1-market-public-ci-recheck-20261224.md).
