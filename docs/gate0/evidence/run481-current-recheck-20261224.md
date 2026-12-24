@@ -94,3 +94,10 @@ Critical blockers remain:
 No public/auth page, production Worker, D1, balance, ledger, round, settlement, user, secret, domain, binding or traffic was changed in this run.
 
 **Next exact work:** obtain independent security review for PR #170; complete the remaining public screenshot/visual comparison evidence; close Market Reference entitlement/freshness; then re-evaluate production parity and rollback acceptance. No functional round/ledger/schema/provisioning operation is authorized while Gate 0 remains NO-GO.
+
+
+## 8. Direct Worker version metadata and workflow token-scope verification
+
+Cloudflare's read-only Get Worker Script Version API confirmed version 89 metadata: created `2026-12-15T04:30:15.055542Z`, source `wrangler`, handlers `scheduled` and `fetch`, script etag `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`. Active secret binding names are `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`; no Owner bootstrap binding is present. Secret values were not read.
+
+PR #170 candidate workflow blob `15656c9642159c4798d8f2b37a8e117c9f1db2ec` was inspected directly. The Cloudflare token is absent from job-level environment and dependency-install steps, and present only on the read-only production snapshot export step. Regression test blob `eedef5e8c974e9eda775419b9b6cd1c07bbec7e1` explicitly asserts that scope. This verifies the QA candidate's P1 remediation; production/main remains unchanged until the reviewed candidate is accepted.
