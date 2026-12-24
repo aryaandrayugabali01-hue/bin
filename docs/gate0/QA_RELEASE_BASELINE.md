@@ -437,3 +437,9 @@ Gate 0 remains NO-GO. Full evidence: [Run 482](evidence/run482-live-readonly-202
 Audit branch CI run `51615301320` on pre-final docs-only head `86c77b1985c9e36872089a80cdd8c82c4ac2234f` completed SUCCESS. Job log confirms `npm run source:pack` PASS, `npm run check && npm test` PASS, and `422/422` tests passed with 0 failures. The full migration history was applied only to isolated local D1. The production Worker deploy job was SKIPPED.
 
 Subsequent commits through `4734451dba860422ff63106cad9fa055660ba953` changed only Gate 0 Markdown evidence/ledger files; no runtime source or tests changed after the successful run. This is source-validation evidence for the unchanged runtime, not a production acceptance or deploy.
+
+### Run 482 — production D1 Time Travel capability
+
+Cloudflare D1 database metadata GET reports `version=production`; read-only GET of the current Time Travel bookmark succeeded. This proves the live database exposes a Time Travel bookmark endpoint. The bookmark value was not stored in the repository. The account plan and exact 7-day/30-day retention window remain BELUM DIKETAHUI. No in-place production restore was attempted because Cloudflare documents it as destructive. PR #170's isolated local export/restore rehearsal remains the only restore test executed.
+
+Official docs: https://developers.cloudflare.com/d1/reference/time-travel/ and https://developers.cloudflare.com/d1/best-practices/import-export-data/.
