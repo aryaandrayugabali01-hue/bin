@@ -144,3 +144,8 @@ A direct retrieval attempt for `https://biner.my.id/` returned an internal tool 
 A fresh read-only `sqlite_master` query returned 13 Koin-related triggers. Production enforces PROBABILITY-only round creation and rejects batch fields, reserves stake on round INSERT, applies settlement on a conditional RUNNING → SETTLED transition, validates the immutable policy snapshot and 85–95 profit percent / 1.85x–1.95x total payout, and protects ledger/admin-operation immutability.
 
 The same trigger inventory proves the live stake cap is still 100,000.00 Koin (10,000,000 cents), above the locked 50,000.00 Koin maximum. The account model is materialized in `koin_accounts`, with immutable `koin_ledger` event history. Current production account/ledger/round/policy counts remain zero. Detailed trigger findings are recorded in [DATABASE_LEDGER_MAP.md](../DATABASE_LEDGER_MAP.md). Read-only only; rows_written=0, changed_db=false.
+
+
+## 14. Run 476 policy/batch/outcome trigger cross-check
+
+A second read-only production trigger query confirms Global policy inserts are PROBABILITY-only, Per User policy inserts cannot carry a distribution mode or batch size, and new rounds cannot carry batch IDs/positions. The settlement guard enforces planned MENANG/KALAH, immutable snapshot, due time, reserved balance and the corrected 85–95 profit component / 1.85x–1.95x total return. The batch table has a no-delete trigger only; insert/update retirement guards are not present in production. Current production policy/account/round rows remain empty, so runtime behavior is not yet accepted. Full details: [DATABASE_LEDGER_MAP.md](../DATABASE_LEDGER_MAP.md) and [OUTCOME_ADMIN_AUDIT.md](../OUTCOME_ADMIN_AUDIT.md).
