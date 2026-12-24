@@ -7,6 +7,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import net from 'node:net';
 import test from 'node:test';
+import { startLockedLocalWorker, releaseLocalWorkerSocketLock } from './helpers/wrangler-worker-lock.mjs';
 
 const HISTORIC_WORKER_COMMIT = '2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f';
 const HISTORIC_INDEX_SHA256 = '364ef8680c91e1c89856bdfa8a794de00640525d49f227eac60dac0464fc278e';
@@ -126,7 +127,7 @@ async function freePort() {
 async function startWorker(cwd, persistDir) {
   const port = await freePort();
   const base = 'http://127.0.0.1:' + port;
-  const child = spawn(wrangler, [
+  const child = await startLockedLocalWorker(() => spawn(wrangler, [
     'dev', '--local', '--ip', '127.0.0.1', '--port', String(port),
     '--persist-to', persistDir, '--log-level', 'error'
   ], {
@@ -141,36 +142,49 @@ async function startWorker(cwd, persistDir) {
       CLOUDFLARE_TOKEN: ''
     },
     stdio: ['ignore', 'pipe', 'pipe']
-  });
+  }));
   let logs = '';
   child.stdout.on('data', chunk => { logs += chunk.toString(); });
   child.stderr.on('data', chunk => { logs += chunk.toString(); });
-  for (let attempt = 0; attempt < 100; attempt += 1) {
-    if (child.exitCode !== null) throw new Error('Historical/candidate Worker exited before readiness:\n' + logs);
-    try {
-      const response = await fetch(base + '/api/health', { signal: AbortSignal.timeout(1500) });
-      if (response.status < 600) return { child, base, logs: () => logs };
-    } catch {}
-    await new Promise(resolve => setTimeout(resolve, 250));
+  try {
+    for (let attempt = 0; attempt < 100; attempt += 1) {
+      if (child.exitCode !== null) {
+        throw new Error('Historical/candidate Worker exited before readiness:\n' + logs);
+      }
+      try {
+        const response = await fetch(base + '/api/health', { signal: AbortSignal.timeout(1500) });
+        if (response.status < 600) return { child, base, logs: () => logs };
+      } catch {}
+      await new Promise(resolve => setTimeout(resolve, 250));
+    }
+    child.kill('SIGTERM');
+    throw new Error('Worker did not become ready:\n' + logs);
+  } catch (error) {
+    await stopWorker(child);
+    throw error;
   }
-  child.kill('SIGTERM');
-  throw new Error('Worker did not become ready:\n' + logs);
 }
 
 async function stopWorker(child) {
-  if (!child || child.exitCode !== null) return;
-  await new Promise(resolve => {
-    const timer = setTimeout(() => {
-      child.kill('SIGKILL');
-      resolve();
-    }, 5000);
-    timer.unref();
-    child.once('exit', () => {
-      clearTimeout(timer);
-      resolve();
-    });
-    child.kill('SIGTERM');
-  });
+  if (!child) return;
+  try {
+    if (child.exitCode === null) {
+      await new Promise(resolve => {
+        const timer = setTimeout(() => {
+          child.kill('SIGKILL');
+          resolve();
+        }, 5000);
+        timer.unref();
+        child.once('exit', () => {
+          clearTimeout(timer);
+          resolve();
+        });
+        child.kill('SIGTERM');
+      });
+    }
+  } finally {
+    await releaseLocalWorkerSocketLock(child);
+  }
 }
 
 function cookie(name, token) {
