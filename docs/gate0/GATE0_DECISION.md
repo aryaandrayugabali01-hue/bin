@@ -9,7 +9,7 @@
 |---|---|---|
 | Baseline identity | Main SHA, Worker v89/version/deployment/100% traffic, D1 binding/UUID, migration 0028 | PARTIAL |
 | Public baseline | Source route map exists; HTTP smoke tests/screenshots/hash/visual comparison missing | NO-GO |
-| Frontend route map | Nine current renderers identified; exact 14 states and 3 Admin Winrate screens not fully proven | PARTIAL |
+| Frontend route map | Nine renderers and fourteen source states mapped; bottom-nav order is wrong, secondary/detail highlighting is partial, and three Admin Winrate artboards are not separate accepted screens | NO-GO |
 | Worker/API inventory | Main handlers and Koin endpoints mapped; external consumers and every request/response/error contract not fully tested | PARTIAL |
 | Database/ledger | Actual production schema, triggers, row counts and migration history inspected read-only | PARTIAL |
 | Outcome/Admin | Source supports probability/global/per-user and separate payout; production Global seed absent | PARTIAL |
@@ -522,3 +522,12 @@ New evidence:
 Remaining critical blockers: production migration and Worker parity; Owner bootstrap and Admin–Member assignment; public runtime/screenshot/visual baseline; approved Market Reference provider/freshness/licensing evidence; complete 9-screen/14-state/3-Admin UI acceptance; independent security review; and live release acceptance.
 
 No production resource or data was changed. Full evidence: [Run 475 evidence](evidence/run475-production-d1-ci-recheck-20261224.md).
+
+
+## Run 476 — frontend artboard decision update — 2026-12-24T16:31:09+07:00
+
+- Current-main source audit mapped all nine Member artboards and fourteen derived states to source functions and line ranges.
+- Three Admin Winrate artboards are only partially represented by one combined Winrate panel and one generic Audit tab; dedicated policy-audit, Global pause, schedule, expiry/disable and editable reason UI are absent.
+- Current bottom-nav order and tests contradict the locked Beranda → Log → Arena → Profil order. Secondary/detail parent-tab highlighting is also incomplete.
+- The source map and evidence are recorded in [Run 476 frontend audit](evidence/run476-frontend-artboard-audit-20261224.md).
+- Frontend matrix status is **NO-GO** pending full mockup, browser and responsive acceptance. No source code or production resource was changed.
