@@ -220,3 +220,15 @@ The current production D1 schema is still migration 0028. A fresh SELECT of `sql
 The clean-main QA candidate PR #170 passed 476/476 tests and its isolated restore verifier passed, but neither result changes production. Gate 0 remains NO-GO pending approved migration and deployment change control after all critical checks pass.
 
 Full evidence: [Run 475 evidence](evidence/run475-production-d1-ci-recheck-20261224.md).
+
+
+## Run 476 — policy/batch/outcome trigger cross-check
+
+Fresh production trigger inspection confirms:
+- Global policy insert requires `PROBABILITY` and null batch size; Per User policy insert requires null distribution mode and null batch size.
+- New round insert requires `PROBABILITY` and null batch ID/position. The round trigger also requires the 1.85x–1.95x total payout snapshot and rejects client-set payout fields.
+- Settlement permits only RUNNING → SETTLED, verifies the planned MENANG/KALAH outcome, due timestamp, reserved stake and immutable policy snapshot; MENANG requires `win_profit_percent` 85–95 and the corresponding rounded total payout; KALAH requires zero payout.
+- Current-main `settleDueRounds()` chooses the profit component server-side only after the planned outcome is MENANG, then uses a conditional UPDATE as the concurrency guard. D1 AFTER UPDATE trigger applies account/ledger settlement effects once.
+- Production still has only a no-delete trigger on `koin_policy_batches`; no insert/update retirement triggers are live. The batch table is empty, and active policy/round triggers reject BATCH_QUOTA use. This remains a production parity/defense-in-depth gap.
+
+These are schema/source findings; live policy/outcome/settlement behavior remains untested because production policy/account/round rows are empty. No outcome or ledger mutation was performed.
