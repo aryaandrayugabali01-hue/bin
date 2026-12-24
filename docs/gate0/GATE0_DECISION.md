@@ -219,3 +219,10 @@ Public baseline now includes five canonical desktop screenshots, one 390x844 mob
 Current main CI #2714 is green: exact npm run check && npm test, 422/422 tests pass, full D1 migration history applies successfully to isolated local D1, production deploy job skipped. PR #161 CI #2786 is green with 464/464 tests pass, but the PR is Draft and has no independent reviews. PR #166 CI #2785 fails and still carries the unauthorized 12-symbol/QRIS scope; PR #169 is stacked audit-only.
 
 Gate 0 remains NO-GO because production D1 is still at 0028 with no Owner/auth_epoch/assignment, Worker v89 lacks Owner secret names, the candidate rollback/restore path is not proven safe, Market Reference provider rights/freshness are unverified, and complete functional acceptance is not yet evidenced.
+
+
+## Run 465 static asset and candidate CI update — 2026-12-24T08:48:52.540+07:00
+
+The known public route/static asset inventory is now verified: 16 route probes (14 HTTP 200, sitemap.xml 404, retired MOU route 410) and 22/22 source-declared static assets HTTP 200. Five canonical desktop screenshots and one mobile root screenshot are stored on the audit branch with SHA-256 evidence. The remaining public baseline gap is same-viewport before/after visual comparison and additional mobile widths; public/auth source remains untouched.
+
+PR #166 exact-head run 51469583224 / #2785 failed: 489 tests, 5 failures (duplicate CSS declarations, Asia/Jakarta daily P/L, Stage 1 navy/metallic tokens, navy/cyan accent palette, candlestick overlays/price scale/time axis/volume bars). Its QRIS/top-up and 12-symbol scope remains outside authority. PR #161 is CI-green but still has no independent security review and remains Draft.
