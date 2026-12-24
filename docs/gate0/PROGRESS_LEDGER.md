@@ -683,3 +683,13 @@ No public/auth page, production Worker, D1, binding, secret, user, balance, ledg
 - Biner CI #3036 / `51626548231`: QUEUED; validate job queued, no pass/fail result yet.
 - Restore #356 / `51626547990`: SKIPPED because this run changed audit documentation only.
 - PR #170 remains Draft at `406af69609ba0d32a52e94439fcb9a07d5fc7442`; review submissions remain 0. An automated evidence comment was added, not a formal approval.
+
+
+## Run 484 — Live source, Worker, D1, and Arena regression recheck (2026-12-25)
+
+- Task: Reopen and verify exact authoritative ZIP. Result: PASS; SHA-256 matches and archive integrity passes.
+- Task: Recheck live Worker and D1. Result: Worker v89 at 100%; D1 migration 0028; Owner 0; owner_guard 0; assignment table absent; Koin table row counts all 0; stake cap 100,000.00; legacy symbol CHECK; batch INSERT/UPDATE guards absent. SQL SELECT-only, rowsWritten=0.
+- Task: Recheck main source/API. Result: session-derived user and role checks confirmed; Member resource queries scoped by user.id; source contract is ahead of production D1.
+- Task: Fix Arena preview and disclosure acceptance. Result: QA branch `qa/gate0-preview-disclosure-20261225-run11`; PR #171; commits include `084cc85a4a3ad03a5bad8ec83818aac5d6fd267a`, `3c12508e7332a4644cb10185815bfde60d359bdf`, and final head `bac86f68f18ff92a20111ab383a43f51368b5d12`. CI #51634650716 in progress.
+- Blockers: production parity, Owner/bootstrap/assignment, public visual baseline, Market Reference entitlement, independent security review, PR #171 CI.
+- Next exact task: poll CI #51634650716; then continue Owner/assignment security review and public/market evidence.
