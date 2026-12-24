@@ -418,3 +418,20 @@ The live D1 migration ledger ends at `0028_winrate_multiplier_contract.sql`. Rea
 - All D1 statements were SELECT-only; rows_written=0 and changed_db=false. No migration or mutation was run.
 
 Full evidence: [Run 482](evidence/run482-live-readonly-20261224.md). Gate 0 remains NO-GO.
+
+
+## Run 483 — direct production D1 schema/trigger recheck — 2026-12-24T23:29:40+07:00
+
+Cloudflare D1 Studio was run against the existing `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` using SELECT-only statements.
+
+- Table inventory: 24 application tables.
+- Migration ledger: latest ID 28, `0028_winrate_multiplier_contract.sql`, applied `2026-12-15 04:30:11`.
+- `owner_guard` exists with 0 rows; `admin_user_assignments` is absent.
+- `users.auth_epoch` and `sessions.auth_epoch` are absent.
+- Roles/status: 1 ACTIVE Admin and 11 ACTIVE Member users; no Owner.
+- Koin accounts, ledger, rounds, policy versions and policy audit are all 0 rows.
+- Live stake trigger allows 10,000–10,000,000 cents (100.00–100,000.00 Koin); approved 50,000.00 cap is not live.
+- Batch table has only a no-delete trigger; INSERT and UPDATE retirement guards are absent.
+- Probability-only round trigger and payout snapshot guard are present; the snapshot requires 18,500–19,500 bp total multiplier, separate from Admin Winrate.
+
+All seven D1 steps were SELECT-only and reported `rowsWritten=0`; no production mutation. Full evidence: [Run 483](evidence/run483-library-live-d1-pr-recheck-20261224.md).
