@@ -342,3 +342,14 @@ The Run 477 documentation commits advanced `audit/gate0-v11` / PR #60 to `dee9e9
 - D1 rows_written=0; changed_db=false.
 
 Full evidence: [Run 478](evidence/run478-production-api-d1-public-http-20261224.md).
+
+
+## Run 480 — identity and production snapshot — 2026-12-24T20:22:08+07:00
+
+- Exact authority ZIP SHA verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS.
+- `main` remains `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run head `4c9df6af8a9d9bda72707f8000ec6fa6f87764dc`.
+- Worker `biner` remains v89 / 100% traffic; version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+- Domain `biner.my.id`; D1 binding `DB` → `biner-db`; UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; migration head 0028.
+- Read-only D1 snapshot reconfirmed 24 application tables, no Owner/owner_guard, no auth_epoch or assignment table, no Koin account/ledger/round/policy data, and 18 legacy wallet rows.
+- Mode: production read-only inspection; QA candidate tests and restore run against isolated local D1 only.
+- Full evidence: [Run 480](evidence/run480-d1-market-public-ci-recheck-20261224.md).
