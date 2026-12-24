@@ -218,3 +218,15 @@ Source: Cloudflare Worker architecture diagram and read-only Workers/D1 API call
 - Mode: production metadata and SQL inspection read-only; no QA mutation and no production deployment.
 - Run 465 D1 evidence: role counts 1 ACTIVE Admin / 11 ACTIVE Member / 0 Owner; owner_guard 0; auth_epoch absent on users and sessions; assignment table absent; 18 legacy wallets; Koin accounts/ledger/rounds/policy versions/policy audit/legacy batches 0; policy_control singleton exists with is_paused=0. All SELECT/PRAGMA queries returned rows_written=0 and changed_db=false.
 - Timestamp UTC 2026-12-24T01:39:22.414Z; Asia/Jakarta 2026-12-24T08:39:22.419+07:00.
+
+
+## Run 467 — live production identity and schema recheck — 2026-12-24T09:27:57+07:00 (Asia/Jakarta)
+
+- Pinned Library package reopened: `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; original name `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` passed, 65 ZIP entries and 64 manifest-listed files.
+- Repository main: `242fe22363af465aa926dbb27acfd1e89f68d711`. Existing audit branch before this run: `audit/gate0-v11` at `f6b09f803f3e669d199ac77e422c7d4f6ede2d23`.
+- Worker `biner`: version 89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment ID `f5623454-2c7c-451e-a0c2-fb59e28edff1`, traffic 100%; custom domain `biner.my.id`; D1 binding `DB`.
+- D1 `biner-db`: UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; production metadata reports 24 tables, 442,368 bytes; applied migration head 0028.
+- Production has 1 ACTIVE Admin and 11 ACTIVE Members, no Owner, zero `owner_guard` rows, no auth_epoch columns and no Admin assignment table. Koin accounts/operations/ledger/rounds/policies/batches are present as schema but have zero rows. The Global pause singleton exists and is not paused; no Global policy version is seeded.
+- Current main includes migrations 0029–0033. In particular, 0031 Global Winrate 50.00% seed, 0032 50,000 Koin cap and 0033 batch-table write retirement are not live.
+- Main CI #2714 succeeded. PR #161 exact-head CI #2786 succeeded; PR #166 exact-head CI #2827 succeeded but includes unauthorized Top Up/QRIS and 12-symbol scope. PR #161 remains Draft, has no review submissions/threads, and is 76 commits ahead / 1 behind main.
+- D1 SQL was read-only; all successful query metadata reported `rows_written=0`, `changed_db=false`. No production configuration or data was changed.
