@@ -615,3 +615,5 @@ No public/auth page, production Worker, D1, binding, secret, user, balance, ledg
 - API inventory commit: `f9b6bf6e12b803379659f90776790985f2ec4833`.
 - Auth isolation audit commit: `14e3244c33407f209af9ea8075ba3774d9394a9b`.
 - No runtime source/test/production data changed. Gate 0 remains NO-GO.
+
+- Run482 decision-matrix refresh commit: `77b77c1e7fb560cf33a92e427ad4e3e6b1f95570`; matrix remains NO-GO across public baseline, frontend, API/admin assignment, production D1/ledger, market, auth/Owner and release acceptance.
