@@ -521,3 +521,15 @@ Gate 0 remains NO-GO pending production parity, public visual comparison, comple
 PR #170 head 871f5634118a59d36845db4f1bd9db47b892d93f adds an A/B notification ownership regression in tests/notifications-runtime.test.mjs. GitHub Actions Biner CI run #3066 / 51670111299 is IN_PROGRESS. Source packing, npm install and full local D1 migration completed; the validate source/regression step is still running. No PASS is claimed for the new test until the exact-head run completes.
 
 Existing candidate QA evidence remains separate: prior exact-head CI/restore on 406af69609ba0d32a52e94439fcb9a07d5fc7442 passed 477 tests and isolated restore; PR #170 remains Draft/unmerged with no independent formal review. Local clone attempt could not resolve github.com, so no local test command was run in this session. No production deploy job was requested.
+
+
+## Run 489 QA update — 25 December 2026
+
+- Audit branch head tested: `77b2e53ead2ce2e5f4534b3d262be6eca0bec26c`.
+- Biner CI #3072, run ID `51679321526`: PASS.
+- Workflow step `npm run check && npm test`: PASS; 426 tests, 426 passed, 0 failed, 0 skipped.
+- Full D1 migration history applied only to isolated local D1: PASS.
+- Existing BINER Worker deployment job: SKIPPED.
+- Production snapshot restore job #387, run ID `51679321532`: SKIPPED.
+- Added four Gate 0 market-isolation assertions. These are source-contract tests only; they do not claim a live market feed exists.
+- PR #170 exact-head CI #3066, run ID `51670111299`: PASS; deployment SKIPPED.
