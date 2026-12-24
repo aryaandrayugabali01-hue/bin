@@ -42,7 +42,6 @@ test('Member Home computes daily figures from rounds settled within the WIB cale
   const numberHelper = blockBetween(ui, 'function memberKoinNumber(value){', 'function memberKoinDurationSeconds(value){');
   const outcomeHelpers = blockBetween(ui, 'function memberKoinIsSettledOutcome(round){', 'function memberKoinMetric(');
   const visibleSymbols = blockBetween(ui, 'function memberKoinVisibleSymbols(){', 'function memberKoinMarketCandleSvg(');
-  const visibleSymbols = blockBetween(ui, 'function memberKoinVisibleSymbols(){', 'function memberKoinMarketCandleSvg(');
   const symbols = 'const MEMBER_MARKET_SYMBOLS = ' + JSON.stringify(
     IMMUTABLE_INSTRUMENTS.map(instrument => ({
       symbol: instrument.symbol,
