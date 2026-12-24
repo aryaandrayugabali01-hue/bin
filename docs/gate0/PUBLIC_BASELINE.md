@@ -198,3 +198,17 @@ The first root captures were taken after domcontentloaded only and showed the lo
 | Mobile 390x844, mobile/touch, DPR 1 | docs/gate0/screenshots/run465-public-root-loaded-390x844.svg | 2f693f0db3a703c9d9c949c7d6cc4e8826745bfebb271e07c4a9a100422406d9 | 4e42ded9b881f2215ccd57621715b1775440695f |
 
 Rendered public root visibly promotes a digital-asset wallet, market prices, trading, leverage and Long/Short features. This conflicts in product description with the current BINER Member closed-loop non-cash game contract. The public pages are frozen by BOS authority; this is recorded as a critical scope/brand risk and no public page was changed. Whether the public trading marketing site is a separate product scope or must later be reconciled is BELUM DIKETAHUI.
+
+
+## Run 466 — source-level public/auth parity verification — 2026-12-24T08:56:18+07:00
+
+Compared the deployed-v89 source snapshot with current main and the PR #161 candidate. The deployed-v89 source commit is `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`; current main is `242fe22363af465aa926dbb27acfd1e89f68d711`; PR #161 head is `c689cc453851ceef7daeade857dc12f03a1a0ae4`.
+
+- `src/public-shell.js` is byte-identical across deployed v89, current main and PR #161 (Git blob `6434c250fd31318fcda08d19b8545d2073522eec`).
+- `src/legal-pages.js` is byte-identical across all three (Git blob `83f212262ac46d6ccbe3fa48a3a26c7503663d6c`).
+- `src/static-assets-brand.js` is byte-identical across all three (Git blob `1ae4a61cbf8c526575f171e942a1ca11b60cb463`).
+- `src/ui.js` differs as a whole because Member code changed, but `isPublicLandingRoute`, `publicLandingView`, and `authView` are identical between deployed v89, current main and PR #161. Their FNV-1a 64-bit source fingerprints are respectively `0c8c6512db18c87e`, `c86f8382e1191fbb`, and `891c9f702ec73680`.
+- The `render()` unauthenticated public/auth branch, extracted from `if(!state.user){` through the start of the authenticated branch, is identical across the three snapshots (466 characters; FNV-1a 64-bit `b8027b49554935d4`).
+- Current main `src/ui.js` blob is `bb73f7d4692acde9a56854ede8ba950310c8e3b9`; deployed-v89 blob is `851cf271f31aa8fbd5b17cbb80eb60ef197c5c65`; PR #161 blob is `42b3d2f8747b9b93508dbcd46ce85c9874f9f02c`.
+
+Result: source-level public/auth rendering parity is verified for the compared source blocks and shared files. The whole Member UI file is not identical, by design. Pixel/SSIM comparison of screenshots and the remaining 360/430 viewport captures are still pending; this does not close the visual baseline item. No public source, screenshot, Worker or production resource was changed.
