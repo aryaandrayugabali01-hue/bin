@@ -316,3 +316,12 @@ The active Cloudflare version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` is now m
 ## Run 476 — Cloudflare production architecture refresh — 2026-12-24T16:31:09+07:00
 
 The existing Worker architecture was re-read through the Cloudflare control plane. The deployed snapshot remains the same Worker version and traffic split recorded in the prior baseline; the custom domain, D1 binding and scheduled trigger were returned by the architecture source. The full architecture card is displayed with this execution. No Worker configuration, binding, domain, trigger, traffic or deployment was changed.
+
+
+## Run 477 — fresh production D1 and public control-plane recheck — 2026-12-24T17:28:20+07:00
+
+Main remains `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch prior head `1c13023de0cb3c684aae3c745b1e0c0bdbc23578`. Worker `biner` remains v89 at 100% traffic, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`. D1 binding `DB` remains `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration head 0028.
+
+Fresh read-only checks confirm 26 tables; no `admin_user_assignments`; no `auth_epoch` on users/sessions; 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner, 0 owner_guard; and zero Koin account/operation/ledger/round/policy/audit/batch rows. D1 reads report `rows_written=0` and `changed_db=false`.
+
+Cloudflare control plane confirms the `biner.my.id` zone is active and the enabled custom Worker domain maps to service `biner`. Public HTTP remains unmeasured: local DNS resolution failed (resolver exit 2; curl exit 6) and web open was inaccessible. This is an execution-environment lookup failure, not evidence of site downtime. No production resource changed.
