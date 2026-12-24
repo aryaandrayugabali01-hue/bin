@@ -257,3 +257,14 @@ Production D1 trigger inspection confirms:
 Candidate PR #170 migration 0040 adds policy/round INSERT and UPDATE guards, batch INSERT/UPDATE/DELETE guards, and immutability for legacy BATCH_QUOTA policy rows. Candidate CI/restore pass, but the migration is not live. Production outcome acceptance therefore remains partial/NO-GO.
 
 All production D1 inspection was SELECT-only (`rows_written=0`, `changed_db=false`). Full evidence: [Run 481](evidence/run481-current-recheck-20261224.md).
+
+
+### Run 481 — current-main outcome source reconciliation
+
+Current main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4` confirms:
+- Admin effective Winrate is read separately from `effective_winrate_bp` and included in the policy snapshot.
+- The server independently chooses a profit component using `MIN_WIN_PROFIT_PERCENT=85` and `MAX_WIN_PROFIT_PERCENT=95`; `randomWinProfitPercent()` uses `secureRandomInt(11)`.
+- Total multiplier bounds are 18,500–19,500 basis points; the winning amount uses BigInt ceiling arithmetic and settlement uses a conditional RUNNING→SETTLED update.
+- New-round stake constants are 100.00–50,000.00 Koin.
+
+This is current-main source evidence only. Production Worker v89 is proven to run a different source commit, and production D1's stake trigger still permits 100,000.00 Koin. Current-main correctness does not close production parity or Gate 0.
