@@ -595,3 +595,20 @@ The audit branch's latest documentation-only head is `dee9e9e505cc85ff7c38a02613
 | QA/rollback | Audit validation PASS; deploy SKIPPED; independent review and production rollback acceptance absent | PARTIAL / NO-GO |
 
 **Overall: GATE 0 NO-GO.** Full evidence: [Run 478](evidence/run478-production-api-d1-public-http-20261224.md).
+
+
+## Run 479 — decision matrix re-evaluation — 2026-12-24T19:23:05+07:00
+
+| Gate area | New evidence | Decision |
+|---|---|---|
+| Authority | Exact Library ZIP SHA verified; root README/Master Plan/Gate 0 checklist reopened; later BOS 15/19 Dec overrides applied only to their exact scope | PASS for authority identity |
+| Identity | Main 242fe22363af465aa926dbb27acfd1e89f68d711; audit head 4258978a624277bebdb5beb8c83542857c252bb2; Worker v89/100%; D1 UUID confirmed | PARTIAL |
+| Public baseline | Run 478 HTTP route baseline and one 390×844 screenshot hash exist; Run 479 screenshot retry hit Cloudflare 429; remaining screenshot assets/visual comparison absent | NO-GO |
+| API/ownership | Main source has session-derived Member ownership and idempotency; Admin detail lookup lacks assignment predicate; PR #170 candidate fixes with assignment-aware query; production v89 parity absent | NO-GO |
+| Database/ledger | D1 0028; users/sessions lack auth_epoch; assignment table absent; stake cap 100,000; batch table only no-delete trigger; no live Koin account/ledger/round/policy data | NO-GO |
+| Owner/auth | Owner secrets/bootstrap bindings absent; Owner and owner_guard absent; candidate auth_epoch/assignment QA passes but has no independent review | NO-GO |
+| Outcome/Admin | PROBABILITY and payout triggers present; no live policy/round/account data; initial Global 50% seed not live | NO-GO |
+| Market | Approved XAU/USD, EUR/USD and 30m Koin visual feed, exact provider entitlement and freshness still unproven | NO-GO |
+| QA/rollback | Audit head CI 51577361121 PASS; PR #170 CI 476/476 and restore PASS; PR #170 has no submitted reviews; v89 rollback tests fail after auth/assignment migrations | NO-GO |
+
+Overall decision: GATE 0 NO-GO. The exact-head audit CI correction closes only the documentation-branch validation item. It does not authorize functional schema changes or deployment. A safe post-migration rollback bridge, Owner/bootstrap bindings, production parity, public visual evidence, Market Reference acceptance and independent security review remain open.
