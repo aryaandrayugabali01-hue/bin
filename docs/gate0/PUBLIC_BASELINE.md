@@ -268,3 +268,12 @@ Full evidence: [Run 475 evidence](evidence/run475-production-d1-ci-recheck-20261
 - No browser viewport or screenshot was available. Screenshot SHA-256 and visual before/after comparison remain **BELUM DIKETAHUI**.
 - Public routes are still mapped from source only; public baseline remains NO-GO until runtime HTTP status and screenshots are captured at consistent viewports.
 - No public page or Worker configuration was changed.
+
+
+## Run 477 — Cloudflare control-plane and HTTP retry
+
+Cloudflare confirms the zone `biner.my.id` is active and its enabled production Worker custom domain maps to service `biner`. The DNS inventory returns a proxied AAAA record `100::` and the Google verification TXT record.
+
+Source-defined route families and expected source statuses are recorded in [Run 477 evidence](evidence/run477-frontend-source-coverage-d1-public-recheck-20261224.md): root landing/auth, legal pages, Admin/Owner auth shells, public GET APIs, favicon redirect, manifest, retired MOU route and unknown-route 404.
+
+Live HTTP could not be measured in this environment: `getent ahosts biner.my.id` exited 2; `curl -I https://biner.my.id/` exited 6; the web open attempt reported the URL inaccessible. This does not establish site downtime. No live status, browser screenshot, screenshot hash or visual comparison is claimed. Public baseline remains **NO-GO**.
