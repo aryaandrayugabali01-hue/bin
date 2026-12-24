@@ -34,7 +34,7 @@ Source ownership was inspected in `src/index.js`, `src/ui.js`, `src/legal-pages.
 
 | File screenshot/evidence | SHA-256 | Waktu pengambilan | Catatan |
 |---|---|---|---|
-| No screenshot captured | BELUM ADA | BELUM DIKETAHUI | Browser capture not available |
+| Eight persisted Run465 SVG screenshot artifacts | Verified SHA-256 values added in Run 481 | 2026-12-24 | See screenshot inventory below |
 | `src/index.js` source blob | `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735` | 2026-12-24 | Source identity, not screenshot hash |
 | `src/ui.js` source blob | `bb73f7d4692acde9a56854ede8ba950310c8e3b9` | 2026-12-24 | Shared UI source identity |
 
@@ -312,3 +312,23 @@ Full evidence: [Run 478](evidence/run478-production-api-d1-public-http-20261224.
 Direct web retrieval was attempted for `/`, `/robots.txt`, `/sitemap.xml`, `/api/health` and `/api/config`. Each returned an inaccessible-URL retrieval error and no HTTP response/status. This does not establish site downtime. The prior Browser Rendering HTTP 429 retry window remains active; no new fixed-viewport screenshot or visual comparison is claimed. Public baseline remains NO-GO. No public page or Worker configuration was changed.
 
 Full evidence: [Run 480](evidence/run480-d1-market-public-ci-recheck-20261224.md).
+
+
+## Run 481 — persisted screenshot inventory and SHA-256 verification
+
+The Run 465 screenshot artifacts are persisted in `docs/gate0/screenshots/`; the earlier “No screenshot captured” summary is superseded by the inventory below. SHA-256 values were computed over the exact decoded repository file bytes. Full run context and route smoke evidence: [Run 481](evidence/run481-current-recheck-20261224.md).
+
+| Screenshot artifact | Viewport | Bytes | SHA-256 |
+|---|---|---:|---|
+| `run465-admin-login-1440x900.svg` | 1440×900 | 311,406 | `4760c00619aadfe38935a71c2e60b9b51862a7a7675f1d27cf2cab8fab68402f` |
+| `run465-owner-login-1440x900.svg` | 1440×900 | 333,158 | `88bf94161761def3cf324497f39db9787f3c84874449884c081f2b902ce882ef` |
+| `run465-public-privacy-1440x900.svg` | 1440×900 | 682,618 | `96a11aa5f1be7ec463c96f97c999beb13183f0c39756b78afd3a0170c88e263f` |
+| `run465-public-root-1440x900.svg` | 1440×900 | 34,846 | `9adaa334c3736fff80c45edb65d01fe9ef55882cb98c38cc0d3c61d5ea6e56b2` |
+| `run465-public-root-390x844.svg` | 390×844 | 29,413 | `b5f37ab2ca6b0b5ea56a0096953b62e37741c199d8346f3385c4d908ea8ea47b` |
+| `run465-public-root-loaded-1440x900.svg` | 1440×900 | 778,685 | `b6f2db69f465b618ac6c80ab9235fe4a07e835b7671b04077d191414185662e0` |
+| `run465-public-root-loaded-390x844.svg` | 390×844 | 332,184 | `488ba74a6d68309ab0b446365df9e0065cec3887b38b7678f7e56c97e37d2224` |
+| `run465-public-terms-1440x900.svg` | 1440×900 | 659,420 | `3706770cfaa65441cdc07ae54e09231582761a4286358bfb20a25607939b2ed4` |
+
+Run 478 recorded HTTP 200 for the canonical public/auth/legal routes and public GET APIs, HTTP 410 for the retired MOU route, and HTTP 404 for an unknown route. A fresh web retrieval in Run 481 for `/`, `/privacy`, and `/terms` returned no HTTP status. This does not prove downtime.
+
+**Still NO-GO:** screenshots are not persisted for every public route; 360px and 430px captures are missing; same-viewport before/after pixel or SSIM comparison has not been run. Existing screenshots and hashes improve evidence completeness but do not close the public baseline gate.
