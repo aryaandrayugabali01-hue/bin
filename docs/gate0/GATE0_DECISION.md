@@ -180,3 +180,19 @@ Production v89 has not received the current-main atomic pause fix or full produc
 Current-main production snapshot restore is now **PASS**: workflow #201 / `51475611177` exported the production snapshot read-only, restored it only to local D1, applied current main migrations through 0033, passed SQLite integrity/foreign-key checks, seeded exactly one Global 50.00% policy, preserved 12 users, and left Koin accounts/ledger/rounds at zero. `npm run source:pack`, `npm run check`, and `npm test` 422/422 also passed. Snapshot SHA-256: `b803ad82b529062ee645fd6877a2a107135797433e449538099e0e732ecf75b5`.
 
 This closes only the current-main restore path. It does not close restore/rollback compatibility for candidate auth_epoch/assignment migrations 0035/0039/0040, and does not create Owner or assignment rows. Public HTTP/screenshot, market licensing/live feed, and production parity remain open. Gate 0 remains NO-GO.
+
+
+## Run 465 re-evaluation — 2026-12-24T08:39:22.419+07:00 (Asia/Jakarta)
+
+**Decision remains NO-GO.**
+
+New live evidence:
+- Cloudflare Browser Rendering successfully reached the production domain: /, /privacy, and /terms each returned HTTP 200. This supersedes the earlier local curl/web retrieval limitation for these three routes. Root title is Biner | BINER; Privacy title is Kebijakan Privasi | BINER; Terms title is Syarat dan Ketentuan | BINER. Fixed-viewport screenshot capture and the two control-login route checks are still incomplete.
+- Production D1 read-only recheck confirms migration 0028; 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner, 0 owner_guard; no users/sessions auth_epoch; no assignment table; 18 legacy wallets; Koin accounts/ledger/rounds/policies/audit/batches all 0; policy_control row exists but no policy version. All successful SQL/PRAGMA queries report rows_written=0 and changed_db=false.
+- Worker settings confirm DB binding to the existing D1 and only Admin/Google secret names. OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY remain absent.
+- PR #161 exact head c689cc453851ceef7daeade857dc12f03a1a0ae4 CI #2786 is SUCCESS. PR #161 has no review submissions or review threads and remains Draft; broad 37-file scope still needs independent security review and candidate restore/rollback acceptance.
+- PR #166 exact head 0fdf74f8bbe8f5baeef3739d21ca9efccb83500c CI #2785 is FAIL and its scope still includes unauthorized 12-symbol and QRIS Top Up changes. PR #169 is stacked on PR #166 and remains audit-only. Neither is merge/deploy eligible under current BOS authority.
+
+Critical blockers remain: production migration parity/Owner/assignment/auth_epoch; v89 source and rollback incompatibility after schema upgrade; incomplete public screenshot/route baseline; exact approved Market Reference feed and licensing/freshness evidence; full 9-screen/14-state/3-admin-screen acceptance; independent security review and live acceptance.
+
+No public/auth page, production Worker, production D1, secret, user, balance, Koin account, ledger, round, settlement or traffic was changed. Gate 0 remains NO-GO for all functional/schema/data/ledger/provisioning changes.
