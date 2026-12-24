@@ -386,3 +386,14 @@ After the Run 477 evidence commits, the audit branch advanced to `dee9e9e505cc85
 - Biner CI run `51577162749` is in progress on preceding audit head `63e63e33aac449d70b2f2738f5021e3c6f491f97`; the current branch head `d09525fb41f7f913413aa1b70127150437a86c70` has not yet been validated. The earlier run `51577106720` on prior head `b05d0cc` was cancelled after subsequent commits. Restore workflow `51577162801` is skipped by its non-destructive path filter.
 - Previous audit head validation `51567056049` passed; it does not substitute for validation of current head.
 - PR #170 remains Draft with zero submitted reviews. Production deployment remains outside this audit-only branch.
+
+
+## Run 480 — exact-head Owner/auth candidate CI and restore — 2026-12-24T20:22:08+07:00
+
+- PR #170 remains Draft/open/unmerged on QA branch `qa/gate0-owner-auth-clean-main-20261224-run468`, exact head `406af69609ba0d32a52e94439fcb9a07d5fc7442`.
+- Biner CI run `51587208446` and isolated production-snapshot restore run `51587199599` both completed SUCCESS on that exact head; PR evidence reports 477/477 regression tests passing; deploy was skipped.
+- P1 Cloudflare-token exposure was remediated: the token is scoped only to the read-only D1 export step, and regression assertions verify that job scope and the npm dependency-install step do not contain Cloudflare token variables.
+- GitHub formal review endpoint is empty. The recorded technical finding/comment is not independent approval. A separate human review remains a release blocker.
+- No production export was imported to production; restore/migrations ran only on isolated local D1. No deployment occurred.
+
+Full evidence: [Run 480](evidence/run480-d1-market-public-ci-recheck-20261224.md).
