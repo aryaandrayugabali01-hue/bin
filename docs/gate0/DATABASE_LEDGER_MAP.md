@@ -310,3 +310,27 @@ All successful reads reported `rows_written=0` and `changed_db=false`. Full evid
 - Counts: `owner_guard=0`, `koin_accounts=0`, `koin_ledger=0`, `koin_rounds=0`, `koin_policy_versions=0`, `koin_policy_audit=0`, `koin_policy_batches=0`.
 - Every query was SELECT-only with `rows_written=0`; database unchanged.
 - Evidence was gathered from production D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; no schema/data mutation occurred.
+
+
+## Run 476 — actual production Koin trigger and ledger semantics
+
+Cloudflare D1 read-only query against `sqlite_master` returned 13 triggers on `koin_accounts`, `koin_admin_operations`, `koin_ledger`, and `koin_rounds`. No write statement was executed.
+
+### Verified production behavior
+
+- `koin_round_validate_stake_bounds`: accepts `stake_cents` from 10,000 to 10,000,000 cents. With 100 cents per Koin, this is **100.00–100,000.00 Koin**. The current locked cap is 50,000.00 Koin; production therefore has a cap mismatch until migration 0032 is applied.
+- `koin_round_probability_only`: rejects any new round whose distribution mode is not `PROBABILITY`, or whose `batch_id`/`batch_position` is non-null. It also requires payout fields to be unset on initial insert and validates the immutable 1.85x–1.95x payout snapshot. This is a production enforcement point for the BOS retirement of BATCH_QUOTA, even though historical batch columns/table remain.
+- `koin_round_validate_reservation`: requires initial state RUNNING, no outcome/settled timestamp, and sufficient available balance.
+- `koin_round_reserve_stake` (AFTER INSERT): moves stake from available to reserved and appends one `ROUND_RESERVED` ledger event with before/after balance snapshots.
+- `koin_round_validate_settlement`: permits only RUNNING → SETTLED, requires the round to be due, validates the planned outcome and immutable policy snapshot, and rejects a settlement without sufficient reserved balance. MENANG validates profit percent 85–95 and the rounded total payout; KALAH requires zero payout.
+- `koin_round_apply_settlement` (AFTER UPDATE): releases reserved stake; MENANG credits `total_payout_cents` once, KALAH credits zero; appends one corresponding settlement ledger event.
+- `koin_admin_operation_validate_user` and `koin_admin_operation_apply`: provisioning is restricted to active Member accounts, updates the materialized account balance, and appends a PROVISION ledger event.
+- `koin_ledger_no_update`, `koin_ledger_no_delete`, `koin_admin_operations_no_update`, `koin_admin_operations_no_delete`, and `koin_accounts_no_delete` enforce immutability/deletion protection.
+
+### Accounting conclusion from source + deployed triggers
+
+- The account summary is materialized in `koin_accounts` (`available_cents` + `reserved_cents`); `koin_ledger` stores immutable event history and post-event available/reserved balances. It is not a live aggregate of all ledger rows.
+- Reservation is confirmed: accepted round INSERT moves available → reserved. Settlement is one conditional RUNNING → SETTLED UPDATE; its trigger applies the account and ledger effects. The source's conditional update and trigger guards prevent a second successful settlement of the same RUNNING round.
+- Production tables and trigger definitions are present, but current row counts remain zero for accounts, ledger, rounds, policies and policy audit. This is schema/source evidence, not live settlement acceptance.
+- Production stake cap remains 100,000.00 Koin; required cap is 50,000.00 Koin. **Gate 0 NO-GO** until production migration parity and live acceptance are proven.
+- All D1 queries in this run were SELECT-only; `rows_written=0`, `changed_db=false`.
