@@ -20,3 +20,5 @@ Retry 3: exact current head includes the Member visible-symbol test fix and the 
 Retry 4: local post-v89 SQL export now explicitly uses the same Wrangler --persist-to directory as the tested Worker and D1 clone. Re-run exact-head test.
 
 Retry 5: post-v89 integrity/foreign-key verification now opens the exact SQLite file under the isolated Wrangler persist directory by identifying the koin_ledger table. No unsupported d1 export persistence flag is used.
+
+Retry 6: stop the v89 local Worker before opening its persisted SQLite file for integrity and foreign-key checks; candidate Worker restarts on the same clone afterward.
