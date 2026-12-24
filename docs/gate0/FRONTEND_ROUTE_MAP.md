@@ -234,3 +234,46 @@ Current main `src/ui.js` evidence: Arena asset selection and confirmation sheet 
 ## Run 484 follow-up — PR #171 CI result
 
 PR #171 head `bac86f68f18ff92a20111ab383a43f51368b5d12` passed CI run `51634650716`: validate PASS, production deploy SKIPPED. The tested changes remain on the QA branch and are not part of main or production.
+
+
+## Run 487 - complete artboard and derived-state coverage (2026-12-25)
+
+Source identity checked against main commit `5a8f3a8b0f4a66e071bf9d99edd460bf5b9e0efd`; `src/ui.js` blob remains `bb73f7d4692acde9a56854ede8ba950310c8e3b9`. Full 9-artboard, 14-state and 3-Admin mapping, including data APIs, loading/error/empty states, CSS ownership, navigation, test inventory and remaining gaps, is persisted in [Run 487 evidence](evidence/run487-frontend-artboard-state-coverage-20261225.md).
+
+Confirmed source/test gaps:
+- Bottom navigation and tests assert Home -> Arena -> Log -> Profil; accepted order is Beranda -> Log -> Arena -> Profil.
+- Some secondary/detail route keys still map to parent bottom tabs.
+- Arena search input `data-koin-symbol-search` is not handled by the inspected input listeners; the picker and all-symbol search are handled.
+- Active rounds have no countdown and technical states are hidden/mapped to SELESAI.
+- Preview direction is not reset by Batal; exact disclosure is missing; close/Batal remain active during submit. PR #171 is QA-only/unmerged.
+- Admin Global/Per User are combined in one panel; generic Audit is not the dedicated policy audit screen. Pause, schedule, expiry/disable and editable reason controls are absent.
+- No per-artboard browser/viewport acceptance is evidenced. All Member CSS remains inline in `src/ui.js`.
+
+The old mockup's BATCH_QUOTA control is superseded by the BOS PROBABILITY-only amendment. Do not restore it.
+
+### Run 487 14-state implementation map
+
+| Artboard | Source | Gate 0 result |
+|---|---|---|
+| 10 Drawer | `globalMenu()`, `globalMenuOpen`, `data-global-nav` | Source/tests exist; browser focus and all viewport behavior unknown |
+| 11 Choose graph | `memberKoinModalHtml('stage')`, `memberKoinAllSymbolsView()` | Four symbols and picker searches; no market values/provider |
+| 12 Preview | `memberKoinConfirmHtml()` | One sheet; Batal does not clear direction; disclosure text mismatch |
+| 13 Confirm | Same sheet, `data-koin-round-confirm` | One submit action; in-flight close/cancel lock missing |
+| 14 Processing | `submitMemberKoinRound()` | Idempotency key/payload reuse; no persistent technical recovery view |
+| 15 Active | `memberKoinRoundsView()`, `memberKoinRoundCard()` | RUNNING only; no countdown; unknown state maps to SELESAI |
+| 16 Result | `memberKoinOutcomeRecord()`, result overlay | MENANG/KALAH only; UI recovery acceptance incomplete |
+| 17 Round detail | `openMemberKoinRound()` | GET by round ID; ownership still requires full A/B coverage |
+| 18 Ledger detail | `openMemberKoinLedgerItem()` | Local 100-row list only; no by-ID fetch |
+| 19 Notification detail | `openMemberKoinNotification()` | Local inbox plus POST read; foreign-ID 404 test exists |
+| 20 Profile subpages | Account/password/verification/settings renderers | Profile/password APIs; remaining persistence/device controls unknown |
+| 21 Logout | Logout confirmation renderer and POST endpoint | Explicit confirmation test exists |
+| 22 Empty states | `memberKoinEmptyState()` and view branches | Shared helper; loading/error treatment not consistent per artboard |
+| 23 Top Up | Log Top Up tab | Disabled Segera Hadir only; no active action |
+
+### Run 487 Admin artboard map
+
+- Artboard 24 Global: one Winrate panel with Global slider and policy history; no Global pause/schedule/expiry/reason editor.
+- Artboard 25 Per User: same panel with verified Member selector and slider; no explicit override disable/expiry.
+- Artboard 26 Audit: generic Admin audit table; policy history is embedded in the Winrate panel, not a separate policy audit screen.
+- The current UI is PROBABILITY-only. The legacy mockup's BATCH_QUOTA controls are withdrawn by the BOS amendment and must be excluded from acceptance.
+
