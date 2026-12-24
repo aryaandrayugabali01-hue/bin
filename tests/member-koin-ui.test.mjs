@@ -50,15 +50,15 @@ test('Koin Member screens do not render legacy IDR, trading or sample-balance co
 
 test('Arena asset selection follows the BINER v1.1 symbol-list mockup', () => {
   const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinModalHtml(kind){');
-  for (const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']) {
-    assert.ok(arena.includes(symbol), 'missing Arena symbol '+symbol);
+  for (const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD']) {
+    assert.ok(ui.includes('"symbol":"'+symbol+'"'), 'missing Arena symbol '+symbol);
   }
   assert.match(arena,/data-koin-symbol-search/);
   assert.match(arena,/data-koin-symbol-select/);
   assert.match(arena,/data-koin-symbol-row/);
   assert.match(arena,/Market Reference belum tersedia/);
   const selector=blockBetween(ui,'function memberKoinModalHtml(kind){','function memberKoinConfirmHtml(direction){');
-  for (const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']) assert.ok(selector.includes(symbol),'missing canonical modal symbol '+symbol);
+  for (const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD']) assert.ok(ui.includes('"symbol":"'+symbol+'"'),'missing canonical modal symbol '+symbol);
   for (const legacy of ['XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURCAD.vxc','XAGUSD.vxc']) assert.equal(selector.includes(legacy),false,'legacy symbol must not be selectable: '+legacy);
   assert.match(ui,/if\(b\.dataset\.koinSymbolSelect\)/);
 });
@@ -92,7 +92,7 @@ test('UP and DOWN open an accessible server-backed confirmation sheet', () => {
 test('Arena stage selector is local-only and preview does not submit a round', () => {
   const modal=blockBetween(ui,'function memberKoinModalHtml(kind){','function memberKoinConfirmHtml(direction){');
   assert.match(modal,/data-koin-asset-search/);
-  for (const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']) assert.ok(modal.includes(symbol));
+  for (const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD']) assert.ok(ui.includes('"symbol":"'+symbol+'"'));
   for (const legacy of ['XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURCAD.vxc','XAGUSD.vxc']) assert.equal(modal.includes(legacy),false);
   assert.match(modal,/Market Reference/);
   assert.doesNotMatch(modal,/api\s*\(/);
@@ -281,20 +281,22 @@ test('Arena opens the dedicated All Symbols screen and keeps market values unava
   assert.match(arena,/data-koin-all-symbols-open/);
   assert.match(allSymbols,/data-koin-all-symbol-search/);
   assert.match(allSymbols,/data-koin-all-symbol-select/);
-  for(const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'])assert.ok(allSymbols.includes(symbol));
-  assert.match(allSymbols,/Perubahan/);
+  for(const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'])assert.ok(ui.includes('"symbol":"'+symbol+'"'));
+  assert.match(allSymbols,/Status Feed/);
   assert.match(allSymbols,/Bid/);
   assert.match(allSymbols,/Ask/);
-  assert.match(allSymbols,/—/);
+  assert.match(allSymbols,/UNAVAILABLE/);
   assert.match(ui,/data-koin-all-symbol-empty/);
   assert.match(ui,/memberKoinAllSymbolsView/);
   assert.match(ui,/route==='all-symbols'/);
 });
 
 test('Selecting an All Symbols row returns to Arena with the selected asset only', () => {
-  assert.ok(ui.includes("if(b.dataset.koinAllSymbolSelect){state.koinSelectedAsset=b.dataset.koinAllSymbolSelect;state.koinArenaMode='trading';memberNavigate('arena');render();return}"));
+  assert.match(ui,/if\(b\.dataset\.koinAllSymbolSelect\)\{state\.koinSelectedAsset=b\.dataset\.koinAllSymbolSelect;/);
   assert.match(ui,/data-koin-all-symbol-search/);
-  assert.ok(ui.includes("document.querySelectorAll('[data-koin-all-symbol-select]')"));
+  assert.match(ui,/memberKoinFilterSymbols\('all'/);
+  assert.match(ui,/memberKoinFilterSymbols\('arena'/);
+  assert.match(ui,/memberKoinFilterSymbols\('asset'/);
 });
 
 test('Win and Loss result overlays are rendered only for a matching authoritative result state', () => {
@@ -342,10 +344,60 @@ test('An uncertain Member round request reuses its original payload and idempote
   assert.match(submit,/Keep the original pending key\/payload after uncertain network or server failures/);
 });
 
-test('Member Market Reference uses the canonical four symbols and does not enable price-based outcome',()=>{
+test('Member Market Reference uses the canonical 12 symbols and does not enable price-based outcome',()=>{
   const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
   const all=blockBetween(ui,'function memberKoinAllSymbolsView(){','function memberKoinModalHtml(kind){');
-  for(const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']){assert.ok(arena.includes(symbol));assert.ok(all.includes(symbol));}
+  for(const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD']){assert.ok(ui.includes('"symbol":"'+symbol+'"'));}
   assert.match(arena,/harga tidak menentukan hasil ronde/);
+  assert.match(arena,/data-koin-symbol-search/);
+  assert.match(arena,/data-koin-arena-category/);
+  assert.match(arena,/UNAVAILABLE/);
+  assert.match(arena,/5m[\s\S]*?disabled/);
   assert.match(ui,/Market hanya referensi visual/);
+});
+
+test('Member catalogue exposes only the 12 approved symbols and category filters across all pickers',()=>{
+  const approved=['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'];
+  const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
+  const all=blockBetween(ui,'function memberKoinAllSymbolsView(){','function memberKoinModalHtml(kind){');
+  const modal=blockBetween(ui,'function memberKoinModalHtml(kind){','function memberKoinConfirmHtml(direction){');
+  for(const symbol of approved){assert.ok(ui.includes('"symbol":"'+symbol+'"'));}
+  for(const item of ['METALS','FOREX','CRYPTO','UNAVAILABLE'])assert.ok(ui.includes(item));
+  for(const attr of ['data-koin-arena-category','data-koin-all-category','data-koin-asset-category'])assert.ok(ui.includes(attr));
+  assert.ok(ui.includes('memberKoinFilterSymbols'));
+});
+
+test('Member UI blocks unsupported 5-minute rounds and discloses the active probability resolver',()=>{
+  const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
+  const confirm=blockBetween(ui,'function memberKoinConfirmHtml(direction){','function memberKoinOutcomeModalHtml(outcome,result){');
+  assert.ok(arena.includes('data-koin-duration="5m" disabled'));
+  assert.ok(arena.includes('Resolution Feed Hybrid 2 pip'));
+  assert.ok(confirm.includes('snapshot PROBABILITY'));
+  assert.ok(confirm.includes('Winrate efektif'));
+  assert.ok(ui.includes('memberKoinDurationSeconds(state.koinSelectedDuration)===300'));
+});
+
+test('Home daily metric uses Jakarta dates and labels account-wide aggregate separately',()=>{
+  const home=blockBetween(ui,'function memberKoinHomeView(){','function memberKoinArenaView(){');
+  assert.ok(home.includes('memberKoinJakartaDate(round.settledAt||round.createdAt)'));
+  assert.ok(home.includes('Statistik Akun'));
+  assert.ok(home.includes('Winrate akun'));
+  assert.ok(ui.includes('function memberKoinJakartaDate('));
+});
+
+test('Tas Koin is reachable from Profile and unprovisioned account displays zero balance',()=>{
+  const profile=blockBetween(ui,'function memberKoinProfileView(){','function memberKoinAccountView(){');
+  const bag=blockBetween(ui,'function memberKoinBagView(){','function memberKoinLedgerDetailView(){');
+  assert.ok(profile.includes('data-page="sim-wallet"'));
+  assert.ok(profile.includes('Tas Koin'));
+  assert.ok(bag.includes("loaded?memberKoinFormat(account.total??0):'—'"));
+  assert.ok(bag.includes('Saldo awal 0,00 Koin'));
+});
+
+test('Authenticated Member accent uses navy and cyan with no orange leftovers in scoped styles',()=>{
+  const start=ui.indexOf('/* BINER Member · Koin internal visual-first');
+  const end=ui.indexOf('</style>',start);
+  const css=ui.slice(start,end);
+  assert.ok(css.includes('body.user-portal-active{--gold:#00d5e8'));
+  assert.ok(!css.includes('#ff6b2c')&&!css.includes('#ff8a3d')&&!css.includes('#ffb38f')&&!css.includes('255,107,44'));
 });

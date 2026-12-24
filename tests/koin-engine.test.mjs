@@ -31,7 +31,7 @@ test('Koin decimal parsing uses cents and ROUND_UP on positive values', () => {
 test('Round stake bounds remain 100–50,000 Koin and accept UP/DOWN aliases', () => {
   assert.equal(MIN_ROUND_STAKE_CENTS, 10000);
   assert.equal(MAX_ROUND_STAKE_CENTS, 5000000);
-  const base = { symbol: 'XAU/USD', durationSeconds: 15 };
+  const base = { symbol: 'XAUUSD', durationSeconds: 15 };
   assert.equal(validateRoundInput({ ...base, direction:'UP', stake: '100' }).direction,'NAIK');
   assert.equal(validateRoundInput({ ...base, direction:'DOWN', stake: '50000' }).direction,'TURUN');
   assert.equal(validateRoundInput({ ...base, direction:'NAIK', stake: '99.999' }).stakeCents, 10000);
@@ -42,18 +42,26 @@ test('Round stake bounds remain 100–50,000 Koin and accept UP/DOWN aliases', (
   assert.match(stakeLimitsMigration, /NEW[.]stake_cents > 5000000/);
 });
 
-test('New rounds accept only the four canonical BINER v1.1 reference symbols', () => {
-  for (const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']) {
-    assert.equal(validateRoundInput({symbol,direction:'UP',stake:'100',duration:15}).symbol,symbol);
-  }
-  for (const symbol of ['XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc']) {
+test('New rounds accept only the 12 approved Member symbols and preserve historical names', async () => {
+  const approved=['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'];
+  for (const symbol of approved) assert.equal(validateRoundInput({symbol,direction:'UP',stake:'100',duration:15}).symbol,symbol);
+  for (const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD','XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc']) {
     assert.throws(() => validateRoundInput({symbol,direction:'UP',stake:'100',duration:15}), error => error.code === 'INVALID_SYMBOL');
   }
-  for (const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']) assert.ok(canonicalSymbolsMigration.includes("'"+symbol+"'"));
-  assert.match(canonicalSymbolsMigration,/INSERT INTO koin_rounds_replacement/);
-  assert.match(canonicalSymbolsMigration,/FROM koin_rounds;/);
-  assert.match(canonicalSymbolsMigration,/CREATE TRIGGER koin_round_reserve_stake/);
-  assert.match(canonicalSymbolsMigration,/CREATE TRIGGER koin_round_apply_settlement/);
+  const memberSymbolsMigration = await readFile(new URL('../migrations/0034_koin_member_symbol_master_12.sql', import.meta.url), 'utf8');
+  for (const symbol of approved) assert.ok(memberSymbolsMigration.includes("'"+symbol+"'"));
+  for (const historical of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD','XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc']) assert.ok(memberSymbolsMigration.includes("'"+historical+"'"));
+  assert.match(memberSymbolsMigration,/INSERT INTO koin_rounds_replacement/);
+  assert.match(memberSymbolsMigration,/FROM koin_rounds;/);
+  assert.match(memberSymbolsMigration,/CREATE TRIGGER koin_round_reserve_stake/);
+  assert.match(memberSymbolsMigration,/CREATE TRIGGER koin_round_apply_settlement/);
+  assert.match(memberSymbolsMigration,/CREATE TRIGGER koin_round_hybrid_5m_unavailable/);
+});
+
+test('Five-minute rounds remain unavailable until the Hybrid 2-pip feed is validated', () => {
+  assert.throws(() => validateRoundInput({symbol:'XAUUSD',direction:'UP',stake:'100',duration:300}), error => error.status===503 && error.code==='RESOLUTION_FEED_UNAVAILABLE');
+  assert.throws(() => validateRoundInput({symbol:'XAUUSD',direction:'UP',stake:'100',duration:75}), error => error.code==='INVALID_DURATION');
+  assert.ok(engine.includes('RESOLUTION_FEED_UNAVAILABLE'));
 });
 
 test('Winrate accepts only a percentage from 0–100 with two decimals', () => {
