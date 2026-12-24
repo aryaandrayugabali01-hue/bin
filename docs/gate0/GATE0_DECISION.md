@@ -399,3 +399,10 @@ The Member Koin view block contains no Rp/IDR or DATA CONTOH labels; legacy fina
 ### Run 470 supplement — 14-state acceptance gaps
 
 The ZIP matrix's 14 derived states are now mapped to current source functions. Remaining Member UI gaps include PRATINJAU direction persistence, no active-round countdown, technical PENDING/PROCESSING/reconciliation records not surfaced by the active list, nonterminal statuses falling back to “SELESAI”, missing device/session management evidence, and non-verbatim confirmation disclosure. Admin Winrate pause/schedule/disable controls are available in backend source but not exposed by current Admin UI. These are implementation acceptance blockers after Gate 0, not permission to begin implementation now.
+
+
+### Run 470 supplement — Worker v89 source parity closed; rollback risk confirmed
+
+Worker v89 is no longer an unknown source artifact: GitHub Actions deploy run #1232 checked out commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`, applied migration 0028 and deployed version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, which matches active Cloudflare v89. The historical rollback test is therefore tied to the actual deployed source, not a guessed commit.
+
+The test confirms v89 is unsafe after migrations 0035/0039 because it lacks auth_epoch and assignment fencing. This closes the source-identification question but confirms a critical rollback constraint: the first schema-aware Worker must be retained as the post-migration rollback baseline. Candidate snapshot restore and source tests remain in progress; production migration/deploy is still prohibited during Gate 0.

@@ -202,3 +202,10 @@ A source audit found that `POST /api/owner/bootstrap` used auth_epoch-dependent 
 QA fix committed on PR #170 branch as `5faf8ab81c5a08e42c4fcbcd03460b5ab79c74f2`: Owner bootstrap now returns `AUTH_SCHEMA_UPGRADE_REQUIRED` when the schema probe is unknown or auth_epoch is absent, before rate-limit or Owner writes. Added local-D1 regression test creates a synthetic Member session on migration 0028, supplies a random 256-bit bootstrap key, and asserts 503, zero Owner, zero owner_guard rows, zero auth_attempts and preserved Member session.
 
 The fix is under CI #2861 and candidate production-snapshot restore run #253. No production Owner, session, user, secret or D1 row was changed. Independent security review remains outstanding.
+
+
+### Run 470 supplement — deployed v89 historical source and rollback risk
+
+The active Worker v89 source is now authoritatively mapped to commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` by successful deploy job #152266075106 in Actions run #1232; the logged version ID matches Cloudflare's active version ID.
+
+The candidate test `historic-worker-v89-rollback-compatibility.test.mjs` pins this exact commit and source hashes. Its isolated harness demonstrates missing auth_epoch fencing for stale Admin sessions, missing Admin–Member assignment isolation, and an unsafe Owner-session boundary. Consequently v89 must not be used as rollback after migrations 0035/0039. The first schema-aware Worker candidate must be retained and verified as the rollback baseline. This is a source-harness result; no production rollback or live account mutation occurred.

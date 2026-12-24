@@ -453,3 +453,11 @@ Next exact work: finish run #253 and CI #2861; verify the new bootstrap regressi
 ## Run 470 supplement — deployed Worker source identity — 2026-12-24T11:12:39+07:00
 
 Cloudflare Worker version metadata for active v89 reports `source=wrangler` and `triggered_by=version_upload`, created `2026-12-15T04:30:15Z`; it does not expose a Git commit SHA. Worker-to-main source parity remains BELUM DIKETAHUI. Active deployment ID and D1 binding/UUID are recorded in GATE0_BASELINE.md. No Worker or D1 change was made.
+
+
+## Run 470 supplement — deployed v89 source proof — 2026-12-24T11:15:21+07:00
+
+- Retrieved successful Biner deploy run #1232 (`49463356231`), deploy job #152266075106. It checked out commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`, applied only `0028_winrate_multiplier_contract.sql`, then ran `wrangler deploy`.
+- Deploy log recorded Worker version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, matching active Cloudflare v89. Production Worker source parity is now VERIFIED.
+- The exact historical v89 rollback test pins the same commit and source hashes; it demonstrates that v89 is unsafe after auth_epoch/assignment migrations. Keep the first schema-aware Worker as the only post-migration rollback baseline.
+- This closes Gate 0 identity/source mapping and clarifies rollback risk. No current-run production change was performed.

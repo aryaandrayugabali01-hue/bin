@@ -268,3 +268,10 @@ The current public lookup returned no indexed `biner.my.id` result; direct web o
 - Audit PR #60 CI #2859 passed; deployment job SKIPPED. Audit PR remains Draft and unmerged.
 - Candidate restore workflow is read-only against production D1; restore, migrations and verification are local-only. The workflow removes exported snapshot files from ephemeral runner storage at completion.
 - No production Worker/D1 deployment, migration, Owner provisioning, secret change, Koin allocation, balance/ledger/round/settlement mutation or public/auth page change occurred.
+
+
+### Run 470 supplement — historical Worker rollback source proof
+
+GitHub Actions run #1232 (`49463356231`) has a successful deploy job #152266075106. The job checked out commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`, applied only `0028_winrate_multiplier_contract.sql`, and logged deployed Worker version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`. This matches the currently active Cloudflare Worker v89. The exact source-to-v89 mapping is therefore verified.
+
+The candidate regression `tests/historic-worker-v89-rollback-compatibility.test.mjs` pins that exact source commit and its source-file hashes. It demonstrates that v89 is not a safe rollback target after auth_epoch and Admin–Member assignment migrations: stale Admin sessions and unassigned-member access are not fenced, and the historical Owner-session boundary is unsafe. Candidate release must retain the first schema-aware Worker as the post-migration rollback baseline. No production rollback was attempted.

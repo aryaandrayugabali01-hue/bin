@@ -271,3 +271,13 @@ This confirms production v89 and 100% traffic. Owner bootstrap cannot pass the r
 - Custom domain: `biner.my.id`; D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
 - Current main: `242fe22363af465aa926dbb27acfd1e89f68d711`. Audit branch after Run 470 state mapping: `da19152bb2c98f6ec7c6c642415c98aaf6be350d`.
 - Production D1 latest migration remains 0028. Latest direct aggregate SELECT returned `rows_written=0`, `changed_db=false`, `changes=0`.
+
+
+### Run 470 supplement — authoritative Worker v89 source mapping
+
+The active Cloudflare version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` is now mapped to its deployed source commit through GitHub Actions:
+- PR #93 merged commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` at `2026-12-15T04:28:50Z`.
+- Biner CI/deploy run #1232 (`49463356231`) checked out exactly that commit, applied `0028_winrate_multiplier_contract.sql` to production D1, then deployed Worker `biner`.
+- Deploy job #152266075106 logged `Current Version ID: dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at `2026-12-15T04:30:17Z`, matching the active Cloudflare v89 version.
+- Therefore Worker v89 source parity is **VERIFIED** against commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`; the earlier metadata-only “BELUM DIKETAHUI” is superseded by this deployment-log evidence.
+- The same deploy log confirms the live D1 was advanced to migration 0028 before Worker deployment. No current-run production mutation was performed.
