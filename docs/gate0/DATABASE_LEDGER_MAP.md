@@ -267,3 +267,19 @@ Read-only Cloudflare D1 inspection reconfirmed database biner-db (25ca82bc-ff0a-
 
 All statements were SELECT/metadata reads. Cloudflare query metadata reports rows_written=0; changed_db=false. No DDL, DML, migration, provisioning or restore was run against production. Balance source/ledger reconciliation for actual Member Koin remains BELUM DIKETAHUI because production Koin accounts and ledger are empty; legacy wallet rows are not treated as Koin balance evidence.
 
+
+
+## Run 473 — direct production D1 schema and trigger verification — 2026-12-24T13:27:59+07:00
+
+Cloudflare D1 API and D1 Studio were re-run read-only against `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+
+- Applied migration head remains 0028, `0028_winrate_multiplier_contract.sql`, applied at `2026-12-15 04:30:11`.
+- D1 Studio lists 24 application tables. `sqlite_master` returns 26 table entries when the internal `_cf_KV` and `sqlite_sequence` tables are included; the Cloudflare list metadata field `num_tables=0` is not used as the schema count.
+- `users` and `sessions` both lack `auth_epoch`; `admin_user_assignments` is absent; `owner_guard` exists with 0 rows.
+- Production counts: `users` roles = 1 Admin and 11 Member; `koin_accounts=0`, `koin_ledger=0`, `koin_rounds=0`, `koin_policy_versions=0`, `koin_policy_batches=0`. The existing policy-control singleton remains present with `is_paused=0` per the preceding read-only check.
+- The live `koin_round_validate_stake_bounds` trigger still accepts 10,000–10,000,000 cents (100.00–100,000.00 Koin); the 50,000.00 Koin maximum is not live.
+- `koin_policy_config_only_winrate` rejects non-PROBABILITY Global policy configuration and batch fields on Per User policy. `koin_round_probability_only` rejects non-PROBABILITY/batch-linked rounds and requires the payout snapshot bounds 18,500–19,500 bp.
+- `koin_policy_batches` still has only a no-delete trigger; no insert/update retirement triggers are present in production. The table is empty, but full write retirement is not proven.
+- The settlement trigger validates winning profit component 85–95 and total multiplier 18,500–19,500 bp, consistent with the BOS 19 December correction when interpreted as 0.85–0.95 profit component. No live rounds exist to demonstrate runtime settlement/recovery.
+
+The direct Cloudflare queries reported `rows_written=0`, `changed_db=false`, `changes=0`. No production DDL/DML, migration, provisioning, balance, ledger, round, policy or settlement mutation occurred. Actual Member balance-source reconciliation remains BELUM DIKETAHUI because Koin accounts and ledger are empty.
