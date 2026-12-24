@@ -283,3 +283,12 @@ Cloudflare D1 API and D1 Studio were re-run read-only against `biner-db` UUID `2
 - The settlement trigger validates winning profit component 85–95 and total multiplier 18,500–19,500 bp, consistent with the BOS 19 December correction when interpreted as 0.85–0.95 profit component. No live rounds exist to demonstrate runtime settlement/recovery.
 
 The direct Cloudflare queries reported `rows_written=0`, `changed_db=false`, `changes=0`. No production DDL/DML, migration, provisioning, balance, ledger, round, policy or settlement mutation occurred. Actual Member balance-source reconciliation remains BELUM DIKETAHUI because Koin accounts and ledger are empty.
+
+## Run 474 — fresh production D1 schema and trigger recheck
+
+- Database `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 24 application tables; migration ledger has 28 rows and latest is `0028_winrate_multiplier_contract.sql` applied `2026-12-15 04:30:11`.
+- Non-PII counts: 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner, 0 `owner_guard`, 0 Koin accounts, 0 Koin ledger, 0 Koin rounds, 0 policy versions, 0 policy batches, 18 legacy wallet rows; `admin_user_assignments` absent.
+- Production `koin_round_validate_stake_bounds` still allows 10,000–10,000,000 cents (100.00–100,000.00 Koin), not the approved 100.00–50,000.00 range.
+- `koin_policy_batches_no_delete` exists, but no `koin_policy_batches` INSERT/UPDATE retirement trigger exists in production. Migration 0040's retirement guards are not live.
+- Settlement trigger validates only planned MENANG/KALAH, RUNNING→SETTLED, immutable snapshot, `payout_factor_bp IS NULL`, profit component 85–95 and total multiplier 18,500–19,500 bp. Reserve and settlement triggers write ledger events atomically on accepted round lifecycle; no production round or ledger rows exist to prove live settlement/recovery.
+- All queries were SELECT-only; `rows_written=0`; no production DB change. Exact-head restore evidence is recorded in the Run 474 evidence file.
