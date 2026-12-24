@@ -478,3 +478,14 @@ Fresh trigger inspection confirms:
 - `koin_round_validate_stake_bounds` remains 10,000–10,000,000 cents (100.00–100,000.00 Koin). The approved 50,000.00 maximum is not live.
 
 All queries were SELECT/PRAGMA/schema reads with `rowsWritten=0`; `rows_written=0`, `changed_db=false`. No migration or mutation was run. Full evidence: [Run 485](evidence/run485-deployed-v89-api-owner-d1-pr171-20261225.md).
+
+
+## Run 486 — production D1 table and migration parity recheck
+
+Production D1 was re-read with SELECT/PRAGMA only. Latest applied migration remains 0028_winrate_multiplier_contract.sql (2026-12-15T04:30:11Z). The 24 application tables remain present alongside sqlite_sequence and _cf_KV. users has 12 records (1 active Admin, 11 User, 0 Owner); owner_guard has 0 rows. users.auth_epoch and sessions.auth_epoch are absent; admin_user_assignments is absent. Koin accounts, ledger, rounds, policy versions, policy audit and policy batches each have 0 rows.
+
+The actual koin_rounds table CHECK still allows only the six legacy .vxc symbols; BTC/USDT, ETH/USDT, XAU/USD and EUR/USD are not accepted by the live schema. The live stake trigger remains 10,000–10,000,000 cents (100.00–100,000.00 Koin), while main migration 0032 changes the upper bound to 5,000,000 cents. Migration 0030 expands canonical symbol support; 0031 seeds Global 50.00%; 0032 applies the 50,000.00 cap; 0033 adds batch INSERT/UPDATE retirement triggers. All remain unapplied because production is at 0028. Migration 0029 is a no-op SELECT 1.
+
+The live koin_policy_batches table has only the no-delete trigger. No INSERT or UPDATE trigger exists. The live koin_policy_config_only_winrate trigger rejects BATCH_QUOTA policy inserts, and koin_round_probability_only rejects batch round inserts, but direct batch-table writes are not yet blocked at the D1 layer. Main migration 0033_retire_batch_policy_writes.sql adds those guards and is not live.
+
+All reads returned rows_written=0 and changed_db=false. No DDL, DML or migration was executed. Full schema and migration evidence: evidence/run486-api-external-consumers-live-d1-20261225.md.

@@ -784,3 +784,20 @@ The direct deployed-v89 bundle hash is `da2456a6586d948b2b6270a2b3e8189fbd49097a
 No production/public resource was changed. D1 rows_written=0; changed_db=false. PR #170 and #171 remain unmerged. **No functional round, ledger, provisioning, schema/data migration, production deployment or traffic shift is authorized by this decision.**
 
 Full evidence: [Run 485](evidence/run485-deployed-v89-api-owner-d1-pr171-20261225.md).
+
+
+## Run 486 — updated decision matrix
+
+| Gate 0 area | Run 486 evidence | Decision |
+|---|---|---|
+| Authority / baseline identity | Exact ZIP SHA and CRC PASS; main SHA, audit branch, Worker v89/100%, deployment ID and D1 UUID rechecked | PASS for identity snapshot |
+| Public baseline | 24-hour telemetry shows public routes returning 200; Browser Rendering 429 prevents current screenshots and visual comparison | PARTIAL / NO-GO |
+| Frontend route map | Nine artboards mapped; exact 14 derived-state/mockup parity, Admin 3-screen parity and per-artboard viewport tests remain incomplete | PARTIAL / NO-GO |
+| API inventory | Deployed-v89 routes mapped; aggregate telemetry recorded; external HTTP consumer identity and legacy callback ownership remain BELUM DIKETAHUI | PARTIAL / NO-GO |
+| Database / ledger | D1 at 0028; canonical symbols and 50,000 cap pending; batch-table INSERT/UPDATE retirement pending; auth_epoch/assignment absent; Koin data empty | NO-GO |
+| Outcome / Admin | Main atomic pause fix is not deployed; no live policy/round records; 0033 batch retirement guards pending | NO-GO |
+| Market Reference | Koin feed is placeholder; general module lacks XAU/USD, EUR/USD and 30m; entitlements/freshness contract unknown | NO-GO |
+| Auth / Owner | No Owner, owner_guard, Owner secret bindings, auth_epoch or Admin–Member assignment; PR #170 unreviewed | NO-GO |
+| QA / rollback | Main and PR candidate CI pass; PR deployments skipped; independent review, production parity and restore/live acceptance incomplete | PARTIAL / NO-GO |
+
+**Overall decision: NO-GO.** No functional round, ledger, provisioning, schema/data migration, Owner bootstrap, production deployment or traffic shift is authorized during Gate 0. Continue with the first incomplete independently verifiable Gate 0 item. Full evidence: evidence/run486-api-external-consumers-live-d1-20261225.md.

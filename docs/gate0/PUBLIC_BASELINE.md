@@ -371,3 +371,12 @@ Cloudflare Browser Rendering screenshot POST for `https://biner.my.id/` returned
 A fresh direct web open of `https://biner.my.id/` returned an internal retrieval error without an HTTP status. This does not establish downtime and does not supersede Run478's successful Browser Rendering HTTP smoke evidence. Cloudflare Browser Rendering remains within the previously reported 23,144-second retry window, so no new screenshot request was sent and no screenshot/visual comparison is claimed.
 
 The public baseline remains PARTIAL / NO-GO: full 360/390/430/desktop route captures and same-viewport pixel/SSIM comparison are still incomplete. No public page, route, Worker setting or traffic was changed. Full current-run evidence: [Run 485](evidence/run485-deployed-v89-api-owner-d1-pr171-20261225.md).
+
+
+## Run 486 — public telemetry and Browser Rendering retry
+
+A Cloudflare Workers Observability aggregate for the 24-hour window ending 2026-12-24T19:32:09Z observed successful GET responses for /, /privacy, /terms, /privacy-policy, /terms-of-service, /admin, /admin/login, /owner and /owner/login. /favicon.svg returned 301; /favicon.ico and /robots.txt returned 404. These are telemetry observations, not a deterministic route smoke test or screenshot baseline.
+
+A fresh Browser Rendering POST /content for https://biner.my.id/ returned HTTP 429 (error 2001), Ray ID a6f1ffed8e3bf70b-DFW, Retry-After 16,392 seconds. This is an API rate limit; origin status remains BELUM DIKETAHUI from this capture attempt. No screenshot or same-viewport visual comparison was produced. No public route was modified.
+
+Full evidence: evidence/run486-api-external-consumers-live-d1-20261225.md.

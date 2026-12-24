@@ -383,3 +383,14 @@ The current code's 5-second cache and 60-second stale fallback are source facts 
 ## Run 484 — Live source, Worker, D1, and Arena regression recheck (2026-12-25)
 
 Current Member source `src/ui.js` renders BTC/USDT, ETH/USDT, XAU/USD, and EUR/USD as visual-only placeholders with quote value `—` and text `Feed visual belum tersedia`. Arena and All Symbols state explicitly that the chart is not an outcome source. A verified live Member feed, per-symbol provider mapping, 1m/5m/15m/30m/1H coverage, stale threshold, external-display entitlement, and error/fallback behavior remain BELUM DIKETAHUI. General trading market data is not evidence of a compliant Member Market Reference feed.
+
+
+## Run 486 — current-main market provider versus Koin Market Reference
+
+Current-main src/ui.js renders the four approved symbols as placeholders at lines 5068 and 5079–5094; no Koin-specific market-data request was found in the Member Arena. The general src/market-data.js module (blob d6913319fcdf4268022f8ef6cee02b157f24fc43) uses Kraken → Binance → CoinGecko for its legacy ticker snapshot and Binance → Kraken for chart candles. It is not the Koin Market Reference service.
+
+The chart module accepts PAXG, BTC, ETH, BNB, SOL, XRP and GOLD. GOLD is a PAXG proxy; it is not XAU/USD. EUR/USD is unsupported. Timeframes are 1m, 5m, 15m, 1H, 4H, 1D, 1W and 1M; required 30m is absent. General ticker cache is 5 seconds with stale fallback up to 60 seconds; chart cache is 5 seconds with stale fallback up to 60 seconds. These timings do not establish a Member-facing stale threshold or error/disconnect state.
+
+The four canonical symbols and five required timeframes are therefore not implemented as a verified Koin feed. Provider account entitlements, attribution and external-display rights remain BELUM DIKETAHUI. Market Reference remains visual-only by product authority and is not an outcome or Koin-value source.
+
+Full source evidence: evidence/run486-api-external-consumers-live-d1-20261225.md.

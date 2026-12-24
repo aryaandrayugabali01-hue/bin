@@ -251,3 +251,20 @@ The provisioning handler requires an idempotency key, validates a positive amoun
 The legacy finance path correction is important: `POST /api/dipay/invoices`, `POST /api/dipay/callback`, and `GET /api/dipay/invoices/{uuid}/status` are present in the route guard but return HTTP 410 `LEGACY_FEATURE_DISABLED` before the old handlers. The same early guard blocks legacy wallet/deposit/withdrawal/exchange/trading paths. These are not active Koin Top Up endpoints. Plain `GET /api/market` is separate legacy market data; requests with `symbol` or `rates` query parameters are also blocked. It is not the Koin Market Reference contract.
 
 External consumers of any legacy or Koin endpoint remain BELUM DIKETAHUI. Full direct artifact evidence: [Run 485](evidence/run485-deployed-v89-api-owner-d1-pr171-20261225.md).
+
+
+## Run 486 — deployed-v89 API source and external-consumer trace
+
+The deployed-v89 source was revalidated against commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f. The exact route source is src/index.js blob 10ba2752bc426e1678fba64361c849df13e9471e (legacy guard at lines 420–446; health/config/market at 463–492; auth/profile/notifications/bootstrap at 493–665; Admin/Owner routes at 665–743). Koin routes are in src/koin-engine.js blob 4affc928b4700af7db2c58a5f0486c3e5c7fb45f (Member handlers at 284–323; Admin handlers at 401–518; role dispatch at 519–548).
+
+Member Koin: GET /api/koin/policy, GET /api/koin/account, POST /api/koin/rounds, GET /api/koin/rounds, GET /api/koin/rounds/{uuid}, GET /api/koin/ledger.
+
+Admin Koin: GET /api/admin/koin/overview, GET /api/admin/koin/policies, POST /api/admin/koin/policies/global, POST /api/admin/koin/policies/per-user, POST /api/admin/koin/pause, POST /api/admin/koin/accounts/{uuid}/provision, GET /api/admin/koin/accounts/{uuid}, GET /api/admin/koin/audit. GET /api/admin/koin/batches returns 410 LEGACY_FEATURE_DISABLED.
+
+Dipay invoice create/callback/status and old wallet/deposit/withdrawal/exchange/trading/MOU routes are intercepted before their former handlers and return 410 LEGACY_FEATURE_DISABLED. Plain GET /api/market remains a general legacy snapshot; symbol/rates query variants are blocked. It is not the Koin Market Reference API.
+
+Cloudflare Observability 24-hour aggregates showed GET /api/market 200 (34), GET /api/notifications 200 (27), GET /api/auth/me 200 (24) and 401 (23), GET /api/owner/login 401 (11), and GET /api/admin/login 401 (11). No Koin/Dipay path appeared in the top-200 grouped API routes; this does not prove zero traffic. One GET /api/ returned 500, but its error template was not exposed. Caller identity, external integration ownership and current use of the legacy Dipay callback remain BELUM DIKETAHUI. No IP, cookie or user-agent values were accessed.
+
+Current-main koin-engine.js contains the atomic GLOBAL pause INSERT ... SELECT predicate at lines 193–200; deployed v89 does not. PR #103 is closed/unmerged because the fix is already in main. Production Worker remains on the older version.
+
+Full evidence: evidence/run486-api-external-consumers-live-d1-20261225.md.
