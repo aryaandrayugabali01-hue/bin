@@ -284,3 +284,15 @@ Live D1 aggregate and schema SELECTs confirm 1 ACTIVE Admin, 11 ACTIVE Members, 
 PR #170 candidate HEAD `406af69609ba0d32a52e94439fcb9a07d5fc7442` remains Draft/unmerged. Exact-head CI `51587208446` and isolated production-snapshot restore `51587199599` both completed SUCCESS; PR evidence reports 477/477 tests, with deployment skipped. GitHub review submissions and inline review threads remain empty. A separate formal human security review is still required.
 
 Production account/role/session/assignment state was not changed. Gate 0 remains NO-GO. Full evidence: [Run 482](evidence/run482-live-readonly-20261224.md).
+
+## Run 482 — A/B ownership source proof and test coverage boundary — 2026-12-24
+
+Current-main source confirms Member ownership is taken from the hashed session cookie:
+- `src/index.js` `currentUser()` joins the session's server-side `user_id` to the active user; no client-selected Member owner is used.
+- `src/koin-engine.js` scopes Koin policy/account/round list/detail/ledger queries and round idempotency to `user.id`. Foreign round detail IDs return 404.
+- `src/index.js` profile/password and notification list/read operations are scoped to `user.id`.
+- Current-main Admin Koin endpoints do not enforce Admin–Member assignment for Per User policy, provisioning and account detail. PR #170 candidate adds assignment predicates for these paths and filters Admin overview/audit to assigned Member accounts, but it remains QA-only.
+- Current-main `tests/koin-engine.test.mjs` has a specific foreign-round detail isolation test. It does not establish full A/B negative coverage for balance, ledger, statistics, profile and notifications; broader test evidence remains BELUM DIKETAHUI.
+- Current-main session query has no `auth_epoch` check. PR #170 adds session-generation fencing; production D1 and Worker remain on the old schema/source.
+
+No API, session, user or Koin state was changed. Gate 0 remains NO-GO.
