@@ -348,3 +348,10 @@ The Cloudflare Browser Rendering screenshot API was retried directly for the roo
 A fresh direct web retrieval of `https://biner.my.id/` returned an internal retrieval error without an HTTP status. This is not evidence of site downtime and does not supersede Run 478 Browser Rendering HTTP smoke results. No current screenshot was captured in this attempt. Same-viewport comparison and the remaining 360/390/430/desktop screenshot coverage are still incomplete. No WAF, route, public page or Worker setting was changed.
 
 Full evidence: [Run 482](evidence/run482-live-readonly-20261224.md). Public baseline remains NO-GO.
+
+
+## Run 483 — public retrieval recheck — 2026-12-24T23:29:40+07:00
+
+A fresh web open of `https://biner.my.id/` returned an internal retrieval error and no HTTP status. This is not evidence of site downtime. Run 478 remains the latest successful HTTP smoke evidence. No new screenshot or same-viewport visual comparison was captured in this run. Public baseline remains PARTIAL / NO-GO. No public page or routing configuration was changed.
+
+Full execution record: [Run 483](evidence/run483-library-live-d1-pr-recheck-20261224.md).
