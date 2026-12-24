@@ -243,3 +243,24 @@ Current official Twelve Data pages were rechecked on 24 December 2026:
 - [Binance API Market Data Terms](https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf), version 1.0 last updated 4 December 2026, state that covered datasets are non-commercial under CC BY-NC-SA 4.0 and commercial use requires a separate written enterprise data licence. [Binance Vision FAQ dated 21 December 2026](https://data.binance.vision/faq.pdf) distinguishes covered REST/WebSocket API data from historical archives and points to the applicable API Market Data Terms.
 
 The exact BINER display-rights entitlement, written exchange permissions, freshness/stale thresholds, reconnect behaviour and provider fallback remain unverified. Market Reference remains visual-only and must not feed outcome, payout or Koin calculations.
+
+## Run 474 — current official provider terms, symbol evidence and freshness
+
+Official Twelve Data documentation was rechecked on 2026-12-24:
+
+- The official crypto exchange page identifies BTC/USD as its trial symbol and exposes a daily-updated `/cryptocurrencies` reference-data endpoint plus `/symbol_search`. This does not prove exact `BTC/USDT` or `ETH/USDT` availability for the existing account: https://twelvedata.com/exchanges/digital_currency
+- The official commodity exchange page identifies `XAU/USD` as a trial symbol and shows intraday data from 1 minute to 8 hours: https://twelvedata.com/exchanges/commodity?group=reference
+- The official forex exchange page identifies `EUR/USD` as a trial symbol: https://twelvedata.com/exchanges/physical_currency?group=reference
+- Twelve Data's historical-price support page lists `1min`, `5min`, `15min`, `30min`, and `1h`: https://support.twelvedata.com/en/articles/5656039-how-to-get-historical-prices
+- Twelve Data's current use guide says charts shown to people outside the company require Venture or Enterprise; data export or even one price delivered to another company's system requires Enterprise+ or a separate agreement. Attribution is required for external display: https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data and https://support.twelvedata.com/en/articles/12647398-attribution-rules
+- Current Terms of Use grant internal use by default and permit external display/redistribution only when expressly authorized by subscription tier, add-on or separate written agreement: https://twelvedata.com/terms
+- Provider timing guidance states REST candle data typically arrives 0.3–2 minutes after candle close; WebSocket averages about 170 ms but can vary up to 2 minutes. This is provider timing guidance, not a BINER-approved stale threshold: https://support.twelvedata.com/en/articles/5203307-data-delays
+
+Assessment:
+- Candidate coverage is documented for XAU/USD and EUR/USD, but only as trial-symbol/catalog evidence; production entitlement and live response remain BELUM DIKETAHUI.
+- BTC/USD is the documented crypto trial symbol. Exact BTC/USDT and ETH/USDT responses remain BELUM DIKETAHUI.
+- The five required timeframe representations are documented by the provider, but account entitlement and live response for every required symbol/interval remain BELUM DIKETAHUI.
+- BINER's own freshness threshold, server/provider timestamp semantics, stale transition, refresh cadence, disconnect/rate-limit behavior and fallback policy remain BELUM DIKETAHUI.
+- The current repository still uses Kraken/Binance/CoinGecko legacy mappings and the authenticated Koin UI does not consume that feed. No provider, API key, source, Worker, secret or production configuration was changed.
+
+**Decision:** Market Reference remains NO-GO. The feed is visual-only and must not influence outcome, payout or Koin value. Exact symbol entitlement, external-display license, timestamp/freshness policy and Member UI error states remain open.
