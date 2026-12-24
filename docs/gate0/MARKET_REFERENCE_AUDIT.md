@@ -264,3 +264,14 @@ Assessment:
 - The current repository still uses Kraken/Binance/CoinGecko legacy mappings and the authenticated Koin UI does not consume that feed. No provider, API key, source, Worker, secret or production configuration was changed.
 
 **Decision:** Market Reference remains NO-GO. The feed is visual-only and must not influence outcome, payout or Koin value. Exact symbol entitlement, external-display license, timestamp/freshness policy and Member UI error states remain open.
+
+
+## Run 478 — live market API and approved-symbol mismatch — 2026-12-24T11:37:44.481Z (2026-12-24T18:37:44.481+07:00)
+
+Live GET /api/market returned HTTP 200, source Kraken, isLive=true, stale=false, updatedAt=2026-12-24T11:31:47.639Z. Response preview includes PAXGUSDT, BTCUSDT, ETHUSDT, BNBUSDT, SOLUSDT and XRPUSDT; full symbol list not captured.
+
+This is a legacy market feed, not the approved four-reference contract BTC/USDT, ETH/USDT, XAU/USD and EUR/USD. Current market-data.js uses Kraken/Binance/CoinGecko and PAXG/GOLD/crypto legacy mappings; XAU/USD and EUR/USD mapping is not implemented in this feed. Koin outcome engine does not import this module; Market Reference is not an outcome input.
+
+Exchange entitlement, external display/redistribution license, exact symbol equivalence and approved freshness policy remain BELUM DIKETAHUI. No provider or secret changed.
+
+Full evidence: [Run 478](evidence/run478-production-api-d1-public-http-20261224.md).
