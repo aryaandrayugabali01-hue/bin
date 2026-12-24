@@ -150,6 +150,22 @@ function memberCookie(response) {
   return 'biner_session=' + decodeURIComponent(match[1]);
 }
 
+async function api(base, path, options = {}) {
+  const headers = {
+    'CF-Connecting-IP': '203.0.113.77',
+    'Sec-Fetch-Site': 'same-origin',
+    Origin: base
+  };
+  if (options.cookie) headers.Cookie = options.cookie;
+  if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+  return fetch(base + path, {
+    method: options.method || 'GET',
+    headers,
+    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    signal: AbortSignal.timeout(10000)
+  });
+}
+
 test('D1 0028 preserves Member register/login while Owner, Admin, Koin and Dipay fail closed until schema upgrade', {
   timeout: 300000
 }, async t => {
