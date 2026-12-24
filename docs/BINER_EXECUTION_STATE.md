@@ -1,4 +1,90 @@
+## Latest continuation audit — 2026-12-22
+
+### Reference package
+- Reopened \`BINER_Member_v1.1_ACUAN_FINAL_REVISI_6_2026-12-20.zip\`; outer archive SHA-256: \`123e345331f9036aac7d33f11abc0925cc2bf99008f61abb936264b99dac5533\`.
+- The embedded revision-7 \`MANIFEST.json\` declares 64 files; all 64 paths matched both recorded byte sizes and SHA-256 values. Latest overlay authority is under \`00_ACUAN_TERKINI/\`.
+- BOS's explicit 2026-12-22 instruction to activate Member Top Up supersedes the 2020-12-20/ZIP disabled placeholder only for Top Up. The scoped addendum is \`docs/KOIN_TOPUP_AMENDMENT_2026-12-22.md\`; other non-cash, role and Koin constraints remain active.
+
+### Member implementation and exact-head validation
+- Working branch / PR: \`fix/member-post-login-final-20261222\` / PR #153, based on \`main\`.
+- Exact tested HEAD: \`c6a0d9e43ec0d86df1e24d8e1fe8e76e706a255c\`; GitHub Actions PR run #2441: **SUCCESS**.
+- CI evidence: compressed source packing passed; dependency installation passed; full local D1 migration chain passed; \`npm run check\` passed; \`npm test\` passed **455/455 tests, 0 failures**.
+- Member fixes in the validated branch: single frozen Member page map and duplicate route cleanup; Asia/Jakarta daily Home/Stats boundaries; verified Top Up ledger label in Tas Koin list/detail; Koin-specific \`koinCredited\` response property; stale assertions updated. Dipay credential validation now treats API keys as opaque values and accepts HTTPS hosts within \`dipayuk.com\` without relaxing scheme/domain checks.
+- PR #153 remains open/draft. No merge, production migration, Worker deployment, payment, Koin credit, or secret mutation was performed.
+
+### Fresh production read-only check — 2026-12-22
+- Worker \`biner\` latest 100% deployment remains version ID \`dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b\`, deployment \`f5623454-2c7c-451e-a0c2-fb59e28edff1\`, created 2026-12-15. Worker settings still expose only \`ADMIN_PASSWORD\`, \`ADMIN_USERNAME\`, \`GOOGLE_CLIENT_ID\`, and \`GOOGLE_CLIENT_SECRET\` secret names; Dipay live/sandbox secrets are absent.
+- Production D1 \`biner-db\` applied migration head remains **0028**. Users: 11; Koin accounts: 0; rounds: 0; policy versions: 0. Current production \`koin_ledger\` constraint allows only the four pre-Top-Up event types and does not allow \`TOPUP_CREDIT\`.
+- Production inspection used SELECT-only D1 queries. No rows written, schema changed, balance, ledger, policy, round, user, secret, Worker, or traffic mutation was made.
+- Therefore Member source validation is **PASS**, but Top Up and the new 12-symbol schema are **not live**. Migrations \`0038\`/\`0041\` remain unapplied and Dipay secrets are absent.
+
+### Gate and integration boundary
+- Gate 0 remains **NOT GO** until the reviewed Owner/Admin assignment/auth foundations, true migration dependency order, production backup/restore, Worker rollback, provider runtime evidence and live acceptance are proven.
+- The open PRs #150/#152 carry the separate Admin-User assignment / Owner-auth work. Keep those changes isolated from the Member UI PR until their own tests and dependency review pass.
+- Do not mark the Member UI as live based on PR CI. Production release still requires the protected workflow's explicit Gate 0 GO, backup/restore and rollback evidence.
+
+## Latest Member Top Up activation — 2026-12-22
+
+- BOS explicitly instructed activation of Top Up on 2026-12-22; this supersedes only the previous disabled placeholder. Product amendment: `docs/KOIN_TOPUP_AMENDMENT_2026-12-22.md`.
+- Top Up implementation candidate: `src/koin-topup.js`, Member UI in `src/ui.js`, route integration in `src/index.js`, migration `0041_koin_topup_qris.sql`, tests `tests/koin-topup.test.mjs` and `tests/member-koin-ui.test.mjs`.
+- Contract: QRIS Dipay classic API; 1 Koin = Rp100; minimum 20,000 Koin (Rp2,000,000). Sandbox never credits Koin. Live invoice must pass HMAC callback or provider status validation, invoice identity/amount/reference matching, and idempotent ledger posting.
+- Migration 0041 expands append-only Koin ledger event types and creates invoice records; rebinds Admin provisioning, round reservation and round settlement triggers to the new ledger table.
+- Latest verified source candidate before this checkpoint: PR #153 branch `fix/member-post-login-final-20261222`; earlier CI #2412 failed at local migration due to a wrong SELECT column name, corrected in migration 0041 to `balance_reserved_after_cents`. Exact-head CI after this correction remains pending.
+- Production remains unchanged: Worker version 89 at 100%; D1 migration 0028; no `DIPAY_API_KEY` or `DIPAY_SANDBOX_API_KEY` Worker secrets; 11 users and zero Koin accounts/rounds/policies. Production SELECT checks report `rows_written=0`, `changed_db=false`.
+- No deployment is safe yet: migration 0038 and 0041 are not applied in production, required Dipay mode secret is not installed, and Gate 0 backup/restore + Worker rollback evidence remains outstanding.
+## Latest Member post-login completion candidate — 2026-12-22
+
+### Reference and change set
+- Reopened `BINER_Member_v1.1_ACUAN_FINAL_REVISI_6_2026-12-20.zip`; SHA-256 verified as `123e345331f9036aac7d33f11abc0925cc2bf99008f61abb936264b99dac5533` (82 ZIP entries; prior full manifest verification 81/81 remains valid for this exact hash).
+- Applied only to the Member-area candidate branch `fix/member-post-login-final-20261222`; PR #153 targets `main`.
+- Base Member implementation: PR #146 head `4e78aae440718dec6240c8050493b0fb7527f225`; prior effective-Winrate disclosure fix: PR #147. Added changes: duplicate `all-symbols -> arena` mapping removed, duplicate equivalent test removed, and focused regression tests added.
+- `src/ui.js`: confirmation now renders the server-resolved effective Winrate as a percentage with GLOBAL/PER USER scope, and uses duration-specific wording. 15s/30s/45s/60s remain PROBABILITY-only; five-minute language preserves Hybrid 2-pip conditions and current blocked state. Client readiness and Koin API continue to fail closed for 5m until Resolution Feed runtime QA passes.
+- `tests/member-koin-ui.test.mjs`: added assertions for exactly one All Symbols navigation mapping and the dynamic effective Winrate/scope disclosure; removed one equivalent duplicate test.
+
+### Production state and release boundary — read-only verification
+- Cloudflare Worker `biner`: version 89 (`dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`) at 100% traffic; no production deployment performed.
+- Production D1 `biner-db`: latest applied migration is 0028. Current `koin_rounds.symbol` CHECK contains the six legacy `.vxc` symbols; it does not yet contain the final 12-symbol Market Master v3.0 set or migration 0038.
+- Production D1 tables inspected read-only; `d1_migrations`, `sqlite_master`, and `PRAGMA table_info(koin_rounds)` queries returned `rows_written=0` and `changed_db=false`. No production DDL/DML, balance, ledger, policy, round, user, or Worker change was made.
+- Member candidate requires migration 0038 before its twelve-symbol round API can safely operate against production D1. No live rollout is safe while Worker/D1 parity is unresolved.
+
+### Verification and next action
+- PR #146 exact-head CI: PASS, 437 tests; PR #147 exact-head CI: PASS.
+- PR #153 candidate HEAD after the final disclosure-test correction: `b5290185dae009fe793571accb409ecdd8cd492d`. Earlier run #2398 was cancelled when the branch advanced; run #2399 was created against the preceding checkpoint commit `749684d360cb28840d5a168b88064388b7c9b75a`, so neither is evidence for the current HEAD. Exact-head validation is still pending; do not mark this task DONE until source packing, full local D1 migration history, `npm run check`, and `npm test` pass.
+- Gate 0 remains NOT GO. Market provider runtime evidence, production backup/restore, Worker rollback, Owner provisioning/assignment integration and live Koin acceptance are outside this Member UI PR and remain release blockers.
+- Next exact action: complete PR #153 CI, fix any exact-head failures, then re-check mergeability and preserve the Gate 0 production release boundary.
+
 # BINER Execution State
+
+## Latest Member-area audit — 2026-12-21
+
+### Reference and source baseline
+- Active user-provided package: `BINER_Member_v1.1_ACUAN_FINAL_REVISI_6_2026-12-20.zip`; SHA-256 `123e345331f9036aac7d33f11abc0925cc2bf99008f61abb936264b99dac5533`.
+- ZIP manifest verification: 81 of 81 listed files matched their recorded byte sizes and SHA-256 values.
+- Active market master: `00_ACUAN_TERKINI/12_MARKET_SYMBOL_MASTER_SPECIFICATION.md`, version 3.0 dated 2026-12-20. It fixes the 12-symbol order and the categories METALS/FOREX/CRYPTO. It requires feed state UNAVAILABLE until per-symbol runtime validation passes.
+- Screenshot mockup contains historical/illustrative values and legacy `.vxc` labels; those values were not copied as live feed or configuration.
+
+### Source audit and changes in review
+- Main base SHA at start of this task: `ecb380da49182cdf749b28ec846e5fab3eb993b9`.
+- Working branch: `fix/member-post-login-market-watch-20261221`; pull request: [#146](https://github.com/aryaandrayugabali01-hue/bin/pull/146).
+- Last source/test commit before this checkpoint update: `35dccac3f914dc545dad7c25090f3da82118b997`.
+- `src/ui.js`: final 12-symbol registry in exact master order, METALS/FOREX/CRYPTO category filter, working search on Arena and All Symbols, per-account browser-local favorites, honest UNAVAILABLE feed status, and initial zero Koin presentation only after account data loads. Search/category state is reapplied after page render. Home identifies its four-row watchlist as a preview of 4 from 12, so it does not imply all 12 are shown there.
+- `migrations/0038_koin_market_master_v3_symbols.sql`: rebuilds the Koin rounds symbol CHECK with the exact final twelve Market Master v3.0 symbols while retaining four previous slash-symbol codes and six `.vxc` symbols for historical rows. It reinstalls reservation, probability-only, 50,000-Koin stake-limit, settlement and ledger triggers.
+- `src/koin-engine.js`: new round API validation now accepts exactly the final 12 symbols. The UI permits 15s/30s/45s/60s Probability rounds subject to the existing account-provisioning and active Winrate checks. Historical slash-symbol and `.vxc` codes are readable only, not valid for new rounds.
+- `src/koin-engine.js`: direct 300-second round requests fail closed with HTTP 503 `MARKET_RESOLUTION_NOT_READY` until the 5m Hybrid feed and resolver pass runtime acceptance. 15s/30s/45s/60s Probability behavior is unchanged.
+- `src/koin-engine.js`: Member daily metrics distinguish rounds opened today from rounds settled today using Asia/Jakarta UTC+7 boundaries. Home daily P/L and Statistics “Hari Ini” use the settlement date in the WIB calendar day; 7/30-day Statistics remain rolling periods.
+- Tests updated in `tests/member-koin-ui.test.mjs`, `tests/koin-engine.test.mjs`, `tests/koin-engine-d1.integration.test.mjs`, and `tests/koin-release-contract-migrations.test.mjs`; the branch contains 39 Member UI static regression tests, 22 Koin engine tests, a SQLite D1 integration scenario that calls the API for all 12 symbols, and 7 release-contract migration tests. Coverage includes the final 12-symbol API/schema contract, Member inbox polling, Hybrid 5m disclosures, confirmation rules, WIB statistics, favorites, search and account rendering. Legacy sample-data wording was removed from active Arena copy, and duplicate CSS declarations were removed.
+- Migration inventory correction (2026-12-22): PR #153 contains `0038` and `0041`; PR #152 contains `0035`, `0039`, and `0040`; PR #150 contains `0039` and `0040`. Migrations `0034`, `0036`, and `0037` were not found in the inspected `main`, PR #150, PR #152, PR #153, or active Gate 0 audit branch. The earlier statement that `0034`–`0037` were staged is withdrawn. Reconcile the actual Gate 0 dependency/migration order before any production migration. No production D1 migration, DDL/DML, ledger, balance, policy, round, Worker deployment, or public landing-page change was made in this task.
+- Favorites currently persist per authenticated user on the current browser/device only. Cross-device server synchronization is not implemented and remains a known limitation.
+- Market prices, Bid/Ask, spreads, OHLC, and live/fresh status remain unavailable until provider QA for each symbol. This task adds the UI catalog and safety gates, not live market-data adapters.
+
+### Verification and release gate
+- Integration numbering correction: the Market Master migration has been moved from the former standalone slot `0034` to `0038` so it does not collide with the Gate 0 market-cache migration `0034`; historical CI run numbers below refer to the earlier standalone branch layout.
+- Source packing and local D1 full migration history completed successfully on the previous PR workflow run. That run executed 429 tests and failed on 9 checks, including duplicate CSS declarations and stale assertions tied to the old four-symbol catalog. The source and assertions have since been corrected.
+- CI run `50794066252` applied the full local migration chain including `0034` and completed source checks, then reported 4 failures: two account-stat mock assertions assumed the wrong query bind order, the unit-test validator export was missing, and the Member Hybrid disclosure test had invalid regex syntax. Those causes were corrected.
+- CI run `50795141991` then reported 3 failures: the Member round-list isolation assertion used the last bind instead of the first, and the market-filter static test used regex semantics for literal parentheses. These assertions have also been corrected.
+- Final CI run `50795945221` succeeded on HEAD `e81eac1718e49166853c778f3c23c45a15394311`: source packing, dependency install, full local D1 migration history including `0034`, `npm run check`, and all **437 tests** passed with **0 failures**. The last runtime-source/test changes are in commit `35dccac3f914dc545dad7c25090f3da82118b997`; HEAD `e81eac...` adds only this audit checkpoint update.
+- Gate 0 remains **NOT GO**. Production Worker/D1 state was not freshly queried in this task; the 2026-12-19 read-only evidence above remains the last recorded production snapshot, not a new verification.
+- No production changes or deployment were authorized or attempted.
 
 ## Current authoritative snapshot — 2026-12-19
 
@@ -467,3 +553,16 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - Open: independent Owner security review; Owner and verified Member setup; production policy/migration acceptance; manual snapshot restore run; production D1 restore/undo; Worker rollback; branch protection; public/auth browser and live Market Reference acceptance.
 
 **Next exact action:** finish PR #102 exact-head tests and independent security review; then run the manual snapshot workflow against the current production snapshot into local D1, and gather the remaining production/browser/recovery evidence before any controlled release.
+
+- Candidate revision after amendment and migration-column correction: commit `7edb2c37c620c99b4835a8475ef5e698f2030ed3`; exact-head validation is re-triggered after this checkpoint update. No production changes made.
+
+
+## Member post-login cleanup candidate — 2026-12-22
+
+**Working candidate:** PR #153, branch `fix/member-post-login-final-20261222`. The Member UI and regression tests are being consolidated on this existing candidate rather than creating another overlapping release path.
+
+- Member route validation and page rendering now share one immutable `MEMBER_PAGE_VIEWS` map. The duplicate two-stage map override and redundant `trade` → `arena` navigation mapping have been removed.
+- Home and statistics use Asia/Jakarta calendar boundaries. Daily metrics are based on settlement time; only terminal `MENANG` and `KALAH` outcomes contribute to net results and win-rate counts. Non-terminal/unknown technical records remain visible in the recovery screen and do not become losses.
+- The canonical 12-symbol Market Watch remains in place, with unavailable quotes until feed runtime QA.
+- Member QRIS Top Up follows the later BOS decision recorded in `docs/KOIN_TOPUP_AMENDMENT_2026-12-22.md`; this supersedes the older Top Up disabled placeholder only for Top Up. Production credit still requires the mode-specific Dipay credential, migration/release safeguards and live acceptance.
+- Exact-head validation is pending after the cleanup commits. No production D1 migration, Koin provisioning, QRIS charge, Worker deployment or production traffic change is part of this candidate update. Gate 0 remains **NO-GO** until the documented backup/restore, Worker rollback and remaining release evidence pass.

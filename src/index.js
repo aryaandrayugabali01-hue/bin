@@ -5,6 +5,7 @@ import { STATIC_ASSETS_CORE } from './static-assets-core.js';
 import { STATIC_ASSETS_EXTRA } from './static-assets-extra.js';
 import { STATIC_ASSETS_BRAND } from './static-assets-brand.js';
 import { handleKoinRequest, settleDueRounds } from './koin-engine.js';
+import { handleKoinTopupRequest, handleDipayTopupCallback } from './koin-topup.js';
 
 const INVITE_CODE_WHITELIST = Object.freeze(['ibiner', 'binerlive']);
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
@@ -604,13 +605,14 @@ async function routeApi(request, env, ctx) {
   let path = url.pathname;
   if (path === '/api/trade/open') path = '/api/trading/open';
   const method = request.method.toUpperCase();
-  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method) && path !== '/api/dipay/callback') {
     const origin = request.headers.get('Origin');
     const fetchSite = request.headers.get('Sec-Fetch-Site');
     if ((origin && origin !== url.origin) || fetchSite === 'cross-site') {
       return fail('Permintaan lintas origin tidak diizinkan.', 403, 'CROSS_ORIGIN_FORBIDDEN');
     }
   }
+  if (path === '/api/dipay/callback') return await handleDipayTopupCallback(request, env);
   if (isLegacyFinancialApiRoute(path, method, url)) {
     return fail('Fitur wallet, deposit, penarikan, pertukaran, Dipay, dan trading lama telah dinonaktifkan.', 410, 'LEGACY_FEATURE_DISABLED');
   }
@@ -648,7 +650,7 @@ async function routeApi(request, env, ctx) {
       FROM system_control WHERE singleton_id=1`).first();
     const koinReady = Number(row?.koin_table_count || 0) === 8;
     const policyReady = koinReady && Number(row?.active_global_policy || 0) > 0;
-    return json({ ok: true, brand: 'BINER', app: 'BINER Member v1.1', mode: policyReady ? 'KOIN_BACKEND' : 'KOIN_PREVIEW', legacyFeatures: 'DISABLED', realExecution: false, koin: { engine: koinReady ? 'READY' : 'NOT_CONFIGURED', initialProvisioning: 0, provisioning: 'ADMIN_MANUAL', minimumPerRound: 100, maximumPerRound: 50000, closedLoop: true, topUp: 'DISABLED', precision: 2 }, rounds: { enabled: policyReady, durationsSeconds: [15, 30, 45, 60, 300] }, adminWinrate: { global: policyReady ? 'CONFIGURED' : 'NOT_CONFIGURED', perUser: koinReady ? 'AVAILABLE' : 'NOT_CONFIGURED' }, payout: { mode: 'SYSTEM_RANDOM_ON_WIN', minimumTotalMultiplier: 1.85, maximumTotalMultiplier: 1.95, step: 0.01, includesStake: true, appliesTo: ['UP','DOWN'], adminConfigurable: false } });
+    return json({ ok: true, brand: 'BINER', app: 'BINER Member v1.1', mode: policyReady ? 'KOIN_BACKEND' : 'KOIN_PREVIEW', legacyFeatures: 'DISABLED', realExecution: false, koin: { engine: koinReady ? 'READY' : 'NOT_CONFIGURED', initialProvisioning: 0, provisioning: 'ADMIN_MANUAL', minimumPerRound: 100, maximumPerRound: 50000, closedLoop: true, topUp: { enabled: true, provider: 'DIPAY_QRIS', mode: String(env.DIPAY_MODE||'sandbox').toLowerCase(), configured: Boolean(String(String(env.DIPAY_MODE||'sandbox').toLowerCase()==='live'?env.DIPAY_API_KEY||'':env.DIPAY_SANDBOX_API_KEY||'').trim()), idrPerKoin: 100, minimumKoin: 20000, credit: 'AFTER_VERIFIED_PAID' }, precision: 2 }, rounds: { enabled: policyReady, durationsSeconds: [15, 30, 45, 60, 300] }, adminWinrate: { global: policyReady ? 'CONFIGURED' : 'NOT_CONFIGURED', perUser: koinReady ? 'AVAILABLE' : 'NOT_CONFIGURED' }, payout: { mode: 'SYSTEM_RANDOM_ON_WIN', minimumTotalMultiplier: 1.85, maximumTotalMultiplier: 1.95, step: 0.01, includesStake: true, appliesTo: ['UP','DOWN'], adminConfigurable: false } });
   }
   if (path === '/api/market' && method === 'GET') {
     try {
@@ -775,6 +777,8 @@ if (path === '/api/auth/logout' && method === 'POST') {
   const user = isKoinAdminApi
     ? await requireKoinAdminUser(request, env)
     : await requireUser(request, env, sessionName);
+  const topupResponse = await handleKoinTopupRequest(request, env, user);
+  if (topupResponse) return topupResponse;
   const koinResponse = await handleKoinRequest(request, env, user);
   if (koinResponse) return koinResponse;
 

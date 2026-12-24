@@ -12,7 +12,7 @@ const fnv64Utf16 = value => {
   }
   return hash.toString(16).padStart(16, '0');
 };
-const [readme, packageJson, engine, ui, amendment15, amendment19, payoutDecision, multiplierContract, globalDefault, migration0031, workflow, manifest] = await Promise.all([
+const [readme, packageJson, engine, ui, amendment15, amendment19, payoutDecision, multiplierContract, globalDefault, migration0031, workflow, manifest, topupAmendment] = await Promise.all([
   read('../README.md'),
   read('../package.json'),
   read('../src/koin-engine.js'),
@@ -24,7 +24,8 @@ const [readme, packageJson, engine, ui, amendment15, amendment19, payoutDecision
   read('../docs/KOIN_GLOBAL_WINRATE_DEFAULT_2026-12-15.md'),
   read('../migrations/0031_seed_global_winrate_50.sql'),
   read('../docs/EXECUTION_WORKFLOW.md'),
-  read('../docs/BASELINE_MANIFEST.md')
+  read('../docs/BASELINE_MANIFEST.md'),
+  read('../docs/KOIN_TOPUP_AMENDMENT_2026-12-22.md')
 ]);
 
 test('BOS payout clarification uses 85–95 profit and 1.85x–1.95x total, never the obsolete 89–95 range', () => {
@@ -71,18 +72,24 @@ test('Current product metadata and README describe a non-cash Koin game with a 5
   assert.match(engine, /const MAX_ROUND_STAKE_CENTS = 50000 \* 100;/);
 });
 
-test('Active Member Koin screens contain no Rupiah, IDR or DATA CONTOH fixtures', () => {
+test('Active Member Koin screens expose the approved QRIS Top Up without reactivating the legacy IDR wallet', () => {
   const start = ui.indexOf('function memberKoinHomeView(){');
   const end = ui.indexOf('function render(){', start);
   assert.ok(start >= 0 && end > start, 'active Member Koin screen block must exist');
   const activeMemberViews = ui.slice(start, end);
-  assert.doesNotMatch(activeMemberViews, /DATA CONTOH|IDR|Rp\s*\d/i);
-  assert.match(activeMemberViews, /Top Up Segera Hadir/);
-  assert.match(activeMemberViews, /disabled aria-disabled="true"/);
-  assert.doesNotMatch(ui, /koin-topup-detail|memberKoinTopUpDetailView|data-koin-log-detail/);
+  const logStart = activeMemberViews.indexOf('function memberKoinLogView(){');
+  const logEnd = activeMemberViews.indexOf('async function openMemberKoinTopup(id){', logStart);
+  const memberLog = activeMemberViews.slice(logStart, logEnd);
+  assert.ok(logStart >= 0 && logEnd > logStart, 'active Member Log and Top Up block must exist');
+  assert.doesNotMatch(activeMemberViews, /DATA CONTOH|IDR wallet/i);
+  assert.match(memberLog, /QRIS Dipay/);
+  assert.ok(memberLog.includes('minimum 20.000 Koin'));
+  assert.match(memberLog, /1 Koin = Rp100/);
+  assert.match(memberLog, /data-koin-topup-open=/);
+  assert.doesNotMatch(memberLog, /Top Up Segera Hadir|disabled aria-disabled="true"/);
+  assert.match(topupAmendment, /BOS explicitly instructed: activate Member Top Up/);
   assert.match(activeMemberViews, /Pengali total otomatis 1,85x–1,95x saat MENANG/);
 });
-
 test('Only PROBABILITY is active and legacy batch schema is not an execution mode', () => {
   assert.match(amendment15, /The only supported outcome distribution is \*\*PROBABILITY\*\*/);
   assert.match(multiplierContract, /\*\*PROBABILITY only\*\*/);
