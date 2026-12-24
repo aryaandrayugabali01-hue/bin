@@ -204,3 +204,11 @@ The immutable 11 December ZIP remains the design/acceptance reference, but the e
 Fresh production trigger inspection confirms that the 0028 schema enforces PROBABILITY on Global policy and rejects batch fields on Per User policy; new rounds are constrained to PROBABILITY and cannot carry batch identifiers. The payout snapshot/settlement triggers enforce the 85–95 profit component and 1.85x–1.95x total return. However, `koin_policy_batches` remains writable at the table level except for delete (no insert/update retirement triggers), and the live stake trigger still allows 100,000.00 Koin. These are production-parity blockers, not evidence that the retired batch policy is active in current API source.
 
 No production policy, outcome, ledger or round rows exist. Runtime distribution, payout, settlement idempotency and technical recovery remain unverified against live records. No policy or outcome implementation was changed in this run.
+
+## Run 474 — live trigger parity and exact-head restore
+
+- Production settlement trigger enforces a planned MENANG/KALAH outcome and the corrected 19 December payout contract: profit component 85–95 inclusive; total multiplier 18,500–19,500 bp including stake; `payout_factor_bp` must remain null.
+- Production stake trigger remains 100.00–100,000.00 Koin. The 50,000.00 cap is present only in the candidate migration chain, not live.
+- Production `koin_policy_batches` has a no-delete trigger only; no insert/update retirement triggers are live. Candidate migration 0040 adds these guards and passed the exact-head local restore rehearsal.
+- Current-main candidate source and local migration tests pass; production policy versions and rounds remain empty, so live GLOBAL/PER_USER distribution, outcome, settlement and technical recovery remain unverified.
+- Exact-head PR #170 CI and restore both pass on `ac0578cf36d11941dfa71f3c0e3b91313ff0016f`; independent review remains absent.
