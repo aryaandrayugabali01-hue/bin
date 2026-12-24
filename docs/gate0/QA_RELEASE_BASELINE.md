@@ -491,3 +491,13 @@ PR #170 exact current head is `406af69609ba0d32a52e94439fcb9a07d5fc7442`. Its Bi
 ## Run 484 follow-up — PR #171 CI result
 
 PR #171 CI run `51634650716` completed SUCCESS. The `validate` job passed; the production deployment job was SKIPPED. The workflow validates source packing, local D1 migration, `npm run check`, and `npm test`. PR #171 remains Draft and unreviewed; the passing CI is QA evidence only and does not authorize merge or deployment.
+
+## Run 485 — exact-head QA revalidation
+
+- Main commit `242fe22363af465aa926dbb27acfd1e89f68d711`: Biner CI run `51418185764` completed SUCCESS.
+- PR #171 exact head `bac86f68f18ff92a20111ab383a43f51368b5d12`: Biner CI run `51634650716` completed SUCCESS; validate job passed; source packing and full local D1 migration step passed; test output reports **426 passed, 0 failed, 0 skipped**; production deployment job SKIPPED. PR remains Draft/unmerged and has no formal review.
+- PR #170 exact head `406af69609ba0d32a52e94439fcb9a07d5fc7442`: Biner CI `51587208446` SUCCESS and isolated production-snapshot restore `51587199599` SUCCESS; PR evidence reports **477/477**; deployment SKIPPED. Formal review submissions and review threads remain empty.
+- PR #171 tests are source-level regression assertions for preview reset, disclosure, pending request close protection and logout lock reset. Browser interaction/visual acceptance remains separate.
+- No local test is claimed. No production deployment, D1 write/migration, secret change, Owner provisioning, balance/ledger/round mutation or public-page change occurred.
+
+Gate 0 remains NO-GO pending production parity, Owner/assignment and auth-generation readiness, independent PR #170 security review, public visual comparison, Market Reference acceptance and release/rollback acceptance. Full evidence: [Run 485](evidence/run485-deployed-v89-api-owner-d1-pr171-20261225.md).
