@@ -196,3 +196,12 @@ New live evidence:
 Critical blockers remain: production migration parity/Owner/assignment/auth_epoch; v89 source and rollback incompatibility after schema upgrade; incomplete public screenshot/route baseline; exact approved Market Reference feed and licensing/freshness evidence; full 9-screen/14-state/3-admin-screen acceptance; independent security review and live acceptance.
 
 No public/auth page, production Worker, production D1, secret, user, balance, Koin account, ledger, round, settlement or traffic was changed. Gate 0 remains NO-GO for all functional/schema/data/ledger/provisioning changes.
+
+
+## Run 465 public-baseline follow-up — 2026-12-24T08:43:34.378+07:00
+
+The public baseline has moved from no runtime evidence to partial live evidence. Browser Rendering returned HTTP 200 for /, /privacy, /terms, /admin/login and /owner/login. Three same-viewport desktop screenshots (1440x900, DPR 1) are committed on the audit branch with underlying PNG SHA-256 values recorded in PUBLIC_BASELINE.md.
+
+The Admin login path returned HTTP 200 but retained the generic Biner title and root-shell HTML length; route-specific Admin login DOM is not yet proven. Owner login returned HTTP 200 with title Owner Login | Biner and password input present.
+
+The public route matrix is still incomplete for /index.html, /admin, /owner, /privacy-policy, /terms-of-service, /favicon.svg, /manifest.webmanifest, /mou/{uuid}, and static assets. Mobile capture and before/after pixel/SSIM comparison are outstanding. This closes only part of the public baseline; Gate 0 remains NO-GO.
