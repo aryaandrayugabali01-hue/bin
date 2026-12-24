@@ -383,3 +383,14 @@ Cloudflare D1 Studio re-read the production schema with SELECT/PRAGMA only:
 - Production row counts: owner_guard=0, koin_accounts=0, koin_ledger=0, koin_rounds=0, koin_policy_versions=0, koin_policy_batches=0. Aggregate user roles: 1 ACTIVE Admin, 11 ACTIVE Members, no Owner role row.
 
 All production queries were read-only; every query reported rows_written=0. No migration, DDL, DML, provisioning or production state change occurred. The production stake cap, Owner/auth/assignment schema and batch-table retirement remain Gate 0 blockers.
+
+
+## Run 480 — direct D1 schema, trigger and row-count recheck — 2026-12-24T20:22:08+07:00
+
+- Migration high-water mark remains 0028; 24 application tables.
+- `users.auth_epoch`, `sessions.auth_epoch` and `admin_user_assignments` remain absent. `owner_guard=0`; roles are 1 ACTIVE Admin and 11 ACTIVE Members.
+- `koin_policy_control` has one unpaused row; policy versions, accounts, ledger, rounds, audit and batch rows are all zero. Legacy `wallets=18`.
+- Stake validation still permits 100.00–100,000.00 Koin; approved maximum is 50,000.00 Koin.
+- Batch table has only a no-delete trigger; INSERT/UPDATE retirement guards are absent. Global policy and new-round triggers reject batch policy/round use, but table-level retirement remains incomplete.
+- Every SELECT-only response returned `rows_written=0` and `changed_db=false`.
+- Full SQL/source evidence: [Run 480](evidence/run480-d1-market-public-ci-recheck-20261224.md).
