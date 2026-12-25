@@ -943,3 +943,10 @@ Overall decision: NO-GO. No functional round, ledger, provisioning, schema/data 
 - PASS: current root 390×844 screenshot captured, SHA-256 verified, and compared with Run465 at the same viewport.
 - Result: MAE 0.007487; global SSIM 0.981525; local SSIM 8×8 0.957035.
 - Root visual parity is PASS at ≥0.98 global SSIM and ≥0.95 local SSIM. Route-specific screenshot coverage and other responsive states remain incomplete; public baseline remains PARTIAL / NO-GO.
+## Run 493 final root visual matrix decision
+
+- Root screenshots at 360×844, 390×844, 430×932 and 1440×900 are persisted with SHA-256 evidence. The 390×844 and 1440×900 viewport-only captures were compared against Run465 at identical viewport dimensions.
+- Root comparison PASS: 390×844 global SSIM 0.981525 / local SSIM 0.957035; 1440×900 global SSIM 0.985918 / local SSIM 0.964841. Thresholds: global ≥0.98 and local ≥0.95.
+- The full-page 1440×2086 image was not used in same-viewport comparison against the 1440×900 historical viewport screenshot.
+- Route-specific current screenshots for privacy, terms, Admin login and Owner login remain incomplete; the combined capture script failed internally and produced no committed artifacts.
+- Public baseline remains PARTIAL / NO-GO because route-specific visual evidence and rollback/security/production parity items remain open.

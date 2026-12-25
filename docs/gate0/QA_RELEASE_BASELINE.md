@@ -557,3 +557,11 @@ Existing candidate QA evidence remains separate: prior exact-head CI/restore on 
 Audit branch pre-run commit `0b3942f6b3628c187258822f5c3ed6ec1f95561c` has Biner CI run `51694714437` SUCCESS. The `validate` job passed `npm run check && npm test`; output: 426 tests, 426 passed, 0 failed. Full migration history applied to isolated local D1 passed. Production Snapshot Restore run `51694714420` was SKIPPED; existing BINER Worker deploy job was SKIPPED. PR #170 review submissions and inline review threads remain 0. This rechecked existing CI evidence; no local test command or production restore/deploy was run in this turn.
 
 Full evidence: [Run 492](evidence/run492-production-d1-market-public-20261225.md).
+
+## Run 493 exact-head CI and restore status
+
+- Audit branch exact head b0e15e9fcff85623cbb13e1007b0d36a5116c046: Biner CI run 51711422247 (#3094) IN_PROGRESS at the time of this update.
+- Gate 0 Production Snapshot Restore run 51711422259 (#405) SKIPPED.
+- Earlier exact-head CI run 51701971284 (#3082) passed on its own prior commit; it is not represented as a pass for the newer head.
+- Earlier PR #170 candidate CI run 51670111299 (#3066) passed on candidate 871f5634118a59d36845db4f1bd9db47b892d93f; formal independent review remains 0.
+- Restore execution is not complete. The available GitHub action set in this execution provides no workflow_dispatch operation, and the skipped restore run is not rerunnable through the exposed rerun-failed operation.

@@ -132,3 +132,37 @@ Telemetry improves HTTP evidence, but screenshot viewport matrix and quantitativ
 - Comparison method: Chromium canvas; 390×844 crop; normalized RGB MAE, exact-pixel ratio, global grayscale SSIM and mean 8×8-window grayscale SSIM.
 - Results: MAE 0.007487; exact-pixel ratio 97.500%; global SSIM 0.981525; local SSIM 8×8 0.957035.
 - Visual root parity is PASS at these thresholds; this does not close route-specific screenshot coverage for privacy, terms, admin login and owner login.
+## 16. Final Run 493 root screenshot matrix
+
+
+## Run 493 final root capture inventory and correction (2026-12-25T09:46:00+07:00, Asia/Jakarta)
+
+Current root screenshots persisted in this run:
+
+| Viewport | Artifact | PNG dimensions | Bytes | SHA-256 |
+|---|---|---:|---:|---|
+| 360×844 mobile, full page | run493-public-root-360x844.png | 360×1690 | 429,949 | 3e1bf0c64cff2eb490469f4c08602a43bc13636d63e64565c77a18bdb5672ba0 |
+| 390×844 mobile, viewport only | run493-public-root-390x844-viewport.png | 390×844 | 249,976 | cf4d09852144fa4e7bc91d831fa9d44fb3f5d6d591e986a10fef501cc931961e |
+| 430×932 mobile, full page | run493-public-root-430x932.png | 430×1727 | 498,318 | 16bc751d915d7ee40a8a34366a63dc16f86f4911fa911ccc12fababca5a0651b |
+| 1440×900 desktop, full page | run493-public-root-1440x900.png | 1440×2086 | 1,154,688 | e0cb9cb2217c994bdbfb4b07a553050ffbba9ef055c29bfb0dcb463fe59fb8ec |
+| 1440×900 desktop, viewport only | run493-public-root-1440x900-viewport.png | 1440×900 | 584,116 | 895d8086790b2c0a68df3691da62192cf159a96ee0fdc9c90ef6b3fd93cc1d22 |
+
+Same-viewport root comparisons against Run465:
+
+| Viewport | MAE | Exact pixels | Global SSIM | Local SSIM 8×8 | Result |
+|---|---:|---:|---:|---:|---|
+| 390×844 | 0.007487 | 97.500% | 0.981525 | 0.957035 | PASS |
+| 1440×900 | 0.004958 | 98.152% | 0.985918 | 0.964841 | PASS |
+
+Threshold used: global SSIM ≥0.98 and local SSIM 8×8 ≥0.95. The earlier full-page 1440 comparison (1440×2086 versus 1440×900) was dimension-mismatched and is excluded from parity conclusions.
+
+Route-specific current screenshots for /privacy, /terms, /admin/login and /owner/login were attempted in one Browser Rendering script batch, but the connector returned an internal tool failure before artifacts were committed. No fresh route-specific screenshot or comparison is claimed for that batch. Existing Run465 route screenshots and Run493 24h HTTP telemetry remain the evidence for those paths.
+
+Root screenshot coverage now spans 360/390/430/1440; public route-specific screenshot coverage remains PARTIAL.
+
+## 17. Exact-head CI status after final documentation commits
+
+- Latest audit branch head before this correction: b0e15e9fcff85623cbb13e1007b0d36a5116c046.
+- Biner CI run 51711422247 (#3094) was IN_PROGRESS at the time of this evidence update.
+- Gate 0 Production Snapshot Restore run 51711422259 (#405) was SKIPPED. The available GitHub connector exposes fetch and rerun-failed actions but no workflow_dispatch action; skipped restore cannot be re-run through the available action in this turn.
+- No exact-head CI PASS or restore PASS is claimed for the final audit head.

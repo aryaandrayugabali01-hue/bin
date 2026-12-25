@@ -971,3 +971,11 @@ The four /api/market status-0 events were inspected; Worker outcome was canceled
 | Task ID | Work | Evidence | Result | Blocker | Next action |
 |---|---|---|---|---|---|
 | G0-493-VISUAL-390-001 | Compared current root screenshot against Run465 at 390×844 | MAE 0.007487; exact pixels 97.500%; global SSIM 0.981525; local SSIM 8×8 0.957035; SHA cf4d09852144fa4e7bc91d831fa9d44fb3f5d6d591e986a10fef501cc931961e | PASS if thresholds ≥0.98 global SSIM and ≥0.95 local SSIM are used | Remaining route-specific screenshots and visual comparison for privacy/terms/admin/owner pages are not complete | Keep public baseline partial; finish route-specific coverage |
+### Run 493 final correction — root screenshot matrix
+
+| Task ID | Work | Evidence | Result | Blocker | Next action |
+|---|---|---|---|---|---|
+| G0-493-PUBLIC-ROOT-MATRIX-001 | Persisted root captures at 360, 390, 430 and 1440; 390 and 1440 same-viewport comparisons completed | 360 SHA 3e1bf0c6…; 390 SHA cf4d0985…; 430 SHA 16bc751d…; 1440 full-page SHA e0cb9cb2…; 1440 viewport SHA 895d8086… | Root visual parity PASS at 390 and 1440 thresholds | Route-specific current screenshots for privacy/terms/admin/owner failed in a single script batch; no artifacts claimed | Retry route-specific captures individually; retain telemetry evidence |
+| G0-493-CI-001 | Rechecked exact audit-head CI after documentation updates | Run 51711422247 (#3094) pending; restore run 51711422259 (#405) skipped | Pending | No exact-head final CI PASS yet; restore workflow not dispatched | Poll CI; verify isolated restore using an available supported workflow path |
+
+Corrected next task: G0-494-ROUTE-SCREENSHOT-AND-RESTORE-001. Root 360/390/430/1440 screenshot capture is complete; route-specific screenshot coverage and exact-head restore/rollback evidence remain open.
