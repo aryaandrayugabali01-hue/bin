@@ -951,3 +951,8 @@ Legacy finance tables in D1 are historical schema residue; route reachability in
 | G0-493-PUBLIC-TELEMETRY-001 | Queried 24h Cloudflare Workers Observability for biner route/status counts | 2026-12-24T02:27:14Z–2026-12-25T02:27:14Z; public pages and GET APIs returned observed 200s; /favicon.svg 301; robots.txt/favicon.ico 404 | PASS for observed HTTP baseline | Same-viewport pixel/SSIM and 430px/desktop screenshot coverage remain incomplete | Continue screenshot matrix after Browser Rendering limit |
 
 The four /api/market status-0 events were inspected; Worker outcome was canceled for Browser Rendering HeadlessChrome requests, not an origin 5xx. No production resource changed.
+### Run 493 addendum — 430px public screenshot
+
+| Task ID | Work | Evidence | Result | Blocker | Next action |
+|---|---|---|---|---|---|
+| G0-493-PUBLIC-430-001 | Captured full-page root screenshot at 430×932 DPR 1 | run493-public-root-430x932.png; 498318 bytes; SHA-256 16bc751d915d7ee40a8a34366a63dc16f86f4911fa911ccc12fababca5a0651b | PASS | Desktop 1440×900 and same-viewport visual comparison remain open | Capture desktop and run visual diff after rate-limit window |

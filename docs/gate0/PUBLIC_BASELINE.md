@@ -445,3 +445,8 @@ Cloudflare Workers Observability query for script biner, timeframe 2026-12-24T02
 Additional top-path telemetry observed /favicon.ico 404 (24 requests), /api/notifications 200 (23), and /api/auth/me 200 (20) / 401 (15). The 4 /api/market status-0 events were inspected in Workers events: outcome=canceled, originating from Browser Rendering HeadlessChrome/AI Assistant requests; they are not evidence of 4 origin 5xx responses. The /favicon.svg redirect destination /brand/biner-favicon.webp was observed 200 in the same 24h window.
 
 This telemetry materially closes HTTP route coverage for the named public routes, but it does not replace the missing 430px and desktop screenshots or same-viewport visual comparison. /mou/{uuid} 410 and /not-found 404 remain supported by earlier direct Browser Rendering evidence.
+## Run 493 addendum — 430px mobile screenshot (2026-12-25T09:38:00+07:00, Asia/Jakarta)
+
+- Fresh full-page production root screenshot captured at viewport 430×932, DPR 1, mobile emulation + touch.
+- Artifact: docs/gate0/screenshots/run493-public-root-430x932.png; PNG dimensions 430×1727; 498318 bytes; SHA-256 16bc751d915d7ee40a8a34366a63dc16f86f4911fa911ccc12fababca5a0651b.
+- The 360×844 capture remains persisted. Current desktop 1440×900 and same-viewport pixel/SSIM comparison remain open.

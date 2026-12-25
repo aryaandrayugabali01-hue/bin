@@ -100,3 +100,11 @@ This telemetry materially closes HTTP route coverage for the named public routes
 Four /api/market status-0 events were inspected via the events view and had $workers.outcome=canceled, with Browser Rendering HeadlessChrome/AI Assistant user agent. These are synthetic browser cancellations, not origin 5xx responses. The destination of /favicon.svg, /brand/biner-favicon.webp, was observed 200 in the same window.
 
 Telemetry improves HTTP evidence, but screenshot viewport matrix and quantitative visual comparison remain open.
+## 11. 430px mobile screenshot
+
+- Timestamp: 2026-12-25T09:38:00+07:00 (Asia/Jakarta).
+- URL: https://biner.my.id/.
+- Viewport: 430×932, DPR 1, mobile emulation and touch enabled, full-page capture.
+- Artifact: docs/gate0/screenshots/run493-public-root-430x932.png.
+- Actual PNG dimensions: 430×1727; bytes: 498318; SHA-256: 16bc751d915d7ee40a8a34366a63dc16f86f4911fa911ccc12fababca5a0651b.
+- Desktop 1440×900 and same-viewport visual comparison remain outstanding.
