@@ -1473,3 +1473,19 @@ Run511 browser-capture addendum: Gate 0 Public Baseline Capture #1 (`51830073469
 - Evidence: docs/gate0/evidence/run513-owner-bootstrap-assignment-production-parity-restore-review-20261226.md.
 - Production boundary: no public/auth pages, Worker, D1, secrets, balances, ledger, rounds, settlements, users, bindings, domain or traffic changed. No production deployment/migration.
 - Next exact task: G0-514-SCHEMA-AWARE-WORKER-ROLLBACK-AND-OWNER-BOOTSTRAP-ATOMICITY-LOCAL-RESTORE-001.
+
+
+## Run 514 — schema-aware rollback, Owner bootstrap atomicity and migration-chain regression (2026-12-26T04:30:41+07:00 Asia/Jakarta)
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-514-SCHEMA-AWARE-WORKER-ROLLBACK-AND-OWNER-BOOTSTRAP-ATOMICITY-LOCAL-RESTORE-001 | Rechecked current main, audit branch, PR #170 candidate, Cloudflare Worker deployment/version and D1 migration ledger; inspected migrations 0033/0035/0039/0040, Owner bootstrap/Owner login/session-generation/rollback tests; fixed 0033→0040 duplicate trigger-name composition; added full-chain regression; triggered exact-head Biner CI and production-snapshot local restore | PR #170 candidate branch `qa/gate0-owner-auth-clean-main-20261224-run468`; `migrations/0040_retire_batch_quota_write_paths.sql`; `tests/koin-batch-policy-retirement.test.mjs`; `docs/gate0/evidence/run468-restore-rehearsal.trigger`; this evidence | Migration commit `e4082b1b6e86c49c314d515e1ec29cf42708071c`; regression commit `2e77e973f76b26652ebef1617018c81e31bf2f02`; restore-trigger/head `75552b5a7b2ae2982785f9688e95c8f69d89b51a`; local SQLite full-chain check 13 assertions PASS; Biner CI #51851207076 and snapshot restore #51851201390 IN PROGRESS | QA migration-chain fix committed; exact-head CI and restore queued/running | Full CI/restore results pending; v89 rollback remains unsafe; independent reviewer absent; production Owner/assignment/auth_epoch/cap/seed parity incomplete; valid public screenshot baseline missing; exact Library ZIP unavailable in current listing | Verify both exact-head workflow results and inspect any failures; update evidence and Gate 0 decision |
+ 
+### Run 514 production and authority boundary
+
+- Worker `biner` version 89 / version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic.
+- D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, latest applied migration 0028; D1 Studio metadata rows written = 0.
+- Exact Library ZIP path was not found by current `files.list("/biner")`, `files.list("/biner/backend")`, or exact-name Library search. Prior verified SHA is retained as a reference, not rehashed in this run.
+- No production Worker/D1/data/secret/binding/domain/traffic, public/auth page, balance, ledger, round, settlement or user changes.
+- Evidence: `docs/gate0/evidence/run514-schema-aware-rollback-owner-bootstrap-atomicity-20261226.md`.
+- Next exact task: verify exact-head CI #51851207076 and restore #51851201390, then close or reproduce failures before any further migration/Owner release work.
