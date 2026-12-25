@@ -1250,3 +1250,9 @@ Production boundary: public/auth pages, Worker, D1, bindings, secrets, domain, t
 |---|---|---|---|---|---|---|
 | G0-503-V89-SOURCE-001 | Fetched active Worker v89 script content read-only; checked Owner bootstrap, Member route map, Koin policy and batch-retirement markers | Cloudflare content/v2 response SHA-256 4450c74f7112e71e289c63c3041d3002e6d5e272dda9edc8073f5a1ec1107328 | Active version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, 100% traffic | Deployed source evidence captured | Old Owner bootstrap and no batch-retirement marker; exact Git commit SHA not exposed | Compare deployed v89 endpoints against current-main inventory and isolate any unverified API behavior |
 
+
+### Run 503 additional deployed API/Market Reference trace
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-503-MARKET-API-001 | Parsed deployed v89 method/path pairs and traced Koin Market Reference UI/API calls | Worker content/v2 response SHA-256 4450c74f7112e71e289c63c3041d3002e6d5e272dda9edc8073f5a1ec1107328 | 43 explicit route/method pairs; Koin Home/Arena source and legacy route guard inspected | Partial inventory verified | No Koin Market Reference API/provider/freshness path; deployed symbols/timeframes mismatch contract | Complete dynamic API/auth/ownership inventory and provider evidence |
