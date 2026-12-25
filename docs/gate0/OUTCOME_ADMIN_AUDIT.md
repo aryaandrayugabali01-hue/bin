@@ -364,3 +364,12 @@ The PR #170 candidate has a successful isolated migration/restore rehearsal and 
 - Candidate UI still has critical gaps: exact disclosure string absent; Batal does not clear selected direction; unknown round status maps to `SELESAI`; Admin Winrate UI omits schedule, expiry/disable and pause/resume controls even though backend supports these.
 - Top Up remains disabled/inert.
 - These gaps keep Member disclosure, technical-state presentation and Admin Winrate UI acceptance open.
+
+
+## Run 502 — candidate UI acceptance and production outcome state (2026-12-25)
+
+- Candidate PR #170 HEAD `0734662318b75f47d58800b142b5f516a66e8fc9` passed exact-head CI and isolated production-snapshot restore, 483/483 tests each. Candidate Member UI source now contains the exact required non-cash disclosure before confirmation, resets preview direction on Batal/backdrop/Escape, renders unknown technical round states as `MENUNGGU SINKRONISASI`, and limits net statistics to terminal MENANG/KALAH.
+- Candidate Admin Winrate UI source (`src/ui.js` blob `9ce373bd431aed24fc84f3548fbb3043ec6fd296`) exposes Global and Per User sliders and history. It does not expose effective-time scheduling, expiry/disable, or Global pause/resume controls. Backend policy fields/operations are present in candidate source, but the three Admin Winrate screen acceptance is incomplete.
+- Production D1 remains at migration 0028 with 0 Koin accounts, ledger rows, rounds, policy versions and policy audit rows. The production stake trigger still permits 100,000.00 Koin and the batch table has no INSERT/UPDATE retirement guards. Production outcome/settlement live acceptance remains unavailable.
+- Market Reference remains a visual placeholder in the candidate Member UI; the approved four-symbol/five-timeframe feed and provider entitlement/freshness/failure-state evidence remain incomplete.
+- No outcome, payout, Koin value, production ledger or round mutation occurred. Gate 0 remains NO-GO.

@@ -530,3 +530,13 @@ Authority ZIP SHA-256 remains 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b
 ## Run 499 — deployed Worker version metadata
 
 Active Worker `biner` v89 is version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic, created 2026-12-15T04:30:15Z from Wrangler. Script etag `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`; handlers `fetch` and `scheduled`; compatibility date 2026-11-16. Binding names: DB, ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner bootstrap binding names are absent. Version metadata has no source commit SHA, so exact source parity remains BELUM DIKETAHUI.
+
+
+## Run 502 — live identity and deployment recheck (2026-12-25T16:25:57+07:00)
+
+- Exact Library authority ZIP reopened and verified: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; 65 entries; archive integrity PASS.
+- Repository main remains `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch HEAD at start of this run `e48a4c68e17d22f909f4c2bfa3d51f0f68147b96`; PR #170 candidate HEAD `0734662318b75f47d58800b142b5f516a66e8fc9`.
+- Cloudflare Worker `biner` v89 remains at 100% traffic; active deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`. Custom domain `biner.my.id` and workers.dev `biner.premiumdigital-id.workers.dev` are both enabled; previews disabled; cron `* * * * *`.
+- D1 `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; production migration high-water mark remains 0028. Current SELECT/PRAGMA inventory: 24 application tables, 34 triggers, 64 indexes. All query metadata reported `rows_written=0` and `changed_db=false`.
+- Deployed v89 binding names only: DB, ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner bootstrap binding names remain absent; no secret values were read.
+- Full evidence: [Run 502](evidence/run502-live-worker-d1-ci-public-recheck-20261225.md). Gate 0 remains NO-GO.

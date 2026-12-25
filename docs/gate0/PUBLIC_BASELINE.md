@@ -516,3 +516,11 @@ A fresh web retrieval attempt against `/`, `/privacy`, `/terms`, `/admin/login`,
 ## Run 499 — public-route retrieval attempt
 
 Direct web open attempts to `/`, `/privacy`, `/terms`, `/admin/login`, and `/owner/login` returned a tool-level “URL is not accessible via this tool” error for each URL. No HTTP status was returned; this is not evidence that the origin is down. Existing Cloudflare telemetry and prior baseline screenshots remain separate evidence. Route-specific status and screenshot capture remain incomplete.
+
+
+## Run 502 — public access-surface recheck (2026-12-25T16:25:57+07:00)
+
+- Cloudflare architecture scan reconfirms enabled custom domain `biner.my.id` and enabled workers.dev hostname `biner.premiumdigital-id.workers.dev`. Both are public entry surfaces and must be included in the route inventory. Preview URLs are disabled.
+- Fresh retrieval attempts covered the custom-domain root, `/robots.txt`, `/sitemap.xml`, `/privacy`, `/terms`, workers.dev root and workers.dev `/robots.txt`. The web retrieval tool returned inaccessible-URL errors without HTTP status. Direct curl attempts against the custom-domain routes failed DNS resolution in this execution environment.
+- No origin HTTP failure or downtime is inferred. No fresh screenshot or HTTP PASS is claimed. Existing Run 493 root screenshots and same-viewport comparisons remain the only current screenshot parity evidence; route-specific public status/screenshot coverage remains PARTIAL / NO-GO.
+- No public route, domain, Worker setting, traffic or public/auth source was changed. workers.dev remains enabled pending an authorized post-Gate-0 release action.

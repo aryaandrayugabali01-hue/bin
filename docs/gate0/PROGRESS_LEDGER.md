@@ -1201,3 +1201,19 @@ A candidate-only regression was added to `tests/owner-secret-preflight.test.mjs`
 - Source/migration contract: PASS. Production DB parity: NO-GO until the authorized release path applies 0032 and verifies the live trigger. Overall Gate 0 remains **NO-GO**.
 
 **Next exact task:** `G0-501-EXACT-HEAD-CI-RESTORE-RESULT-AND-INDEPENDENT-REVIEW-001` — close the outstanding exact-head CI/restore and independent-review evidence while retaining the production-migration release boundary.
+
+## Run 502 — 2026-12-25 16:25 WIB (Asia/Jakarta)
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-502-AUTHORITY-001 | Reopened exact Library authority ZIP; verified SHA-256 and archive integrity | `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` | SHA `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; 65 entries; `unzip -t` PASS | Verified | None | Keep pinned package immutable |
+| G0-502-CI-RESTORE-001 | Verified exact PR #170 candidate CI and production-snapshot restore on HEAD `0734662318b75f47d58800b142b5f516a66e8fc9` | PR #170; runs 51755738504 and 51755731361 | `npm run source:pack`; full local migrations; `npm run check`; `npm test`; 483/483 on both workflows | PASS; Worker deploy SKIPPED | Independent formal review and production parity remain open | Retain Draft QA candidate; do not deploy |
+| G0-502-PROD-READONLY-001 | Rechecked Worker deployment, binding names, workers.dev and D1 schema/aggregate counts | Cloudflare Worker `biner`; D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` | Worker v89/100%; D1 migration 0028; SELECT/PRAGMA `rows_written=0`, `changed_db=false` | Verified | Owner/auth/assignment absent; live cap 100,000; batch write guards absent | Keep production migration/functional changes locked |
+| G0-502-PUBLIC-001 | Retried custom-domain and workers.dev public retrieval | `biner.my.id`, `biner.premiumdigital-id.workers.dev` | Web retrieval inaccessible; curl DNS resolution failure; no HTTP status | PARTIAL | Route-specific HTTP and screenshots remain unverified | Retry after supported browser access/rate limit |
+| G0-502-REVIEW-001 | Rechecked PR #170 formal reviews, threads and connected secondary identity permission | PR #170; GitHub review APIs | 0 reviews; 0 threads; no requested reviewer; secondary identity permission `read` | Blocked | No independent human reviewer evidenced | Obtain independent security review through a separate authorized human identity |
+
+Files updated in this run: `GATE0_BASELINE.md`, `PUBLIC_BASELINE.md`, `DATABASE_LEDGER_MAP.md`, `QA_RELEASE_BASELINE.md`, `OUTCOME_ADMIN_AUDIT.md`, `GATE0_DECISION.md`, `AUTH_ISOLATION_AUDIT.md`, and `evidence/run502-live-worker-d1-ci-public-recheck-20261225.md`.
+
+Production boundary: public/auth pages, Worker, D1, secrets, bindings, domain, traffic, users, balances, ledger, rounds and settlements were not changed. Audit branch documentation/evidence only. Gate 0 remains NO-GO.
+
+**Next exact task:** `G0-503-ADMIN-POLICY-API-UI-AND-INDEPENDENT-REVIEW-001` — trace the candidate Admin policy schedule/expiry/disable/pause endpoints against the three Admin Winrate screens, record the exact acceptance gap, and continue the independent-review and public-route evidence checks.

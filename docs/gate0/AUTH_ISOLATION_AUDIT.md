@@ -417,3 +417,10 @@ PR #170 candidate tests cover direct Owner credentials, first-claim bootstrap-on
 - The 100 most recent repository commits and 100 most recent listed PRs identify only the repository owner as author.
 - The second linked GitHub identity is `indrabli00-bot`; GitHub profile and repository permission checks identify it as a bot with read-only permission. It is not an eligible independent human reviewer.
 - No independent human reviewer is identified by the current connected evidence. The independent review requirement remains open; no approval was fabricated.
+
+
+## Run 502 — production auth and ownership recheck (2026-12-25)
+
+Fresh aggregate D1 SELECT confirms 1 ACTIVE Admin, 11 ACTIVE `user` accounts, 0 Owner and 0 `owner_guard` rows. Both auth_epoch columns and `admin_user_assignments` remain absent in production migration 0028. Deployed Worker v89 binding metadata contains DB and Admin/Google secret names only; Owner bootstrap bindings are absent. No secret values or user PII were accessed.
+
+PR #170 candidate exact-head CI and isolated restore both pass 483/483 and include Owner/auth/assignment migration checks on an isolated D1 clone. This does not establish production Owner bootstrap or live A/B account isolation. PR #170 still has no independent formal reviewer. Gate 0 remains NO-GO.

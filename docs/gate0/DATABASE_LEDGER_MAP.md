@@ -608,3 +608,16 @@ A fresh read-only D1 query in Run 501 inspected the live `koin_round_validate_st
 Migration 0032 drops and recreates the trigger with a 5,000,000-cent upper bound. An isolated SQLite replay verified the 50,000.00 boundary, rejection of 50,000.01, rejection below 100.00, and preservation of a historical 80,000.00 round. Migration 0026 remains immutable history and must stay in the migration chain; its old bound is superseded by 0032 after migration application.
 
 **Status:** source/migration contract PASS; live production schema parity NO-GO until the authorized release path applies 0032 and verifies the deployed trigger. Run 501 made no production writes (`rows_written=0`).
+
+## Run 502 — current production D1 schema and ledger recheck (2026-12-25T16:25:57+07:00)
+
+All operations were SELECT/PRAGMA only. Each query returned `rows_written=0`, `changes=0`, and `changed_db=false`.
+
+- Applied migration ledger has 28 rows; latest is `0028_winrate_multiplier_contract.sql`.
+- Current object counts: 24 application tables, 34 triggers and 64 indexes. The raw table-object count is 26 including internal `_cf_KV` and `sqlite_sequence`. Run 498 previously reported 36 triggers; the current 34-trigger result is fresh but the historical count discrepancy remains **BELUM DIKETAHUI** pending reconciliation.
+- Active role counts: 1 Admin, 11 `user` accounts, 0 Owner. `owner_guard` has 0 rows. `users.auth_epoch`, `sessions.auth_epoch`, and `admin_user_assignments` remain absent.
+- Koin accounts, ledger, rounds, policy versions, policy audit and policy batches all contain 0 rows. Legacy `wallets` contains 18 rows.
+- Live `koin_round_validate_stake_bounds` still has a 10,000-cent minimum and 10,000,000-cent maximum (100.00–100,000.00 Koin), so the approved 50,000.00 maximum is not live.
+- The only trigger on `koin_policy_batches` is `koin_policy_batches_no_delete`; INSERT/UPDATE retirement guards from migration 0033 are not live. Migration 0033 remains unapplied.
+- `koin_policy_config_only_winrate` enforces GLOBAL `PROBABILITY` with null batch size and PER_USER with null distribution mode/batch size. `koin_round_apply_settlement` is scoped to RUNNING→SETTLED and writes the terminal settlement ledger. No production Koin rows exist for live acceptance.
+- Candidate restore run 51755731361 applied the candidate migrations only in isolated local D1 and passed integrity/foreign-key/Global-policy/cap/batch-retirement checks. This does not change the production snapshot.

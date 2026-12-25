@@ -668,3 +668,11 @@ A candidate-only regression was added to `tests/owner-secret-preflight.test.mjs`
 - Worker versions v85–v89 sampled through Cloudflare API all expose only DB, ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET bindings; none exposes Owner bootstrap bindings.
 - Cloudflare rollback does not change connected D1 resources, and older Worker code may fail if schema changed. v89 and sampled older versions are not proven compatible with migrations 0035/0039/0040.
 - Audit CI #3120 / run `51749541984` PASS: 426/426, 0 failed/skipped/TODO; full local migrations PASS; deployment SKIPPED. Audit restore #432 SKIPPED because docs-only.
+
+
+## Run 502 — exact candidate CI and restore verification (2026-12-25)
+
+- PR #170 exact candidate HEAD `0734662318b75f47d58800b142b5f516a66e8fc9`: [Biner CI #51755738504](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/51755738504) SUCCESS; `npm run source:pack`, full local D1 migration history, `npm run check`, and `npm test`; 483 passed, 0 failed, 0 skipped, 0 TODO. Worker deployment SKIPPED.
+- Same exact candidate HEAD: [production snapshot restore #51755731361](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/51755731361) SUCCESS. Read-only production export verified as exact migration 0028; restore/migrations occurred only in isolated local D1; integrity, foreign keys, canonical symbols, 50,000 cap, BATCH_QUOTA retirement and Global 50.00% seed checks passed; 483 tests passed; temporary snapshot removed.
+- Audit branch HEAD at start `e48a4c68e17d22f909f4c2bfa3d51f0f68147b96`: [Biner CI #51758933626](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/51758933626) SUCCESS, 427/427; deployment SKIPPED. Restore #51758933584 SKIPPED because the audit commit was documentation-only.
+- PR #170 remains Draft/open/unmerged. Review submissions 0; inline threads 0; no reviewer requested. Independent human security review remains outstanding. QA success is not production release approval.

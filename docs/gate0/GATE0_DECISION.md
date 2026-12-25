@@ -1148,3 +1148,18 @@ Current-main source parity is verified: `src/koin-engine.js` validates 5,000,000
 A fresh read-only production D1 query still returns the old trigger ceiling of 10,000,000 cents (100,000.00 Koin). Production therefore remains **NO-GO for schema parity** until migration 0032 is applied through the authorized release path and the live trigger is rechecked. Earlier references to 100,000 in this decision log are retained as dated evidence of the actual old production schema; they must not be read as the approved product cap. Migration 0026 is immutable historical migration code and remains in the chain; migration 0032 is its forward replacement.
 
 Isolated SQLite replay: PASS for trigger replacement, preservation of an existing 80,000.00-Koin historical round, acceptance at 50,000.00, rejection at 50,000.01 and rejection below 100.00. Run 501 made no production mutation. **Gate 0 remains NO-GO** until production parity and the other outstanding Gate 0 acceptance criteria are evidenced.
+
+## Run 502 decision-matrix update — 2026-12-25T16:25:57+07:00
+
+**Decision: NO-GO.**
+
+New evidence:
+- PR #170 exact candidate HEAD `0734662318b75f47d58800b142b5f516a66e8fc9` passed Biner CI #51755738504 and isolated production snapshot restore #51755731361; both report 483 passed, 0 failed, 0 skipped. Audit branch CI #51758933626 passed 427/427. All deploy jobs were skipped.
+- Current production remains Worker v89 at 100%, D1 migration 0028. The 50,000.00 Koin cap (0032), Global 50.00% seed (0031), and batch INSERT/UPDATE retirement (0033) are not live. Current D1 query shows 24 application tables, 34 triggers, no auth_epoch columns, no assignment table, 0 Owner/owner_guard, and zero Koin policy/account/ledger/round rows.
+- Cloudflare confirms both `biner.my.id` and `biner.premiumdigital-id.workers.dev` are enabled public entry surfaces. Public route HTTP statuses/screenshots remain incomplete; web retrieval is inaccessible and local curl cannot resolve the host.
+- Independent review remains missing: PR #170 has no review submissions, no inline threads and no requested reviewer; the secondary connected GitHub identity has read-only permission.
+- Candidate Admin Winrate UI still lacks effective-time scheduling, expiry/disable and Global pause/resume controls. Market Reference remains disconnected and provider licensing/freshness remains unverified.
+
+Critical items still open: production schema/Worker parity; Owner bootstrap and session/assignment isolation; public route baseline; independent security review; full Admin Winrate UI acceptance; Market Reference provider/entitlement/freshness; and complete artboard/state acceptance.
+
+No public/auth source, production Worker, D1, secrets, bindings, domain, traffic, users, balances, ledger, rounds or settlements changed. **Gate 0 remains NO-GO; no functional or production phase is authorized.**
