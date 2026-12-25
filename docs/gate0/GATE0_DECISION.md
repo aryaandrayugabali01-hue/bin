@@ -1059,3 +1059,18 @@ Critical NO-GO items:
 7. Live acceptance: no production Koin account, ledger, round or policy rows exist for end-to-end acceptance.
 
 Candidate QA PASS does not close production parity, independent review or release acceptance. No main merge or production deployment is authorized by this evidence update.
+
+
+## Run 499 re-evaluation — 2026-12-25T14:27:44+07:00 (Asia/Jakarta)
+
+**Decision remains NO-GO.**
+
+New verified evidence:
+- PR #170 exact candidate HEAD `38469820f91c576e0a3ed95102d6a66a19417495`: CI #3113 succeeded with 480/480 tests; isolated production-snapshot restore #425 succeeded on the same head. Deployment was skipped.
+- Audit branch exact HEAD `12362a5eb50e59a45ab461e0233e79bc5ba53a76`: CI #3117 succeeded with 426/426 tests; deployment was skipped. Restore #429 was skipped because the audit head is documentation-only.
+- Fresh production D1 SELECT confirms migration 0028, no Owner/owner_guard/assignment/auth_epoch, 1 Admin, 11 Members, zero Koin account/ledger/round/policy rows, 18 legacy wallet rows, a 100,000 Koin stake ceiling, and no batch INSERT/UPDATE guards. `rows_written=0`, `changed_db=false`.
+- PR #170 has zero formal review submissions, zero inline review threads and no requested reviewers. The second linked GitHub identity is a read-only bot; no independent human reviewer was established.
+
+Critical blockers remain production parity, Owner/assignment/auth_epoch, independent security approval, route-specific public baseline, Market Reference acceptance and production-safe rollback acceptance. No public/auth page, Worker, D1, secret, user, balance, ledger, round or settlement was changed.
+
+**Gate 0 remains NO-GO.** Full evidence: `docs/gate0/evidence/run499-current-recheck-20261225.md`.
