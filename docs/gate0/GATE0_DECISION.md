@@ -1115,3 +1115,20 @@ Critical blockers:
 - Worker versions v85–v89 sampled have no Owner bootstrap bindings. Cloudflare documents that Worker rollback leaves connected resources unchanged and older code may fail against changed database schemas. The deployed v89 is therefore not a safe rollback target after auth/assignment migrations; a schema-aware rollback version remains unproven.
 - Audit CI #3120 passed 426/426 on exact audit commit `c581521fc1e6ccd87bfec225e75f67a04a057738`; deployment skipped; audit restore #432 skipped.
 - Gate 0 remains NO-GO until a schema-aware rollback target and complete release acceptance are evidenced.
+
+
+## Run 500 decision-matrix addendum — 2026-12-25
+
+Verified current production:
+- Worker v89 / 100% traffic; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028.
+- Owner/owner_guard absent; Admin assignment table and auth_epoch columns absent.
+- Production stake trigger remains 100,000.00 Koin; batch table has no INSERT/UPDATE retirement guards.
+- Production settlement triggers already enforce the BOS payout correction (r=0.85–0.95, 0.01 step; total 1.85x–1.95x), PROBABILITY-only, immutable snapshot and terminal MENANG/KALAH.
+
+Candidate:
+- Added exact Member confirmation disclosure, preview direction reset on every close path, and technical-state/net-stat handling with regression tests.
+- Candidate CI #3124 and exact-head restore #434 are IN PROGRESS at this decision update; previous candidate CI/restore passed 480/480 on older SHA.
+- Backend Admin policy schedule/expiry/disable/pause is implemented in candidate source; current Admin UI does not expose these controls.
+- Independent formal review, public route HTTP/screenshots, Market Reference entitlement/freshness and schema-aware production rollback acceptance remain incomplete.
+
+No production resource or user/Koin state changed. **Gate 0 remains NO-GO.**
