@@ -554,3 +554,40 @@ Direct web open attempts to `/`, `/privacy`, `/terms`, `/admin/login`, and `/own
 - This is a retrieval-service rate limit, not evidence that biner.my.id is down. No downtime conclusion is drawn.
 - No new screenshot or screenshot hash was created in this run. Existing Run478 HTTP route evidence remains the latest successful browser-rendered status capture; route-specific screenshot coverage and same-viewport visual comparison remain incomplete.
 - Public baseline remains NO-GO until the full route set, same-device screenshots, SHA-256 inventory and visual comparison are recorded.
+
+
+## Run 511 — fresh 24-hour route telemetry (2026-12-26T01:32:20+07:00)
+
+Cloudflare Workers Observability query `biner-gate0-public-route-matrix-20261226`, run `lji5ofd3lfklj2g5h0jwc4ww`, dataset `cloudflare-workers`, window 2026-12-25T01:32:19.723+07:00 to 2026-12-26T01:32:19.723+07:00. This is observed traffic, not synthetic smoke.
+
+| Route | Status | Events |
+|---|---:|---:|
+| `/` | 200 | 87 |
+| `/index.html` | 200 | 5 |
+| `/privacy` | 200 | 13 |
+| `/privacy-policy` | 200 | 8 |
+| `/terms` | 200 | 13 |
+| `/terms-of-service` | 200 | 8 |
+| `/admin` | 200 | 9 |
+| `/owner` | 200 | 8 |
+| `/admin/login` | 200 | 8 |
+| `/owner/login` | 200 | 9 |
+| `/manifest.webmanifest` | 200 | 13 |
+| `/favicon.svg` | 301 | 7 |
+| `/favicon.ico` | 404 | 138 |
+| `/robots.txt` | 404 | 31 |
+| `/sitemap.xml` | 404 | 7 |
+| `/api/health` | 200 | 7 |
+| `/api/config` | 200 | 7 |
+| `/api/market` | 200 | 39 |
+| `/brand/biner-favicon.webp` | 200 | 38 |
+
+All 18 requested routes matched the previous observed status baseline. The 404s for favicon.ico, robots.txt and sitemap.xml remain recorded findings. This does not substitute for synthetic HTTP smoke.
+
+Added audit-only browser capture automation:
+- `scripts/gate0-public-baseline.mjs` — Playwright status checks, 360/390/430/1440 root screenshots, 390 route screenshots, SHA-256 and SSIM/pixel comparison against Run493 390/1440 references.
+- `.github/workflows/gate0-public-baseline.yml` — manual dispatch and audit-branch path trigger, artifact upload.
+
+Local Node syntax check PASS. No Actions run exists yet for head `f8c6a80f79b4a2cfb38de1b69b019079ed318c93`; the connected GitHub interface exposes no workflow-dispatch action. No new screenshot artifact exists. Browser Rendering cooldown from Run510 remains; no 429 retry was sent.
+
+**Status: PARTIAL / NO-GO.** Route telemetry advanced; synthetic smoke, route-specific screenshots and current same-viewport comparison remain open. Evidence: `evidence/run511-public-baseline-telemetry-independent-review-20261226.md`.
