@@ -388,12 +388,7 @@ test('Koin recovery survives a fresh D1 adapter after restart; scheduled and GET
   const adminId=randomUUID(),memberId=randomUUID();
   const admin={id:adminId,role:'admin'};
   const member={id:memberId,role:'user'};
-  const scheduledPass=async()=>{
-    let pending=null;
-    worker.scheduled({},env,{waitUntil(promise){pending=promise;}});
-    assert.ok(pending,'scheduled handler must register its recovery promise with waitUntil');
-    await pending;
-  };
+  const scheduledPass=()=>worker.scheduled({},env,{});
   const roundState=id=>database.prepare('SELECT status,outcome,win_profit_percent,total_multiplier_bp,total_payout_cents FROM koin_rounds WHERE id=?').get(id);
   const ledgerCount=id=>Number(database.prepare('SELECT COUNT(*) AS count FROM koin_ledger WHERE reference_id=?').get(id).count);
   try {
@@ -459,6 +454,19 @@ test('Koin recovery survives a fresh D1 adapter after restart; scheduled and GET
     assert.ok(Number(afterRestartAccount.available_cents)>=108500 && Number(afterRestartAccount.available_cents)<=109500);
     await scheduledPass();
     assert.equal(ledgerCount(restartRoundId),2,'repeated scheduled invocation must not duplicate settlement');
+
+    // A transient pre-commit failure must fail the Cron invocation visibly,
+    // preserve RUNNING, and settle on the next scheduled retry.
+    const scheduledRetryRound=await createRound('round-scheduled-retry-qa-0001');
+    assert.equal(scheduledRetryRound.status,201);
+    const scheduledRetryRoundId=scheduledRetryRound.body.round.id;
+    fakeNow+=20000;
+    env.DB.failNextSettlement=true;
+    await assert.rejects(()=>scheduledPass(),/Synthetic transient settlement write failure/);
+    assert.equal(roundState(scheduledRetryRoundId).status,'RUNNING');
+    await scheduledPass();
+    assert.equal(roundState(scheduledRetryRoundId).status,'SETTLED');
+    assert.equal(ledgerCount(scheduledRetryRoundId),2,'scheduled retry must append one settlement event');
 
     // Simulate a response timeout after the settlement SQL has committed. A
     // fresh adapter and the next cron pass must observe SETTLED and do nothing.
