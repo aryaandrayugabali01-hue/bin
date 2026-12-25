@@ -1256,3 +1256,11 @@ Production boundary: public/auth pages, Worker, D1, bindings, secrets, domain, t
 | Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
 |---|---|---|---|---|---|---|
 | G0-503-MARKET-API-001 | Parsed deployed v89 method/path pairs and traced Koin Market Reference UI/API calls | Worker content/v2 response SHA-256 4450c74f7112e71e289c63c3041d3002e6d5e272dda9edc8073f5a1ec1107328 | 43 explicit route/method pairs; Koin Home/Arena source and legacy route guard inspected | Partial inventory verified | No Koin Market Reference API/provider/freshness path; deployed symbols/timeframes mismatch contract | Complete dynamic API/auth/ownership inventory and provider evidence |
+
+### Run 503 additional outcome/ledger trigger trace
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-503-ROUND-LEDGER-001 | Traced deployed v89 startRound/settleDueRounds, policy resolver, random payout and actual D1 account/round/ledger triggers | Worker content/v2 SHA-256 4450c74f7112e71e289c63c3041d3002e6d5e272dda9edc8073f5a1ec1107328; D1 trigger/schema query evidence | Source: 85–95 inclusive, 18500–19500 multiplier, idempotent planned outcome; D1 reserve/settlement triggers and ledger immutability verified | Source/schema invariants verified | Deployed/production cap is 100,000, not 50,000; batch archive table insert/update guards absent; no production Koin rows | G0-504-DYNAMIC-API-OWNERSHIP-AND-SETTLEMENT-RECOVERY-001: complete dynamic route auth/ownership map and technical-state recovery evidence |
+
+Production boundary: no public/auth pages, Worker, D1, balances, ledger, rounds, settlements, users, bindings, secrets, domain or traffic were changed. Audit branch documentation only. Gate 0 remains NO-GO.
