@@ -89,8 +89,8 @@ try {
   assert.match(policyDistributionTrigger,/NEW[.]distribution_mode IS NOT 'PROBABILITY'/);
   const retiredBatchInsert = db.prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='koin_policy_batches_retired_insert'").get()?.sql || '';
   const retiredBatchUpdate = db.prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='koin_policy_batches_retired_update'").get()?.sql || '';
-  assert.match(retiredBatchInsert,/KOIN_POLICY_BATCHES_RETIRED/);
-  assert.match(retiredBatchUpdate,/KOIN_POLICY_BATCHES_RETIRED/);
+  assert.match(retiredBatchInsert,/BATCH_QUOTA_RETIRED/);
+  assert.match(retiredBatchUpdate,/BATCH_QUOTA_RETIRED/);
   const koinAccountCount = Number(db.prepare('SELECT COUNT(*) AS count FROM koin_accounts').get().count);
   const ledgerCount = Number(db.prepare('SELECT COUNT(*) AS count FROM koin_ledger').get().count);
   const roundCount = Number(db.prepare('SELECT COUNT(*) AS count FROM koin_rounds').get().count);
