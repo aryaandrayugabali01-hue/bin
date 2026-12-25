@@ -442,3 +442,16 @@ Migration `0039_admin_user_assignments.sql` is also absent from production 0028 
 The actual deployed v89 script-content response was fetched read-only (response SHA-256 4450c74f7112e71e289c63c3041d3002e6d5e272dda9edc8073f5a1ec1107328; 2,570,868 bytes). It contains the legacy Owner bootstrap path but no auth_epoch or admin_user_assignments references. The bootstrap key is compared using direct string equality; owner_guard insertion, role promotion and audit are separate writes. This differs from the PR #170 candidate's constant-time key validation, generation-fenced Owner session and atomic batch.
 
 Production Worker v89 binding metadata contains no OWNER_USERNAME, OWNER_PASSWORD or BINER_BOOTSTRAP_KEY names. Direct Owner login is therefore not configured; first-claim bootstrap has no configured key. Owner production authentication remains NO-GO. The deployed source hash is evidence of the script content response, not a Git commit SHA; source commit parity remains BELUM DIKETAHUI.
+
+
+## Run 506 — deployed-v89 Owner bootstrap and authorization correction
+
+The Run503 statement that deployed v89 `POST /api/owner/bootstrap` uses the Member session path is incorrect and is superseded by direct source evidence. Deployed `src/index.js` lines 593–596 route every `/api/owner/*` request, including bootstrap, through `biner_owner_session` before the handler. Lines 651–662 then reject `user.role==='owner'` with 409. A Member cannot reach first claim; an Owner reaches the handler only to be rejected. The production route is unusable.
+
+Live secret-name metadata contains only `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; Owner username/password/bootstrap-key names are absent. No secret values were accessed. Production D1 has 0 Owner rows, 0 owner_guard rows, no `users.auth_epoch`, no `sessions.auth_epoch`, and no `admin_user_assignments`.
+
+Current main `src/index.js` blob `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735` has a first-claim Member-session fallback, Origin/Sec-Fetch-Site mutation validation and atomic guard/role/session/audit batch. It fails closed when auth_epoch schema capability is missing; production remains at migration 0028.
+
+PR #170 candidate head `0734662318b75f47d58800b142b5f516a66e8fc9` adds generation-fenced sessions, Owner guard binding, constant-time bootstrap-key comparison, dual-scope bootstrap throttling, atomic bootstrap/recovery and Admin–Member assignment checks. Exact-head CI #51755738504 and isolated restore #51755731361 pass 483/483. PR #170 remains Draft/unmerged with zero formal review submissions and zero inline review comments.
+
+Member Koin/profile/notification reads are session-scoped; round detail and notification ID queries include session-derived `user.id`. Admin Koin target UUIDs are not assignment-scoped in deployed v89. Admin status changes also lack assignment predicates. Production A/B assignment isolation remains NO-GO. No production auth/account/session/ledger mutation occurred.
