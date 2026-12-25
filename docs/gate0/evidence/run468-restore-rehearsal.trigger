@@ -36,3 +36,10 @@ Candidate source/test HEAD before trigger: feaa584fdbd315894c07eefcc8b8091327b71
 Member-only Gate 0 corrections: exact approved non-cash winrate disclosure before confirmation; clear preview direction on Batal, backdrop close and Escape; map unknown/technical round states to MENUNGGU SINKRONISASI; exclude non-terminal/unknown outcomes from net result statistics.
 Required proof: export production D1 read-only; verify migration 0028 baseline; restore only into isolated local D1; apply candidate migrations; verify integrity, foreign keys, Global policy, Owner/Auth/assignment and batch retirement; run source pack, npm run check and npm test on exact triggered HEAD.
 Production boundary: no production D1 writes/migrations, Owner/Admin provisioning, Koin balance/ledger/round/settlement mutations, secrets changes, Worker deployment or public/auth changes. QA only.
+
+
+Run 514 full-chain retirement and rollback rehearsal — 2026-12-26T04:30+07:00 Asia/Jakarta.
+Candidate source/test updates: replace the migration 0040 batch INSERT/UPDATE retirement triggers after migration 0033, then test the full 0033→0040 chain for historical-row readability, rejected batch INSERT/UPDATE/DELETE, immutable legacy policy rows, and rejected batch references on new/updated rounds.
+Candidate parent HEAD before this trigger update: 2e77e973f76b26652ebef1617018c81e31bf2f02.
+Required proof: exact-head Biner CI; read-only production D1 export; verify migration 0028; restore only into isolated local D1; apply all candidate migrations; run npm run source:pack, npm run check and npm test; verify Owner bootstrap, auth_epoch, assignment isolation, rollback bridge and batch retirement.
+Production boundary: no production D1 writes/migrations, Owner/Admin provisioning, Koin balance/ledger/round/settlement changes, secret changes, Worker deployment, or public/auth changes. QA only.
