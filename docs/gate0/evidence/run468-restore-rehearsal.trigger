@@ -11,3 +11,6 @@ Candidate parent HEAD: 967d4e1a5f4d8257474b1b4bf82145a4e6953ddb
 Security change: move the Cloudflare API token from deploy-production job scope to only the Owner preflight, Worker deploy, and D1 migration steps. npm install must receive only a non-secret boolean token-presence flag.
 Required proof: exact candidate Biner CI; read-only production D1 export; verify exact production migration 0028; restore only to isolated local D1; apply candidate migrations; verify integrity, foreign keys, Global policy, Owner/auth/assignment and batch-retirement contracts; run full source/regression tests.
 Production boundary: no production Worker deploy, D1 writes/migrations, secrets changes, Owner/Admin provisioning, balance/ledger/round/settlement mutations, or public/auth changes.
+
+Run 496 regression correction — 2026-12-25T11:33+07:00 Asia/Jakarta.
+The token-scope regression now checks the boolean token-presence guard with correct JavaScript string/regex escaping. Re-run exact candidate CI and isolated production snapshot restore. Production remains read-only; no deployment or provisioning.

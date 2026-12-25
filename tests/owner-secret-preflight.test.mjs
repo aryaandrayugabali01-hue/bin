@@ -225,13 +225,13 @@ test('Release workflow checks Owner authentication mode and singleton state befo
   assert.ok(preflight < migration);
   assert.ok(preflight < deploy);
   assert.match(workflow, /node scripts\/check-owner-secrets\.mjs/);
-  assert.match(workflow, /if: env\.CLOUDFLARE_API_TOKEN != ''/);
+  assert.match(workflow, /if: env\.CLOUDFLARE_TOKEN_PRESENT == 'true'/);
 });
 
 test('Production Cloudflare token is scoped away from dependency installation', () => {
-  const deployJob = workflow.split('  deploy-production:\\n')[1];
+  const deployJob = workflow.split('  deploy-production:\n')[1];
   assert.ok(deployJob, 'production deployment job must exist');
-  const jobHeader = deployJob.split('    steps:\\n')[0];
+  const jobHeader = deployJob.split('    steps:\n')[0];
   assert.match(jobHeader, /CLOUDFLARE_TOKEN_PRESENT:/);
   assert.doesNotMatch(jobHeader, /CLOUDFLARE_API_TOKEN/);
 
@@ -239,7 +239,7 @@ test('Production Cloudflare token is scoped away from dependency installation', 
     const marker = '      - name: ' + name;
     const start = deployJob.indexOf(marker);
     assert.notEqual(start, -1, 'missing deployment step: ' + name);
-    const next = deployJob.indexOf('\\n      - name:', start + marker.length);
+    const next = deployJob.indexOf('\n      - name:', start + marker.length);
     return deployJob.slice(start, next < 0 ? deployJob.length : next);
   };
   const install = step('Install dependencies');
@@ -251,7 +251,7 @@ test('Production Cloudflare token is scoped away from dependency installation', 
     'Apply pending D1 production migrations'
   ]) {
     const block = step(name);
-    assert.match(block, /if: env\\.CLOUDFLARE_TOKEN_PRESENT == 'true'/);
-    assert.match(block, /CLOUDFLARE_API_TOKEN:\\s*\\$\\{\\{ secrets\\./);
+    assert.match(block, /if: env\.CLOUDFLARE_TOKEN_PRESENT == 'true'/);
+    assert.match(block, /CLOUDFLARE_API_TOKEN:\s*\$\{\{ secrets\./);
   }
 });
