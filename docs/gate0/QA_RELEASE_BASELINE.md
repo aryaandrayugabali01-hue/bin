@@ -779,3 +779,14 @@ Exact audit branch HEAD: 02b599f074a522f09254e73e39381d25003b1846. Biner CI run 
 - Exact candidate restore test suite: 483 passed, 0 failed. It also verified that active production Worker v89 is not rollback-compatible after auth_epoch/assignment migrations and that the retained schema-aware Worker is the safe rollback build for the migrated clone.
 - This is a successful isolated restore and rollback-compatibility rehearsal. It is not a production D1 restore, production migration or live Worker traffic rollback.
 - The audit-branch docs/test commit b91b41fa75c40b0ccd2a6a39de5c67a6eeb4b28f also passed exact-head Biner CI #3293: npm run check && npm test; 428 passed, 0 failed; deployment skipped.
+
+
+## Run 511 — audit automation and exact-head CI
+
+- Added `scripts/gate0-public-baseline.mjs` and `.github/workflows/gate0-public-baseline.yml` on `audit/gate0-v11`.
+- Local `node --check` PASS.
+- Predecessor audit head `d98c4423ec37c2cd6c101d24b9bb0a31d828d60f`: Biner CI #3295 (push) and #3296 (pull_request) SUCCESS; Snapshot Restore #481 SKIPPED.
+- New audit head `f8c6a80f79b4a2cfb38de1b69b019079ed318c93`: no workflow run registered in push or pull_request event lookup. The connected tool surface has no workflow_dispatch action; the workflow is committed but unexecuted.
+- PR #170 candidate head `0734662318b75f47d58800b142b5f516a66e8fc9`: CI #3124 and isolated restore #434 PASS (483/483), but no independent formal review and no production deployment.
+
+No production deployment or restore. Gate 0 remains NO-GO until live rollback/acceptance and independent review are evidenced.
