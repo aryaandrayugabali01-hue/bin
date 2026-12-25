@@ -1112,3 +1112,17 @@ A candidate-only regression was added to `tests/owner-secret-preflight.test.mjs`
 - `QA_RELEASE_BASELINE.md`: `b8f9c18ce4681218893b3f044c770de11319184f`.
 - `GATE0_DECISION.md`: `56834f0f139ae1d5d0e385efc176014d7e9383e8`.
 - All writes target `audit/gate0-v11` only; no main update or production deployment.
+
+
+## Run 499 — current recheck, candidate restore and review gate (2026-12-25)
+
+- Authority ZIP re-opened and verified: SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; 65 entries; archive integrity PASS.
+- Current main remains `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch HEAD at start `12362a5eb50e59a45ab461e0233e79bc5ba53a76`.
+- PR #170 exact candidate HEAD `38469820f91c576e0a3ed95102d6a66a19417495`: CI #3113 / run `51732378500` SUCCESS, 480/480 tests; isolated production snapshot restore #425 / run `51732375514` SUCCESS, exact D1 0028 snapshot restored locally, candidate migrations and integrity/Global policy checks passed; deployment SKIPPED.
+- Audit branch CI #3117 / run `51739702564` SUCCESS on exact audit HEAD, 426/426 tests; deployment SKIPPED. Restore #429 / run `51739702360` SKIPPED for docs-only audit commit.
+- Fresh D1 SELECT: migration 0028; 0 Owner, 0 owner_guard, no assignment table/auth_epoch; 1 Admin, 11 Members; Koin accounts/ledger/rounds/policy versions/audit all 0; legacy wallets 18; stake trigger still allows 100,000 Koin; batch INSERT/UPDATE guards 0. Meta `rows_written=0`, `changed_db=false`.
+- PR #170 remains Draft/open with zero formal reviews, zero inline threads and no requested reviewers. The secondary linked identity `indrabli00-bot` has read-only repository permission; no independent human reviewer was identified from the current evidence.
+- No production/public/auth resource or user/Koin state changed.
+- Evidence: `docs/gate0/evidence/run499-current-recheck-20261225.md`.
+- **Gate 0 remains NO-GO.**
+- **Next task:** `G0-500-INDEPENDENT-REVIEW-AND-ROLLBACK-ACCEPTANCE-001`.
