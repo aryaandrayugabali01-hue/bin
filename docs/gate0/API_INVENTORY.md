@@ -396,3 +396,7 @@ Additional deployed-v89 dynamic route patterns:
 Koin ownership: handleKoinRequest accepts role=user for /api/koin/* and passes the authenticated session user to memberHandler; the Member account/round/ledger queries bind user.id from session. Admin Koin handlers allow admin/owner, but deployed v89 has no admin_user_assignments reference; cross-admin ownership/assignment isolation is not implemented in the deployed source.
 
 Settlement side effect: GET /api/koin/rounds, GET /api/koin/rounds/{id}, and GET /api/koin/ledger call settleDueRounds before returning. The worker settles only due RUNNING rows using stored planned_outcome; this is server-record recovery, but technical restart/reconciliation acceptance is still BELUM DIKETAHUI.
+
+## Run 503 — current-main legacy market endpoint detail
+
+Current-main src/index.js imports getLiveMarketSnapshot from src/market-data.js and serves GET /api/market without symbol/rates query as a public legacy snapshot endpoint. The source module uses Binance, Kraken and CoinGecko fallback for PAXG/BTC/ETH/BNB/SOL/XRP, with GOLD mapped to PAXG proxy; no EUR/USD or direct XAU/USD exists. Required 30m interval is absent. Koin Member Home/Arena do not call this endpoint, so this legacy feed is not the Koin Market Reference integration. GET /api/market?symbol=... or ?rates is intercepted with 410 LEGACY_FEATURE_DISABLED.
