@@ -543,3 +543,17 @@ All queries were SELECT/metadata reads only. Query metadata consistently reports
 ## Run 496 candidate migration/source comparison — 2026-12-25 11:46 WIB (Asia/Jakarta)
 
 Candidate branch migrations were inspected directly. 0031 inserts the Global 50.00% PROBABILITY seed only when an active Admin actor exists; 0032 changes the new-round maximum to 5,000,000 cents (50,000.00 Koin); 0033 blocks new batch policy INSERT/UPDATE; 0035 adds `users.auth_epoch` and `sessions.auth_epoch`; 0039 creates exclusive Admin–Member assignment and Koin/policy actor/target guards; 0040 keeps legacy batch-table rows readable while blocking batch-table INSERT/UPDATE/DELETE; blocks policy/round writes that use BATCH_QUOTA; and prevents updates to legacy BATCH_QUOTA policy rows. Production D1 remains at 0028 and therefore does not contain these changes. Candidate migrations passed the isolated production-snapshot restore rehearsal #419; no production migration was run.
+
+
+## Run 497 — live D1 guard and BATCH_QUOTA retirement recheck
+
+Production D1 remains at migration 0028. The actual live schema retains BATCH_QUOTA-compatible columns/check constraints in `koin_policy_versions`, `koin_rounds` and `koin_policy_batches`.
+
+Live trigger inspection found:
+- `koin_policy_versions`: PROBABILITY-only INSERT trigger; policy UPDATE and DELETE are immutable.
+- `koin_rounds`: PROBABILITY-only INSERT trigger; settlement validation preserves immutable round policy fields.
+- `koin_policy_batches`: only the no-delete trigger exists. Batch INSERT and UPDATE retirement guards are absent.
+- Live stake-bound trigger upper limit is 10,000,000 cents (100,000.00 Koin); approved limit is 5,000,000 cents (50,000.00 Koin). Migration 0032 is not live.
+- Migration 0040 candidate adds batch INSERT/UPDATE/DELETE retirement guards and policy/round update guards; it is not live.
+
+Live counts: Owner 0; owner_guard 0; Koin accounts 0; Koin ledger 0; Koin rounds 0; Koin policy versions 0. `admin_user_assignments` is absent. `users` and `sessions` lack `auth_epoch`. D1 query metadata: `rows_written=0`; only SELECT statements were issued. Full evidence: [Run 497](evidence/run497-owner-preflight-rollback-20261225.md).
