@@ -1278,3 +1278,10 @@ Production boundary: no public/auth pages, Worker, D1, balances, ledger, rounds,
 |---|---|---|---|---|---|---|
 | G0-503-MARKET-PROVIDER-001 | Inspected current-main legacy market-data provider mapping, intervals, cache and API wiring | src/market-data.js blob d6913319fcdf4268022f8ef6cee02b157f24fc43; src/index.js blob c2cd7b2ba170b2858e347dc96e1bc340ec1b2735 | Static source audit; no external provider entitlement read | Legacy feed mapped | No Koin feed, no direct XAU/USD or EUR/USD, missing 30m, provider rights unknown | G0-504-MEMBER-ROUND-UI-API-STATE-TRACE-001 |
 
+
+### Run 503 additional Member data-hook trace
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-503-MEMBER-DATA-WIRING-001 | Scanned deployed v89 Member render functions and frontend API call literals | Worker content/v2 response SHA-256 4450c74f7112e71e289c63c3041d3002e6d5e272dda9edc8073f5a1ec1107328 | 25 Member render/helper functions; no literal frontend api()/fetch() calls to /api/koin/* | Source mapping verified | Koin screens remain static placeholders; no data hooks/cache/loading/error wiring | G0-504-MEMBER-ROUND-UI-API-STATE-TRACE-001: complete 9-artboard/14-state map and preserved control/route coverage |
+
