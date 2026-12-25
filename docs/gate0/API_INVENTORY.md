@@ -383,3 +383,16 @@ Auth/ownership observations from the same deployed source:
 - /api/dipay/invoices POST is present in source but is intercepted by isLegacyFinancialApiRoute and returns 410 LEGACY_FEATURE_DISABLED before normal routing. GET status and Dipay callback are also retired. This is not an active invoice/top-up path.
 - GET /api/admin/koin/batches is a read-only archive listing. No POST batch route was found among the 43 explicit pairs; database-level retirement triggers from migration 0040 are not live.
 - Dynamic prefix routes and exact response schemas/rate-limit behavior remain to be completed in the full inventory. This list is not a claim that all dynamic endpoints are exhausted.
+
+## Run 503 — dynamic Koin routes and settlement side effects
+
+Additional deployed-v89 dynamic route patterns:
+- POST /api/admin/koin/accounts/{user_uuid}/provision — Admin/Owner Koin provisioning handler; target must be an active Member; idempotency key is required and replay is checked against koin_admin_operations.
+- GET /api/admin/koin/accounts/{user_uuid} — Admin/Owner account and recent ledger lookup; target role must be user.
+- GET /api/koin/rounds/{round_uuid} — Member detail lookup; SQL includes both round id and authenticated session user.id.
+- DELETE /api/owner/admins/{admin_id} — Owner-only Admin deactivation; closes the account and deletes its sessions in one D1 batch.
+- Legacy dynamic routes for Dipay invoice status, old trading close, Admin trade settlement, deposits/withdrawals proof and approval, and MOU signing are intercepted by isLegacyFinancialApiRoute and return 410 LEGACY_FEATURE_DISABLED.
+
+Koin ownership: handleKoinRequest accepts role=user for /api/koin/* and passes the authenticated session user to memberHandler; the Member account/round/ledger queries bind user.id from session. Admin Koin handlers allow admin/owner, but deployed v89 has no admin_user_assignments reference; cross-admin ownership/assignment isolation is not implemented in the deployed source.
+
+Settlement side effect: GET /api/koin/rounds, GET /api/koin/rounds/{id}, and GET /api/koin/ledger call settleDueRounds before returning. The worker settles only due RUNNING rows using stored planned_outcome; this is server-record recovery, but technical restart/reconciliation acceptance is still BELUM DIKETAHUI.
