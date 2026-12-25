@@ -632,3 +632,13 @@ Fresh read-only D1 queries reconfirm:
 - Koin accounts, ledger, rounds, policy versions, policy audit and policy batches: 0 rows each. Legacy `wallets`: 18 rows. `koin_policy_control` and `system_control`: one row each.
 - All SQL was SELECT-only; query metadata reported `rows_written=0`. No schema or data mutation occurred.
 - The 31/64 index difference is a counting-scope difference: 31 excludes `sqlite_*` and `_cf_*` internal index names; 64 counts all SQLite indexes.
+
+
+## Run 503 — Owner/session and batch-retirement migration dependency
+
+Candidate source confirms the following production schema dependencies:
+- `0035_auth_session_generation.sql`: adds `users.auth_epoch` and `sessions.auth_epoch`, required by Owner bootstrap and session-generation fencing.
+- `0039_admin_user_assignments.sql`: creates exclusive Admin-to-Member assignment and validates policy/provisioning actor-target relationships.
+- `0040_retire_batch_quota_write_paths.sql`: rejects new BATCH_QUOTA policy, round and batch writes; preserves old batch records as immutable archive.
+
+Production D1 remains at 0028 and lacks the auth_epoch columns and assignment table; the Run 503 read-only schema check also confirms the Koin policy-batch retirement triggers are absent. These candidate migrations were not applied to production. No DML/DDL was run.
