@@ -882,3 +882,35 @@ No public/auth page, production Worker, D1 schema/data, secret, binding, user, b
 - Blockers: remaining public route screenshots/status, 360/430 viewports, visual comparison, production Owner/auth parity, 50,000 cap, independent security review, candidate restore/rollback and market entitlement.
 
 **Next exact task:** `G0-492-PUBLIC-ROUTE-STATUS-AND-VIEWPORT-COVERAGE-001`.
+
+
+## Run 492 — production D1, source, market, public HTTP and QA recheck (2026-12-25 08:22–08:26 WIB)
+
+### Task IDs and measurable results
+
+- `G0-492-AUTHORITY-IDENTITY-001`: reopened Library ZIP; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; 65 entries; `unzip -t` PASS. Rechecked main HEAD `242fe22363af465aa926dbb27acfd1e89f68d711`, audit branch pre-run HEAD `0b3942f6b3628c187258822f5c3ed6ec1f95561c`, Worker v89/100% and D1 binding/UUID.
+- `G0-492-D1-READONLY-TRIGGER-001`: SELECT-only production schema, migration, trigger and aggregate row-count audit. Migration 0028; Owner 0; owner_guard 0; assignment/auth_epoch absent; Koin account/ledger/round/policy data 0; legacy wallets 18; live DB stake trigger 100–100,000 Koin; old symbol CHECK and BATCH_QUOTA schema remain. Every query returned `rows_written=0`, `changed_db=false`.
+- `G0-492-SOURCE-PARITY-001`: inspected current-main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4` and `src/market-data.js` blob `d6913319fcdf4268022f8ef6cee02b157f24fc43`. Main source uses 100–50,000 Koin and four approved request symbols; production D1 remains on 100,000 cap and six legacy `.vxc` symbols. Market code lacks EUR/USD and 30m, and maps XAU/GOLD to PAXG.
+- `G0-492-PUBLIC-HTTP-001`: Browser Rendering content checks returned 200 for `/`, `/privacy`, `/terms`, and `/owner/login`; `/admin/login` attempt was API-rate-limited (429), not an origin status. Existing Run491 screenshot remains the only fresh mobile screenshot; full route/viewport comparison remains open.
+- `G0-492-MARKET-LICENCE-001`: rechecked official Twelve Data, Binance and CoinGecko current public licence terms; BINER account tier/contract/entitlement remains BELUM DIKETAHUI.
+- `G0-492-CI-RECHECK-001`: audit pre-run head CI `51694714437` SUCCESS; `npm run check && npm test` passed 426/426; isolated full D1 migration passed; restore and deploy jobs skipped. PR #170 formal reviews 0; inline review threads 0.
+
+### Files and commits
+
+- Evidence: `docs/gate0/evidence/run492-production-d1-market-public-20261225.md` — `eaf1c90573c912dc9cb9448c337a09ea2eb64b7e`.
+- `docs/gate0/GATE0_BASELINE.md` — `a509ab8b4e6baa595c987529fe9dab9a81ed8db7`.
+- `docs/gate0/PUBLIC_BASELINE.md` — `a742a8f08ec6e186c62bf447ef13ee6c83212e04`.
+- `docs/gate0/DATABASE_LEDGER_MAP.md` — `3495a214e0564aad762a8e8ecbfa8653e9cf37d6`.
+- `docs/gate0/OUTCOME_ADMIN_AUDIT.md` — `aba187bcfb0a43fb107c5533e6b2c885322e3e0c`.
+- `docs/gate0/AUTH_ISOLATION_AUDIT.md` — `4f4306539d2a66377a18283ebac80c9d54e2d8ce`.
+- `docs/gate0/MARKET_REFERENCE_AUDIT.md` — `8954f851ae6927115fe4117c7b9649dfb7145061`.
+- `docs/gate0/QA_RELEASE_BASELINE.md` — `23255d3bca79561311d304b90bea8427034ee4bd`.
+- `docs/gate0/GATE0_DECISION.md` — `8428c7cf146fd0dbab2b85cfab611b6c1553ba8b`.
+
+### Safety and decision
+
+No public/auth source, production Worker, D1, balance, ledger, round, settlement, user, secret, binding, domain or traffic was changed. No production DDL/DML/migration was run. Audit branch documentation only. Overall Gate 0 remains **NO-GO**.
+
+**Next exact task:** `G0-493-PUBLIC-BASELINE-MATRIX-001` — complete remaining public-route HTTP/smoke coverage and same-viewport screenshot/hash matrix at 360, 390, 430 and 1440 widths, then pixel/SSIM comparison. If Browser Rendering is rate-limited, continue independent review/rollback evidence without production changes.
+
+Full evidence: [Run 492](evidence/run492-production-d1-market-public-20261225.md).
