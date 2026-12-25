@@ -325,3 +325,61 @@ Read-only deployed v89 script-content response SHA-256: 4450c74f7112e71e289c63c3
 - Production binding metadata has no Owner credential/bootstrap-key names. The direct Owner login path is not configured; first-claim bootstrap cannot validate a missing key.
 - Deployed source contains Koin Global pause and policy effective-time/expiry logic. The BATCH_QUOTA_RETIRED marker is absent, and production D1 0028 lacks migration 0040 retirement triggers. Batch retirement enforcement remains BELUM DIKETAHUI.
 - Legacy finance routes/UI code remains in the bundle, but the Member route map overrides the relevant pages to Koin views and excludes trade/legacy-trade. Route-level source mapping is verified; public/runtime screenshot acceptance remains open.
+
+## Run 503 — exact deployed v89 route/method inventory
+
+The deployed v89 script-content response was parsed read-only. 43 explicit route/method pairs were found:
+
+| Method | Path |
+|---|---|
+| GET | /api/admin/audit |
+| GET | /api/admin/invites |
+| GET | /api/admin/koin/audit |
+| GET | /api/admin/koin/batches |
+| GET | /api/admin/koin/overview |
+| GET | /api/admin/koin/policies |
+| GET | /api/admin/login |
+| GET | /api/admin/users |
+| GET | /api/auth/google/callback |
+| GET | /api/auth/google/start |
+| GET | /api/auth/me |
+| GET | /api/config |
+| GET | /api/health |
+| GET | /api/koin/account |
+| GET | /api/koin/ledger |
+| GET | /api/koin/policy |
+| GET | /api/koin/rounds |
+| GET | /api/market |
+| GET | /api/mous |
+| GET | /api/notifications |
+| GET | /api/owner/admins |
+| GET | /api/owner/audit |
+| GET | /api/owner/login |
+| GET | /api/owner/system |
+| PATCH | /api/profile |
+| POST | /api/admin/invites |
+| POST | /api/admin/koin/pause |
+| POST | /api/admin/koin/policies/global |
+| POST | /api/admin/koin/policies/per-user |
+| POST | /api/admin/login |
+| POST | /api/admin/logout |
+| POST | /api/auth/login |
+| POST | /api/auth/logout |
+| POST | /api/auth/register |
+| POST | /api/dipay/invoices |
+| POST | /api/koin/rounds |
+| POST | /api/notifications |
+| POST | /api/owner/admins |
+| POST | /api/owner/bootstrap |
+| POST | /api/owner/login |
+| POST | /api/owner/logout |
+| POST | /api/owner/system |
+| POST | /api/profile/password |
+
+Auth/ownership observations from the same deployed source:
+- /api/admin/* uses the Admin session namespace; Koin Admin handlers enforce Admin/Owner roles. Per-user ownership/assignment enforcement is not proven by the current 0028 production schema.
+- /api/owner/* uses the Owner session namespace except first-claim /api/owner/bootstrap, which uses the Member session path. The deployed bootstrap implementation is the legacy non-generation-fenced flow described in Run 503.
+- /api/koin/* requires role=user and passes the authenticated session user to the Koin member handler; no free client user_id is used for the handler's account scope.
+- /api/dipay/invoices POST is present in source but is intercepted by isLegacyFinancialApiRoute and returns 410 LEGACY_FEATURE_DISABLED before normal routing. GET status and Dipay callback are also retired. This is not an active invoice/top-up path.
+- GET /api/admin/koin/batches is a read-only archive listing. No POST batch route was found among the 43 explicit pairs; database-level retirement triggers from migration 0040 are not live.
+- Dynamic prefix routes and exact response schemas/rate-limit behavior remain to be completed in the full inventory. This list is not a claim that all dynamic endpoints are exhausted.
