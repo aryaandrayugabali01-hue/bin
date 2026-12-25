@@ -749,3 +749,15 @@ Exact audit branch HEAD: 02b599f074a522f09254e73e39381d25003b1846. Biner CI run 
 - PR #60 is the existing Draft audit-only PR, open and unmerged. It targets main but contains no production runtime deployment approval.
 - The Run507 documentation commit triggers a new audit-branch validation. Its result is not claimed until the exact new HEAD workflow completes.
 - No production Worker deployment or D1 migration occurred.
+
+
+## Run 509 — Worker restart and Cron recovery QA (2026-12-25)
+
+- Worker `biner` v89 / `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` remains active at 100%; Cron schedule is `* * * * *`; D1 binding `DB` points to `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Cloudflare Observability found one scheduled recovery error at 2026-12-25T18:05:38.542+07:00: `D1_ERROR: Currently processing a long-running export` from `settleDueRounds`. The initiating export job is not attributed by this event.
+- Current-main scheduled handler catches and logs the recovery error but does not rethrow. Candidate audit-branch source now awaits settlement and rethrows so the Cron invocation can expose failure status, consistent with Cloudflare's Scheduled Handler documentation.
+- Added isolated regression coverage for a fresh file-backed D1 adapter after restart, scheduled recovery exactly once, pre-commit transient failure and next-cron retry, timeout after commit and no duplicate settlement, and GET account settlement side effect.
+- Candidate source commit: `33423c54b4bf0ca0f0f4f8d308cefba0a92d3e8c`; test commit: `093dfa03a4dfc27a909ecd945d00132474360b1c`.
+- Exact-head CI query returned no workflow run/status for the test commit; local clone could not resolve github.com. Therefore the new tests are committed but NOT YET VERIFIED. The file-backed SQLite test simulates persistence across a new adapter; it is not an actual Cloudflare runtime restart.
+- Production D1 remains migration 0028; Owner and all Koin tables remain empty, legacy wallets 18. Read-only query metadata: rows_written=0, changed_db=false.
+- No production deployment or D1 mutation occurred. No public/auth page changed.
