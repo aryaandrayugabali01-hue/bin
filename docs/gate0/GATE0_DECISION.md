@@ -885,3 +885,19 @@ Overall Gate 0 remains **NO-GO**. No functional round, ledger, provisioning, sch
 | Market Reference | Approved XAU/USD, EUR/USD and 30m live feed/freshness/licensing evidence remains incomplete | NO-GO |
 
 **Overall decision remains NO-GO.** No production migration, Owner provisioning, Koin provisioning, ledger/round mutation, public/auth change, Worker deployment or traffic shift is authorized. Full evidence: [Run 491](evidence/run491-public-baseline-screenshot-20261225.md).
+
+
+## Run 492 decision update — 2026-12-25
+
+| Gate 0 area | Fresh evidence | Status |
+|---|---|---|
+| Authority / identity | Exact Library ZIP SHA and CRC PASS; main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch `0b3942f6b3628c187258822f5c3ed6ec1f95561c`; Worker v89/100%; D1 UUID rechecked | PASS for snapshot |
+| Public baseline | Fresh HTTP 200 for `/`, `/privacy`, `/terms`, `/owner/login`; `/admin/login` capture rate-limited; screenshot matrix and same-viewport comparison incomplete | PARTIAL / NO-GO |
+| Frontend / API | Current-main source and route map inspected; full production route/state and browser acceptance remain incomplete | PARTIAL / NO-GO |
+| Database / ledger | D1 migration 0028; no Owner or Koin data; production stake trigger still 100,000; legacy symbol CHECK and BATCH_QUOTA schema remain | NO-GO |
+| Outcome / Admin | Current-main code uses PROBABILITY and separate 85–95 profit component; production has no policy/round/account rows and no live acceptance | PARTIAL / NO-GO |
+| Auth / ownership | Owner 0; owner_guard 0; assignment/auth_epoch absent; PR #170 independent review 0 | NO-GO |
+| Market Reference | Current source lacks EUR/USD and 30m; XAU is PAXG proxy; provider account/licensing entitlement unverified | NO-GO |
+| QA / rollback | Audit-head CI 426/426 PASS; restore workflow skipped; no production rollback/live acceptance | PARTIAL / NO-GO |
+
+**Overall decision: NO-GO.** No functional round, ledger, provisioning, schema/data migration, Owner bootstrap, production deployment or traffic shift is authorized. Full evidence: [Run 492](evidence/run492-production-d1-market-public-20261225.md).
