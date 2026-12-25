@@ -1401,3 +1401,6 @@ Production boundary: no public/auth page, production Worker, D1 schema/data, bal
 
 
 Run511 addendum: prepared `docs/gate0/INDEPENDENT_SECURITY_REVIEW_BRIEF.md` from the 45-file PR #170 patch. Candidate exact head `0734662318b75f47d58800b142b5f516a66e8fc9`; review status remains 0 submissions / 0 threads / no requested reviewer. Privacy review item: assignment audit context stores IP and geolocation fields plus User-Agent; independent reviewer must assess minimization and retention. This is an identified review question, not a confirmed vulnerability.
+
+
+Run511 browser-capture addendum: Gate 0 Public Baseline Capture #1 (`51830073469`) uploaded artifact `17864979747` (SHA-256 `d9ad2d063698933fa885352bf23465b8f72be8071af90e6946adaf4b8f41eab7`). 18 direct HTTP checks returned 17 prior-status matches; `/robots.txt` now returns 200. All 13 Chromium screenshots were HTTP 403 Cloudflare verification challenges, so screenshot/SSIM evidence is not accepted. Corrected script commit `7cf7a789634c113f0ff7761a10989b2f1e7ca780` marks edge challenges and skips invalid comparisons. Next: verify corrected workflow, then obtain an approved browser capture path; independent human review remains unassigned.
