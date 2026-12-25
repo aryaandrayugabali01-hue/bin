@@ -1070,3 +1070,14 @@ No provider was selected, no feed credentials were read, and no production confi
 **Run 497 change boundary:** production inspection used Cloudflare GET and D1 SELECT only; no DDL/DML/migration/deployment/provisioning/secret update. D1 query metadata reported `rows_written=0`. No public/auth page, Worker, D1, secret, user, balance, ledger, round, settlement or traffic changed.
 
 **Next exact task:** `G0-498-PUBLIC-ROUTE-HTTP-BASELINE-AND-SCHEMA-AWARE-ROLLBACK-RELEASE-PROOF-001` — reattempt public route status/screenshots when the Browser Rendering throttle clears; in parallel, verify the exact candidate deployment artifact/rollback runbook and independent review status without deploying or changing production.
+
+
+## Run 497 follow-up — exact live Owner-binding regression (2026-12-25 12:25 WIB)
+
+A candidate-only regression was added to `tests/owner-secret-preflight.test.mjs` on PR #170. It uses the exact observed production secret-binding names (`ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`) with an uninitialized Owner singleton and asserts the preflight fails closed with `OWNER_AUTH_MODE_NOT_CONFIGURED`. It contains no secret values and does not modify runtime source.
+
+- Test commit: `0cdc2ce12f9677c0e3868efb9bb3ad132c26b489`.
+- Exact-head candidate branch head after restore trigger: `38469820f91c576e0a3ed95102d6a66a19417495`.
+- Biner CI #3113 / run `51732378500`: dependency install and full isolated local migration history PASS; source/regression test step IN PROGRESS at last poll.
+- Production-snapshot restore #425 / run `51732375514`: read-only production export, exact migration-0028 check, isolated restore/migrations and integrity/foreign-key/Global-policy verification PASS; source/regression test step IN PROGRESS at last poll.
+- Worker deployment is not part of these runs. No production D1 writes, migrations, secret changes, provisioning, Worker deployment, public/auth changes or Koin mutations.
