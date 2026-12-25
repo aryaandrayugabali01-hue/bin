@@ -399,3 +399,12 @@ Candidate branch `qa/gate0-owner-auth-clean-main-20261224-run468`, current head 
 - Production D1 is still at 0028, so none of these candidate migrations is live. Production Owner state and secret-name gaps remain unchanged.
 
 Source/test evidence: `tests/owner-bootstrap-wrangler-d1.integration.test.mjs`, `tests/owner-control-login-d1.integration.test.mjs`, `tests/owner-secret-preflight.test.mjs`, `tests/check-owner-secrets-schema-compatibility.test.mjs`, `tests/admin-user-assignment.test.mjs`, and `tests/historic-worker-v89-rollback-compatibility.test.mjs`. These are candidate QA evidence, not production acceptance. Independent formal security review remains outstanding.
+
+
+## Run 497 — live Owner bootstrap preflight
+
+Cloudflare GET secret-binding metadata (names/types only) shows `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`. The required `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` bindings are absent; no secret values were retrieved.
+
+Production D1 SELECT confirms 0 Owner rows and 0 `owner_guard` rows. `admin_user_assignments` is absent, and `users.auth_epoch` / `sessions.auth_epoch` are absent. Candidate `scripts/check-owner-secrets.mjs` evaluates this live metadata as `OWNER_AUTH_MODE_NOT_CONFIGURED`; the production deployment workflow runs this check before Worker deployment and D1 migration. The preflight was not run through a production deployment, and no Owner was provisioned.
+
+PR #170 candidate tests cover direct Owner credentials, first-claim bootstrap-only mode, singleton state, fail-closed behavior and D1 0028 compatibility. Candidate CI #3107 and restore #419 pass 479/479 in isolated QA; PR #170 remains Draft with zero formal reviews. Production Owner acceptance remains NO-GO. Evidence: [Run 497](evidence/run497-owner-preflight-rollback-20261225.md).
