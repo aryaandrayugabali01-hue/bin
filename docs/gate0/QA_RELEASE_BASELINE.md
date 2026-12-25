@@ -802,3 +802,15 @@ No production deployment or restore. Gate 0 remains NO-GO until live rollback/ac
 - No Cloudflare security bypass or production change.
 
 A fresh run for the corrected script is pending. Browser screenshot acceptance remains NO-GO.
+
+
+### Run 513 addendum — exact candidate restore and rollback (2026-12-26T03:33:08+07:00)
+
+- Candidate PR #170 exact head: `0734662318b75f47d58800b142b5f516a66e8fc9`.
+- Biner CI #3124 / run `51755738504`: PASS; full migration history and source/regression validation succeeded; production deployment skipped.
+- Production snapshot restore #434 / run `51755731361`: PASS; production D1 export was read-only, snapshot was verified at migration 0028, restore/migrations/integrity/Global policy checks ran only on isolated local D1, and temporary snapshot files were removed.
+- Audit CI #3325 / run `51837363195`: PASS; deployment skipped.
+- Existing Worker v89 rollback evidence remains FAIL. The exact candidate test demonstrates stale-session acceptance, cross-Admin/unassigned Member exposure, and Member-to-Owner cookie namespace promotion on v89 after auth_epoch/assignment migrations. A schema-aware candidate rollback rehearsal is not evidence that v89 is safe.
+- Candidate deploy workflow requires Gate 0 GO, backup/restore PASS, rollback PASS, release authorization, separate D1 and Worker approvals, and Owner secret preflight. It deploys the schema-aware Worker before applying migrations.
+- D1 database is on the production storage subsystem. Cloudflare documents Time Travel restore as destructive in-place; retention depends on account plan and remains BELUM DIKETAHUI. The successful restore workflow is a local clone rehearsal, not a production restore.
+- Evidence: `docs/gate0/evidence/run513-owner-bootstrap-assignment-production-parity-restore-review-20261226.md`.
