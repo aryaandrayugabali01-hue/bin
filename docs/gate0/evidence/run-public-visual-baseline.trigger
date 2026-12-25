@@ -10,5 +10,8 @@ Run 4: repeat on strict exact branch HEAD after the CI checkout correction. Keep
 Run 5: capture valid public desktop/mobile baseline on strict latest branch HEAD. If WAF returns a challenge, retain NO-GO; no WAF policy bypass.
 Run 6: capture desktop/mobile public pages on exact candidate head. Preserve WAF challenge failures as NO-GO; no WAF bypass or exception.
 
-Run 8 — G0-505-PUBLIC-BASELINE-HTTP-ROUTE-SMOKE-001, 25 December 2026.
-Trigger a fresh capture against the exact pushed branch HEAD after Run 7. Preserve HTTP status, page title, DOM root/header/main markers, console/page errors, failed requests, PNG screenshots and SHA-256 manifest for all 10 route/viewport combinations. The capture job is read-only and may not relax Cloudflare WAF/challenge settings. Any non-200/challenge result remains NO_GO and must not be described as origin downtime.
+Run 8 — G0-505 initial retry, 25 December 2026.
+The exact-head retry trigger was queued before the full canonical route inventory was reconciled. Use its result only as a five-route retry sample; do not call it complete public-route coverage.
+
+Run 9 — G0-505 complete public route smoke, 25 December 2026.
+Run the source-derived route/alias/API/negative/static-asset matrix over both the custom domain and workers.dev host. Capture all twelve unauthenticated page routes on desktop 1365x900 DPR 1 and mobile 390x844 DPR 2. Save HTTP status, redirect target/final status, content type, page title, challenge/error metadata, screenshot PNGs, and SHA-256 manifests. Read-only; no WAF weakening, login, data write or production deployment. Any Cloudflare challenge status is NO_GO; tool-level unavailability is not an origin outage finding.
