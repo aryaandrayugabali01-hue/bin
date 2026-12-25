@@ -11,7 +11,7 @@
 - Owner first-claim uses a 256-bit bootstrap key and Member session, with atomic guard insert, role promotion, auth epoch increment, Owner session creation, old Member-session revocation and audit write. Direct Owner credentials are required after initialization; bootstrap key is first-claim only.
 - `src/admin-member-assignment.js`: active Admin session/auth-generation check, unique Member assignment, same-query assignment ownership check for detail.
 - `src/koin-engine.js`: privileged actor and assignment checks for Koin/Admin policy operations.
-- Migrations 0031/0032/0033/0035/0039/0040 provide Global 50.00% seed, 50,000.00 Koin cap, batch write retirement, auth_epoch, exclusive Admin–Member assignment, and full BATCH_QUOTA archive-only enforcement.
+- Migrations 0031/0032/0033/0035/0039/0040 provide Global 50.00% seed, 50,000.00 Koin cap, batch write retirement, auth_epoch, exclusive Admin–Member assignment, and BATCH_QUOTA policy/round INSERT+UPDATE guards, batch-table INSERT+UPDATE+DELETE guards, and legacy batch-policy update immutability.
 - Owner/bootstrap/assignment tests cover first claim, audit failure rollback, concurrent singleton claim, session revocation, Owner re-login/recovery, D1 0028 fail-closed behavior and assignment enforcement.
 
 ## P1 fix
