@@ -524,3 +524,12 @@ Direct web open attempts to `/`, `/privacy`, `/terms`, `/admin/login`, and `/own
 - Fresh retrieval attempts covered the custom-domain root, `/robots.txt`, `/sitemap.xml`, `/privacy`, `/terms`, workers.dev root and workers.dev `/robots.txt`. The web retrieval tool returned inaccessible-URL errors without HTTP status. Direct curl attempts against the custom-domain routes failed DNS resolution in this execution environment.
 - No origin HTTP failure or downtime is inferred. No fresh screenshot or HTTP PASS is claimed. Existing Run 493 root screenshots and same-viewport comparisons remain the only current screenshot parity evidence; route-specific public status/screenshot coverage remains PARTIAL / NO-GO.
 - No public route, domain, Worker setting, traffic or public/auth source was changed. workers.dev remains enabled pending an authorized post-Gate-0 release action.
+
+
+## Run 503 — public retrieval and screenshot retry state (2026-12-25T17:28:32+07:00)
+
+- Web retrieval was attempted for custom-domain root, `/robots.txt`, `/sitemap.xml` and the public repository; tool returned inaccessible-URL errors without HTTP status.
+- Direct curl attempts to custom-domain root, `/privacy`, `/terms` and workers.dev root failed DNS resolution (exit 6, HTTP 000). No origin downtime inference is made.
+- Cloudflare Browser Rendering screenshot request returned HTTP 429, Ray ID `a6f724549fd1057b-DFW`, with a 48,872-second wait instruction. No retry was sent; no screenshot artifact or visual comparison was produced.
+- Route-specific HTTP statuses and authenticated/public screenshots remain PARTIAL / NO-GO. No public/auth route or source was changed.
+- Evidence: [Run 503](evidence/run503-admin-policy-ui-d1-public-recheck-20261225.md).
