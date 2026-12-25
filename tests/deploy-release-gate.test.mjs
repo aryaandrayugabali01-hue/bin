@@ -53,7 +53,7 @@ test('QA validation builds and retains a schema-aware Worker artifact without de
   const validation = workflow.slice(0, deployStart);
   assert.match(validation, /wrangler deploy --dry-run --outdir/);
   assert.match(validation, /actions\/upload-artifact@v4/);
-  assert.match(validation, /name: biner-schema-aware-worker-\$\{\{ github\.sha \}\}/);
+  assert.match(validation, /name: biner-schema-aware-worker-\$\{\{ github\.event\.pull_request\.head\.sha \|\| github\.sha \}\}/);
   assert.match(validation, /retention-days: 30/);
   assert.match(validation, /CLOUDFLARE_API_TOKEN: ""/);
   assert.doesNotMatch(validation, /wrangler deploy(?! --dry-run)/);
