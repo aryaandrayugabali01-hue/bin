@@ -9,22 +9,30 @@ await mkdir(outputDir, { recursive: true });
 
 const routes = [
   { name: 'home', path: '/' },
-  { name: 'login', path: '/?auth=login' },
-  { name: 'register', path: '/?auth=register' },
+  { name: 'index', path: '/index.html' },
+  { name: 'member-login', path: '/?auth=login' },
+  { name: 'member-register', path: '/?auth=register' },
+  { name: 'admin', path: '/admin' },
+  { name: 'owner', path: '/owner' },
+  { name: 'admin-login', path: '/admin/login' },
+  { name: 'owner-login', path: '/owner/login' },
   { name: 'privacy', path: '/privacy' },
-  { name: 'terms', path: '/terms' }
+  { name: 'privacy-alias', path: '/privacy-policy' },
+  { name: 'terms', path: '/terms' },
+  { name: 'terms-alias', path: '/terms-of-service' }
 ];
 const viewports = [
   { name: 'desktop', width: 1365, height: 900, deviceScaleFactor: 1, isMobile: false, hasTouch: false },
   { name: 'mobile', width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
 ];
 const manifest = {
-  schema: 'BINER_PUBLIC_VISUAL_BASELINE_V1',
+  schema: 'BINER_PUBLIC_VISUAL_BASELINE_V2',
   generated_at: new Date().toISOString(),
   base_url: baseUrl,
   git_sha: process.env.GITHUB_SHA || null,
   routes_expected: routes.length,
   viewports_expected: viewports.length,
+  viewport_contract: viewports,
   overall_status: 'NO_GO',
   captures: []
 };
@@ -34,9 +42,6 @@ function sha256(bytes) {
 }
 function cleanError(error) {
   return String(error?.message || error || 'Unknown error').replace(/[\r\n]+/g, ' ').slice(0, 260);
-}
-function safeName(value) {
-  return String(value).replace(/[^a-z0-9-]/gi, '-').toLowerCase();
 }
 
 let browser;
@@ -70,7 +75,7 @@ try {
       let navigationError = null;
       try {
         response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
-        await page.waitForTimeout(1200);
+        await page.waitForTimeout(600);
         await page.evaluate(() => document.fonts && document.fonts.ready);
       } catch (error) {
         navigationError = cleanError(error);
@@ -87,7 +92,7 @@ try {
           documentWidth: document.documentElement.scrollWidth,
           documentHeight: document.documentElement.scrollHeight,
           appRootPresent: Boolean(document.querySelector('#app')),
-          globalHeaderPresent: Boolean(document.querySelector('.nx-global-header,.top')),
+          globalHeaderPresent: Boolean(document.querySelector('.nx-global-header,.top,.nx-public-topbar')),
           mainContentPresent: Boolean(document.querySelector('main'))
         }));
       } catch (error) {
@@ -111,6 +116,8 @@ try {
         viewport: viewport.name,
         width: viewport.width,
         height: viewport.height,
+        deviceScaleFactor: viewport.deviceScaleFactor,
+        isMobile: viewport.isMobile,
         route: route.name,
         path: route.path,
         url,
@@ -138,7 +145,8 @@ try {
   if (browser) await browser.close().catch(() => {});
 }
 
-const passed = manifest.captures.length === routes.length * viewports.length
+const expectedCaptures = routes.length * viewports.length;
+const passed = manifest.captures.length === expectedCaptures
   && manifest.captures.every(item => item.capture_status === 'PASS');
 manifest.overall_status = passed ? 'PASS' : 'NO_GO';
 manifest.generated_at = new Date().toISOString();
@@ -152,7 +160,8 @@ const table = [
   '- Base URL: ' + baseUrl,
   '- Git SHA: ' + (manifest.git_sha || 'not provided'),
   '- Result: **' + manifest.overall_status + '**',
-  '- Captures: ' + manifest.captures.filter(item => item.capture_status === 'PASS').length + '/' + (routes.length * viewports.length),
+  '- Captures: ' + manifest.captures.filter(item => item.capture_status === 'PASS').length + '/' + expectedCaptures,
+  '- Fixed viewports: desktop 1365×900 DPR 1; mobile 390×844 DPR 2',
   '',
   '| Viewport | Route | HTTP | Screenshot | Console errors | Page errors | Result |',
   '|---|---|---:|---|---:|---:|---|',
@@ -166,5 +175,5 @@ const table = [
 await writeFile(join(outputDir, 'manifest.md'), table);
 if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, table);
 console.log('PUBLIC_VISUAL_BASELINE: ' + manifest.overall_status);
-console.log('PUBLIC_VISUAL_BASELINE_CAPTURES: ' + manifest.captures.filter(item => item.capture_status === 'PASS').length + '/' + (routes.length * viewports.length));
+console.log('PUBLIC_VISUAL_BASELINE_CAPTURES: ' + manifest.captures.filter(item => item.capture_status === 'PASS').length + '/' + expectedCaptures);
 console.log('PUBLIC_VISUAL_BASELINE_MANIFEST_SHA256: ' + sha256(json));
