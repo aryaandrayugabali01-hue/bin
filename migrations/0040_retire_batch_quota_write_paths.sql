@@ -35,13 +35,15 @@ BEGIN
   SELECT RAISE(ABORT,'BATCH_QUOTA_RETIRED');
 END;
 
-CREATE TRIGGER IF NOT EXISTS koin_policy_batches_retired_insert
+DROP TRIGGER IF EXISTS koin_policy_batches_retired_insert;
+CREATE TRIGGER koin_policy_batches_retired_insert
 BEFORE INSERT ON koin_policy_batches
 BEGIN
   SELECT RAISE(ABORT,'BATCH_QUOTA_RETIRED');
 END;
 
-CREATE TRIGGER IF NOT EXISTS koin_policy_batches_retired_update
+DROP TRIGGER IF EXISTS koin_policy_batches_retired_update;
+CREATE TRIGGER koin_policy_batches_retired_update
 BEFORE UPDATE ON koin_policy_batches
 BEGIN
   SELECT RAISE(ABORT,'BATCH_QUOTA_RETIRED');
