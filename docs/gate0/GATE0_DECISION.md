@@ -1216,3 +1216,7 @@ Deployed v89 Member UI does not satisfy the locked Arena interaction: preview an
 ## Run 503 Market Reference provider decision
 
 The existing current-main market-data module is a legacy feed for PAXG/BTC/ETH/BNB/SOL/XRP using Binance/Kraken with CoinGecko ticker fallback. It maps GOLD to PAXG proxy, lacks EUR/USD and the required 30m timeframe, and is not called by Koin Member Home/Arena. The deployed Koin UI remains placeholder-only. Account entitlement and display/redistribution rights are BELUM DIKETAHUI. Market Reference contract remains NO-GO.
+
+## Run 503 Member integration decision
+
+The deployed Member Koin screens are synchronous placeholder render functions with no literal frontend calls to the Worker Koin API. Account, policy, round, ledger, statistics and notification data are not wired into the Member screens. This blocks functional screen acceptance, but implementation remains in the post-Gate0 phases. Gate 0 remains NO-GO.
