@@ -94,3 +94,21 @@ Fresh web search returned no indexed BINER result. Direct web opens for `https:/
 ## 8. Change boundary
 
 No public page, auth page, production Worker, D1 schema/data, secret, binding, domain, traffic, user, balance, ledger, round or settlement was changed. Production D1 remained SELECT-only; `rows_written=0`, `changed_db=false`.
+
+
+## 9. Market Reference provider/licence recheck (2026-12-25)
+
+Fresh official-source lookup:
+- Binance API Market Data Terms v1.0, last updated 4 December 2026, grant CC BY-NC-SA 4.0 non-commercial rights; commercial utilization requires a separate written enterprise data licence.
+- Twelve Data individual plans are internal-use only; customer-facing external display requires Venture/Enterprise; redistribution requires Enterprise+.
+- CoinGecko paid plans include commercial public display with attribution; Demo/free does not include commercial rights. Pricing currently lists data freshness from 60 seconds (Demo), from 10 seconds (Basic), and real-time on higher paid tiers.
+
+Official sources:
+- https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf
+- https://developers.binance.me/en/docs/products/spot/faqs/market_data_only
+- https://twelvedata.com/pricing
+- https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data
+- https://www.coingecko.com/en/api/pricing
+- https://support.coingecko.com/articles/1043089972-what-are-the-differences-between-commercial-and-custom-licenses
+
+Project provider/contract/plan remains BELUM DIKETAHUI. Candidate Koin UI has placeholder values for the four required symbols and no Koin Market Reference API, timeframe selector or freshness/error handling. No feed is enabled; market remains visual-only.
