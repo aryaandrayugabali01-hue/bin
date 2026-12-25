@@ -1498,3 +1498,11 @@ Run511 browser-capture addendum: Gate 0 Public Baseline Capture #1 (`51830073469
 - Updated the restored-schema verifier and its synthetic snapshot fixture in `tests/production-backup-restore-workflow.test.mjs` to assert the final 0040 error contract. Commits: verifier `70221c623ab0aa3f718bfa12c842a391b98532d5`; fixture `ec1f98572d268885f2c0c480117bd1eb92a0d8e2`; restore trigger / exact candidate HEAD `ec95c22a4cf877d4264618f121f0afe8a5cfc30d`.
 - New exact-head Biner CI #51851488482 is PENDING; new production-snapshot restore #51851486321 is IN PROGRESS at last check. The new restore had completed checkout/setup and was installing dependencies. The earlier CI #51851207076 remained IN PROGRESS on previous HEAD `75552b5a...` at last check.
 - No production writes or deployment. Snapshot export is read-only; restore and migrations ran only on isolated local D1. See GitHub jobs #51851201390 and #51851486321.
+
+
+### Run 514 follow-up — D1 Time Travel capability and corrected restore progress (2026-12-26T04:39+07:00 Asia/Jakarta)
+
+- Cloudflare D1 database metadata GET: `version=production`, `num_tables=24`, region `APAC`, read replication disabled. This confirms the database uses the D1 production storage subsystem that supports Time Travel.
+- Read-only current bookmark GET succeeded: `000003b1-00000002-0000514c-6c597fcdc1c2b4d252759a474057a83d`. Bookmark retrieval does not modify D1. The account's Workers plan and exact retention entitlement remain BELUM DIKETAHUI.
+- Official Cloudflare D1 documentation says Time Travel retention is 7 days on Workers Free and 30 days on Workers Paid, and a Time Travel restore overwrites the database in place. This is a destructive recovery operation, not a safe QA clone. The existing restore rehearsal correctly uses read-only export and local-only restore.
+- After correcting the stale restore verifier expectation, new restore #51851486321 passed production export, exact 0028 verification, isolated local restore, full migration application and restored-clone integrity/foreign-key/Global-policy verification. Its exact candidate source/regression suite was still IN PROGRESS at last check. Biner CI #51851488482 was also IN PROGRESS at source/regression tests. No final PASS is claimed yet.
