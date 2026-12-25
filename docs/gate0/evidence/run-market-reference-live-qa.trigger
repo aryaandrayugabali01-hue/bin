@@ -10,3 +10,5 @@ Run 4: repeat on strict exact branch HEAD after the CI checkout correction. No p
 
 Run 5: collect provider evidence on strict latest branch HEAD after correcting the artifact-name contract test. Do not modify symbol mappings, spreads, or acceptance flags.
 Run 6: collect exact-candidate market evidence after the missing-symbol individual endpoint fallback. Keep the exact DOGEUSD pair; no provider/pair substitutions and no acceptance-flag changes.
+
+Run 7: capture read-only exact Biquote DOGEUSD endpoint status, response shape, returned symbol, field presence and timestamp. Do not substitute symbols or alter acceptance flags.

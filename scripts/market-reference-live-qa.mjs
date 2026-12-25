@@ -23,6 +23,72 @@ function sha256(value) {
 function safeError(error) {
   return String(error?.message || error || 'Unknown error').replace(/[\r\n]+/g, ' ').slice(0, 220);
 }
+async function probeBiquoteSymbol(symbol) {
+  const endpoint = 'https://biquote.io/api/' + encodeURIComponent(symbol);
+  try {
+    const response = await fetch(endpoint, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(7000)
+    });
+    const contentType = response.headers.get('content-type') || '';
+    const raw = await response.text();
+    let body = null;
+    let parseError = null;
+    try {
+      body = raw ? JSON.parse(raw) : null;
+    } catch (error) {
+      parseError = safeError(error);
+    }
+    const payload = body?.result && typeof body.result === 'object'
+      ? (body.result[symbol] || body.result)
+      : body;
+    const returnedSymbol = String(payload?.symbol || payload?.name || '').trim().toUpperCase() || null;
+    const timestampValue = payload?.timestamp ?? null;
+    const timestampMs = typeof timestampValue === 'number'
+      ? (timestampValue < 100000000000 ? timestampValue * 1000 : timestampValue)
+      : Date.parse(String(timestampValue || ''));
+    const timestampValid = Number.isFinite(timestampMs) && timestampMs > 0 && timestampMs <= Date.now() + 5000;
+    const fields = {
+      bid: positive(payload?.bid),
+      ask: positive(payload?.ask),
+      mid: positive(payload?.mid),
+      timestamp: timestampValid
+    };
+    let reason = 'RESPONSE_INSPECTED';
+    if (response.status === 404) reason = 'HTTP_404_UNKNOWN_SYMBOL_OR_NO_QUOTE_WITHIN_PROVIDER_RETENTION';
+    else if (!response.ok) reason = 'HTTP_ERROR';
+    else if (parseError) reason = 'INVALID_JSON';
+    else if (returnedSymbol && returnedSymbol !== symbol) reason = 'SYMBOL_MISMATCH';
+    else if (!returnedSymbol) reason = 'SYMBOL_FIELD_MISSING';
+    else if (!fields.bid || !fields.ask || !fields.mid || !fields.timestamp) reason = 'QUOTE_FIELDS_MISSING_OR_INVALID';
+    return {
+      endpoint: '/api/' + symbol,
+      http_status: response.status,
+      ok: response.ok,
+      content_type: contentType,
+      body_type: Array.isArray(body) ? 'array' : body === null ? 'null' : typeof body,
+      body_keys: body && typeof body === 'object' ? Object.keys(body).slice(0, 20) : [],
+      payload_keys: payload && typeof payload === 'object' ? Object.keys(payload).slice(0, 20) : [],
+      returned_symbol: returnedSymbol,
+      quote_fields_present: fields,
+      timestamp: timestampValid ? new Date(timestampMs).toISOString() : null,
+      quote_age_seconds: timestampValid ? Math.max(0, Math.floor((Date.now() - timestampMs) / 1000)) : null,
+      market_state: payload?.marketState || null,
+      reason,
+      provider_message: safeError(body?.message || body?.error || parseError || '')
+    };
+  } catch (error) {
+    return {
+      endpoint: '/api/' + symbol,
+      http_status: null,
+      ok: false,
+      reason: 'REQUEST_FAILED',
+      request_error_class: String(error?.name || 'Error'),
+      request_error: safeError(error)
+    };
+  }
+}
+
 function quoteEvidence(instrument) {
   const quote = instrument?.quote || null;
   const timestamp = quote?.source_event_timestamp ? Date.parse(quote.source_event_timestamp) : NaN;
@@ -109,6 +175,10 @@ try {
   console.log(report.snapshot_error);
   process.exit();
 }
+
+report.provider_diagnostics = {
+  DOGEUSD_exact_endpoint: await probeBiquoteSymbol('DOGEUSD')
+};
 
 for (const master of MEMBER_MARKET_MASTER) {
   const instrument = snapshot.instruments.find(item => item.symbol === master.symbol);
