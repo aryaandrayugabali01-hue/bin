@@ -400,3 +400,7 @@ Settlement side effect: GET /api/koin/rounds, GET /api/koin/rounds/{id}, and GET
 ## Run 503 — current-main legacy market endpoint detail
 
 Current-main src/index.js imports getLiveMarketSnapshot from src/market-data.js and serves GET /api/market without symbol/rates query as a public legacy snapshot endpoint. The source module uses Binance, Kraken and CoinGecko fallback for PAXG/BTC/ETH/BNB/SOL/XRP, with GOLD mapped to PAXG proxy; no EUR/USD or direct XAU/USD exists. Required 30m interval is absent. Koin Member Home/Arena do not call this endpoint, so this legacy feed is not the Koin Market Reference integration. GET /api/market?symbol=... or ?rates is intercepted with 410 LEGACY_FEATURE_DISABLED.
+
+## Run 503 — Member API wiring evidence
+
+Deployed v89 Worker exposes GET /api/koin/account, GET /api/koin/policy, GET /api/koin/rounds, GET /api/koin/rounds/{id}, GET /api/koin/ledger and POST /api/koin/rounds. However, a source scan of the deployed Member UI found no literal frontend api()/fetch() calls to /api/koin/*. The nine Koin Member screens are synchronous render functions with placeholders and no Koin data hooks. Backend API existence is not frontend integration evidence.
