@@ -515,3 +515,6 @@ A fresh read-only D1 Studio query inspected all 34 production triggers. No DDL/D
 - Legacy deposit_requests, withdrawal_requests and exchange_trades tables plus their notification triggers remain in production. Whether their Worker/API routes are still reachable must be proven in the API inventory; schema presence alone does not prove endpoint reachability.
 
 Production schema remains migration 0028. The above is evidence of database guard behavior, not permission to migrate or mutate production.
+## Run 493 addendum — legacy finance tables versus API reachability
+
+Production D1 retains deposit_requests, withdrawal_requests and exchange_trades tables plus historical notification triggers. Direct inspection of deployed Worker v89 source (commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f; src/index.js blob 10ba2752bc426e1678fba64361c849df13e9471e, lines 413–447) proves the corresponding legacy finance APIs are routed to HTTP 410 / LEGACY_FEATURE_DISABLED before auth/Koin dispatch. This is source evidence, not a fresh runtime status check; Browser Rendering API 429 prevented route-by-route HTTP confirmation. Tables are retained schema residue; no rows were changed.

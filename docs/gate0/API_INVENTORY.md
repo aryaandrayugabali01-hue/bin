@@ -277,3 +277,13 @@ Deployed v89 Member identity is derived from the hashed session cookie and serve
 PR #170 candidate adds auth_epoch and Owner guard checks plus assignment-scoped Admin Koin operations. Candidate A/B regression evidence now covers account and aggregate statistics, round list/detail, ledger, profile and notifications; Admin A/B assignment/provisioning/policy isolation is also covered. The new notifications A/B regression is in tests/notifications-runtime.test.mjs lines 178–221, commit 871f5634118a59d36845db4f1bd9db47b892d93f. CI run 51670111299 remains IN_PROGRESS at the source/regression step; no PASS is claimed yet.
 
 Production D1 still lacks users.auth_epoch, sessions.auth_epoch and admin_user_assignments; owner_guard has zero rows. External HTTP consumers remain BELUM DIKETAHUI. Full source, SQL and candidate evidence: evidence/run488-api-owner-isolation-20261225.md.
+
+## Run 493 — deployed-v89 legacy finance API reachability (source proof)
+
+The deployed v89 source commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f was inspected directly. src/index.js blob 10ba2752bc426e1678fba64361c849df13e9471e, lines 413–447, defines LEGACY_DISABLED_API_ROUTES and isLegacyFinancialApiRoute. routeApi returns HTTP 410 with error code LEGACY_FEATURE_DISABLED before the normal auth/Koin route dispatch for those paths.
+
+Disabled routes include GET /api/wallet, GET /api/transactions, POST /api/deposits, POST /api/withdrawals, POST /api/exchange, legacy trading positions/open/close, legacy Admin overview/deposit/withdrawal/position/trade/account/wallet-adjust routes, Owner wallets/activity, Dipay callback/invoice/status routes, and dynamic Admin deposit/withdrawal proof/approve/reject and trade-settlement routes.
+
+The same legacy-disable guard exists in current main src/index.js. Therefore the remaining production deposit_requests, withdrawal_requests, exchange_trades tables and their historical notification triggers are schema residue; deployed-v89 source routes those old finance operations to 410. Runtime HTTP 410 for each API path was not re-captured in Run 493 because Browser Rendering hit 429; record this as source-proven, runtime status BELUM DIKETAHUI.
+
+The bare GET /api/market route is not disabled by this predicate; only /api/market requests carrying rates or symbol query parameters are included in the legacy-disabled set. Market feed behavior and visual-only isolation remain separately audited.

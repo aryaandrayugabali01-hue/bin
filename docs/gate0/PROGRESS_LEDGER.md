@@ -937,3 +937,10 @@ Next exact task: G0-494-PUBLIC-BASELINE-REMAINING-VIEWPORTS-AND-RESTORE-001 — 
 | G0-493-OUTCOME-002 | Verified production policy/round trigger constraints | koin_policy_config_only_winrate, koin_round_probability_only, koin_round_validate_settlement | PROBABILITY-only and BOS 85–95 payout arithmetic are enforced for new writes | No production policy/round data; no live acceptance; production cap mismatch remains | Preserve evidence; no production writes |
 
 Additional finding: legacy deposit_requests, withdrawal_requests and exchange_trades tables and notification triggers remain in production. API reachability is BELUM DIKETAHUI from schema inspection and must be checked in Worker source. No production data or schema changed.
+### Run 493 addendum — legacy finance API closure
+
+| Task ID | Work | Evidence | Result | Blocker | Next action |
+|---|---|---|---|---|---|
+| G0-493-API-LEGACY-001 | Inspected deployed v89 source for legacy deposit/withdrawal/exchange/Dipay/trading endpoints | commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f; src/index.js blob 10ba2752bc426e1678fba64361c849df13e9471e; lines 413–447 | Source-proven disabled: routeApi returns 410 LEGACY_FEATURE_DISABLED before auth/Koin dispatch | Runtime HTTP 410 per endpoint not re-captured because Browser Rendering 429 | Preserve source evidence; retry HTTP smoke after rate limit |
+
+Legacy finance tables in D1 are historical schema residue; route reachability in deployed source is disabled. No production changes.

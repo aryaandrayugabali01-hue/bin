@@ -59,3 +59,8 @@ Read-only D1 Studio query inspected 34 triggers; rows_written=0.
 - Legacy deposit/withdrawal/exchange tables and notification triggers remain. Worker endpoint reachability is BELUM DIKETAHUI from this schema query.
 
 This trigger inventory does not authorize production schema or data changes.
+## 9. Legacy finance API source proof
+
+Deployed v89 source commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f; src/index.js blob 10ba2752bc426e1678fba64361c849df13e9471e, lines 413–447. The legacy route predicate includes wallet, transaction, deposit, withdrawal, exchange, Dipay, trading, Admin finance and Owner wallet paths. routeApi returns 410 / LEGACY_FEATURE_DISABLED before auth/Koin dispatch. Current main contains the same guard.
+
+Production D1 still retains historical finance tables and notification triggers, but source proves the deployed v89 API paths are disabled. Runtime HTTP 410 per endpoint is BELUM DIKETAHUI in Run 493 because Browser Rendering rate-limited the next request. The bare GET /api/market is not blocked by this predicate; query variants with rates or symbol are blocked.
