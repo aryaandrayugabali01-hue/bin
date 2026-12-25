@@ -109,9 +109,9 @@ function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
         OR (NEW.scope='PER_USER' AND (NEW.distribution_mode IS NOT NULL OR NEW.batch_size IS NOT NULL))
       BEGIN SELECT RAISE(ABORT,'KOIN_POLICY_DISTRIBUTION_RETIRED'); END;`,
     `CREATE TRIGGER koin_policy_batches_retired_insert BEFORE INSERT ON koin_policy_batches
-      BEGIN SELECT RAISE(ABORT,'KOIN_POLICY_BATCHES_RETIRED'); END;`,
+      BEGIN SELECT RAISE(ABORT,'BATCH_QUOTA_RETIRED'); END;`,
     `CREATE TRIGGER koin_policy_batches_retired_update BEFORE UPDATE ON koin_policy_batches
-      BEGIN SELECT RAISE(ABORT,'KOIN_POLICY_BATCHES_RETIRED'); END;`,
+      BEGIN SELECT RAISE(ABORT,'BATCH_QUOTA_RETIRED'); END;`,
     "CREATE TABLE koin_rounds(id TEXT PRIMARY KEY, stake_cents INTEGER, symbol TEXT CHECK(symbol IN ('BTC/USDT','ETH/USDT','XAU/USD','EUR/USD')));",
     `CREATE TRIGGER koin_round_validate_stake_bounds BEFORE INSERT ON koin_rounds BEGIN
       SELECT CASE WHEN NEW.stake_cents < 10000 OR NEW.stake_cents > 5000000
