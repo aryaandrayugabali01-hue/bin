@@ -73,3 +73,13 @@ Current-main `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9`:
 **Gate 0: NO-GO.** Critical open items include production schema/Worker parity, Owner bootstrap and account isolation, public route HTTP/screenshot baseline, independent security review, full Admin Winrate UI acceptance, Market Reference provider entitlement/freshness, and schema-aware rollback/live acceptance.
 
 No public/auth page, production Worker, D1 schema/data, binding, secret, domain, traffic, user, balance, ledger, round or settlement was changed. Only audit-branch documentation/evidence is being updated.
+
+
+## Run 503 Owner bootstrap source/schema parity addendum
+
+- Current-main `src/index.js` blob `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735` contains the Owner bootstrap route. It requires either the direct credential pair `OWNER_USERNAME` + `OWNER_PASSWORD`, or the first-claim `BINER_BOOTSTRAP_KEY`; bootstrap and session recovery use `users.auth_epoch` and `sessions.auth_epoch`.
+- Candidate PR #170 `src/index.js` blob `ae55a2932a2af4e99e5cb391451b5c9e8b09064f` uses a 256-bit bootstrap key, dual IP/user rate limiting, constant-time key comparison, singleton Owner guard, atomic role/session/audit writes and generation-fenced session recovery.
+- Candidate `scripts/check-owner-secrets.mjs` blob `60a4f9e37a17ab48a0c64ba835717b39640646e4` reads secret-binding names/types only and uses read-only D1 Owner-state checks. With the deployed v89 secret-name set (no Owner credentials or bootstrap key) and production Owner state 0/0/0/0, its resolver yields `OWNER_AUTH_MODE_NOT_CONFIGURED`; no secret values were read.
+- Candidate migration `0035_auth_session_generation.sql` adds `users.auth_epoch` and `sessions.auth_epoch`. Candidate migration `0039_admin_user_assignments.sql` creates exclusive Admin-to-Member assignment and assignment guards. Candidate migration `0040_retire_batch_quota_write_paths.sql` blocks new batch policy/round/batch writes and makes legacy batch rows immutable. Production D1 is still 0028, so these schema/guard changes are not live.
+- Candidate PR #170 CI log confirms the tests `Owner bootstrap fails closed on D1 0028 before rate-limit or account writes`, `No configured Owner authentication mode fails closed`, `Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 batch semantics`, and concurrent singleton bootstrap all pass. These are QA-only tests; no production bootstrap or migration occurred.
+- Owner production readiness remains NO-GO until the approved secret names are configured through the authorized release process and the required migrations/rollback are accepted after Gate 0 GO.
