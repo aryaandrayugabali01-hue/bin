@@ -1243,3 +1243,10 @@ Production boundary: public/auth pages, Worker, D1, bindings, secrets, domain, t
 |---|---|---|---|---|---|---|
 | G0-503-OWNER-PARITY-001 | Traced Owner bootstrap/session-generation source, preflight and required migrations against the production D1/binding snapshot | Main src/index.js blob c2cd7b2ba170b2858e347dc96e1bc340ec1b2735; candidate blob ae55a2932a2af4e99e5cb391451b5c9e8b09064f; preflight blob 60a4f9e37a17ab48a0c64ba835717b39640646e4; migrations 0035/0039/0040 | Candidate CI #51755738504 includes passing D1-0028 fail-closed, missing-auth-mode, atomic bootstrap and concurrent singleton tests | Source and QA behavior verified | Production v89 lacks Owner secret names; D1 0028 lacks auth_epoch and assignment table | Verify deployed-v89 source/API parity and release-preflight behavior without production writes |
 
+
+### Run 503 additional deployed-v89 parity trace
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-503-V89-SOURCE-001 | Fetched active Worker v89 script content read-only; checked Owner bootstrap, Member route map, Koin policy and batch-retirement markers | Cloudflare content/v2 response SHA-256 4450c74f7112e71e289c63c3041d3002e6d5e272dda9edc8073f5a1ec1107328 | Active version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, 100% traffic | Deployed source evidence captured | Old Owner bootstrap and no batch-retirement marker; exact Git commit SHA not exposed | Compare deployed v89 endpoints against current-main inventory and isolate any unverified API behavior |
+
