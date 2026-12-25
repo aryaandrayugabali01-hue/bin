@@ -1219,3 +1219,20 @@ Production boundary: public/auth pages, Worker, D1, secrets, bindings, domain, t
 **Next exact task:** `G0-503-ADMIN-POLICY-API-UI-AND-INDEPENDENT-REVIEW-001` — trace the candidate Admin policy schedule/expiry/disable/pause endpoints against the three Admin Winrate screens, record the exact acceptance gap, and continue the independent-review and public-route evidence checks.
 
 Run 502 audit documentation commit: `5935203c08969337c7f8fc02905ed6314d3fcd6a` (docs/evidence only; no main or production change). The progress-ledger SHA correction is committed immediately after this commit.
+
+
+## Run 503 — 2026-12-25T17:28:32+07:00 (Asia/Jakarta)
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-503-AUTHORITY-001 | Reopened exact authority ZIP; verified SHA and archive integrity; reread README, master plan, product decisions, revision notes and Admin Winrate spec | `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` | SHA `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` PASS; 65 entries | PASS | None | Keep ZIP immutable; apply BOS amendments only to their exact scope |
+| G0-503-PROD-D1-001 | Rechecked live Worker/D1 identity, schema object counts, migration and account/Koin row counts using read-only Cloudflare queries | Worker `biner` v89; D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` | Migration 0028; 24 tables/34 triggers/31 named indexes; SELECT metadata `rows_written=0` | Verified | Owner, assignment/auth_epoch, cap 50,000 and batch retirement parity remain open | Continue production parity audit without writes |
+| G0-503-ADMIN-POLICY-UI-001 | Traced current-main policy resolver, schedule/expiry/disable/pause API and Admin UI | `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`; `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9` | Source lines 104–145, 343–396, 413–450; UI lines 4609–4696 | Backend source capability verified; UI acceptance gap confirmed | Admin UI lacks schedule, expiry/disable, pause/resume and separate Global/Per User screens; deployed-v89 parity not established | Preserve as NO-GO item; no UI implementation before Gate 0 GO |
+| G0-503-PUBLIC-001 | Retried public retrieval and screenshot capture | `biner.my.id`, workers.dev | Web tool inaccessible; curl DNS exit 6; Browser Rendering HTTP 429, 48,872-second wait | PARTIAL | No HTTP status/screenshots | Resume when rate limit clears; no early retry |
+| G0-503-CI-REVIEW-001 | Rechecked audit CI, PR #170 exact candidate CI/restore and review submissions | Audit HEAD `c8bdd54...`; PR #170 HEAD `073466...` | Audit 427/427; candidate CI 483/483; restore 483/483; deployments SKIPPED; 0 formal reviews | QA PASS; review blocked | Independent human security reviewer not evidenced | Continue Owner bootstrap/security evidence and seek eligible reviewer via existing authorized process |
+
+Run 503 evidence: `evidence/run503-admin-policy-ui-d1-public-recheck-20261225.md`. The evidence and Gate 0 report updates through `GATE0_DECISION.md` are committed on the audit branch at `ae6ee21622cc225b2e62e4ab8c5a0e1ed8fbcbba`; this progress-ledger update follows that commit.
+
+Production boundary: public/auth pages, Worker, D1, bindings, secrets, domain, traffic, users, balances, ledger, rounds and settlements were not changed. Audit branch documentation/evidence only. **Gate 0 remains NO-GO.**
+
+**Next exact task:** `G0-504-OWNER-BOOTSTRAP-PRODUCTION-PARITY-001` — trace current-main and PR #170 Owner bootstrap/session generation against deployed v89 binding names and D1 0028; run only QA-synthetic checks, record the exact production blocker, and continue independent public-baseline work without retrying the rate-limited Browser Rendering endpoint.
