@@ -1236,3 +1236,10 @@ Run 503 evidence: `evidence/run503-admin-policy-ui-d1-public-recheck-20261225.md
 Production boundary: public/auth pages, Worker, D1, bindings, secrets, domain, traffic, users, balances, ledger, rounds and settlements were not changed. Audit branch documentation/evidence only. **Gate 0 remains NO-GO.**
 
 **Next exact task:** `G0-504-OWNER-BOOTSTRAP-PRODUCTION-PARITY-001` — trace current-main and PR #170 Owner bootstrap/session generation against deployed v89 binding names and D1 0028; run only QA-synthetic checks, record the exact production blocker, and continue independent public-baseline work without retrying the rate-limited Browser Rendering endpoint.
+
+### Run 503 additional Owner bootstrap trace
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-503-OWNER-PARITY-001 | Traced Owner bootstrap/session-generation source, preflight and required migrations against the production D1/binding snapshot | Main src/index.js blob c2cd7b2ba170b2858e347dc96e1bc340ec1b2735; candidate blob ae55a2932a2af4e99e5cb391451b5c9e8b09064f; preflight blob 60a4f9e37a17ab48a0c64ba835717b39640646e4; migrations 0035/0039/0040 | Candidate CI #51755738504 includes passing D1-0028 fail-closed, missing-auth-mode, atomic bootstrap and concurrent singleton tests | Source and QA behavior verified | Production v89 lacks Owner secret names; D1 0028 lacks auth_epoch and assignment table | Verify deployed-v89 source/API parity and release-preflight behavior without production writes |
+
