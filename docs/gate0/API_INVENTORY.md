@@ -316,3 +316,12 @@ Current-main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4
 - Current-main src/index.js blob c2cd7b2ba170b2858e347dc96e1bc340ec1b2735; candidate PR #170 src/index.js blob ae55a2932a2af4e99e5cb391451b5c9e8b09064f. Candidate preflight script blob 60a4f9e37a17ab48a0c64ba835717b39640646e4.
 - Candidate migration 0035_auth_session_generation.sql adds auth_epoch columns; 0039_admin_user_assignments.sql adds exclusive assignment and policy/provisioning guards. Production D1 0028 lacks these columns/table. Deployed v89 secret bindings omit OWNER_USERNAME, OWNER_PASSWORD, and BINER_BOOTSTRAP_KEY.
 - Candidate CI tests prove fail-closed behavior on D1 0028 and missing Owner auth configuration. No live production bootstrap or API acceptance was performed.
+
+## Run 503 — deployed v89 source/API parity
+
+Read-only deployed v89 script-content response SHA-256: 4450c74f7112e71e289c63c3041d3002e6d5e272dda9edc8073f5a1ec1107328.
+- Deployed source contains /api/owner/bootstrap, OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY, but no auth_epoch or admin_user_assignments references.
+- Deployed Owner bootstrap compares the supplied key directly, then performs owner_guard insert, role promotion and audit as separate writes. This is not the PR #170 candidate's constant-time key validation, atomic role/session/audit batch or auth-generation fencing.
+- Production binding metadata has no Owner credential/bootstrap-key names. The direct Owner login path is not configured; first-claim bootstrap cannot validate a missing key.
+- Deployed source contains Koin Global pause and policy effective-time/expiry logic. The BATCH_QUOTA_RETIRED marker is absent, and production D1 0028 lacks migration 0040 retirement triggers. Batch retirement enforcement remains BELUM DIKETAHUI.
+- Legacy finance routes/UI code remains in the bundle, but the Member route map overrides the relevant pages to Koin views and excludes trade/legacy-trade. Route-level source mapping is verified; public/runtime screenshot acceptance remains open.
