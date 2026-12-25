@@ -19,25 +19,25 @@ const catalogRows = [
     symbol: 'AUDUSD', displayName: 'Australian Dollar vs US Dollar', baseAsset: 'AUD', quoteAsset: 'USD',
     category: 'FOREX', provider: 'Biquote', providerSymbol: 'AUDUSD',
     providerSymbolStatus: 'CANDIDATE', fxReferencePair: 'USD/IDR',
-    feedStatus: 'UNVERIFIED', pipSize: null, maxSpreadPips: null, is5mEnabled: false, sortOrder: 3
+    feedStatus: 'UNVERIFIED', pipSize: '0.0001', maxSpreadPips: null, is5mEnabled: false, sortOrder: 3
   },
   {
     symbol: 'EURUSD', displayName: 'Euro vs US Dollar', baseAsset: 'EUR', quoteAsset: 'USD',
     category: 'FOREX', provider: 'Biquote', providerSymbol: 'EURUSD',
     providerSymbolStatus: 'CANDIDATE', fxReferencePair: 'USD/IDR',
-    feedStatus: 'UNVERIFIED', pipSize: null, maxSpreadPips: null, is5mEnabled: false, sortOrder: 4
+    feedStatus: 'UNVERIFIED', pipSize: '0.0001', maxSpreadPips: null, is5mEnabled: false, sortOrder: 4
   },
   {
     symbol: 'GBPUSD', displayName: 'Great Britain Pound vs US Dollar', baseAsset: 'GBP', quoteAsset: 'USD',
     category: 'FOREX', provider: 'Biquote', providerSymbol: 'GBPUSD',
     providerSymbolStatus: 'CANDIDATE', fxReferencePair: 'USD/IDR',
-    feedStatus: 'UNVERIFIED', pipSize: null, maxSpreadPips: null, is5mEnabled: false, sortOrder: 5
+    feedStatus: 'UNVERIFIED', pipSize: '0.0001', maxSpreadPips: null, is5mEnabled: false, sortOrder: 5
   },
   {
     symbol: 'NZDUSD', displayName: 'New Zealand Dollar vs US Dollar', baseAsset: 'NZD', quoteAsset: 'USD',
     category: 'FOREX', provider: 'Biquote', providerSymbol: 'NZDUSD',
     providerSymbolStatus: 'CANDIDATE', fxReferencePair: 'USD/IDR',
-    feedStatus: 'UNVERIFIED', pipSize: null, maxSpreadPips: null, is5mEnabled: false, sortOrder: 6
+    feedStatus: 'UNVERIFIED', pipSize: '0.0001', maxSpreadPips: null, is5mEnabled: false, sortOrder: 6
   },
   {
     symbol: 'BCHUSD', displayName: 'Bitcoin Cash vs US Dollar', baseAsset: 'BCH', quoteAsset: 'USD',

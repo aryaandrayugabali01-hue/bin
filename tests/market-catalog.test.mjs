@@ -53,7 +53,8 @@ test('API readiness advertises only operational round durations and explicitly d
   assert.match(ui,/Ronde 5 menit saat ini NONAKTIF/);
 });
 
-test('Provider candidates do not invent Kraken keys, pip sizes, spreads or 5m readiness', () => {
+test('Market Master pins documented 0.0001 pip size for four FX majors only', () => {
+  const fxMajors = new Set(['AUDUSD', 'EURUSD', 'GBPUSD', 'NZDUSD']);
   const btceur = IMMUTABLE_INSTRUMENTS.find(item => item.symbol === 'BTCEUR');
   assert.equal(btceur.provider, 'Kraken Spot');
   assert.equal(btceur.providerSymbol, null);
@@ -61,7 +62,7 @@ test('Provider candidates do not invent Kraken keys, pip sizes, spreads or 5m re
   assert.equal(btceur.providerSymbolLookup, 'AssetPairs');
   for (const instrument of IMMUTABLE_INSTRUMENTS) {
     assert.equal(instrument.feedStatus, 'UNVERIFIED');
-    assert.equal(instrument.pipSize, null);
+    assert.equal(instrument.pipSize, fxMajors.has(instrument.symbol) ? '0.0001' : null);
     assert.equal(instrument.maxSpreadPips, null);
     assert.equal(instrument.is5mEnabled, false);
   }
