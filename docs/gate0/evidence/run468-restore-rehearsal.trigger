@@ -14,3 +14,6 @@ Production boundary: no production Worker deploy, D1 writes/migrations, secrets 
 
 Run 496 regression correction — 2026-12-25T11:33+07:00 Asia/Jakarta.
 The token-scope regression now checks the boolean token-presence guard with correct JavaScript string/regex escaping. Re-run exact candidate CI and isolated production snapshot restore. Production remains read-only; no deployment or provisioning.
+
+Run 496 assertion correction — 2026-12-25T11:35+07:00 Asia/Jakarta.
+The job-header regression now checks for a job-level CLOUDFLARE_API_TOKEN assignment rather than the harmless secret-name references inside the boolean presence expression. Re-run exact candidate CI and isolated restore.
