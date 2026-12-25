@@ -288,3 +288,12 @@ The old mockup's BATCH_QUOTA control is superseded by the BOS PROBABILITY-only a
 - Admin Winrate UI has Global/Per User sliders and history. UI does not expose schedule, expiry/disable, or Admin pause/resume even though backend supports those fields/actions.
 - Top Up appears only as disabled “Segera Hadir” placeholder in Member Log.
 - Source/test refs: candidate `src/ui.js` lines 4955–4960, 5003, 5117, 5131, 5181, 5522; `tests/member-koin-ui.test.mjs` does not cover the stale-direction, exact-disclosure, or unknown-status cases.
+
+
+## Run 503 — authenticated Member route and fixture residue recheck
+
+Current-main `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9`:
+- `memberNavigate()` at line 4837 maps `trade` to `arena` for authenticated Member accounts.
+- `render()` at line 5351 applies the Member route allowlist and replaces the generic `homeView` with `memberKoinHomeView` for `role=user` in the Member portal.
+- Legacy generic `homeView` / `tradeView` code around lines 3993–4001 and 4249–4252 still contains IDR/Rp and DATA CONTOH fixture strings. Those functions are not selected by the authenticated Member route map. They remain dormant source residue; deployed-v89 visual/runtime exposure is BELUM DIKETAHUI until authenticated screenshots can be captured.
+- Admin Winrate remains one UI `winrate` panel containing both Global and Per User sections; the separate three-artboard acceptance is not met. See Run 503 outcome audit.
