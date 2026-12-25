@@ -1,0 +1,45 @@
+name: Gate 0 Public Baseline Capture
+
+on:
+  push:
+    branches:
+      - audit/gate0-v11
+    paths:
+      - '.github/workflows/gate0-public-baseline.yml'
+      - 'scripts/gate0-public-baseline.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    name: HTTP smoke and same-viewport screenshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout audit branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install ephemeral browser dependencies
+        run: npm install --no-save playwright pngjs
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Capture public HTTP baseline and screenshots
+        run: node scripts/gate0-public-baseline.mjs
+
+      - name: Upload baseline evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate0-public-baseline-${{ github.run_number }}
+          path: artifacts/gate0-public-baseline-*/
+          if-no-files-found: warn
+          retention-days: 30
