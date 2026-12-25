@@ -718,3 +718,14 @@ These tests belong to the unmerged PR #170 candidate branch, not the deployed v8
 ## Run 503 — latest audit-branch CI
 
 Exact audit branch HEAD: 02b599f074a522f09254e73e39381d25003b1846. Biner CI run #3212 / 51772342929 is IN_PROGRESS. Job setup, Node setup, source packing, dependency install and full migration history on isolated local D1 have completed; the source/regression test step is still running. No PASS is claimed yet. PR #170 candidate CI/restore remain separately verified at 483/483. Production deploy was not requested.
+
+
+## Run 504 — CI evidence recheck (2026-12-25)
+
+- Current main `242fe22363af465aa926dbb27acfd1e89f68d711`: Biner CI run #51418185764, validate PASS; deploy job SKIPPED.
+- Audit branch pre-Run504 documentation HEAD `e17de803da28a93665d8501691da366aa9ec39f9`: Biner CI run #51772508518, validate PASS; deploy job SKIPPED.
+- PR #170 exact candidate HEAD `0734662318b75f47d58800b142b5f516a66e8fc9`: run #51755738504, validate PASS; deploy job SKIPPED.
+- PR #171 exact candidate HEAD `bac86f68f18ff92a20111ab383a43f51368b5d12`: run #51634650716, validate PASS; deploy job SKIPPED.
+- The workflow validation step executes `npm run check && npm test` after packing canonical source, installing dependencies, and applying the full migration history to an isolated local D1 database.
+- The Run504 documentation commits are after the last audit-branch CI run. No new runtime source changed in those documentation commits; the exact new docs HEAD has not been separately CI-dispatched.
+- All listed runs are QA/validation evidence only. No production deployment or production D1 migration occurred.
