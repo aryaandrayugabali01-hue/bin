@@ -28,3 +28,11 @@ Candidate HEAD after regression test: 0cdc2ce12f9677c0e3868efb9bb3ad132c26b489
 Regression: assert the exact observed production Worker secret-name set (ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET), with Owner count 0 and owner_guard count 0, fails closed as OWNER_AUTH_MODE_NOT_CONFIGURED. No secret values are used.
 Required proof: exact candidate CI, read-only production D1 export, migration-0028 baseline verification, isolated local restore and candidate migrations, full source/regression suite, batch-retirement and rollback compatibility checks.
 Production boundary: no Worker deployment, D1 writes/migrations, secret changes, Owner/Admin provisioning, balance/ledger/round/settlement mutations, or public/auth changes.
+
+
+Run 500 exact candidate UI-contract restore rehearsal — 2026-12-25T15:26:00+07:00 Asia/Jakarta.
+Candidate branch: qa/gate0-owner-auth-clean-main-20261224-run468
+Candidate source/test HEAD before trigger: feaa584fdbd315894c07eefcc8b8091327b71c3e
+Member-only Gate 0 corrections: exact approved non-cash winrate disclosure before confirmation; clear preview direction on Batal, backdrop close and Escape; map unknown/technical round states to MENUNGGU SINKRONISASI; exclude non-terminal/unknown outcomes from net result statistics.
+Required proof: export production D1 read-only; verify migration 0028 baseline; restore only into isolated local D1; apply candidate migrations; verify integrity, foreign keys, Global policy, Owner/Auth/assignment and batch retirement; run source pack, npm run check and npm test on exact triggered HEAD.
+Production boundary: no production D1 writes/migrations, Owner/Admin provisioning, Koin balance/ledger/round/settlement mutations, secrets changes, Worker deployment or public/auth changes. QA only.
