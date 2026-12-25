@@ -489,3 +489,14 @@ The actual koin_rounds table CHECK still allows only the six legacy .vxc symbols
 The live koin_policy_batches table has only the no-delete trigger. No INSERT or UPDATE trigger exists. The live koin_policy_config_only_winrate trigger rejects BATCH_QUOTA policy inserts, and koin_round_probability_only rejects batch round inserts, but direct batch-table writes are not yet blocked at the D1 layer. Main migration 0033_retire_batch_policy_writes.sql adds those guards and is not live.
 
 All reads returned rows_written=0 and changed_db=false. No DDL, DML or migration was executed. Full schema and migration evidence: evidence/run486-api-external-consumers-live-d1-20261225.md.
+
+
+## Run 492 — production D1 schema and trigger recheck
+
+Read-only Cloudflare D1 SELECT/metadata evidence: migration head 0028; 24 application tables plus `_cf_KV`; 1 active Admin, 11 active Members, no Owner; `owner_guard` 0; `admin_user_assignments` absent; `users.auth_epoch` and `sessions.auth_epoch` absent. `koin_accounts`, `koin_ledger`, `koin_rounds`, `koin_policy_versions`, `koin_policy_audit` and `koin_policy_batches` each contain 0 rows; legacy `wallets` contains 18; legacy `ledger`, deposit, withdrawal, exchange-trade and idempotency tables contain 0 rows. `rows_written=0`; `changed_db=false`.
+
+Trigger/schema findings: `koin_round_validate_stake_bounds` still permits 100.00–100,000.00 Koin; `koin_rounds.symbol` CHECK retains six legacy `.vxc` values. `koin_round_probability_only` blocks new non-PROBABILITY rounds and batch references; `koin_policy_config_only_winrate` blocks new batch-mode policy inserts. `koin_policy_batches` has a no-delete trigger but no insert/update guard in the inspected trigger inventory. Batch columns and BATCH_QUOTA CHECK values remain in schema. Ledger and policy-version immutability triggers are present; round reserve/settlement triggers exist, but no production Koin rows exist to validate runtime behavior.
+
+Current-main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4` validates 100.00–50,000.00 Koin and accepts `BTC/USDT`, `ETH/USDT`, `XAU/USD`, `EUR/USD`. The live D1 trigger still allows 100,000.00 and its symbol CHECK is legacy; production/main schema parity is not established. Migrations 0031/0032 are not live.
+
+Full evidence: [Run 492](evidence/run492-production-d1-market-public-20261225.md).
