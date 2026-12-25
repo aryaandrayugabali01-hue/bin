@@ -1335,3 +1335,13 @@ Independent security review remains absent: PR #170 and PR #60 both have zero re
 | QA/restore | Prior exact candidate CI/isolated restore PASS; current audit head has no workflow run; production rollback/live acceptance not proven | PARTIAL / NO-GO |
 
 **Decision: GATE 0 NO-GO.** Run511 advances route telemetry and adds repeatable screenshot automation, but does not close synthetic smoke, visual comparison, independent review, production parity, Market Reference, production rollback or live acceptance. No functional round/ledger/schema/provisioning/deployment work is authorized by this evidence.
+
+
+## Run 511 browser capture decision update
+
+- Direct HTTP route observations advanced: 18 checks; `/robots.txt` now 200, all other observed statuses remain as listed above.
+- Browser automation did not reach site content: 13/13 screenshot navigations returned Cloudflare challenge HTTP 403.
+- The resulting SSIM values are invalid as site comparisons. Screenshot artifact upload succeeded and is preserved for audit.
+- Script correction committed at `7cf7a789634c113f0ff7761a10989b2f1e7ca780`; it now marks edge challenges and skips invalid comparisons.
+
+**Decision: Gate 0 NO-GO.** Browser baseline is still not accepted because valid site screenshots and a same-viewport comparison are not available.
