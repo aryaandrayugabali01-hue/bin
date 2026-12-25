@@ -591,3 +591,15 @@ Added audit-only browser capture automation:
 Local Node syntax check PASS. No Actions run exists yet for head `f8c6a80f79b4a2cfb38de1b69b019079ed318c93`; the connected GitHub interface exposes no workflow-dispatch action. No new screenshot artifact exists. Browser Rendering cooldown from Run510 remains; no 429 retry was sent.
 
 **Status: PARTIAL / NO-GO.** Route telemetry advanced; synthetic smoke, route-specific screenshots and current same-viewport comparison remain open. Evidence: `evidence/run511-public-baseline-telemetry-independent-review-20261226.md`.
+
+
+## Run 511 browser capture — Cloudflare verification boundary
+
+Workflow `Gate 0 Public Baseline Capture #1` (run `51830073469`, commit `f8c6a80f79b4a2cfb38de1b69b019079ed318c93`) uploaded artifact `gate0-public-baseline-1` (artifact `17864979747`, SHA-256 `d9ad2d063698933fa885352bf23465b8f72be8071af90e6946adaf4b8f41eab7`).
+
+- Direct HTTP checks: 18 routes; 17 matched the prior observed status. `/robots.txt` now returns 200 (previously 404), text/plain.
+- Browser: 13 screenshots captured, but every page navigation returned HTTP 403 and showed the Cloudflare security-verification challenge. These are not valid site screenshots.
+- Run493 SSIM values are invalid for site comparison because the new images are challenge pages; do not interpret the low scores as a UI regression.
+- Updated the script at commit `7cf7a789634c113f0ff7761a10989b2f1e7ca780` to record 403 as `blockedByEdge`, skip SSIM on blocked pages, and update the `/robots.txt` expected status to 200.
+
+**Status remains PARTIAL / NO-GO:** valid screenshots and same-viewport comparison require an approved browser-rendering path or authorized browser session. No Cloudflare security control was bypassed or changed. Full evidence: `evidence/run511-browser-capture-cloudflare-403-20261226.md`.
