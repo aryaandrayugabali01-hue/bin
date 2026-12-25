@@ -56,3 +56,15 @@ Web retrieval for /, /privacy, /terms and /api/health returned internal retrieva
 ## Production safety
 
 No public/auth page, production Worker, D1 schema/data, balance, ledger, round, settlement, user, secret, binding, domain or traffic changed. All production database access was read-only.
+
+## Addendum — Worker metadata, outcome source and isolated restore verification
+
+Cloudflare read-only version lookup confirmed Worker biner v89 version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, created 2026-12-15T04:30:15.055542Z, ETag 5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6, handlers fetch/scheduled, compatibility date 2026-11-16 and D1 binding DB to the existing biner-db UUID. Secret binding names only were observed: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET. No values were read.
+
+PRAGMA table_info(sessions) confirmed the production sessions table has only token_hash, user_id, expires_at and created_at; auth_epoch is absent. admin_user_assignments is absent.
+
+Source audit on the audit branch confirms server-side outcome selection and immutable policy snapshot at round creation, separate payout rule, stored planned_outcome, 85–95% profit component, integer ceiling arithmetic, and conditional RUNNING→SETTLED transition. This is candidate source, not deployed v89; production Koin tables remain empty.
+
+PR #170 candidate head 0734662318b75f47d58800b142b5f516a66e8fc9 Snapshot Restore workflow #434 / 51755731361 completed SUCCESS: production D1 export read-only, exact migration 0028 verified, snapshot restored into isolated local D1, candidate migrations applied, integrity and Global policy checks passed, 483/483 tests passed, ephemeral snapshot removed. This is not a production restore or traffic rollback.
+
+Biner CI #3293 on docs commit b91b41fa75c40b0ccd2a6a39de5c67a6eeb4b28f completed SUCCESS: npm run check && npm test; 428/428 passed; deployment skipped. PR #170 and PR #60 both returned zero submitted reviews, so independent security review remains missing.

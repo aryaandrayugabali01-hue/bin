@@ -703,3 +703,9 @@ D1 biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485 was queried through SELECT
 - Trigger definitions retain the atomic reserve/settlement model: round insert reserves stake and appends ROUND_RESERVED; RUNNING→SETTLED releases reserved stake and appends one terminal settlement event. These tables currently contain no production Koin records.
 
 Query metadata for the table inventory, role aggregate, row counts, trigger definitions, users columns and control rows consistently reported rows_written=0, changed_db=false and changes=0. No DDL, DML, migration or restore overwrite was executed.
+
+## Run 510B — session schema and rollback-snapshot confirmation
+
+PRAGMA table_info(sessions) returned only token_hash, user_id, expires_at and created_at. The production sessions table has no auth_epoch column. A separate SELECT against sqlite_master confirmed admin_user_assignments is absent. All metadata remained rows_written=0 and changed_db=false.
+
+The isolated snapshot restore rehearsal for PR #170 candidate head 0734662318b75f47d58800b142b5f516a66e8fc9 passed. It exported the production D1 snapshot read-only, verified the snapshot was exactly migration 0028, restored it into an isolated local D1, applied the candidate migrations and verified integrity/policy state. No production D1 restore or overwrite was attempted.

@@ -771,3 +771,11 @@ Exact audit branch HEAD: 02b599f074a522f09254e73e39381d25003b1846. Biner CI run 
 - The PR-event Biner CI #3292 was still in progress at the time of capture. Snapshot Restore run #479 was SKIPPED for this test-only update; this run does not add restore/rollback acceptance.
 - PR #60 remains Draft and unmerged. PR #170 remains Draft/unmerged; the Owner candidate's exact-head validation is separate from production acceptance.
 - No production Worker deployment, D1 migration, user provisioning, balance/ledger/round mutation, or secret change occurred.
+
+## Run 510B — isolated production snapshot restore and rollback rehearsal
+
+- PR #170 candidate head: 0734662318b75f47d58800b142b5f516a66e8fc9.
+- Snapshot Restore workflow run #434 / run ID 51755731361 completed SUCCESS. The workflow exported the production D1 snapshot read-only, verified the export was exactly migration 0028, restored the snapshot into an isolated local D1, applied the candidate migration chain, verified integrity and Global policy state, ran the candidate suite and removed the exported snapshot from the ephemeral runner.
+- Exact candidate restore test suite: 483 passed, 0 failed. It also verified that active production Worker v89 is not rollback-compatible after auth_epoch/assignment migrations and that the retained schema-aware Worker is the safe rollback build for the migrated clone.
+- This is a successful isolated restore and rollback-compatibility rehearsal. It is not a production D1 restore, production migration or live Worker traffic rollback.
+- The audit-branch docs/test commit b91b41fa75c40b0ccd2a6a39de5c67a6eeb4b28f also passed exact-head Biner CI #3293: npm run check && npm test; 428 passed, 0 failed; deployment skipped.

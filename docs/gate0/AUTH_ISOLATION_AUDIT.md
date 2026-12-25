@@ -475,3 +475,7 @@ No user/session/account data was changed. Evidence: evidence/run507-api-contract
 Fresh production D1 SELECT/PRAGMA evidence confirms 12 users (1 ACTIVE Admin, 11 ACTIVE Members), 0 Owner rows and 0 owner_guard rows. The users table has no auth_epoch column; admin_user_assignments is absent. The seven Koin account/operation/ledger/round/policy/audit/batch tables remain empty.
 
 The deployed-v89 Admin Koin path therefore has no production assignment table to enforce. PR #170 remains a Draft QA candidate with auth-generation and Admin–Member assignment changes; its exact candidate head is not production evidence and has no independent formal reviewer approval. Owner and Admin–Member assignment acceptance remain NO-GO. No user or session data was selected or changed.
+
+## Run 510B — independent review state
+
+GitHub review submissions were rechecked for PR #170 and PR #60. Both returned zero submitted reviews. PR #170 remains Draft/unmerged; PR #60 remains Draft/unmerged. The PR #170 QA candidate and its passing CI/isolated restore rehearsal do not satisfy the required independent security reviewer approval. Owner and Admin–Member assignment remain NO-GO.

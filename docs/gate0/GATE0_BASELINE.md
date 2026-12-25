@@ -589,3 +589,14 @@ The active Worker v89 script content was fetched through the existing Cloudflare
 - All D1 SQL/PRAGMA metadata: rows_written=0, changed_db=false, changes=0.
 - Public retrieval retry: web retrieval returned internal errors; Cloudflare Browser Rendering returned HTTP 429 before an origin response. Runtime public route status from this attempt remains BELUM DIKETAHUI.
 - No production Worker, D1, public/auth page, account, balance, ledger, round, settlement, user, secret, binding, domain or traffic change occurred.
+
+## Run 510B — deployed Worker version metadata (2026-12-26T00:31:51+07:00)
+
+A read-only Cloudflare version lookup for biner v89 confirmed:
+
+- Version ID dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b; version number 89; created 2026-12-15T04:30:15.055542Z.
+- Source: wrangler; script ETag 5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6.
+- Deployed handlers: fetch and scheduled; compatibility date 2026-11-16; nodejs_compat enabled.
+- D1 binding DB points to biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+- Secret binding names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. No secret values were read or recorded.
+- Worker diagram continues to show 100% traffic on v89. This confirms deployed metadata, not source-code parity with current main.

@@ -1313,3 +1313,11 @@ Gate 0 remains **NO-GO**. Critical production parity, Owner/assignment, public b
 | QA/restore/rollback | Audit exact-head CI #3291 passed 428/428; restore run #479 skipped; production restore/Worker rollback and independent review remain incomplete | NO-GO |
 
 **Decision: GATE 0 NO-GO.** The CI correction closes the stale scheduled-handler test failure only. It does not authorize round, outcome, ledger, provisioning, schema or production deployment work. The next release-critical blockers are Owner/assignment acceptance, production schema parity, public baseline, Market Reference, independent security review, production restore/rollback and live acceptance.
+
+## Run 510B — restore and outcome evidence update
+
+The restore/rollback area advances from UNKNOWN to PARTIAL: PR #170 candidate snapshot restore workflow #434 passed against a read-only production export and isolated local D1 clone, with 483/483 tests. The workflow also verified the retained schema-aware Worker as the rollback build for the migrated clone. Production D1 was not overwritten and production traffic was not rolled back.
+
+The outcome engine is source-verified on the audit branch: server-side probability selection, immutable policy snapshot, 85–95% profit component, 1.85x–1.95x total return and conditional settlement are covered by the QA suite. Production Koin tables remain empty and Worker v89 is not at the candidate source head, so live outcome acceptance remains NO-GO.
+
+Independent security review remains absent: PR #170 and PR #60 both have zero review submissions. Gate 0 remains NO-GO.

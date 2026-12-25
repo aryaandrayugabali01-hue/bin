@@ -527,3 +527,12 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - Corrected tests/koin-scheduled-recovery.test.mjs in commit af2b795e77bb8921d6e2046bf5cca7a8f5a98592. Exact-head CI #3291 passed 428/428; deployment skipped.
 - Public retrieval remains blocked by web retrieval errors and Cloudflare Browser Rendering API 429; no origin status or screenshot was obtained.
 - Gate 0 remains NO-GO. Next task: complete the public baseline and continue independent restore/rollback evidence.
+
+## Run 510B — restore and outcome recheck (2026-12-26T00:31:51+07:00)
+
+- Cloudflare v89 metadata verified: version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, 100% traffic, D1 binding biner-db; secret names only recorded.
+- Production sessions schema has no auth_epoch; admin_user_assignments absent.
+- Audit-branch source verifies server-side probability outcome and immutable policy snapshot; settlement uses 85–95% profit component and conditional RUNNING→SETTLED update. Production Koin tables remain empty.
+- PR #170 candidate snapshot restore workflow #434 passed against a read-only export of production migration 0028, restored to isolated local D1; 483/483 tests passed. No production restore or traffic rollback.
+- PR #170 and PR #60 have zero submitted reviews. Independent security approval remains missing.
+- Gate 0 remains NO-GO.

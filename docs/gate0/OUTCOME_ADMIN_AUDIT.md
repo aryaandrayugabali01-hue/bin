@@ -406,3 +406,15 @@ BATCH_QUOTA nuance: 0028 policy/round insert triggers already reject new batch p
 The deployed Member Arena has separate Pratinjau and direction-confirmation modals, violating the one-bottom-sheet contract. Both confirmation buttons are disabled and the Member UI has no POST /api/koin/rounds call, so the current screen is nonfunctional scaffolding. It displays UP/DOWN rather than NAIK/TURUN and omits the exact pre-confirmation disclosure with effective winrate percentage and GLOBAL/PER_USER source.
 
 Top Up is inert in the Member surface: no Top Up API/action exists and the detail view is static with no invoice/payment/credit. The exact required "Segera Hadir" label is missing. These remain Phase 1/2 UI acceptance items after Gate 0; no implementation was started.
+
+## Run 510B — source-level probability and settlement recheck
+
+Audit-branch src/koin-engine.js blob 07a9fea0b6a4a8b0b222da3aff28221cf8c749b4 confirms:
+
+- New-round outcome is selected server-side at round creation with secureRandomInt(10000) compared against the resolved policy effectiveWinrateBp. The client does not supply the outcome.
+- The accepted round stores planned_outcome and a policy_snapshot_json containing policy scope, effective winrate, policy/global/user versions, effective time, resolved time, target user ID, PROBABILITY mode and the separate payout rule.
+- settleDueRounds selects only due RUNNING rows and uses the stored planned_outcome. On MENANG it chooses a profit component from 85–95 inclusive, calculates the profit with integer BigInt ceiling arithmetic, then adds the stake for total return 1.85x–1.95x. On KALAH the profit component is null and total payout is zero.
+- Settlement UPDATE is conditional on id, RUNNING status and ends_at; the D1 settlement trigger releases the reservation and appends the terminal ledger event only on the RUNNING→SETTLED transition.
+- New-round SQL is guarded by the global pause row and the production trigger definition restricts new rounds to PROBABILITY with null batch fields.
+
+This source is on the audit branch and is not deployed v89. Production Koin account, policy, round and ledger tables remain empty; live outcome and settlement acceptance is therefore BELUM DIKETAHUI. The production stake trigger still permits 100,000.00 Koin and the production batch archive still lacks INSERT/UPDATE retirement guards.
