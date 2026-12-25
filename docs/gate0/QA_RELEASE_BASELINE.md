@@ -624,3 +624,14 @@ Full evidence: [Run 492](evidence/run492-production-d1-market-public-20261225.md
 - The rollback test rehearses the schema-aware candidate Worker retained on a local D1 0028 clone, then reuses the same candidate build after migrations 0035/0039/0040. Member session, Owner login, Admin login, assignment and auth_epoch revocation pass. The negative test proves v89 is not a safe rollback target after these migrations.
 - Cloudflare production version inventory remains v89 only at the latest version; candidate commit has no deployed version ID. Production rollback is therefore not yet accepted. PR #170 is Draft/open/unmerged with zero formal review submissions.
 - No production Worker deployment or D1 mutation occurred. Evidence: [Run 497](evidence/run497-owner-preflight-rollback-20261225.md).
+
+
+## Run 497 follow-up — exact live Owner-binding regression (2026-12-25 12:25 WIB)
+
+A candidate-only regression was added to `tests/owner-secret-preflight.test.mjs` on PR #170. It uses the exact observed production secret-binding names (`ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`) with an uninitialized Owner singleton and asserts the preflight fails closed with `OWNER_AUTH_MODE_NOT_CONFIGURED`. It contains no secret values and does not modify runtime source.
+
+- Test commit: `0cdc2ce12f9677c0e3868efb9bb3ad132c26b489`.
+- Exact-head candidate branch head after restore trigger: `38469820f91c576e0a3ed95102d6a66a19417495`.
+- Biner CI #3113 / run `51732378500`: dependency install and full isolated local migration history PASS; source/regression test step IN PROGRESS at last poll.
+- Production-snapshot restore #425 / run `51732375514`: read-only production export, exact migration-0028 check, isolated restore/migrations and integrity/foreign-key/Global-policy verification PASS; source/regression test step IN PROGRESS at last poll.
+- Worker deployment is not part of these runs. No production D1 writes, migrations, secret changes, provisioning, Worker deployment, public/auth changes or Koin mutations.
