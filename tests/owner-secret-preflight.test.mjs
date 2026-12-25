@@ -255,3 +255,22 @@ test('Production Cloudflare token is scoped away from dependency installation', 
     assert.match(block, /CLOUDFLARE_API_TOKEN:\s*\$\{\{ secrets\./);
   }
 });
+
+
+test('Observed production Owner secret bindings without any Owner binding fail closed', () => {
+  const observedProductionBindings = [
+    secret('ADMIN_PASSWORD'),
+    secret('ADMIN_USERNAME'),
+    secret('GOOGLE_CLIENT_ID'),
+    secret('GOOGLE_CLIENT_SECRET')
+  ];
+  assert.deepEqual(
+    resolveOwnerAuthMode(observedProductionBindings, uninitialized),
+    {
+      ok: false,
+      mode: null,
+      missing: [...OWNER_AUTH_SECRET_NAMES],
+      reason: 'OWNER_AUTH_MODE_NOT_CONFIGURED'
+    }
+  );
+});
