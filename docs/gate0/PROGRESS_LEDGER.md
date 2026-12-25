@@ -1271,3 +1271,10 @@ Production boundary: no public/auth pages, Worker, D1, balances, ledger, rounds,
 |---|---|---|---|---|---|---|
 | G0-503-ARENA-UI-001 | Traced deployed v89 Arena preview/direction handlers, confirm buttons, disclosure and Top Up route/API | Worker content/v2 response SHA-256 4450c74f7112e71e289c63c3041d3002e6d5e272dda9edc8073f5a1ec1107328 | Preview and direction handlers inspected; no Member POST /api/koin/rounds call; no Top Up API/action | UI gaps verified | Two modals, UP/DOWN labels, missing exact disclosure, disabled confirm, Top Up label mismatch | G0-504-MEMBER-ROUND-UI-API-STATE-TRACE-001: map all 9 Member artboards and 14 derived states to actual routes/data hooks/loading/error/empty states |
 
+
+### Run 503 additional Market Reference provider trace
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-503-MARKET-PROVIDER-001 | Inspected current-main legacy market-data provider mapping, intervals, cache and API wiring | src/market-data.js blob d6913319fcdf4268022f8ef6cee02b157f24fc43; src/index.js blob c2cd7b2ba170b2858e347dc96e1bc340ec1b2735 | Static source audit; no external provider entitlement read | Legacy feed mapped | No Koin feed, no direct XAU/USD or EUR/USD, missing 30m, provider rights unknown | G0-504-MEMBER-ROUND-UI-API-STATE-TRACE-001 |
+
