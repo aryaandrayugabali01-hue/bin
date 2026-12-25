@@ -621,3 +621,14 @@ All operations were SELECT/PRAGMA only. Each query returned `rows_written=0`, `c
 - The only trigger on `koin_policy_batches` is `koin_policy_batches_no_delete`; INSERT/UPDATE retirement guards from migration 0033 are not live. Migration 0033 remains unapplied.
 - `koin_policy_config_only_winrate` enforces GLOBAL `PROBABILITY` with null batch size and PER_USER with null distribution mode/batch size. `koin_round_apply_settlement` is scoped to RUNNING→SETTLED and writes the terminal settlement ledger. No production Koin rows exist for live acceptance.
 - Candidate restore run 51755731361 applied the candidate migrations only in isolated local D1 and passed integrity/foreign-key/Global-policy/cap/batch-retirement checks. This does not change the production snapshot.
+
+
+## Run 503 — production D1 schema and ledger counts (2026-12-25T17:28:32+07:00)
+
+Fresh read-only D1 queries reconfirm:
+- Latest applied migration: `0028_winrate_multiplier_contract.sql`.
+- 24 application tables, 34 application triggers, 31 named application indexes; raw SQLite count is 64 indexes and 26 tables when internal objects are included.
+- 1 ACTIVE Admin, 11 ACTIVE Members, 0 ACTIVE Owners; `owner_guard` 0; `admin_user_assignments` absent; `users.auth_epoch` and `sessions.auth_epoch` absent.
+- Koin accounts, ledger, rounds, policy versions, policy audit and policy batches: 0 rows each. Legacy `wallets`: 18 rows. `koin_policy_control` and `system_control`: one row each.
+- All SQL was SELECT-only; query metadata reported `rows_written=0`. No schema or data mutation occurred.
+- The 31/64 index difference is a counting-scope difference: 31 excludes `sqlite_*` and `_cf_*` internal index names; 64 counts all SQLite indexes.
