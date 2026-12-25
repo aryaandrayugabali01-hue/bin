@@ -685,3 +685,8 @@ A candidate-only regression was added to `tests/owner-secret-preflight.test.mjs`
 - PR #170 remains Draft/open/unmerged with zero formal review submissions, zero inline threads and no requested reviewer. Independent security review remains outstanding.
 - Public HTTP/screenshot baseline remains incomplete because web retrieval returned tool-level inaccessible errors, curl DNS failed, and Browser Rendering returned HTTP 429 with a 48,872-second wait.
 - No production deployment, migration, binding/secret update, user provisioning, or Koin mutation occurred.
+
+
+## Run 503 — audit documentation HEAD workflow status
+
+The final Run 503 documentation/progress commit is `810c5fdf938b8ed120513601e165064e17efe3cc`. A fresh `fetch_commit_workflow_runs` lookup for this exact HEAD returned no workflow run; no CI PASS is claimed for this docs-only commit. The last completed audit validation remains run `51763672251` on parent HEAD `c8bdd54dd1a7082bed5e459a2e61293e04470dbc` (427/427). The PR #170 candidate CI and restore remain separately verified at 483/483. No workflow dispatch action is available through the connected GitHub integration in this execution.
