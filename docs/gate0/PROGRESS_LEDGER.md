@@ -1285,3 +1285,10 @@ Production boundary: no public/auth pages, Worker, D1, balances, ledger, rounds,
 |---|---|---|---|---|---|---|
 | G0-503-MEMBER-DATA-WIRING-001 | Scanned deployed v89 Member render functions and frontend API call literals | Worker content/v2 response SHA-256 4450c74f7112e71e289c63c3041d3002e6d5e272dda9edc8073f5a1ec1107328 | 25 Member render/helper functions; no literal frontend api()/fetch() calls to /api/koin/* | Source mapping verified | Koin screens remain static placeholders; no data hooks/cache/loading/error wiring | G0-504-MEMBER-ROUND-UI-API-STATE-TRACE-001: complete 9-artboard/14-state map and preserved control/route coverage |
 
+
+### Run 503 candidate-versus-deployed frontend evidence
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-503-CANDIDATE-UI-001 | Compared deployed v89/current-main Member UI with PR #170 QA candidate | Candidate src/ui.js blob 9ce373bd431aed24fc84f3548fbb3043ec6fd296 | Candidate CI #51755738504: 483 passed; UI tests 176/177/180/184/193/204/205/207/209/296 passed | Candidate UI acceptance evidence verified | Candidate is Draft/unmerged/un deployed; Admin Winrate controls still incomplete; independent review missing | G0-504-MEMBER-ROUND-UI-API-STATE-TRACE-001: map all 9 screens/14 states and preserve existing controls/routes |
+
