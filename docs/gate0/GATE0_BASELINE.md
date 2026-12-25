@@ -540,3 +540,13 @@ Active Worker `biner` v89 is version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 
 - D1 `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; production migration high-water mark remains 0028. Current SELECT/PRAGMA inventory: 24 application tables, 34 triggers, 64 indexes. All query metadata reported `rows_written=0` and `changed_db=false`.
 - Deployed v89 binding names only: DB, ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner bootstrap binding names remain absent; no secret values were read.
 - Full evidence: [Run 502](evidence/run502-live-worker-d1-ci-public-recheck-20261225.md). Gate 0 remains NO-GO.
+
+
+## Run 503 — baseline identity and production recheck (2026-12-25T17:28:32+07:00)
+
+- Authority ZIP re-opened and hash verified: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`, SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` PASS, 65 entries.
+- Current repository main: `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch HEAD before this run: `c8bdd54dd1a7082bed5e459a2e61293e04470dbc`; PR #170 candidate HEAD: `0734662318b75f47d58800b142b5f516a66e8fc9`.
+- Worker `biner` v89 remains at 100%; active version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`. Custom domain and workers.dev remain enabled.
+- D1 `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest applied migration remains 0028.
+- Read-only schema and aggregate queries: 24 application tables, 34 application triggers, 31 named application indexes (64 including SQLite/internal indexes); 1 active Admin, 11 active Members, 0 Owner; no assignment table or auth_epoch columns; 0 Koin accounts/ledger/rounds/policy rows; 18 legacy wallet rows. Control rows: one Koin policy control and one system control.
+- D1 metadata: `rows_written=0`. No production changes. Full evidence: [Run 503](evidence/run503-admin-policy-ui-d1-public-recheck-20261225.md).
