@@ -443,3 +443,16 @@ BINER's exact provider account, subscription tier, exchange add-ons, commercial 
 - No Koin-specific `/api/koin/market` route was found in candidate `src/index.js`; Koin engine accepts symbol/direction/duration/stake but does not fetch market prices.
 - No 1m/5m/15m/30m/1H timeframe control exists in the Member Arena.
 - Provider, mapping, timestamps, freshness/stale threshold, refresh, disconnect/rate-limit/error/fallback remain BELUM DIKETAHUI. Existing legacy ticker tests do not prove Koin Market Reference integration.
+
+
+## Run 500 — current official provider terms recheck (2026-12-25)
+
+Provider entitlement remains **BELUM DIKETAHUI** because the project has not selected a provider or supplied an executed plan/contract. Current official public terms establish these constraints:
+
+- **Binance API Market Data Terms v1.0, last updated 4 December 2026:** dataset access is under CC BY-NC-SA 4.0 non-commercial terms; any commercial utilization requires a separate written enterprise data licence. The public market-data-only endpoint is technically accessible without API authentication, but technical access is not a commercial display licence. Sources: https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf and https://developers.binance.me/en/docs/products/spot/faqs/market_data_only
+- **Twelve Data:** individual Basic/Grow/Pro/Ultra plans are internal-use only. Customer-facing or public display requires a business plan; the current support guide lists Venture/Enterprise for external display and Enterprise+ for redistribution. Sources: https://twelvedata.com/pricing and https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data
+- **CoinGecko:** paid self-serve plans include commercial public display with prominent attribution; Demo/free access does not include commercial rights. Current pricing lists freshness from 60 seconds on Demo, from 10 seconds on Basic, and real-time on higher paid tiers. Sources: https://www.coingecko.com/en/api/pricing and https://support.coingecko.com/articles/1043089972-what-are-the-differences-between-commercial-and-custom-licenses
+
+Candidate UI still renders placeholders for all four symbols and has no Koin Market Reference provider/API, timeframe selector, timestamp/freshness metadata, stale threshold, refresh/error/disconnect handling, or fallback feed. Required symbols remain BTC/USDT, ETH/USDT, XAU/USD, EUR/USD; required timeframes remain 1m, 5m, 15m, 30m, 1H. Market Reference remains visual-only and must not influence outcome, payout or Koin value.
+
+**Decision:** NO-GO for Market Reference activation until provider, plan/licence, external-display rights, attribution, freshness and failure-state acceptance are documented.
