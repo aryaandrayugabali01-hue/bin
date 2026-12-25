@@ -503,3 +503,11 @@ Root screenshot coverage now spans 360/390/430/1440; public route-specific scree
 ## Run 495 current retrieval recheck — 2026-12-25 11:28 WIB (Asia/Jakarta)
 
 A fresh web retrieval attempt against `/`, `/privacy`, `/terms`, `/admin/login`, and `/owner/login` returned “not accessible via this tool”. No HTTP status code was returned, so this is not an origin availability result. The prior Cloudflare Browser Rendering 429 wait remains in force for route-specific screenshots. No new screenshots, HTTP PASS results, or origin downtime claims are recorded. Public baseline remains PARTIAL / NO-GO.
+
+## Run 498 — fresh public-route retrieval recheck (2026-12-25T13:25:05+07:00 (Asia/Jakarta))
+
+- A fresh web retrieval was attempted for `/`, `/privacy`, `/terms`, `/admin/login` and `/owner/login`. All five returned a tool-level inaccessible-URL result without an HTTP status.
+- This result is not an origin outage or HTTP failure finding. No new screenshot or route HTTP PASS is claimed.
+- The prior Cloudflare Browser Rendering route-screenshot rate-limit evidence from Run 494 remains unresolved; no capture request was sent during its recorded retry window.
+- Existing Run 493 root viewport captures and same-viewport comparison results remain valid. Current route-specific screenshot coverage for privacy, terms, Admin login and Owner login remains PARTIAL / NO-GO.
+- No public/auth source, route, Worker setting or traffic was changed.
