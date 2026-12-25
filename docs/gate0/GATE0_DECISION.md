@@ -956,3 +956,19 @@ Overall decision: NO-GO. No functional round, ledger, provisioning, schema/data 
 - INFO: final audit head 96de9ad is docs/evidence/screenshots only; runtime source unchanged from the tested head.
 - NO-GO: snapshot restore run #405 skipped and no workflow_dispatch action is available through the connected GitHub tool; restore acceptance remains unproven.
 - Overall Gate 0 remains NO-GO.
+
+## Run 494 re-evaluation — 2026-12-25 10:36 WIB
+
+**GATE0_DECISION: NO-GO**
+
+New verified evidence:
+- Exact authoritative ZIP reopened; SHA-256 matches and archive integrity passes.
+- Production D1 remains at migration 0028. Live stake trigger still allows up to 100,000.00 Koin, while main migration 0032 lowers the cap to 50,000.00 Koin.
+- Live `koin_policy_batches` has only a no-delete trigger. Main migration 0033 adds INSERT and UPDATE retirement guards; these are not live. The live round trigger rejects non-PROBABILITY round inserts, but this does not close the batch-table write gap.
+- `auth_epoch`, Admin–Member assignment tables are absent; owner_guard has 0 rows. Koin accounts, ledger and rounds remain empty; legacy wallets 18.
+- Existing restore workflow skip root cause was identified. Push-trigger run #408 successfully exported production snapshot read-only, restored to isolated local D1, applied current-main migrations, and passed clone integrity/migration/Global-policy verification. Source/regression step remained IN PROGRESS at last check.
+- Biner CI #3096 passed on audit parent commit. Biner CI #3097 for trigger commit remained IN PROGRESS.
+- Browser Rendering route screenshot attempt returned 429 with 73,495-second wait; privacy/terms/Admin login/Owner login current screenshots remain missing.
+- PR #170 has no formal review submissions; independent security review remains outstanding.
+
+Critical items still open: production migration parity, Owner/auth_epoch/assignment readiness and review, complete public route screenshot baseline, market feed/provider/freshness acceptance, final restore workflow conclusion, Worker rollback acceptance, and live acceptance. No production resources or data were changed.
