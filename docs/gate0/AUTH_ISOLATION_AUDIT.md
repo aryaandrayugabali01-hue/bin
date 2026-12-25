@@ -357,3 +357,12 @@ Production D1 SELECT confirms migration 0028, 0 Owner rows, 0 owner_guard rows, 
 PR #170 remains Draft/open at exact head `871f5634118a59d36845db4f1bd9db47b892d93f`. Exact-head CI `51670111299` passed, but formal review submissions and inline review threads are both empty. The candidate source includes Owner singleton/session-generation checks and Admin–Member assignment enforcement, but these candidate controls are not deployed to Worker v89/D1 0028. Independent human security review and production Owner/assignment acceptance remain NO-GO.
 
 Full evidence: [Run 490](evidence/run490-public-baseline-d1-owner-review-20261225.md).
+
+
+## Run 492 — production Owner and account-isolation snapshot
+
+Production D1 aggregate counts: 1 active Admin, 11 active Members, 0 Owner; `owner_guard` table exists with 0 rows; `admin_user_assignments` table is absent; `users.auth_epoch` and `sessions.auth_epoch` columns are absent; 11 sessions exist. Worker v89 bindings include Admin username/password, Google client ID/secret and D1 only; no Owner bootstrap binding appears. Secret values were not accessed.
+
+PR #170 still has 0 formal review submissions and 0 inline review threads. Candidate source/CI evidence does not establish production Owner bootstrap, Admin–Member assignment enforcement or auth-generation parity. Owner/account-isolation gate remains NO-GO.
+
+Full evidence: [Run 492](evidence/run492-production-d1-market-public-20261225.md).
