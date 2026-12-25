@@ -424,3 +424,8 @@ PR #170 candidate tests cover direct Owner credentials, first-claim bootstrap-on
 Fresh aggregate D1 SELECT confirms 1 ACTIVE Admin, 11 ACTIVE `user` accounts, 0 Owner and 0 `owner_guard` rows. Both auth_epoch columns and `admin_user_assignments` remain absent in production migration 0028. Deployed Worker v89 binding metadata contains DB and Admin/Google secret names only; Owner bootstrap bindings are absent. No secret values or user PII were accessed.
 
 PR #170 candidate exact-head CI and isolated restore both pass 483/483 and include Owner/auth/assignment migration checks on an isolated D1 clone. This does not establish production Owner bootstrap or live A/B account isolation. PR #170 still has no independent formal reviewer. Gate 0 remains NO-GO.
+
+
+## Run 503 — fresh production identity and assignment recheck (2026-12-25T17:28:32+07:00)
+
+Read-only aggregate SELECT reconfirms 1 ACTIVE Admin, 11 ACTIVE Members, 0 ACTIVE Owners and 0 `owner_guard` rows. Production schema still has no `admin_user_assignments`, `users.auth_epoch`, or `sessions.auth_epoch`. Koin account/ledger/round/policy tables remain empty. No PII was selected or emitted; no credentials or secret values were accessed. Production Owner bootstrap and A/B isolation remain NO-GO.
