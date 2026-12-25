@@ -491,3 +491,10 @@ Threshold used: global SSIM ≥0.98 and local SSIM 8×8 ≥0.95. The earlier ful
 Route-specific current screenshots for /privacy, /terms, /admin/login and /owner/login were attempted in one Browser Rendering script batch, but the connector returned an internal tool failure before artifacts were committed. No fresh route-specific screenshot or comparison is claimed for that batch. Existing Run465 route screenshots and Run493 24h HTTP telemetry remain the evidence for those paths.
 
 Root screenshot coverage now spans 360/390/430/1440; public route-specific screenshot coverage remains PARTIAL.
+
+## Run 494 route-specific screenshot recheck
+
+- Attempted current `/privacy` screenshot at 390×844, mobile/touch, through the existing Cloudflare Browser Rendering service.
+- Result: HTTP 429, Ray ID `a6f4cb2d6a827ae5-SJC`; Cloudflare requested a 73,495-second wait. No screenshot artifact was produced and no route-specific visual comparison is claimed.
+- Direct web-open attempts for `/`, `/privacy`, `/terms`, `/admin/login`, and `/owner/login` reported those URLs inaccessible to that web tool; this is not evidence of origin downtime or HTTP failure.
+- Run 493 root captures and same-viewport comparisons remain valid. Current route-specific screenshot coverage for privacy, terms, Admin login and Owner login remains PARTIAL / NO-GO.
