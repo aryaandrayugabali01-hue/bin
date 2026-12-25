@@ -426,3 +426,11 @@ Current official provider terms were re-opened:
 - **CoinGecko:** paid standard commercial plans permit customer-facing display with attribution; redistribution, resale and white-label display require separate custom rights. Source: [CoinGecko data licensing](https://www.coingecko.com/en/api/enterprise/data-license).
 
 BINER's exact provider account, subscription tier, exchange add-ons, commercial classification, attribution configuration and contractual rights remain **belum diketahui**. Closed-loop non-cash product status alone does not prove that a provider's non-commercial license applies. No provider is selected or enabled by this audit. Exact mappings for BTC/USDT, ETH/USDT, XAU/USD, EUR/USD; timeframes 1m/5m/15m/30m/1H; timestamps, stale threshold, refresh, rate limits and fallback remain unverified. Market Reference remains visual-only and is not an outcome source.
+
+## Run 498 — official market-data licensing recheck (2026-12-25T13:25:05+07:00 (Asia/Jakarta))
+
+- Twelve Data's current business pricing page states that Venture, Enterprise and Enterprise+ are licensed for commercial customer-facing display, subject to exchange licensing; price data for regions outside the United States needs additional approval, and redistribution requires a separate agreement. Source: https://twelvedata.com/pricing-business
+- Twelve Data's individual pricing page limits Basic/Grow/Pro/Ultra to personal or internal use and directs customer-facing display to a business plan. Source: https://twelvedata.com/pricing
+- Binance API Market Data Terms v1.0, last updated 4 December 2026, grants a CC BY-NC-SA 4.0 non-commercial licence and states commercial utilization requires a separate written enterprise data licence. Source: https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf
+- BINER's actual provider, account tier, exchange add-ons, contractual permissions, attribution settings and commercial classification remain BELUM DIKETAHUI. No provider is selected or enabled by this audit.
+- Exact four-symbol/five-timeframe mapping, upstream timestamps, stale threshold, refresh, error/fallback behavior and licensing acceptance remain NO-GO. Market Reference remains visual-only and is not an outcome source.
