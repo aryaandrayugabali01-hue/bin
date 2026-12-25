@@ -653,3 +653,10 @@ A candidate-only regression was added to `tests/owner-secret-preflight.test.mjs`
 - Production snapshot restore #425 / run `51732375514` SUCCESS on the same candidate HEAD. Export was read-only; snapshot was verified as migration 0028, restored locally, candidate migrations applied, integrity/Global policy checks passed, exact candidate suite 480/480, temporary snapshot files removed.
 - Audit branch HEAD `12362a5eb50e59a45ab461e0233e79bc5ba53a76`: Biner CI #3117 / run `51739702564` SUCCESS; 426/426, 0 fail/skip; deploy SKIPPED. Restore #429 / run `51739702360` SKIPPED; no restore PASS claimed for the docs-only audit head.
 - PR #170 remains Draft/unmerged and lacks independent formal review. These QA runs do not authorize production deployment or D1 migration.
+
+
+## Run 499 — current CI head verification
+
+- Audit branch HEAD `1924203288d63b7261befd4ce1013ab8e1160b4e`: Biner CI #3118 / run `51748047908` completed SUCCESS. Job log: `npm run check && npm test`; 426 tests, 426 passed, 0 failed, 0 skipped, 0 TODO. Full local migration history passed. Worker deployment SKIPPED.
+- Audit restore #430 / run `51748047937` SKIPPED because the commit changes audit documentation only.
+- Candidate PR #170 remains separately validated at exact candidate HEAD `38469820f91c576e0a3ed95102d6a66a19417495`: CI #3113 480/480 and restore #425 SUCCESS. These are isolated QA results, not production acceptance.

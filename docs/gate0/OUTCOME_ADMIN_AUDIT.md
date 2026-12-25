@@ -345,3 +345,14 @@ Critical remaining gaps: the production stake trigger still permits 100,000 Koin
 Production D1 remains at migration 0028. `koin_policy_versions` contains 0 rows, so no live Global 50.00% seed or Per User policy exists in the production database. The active schema retains legacy batch columns and the `koin_policy_batches` table. Its only table trigger is no-delete; INSERT/UPDATE retirement guards from migration 0033 are not live. The `koin_rounds` insert trigger rejects new non-PROBABILITY rounds and batch references, but this is not full table-level retirement. The live stake trigger still permits 100,000.00 Koin, above the required 50,000.00 cap.
 
 The PR #170 candidate has a successful isolated migration/restore rehearsal and 478/478 regression tests, but is Draft/unmerged and has zero formal review submissions. These candidate tests do not establish live production policy, Owner, assignment, or round behavior. Gate 0 remains NO-GO.
+
+
+## Run 499 source audit — outcome and Admin Winrate acceptance
+
+- Candidate server code matches the BOS payout correction: profit component 85–95 integer percent, inclusive, random per winning round; total return 1.85x–1.95x; BigInt arithmetic rounds the profit component up to the next cent. Admin Winrate remains a separate probability threshold and payout-related client fields are rejected.
+- Candidate UI gap: unknown/non-terminal round statuses fall through to `SELESAI` in `memberKoinRoundCard`; only MENANG/KALAH are terminal outcomes. This needs a technical-state rendering/recovery mapping before acceptance.
+- Candidate UI gap: the exact required Member disclosure string is absent from the preview sheet.
+- Candidate UI gap: Batal closes the preview overlay but leaves `koinPreviewDirection` unchanged; PRATINJAU may reopen with a stale NAIK/TURUN selection.
+- Admin UI currently exposes Global and Per User sliders/history, but not effectiveAt scheduling, expiry/disable, or Global pause/resume controls. Backend endpoints/fields exist, but UI acceptance is not evidenced.
+- Top Up remains disabled/inert in the Member log.
+- These findings keep outcome/admin/member disclosure acceptance open; no source code was changed in this audit run.

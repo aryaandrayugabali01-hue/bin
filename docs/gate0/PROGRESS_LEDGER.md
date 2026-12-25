@@ -1126,3 +1126,16 @@ A candidate-only regression was added to `tests/owner-secret-preflight.test.mjs`
 - Evidence: `docs/gate0/evidence/run499-current-recheck-20261225.md`.
 - **Gate 0 remains NO-GO.**
 - **Next task:** `G0-500-INDEPENDENT-REVIEW-AND-ROLLBACK-ACCEPTANCE-001`.
+
+
+## Run 499 source-level Gate 0 audit — 2026-12-25
+
+- Inspected PR #170 candidate source and relevant tests after confirming exact-head CI/restore.
+- Confirmed server payout code implements r=0.85–0.95 inclusive in 0.01 steps, BigInt ceil-to-cent profit, total 1.85x–1.95x; Admin Winrate is independent probability and payout fields are rejected.
+- Found candidate UI gaps: exact disclosure string absent; stale direction survives Batal and is reused by PRATINJAU; non-terminal/unknown round status falls through to SELESAI; Admin Winrate UI omits effective-time scheduling, expiry/disable, and pause/resume controls. Current UI tests do not cover these gaps.
+- Current main migration sources 0031/0032/0033 have been inspected and hashed; production remains at 0028, cap 100,000 Koin, no batch write guards.
+- Audit CI #3118 passed 426/426 on the exact audit HEAD; deployment skipped. Candidate CI #3113 and isolated restore #425 passed 480/480 on candidate HEAD.
+- PR #170 still has no independent formal human review. Public route HTTP/screenshots remain partial; web open requests to five biner.my.id routes returned tool-level “not accessible” errors, not origin HTTP status.
+- No production/public/auth resources or user/Koin state changed.
+- **Gate 0 remains NO-GO.**
+- **Next exact task:** `G0-500-CANDIDATE-UI-AND-ADMIN-POLICY-GAP-TRIAGE-001` — keep the identified UI gaps in the Gate 0 acceptance register, complete remaining route/rollback evidence, and obtain independent review through verified human repository access.

@@ -277,3 +277,14 @@ The old mockup's BATCH_QUOTA control is superseded by the BOS PROBABILITY-only a
 - Artboard 26 Audit: generic Admin audit table; policy history is embedded in the Winrate panel, not a separate policy audit screen.
 - The current UI is PROBABILITY-only. The legacy mockup's BATCH_QUOTA controls are withdrawn by the BOS amendment and must be excluded from acceptance.
 
+
+
+## Run 499 — candidate Member/Admin UI source map addendum
+
+- Arena preview and direction controls share one modal; only the final confirm handler calls `POST /api/koin/rounds`.
+- The preview-close handler removes the overlay but does not clear `state.koinPreviewDirection`. A subsequent PRATINJAU uses the previous direction, contrary to the required no-direction initial state.
+- The preview copy is not the exact approved disclosure string. Effective winrate/source are displayed in a separate summary field.
+- Round cards currently render unknown non-running, non-MENANG/KALAH states as `SELESAI`; technical states must remain technical and recover from server records.
+- Admin Winrate UI has Global/Per User sliders and history. UI does not expose schedule, expiry/disable, or Admin pause/resume even though backend supports those fields/actions.
+- Top Up appears only as disabled “Segera Hadir” placeholder in Member Log.
+- Source/test refs: candidate `src/ui.js` lines 4955–4960, 5003, 5117, 5131, 5181, 5522; `tests/member-koin-ui.test.mjs` does not cover the stale-direction, exact-disclosure, or unknown-status cases.

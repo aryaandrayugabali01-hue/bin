@@ -511,3 +511,8 @@ A fresh web retrieval attempt against `/`, `/privacy`, `/terms`, `/admin/login`,
 - The prior Cloudflare Browser Rendering route-screenshot rate-limit evidence from Run 494 remains unresolved; no capture request was sent during its recorded retry window.
 - Existing Run 493 root viewport captures and same-viewport comparison results remain valid. Current route-specific screenshot coverage for privacy, terms, Admin login and Owner login remains PARTIAL / NO-GO.
 - No public/auth source, route, Worker setting or traffic was changed.
+
+
+## Run 499 — public-route retrieval attempt
+
+Direct web open attempts to `/`, `/privacy`, `/terms`, `/admin/login`, and `/owner/login` returned a tool-level “URL is not accessible via this tool” error for each URL. No HTTP status was returned; this is not evidence that the origin is down. Existing Cloudflare telemetry and prior baseline screenshots remain separate evidence. Route-specific status and screenshot capture remain incomplete.

@@ -1074,3 +1074,18 @@ New verified evidence:
 Critical blockers remain production parity, Owner/assignment/auth_epoch, independent security approval, route-specific public baseline, Market Reference acceptance and production-safe rollback acceptance. No public/auth page, Worker, D1, secret, user, balance, ledger, round or settlement was changed.
 
 **Gate 0 remains NO-GO.** Full evidence: `docs/gate0/evidence/run499-current-recheck-20261225.md`.
+
+
+## Run 499 decision-matrix addendum
+
+The candidate's server-side payout formula and Admin Winrate separation are evidenced and align with the 19 December BOS correction. Candidate CI/restore pass on isolated D1.
+
+The following remain critical NO-GO items:
+- production D1 still has 100,000.00 Koin max stake and no batch INSERT/UPDATE guards;
+- Owner/assignment/auth_epoch are absent in production;
+- exact Member disclosure, preview-direction reset, and technical-state UI mapping are incomplete in candidate source;
+- Admin Winrate UI does not expose schedule, expiry/disable, or pause/resume;
+- PR #170 lacks independent formal human review;
+- public route-specific baseline, Market Reference provider entitlement/freshness, and schema-aware production rollback acceptance remain incomplete.
+
+No production resource or user/Koin state changed. Gate 0 remains NO-GO.

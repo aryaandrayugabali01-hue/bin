@@ -577,3 +577,13 @@ Live counts: Owner 0; owner_guard 0; Koin accounts 0; Koin ledger 0; Koin rounds
 - Active `koin_round_validate_stake_bounds` trigger uses `NEW.stake_cents > 10000000`, i.e. 100,000.00 Koin. This remains above the approved 50,000.00 cap.
 - Batch-table INSERT and UPDATE guard counts are both 0; the table is not yet write-retired at the database trigger layer.
 - Cloudflare D1 query metadata: `rows_written=0`, `changed_db=false`, `changes=0`. No DDL/DML/migration was run.
+
+
+## Run 499 — migration-source versus production parity
+
+Current main contains:
+- `0031_seed_global_winrate_50.sql` SHA `1b90497a6dbceb30b165dcfdbae07f0a4853d75d`: seeds 50.00% Global policy when absent and records Admin actor/audit.
+- `0032_koin_max_stake_50000.sql` SHA `af3bfd614b092669232414fd8494529bc5fd0e62`: replaces stake trigger with minimum 10,000 cents and maximum 5,000,000 cents (50,000.00 Koin).
+- `0033_retire_batch_policy_writes.sql` SHA `097ccc326ecb3ed96bf34c2af5071fc47ea4dac7`: blocks new batch policy/records via INSERT/UPDATE triggers.
+
+Production D1 remains migration 0028; its current stake trigger still permits 10,000,000 cents and batch INSERT/UPDATE guard count is zero. The migration source is present on main but not applied in production. All production inspection remained SELECT-only.

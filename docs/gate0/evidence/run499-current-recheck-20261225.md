@@ -98,3 +98,33 @@ No public page, auth page, production Worker, production D1, balance, ledger, ro
 **Gate 0 decision: NO-GO.**
 
 **Next exact task:** `G0-500-INDEPENDENT-REVIEW-AND-ROLLBACK-ACCEPTANCE-001` — continue locating an eligible independent human reviewer through verified repository access, then close schema-aware rollback acceptance and the remaining public-route/Market Reference evidence.
+
+
+## Source-level acceptance audit — PR #170 candidate (2026-12-25T14:35+07:00)
+
+Candidate source was inspected directly after the exact-head QA results above.
+
+### Server-side contract evidence
+
+- `src/koin-engine.js` lines 257–277 implement the approved winning-profit component as integer percent 85–95 inclusive, with `secureRandomInt(11)`; lines 259–261 calculate total return as stake plus profit using BigInt ceiling-to-cent arithmetic. Lines 348 and 449–451 keep Admin Winrate as outcome distribution and reject payout/multiplier fields. This matches BOS's 19 December correction.
+- Candidate migration `0040_retire_batch_quota_write_paths.sql` adds INSERT/UPDATE guards for policy and rounds plus INSERT/UPDATE/DELETE guards for legacy batch records. This is QA candidate source only; production remains at 0028.
+- Candidate migration `0035_auth_session_generation.sql` adds `auth_epoch` to users and sessions. `0039_admin_user_assignments.sql` adds exclusive assignments and validates Admin/Member ownership.
+
+### Confirmed Member UI gaps in candidate source
+
+1. `src/ui.js` line 5131 does not render the exact required disclosure from the authoritative README. It currently renders a shorter sentence: “SIMULASI KOIN NON-TUNAI. Hasil ditentukan server melalui snapshot policy. Grafik hanya referensi visual.” The effective winrate and source appear separately in the grid, but the required exact disclosure sentence is absent.
+2. `memberKoinRoundCard` at lines 4955–4960 maps every non-RUNNING row that is not MENANG/KALAH to `SELESAI`. This conflates technical/unknown states with a completed round and violates the terminal-only MENANG/KALAH contract. `memberKoinOutcomeRecord` correctly refuses unknown outcomes, but the list-card fallback remains unsafe.
+3. `memberKoinModalHtml('preview')` at line 5117 reuses `state.koinPreviewDirection || ''`. The `data-koin-modal-close` handler at line 5522 only removes the backdrop; it does not clear the direction. After selecting NAIK/TURUN and pressing Batal, a later PRATINJAU can reopen with the stale direction instead of no direction.
+4. `Top Up Segera Hadir` is rendered as a disabled, inert placeholder at line 5181; no active top-up action is wired from this view.
+5. The Member round submit is sent only by `submitMemberKoinRound()` at line 5003 after `data-koin-round-confirm`; the preview and direction controls do not themselves POST a round.
+
+The current `tests/member-koin-ui.test.mjs` checks preview and inert Top Up, but does not assert exact disclosure copy, stale-direction reset after Batal, or technical-status rendering. The 480 passing tests therefore do not close these three UI acceptance gaps.
+
+### Admin Winrate UI gap
+
+- `src/ui.js` lines 4684–4693 render one Winrate panel with Global and Per User sliders and history tables.
+- Backend `src/koin-engine.js` lines 463–469 accepts `effectiveAt`, `expiresAt`, and `enabled`; `/api/admin/koin/pause` is implemented from line 557 onward.
+- The current UI forms only send `targetWinrate` and a fixed hidden reason. No `effectiveAt`, `expiresAt`, `enabled=false`, or Global pause/resume control is exposed. The history tables show creation time rather than scheduled effective time. Therefore schedule, expiry/disable, and Admin pause acceptance are not demonstrated by the UI.
+- The source shows a separate Admin audit panel, but the mapping of all three Admin Winrate artboards to distinct accepted screens/states is not yet evidenced.
+
+These are audit findings, not implementation changes. They remain open for the post-Gate-0 UI/round phases.
