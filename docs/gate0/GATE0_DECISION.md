@@ -1359,3 +1359,14 @@ Newly confirmed critical evidence:
 - The release workflow correctly requires Gate 0 GO, verified backup/restore and Worker rollback evidence, Owner preflight, and explicit release/D1/Worker approvals. Those conditions are not currently satisfied.
 
 No production resource or data was changed. See `docs/gate0/evidence/run513-owner-bootstrap-assignment-production-parity-restore-review-20261226.md`.
+
+
+### Run 514 decision update — 2026-12-26T04:30:41+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO**
+
+Run 514 produced a QA-only migration-chain fix and targeted regression for the overlap between migration 0033 and 0040. It also triggered exact-head CI and isolated production-snapshot restore for candidate HEAD `75552b5a7b2ae2982785f9688e95c8f69d89b51a`; both results remain pending.
+
+Owner bootstrap atomicity and schema-aware rollback tests are present in the candidate, but the active production Worker v89 is still not a safe rollback target after auth_epoch/assignment migrations. Owner/auth/assignment and 50,000 Koin cap/Global seed production parity are not met. Public visual baseline, Market Reference acceptance, independent review, production rollback and live acceptance remain open.
+
+No production resources or data were changed. The exact Library ZIP was not available in the current Library listing, so the prior pinned SHA was not rehashed in this run. See `docs/gate0/evidence/run514-schema-aware-rollback-owner-bootstrap-atomicity-20261226.md`.
