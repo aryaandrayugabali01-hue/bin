@@ -690,3 +690,15 @@ A candidate-only regression was added to `tests/owner-secret-preflight.test.mjs`
 ## Run 503 — audit documentation HEAD workflow status
 
 The final Run 503 documentation/progress commit is `810c5fdf938b8ed120513601e165064e17efe3cc`. A fresh `fetch_commit_workflow_runs` lookup for this exact HEAD returned no workflow run; no CI PASS is claimed for this docs-only commit. The last completed audit validation remains run `51763672251` on parent HEAD `c8bdd54dd1a7082bed5e459a2e61293e04470dbc` (427/427). The PR #170 candidate CI and restore remain separately verified at 483/483. No workflow dispatch action is available through the connected GitHub integration in this execution.
+
+## Run 503 — Owner bootstrap candidate test evidence
+
+PR #170 exact candidate CI log includes passing regression tests:
+- Owner preflight accepts an uninitialized D1 0028 schema without owner_guard.
+- Owner bootstrap fails closed on D1 0028 before rate-limit or account writes.
+- No configured Owner authentication mode fails closed.
+- Owner bootstrap/recovery use real Wrangler Worker plus isolated local D1 batch semantics.
+- Concurrent Member bootstrap claims exactly one singleton.
+- Owner session generation and cross-cookie role isolation tests pass.
+
+These tests are included in the candidate 483/483 run and are QA-only. They prove fail-closed behavior and isolated migration semantics, not production Owner readiness. Production v89 has no Owner secret binding names and D1 0028 lacks auth_epoch; no preflight or Owner provisioning was executed against production.
