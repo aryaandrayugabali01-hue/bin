@@ -603,3 +603,17 @@ Workflow `Gate 0 Public Baseline Capture #1` (run `51830073469`, commit `f8c6a80
 - Updated the script at commit `7cf7a789634c113f0ff7761a10989b2f1e7ca780` to record 403 as `blockedByEdge`, skip SSIM on blocked pages, and update the `/robots.txt` expected status to 200.
 
 **Status remains PARTIAL / NO-GO:** valid screenshots and same-viewport comparison require an approved browser-rendering path or authorized browser session. No Cloudflare security control was bypassed or changed. Full evidence: `evidence/run511-browser-capture-cloudflare-403-20261226.md`.
+
+
+## Run 515 — public HTTP baseline refresh and screenshot blocker (2026-12-26T05:36:42+07:00)
+
+GitHub Actions `Gate 0 Public Baseline Capture #4`, run ID `51858393002`, head `9bfd8359f79179273430f71f77cff45f24307a02`, artifact ID `17875973607`, artifact SHA-256 `9c91fab5e79e5cc95c6ee62c24de584fe4d20e6ac58f827ee0cdd87b3e2dbac2`.
+
+- HTTP smoke: 18 routes checked, 18/18 matched. `/robots.txt` returned 200; `/favicon.svg` 301; `/favicon.ico` and `/sitemap.xml` 404; public HTML/auth-entry/API routes returned 200.
+- `/robots.txt` body is Cloudflare Content Signals policy text; response header identifies `server: cloudflare`. The app source has no explicit `/robots.txt` route. Cloudflare documents this Content Signals response behavior for applicable zones; exact zone setting remains BELUM DIKETAHUI.
+- Browser screenshots: 13/13 returned HTTP 403 with title `Just a moment...` (Cloudflare edge challenge). Valid visual comparisons: 0. Challenge-page screenshots are not accepted as site baseline screenshots.
+- Run #3 exposed the stale `/robots.txt` expected status (404 vs observed 200). The audit route map is now corrected to 200 and covered by a regression test. Run #4 confirms 18/18 status matches.
+- Cloudflare Browser Rendering API returned 429 with Retry-After 5305 seconds; no retry. Direct container HTTP lookup failed at DNS resolution.
+
+Public HTTP baseline is PARTIAL/verified; screenshot and visual-comparison baseline remains BLOCKED. No public page source changed.
+

@@ -1506,3 +1506,37 @@ Run511 browser-capture addendum: Gate 0 Public Baseline Capture #1 (`51830073469
 - Read-only current bookmark GET succeeded: `000003b1-00000002-0000514c-6c597fcdc1c2b4d252759a474057a83d`. Bookmark retrieval does not modify D1. The account's Workers plan and exact retention entitlement remain BELUM DIKETAHUI.
 - Official Cloudflare D1 documentation says Time Travel retention is 7 days on Workers Free and 30 days on Workers Paid, and a Time Travel restore overwrites the database in place. This is a destructive recovery operation, not a safe QA clone. The existing restore rehearsal correctly uses read-only export and local-only restore.
 - After correcting the stale restore verifier expectation, new restore #51851486321 passed production export, exact 0028 verification, isolated local restore, full migration application and restored-clone integrity/foreign-key/Global-policy verification. Its exact candidate source/regression suite was still IN PROGRESS at last check. Biner CI #51851488482 was also IN PROGRESS at source/regression tests. No final PASS is claimed yet.
+
+
+## Run 515 — public route contract and production parity recheck (2026-12-26T05:37:51+07:00)
+
+**Task ID:** `G0-515-PUBLIC-ROUTE-CONTRACT-D1-RECHECK-001`
+
+**Authority and identity**
+- Reopened `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; verified SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- Current main: `242fe22363af465aa926dbb27acfd1e89f68d711`.
+- Audit branch head after code changes: `9bfd8359f79179273430f71f77cff45f24307a02`.
+- Worker `biner` v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic. D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028.
+
+**Concrete work**
+- Added `scripts/gate0-public-route-contract.mjs` and `tests/gate0-public-route-contract.test.mjs`.
+- Updated `scripts/gate0-public-baseline.mjs` to use the centralized route map and capture `server`, `cf-ray` and `cf-cache-status` response headers.
+- Corrected `/robots.txt` baseline from stale 404 to observed HTTP 200 after capture showed Cloudflare Content Signals policy text. The second capture confirms all 18 route statuses match.
+- Local regression test: 1 passed, 0 failed. Full audit-branch CI on head `9bfd8359f79179273430f71f77cff45f24307a02` remained in progress (runs 3356/3357); no pass claim.
+
+**Evidence**
+- Public capture run #4: `51858393002`; artifact ID `17875973607`; SHA-256 `9c91fab5e79e5cc95c6ee62c24de584fe4d20e6ac58f827ee0cdd87b3e2dbac2`.
+- Route check: 18 checked, 18 matched, 0 mismatches.
+- Screenshots: 13 captured attempts, 13 edge 403 challenge pages, 0 valid visual comparisons.
+- Production D1 SELECT evidence: latest migration 0028; 1 Admin, 11 Members, 0 Owner; owner_guard 0; Koin account/ledger/round/policy tables empty; legacy wallets 18; both control rows unpaused; stake max 100,000.00 Koin; batch table only no-delete trigger. Every query rows_written=0; changed_db=false.
+- Candidate PR #170 exact-head CI #3340: 484 passed, 0 failed; isolated restore #492 passed through migration 0040. PR remains Draft with zero formal review submissions.
+
+**Blockers**
+- Public screenshots are blocked by Cloudflare edge 403; no visual comparison can be accepted.
+- Production D1 is not at approved migration parity; Owner/bootstrap and Admin–Member assignment are absent; BATCH_QUOTA table writes remain possible; production cap remains 100,000 Koin.
+- Market Reference feed/licence evidence and independent human security review are absent. Time Travel retention entitlement is unknown.
+
+**Production changes:** public pages NO; auth pages NO; Worker NO; D1 NO; balances NO; ledger NO; rounds NO; settlements NO; users NO. All D1 operations were SELECT-only.
+
+**Next exact task:** verify current audit-head CI runs 3356/3357; then record their final status. Continue with independent Gate 0 items that can be evidenced without production writes. Gate 0 remains NO-GO.
+

@@ -843,3 +843,13 @@ A fresh run for the corrected script is pending. Browser screenshot acceptance r
 - Read-only current bookmark GET succeeded: `000003b1-00000002-0000514c-6c597fcdc1c2b4d252759a474057a83d`. Bookmark retrieval does not modify D1. The account's Workers plan and exact retention entitlement remain BELUM DIKETAHUI.
 - Official Cloudflare D1 documentation says Time Travel retention is 7 days on Workers Free and 30 days on Workers Paid, and a Time Travel restore overwrites the database in place. This is a destructive recovery operation, not a safe QA clone. The existing restore rehearsal correctly uses read-only export and local-only restore.
 - After correcting the stale restore verifier expectation, new restore #51851486321 passed production export, exact 0028 verification, isolated local restore, full migration application and restored-clone integrity/foreign-key/Global-policy verification. Its exact candidate source/regression suite was still IN PROGRESS at last check. Biner CI #51851488482 was also IN PROGRESS at source/regression tests. No final PASS is claimed yet.
+
+
+## Run 515 — exact-head QA and public capture status (2026-12-26T05:37:51+07:00)
+
+- PR #170 candidate head `ec95c22a4cf877d4264618f121f0afe8a5cfc30d`: exact-head Biner CI run `51851488482` succeeded; `npm run check && npm test` reported 484 passed, 0 failed. Isolated production-snapshot restore rehearsal `51851486321` succeeded and applied candidate migrations through 0040 only in isolated local D1. No production restore was run.
+- Audit branch route-contract local test: `node --test tests/gate0-public-route-contract.test.mjs` — 1 passed, 0 failed. Current audit-branch full CI runs `51858393029` and `51858399122` remain in progress at record time; no pass claim.
+- Public baseline capture run `51858393002` completed with failure because all 13 screenshots were blocked by HTTP 403 Cloudflare challenge; route smoke passed 18/18. The 403 challenge screenshots are not accepted as visual baseline.
+- Audit-only changes do not alter Worker source or deployment. Production Worker remains v89; D1 remains migration 0028.
+- Cloudflare D1 Time Travel bookmark is available, but account plan/retention entitlement is BELUM DIKETAHUI. Subscription-plan lookup required user input and was unavailable in this non-interactive run. Cloudflare documents that Time Travel restore is destructive and retention depends on plan; production restore remains prohibited during Gate 0.
+

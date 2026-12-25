@@ -1379,3 +1379,24 @@ No production resources or data were changed. The exact Library ZIP was not avai
 - Updated the restored-schema verifier and its synthetic snapshot fixture in `tests/production-backup-restore-workflow.test.mjs` to assert the final 0040 error contract. Commits: verifier `70221c623ab0aa3f718bfa12c842a391b98532d5`; fixture `ec1f98572d268885f2c0c480117bd1eb92a0d8e2`; restore trigger / exact candidate HEAD `ec95c22a4cf877d4264618f121f0afe8a5cfc30d`.
 - New exact-head Biner CI #51851488482 is PENDING; new production-snapshot restore #51851486321 is IN PROGRESS at last check. The new restore had completed checkout/setup and was installing dependencies. The earlier CI #51851207076 remained IN PROGRESS on previous HEAD `75552b5a...` at last check.
 - No production writes or deployment. Snapshot export is read-only; restore and migrations ran only on isolated local D1. See GitHub jobs #51851201390 and #51851486321.
+
+
+## Run 515 — Gate 0 decision re-evaluation (2026-12-26T05:37:51+07:00)
+
+**Decision: NO-GO.** This run closes the stale public-route expectation and refreshes current Worker/D1 identity, but critical acceptance remains open:
+
+| Area | Current evidence | Decision |
+|---|---|---|
+| Identity | main SHA, audit branch, Worker v89/100%, D1 UUID and migration 0028 rechecked | PARTIAL |
+| Public HTTP routes | 18/18 current route statuses matched; `/robots.txt` is 200 | PARTIAL |
+| Public screenshots | 13/13 browser navigations returned edge 403; zero valid visual comparisons | NO-GO |
+| Frontend 9-screen map | Existing map remains incomplete for some data/loading/error/coverage details | BELUM LENGKAP |
+| Worker/API inventory | Existing inventory and tests present; live consumer and all-route ownership acceptance still incomplete | BELUM LENGKAP |
+| DB/ledger parity | Production at 0028; 100,000 Koin cap; batch table has no INSERT/UPDATE retirement guards; Koin data empty | NO-GO |
+| Owner/auth isolation | No Owner, no owner_guard row, no assignment table/auth_epoch, no Owner secret bindings | NO-GO |
+| Outcome/Admin | Candidate logic tested in isolation; production policy/account/round/ledger tables empty | NO-GO |
+| Market Reference | Required provider, four-symbol/five-timeframe feed and licence entitlement remain unverified | NO-GO |
+| QA/restore/release | Candidate exact-head CI and isolated restore pass; active v89 rollback remains unsafe after auth/schema changes; independent security review absent; Time Travel retention unknown | NO-GO |
+
+No functional round, outcome, balance, ledger, provisioning, migration or production deployment work is authorized before every critical row is evidenced and Gate 0 becomes GO.
+

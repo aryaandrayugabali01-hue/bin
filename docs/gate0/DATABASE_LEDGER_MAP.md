@@ -722,3 +722,16 @@ Read-only D1 recheck against `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa98324
 - Direct D1 query metadata: `rows_written=0`, `changed_db=false`, `changes=0`.
 
 No DDL/DML/migration/restore overwrite. Full evidence: `evidence/run511-public-baseline-telemetry-independent-review-20261226.md`.
+
+
+## Run 515 — current production schema and trigger evidence (2026-12-26T05:37:51+07:00)
+
+Fresh SELECT-only production recheck against D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` confirms migration 0028 is still latest.
+
+- `koin_round_validate_stake_bounds` rejects below 10,000 cents and above 10,000,000 cents (100,000.00 Koin), not the approved 5,000,000-cent (50,000.00 Koin) maximum. Migration 0032 is not applied.
+- `koin_policy_batches` has only `koin_policy_batches_no_delete`; no INSERT or UPDATE retirement trigger is present. Migration 0033 and candidate migration 0040 are not live. `koin_round_probability_only` rejects non-PROBABILITY rounds and non-null batch IDs, but the batch table itself remains writable.
+- `koin_round_apply_settlement`, `koin_round_reserve_stake`, `koin_round_validate_reservation` and `koin_round_validate_settlement` retain the reserve/settlement and ledger trigger model. Related production Koin tables currently contain no rows, so live settlement acceptance remains unproven.
+- Production D1 remains 24 application tables, 12 users, 18 legacy wallet rows and zero Koin account/round/ledger/policy records. Control rows are unpaused.
+
+The trigger query returned `rows_written=0`; no schema or data mutation occurred.
+

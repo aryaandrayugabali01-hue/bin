@@ -611,3 +611,17 @@ A read-only Cloudflare version lookup for biner v89 confirmed:
 - D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; migration remains 0028.
 - Read-only mode. D1 query metadata: rows_written=0, changed_db=false. No production mutation or deployment.
 - Full current evidence: `docs/gate0/evidence/run511-public-baseline-telemetry-independent-review-20261226.md`.
+
+
+## Run 515 — fresh identity, Worker binding and production D1 snapshot (2026-12-26T05:37:51+07:00)
+
+Authoritative archive reopened and SHA-256 reverified: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`, SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+
+- Repository `aryaandrayugabali01-hue/bin`: current `main` HEAD `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch head before this evidence commit `9bfd8359f79179273430f71f77cff45f24307a02`.
+- Worker `biner`: active version 89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, traffic 100%. Binding `DB` points to D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. Compatibility date `2026-11-16`, flag `nodejs_compat`.
+- Secret binding names only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. No Owner-specific secret binding. Values were not read.
+- Production D1 `biner-db`: 24 application tables; latest applied migration `0028_winrate_multiplier_contract.sql`. Current Time Travel bookmark `000003b1-00000002-0000514c-6c597fcdc1c2b4d252759a474057a83d`.
+- User aggregate: 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner; `owner_guard` 0 rows. `admin_user_assignments` absent; `users.auth_epoch` and `sessions.auth_epoch` absent.
+- Koin accounts, admin operations, ledger, rounds, policy versions, policy audit, policy batches, idempotency requests and notifications: 0 rows each. Legacy wallets: 18; legacy ledger: 0. Both control rows are unpaused.
+- All D1 reads were SELECT-only; `rows_written=0`, `changed_db=false`. No migration, DDL, DML, restore overwrite or user/account mutation.
+

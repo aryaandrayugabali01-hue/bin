@@ -505,3 +505,11 @@ Added `docs/gate0/INDEPENDENT_SECURITY_REVIEW_BRIEF.md` for PR #170 exact head `
 - Candidate source is generation-bound and role-bound. However the active v89 rollback test proves v89 accepts stale Admin sessions, lists cross-Admin/unassigned Members, and accepts a Member token copied into the Owner cookie namespace to bootstrap Owner after auth_epoch/assignment migrations.
 - Therefore v89 cannot be an approved rollback target after migrations 0035/0039. Gate 0 remains NO-GO pending a schema-aware rollback target, Owner secret preflight, and independent security review.
 - Evidence: `docs/gate0/evidence/run513-owner-bootstrap-assignment-production-parity-restore-review-20261226.md`.
+
+
+## Run 515 — Owner and account-isolation live binding recheck (2026-12-26T05:37:51+07:00)
+
+Cloudflare Worker settings were read without exposing secret values. Active binding names are `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; no Owner credential/bootstrap binding is configured. Production D1 still has 0 Owner rows, 0 `owner_guard` rows, no `admin_user_assignments`, and no auth-generation columns in users or sessions. The 1 Admin / 11 Member population does not satisfy Owner bootstrap or Admin–Member assignment acceptance.
+
+PR #170 remains a Draft QA candidate with no submitted formal review. Its successful exact-head CI and isolated restore rehearsal do not replace production Owner setup or the required independent human security review. Owner/account isolation remains NO-GO.
+

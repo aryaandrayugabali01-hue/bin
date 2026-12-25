@@ -418,3 +418,11 @@ Audit-branch src/koin-engine.js blob 07a9fea0b6a4a8b0b222da3aff28221cf8c749b4 co
 - New-round SQL is guarded by the global pause row and the production trigger definition restricts new rounds to PROBABILITY with null batch fields.
 
 This source is on the audit branch and is not deployed v89. Production Koin account, policy, round and ledger tables remain empty; live outcome and settlement acceptance is therefore BELUM DIKETAHUI. The production stake trigger still permits 100,000.00 Koin and the production batch archive still lacks INSERT/UPDATE retirement guards.
+
+
+## Run 515 — production outcome and BATCH_QUOTA retirement recheck (2026-12-26T05:37:51+07:00)
+
+Production D1 trigger definitions confirm the current stake ceiling is 100,000.00 Koin. The round-insert trigger enforces PROBABILITY and null batch identifiers; however, the batch archive table has only a no-delete trigger and remains INSERT/UPDATE writable. The 50,000.00 Koin cap and full batch-write retirement are therefore not production-parity complete.
+
+The deployed schema includes atomic reservation and RUNNING→SETTLED ledger triggers, and settlement validation checks the separate 85–95 profit component / 1.85x–1.95x total return contract. These are schema-level invariants only: production Koin account, round, ledger and policy tables are empty. No live Koin settlement has been accepted or tested against production data.
+
