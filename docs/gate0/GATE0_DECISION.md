@@ -990,3 +990,21 @@ Remaining critical NO-GO items:
 - Market Reference feed/provider entitlement/freshness acceptance, production Owner bootstrap/assignment acceptance, Worker rollback acceptance, and live acceptance remain open.
 
 No public/auth page, production Worker, production D1, secret, user, balance, ledger, round, settlement, or traffic was changed.
+
+
+## Run 495 final Gate 0 re-evaluation — 2026-12-25 11:28 WIB (Asia/Jakarta)
+
+**Decision: NO-GO.**
+
+New evidence:
+- Exact authority ZIP SHA-256 and archive integrity verified again.
+- Worker biner v89 remains at 100% traffic on the existing deployment; D1 binding/UUID reverified.
+- Production D1 SELECT-only inspection confirms migration 0028, 1 Admin/11 Members/0 Owner, owner_guard 0, no auth_epoch columns, no Admin–Member assignment table, empty Koin accounts/ledger/rounds/policy versions, and 18 legacy wallets.
+- Production stake cap remains 100,000.00 Koin; the batch table has no INSERT/UPDATE retirement guard. Migration 0032 and 0033 are not live.
+- Audit branch exact-head CI #3102 passes 426/426. PR #170 candidate CI #3101 passes 478/478, and exact candidate restore #413 passes 478/478 after read-only export of production D1 0028 and isolated local candidate migrations. Both deployment jobs are skipped.
+- PR #170 remains Draft/open/unmerged with zero formal review submissions. Independent security review is outstanding.
+- Fresh web retrieval of root, privacy, terms, Admin login and Owner login remains inaccessible through the retrieval tool; no origin HTTP status or new screenshot is available. Existing Browser Rendering 429 route-screenshot blocker remains.
+
+Critical items still NO-GO: production schema/cap/batch-guard parity; Owner bootstrap and Admin–Member assignment/auth-generation parity; independent security review; complete public HTTP and route-specific screenshot baseline; approved Market Reference feed/provider rights/freshness; Worker rollback compatibility; and live acceptance. Candidate QA passes do not establish production readiness.
+
+No public/auth page, production Worker, D1, secret, user, balance, ledger, round, settlement, or traffic was changed.

@@ -498,3 +498,8 @@ Root screenshot coverage now spans 360/390/430/1440; public route-specific scree
 - Result: HTTP 429, Ray ID `a6f4cb2d6a827ae5-SJC`; Cloudflare requested a 73,495-second wait. No screenshot artifact was produced and no route-specific visual comparison is claimed.
 - Direct web-open attempts for `/`, `/privacy`, `/terms`, `/admin/login`, and `/owner/login` reported those URLs inaccessible to that web tool; this is not evidence of origin downtime or HTTP failure.
 - Run 493 root captures and same-viewport comparisons remain valid. Current route-specific screenshot coverage for privacy, terms, Admin login and Owner login remains PARTIAL / NO-GO.
+
+
+## Run 495 current retrieval recheck — 2026-12-25 11:28 WIB (Asia/Jakarta)
+
+A fresh web retrieval attempt against `/`, `/privacy`, `/terms`, `/admin/login`, and `/owner/login` returned “not accessible via this tool”. No HTTP status code was returned, so this is not an origin availability result. The prior Cloudflare Browser Rendering 429 wait remains in force for route-specific screenshots. No new screenshots, HTTP PASS results, or origin downtime claims are recorded. Public baseline remains PARTIAL / NO-GO.

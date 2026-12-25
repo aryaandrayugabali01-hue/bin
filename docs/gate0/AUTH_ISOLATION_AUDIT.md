@@ -378,3 +378,10 @@ D1 trigger koin_admin_operation_validate_user only checks target_user_id resolve
 - Exact candidate restore workflow #413 / `51718585066` checks out the exact triggering candidate commit. Read-only D1 export, pre-migration 0028 verification, isolated restore, candidate migrations, integrity/foreign-key and Global-policy verification have passed; exact candidate source/regression suite is still running.
 - Candidate verifier checks `users.auth_epoch`, `sessions.auth_epoch`, `admin_user_assignments`, migrations 0035/0039/0040, Koin 50,000 cap, PROBABILITY-only and batch retirement guards. It does not create or provision a production Owner.
 - No production Owner, assignment, auth_epoch, Koin account, or ledger provisioning was performed.
+
+
+## Run 495 live Owner and candidate-auth recheck — 2026-12-25 11:28 WIB (Asia/Jakarta)
+
+Production D1 read-only results: role aggregate 1 Admin / 11 Member / 0 Owner; `owner_guard` 0 rows; `admin_user_assignments` absent; `users.auth_epoch` and `sessions.auth_epoch` absent. Current Worker secret-name list contains only `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`; Owner bootstrap secret names are absent. Secret values were not accessed.
+
+PR #170 candidate head `967d4e1a5f4d8257474b1b4bf82145a4e6953ddb` passed Biner CI #3101 (478/478) and isolated production-snapshot restore #413 (478/478; candidate migrations applied only to local D1). Candidate behavior on production D1 0028 is explicitly fail-closed for privileged Admin/Owner paths; it does not provision an Owner in production. PR #170 remains Draft/open/unmerged with 0 formal reviews and no requested reviewers. Independent security review and production Owner/bootstrap/assignment acceptance remain open.

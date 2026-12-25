@@ -595,3 +595,12 @@ Full evidence: [Run 492](evidence/run492-production-d1-market-public-20261225.md
 - PR #170 remains Draft/open; formal review submissions 0. Independent security review remains outstanding.
 - Browser Rendering route screenshot request returned HTTP 429 with 73,495-second wait; current privacy/terms/Admin/Owner screenshots remain incomplete.
 - No production Worker deployment, production D1 write/migration, Owner provisioning, Admin assignment, Koin provisioning, or public/auth change occurred.
+
+
+## Run 495 exact-head CI and restore recheck — 2026-12-25 11:28 WIB (Asia/Jakarta)
+
+- Audit branch `audit/gate0-v11` exact head `be4222170f816ce705b78fa5140bdcd215f795b6`: Biner CI #3102 / `51718938333` SUCCESS; full local migration validation PASS; 426/426 tests PASS; Worker deploy SKIPPED.
+- PR #170 candidate head `967d4e1a5f4d8257474b1b4bf82145a4e6953ddb`: Biner CI #3101 / `51718590023` SUCCESS; full local migration validation PASS; 478/478 tests PASS; Worker deploy SKIPPED.
+- Exact candidate production-snapshot restore #413 / `51718585066`: SUCCESS; read-only production export and exact migration-0028 precheck PASS; isolated local restore and candidate migrations PASS; integrity/foreign-key/Global-policy verification PASS; source/regression suite 478/478 PASS; temporary snapshot files removed.
+- Current audit-branch restore #414 / `51718938360` SKIPPED because the event was pull_request and the workflow job condition excludes this branch for PR events. The exact candidate restore #413 is the successful restore proof for PR #170.
+- PR #170 remains Draft/unmerged with 0 formal review submissions; independent security review is not evidenced. Worker rollback acceptance remains open. No production deploy or D1 mutation occurred.

@@ -1013,3 +1013,20 @@ Evidence: `docs/gate0/evidence/run494-production-restore-and-d1-recheck-20261225
 | G0-494-PUBLIC-001 | Retried route screenshot | Browser Rendering 429; Ray `a6f4cb2d6a827ae5-SJC`; wait 73,495s | BLOCKED | Route-specific screenshots unavailable | Do not retry before rate-limit window |
 
 **Next exact task:** `G0-494-POLL-EXACT-CANDIDATE-RESTORE-AND-CI-001` — poll #413 and #3101; record final candidate migration/restore and test outcomes.
+
+
+## Run 495 — exact-head CI, production D1 and Owner/auth recheck (2026-12-25 11:28 WIB (Asia/Jakarta))
+
+| Task ID | Work performed | Evidence | Result | Blocker | Next action |
+|---|---|---|---|---|---|
+| G0-495-AUTHORITY-001 | Reopened the exact pinned Library ZIP and recomputed SHA-256; checked archive integrity and root README authority | `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` PASS | PASS | 15/19 Dec BOS amendments supersede only covered ZIP decisions | Carry amended product contract forward |
+| G0-495-IDENTITY-001 | Rechecked repository refs, active Worker version/traffic and D1 binding | main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit head `be4222170f816ce705b78fa5140bdcd215f795b6`; Worker v89 / 100%; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` | PASS | Production schema parity remains incomplete | Keep production change freeze until Gate 0 GO |
+| G0-495-D1-001 | Rechecked actual production migration, role aggregates, Owner/auth columns, Koin counts and live triggers using SELECT-only SQL | migration 0028; 1 Admin/11 Member/0 Owner; owner_guard 0; assignment table absent; auth_epoch absent; Koin account/ledger/round/policy rows 0; wallets 18; stake cap 100,000; batch table has no-delete only | Evidence PASS; production parity NO-GO | 0031/0032/0033 not applied; Owner and assignment absent | Keep exact missing migration and bootstrap list in decision matrix |
+| G0-495-CI-001 | Polled audit and candidate exact-head CI | audit #3102 / `51718938333`: 426/426 PASS; PR #170 #3101 / `51718590023`: 478/478 PASS; deployment jobs SKIPPED | PASS | PR #170 remains Draft and independent review absent | Preserve candidate as QA-only pending formal review |
+| G0-495-RESTORE-001 | Polled exact PR #170 production-snapshot restore rehearsal | #413 / `51718585066`: read-only production export, exact 0028 verification, isolated local restore, candidate migrations, integrity/foreign-key/Global checks and 478/478 regression PASS | PASS | Does not prove Worker rollback or production Owner bootstrap | Keep Worker rollback/live acceptance open |
+| G0-495-OWNER-001 | Rechecked deployed Worker secret names and production Owner state | Only Admin and Google secret names present; Owner secret names absent; Owner role 0; owner_guard 0 | NO-GO | Owner bootstrap is not configured or provisioned in production | Continue Owner/security review and deployment-parity audit |
+| G0-495-PUBLIC-001 | Retried public route retrieval for root/privacy/terms/Admin login/Owner login | Web retrieval returned tool-level inaccessible result; no origin HTTP status or screenshot | PARTIAL | Browser Rendering 429 wait and route-specific screenshots remain open | Continue non-blocked Gate 0 work; retry screenshot only after provider wait window |
+
+**Run 495 change boundary:** no public/auth page, production Worker, D1, secret, user, balance, ledger, round, settlement, or traffic change. Production SQL metadata: `rows_written=0`, `changed_db=false`.
+
+**Next exact task:** `G0-496-PR170-OWNER-AUTH-REVIEW-AND-ROLLBACK-LINEAGE-001` — inspect candidate Owner bootstrap/assignment and rollback code paths against the active v89 deployment lineage; record source-level findings and keep formal independent review as a release blocker. Continue market/public evidence independently where access permits.

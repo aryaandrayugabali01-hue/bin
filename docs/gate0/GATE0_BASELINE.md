@@ -495,3 +495,13 @@ Authority ZIP SHA-256 remains 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b
 - D1 binding DB → biner-db; UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; latest migration 0028.
 - Actual production schema contains 24 application tables. Read-only aggregate: 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner, 0 owner_guard, 0 Koin accounts, 0 Koin ledger rows, 0 Koin rounds, 0 policy versions/audit/batches, 18 legacy wallet rows, 0 legacy ledger rows. All queries returned rows_written=0.
 - Mode: production GET/SELECT only; screenshot capture; audit branch documentation/evidence. No production write or deployment.
+
+
+## Run 495 identity recheck — 2026-12-25 11:28 WIB (Asia/Jakarta)
+
+- Pinned Library archive reopened from `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 verified as `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS.
+- Repository main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch `audit/gate0-v11` pre-update head `be4222170f816ce705b78fa5140bdcd215f795b6`.
+- Worker `biner` v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, traffic 100%, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; domain `biner.my.id`.
+- D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; production migration tail 0028.
+- Mode: production inspection SELECT-only; CI and restore performed only in isolated QA/local D1.
+- D1 metadata: `rows_written=0`; `changed_db=false`.

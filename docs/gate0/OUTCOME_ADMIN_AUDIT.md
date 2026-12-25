@@ -339,3 +339,9 @@ Full evidence: [Run 492](evidence/run492-production-d1-market-public-20261225.md
 The production trigger set confirms that new policy and round writes are constrained to PROBABILITY, even though legacy BATCH_QUOTA columns/check constraints and the batch table remain in schema 0028. koin_policy_config_only_winrate blocks BATCH_QUOTA policy inserts; koin_round_probability_only blocks BATCH_QUOTA rounds and requires a payout snapshot with 1.85x–1.95x including stake. koin_round_validate_settlement enforces profit component 85–95 and ceiling arithmetic.
 
 Critical remaining gaps: the production stake trigger still permits 100,000 Koin instead of 50,000; the legacy batch table has no INSERT/UPDATE retirement guards; production has no policy or round rows, so no live acceptance is possible. These findings are based on sqlite_master trigger definitions; no D1 writes occurred.
+
+## Run 495 live policy and batch-guard recheck — 2026-12-25 11:28 WIB (Asia/Jakarta)
+
+Production D1 remains at migration 0028. `koin_policy_versions` contains 0 rows, so no live Global 50.00% seed or Per User policy exists in the production database. The active schema retains legacy batch columns and the `koin_policy_batches` table. Its only table trigger is no-delete; INSERT/UPDATE retirement guards from migration 0033 are not live. The `koin_rounds` insert trigger rejects new non-PROBABILITY rounds and batch references, but this is not full table-level retirement. The live stake trigger still permits 100,000.00 Koin, above the required 50,000.00 cap.
+
+The PR #170 candidate has a successful isolated migration/restore rehearsal and 478/478 regression tests, but is Draft/unmerged and has zero formal review submissions. These candidate tests do not establish live production policy, Owner, assignment, or round behavior. Gate 0 remains NO-GO.

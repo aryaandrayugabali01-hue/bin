@@ -529,3 +529,12 @@ Read-only D1 Studio evidence for `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9
 - Live `koin_policy_batches` has only `koin_policy_batches_no_delete`. Current-main migration `0033_retire_batch_policy_writes.sql` adds INSERT and UPDATE rejection triggers. These are not applied to production.
 - Live `koin_round_probability_only` rejects non-PROBABILITY round inserts and batch IDs for new rounds, but the batch table itself remains writable because the 0033 insert/update guards are absent.
 - All checks were SELECT-only; rows_written=0; changed_db=false.
+
+
+## Run 495 production D1 schema recheck — 2026-12-25 11:28 WIB (Asia/Jakarta)
+
+Fresh SELECT-only inspection against D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` confirms latest applied migration 0028. Aggregate user roles are 1 Admin and 11 Member; Owner role count is 0. `owner_guard` has 0 rows; `admin_user_assignments` is absent; `users.auth_epoch` and `sessions.auth_epoch` are absent. `koin_accounts`, `koin_ledger`, `koin_rounds`, and `koin_policy_versions` are empty; legacy `wallets` has 18 rows.
+
+The live `koin_policy_batches` table has only its no-delete trigger, with no INSERT/UPDATE retirement guards. The live round insert trigger rejects non-PROBABILITY mode and batch fields, but the table definition still retains legacy BATCH_QUOTA fields. The live stake-bound trigger permits up to 10,000,000 cents (100,000.00 Koin), not the approved 50,000.00 cap. Migration 0032 cap and 0033 batch-table write guards are not applied in production.
+
+All queries were SELECT/metadata reads only. Query metadata consistently reports `rows_written=0` and `changed_db=false`. No account, balance, ledger, round, policy, or schema data was changed.
