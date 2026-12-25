@@ -660,3 +660,11 @@ A candidate-only regression was added to `tests/owner-secret-preflight.test.mjs`
 - Audit branch HEAD `1924203288d63b7261befd4ce1013ab8e1160b4e`: Biner CI #3118 / run `51748047908` completed SUCCESS. Job log: `npm run check && npm test`; 426 tests, 426 passed, 0 failed, 0 skipped, 0 TODO. Full local migration history passed. Worker deployment SKIPPED.
 - Audit restore #430 / run `51748047937` SKIPPED because the commit changes audit documentation only.
 - Candidate PR #170 remains separately validated at exact candidate HEAD `38469820f91c576e0a3ed95102d6a66a19417495`: CI #3113 480/480 and restore #425 SUCCESS. These are isolated QA results, not production acceptance.
+
+
+## Run 499 — D1 Time Travel and rollback evidence
+
+- D1 `biner-db` metadata reports `version=production`; read-only current bookmark lookup and prior-day bookmark lookup (`2026-12-24T12:00:00Z`) both succeeded. No restore was executed. Plan-specific retention period remains BELUM DIKETAHUI.
+- Worker versions v85–v89 sampled through Cloudflare API all expose only DB, ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET bindings; none exposes Owner bootstrap bindings.
+- Cloudflare rollback does not change connected D1 resources, and older Worker code may fail if schema changed. v89 and sampled older versions are not proven compatible with migrations 0035/0039/0040.
+- Audit CI #3120 / run `51749541984` PASS: 426/426, 0 failed/skipped/TODO; full local migrations PASS; deployment SKIPPED. Audit restore #432 SKIPPED because docs-only.

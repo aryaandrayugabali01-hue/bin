@@ -1152,3 +1152,13 @@ A candidate-only regression was added to `tests/owner-secret-preflight.test.mjs`
 - No production/public/auth resources or user/Koin state changed.
 - **Gate 0 remains NO-GO.**
 - **Next exact task:** `G0-500-PRODUCTION-PARITY-MARKET-AND-UI-ACCEPTANCE-001`.
+
+
+## Run 499 — D1 Time Travel and final exact-head CI
+
+- Read-only Cloudflare D1 metadata: `biner-db` uses `version=production`; current Time Travel bookmark exists and a bookmark for `2026-12-24T12:00:00Z` is available. No production restore was executed; plan-specific retention is unknown.
+- Worker v85–v89 version metadata was sampled; none contains Owner bootstrap bindings. Cloudflare rollback does not revert D1; no deployed schema-aware rollback target is proven.
+- Audit CI #3120 on commit `c581521fc1e6ccd87bfec225e75f67a04a057738`: PASS 426/426, 0 fail/skip/TODO, full local migration history PASS, deploy SKIPPED. Audit restore #432 SKIPPED for docs-only.
+- No production/public/auth resource or user/Koin state changed.
+- **Gate 0 remains NO-GO.**
+- **Next exact task:** `G0-500-PRODUCTION-PARITY-MARKET-AND-UI-ACCEPTANCE-001`.

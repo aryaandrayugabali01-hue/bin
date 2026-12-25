@@ -155,3 +155,13 @@ The Member-specific source region contains no Rp/IDR/Rupiah/kurs/`DATA CONTOH`; 
 ### Latest audit CI
 
 Audit branch commit `5c4f82fc23ba00f5df68a5e2355d82a7aa32b512`: CI #3119 / run `51748681973` SUCCESS; `npm run check && npm test` produced 426/426, 0 failed/skipped/TODO; full local migration history passed; Worker deploy SKIPPED. Audit restore #431 / run `51748681916` SKIPPED because the commit is documentation-only.
+
+
+## D1 Time Travel and final audit CI — 2026-12-25T14:47+07:00
+
+- D1 database metadata reports `version=production`, so the existing database supports D1 Time Travel.
+- Read-only Cloudflare Time Travel bookmark lookups succeeded for the current database state and for timestamp `2026-12-24T12:00:00Z`. Raw bookmark values were not written to this report.
+- No Time Travel restore was executed. Retention entitlement is BELUM DIKETAHUI because the Cloudflare plan was not established.
+- Worker version details for v85, v86, v87, v88 and v89 were sampled. All five versions have the same binding-name set: DB, ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; none has Owner bootstrap bindings.
+- Cloudflare rollback documentation states a Worker rollback changes the Worker deployment but does not change connected resources such as D1; old Worker code can fail when the schema has changed. Therefore v89 and the sampled older versions are not established as safe rollback targets after the candidate auth/assignment migrations.
+- Audit CI #3120 / run `51749541984` on exact commit `c581521fc1e6ccd87bfec225e75f67a04a057738`: SUCCESS, `npm run check && npm test`, 426/426, 0 failed/skipped/TODO, full local migration history PASS, deploy SKIPPED. Audit restore #432 / run `51749541999`: SKIPPED for documentation-only changes.

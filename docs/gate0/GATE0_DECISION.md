@@ -1107,3 +1107,11 @@ Critical blockers:
 - Koin Market Reference feed/timeframes absent.
 - Member disclosure, preview reset, unknown-status handling, Admin Winrate scheduling/expiry/disable/pause controls incomplete.
 - PR #170 lacks independent human review; public route baseline and production-safe rollback acceptance remain incomplete.
+
+
+## Run 499 — rollback acceptance recheck
+
+- D1 `biner-db` is on the production storage subsystem; current and prior-day Time Travel bookmark lookups succeeded. Actual restore was not run against production. Retention window is BELUM DIKETAHUI (plan entitlement not inspected).
+- Worker versions v85–v89 sampled have no Owner bootstrap bindings. Cloudflare documents that Worker rollback leaves connected resources unchanged and older code may fail against changed database schemas. The deployed v89 is therefore not a safe rollback target after auth/assignment migrations; a schema-aware rollback version remains unproven.
+- Audit CI #3120 passed 426/426 on exact audit commit `c581521fc1e6ccd87bfec225e75f67a04a057738`; deployment skipped; audit restore #432 skipped.
+- Gate 0 remains NO-GO until a schema-aware rollback target and complete release acceptance are evidenced.
