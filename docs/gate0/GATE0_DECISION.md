@@ -1345,3 +1345,17 @@ Independent security review remains absent: PR #170 and PR #60 both have zero re
 - Script correction committed at `7cf7a789634c113f0ff7761a10989b2f1e7ca780`; it now marks edge challenges and skips invalid comparisons.
 
 **Decision: Gate 0 NO-GO.** Browser baseline is still not accepted because valid site screenshots and a same-viewport comparison are not available.
+
+
+### Run 513 decision update — 2026-12-26T03:33:08+07:00
+
+**GATE0_DECISION: NO-GO**
+
+Newly confirmed critical evidence:
+- Owner authentication preflight fails against the live secret-name set: all three Owner auth secret names are absent. Production has no Owner or owner_guard row.
+- Production D1 remains at 0028, without auth_epoch columns or admin_user_assignments.
+- Candidate PR #170 exact-head CI and local production-snapshot restore pass, but the active v89 Worker is explicitly not rollback-compatible after auth_epoch/assignment migrations.
+- PR #170 and audit PR #60 have no formal reviews or inline review threads; independent security approval is not evidenced.
+- The release workflow correctly requires Gate 0 GO, verified backup/restore and Worker rollback evidence, Owner preflight, and explicit release/D1/Worker approvals. Those conditions are not currently satisfied.
+
+No production resource or data was changed. See `docs/gate0/evidence/run513-owner-bootstrap-assignment-production-parity-restore-review-20261226.md`.
