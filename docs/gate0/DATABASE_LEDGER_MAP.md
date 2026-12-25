@@ -597,3 +597,14 @@ Production D1 remains migration 0028; its current stake trigger still permits 10
 - Current `koin_policy_batches` only has a no-delete trigger; INSERT/UPDATE remain possible until candidate migration 0040.
 - Main migration 0030 (SHA `51fbf26192e2f14c321256c55307ba8fad6dff40`) changes symbol CHECK to the four canonical references while preserving legacy symbols. Production D1 is still 0028, so migration 0030 and subsequent parity are not live.
 - Candidate restore #425 applied 0030, 0031, 0032, 0033, 0035, 0039, 0040 locally and passed integrity plus 480/480 tests.
+
+
+## Run 501 — approved cap versus live trigger reconciliation (2026-12-25)
+
+The approved product maximum for every new round is **50,000.00 Koin** (minimum 100.00), under the 15 December 2026 amendment retained by the 19 December clarification. Current-main server validation, Member Arena validation, public config and migration 0032 all implement this product contract.
+
+A fresh read-only D1 query in Run 501 inspected the live `koin_round_validate_stake_bounds` trigger in `biner-db`. It still enforces `NEW.stake_cents > 10000000`, equal to 100,000.00 Koin. The most recent production migration head recorded in the audit is 0028; migration 0032 is therefore not live. This is the current production schema condition, not the approved product limit.
+
+Migration 0032 drops and recreates the trigger with a 5,000,000-cent upper bound. An isolated SQLite replay verified the 50,000.00 boundary, rejection of 50,000.01, rejection below 100.00, and preservation of a historical 80,000.00 round. Migration 0026 remains immutable history and must stay in the migration chain; its old bound is superseded by 0032 after migration application.
+
+**Status:** source/migration contract PASS; live production schema parity NO-GO until the authorized release path applies 0032 and verifies the deployed trigger. Run 501 made no production writes (`rows_written=0`).
