@@ -1404,3 +1404,44 @@ Run511 addendum: prepared `docs/gate0/INDEPENDENT_SECURITY_REVIEW_BRIEF.md` from
 
 
 Run511 browser-capture addendum: Gate 0 Public Baseline Capture #1 (`51830073469`) uploaded artifact `17864979747` (SHA-256 `d9ad2d063698933fa885352bf23465b8f72be8071af90e6946adaf4b8f41eab7`). 18 direct HTTP checks returned 17 prior-status matches; `/robots.txt` now returns 200. All 13 Chromium screenshots were HTTP 403 Cloudflare verification challenges, so screenshot/SSIM evidence is not accepted. Corrected script commit `7cf7a789634c113f0ff7761a10989b2f1e7ca780` marks edge challenges and skips invalid comparisons. Next: verify corrected workflow, then obtain an approved browser capture path; independent human review remains unassigned.
+
+
+## Run 512 — live D1 schema, market source, public capture and exact-head QA recheck (2026-12-26T02:26:55+07:00 Asia/Jakarta)
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-512-LIVE-D1-SCHEMA-OWNER-MARKET-PUBLIC-CAPTURE-RECHECK-001 | Reopened and SHA-verified the exact Library authority ZIP; rechecked current main and existing audit branch; re-read Cloudflare Worker deployment and D1 binding; executed SELECT-only production D1 schema, migration, role, account, ledger and trigger checks; compared current-main and deployed-v89 market source/UI blobs; rechecked official provider terms; inspected the corrected Playwright public-baseline workflow and exact-head CI | `docs/gate0/PROGRESS_LEDGER.md`; `docs/gate0/MARKET_REFERENCE_AUDIT.md`; `docs/gate0/PUBLIC_BASELINE.md`; `docs/gate0/QA_RELEASE_BASELINE.md`; source refs `src/market-data.js`, `src/ui.js`, `src/index.js`, `wrangler.jsonc`; D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; workflow runs `51830819166`, `51830900335`, `51830903386` | Pre-update audit HEAD `cf2feb6042e84599ce7baa03f168edee7afb6345`; exact-head Biner CI #3320 / `51830900335` and PR CI #3321 / `51830903386` SUCCESS; `npm run check && npm test` 428/428; full migration history applied to isolated local D1; deployment job SKIPPED; D1 production SELECT-only, rows_written=0, changed_db=false | Live D1 schema/migration and Owner gap reverified; Market Reference source and provider-license constraints documented; corrected public workflow safely rejects edge-challenge screenshots | Production still D1 migration 0028 with 100,000.00 Koin cap; Owner 0, owner_guard 0, assignment table/auth_epoch absent; Koin accounts/ledger/round/policy tables empty; public browser screenshots still HTTP 403 Cloudflare challenge; no independent security review; Market Reference feed/licence unknown; production rollback/live acceptance incomplete | G0-513-OWNER-BOOTSTRAP-ASSIGNMENT-PRODUCTION-PARITY-AND-RESTORE-REVIEW-001 |
+
+### Run 512 verified facts
+
+**Authority and repository**
+- Library ZIP `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; original name `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS, 65 entries.
+- Current `main` HEAD: `242fe22363af465aa926dbb27acfd1e89f68d711`.
+- Existing `audit/gate0-v11` HEAD before this update: `cf2feb6042e84599ce7baa03f168edee7afb6345`; branch is based on current main (0 behind; 619 ahead at comparison). Only audit documentation is changed by this run.
+
+**Production Worker and D1**
+- Worker `biner` v89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic; Cron `* * * * *`.
+- Binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; D1 metadata reports 24 application tables, 442,368-byte database, APAC region.
+- Latest applied migration is still `0028_winrate_multiplier_contract.sql`; the production migration ledger has 28 rows. Migrations 0031 Global 50.00% seed and 0032 50,000.00 Koin cap are not applied.
+- Role counts only: 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner. `owner_guard` has 0 rows; `admin_user_assignments` table is absent; `users.auth_epoch` and `sessions.auth_epoch` are absent.
+- Koin production row counts: `koin_accounts=0`, `koin_ledger=0`, `koin_rounds=0`, `koin_policy_versions=0`, `koin_policy_audit=0`, `koin_policy_batches=0`, `koin_admin_operations=0`. Legacy `wallets=18`, legacy `ledger=0`.
+- Live `koin_round_validate_stake_bounds` still allows 10,000,000 cents (100,000.00 Koin), not 5,000,000 cents (50,000.00 Koin). The current-main API config advertises 50,000.00, but the production D1 trigger remains at 100,000.00.
+- Live triggers reject new non-PROBABILITY round inserts and non-PROBABILITY policy inserts; legacy BATCH_QUOTA tables/columns remain in compatibility schema but are not accepted for new policy/round writes. Settlement trigger requires the separate 85–95 profit-percent component, total multiplier 18,500–19,500 basis points including stake, and `payout_factor_bp IS NULL`.
+- All production SQL was SELECT/schema-only. Each query reports `rows_written=0`, `changed_db=false`, `changes=0`.
+
+**Market Reference**
+- Current-main `src/market-data.js` blob `d6913319fcdf4268022f8ef6cee02b157f24fc43` matches the same module blob at the verified v89 source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`.
+- Current-main `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9` shows Koin Home/Arena placeholders and no Member call to `/api/market`. The generic public API endpoint is backed by the legacy snapshot only.
+- Verified v89 UI blob `851cf271f31aa8fbd5b17cbb80eb60ef197c5c65` still uses legacy `.vxc` symbols and includes the legacy Top Up detail route.
+- Legacy provider order Kraken → Binance → CoinGecko; cache TTL 5 seconds; maximum stale fallback 60 seconds; request timeout 5–7 seconds; `updatedAt` is local fetch time, not upstream event time. Legacy bases PAXG/BTC/ETH/BNB/SOL/XRP plus USDT; GOLD is a PAXG proxy; EUR/USD and 30m are absent.
+- Official terms were rechecked: Binance API Market Data Terms v1.0 (2026-12-04) require a separate written enterprise licence for commercial use; Twelve Data business plans and exchange permissions are required for external display; CoinGecko paid plans allow public display with attribution, while Demo is not commercial and redistribution needs custom rights. Actual BINER plan/licence remains BELUM DIKETAHUI. See the Run512 addendum in `MARKET_REFERENCE_AUDIT.md`.
+
+**Public baseline and CI**
+- Corrected Gate 0 Public Baseline Capture run #2 (`51830819166`) completed HTTP checks for 18 routes; 18/18 matched prior observed statuses. All 13 Chromium screenshot navigations returned HTTP 403 Cloudflare verification challenge; the script correctly marked them `blockedByEdge` and skipped invalid SSIM comparisons. No screenshot was accepted as a site baseline.
+- Artifact ID `17865253518`; artifact ZIP SHA-256 `f38540ded86cc719587f0fbab7bb4c12b68b852a8a960f8719f403f130b90aee`. Artifact contains challenge-page captures and route JSON; it is diagnostic only.
+- Biner CI push #3314 and PR #3315 on the script correction commit were cancelled during checkout; no tests were completed on those attempts. Current audit HEAD `cf2feb...` subsequently passed Biner CI #3320 (push) and #3321 (PR), both with `npm run check && npm test`, 428 passed / 0 failed; full local D1 migration history applied; production deployment skipped.
+- PR #170 and PR #60 currently have 0 formal reviews and 0 review threads. No independent human security approval is established.
+
+**Decision and production boundary**
+- Gate 0 remains **NO-GO**. Critical blockers: Owner/bootstrap/assignment/auth_epoch production parity; 50,000.00 production cap and Global seed parity; valid public screenshots/same-viewport comparison; exact Market Reference feed and provider entitlement; independent security review; production restore/rollback and live acceptance.
+- No public/auth page, production Worker, D1 schema/data, balance, ledger, round, settlement, user, secret, binding, domain or traffic was changed. Only this audit-branch progress/documentation record is updated.
