@@ -1137,3 +1137,14 @@ No production resource or user/Koin state changed. **Gate 0 remains NO-GO.**
 ## Run 500 Market Reference licence addendum
 
 Official provider terms were rechecked on 25 December 2026. Binance's 4 December 2026 Market Data Terms are non-commercial unless a separate written enterprise licence is executed. Twelve Data internal-use plans do not permit customer-facing display; external display requires Venture/Enterprise, redistribution Enterprise+. CoinGecko paid plans allow public display with attribution; Demo/free does not include commercial rights, and plan freshness differs by tier. BINER's selected provider, plan and executed entitlement remain BELUM DIKETAHUI. The candidate Koin UI still has no live Market Reference feed or timeframe/freshness/error controls. Market Reference activation remains NO-GO.
+
+
+## Run 501 — round stake-cap authority reconciliation (2026-12-25)
+
+The approved BINER v1.1 stake range is **100.00–50,000.00 Koin inclusive**. The 15 December 2026 amendment establishes this limit; the 19 December 2026 clarification explicitly retains it while changing only the payout-range clauses. The previous 100,000.00-Koin limit is not an active product decision.
+
+Current-main source parity is verified: `src/koin-engine.js` validates 5,000,000 cents, `src/ui.js` rejects Arena stakes above 50,000, `src/index.js` exposes `maximumPerRound: 50000`, and `migrations/0032_koin_max_stake_50000.sql` replaces the old database trigger. Existing release-contract tests assert all three application layers and the migration behavior.
+
+A fresh read-only production D1 query still returns the old trigger ceiling of 10,000,000 cents (100,000.00 Koin). Production therefore remains **NO-GO for schema parity** until migration 0032 is applied through the authorized release path and the live trigger is rechecked. Earlier references to 100,000 in this decision log are retained as dated evidence of the actual old production schema; they must not be read as the approved product cap. Migration 0026 is immutable historical migration code and remains in the chain; migration 0032 is its forward replacement.
+
+Isolated SQLite replay: PASS for trigger replacement, preservation of an existing 80,000.00-Koin historical round, acceptance at 50,000.00, rejection at 50,000.01 and rejection below 100.00. Run 501 made no production mutation. **Gate 0 remains NO-GO** until production parity and the other outstanding Gate 0 acceptance criteria are evidenced.
