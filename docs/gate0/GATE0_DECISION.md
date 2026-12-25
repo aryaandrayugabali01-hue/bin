@@ -1208,3 +1208,7 @@ The deployed Worker and D1 trigger source prove server-side probability selectio
 Critical mismatch: deployed v89 source and production D1 0028 allow a 100,000.00 Koin stake cap. Current main source and migration 0032 enforce the approved 50,000.00 cap; migration 0032 is not live. The current 0028 triggers block new BATCH policy/round inserts, but the archive batch table has no insert/update guard; migration 0040 adds those guards and is not live. Owner bootstrap, assignment isolation, public baseline, Market Reference integration and independent security review remain unresolved.
 
 Gate 0 remains **NO-GO**.
+
+## Run 503 Arena/Top Up acceptance decision
+
+Deployed v89 Member UI does not satisfy the locked Arena interaction: preview and direction confirmation are separate modals, direction labels are UP/DOWN, exact effective-winrate disclosure is missing, and both confirm controls are disabled with no frontend POST /api/koin/rounds integration. Top Up is inert and has no API, but its placeholder label differs from the required "Segera Hadir". These are documented UI acceptance gaps; Gate 0 remains NO-GO and no UI code was changed.
