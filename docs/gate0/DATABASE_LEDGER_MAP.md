@@ -709,3 +709,16 @@ Query metadata for the table inventory, role aggregate, row counts, trigger defi
 PRAGMA table_info(sessions) returned only token_hash, user_id, expires_at and created_at. The production sessions table has no auth_epoch column. A separate SELECT against sqlite_master confirmed admin_user_assignments is absent. All metadata remained rows_written=0 and changed_db=false.
 
 The isolated snapshot restore rehearsal for PR #170 candidate head 0734662318b75f47d58800b142b5f516a66e8fc9 passed. It exported the production D1 snapshot read-only, verified the snapshot was exactly migration 0028, restored it into an isolated local D1, applied the candidate migrations and verified integrity/policy state. No production D1 restore or overwrite was attempted.
+
+
+## Run 511 — fresh production D1 parity check (2026-12-26T01:36+07:00)
+
+Read-only D1 recheck against `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`:
+- Migration ledger: 28 rows; latest `0028_winrate_multiplier_contract.sql`.
+- Users 12; ACTIVE Admin 1; Owner 0; owner_guard 0.
+- `admin_user_assignments` absent; `users.auth_epoch` and `sessions.auth_epoch` absent.
+- Koin accounts, ledger, rounds, policy versions, policy audit and policy batches all 0.
+- `koin_round_validate_stake_bounds` still permits 10,000,000 cents (100,000.00 Koin), so the 50,000.00 cap is not live.
+- Direct D1 query metadata: `rows_written=0`, `changed_db=false`, `changes=0`.
+
+No DDL/DML/migration/restore overwrite. Full evidence: `evidence/run511-public-baseline-telemetry-independent-review-20261226.md`.
