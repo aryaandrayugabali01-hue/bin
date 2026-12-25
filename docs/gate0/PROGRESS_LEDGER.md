@@ -985,3 +985,18 @@ Corrected next task: G0-494-ROUTE-SCREENSHOT-AND-RESTORE-001. Root 360/390/430/1
 |---|---|---|---|---|---|
 | G0-493-CI-001 | Completed exact runtime-source CI on pre-final docs-only head | Run 51711422247 (#3094); full local D1 migrations PASS; npm run check PASS; npm test 426/426 PASS; deploy SKIPPED | PASS for runtime source | Final audit commit 96de9 is docs/evidence only and has no separate exact-head run | Keep code validation evidence; do not claim final-docs-head CI |
 | G0-493-RESTORE-001 | Checked production snapshot restore workflow status | Run 51711422259 (#405) SKIPPED | NOT RUN | Connector exposes no workflow_dispatch action; rerun-failed cannot rerun a skipped job | Find an existing safe restore workflow invocation path or record technical blocker |
+
+## Run 494 — restore rehearsal and live D1 recheck (2026-12-25 10:36 WIB)
+
+| Task ID | Work performed | Evidence | Result | Blocker | Next action |
+|---|---|---|---|---|---|
+| G0-494-AUTHORITY-001 | Re-opened exact Library ZIP and verified SHA-256/archive integrity; reviewed root README and governing documents | `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` PASS | PASS | BOS 15/19 Dec amendments override only covered old ZIP values | Keep amended authority in all later audits |
+| G0-494-RESTORE-001 | Re-triggered existing restore workflow through the exact watched path on audit-branch push | Commit `f063912014ec0d99a368e81714ee0bf85d6a0058`; run #408 / `51717951041` | Restore export, isolated local restore/migrations, integrity and Global-policy verification steps PASS; source/test step IN PROGRESS | Overall run not yet complete | Poll #408 to final conclusion |
+| G0-494-RESTORE-ROOTCAUSE-001 | Explained prior restore #407 skip from workflow condition | Run #407 / `51712159193` was pull_request; job condition only permits non-PR or head ref `audit/restore-trigger-run331` | Root cause verified | PR-trigger #409 also follows skip condition | Use push-trigger path for this existing safe workflow |
+| G0-494-D1-001 | Rechecked production migrations, Owner/assignment schema, Koin counts and live triggers using SELECT-only D1 Studio | Migration 0028; no auth_epoch/assignment tables; owner_guard 0; Koin accounts/ledger/rounds 0; wallets 18; live stake max 100,000; batch table only no-delete trigger | Evidence PASS; production parity NO-GO | Migrations 0030–0033 not applied | Keep production D1 unchanged; include cap and batch guards in parity matrix |
+| G0-494-PUBLIC-001 | Retried route screenshot via Cloudflare Browser Rendering | HTTP 429, Ray ID `a6f4cb2d6a827ae5-SJC`, wait 73,495 seconds | BLOCKED by provider rate limit | Current screenshots for privacy/terms/Admin login/Owner login remain absent | Continue independent Gate 0 items; retry only after wait window |
+| G0-494-CI-001 | Checked exact-head Biner CI and restore workflows | CI #3096 / `51712159257` SUCCESS on `a363051...`; CI #3097 / `51717956998` IN PROGRESS on `f063912...` | Prior exact-head CI PASS; current head pending | Restore #408 and CI #3097 not final | Poll both runs |
+
+Evidence: `docs/gate0/evidence/run494-production-restore-and-d1-recheck-20261225.md`.
+
+**Next exact task:** `G0-494-POLL-RESTORE-AND-CI-001` — poll restore #408 and CI #3097, record final job results, then continue public route evidence after Browser Rendering rate limit clears.
