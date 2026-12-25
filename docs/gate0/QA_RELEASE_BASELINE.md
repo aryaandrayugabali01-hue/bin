@@ -676,3 +676,12 @@ A candidate-only regression was added to `tests/owner-secret-preflight.test.mjs`
 - Same exact candidate HEAD: [production snapshot restore #51755731361](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/51755731361) SUCCESS. Read-only production export verified as exact migration 0028; restore/migrations occurred only in isolated local D1; integrity, foreign keys, canonical symbols, 50,000 cap, BATCH_QUOTA retirement and Global 50.00% seed checks passed; 483 tests passed; temporary snapshot removed.
 - Audit branch HEAD at start `e48a4c68e17d22f909f4c2bfa3d51f0f68147b96`: [Biner CI #51758933626](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/51758933626) SUCCESS, 427/427; deployment SKIPPED. Restore #51758933584 SKIPPED because the audit commit was documentation-only.
 - PR #170 remains Draft/open/unmerged. Review submissions 0; inline threads 0; no reviewer requested. Independent human security review remains outstanding. QA success is not production release approval.
+
+
+## Run 503 — exact-head CI/restore and release-boundary recheck (2026-12-25T17:28:32+07:00)
+
+- Audit branch HEAD before this documentation run `c8bdd54dd1a7082bed5e459a2e61293e04470dbc`: [Biner CI #51763672251](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/51763672251) SUCCESS; job executed `npm run check && npm test`, 427 passed, 0 failed, 0 skipped, 0 TODO; deployment SKIPPED.
+- PR #170 candidate HEAD `0734662318b75f47d58800b142b5f516a66e8fc9`: [CI #51755738504](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/51755738504) SUCCESS, 483 passed; [isolated production-snapshot restore #51755731361](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/51755731361) SUCCESS, 483 passed. Production export was read-only and exact migration 0028; migration/restore occurred only in isolated local D1. Worker deployment SKIPPED.
+- PR #170 remains Draft/open/unmerged with zero formal review submissions, zero inline threads and no requested reviewer. Independent security review remains outstanding.
+- Public HTTP/screenshot baseline remains incomplete because web retrieval returned tool-level inaccessible errors, curl DNS failed, and Browser Rendering returned HTTP 429 with a 48,872-second wait.
+- No production deployment, migration, binding/secret update, user provisioning, or Koin mutation occurred.
