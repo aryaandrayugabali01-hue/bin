@@ -1220,3 +1220,7 @@ The existing current-main market-data module is a legacy feed for PAXG/BTC/ETH/B
 ## Run 503 Member integration decision
 
 The deployed Member Koin screens are synchronous placeholder render functions with no literal frontend calls to the Worker Koin API. Account, policy, round, ledger, statistics and notification data are not wired into the Member screens. This blocks functional screen acceptance, but implementation remains in the post-Gate0 phases. Gate 0 remains NO-GO.
+
+## Run 503 candidate versus production decision
+
+PR #170 candidate UI contains the one-sheet Arena flow, NAIK/TURUN labels, exact effective-winrate disclosure, Koin API integration and inert "Top Up Segera Hadir" placeholder; candidate CI passes 483/483. Deployed v89/current-main UI remains static/unwired and uses separate preview/confirmation modals. PR #170 is Draft/unmerged and has no independent review; none of its changes are live. Gate 0 remains NO-GO.
