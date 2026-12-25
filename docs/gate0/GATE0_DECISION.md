@@ -1186,3 +1186,11 @@ No public/auth source, production Worker, D1, binding, secret, domain, traffic, 
 Current-main and PR #170 Owner bootstrap source require users.auth_epoch and sessions.auth_epoch for generation-bound Owner session creation/recovery. Production D1 0028 lacks both columns. Deployed v89 secret metadata has no OWNER_USERNAME, OWNER_PASSWORD, or BINER_BOOTSTRAP_KEY; Owner and owner_guard row counts remain zero. Candidate preflight would fail closed as OWNER_AUTH_MODE_NOT_CONFIGURED. Migration 0035 is required before this flow can pass; migration 0039 is required for assignment ownership; migration 0040 contains BATCH_QUOTA retirement guards. None is live in production 0028.
 
 Candidate CI tests for D1-0028 fail-closed bootstrap, missing Owner auth mode, atomic bootstrap/recovery and concurrent singleton claims pass in isolated QA. This does not authorize migration or production provisioning. Gate 0 remains NO-GO.
+
+## Run 503 deployed-v89 source decision
+
+A read-only fetch of active v89 script content produced response SHA-256 4450c74f7112e71e289c63c3041d3002e6d5e272dda9edc8073f5a1ec1107328. The deployed source has the legacy Owner bootstrap implementation (direct key comparison and separate guard/role/audit writes), no auth_epoch or admin_user_assignments references, and no BATCH_QUOTA_RETIRED marker. Owner secret binding names are absent; production D1 remains 0028. Current-main/PR #170 improvements are not deployed.
+
+The deployed Member route map does route authenticated Member home and wallet destinations to Koin views and maps trade to Arena, while old IDR/DATA CONTOH source functions remain in the bundle. This is source-level route evidence only; public/runtime screenshot baseline remains incomplete.
+
+Gate 0 remains **NO-GO**. No production state changed.
