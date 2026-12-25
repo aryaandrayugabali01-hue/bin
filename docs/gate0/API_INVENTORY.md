@@ -504,3 +504,17 @@ Cloudflare Observability otel dataset was queried read-only for 2026-12-24T14:26
 4. Full response schemas for every non-Koin control endpoint and the long-term external consumer registry remain BELUM DIKETAHUI.
 
 Evidence: evidence/run507-api-contract-error-retry-external-consumer-closure-20261225.md.
+
+## Run 510 — GET settlement side effects and recovery QA (2026-12-26T00:31:51+07:00)
+
+Fresh audit-branch source recheck of src/koin-engine.js (blob 07a9fea0b6a4a8b0b222da3aff28221cf8c749b4) confirms these GET handlers invoke settleDueRounds before returning data:
+
+- GET /api/koin/account — session-scoped with user.id.
+- GET /api/koin/rounds — session-scoped with user.id.
+- GET /api/koin/rounds/{uuid} — session-scoped with user.id; SQL also binds the round UUID.
+- GET /api/koin/ledger — session-scoped with user.id.
+- GET /api/admin/koin/overview — Admin/Owner session; invokes global due-round settlement.
+
+GET /api/koin/policy, GET /api/admin/koin/policies, GET /api/admin/koin/accounts/{uuid} and GET /api/admin/koin/audit do not call settleDueRounds in the inspected handler. The five routes above are therefore not strictly read-only even though their HTTP method is GET. Member settlement is scoped to the authenticated session user; Admin overview scans due rounds globally.
+
+The Run509 file-backed SQLite integration test covers a new adapter after restart, pre-commit transient failure and retry, timeout after commit without duplicate settlement, and GET account settlement/idempotency. Exact-head Biner CI #3291 passed 428/428 after the static scheduled-handler assertion was corrected. This remains isolated QA evidence; production Koin tables contain zero rows, so no live settlement sample exists.

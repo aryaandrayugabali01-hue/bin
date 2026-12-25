@@ -469,3 +469,9 @@ Fresh current-main source inspection supersedes the prior statement that current
 - Production D1 users has 14 columns and no auth_epoch; admin_user_assignments does not exist; owner_guard has zero rows. Owner and Admin assignment remain NO-GO.
 
 No user/session/account data was changed. Evidence: evidence/run507-api-contract-error-retry-external-consumer-closure-20261225.md.
+
+## Run 510 — production ownership schema recheck (2026-12-26T00:31:51+07:00)
+
+Fresh production D1 SELECT/PRAGMA evidence confirms 12 users (1 ACTIVE Admin, 11 ACTIVE Members), 0 Owner rows and 0 owner_guard rows. The users table has no auth_epoch column; admin_user_assignments is absent. The seven Koin account/operation/ledger/round/policy/audit/batch tables remain empty.
+
+The deployed-v89 Admin Koin path therefore has no production assignment table to enforce. PR #170 remains a Draft QA candidate with auth-generation and Admin–Member assignment changes; its exact candidate head is not production evidence and has no independent formal reviewer approval. Owner and Admin–Member assignment acceptance remain NO-GO. No user or session data was selected or changed.

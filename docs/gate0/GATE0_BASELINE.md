@@ -576,3 +576,16 @@ The active Worker v89 script content was fetched through the existing Cloudflare
 - Worker biner active version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, 100% traffic; deployment f5623454-2c7c-451e-a0c2-fb59e28edff1; deployed source commit verified as 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f by successful deployment run 49463356231 and matching version ID.
 - D1 DB → biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; latest migration 0028.
 - Worker workers.dev and cron remain enabled. No Worker setting, binding, domain, route, secret, traffic, or deployment was changed.
+
+## Run 510 — identity and production snapshot (2026-12-26T00:31:51+07:00)
+
+- Authority package reopened: BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; archive integrity PASS (65 entries).
+- Repository main baseline: 242fe22363af465aa926dbb27acfd1e89f68d711.
+- Existing audit branch: audit/gate0-v11; test-fix HEAD af2b795e77bb8921d6e2046bf5cca7a8f5a98592.
+- Worker biner v89 remains active at 100% traffic; version ID dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b; deployment f5623454-2c7c-451e-a0c2-fb59e28edff1.
+- D1 binding DB → biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; latest applied migration 0028.
+- Fresh D1 read-only inventory: 24 application tables, 34 triggers, 64 indexes; users 12 (1 ACTIVE Admin, 11 ACTIVE Members), Owner 0, owner_guard rows 0, admin_user_assignments absent, users.auth_epoch absent.
+- Koin accounts, admin operations, Koin ledger, rounds, policy versions, policy audit and policy batches each have 0 rows; legacy wallets have 18 rows.
+- All D1 SQL/PRAGMA metadata: rows_written=0, changed_db=false, changes=0.
+- Public retrieval retry: web retrieval returned internal errors; Cloudflare Browser Rendering returned HTTP 429 before an origin response. Runtime public route status from this attempt remains BELUM DIKETAHUI.
+- No production Worker, D1, public/auth page, account, balance, ledger, round, settlement, user, secret, binding, domain or traffic change occurred.

@@ -686,3 +686,20 @@ Read-only D1 snapshot for biner-db at 2026-12-25T21:28:40+07:00:
 - Every D1 query was SELECT/PRAGMA only; rows_written=0, changed_db=false. No migration, DDL, DML, restore overwrite, or production mutation occurred.
 
 Koin GET API settlement side effects are recorded in Run507 API inventory; they are relevant to balance/ledger reconciliation and will be traced separately in Run508.
+
+## Run 510 — actual production D1 schema and trigger recheck (2026-12-26T00:31:51+07:00)
+
+D1 biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485 was queried through SELECT/PRAGMA only. Migration history still ends at 0028.
+
+- SQLite objects: 26 table objects (24 application tables plus internal tables), 34 triggers, 64 indexes.
+- Users: 12 total; 1 ACTIVE admin and 11 ACTIVE user rows. Owner rows: 0. owner_guard rows: 0.
+- users has 14 columns and no auth_epoch column. admin_user_assignments is absent.
+- Legacy wallets: 18 rows; legacy ledger: 0 rows.
+- koin_accounts, koin_admin_operations, koin_ledger, koin_rounds, koin_policy_versions, koin_policy_audit and koin_policy_batches: 0 rows each.
+- koin_policy_control and system_control each have one control row; both is_paused values are 0.
+- The 11 relevant triggers inspected across koin_rounds, koin_admin_operations and koin_policy_batches include koin_round_validate_stake_bounds with maximum 10,000,000 cents (100,000.00 Koin), not the approved 5,000,000-cent cap. Migration 0032 is not live.
+- koin_policy_batches has only koin_policy_batches_no_delete. No INSERT or UPDATE retirement guard exists in production. The koin_round_probability_only trigger blocks new rounds with a non-PROBABILITY mode or non-null batch identifiers, but the historical batch table itself is not write-immutable.
+- koin_admin_operation_validate_user checks that the target is an ACTIVE Member; the production schema has no Admin–Member assignment table.
+- Trigger definitions retain the atomic reserve/settlement model: round insert reserves stake and appends ROUND_RESERVED; RUNNING→SETTLED releases reserved stake and appends one terminal settlement event. These tables currently contain no production Koin records.
+
+Query metadata for the table inventory, role aggregate, row counts, trigger definitions, users columns and control rows consistently reported rows_written=0, changed_db=false and changes=0. No DDL, DML, migration or restore overwrite was executed.

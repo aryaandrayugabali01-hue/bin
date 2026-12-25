@@ -1297,3 +1297,19 @@ Decision remains GATE 0 NO-GO. Source identity is no longer unknown, but product
 Run509 adds a backend recovery observability fix candidate and regression tests on the existing audit branch. Exact-head validation is not available yet, so these changes are not accepted as passing QA. Production remains read-only and unchanged.
 
 Gate 0 remains **NO-GO**. Critical production parity, Owner/assignment, public baseline, market reference, independent security review, actual restore/rollback and live acceptance remain open.
+
+## Run 510 — Gate 0 decision update (2026-12-26T00:31:51+07:00)
+
+| Gate 0 area | New evidence | Status |
+|---|---|---|
+| Baseline identity | Main SHA, audit branch head, Worker v89/100%, D1 binding UUID and migration 0028 rechecked | PASS for identity only |
+| Public baseline | Web retrieval errors and Browser Rendering API 429; no new origin HTTP status, screenshot hash or same-viewport comparison | NO-GO |
+| Frontend route map | Existing map covers the nine artboards and shared source; exact mapping of all 14 derived states to the 26 mockups and browser acceptance remains incomplete | PARTIAL |
+| API | GET account/round list/detail/ledger and Admin overview invoke settlement; Member operations use session user.id; full external-consumer registry remains BELUM DIKETAHUI | PARTIAL |
+| DB/ledger | Production migration 0028; stake cap still 100,000.00 Koin; no Owner/assignment/auth_epoch; Koin tables empty; batch archive lacks INSERT/UPDATE guards | NO-GO |
+| Auth/ownership | Owner 0, owner_guard 0, assignment table absent; candidate PR #170 is Draft without independent approval | NO-GO |
+| Outcome/Admin | QA recovery tests pass, but production Koin accounts/policies/rounds/ledger are empty and production parity is incomplete | NO-GO |
+| Market Reference | Provider, public-display licence, exact feed mapping and freshness/error acceptance remain unverified | NO-GO |
+| QA/restore/rollback | Audit exact-head CI #3291 passed 428/428; restore run #479 skipped; production restore/Worker rollback and independent review remain incomplete | NO-GO |
+
+**Decision: GATE 0 NO-GO.** The CI correction closes the stale scheduled-handler test failure only. It does not authorize round, outcome, ledger, provisioning, schema or production deployment work. The next release-critical blockers are Owner/assignment acceptance, production schema parity, public baseline, Market Reference, independent security review, production restore/rollback and live acceptance.

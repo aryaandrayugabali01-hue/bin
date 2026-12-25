@@ -761,3 +761,13 @@ Exact audit branch HEAD: 02b599f074a522f09254e73e39381d25003b1846. Biner CI run 
 - Exact-head CI query returned no workflow run/status for the test commit; local clone could not resolve github.com. Therefore the new tests are committed but NOT YET VERIFIED. The file-backed SQLite test simulates persistence across a new adapter; it is not an actual Cloudflare runtime restart.
 - Production D1 remains migration 0028; Owner and all Koin tables remain empty, legacy wallets 18. Read-only query metadata: rows_written=0, changed_db=false.
 - No production deployment or D1 mutation occurred. No public/auth page changed.
+
+## Run 510 — scheduled recovery regression CI (2026-12-26T00:31:51+07:00)
+
+- Prior audit HEAD 1146f4815bb19838980c34eab06870c7c82fc098 CI run #3289 failed 1 of 428 tests. The failure was the stale static assertion in tests/koin-scheduled-recovery.test.mjs, which still required async scheduled(_controller, env, ctx) and ctx.waitUntil although the candidate now awaits settleDueRounds(env) and rethrows failures.
+- Updated tests/koin-scheduled-recovery.test.mjs to assert the two-argument scheduled handler, awaited settlement, catch/rethrow behavior and absence of waitUntil.
+- Test-fix commit: af2b795e77bb8921d6e2046bf5cca7a8f5a98592 on audit/gate0-v11.
+- Exact-head Biner CI run #3291 / run ID 51822914915 completed SUCCESS: npm run check && npm test; 428 passed, 0 failed. Full migration history applied to isolated local D1. Existing Worker deployment job was SKIPPED.
+- The PR-event Biner CI #3292 was still in progress at the time of capture. Snapshot Restore run #479 was SKIPPED for this test-only update; this run does not add restore/rollback acceptance.
+- PR #60 remains Draft and unmerged. PR #170 remains Draft/unmerged; the Owner candidate's exact-head validation is separate from production acceptance.
+- No production Worker deployment, D1 migration, user provisioning, balance/ledger/round mutation, or secret change occurred.

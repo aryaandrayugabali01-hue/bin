@@ -546,3 +546,11 @@ Direct web open attempts to `/`, `/privacy`, `/terms`, `/admin/login`, and `/own
 - Existing Run493 root screenshots and same-viewport SSIM comparisons remain valid; route-specific screenshots for privacy, terms, Admin login and Owner login remain incomplete.
 - No public/auth source, Worker, D1, traffic, bindings, secrets, domain, users, balances, ledger, rounds or settlements changed. Public baseline remains PARTIAL / NO-GO.
 - Full evidence: `docs/gate0/evidence/run505-public-route-smoke-20261225.md`.
+
+## Run 510 — public retrieval retry (2026-12-26T00:31:51+07:00)
+
+- Retried web retrieval for /, /privacy, /terms and /api/health. The retrieval service returned internal errors and did not provide origin HTTP status.
+- Retried the existing Cloudflare Browser Rendering content endpoint for the public route set. The Browser Rendering API itself returned HTTP 429 (rate limit); one response requested a 22,922-second wait and the others requested 10 seconds. No origin response status or screenshot bytes were returned.
+- This is a retrieval-service rate limit, not evidence that biner.my.id is down. No downtime conclusion is drawn.
+- No new screenshot or screenshot hash was created in this run. Existing Run478 HTTP route evidence remains the latest successful browser-rendered status capture; route-specific screenshot coverage and same-viewport visual comparison remain incomplete.
+- Public baseline remains NO-GO until the full route set, same-device screenshots, SHA-256 inventory and visual comparison are recorded.

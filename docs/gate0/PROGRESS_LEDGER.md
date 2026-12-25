@@ -1375,3 +1375,11 @@ Production boundary: public/auth pages, Worker, D1, bindings, secrets, domain, t
 - Exact-head Actions query for `093dfa03a4dfc27a909ecd945d00132474360b1c` returned no workflow run and no combined status. Local clone failed because `github.com` could not be resolved; no `npm run check` or `npm test` result is claimed.
 
 Production boundary: no public/auth page, production Worker, D1 schema/data, binding, secret, domain, traffic, user, balance, ledger, round or settlement was changed. Production SQL was read-only; `rows_written=0`, `changed_db=false`.
+
+## Run 510 — D1 production recheck, public retrieval retry and Cron regression fix (2026-12-26T00:31:51+07:00)
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-510-D1-CRON-REGRESSION-PUBLIC-RECHECK-001 | Reopened and hashed the authoritative ZIP; rechecked main and existing audit branch; performed production D1 SELECT/PRAGMA schema, role, row-count, trigger and control-state inspection; traced GET settlement side effects; inspected failed exact-head CI #3289; corrected the stale scheduled-handler test; retried public route retrieval | tests/koin-scheduled-recovery.test.mjs; docs/gate0/GATE0_BASELINE.md; PUBLIC_BASELINE.md; API_INVENTORY.md; DATABASE_LEDGER_MAP.md; AUTH_ISOLATION_AUDIT.md; QA_RELEASE_BASELINE.md; GATE0_DECISION.md; this ledger; evidence/run510-d1-cron-public-baseline-recheck-20261226.md; docs/BINER_EXECUTION_STATE.md | Commit af2b795e77bb8921d6e2046bf5cca7a8f5a98592; Biner CI #3291 / 51822914915 | Exact-head CI PASS, 428/428; production D1 SELECT-only; public retrieval rate-limited | Production migration 0028, 100,000.00 Koin trigger cap, no Owner/assignment/auth_epoch, empty Koin tables, public screenshots/comparison, Market Reference, independent review and production restore/rollback remain open | G0-511-PUBLIC-BASELINE-AND-PRODUCTION-RESTORE-ROLLBACK-EVIDENCE-001 |
+
+Production boundary: no public/auth page, production Worker, D1 schema/data, balance, ledger, round, settlement, user, secret, binding, domain or traffic changed. D1 query metadata: rows_written=0, changed_db=false. Audit-only test and documentation commits remain on audit/gate0-v11; no production deployment.

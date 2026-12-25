@@ -517,3 +517,13 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 
 
 **Post-update CI boundary:** audit branch / PR #60 now points to `dee9e9e505cc85ff7c38a02613370a3fa218adc1`. No CI run is registered for this exact documentation-only head. The preceding audit commit `1c13023de0cb3c684aae3c745b1e0c0bdbc23578` passed CI #2928. The new report commits are not represented as test-passing.
+
+## Run 510 — D1, Cron regression and public baseline recheck (2026-12-26T00:31:51+07:00)
+
+- Authority ZIP BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; archive integrity PASS.
+- Main 242fe22363af465aa926dbb27acfd1e89f68d711; existing audit branch audit/gate0-v11 HEAD af2b795e77bb8921d6e2046bf5cca7a8f5a98592.
+- Production Worker biner v89 remains at 100%; D1 DB binding points to biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, latest migration 0028.
+- Production D1 SELECT-only snapshot: 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner/owner_guard, no admin_user_assignments/auth_epoch, 18 legacy wallets, and zero Koin account/operation/ledger/round/policy/audit/batch rows. Stake trigger remains 100,000.00 Koin; batch archive only has a no-delete guard.
+- Corrected tests/koin-scheduled-recovery.test.mjs in commit af2b795e77bb8921d6e2046bf5cca7a8f5a98592. Exact-head CI #3291 passed 428/428; deployment skipped.
+- Public retrieval remains blocked by web retrieval errors and Cloudflare Browser Rendering API 429; no origin status or screenshot was obtained.
+- Gate 0 remains NO-GO. Next task: complete the public baseline and continue independent restore/rollback evidence.
