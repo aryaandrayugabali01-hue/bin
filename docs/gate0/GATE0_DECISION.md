@@ -1212,3 +1212,7 @@ Gate 0 remains **NO-GO**.
 ## Run 503 Arena/Top Up acceptance decision
 
 Deployed v89 Member UI does not satisfy the locked Arena interaction: preview and direction confirmation are separate modals, direction labels are UP/DOWN, exact effective-winrate disclosure is missing, and both confirm controls are disabled with no frontend POST /api/koin/rounds integration. Top Up is inert and has no API, but its placeholder label differs from the required "Segera Hadir". These are documented UI acceptance gaps; Gate 0 remains NO-GO and no UI code was changed.
+
+## Run 503 Market Reference provider decision
+
+The existing current-main market-data module is a legacy feed for PAXG/BTC/ETH/BNB/SOL/XRP using Binance/Kraken with CoinGecko ticker fallback. It maps GOLD to PAXG proxy, lacks EUR/USD and the required 30m timeframe, and is not called by Koin Member Home/Arena. The deployed Koin UI remains placeholder-only. Account entitlement and display/redistribution rights are BELUM DIKETAHUI. Market Reference contract remains NO-GO.
