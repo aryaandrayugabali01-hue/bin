@@ -573,3 +573,14 @@ Full evidence: [Run 492](evidence/run492-production-d1-market-public-20261225.md
 - Deploy existing BINER Worker job: SKIPPED.
 - Final audit commit 96de9ad840bf454a944ce2ab346a28ba0508f4e1 is documentation/evidence/screenshot-only and does not change runtime source. No separate exact-head CI run was triggered for this docs-only commit; the runtime source is identical to the tested commit.
 - Gate 0 Production Snapshot Restore run 51711422259 (#405): SKIPPED. The available GitHub connector has no workflow_dispatch action; no restore PASS is claimed.
+
+## Run 494 — exact-head CI and restore execution
+
+- Audit commit before Run 494 trigger: `a363051549d764f0e504b4dfa54c41c0b5021fdd`; Biner CI #3096 / `51712159257`: SUCCESS. Validate job passed source packing, dependency install, full local D1 migrations and source/regression tests; Worker deployment job SKIPPED.
+- Run 494 trigger commit: `f063912014ec0d99a368e81714ee0bf85d6a0058`. Biner CI #3097 / `51717956998`: IN PROGRESS at last check; packing, dependency install and full local migrations passed; source/regression tests still running.
+- Restore run #407 / `51712159193` was SKIPPED because it arrived as a pull_request event and the workflow's condition allows PR only from `audit/restore-trigger-run331`. The exact watched trigger path was updated on `audit/gate0-v11`, producing push-trigger restore run #408 / `51717951041`.
+- Restore #408: read-only production snapshot export PASS; isolated local D1 restore and current-main migrations PASS; restored-clone integrity/migration/Global-policy verification PASS; source/regression suite IN PROGRESS at last check. No overall PASS is claimed until the job completes.
+- Restore #409 is the corresponding pull_request event and remains subject to the skip condition; it is not the active push-trigger restore run.
+- PR #170 remains Draft/open; formal review submissions remain 0. Independent security review is outstanding.
+- Cloudflare Browser Rendering route screenshot attempt returned HTTP 429 with a 73,495-second wait. Do not retry before that window expires. Existing Run 493 root screenshots remain valid; route-specific screenshot evidence remains incomplete.
+- No production deployment, production D1 write/migration, provisioning, or user/Koin data mutation occurred.
