@@ -12,3 +12,5 @@ Run 5: collect provider evidence on strict latest branch HEAD after correcting t
 Run 6: collect exact-candidate market evidence after the missing-symbol individual endpoint fallback. Keep the exact DOGEUSD pair; no provider/pair substitutions and no acceptance-flag changes.
 
 Run 7: capture read-only exact Biquote DOGEUSD endpoint status, response shape, returned symbol, field presence and timestamp. Do not substitute symbols or alter acceptance flags.
+
+Run 8: refresh the live 12-symbol evidence at the current exact candidate head after Run 505. Re-check individual DOGEUSD and Kraken XBT/EUR metadata, quote ages, FX dates, M15 candle freshness/order/integrity, and provider mapping. Preserve exact canonical symbols; no substitutions, acceptance-flag promotion, pip/spread guesses, 5m Hybrid activation, or production changes.
