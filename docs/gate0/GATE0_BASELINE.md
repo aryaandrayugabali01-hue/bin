@@ -600,3 +600,14 @@ A read-only Cloudflare version lookup for biner v89 confirmed:
 - D1 binding DB points to biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
 - Secret binding names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. No secret values were read or recorded.
 - Worker diagram continues to show 100% traffic on v89. This confirms deployed metadata, not source-code parity with current main.
+
+
+## Run 511 identity refresh — 2026-12-26T01:36:28+07:00
+
+- Authority ZIP re-opened and verified: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`, SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`, archive integrity PASS (65 entries).
+- Main: `242fe22363af465aa926dbb27acfd1e89f68d711`.
+- Audit branch head after Run511: `f8c6a80f79b4a2cfb38de1b69b019079ed318c93`.
+- Worker `biner`: v89 / 100% traffic; version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+- D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; migration remains 0028.
+- Read-only mode. D1 query metadata: rows_written=0, changed_db=false. No production mutation or deployment.
+- Full current evidence: `docs/gate0/evidence/run511-public-baseline-telemetry-independent-review-20261226.md`.
