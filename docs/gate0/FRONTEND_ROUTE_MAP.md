@@ -297,3 +297,13 @@ Current-main `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9`:
 - `render()` at line 5351 applies the Member route allowlist and replaces the generic `homeView` with `memberKoinHomeView` for `role=user` in the Member portal.
 - Legacy generic `homeView` / `tradeView` code around lines 3993–4001 and 4249–4252 still contains IDR/Rp and DATA CONTOH fixture strings. Those functions are not selected by the authenticated Member route map. They remain dormant source residue; deployed-v89 visual/runtime exposure is BELUM DIKETAHUI until authenticated screenshots can be captured.
 - Admin Winrate remains one UI `winrate` panel containing both Global and Per User sections; the separate three-artboard acceptance is not met. See Run 503 outcome audit.
+
+## Run 503 — deployed v89 Member route map
+
+Read-only Worker v89 script content confirms authenticated Member route composition:
+- userArea replaces generic home with memberKoinHomeView and sim-wallet with memberKoinBagView.
+- memberNavigate maps requested trade to arena.
+- The userArea allowlist excludes trade and legacy-trade.
+- Legacy homeView, simWalletView, tradeView and IDR/DATA CONTOH strings remain in the bundle, but these generic functions are not selected by the authenticated Member route map.
+
+This source-level mapping is evidence that normal authenticated Member navigation does not render the legacy IDR/fixture pages. Public route status and screenshot/runtime rendering remain unverified.
