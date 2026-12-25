@@ -43,3 +43,9 @@ Candidate source/test updates: replace the migration 0040 batch INSERT/UPDATE re
 Candidate parent HEAD before this trigger update: 2e77e973f76b26652ebef1617018c81e31bf2f02.
 Required proof: exact-head Biner CI; read-only production D1 export; verify migration 0028; restore only into isolated local D1; apply all candidate migrations; run npm run source:pack, npm run check and npm test; verify Owner bootstrap, auth_epoch, assignment isolation, rollback bridge and batch retirement.
 Production boundary: no production D1 writes/migrations, Owner/Admin provisioning, Koin balance/ledger/round/settlement changes, secret changes, Worker deployment, or public/auth changes. QA only.
+
+
+Run 514 restore-verifier alignment — 2026-12-26T04:37+07:00 Asia/Jakarta.
+First exact-head restore #51851201390 reached full local migration application and failed only because scripts/verify-restored-production-d1.mjs still expected the migration-0033 error KOIN_POLICY_BATCHES_RETIRED after migration 0040 had correctly replaced the trigger with BATCH_QUOTA_RETIRED. The restore fixture in tests/production-backup-restore-workflow.test.mjs had the same stale expected trigger message. Both verifier and fixture are updated to the final 0040 error contract. Re-run exact-head Biner CI and read-only production snapshot/local restore on this new HEAD.
+Prior failed restore job: 160304216092; failure at verifier assertions for koin_policy_batches_retired_insert/update. Production export and all local migrations succeeded; exact failure is recorded in Run 514 evidence.
+Production boundary unchanged: read-only export only; all restore/migrations/tests local; no Worker deployment, D1 production writes, secrets or user/ledger/round mutations.
