@@ -1194,3 +1194,9 @@ A read-only fetch of active v89 script content produced response SHA-256 4450c74
 The deployed Member route map does route authenticated Member home and wallet destinations to Koin views and maps trade to Arena, while old IDR/DATA CONTOH source functions remain in the bundle. This is source-level route evidence only; public/runtime screenshot baseline remains incomplete.
 
 Gate 0 remains **NO-GO**. No production state changed.
+
+## Run 503 Market/API parity decision
+
+The deployed v89 Member Home/Arena surfaces contain placeholders, not a functioning Market Reference integration. The symbol list differs from the four locked instruments, no Koin-specific market endpoint/provider/timestamp/freshness/error path was found, and the required reference timeframes are absent. The legacy /api/market?symbol=... call is blocked by the central 410 retirement guard and is not used by the authenticated Koin Member route. Market Reference readiness remains NO-GO.
+
+The deployed v89 source also exposes 43 explicit API method/path pairs; GET /api/admin/koin/batches is archive-read only, while POST /api/dipay/invoices is intercepted with 410 LEGACY_FEATURE_DISABLED. Full dynamic-route, ownership and response-schema inventory remains open. Gate 0 remains NO-GO.
