@@ -565,3 +565,15 @@ Live counts: Owner 0; owner_guard 0; Koin accounts 0; Koin ledger 0; Koin rounds
 - Live counts: active Owner 0; `owner_guard` 0; `koin_accounts` 0; `koin_ledger` 0; `koin_rounds` 0; `koin_policy_versions` 0; `koin_policy_audit` 0; `koin_policy_batches` 0; legacy `wallets` 18.
 - Query metadata: `rows_written=0`, `changed_db=false`, `changes=0`. No production row, schema or migration was changed.
 - The production balance source and reservation/settlement behavior remain unproven by live records because Koin account, ledger and round tables are empty. Candidate/local tests do not replace live acceptance.
+
+
+## Run 499 — fresh production D1 snapshot (read-only, 2026-12-25)
+
+- Latest applied migration: 0028 `0028_winrate_multiplier_contract.sql`.
+- Active roles: Owner 0, Admin 1, Member 11; `owner_guard` rows 0.
+- `admin_user_assignments` table absent; `users.auth_epoch` column absent.
+- Koin account/ledger/round/policy-version/policy-audit rows: 0/0/0/0/0.
+- Legacy wallets 18; legacy ledger 0.
+- Active `koin_round_validate_stake_bounds` trigger uses `NEW.stake_cents > 10000000`, i.e. 100,000.00 Koin. This remains above the approved 50,000.00 cap.
+- Batch-table INSERT and UPDATE guard counts are both 0; the table is not yet write-retired at the database trigger layer.
+- Cloudflare D1 query metadata: `rows_written=0`, `changed_db=false`, `changes=0`. No DDL/DML/migration was run.
