@@ -865,3 +865,8 @@ No public/auth page, production Worker, D1 schema/data, secret, binding, user, b
 - No runtime source or test file changed.
 
 **Next exact task:** `G0-491-PUBLIC-BASELINE-SCREENSHOT-HASH-001` — retry screenshot after the 2,200-second limit expires; if still blocked, continue independent rollback/QA evidence.
+
+| G0-491-PUBLIC-BASELINE-SCREENSHOT-HASH-001 | Captured public root at 390×844/DPR1 and persisted PNG evidence | SHA-256 `e43bce5033dfc1c19476718468f3c8c7b3a34990cd58fdf9f2fc94f598fe962b`; artifact `docs/gate0/screenshots/run491-public-root-390x844.png` | PASS for one mobile capture | Other public routes, 360/430 and same-viewport comparison remain open | Continue route/viewport baseline and visual comparison |
+| G0-491-PRODUCTION-PARITY-RECHECK-002 | Re-read Worker deployment and production D1 schema/triggers | Worker v89/100%; D1 migration 0028; stake max 100,000; Owner/assignment/auth_epoch absent | PASS for snapshot | Production parity remains NO-GO | Preserve evidence; no production writes |
+| G0-491-CI-EXACT-HEAD-003 | Rechecked audit and PR #170 exact-head CI jobs | Audit run 51686106167: 426 tests PASS; PR170 run 51670111299: 478 tests PASS; deployment skipped | PASS for CI status | Formal independent security review and candidate restore acceptance remain open | Keep PR #170 Draft |
+

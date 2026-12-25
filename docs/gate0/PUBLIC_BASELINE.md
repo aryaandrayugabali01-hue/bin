@@ -389,3 +389,13 @@ Full evidence: evidence/run486-api-external-consumers-live-d1-20261225.md.
 - This is an API capture rate limit, not an origin availability result. The root route HTTP status is BELUM DIKETAHUI from this attempt.
 - Retry only after the 2,200-second window has elapsed. Same-viewport before/after pixel/SSIM comparison and remaining route/viewport coverage remain PARTIAL / NO-GO.
 - Full evidence: [Run 490](evidence/run490-public-baseline-d1-owner-review-20261225.md).
+
+
+## Run 491 — mobile root screenshot retry
+
+- Capture succeeded for `https://biner.my.id/` using Cloudflare Browser Rendering at viewport 390×844, DPR 1, mobile emulation and touch enabled, full-page PNG.
+- Artifact: `docs/gate0/screenshots/run491-public-root-390x844.png` (390×1675, 18069 bytes).
+- Underlying PNG SHA-256: `e43bce5033dfc1c19476718468f3c8c7b3a34990cd58fdf9f2fc94f598fe962b`.
+- This screenshot request did not independently return the route HTTP status. Existing Run 465/478 route-status evidence remains the basis for HTTP observations.
+- The screenshot improves mobile baseline coverage, but the full route/viewport matrix and same-viewport visual comparison remain incomplete. Gate 0 stays NO-GO.
+- Full evidence: `docs/gate0/evidence/run491-public-baseline-screenshot-20261225.md`.
