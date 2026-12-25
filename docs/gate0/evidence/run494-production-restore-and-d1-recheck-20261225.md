@@ -21,14 +21,22 @@ The existing `.github/workflows/biner-gate0-production-restore.yml` has a safe p
 
 - Prior run #407 / `51712159193` was `SKIPPED`: event was `pull_request`, and the job condition requires either a non-PR event or head ref `audit/restore-trigger-run331`. This explains the skip; it was not a restore failure.
 - Updated the existing trigger file on `audit/gate0-v11`; commit `f063912014ec0d99a368e81714ee0bf85d6a0058`.
-- New push-trigger run #408 / `51717951041` started on that exact commit. Confirmed PASS steps: checkout main, setup Node, install dependencies, read-only production snapshot export, restore into isolated local D1 and apply current-main migrations, restored-clone integrity/migration/Global-policy verification. The source/regression suite was still running at the last check; overall run conclusion is not yet available.
+- New push-trigger run #408 / `51717951041` started on that exact commit. Confirmed PASS steps: checkout main, setup Node, install dependencies, read-only production snapshot export, restore into isolated local D1 and apply current-main migrations, restored-clone integrity/migration/Global-policy verification. The source/regression suite completed SUCCESS with 422/422 tests passed and 0 failed. Temporary production/restored SQL files were removed from the ephemeral runner. Overall run #408 concluded SUCCESS.
 - PR-trigger run #409 / `51717957067` is a separate pull_request event and is subject to the skip condition above; it is not the restore execution.
 
 ## Current-main CI
 
-- Biner CI #3096 / `51712159257` on audit parent `a363051549d764f0e504b4dfa54c41c0b5021fdd`: SUCCESS. Validate job passed module packing, dependency installation, full local D1 migrations, source/regression tests. Worker deploy job SKIPPED.
-- Biner CI #3097 / `51717956998` on trigger commit `f063912014ec0d99a368e81714ee0bf85d6a0058`: IN PROGRESS at last check; packing, install, and full local migrations passed; source/regression tests were running.
-- PR #170 remains Draft/open at head `871f5634118a59d36845db4f1bd9db47b892d93f`; formal review submissions: 0. Independent security review remains outstanding.
+- Biner CI #3096 / `51712159257` on audit parent `a363051549d764f0e504b4dfa54c41c0b5021fdd`: SUCCESS; 426/426 tests passed; deploy SKIPPED.
+- Biner CI #3097 / `51717956998` was cancelled after a newer audit commit superseded it.
+- Biner CI #3100 / `51718315557` on audit commit `6e58edfec98cf0392b4ee30d52871ebd4859955c`: SUCCESS; full local D1 migrations PASS; 426/426 tests passed; deploy SKIPPED.
+- PR #170 remains Draft/open. Formal review submissions: 0. Independent security review remains outstanding.
+
+## Exact PR #170 candidate restore
+
+- Candidate branch `qa/gate0-owner-auth-clean-main-20261224-run468` was advanced with a trigger-only commit `967d4e1a5f4d8257474b1b4bf82145a4e6953ddb`; runtime source remains the previously tested candidate, with the prior code commit `871f5634118a59d36845db4f1bd9db47b892d93f` differing only by the A/B notification test file.
+- Exact-candidate restore run #413 / `51718585066` is IN PROGRESS. Read-only production export, exact D1 0028 baseline verification, isolated restore, candidate migration application, and restored-clone integrity/Global-policy verification all PASS. The exact candidate source/regression suite is still running.
+- Candidate restore verifier requires `auth_epoch`, `admin_user_assignments`, migrations 0035/0039/0040, 50,000 Koin cap, PROBABILITY-only policy, batch write retirement, integrity and foreign-key checks.
+- PR #170 Biner CI #3101 / `51718590023` is IN PROGRESS; packing, dependency installation and full local migrations passed; source/regression validation is running.
 
 ## Production D1 read-only findings
 
@@ -56,4 +64,16 @@ Restore clone setup and integrity verification passed, but the overall restore w
 
 No public/auth page, production Worker, production D1, secret, user, balance, ledger, round, settlement, or traffic was changed. The only repository change was an audit-branch trigger-file update.
 
-**Next task:** Poll restore run #408 and Biner CI #3097 to final conclusions; then continue non-blocked Gate 0 evidence while Browser Rendering route captures remain rate-limited.
+**Next task:** Poll exact PR #170 restore run #413 and CI #3101 to final conclusions; then continue non-blocked Gate 0 evidence while Browser Rendering route captures remain rate-limited.
+
+
+## Run 494 restore details — final correction
+
+- Current-main restore run #408 / `51717951041`: SUCCESS. Read-only production snapshot: 64,393 bytes; SHA-256 `b803ad82b529062ee645fd6877a2a107135797433e449538099e0e732ecf75b5`. Snapshot export, local restore, current-main migrations, integrity, foreign keys, canonical symbol schema, 50,000.00 Koin cap, batch-policy retirement, Global 50.00% seed and cleanup all passed. Global policy state in the restored clone: CONFIGURED; one Global policy row and one active Global policy row. Koin accounts/ledger/round rows remained 0 in the snapshot clone.
+- Source/regression suite in #408: 422 passed, 0 failed. The workflow removed both temporary SQL files from ephemeral runner storage.
+- This verifies D1 snapshot restore into isolated local D1; it does not prove production Worker rollback. Worker rollback acceptance remains open.
+
+## Run 494 exact candidate restore — in progress
+
+- Candidate run #413 / `51718585066` on `967d4e1a5f4d8257474b1b4bf82145a4e6953ddb`: read-only export, exact production 0028 verification, isolated restore, exact candidate migrations, and restored-clone verification passed. Exact candidate source/regression suite remains in progress.
+- The candidate workflow checks out the exact triggering candidate commit and clears Cloudflare token variables for restore, verification, and tests after the export step.

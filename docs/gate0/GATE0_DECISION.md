@@ -972,3 +972,21 @@ New verified evidence:
 - PR #170 has no formal review submissions; independent security review remains outstanding.
 
 Critical items still open: production migration parity, Owner/auth_epoch/assignment readiness and review, complete public route screenshot baseline, market feed/provider/freshness acceptance, final restore workflow conclusion, Worker rollback acceptance, and live acceptance. No production resources or data were changed.
+
+
+## Run 494 final Gate 0 re-evaluation
+
+**GATE0_DECISION: NO-GO**
+
+New PASS evidence:
+- Current-main production D1 snapshot export was read-only; isolated local restore and current-main migrations passed. Integrity, foreign keys, canonical symbol schema, 50,000.00 Koin cap, batch-policy retirement and Global 50.00% seed passed; source/regression suite passed 422/422. This proves D1 restore to an isolated clone, not production Worker rollback.
+- Audit branch CI #3100 passed 426/426 on commit `6e58edfec98cf0392b4ee30d52871ebd4859955c`; deployment skipped.
+- Exact PR #170 candidate restore #413 has passed export, exact production 0028 baseline check, isolated restore, candidate migrations, and restored-clone integrity/Global-policy checks. Candidate source/regression suite is still running.
+
+Remaining critical NO-GO items:
+- Production D1 is still migration 0028, with 100,000.00 Koin live stake cap, missing batch INSERT/UPDATE retirement guards, absent auth_epoch/assignment tables and no Owner guard row. Koin accounts/ledger/rounds remain empty.
+- PR #170 remains Draft with zero independent formal reviews; candidate restore #413 and candidate CI #3101 are not yet complete.
+- Public route-specific screenshots remain blocked by Cloudflare Browser Rendering HTTP 429 and 73,495-second wait.
+- Market Reference feed/provider entitlement/freshness acceptance, production Owner bootstrap/assignment acceptance, Worker rollback acceptance, and live acceptance remain open.
+
+No public/auth page, production Worker, production D1, secret, user, balance, ledger, round, settlement, or traffic was changed.

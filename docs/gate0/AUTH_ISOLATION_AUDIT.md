@@ -370,3 +370,11 @@ Full evidence: [Run 492](evidence/run492-production-d1-market-public-20261225.md
 ## Run 493 — production Admin assignment trigger check
 
 D1 trigger koin_admin_operation_validate_user only checks target_user_id resolves to an ACTIVE role=user. No Admin–Member assignment predicate is present in the trigger. The admin_user_assignments table is absent in production schema 0028; owner_guard exists but has zero rows. This does not prove every API route is exploitable, but database-level assignment enforcement is not present. PR #170 candidate remains unmerged and undeployed.
+
+## Run 494 — Owner/assignment candidate restore
+
+- PR #170 remains Draft/open with 0 formal review submissions; independent security review is still required.
+- Candidate branch head after trigger-only commit: `967d4e1a5f4d8257474b1b4bf82145a4e6953ddb`. The preceding code commit `871f5634118a59d36845db4f1bd9db47b892d93f` differs only in `tests/notifications-runtime.test.mjs` (A/B notification ownership regression).
+- Exact candidate restore workflow #413 / `51718585066` checks out the exact triggering candidate commit. Read-only D1 export, pre-migration 0028 verification, isolated restore, candidate migrations, integrity/foreign-key and Global-policy verification have passed; exact candidate source/regression suite is still running.
+- Candidate verifier checks `users.auth_epoch`, `sessions.auth_epoch`, `admin_user_assignments`, migrations 0035/0039/0040, Koin 50,000 cap, PROBABILITY-only and batch retirement guards. It does not create or provision a production Owner.
+- No production Owner, assignment, auth_epoch, Koin account, or ledger provisioning was performed.

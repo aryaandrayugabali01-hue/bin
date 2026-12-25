@@ -1000,3 +1000,16 @@ Corrected next task: G0-494-ROUTE-SCREENSHOT-AND-RESTORE-001. Root 360/390/430/1
 Evidence: `docs/gate0/evidence/run494-production-restore-and-d1-recheck-20261225.md`.
 
 **Next exact task:** `G0-494-POLL-RESTORE-AND-CI-001` — poll restore #408 and CI #3097, record final job results, then continue public route evidence after Browser Rendering rate limit clears.
+
+
+## Run 494 final restore and QA update — 2026-12-25
+
+| Task ID | Work | Evidence | Result | Blocker | Next action |
+|---|---|---|---|---|---|
+| G0-494-RESTORE-001 | Completed current-main D1 snapshot restore rehearsal | Workflow #408 / `51717951041`; snapshot 64,393 bytes; SHA `b803ad82b529062ee645fd6877a2a107135797433e449538099e0e732ecf75b5`; integrity, FK, migrations through 0033, Global 50%, cap 50k and batch retirement PASS; 422/422 tests | PASS | Worker rollback is not part of this D1-only workflow | Keep Worker rollback acceptance open |
+| G0-494-CANDIDATE-RESTORE-001 | Triggered exact PR #170 candidate restore on QA branch | Candidate commit `967d4e1a5f4d8257474b1b4bf82145a4e6953ddb`; workflow #413 / `51718585066` | Export, 0028 baseline, candidate migrations, integrity/Global verification PASS; candidate source/tests IN PROGRESS | Final test step pending | Poll #413 |
+| G0-494-CI-001 | Rechecked audit branch CI | #3100 / `51718315557` on `6e58edfec98cf0392b4ee30d52871ebd4859955c`: SUCCESS, 426/426; deploy SKIPPED | PASS | None for this tested audit head | Keep exact-head evidence |
+| G0-494-CANDIDATE-CI-001 | Rechecked PR #170 candidate CI | #3101 / `51718590023`: IN PROGRESS; local migrations PASS | IN PROGRESS | Source/test step pending | Poll #3101 |
+| G0-494-PUBLIC-001 | Retried route screenshot | Browser Rendering 429; Ray `a6f4cb2d6a827ae5-SJC`; wait 73,495s | BLOCKED | Route-specific screenshots unavailable | Do not retry before rate-limit window |
+
+**Next exact task:** `G0-494-POLL-EXACT-CANDIDATE-RESTORE-AND-CI-001` — poll #413 and #3101; record final candidate migration/restore and test outcomes.

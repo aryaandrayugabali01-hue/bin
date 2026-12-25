@@ -584,3 +584,14 @@ Full evidence: [Run 492](evidence/run492-production-d1-market-public-20261225.md
 - PR #170 remains Draft/open; formal review submissions remain 0. Independent security review is outstanding.
 - Cloudflare Browser Rendering route screenshot attempt returned HTTP 429 with a 73,495-second wait. Do not retry before that window expires. Existing Run 493 root screenshots remain valid; route-specific screenshot evidence remains incomplete.
 - No production deployment, production D1 write/migration, provisioning, or user/Koin data mutation occurred.
+
+
+## Run 494 — restore and exact-head QA evidence
+
+- Current-main D1 restore workflow #408 / `51717951041`: SUCCESS. Production D1 export was read-only (64,393 bytes; SHA-256 `b803ad82b529062ee645fd6877a2a107135797433e449538099e0e732ecf75b5`). Restore and all migrations ran on isolated local D1. Integrity, foreign keys, canonical Koin symbols, 50,000.00 Koin cap, batch retirement, Global 50.00% seed, and cleanup passed. Source/regression suite: 422 passed, 0 failed.
+- Audit Biner CI #3100 / `51718315557` on commit `6e58edfec98cf0392b4ee30d52871ebd4859955c`: SUCCESS, 426/426; deploy SKIPPED.
+- PR #170 exact candidate restore #413 / `51718585066` on candidate commit `967d4e1a5f4d8257474b1b4bf82145a4e6953ddb`: export, exact 0028 verification, isolated restore, candidate migrations and integrity/Global verification PASS; source/regression step IN PROGRESS.
+- PR #170 Biner CI #3101 / `51718590023`: IN PROGRESS; source packing, dependency installation and full local migration history passed; tests still running.
+- PR #170 remains Draft/open; formal review submissions 0. Independent security review remains outstanding.
+- Browser Rendering route screenshot request returned HTTP 429 with 73,495-second wait; current privacy/terms/Admin/Owner screenshots remain incomplete.
+- No production Worker deployment, production D1 write/migration, Owner provisioning, Admin assignment, Koin provisioning, or public/auth change occurred.
