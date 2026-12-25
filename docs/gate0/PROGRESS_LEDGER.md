@@ -1100,3 +1100,15 @@ A candidate-only regression was added to `tests/owner-secret-preflight.test.mjs`
 - **Gate 0 remains NO-GO.**
 
 **Next exact task:** `G0-499-CANDIDATE-ROLLBACK-RUNBOOK-AND-INDEPENDENT-REVIEW-001` — inspect the candidate deployment/rollback lineage and prove whether a schema-compatible production rollback artifact can be retained without deployment; recheck formal independent-review availability. Retry route-specific public captures only after the existing Browser Rendering cooldown expires.
+
+### Run 498 commit ledger
+
+- Evidence file commit: `39c103f2db06d8470a054ecd57350a3e167aeca5`.
+- `GATE0_BASELINE.md`: `935372d8d6845ef653282a209471a38fcd4ead8f`.
+- `PUBLIC_BASELINE.md`: `81354bd34e1ae6bc2ab464904e2c901bfcfff8eb`.
+- `API_INVENTORY.md`: `2ae727dec061946ea5718d31812a385b465a8dcd`.
+- `DATABASE_LEDGER_MAP.md`: `23ec562e5bc3c976356c543898e15a7793419768`.
+- `MARKET_REFERENCE_AUDIT.md`: `00fbdccbdc96f41d446a089c793e57372007e874`.
+- `QA_RELEASE_BASELINE.md`: `b8f9c18ce4681218893b3f044c770de11319184f`.
+- `GATE0_DECISION.md`: `56834f0f139ae1d5d0e385efc176014d7e9383e8`.
+- All writes target `audit/gate0-v11` only; no main update or production deployment.
