@@ -308,3 +308,11 @@ Current-main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4
 - `POST /api/admin/koin/pause` implements Global pause/resume with reason and an audit event in the same D1 batch (lines 442–450).
 - `resolvePolicy` resolves active Per User for the target, otherwise Global; enforces effective time/expiry and PROBABILITY-only policy (lines 104–145).
 - This is current-main source evidence only. Production v89 schedule/expiry/pause parity remains BELUM DIKETAHUI; production D1 is still 0028 with zero policy rows, so no live policy acceptance is demonstrated.
+
+## Run 503 — Owner bootstrap and session-generation API source trace
+
+- POST /api/owner/bootstrap uses the Member session for first claim unless an Owner session cookie is explicitly present. It requires either direct Owner credential configuration or a valid 256-bit BINER_BOOTSTRAP_KEY; it applies dual IP/user rate limiting and constant-time key comparison.
+- First claim verifies there is no existing Owner, binds the singleton owner_guard, promotes the Member, creates a generation-bound Owner session and writes the audit event atomically. Recovery requires the exact active singleton Owner and current auth generation.
+- Current-main src/index.js blob c2cd7b2ba170b2858e347dc96e1bc340ec1b2735; candidate PR #170 src/index.js blob ae55a2932a2af4e99e5cb391451b5c9e8b09064f. Candidate preflight script blob 60a4f9e37a17ab48a0c64ba835717b39640646e4.
+- Candidate migration 0035_auth_session_generation.sql adds auth_epoch columns; 0039_admin_user_assignments.sql adds exclusive assignment and policy/provisioning guards. Production D1 0028 lacks these columns/table. Deployed v89 secret bindings omit OWNER_USERNAME, OWNER_PASSWORD, and BINER_BOOTSTRAP_KEY.
+- Candidate CI tests prove fail-closed behavior on D1 0028 and missing Owner auth configuration. No live production bootstrap or API acceptance was performed.
