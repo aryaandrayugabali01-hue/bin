@@ -1264,3 +1264,10 @@ Production boundary: public/auth pages, Worker, D1, bindings, secrets, domain, t
 | G0-503-ROUND-LEDGER-001 | Traced deployed v89 startRound/settleDueRounds, policy resolver, random payout and actual D1 account/round/ledger triggers | Worker content/v2 SHA-256 4450c74f7112e71e289c63c3041d3002e6d5e272dda9edc8073f5a1ec1107328; D1 trigger/schema query evidence | Source: 85–95 inclusive, 18500–19500 multiplier, idempotent planned outcome; D1 reserve/settlement triggers and ledger immutability verified | Source/schema invariants verified | Deployed/production cap is 100,000, not 50,000; batch archive table insert/update guards absent; no production Koin rows | G0-504-DYNAMIC-API-OWNERSHIP-AND-SETTLEMENT-RECOVERY-001: complete dynamic route auth/ownership map and technical-state recovery evidence |
 
 Production boundary: no public/auth pages, Worker, D1, balances, ledger, rounds, settlements, users, bindings, secrets, domain or traffic were changed. Audit branch documentation only. Gate 0 remains NO-GO.
+
+### Run 503 additional Member Arena/Top Up UI trace
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-503-ARENA-UI-001 | Traced deployed v89 Arena preview/direction handlers, confirm buttons, disclosure and Top Up route/API | Worker content/v2 response SHA-256 4450c74f7112e71e289c63c3041d3002e6d5e272dda9edc8073f5a1ec1107328 | Preview and direction handlers inspected; no Member POST /api/koin/rounds call; no Top Up API/action | UI gaps verified | Two modals, UP/DOWN labels, missing exact disclosure, disabled confirm, Top Up label mismatch | G0-504-MEMBER-ROUND-UI-API-STATE-TRACE-001: map all 9 Member artboards and 14 derived states to actual routes/data hooks/loading/error/empty states |
+
