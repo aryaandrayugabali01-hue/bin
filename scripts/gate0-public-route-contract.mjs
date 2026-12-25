@@ -12,7 +12,7 @@ export const expectedPublicRouteStatuses = Object.freeze([
   ['/manifest.webmanifest', 200],
   ['/favicon.svg', 301],
   ['/favicon.ico', 404],
-  ['/robots.txt', 404],
+  ['/robots.txt', 200],
   ['/sitemap.xml', 404],
   ['/api/health', 200],
   ['/api/config', 200],

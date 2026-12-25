@@ -21,6 +21,6 @@ test('public baseline route contract matches the latest observed status matrix',
 
   assert.equal(statuses.get('/favicon.svg'), 301);
   assert.equal(statuses.get('/favicon.ico'), 404);
-  assert.equal(statuses.get('/robots.txt'), 404);
+  assert.equal(statuses.get('/robots.txt'), 200);
   assert.equal(statuses.get('/sitemap.xml'), 404);
 });

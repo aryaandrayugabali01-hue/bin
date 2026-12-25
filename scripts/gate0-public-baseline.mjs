@@ -10,6 +10,7 @@ const outputDir = path.join('artifacts', `gate0-public-baseline-${new Date().toI
 await mkdir(outputDir, { recursive: true });
 
 const expectedStatuses = new Map(expectedPublicRouteStatuses);
+// /robots.txt currently returns Cloudflare Content Signals policy (HTTP 200), not the Worker 404 fallback.
 const htmlRoutes = ['/', '/index.html', '/privacy', '/privacy-policy', '/terms', '/terms-of-service', '/admin', '/admin/login', '/owner', '/owner/login'];
 const rootViewports = [
   { name: '360x844', width: 360, height: 844 },
@@ -28,7 +29,7 @@ const api = await playwrightRequest.newContext({ timeout: 30000, ignoreHTTPSErro
 for (const route of expectedStatuses.keys()) {
   try {
     const response = await api.get(new URL(route, baseUrl).toString(), { maxRedirects: 0, maxRetries: 0 });
-    const check = { route, status: response.status(), expectedPriorObservedStatus: expectedStatuses.get(route), matchesPriorObservedStatus: response.status() === expectedStatuses.get(route), location: response.headers()['location'] ?? null, contentType: response.headers()['content-type'] ?? null };
+    const check = { route, status: response.status(), expectedPriorObservedStatus: expectedStatuses.get(route), matchesPriorObservedStatus: response.status() === expectedStatuses.get(route), location: response.headers()['location'] ?? null, contentType: response.headers()['content-type'] ?? null, server: response.headers()['server'] ?? null, cfRay: response.headers()['cf-ray'] ?? null, cfCacheStatus: response.headers()['cf-cache-status'] ?? null };
     if (route === '/robots.txt' && response.status() === 200) check.publicBodySample = (await response.text()).slice(0, 600);
     results.routeChecks.push(check);
   } catch (error) {
