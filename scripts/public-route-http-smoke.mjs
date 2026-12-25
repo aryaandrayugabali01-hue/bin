@@ -32,7 +32,9 @@ const routes = [
   { path: '/api/health', expected: 200, kind: 'api' },
   { path: '/api/config', expected: 200, kind: 'api' },
   { path: '/api/market', expected: 200, kind: 'api' },
-  { path: '/robots.txt', expected: 404, kind: 'expected-negative' },
+  // Cloudflare edge may inject or serve robots.txt independently of Worker source.
+  // Record it as an observed edge surface, not as an application 404 expectation.
+  { path: '/robots.txt', expected: null, kind: 'observe-only' },
   { path: '/sitemap.xml', expected: 404, kind: 'expected-negative' },
   { path: '/favicon.ico', expected: 404, kind: 'expected-negative' },
   { path: '/not-found', expected: 404, kind: 'expected-negative' },
@@ -42,12 +44,13 @@ const routes = [
 
 const sha256 = value => createHash('sha256').update(value).digest('hex');
 const manifest = {
-  schema: 'BINER_PUBLIC_HTTP_ROUTE_SMOKE_V1',
+  schema: 'BINER_PUBLIC_HTTP_ROUTE_SMOKE_V2',
   generated_at: new Date().toISOString(),
   git_sha: process.env.GITHUB_SHA || null,
   hosts: hosts.map(item => item.name),
   route_definitions: routes.length,
   total_requests_expected: hosts.length * routes.length,
+  gating_requests_expected: hosts.length * routes.filter(route => route.kind !== 'observe-only').length,
   overall_status: 'NO_GO',
   results: []
 };
@@ -70,6 +73,7 @@ async function probe(item) {
     title: null,
     body_length: null,
     body_sha256: null,
+    body_sample: null,
     cloudflare_challenge: false,
     result: 'NO_GO',
     error: null
@@ -93,6 +97,7 @@ async function probe(item) {
       result.body_sha256 = sha256(body);
       const title = body.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
       result.title = title ? title[1].replace(/<[^>]+>/g, '').trim().slice(0, 120) : null;
+      if (route.kind === 'observe-only') result.body_sample = body.slice(0, 500);
       result.cloudflare_challenge = response.status === 403
         && /just a moment|cf-browser-verification|challenge-platform|cloudflare/i.test(body);
     } else {
@@ -115,11 +120,15 @@ async function probe(item) {
         await redirected.arrayBuffer();
       }
     }
-    const expectedMatch = result.http_status === route.expected;
-    const redirectMatch = route.kind !== 'redirect' || (Boolean(result.location)
-      && (!route.locationIncludes || result.location.includes(route.locationIncludes))
-      && result.final_status === 200);
-    result.result = expectedMatch && redirectMatch && !result.cloudflare_challenge ? 'PASS' : 'NO_GO';
+    if (route.kind === 'observe-only') {
+      result.result = 'OBSERVED';
+    } else {
+      const expectedMatch = result.http_status === route.expected;
+      const redirectMatch = route.kind !== 'redirect' || (Boolean(result.location)
+        && (!route.locationIncludes || result.location.includes(route.locationIncludes))
+        && result.final_status === 200);
+      result.result = expectedMatch && redirectMatch && !result.cloudflare_challenge ? 'PASS' : 'NO_GO';
+    }
   } catch (error) {
     result.error = String(error?.message || error).replace(/[\r\n]+/g, ' ').slice(0, 280);
   }
@@ -134,8 +143,9 @@ async function worker() {
 }
 await Promise.all(Array.from({ length: 4 }, () => worker()));
 manifest.results.sort((a, b) => a.host.localeCompare(b.host) || a.path.localeCompare(b.path));
-manifest.overall_status = manifest.results.length === manifest.total_requests_expected
-  && manifest.results.every(item => item.result === 'PASS') ? 'PASS' : 'NO_GO';
+const gatingResults = manifest.results.filter(item => item.kind !== 'observe-only');
+manifest.overall_status = gatingResults.length === manifest.gating_requests_expected
+  && gatingResults.every(item => item.result === 'PASS') ? 'PASS' : 'NO_GO';
 manifest.generated_at = new Date().toISOString();
 
 const json = JSON.stringify(manifest, null, 2) + '\n';
@@ -147,19 +157,26 @@ const rows = [
   '- Git SHA: ' + (manifest.git_sha || 'not provided'),
   '- Hosts: ' + hosts.map(x => x.base).join(', '),
   '- Route templates per host: ' + routes.length,
-  '- Requests: ' + manifest.results.filter(x => x.result === 'PASS').length + '/' + manifest.total_requests_expected + ' PASS',
+  '- Gating requests: ' + gatingResults.filter(x => x.result === 'PASS').length + '/' + manifest.gating_requests_expected + ' PASS',
+  '- Observe-only edge responses: ' + manifest.results.filter(x => x.result === 'OBSERVED').length,
   '- Overall: **' + manifest.overall_status + '**',
   '',
   '| Host | Method | Route | Expected | HTTP | Final | Content type | Result |',
   '|---|---|---|---:|---:|---:|---|---|',
-  ...manifest.results.map(x => '| ' + x.host + ' | GET | ' + x.path + ' | ' + x.expected_status
+  ...manifest.results.map(x => '| ' + x.host + ' | GET | ' + x.path + ' | ' + (x.expected_status ?? 'observe')
     + ' | ' + (x.http_status ?? 'N/A') + ' | ' + (x.final_status ?? 'N/A')
     + ' | ' + (x.content_type || 'N/A') + ' | ' + x.result + ' |'),
+  '',
+  '## Edge-only observations',
+  ...manifest.results.filter(x => x.kind === 'observe-only').map(x => '- ' + x.host + ' ' + x.path + ': HTTP '
+    + (x.http_status ?? 'N/A') + '; ' + (x.content_type || 'unknown') + '; body sample: '
+    + JSON.stringify(x.body_sample || x.error || '').slice(0, 540)),
   ''
 ].join('\n') + '\n';
 await writeFile(join(outputDir, 'http-route-smoke.md'), rows);
 if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, rows);
 console.log('PUBLIC_HTTP_ROUTE_SMOKE: ' + manifest.overall_status);
-console.log('PUBLIC_HTTP_ROUTE_SMOKE_PASS: ' + manifest.results.filter(x => x.result === 'PASS').length + '/' + manifest.total_requests_expected);
+console.log('PUBLIC_HTTP_ROUTE_SMOKE_PASS: ' + gatingResults.filter(x => x.result === 'PASS').length + '/' + manifest.gating_requests_expected);
+console.log('PUBLIC_HTTP_ROUTE_SMOKE_OBSERVED: ' + manifest.results.filter(x => x.result === 'OBSERVED').length);
 console.log('PUBLIC_HTTP_ROUTE_SMOKE_MANIFEST_SHA256: ' + sha256(json));
 if (manifest.overall_status !== 'PASS') process.exitCode = 1;
