@@ -1321,3 +1321,17 @@ The restore/rollback area advances from UNKNOWN to PARTIAL: PR #170 candidate sn
 The outcome engine is source-verified on the audit branch: server-side probability selection, immutable policy snapshot, 85–95% profit component, 1.85x–1.95x total return and conditional settlement are covered by the QA suite. Production Koin tables remain empty and Worker v89 is not at the candidate source head, so live outcome acceptance remains NO-GO.
 
 Independent security review remains absent: PR #170 and PR #60 both have zero review submissions. Gate 0 remains NO-GO.
+
+
+## Run 511 decision update — 2026-12-26T01:36+07:00
+
+| Gate 0 area | New evidence | Status |
+|---|---|---|
+| Baseline identity | Main, audit HEAD, Worker v89/100%, D1 UUID and migration 0028 rechecked | PASS for identity |
+| Public HTTP baseline | Fresh 24h Cloudflare telemetry covers 18 routes and matches prior observed statuses | PARTIAL; not synthetic smoke |
+| Public screenshots | Audit-only Playwright workflow/script committed; no run or new screenshots yet | NO-GO |
+| Independent security review | PR #170/#60 have no requested reviewers, 0 reviews; CODEOWNERS/SECURITY/CONTRIBUTING absent; branch protection read blocked | NO-GO |
+| Database/Owner parity | D1 0028; 100,000 Koin cap; Owner 0; assignment/auth_epoch absent; Koin tables empty | NO-GO |
+| QA/restore | Prior exact candidate CI/isolated restore PASS; current audit head has no workflow run; production rollback/live acceptance not proven | PARTIAL / NO-GO |
+
+**Decision: GATE 0 NO-GO.** Run511 advances route telemetry and adds repeatable screenshot automation, but does not close synthetic smoke, visual comparison, independent review, production parity, Market Reference, production rollback or live acceptance. No functional round/ledger/schema/provisioning/deployment work is authorized by this evidence.
