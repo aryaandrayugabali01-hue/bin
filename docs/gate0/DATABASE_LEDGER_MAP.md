@@ -500,3 +500,18 @@ Trigger/schema findings: `koin_round_validate_stake_bounds` still permits 100.00
 Current-main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4` validates 100.00–50,000.00 Koin and accepts `BTC/USDT`, `ETH/USDT`, `XAU/USD`, `EUR/USD`. The live D1 trigger still allows 100,000.00 and its symbol CHECK is legacy; production/main schema parity is not established. Migrations 0031/0032 are not live.
 
 Full evidence: [Run 492](evidence/run492-production-d1-market-public-20261225.md).
+
+## Run 493 — production trigger-level verification (2026-12-25T09:27:14+07:00, Asia/Jakarta)
+
+A fresh read-only D1 Studio query inspected all 34 production triggers. No DDL/DML was executed; the query returned rows_written=0.
+
+- PROBABILITY-only enforcement is present at database trigger level: koin_policy_config_only_winrate rejects GLOBAL policy inserts unless distribution_mode is PROBABILITY and batch_size is NULL; PER_USER rejects any distribution_mode or batch_size.
+- koin_round_probability_only rejects new rounds unless distribution_mode is PROBABILITY and batch_id/batch_position are NULL. It also rejects client-supplied payout fields and validates the immutable payout snapshot range at 18,500–19,500 basis points.
+- koin_round_validate_settlement enforces the BOS profit component 85–95, total multiplier 18,500–19,500, ceiling arithmetic for the profit component, and total payout = stake + profit.
+- Critical production mismatch remains: koin_round_validate_stake_bounds allows stake_cents up to 10,000,000 (100,000.00 Koin), twice the approved 50,000.00 maximum.
+- koin_policy_batches has only a no-delete trigger; no INSERT/UPDATE retirement trigger is present. New policy and round triggers block BATCH_QUOTA use, but direct legacy batch-table writes are not independently blocked at D1 level.
+- koin_admin_operation_validate_user checks only that the target is an ACTIVE role=user. It does not enforce an Admin–Member assignment. The admin_user_assignments table is absent, and owner_guard has zero rows.
+- koin_admin_operation_apply would create/update a Koin account and append a PROVISION ledger event when an operation is inserted; production operation/account/ledger counts remain zero.
+- Legacy deposit_requests, withdrawal_requests and exchange_trades tables plus their notification triggers remain in production. Whether their Worker/API routes are still reachable must be proven in the API inventory; schema presence alone does not prove endpoint reachability.
+
+Production schema remains migration 0028. The above is evidence of database guard behavior, not permission to migrate or mutate production.

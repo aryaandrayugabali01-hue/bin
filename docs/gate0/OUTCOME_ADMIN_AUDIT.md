@@ -333,3 +333,9 @@ Current-main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4
 Production D1 triggers require PROBABILITY-only policy/round inserts and reject client-supplied payout fields; settlement validates the snapshot and applies ledger deltas through triggers. However, production has no Global policy seed and zero Koin accounts, ledger, rounds, policy-version or policy-audit rows. The schema still retains BATCH_QUOTA fields and a writable archive table; no live acceptance or runtime settlement proof exists. Gate 0 remains NO-GO.
 
 Full evidence: [Run 492](evidence/run492-production-d1-market-public-20261225.md).
+
+## Run 493 — active production outcome-trigger audit
+
+The production trigger set confirms that new policy and round writes are constrained to PROBABILITY, even though legacy BATCH_QUOTA columns/check constraints and the batch table remain in schema 0028. koin_policy_config_only_winrate blocks BATCH_QUOTA policy inserts; koin_round_probability_only blocks BATCH_QUOTA rounds and requires a payout snapshot with 1.85x–1.95x including stake. koin_round_validate_settlement enforces profit component 85–95 and ceiling arithmetic.
+
+Critical remaining gaps: the production stake trigger still permits 100,000 Koin instead of 50,000; the legacy batch table has no INSERT/UPDATE retirement guards; production has no policy or round rows, so no live acceptance is possible. These findings are based on sqlite_master trigger definitions; no D1 writes occurred.

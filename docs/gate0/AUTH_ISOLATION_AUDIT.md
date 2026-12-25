@@ -366,3 +366,7 @@ Production D1 aggregate counts: 1 active Admin, 11 active Members, 0 Owner; `own
 PR #170 still has 0 formal review submissions and 0 inline review threads. Candidate source/CI evidence does not establish production Owner bootstrap, Admin–Member assignment enforcement or auth-generation parity. Owner/account-isolation gate remains NO-GO.
 
 Full evidence: [Run 492](evidence/run492-production-d1-market-public-20261225.md).
+
+## Run 493 — production Admin assignment trigger check
+
+D1 trigger koin_admin_operation_validate_user only checks target_user_id resolves to an ACTIVE role=user. No Admin–Member assignment predicate is present in the trigger. The admin_user_assignments table is absent in production schema 0028; owner_guard exists but has zero rows. This does not prove every API route is exploitable, but database-level assignment enforcement is not present. PR #170 candidate remains unmerged and undeployed.

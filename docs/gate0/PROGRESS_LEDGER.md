@@ -928,3 +928,12 @@ Full evidence: [Run 492](evidence/run492-production-d1-market-public-20261225.md
 Change boundary: no public/auth source, Worker deployment, D1 schema/data, balances, ledger, rounds, settlements, users, secrets, bindings, domain or traffic changed. Production D1 calls were SELECT-only; rows_written=0; changed_db=false.
 
 Next exact task: G0-494-PUBLIC-BASELINE-REMAINING-VIEWPORTS-AND-RESTORE-001 — continue remaining 430px/desktop screenshot matrix after Browser Rendering rate limit, and in parallel verify isolated production-snapshot restore on the exact candidate head. Gate 0 remains NO-GO.
+
+### Run 493 addendum — D1 trigger-level proof
+
+| Task ID | Work | Evidence | Result | Blocker | Next action |
+|---|---|---|---|---|---|
+| G0-493-D1-TRIGGERS-001 | Inspected all 34 production D1 triggers through sqlite_master SELECT | D1 Studio; rows_written=0; changed_db=false | PASS for trigger inventory | Stake cap trigger remains 100,000 Koin; legacy batch table lacks INSERT/UPDATE guards; Admin operation trigger lacks assignment enforcement | Keep Gate 0 NO-GO; verify route reachability and migration parity in QA only |
+| G0-493-OUTCOME-002 | Verified production policy/round trigger constraints | koin_policy_config_only_winrate, koin_round_probability_only, koin_round_validate_settlement | PROBABILITY-only and BOS 85–95 payout arithmetic are enforced for new writes | No production policy/round data; no live acceptance; production cap mismatch remains | Preserve evidence; no production writes |
+
+Additional finding: legacy deposit_requests, withdrawal_requests and exchange_trades tables and notification triggers remain in production. API reachability is BELUM DIKETAHUI from schema inspection and must be checked in Worker source. No production data or schema changed.

@@ -914,3 +914,10 @@ Overall Gate 0 remains **NO-GO**. No functional round, ledger, provisioning, sch
 | QA / rollback | Audit CI #3082 PASS; restore job skipped; PR #170 CI #3066 PASS; production rollback acceptance not proven | PARTIAL / NO-GO |
 
 Overall decision: NO-GO. No functional round, ledger, provisioning, schema/data migration, Owner bootstrap, public/auth modification, Worker deployment or traffic shift is authorized. D1 remains read-only in this run (rows_written=0; changed_db=false).
+
+## Run 493 trigger-level decision addendum
+
+- PASS: production policy/round triggers reject BATCH_QUOTA on new policy/round inserts and enforce PROBABILITY-only.
+- PASS: settlement trigger enforces BOS 85–95 profit component and 1.85x–1.95x total multiplier with ceiling arithmetic.
+- NO-GO: production stake bound trigger still permits 100,000 Koin; batch archive table lacks INSERT/UPDATE retirement guards; Admin operation trigger has no assignment check; Owner guard has zero rows; legacy finance-table API reachability remains BELUM DIKETAHUI.
+- Overall Gate 0 remains NO-GO. All trigger evidence was read-only; rows_written=0; changed_db=false.

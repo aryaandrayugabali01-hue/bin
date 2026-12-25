@@ -47,3 +47,15 @@ No public/auth source, production Worker, D1 schema/data, balance, ledger, round
 ## 7. Next task
 
 G0-494-PUBLIC-BASELINE-REMAINING-VIEWPORTS-AND-RESTORE-001: capture remaining 430px/desktop public screenshots after Browser Rendering rate-limit window, then run exact-head isolated production snapshot restore and verify rollback compatibility. Continue independent source/CI checks while capture is rate-limited.
+
+## 8. Production trigger inventory addendum
+
+Read-only D1 Studio query inspected 34 triggers; rows_written=0.
+
+- Active policy/round insert guards enforce PROBABILITY-only. The legacy batch table remains in schema and lacks INSERT/UPDATE retirement guards, though the active policy/round triggers reject BATCH_QUOTA use.
+- Settlement trigger validates the BOS 85–95 profit component and total multiplier 18,500–19,500 with ceiling arithmetic.
+- Production stake guard still allows 100,000 Koin, not the approved 50,000 maximum.
+- Admin operation validation only checks an ACTIVE role=user target; it has no assignment predicate. admin_user_assignments is absent; owner_guard has zero rows.
+- Legacy deposit/withdrawal/exchange tables and notification triggers remain. Worker endpoint reachability is BELUM DIKETAHUI from this schema query.
+
+This trigger inventory does not authorize production schema or data changes.
