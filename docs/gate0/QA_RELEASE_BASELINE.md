@@ -790,3 +790,15 @@ Exact audit branch HEAD: 02b599f074a522f09254e73e39381d25003b1846. Biner CI run 
 - PR #170 candidate head `0734662318b75f47d58800b142b5f516a66e8fc9`: CI #3124 and isolated restore #434 PASS (483/483), but no independent formal review and no production deployment.
 
 No production deployment or restore. Gate 0 remains NO-GO until live rollback/acceptance and independent review are evidenced.
+
+
+## Run 511 browser capture workflow
+
+- Gate 0 Public Baseline Capture #1: run `51830073469`, FAIL in screenshot step; artifact upload PASS.
+- Artifact `17864979747`, SHA-256 `d9ad2d063698933fa885352bf23465b8f72be8071af90e6946adaf4b8f41eab7`; 13 screenshots and route JSON retained.
+- Direct HTTP: 18 routes, 17 matched prior status; `/robots.txt` now 200.
+- Chromium navigation: 13/13 pages returned HTTP 403 Cloudflare security-verification challenge. SSIM results are invalid for site visual comparison.
+- Script correction at `7cf7a789634c113f0ff7761a10989b2f1e7ca780` marks `blockedByEdge`, skips challenge-page comparison and updates `/robots.txt` baseline.
+- No Cloudflare security bypass or production change.
+
+A fresh run for the corrected script is pending. Browser screenshot acceptance remains NO-GO.
