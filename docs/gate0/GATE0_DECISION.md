@@ -1406,3 +1406,12 @@ No functional round, outcome, balance, ledger, provisioning, migration or produc
 
 The audit branch code head `9bfd8359f79179273430f71f77cff45f24307a02` passed both Biner CI runs #3356 and #3357 (`npm run check && npm test`, 429 passed, 0 failed). The new public route contract test passed. Public baseline run #4 separately passed 18/18 HTTP route comparisons but failed visual capture because all 13 screenshots were Cloudflare 403 challenge pages. Gate 0 remains NO-GO due the open public screenshot, production D1 parity, Owner/account isolation, Market Reference, independent security review and rollback/retention evidence.
 
+
+
+### Run 516 — frontend source-map decision update (2026-12-26T06:28:38+07:00 Asia/Jakarta)
+
+- Current-main source map now traces 9/9 primary Member artboards, 14/14 derived states and 3/3 Admin Winrate artboards to `src/ui.js` renderer/route ownership. The full evidence and line references are in `FRONTEND_ROUTE_MAP.md` Run 516.
+- Frontend source mapping is recorded as **PARTIAL acceptance**: browser/viewport evidence and deployed-v89 parity remain unverified; current-main source has confirmed navigation-order, secondary-tab-highlight, Arena search, stale-direction, disclosure, technical-status and Admin-screen decomposition gaps.
+- Existing audit branch parent `9f813e90d8bd13c424156a7da8fea897383e9161` had Biner CI #3360/#3361 PASS with deploy SKIPPED. This run changed documentation only; no Worker or D1 operation was requested.
+- Decision remains **NO-GO**. The frontend map progress does not waive public screenshot, production parity, Owner/account isolation, Market Reference, rollback, independent security review or live acceptance gates.
+
