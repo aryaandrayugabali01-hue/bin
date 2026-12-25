@@ -655,3 +655,18 @@ Fresh read-only D1 trigger/schema inspection confirms:
 - koin_policy_batches currently has only a no-delete trigger; it does not yet block direct INSERT/UPDATE. Migration 0040 adds these guards and legacy batch immutability. The current Worker has only GET /api/admin/koin/batches for archive listing; no POST batch route was found.
 - koin_round_validate_stake_bounds in production 0028 allows up to 10,000,000 cents (100,000.00 Koin). Current main migration 0032 replaces it with 5,000,000 cents (50,000.00 Koin); not applied in production.
 - Production account/round/ledger/policy row counts are zero; all inspection queries were SELECT-only and metadata rows_written=0.
+
+
+## Run 506 — actual production schema and counts
+
+Read-only D1 snapshot for `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest migration 0028:
+
+- 25 tables including internal `_cf_KV` (24 application tables); 34 triggers.
+- `owner_guard` table exists but has 0 rows; Owner users 0.
+- `admin_user_assignments` absent; `users.auth_epoch` absent; `sessions.auth_epoch` absent.
+- `koin_accounts`, `koin_admin_operations`, `koin_ledger`, `koin_rounds`, `koin_policy_versions`, `koin_policy_audit`, `koin_policy_batches`: 0 rows each. Legacy `wallets`: 18 rows.
+- The only trigger matching batch is `koin_policy_batches_no_delete`; INSERT/UPDATE guards are absent. BATCH_QUOTA compatibility schema remains. Round/policy triggers constrain new policy/round use, but the archive table is not write-immutable.
+- Stake-bound trigger still allows 100,000.00 Koin; migration 0032 cap is not live.
+- Every query was SELECT/PRAGMA and returned `rows_written=0`, `changed_db=false`, `changes=0`.
+
+No DDL, DML, migration, restore overwrite, or production data mutation occurred. Full query/source evidence: [Run 506](evidence/run506-api-dynamic-route-ownership-20261225.md).
