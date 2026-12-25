@@ -486,3 +486,12 @@ Authority ZIP SHA-256 remains 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b
 - D1 read-only aggregate snapshot: 1 active Admin, 11 active Members, 0 Owner, owner_guard 0, assignment table absent, auth_epoch columns absent; Koin accounts/ledger/rounds/policy versions/audit/batches all 0; legacy wallets 18.
 - All D1 queries: `rows_written=0`, `changed_db=false`. Worker version metadata exposes no `workers/commit_sha`; exact deployed source commit remains BELUM DIKETAHUI from that API response.
 - Full evidence: [Run 492](evidence/run492-production-d1-market-public-20261225.md).
+
+## Run 493 identity and production snapshot (2026-12-25T09:27:14+07:00)
+
+- Authority ZIP: BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; archive integrity PASS, 65 entries.
+- Repository main: 242fe22363af465aa926dbb27acfd1e89f68d711; audit PR #60 head before Run 493: c11175f7596fe4a45382f8c6f99126d556c05bc6.
+- Worker biner: v89 at 100%; active version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b; deployment f5623454-2c7c-451e-a0c2-fb59e28edff1; domain biner.my.id.
+- D1 binding DB → biner-db; UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; latest migration 0028.
+- Actual production schema contains 24 application tables. Read-only aggregate: 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner, 0 owner_guard, 0 Koin accounts, 0 Koin ledger rows, 0 Koin rounds, 0 policy versions/audit/batches, 18 legacy wallet rows, 0 legacy ledger rows. All queries returned rows_written=0.
+- Mode: production GET/SELECT only; screenshot capture; audit branch documentation/evidence. No production write or deployment.

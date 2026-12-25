@@ -901,3 +901,16 @@ Overall Gate 0 remains **NO-GO**. No functional round, ledger, provisioning, sch
 | QA / rollback | Audit-head CI 426/426 PASS; restore workflow skipped; no production rollback/live acceptance | PARTIAL / NO-GO |
 
 **Overall decision: NO-GO.** No functional round, ledger, provisioning, schema/data migration, Owner bootstrap, production deployment or traffic shift is authorized. Full evidence: [Run 492](evidence/run492-production-d1-market-public-20261225.md).
+
+## Run 493 decision refresh (2026-12-25T09:27:14+07:00, Asia/Jakarta)
+
+| Gate 0 area | Fresh evidence | Status |
+|---|---|---|
+| Authority / identity | Pinned ZIP hash and CRC PASS; main and audit PR heads rechecked; Worker v89/100%; D1 UUID confirmed | PASS for snapshot |
+| Public baseline | Root HTTP 200; fresh 360×844 full-page screenshot hashed; subsequent Browser Rendering request 429; remaining route/viewport matrix and pixel/SSIM comparison incomplete | PARTIAL / NO-GO |
+| Frontend / API | Existing source map retained; live public/auth route screenshots and all 9 Member artboards still lack complete browser acceptance | PARTIAL / NO-GO |
+| Database / ledger | Production D1 latest migration 0028; 24 application tables; Owner/guard absent; Koin accounts/ledger/rounds/policy rows 0; legacy wallets 18; production schema retains BATCH_QUOTA enum and legacy symbols | NO-GO |
+| Auth / ownership | Production Owner 0 and owner_guard 0; auth_epoch and Admin–Member assignment absent; PR #170 candidate CI PASS but 0 formal reviews / 0 review threads | NO-GO |
+| QA / rollback | Audit CI #3082 PASS; restore job skipped; PR #170 CI #3066 PASS; production rollback acceptance not proven | PARTIAL / NO-GO |
+
+Overall decision: NO-GO. No functional round, ledger, provisioning, schema/data migration, Owner bootstrap, public/auth modification, Worker deployment or traffic shift is authorized. D1 remains read-only in this run (rows_written=0; changed_db=false).

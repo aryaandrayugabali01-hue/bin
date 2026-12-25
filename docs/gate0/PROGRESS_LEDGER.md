@@ -914,3 +914,17 @@ No public/auth source, production Worker, D1, balance, ledger, round, settlement
 **Next exact task:** `G0-493-PUBLIC-BASELINE-MATRIX-001` — complete remaining public-route HTTP/smoke coverage and same-viewport screenshot/hash matrix at 360, 390, 430 and 1440 widths, then pixel/SSIM comparison. If Browser Rendering is rate-limited, continue independent review/rollback evidence without production changes.
 
 Full evidence: [Run 492](evidence/run492-production-d1-market-public-20261225.md).
+
+## Run 493 — public baseline matrix retry (2026-12-25T09:27:14+07:00, Asia/Jakarta)
+
+| Task ID | Work performed | Evidence | Result | Blocker | Next action |
+|---|---|---|---|---|---|
+| G0-493-AUTHORITY-001 | Reopened pinned Library ZIP and reverified SHA/archive integrity | SHA 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; 65 entries; unzip -t PASS | PASS | None | Continue Gate 0 |
+| G0-493-IDENTITY-001 | Rechecked current main, audit PR head, Worker and D1 binding | main 242fe22363af465aa926dbb27acfd1e89f68d711; audit PR #60 head c11175f7596fe4a45382f8c6f99126d556c05bc6; Worker v89/100%; D1 UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485 | PASS for snapshot | Deployed v89 remains behind current-main source | Keep production release NO-GO |
+| G0-493-PUBLIC-001 | Captured current root HTTP response and 360px mobile screenshot; retried route matrix | Root HTTP 200, CF-Ray a6f46bc0c84807bf-SLC; screenshot run493-public-root-360x844.png, 429949 bytes, SHA 3e1bf0c64cff2eb490469f4c08602a43bc13636d63e64565c77a18bdb5672ba0; next Browser Rendering call 429, Ray a6f46c90dcb9d921-DFW | PARTIAL | Browser Rendering rate limit; 430px/desktop current screenshots and visual diff remain open | Continue independent rollback/security evidence; retry capture after API window |
+| G0-493-D1-001 | Read actual production schema and aggregate counts via D1 Studio SELECT only | Migration 0028; 24 application tables; 1 ACTIVE Admin, 11 ACTIVE Members; Owner/guard 0; Koin accounts/ledger/rounds/policies 0; legacy wallets 18; legacy ledger 0 | PASS for read-only snapshot | Koin schema still allows BATCH_QUOTA and six legacy .vxc symbols; production cap remains 100,000 | No production migration during Gate 0 |
+| G0-493-QA-001 | Rechecked audit and candidate CI plus formal review records | Audit CI #3082 / run 51701971284 SUCCESS; restore job skipped; PR #170 CI #3066 / run 51670111299 SUCCESS; PR #170 reviews 0, threads 0 | PASS for CI only | Independent human security review and restore evidence remain open | Keep PR #170 Draft |
+
+Change boundary: no public/auth source, Worker deployment, D1 schema/data, balances, ledger, rounds, settlements, users, secrets, bindings, domain or traffic changed. Production D1 calls were SELECT-only; rows_written=0; changed_db=false.
+
+Next exact task: G0-494-PUBLIC-BASELINE-REMAINING-VIEWPORTS-AND-RESTORE-001 — continue remaining 430px/desktop screenshot matrix after Browser Rendering rate limit, and in parallel verify isolated production-snapshot restore on the exact candidate head. Gate 0 remains NO-GO.

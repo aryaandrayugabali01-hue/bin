@@ -1,0 +1,49 @@
+# Run 493 — Public baseline matrix and production parity recheck
+
+**Timestamp:** 2026-12-25T09:27:14+07:00 (Asia/Jakarta)
+**Authority:** BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip
+**Authority SHA-256:** 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad
+**Mode:** production read-only GET/SELECT + audit-branch evidence only
+
+## 1. Identity
+
+- Repository: aryaandrayugabali01-hue/bin.
+- Main: 242fe22363af465aa926dbb27acfd1e89f68d711.
+- Audit PR #60 head before this run: c11175f7596fe4a45382f8c6f99126d556c05bc6.
+- Worker: biner v89 / 100% traffic; version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b; deployment f5623454-2c7c-451e-a0c2-fb59e28edff1.
+- Domain: https://biner.my.id.
+- D1: binding DB, database biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+
+## 2. Public baseline
+
+- Cloudflare Browser Rendering /content returned root HTTP 200, title Biner | BINER, HTML 570,802 bytes, CF-Ray a6f46bc0c84807bf-SLC.
+- Next route attempt /index.html returned Browser Rendering API HTTP 429, error 2001, Ray ID a6f46c90dcb9d921-DFW; remaining requests in that batch were blocked by the connector 10-second wait requirement. This is not an origin status for those routes.
+- Screenshot: docs/gate0/screenshots/run493-public-root-360x844.png; viewport 360×844, DPR 1, full page; actual PNG dimensions 360×1690; 429949 bytes; SHA-256 3e1bf0c64cff2eb490469f4c08602a43bc13636d63e64565c77a18bdb5672ba0.
+- Prior Run 478/492 route HTTP evidence remains historical only; it is not represented as newly captured in Run 493.
+- Same-viewport before/after pixel/SSIM comparison is BELUM DIKETAHUI. 430px and desktop current screenshots remain open.
+
+## 3. Production D1
+
+- Applied migration high-water mark: 0028 (0028_winrate_multiplier_contract.sql).
+- Schema inventory: 24 application tables.
+- Aggregate state: 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner, 0 owner_guard; Koin accounts/ledger/rounds/policy versions/policy audit/batches all 0; legacy wallets 18; legacy ledger 0.
+- D1 schema still allows BATCH_QUOTA in koin_policy_versions and koin_rounds, and still constrains koin_rounds.symbol to six legacy .vxc symbols. Production stake cap remains 100,000 Koin.
+- D1 Studio queries were SELECT-only. Every query returned rows_written=0; no D1 mutation occurred.
+
+## 4. QA / security review
+
+- Audit branch exact-head Biner CI run 51701971284 (#3082): SUCCESS. Validate job passed module packing, dependency installation, full local D1 migration, source and regression tests. Deploy job SKIPPED. Snapshot restore job 51701971281 SKIPPED.
+- PR #170 exact candidate CI run 51670111299 (#3066): SUCCESS. Deploy job SKIPPED.
+- PR #170 formal review submissions: 0; inline review threads: 0. Independent human security review remains missing.
+
+## 5. Decision
+
+GATE 0: NO-GO. Public baseline is still partial; production D1/Worker parity and Owner/assignment/auth_epoch are absent; independent security review and production rollback acceptance are not evidenced. No functional or production release stage is authorized.
+
+## 6. Change boundary
+
+No public/auth source, production Worker, D1 schema/data, balance, ledger, round, settlement, user, secret, binding, domain or traffic was changed. Production D1 reads only; rows_written=0; changed_db=false.
+
+## 7. Next task
+
+G0-494-PUBLIC-BASELINE-REMAINING-VIEWPORTS-AND-RESTORE-001: capture remaining 430px/desktop public screenshots after Browser Rendering rate-limit window, then run exact-head isolated production snapshot restore and verify rollback compatibility. Continue independent source/CI checks while capture is rate-limited.

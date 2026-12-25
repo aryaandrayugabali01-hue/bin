@@ -408,3 +408,12 @@ Cloudflare Browser Rendering content checks returned `/` 200 (title `Biner | BIN
 The root HTML still carries the existing meta description `BINER digital asset wallet and trading platform`; it remains recorded as frozen baseline content. Existing Run491 root mobile screenshot remains 390×844 with SHA-256 `b9dd073a30adb5021e914f08b20a0bb8974ae6870377d2701d9946b267aaf805`. No new screenshot or same-viewport visual comparison was produced. Remaining route/viewport matrix and pixel/SSIM comparison remain incomplete; public baseline stays PARTIAL / NO-GO.
 
 Full evidence: [Run 492](evidence/run492-production-d1-market-public-20261225.md).
+
+## Run 493 — public baseline matrix retry (2026-12-25T09:27:14+07:00, Asia/Jakarta)
+
+- Current production root capture via Cloudflare Browser Rendering /content: HTTP 200, title Biner | BINER, final URL https://biner.my.id/, content-type text/html; charset=utf-8, response HTML length 570,802 bytes, CF-Ray a6f46bc0c84807bf-SLC.
+- A subsequent /index.html Browser Rendering request returned HTTP 429, error 2001, Ray ID a6f46c90dcb9d921-DFW; the remaining requests in that batch were not sent because the connector enforced a 10-second wait. This is a Browser Rendering API rate limit, not an origin response for those routes.
+- Captured a fresh full-page root screenshot at viewport 360×844, DPR 1, mobile emulation + touch. Artifact: docs/gate0/screenshots/run493-public-root-360x844.png; dimensions 360×1690; bytes 429949; SHA-256 3e1bf0c64cff2eb490469f4c08602a43bc13636d63e64565c77a18bdb5672ba0.
+- Existing Run 478/492 HTTP results remain prior evidence only; they are not relabelled as fresh Run 493 checks.
+- Same-viewport before/after comparison is BELUM DIKETAHUI; 430px and desktop current captures remain outstanding. Public baseline remains PARTIAL / NO-GO.
+- No public/auth source, route, Worker setting, D1 data, or traffic was changed.
