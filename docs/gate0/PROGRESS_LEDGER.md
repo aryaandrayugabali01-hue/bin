@@ -1179,3 +1179,12 @@ A candidate-only regression was added to `tests/owner-secret-preflight.test.mjs`
 - **Gate 0 remains NO-GO.**
 
 **Next exact task:** `G0-501-EXACT-HEAD-CI-RESTORE-RESULT-AND-INDEPENDENT-REVIEW-001` — record CI #3124 and restore #434 exact-head results; if either fails, fix the first failing QA regression on PR #170 and rerun. Continue independent reviewer, public route, Market Reference and schema-aware rollback evidence in parallel.
+
+
+## Run 500 — official Market Reference licence and freshness recheck
+
+- Binance API Market Data Terms v1.0 (last updated 4 December 2026): CC BY-NC-SA 4.0 non-commercial; commercial utilization requires separate written enterprise data licence.
+- Twelve Data individual plans are internal-only; Venture/Enterprise are required for external display; Enterprise+ for redistribution.
+- CoinGecko paid plans permit commercial public display with attribution; Demo/free does not include commercial rights. Pricing lists freshness from 60 seconds on Demo, from 10 seconds on Basic, real-time on higher paid tiers.
+- Project's actual provider, subscription and licence remain BELUM DIKETAHUI. Candidate Koin UI still has no market feed/timeframe/freshness/error implementation.
+- Sources and exact URLs recorded in `MARKET_REFERENCE_AUDIT.md` and Run 500 evidence. Gate 0 remains NO-GO.
