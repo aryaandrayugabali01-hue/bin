@@ -11,3 +11,7 @@ Required evidence:
 - No production migration, Worker deployment, D1 write, Owner bootstrap, credential/secret change, provisioning, balance/ledger write, or payment action.
 
 Cloudflare credentials may be exposed only to the read-only snapshot export and artifact retrieval steps. Dependency installation, restore, migrations and test steps must not receive Cloudflare credentials.
+
+RUN 2 AFTER OWNER ROUTE TEST CORRECTION
+CHECKOUT: exact commit from push event.
+Retain the pinned active v89 artifact digest and verify schema-0028 snapshot, migration 0041 ledger preservation, v89 negative compatibility, candidate positive compatibility. Production remains read-only.
