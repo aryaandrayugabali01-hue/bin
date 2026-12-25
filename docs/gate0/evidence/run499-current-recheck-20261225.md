@@ -1,0 +1,100 @@
+# Run 499 — Current Gate 0 recheck and exact-head QA evidence
+
+**Timestamp:** 2026-12-25T14:27:44+07:00 (Asia/Jakarta; run start)  
+**Evidence collection:** 2026-12-25T07:28Z onward  
+**Mode:** production read-only inspection + isolated local-D1 QA
+
+## Authority package
+
+- Library file: `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`
+- Original source name: `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`
+- SHA-256: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`
+- Size: 7,873,015 bytes; archive test: PASS; 65 archive entries.
+- Root README confirmed as the highest active package authority. The 15/19 December BOS amendments remain controlling only for their explicit scope: PROBABILITY only, BATCH_QUOTA retired, Global default 50.00%, stake 100.00–50,000.00 Koin, non-cash closed-loop, zero initial Member Koin, manual Admin provisioning, disabled Top Up, and payout component 0.85–0.95 with 1.85x–1.95x total return.
+
+## Repository and deployment identity
+
+- Repository: `aryaandrayugabali01-hue/bin`; default branch `main`.
+- Current main SHA: `242fe22363af465aa926dbb27acfd1e89f68d711`.
+- Audit branch: `audit/gate0-v11`; HEAD at inspection: `12362a5eb50e59a45ab461e0233e79bc5ba53a76`.
+- PR #170 candidate branch: `qa/gate0-owner-auth-clean-main-20261224-run468`; exact HEAD `38469820f91c576e0a3ed95102d6a66a19417495`.
+- Worker `biner`: active version 89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment ID `f5623454-2c7c-451e-a0c2-fb59e28edff1`, traffic 100%.
+- Custom domain: `biner.my.id`.
+- D1 binding: `DB` → `biner-db`; UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Worker schedule: `* * * * *`; workers.dev remains enabled.
+- PR #170's recorded deployed-source provenance ties Worker v89 to commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`, not current main. Production source parity remains NO-GO.
+
+## Fresh production D1 read-only evidence
+
+One read-only D1 query against the existing database returned:
+
+| Field | Observed value |
+|---|---:|
+| Latest migration | 0028 `0028_winrate_multiplier_contract.sql` |
+| Active Owner | 0 |
+| Active Admin | 1 |
+| Active Member | 11 |
+| `owner_guard` rows | 0 |
+| `admin_user_assignments` table | absent |
+| `users.auth_epoch` column | absent |
+| Koin accounts | 0 |
+| Koin ledger | 0 |
+| Koin rounds | 0 |
+| Koin policy versions | 0 |
+| Koin policy audit | 0 |
+| Legacy wallet rows | 18 |
+| Legacy ledger rows | 0 |
+| Batch-table INSERT guards | 0 |
+| Batch-table UPDATE guards | 0 |
+
+The deployed `koin_round_validate_stake_bounds` trigger still permits `stake_cents <= 10000000`, i.e. 100,000.00 Koin, not the required 50,000.00 Koin. Production migration parity and batch retirement remain incomplete.
+
+D1 response metadata: `rows_written=0`, `changed_db=false`, `changes=0`. No DML/DDL/migration was issued.
+
+## Exact-head QA and restore results
+
+### PR #170 candidate
+
+- Biner CI #3113, run `51732378500`, exact candidate HEAD `38469820f91c576e0a3ed95102d6a66a19417495`: **SUCCESS**.
+- Job log: `npm run check && npm test`; full local migration history applied to isolated local D1; **480 tests, 480 passed, 0 failed, 0 skipped, 0 TODO**.
+- Worker deploy job: **SKIPPED**.
+- Snapshot restore #425, run `51732375514`, same exact candidate HEAD: **SUCCESS**.
+- Restore job exported production D1 read-only, verified source snapshot at migration 0028, restored it into isolated local D1, applied exact candidate migrations, verified integrity/migration/Global policy, ran **480/480** candidate tests, and removed temporary snapshot files.
+- These results prove isolated candidate QA/restore only. They do not create Owner or assignment rows in production and do not authorize production migration or deployment.
+
+### Audit branch
+
+- Biner CI #3117, run `51739702564`, audit HEAD `12362a5eb50e59a45ab461e0233e79bc5ba53a76`: **SUCCESS**, **426/426 passed**, 0 failed, 0 skipped; full local migration history and `npm run check` passed.
+- Worker deploy job: **SKIPPED**.
+- Restore workflow #429, run `51739702360`, audit docs-only HEAD: **SKIPPED**. No restore PASS is claimed for this audit-only commit.
+
+## Independent review availability
+
+- PR #170 is OPEN / DRAFT / unmerged.
+- GitHub API reports zero formal review submissions, zero inline review threads, and no requested reviewers.
+- PR #170 issue comments inspected in this run were authored by the repository owner.
+- The 100 most recent repository commits and 100 most recent listed PRs returned only the repository owner as author.
+- The second linked GitHub identity is `indrabli00-bot`; the repository permission lookup reports `read`. It is a bot identity and cannot supply the required independent human approval.
+- No independent human reviewer is identified by the currently available connected evidence. Formal review remains a release blocker; no review was fabricated.
+
+## Remaining Gate 0 blockers
+
+1. Production remains at migration 0028 with the 100,000 Koin cap and no batch INSERT/UPDATE retirement guards.
+2. Owner, Owner guard row, `auth_epoch`, and Admin–Member assignment are absent in production.
+3. PR #170 candidate QA/restore passes are isolated; independent human security review and production release approval remain absent.
+4. Public route-specific HTTP/screenshot evidence remains partial; no new route screenshots were captured in this run.
+5. Market Reference remains a placeholder/unwired Member feed; provider entitlement, exact symbol/timeframe live coverage, freshness and fallback acceptance remain BELUM DIKETAHUI.
+6. Worker v89 is not a safe rollback target after the candidate auth/assignment schema changes. A schema-aware retained Worker has passed isolated compatibility rehearsal, not production release acceptance.
+
+Cloudflare's current rollback documentation states that Worker rollback changes the active Worker version but does not change connected resources; older code may fail when the database schema has changed. D1 migrations and database recovery must therefore be controlled separately. See:
+- https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/ (updated 19 Nov 2026)
+- https://developers.cloudflare.com/d1/reference/migrations/ (updated 8 Dec 2026)
+- https://developers.cloudflare.com/d1/reference/time-travel/ (updated 8 Dec 2026)
+
+## Change boundary
+
+No public page, auth page, production Worker, production D1, balance, ledger, round, settlement, user, secret, binding, domain, traffic or deployment was changed. All production D1 activity was read-only; candidate restore occurred only in isolated local D1.
+
+**Gate 0 decision: NO-GO.**
+
+**Next exact task:** `G0-500-INDEPENDENT-REVIEW-AND-ROLLBACK-ACCEPTANCE-001` — continue locating an eligible independent human reviewer through verified repository access, then close schema-aware rollback acceptance and the remaining public-route/Market Reference evidence.
