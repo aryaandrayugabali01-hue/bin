@@ -1163,3 +1163,20 @@ New evidence:
 Critical items still open: production schema/Worker parity; Owner bootstrap and session/assignment isolation; public route baseline; independent security review; full Admin Winrate UI acceptance; Market Reference provider/entitlement/freshness; and complete artboard/state acceptance.
 
 No public/auth source, production Worker, D1, secrets, bindings, domain, traffic, users, balances, ledger, rounds or settlements changed. **Gate 0 remains NO-GO; no functional or production phase is authorized.**
+
+
+## Run 503 decision-matrix update — 2026-12-25T17:28:32+07:00
+
+**Decision: NO-GO.**
+
+New evidence:
+- Exact authority ZIP SHA verified; archive integrity PASS.
+- Current main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch prior HEAD `c8bdd54dd1a7082bed5e459a2e61293e04470dbc`; PR #170 candidate `0734662318b75f47d58800b142b5f516a66e8fc9`.
+- Worker v89 remains at 100%; D1 `biner-db` remains migration 0028. Fresh read-only counts confirm 0 Owner, 0 owner_guard, no assignment/auth_epoch, 0 Koin accounts/ledger/rounds/policy rows, and 18 legacy wallet rows.
+- Current-main backend supports Global/Per User effective time, expiry, disable, audit and Global pause; current Admin UI exposes only Global/Per User sliders/history in one panel and lacks schedule, expiry/disable, pause/resume controls and separate screen acceptance.
+- Audit branch CI 427/427; PR #170 candidate CI and isolated restore 483/483. Deployments were skipped. Independent review remains missing.
+- Public route HTTP and screenshot evidence remains incomplete; Browser Rendering is rate-limited and direct curl DNS resolution failed.
+
+Critical items remain: production schema/Worker parity; Owner bootstrap and account isolation; public route HTTP/screenshot baseline; independent security review; Admin Winrate UI acceptance; Market Reference provider entitlement/freshness; schema-aware rollback and live acceptance.
+
+No public/auth source, production Worker, D1, binding, secret, domain, traffic, user, balance, ledger, round or settlement changed. Full evidence: [Run 503](evidence/run503-admin-policy-ui-d1-public-recheck-20261225.md).
