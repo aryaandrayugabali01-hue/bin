@@ -979,3 +979,9 @@ The four /api/market status-0 events were inspected; Worker outcome was canceled
 | G0-493-CI-001 | Rechecked exact audit-head CI after documentation updates | Run 51711422247 (#3094) pending; restore run 51711422259 (#405) skipped | Pending | No exact-head final CI PASS yet; restore workflow not dispatched | Poll CI; verify isolated restore using an available supported workflow path |
 
 Corrected next task: G0-494-ROUTE-SCREENSHOT-AND-RESTORE-001. Root 360/390/430/1440 screenshot capture is complete; route-specific screenshot coverage and exact-head restore/rollback evidence remain open.
+### Run 493 final CI result correction
+
+| Task ID | Work | Evidence | Result | Blocker | Next action |
+|---|---|---|---|---|---|
+| G0-493-CI-001 | Completed exact runtime-source CI on pre-final docs-only head | Run 51711422247 (#3094); full local D1 migrations PASS; npm run check PASS; npm test 426/426 PASS; deploy SKIPPED | PASS for runtime source | Final audit commit 96de9 is docs/evidence only and has no separate exact-head run | Keep code validation evidence; do not claim final-docs-head CI |
+| G0-493-RESTORE-001 | Checked production snapshot restore workflow status | Run 51711422259 (#405) SKIPPED | NOT RUN | Connector exposes no workflow_dispatch action; rerun-failed cannot rerun a skipped job | Find an existing safe restore workflow invocation path or record technical blocker |

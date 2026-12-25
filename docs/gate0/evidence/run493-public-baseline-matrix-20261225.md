@@ -166,3 +166,10 @@ Root screenshot coverage now spans 360/390/430/1440; public route-specific scree
 - Biner CI run 51711422247 (#3094) was IN_PROGRESS at the time of this evidence update.
 - Gate 0 Production Snapshot Restore run 51711422259 (#405) was SKIPPED. The available GitHub connector exposes fetch and rerun-failed actions but no workflow_dispatch action; skipped restore cannot be re-run through the available action in this turn.
 - No exact-head CI PASS or restore PASS is claimed for the final audit head.
+## 18. Final CI result correction
+
+- Biner CI #3094, run 51711422247, completed SUCCESS on commit b0e15e9fcff85623cbb13e1007b0d36a5116c046.
+- All validation steps passed, including full migration history on isolated local D1, npm run check and npm test. Test log summary: 426 tests, 426 pass, 0 fail.
+- Production deployment job was SKIPPED.
+- Final audit commit 96de9ad840bf454a944ce2ab346a28ba0508f4e1 contains only documentation/evidence/screenshots; runtime source is unchanged from the tested commit. No exact-head CI run exists for this docs-only commit.
+- Snapshot restore workflow run 51711422259 (#405) was SKIPPED. No restore PASS is claimed.

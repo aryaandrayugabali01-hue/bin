@@ -565,3 +565,11 @@ Full evidence: [Run 492](evidence/run492-production-d1-market-public-20261225.md
 - Earlier exact-head CI run 51701971284 (#3082) passed on its own prior commit; it is not represented as a pass for the newer head.
 - Earlier PR #170 candidate CI run 51670111299 (#3066) passed on candidate 871f5634118a59d36845db4f1bd9db47b892d93f; formal independent review remains 0.
 - Restore execution is not complete. The available GitHub action set in this execution provides no workflow_dispatch operation, and the skipped restore run is not rerunnable through the exposed rerun-failed operation.
+## Run 493 final CI correction
+
+- Audit branch Biner CI run 51711422247 (#3094) completed SUCCESS on commit b0e15e9fcff85623cbb13e1007b0d36a5116c046.
+- Validate job steps all SUCCESS: module packing, dependency install, full migration history applied to isolated local D1, source and regression tests.
+- Test summary from job log: 426 tests, 426 pass, 0 fail.
+- Deploy existing BINER Worker job: SKIPPED.
+- Final audit commit 96de9ad840bf454a944ce2ab346a28ba0508f4e1 is documentation/evidence/screenshot-only and does not change runtime source. No separate exact-head CI run was triggered for this docs-only commit; the runtime source is identical to the tested commit.
+- Gate 0 Production Snapshot Restore run 51711422259 (#405): SKIPPED. The available GitHub connector has no workflow_dispatch action; no restore PASS is claimed.

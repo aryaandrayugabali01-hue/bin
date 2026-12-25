@@ -950,3 +950,9 @@ Overall decision: NO-GO. No functional round, ledger, provisioning, schema/data 
 - The full-page 1440×2086 image was not used in same-viewport comparison against the 1440×900 historical viewport screenshot.
 - Route-specific current screenshots for privacy, terms, Admin login and Owner login remain incomplete; the combined capture script failed internally and produced no committed artifacts.
 - Public baseline remains PARTIAL / NO-GO because route-specific visual evidence and rollback/security/production parity items remain open.
+## Run 493 final QA decision
+
+- PASS: Biner CI #3094 validates runtime source on b0e15e9; full isolated D1 migration history PASS; npm run check PASS; npm test 426/426 PASS; deploy skipped.
+- INFO: final audit head 96de9ad is docs/evidence/screenshots only; runtime source unchanged from the tested head.
+- NO-GO: snapshot restore run #405 skipped and no workflow_dispatch action is available through the connected GitHub tool; restore acceptance remains unproven.
+- Overall Gate 0 remains NO-GO.
