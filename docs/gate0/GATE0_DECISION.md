@@ -1180,3 +1180,9 @@ New evidence:
 Critical items remain: production schema/Worker parity; Owner bootstrap and account isolation; public route HTTP/screenshot baseline; independent security review; Admin Winrate UI acceptance; Market Reference provider entitlement/freshness; schema-aware rollback and live acceptance.
 
 No public/auth source, production Worker, D1, binding, secret, domain, traffic, user, balance, ledger, round or settlement changed. Full evidence: [Run 503](evidence/run503-admin-policy-ui-d1-public-recheck-20261225.md).
+
+## Run 503 Owner bootstrap parity addendum
+
+Current-main and PR #170 Owner bootstrap source require users.auth_epoch and sessions.auth_epoch for generation-bound Owner session creation/recovery. Production D1 0028 lacks both columns. Deployed v89 secret metadata has no OWNER_USERNAME, OWNER_PASSWORD, or BINER_BOOTSTRAP_KEY; Owner and owner_guard row counts remain zero. Candidate preflight would fail closed as OWNER_AUTH_MODE_NOT_CONFIGURED. Migration 0035 is required before this flow can pass; migration 0039 is required for assignment ownership; migration 0040 contains BATCH_QUOTA retirement guards. None is live in production 0028.
+
+Candidate CI tests for D1-0028 fail-closed bootstrap, missing Owner auth mode, atomic bootstrap/recovery and concurrent singleton claims pass in isolated QA. This does not authorize migration or production provisioning. Gate 0 remains NO-GO.
