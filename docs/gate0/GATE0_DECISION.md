@@ -1132,3 +1132,8 @@ Candidate:
 - Independent formal review, public route HTTP/screenshots, Market Reference entitlement/freshness and schema-aware production rollback acceptance remain incomplete.
 
 No production resource or user/Koin state changed. **Gate 0 remains NO-GO.**
+
+
+## Run 500 Market Reference licence addendum
+
+Official provider terms were rechecked on 25 December 2026. Binance's 4 December 2026 Market Data Terms are non-commercial unless a separate written enterprise licence is executed. Twelve Data internal-use plans do not permit customer-facing display; external display requires Venture/Enterprise, redistribution Enterprise+. CoinGecko paid plans allow public display with attribution; Demo/free does not include commercial rights, and plan freshness differs by tier. BINER's selected provider, plan and executed entitlement remain BELUM DIKETAHUI. The candidate Koin UI still has no live Market Reference feed or timeframe/freshness/error controls. Market Reference activation remains NO-GO.
