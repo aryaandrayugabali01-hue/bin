@@ -1457,3 +1457,19 @@ Run511 browser-capture addendum: Gate 0 Public Baseline Capture #1 (`51830073469
 - PR #170 exact candidate HEAD `0734662318b75f47d58800b142b5f516a66e8fc9`: Biner CI #3124 / `51755738504` SUCCESS; production snapshot restore #434 / `51755731361` SUCCESS; exact candidate test suite 483 passed / 0 failed; production deploy SKIPPED. PR remains Draft with 0 formal reviews and 0 review threads.
 - Current audit branch HEAD after Run512 documentation updates: `8b3b1fad158c3e643147f67c2cea7fd9f46f95e6`. Biner CI #3323 / `51837009666` was still in progress at this follow-up; no result is claimed.
 - Next exact task: `G0-513-OWNER-BOOTSTRAP-ASSIGNMENT-PRODUCTION-PARITY-AND-RESTORE-REVIEW-001`. Validate the candidate's Owner/assignment migrations and fail-closed preflight against the verified production 0028 snapshot, preserve the v89 rollback incompatibility boundary, and obtain a separate human security review before any production release.
+
+
+### Run 513 — Owner/bootstrap, assignment production parity and rollback review (2026-12-26T03:33:08+07:00)
+
+- Reopened the exact Library authority ZIP and verified SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- Rechecked main HEAD `242fe22363af465aa926dbb27acfd1e89f68d711`, audit branch `audit/gate0-v11` HEAD `21947060af1cb0cf252ce581de49942c5b4eb1cf`, Worker v89 at 100%, and D1 `biner-db` migration 0028.
+- Production D1 SELECT/schema results: Owner 0; owner_guard 0; admin_user_assignments absent; users/sessions auth_epoch absent; Koin accounts/ledger/rounds/policies/audit/batches/admin operations all 0; all query meta rows_written=0 and changed_db=false.
+- Cloudflare Worker secret metadata (names/types only) contains ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent. Candidate preflight test explicitly rejects this observed set with OWNER_AUTH_MODE_NOT_CONFIGURED.
+- Inspected candidate migrations 0031/0035/0039/0040 and main migrations 0032/0033. Candidate 0031 seeds GLOBAL 50.00% only when an active Admin exists; 0032 cap is 50,000.00 Koin; 0035 adds auth_epoch; 0039 adds exclusive Admin–Member assignments and Owner-only release; 0040 adds batch-retirement update/delete guards.
+- Confirmed candidate PR #170 exact head 0734662318b75f47d58800b142b5f516a66e8fc9. Biner CI #3124 / 51755738504 PASS; production snapshot restore #434 / 51755731361 PASS (read-only production export, exact 0028 verification, local-only restore/migrations/integrity/Global policy/source regression). Current audit CI #3325 / 51837363195 PASS.
+- Critical rollback finding: the candidate's historic Worker test proves v89 accepts stale Admin sessions, exposes other/unassigned Members, and accepts a Member token in the Owner cookie namespace to bootstrap Owner after auth_epoch/assignment migrations. Existing WORKER_V89_ROLLBACK_AUDIT remains FAIL. Candidate schema-aware rollback test does not certify v89.
+- PR #170 and PR #60 each have 0 formal reviews and 0 inline review threads. Independent security approval remains absent.
+- Local SQLite trigger-composition check: migration 0033 creates koin_policy_batches_retired_insert/update; migration 0040 uses IF NOT EXISTS with those same names, so full-chain insert/update retains the 0033 error string KOIN_POLICY_BATCHES_RETIRED. Writes remain rejected; record as error-code/test-coverage discrepancy for full-chain regression.
+- Evidence: docs/gate0/evidence/run513-owner-bootstrap-assignment-production-parity-restore-review-20261226.md.
+- Production boundary: no public/auth pages, Worker, D1, secrets, balances, ledger, rounds, settlements, users, bindings, domain or traffic changed. No production deployment/migration.
+- Next exact task: G0-514-SCHEMA-AWARE-WORKER-ROLLBACK-AND-OWNER-BOOTSTRAP-ATOMICITY-LOCAL-RESTORE-001.
