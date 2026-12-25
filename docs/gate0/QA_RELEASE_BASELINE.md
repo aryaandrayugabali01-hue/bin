@@ -738,3 +738,14 @@ Exact audit branch HEAD: 02b599f074a522f09254e73e39381d25003b1846. Biner CI run 
 - Candidate integration test `tests/owner-bootstrap-wrangler-d1.integration.test.mjs` covers synthetic audit-failure rollback, first Member claim, Owner recovery, concurrent singleton winner, old Member-session revocation, cross-cookie isolation, A/B notification ownership and Admin/Owner role/assignment checks.
 - PR #170 has zero formal review submissions and zero inline review comments; independent security review remains outstanding.
 - No production deployment. No CI PASS is claimed for the new Run506 audit-documentation HEAD until an exact-head workflow is observed.
+
+
+
+## Run 507 — exact-head validation refresh
+
+- Current main 242fe22363af465aa926dbb27acfd1e89f68d711: Biner CI run 51418185764 / #2714 completed SUCCESS.
+- Audit branch pre-Run507 HEAD 9b819af6ab996b84e543ddddbcd59525d8bb18de: Biner CI run 51792931939 / #3267 completed SUCCESS; exact head_sha matches.
+- PR #170 candidate exact HEAD 0734662318b75f47d58800b142b5f516a66e8fc9: Biner CI 51755738504 / #3124 SUCCESS and isolated restore 51755731361 / #434 SUCCESS. PR remains Draft/unmerged, with zero formal review submissions.
+- PR #60 is the existing Draft audit-only PR, open and unmerged. It targets main but contains no production runtime deployment approval.
+- The Run507 documentation commit triggers a new audit-branch validation. Its result is not claimed until the exact new HEAD workflow completes.
+- No production Worker deployment or D1 migration occurred.

@@ -1262,3 +1262,20 @@ Therefore PUBLIC_BASELINE remains PARTIAL and Gate 0 remains **NO-GO**. No publi
 New critical finding: production v89 `POST /api/owner/bootstrap` selects the Owner cookie namespace before authentication, then rejects the Owner role. Current main has a Member fallback and atomic batch but fails closed against production D1 0028 because auth_epoch is missing. PR #170 candidate has the generation-fenced/assignment implementation but is not merged or deployed.
 
 Gate 0 remains **NO-GO**. No functional round, ledger, schema/data mutation or production deployment is authorized by this evidence.
+
+
+
+## Run 507 — API and source-parity decision update
+
+| Gate 0 area | Run507 evidence | Status |
+|---|---|---|
+| Baseline identity | Active Worker v89/version/traffic and D1 UUID/migration verified; deployment workflow #49463356231 ties exact source commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f to active version ID | PASS for identity/provenance; production/main code parity still NO-GO |
+| API inventory | Active public/auth/Member/Admin/Owner/Koin routes and Koin request/response contracts traced; error codes, idempotency, rate limit, retry, CORS and GET side effects recorded | PARTIAL: non-Koin full schemas and long-term external consumer registry BELUM DIKETAHUI |
+| Auth/Owner | v89 bootstrap defect confirmed; current main atomic bootstrap correction confirmed; current main still lacks auth_epoch and Admin assignment; PR170 candidate includes both | NO-GO |
+| DB/ledger | Fresh D1 schema/counts confirm migration 0028, no auth_epoch/assignment, zero Koin accounts/ledger/round/policy rows, batch archive lacks INSERT/UPDATE guards | NO-GO |
+| API security | v89 lacks mutation Origin validation; current main adds it but has no OPTIONS/ACAO; no general API rate limit or retry policy | NO-GO |
+| Recovery | Conditional settlement and retry tests exist; GET endpoints invoke settlement and cron runs every minute | PARTIAL: processing/restart/reconciliation and GET-write acceptance need dedicated trace |
+| QA/review | Parent audit HEAD CI SUCCESS; PR170 exact-head CI/restore SUCCESS; PR170 has zero independent formal reviews | NO-GO |
+| Public baseline | Run505/493 evidence remains partial for route-specific screenshots and same-viewport route comparisons | NO-GO |
+
+Decision remains GATE 0 NO-GO. Source identity is no longer unknown, but production parity, Owner/auth generation, Admin assignment, D1 migration, public baseline, market provider entitlement, technical-state recovery, independent review, restore/rollback and live acceptance remain critical blockers.

@@ -425,3 +425,82 @@ Dynamic legacy UUID routes for Dipay status, trading close, Admin trade settleme
 **Security/side effects:** deployed v89 auth limiter is 8 attempts / 900 seconds; no general API limiter or explicit CORS/OPTIONS handler found. v89 lacks mutation Origin/Sec-Fetch-Site validation; current main has it. GET Member Koin account/history/detail/ledger and Admin overview call `settleDueRounds`; scheduled cron also invokes settlement every minute. These GET handlers are not strictly read-only. Direct external HTTP consumers and complete per-route response schemas remain BELUM DIKETAHUI.
 
 **Owner bootstrap correction:** Run503's Member-session statement is superseded. v89 routes all `/api/owner/*` through the Owner cookie before `requireUser`, then rejects role=owner in the bootstrap handler. First-claim Member cannot reach it and Owner is rejected. Full source evidence is in Run506.
+
+
+
+## Run 507 — source-backed API contract, errors, retry, and consumer trace
+
+Authority ZIP was reopened and verified: BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip, SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; 65 entries; unzip integrity PASS.
+
+Active v89 deployment provenance is now verified: GitHub deployment run #49463356231 deployed source commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f, matching active Cloudflare version ID dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b. Deployed blobs: src/index.js 10ba2752bc426e1678fba64361c849df13e9471e; src/koin-engine.js 4affc928b4700af7db2c58a5f0486c3e5c7fb45f. Current main 242fe22363af465aa926dbb27acfd1e89f68d711 blobs: src/index.js c2cd7b2ba170b2858e347dc96e1bc340ec1b2735; src/koin-engine.js 07a9fea0b6a4a8b0b222da3aff28221cf8c749b4. Production and main are not the same code.
+
+### Koin Member contract (current main source; production-v89 differences called out)
+
+| Method / path | Auth / owner source | Request or query | Success response | Side effect |
+|---|---|---|---|---|
+| GET /api/koin/policy | Member session cookie; user.id from session | None | {ok,configured,paused,reason,pauseReason,policy:{scope,source,effectiveWinrate,effectiveWinrateBp,policyVersion,globalPolicyVersion,userPolicyVersion,effectiveAt}} | Policy read only |
+| GET /api/koin/account | Member session | None | {ok,account,rounds:{total,active,finished,wins,losses,winrate}} | Calls settleDueRounds(env,user.id) before reading |
+| POST /api/koin/rounds | Member session | Idempotency-Key 16–128 chars; JSON {symbol,direction,durationSeconds or duration,stake or amount or koin} | HTTP 201 {ok,round,account}; same-key/same-payload replay returns replayed:true | Reserves stake through round insert trigger |
+| GET /api/koin/rounds | Member session | ?status=all or active or finished; default all | {ok,rounds:[...]} (maximum 100) | Calls settlement first |
+| GET /api/koin/rounds/{uuid} | Member session | UUID path | {ok,round} or 404 | Calls settlement first; SQL binds both round UUID and session user.id |
+| GET /api/koin/ledger | Member session | ?limit=1..100; default 50 | {ok,ledger:[...]} with available/reserved deltas and post-event balances | Calls settlement first |
+
+Current main round validation (src/koin-engine.js lines 200–280): symbols BTC/USDT, ETH/USDT, XAU/USD, EUR/USD; direction NAIK/TURUN with UP/DOWN aliases; durations 15, 30, 45, 60, 300 seconds; stake 100.00–50,000.00 Koin. Production v89 still accepts legacy .vxc symbols and up to 100,000.00 Koin. The client does not send user_id; session identity supplies it.
+
+### Admin Koin contract
+
+| Method / path | Request | Success response | Authorization / notes |
+|---|---|---|---|
+| GET /api/admin/koin/overview | None | {ok,control,globalPolicy,accounts,rounds,policyAuditCount} | Admin/Owner session; calls global settleDueRounds(env) |
+| GET /api/admin/koin/policies | None | {ok,global:[...],perUser:[...]} | Admin/Owner session; each list limited to 100 |
+| POST /api/admin/koin/policies/global | Idempotency-Key; {targetWinrate or winrate,enabled,effectiveAt?,expiresAt?,reason} | HTTP 201 {ok,policy,previous}; exact replay returns replayed:true | Reason minimum 5 chars; payout/multiplier/distribution/batch fields rejected |
+| POST /api/admin/koin/policies/per-user | Same plus {userId or targetUserId} | Same policy response | Target must be an active, verified Member |
+| POST /api/admin/koin/pause | Idempotency-Key; {paused:boolean,reason} | {ok,control:{paused,reason,updatedBy,updatedAt}} | Reason minimum 5 chars; duplicate key currently returns 409 POLICY_REQUEST_REPLAY, not the original success response |
+| POST /api/admin/koin/accounts/{userId}/provision | Idempotency-Key; {amountKoin or amount,reason} | HTTP 201 {ok,operationId,targetUserId,targetUserName,amountKoin,account}; exact replay returns replayed:true | Admin manual provisioning only; trigger applies account/ledger mutation |
+| GET /api/admin/koin/accounts/{userId} | UUID path | {ok,user,account,ledger} | Admin/Owner; current main has no Admin–Member assignment predicate |
+| GET /api/admin/koin/audit | ?limit=1..300, default 100 | {ok,events:[...]} | Admin/Owner |
+| GET /api/admin/koin/batches | None | v89 returns historical batch rows; current main returns HTTP 410 LEGACY_FEATURE_DISABLED | Batch records are not a current policy or round mode |
+
+No active Top Up endpoint is present. Legacy wallet, deposit, withdrawal, exchange, Dipay, and trading routes are intercepted with HTTP 410 LEGACY_FEATURE_DISABLED.
+
+### Other active route/method inventory
+
+- Public: GET /api/health, GET /api/config, GET /api/market.
+- Google auth: GET /api/auth/google/start, GET /api/auth/google/callback.
+- Member auth: POST /api/auth/register, POST /api/auth/login, GET /api/auth/me, POST /api/auth/logout.
+- Admin control auth: GET/POST /api/admin/login, POST /api/admin/logout.
+- Owner control auth: GET/POST /api/owner/login, POST /api/owner/logout, POST /api/owner/bootstrap.
+- Member profile: PATCH /api/profile body {name}; POST /api/profile/password body {currentPassword,newPassword}.
+- Member notifications: GET /api/notifications supports unread and limit; POST /api/notifications accepts {markAllRead:true} or {notificationId}.
+- Admin user control: GET /api/admin/users; POST /api/admin/users/{uuid}/status body {status:ACTIVE|FROZEN}; GET/POST /api/admin/invites (POST is locked and returns 403).
+- Owner control: GET/POST /api/owner/admins; DELETE /api/owner/admins/{uuid}; GET/POST /api/owner/system; GET /api/owner/audit. Admin audit: GET /api/admin/audit.
+- Dynamic legacy UUID routes for financial proof/approval, trade close/settlement, and MOU operations return 410 LEGACY_FEATURE_DISABLED.
+
+### Error, idempotency, rate-limit, retry, and CORS contract
+
+Common envelope: success {ok:true,...}; failure {ok:false,error:{code,message}}.
+
+Koin validation errors (HTTP 400): INVALID_IDEMPOTENCY_KEY, INVALID_KOIN_AMOUNT, KOIN_AMOUNT_OUT_OF_RANGE, INVALID_WINRATE, INVALID_EFFECTIVE_AT, INVALID_SYMBOL, INVALID_DIRECTION, INVALID_DURATION, KOIN_STAKE_OUT_OF_RANGE, INVALID_ROUND_FILTER, INVALID_LIMIT, POLICY_REASON_REQUIRED, UNSUPPORTED_POLICY_FIELD, INVALID_POLICY_SCHEDULE, PROVISION_REASON_REQUIRED.
+
+Other Koin errors: 401 UNAUTHENTICATED; 403 FORBIDDEN; 404 ROUND_NOT_FOUND, TARGET_USER_NOT_VERIFIED, TARGET_USER_NOT_FOUND; 409 IDEMPOTENCY_KEY_REUSED, KOIN_ACCOUNT_NOT_PROVISIONED, INSUFFICIENT_KOIN, POLICY_REQUEST_REPLAY, PROVISION_REPLAY; 410 LEGACY_FEATURE_DISABLED; 503 KOIN_POLICY_PAUSED, KOIN_POLICY_NOT_CONFIGURED, KOIN_POLICY_CONTROL_UNAVAILABLE, ROUND_CREATE_FAILED; 500 KOIN_REQUEST_FAILED.
+
+Idempotency keys are required for round creation, policy creation, Global pause, and manual provisioning mutations; accepted format is 16–128 characters [A-Za-z0-9._:-]. Round uniqueness is scoped to (user_id,idempotency_key); policy uniqueness to actor/request ID; provisioning uniqueness to actor/idempotency key. Policy and provisioning exact replays return prior results. Pause duplicate keys return 409 rather than replaying the prior response. Other control mutations do not have a uniform idempotency contract.
+
+Auth throttling in deployed v89 is 8 failed attempts per 900 seconds for auth keys; Owner bootstrap has no corresponding limiter in v89. Current main adds dual-scope IP/user throttling for login/bootstrap. No general API rate limiter was found.
+
+No Retry-After header or server retry schedule exists. The current UI api() wrapper performs one fetch, parses JSON, and throws on non-2xx; it has no retry/backoff. Client retry policy is therefore absent. Same-key retries are only contractually safe for the endpoints listed above.
+
+Neither deployed v89 nor current main defines an OPTIONS handler or Access-Control-Allow-Origin. Current main rejects cross-origin mutation requests using Origin and Sec-Fetch-Site; deployed v89 does not. Cross-origin browser preflight is not supported by the current source.
+
+### External consumer and runtime telemetry
+
+Cloudflare Observability otel dataset was queried read-only for 2026-12-24T14:26:04.676Z through 2026-12-25T14:26:04.676Z, filtered by cloudflare.script_name=biner. The exact aggregate query for url.path starts_with /api/koin/ returned 0 requests. Observed Biner request hosts are its own biner.my.id and biner.premiumdigital-id.workers.dev; no external HTTP API consumer was identified in this window. Account-wide VaultCore and Pusat Laporan events belong to different script names (vault-core-gateway, pusat-laporan) and are not Biner consumers. Cloudflare topology found no named incoming service-binding consumer. A complete long-term external client registry remains BELUM DIKETAHUI.
+
+### Critical API findings
+
+1. Koin GET account/round list/detail/ledger and Admin overview invoke settlement; reads are not strictly read-only. The Worker cron also invokes settlement every minute.
+2. Current main requireKoinAdminUser accepts any Admin or Owner session and does not enforce admin_user_assignments; the production D1 table is absent. PR #170 candidate adds assignment checks but remains Draft.
+3. Deployed v89 Owner bootstrap is unreachable for first-claim Member and rejects Owner recovery; exact source path is recorded in Run506. Current main fixes the route/atomic batch but still has no auth_epoch or assignment enforcement.
+4. Full response schemas for every non-Koin control endpoint and the long-term external consumer registry remain BELUM DIKETAHUI.
+
+Evidence: evidence/run507-api-contract-error-retry-external-consumer-closure-20261225.md.

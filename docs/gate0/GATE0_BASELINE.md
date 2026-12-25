@@ -565,3 +565,14 @@ The active Worker v89 script content was fetched through the existing Cloudflare
 - D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; migration 0028.
 - Deployed source-map `src/index.js` module SHA-256 `364ef8680c91e1c89856bdfa8a794de00640525d49f227eac60dac0464fc278e`; source Git commit SHA remains BELUM DIKETAHUI.
 - Owner secret names are absent; no values accessed. Full evidence: [Run506](evidence/run506-api-dynamic-route-ownership-20261225.md).
+
+
+
+## Run 507 — baseline identity and deployed source provenance
+
+- Timestamp: 2026-12-25T21:28:40+07:00 (Asia/Jakarta), equivalent 2026-12-25T14:28:40Z; mode production read-only plus isolated QA evidence review.
+- Authority ZIP BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; 65 entries; archive integrity PASS.
+- Main 242fe22363af465aa926dbb27acfd1e89f68d711; audit branch pre-run 9b819af6ab996b84e543ddddbcd59525d8bb18de.
+- Worker biner active version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, 100% traffic; deployment f5623454-2c7c-451e-a0c2-fb59e28edff1; deployed source commit verified as 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f by successful deployment run 49463356231 and matching version ID.
+- D1 DB → biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; latest migration 0028.
+- Worker workers.dev and cron remain enabled. No Worker setting, binding, domain, route, secret, traffic, or deployment was changed.

@@ -670,3 +670,19 @@ Read-only D1 snapshot for `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`
 - Every query was SELECT/PRAGMA and returned `rows_written=0`, `changed_db=false`, `changes=0`.
 
 No DDL, DML, migration, restore overwrite, or production data mutation occurred. Full query/source evidence: [Run 506](evidence/run506-api-dynamic-route-ownership-20261225.md).
+
+
+
+## Run 507 — fresh production schema and row-count verification
+
+Read-only D1 snapshot for biner-db at 2026-12-25T21:28:40+07:00:
+
+- Latest applied migration remains 0028.
+- users: 12 rows; sessions: 11; owner_guard: 0.
+- users schema has 14 columns; no auth_epoch. admin_user_assignments table is absent.
+- koin_accounts, koin_ledger, koin_rounds, koin_policy_versions, koin_policy_audit, koin_policy_batches, and koin_admin_operations: 0 rows each.
+- The previous 34-trigger inventory remains applicable; only koin_policy_batches_no_delete guards the batch archive table. No INSERT/UPDATE retirement guard is present.
+- Production stake trigger remains 100,000.00 Koin; current main code validates 50,000.00 Koin, but its migration is not live.
+- Every D1 query was SELECT/PRAGMA only; rows_written=0, changed_db=false. No migration, DDL, DML, restore overwrite, or production mutation occurred.
+
+Koin GET API settlement side effects are recorded in Run507 API inventory; they are relevant to balance/ledger reconciliation and will be traced separately in Run508.

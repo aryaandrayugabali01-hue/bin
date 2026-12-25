@@ -455,3 +455,17 @@ Current main `src/index.js` blob `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735` has 
 PR #170 candidate head `0734662318b75f47d58800b142b5f516a66e8fc9` adds generation-fenced sessions, Owner guard binding, constant-time bootstrap-key comparison, dual-scope bootstrap throttling, atomic bootstrap/recovery and Admin–Member assignment checks. Exact-head CI #51755738504 and isolated restore #51755731361 pass 483/483. PR #170 remains Draft/unmerged with zero formal review submissions and zero inline review comments.
 
 Member Koin/profile/notification reads are session-scoped; round detail and notification ID queries include session-derived `user.id`. Admin Koin target UUIDs are not assignment-scoped in deployed v89. Admin status changes also lack assignment predicates. Production A/B assignment isolation remains NO-GO. No production auth/account/session/ledger mutation occurred.
+
+
+
+## Run 507 — auth-generation and Admin assignment source correction
+
+Fresh current-main source inspection supersedes the prior statement that current main fails closed when auth_epoch is missing:
+
+- Current main src/index.js blob c2cd7b2ba170b2858e347dc96e1bc340ec1b2735 contains zero auth_epoch references and zero admin_user_assignments references. currentUser() checks session token hash, expiry, user ACTIVE status, and Owner singleton guard; it does not compare a session generation.
+- Current main requireKoinAdminUser() checks the Admin session, then the Owner session, and returns either identity. It has no assignment predicate. Admin Koin target-user operations therefore remain unscoped to an assigned Member.
+- Current main Owner bootstrap does use one D1 batch for guard, role promotion, Owner session issuance, audit and Member-session deletion, and its route can use the Member session for first claim. This fixes the v89 route dead-end but does not provide auth-generation revocation.
+- The exact PR #170 candidate branch source blob ae55a2932a2af4e99e5cb391451b5c9e8b09064f contains 55 auth_epoch references and 8 admin_user_assignments references. Candidate HEAD 0734662318b75f47d58800b142b5f516a66e8fc9; exact-head CI #51755738504 and isolated restore #51755731361 succeeded. PR remains Draft/unmerged with zero formal review submissions.
+- Production D1 users has 14 columns and no auth_epoch; admin_user_assignments does not exist; owner_guard has zero rows. Owner and Admin assignment remain NO-GO.
+
+No user/session/account data was changed. Evidence: evidence/run507-api-contract-error-retry-external-consumer-closure-20261225.md.
