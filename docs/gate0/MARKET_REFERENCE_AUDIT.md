@@ -467,3 +467,14 @@ Active Worker v89 content response SHA-256: 4450c74f7112e71e289c63c3041d3002e6d5
 - The only symbol-query market call found is in legacy trade code: GET /api/market?symbol=...&interval=... . The central legacy financial route guard returns HTTP 410 LEGACY_FEATURE_DISABLED for /api/market requests containing symbol or rates query parameters. The authenticated Member route map excludes trade/legacy-trade and does not use this call.
 - Koin Arena round-duration choices (15s, 30s, 45s, 60s, 5m) are not Market Reference chart timeframes. The required 1m, 5m, 15m, 30m and 1H reference timeframes are not exposed in the deployed Koin Arena UI.
 - Market Reference remains visual-only by product contract; no evidence was found that Koin outcome uses market data. Live Market Reference acceptance is NO-GO.
+
+## Run 503 — legacy market provider capability versus Koin contract
+
+Current-main src/market-data.js blob d6913319fcdf4268022f8ef6cee02b157f24fc43:
+- Legacy providers: Binance Spot, Kraken public market API, and CoinGecko ticker fallback.
+- Required market bases in this module: PAXG, BTC, ETH, BNB, SOL, XRP. GOLD is mapped to a PAXG proxy, not direct XAU/USD.
+- No EUR/USD feed is implemented. Binance/Kraken pairs are PAXG/BTC/ETH/BNB/SOL/XRP against USDT/USD.
+- Legacy intervals: 1m, 5m, 15m, 1H, 4H, 1D, 1W, 1M; required 30m is missing and extras are present.
+- Legacy ticker cache TTL is 5 seconds; max stale age is 60 seconds; request timeouts are 5–7 seconds. This does not prove Koin Market Reference freshness because Koin Home/Arena do not call this module.
+- Current-main /api/market without query returns the legacy snapshot. The legacy guard blocks symbol/rates query variants with 410. Koin Member UI remains placeholder/unwired.
+- No BINER account entitlement, exchange display right, redistribution right or provider contract evidence was found in this source audit. Market Reference readiness remains NO-GO.
