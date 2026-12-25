@@ -505,3 +505,14 @@ Authority ZIP SHA-256 remains 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b
 - D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; production migration tail 0028.
 - Mode: production inspection SELECT-only; CI and restore performed only in isolated QA/local D1.
 - D1 metadata: `rows_written=0`; `changed_db=false`.
+
+
+## Run 497 — live identity and deployment inventory refresh
+
+- Timestamp: 2026-12-25T12:25:40+07:00 (Asia/Jakarta); authority ZIP SHA-256 verified and archive integrity PASS.
+- Main HEAD: `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run HEAD: `3186a9007e093936714b6d16a27d55aee5fd119c`; PR #170 candidate HEAD: `0a54734a920290c25aa7ea9c26ace7180b8251b1`.
+- Worker `biner`: v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, traffic 100%, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; latest Cloudflare version inventory is v89. Domain `biner.my.id`; workers.dev remains enabled.
+- D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; applied migration high-water mark 0028.
+- Live SELECT-only D1 confirms no active Owner/owner_guard, no auth_epoch columns, no Admin–Member assignment table, and zero Koin accounts/ledger/rounds/policy-version rows. Production SQL reported `rows_written=0`.
+- Cloudflare secret-name metadata confirms Owner secret bindings are absent; no values were retrieved.
+- Evidence: [Run 497](evidence/run497-owner-preflight-rollback-20261225.md).
