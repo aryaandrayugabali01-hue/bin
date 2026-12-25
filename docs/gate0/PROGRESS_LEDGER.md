@@ -956,3 +956,8 @@ The four /api/market status-0 events were inspected; Worker outcome was canceled
 | Task ID | Work | Evidence | Result | Blocker | Next action |
 |---|---|---|---|---|---|
 | G0-493-PUBLIC-430-001 | Captured full-page root screenshot at 430×932 DPR 1 | run493-public-root-430x932.png; 498318 bytes; SHA-256 16bc751d915d7ee40a8a34366a63dc16f86f4911fa911ccc12fababca5a0651b | PASS | Desktop 1440×900 and same-viewport visual comparison remain open | Capture desktop and run visual diff after rate-limit window |
+### Run 493 addendum — desktop public screenshot
+
+| Task ID | Work | Evidence | Result | Blocker | Next action |
+|---|---|---|---|---|---|
+| G0-493-PUBLIC-1440-001 | Captured full-page root screenshot at 1440×900 DPR 1 | run493-public-root-1440x900.png; 1154688 bytes; SHA-256 e0cb9cb2217c994bdbfb4b07a553050ffbba9ef055c29bfb0dcb463fe59fb8ec | PASS | Quantitative same-viewport pixel/SSIM comparison and same-device before/after baseline still open | Compare with existing Run465 1440×900 screenshot using exact crop/viewport |

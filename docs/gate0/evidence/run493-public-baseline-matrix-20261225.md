@@ -108,3 +108,11 @@ Telemetry improves HTTP evidence, but screenshot viewport matrix and quantitativ
 - Artifact: docs/gate0/screenshots/run493-public-root-430x932.png.
 - Actual PNG dimensions: 430×1727; bytes: 498318; SHA-256: 16bc751d915d7ee40a8a34366a63dc16f86f4911fa911ccc12fababca5a0651b.
 - Desktop 1440×900 and same-viewport visual comparison remain outstanding.
+## 12. 1440px desktop screenshot
+
+- Timestamp: 2026-12-25T09:40:00+07:00 (Asia/Jakarta).
+- URL: https://biner.my.id/.
+- Viewport: 1440×900, DPR 1, desktop emulation, full-page capture.
+- Artifact: docs/gate0/screenshots/run493-public-root-1440x900.png.
+- Actual PNG dimensions: 1440×2086; bytes: 1154688; SHA-256: e0cb9cb2217c994bdbfb4b07a553050ffbba9ef055c29bfb0dcb463fe59fb8ec.
+- Run493 current root screenshots now cover 360×844, 430×932 and 1440×900. Run491 390×844 is historical; same-viewport before/after comparison remains open.

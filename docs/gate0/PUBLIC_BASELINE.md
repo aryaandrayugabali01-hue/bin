@@ -450,3 +450,8 @@ This telemetry materially closes HTTP route coverage for the named public routes
 - Fresh full-page production root screenshot captured at viewport 430×932, DPR 1, mobile emulation + touch.
 - Artifact: docs/gate0/screenshots/run493-public-root-430x932.png; PNG dimensions 430×1727; 498318 bytes; SHA-256 16bc751d915d7ee40a8a34366a63dc16f86f4911fa911ccc12fababca5a0651b.
 - The 360×844 capture remains persisted. Current desktop 1440×900 and same-viewport pixel/SSIM comparison remain open.
+## Run 493 addendum — 1440px desktop screenshot (2026-12-25T09:40:00+07:00, Asia/Jakarta)
+
+- Fresh full-page production root screenshot captured at viewport 1440×900, DPR 1, desktop emulation.
+- Artifact: docs/gate0/screenshots/run493-public-root-1440x900.png; PNG dimensions 1440×2086; 1154688 bytes; SHA-256 e0cb9cb2217c994bdbfb4b07a553050ffbba9ef055c29bfb0dcb463fe59fb8ec.
+- Current Run 493 captures now include 360×844, 430×932 and 1440×900. The earlier Run491 390×844 screenshot remains historical. Same-viewport pixel/SSIM comparison and source-before/after visual comparison remain open.
