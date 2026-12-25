@@ -298,3 +298,13 @@ Cloudflare Workers Observability, script biner, 24h window 2026-12-24T02:27:14Z�
 - Live SELECT counts: 0 active Owners, 0 `owner_guard` rows, 0 Koin accounts, 0 Koin ledger rows, 0 Koin rounds, 0 policy versions, 0 policy audit rows, 0 policy batch rows, and 18 legacy wallet rows.
 - Cloudflare D1 metadata for the aggregate SELECT: `rows_written=0`, `changed_db=false`, `changes=0`. The schema inventory was also read-only.
 - The topology scan returned no named incoming/outgoing service-binding relationship in its one-hop relationship list. External HTTP consumers and current use of the legacy callback remain BELUM DIKETAHUI; the scan does not establish exclusive reachability.
+
+
+## Run 503 — current-main Admin policy API source trace
+
+Current-main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`:
+- `GET /api/admin/koin/overview` and `GET /api/admin/koin/policies` expose policy/control/history data.
+- `POST /api/admin/koin/policies/global` and `POST /api/admin/koin/policies/per-user` create versioned policies. `insertPolicy` accepts `effectiveAt`, `expiresAt`, and `enabled`; validates reason and target; rejects payout/mode/batch inputs; requires idempotency; and writes policy version plus audit in one D1 batch (lines 343–396).
+- `POST /api/admin/koin/pause` implements Global pause/resume with reason and an audit event in the same D1 batch (lines 442–450).
+- `resolvePolicy` resolves active Per User for the target, otherwise Global; enforces effective time/expiry and PROBABILITY-only policy (lines 104–145).
+- This is current-main source evidence only. Production v89 schedule/expiry/pause parity remains BELUM DIKETAHUI; production D1 is still 0028 with zero policy rows, so no live policy acceptance is demonstrated.
