@@ -361,7 +361,7 @@ test('Member Market Reference uses the canonical four symbols and does not enabl
 test('Member confirmation uses the exact approved non-cash winrate disclosure', () => {
   const confirm=blockBetween(ui,'function memberKoinConfirmHtml(direction){','function memberKoinOutcomeModalHtml');
   assert.ok(confirm.includes('SIMULASI KOIN NON-TUNAI. Hasil ronde mengikuti winrate simulasi yang dikonfigurasi Admin.'));
-  assert.ok(confirm.includes('Winrate efektif untuk akun ini: '+effectiveWinrate+' ('+policySource+'). Market Reference hanya referensi visual, bukan penentu hasil.'));
+  assert.ok(confirm.includes("const disclosure='SIMULASI KOIN NON-TUNAI. Hasil ronde mengikuti winrate simulasi yang dikonfigurasi Admin. Winrate efektif untuk akun ini: '+effectiveWinrate+' ('+policySource+'). Market Reference hanya referensi visual, bukan penentu hasil.';"));
   assert.ok(confirm.includes("policy.source==='PER_USER'?'PER USER':'GLOBAL'"));
 });
 
