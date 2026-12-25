@@ -614,3 +614,13 @@ Full evidence: [Run 492](evidence/run492-production-d1-market-public-20261225.md
 - Candidate Biner CI #3107 / run `51725835614`, exact head `0a54734a920290c25aa7ea9c26ace7180b8251b1`: **SUCCESS**, 479/479 tests, 0 failed, 0 skipped; Worker deployment SKIPPED.
 - Exact candidate production-snapshot restore #419 / run `51725829697`, same head: **SUCCESS**, 479/479 tests, 0 failed, 0 skipped. Export was read-only; source D1 0028 was verified; restore and candidate migrations ran only in isolated local D1; integrity, foreign-key and Global-policy checks passed; temporary snapshot files were removed. The v89 rollback-incompatibility subtest passed.
 - The successful v89 test confirms that reverting to active Worker v89 after auth_epoch and assignment migrations is unsafe. A schema-compatible rollback target/procedure is still not evidenced. PR #170 remains Draft/unmerged with 0 formal reviews.
+
+
+## Run 497 — exact candidate CI, restore and rollback lineage
+
+- PR #170 candidate HEAD `0a54734a920290c25aa7ea9c26ace7180b8251b1`.
+- Biner CI #3107 / run `51725835614`: SUCCESS; `npm run check` and full regression suite passed, 479/479 tests, 0 failed, 0 skipped; Worker deployment SKIPPED.
+- Production-snapshot restore #419 / run `51725829697`: SUCCESS; read-only production export verified as migration 0028, isolated local restore and candidate migrations passed, integrity/foreign-key/Global-policy checks passed, 479/479 tests passed, temporary snapshot removed.
+- The rollback test rehearses the schema-aware candidate Worker retained on a local D1 0028 clone, then reuses the same candidate build after migrations 0035/0039/0040. Member session, Owner login, Admin login, assignment and auth_epoch revocation pass. The negative test proves v89 is not a safe rollback target after these migrations.
+- Cloudflare production version inventory remains v89 only at the latest version; candidate commit has no deployed version ID. Production rollback is therefore not yet accepted. PR #170 is Draft/open/unmerged with zero formal review submissions.
+- No production Worker deployment or D1 mutation occurred. Evidence: [Run 497](evidence/run497-owner-preflight-rollback-20261225.md).
