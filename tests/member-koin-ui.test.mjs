@@ -356,3 +356,27 @@ test('Member Market Reference uses the canonical four symbols and does not enabl
   assert.match(arena,/harga tidak menentukan hasil ronde/);
   assert.match(ui,/Market hanya referensi visual/);
 });
+
+
+test('Member confirmation uses the exact approved non-cash winrate disclosure', () => {
+  const confirm=blockBetween(ui,'function memberKoinConfirmHtml(direction){','function memberKoinOutcomeModalHtml');
+  assert.ok(confirm.includes('SIMULASI KOIN NON-TUNAI. Hasil ronde mengikuti winrate simulasi yang dikonfigurasi Admin.'));
+  assert.ok(confirm.includes('Winrate efektif untuk akun ini: '+effectiveWinrate+' ('+policySource+'). Market Reference hanya referensi visual, bukan penentu hasil.'));
+  assert.ok(confirm.includes("policy.source==='PER_USER'?'PER USER':'GLOBAL'"));
+});
+
+test('Cancelling, backdrop close and Escape clear the preview direction', () => {
+  assert.match(ui,/function closeMemberKoinModal\(node\)/);
+  assert.match(ui,/if\(backdrop\?\.querySelector\('\.biner-arena-v11-confirm'\)\)state\.koinPreviewDirection=''/);
+  assert.ok(ui.includes("if(b.hasAttribute('data-koin-modal-close')){closeMemberKoinModal(b);return}"));
+  assert.ok(ui.includes("closeMemberKoinModal(e.target)"));
+  assert.ok(ui.includes("closeMemberKoinModal(document.querySelector('.biner-koin-modal-backdrop'))"));
+});
+
+test('Unknown or technical round states are not shown or counted as KALAH/SELESAI', () => {
+  const card=blockBetween(ui,'function memberKoinRoundCard(round){','async function submitMemberKoinRound(){');
+  assert.ok(card.includes("'MENUNGGU SINKRONISASI'"));
+  assert.ok(!card.includes("?'KALAH':'SELESAI'"));
+  const net=blockBetween(ui,'function memberKoinNet(rounds){','function memberKoinMetric');
+  assert.ok(net.includes("['MENANG','KALAH'].includes(String(round.outcome||'').toUpperCase())"));
+});
