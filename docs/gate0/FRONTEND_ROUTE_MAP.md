@@ -325,3 +325,12 @@ The deployed v89 bundle exposes synchronous render functions for the nine Member
 A source scan found no frontend literal api()/fetch() call to /api/koin/*. Koin Home/Arena/Rounds/Log/Stats/Bag/Notifications render static placeholders (— / Belum tersedia / empty states); they are not connected to the Worker Koin account, policy, rounds or ledger endpoints. No Koin-specific loading/error/retry/cache hook was found in these render functions. Profile uses authenticated state.user; Help is static content.
 
 This is a major integration/acceptance gap, not a Gate 0 implementation authorization. Phase 2–4 backend integration remains blocked until Gate 0 GO.
+
+## Run 503 — PR #170 QA candidate frontend comparison
+
+PR #170 candidate branch source src/ui.js blob 9ce373bd431aed24fc84f3548fbb3043ec6fd296 differs materially from deployed v89/current-main:
+- Candidate Member UI calls GET /api/koin/policy, /api/koin/account, /api/koin/rounds, /api/koin/ledger and GET round detail; POST /api/koin/rounds is wired through submitMemberKoinRound with idempotency.
+- Candidate Arena uses one shared preview/confirm bottom sheet, direction buttons NAIK/TURUN, effective winrate plus source, exact non-cash disclosure and the 1.85x–1.95x total-return explanation.
+- Candidate Top Up log tab says "Top Up Segera Hadir" and its button is disabled; no payment/invoice API is called.
+- Candidate UI has data/empty/error handling in the Koin loaders. It is not deployed and remains in the Draft PR #170 candidate branch.
+- Candidate Admin Winrate remains incomplete: Global and Per User sliders/history are in one panel; schedule, expiry, disable and Global pause/resume controls are absent.
