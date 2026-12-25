@@ -382,3 +382,9 @@ The PR #170 candidate has a successful isolated migration/restore rehearsal and 
 - Current-main `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9`, lines 4609–4696, exposes Global and Per User sliders/history in one panel. It has no effective-time scheduler, expiry field, disable action, or Global pause/resume control. Global and Per User are not separate dedicated Winrate screens. Candidate PR #170 UI has the same gap.
 - Backend capability is not proof of deployed-v89 parity. Production D1 has zero policy rows, so effective precedence, schedule/expiry, pause, audit and immutable snapshot behavior have not been accepted against live records.
 - Latest BOS authority remains `r=0.85–0.95` inclusive, step 0.01; `N=M×r`; `H=M+N`; Admin Winrate 0–100% is a separate MENANG/KALAH distribution setting. BATCH_QUOTA is retired.
+
+## Run 503 — deployed v89 outcome/Admin parity
+
+The actual v89 script content contains Admin Koin policy schedule/expiry and Global pause logic, but does not contain the BATCH_QUOTA_RETIRED marker. Production D1 0028 also lacks the 0040 database retirement triggers. The deployed Worker therefore has no source-level evidence of the final batch-retirement guard; exact behavior remains BELUM DIKETAHUI. The script response also contains legacy financial UI code, although authenticated Member routing maps the old wallet page to Koin Bag and trade to Arena.
+
+The source-content response SHA-256 is 4450c74f7112e71e289c63c3041d3002e6d5e272dda9edc8073f5a1ec1107328. This does not provide a Git commit SHA. Admin UI schedule/expiry/disable/pause acceptance remains incomplete.
