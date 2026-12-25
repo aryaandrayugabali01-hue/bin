@@ -7,6 +7,9 @@ on:
       - 'qa/biner-v11-12-symbols-qris-sync-20261224'
     paths:
       - 'docs/gate0/evidence/run-public-visual-baseline.trigger'
+      - 'scripts/public-route-http-smoke.mjs'
+      - 'scripts/public-visual-baseline.mjs'
+      - '.github/workflows/biner-public-visual-baseline.yml'
 
 permissions:
   contents: read
@@ -18,7 +21,7 @@ concurrency:
 jobs:
   capture-public-routes:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - name: Checkout exact candidate commit
         uses: actions/checkout@v4
@@ -30,17 +33,21 @@ jobs:
         with:
           node-version: 22
 
+      - name: HTTP smoke test all public routes and both public entry hosts
+        continue-on-error: true
+        run: node scripts/public-route-http-smoke.mjs
+
       - name: Install isolated Playwright browser tooling
         run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.66.1
 
       - name: Install Chromium runtime
         run: npx playwright install --with-deps chromium
 
-      - name: Capture desktop and mobile public baseline
+      - name: Capture all public pages on fixed desktop and mobile viewports
         continue-on-error: true
         run: node scripts/public-visual-baseline.mjs
 
-      - name: Upload public visual baseline artifacts
+      - name: Upload public route HTTP and visual baseline artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
