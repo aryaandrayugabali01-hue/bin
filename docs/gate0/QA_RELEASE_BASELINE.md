@@ -714,3 +714,7 @@ PR #170 candidate CI #51755738504 passed 483 tests, including:
 - Migration 0032 and public config use 50,000 Koin cap.
 
 These tests belong to the unmerged PR #170 candidate branch, not the deployed v89 Worker or current main. Deployment was SKIPPED. The Admin Winrate UI gap remains.
+
+## Run 503 — latest audit-branch CI
+
+Exact audit branch HEAD: 02b599f074a522f09254e73e39381d25003b1846. Biner CI run #3212 / 51772342929 is IN_PROGRESS. Job setup, Node setup, source packing, dependency install and full migration history on isolated local D1 have completed; the source/regression test step is still running. No PASS is claimed yet. PR #170 candidate CI/restore remain separately verified at 483/483. Production deploy was not requested.
