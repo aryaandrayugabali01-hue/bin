@@ -317,3 +317,11 @@ Deployed v89 script content shows:
 - Preview text says the outcome follows Admin winrate and market is only educational reference, but it does not disclose the effective percentage or GLOBAL/PER_USER source. The exact required disclosure string is absent. Generic closed-loop notice is present.
 - Koin Bag has no Top Up action. Top Up detail is a static placeholder saying the transaction is not activated and no invoice/payment/credit is performed. No /api/koin/topup route or data-koin-topup action exists. The exact "Segera Hadir" label is absent.
 - These are source-level UI acceptance findings; no Member UI was changed in Gate 0.
+
+## Run 503 — deployed Koin Member data-hook inventory
+
+The deployed v89 bundle exposes synchronous render functions for the nine Member screens and derived pages: memberKoinHomeView, memberKoinArenaView, memberKoinRoundsView, memberKoinLogView, memberKoinStatsView, memberKoinBagView, memberKoinProfileView, memberKoinNotificationsView, memberKoinHelpView, memberKoinRoundDetailView, memberKoinTopUpDetailView, memberKoinPasswordView, memberKoinVerificationView, memberKoinSettingsView and memberKoinAllSymbolsView.
+
+A source scan found no frontend literal api()/fetch() call to /api/koin/*. Koin Home/Arena/Rounds/Log/Stats/Bag/Notifications render static placeholders (— / Belum tersedia / empty states); they are not connected to the Worker Koin account, policy, rounds or ledger endpoints. No Koin-specific loading/error/retry/cache hook was found in these render functions. Profile uses authenticated state.user; Help is static content.
+
+This is a major integration/acceptance gap, not a Gate 0 implementation authorization. Phase 2–4 backend integration remains blocked until Gate 0 GO.
