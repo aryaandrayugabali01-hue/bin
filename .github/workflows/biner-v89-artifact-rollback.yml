@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: biner-v89-artifact-rollback-${{ github.sha }}
+  group: biner-prod-d1-export-serial
   cancel-in-progress: false
 
 jobs:

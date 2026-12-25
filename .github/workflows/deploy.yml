@@ -1,7 +1,7 @@
 name: Biner CI
 on:
   push:
-    branches: [main, 'security/owner-guard-csrf-mainline-20261215']
+    branches: [main, 'security/owner-guard-csrf-mainline-20261215', 'qa/biner-v11-12-symbols-qris-sync-20261224']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -53,6 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
@@ -96,12 +97,12 @@ jobs:
           npx wrangler deploy --dry-run --outdir "$build_dir"
           test -s "$build_dir/index.js"
           cp wrangler.jsonc "$build_dir/wrangler.jsonc"
-          printf '%s\n' "$GITHUB_SHA" > "$build_dir/commit.sha"
+          printf '%s\n' "$(git rev-parse HEAD)" > "$build_dir/commit.sha"
           (cd "$build_dir" && sha256sum index.js > SHA256SUMS)
       - name: Retain schema-aware Worker build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: biner-schema-aware-worker-${{ github.sha }}
+          name: biner-schema-aware-worker-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/biner-worker-build/
           if-no-files-found: error
           retention-days: 30

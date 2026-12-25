@@ -7,3 +7,6 @@ PURPOSE: Exact-head read-only production snapshot restore through migration 0041
 RUN 2 AFTER OWNER ROUTE TEST CORRECTION
 EXPECTED_PARENT: 2805d31d49d989f62512fcb64e74493a3d5be02c
 CHECKOUT: exact commit from push event; migrations and Worker requests only on isolated local D1.
+RUN 3 STRICT EXACT BRANCH HEAD
+CHECKOUT: exact push-event SHA, verify git rev-parse HEAD equals GITHUB_SHA.
+PURPOSE: Re-export production D1 read-only, restore only to isolated local D1, apply migrations through 0041, verify all schema/policy/data invariants, run exact-candidate source and regression suite. No production writes or deployment.

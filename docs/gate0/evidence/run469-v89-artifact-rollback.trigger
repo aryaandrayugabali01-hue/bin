@@ -15,3 +15,6 @@ Cloudflare credentials may be exposed only to the read-only snapshot export and 
 RUN 2 AFTER OWNER ROUTE TEST CORRECTION
 CHECKOUT: exact commit from push event.
 Retain the pinned active v89 artifact digest and verify schema-0028 snapshot, migration 0041 ledger preservation, v89 negative compatibility, candidate positive compatibility. Production remains read-only.
+RUN 3 STRICT EXACT BRANCH HEAD
+CHECKOUT: exact push-event SHA, verify git rev-parse HEAD equals GITHUB_SHA.
+PURPOSE: Fetch the active deployed v89 artifact read-only, clone verified production schema 0028 to isolated local D1, apply through 0041, test v89 negative compatibility and schema-aware candidate positive rollback on local D1. No production writes or deployment.

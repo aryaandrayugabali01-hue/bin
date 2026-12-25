@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: biner-gate0-unified-candidate-restore
+  group: biner-prod-d1-export-serial
   cancel-in-progress: false
 
 jobs:
