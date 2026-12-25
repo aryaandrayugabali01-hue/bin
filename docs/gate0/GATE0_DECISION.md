@@ -1279,3 +1279,21 @@ Gate 0 remains **NO-GO**. No functional round, ledger, schema/data mutation or p
 | Public baseline | Run505/493 evidence remains partial for route-specific screenshots and same-viewport route comparisons | NO-GO |
 
 Decision remains GATE 0 NO-GO. Source identity is no longer unknown, but production parity, Owner/auth generation, Admin assignment, D1 migration, public baseline, market provider entitlement, technical-state recovery, independent review, restore/rollback and live acceptance remain critical blockers.
+
+
+## Run 509 — recovery and settlement acceptance update
+
+| Area | New evidence | Decision |
+|---|---|---|
+| Worker deployment | Active v89 version ID, 100% traffic, D1 binding and one-minute Cron schedule verified through Cloudflare API | PASS for current identity only |
+| Cron recovery | One production scheduled recovery error logged at 18:05:38.542 WIB: D1 was processing a long-running export while `settleDueRounds` queried due rounds | PARTIAL; contention/retry acceptance remains open |
+| Cron error visibility | Current main catches and logs the error without rethrowing; audit candidate now awaits and rethrows | NO-GO until exact-head CI and retry acceptance pass |
+| Worker restart | File-backed SQLite reopen/new adapter regression added | PARTIAL; this is not a real Cloudflare runtime restart |
+| Timeout after commit | Synthetic after-commit timeout and exactly-once retry regression added | PARTIAL; test not yet executed |
+| GET semantics | Candidate test checks GET account triggers settlement for due rounds and does not duplicate ledger events | PARTIAL; test not yet executed |
+| Production DB | D1 remains 0028; active Owner/owner_guard and all Koin tables are zero; legacy wallets 18 | NO-GO |
+| QA | Exact-head workflow/status absent; local clone blocked by DNS resolution | NO-GO |
+
+Run509 adds a backend recovery observability fix candidate and regression tests on the existing audit branch. Exact-head validation is not available yet, so these changes are not accepted as passing QA. Production remains read-only and unchanged.
+
+Gate 0 remains **NO-GO**. Critical production parity, Owner/assignment, public baseline, market reference, independent security review, actual restore/rollback and live acceptance remain open.
