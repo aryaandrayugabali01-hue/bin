@@ -324,3 +324,12 @@ Current-main src/koin-engine.js blob 07a9fea0b6a4a8b0b222da3aff28221cf8c749b4 ha
 The live D1 policy trigger rejects BATCH_QUOTA policy inserts and the live round trigger rejects batch round inserts. However, the koin_policy_batches table has only a no-delete trigger. Main migration 0033_retire_batch_policy_writes.sql adds the missing INSERT/UPDATE guards and is not applied. No Koin policy or round rows exist in production, so effective Global/Per User precedence, scheduled policy transitions, immutable round snapshots and settlement recovery have not been demonstrated with live records.
 
 Full evidence: evidence/run486-api-external-consumers-live-d1-20261225.md.
+
+
+## Run 492 — current-main outcome and production-trigger recheck
+
+Current-main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4` resolves GLOBAL/PER_USER precedence and expiration, checks global pause, and fixes `distributionMode` to `PROBABILITY` (lines 104–145). Round outcome is selected server-side using secure random against effective Winrate basis points (line 260). The winning-profit component is a separate server random integer from 85 through 95 inclusive, one-point steps, with total multiplier 18,500–19,500 basis points including stake (lines 186–194). The policy snapshot is written on round creation.
+
+Production D1 triggers require PROBABILITY-only policy/round inserts and reject client-supplied payout fields; settlement validates the snapshot and applies ledger deltas through triggers. However, production has no Global policy seed and zero Koin accounts, ledger, rounds, policy-version or policy-audit rows. The schema still retains BATCH_QUOTA fields and a writable archive table; no live acceptance or runtime settlement proof exists. Gate 0 remains NO-GO.
+
+Full evidence: [Run 492](evidence/run492-production-d1-market-public-20261225.md).
