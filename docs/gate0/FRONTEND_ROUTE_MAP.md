@@ -363,3 +363,84 @@ The full 14-state mapping and three Admin artboard findings are in Run504 eviden
 - Three Admin Winrate artboards remain represented by one Winrate panel plus generic Audit.
 
 The current-main Member UI test file contains 28 declarations. PR #170 candidate contains 31 and its exact-head CI #51755738504 passed with deployment skipped; PR #171 CI #51634650716 passed with deployment skipped. Neither PR is merged. Browser/viewport acceptance remains BELUM DIKETAHUI.
+
+## Run 516 — current-main source trace for 9 Member artboards, 14 derived states and 3 Admin Winrate artboards
+**Audit timestamp:** 2026-12-26T06:28:38+07:00 (Asia/Jakarta)
+
+### Source/deployment identity
+- Current GitHub `main`: `242fe22363af465aa926dbb27acfd1e89f68d711`.
+- Current-main `src/ui.js` blob: `bb73f7d4692acde9a56854ede8ba950310c8e3b9`.
+- Audit branch HEAD before this documentation update: `9f813e90d8bd13c424156a7da8fea897383e9161`.
+- The authoritative Library ZIP was re-opened and re-hashed: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -tq` PASS.
+- Cloudflare read-only Worker architecture confirms Worker `biner`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at 100% traffic, custom domain `biner.my.id`, D1 binding `DB` → `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, and cron `* * * * *`.
+- Cloudflare D1 read-only query shows the last three applied migration names end at `0028_winrate_multiplier_contract.sql`; the query reported `rowsWritten=0`.
+- **Important scope:** the source map below describes current GitHub `main`, not the deployed v89 bundle. Existing deployed-v89 source parity findings in earlier runs remain controlling for production acceptance; the Koin Member current-main source map is not evidence that those screens are live in production.
+
+### Shared frontend ownership and routing
+- `APP_HTML` and all Member/Admin view renderers are in `src/ui.js`; the file imports `PUBLIC_SHELL_CSS`, brand HTML and public header/footer from `src/public-shell.js` (source line 1). The app's CSS is emitted in the inline `<style>` block in `src/ui.js`; no separate Member CSS file was found.
+- Shared design tokens are declared at `src/ui.js` lines 8–25: Deep Navy `#071629`, Surface `#0D223A`, Metallic Blue `#173A5C`, Cyan `#00D5E8`, Orange `#FF6B2C`, Positive `#20B981`, Negative `#EF5B63`.
+- Member-specific CSS blocks begin around lines 3225, 3340 and 3555. The modal backdrop at line 3296 uses `align-items:flex-end`, confirming bottom-aligned sheet geometry in CSS. Responsive rules include 360px and 390px breakpoints plus desktop rules from 761px; exact 360/390/430/desktop screenshot acceptance is not evidenced.
+- Shared header and bottom navigation are emitted by `APP_HTML` around lines 3797–3801. `globalMenu()` owns the Member drawer at line 3938; `memberBackControl()` owns secondary-page back controls at line 4353; `memberNavigate()`, `memberBack()` and `memberNavTarget()` own the client-side route/back-stack and active-tab mapping at lines 4837–4868.
+- Member route keys are in-memory `state.page` values selected by `memberNavigate()`; they are not independent URL paths and the Member route change does not call `history.pushState`. `render()` at line 5351 applies the Member allowlist and renderer map.
+- `api()` at line 3817 uses `fetch(..., credentials:'include')`. No GET-response cache layer was found; Koin data is held in in-memory `state`. Idempotency request keys are persisted separately in `sessionStorage`.
+
+### Nine primary Member artboards
+| Artboard | Client route key / renderer | Data and controls traced in current main | Loading / error / empty state | Source-level status |
+|---|---|---|---|---|
+| 01 Beranda Gim | `home` → `memberKoinHomeView()` line 5060 | Uses `state.user`, account, round stats and rounds loaded by `loadMemberKoinData()`; shows Koin totals, available/reserved, daily round metrics, four Market Reference placeholders and recent settled rounds. | Initial shell says `Memuat Biner…`; `koinError` is visibly rendered here; unprovisioned account and no-finished-round copy exist. | Renderer exists; market quotes remain unavailable placeholders. |
+| 02 Arena Tantangan | `arena` → `memberKoinArenaView()` line 5079 | Static four-symbol selector; selected symbol, five durations (15s/30s/45s/60s/5m), 100.00–50,000.00 input, NAIK/TURUN, preview and confirmation. `all-symbols` is a secondary route. | Symbol-not-found state exists; chart and quotes say Market Reference unavailable; controls are disabled when policy/account/stake checks fail. | Renderer exists; no Koin Market Reference feed is loaded. The primary `data-koin-symbol-search` input has no matching input listener in the current event handler. |
+| 03 Ronde Berjalan | `contracts` → `memberKoinRoundsView()` line 5158 | Filters `state.koinRounds` to `status==='RUNNING'`; round card opens detail. | Empty state routes to Arena. | Renderer exists; technical states such as pending/processing are not included in the active list. |
+| 04 Log Ronde | `results` → `memberKoinLogView()` line 5165 | Settled rounds, date-from/date-to, all/MENANG/KALAH filters, Permainan and Top Up tabs. | Empty settled-round state; Top Up tab shows disabled `Segera Hadir`. | Renderer exists; disabled Top Up is in Log, while artboard 23 places its placeholder in Tas Koin. No Top Up API is called by this placeholder. |
+| 05 Statistik & Performa | `profit` → `memberKoinStatsView()` line 5210 | Locally aggregates loaded settled rounds for Hari Ini/7 Hari/30 Hari; calculates net, wins, losses, accuracy and average. | Shows `Belum ada data pada periode ini` when the selected window has no settled rounds. | Renderer exists; no separate statistics API or independent chart data source was identified. |
+| 06 Tas Koin | `sim-wallet` → `memberKoinBagView()` line 5227 | Reads `state.koinAccount` and `state.koinLedger`; shows total/available/reserved and ledger rows; row opens ledger detail. | Unprovisioned-account and empty-ledger states exist. | Renderer exists; backend account summary is materialized account data per API inventory, despite UI copy saying calculated from ledger. |
+| 07 Profil & Keamanan | `profile` → `memberKoinProfileView()` line 5284 | Profile links to `account-settings`, `koin-password`, `koin-verification`, `messages`, `koin-settings`, `help`; account form uses PATCH `/api/profile`, password uses POST `/api/profile/password`, then profile refresh uses GET `/api/auth/me`. | Masked email/phone and account-status states; verification page shows supported status and a disabled application button. | Main profile exists; no Perangkat & Sesi screen or session-management control was found. Settings are static theme/language display. |
+| 08 Notifikasi | `messages` → `memberKoinNotificationsView()` line 5330 | All/Ronde/Sistem filters; notification list/detail; `pollUserNotifications()` line 5452 reads GET `/api/notifications` every 30 seconds; read actions POST `/api/notifications`. | Empty inbox is provided by `notificationListHtml(true)`; polling failure is stored in `notificationsError`. A distinct per-screen retry/loading state was not evidenced in this renderer. | Renderer and user-scoped API tests exist. |
+| 09 Pusat Bantuan | `help` → `memberKoinHelpView()` line 5339 | Static FAQ list and local text search. | Search-empty state exists. | Renderer exists; no backend dependency identified. |
+
+### Shared Koin data lifecycle
+- `loadMemberKoinData()` line 4903 calls GET `/api/koin/policy`, `/api/koin/account`, `/api/koin/rounds?status=all`, and optional GET `/api/koin/ledger?limit=100` through `Promise.allSettled`.
+- `updateMemberKoinPolling()` line 4930 polls every 2 seconds while a round is RUNNING and every 30 seconds otherwise. `koinRefreshing` prevents overlapping loader calls. No persistent response cache was found.
+- `submitMemberKoinRound()` line 4957 is the only traced Member UI path that POSTs `/api/koin/rounds`; it stores a pending payload/idempotency key, disables the confirm button and changes its text to `Memproses ronde…`. Preview itself does not call the create-round API.
+- `openMemberKoinRound()`, `openMemberKoinLedgerItem()` and `openMemberKoinNotification()` are the detail-navigation owners at lines 5024, 5029 and 5037.
+- `memberKoinEmptyState()` is the shared empty-state helper at line 5055. `memberKoinRoundCard()` at line 4949 currently maps any non-RUNNING outcome other than MENANG/KALAH to `SELESAI`; this conflates technical/unknown states with terminal display and is an acceptance gap.
+- The global Koin loader error is stored in `state.koinError`, but the source-visible banner is rendered by Home. Per-artboard loading and retry coverage remains incomplete.
+
+### Fourteen derived Member states (artboards 10–23)
+| Artboard | Current source implementation | Trace result / gap |
+|---|---|---|
+| 10 Drawer Navigasi | `globalMenu()` line 3938; `memberNavigate()` / `memberBack()` lines 4837–4855. | Drawer exists with ten links (Home, Arena, Log, Profil, Data Akun, Ubah Kata Sandi, Verifikasi, Notifikasi, Pengaturan, Bantuan). The mockup's direct Ronde Berjalan, Statistik and Tas Koin shortcuts are absent. |
+| 11 Pilih Grafik | `memberKoinAllSymbolsView()` line 5099 and `memberKoinModalHtml()` line 5111. | Four canonical symbols and modal selector exist. All Symbols and modal searches have handlers; Arena's primary symbol-search input has no handler. |
+| 12 Pratinjau / Konfirmasi | `memberKoinModalHtml('preview')` → `memberKoinConfirmHtml()`, lines 5111–5128. | Uses the bottom-aligned modal sheet. Preview passes the existing `state.koinPreviewDirection`; closing the sheet does not clear that value, so a later PRATINJAU can reopen with a stale prior direction instead of blank. |
+| 13 Konfirmasi Mulai Ronde | Same `memberKoinConfirmHtml()`; direction controls are handled around line 5372. | Reuses one overlay/component and replaces the existing overlay before rendering the selected direction; no simultaneous second overlay is created. Exact required disclosure copy is not present verbatim. |
+| 14 Pemrosesan Ronde | `submitMemberKoinRound()` line 4957. | In-flight button state is `Memproses ronde…` and disabled. There is no separate full-screen processing route. |
+| 15 Ronde Berjalan Aktif | `memberKoinRoundsView()` line 5158 plus 2-second polling while RUNNING. | Active round list exists; only RUNNING is included. Technical pending/recovery states are not represented as a separate state. |
+| 16 Ronde Selesai | `memberKoinOutcomeRecord()` line 4893 and `memberKoinOutcomeModalHtml()` line 5129. | Result overlay renders only mapped WIN/LOSS (MENANG/KALAH). Unknown round-card states still fall through to `SELESAI`. |
+| 17 Detail Log Ronde | `koin-round-detail` → `memberKoinRoundDetailView()` line 5181. | Detail renderer and server detail fetch owner are present in source; browser/resource-tampering acceptance is not covered by this frontend map. |
+| 18 Detail Riwayat Koin | `koin-ledger-detail` → `memberKoinLedgerDetailView()` line 5239. | Detail is populated from the selected ledger row in loaded account state. |
+| 19 Detail Notifikasi | `koin-notification-detail` → `memberKoinNotificationDetailView()` line 5260. | Detail is populated from the selected notification after the notification-open action. |
+| 20 Sub-Halaman Profil | `account-settings`, `koin-password`, `koin-verification`, `koin-settings`, lines 5302–5324. | Four subroutes exist; Perangkat & Sesi and Preferensi Notifikasi as separate subpages are not present. |
+| 21 Konfirmasi Keluar | `memberKoinLogoutConfirmHtml()` line 5154. | Explicit Batal/Keluar confirmation exists before the session logout endpoint. |
+| 22 Empty States | `memberKoinEmptyState()` line 5055 plus per-view empty branches. | Empty states exist for active rounds, settled log, stats, ledger and help search; no complete screenshot-backed state inventory is available. |
+| 23 Top Up Placeholder | Top Up tab in `memberKoinLogView()` line 5165. | Button is disabled and reads `Segera Hadir`; no Top Up API is called. Placement differs from the ZIP artboard, which shows the placeholder in Tas Koin. |
+
+### Three Admin Winrate artboards (24–26)
+- Current Admin entry is `adminView()` at `src/ui.js:4609`, with Admin tab state `dashboard/users/winrate/audit-log`.
+- Artboard 24 Global and artboard 25 Per User are not separate screens/routes: both forms and both policy-history tables are composed inside the single `winrate` panel. Global uses `admin-koin-global-form`; Per User uses a verified-Member selector and `admin-koin-user-form`.
+- Artboard 26 is represented by the generic `audit-log` tab. Its current table shows time, actor, action and entity; it does not display the full mockup fields (scope, target user, before/after, reason, effective time and policy version) in that table.
+- No visible Winrate UI controls for schedule, expiry/disable or Global pause/resume were found. The existing API surface is documented separately in `API_INVENTORY.md`.
+
+### Test inventory and actual coverage limits
+- Current-main selected tests: `member-koin-ui.test.mjs` 28 declarations; `user-navigation.test.mjs` 6; `user-pages-regression.test.mjs` 15; `user-runtime.test.mjs` 2; `notifications-runtime.test.mjs` 6; `portal-routing-ui.test.mjs` 5; `stage1-visual-first.test.mjs` 38. These seven files contain 100 test declarations.
+- Most Member UI/navigation/page tests inspect source strings and renderer registration rather than mounting the UI in a browser. Runtime tests use synthetic D1/session doubles. No per-artboard browser test, screenshot comparison, or coverage report was found; per-artboard coverage remains **BELUM DIKETAHUI**.
+- `user-navigation.test.mjs` and `member-koin-ui.test.mjs` currently assert Home → Arena → Log → Profil. This conflicts with the approved Home → Log → Arena → Profil order. The tests encode the current source order and must not override the BOS product requirement.
+- `stage1-visual-first.test.mjs` includes legacy/prototype fixture assertions. Those tests are not evidence that the fixture is rendered by the authenticated Koin Member route.
+
+### Source-level gaps to carry into Gate 0 decision
+1. Current main's bottom-nav order is Home → Arena → Log → Profil, not Home → Log → Arena → Profil.
+2. Secondary detail/subpage routes `koin-round-detail`, `account-settings`, `koin-password`, `koin-verification` and `koin-settings` are mapped to parent active tabs by `memberNavTarget()`; the locked rule says secondary/detail pages must not highlight a primary tab.
+3. Arena's primary symbol search has no event handler; stale direction can persist into a later PRATINJAU; the exact required disclosure copy is not present.
+4. Unknown round statuses are rendered as `SELESAI`, and the active-round page includes only RUNNING.
+5. Three Admin Winrate artboards are represented by one Winrate panel plus generic Audit, not three distinct artboard-level screens.
+6. Browser/viewport validation and production v89-to-main route parity remain BELUM DIKETAHUI / not accepted.
+
+**Run 516 conclusion:** current-main source mapping for all nine primary artboards, fourteen derived states and three Admin Winrate artboards is now traced. Frontend acceptance is **PARTIAL**, not GO: the source-level map is documented, but the above implementation mismatches, production-v89 parity and browser/viewport evidence remain open.
