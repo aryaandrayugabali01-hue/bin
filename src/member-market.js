@@ -129,6 +129,28 @@ async function getBiquoteTicks() {
       };
     }
   }
+
+  // The aggregate endpoint may omit an otherwise documented symbol. Retry
+  // only the exact missing Biquote symbol; never substitute a different pair.
+  const missingSymbols = BIQUOTE_SYMBOLS.filter(symbol => !output[symbol]);
+  await Promise.all(missingSymbols.map(async symbol => {
+    try {
+      const direct = await fetchJson('https://biquote.io/api/' + encodeURIComponent(symbol));
+      const payload = direct.body?.result && typeof direct.body.result === 'object'
+        ? (direct.body.result[symbol] || direct.body.result)
+        : direct.body;
+      if (!payload || typeof payload !== 'object') return;
+      const returnedSymbol = String(payload.symbol || payload.name || symbol).trim().toUpperCase();
+      if (returnedSymbol !== symbol) return;
+      output[symbol] = {
+        ...payload,
+        _quoteAgeSeconds: payload.quoteAgeSeconds ?? direct.headers.get('X-Quote-Age-Seconds'),
+        _quoteState: payload.marketState ?? direct.headers.get('X-Quote-State')
+      };
+    } catch {
+      // Keep unavailable symbols fail-closed; the caller must not infer a quote.
+    }
+  }));
   return output;
 }
 

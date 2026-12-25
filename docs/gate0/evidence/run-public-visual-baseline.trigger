@@ -8,3 +8,4 @@ Run 3: capture current push-event SHA; a blocked route is invalid evidence, neve
 Run 4: repeat on strict exact branch HEAD after the CI checkout correction. Keep public access read-only.
 
 Run 5: capture valid public desktop/mobile baseline on strict latest branch HEAD. If WAF returns a challenge, retain NO-GO; no WAF policy bypass.
+Run 6: capture desktop/mobile public pages on exact candidate head. Preserve WAF challenge failures as NO-GO; no WAF bypass or exception.

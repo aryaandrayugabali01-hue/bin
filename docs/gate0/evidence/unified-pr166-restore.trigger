@@ -13,3 +13,5 @@ PURPOSE: Re-export production D1 read-only, restore only to isolated local D1, a
 
 RUN 4 STRICT BRANCH HEAD
 CHECKOUT: exact push-event SHA; verify git rev-parse HEAD equals GITHUB_SHA. Run production snapshot read-only export, restore to isolated local D1, migrate through 0041, verify schema/policy/data invariants and full exact-candidate regressions. No production writes or deployment.
+RUN 5 EXACT CANDIDATE HEAD
+Restore read-only production schema-0028 snapshot only into isolated local D1; apply through 0041; validate integrity, settings, ledger invariants and the complete 532+ regression suite on this exact HEAD. No production writes/deploy.

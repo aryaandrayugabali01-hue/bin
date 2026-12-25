@@ -9,3 +9,4 @@ Run 3: capture current push-event SHA; preserve all unresolved mappings/freshnes
 Run 4: repeat on strict exact branch HEAD after the CI checkout correction. No production writes, outcome changes or provider substitutions.
 
 Run 5: collect provider evidence on strict latest branch HEAD after correcting the artifact-name contract test. Do not modify symbol mappings, spreads, or acceptance flags.
+Run 6: collect exact-candidate market evidence after the missing-symbol individual endpoint fallback. Keep the exact DOGEUSD pair; no provider/pair substitutions and no acceptance-flag changes.

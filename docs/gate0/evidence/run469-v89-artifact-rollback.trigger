@@ -21,3 +21,5 @@ PURPOSE: Fetch the active deployed v89 artifact read-only, clone verified produc
 
 RUN 4 STRICT BRANCH HEAD
 CHECKOUT: exact push-event SHA; verify git rev-parse HEAD equals GITHUB_SHA. Read-only fetch active v89 artifact and schema-0028 snapshot; migrate only isolated local clone through 0041; test v89 negative compatibility and schema-aware candidate positive rollback. No production writes or deployment.
+RUN 5 EXACT CANDIDATE HEAD
+Fetch deployed Worker v89 and production schema-0028 snapshot read-only; restore/migrate only isolated local D1 through 0041; verify actual v89 compatibility and exact-candidate regressions. No production writes/deploy.

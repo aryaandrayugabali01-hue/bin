@@ -76,7 +76,7 @@ test('Member market HTTP routes return only the sanitized catalog and instrument
   assert.match(source, /memberInstrumentQuoteMatch/);
 });
 
-test('Market API maps eleven Biquote quotes and exact Kraken Spot XBT/EUR metadata', async () => {
+test('Market API retries a missing Biquote symbol by exact pair and maps Kraken Spot XBT/EUR metadata', async () => {
   resetMemberMarketCacheForTests();
   const originalFetch = globalThis.fetch;
   const now = Date.now();
@@ -88,18 +88,31 @@ test('Market API maps eleven Biquote quotes and exact Kraken Spot XBT/EUR metada
     calls.push(url);
     if (url.hostname === 'biquote.io' && url.pathname === '/api/latest') {
       assert.deepEqual(url.searchParams.getAll('symbols'), BIQUOTE_SYMBOLS);
-      const quotes = Object.fromEntries(BIQUOTE_SYMBOLS.map(symbol => [symbol, {
+      const quotes = Object.fromEntries(BIQUOTE_SYMBOLS.filter(symbol => symbol !== 'DOGEUSD').map(symbol => [symbol, {
         symbol,
         bid: '1.10000',
         ask: '1.10020',
         mid: '1.10010',
         timestamp: nowIso,
-        source: 'Biquote QA fixture',
+        source: 'Biquote aggregate QA fixture',
         marketState: 'open',
         stale: false,
         quoteAgeSeconds: 0
       }]));
       return jsonResponse(quotes, { 'X-Quote-State': 'live', 'X-Quote-Age-Seconds': '0' });
+    }
+    if (url.hostname === 'biquote.io' && url.pathname === '/api/DOGEUSD') {
+      return jsonResponse({
+        symbol: 'DOGEUSD',
+        bid: '1.10000',
+        ask: '1.10020',
+        mid: '1.10010',
+        timestamp: nowIso,
+        source: 'Biquote exact-symbol QA fixture',
+        marketState: 'open',
+        stale: false,
+        quoteAgeSeconds: 0
+      }, { 'X-Quote-State': 'live', 'X-Quote-Age-Seconds': '0' });
     }
     if (url.hostname === 'api.kraken.com' && url.pathname === '/0/public/AssetPairs') {
       return jsonResponse({ error: [], result: {
@@ -160,6 +173,7 @@ test('Market API maps eleven Biquote quotes and exact Kraken Spot XBT/EUR metada
     assert.equal(doge.status, 'FRESH');
     assert.equal(doge.quote.provider_symbol, 'DOGEUSD');
     assert.equal(doge.quote.price_koin, '176.02');
+    assert.equal(calls.filter(url => url.pathname === '/api/DOGEUSD').length, 1);
 
     const quote = await getMemberInstrumentQuote('BTCEUR');
     assert.equal(quote.symbol, 'BTCEUR');
