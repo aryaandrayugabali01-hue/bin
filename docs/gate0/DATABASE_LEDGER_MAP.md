@@ -518,3 +518,14 @@ Production schema remains migration 0028. The above is evidence of database guar
 ## Run 493 addendum — legacy finance tables versus API reachability
 
 Production D1 retains deposit_requests, withdrawal_requests and exchange_trades tables plus historical notification triggers. Direct inspection of deployed Worker v89 source (commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f; src/index.js blob 10ba2752bc426e1678fba64361c849df13e9471e, lines 413–447) proves the corresponding legacy finance APIs are routed to HTTP 410 / LEGACY_FEATURE_DISABLED before auth/Koin dispatch. This is source evidence, not a fresh runtime status check; Browser Rendering API 429 prevented route-by-route HTTP confirmation. Tables are retained schema residue; no rows were changed.
+
+## Run 494 production schema/trigger recheck
+
+Read-only D1 Studio evidence for `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`:
+- Latest applied migration is id 28, `0028_winrate_multiplier_contract.sql`.
+- `auth_epoch`, `admin_user_assignments`, and `admin_member_assignments` are absent; `owner_guard` row count is 0.
+- `koin_accounts`, `koin_ledger`, and `koin_rounds` row counts are 0; `wallets` has 18 legacy rows.
+- Live `koin_round_validate_stake_bounds` allows up to 10,000,000 cents (100,000.00 Koin). Current-main migration `0032_koin_max_stake_50000.sql` changes this to 5,000,000 cents (50,000.00 Koin).
+- Live `koin_policy_batches` has only `koin_policy_batches_no_delete`. Current-main migration `0033_retire_batch_policy_writes.sql` adds INSERT and UPDATE rejection triggers. These are not applied to production.
+- Live `koin_round_probability_only` rejects non-PROBABILITY round inserts and batch IDs for new rounds, but the batch table itself remains writable because the 0033 insert/update guards are absent.
+- All checks were SELECT-only; rows_written=0; changed_db=false.
