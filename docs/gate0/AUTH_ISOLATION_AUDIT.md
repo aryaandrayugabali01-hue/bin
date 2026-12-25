@@ -495,3 +495,13 @@ GitHub review submissions were rechecked for PR #170 and PR #60. Both returned z
 ## Independent review brief prepared — Run511
 
 Added `docs/gate0/INDEPENDENT_SECURITY_REVIEW_BRIEF.md` for PR #170 exact head `0734662318b75f47d58800b142b5f516a66e8fc9`. It scopes Owner bootstrap, auth_epoch, Admin–Member assignment, policy/round snapshot, BATCH_QUOTA retirement, Koin rounding/settlement, GET side effects, Market Reference, deploy/rollback and privacy minimization. The reviewer brief is not a substitute for a formal independent human review; no reviewer is currently assigned.
+
+
+### Run 513 addendum — Owner bootstrap and rollback boundary (2026-12-26T03:33:08+07:00)
+
+- Live Worker secret metadata has only ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET. OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent. No secret values were read.
+- Production Owner state is empty: 0 Owner users, 0 owner_guard rows, 0 matching guard; admin_user_assignments is absent; users.auth_epoch and sessions.auth_epoch are absent on D1 0028.
+- Candidate Owner preflight explicitly fails the observed production binding set as OWNER_AUTH_MODE_NOT_CONFIGURED. Candidate local D1 tests prove direct Owner credentials create exactly one guarded Owner after auth_epoch exists, and D1 0028 Owner bootstrap fails before rate-limit/account writes.
+- Candidate source is generation-bound and role-bound. However the active v89 rollback test proves v89 accepts stale Admin sessions, lists cross-Admin/unassigned Members, and accepts a Member token copied into the Owner cookie namespace to bootstrap Owner after auth_epoch/assignment migrations.
+- Therefore v89 cannot be an approved rollback target after migrations 0035/0039. Gate 0 remains NO-GO pending a schema-aware rollback target, Owner secret preflight, and independent security review.
+- Evidence: `docs/gate0/evidence/run513-owner-bootstrap-assignment-production-parity-restore-review-20261226.md`.
