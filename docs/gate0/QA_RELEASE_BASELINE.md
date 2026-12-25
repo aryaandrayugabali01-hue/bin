@@ -729,3 +729,12 @@ Exact audit branch HEAD: 02b599f074a522f09254e73e39381d25003b1846. Biner CI run 
 - The workflow validation step executes `npm run check && npm test` after packing canonical source, installing dependencies, and applying the full migration history to an isolated local D1 database.
 - The Run504 documentation commits are after the last audit-branch CI run. No new runtime source changed in those documentation commits; the exact new docs HEAD has not been separately CI-dispatched.
 - All listed runs are QA/validation evidence only. No production deployment or production D1 migration occurred.
+
+
+## Run 506 — exact PR #170 candidate QA
+
+- PR #170 remains open, Draft, unmerged; head `0734662318b75f47d58800b142b5f516a66e8fc9`, base main `242fe22363af465aa926dbb27acfd1e89f68d711`.
+- Exact-head Biner CI #51755738504: SUCCESS, 483 passed, 0 failed. Exact-head isolated production-snapshot restore #51755731361: SUCCESS, 483 passed, 0 failed. Candidate migrations/restore ran only on isolated local D1.
+- Candidate integration test `tests/owner-bootstrap-wrangler-d1.integration.test.mjs` covers synthetic audit-failure rollback, first Member claim, Owner recovery, concurrent singleton winner, old Member-session revocation, cross-cookie isolation, A/B notification ownership and Admin/Owner role/assignment checks.
+- PR #170 has zero formal review submissions and zero inline review comments; independent security review remains outstanding.
+- No production deployment. No CI PASS is claimed for the new Run506 audit-documentation HEAD until an exact-head workflow is observed.
