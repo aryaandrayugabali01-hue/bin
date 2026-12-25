@@ -429,3 +429,10 @@ PR #170 candidate exact-head CI and isolated restore both pass 483/483 and inclu
 ## Run 503 — fresh production identity and assignment recheck (2026-12-25T17:28:32+07:00)
 
 Read-only aggregate SELECT reconfirms 1 ACTIVE Admin, 11 ACTIVE Members, 0 ACTIVE Owners and 0 `owner_guard` rows. Production schema still has no `admin_user_assignments`, `users.auth_epoch`, or `sessions.auth_epoch`. Koin account/ledger/round/policy tables remain empty. No PII was selected or emitted; no credentials or secret values were accessed. Production Owner bootstrap and A/B isolation remain NO-GO.
+
+
+## Run 503 — Owner bootstrap source and schema-generation parity
+
+Current-main Owner bootstrap source `src/index.js` blob `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735` and PR #170 candidate blob `ae55a2932a2af4e99e5cb391451b5c9e8b09064f` use the Owner secret pair or a first-claim bootstrap key and require `users.auth_epoch` / `sessions.auth_epoch` for session-generation fencing. Production D1 0028 lacks both columns; migration `0035_auth_session_generation.sql` is not live. Production v89 has no Owner secret binding names, 0 Owner rows and 0 owner_guard rows. Candidate preflight `scripts/check-owner-secrets.mjs` would fail closed with `OWNER_AUTH_MODE_NOT_CONFIGURED` for this state. Candidate CI includes passing tests for D1-0028 fail-closed bootstrap, no configured Owner auth mode, real Wrangler/local-D1 bootstrap and concurrent singleton claims; this is not production acceptance.
+
+Migration `0039_admin_user_assignments.sql` is also absent from production 0028 and is required for exclusive Admin-to-Member ownership. Migration `0040_retire_batch_quota_write_paths.sql` contains the active batch retirement guards; those are not live. No secret values, PII or production state were modified.
