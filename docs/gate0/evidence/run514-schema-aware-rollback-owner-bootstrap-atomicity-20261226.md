@@ -72,3 +72,12 @@ Cloudflare D1 schema and migration checks were SELECT-only. D1 Studio reported 5
 ## Next exact action
 
 Verify Biner CI #51851207076 and snapshot restore #51851201390 on exact HEAD `75552b5a7b2ae2982785f9688e95c8f69d89b51a`. Inspect failed job logs if either is red; if green, record full-chain 0033/0040, Owner bootstrap atomicity, schema-aware rollback and restore evidence. Keep production unchanged.
+
+
+### Run 514 follow-up — restore verifier mismatch and correction (2026-12-26T04:38+07:00 Asia/Jakarta)
+
+- First exact-head restore #51851201390 (job 160304216092) completed the read-only production D1 export, verified the snapshot at migration 0028, restored the snapshot to isolated local D1, and applied all candidate migrations through 0040 successfully.
+- The restore then failed in `scripts/verify-restored-production-d1.mjs:92-93`: verifier expected `KOIN_POLICY_BATCHES_RETIRED`, while migration 0040 correctly replaced the 0033 triggers with `BATCH_QUOTA_RETIRED`. This is a stale verifier expectation, not a migration-apply failure.
+- Updated the restored-schema verifier and its synthetic snapshot fixture in `tests/production-backup-restore-workflow.test.mjs` to assert the final 0040 error contract. Commits: verifier `70221c623ab0aa3f718bfa12c842a391b98532d5`; fixture `ec1f98572d268885f2c0c480117bd1eb92a0d8e2`; restore trigger / exact candidate HEAD `ec95c22a4cf877d4264618f121f0afe8a5cfc30d`.
+- New exact-head Biner CI #51851488482 is PENDING; new production-snapshot restore #51851486321 is IN PROGRESS at last check. The new restore had completed checkout/setup and was installing dependencies. The earlier CI #51851207076 remained IN PROGRESS on previous HEAD `75552b5a...` at last check.
+- No production writes or deployment. Snapshot export is read-only; restore and migrations ran only on isolated local D1. See GitHub jobs #51851201390 and #51851486321.
