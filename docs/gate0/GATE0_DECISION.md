@@ -1243,3 +1243,22 @@ Observed missing public resources: `/robots.txt` and `/sitemap.xml` return 404; 
 Direct synthetic HTTP checks remain unavailable because the execution environment cannot resolve the public host (curl exit 6, HTTP 000). Cloudflare Browser Rendering remains under a previously reported HTTP 429 cooldown. Existing root screenshots and 390/1440 same-viewport comparisons remain valid, but route-specific current screenshots are incomplete.
 
 Therefore PUBLIC_BASELINE remains PARTIAL and Gate 0 remains **NO-GO**. No public/auth source, production Worker, D1, traffic, bindings, secrets, domain, user, balance, ledger, round or settlement was changed.
+
+## Run 506 — API and Owner Gate 0 decision update
+
+| Area | Evidence | Decision |
+|---|---|---|
+| Baseline identity | Main/audit SHA, Worker version/traffic, domain, D1 UUID/migration and deployed source module hash verified | PARTIAL: deployed Git commit SHA unknown |
+| API inventory | Active public/auth/Member/Admin/Owner routes, dynamic UUID routes, representative schemas, errors, idempotency, rate limit and settlement side effects traced | PARTIAL: full response schemas and external HTTP consumers BELUM DIKETAHUI |
+| Owner authentication | Deployed v89 bootstrap is unreachable; Owner secret names absent; no Owner rows | NO-GO |
+| Account isolation | Member queries are session-scoped; production Admin–Member assignment table/predicates absent | NO-GO |
+| Database parity | D1 0028; auth_epoch/assignment absent; Koin tables empty; batch INSERT/UPDATE guards absent | NO-GO |
+| Security parity | v89 lacks mutation Origin/Sec-Fetch-Site validation and explicit CORS/OPTIONS handling; current main has Origin checks | NO-GO |
+| Recovery | Koin idempotency and conditional settlement exist; cron and GET-triggered settlement found | PARTIAL: technical-state/restart/restore acceptance open |
+| Product parity | Production stake max 100,000, legacy symbol set and BATCH_QUOTA compatibility schema remain | NO-GO |
+| Public baseline | Run505 remains PARTIAL; route screenshots/direct smoke incomplete | NO-GO |
+| QA/review | PR #170 candidate CI/restore 483/483; Draft/unmerged and no independent formal review | NO-GO |
+
+New critical finding: production v89 `POST /api/owner/bootstrap` selects the Owner cookie namespace before authentication, then rejects the Owner role. Current main has a Member fallback and atomic batch but fails closed against production D1 0028 because auth_epoch is missing. PR #170 candidate has the generation-fenced/assignment implementation but is not merged or deployed.
+
+Gate 0 remains **NO-GO**. No functional round, ledger, schema/data mutation or production deployment is authorized by this evidence.
