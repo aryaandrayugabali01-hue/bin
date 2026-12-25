@@ -550,3 +550,7 @@ Active Worker `biner` v89 is version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 
 - D1 `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest applied migration remains 0028.
 - Read-only schema and aggregate queries: 24 application tables, 34 application triggers, 31 named application indexes (64 including SQLite/internal indexes); 1 active Admin, 11 active Members, 0 Owner; no assignment table or auth_epoch columns; 0 Koin accounts/ledger/rounds/policy rows; 18 legacy wallet rows. Control rows: one Koin policy control and one system control.
 - D1 metadata: `rows_written=0`. No production changes. Full evidence: [Run 503](evidence/run503-admin-policy-ui-d1-public-recheck-20261225.md).
+
+## Run 503 — actual deployed Worker script-content identity
+
+The active Worker v89 script content was fetched through the existing Cloudflare API in read-only mode. Content response length: 2,570,868 bytes; SHA-256: 4450c74f7112e71e289c63c3041d3002e6d5e272dda9edc8073f5a1ec1107328. Active version remains dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b at 100% traffic. The response does not expose a Git commit SHA; exact source-commit parity remains BELUM DIKETAHUI.
