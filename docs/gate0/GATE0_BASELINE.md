@@ -554,3 +554,14 @@ Active Worker `biner` v89 is version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 
 ## Run 503 — actual deployed Worker script-content identity
 
 The active Worker v89 script content was fetched through the existing Cloudflare API in read-only mode. Content response length: 2,570,868 bytes; SHA-256: 4450c74f7112e71e289c63c3041d3002e6d5e272dda9edc8073f5a1ec1107328. Active version remains dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b at 100% traffic. The response does not expose a Git commit SHA; exact source-commit parity remains BELUM DIKETAHUI.
+
+
+## Run 506 — production identity refresh
+
+- Timestamp: 2026-12-25T20:22:42+07:00 (Asia/Jakarta); mode production read-only plus isolated candidate QA.
+- Authority package `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; integrity PASS.
+- Main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run `d929281281b2fab824af0406a5b7b350db0d6189`; compare main/audit ahead 574, behind 0.
+- Worker `biner`: active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; domain `biner.my.id`; workers.dev remains enabled; cron `* * * * *`.
+- D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; migration 0028.
+- Deployed source-map `src/index.js` module SHA-256 `364ef8680c91e1c89856bdfa8a794de00640525d49f227eac60dac0464fc278e`; source Git commit SHA remains BELUM DIKETAHUI.
+- Owner secret names are absent; no values accessed. Full evidence: [Run506](evidence/run506-api-dynamic-route-ownership-20261225.md).
