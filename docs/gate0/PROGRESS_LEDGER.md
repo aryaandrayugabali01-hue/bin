@@ -1039,3 +1039,17 @@ Evidence: `docs/gate0/evidence/run494-production-restore-and-d1-recheck-20261225
 | G0-495-MARKET-LICENCE-001 | Re-opened current official market-data licensing terms for Binance, Twelve Data and CoinGecko | Binance API Market Data Terms v1.0 last updated 2026-12-04; Twelve Data individual/business pricing; CoinGecko standard commercial licensing | Evidence captured | BINER provider account/tier, exchange add-ons, rights and commercial classification are not evidenced | Keep Market Reference feed disabled until entitlement and symbol/timeframe/freshness proof exists |
 
 No provider was selected, no feed credentials were read, and no production configuration was changed.
+
+
+## Run 496 — Owner/auth source audit and release-token P1 fix (2026-12-25 11:46 WIB (Asia/Jakarta))
+
+| Task ID | Work performed | Evidence | Result | Blocker | Next action |
+|---|---|---|---|---|---|
+| G0-496-OWNER-SOURCE-001 | Audited candidate Owner bootstrap, singleton guard, auth generation, Admin–Member assignment and policy enforcement source | PR #170 candidate `src/index.js`, `src/admin-member-assignment.js`, `src/koin-engine.js`, migrations 0031/0032/0033/0035/0039/0040; Owner bootstrap and assignment integration tests | Source audit PASS in QA candidate | Production D1 remains 0028; no Owner, assignment table or Owner bootstrap secrets | Keep production provisioning locked; complete independent review and release parity |
+| G0-496-DEPLOY-TOKEN-001 | Removed production Cloudflare token from deploy job scope; token is now step-scoped only to preflight/deploy/migrate; added regression test | PR #170 candidate commit `0a54734a920290c25aa7ea9c26ace7180b8251b1`; `.github/workflows/deploy.yml`; `tests/owner-secret-preflight.test.mjs` | PASS | Independent security review still required | Preserve PR #170 as Draft until review is supplied |
+| G0-496-CI-001 | Ran exact candidate CI after token-scope fix | Biner CI #3107 / `51725835614`: 479/479 PASS, 0 fail, 0 skipped; deploy SKIPPED | PASS | Production release still gated | Keep QA candidate only |
+| G0-496-RESTORE-001 | Rehearsed exact candidate against read-only production D1 snapshot | Restore #419 / `51725829697`: source 0028 verified; local restore and migrations PASS; integrity/FK/Global checks PASS; 479/479 PASS; v89 rollback incompatibility test PASS | PASS | No safe post-migration rollback target | Prepare schema-compatible rollback/recovery evidence before Gate 0 GO |
+
+**Run 496 change boundary:** candidate QA branch only. No production Worker, D1, secrets, users, balances, ledger, rounds, settlements, public pages or traffic changed.
+
+**Next exact task:** `G0-497-WORKER-ROLLBACK-TARGET-AND-PRODUCTION-OWNER-PREFLIGHT-001` — define and test a schema-compatible rollback/recovery target for post-0035/0039 D1, and verify the production Owner secret/bootstrap sequence without provisioning or changing production.

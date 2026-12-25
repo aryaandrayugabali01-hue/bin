@@ -538,3 +538,8 @@ Fresh SELECT-only inspection against D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53
 The live `koin_policy_batches` table has only its no-delete trigger, with no INSERT/UPDATE retirement guards. The live round insert trigger rejects non-PROBABILITY mode and batch fields, but the table definition still retains legacy BATCH_QUOTA fields. The live stake-bound trigger permits up to 10,000,000 cents (100,000.00 Koin), not the approved 50,000.00 cap. Migration 0032 cap and 0033 batch-table write guards are not applied in production.
 
 All queries were SELECT/metadata reads only. Query metadata consistently reports `rows_written=0` and `changed_db=false`. No account, balance, ledger, round, policy, or schema data was changed.
+
+
+## Run 496 candidate migration/source comparison — 2026-12-25 11:46 WIB (Asia/Jakarta)
+
+Candidate branch migrations were inspected directly. 0031 inserts the Global 50.00% PROBABILITY seed only when an active Admin actor exists; 0032 changes the new-round maximum to 5,000,000 cents (50,000.00 Koin); 0033 blocks new batch policy INSERT/UPDATE; 0035 adds `users.auth_epoch` and `sessions.auth_epoch`; 0039 creates exclusive Admin–Member assignment and Koin/policy actor/target guards; 0040 blocks new/updated BATCH_QUOTA policy/round/batch records and preserves legacy batch rows as immutable archive-only records. Production D1 remains at 0028 and therefore does not contain these changes. Candidate migrations passed the isolated production-snapshot restore rehearsal #419; no production migration was run.

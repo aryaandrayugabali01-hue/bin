@@ -604,3 +604,13 @@ Full evidence: [Run 492](evidence/run492-production-d1-market-public-20261225.md
 - Exact candidate production-snapshot restore #413 / `51718585066`: SUCCESS; read-only production export and exact migration-0028 precheck PASS; isolated local restore and candidate migrations PASS; integrity/foreign-key/Global-policy verification PASS; source/regression suite 478/478 PASS; temporary snapshot files removed.
 - Current audit-branch restore #414 / `51718938360` SKIPPED because the event was pull_request and the workflow job condition excludes this branch for PR events. The exact candidate restore #413 is the successful restore proof for PR #170.
 - PR #170 remains Draft/unmerged with 0 formal review submissions; independent security review is not evidenced. Worker rollback acceptance remains open. No production deploy or D1 mutation occurred.
+
+
+## Run 496 candidate release hardening — 2026-12-25 11:46 WIB (Asia/Jakarta)
+
+- Source audit found that the candidate `deploy-production` job passed `CLOUDFLARE_API_TOKEN` at job scope, including to `npm install`. This was a P1 supply-chain exposure because dependency lifecycle scripts ran with the production token in their environment.
+- Fixed on PR #170 candidate branch in commit `0a54734a920290c25aa7ea9c26ace7180b8251b1`: job scope now carries only a non-secret boolean `CLOUDFLARE_TOKEN_PRESENT`; the actual token is step-scoped to Owner preflight, Worker deploy and D1 migration steps. The dependency-install step receives no Cloudflare token.
+- Added a regression test in `tests/owner-secret-preflight.test.mjs` that checks the deployment job header, dependency-install step and privileged step token scopes.
+- Candidate Biner CI #3107 / run `51725835614`, exact head `0a54734a920290c25aa7ea9c26ace7180b8251b1`: **SUCCESS**, 479/479 tests, 0 failed, 0 skipped; Worker deployment SKIPPED.
+- Exact candidate production-snapshot restore #419 / run `51725829697`, same head: **SUCCESS**, 479/479 tests, 0 failed, 0 skipped. Export was read-only; source D1 0028 was verified; restore and candidate migrations ran only in isolated local D1; integrity, foreign-key and Global-policy checks passed; temporary snapshot files were removed. The v89 rollback-incompatibility subtest passed.
+- The successful v89 test confirms that reverting to active Worker v89 after auth_epoch and assignment migrations is unsafe. A schema-compatible rollback target/procedure is still not evidenced. PR #170 remains Draft/unmerged with 0 formal reviews.

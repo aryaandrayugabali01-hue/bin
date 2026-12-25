@@ -385,3 +385,17 @@ D1 trigger koin_admin_operation_validate_user only checks target_user_id resolve
 Production D1 read-only results: role aggregate 1 Admin / 11 Member / 0 Owner; `owner_guard` 0 rows; `admin_user_assignments` absent; `users.auth_epoch` and `sessions.auth_epoch` absent. Current Worker secret-name list contains only `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`; Owner bootstrap secret names are absent. Secret values were not accessed.
 
 PR #170 candidate head `967d4e1a5f4d8257474b1b4bf82145a4e6953ddb` passed Biner CI #3101 (478/478) and isolated production-snapshot restore #413 (478/478; candidate migrations applied only to local D1). Candidate behavior on production D1 0028 is explicitly fail-closed for privileged Admin/Owner paths; it does not provision an Owner in production. PR #170 remains Draft/open/unmerged with 0 formal reviews and no requested reviewers. Independent security review and production Owner/bootstrap/assignment acceptance remain open.
+
+
+## Run 496 candidate source audit — 2026-12-25 11:46 WIB (Asia/Jakarta)
+
+Candidate branch `qa/gate0-owner-auth-clean-main-20261224-run468`, current head `0a54734a920290c25aa7ea9c26ace7180b8251b1` (PR #170, Draft/unmerged):
+
+- `src/index.js` schema capability and session lookup distinguishes legacy D1 0028 from the auth-generation schema. On D1 0028, Member sessions retain a legacy compatibility path; Admin/Owner privileged paths fail closed until `auth_epoch` exists. Owner sessions additionally require the exact singleton `owner_guard` binding.
+- First Owner claim requires a 256-bit bootstrap key and a Member session, then batches singleton guard insert, Member→Owner role promotion, auth-generation increment, Owner session creation, old Member-session revocation and audit event. The integration test covers audit failure rollback, successful claim, one-winner concurrent claim, old-session revocation and Owner recovery. Direct Owner credentials are required after the singleton is initialized; bootstrap key is first-claim only.
+- `src/admin-member-assignment.js` binds assignment claims to an active Admin session/auth generation; active assignment is unique per Member; assigned-Member detail uses the assignment predicate in the same query. Migration 0039 adds database guards for Admin/Member roles, exclusive assignment, Owner-only release with reason, and assignment checks on Koin Admin operations and Per User policy/audit writes.
+- `src/koin-engine.js` checks privileged actor/session generation and assignment ownership before Admin-scoped Koin/policy operations.
+- Candidate migration sequence: 0031 Global 50.00% seed only when an active Admin exists; 0032 50,000.00 Koin stake cap; 0033 batch-policy INSERT/UPDATE retirement; 0035 auth_epoch; 0039 Admin–Member assignments; 0040 full BATCH_QUOTA policy/round/batch INSERT/UPDATE/DELETE retirement and immutable legacy archive rows.
+- Production D1 is still at 0028, so none of these candidate migrations is live. Production Owner state and secret-name gaps remain unchanged.
+
+Source/test evidence: `tests/owner-bootstrap-wrangler-d1.integration.test.mjs`, `tests/owner-control-login-d1.integration.test.mjs`, `tests/owner-secret-preflight.test.mjs`, `tests/check-owner-secrets-schema-compatibility.test.mjs`, `tests/admin-user-assignment.test.mjs`, and `tests/historic-worker-v89-rollback-compatibility.test.mjs`. These are candidate QA evidence, not production acceptance. Independent formal security review remains outstanding.
