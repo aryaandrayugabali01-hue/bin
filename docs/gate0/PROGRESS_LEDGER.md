@@ -1188,3 +1188,16 @@ A candidate-only regression was added to `tests/owner-secret-preflight.test.mjs`
 - CoinGecko paid plans permit commercial public display with attribution; Demo/free does not include commercial rights. Pricing lists freshness from 60 seconds on Demo, from 10 seconds on Basic, real-time on higher paid tiers.
 - Project's actual provider, subscription and licence remain BELUM DIKETAHUI. Candidate Koin UI still has no market feed/timeframe/freshness/error implementation.
 - Sources and exact URLs recorded in `MARKET_REFERENCE_AUDIT.md` and Run 500 evidence. Gate 0 remains NO-GO.
+
+
+## Run 501 — round stake-cap authority and implementation reconciliation (2026-12-25)
+
+- Reopened authoritative ZIP and verified SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`. Decision trail: 15 December amendment fixes the new-round stake range at 100.00–50,000.00 Koin; 19 December clarification retains that stake range.
+- Inspected current-main `242fe22363af465aa926dbb27acfd1e89f68d711`: backend `MAX_ROUND_STAKE_CENTS = 50000 * 100`; Member Arena rejects `amount > 50000`; public config exposes `maximumPerRound: 50000`; migration 0032 changes the DB trigger upper bound to 5,000,000 cents. Existing `koin-release-contract-migrations` tests assert the 50,000 cap and preservation of historical over-cap rows.
+- Fresh read-only D1 trigger query against `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` still returned the 10,000,000-cent (100,000.00 Koin) ceiling. Latest migration head previously evidenced is 0028; migration 0032 remains unapplied in production. Query metadata: `rowsWritten=0`.
+- Isolated SQLite replay of migration 0032: PASS — replaces 100,000 trigger; keeps historic 80,000 Koin row; accepts 50,000.00; rejects 50,000.01; rejects below 100.00; resulting trigger ceiling is 5,000,000 cents.
+- Corrected the stale 100,000 product-limit sentence in `docs/BINER_EXECUTION_STATE.md`. Added explicit source-versus-production distinction to `DATABASE_LEDGER_MAP.md` and `GATE0_DECISION.md`. Historical Run 467–500 live-schema observations remain as dated evidence and are not rewritten.
+- Migration 0026 is kept immutable in history; 0032 is its forward replacement. No production D1 migration, Worker deploy, binding, secret, user/Koin state, round, ledger or settlement was changed.
+- Source/migration contract: PASS. Production DB parity: NO-GO until the authorized release path applies 0032 and verifies the live trigger. Overall Gate 0 remains **NO-GO**.
+
+**Next exact task:** `G0-501-EXACT-HEAD-CI-RESTORE-RESULT-AND-INDEPENDENT-REVIEW-001` — close the outstanding exact-head CI/restore and independent-review evidence while retaining the production-migration release boundary.
