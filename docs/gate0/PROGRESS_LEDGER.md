@@ -1552,3 +1552,10 @@ Run511 browser-capture addendum: Gate 0 Public Baseline Capture #1 (`51830073469
 
 **Next exact Gate 0 task:** `G0-516-FRONTEND-ROUTE-MAP-9-ARTBOARDS-TRACE-001` — continue checklist item 3 by tracing the nine current-main artboards to concrete route/file/component/data-hook/loading/error/test evidence. Record unknowns rather than inferring. Do not touch public/auth pages or production resources.
 
+
+
+## Run 516 — frontend route/state source trace (2026-12-26T06:28:38+07:00 Asia/Jakarta)
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-516-FRONTEND-ROUTE-MAP-9-ARTBOARDS-TRACE-001 | Reopened and re-hashed authoritative ZIP; rechecked main/audit refs, deployed Worker architecture and D1 migration; traced all nine current-main Member artboards, fourteen derived states, three Admin Winrate artboards, shared routing, API loaders, polling, CSS and selected test coverage | `docs/gate0/FRONTEND_ROUTE_MAP.md`; main `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9`; ZIP SHA `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; Cloudflare Worker diagram; D1 Studio latest-migration SELECT | Documentation commit `94f521482b08578e033dea6d8c4d4eac07bd6f51`; existing audit-head CI on parent `9f813e90d8bd13c424156a7da8fea897383e9161`: Biner CI #3360/#3361 PASS, validation job PASS, deploy job SKIPPED | Source-level map recorded for 9/9, 14/14, Admin 3/3; no runtime code changed | Browser/viewport proof, deployed-v89 parity, nav-order mismatch, secondary highlight mismatch, Arena search listener, stale preview direction, exact disclosure, unknown-status rendering and Admin screen decomposition remain open | Continue Gate 0 item 4: enumerate every Worker endpoint/method, auth/role, owner derivation, schema/error/idempotency and external-consumer boundary against deployed v89 and current main; record unknowns and keep NO-GO |
