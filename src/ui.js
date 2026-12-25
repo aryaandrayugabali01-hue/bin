@@ -4820,7 +4820,6 @@ async function ownerView(){
   const logs=(auditResponse.logs||[]).slice(0,30);
   const activeAdmins=admins.filter(function(item){return item.status==='ACTIVE';}).length;
   const adminRows=admins.map(function(item){
-    const active=item.status==='ACTIVE';
     const date=item.created_at?new Date(item.created_at).toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta'}):'-';
     const deleteAction=item.status==='CLOSED'?'':'<button type="button" class="danger" data-owner-admin-delete="'+esc(item.id)+'">Nonaktifkan permanen</button>';
     return '<div class="owner-admin-row"><div><b>'+esc(item.display_name||'Admin')+'</b><small>'+esc(item.status||'-')+' · '+esc(date)+'</small></div><div class="owner-admin-actions">'+deleteAction+'</div></div>';
