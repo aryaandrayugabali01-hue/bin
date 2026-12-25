@@ -1,6 +1,7 @@
 import { chromium, request as playwrightRequest } from 'playwright';
 import { PNG } from 'pngjs';
 import { createHash } from 'node:crypto';
+import { expectedPublicRouteStatuses } from './gate0-public-route-contract.mjs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -8,13 +9,7 @@ const baseUrl = 'https://biner.my.id';
 const outputDir = path.join('artifacts', `gate0-public-baseline-${new Date().toISOString().replaceAll(':', '').replaceAll('.', '-')}`);
 await mkdir(outputDir, { recursive: true });
 
-const expectedStatuses = new Map([
-  ['/', 200], ['/index.html', 200], ['/privacy', 200], ['/privacy-policy', 200],
-  ['/terms', 200], ['/terms-of-service', 200], ['/admin', 200], ['/owner', 200],
-  ['/admin/login', 200], ['/owner/login', 200], ['/manifest.webmanifest', 200],
-  ['/favicon.svg', 301], ['/favicon.ico', 404], ['/robots.txt', 200],
-  ['/sitemap.xml', 404], ['/api/health', 200], ['/api/config', 200], ['/api/market', 200],
-]);
+const expectedStatuses = new Map(expectedPublicRouteStatuses);
 const htmlRoutes = ['/', '/index.html', '/privacy', '/privacy-policy', '/terms', '/terms-of-service', '/admin', '/admin/login', '/owner', '/owner/login'];
 const rootViewports = [
   { name: '360x844', width: 360, height: 844 },
