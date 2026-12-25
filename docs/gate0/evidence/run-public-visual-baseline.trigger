@@ -6,3 +6,5 @@ Read-only. No login, production writes, D1 migration, secret change or deploymen
 Run 2: capture the current exact candidate; do not bypass or weaken Cloudflare WAF.
 Run 3: capture current push-event SHA; a blocked route is invalid evidence, never PASS.
 Run 4: repeat on strict exact branch HEAD after the CI checkout correction. Keep public access read-only.
+
+Run 5: capture valid public desktop/mobile baseline on strict latest branch HEAD. If WAF returns a challenge, retain NO-GO; no WAF policy bypass.

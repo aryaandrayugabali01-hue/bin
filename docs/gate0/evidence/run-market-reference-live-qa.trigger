@@ -7,3 +7,5 @@ No changes to Market Master acceptance flags, pip/spread metadata, 5m Hybrid, Ko
 Run 2: obtain fresh evidence for the current exact candidate head; manual provider acceptance remains required.
 Run 3: capture current push-event SHA; preserve all unresolved mappings/freshness and do not promote 5m or acceptance flags.
 Run 4: repeat on strict exact branch HEAD after the CI checkout correction. No production writes, outcome changes or provider substitutions.
+
+Run 5: collect provider evidence on strict latest branch HEAD after correcting the artifact-name contract test. Do not modify symbol mappings, spreads, or acceptance flags.

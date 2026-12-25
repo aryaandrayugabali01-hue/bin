@@ -10,3 +10,6 @@ CHECKOUT: exact commit from push event; migrations and Worker requests only on i
 RUN 3 STRICT EXACT BRANCH HEAD
 CHECKOUT: exact push-event SHA, verify git rev-parse HEAD equals GITHUB_SHA.
 PURPOSE: Re-export production D1 read-only, restore only to isolated local D1, apply migrations through 0041, verify all schema/policy/data invariants, run exact-candidate source and regression suite. No production writes or deployment.
+
+RUN 4 STRICT BRANCH HEAD
+CHECKOUT: exact push-event SHA; verify git rev-parse HEAD equals GITHUB_SHA. Run production snapshot read-only export, restore to isolated local D1, migrate through 0041, verify schema/policy/data invariants and full exact-candidate regressions. No production writes or deployment.
