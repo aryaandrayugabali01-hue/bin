@@ -645,3 +645,11 @@ A candidate-only regression was added to `tests/owner-secret-preflight.test.mjs`
 - Candidate `.github/workflows/deploy.yml` requires explicit `release_authorized=YES`, D1 migration approval, Worker deploy approval, exact current audit HEAD with `GATE0_DECISION: GO`, backup/restore PASS evidence, Worker rollback PASS evidence, and a change reference. The production job is restricted to `workflow_dispatch` on `main`; the actual Cloudflare token is step-scoped to preflight/deploy/migration.
 - The workflow deploys the schema-aware Worker before applying D1 migrations. The exact v89 compatibility test proves v89 is not a safe rollback target after migrations 0035/0039/0040. The retained candidate build passes only the isolated clone rehearsal; no production candidate version or accepted production rollback target exists.
 - No production deployment, migration, secret change, Owner provisioning or Koin mutation occurred.
+
+
+## Run 499 — exact-head CI and restore recheck (2026-12-25)
+
+- PR #170 candidate HEAD `38469820f91c576e0a3ed95102d6a66a19417495`: Biner CI #3113 / run `51732378500` SUCCESS; job log reports `npm run check && npm test`, 480 tests, 480 pass, 0 fail, 0 skipped, 0 TODO. Full migration history was applied to isolated local D1. Worker deployment SKIPPED.
+- Production snapshot restore #425 / run `51732375514` SUCCESS on the same candidate HEAD. Export was read-only; snapshot was verified as migration 0028, restored locally, candidate migrations applied, integrity/Global policy checks passed, exact candidate suite 480/480, temporary snapshot files removed.
+- Audit branch HEAD `12362a5eb50e59a45ab461e0233e79bc5ba53a76`: Biner CI #3117 / run `51739702564` SUCCESS; 426/426, 0 fail/skip; deploy SKIPPED. Restore #429 / run `51739702360` SKIPPED; no restore PASS claimed for the docs-only audit head.
+- PR #170 remains Draft/unmerged and lacks independent formal review. These QA runs do not authorize production deployment or D1 migration.
