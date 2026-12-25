@@ -400,3 +400,9 @@ Deployed v89 source confirms:
 - Production has no Koin account, round, ledger or policy rows. The above are source/schema invariants, not live acceptance.
 
 BATCH_QUOTA nuance: 0028 policy/round insert triggers already reject new batch policy/round usage, but the koin_policy_batches table has only a no-delete trigger. Candidate migration 0040 adds insert/update retirement guards and immutable historical batch protections; it is not live.
+
+## Run 503 — deployed Arena/Top Up contract gaps
+
+The deployed Member Arena has separate Pratinjau and direction-confirmation modals, violating the one-bottom-sheet contract. Both confirmation buttons are disabled and the Member UI has no POST /api/koin/rounds call, so the current screen is nonfunctional scaffolding. It displays UP/DOWN rather than NAIK/TURUN and omits the exact pre-confirmation disclosure with effective winrate percentage and GLOBAL/PER_USER source.
+
+Top Up is inert in the Member surface: no Top Up API/action exists and the detail view is static with no invoice/payment/credit. The exact required "Segera Hadir" label is missing. These remain Phase 1/2 UI acceptance items after Gate 0; no implementation was started.
