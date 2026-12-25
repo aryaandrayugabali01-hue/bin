@@ -404,3 +404,24 @@ Current-main src/index.js imports getLiveMarketSnapshot from src/market-data.js 
 ## Run 503 — Member API wiring evidence
 
 Deployed v89 Worker exposes GET /api/koin/account, GET /api/koin/policy, GET /api/koin/rounds, GET /api/koin/rounds/{id}, GET /api/koin/ledger and POST /api/koin/rounds. However, a source scan of the deployed Member UI found no literal frontend api()/fetch() calls to /api/koin/*. The nine Koin Member screens are synchronous render functions with placeholders and no Koin data hooks. Backend API existence is not frontend integration evidence.
+
+
+## Run 506 — exact deployed-v89 route and ownership inventory
+
+Evidence: [Run 506 deployed API audit](evidence/run506-api-dynamic-route-ownership-20261225.md). The active Worker source-map module `src/index.js` SHA-256 is `364ef8680c91e1c89856bdfa8a794de00640525d49f227eac60dac0464fc278e`; active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic.
+
+**Public/auth:** GET `/api/health`, `/api/config`, `/api/market`; GET `/api/auth/google/start`, `/api/auth/google/callback`; POST `/api/auth/register`, `/api/auth/login`, `/api/auth/logout`; GET `/api/auth/me`; Admin login GET/POST and logout POST; Owner login GET/POST and logout POST.
+
+**Member:** PATCH `/api/profile` (`{name}`); POST `/api/profile/password` (`{currentPassword,newPassword}`); GET/POST `/api/notifications` (GET supports unread/limit; POST markAllRead or notificationId). Notification queries bind the authenticated session user's ID.
+
+**Member Koin:** GET `/api/koin/policy`, GET `/api/koin/account`, POST/GET `/api/koin/rounds`, GET `/api/koin/rounds/{uuid}`, GET `/api/koin/ledger`. Round detail binds both round ID and session-derived user ID. Round create requires `Idempotency-Key` (16–128 chars); body carries symbol, direction, duration, and stake. Production v89 cap remains 100,000 Koin and symbols remain legacy broker symbols, not the approved visual-reference set.
+
+**Admin/Owner Koin:** GET `/api/admin/koin/overview`, GET `/api/admin/koin/policies`, POST `/api/admin/koin/policies/global`, POST `/api/admin/koin/policies/per-user`, POST `/api/admin/koin/pause`, POST `/api/admin/koin/accounts/{uuid}/provision`, GET `/api/admin/koin/accounts/{uuid}`, GET `/api/admin/koin/audit`, GET `/api/admin/koin/batches` (archive read only). Policy/pause/provision mutations require idempotency keys. Admin Koin handlers allow Admin/Owner but deployed v89 has no Admin–Member assignment predicate.
+
+**Control:** GET `/api/admin/users`; POST `/api/admin/users/{uuid}/status`; GET/POST `/api/admin/invites` (POST is locked with 403); GET/POST `/api/owner/admins`; DELETE `/api/owner/admins/{uuid}`; GET/POST `/api/owner/system`; GET `/api/admin/audit`; GET `/api/owner/audit`.
+
+Dynamic legacy UUID routes for Dipay status, trading close, Admin trade settlement, deposit/withdrawal proof/approval, Owner proof and MOU sign/acknowledge are intercepted with HTTP 410 `LEGACY_FEATURE_DISABLED`. Old wallet/deposit/withdrawal/exchange/trading routes are likewise retired.
+
+**Security/side effects:** deployed v89 auth limiter is 8 attempts / 900 seconds; no general API limiter or explicit CORS/OPTIONS handler found. v89 lacks mutation Origin/Sec-Fetch-Site validation; current main has it. GET Member Koin account/history/detail/ledger and Admin overview call `settleDueRounds`; scheduled cron also invokes settlement every minute. These GET handlers are not strictly read-only. Direct external HTTP consumers and complete per-route response schemas remain BELUM DIKETAHUI.
+
+**Owner bootstrap correction:** Run503's Member-session statement is superseded. v89 routes all `/api/owner/*` through the Owner cookie before `requireUser`, then rejects role=owner in the bootstrap handler. First-claim Member cannot reach it and Owner is rejected. Full source evidence is in Run506.
