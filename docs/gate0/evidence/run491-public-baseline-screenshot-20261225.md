@@ -11,9 +11,9 @@
 
 - URL: `https://biner.my.id/`.
 - Viewport: 390×844; DPR 1; mobile emulation and touch enabled; full-page PNG.
-- Screenshot dimensions: 390×1675; PNG bytes: 18069.
+- Screenshot dimensions: 390×1675; PNG bytes: 447878.
 - Persisted artifact: `docs/gate0/screenshots/run491-public-root-390x844.png`.
-- PNG SHA-256: `e43bce5033dfc1c19476718468f3c8c7b3a34990cd58fdf9f2fc94f598fe962b`.
+- PNG SHA-256: `b9dd073a30adb5021e914f08b20a0bb8974ae6870377d2701d9946b267aaf805`.
 - Capture succeeded after the Run 490 rate-limit window. This screenshot is a visual artifact; this endpoint did not return an independently recorded HTTP status. Route HTTP status remains based on the prior Browser Rendering route-smoke evidence.
 
 ## Current production snapshot
