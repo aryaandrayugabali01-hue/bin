@@ -334,3 +334,32 @@ PR #170 candidate branch source src/ui.js blob 9ce373bd431aed24fc84f3548fbb3043e
 - Candidate Top Up log tab says "Top Up Segera Hadir" and its button is disabled; no payment/invoice API is called.
 - Candidate UI has data/empty/error handling in the Koin loaders. It is not deployed and remains in the Draft PR #170 candidate branch.
 - Candidate Admin Winrate remains incomplete: Global and Per User sliders/history are in one panel; schedule, expiry, disable and Global pause/resume controls are absent.
+
+
+## Run 504 — current-main Member screen and derived-state/API trace (2026-12-25)
+
+Evidence: [Run 504 Member UI/API/state trace](evidence/run504-member-round-ui-state-trace-20261225.md).
+
+Important artifact distinction: deployed Worker v89 is the older static/unwired Member bundle described in Run503. Current GitHub main commit `242fe22363af465aa926dbb27acfd1e89f68d711` has a Koin loader in `src/ui.js` (blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9`) and calls GET `/api/koin/policy`, `/api/koin/account`, `/api/koin/rounds?status=all`, conditional GET `/api/koin/ledger?limit=100`, and idempotent POST `/api/koin/rounds`. Do not conflate current main with deployed v89.
+
+Current-main route/render mapping:
+- `home` → `memberKoinHomeView()` line 5060.
+- `arena` → `memberKoinArenaView()` line 5079.
+- `contracts` → `memberKoinRoundsView()` line 5158.
+- `results` → `memberKoinLogView()` line 5165.
+- `profit` → `memberKoinStatsView()` line 5210.
+- `sim-wallet` → `memberKoinBagView()` line 5227.
+- `profile` → `memberKoinProfileView()` line 5284.
+- `messages` → `memberKoinNotificationsView()` line 5330.
+- `help` → `memberKoinHelpView()` line 5339.
+
+The full 14-state mapping and three Admin artboard findings are in Run504 evidence. New confirmed current-main gaps:
+- Arena's `data-koin-symbol-search` has no listener; All Symbols and modal picker search do.
+- Error state is stored globally but visibly rendered only on Home; no common loading indicator is present.
+- Unknown round states are mapped to `SELESAI`, and the active list filters only RUNNING.
+- Bottom navigation remains Home → Arena → Log → Profil, contrary to Beranda → Log → Arena → Profil.
+- Secondary/detail route keys map to parent tabs in `memberNavTarget()`.
+- Exact disclosure and in-flight close protection remain absent on current main.
+- Three Admin Winrate artboards remain represented by one Winrate panel plus generic Audit.
+
+The current-main Member UI test file contains 28 declarations. PR #170 candidate contains 31 and its exact-head CI #51755738504 passed with deployment skipped; PR #171 CI #51634650716 passed with deployment skipped. Neither PR is merged. Browser/viewport acceptance remains BELUM DIKETAHUI.
