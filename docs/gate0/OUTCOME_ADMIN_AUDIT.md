@@ -388,3 +388,15 @@ The PR #170 candidate has a successful isolated migration/restore rehearsal and 
 The actual v89 script content contains Admin Koin policy schedule/expiry and Global pause logic, but does not contain the BATCH_QUOTA_RETIRED marker. Production D1 0028 also lacks the 0040 database retirement triggers. The deployed Worker therefore has no source-level evidence of the final batch-retirement guard; exact behavior remains BELUM DIKETAHUI. The script response also contains legacy financial UI code, although authenticated Member routing maps the old wallet page to Koin Bag and trade to Arena.
 
 The source-content response SHA-256 is 4450c74f7112e71e289c63c3041d3002e6d5e272dda9edc8073f5a1ec1107328. This does not provide a Git commit SHA. Admin UI schedule/expiry/disable/pause acceptance remains incomplete.
+
+## Run 503 — actual deployed outcome engine and ledger invariants
+
+Deployed v89 source confirms:
+- Server-side probability outcome is chosen at round creation from the effective Global/Per User Winrate using secureRandomInt(10,000); planned_outcome and immutable policy snapshot/version fields are stored on the round. The Koin round engine does not read Market Reference price for outcome.
+- Profit component is randomized uniformly from integer 85–95 inclusive; total multiplier is 1.85x–1.95x including stake. This matches the BOS 19 December correction; Admin Winrate is not a payout factor.
+- Current deployed Worker and production D1 still enforce maximum stake 100,000.00 Koin, while current main code and migration 0032 enforce 50,000.00 Koin. This production parity mismatch is critical.
+- D1 triggers provide atomic reserve and settlement ledger writes, immutable ledger rows, one-way RUNNING→SETTLED transition, immutable policy/round snapshot, outcome=planned_outcome, due-time checks, reserved-balance checks and exact 85–95 payout/round-up arithmetic.
+- GET /api/koin/rounds, GET /api/koin/rounds/{id} and GET /api/koin/ledger call settleDueRounds for due RUNNING rows. The server uses stored planned_outcome and idempotent status transition; no refund path was found. Technical-state recovery after Worker restart or reconciliation beyond idempotency replay remains BELUM DIKETAHUI.
+- Production has no Koin account, round, ledger or policy rows. The above are source/schema invariants, not live acceptance.
+
+BATCH_QUOTA nuance: 0028 policy/round insert triggers already reject new batch policy/round usage, but the koin_policy_batches table has only a no-delete trigger. Candidate migration 0040 adds insert/update retirement guards and immutable historical batch protections; it is not live.
