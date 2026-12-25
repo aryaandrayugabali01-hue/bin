@@ -1081,3 +1081,22 @@ A candidate-only regression was added to `tests/owner-secret-preflight.test.mjs`
 - Biner CI #3113 / run `51732378500`: dependency install and full isolated local migration history PASS; source/regression test step IN PROGRESS at last poll.
 - Production-snapshot restore #425 / run `51732375514`: read-only production export, exact migration-0028 check, isolated restore/migrations and integrity/foreign-key/Global-policy verification PASS; source/regression test step IN PROGRESS at last poll.
 - Worker deployment is not part of these runs. No production D1 writes, migrations, secret changes, provisioning, Worker deployment, public/auth changes or Koin mutations.
+
+## Run 498 — live D1/Worker/CI evidence (2026-12-25T13:25:05+07:00 (Asia/Jakarta))
+
+**Task ID:** `G0-498-LIVE-D1-SCHEMA-ARCHITECTURE-AND-EXACT-HEAD-CI-RESTORE-001`
+
+- Authority file: `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS; 65 entries.
+- Repository: `aryaandrayugabali01-hue/bin`; main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch `audit/gate0-v11`; pre-update HEAD `9503ce9168780d95240fba7a0ca492977e0db95a`.
+- Worker/D1: v89 at 100%; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; D1 `DB` / `biner-db` / `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; migration 0028.
+- Actual source/metadata checks: Cloudflare Worker architecture scan; D1 `sqlite_master` read-only schema inventory (60 objects); aggregate D1 SELECT. Result: 24 application tables, 36 triggers, active Owner 0, owner_guard 0, Koin accounts/ledger/rounds/policy/audit/batches 0, legacy wallets 18; `rows_written=0`, `changed_db=false`.
+- QA: audit branch Biner CI #3114 SUCCESS, 426/426; PR #170 candidate CI #3113 SUCCESS, 480/480; candidate isolated production-snapshot restore #425 SUCCESS, 480/480. Worker deploy jobs SKIPPED.
+- Security/release: PR #170 Draft/open/unmerged, 0 formal reviews and 0 inline review threads. Candidate workflow requires explicit Gate 0 GO, backup/restore PASS, Worker rollback PASS and change reference before production deploy.
+- Public: five fresh web route retrievals returned tool-level inaccessible responses without HTTP status; no origin failure claim or new screenshot. Prior Browser Rendering rate-limit remains active.
+- Market: current official Twelve Data and Binance terms rechecked; actual BINER provider entitlement/classification remains BELUM DIKETAHUI.
+- Files updated in this run: `GATE0_BASELINE.md`, `PUBLIC_BASELINE.md`, `API_INVENTORY.md`, `DATABASE_LEDGER_MAP.md`, `MARKET_REFERENCE_AUDIT.md`, `QA_RELEASE_BASELINE.md`, `GATE0_DECISION.md`, this ledger, and `evidence/run498-live-cloudflare-d1-ci-market-20261225.md`.
+- Tests/commands: SHA-256 verification; `unzip -t`; exact-head GitHub Actions logs; isolated restore workflow logs; read-only Cloudflare D1 schema and SELECT metadata.
+- Change boundary: no public/auth source, production Worker, D1 schema/data, secrets, binding, domain, traffic, users, balances, ledger, rounds or settlements changed.
+- **Gate 0 remains NO-GO.**
+
+**Next exact task:** `G0-499-CANDIDATE-ROLLBACK-RUNBOOK-AND-INDEPENDENT-REVIEW-001` — inspect the candidate deployment/rollback lineage and prove whether a schema-compatible production rollback artifact can be retained without deployment; recheck formal independent-review availability. Retry route-specific public captures only after the existing Browser Rendering cooldown expires.
