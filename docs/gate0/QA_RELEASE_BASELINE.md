@@ -635,3 +635,13 @@ A candidate-only regression was added to `tests/owner-secret-preflight.test.mjs`
 - Biner CI #3113 / run `51732378500`: dependency install and full isolated local migration history PASS; source/regression test step IN PROGRESS at last poll.
 - Production-snapshot restore #425 / run `51732375514`: read-only production export, exact migration-0028 check, isolated restore/migrations and integrity/foreign-key/Global-policy verification PASS; source/regression test step IN PROGRESS at last poll.
 - Worker deployment is not part of these runs. No production D1 writes, migrations, secret changes, provisioning, Worker deployment, public/auth changes or Koin mutations.
+
+## Run 498 — exact-head CI, isolated restore and release-workflow review (2026-12-25T13:25:05+07:00 (Asia/Jakarta))
+
+- Audit branch commit `9503ce9168780d95240fba7a0ca492977e0db95a`: Biner CI run #3114 / `51732565883` SUCCESS; `npm run check` and `npm test` completed; 426/426 tests passed, 0 failed, 0 skipped; isolated local D1 migration validation PASS; Worker deployment SKIPPED.
+- PR #170 candidate head `38469820f91c576e0a3ed95102d6a66a19417495`: Biner CI run #3113 / `51732378500` SUCCESS; 480/480 tests passed, 0 failed, 0 skipped; local migration validation PASS; Worker deployment SKIPPED.
+- Candidate production-snapshot restore run #425 / `51732375514` SUCCESS. It performed read-only production export, verified the source snapshot was exactly D1 0028, restored and migrated only isolated local D1, checked integrity/foreign keys/Global policy, ran the candidate regression suite (480/480), and removed temporary snapshot files.
+- PR #170 remains Draft/open/unmerged. Formal review submissions: 0. Inline review threads: 0. Independent security review is not evidenced.
+- Candidate `.github/workflows/deploy.yml` requires explicit `release_authorized=YES`, D1 migration approval, Worker deploy approval, exact current audit HEAD with `GATE0_DECISION: GO`, backup/restore PASS evidence, Worker rollback PASS evidence, and a change reference. The production job is restricted to `workflow_dispatch` on `main`; the actual Cloudflare token is step-scoped to preflight/deploy/migration.
+- The workflow deploys the schema-aware Worker before applying D1 migrations. The exact v89 compatibility test proves v89 is not a safe rollback target after migrations 0035/0039/0040. The retained candidate build passes only the isolated clone rehearsal; no production candidate version or accepted production rollback target exists.
+- No production deployment, migration, secret change, Owner provisioning or Koin mutation occurred.
