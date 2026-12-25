@@ -456,3 +456,14 @@ Provider entitlement remains **BELUM DIKETAHUI** because the project has not sel
 Candidate UI still renders placeholders for all four symbols and has no Koin Market Reference provider/API, timeframe selector, timestamp/freshness metadata, stale threshold, refresh/error/disconnect handling, or fallback feed. Required symbols remain BTC/USDT, ETH/USDT, XAU/USD, EUR/USD; required timeframes remain 1m, 5m, 15m, 30m, 1H. Market Reference remains visual-only and must not influence outcome, payout or Koin value.
 
 **Decision:** NO-GO for Market Reference activation until provider, plan/licence, external-display rights, attribution, freshness and failure-state acceptance are documented.
+
+## Run 503 — deployed v89 Market Reference source audit
+
+Active Worker v89 content response SHA-256: 4450c74f7112e71e289c63c3041d3002e6d5e272dda9edc8073f5a1ec1107328.
+
+- Authenticated Member Home and Arena render quote placeholders and "Harga belum tersedia"; no Koin Market Reference API call was found in memberKoinHomeView/memberKoinArenaView.
+- Deployed Arena symbol list is XAUUSD.vxc, BTCUSD.vxc, CADJPY.vxc, EURUSD.vxc, EURCAD.vxc and XAGUSD.vxc. Home quote list is XAUUSD.vxc, BTCUSD.vxc, EURUSD.vxc, XAGUSD.vxc and ETHUSD.vxc. This does not match the locked four-symbol Market Reference contract BTC/USDT, ETH/USDT, XAU/USD and EUR/USD.
+- No Koin Market Reference endpoint, provider, symbol mapping, quote timestamp, freshness/stale threshold, refresh cadence or Koin-specific loading/error/disconnect fallback was found. These are BELUM DIKETAHUI / not implemented in the deployed Member surface.
+- The only symbol-query market call found is in legacy trade code: GET /api/market?symbol=...&interval=... . The central legacy financial route guard returns HTTP 410 LEGACY_FEATURE_DISABLED for /api/market requests containing symbol or rates query parameters. The authenticated Member route map excludes trade/legacy-trade and does not use this call.
+- Koin Arena round-duration choices (15s, 30s, 45s, 60s, 5m) are not Market Reference chart timeframes. The required 1m, 5m, 15m, 30m and 1H reference timeframes are not exposed in the deployed Koin Arena UI.
+- Market Reference remains visual-only by product contract; no evidence was found that Koin outcome uses market data. Live Market Reference acceptance is NO-GO.
