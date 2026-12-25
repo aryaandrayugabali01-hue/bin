@@ -557,3 +557,11 @@ Live trigger inspection found:
 - Migration 0040 candidate adds batch INSERT/UPDATE/DELETE retirement guards and policy/round update guards; it is not live.
 
 Live counts: Owner 0; owner_guard 0; Koin accounts 0; Koin ledger 0; Koin rounds 0; Koin policy versions 0. `admin_user_assignments` is absent. `users` and `sessions` lack `auth_epoch`. D1 query metadata: `rows_written=0`; only SELECT statements were issued. Full evidence: [Run 497](evidence/run497-owner-preflight-rollback-20261225.md).
+
+## Run 498 — actual production schema recheck (2026-12-25T13:25:05+07:00 (Asia/Jakarta))
+
+- Cloudflare D1 read-only `sqlite_master` query returned 60 objects: 24 application tables and 36 triggers.
+- Applied migration high-water mark: `0028_winrate_multiplier_contract.sql`.
+- Live counts: active Owner 0; `owner_guard` 0; `koin_accounts` 0; `koin_ledger` 0; `koin_rounds` 0; `koin_policy_versions` 0; `koin_policy_audit` 0; `koin_policy_batches` 0; legacy `wallets` 18.
+- Query metadata: `rows_written=0`, `changed_db=false`, `changes=0`. No production row, schema or migration was changed.
+- The production balance source and reservation/settlement behavior remain unproven by live records because Koin account, ledger and round tables are empty. Candidate/local tests do not replace live acceptance.
