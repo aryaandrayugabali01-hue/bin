@@ -1292,3 +1292,9 @@ Production boundary: no public/auth pages, Worker, D1, balances, ledger, rounds,
 |---|---|---|---|---|---|---|
 | G0-503-CANDIDATE-UI-001 | Compared deployed v89/current-main Member UI with PR #170 QA candidate | Candidate src/ui.js blob 9ce373bd431aed24fc84f3548fbb3043ec6fd296 | Candidate CI #51755738504: 483 passed; UI tests 176/177/180/184/193/204/205/207/209/296 passed | Candidate UI acceptance evidence verified | Candidate is Draft/unmerged/un deployed; Admin Winrate controls still incomplete; independent review missing | G0-504-MEMBER-ROUND-UI-API-STATE-TRACE-001: map all 9 screens/14 states and preserve existing controls/routes |
 
+
+### Run 503 latest audit CI status
+
+- Exact audit branch HEAD: 02b599f074a522f09254e73e39381d25003b1846.
+- Biner CI #3212 / run 51772342929 is IN_PROGRESS. Isolated full D1 migration completed; source/regression tests are still running. No PASS is claimed.
+- Candidate PR #170 remains separately verified at 483/483 for CI and restore; deployment skipped.
