@@ -1298,3 +1298,16 @@ Production boundary: no public/auth pages, Worker, D1, balances, ledger, rounds,
 - Exact audit branch HEAD: 02b599f074a522f09254e73e39381d25003b1846.
 - Biner CI #3212 / run 51772342929 is IN_PROGRESS. Isolated full D1 migration completed; source/regression tests are still running. No PASS is claimed.
 - Candidate PR #170 remains separately verified at 483/483 for CI and restore; deployment skipped.
+
+
+### Run 504 — Member round UI/API/state trace
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-504-MEMBER-ROUND-UI-STATE-TRACE-001 | Reopened authoritative ZIP; mapped all nine current-main Member routes, fourteen derived states, data hooks, loading/error/empty handling, API calls, CSS breakpoints, controls, Admin Winrate UI and current-main versus deployed-v89 differences | `docs/gate0/evidence/run504-member-round-ui-state-trace-20261225.md`; `docs/gate0/FRONTEND_ROUTE_MAP.md`; main blobs `src/ui.js` bb73f7d4692acde9a56854ede8ba950310c8e3b9, `src/index.js` c2cd7b2ba170b2858e347dc96e1bc340ec1b2735, `src/koin-engine.js` 07a9fea0b6a4a8b0b222da3aff28221cf8c749b4 | Evidence commit aff4a8b417740bdae7b60319fa76a732a92510ee; route-map commit 667a6509b0cfd7a4c8ec9e74e25c5f9a050bf52b; main CI #51418185764 PASS; audit HEAD e17de803da28a93665d8501691da366aa9ec39f9 CI #51772508518 PASS; PR #170 CI #51755738504 PASS, PR #171 CI #51634650716 PASS; deployment jobs skipped | Source-level mapping and candidate CI evidence verified | Main UI has navigation order/highlight, search, technical-state, exact-disclosure and in-flight cancel gaps; Admin 3-screen controls incomplete; public screenshots unavailable; deployed v89 still differs from main | G0-505-PUBLIC-BASELINE-HTTP-ROUTE-SMOKE-001: retry public route status/smoke and capture same-viewport baseline; record any rate-limit/access failure without inferring outage |
+
+Production D1 read-only recheck: latest migration 0028; Koin account/ledger/round/policy/audit counts 0; legacy wallet rows 18; no users/sessions auth_epoch and no admin_user_assignments; stake trigger still allows 100,000.00 Koin; batch table has no insert/update immutability guard. All SELECT/PRAGMA metadata: rows_written=0, changed_db=false.
+
+Current-main UI data loader is present; deployed v89 remains the older artifact. This clarifies, rather than overwrites, the Run503 production-versus-main distinction.
+
+Production public/auth pages, Worker, D1, bindings, secrets, domain, traffic, balances, ledger, rounds, settlements and users were not changed.
