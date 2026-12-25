@@ -455,3 +455,10 @@ This telemetry materially closes HTTP route coverage for the named public routes
 - Fresh full-page production root screenshot captured at viewport 1440×900, DPR 1, desktop emulation.
 - Artifact: docs/gate0/screenshots/run493-public-root-1440x900.png; PNG dimensions 1440×2086; 1154688 bytes; SHA-256 e0cb9cb2217c994bdbfb4b07a553050ffbba9ef055c29bfb0dcb463fe59fb8ec.
 - Current Run 493 captures now include 360×844, 430×932 and 1440×900. The earlier Run491 390×844 screenshot remains historical. Same-viewport pixel/SSIM comparison and source-before/after visual comparison remain open.
+## Run 493 — same-viewport visual comparison (2026-12-25T09:42:00+07:00, Asia/Jakarta)
+
+- Captured a new viewport-only production root screenshot at 1440×900, DPR 1, fullPage=false: docs/gate0/screenshots/run493-public-root-1440x900-viewport.png; 584116 bytes; SHA-256 895d8086790b2c0a68df3691da62192cf159a96ee0fdc9c90ef6b3fd93cc1d22. HTTP 200, title Biner | BINER.
+- Compared against the existing Run465 viewport screenshot at the same 1440×900 crop using Chromium canvas, RGB mean absolute error, exact-pixel ratio, global SSIM and 8×8 local SSIM.
+- Old image dimensions: 1440×900; current image dimensions: 1440×900.
+- MAE (normalized): 0.004958; exact-pixel ratio: 98.152%; global SSIM: 0.985918; local SSIM 8×8: 0.964841.
+- The large difference requires visual review before calling baseline parity. No source or production page was modified.

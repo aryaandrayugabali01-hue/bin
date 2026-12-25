@@ -116,3 +116,11 @@ Telemetry improves HTTP evidence, but screenshot viewport matrix and quantitativ
 - Artifact: docs/gate0/screenshots/run493-public-root-1440x900.png.
 - Actual PNG dimensions: 1440×2086; bytes: 1154688; SHA-256: e0cb9cb2217c994bdbfb4b07a553050ffbba9ef055c29bfb0dcb463fe59fb8ec.
 - Run493 current root screenshots now cover 360×844, 430×932 and 1440×900. Run491 390×844 is historical; same-viewport before/after comparison remains open.
+## 13. Same-viewport visual comparison
+
+- Current screenshot: docs/gate0/screenshots/run493-public-root-1440x900-viewport.png; viewport 1440×900, DPR 1, fullPage=false; 584116 bytes; SHA-256 895d8086790b2c0a68df3691da62192cf159a96ee0fdc9c90ef6b3fd93cc1d22.
+- Previous screenshot: Run465 root 1440×900 SVG wrapper with embedded PNG; old image dimensions 1440×900.
+- Current image dimensions: 1440×900.
+- Comparison method: Chromium canvas; top-left 1440×900 crop; normalized RGB MAE, exact-pixel ratio, global grayscale SSIM and mean 8×8-window grayscale SSIM.
+- Results: MAE 0.004958; exact-pixel ratio 98.152%; global SSIM 0.985918; local SSIM 8×8 0.964841.
+- Interpretation: quantitative parity is NOT PASS; the large difference requires visual/source review. The earlier full-page screenshot comparison was not used because the image heights differed (2086 versus 900).

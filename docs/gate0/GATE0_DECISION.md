@@ -932,3 +932,9 @@ Overall decision: NO-GO. No functional round, ledger, provisioning, schema/data 
 - INFO: /robots.txt and /favicon.ico returned 404; these are not source-declared public content routes and remain documented baseline behavior.
 - INFO: four /api/market status-0 telemetry events were Browser Rendering cancellations, not origin 5xx responses.
 - PARTIAL: current 360px screenshot is persisted; 430px/desktop captures and same-viewport pixel/SSIM comparison remain open. Public baseline remains PARTIAL / NO-GO.
+## Run 493 visual comparison decision
+
+- PASS: current viewport-only 1440×900 screenshot captured and SHA-256 verified.
+- PASS: same-viewport pixel/SSIM comparison executed against Run465 using Chromium canvas.
+- NO-GO: MAE 0.004958 and local SSIM 8×8 0.964841 indicate substantial visual difference; public baseline parity is not established. Inspect the actual differing regions and source/deployment ownership before any public-page change.
+- Overall Gate 0 remains NO-GO.

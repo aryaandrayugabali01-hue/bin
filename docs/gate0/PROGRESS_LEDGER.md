@@ -961,3 +961,8 @@ The four /api/market status-0 events were inspected; Worker outcome was canceled
 | Task ID | Work | Evidence | Result | Blocker | Next action |
 |---|---|---|---|---|---|
 | G0-493-PUBLIC-1440-001 | Captured full-page root screenshot at 1440×900 DPR 1 | run493-public-root-1440x900.png; 1154688 bytes; SHA-256 e0cb9cb2217c994bdbfb4b07a553050ffbba9ef055c29bfb0dcb463fe59fb8ec | PASS | Quantitative same-viewport pixel/SSIM comparison and same-device before/after baseline still open | Compare with existing Run465 1440×900 screenshot using exact crop/viewport |
+### Run 493 addendum — same-viewport visual comparison
+
+| Task ID | Work | Evidence | Result | Blocker | Next action |
+|---|---|---|---|---|---|
+| G0-493-VISUAL-1440-001 | Compared current viewport-only root capture against Run465 at 1440×900 using Chromium canvas | MAE 0.004958; exact pixels 98.152%; global SSIM 0.985918; local SSIM 8×8 0.964841; current screenshot SHA 895d8086790b2c0a68df3691da62192cf159a96ee0fdc9c90ef6b3fd93cc1d22 | Quantitative comparison completed; visual parity NOT PASS | Difference is large and needs inspection of the actual pixel regions/source changes | Inspect image diff and DOM/source parity before deciding whether public baseline changed |
