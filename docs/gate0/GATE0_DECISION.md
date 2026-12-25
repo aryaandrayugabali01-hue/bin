@@ -1037,3 +1037,25 @@ New verified evidence:
 Critical NO-GO items remain: Owner/bootstrap configuration and acceptance; production migration parity (0031/0032/0033/0035/0039/0040); schema-compatible production Worker version and rollback runbook; independent security review; public route HTTP/screenshots; Market Reference entitlement/freshness; and live release acceptance.
 
 No public/auth page, production Worker, D1, secret, user, balance, ledger, round, settlement or traffic was changed.
+
+## Run 498 — Gate 0 decision refresh (2026-12-25T13:25:05+07:00 (Asia/Jakarta))
+
+**GATE0_DECISION: NO-GO.**
+
+New evidence accepted:
+- Authority ZIP exact SHA and archive integrity PASS.
+- Current Cloudflare architecture confirms Worker v89 at 100%, existing domain/D1 binding, workers.dev enabled and one-minute cron.
+- Production D1 schema and aggregate SELECT confirm migration 0028, no Owner/owner_guard, no Koin accounts/ledger/rounds/policy rows, and legacy wallet rows remain. D1 metadata reports `rows_written=0`, `changed_db=false`.
+- Audit branch CI #3114 passed 426/426. PR #170 exact-head CI #3113 and isolated production-snapshot restore #425 passed 480/480.
+- Current official Twelve Data and Binance licensing terms were rechecked; BINER's actual entitlement and classification remain unknown.
+
+Critical NO-GO items:
+1. Production D1 parity: migrations 0031/0032/0033/0035/0039/0040 are not applied; live stake maximum remains 100,000 Koin; batch archive INSERT/UPDATE retirement guards are absent.
+2. Owner/bootstrap and account isolation: no active Owner or owner_guard, Owner secret bindings absent, and auth_epoch/Admin–Member assignment schema absent in production.
+3. Independent security review: PR #170 has zero formal reviews and zero inline review threads.
+4. Public baseline: fresh web retrieval returned no HTTP status; route-specific screenshots and complete current route visual comparison remain partial.
+5. Market Reference: provider contract, exact symbol/timeframe mapping, upstream freshness/fallback and contractual rights remain unverified.
+6. Worker rollback: v89 is proven incompatible after 0035/0039/0040; candidate rollback rehearsal is local-clone evidence only, with no production candidate version or accepted production rollback.
+7. Live acceptance: no production Koin account, ledger, round or policy rows exist for end-to-end acceptance.
+
+Candidate QA PASS does not close production parity, independent review or release acceptance. No main merge or production deployment is authorized by this evidence update.
