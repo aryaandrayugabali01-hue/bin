@@ -17,3 +17,6 @@ The token-scope regression now checks the boolean token-presence guard with corr
 
 Run 496 assertion correction — 2026-12-25T11:35+07:00 Asia/Jakarta.
 The job-header regression now checks for a job-level CLOUDFLARE_API_TOKEN assignment rather than the harmless secret-name references inside the boolean presence expression. Re-run exact candidate CI and isolated restore.
+
+Run 496 whitespace-regex correction — 2026-12-25T11:36+07:00 Asia/Jakarta.
+The regression now uses a real whitespace matcher for job-level token assignments. Re-run exact candidate CI and isolated production snapshot restore.

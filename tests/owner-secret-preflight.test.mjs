@@ -233,7 +233,7 @@ test('Production Cloudflare token is scoped away from dependency installation', 
   assert.ok(deployJob, 'production deployment job must exist');
   const jobHeader = deployJob.split('    steps:\n')[0];
   assert.match(jobHeader, /CLOUDFLARE_TOKEN_PRESENT:/);
-  assert.doesNotMatch(jobHeader, /^\\s+CLOUDFLARE_API_TOKEN:/m);
+  assert.doesNotMatch(jobHeader, /^\s+CLOUDFLARE_API_TOKEN:/m);
 
   const step = name => {
     const marker = '      - name: ' + name;
