@@ -7,9 +7,6 @@ on:
       - 'qa/biner-v11-12-symbols-qris-sync-20261224'
     paths:
       - 'docs/gate0/evidence/run-public-visual-baseline.trigger'
-      - 'scripts/public-route-http-smoke.mjs'
-      - 'scripts/public-visual-baseline.mjs'
-      - '.github/workflows/biner-public-visual-baseline.yml'
 
 permissions:
   contents: read
@@ -43,7 +40,7 @@ jobs:
       - name: Install Chromium runtime
         run: npx playwright install --with-deps chromium
 
-      - name: Capture all public pages on fixed desktop and mobile viewports
+      - name: Capture custom-domain and workers.dev pages at fixed viewports
         continue-on-error: true
         run: node scripts/public-visual-baseline.mjs
 
