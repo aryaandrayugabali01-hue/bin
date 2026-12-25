@@ -550,3 +550,10 @@ Existing candidate QA evidence remains separate: prior exact-head CI/restore on 
 - Audit branch Run491 commit `d735a4d0a7317e07a71a48109ad0fd2f4bf90820`: Biner CI run `51694443330` was still in progress at the last check; full isolated D1 migration completed and source/regression validation was running. Snapshot restore run `51694443284` was SKIPPED.
 - No production deploy, D1 write, migration, provisioning, or user/Koin mutation was run.
 - Gate 0 remains NO-GO pending independent security review, production parity, full public baseline, market entitlement/freshness, restore/rollback and live acceptance.
+
+
+## Run 492 — exact audit-head CI and review refresh
+
+Audit branch pre-run commit `0b3942f6b3628c187258822f5c3ed6ec1f95561c` has Biner CI run `51694714437` SUCCESS. The `validate` job passed `npm run check && npm test`; output: 426 tests, 426 passed, 0 failed. Full migration history applied to isolated local D1 passed. Production Snapshot Restore run `51694714420` was SKIPPED; existing BINER Worker deploy job was SKIPPED. PR #170 review submissions and inline review threads remain 0. This rechecked existing CI evidence; no local test command or production restore/deploy was run in this turn.
+
+Full evidence: [Run 492](evidence/run492-production-d1-market-public-20261225.md).
