@@ -814,3 +814,15 @@ A fresh run for the corrected script is pending. Browser screenshot acceptance r
 - Candidate deploy workflow requires Gate 0 GO, backup/restore PASS, rollback PASS, release authorization, separate D1 and Worker approvals, and Owner secret preflight. It deploys the schema-aware Worker before applying migrations.
 - D1 database is on the production storage subsystem. Cloudflare documents Time Travel restore as destructive in-place; retention depends on account plan and remains BELUM DIKETAHUI. The successful restore workflow is a local clone rehearsal, not a production restore.
 - Evidence: `docs/gate0/evidence/run513-owner-bootstrap-assignment-production-parity-restore-review-20261226.md`.
+
+
+### Run 514 — exact-head rollback and Owner bootstrap atomicity QA (2026-12-26T04:30:41+07:00 Asia/Jakarta)
+
+- Fixed candidate migration 0040 trigger composition: migration 0033 had already created `koin_policy_batches_retired_insert/update`; 0040's `IF NOT EXISTS` previously left the 0033 error text active. Migration 0040 now drops and recreates those two triggers with the final `BATCH_QUOTA_RETIRED` contract.
+- Added full-chain regression in `tests/koin-batch-policy-retirement.test.mjs` for migration 0033 then 0040: historical rows readable, valid PROBABILITY policies accepted, batch INSERT/UPDATE/DELETE rejected, legacy batch policy immutable, batch round references rejected, integrity check PASS.
+- Targeted local SQLite test: 13 assertions PASS. This is not the full repository suite.
+- Candidate PR #170 exact head after the change: `75552b5a7b2ae2982785f9688e95c8f69d89b51a`.
+- Biner CI #51851207076 and production snapshot restore #51851201390 were started on that exact head. Both were IN PROGRESS at last check. The restore workflow's production export is read-only and all restore/migration/test actions are local to an isolated D1 clone.
+- Existing Owner tests already cover failed audit insert atomic rollback, concurrent singleton bootstrap, direct Owner login/re-login, D1 0028 fail-closed preflight, and auth-generation races. Existing historic rollback test covers 0028/0035/0039/0040 schema bridge and proves v89 remains unsafe after auth/assignment migrations.
+- Gate 0 remains NO-GO; no production deployment or database write occurred.
+- Evidence: `docs/gate0/evidence/run514-schema-aware-rollback-owner-bootstrap-atomicity-20261226.md`.
