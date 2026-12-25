@@ -525,3 +525,8 @@ Authority ZIP SHA-256 remains 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b
 - Production D1 `sqlite_master` read-only inventory returned 60 objects: 24 application tables and 36 triggers. A separate SELECT confirmed latest migration `0028_winrate_multiplier_contract.sql`; active Owner 0; `owner_guard` 0; Koin accounts/ledger/rounds/policy versions/policy audit/batch rows all 0; legacy wallet rows 18.
 - D1 query metadata: `rows_read=31`, `rows_written=0`, `changes=0`, `changed_db=false`. No DDL/DML/migration was issued.
 - Gate 0 remains NO-GO; the current Worker/D1 snapshot is evidence only and does not establish production parity with the candidate branch.
+
+
+## Run 499 — deployed Worker version metadata
+
+Active Worker `biner` v89 is version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic, created 2026-12-15T04:30:15Z from Wrangler. Script etag `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`; handlers `fetch` and `scheduled`; compatibility date 2026-11-16. Binding names: DB, ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner bootstrap binding names are absent. Version metadata has no source commit SHA, so exact source parity remains BELUM DIKETAHUI.

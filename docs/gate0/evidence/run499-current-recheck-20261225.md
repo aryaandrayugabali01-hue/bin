@@ -128,3 +128,30 @@ The current `tests/member-koin-ui.test.mjs` checks preview and inert Top Up, but
 - The source shows a separate Admin audit panel, but the mapping of all three Admin Winrate artboards to distinct accepted screens/states is not yet evidenced.
 
 These are audit findings, not implementation changes. They remain open for the post-Gate-0 UI/round phases.
+
+## Additional production schema and source audit — 2026-12-25T14:41+07:00
+
+### Worker v89 metadata
+
+Cloudflare version detail confirms active version 89 (version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`), created 2026-12-15T04:30:15Z by Wrangler, script etag `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`, handlers `fetch` and `scheduled`, compatibility date `2026-11-16`. Binding names: `DB`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. No Owner bootstrap binding names are present. Version metadata does not expose a source commit SHA; exact commit-to-version parity remains BELUM DIKETAHUI.
+
+### D1 triggers and canonical symbol migration
+
+Production D1 trigger inspection confirms:
+- Round INSERT validates available balance, reserves stake and writes `ROUND_RESERVED` ledger.
+- RUNNING→SETTLED validates due time, immutable policy snapshot, planned outcome and payout math, then updates Koin account and writes one settlement ledger row.
+- Ledger UPDATE/DELETE are blocked.
+- New round inserts are PROBABILITY-only and validate payout snapshot; Global policy inserts are PROBABILITY-only; policy versions are immutable.
+- Legacy batch table currently has only a no-delete guard, so INSERT/UPDATE remain possible.
+
+Main migration `0030_koin_canonical_market_reference_symbols.sql` SHA `51fbf26192e2f14c321256c55307ba8fad6dff40` expands round symbol CHECK to canonical BTC/USDT, ETH/USDT, XAU/USD and EUR/USD while preserving historical .vxc symbols and reinstating triggers. It is not applied in production because D1 remains at 0028. Candidate restore #425 log confirms 0030, 0031, 0032, 0033, 0035, 0039 and 0040 all applied successfully to isolated local D1; integrity passed and 480/480 tests passed.
+
+### Market and Member UI evidence
+
+Candidate Arena lists the four approved symbols but explicitly renders “Market Reference belum tersedia” and “feed belum terhubung”. No `/api/koin/market` route or 1m/5m/15m/30m/1H timeframe control was found. Provider, mapping, timestamp, freshness, stale threshold and fallback remain BELUM DIKETAHUI.
+
+The Member-specific source region contains no Rp/IDR/Rupiah/kurs/`DATA CONTOH`; Top Up is disabled/inert. Remaining UI gaps: exact required disclosure copy is absent; Batal leaves `koinPreviewDirection` set; unknown round statuses display `SELESAI`; Admin Winrate UI lacks effective-time, expiry/disable and pause/resume controls.
+
+### Latest audit CI
+
+Audit branch commit `5c4f82fc23ba00f5df68a5e2355d82a7aa32b512`: CI #3119 / run `51748681973` SUCCESS; `npm run check && npm test` produced 426/426, 0 failed/skipped/TODO; full local migration history passed; Worker deploy SKIPPED. Audit restore #431 / run `51748681916` SKIPPED because the commit is documentation-only.

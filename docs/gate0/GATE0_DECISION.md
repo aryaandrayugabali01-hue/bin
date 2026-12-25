@@ -1089,3 +1089,21 @@ The following remain critical NO-GO items:
 - public route-specific baseline, Market Reference provider entitlement/freshness, and schema-aware production rollback acceptance remain incomplete.
 
 No production resource or user/Koin state changed. Gate 0 remains NO-GO.
+
+
+## Run 499 — current Gate 0 decision
+
+**NO-GO remains.**
+
+Verified:
+- Worker v89 active version metadata and binding list; Owner bootstrap bindings absent.
+- D1 trigger-level atomic reserve/settlement and ledger immutability.
+- Main migration 0030 canonical symbol migration exists; candidate restore applies full migration chain 0030/0031/0032/0033/0035/0039/0040 locally.
+- Candidate CI/restore 480/480; audit CI #3119 426/426.
+
+Critical blockers:
+- Production D1 remains 0028; cap 100,000 Koin, canonical symbol migration and batch INSERT/UPDATE retirement not live.
+- Owner/assignment/auth_epoch absent in production; active Worker has no Owner bootstrap bindings.
+- Koin Market Reference feed/timeframes absent.
+- Member disclosure, preview reset, unknown-status handling, Admin Winrate scheduling/expiry/disable/pause controls incomplete.
+- PR #170 lacks independent human review; public route baseline and production-safe rollback acceptance remain incomplete.

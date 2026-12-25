@@ -356,3 +356,11 @@ The PR #170 candidate has a successful isolated migration/restore rehearsal and 
 - Admin UI currently exposes Global and Per User sliders/history, but not effectiveAt scheduling, expiry/disable, or Global pause/resume controls. Backend endpoints/fields exist, but UI acceptance is not evidenced.
 - Top Up remains disabled/inert in the Member log.
 - These findings keep outcome/admin/member disclosure acceptance open; no source code was changed in this audit run.
+
+
+## Run 499 — lifecycle and UI acceptance evidence
+
+- Server outcome logic implements probability from effective Admin Winrate separately from a random 85–95% profit component. D1 triggers atomically reserve stake and settle account/ledger; Worker scheduled handler invokes `settleDueRounds` every minute.
+- Candidate UI still has critical gaps: exact disclosure string absent; Batal does not clear selected direction; unknown round status maps to `SELESAI`; Admin Winrate UI omits schedule, expiry/disable and pause/resume controls even though backend supports these.
+- Top Up remains disabled/inert.
+- These gaps keep Member disclosure, technical-state presentation and Admin Winrate UI acceptance open.

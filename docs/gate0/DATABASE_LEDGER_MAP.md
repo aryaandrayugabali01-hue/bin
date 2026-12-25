@@ -587,3 +587,13 @@ Current main contains:
 - `0033_retire_batch_policy_writes.sql` SHA `097ccc326ecb3ed96bf34c2af5071fc47ea4dac7`: blocks new batch policy/records via INSERT/UPDATE triggers.
 
 Production D1 remains migration 0028; its current stake trigger still permits 10,000,000 cents and batch INSERT/UPDATE guard count is zero. The migration source is present on main but not applied in production. All production inspection remained SELECT-only.
+
+
+## Run 499 — trigger-level lifecycle and migration parity
+
+- Production D1 `koin_round_validate_reservation` and `koin_round_reserve_stake` validate/reserve Koin and write the reserve ledger on round INSERT.
+- `koin_round_validate_settlement` validates due time, immutable snapshot, planned outcome and payout math. `koin_round_apply_settlement` handles RUNNING→SETTLED, updates account balances and writes the settlement ledger once. Ledger UPDATE/DELETE are blocked.
+- `koin_round_probability_only` and `koin_policy_config_only_winrate` enforce PROBABILITY for new rounds and Global policy inserts. Policy versions are immutable.
+- Current `koin_policy_batches` only has a no-delete trigger; INSERT/UPDATE remain possible until candidate migration 0040.
+- Main migration 0030 (SHA `51fbf26192e2f14c321256c55307ba8fad6dff40`) changes symbol CHECK to the four canonical references while preserving legacy symbols. Production D1 is still 0028, so migration 0030 and subsequent parity are not live.
+- Candidate restore #425 applied 0030, 0031, 0032, 0033, 0035, 0039, 0040 locally and passed integrity plus 480/480 tests.

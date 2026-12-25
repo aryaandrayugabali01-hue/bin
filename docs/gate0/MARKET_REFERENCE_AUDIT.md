@@ -434,3 +434,12 @@ BINER's exact provider account, subscription tier, exchange add-ons, commercial 
 - Binance API Market Data Terms v1.0, last updated 4 December 2026, grants a CC BY-NC-SA 4.0 non-commercial licence and states commercial utilization requires a separate written enterprise data licence. Source: https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf
 - BINER's actual provider, account tier, exchange add-ons, contractual permissions, attribution settings and commercial classification remain BELUM DIKETAHUI. No provider is selected or enabled by this audit.
 - Exact four-symbol/five-timeframe mapping, upstream timestamps, stale threshold, refresh, error/fallback behavior and licensing acceptance remain NO-GO. Market Reference remains visual-only and is not an outcome source.
+
+
+## Run 499 — Koin Market Reference is not connected
+
+- Candidate Arena lists BTC/USDT, ETH/USDT, XAU/USD and EUR/USD.
+- UI quote rows/chart explicitly say Market Reference/feed is not available or not connected.
+- No Koin-specific `/api/koin/market` route was found in candidate `src/index.js`; Koin engine accepts symbol/direction/duration/stake but does not fetch market prices.
+- No 1m/5m/15m/30m/1H timeframe control exists in the Member Arena.
+- Provider, mapping, timestamps, freshness/stale threshold, refresh, disconnect/rate-limit/error/fallback remain BELUM DIKETAHUI. Existing legacy ticker tests do not prove Koin Market Reference integration.

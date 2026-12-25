@@ -1139,3 +1139,16 @@ A candidate-only regression was added to `tests/owner-secret-preflight.test.mjs`
 - No production/public/auth resources or user/Koin state changed.
 - **Gate 0 remains NO-GO.**
 - **Next exact task:** `G0-500-CANDIDATE-UI-AND-ADMIN-POLICY-GAP-TRIAGE-001` — keep the identified UI gaps in the Gate 0 acceptance register, complete remaining route/rollback evidence, and obtain independent review through verified human repository access.
+
+
+## Run 499 — additional production and source evidence
+
+- Active Worker v89 metadata confirms Owner bootstrap bindings are absent; source commit SHA is not exposed by version metadata.
+- Production D1 triggers prove atomic Koin reservation/settlement and immutable ledger; legacy batch table still permits INSERT/UPDATE.
+- Main migration 0030 canonical symbol rebuild exists and candidate restore #425 applies 0030/0031/0032/0033/0035/0039/0040 successfully in local D1.
+- Candidate Arena has no Koin market feed/API or timeframe controls; quote/chart are placeholders.
+- Candidate Member-specific UI has no cash-value/IDR/sample-data badge; Top Up is inert. Exact disclosure, preview reset, technical-state rendering and Admin Winrate schedule/expiry/pause UI remain open.
+- CI #3119 on audit HEAD passed 426/426; candidate CI #3113 and restore #425 passed 480/480.
+- No production/public/auth resources or user/Koin state changed.
+- **Gate 0 remains NO-GO.**
+- **Next exact task:** `G0-500-PRODUCTION-PARITY-MARKET-AND-UI-ACCEPTANCE-001`.
