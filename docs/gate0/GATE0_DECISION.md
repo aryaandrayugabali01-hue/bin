@@ -1020,3 +1020,20 @@ Current official terms show that market data licensing is a Gate 0 dependency, n
 Candidate PR #170 now has a source-level Owner/assignment audit and a concrete P1 release-pipeline fix. The production Cloudflare token was removed from the deploy job's global environment and restricted to the Owner preflight, Worker deploy and D1 migration steps; dependency installation receives only a boolean token-presence flag. The new regression test passes in candidate CI #3107 (479/479), and exact production-snapshot restore #419 also passes 479/479 with the v89 rollback-incompatibility test passing.
 
 This improves candidate QA but does not change the Gate 0 decision. **NO-GO** remains because production D1 is still 0028, Owner/assignment/auth-generation migrations and 50,000 cap/batch-retirement guards are not live, Owner bootstrap secret names are absent, independent review is outstanding, public HTTP/screenshots are incomplete, Market Reference entitlement/freshness is unknown, and no safe post-migration Worker rollback target is evidenced. Active Worker v89 is specifically proven unsafe as a rollback target after auth_epoch/assignment migrations. No production release was attempted.
+
+
+## Run 497 final Gate 0 re-evaluation — 2026-12-25T12:25:40+07:00 (Asia/Jakarta)
+
+**Decision: NO-GO.**
+
+New verified evidence:
+- Authority ZIP SHA-256 and archive integrity PASS; main HEAD and audit branch pre-run HEAD rechecked.
+- Cloudflare latest Worker version is v89 at 100% traffic; PR #170 candidate is not deployed and has no production Worker version ID.
+- Production D1 remains migration 0028. Owner and owner_guard are empty; Owner secret bindings are absent; auth_epoch and Admin–Member assignment schema are absent.
+- Production Koin accounts, ledger, rounds and policy versions remain empty. The live stake bound remains 100,000.00 Koin. Batch table still lacks INSERT/UPDATE retirement guards; candidate migration 0040 is not live.
+- PR #170 candidate CI #3107 and isolated production-snapshot restore #419 both pass 479/479. This is QA-only evidence. Candidate rollback rehearsal passes on an isolated clone; active v89 is proven unsafe after 0035/0039/0040. A production candidate version/rollback acceptance and independent formal security review remain absent.
+- Direct public web retrieval again returned a tool-level inaccessible result, not an origin HTTP status. Route-specific public HTTP/screenshots and same-viewport comparison remain incomplete.
+
+Critical NO-GO items remain: Owner/bootstrap configuration and acceptance; production migration parity (0031/0032/0033/0035/0039/0040); schema-compatible production Worker version and rollback runbook; independent security review; public route HTTP/screenshots; Market Reference entitlement/freshness; and live release acceptance.
+
+No public/auth page, production Worker, D1, secret, user, balance, ledger, round, settlement or traffic was changed.
