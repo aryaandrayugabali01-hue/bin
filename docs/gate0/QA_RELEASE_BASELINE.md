@@ -702,3 +702,15 @@ PR #170 exact candidate CI log includes passing regression tests:
 - Owner session generation and cross-cookie role isolation tests pass.
 
 These tests are included in the candidate 483/483 run and are QA-only. They prove fail-closed behavior and isolated migration semantics, not production Owner readiness. Production v89 has no Owner secret binding names and D1 0028 lacks auth_epoch; no preflight or Owner provisioning was executed against production.
+
+## Run 503 — candidate frontend acceptance tests
+
+PR #170 candidate CI #51755738504 passed 483 tests, including:
+- Member portal maps all user screens to Koin UI and active Member Koin screens contain no cash/IDR/sample-data presentation.
+- Arena preview is local-only and does not submit a round; server-backed round flow and Top Up non-mutation.
+- Member backend identity is session-derived; round requests send no user_id; uncertain requests reuse the original idempotency key.
+- Exact approved non-cash winrate disclosure; unknown/technical states are not counted as KALAH/SELESAI.
+- Top Up is an inert disabled placeholder.
+- Migration 0032 and public config use 50,000 Koin cap.
+
+These tests belong to the unmerged PR #170 candidate branch, not the deployed v89 Worker or current main. Deployment was SKIPPED. The Admin Winrate UI gap remains.
