@@ -1053,3 +1053,20 @@ No provider was selected, no feed credentials were read, and no production confi
 **Run 496 change boundary:** candidate QA branch only. No production Worker, D1, secrets, users, balances, ledger, rounds, settlements, public pages or traffic changed.
 
 **Next exact task:** `G0-497-WORKER-ROLLBACK-TARGET-AND-PRODUCTION-OWNER-PREFLIGHT-001` — define and test a schema-compatible rollback/recovery target for post-0035/0039 D1, and verify the production Owner secret/bootstrap sequence without provisioning or changing production.
+
+
+## Run 497 — Owner preflight, D1 guard and rollback lineage (2026-12-25T12:25:40+07:00, Asia/Jakarta)
+
+| Task ID | Work performed | Evidence | Result | Blocker | Next action |
+|---|---|---|---|---|---|
+| G0-497-AUTHORITY-001 | Reopened the exact Library authority ZIP, recomputed SHA-256 and checked archive integrity | `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` PASS | PASS | 15/19 Dec amendments supersede only covered ZIP decisions | Keep amended contract authoritative |
+| G0-497-IDENTITY-001 | Rechecked GitHub main/audit refs and Cloudflare Worker version/deployment inventory | main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit pre-run `3186a9007e093936714b6d16a27d55aee5fd119c`; Worker v89/100% | PASS | Candidate Worker has no deployed version ID | Keep production release blocked |
+| G0-497-OWNER-001 | Read secret-binding names only and compared them with Owner preflight requirements; SELECTed Owner singleton state | Cloudflare GET metadata; D1 Owner 0, owner_guard 0; required Owner secret names absent | NO-GO | No direct Owner credentials or first-claim bootstrap key configured | Continue fail-closed; no provisioning |
+| G0-497-D1-001 | Inspected live migration, identity schema, Koin table schemas and row counts | D1 0028; no auth_epoch/assignment table; Koin account/ledger/round/policy counts 0; `rows_written=0` | PASS evidence / parity NO-GO | 0031/0032/0033/0035/0039/0040 not live | Maintain production freeze |
+| G0-497-BATCH-001 | Inspected live Koin triggers and compared with candidate migration 0040 | Production batch table has no INSERT/UPDATE retirement guards; only no-delete trigger; stake max 100,000.00 | NO-GO | Migration 0040 and 0032 not live | Retain exact migration parity blocker |
+| G0-497-ROLLBACK-001 | Audited candidate schema-aware rollback rehearsal and exact-head CI/restore | PR #170 commit `0a54734a920290c25aa7ea9c26ace7180b8251b1`; CI #3107 479/479 PASS; restore #419 479/479 PASS; v89 negative rollback test PASS | QA PASS / production NOT ACCEPTED | Candidate not deployed; no production rollback version ID; independent review absent | Obtain independent review and a production-safe release/rollback acceptance |
+| G0-497-PUBLIC-001 | Retried direct public root retrieval | Web open returned tool-level inaccessible result; no origin HTTP status or screenshot | BLOCKED | Public route HTTP/screenshot evidence still incomplete | Continue other Gate 0 work; retry after browser rate-limit window |
+
+**Run 497 change boundary:** production inspection used Cloudflare GET and D1 SELECT only; no DDL/DML/migration/deployment/provisioning/secret update. D1 query metadata reported `rows_written=0`. No public/auth page, Worker, D1, secret, user, balance, ledger, round, settlement or traffic changed.
+
+**Next exact task:** `G0-498-PUBLIC-ROUTE-HTTP-BASELINE-AND-SCHEMA-AWARE-ROLLBACK-RELEASE-PROOF-001` — reattempt public route status/screenshots when the Browser Rendering throttle clears; in parallel, verify the exact candidate deployment artifact/rollback runbook and independent review status without deploying or changing production.
