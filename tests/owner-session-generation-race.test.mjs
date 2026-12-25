@@ -59,17 +59,18 @@ async function insertSession(database, token, userId) {
   database.prepare('INSERT INTO sessions(token_hash,user_id,expires_at,auth_epoch) VALUES(?,?,?,0)')
     .run(await tokenHash(token),userId,'2099-01-01T00:00:00.000Z');
 }
-function ownerRequest(path, token, body) {
-  return new Request('https://biner.test'+path,{
-    method:'POST',
+function ownerRequest(path, token, body, method='POST') {
+  const options={
+    method,
     headers:{
       Cookie:'biner_owner_session='+encodeURIComponent(token),
       Origin:'https://biner.test',
       'Sec-Fetch-Site':'same-origin',
       'Content-Type':'application/json'
-    },
-    body:JSON.stringify(body)
-  });
+    }
+  };
+  if(body!==undefined)options.body=JSON.stringify(body);
+  return new Request('https://biner.test'+path,options);
 }
 function memberRequest(path, token, body) {
   return new Request('https://biner.test'+path,{
@@ -98,7 +99,7 @@ function adminRequest(path, token, body) {
 }
 const context = { waitUntil(){} };
 
-test('revoked Owner generation cannot freeze an Admin after currentUser has resolved', async t => {
+test('revoked Owner generation cannot disable an Admin after currentUser has resolved', async t => {
   const {database,env}=await makeEnvironment();
   t.after(()=>database.close());
   const ownerId=randomUUID(), adminId=randomUUID(), otherAdminId=randomUUID();
@@ -118,14 +119,14 @@ test('revoked Owner generation cannot freeze an Admin after currentUser has reso
     database.prepare('DELETE FROM sessions WHERE user_id=?').run(ownerId);
   };
   const response=await worker.fetch(
-    ownerRequest('/api/owner/admins/'+adminId+'/status',ownerToken,{status:'FROZEN'}),
+    ownerRequest('/api/owner/admins/'+adminId,ownerToken,undefined,'DELETE'),
     env,context
   );
   const body=await response.json();
   assert.equal(response.status,401,JSON.stringify(body));
   assert.equal(body.error?.code,'SESSION_GENERATION_CHANGED');
   assert.equal(database.prepare('SELECT status FROM users WHERE id=?').get(adminId).status,'ACTIVE');
-  assert.equal(Number(database.prepare("SELECT COUNT(*) AS count FROM audit_logs WHERE action='ADMIN_FROZEN'").get().count),0);
+  assert.equal(Number(database.prepare("SELECT COUNT(*) AS count FROM audit_logs WHERE action='ADMIN_DISABLED'").get().count),0);
   assert.equal(Number(database.prepare('SELECT COUNT(*) AS count FROM sessions WHERE user_id=?').get(adminId).count),1);
 });
 
