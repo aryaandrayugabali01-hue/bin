@@ -490,3 +490,8 @@ GitHub review submissions were rechecked for PR #170 and PR #60. Both returned z
 - Collaborator-list endpoint is unavailable through the connected GitHub fetch action; no eligible independent reviewer was identified. No review was fabricated or substituted with the secondary bot identity.
 
 **Independent human security review: NOT PROVIDED / NO-GO.** Full evidence: `evidence/run511-public-baseline-telemetry-independent-review-20261226.md`.
+
+
+## Independent review brief prepared — Run511
+
+Added `docs/gate0/INDEPENDENT_SECURITY_REVIEW_BRIEF.md` for PR #170 exact head `0734662318b75f47d58800b142b5f516a66e8fc9`. It scopes Owner bootstrap, auth_epoch, Admin–Member assignment, policy/round snapshot, BATCH_QUOTA retirement, Koin rounding/settlement, GET side effects, Market Reference, deploy/rollback and privacy minimization. The reviewer brief is not a substitute for a formal independent human review; no reviewer is currently assigned.
