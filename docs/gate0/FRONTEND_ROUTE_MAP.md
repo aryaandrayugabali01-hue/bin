@@ -307,3 +307,13 @@ Read-only Worker v89 script content confirms authenticated Member route composit
 - Legacy homeView, simWalletView, tradeView and IDR/DATA CONTOH strings remain in the bundle, but these generic functions are not selected by the authenticated Member route map.
 
 This source-level mapping is evidence that normal authenticated Member navigation does not render the legacy IDR/fixture pages. Public route status and screenshot/runtime rendering remain unverified.
+
+## Run 503 — Arena, disclosure and Top Up UI state trace
+
+Deployed v89 script content shows:
+- Arena exposes a Pratinjau modal via data-koin-preview and a separate direction-driven confirmation modal via data-koin-direction. Selecting UP/DOWN removes the first modal and inserts memberKoinConfirmHtml; this is a second modal, not the required single combined bottom sheet.
+- Both the preview footer's "Konfirmasi & Mulai Ronde" button and the direction confirmation modal's "Konfirmasi" button are disabled. No Member UI request to POST /api/koin/rounds is wired; the Worker API exists but the Member UI cannot start a round.
+- Direction labels are UP/DOWN, not the locked NAIK/TURUN labels.
+- Preview text says the outcome follows Admin winrate and market is only educational reference, but it does not disclose the effective percentage or GLOBAL/PER_USER source. The exact required disclosure string is absent. Generic closed-loop notice is present.
+- Koin Bag has no Top Up action. Top Up detail is a static placeholder saying the transaction is not activated and no invoice/payment/credit is performed. No /api/koin/topup route or data-koin-topup action exists. The exact "Segera Hadir" label is absent.
+- These are source-level UI acceptance findings; no Member UI was changed in Gate 0.
