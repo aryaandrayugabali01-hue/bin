@@ -462,3 +462,16 @@ Authority ZIP SHA-256 remains 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b
 - Domain `biner.my.id`; D1 binding `DB` → `biner-db`; UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
 - Production D1 SELECT snapshot: migration 0028; no Owner/guard/assignment/auth_epoch; Koin account/ledger/round/policy-version rows 0. `rows_written=0`; `changed_db=false`.
 - Mode: production read-only Cloudflare GET + D1 SELECT; QA candidate source/review inspection; audit-branch documentation only.
+
+
+## Run 491 — identity and production parity refresh
+
+- Timestamp: 2026-12-25T07:32:48.515+07:00 (Asia/Jakarta).
+- Authority ZIP: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS.
+- Main HEAD: `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch before this report update: `d735a4d0a7317e07a71a48109ad0fd2f4bf90820`.
+- Worker `biner`: v89 / 100%; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; domain `biner.my.id`.
+- D1 `DB` → `biner-db`; UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest migration `0028_winrate_multiplier_contract.sql`.
+- Read-only production SELECT confirms active Admin 1, Owner 0, owner_guard 0, assignment table absent, users/sessions auth_epoch absent, Koin accounts/ledger/rounds/policy_versions/audit rows 0; rows_written=0.
+- Live stake guard remains 100.00–100,000.00 Koin. New-round trigger rejects BATCH_QUOTA; legacy batch schema remains present.
+- Public root screenshot captured at 390×844/DPR1, SHA-256 `b9dd073a30adb5021e914f08b20a0bb8974ae6870377d2701d9946b267aaf805`.
+- No production or public/auth resources changed.

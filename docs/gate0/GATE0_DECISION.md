@@ -870,3 +870,18 @@ Overall Gate 0 remains **NO-GO**. No functional round, ledger, provisioning, sch
 | QA / rollback | Candidate CI pass only; no production release/rollback acceptance in this run | PARTIAL / NO-GO |
 
 **Overall decision: NO-GO.** No functional round, ledger, provisioning, schema/data migration, Owner bootstrap, production deployment or traffic shift is authorized. Full evidence: [Run 490](evidence/run490-public-baseline-d1-owner-review-20261225.md).
+
+
+## Run 491 decision update — 2026-12-25T07:32:48.515+07:00 (Asia/Jakarta)
+
+| Gate 0 area | Fresh evidence | Status |
+|---|---|---|
+| Authority / identity | Authority ZIP SHA + archive integrity PASS; main `242fe22363af465aa926dbb27acfd1e89f68d711`; Worker v89/100%; D1 binding `DB` → `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` | PASS for snapshot |
+| Public baseline | Run491 root screenshot captured at 390×844/DPR1; PNG 390×1675, 447878 bytes, SHA-256 `b9dd073a30adb5021e914f08b20a0bb8974ae6870377d2701d9946b267aaf805`; remaining routes/viewports and visual comparison incomplete | PARTIAL / NO-GO |
+| Frontend / API | Existing route/API mapping retained; all 9 screens, 14 derived states and 3 Admin Winrate screens still lack complete production acceptance evidence | PARTIAL / NO-GO |
+| Database / ledger | D1 latest migration 0028; Owner/guard/assignment/auth_epoch absent; Koin accounts/ledger/round/policy rows 0; live stake max remains 100,000 Koin; new-round triggers reject BATCH_QUOTA | NO-GO |
+| Auth / Owner | PR #170 candidate exact-head CI `51670111299` PASS, 478 tests; formal independent review count 0; production Owner/assignment parity absent | NO-GO |
+| QA / rollback | Audit parent CI `51686106167` PASS, 426 tests; Run491 exact-head CI `51694443330` was in progress at last observation; restore job `51694443284` skipped; deployment skipped | PARTIAL / NO-GO |
+| Market Reference | Approved XAU/USD, EUR/USD and 30m live feed/freshness/licensing evidence remains incomplete | NO-GO |
+
+**Overall decision remains NO-GO.** No production migration, Owner provisioning, Koin provisioning, ledger/round mutation, public/auth change, Worker deployment or traffic shift is authorized. Full evidence: [Run 491](evidence/run491-public-baseline-screenshot-20261225.md).

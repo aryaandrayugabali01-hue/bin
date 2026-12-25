@@ -541,3 +541,12 @@ Existing candidate QA evidence remains separate: prior exact-head CI/restore on 
 - Audit branch head before Run 490 documentation update: `40ec21fdb92d1581411c24cef7974081bfb44ebe`. This run did not claim a new test execution; the D1 parity query was read-only.
 - No production Worker deployment, D1 migration, Owner provisioning, secret change, or public-page modification.
 - Full evidence: [Run 490](evidence/run490-public-baseline-d1-owner-review-20261225.md).
+
+
+## Run 491 — CI and release-gate refresh (2026-12-25T07:32:48.515+07:00)
+
+- Audit parent commit `bf4fd690e17b6466318edefa5ffc77f3a06ae141`: Biner CI run `51686106167` SUCCESS; full isolated D1 migration step PASS; test output `# tests 426`; deployment job SKIPPED.
+- PR #170 candidate HEAD `871f5634118a59d36845db4f1bd9db47b892d93f`: Biner CI run `51670111299` SUCCESS; test output `# tests 478`; deployment job SKIPPED. Formal review submissions remain 0.
+- Audit branch Run491 commit `d735a4d0a7317e07a71a48109ad0fd2f4bf90820`: Biner CI run `51694443330` was still in progress at the last check; full isolated D1 migration completed and source/regression validation was running. Snapshot restore run `51694443284` was SKIPPED.
+- No production deploy, D1 write, migration, provisioning, or user/Koin mutation was run.
+- Gate 0 remains NO-GO pending independent security review, production parity, full public baseline, market entitlement/freshness, restore/rollback and live acceptance.

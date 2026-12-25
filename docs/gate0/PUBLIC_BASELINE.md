@@ -394,7 +394,7 @@ Full evidence: evidence/run486-api-external-consumers-live-d1-20261225.md.
 ## Run 491 — mobile root screenshot retry
 
 - Capture succeeded for `https://biner.my.id/` using Cloudflare Browser Rendering at viewport 390×844, DPR 1, mobile emulation and touch enabled, full-page PNG.
-- Artifact: `docs/gate0/screenshots/run491-public-root-390x844.png` (390×1675, 18069 bytes).
+- Artifact: `docs/gate0/screenshots/run491-public-root-390x844.png` (390×1675, 447878 bytes).
 - Underlying PNG SHA-256: `b9dd073a30adb5021e914f08b20a0bb8974ae6870377d2701d9946b267aaf805`.
 - This screenshot request did not independently return the route HTTP status. Existing Run 465/478 route-status evidence remains the basis for HTTP observations.
 - The screenshot improves mobile baseline coverage, but the full route/viewport matrix and same-viewport visual comparison remain incomplete. Gate 0 stays NO-GO.
