@@ -1355,3 +1355,23 @@ Production boundary: public/auth pages, Worker, D1, bindings, secrets, domain, t
 - Current production D1 remains migration 0028; rounds/accounts/ledger/policy versions/policy audit are zero; legacy wallets 18. All production queries were SELECT-only; `rows_written=0`, `changed_db=false`.
 
 Production boundary: public/auth pages, Worker, D1, bindings, secrets, domain, traffic, users, balances, ledger, rounds and settlements were not changed. No production write or deployment occurred.
+
+
+## Run 509 — Worker restart, Cron recovery, and GET settlement semantics (2026-12-25T23:41:24+07:00 Asia/Jakarta)
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-509-WORKER-RESTART-CRON-RECOVERY-AND-GET-SEMANTICS-QA-001 | Reopened and SHA-verified the authority ZIP; rechecked current main, audit PR head, Worker v89 deployment/100% traffic, DB binding, one-minute Cron schedule, actual D1 migration/schema/counts and trigger SQL; queried 24h Worker Observability for scheduled recovery errors; reproduced source-level error-swallowing behavior; added audit-branch candidate fix and isolated file-backed D1 recovery/GET-side-effect tests | `src/index.js`; `tests/koin-engine-d1.integration.test.mjs`; `docs/gate0/evidence/run509-worker-restart-cron-recovery-get-semantics-20261225.md`; `QA_RELEASE_BASELINE.md`; `GATE0_DECISION.md`; Cloudflare Worker `biner` v89; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` | Source candidate commit `33423c54b4bf0ca0f0f4f8d308cefba0a92d3e8c`; test candidate commit / PR #60 head `093dfa03a4dfc27a909ecd945d00132474360b1c`; evidence commit `2573d782782bf896db5aae7d55b6452bf5ce49a9`; production D1 SELECT/PRAGMA rows_written=0, changed_db=false | Confirmed cron is every minute; one scheduled recovery error logged at 2026-12-25T18:05:38.542+07:00 due D1 long-running export; confirmed current scheduled handler logs but swallows rejection; candidate now awaits and rethrows; tests added for restart, pre-commit retry, post-commit timeout, GET-triggered settlement and exactly-once ledger | Exact-head CI has no registered workflow run/status; local clone blocked by DNS resolution for github.com; real Cloudflare runtime restart not exercised; production Koin tables empty | G0-510-GET-SETTLEMENT-READ-SEMANTICS-AND-D1-EXPORT-CONTENTION-001 |
+
+### Run 509 verified facts
+
+- Authority ZIP SHA-256 matched `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS; 65 entries.
+- Active Worker version is 89 (`dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`) at 100% traffic; D1 binding `DB` points to `biner-db`; Cron is `* * * * *`.
+- Production D1 migration ledger ends at 0028. Active Owner/owner_guard, Koin accounts, ledger, rounds, policy versions/audit/batches are all zero; legacy wallets remain 18.
+- One scheduled error log at 18:05:38.542 WIB reports `D1_ERROR: Currently processing a long-running export` inside `settleDueRounds`. This is a real recovery contention event; no evidence of a lost or duplicated settlement is present, and production Koin rounds are zero.
+- Current-main `scheduled()` catches/logs the error without rethrowing. Cloudflare Scheduled Handler docs state the returned scheduled promise is awaited and rejected `waitUntil()` promises are observed in Cron status; the current catch can mask the failure status.
+- Audit-branch candidate changes `scheduled()` to await and rethrow; no production deployment occurred.
+- QA candidate uses file-backed SQLite, closes/reopens the D1 adapter, invokes the scheduled handler, injects pre-commit failure and post-commit timeout, and checks GET account settlement side effects plus exactly-once ledger behavior. These tests are committed but NOT YET EXECUTED.
+- Exact-head Actions query for `093dfa03a4dfc27a909ecd945d00132474360b1c` returned no workflow run and no combined status. Local clone failed because `github.com` could not be resolved; no `npm run check` or `npm test` result is claimed.
+
+Production boundary: no public/auth page, production Worker, D1 schema/data, binding, secret, domain, traffic, user, balance, ledger, round or settlement was changed. Production SQL was read-only; `rows_written=0`, `changed_db=false`.
