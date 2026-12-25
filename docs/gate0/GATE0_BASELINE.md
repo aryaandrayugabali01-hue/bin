@@ -516,3 +516,12 @@ Authority ZIP SHA-256 remains 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b
 - Live SELECT-only D1 confirms no active Owner/owner_guard, no auth_epoch columns, no Admin–Member assignment table, and zero Koin accounts/ledger/rounds/policy-version rows. Production SQL reported `rows_written=0`.
 - Cloudflare secret-name metadata confirms Owner secret bindings are absent; no values were retrieved.
 - Evidence: [Run 497](evidence/run497-owner-preflight-rollback-20261225.md).
+
+## Run 498 — live identity, Worker architecture and D1 read-only confirmation (2026-12-25T13:25:05+07:00 (Asia/Jakarta))
+
+- Authority package reopened from Library: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` PASS; 65 entries.
+- Existing repository: `aryaandrayugabali01-hue/bin`; main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch `audit/gate0-v11`, pre-update HEAD `9503ce9168780d95240fba7a0ca492977e0db95a`; PR #60 remains Draft/open.
+- Cloudflare architecture API recheck: Worker `biner` v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; custom domain `biner.my.id`; D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; workers.dev `biner.premiumdigital-id.workers.dev` remains enabled; cron `* * * * *`; logs/traces enabled; previews disabled.
+- Production D1 `sqlite_master` read-only inventory returned 60 objects: 24 application tables and 36 triggers. A separate SELECT confirmed latest migration `0028_winrate_multiplier_contract.sql`; active Owner 0; `owner_guard` 0; Koin accounts/ledger/rounds/policy versions/policy audit/batch rows all 0; legacy wallet rows 18.
+- D1 query metadata: `rows_read=31`, `rows_written=0`, `changes=0`, `changed_db=false`. No DDL/DML/migration was issued.
+- Gate 0 remains NO-GO; the current Worker/D1 snapshot is evidence only and does not establish production parity with the candidate branch.
