@@ -56,3 +56,10 @@ The reviewer should:
 - state whether any critical/high issue blocks Gate 0.
 
 No reviewer is currently assigned. The connected GitHub tool did not expose a collaborator list or branch-protection read; required-review protection is BELUM DIKETAHUI. No identity is guessed or substituted. Until a formal independent review is recorded, this Gate 0 item remains NO-GO.
+
+
+### Run 513 reviewer update — 2026-12-26T03:33:08+07:00
+
+The exact candidate head remains `0734662318b75f47d58800b142b5f516a66e8fc9`. New mandatory review item: the exact candidate test `tests/historic-worker-v89-rollback-compatibility.test.mjs` demonstrates that active production v89 accepts stale Admin sessions, exposes Members outside the current Admin assignment, and accepts a Member token in the Owner cookie namespace to bootstrap Owner after auth_epoch/assignment migrations. The reviewer must assess this as a critical rollback/privilege-boundary finding and determine the permitted rollback target.
+
+Live Owner preflight also fails: no OWNER_USERNAME, OWNER_PASSWORD or BINER_BOOTSTRAP_KEY secret binding exists; production Owner and owner_guard counts are zero. Candidate CI #3124 and restore #434 pass on isolated QA, but neither is independent human security approval. PR #170 and PR #60 still have zero formal reviews and zero inline threads. No reviewer identity is guessed.
