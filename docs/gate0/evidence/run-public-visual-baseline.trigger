@@ -15,3 +15,6 @@ The exact-head retry trigger was queued before the full canonical route inventor
 
 Run 9 — G0-505 complete public route smoke, 25 December 2026.
 Run the source-derived route/alias/API/negative/static-asset matrix over both the custom domain and workers.dev host. Capture all twelve unauthenticated page routes on desktop 1365x900 DPR 1 and mobile 390x844 DPR 2. Save HTTP status, redirect target/final status, content type, page title, challenge/error metadata, screenshot PNGs, and SHA-256 manifests. Read-only; no WAF weakening, login, data write or production deployment. Any Cloudflare challenge status is NO_GO; tool-level unavailability is not an origin outage finding.
+
+Run 10 — G0-505 host reconciliation, 25 December 2026.
+Repeat the full HTTP route inventory with /robots.txt classified as an observed Cloudflare edge surface (not a stale hard-coded 404), preserving its body sample and hash. Capture the twelve application page routes on both biner.my.id and biner.premiumdigital-id.workers.dev at desktop 1365x900 DPR 1 and mobile 390x844 DPR 2. The workers.dev captures are supplemental runtime evidence only; they do not substitute for custom-domain screenshots or waive the custom-domain challenge. Read-only; no WAF change.
