@@ -1224,3 +1224,12 @@ The deployed Member Koin screens are synchronous placeholder render functions wi
 ## Run 503 candidate versus production decision
 
 PR #170 candidate UI contains the one-sheet Arena flow, NAIK/TURUN labels, exact effective-winrate disclosure, Koin API integration and inert "Top Up Segera Hadir" placeholder; candidate CI passes 483/483. Deployed v89/current-main UI remains static/unwired and uses separate preview/confirmation modals. PR #170 is Draft/unmerged and has no independent review; none of its changes are live. Gate 0 remains NO-GO.
+
+
+## Run 504 — Member route/state/API evidence update
+
+The current-main Member source map is now recorded in `docs/gate0/evidence/run504-member-round-ui-state-trace-20261225.md` and appended to `FRONTEND_ROUTE_MAP.md`. Current main has a Koin data loader and Member API calls; the older deployed v89 artifact remains a separate, non-parity bundle. The source mapping does not close live acceptance.
+
+Critical UI gaps remain: incorrect bottom-navigation order and secondary-tab highlighting, unhandled Arena symbol search, hidden/mislabelled technical round states, incomplete exact disclosure and in-flight cancel lock, and incomplete three-screen Admin Winrate controls. Browser/viewport and public baseline evidence remain BELUM DIKETAHUI.
+
+Production D1 remains at migration 0028 with zero Koin account/ledger/round/policy rows, no Owner auth_epoch/assignment schema, and the old 100,000 Koin stake trigger. No production state was changed. **Gate 0 remains NO-GO.**
