@@ -222,18 +222,19 @@ test('Release workflow checks Owner authentication mode and singleton state befo
 });
 
 
+
 test('Production Cloudflare tokens are scoped to the exact steps that need them', () => {
-  const deployJob = workflow.split('  deploy-production:\\n')[1];
+  const deployJob = workflow.split('  deploy-production:\n')[1];
   assert.ok(deployJob, 'production deployment job must exist');
-  const deployHeader = deployJob.split('    steps:\\n')[0];
+  const deployHeader = deployJob.split('    steps:\n')[0];
   assert.match(deployHeader, /CLOUDFLARE_TOKEN_PRESENT:/);
-  assert.doesNotMatch(deployHeader, /^\\s+CLOUDFLARE_API_TOKEN:/m);
+  assert.doesNotMatch(deployHeader, /^\s+CLOUDFLARE_API_TOKEN:/m);
 
   const getStep = (job, name) => {
     const marker = '      - name: ' + name;
     const start = job.indexOf(marker);
     assert.notEqual(start, -1, 'missing step: ' + name);
-    const next = job.indexOf('\\n      - name:', start + marker.length);
+    const next = job.indexOf('\n      - name:', start + marker.length);
     return job.slice(start, next < 0 ? job.length : next);
   };
 
@@ -245,16 +246,16 @@ test('Production Cloudflare tokens are scoped to the exact steps that need them'
     'Apply pending D1 production migrations'
   ]) {
     const block = getStep(deployJob, name);
-    assert.match(block, /if: env\\.CLOUDFLARE_TOKEN_PRESENT == 'true'/);
-    assert.match(block, /CLOUDFLARE_API_TOKEN:\\s*\\$\\{\\{ secrets\\./);
+    assert.match(block, /if: env\.CLOUDFLARE_TOKEN_PRESENT == 'true'/);
+    assert.match(block, /CLOUDFLARE_API_TOKEN:\s*\x24\x7b\x7b\s*secrets\./);
   }
 
-  const restoreJob = restoreWorkflow.split('  restore-and-acceptance:\\n')[1];
+  const restoreJob = restoreWorkflow.split('  restore-and-acceptance:\n')[1];
   assert.ok(restoreJob, 'snapshot restore job must exist');
-  const restoreHeader = restoreJob.split('    steps:\\n')[0];
-  assert.doesNotMatch(restoreHeader, /^\\s+CLOUDFLARE_API_TOKEN:/m);
+  const restoreHeader = restoreJob.split('    steps:\n')[0];
+  assert.doesNotMatch(restoreHeader, /^\s+CLOUDFLARE_API_TOKEN:/m);
   const restoreInstall = getStep(restoreJob, 'Install current main dependencies');
   assert.doesNotMatch(restoreInstall, /CLOUDFLARE_API_TOKEN/);
   const exportStep = getStep(restoreJob, 'Export production D1 snapshot (read-only)');
-  assert.match(exportStep, /CLOUDFLARE_API_TOKEN:\\s*\\$\\{\\{ secrets\\./);
+  assert.match(exportStep, /CLOUDFLARE_API_TOKEN:\s*\x24\x7b\x7b\s*secrets\./);
 });
