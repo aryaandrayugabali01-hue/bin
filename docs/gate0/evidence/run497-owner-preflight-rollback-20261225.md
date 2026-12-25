@@ -83,3 +83,14 @@ Only Cloudflare GET and D1 SELECT operations were used for production inspection
 **Production change statement:** public/auth pages NO; Worker NO; D1 NO; secrets NO; users/Owner NO; balances NO; ledger NO; rounds NO; settlements NO; traffic NO.
 
 **Gate 0:** NO-GO.
+
+
+## Run 497 follow-up — exact live Owner-binding regression (2026-12-25 12:25 WIB)
+
+A candidate-only regression was added to `tests/owner-secret-preflight.test.mjs` on PR #170. It uses the exact observed production secret-binding names (`ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`) with an uninitialized Owner singleton and asserts the preflight fails closed with `OWNER_AUTH_MODE_NOT_CONFIGURED`. It contains no secret values and does not modify runtime source.
+
+- Test commit: `0cdc2ce12f9677c0e3868efb9bb3ad132c26b489`.
+- Exact-head candidate branch head after restore trigger: `38469820f91c576e0a3ed95102d6a66a19417495`.
+- Biner CI #3113 / run `51732378500`: dependency install and full isolated local migration history PASS; source/regression test step IN PROGRESS at last poll.
+- Production-snapshot restore #425 / run `51732375514`: read-only production export, exact migration-0028 check, isolated restore/migrations and integrity/foreign-key/Global-policy verification PASS; source/regression test step IN PROGRESS at last poll.
+- Worker deployment is not part of these runs. No production D1 writes, migrations, secret changes, provisioning, Worker deployment, public/auth changes or Koin mutations.
