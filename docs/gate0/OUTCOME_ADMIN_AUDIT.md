@@ -373,3 +373,12 @@ The PR #170 candidate has a successful isolated migration/restore rehearsal and 
 - Production D1 remains at migration 0028 with 0 Koin accounts, ledger rows, rounds, policy versions and policy audit rows. The production stake trigger still permits 100,000.00 Koin and the batch table has no INSERT/UPDATE retirement guards. Production outcome/settlement live acceptance remains unavailable.
 - Market Reference remains a visual placeholder in the candidate Member UI; the approved four-symbol/five-timeframe feed and provider entitlement/freshness/failure-state evidence remain incomplete.
 - No outcome, payout, Koin value, production ledger or round mutation occurred. Gate 0 remains NO-GO.
+
+
+## Run 503 — current-main Admin policy capability versus UI acceptance
+
+- Current-main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4` resolves Global/Per User precedence, effective time and expiry; inactive/expired Per User falls back to Global; distribution is fixed to PROBABILITY and batch size null (lines 104–145).
+- The same source supports policy version creation with `effectiveAt`, `expiresAt`, `enabled=false`, idempotency and atomic policy+audit batch (lines 343–396). Global pause/resume and audit are present (lines 442–450).
+- Current-main `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9`, lines 4609–4696, exposes Global and Per User sliders/history in one panel. It has no effective-time scheduler, expiry field, disable action, or Global pause/resume control. Global and Per User are not separate dedicated Winrate screens. Candidate PR #170 UI has the same gap.
+- Backend capability is not proof of deployed-v89 parity. Production D1 has zero policy rows, so effective precedence, schedule/expiry, pause, audit and immutable snapshot behavior have not been accepted against live records.
+- Latest BOS authority remains `r=0.85–0.95` inclusive, step 0.01; `N=M×r`; `H=M+N`; Admin Winrate 0–100% is a separate MENANG/KALAH distribution setting. BATCH_QUOTA is retired.
