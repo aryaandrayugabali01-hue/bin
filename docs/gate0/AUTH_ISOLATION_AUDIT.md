@@ -408,3 +408,12 @@ Cloudflare GET secret-binding metadata (names/types only) shows `ADMIN_PASSWORD`
 Production D1 SELECT confirms 0 Owner rows and 0 `owner_guard` rows. `admin_user_assignments` is absent, and `users.auth_epoch` / `sessions.auth_epoch` are absent. Candidate `scripts/check-owner-secrets.mjs` evaluates this live metadata as `OWNER_AUTH_MODE_NOT_CONFIGURED`; the production deployment workflow runs this check before Worker deployment and D1 migration. The preflight was not run through a production deployment, and no Owner was provisioned.
 
 PR #170 candidate tests cover direct Owner credentials, first-claim bootstrap-only mode, singleton state, fail-closed behavior and D1 0028 compatibility. Candidate CI #3107 and restore #419 pass 479/479 in isolated QA; PR #170 remains Draft with zero formal reviews. Production Owner acceptance remains NO-GO. Evidence: [Run 497](evidence/run497-owner-preflight-rollback-20261225.md).
+
+
+## Run 499 — independent review identity check (2026-12-25)
+
+- PR #170 currently has zero formal review submissions, zero inline review threads and no requested reviewers.
+- Its two inspected issue comments are authored by the repository owner.
+- The 100 most recent repository commits and 100 most recent listed PRs identify only the repository owner as author.
+- The second linked GitHub identity is `indrabli00-bot`; GitHub profile and repository permission checks identify it as a bot with read-only permission. It is not an eligible independent human reviewer.
+- No independent human reviewer is identified by the current connected evidence. The independent review requirement remains open; no approval was fabricated.
