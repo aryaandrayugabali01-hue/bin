@@ -16,27 +16,17 @@ test('Owner alone can list, create, and disable Admin accounts', () => {
 });
 
 
-test('Owner can freeze and reactivate Admin accounts without Member status authority', () => {
-  assert.match(worker, /ownerAdminStatus=path\.match\(\/\^\\\/api\\\/owner\\\/admins/);
-  assert.match(worker, /SELECT id,display_name,status,role FROM users WHERE id=\? AND role='admin'/);
-  assert.match(worker, /ADMIN_FROZEN/);
-  assert.match(worker, /ADMIN_UNFROZEN/);
-  const reactivateStart = worker.indexOf("UPDATE users SET status='ACTIVE',auth_epoch=auth_epoch+1,updated_at=?");
-  const reactivateEnd = worker.indexOf("if(Number(results[0]?.meta?.changes||0)!==1)", reactivateStart);
-  assert.ok(reactivateStart >= 0 && reactivateEnd > reactivateStart, 'reactivation must use the guarded atomic batch');
-  assert.ok(worker.slice(reactivateStart, reactivateEnd).includes('DELETE FROM sessions WHERE user_id=? AND changes()=1'));
-  assert.match(worker, /LAST_ACTIVE_ADMIN/);
-  assert.match(worker, /DELETE FROM sessions WHERE user_id=\? AND changes\(\)=1/);
-  assert.ok(ui.includes("data-owner-admin-status=\"'+esc(item.id)+'|FROZEN\""));
-  assert.ok(ui.includes("data-owner-admin-status=\"'+esc(item.id)+'|ACTIVE\""));
-  assert.ok(ui.includes("if(b.dataset.ownerAdminStatus){"));
-  assert.ok(ui.includes("/api/owner/admins/'+encodeURIComponent(targetId)+'/status"));
-  assert.match(ui, /Aktifkan kembali/);
-  assert.match(ui, /Bekukan/);
-  const frozenStart = ui.indexOf("data-owner-admin-status=\"'+esc(item.id)+'|ACTIVE\"");
-  const frozenEnd = ui.indexOf("Nonaktif permanen", frozenStart);
-  assert.ok(frozenStart >= 0 && frozenEnd > frozenStart);
-  assert.ok(ui.includes("data-owner-admin-delete=\"'+esc(item.id)+'\""));
+test('Owner cannot freeze or reactivate Admin accounts; only permanent disable is supported', () => {
+  assert.doesNotMatch(worker, /ownerAdminStatus=path\.match/);
+  assert.doesNotMatch(worker, /ADMIN_FROZEN|ADMIN_UNFROZEN/);
+  assert.match(worker, /ownerAdminDelete=path\.match/);
+  const ownerViewStart = ui.indexOf('async function ownerView(){');
+  const ownerViewEnd = ui.indexOf('function maskPrivateValue(', ownerViewStart);
+  const ownerView = ui.slice(ownerViewStart, ownerViewEnd);
+  assert.ok(ownerViewStart >= 0 && ownerViewEnd > ownerViewStart);
+  assert.doesNotMatch(ownerView, /data-owner-admin-status|Aktifkan kembali|Bekukan/);
+  assert.match(ownerView, /data-owner-admin-delete=/);
+  assert.doesNotMatch(ui, /if\(b\.dataset\.ownerAdminStatus\)/);
 });
 
 test('Sessions are bound to auth generation and account transitions advance it', () => {
@@ -110,7 +100,7 @@ test('Owner Admin creation and atomic disable write the expected audit records',
 
 test('Owner Admin creation and its audit record commit atomically', () => {
   const start = worker.indexOf("if(path==='/api/owner/admins'&&method==='POST'){");
-  const end = worker.indexOf('const ownerAdminStatus', start);
+  const end = worker.indexOf('const ownerAdminDelete', start);
   const block = worker.slice(start, end);
   assert.ok(start >= 0 && end > start, 'Owner Admin creation handler must be present');
   assert.ok(block.includes('env.DB.batch(['));
@@ -135,18 +125,14 @@ test('Control login rate-limits before managed Admin password verification and c
 
 test('Owner mutations are fenced by the current Owner session generation', () => {
   const createStart = worker.indexOf("if(path==='/api/owner/admins'&&method==='POST'){");
-  const createEnd = worker.indexOf('const ownerAdminStatus', createStart);
-  const statusStart = createEnd;
-  const deleteStart = worker.indexOf('const ownerAdminDelete', statusStart);
+  const deleteStart = worker.indexOf('const ownerAdminDelete', createStart);
   const systemStart = worker.indexOf("if(path==='/api/owner/system'&&method==='POST')");
   const systemEnd = worker.indexOf("if(path==='/api/admin/audit'", systemStart);
   const bootstrapStart = worker.indexOf("if (path === '/api/owner/bootstrap' && method === 'POST')");
   const bootstrapEnd = worker.indexOf("if (path.startsWith('/api/admin/')", bootstrapStart);
-  assert.ok(createStart >= 0 && createEnd > createStart);
-  assert.ok(deleteStart > statusStart && systemStart > deleteStart);
+  assert.ok(createStart >= 0 && deleteStart > createStart && systemStart > deleteStart);
   for (const [label, block] of [
-    ['Owner Admin create', worker.slice(createStart, createEnd)],
-    ['Owner Admin status', worker.slice(statusStart, deleteStart)],
+    ['Owner Admin create', worker.slice(createStart, deleteStart)],
     ['Owner Admin permanent disable', worker.slice(deleteStart, systemStart)],
     ['Owner system pause/resume', worker.slice(systemStart, systemEnd)]
   ]) {
