@@ -642,3 +642,16 @@ Candidate source confirms the following production schema dependencies:
 - `0040_retire_batch_quota_write_paths.sql`: rejects new BATCH_QUOTA policy, round and batch writes; preserves old batch records as immutable archive.
 
 Production D1 remains at 0028 and lacks the auth_epoch columns and assignment table; the Run 503 read-only schema check also confirms the Koin policy-batch retirement triggers are absent. These candidate migrations were not applied to production. No DML/DDL was run.
+
+## Run 503 — production Koin ledger, settlement and policy trigger mapping
+
+Fresh read-only D1 trigger/schema inspection confirms:
+- koin_accounts uses integer available_cents/reserved_cents; deletion is blocked.
+- koin_ledger has unique(user_id,idempotency_key), immutable update/delete triggers and event types PROVISION, ROUND_RESERVED, ROUND_SETTLED_WIN and ROUND_SETTLED_LOSS.
+- koin_round_reserve_stake moves stake from available to reserved and inserts ROUND_RESERVED ledger event in the same trigger execution as round insert.
+- koin_round_apply_settlement releases reserved stake, credits total_payout_cents only for MENANG, and inserts one settlement ledger event in the same trigger execution as the RUNNING→SETTLED update.
+- koin_round_validate_settlement protects immutable identity/policy snapshot fields, requires outcome equal planned_outcome, settlement not before ends_at, sufficient reserved balance, MENANG payout component 85–95 and multiplier 18500–19500 with exact ceil-to-cent arithmetic; KALAH must have zero payout fields.
+- koin_round_probability_only blocks new rounds with non-PROBABILITY distribution or non-null batch identifiers. koin_policy_config_only_winrate blocks new GLOBAL policy without PROBABILITY or with batch_size, and blocks Per User distribution/batch fields. Policy versions are immutable after insert.
+- koin_policy_batches currently has only a no-delete trigger; it does not yet block direct INSERT/UPDATE. Migration 0040 adds these guards and legacy batch immutability. The current Worker has only GET /api/admin/koin/batches for archive listing; no POST batch route was found.
+- koin_round_validate_stake_bounds in production 0028 allows up to 10,000,000 cents (100,000.00 Koin). Current main migration 0032 replaces it with 5,000,000 cents (50,000.00 Koin); not applied in production.
+- Production account/round/ledger/policy row counts are zero; all inspection queries were SELECT-only and metadata rows_written=0.
