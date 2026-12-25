@@ -20,3 +20,11 @@ The job-header regression now checks for a job-level CLOUDFLARE_API_TOKEN assign
 
 Run 496 whitespace-regex correction — 2026-12-25T11:36+07:00 Asia/Jakarta.
 The regression now uses a real whitespace matcher for job-level token assignments. Re-run exact candidate CI and isolated production snapshot restore.
+
+
+Run 497 exact candidate Owner preflight regression — 2026-12-25T12:25+07:00 Asia/Jakarta.
+Candidate branch: qa/gate0-owner-auth-clean-main-20261224-run468
+Candidate HEAD after regression test: 0cdc2ce12f9677c0e3868efb9bb3ad132c26b489
+Regression: assert the exact observed production Worker secret-name set (ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET), with Owner count 0 and owner_guard count 0, fails closed as OWNER_AUTH_MODE_NOT_CONFIGURED. No secret values are used.
+Required proof: exact candidate CI, read-only production D1 export, migration-0028 baseline verification, isolated local restore and candidate migrations, full source/regression suite, batch-retirement and rollback compatibility checks.
+Production boundary: no Worker deployment, D1 writes/migrations, secret changes, Owner/Admin provisioning, balance/ledger/round/settlement mutations, or public/auth changes.
