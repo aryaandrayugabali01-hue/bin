@@ -878,7 +878,7 @@ No public/auth page, production Worker, D1 schema/data, secret, binding, user, b
 - Files: `docs/gate0/screenshots/run491-public-root-390x844.png`, `docs/gate0/PUBLIC_BASELINE.md`, `docs/gate0/evidence/run491-public-baseline-screenshot-20261225.md`.
 - Production recheck: Worker v89/100%; D1 migration 0028; Owner/guard/assignment/auth_epoch absent; Koin tables empty; stake cap 100,000 Koin; SELECT rows_written=0.
 - CI: audit parent run 51686106167 PASS (426 tests); PR #170 exact-head run 51670111299 PASS (478 tests); new audit exact-head run 51693971096 was in progress at report time; deployment skipped.
-- Commit: pending this screenshot hash verification commit.
+- Commit containing the screenshot artifact and verified hash: `41eb9a37a66306461283c671317bee00ca644ece`.
 - Blockers: remaining public route screenshots/status, 360/430 viewports, visual comparison, production Owner/auth parity, 50,000 cap, independent security review, candidate restore/rollback and market entitlement.
 
 **Next exact task:** `G0-492-PUBLIC-ROUTE-STATUS-AND-VIEWPORT-COVERAGE-001`.

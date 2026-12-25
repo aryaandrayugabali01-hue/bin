@@ -9,6 +9,8 @@
 
 ## Public screenshot
 
+- Evidence commit: `41eb9a37a66306461283c671317bee00ca644ece`.
+
 - URL: `https://biner.my.id/`.
 - Viewport: 390×844; DPR 1; mobile emulation and touch enabled; full-page PNG.
 - Screenshot dimensions: 390×1675; PNG bytes: 447878.
