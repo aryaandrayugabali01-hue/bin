@@ -416,13 +416,17 @@ test('Koin recovery survives a fresh D1 adapter after restart; scheduled and GET
         const policyCount=Number(database.prepare("SELECT COUNT(*) AS count FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL").get().count);
         assert.equal(policyCount,0,'migration 0029 must not create a Global policy');
         const global=await api(env,admin,'/api/admin/koin/policies/global','POST',{
-          targetWinrate:100,reason:'QA restart recovery: deterministic winning policy'
+          targetWinrate:50,reason:'QA restart recovery: explicit initial Global policy'
         },'policy-global-restart-qa-0001');
         assert.equal(global.status,201);
       }
     }
     assert.equal(usersInserted,true);
     globalThis.Date=TestDate;
+    const deterministicGlobal=await api(env,admin,'/api/admin/koin/policies/global','POST',{
+      targetWinrate:100,reason:'QA restart recovery: deterministic winning policy'
+    },'policy-global-restart-win-100-0001');
+    assert.equal(deterministicGlobal.status,201);
 
     const provision=await api(env,admin,'/api/admin/koin/accounts/'+memberId+'/provision','POST',{
       amountKoin:'1000',reason:'Isolated QA fixture for Worker restart recovery'
