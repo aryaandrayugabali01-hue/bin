@@ -1217,3 +1217,5 @@ Files updated in this run: `GATE0_BASELINE.md`, `PUBLIC_BASELINE.md`, `DATABASE_
 Production boundary: public/auth pages, Worker, D1, secrets, bindings, domain, traffic, users, balances, ledger, rounds and settlements were not changed. Audit branch documentation/evidence only. Gate 0 remains NO-GO.
 
 **Next exact task:** `G0-503-ADMIN-POLICY-API-UI-AND-INDEPENDENT-REVIEW-001` — trace the candidate Admin policy schedule/expiry/disable/pause endpoints against the three Admin Winrate screens, record the exact acceptance gap, and continue the independent-review and public-route evidence checks.
+
+Run 502 audit documentation commit: `5935203c08969337c7f8fc02905ed6314d3fcd6a` (docs/evidence only; no main or production change). The progress-ledger SHA correction is committed immediately after this commit.
