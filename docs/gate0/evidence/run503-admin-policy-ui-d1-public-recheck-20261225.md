@@ -83,3 +83,15 @@ No public/auth page, production Worker, D1 schema/data, binding, secret, domain,
 - Candidate migration `0035_auth_session_generation.sql` adds `users.auth_epoch` and `sessions.auth_epoch`. Candidate migration `0039_admin_user_assignments.sql` creates exclusive Admin-to-Member assignment and assignment guards. Candidate migration `0040_retire_batch_quota_write_paths.sql` blocks new batch policy/round/batch writes and makes legacy batch rows immutable. Production D1 is still 0028, so these schema/guard changes are not live.
 - Candidate PR #170 CI log confirms the tests `Owner bootstrap fails closed on D1 0028 before rate-limit or account writes`, `No configured Owner authentication mode fails closed`, `Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 batch semantics`, and concurrent singleton bootstrap all pass. These are QA-only tests; no production bootstrap or migration occurred.
 - Owner production readiness remains NO-GO until the approved secret names are configured through the authorized release process and the required migrations/rollback are accepted after Gate 0 GO.
+
+## Run 503 — actual deployed v89 script-content evidence
+
+Cloudflare GET of the existing Worker script content endpoint was read-only. Active Worker v89 content response length: 2,570,868 bytes; response SHA-256: 4450c74f7112e71e289c63c3041d3002e6d5e272dda9edc8073f5a1ec1107328. The active version remains dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b at 100% traffic.
+
+Deployed v89 source findings:
+- Contains /api/owner/bootstrap, OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY, but contains no auth_epoch or admin_user_assignments references.
+- Its Owner bootstrap block uses a direct string comparison for the bootstrap key, then separate owner_guard insert, user role update and audit writes. This differs from the candidate's constant-time check, generation-fenced session, atomic batch and fail-closed preflight.
+- Production v89 binding metadata has no Owner credential or bootstrap-key names. The Owner direct-login path therefore reports CONTROL_LOGIN_NOT_CONFIGURED; first-claim bootstrap cannot validate a missing BINER_BOOTSTRAP_KEY.
+- Contains Global Koin pause and policy effective-time/expiry logic. It does not contain the BATCH_QUOTA_RETIRED trigger marker; production D1 0028 also lacks migration 0040 retirement triggers. Batch-retirement enforcement on the deployed Worker/API remains BELUM DIKETAHUI.
+- The string 5000000 appears in the legacy IDR deposit preset; it is not proof of a 50,000 Koin stake cap. The deployed Koin cap remains unverified from this string search; production D1 0028 schema still has the old 100,000-cent trigger bound.
+- Legacy IDR/DATA CONTOH and Dipay UI functions remain in the bundle, but the deployed authenticated Member route map overrides home to memberKoinHomeView, sim-wallet to memberKoinBagView, and maps trade to arena; trade/legacy-trade are excluded by the Member route allowlist. This confirms route-level isolation in source, not screenshot-level runtime acceptance.
