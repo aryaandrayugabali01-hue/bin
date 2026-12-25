@@ -94,7 +94,7 @@ jobs:
       inputs.approve_d1_migrations == 'YES' &&
       inputs.approve_worker_deploy == 'YES'
     env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
+      CLOUDFLARE_TOKEN_PRESENT: ${{ secrets.CLOUDFLARE_API_TOKEN != '' || secrets.CF_API_TOKEN != '' || secrets.CLOUDFLARE_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -124,7 +124,9 @@ jobs:
           grep -qx 'WORKER_ROLLBACK_VERIFIED: PASS' <(printf '%s\\n' "$rollback")
           echo "Gate 0 and release evidence verified for $CHANGE_REFERENCE"
       - name: Verify Owner authentication mode and singleton state before production D1 migrations
-        if: env.CLOUDFLARE_API_TOKEN != ''
+        if: env.CLOUDFLARE_TOKEN_PRESENT == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
         run: node scripts/check-owner-secrets.mjs
       - name: Install dependencies
         run: npm install --no-audit --no-fund
@@ -132,11 +134,15 @@ jobs:
       # and fails closed for Admin/Owner; after 0035/0039 it enforces auth_epoch
       # and Admin–Member assignment. This prevents v89 from serving the new schema.
       - name: Deploy Worker biner to production
-        if: env.CLOUDFLARE_API_TOKEN != ''
+        if: env.CLOUDFLARE_TOKEN_PRESENT == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
         run: npm run deploy
       - name: Apply pending D1 production migrations
-        if: env.CLOUDFLARE_API_TOKEN != ''
+        if: env.CLOUDFLARE_TOKEN_PRESENT == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
         run: npm run db:remote
       - name: Report missing Cloudflare token
-        if: env.CLOUDFLARE_API_TOKEN == ''
+        if: env.CLOUDFLARE_TOKEN_PRESENT != 'true'
         run: echo "::notice::Cloudflare deployment skipped because no supported API token secret is configured."
