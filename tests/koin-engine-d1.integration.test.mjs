@@ -399,7 +399,7 @@ test('Koin recovery survives a fresh D1 adapter after restart; scheduled and GET
   try {
     const migrationDirectory=new URL('../migrations/',import.meta.url);
     const migrationNames=(await readdir(migrationDirectory))
-      .filter(name=>/^\\d{4}_.+\\.sql$/.test(name)).sort();
+      .filter(name=>/^\d{4}_.+\.sql$/.test(name)).sort();
     assert.ok(migrationNames.includes('0029_global_winrate_requires_explicit_admin_configuration.sql'));
     let usersInserted=false;
     for(const name of migrationNames){
