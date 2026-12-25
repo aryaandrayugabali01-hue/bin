@@ -1162,3 +1162,20 @@ A candidate-only regression was added to `tests/owner-secret-preflight.test.mjs`
 - No production/public/auth resource or user/Koin state changed.
 - **Gate 0 remains NO-GO.**
 - **Next exact task:** `G0-500-PRODUCTION-PARITY-MARKET-AND-UI-ACCEPTANCE-001`.
+
+
+## Run 500 — live D1, Worker, policy source and Member safety regression (2026-12-25T15:26:00+07:00)
+
+- Reopened and verified the exact authoritative ZIP: package SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; 65 entries; archive integrity PASS. Root README path and hash recorded in `evidence/run500-live-d1-worker-and-member-safety-fixes-20261225.md`.
+- Main remains `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-update HEAD `2821975d0f6bf9a88b49325431fc1842fbaa5ddf`.
+- Rechecked live Worker v89 at 100% (version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`) and D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. Production D1 remains migration 0028.
+- Read-only D1 SELECT confirms 1 Admin, 11 Members, Owner 0, owner_guard 0, no assignment table/auth_epoch, Koin accounts/ledger/rounds/policy/audit all 0, legacy wallets 18, and only batch no-delete guard. Stake trigger still allows 100,000.00 Koin; main migration 0032 sets 50,000.00. Settlement triggers already enforce PROBABILITY-only, immutable snapshot, MENANG/KALAH and 1.85x–1.95x payout invariants. Every query: `rows_written=0`, `changed_db=false`.
+- Inspected candidate `src/koin-engine.js`: backend accepts effectiveAt/expiresAt/enabled, resolves PER_USER fallback to GLOBAL, and has GLOBAL pause/resume with audit. Current Admin UI exposes only targetWinrate/reason; scheduling, expiry/disable and pause controls remain missing.
+- PR #170 candidate UI fixes committed: source `daf69501c5fa7aa575b131d0c4c2bb99f38acd58`; tests `feaa584fdbd315894c07eefcc8b8091327b71c3e`; exact-head restore trigger `0734662318b75f47d58800b142b5f516a66e8fc9`. Fixes: exact approved disclosure; clear preview direction on Batal/backdrop/Escape; unknown technical status displays MENUNGGU SINKRONISASI; net statistics include only terminal MENANG/KALAH. Three regression tests added.
+- Exact candidate HEAD `0734662318b75f47d58800b142b5f516a66e8fc9`: Biner CI #3124 and isolated production snapshot restore #434 both IN PROGRESS at report time. Restore has completed read-only production export, exact 0028 verification, local restore/migrations and integrity/Global-policy verification; source test step still running.
+- Audit CI #3121 passed 426/426 on exact audit HEAD; docs-only restore #433 skipped. Prior candidate CI #3113 and restore #425 passed 480/480 on prior candidate SHA `38469820f91c576e0a3ed95102d6a66a19417495`.
+- Public web search found no indexed BINER result; direct web opens for root/privacy/terms were tool-level inaccessible without origin HTTP status. Public route HTTP/screenshot evidence remains incomplete.
+- No public/auth page, production Worker, D1, secret, binding, domain, traffic, user, balance, ledger, round or settlement changed. Production D1 SELECT-only; `rows_written=0`, `changed_db=false`.
+- **Gate 0 remains NO-GO.**
+
+**Next exact task:** `G0-501-EXACT-HEAD-CI-RESTORE-RESULT-AND-INDEPENDENT-REVIEW-001` — record CI #3124 and restore #434 exact-head results; if either fails, fix the first failing QA regression on PR #170 and rerun. Continue independent reviewer, public route, Market Reference and schema-aware rollback evidence in parallel.
