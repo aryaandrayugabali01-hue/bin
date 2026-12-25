@@ -1311,3 +1311,11 @@ Production D1 read-only recheck: latest migration 0028; Koin account/ledger/roun
 Current-main UI data loader is present; deployed v89 remains the older artifact. This clarifies, rather than overwrites, the Run503 production-versus-main distinction.
 
 Production public/auth pages, Worker, D1, bindings, secrets, domain, traffic, balances, ledger, rounds, settlements and users were not changed.
+
+### Run 505 — public route telemetry and source inventory
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-505-PUBLIC-BASELINE-HTTP-ROUTE-SMOKE-001 | Reopened authority ZIP; verified SHA; inspected source route/asset ownership; queried current Worker HTTP telemetry for 24h and 6h; rechecked D1 migration read-only; attempted direct HTTP | `docs/gate0/evidence/run505-public-route-smoke-20261225.md`; `docs/gate0/PUBLIC_BASELINE.md`; `src/index.js` blob `10ba2752bc426e1678fba64361c849df13e9471e`; legal/assets blobs recorded in evidence | Telemetry query returned 152 route/asset events in 24h and 51 API/missing-asset events in 6h; D1 SELECT confirms migration 0028, rows_written=0; direct curl exit 6/HTTP000 | Source inventory and observed HTTP outcomes recorded | Local DNS resolver failure; Browser Rendering 429 cooldown; route-specific screenshots and synthetic smoke remain incomplete | `G0-506-API-INVENTORY-DYNAMIC-ROUTE-OWNERSHIP-001`; continue API/auth/role/owner enforcement trace while screenshot cooldown runs |
+
+Production boundary: public/auth pages, Worker, D1, bindings, secrets, domain, traffic, users, balances, ledger, rounds and settlements unchanged. Gate 0 remains NO-GO.

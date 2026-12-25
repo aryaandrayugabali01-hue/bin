@@ -533,3 +533,16 @@ Direct web open attempts to `/`, `/privacy`, `/terms`, `/admin/login`, and `/own
 - Cloudflare Browser Rendering screenshot request returned HTTP 429, Ray ID `a6f724549fd1057b-DFW`, with a 48,872-second wait instruction. No retry was sent; no screenshot artifact or visual comparison was produced.
 - Route-specific HTTP statuses and authenticated/public screenshots remain PARTIAL / NO-GO. No public/auth route or source was changed.
 - Evidence: [Run 503](evidence/run503-admin-policy-ui-d1-public-recheck-20261225.md).
+
+## Run 505 — public route telemetry and source inventory (2026-12-25T19:35:00+07:00)
+
+- Reopened and verified the exact authority ZIP SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS.
+- Rechecked current GitHub heads: main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch before this commit `213506ebdf203603a872cac0be408192e61bd0cb`.
+- Rechecked production Worker `biner`: version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic; D1 binding UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; read-only D1 migration query confirms `0028_winrate_multiplier_contract.sql` and `rows_written=0`.
+- Source route map and asset ownership were verified in `src/index.js`, `src/legal-pages.js`, `src/static-assets-brand.js`, `src/static-assets-core.js`, and `src/static-assets-extra.js` at source reference commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`.
+- Fresh Cloudflare Observability telemetry: 152 route/asset events over 24h and 51 API/missing-asset events over 6h. Confirmed 200 responses for `/admin`, `/owner/login`, `/privacy`, `/terms`, manifest and observed static assets; `/api/health`, `/api/config`, `/api/market` each returned 200 in the 6h window.
+- Confirmed 404 responses for `/robots.txt` (21/24h, 8/6h), `/sitemap.xml` (1/24h), and `/favicon.ico` (60/24h, 40/6h). `/favicon.svg` returned 301 and its `/brand/biner-favicon.webp` target returned 200.
+- Fresh direct curl smoke could not reach DNS from this execution environment (exit 6 / HTTP 000); this is not an origin failure. Browser Rendering remains under the Run503 HTTP 429 cooldown, so no fresh route-specific screenshot was produced.
+- Existing Run493 root screenshots and same-viewport SSIM comparisons remain valid; route-specific screenshots for privacy, terms, Admin login and Owner login remain incomplete.
+- No public/auth source, Worker, D1, traffic, bindings, secrets, domain, users, balances, ledger, rounds or settlements changed. Public baseline remains PARTIAL / NO-GO.
+- Full evidence: `docs/gate0/evidence/run505-public-route-smoke-20261225.md`.

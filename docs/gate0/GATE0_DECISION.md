@@ -1233,3 +1233,13 @@ The current-main Member source map is now recorded in `docs/gate0/evidence/run50
 Critical UI gaps remain: incorrect bottom-navigation order and secondary-tab highlighting, unhandled Arena symbol search, hidden/mislabelled technical round states, incomplete exact disclosure and in-flight cancel lock, and incomplete three-screen Admin Winrate controls. Browser/viewport and public baseline evidence remain BELUM DIKETAHUI.
 
 Production D1 remains at migration 0028 with zero Koin account/ledger/round/policy rows, no Owner auth_epoch/assignment schema, and the old 100,000 Koin stake trigger. No production state was changed. **Gate 0 remains NO-GO.**
+
+## Run 505 — public route and HTTP evidence update
+
+Run 505 verified source-declared public routes and static assets, and collected fresh read-only Cloudflare Worker telemetry. The last 24-hour sample records successful responses for `/admin`, `/owner/login`, `/privacy`, `/terms`, the manifest, and observed brand/hero/coin assets. The last 6-hour sample records HTTP 200 for `/api/health`, `/api/config`, and `/api/market`.
+
+Observed missing public resources: `/robots.txt` and `/sitemap.xml` return 404; `/favicon.ico` returns 404. `/favicon.svg` redirects to `/brand/biner-favicon.webp`, which returns 200. These are recorded as current baseline findings; no public source change was made.
+
+Direct synthetic HTTP checks remain unavailable because the execution environment cannot resolve the public host (curl exit 6, HTTP 000). Cloudflare Browser Rendering remains under a previously reported HTTP 429 cooldown. Existing root screenshots and 390/1440 same-viewport comparisons remain valid, but route-specific current screenshots are incomplete.
+
+Therefore PUBLIC_BASELINE remains PARTIAL and Gate 0 remains **NO-GO**. No public/auth source, production Worker, D1, traffic, bindings, secrets, domain, user, balance, ledger, round or settlement was changed.
