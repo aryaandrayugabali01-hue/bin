@@ -462,3 +462,8 @@ This telemetry materially closes HTTP route coverage for the named public routes
 - Old image dimensions: 1440×900; current image dimensions: 1440×900.
 - MAE (normalized): 0.004958; exact-pixel ratio: 98.152%; global SSIM: 0.985918; local SSIM 8×8: 0.964841.
 - The large difference requires visual review before calling baseline parity. No source or production page was modified.
+## Run 493 — 390px mobile same-viewport comparison (2026-12-25T09:44:00+07:00, Asia/Jakarta)
+
+- Current viewport-only production root screenshot: docs/gate0/screenshots/run493-public-root-390x844-viewport.png; 390×844, DPR 1, mobile/touch; 249976 bytes; SHA-256 cf4d09852144fa4e7bc91d831fa9d44fb3f5d6d591e986a10fef501cc931961e; HTTP 200.
+- Compared against Run465 root 390×844 SVG wrapper using Chromium canvas.
+- MAE 0.007487; exact-pixel ratio 97.500%; global SSIM 0.981525; local SSIM 8×8 0.957035.

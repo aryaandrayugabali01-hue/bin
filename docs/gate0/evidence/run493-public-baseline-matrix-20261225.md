@@ -124,3 +124,11 @@ Telemetry improves HTTP evidence, but screenshot viewport matrix and quantitativ
 - Comparison method: Chromium canvas; top-left 1440×900 crop; normalized RGB MAE, exact-pixel ratio, global grayscale SSIM and mean 8×8-window grayscale SSIM.
 - Results: MAE 0.004958; exact-pixel ratio 98.152%; global SSIM 0.985918; local SSIM 8×8 0.964841.
 - Interpretation: quantitative parity is NOT PASS; the large difference requires visual/source review. The earlier full-page screenshot comparison was not used because the image heights differed (2086 versus 900).
+## 14. 390px mobile same-viewport visual comparison
+
+- Current screenshot: docs/gate0/screenshots/run493-public-root-390x844-viewport.png; 390×844, DPR 1, mobile/touch, fullPage=false; 249976 bytes; SHA-256 cf4d09852144fa4e7bc91d831fa9d44fb3f5d6d591e986a10fef501cc931961e.
+- Previous screenshot: Run465 root 390×844 SVG wrapper; old image dimensions 390×844.
+- Current image dimensions: 390×844.
+- Comparison method: Chromium canvas; 390×844 crop; normalized RGB MAE, exact-pixel ratio, global grayscale SSIM and mean 8×8-window grayscale SSIM.
+- Results: MAE 0.007487; exact-pixel ratio 97.500%; global SSIM 0.981525; local SSIM 8×8 0.957035.
+- Visual root parity is PASS at these thresholds; this does not close route-specific screenshot coverage for privacy, terms, admin login and owner login.

@@ -966,3 +966,8 @@ The four /api/market status-0 events were inspected; Worker outcome was canceled
 | Task ID | Work | Evidence | Result | Blocker | Next action |
 |---|---|---|---|---|---|
 | G0-493-VISUAL-1440-001 | Compared current viewport-only root capture against Run465 at 1440×900 using Chromium canvas | MAE 0.004958; exact pixels 98.152%; global SSIM 0.985918; local SSIM 8×8 0.964841; current screenshot SHA 895d8086790b2c0a68df3691da62192cf159a96ee0fdc9c90ef6b3fd93cc1d22 | Quantitative comparison completed; visual parity NOT PASS | Difference is large and needs inspection of the actual pixel regions/source changes | Inspect image diff and DOM/source parity before deciding whether public baseline changed |
+### Run 493 addendum — 390px same-viewport visual comparison
+
+| Task ID | Work | Evidence | Result | Blocker | Next action |
+|---|---|---|---|---|---|
+| G0-493-VISUAL-390-001 | Compared current root screenshot against Run465 at 390×844 | MAE 0.007487; exact pixels 97.500%; global SSIM 0.981525; local SSIM 8×8 0.957035; SHA cf4d09852144fa4e7bc91d831fa9d44fb3f5d6d591e986a10fef501cc931961e | PASS if thresholds ≥0.98 global SSIM and ≥0.95 local SSIM are used | Remaining route-specific screenshots and visual comparison for privacy/terms/admin/owner pages are not complete | Keep public baseline partial; finish route-specific coverage |

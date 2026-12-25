@@ -938,3 +938,8 @@ Overall decision: NO-GO. No functional round, ledger, provisioning, schema/data 
 - PASS: same-viewport pixel/SSIM comparison executed against Run465 using Chromium canvas.
 - NO-GO: MAE 0.004958 and local SSIM 8×8 0.964841 indicate substantial visual difference; public baseline parity is not established. Inspect the actual differing regions and source/deployment ownership before any public-page change.
 - Overall Gate 0 remains NO-GO.
+## Run 493 390px visual comparison decision
+
+- PASS: current root 390×844 screenshot captured, SHA-256 verified, and compared with Run465 at the same viewport.
+- Result: MAE 0.007487; global SSIM 0.981525; local SSIM 8×8 0.957035.
+- Root visual parity is PASS at ≥0.98 global SSIM and ≥0.95 local SSIM. Route-specific screenshot coverage and other responsive states remain incomplete; public baseline remains PARTIAL / NO-GO.
