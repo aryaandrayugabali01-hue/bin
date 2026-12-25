@@ -1030,3 +1030,12 @@ Evidence: `docs/gate0/evidence/run494-production-restore-and-d1-recheck-20261225
 **Run 495 change boundary:** no public/auth page, production Worker, D1, secret, user, balance, ledger, round, settlement, or traffic change. Production SQL metadata: `rows_written=0`, `changed_db=false`.
 
 **Next exact task:** `G0-496-PR170-OWNER-AUTH-REVIEW-AND-ROLLBACK-LINEAGE-001` — inspect candidate Owner bootstrap/assignment and rollback code paths against the active v89 deployment lineage; record source-level findings and keep formal independent review as a release blocker. Continue market/public evidence independently where access permits.
+
+
+## Run 495 — current market provider entitlement recheck (2026-12-25 11:39 WIB (Asia/Jakarta))
+
+| Task ID | Work performed | Evidence | Result | Blocker | Next action |
+|---|---|---|---|---|---|
+| G0-495-MARKET-LICENCE-001 | Re-opened current official market-data licensing terms for Binance, Twelve Data and CoinGecko | Binance API Market Data Terms v1.0 last updated 2026-12-04; Twelve Data individual/business pricing; CoinGecko standard commercial licensing | Evidence captured | BINER provider account/tier, exchange add-ons, rights and commercial classification are not evidenced | Keep Market Reference feed disabled until entitlement and symbol/timeframe/freshness proof exists |
+
+No provider was selected, no feed credentials were read, and no production configuration was changed.

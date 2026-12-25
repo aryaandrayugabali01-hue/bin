@@ -1008,3 +1008,8 @@ New evidence:
 Critical items still NO-GO: production schema/cap/batch-guard parity; Owner bootstrap and Admin–Member assignment/auth-generation parity; independent security review; complete public HTTP and route-specific screenshot baseline; approved Market Reference feed/provider rights/freshness; Worker rollback compatibility; and live acceptance. Candidate QA passes do not establish production readiness.
 
 No public/auth page, production Worker, D1, secret, user, balance, ledger, round, settlement, or traffic was changed.
+
+
+## Run 495 market-data licensing update — 2026-12-25 11:39 WIB (Asia/Jakarta)
+
+Current official terms show that market data licensing is a Gate 0 dependency, not merely a technical API choice: Binance API Market Data Terms v1.0 (last updated 4 Dec 2026) restrict the supplied dataset license to non-commercial use and require a separate written enterprise license for commercial use; Twelve Data individual plans are internal-use only while customer-facing display requires a business plan and applicable exchange approvals; CoinGecko paid standard commercial plans allow public display with attribution but not redistribution/resale without custom rights. BINER's exact provider, plan, exchange permissions, attribution and commercial classification remain **belum diketahui**. Therefore Market Reference remains NO-GO until exact symbol/timeframe mapping, feed freshness/error behavior and entitlement evidence are supplied and tested. Market data must remain visual-only.

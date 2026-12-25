@@ -414,3 +414,15 @@ Current-main `src/market-data.js` blob `d6913319fcdf4268022f8ef6cee02b157f24fc43
 Official licensing pages checked 2026-12-25: Twelve Data individual plans are internal-use only; customer-facing display requires Venture/Enterprise business licensing and exchange approvals, with redistribution separately licensed. Binance API Market Data Terms v1.0 (updated 2026-12-04) require a separate written enterprise licence for commercial use. CoinGecko paid plans allow public display with attribution; redistribution/resale requires a separately scoped custom licence. BINER's actual provider tier, exchange permission and executed licence remain BELUM DIKETAHUI.
 
 Market Reference remains visual-only and is not used by the current-main Koin outcome engine. Full evidence and official source links: [Run 492](evidence/run492-production-d1-market-public-20261225.md).
+
+
+## Run 495 provider licensing recheck — 2026-12-25 11:39 WIB (Asia/Jakarta)
+
+Current official provider terms were re-opened:
+
+- **Binance API Market Data Terms v1.0, last updated 4 December 2026:** the datasets are under CC BY-NC-SA 4.0 for non-commercial use; commercial utilization requires a separate written enterprise data licence. The terms also prohibit commercial exploitation of derivative real-time or historical feeds and impose source-specific limits. A public endpoint being technically accessible does not establish commercial display rights. Source: [Binance API Market Data Terms](https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf).
+- **Twelve Data individual plans:** Basic/Grow/Pro/Ultra are personal or internal-use plans; customer-facing display requires a business plan. Source: [Twelve Data individual pricing](https://twelvedata.com/pricing).
+- **Twelve Data business plans:** Venture/Enterprise/Enterprise+ cover commercial customer-facing display, subject to exchange licensing; price data for regions outside the US needs additional approval, and redistribution needs a separate agreement. Source: [Twelve Data business pricing](https://twelvedata.com/pricing-business).
+- **CoinGecko:** paid standard commercial plans permit customer-facing display with attribution; redistribution, resale and white-label display require separate custom rights. Source: [CoinGecko data licensing](https://www.coingecko.com/en/api/enterprise/data-license).
+
+BINER's exact provider account, subscription tier, exchange add-ons, commercial classification, attribution configuration and contractual rights remain **belum diketahui**. Closed-loop non-cash product status alone does not prove that a provider's non-commercial license applies. No provider is selected or enabled by this audit. Exact mappings for BTC/USDT, ETH/USDT, XAU/USD, EUR/USD; timeframes 1m/5m/15m/30m/1H; timestamps, stale threshold, refresh, rate limits and fallback remain unverified. Market Reference remains visual-only and is not an outcome source.
