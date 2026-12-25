@@ -290,3 +290,11 @@ The bare GET /api/market route is not disabled by this predicate; only /api/mark
 ## Run 493 — production HTTP telemetry
 
 Cloudflare Workers Observability, script biner, 24h window 2026-12-24T02:27:14Z–2026-12-25T02:27:14Z: GET /api/health 200 (1 observed), GET /api/config 200 (1 observed), GET /api/market 200 (16 observed). Four /api/market status-0 events were inspected and had Worker outcome=canceled from Browser Rendering HeadlessChrome/AI Assistant requests; they are not origin 5xx results. Legacy finance APIs are source-proven 410 / LEGACY_FEATURE_DISABLED in deployed v89; per-path live 410 confirmation remains pending.
+
+## Run 498 — deployed Worker topology and production D1 schema metadata (2026-12-25T13:25:05+07:00 (Asia/Jakarta))
+
+- Cloudflare's deployed architecture scan confirms Worker `biner` v89 at 100%, custom domain `biner.my.id`, D1 binding `DB` → `biner-db`, workers.dev enabled, and one-minute cron schedule. No production setting was changed.
+- Read-only D1 schema inventory: 24 application tables and 36 triggers. Latest applied migration is `0028_winrate_multiplier_contract.sql`.
+- Live SELECT counts: 0 active Owners, 0 `owner_guard` rows, 0 Koin accounts, 0 Koin ledger rows, 0 Koin rounds, 0 policy versions, 0 policy audit rows, 0 policy batch rows, and 18 legacy wallet rows.
+- Cloudflare D1 metadata for the aggregate SELECT: `rows_written=0`, `changed_db=false`, `changes=0`. The schema inventory was also read-only.
+- The topology scan returned no named incoming/outgoing service-binding relationship in its one-hop relationship list. External HTTP consumers and current use of the legacy callback remain BELUM DIKETAHUI; the scan does not establish exclusive reachability.
