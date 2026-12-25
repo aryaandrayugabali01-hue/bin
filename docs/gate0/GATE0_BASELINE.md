@@ -475,3 +475,14 @@ Authority ZIP SHA-256 remains 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b
 - Live stake guard remains 100.00–100,000.00 Koin. New-round trigger rejects BATCH_QUOTA; legacy batch schema remains present.
 - Public root screenshot captured at 390×844/DPR1, SHA-256 `b9dd073a30adb5021e914f08b20a0bb8974ae6870377d2701d9946b267aaf805`.
 - No production or public/auth resources changed.
+
+
+## Run 492 — refreshed identity and live production snapshot (2026-12-25T08:25:52+07:00)
+
+- Authority ZIP SHA-256 and archive integrity reverified; 65 entries.
+- `main` HEAD `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run HEAD `0b3942f6b3628c187258822f5c3ed6ec1f95561c`; comparison: 432 ahead, 0 behind.
+- Worker `biner` v89 / 100%; active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; custom domain `biner.my.id`; workers.dev remains enabled.
+- D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; migration high-water mark 0028 (`0028_winrate_multiplier_contract.sql`).
+- D1 read-only aggregate snapshot: 1 active Admin, 11 active Members, 0 Owner, owner_guard 0, assignment table absent, auth_epoch columns absent; Koin accounts/ledger/rounds/policy versions/audit/batches all 0; legacy wallets 18.
+- All D1 queries: `rows_written=0`, `changed_db=false`. Worker version metadata exposes no `workers/commit_sha`; exact deployed source commit remains BELUM DIKETAHUI from that API response.
+- Full evidence: [Run 492](evidence/run492-production-d1-market-public-20261225.md).
