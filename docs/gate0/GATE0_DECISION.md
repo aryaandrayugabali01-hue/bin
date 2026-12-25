@@ -1400,3 +1400,9 @@ No production resources or data were changed. The exact Library ZIP was not avai
 
 No functional round, outcome, balance, ledger, provisioning, migration or production deployment work is authorized before every critical row is evidenced and Gate 0 becomes GO.
 
+
+
+### Run 515B — exact audit-head test result (2026-12-26T05:39+07:00)
+
+The audit branch code head `9bfd8359f79179273430f71f77cff45f24307a02` passed both Biner CI runs #3356 and #3357 (`npm run check && npm test`, 429 passed, 0 failed). The new public route contract test passed. Public baseline run #4 separately passed 18/18 HTTP route comparisons but failed visual capture because all 13 screenshots were Cloudflare 403 challenge pages. Gate 0 remains NO-GO due the open public screenshot, production D1 parity, Owner/account isolation, Market Reference, independent security review and rollback/retention evidence.
+

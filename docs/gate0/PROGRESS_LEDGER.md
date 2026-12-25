@@ -1540,3 +1540,15 @@ Run511 browser-capture addendum: Gate 0 Public Baseline Capture #1 (`51830073469
 
 **Next exact task:** verify current audit-head CI runs 3356/3357; then record their final status. Continue with independent Gate 0 items that can be evidenced without production writes. Gate 0 remains NO-GO.
 
+
+
+### Run 515B — CI result recorded (2026-12-26T05:39+07:00)
+
+- Audit branch code head `9bfd8359f79179273430f71f77cff45f24307a02`: Biner CI #3356 / run `51858393029` PASS and #3357 / run `51858399122` PASS. Both ran `npm run check && npm test`: 429 tests passed, 0 failed. The new route-contract test is included and passed as subtest 95.
+- Candidate PR #170 exact head `ec95c22a4cf877d4264618f121f0afe8a5cfc30d`: exact-head CI #3340 passed 484/484; isolated restore #492 passed through migration 0040.
+- Public baseline capture #4: 18/18 HTTP routes matched; 13/13 screenshots were edge 403 challenges; no visual comparison accepted.
+- Code commits for this task: route map `0d5cab55bb1d852d9fd8822c6f6a804c428a2521`; baseline script `b350032dc4b3d9391782fe3228388af9f51bb812`; route regression test `0a78d730fe8fa2b35175b1f308f7075123256f68`; corrected robots/edge headers `9bfd8359f79179273430f71f77cff45f24307a02`. Evidence/docs commit: `63084f856dc539ea8fdcb7c5fa4c0b4427a2a2f8`.
+- The docs-only exact-head CI #3358 was still running at this record. No production resource or data changed.
+
+**Next exact Gate 0 task:** `G0-516-FRONTEND-ROUTE-MAP-9-ARTBOARDS-TRACE-001` — continue checklist item 3 by tracing the nine current-main artboards to concrete route/file/component/data-hook/loading/error/test evidence. Record unknowns rather than inferring. Do not touch public/auth pages or production resources.
+

@@ -853,3 +853,11 @@ A fresh run for the corrected script is pending. Browser screenshot acceptance r
 - Audit-only changes do not alter Worker source or deployment. Production Worker remains v89; D1 remains migration 0028.
 - Cloudflare D1 Time Travel bookmark is available, but account plan/retention entitlement is BELUM DIKETAHUI. Subscription-plan lookup required user input and was unavailable in this non-interactive run. Cloudflare documents that Time Travel restore is destructive and retention depends on plan; production restore remains prohibited during Gate 0.
 
+
+
+## Run 515B — audit-head CI completion (2026-12-26T05:39+07:00)
+
+Audit branch code head `9bfd8359f79179273430f71f77cff45f24307a02` passed Biner CI runs `51858393029` (#3356) and `51858399122` (#3357). Both executed `npm run check && npm test`: 429 tests passed, 0 failed. The new `public baseline route contract matches the latest observed status matrix` regression test passed. Local focused test was also 1/1 passed. The docs-only evidence commit `63084f856dc539ea8fdcb7c5fa4c0b4427a2a2f8` triggered CI #3358, still in progress at the time of this addendum.
+
+The exact candidate PR #170 remains separately validated at 484/484 tests and isolated restore through migration 0040. These are QA-only results; no production Worker deployment or D1 restore occurred.
+
