@@ -12,7 +12,7 @@ const expectedStatuses = new Map([
   ['/', 200], ['/index.html', 200], ['/privacy', 200], ['/privacy-policy', 200],
   ['/terms', 200], ['/terms-of-service', 200], ['/admin', 200], ['/owner', 200],
   ['/admin/login', 200], ['/owner/login', 200], ['/manifest.webmanifest', 200],
-  ['/favicon.svg', 301], ['/favicon.ico', 404], ['/robots.txt', 404],
+  ['/favicon.svg', 301], ['/favicon.ico', 404], ['/robots.txt', 200],
   ['/sitemap.xml', 404], ['/api/health', 200], ['/api/config', 200], ['/api/market', 200],
 ]);
 const htmlRoutes = ['/', '/index.html', '/privacy', '/privacy-policy', '/terms', '/terms-of-service', '/admin', '/admin/login', '/owner', '/owner/login'];
@@ -33,7 +33,9 @@ const api = await playwrightRequest.newContext({ timeout: 30000, ignoreHTTPSErro
 for (const route of expectedStatuses.keys()) {
   try {
     const response = await api.get(new URL(route, baseUrl).toString(), { maxRedirects: 0, maxRetries: 0 });
-    results.routeChecks.push({ route, status: response.status(), expectedPriorObservedStatus: expectedStatuses.get(route), matchesPriorObservedStatus: response.status() === expectedStatuses.get(route), location: response.headers()['location'] ?? null, contentType: response.headers()['content-type'] ?? null });
+    const check = { route, status: response.status(), expectedPriorObservedStatus: expectedStatuses.get(route), matchesPriorObservedStatus: response.status() === expectedStatuses.get(route), location: response.headers()['location'] ?? null, contentType: response.headers()['content-type'] ?? null };
+    if (route === '/robots.txt' && response.status() === 200) check.publicBodySample = (await response.text()).slice(0, 600);
+    results.routeChecks.push(check);
   } catch (error) {
     results.routeChecks.push({ route, status: null, expectedPriorObservedStatus: expectedStatuses.get(route), matchesPriorObservedStatus: false, error: String(error?.message ?? error).slice(0, 300) });
   }
@@ -51,7 +53,7 @@ for (const viewport of rootViewports) {
     const filePath = path.join(outputDir, filename);
     await page.screenshot({ path: filePath, fullPage: false, animations: 'disabled' });
     const bytes = await readFile(filePath);
-    results.screenshots.push({ route: '/', viewport: viewport.name, width: viewport.width, height: viewport.height, status: response?.status() ?? null, finalUrl: page.url(), title: await page.title(), file: filename, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') });
+    results.screenshots.push({ route: '/', viewport: viewport.name, width: viewport.width, height: viewport.height, status: response?.status() ?? null, blockedByEdge: response?.status() === 403, finalUrl: page.url(), title: await page.title(), file: filename, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') });
   } catch (error) {
     results.screenshots.push({ route: '/', viewport: viewport.name, status: null, error: String(error?.message ?? error).slice(0, 300) });
   }
@@ -67,7 +69,7 @@ for (const route of htmlRoutes.filter((item) => item !== '/')) {
     const filePath = path.join(outputDir, filename);
     await page.screenshot({ path: filePath, fullPage: false, animations: 'disabled' });
     const bytes = await readFile(filePath);
-    results.screenshots.push({ route, viewport: '390x844', width: 390, height: 844, status: response?.status() ?? null, finalUrl: page.url(), title: await page.title(), file: filename, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') });
+    results.screenshots.push({ route, viewport: '390x844', width: 390, height: 844, status: response?.status() ?? null, blockedByEdge: response?.status() === 403, finalUrl: page.url(), title: await page.title(), file: filename, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') });
   } catch (error) {
     results.screenshots.push({ route, viewport: '390x844', status: null, error: String(error?.message ?? error).slice(0, 300) });
   }
@@ -89,7 +91,8 @@ function ssim(valuesA, valuesB) {
   const c1 = (0.01 * 255) ** 2, c2 = (0.03 * 255) ** 2;
   return ((2 * meanA * meanB + c1) * (2 * covariance + c2)) / ((meanA ** 2 + meanB ** 2 + c1) * (varianceA + varianceB + c2));
 }
-async function compareToBaseline(currentFile, baselinePath, viewportName) {
+async function compareToBaseline(currentFile, baselinePath, viewportName, screenshotStatus) {
+  if (screenshotStatus !== 200) return { viewport: viewportName, status: 'blocked', reason: 'screenshot navigation returned HTTP ' + screenshotStatus + '; do not compare the Cloudflare challenge page with the site baseline' };
   try {
     const rawUrl = `https://raw.githubusercontent.com/aryaandrayugabali01-hue/bin/audit/gate0-v11/${baselinePath}`;
     const response = await fetch(rawUrl, { redirect: 'error' });
@@ -121,10 +124,10 @@ async function compareToBaseline(currentFile, baselinePath, viewportName) {
 }
 const root390 = results.screenshots.find((item) => item.route === '/' && item.viewport === '390x844');
 const root1440 = results.screenshots.find((item) => item.route === '/' && item.viewport === '1440x900');
-if (root390?.file) results.comparisons.push(await compareToBaseline(path.join(outputDir, root390.file), 'docs/gate0/screenshots/run493-public-root-390x844-viewport.png', '390x844'));
-if (root1440?.file) results.comparisons.push(await compareToBaseline(path.join(outputDir, root1440.file), 'docs/gate0/screenshots/run493-public-root-1440x900-viewport.png', '1440x900'));
+if (root390?.file) results.comparisons.push(await compareToBaseline(path.join(outputDir, root390.file), 'docs/gate0/screenshots/run493-public-root-390x844-viewport.png', '390x844', root390.status));
+if (root1440?.file) results.comparisons.push(await compareToBaseline(path.join(outputDir, root1440.file), 'docs/gate0/screenshots/run493-public-root-1440x900-viewport.png', '1440x900', root1440.status));
 results.routeCheckSummary = { checked: results.routeChecks.length, matchedPriorObservedStatus: results.routeChecks.filter((item) => item.matchesPriorObservedStatus).length, mismatches: results.routeChecks.filter((item) => !item.matchesPriorObservedStatus) };
-results.screenshotSummary = { captured: results.screenshots.filter((item) => item.file).length, failed: results.screenshots.filter((item) => !item.file) };
+results.screenshotSummary = { captured: results.screenshots.filter((item) => item.file).length, blockedByEdge: results.screenshots.filter((item) => item.blockedByEdge).length, failed: results.screenshots.filter((item) => !item.file || item.status !== 200) };
 results.comparisonSummary = { compared: results.comparisons.filter((item) => item.status === 'compared').length, failed: results.comparisons.filter((item) => item.status !== 'compared' || !item.thresholdPass) };
 await writeFile(path.join(outputDir, 'public-baseline.json'), JSON.stringify(results, null, 2) + '\n');
 console.log(JSON.stringify({ outputDir, routeCheckSummary: results.routeCheckSummary, screenshotSummary: results.screenshotSummary, comparisonSummary: results.comparisonSummary, comparisons: results.comparisons }, null, 2));
