@@ -1200,3 +1200,11 @@ Gate 0 remains **NO-GO**. No production state changed.
 The deployed v89 Member Home/Arena surfaces contain placeholders, not a functioning Market Reference integration. The symbol list differs from the four locked instruments, no Koin-specific market endpoint/provider/timestamp/freshness/error path was found, and the required reference timeframes are absent. The legacy /api/market?symbol=... call is blocked by the central 410 retirement guard and is not used by the authenticated Koin Member route. Market Reference readiness remains NO-GO.
 
 The deployed v89 source also exposes 43 explicit API method/path pairs; GET /api/admin/koin/batches is archive-read only, while POST /api/dipay/invoices is intercepted with 410 LEGACY_FEATURE_DISABLED. Full dynamic-route, ownership and response-schema inventory remains open. Gate 0 remains NO-GO.
+
+## Run 503 outcome/ledger decision-matrix update
+
+The deployed Worker and D1 trigger source prove server-side probability selection, immutable policy snapshots, 85–95 profit component, 1.85x–1.95x total return, atomic reserve/settlement ledger triggers and immutable ledger rows. Production Koin tables have no account/round/ledger/policy records, so live acceptance is not proven.
+
+Critical mismatch: deployed v89 source and production D1 0028 allow a 100,000.00 Koin stake cap. Current main source and migration 0032 enforce the approved 50,000.00 cap; migration 0032 is not live. The current 0028 triggers block new BATCH policy/round inserts, but the archive batch table has no insert/update guard; migration 0040 adds those guards and is not live. Owner bootstrap, assignment isolation, public baseline, Market Reference integration and independent security review remain unresolved.
+
+Gate 0 remains **NO-GO**.
