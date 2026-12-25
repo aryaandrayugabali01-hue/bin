@@ -64,3 +64,39 @@ This trigger inventory does not authorize production schema or data changes.
 Deployed v89 source commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f; src/index.js blob 10ba2752bc426e1678fba64361c849df13e9471e, lines 413–447. The legacy route predicate includes wallet, transaction, deposit, withdrawal, exchange, Dipay, trading, Admin finance and Owner wallet paths. routeApi returns 410 / LEGACY_FEATURE_DISABLED before auth/Koin dispatch. Current main contains the same guard.
 
 Production D1 still retains historical finance tables and notification triggers, but source proves the deployed v89 API paths are disabled. Runtime HTTP 410 per endpoint is BELUM DIKETAHUI in Run 493 because Browser Rendering rate-limited the next request. The bare GET /api/market is not blocked by this predicate; query variants with rates or symbol are blocked.
+## 10. Cloudflare Workers route telemetry (24h)
+
+Observability query filtered scriptName=biner and grouped path/status for 2026-12-24T02:27:14Z–2026-12-25T02:27:14Z.
+
+
+## Run 493 — Cloudflare Worker route telemetry (24h)
+
+Cloudflare Workers Observability query for script biner, timeframe 2026-12-24T02:27:14Z through 2026-12-25T02:27:14Z (24 hours). Grouped by $workers.event.path and $workers.event.response.status. These are observed Worker requests, not Browser Rendering synthetic checks.
+
+| Path | Observed status | Count |
+|---|---:|---:|
+| / | 200 | 52 |
+| /index.html | 200 | 1 |
+| /privacy | 200 | 3 |
+| /privacy-policy | 200 | 1 |
+| /terms | 200 | 3 |
+| /terms-of-service | 200 | 1 |
+| /admin | 200 | 2 |
+| /owner | 200 | 1 |
+| /admin/login | 200 | 2 |
+| /owner/login | 200 | 3 |
+| /manifest.webmanifest | 200 | 28 |
+| /favicon.svg | 301 | 1 |
+| /api/health | 200 | 1 |
+| /api/config | 200 | 1 |
+| /api/market | 200 | 16 |
+| /api/market | status 0 / canceled | 4 |
+| /robots.txt | 404 | 13 |
+
+Additional top-path telemetry observed /favicon.ico 404 (24 requests), /api/notifications 200 (23), and /api/auth/me 200 (20) / 401 (15). The 4 /api/market status-0 events were inspected in Workers events: outcome=canceled, originating from Browser Rendering HeadlessChrome/AI Assistant requests; they are not evidence of 4 origin 5xx responses. The /favicon.svg redirect destination /brand/biner-favicon.webp was observed 200 in the same 24h window.
+
+This telemetry materially closes HTTP route coverage for the named public routes, but it does not replace the missing 430px and desktop screenshots or same-viewport visual comparison. /mou/{uuid} 410 and /not-found 404 remain supported by earlier direct Browser Rendering evidence.
+
+Four /api/market status-0 events were inspected via the events view and had $workers.outcome=canceled, with Browser Rendering HeadlessChrome/AI Assistant user agent. These are synthetic browser cancellations, not origin 5xx responses. The destination of /favicon.svg, /brand/biner-favicon.webp, was observed 200 in the same window.
+
+Telemetry improves HTTP evidence, but screenshot viewport matrix and quantitative visual comparison remain open.

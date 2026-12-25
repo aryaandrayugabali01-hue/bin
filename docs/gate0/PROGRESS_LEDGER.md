@@ -944,3 +944,10 @@ Additional finding: legacy deposit_requests, withdrawal_requests and exchange_tr
 | G0-493-API-LEGACY-001 | Inspected deployed v89 source for legacy deposit/withdrawal/exchange/Dipay/trading endpoints | commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f; src/index.js blob 10ba2752bc426e1678fba64361c849df13e9471e; lines 413–447 | Source-proven disabled: routeApi returns 410 LEGACY_FEATURE_DISABLED before auth/Koin dispatch | Runtime HTTP 410 per endpoint not re-captured because Browser Rendering 429 | Preserve source evidence; retry HTTP smoke after rate limit |
 
 Legacy finance tables in D1 are historical schema residue; route reachability in deployed source is disabled. No production changes.
+### Run 493 addendum — production route telemetry
+
+| Task ID | Work | Evidence | Result | Blocker | Next action |
+|---|---|---|---|---|---|
+| G0-493-PUBLIC-TELEMETRY-001 | Queried 24h Cloudflare Workers Observability for biner route/status counts | 2026-12-24T02:27:14Z–2026-12-25T02:27:14Z; public pages and GET APIs returned observed 200s; /favicon.svg 301; robots.txt/favicon.ico 404 | PASS for observed HTTP baseline | Same-viewport pixel/SSIM and 430px/desktop screenshot coverage remain incomplete | Continue screenshot matrix after Browser Rendering limit |
+
+The four /api/market status-0 events were inspected; Worker outcome was canceled for Browser Rendering HeadlessChrome requests, not an origin 5xx. No production resource changed.

@@ -287,3 +287,6 @@ Disabled routes include GET /api/wallet, GET /api/transactions, POST /api/deposi
 The same legacy-disable guard exists in current main src/index.js. Therefore the remaining production deposit_requests, withdrawal_requests, exchange_trades tables and their historical notification triggers are schema residue; deployed-v89 source routes those old finance operations to 410. Runtime HTTP 410 for each API path was not re-captured in Run 493 because Browser Rendering hit 429; record this as source-proven, runtime status BELUM DIKETAHUI.
 
 The bare GET /api/market route is not disabled by this predicate; only /api/market requests carrying rates or symbol query parameters are included in the legacy-disabled set. Market feed behavior and visual-only isolation remain separately audited.
+## Run 493 — production HTTP telemetry
+
+Cloudflare Workers Observability, script biner, 24h window 2026-12-24T02:27:14Z–2026-12-25T02:27:14Z: GET /api/health 200 (1 observed), GET /api/config 200 (1 observed), GET /api/market 200 (16 observed). Four /api/market status-0 events were inspected and had Worker outcome=canceled from Browser Rendering HeadlessChrome/AI Assistant requests; they are not origin 5xx results. Legacy finance APIs are source-proven 410 / LEGACY_FEATURE_DISABLED in deployed v89; per-path live 410 confirmation remains pending.

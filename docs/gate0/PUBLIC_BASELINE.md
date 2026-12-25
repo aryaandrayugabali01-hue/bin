@@ -417,3 +417,31 @@ Full evidence: [Run 492](evidence/run492-production-d1-market-public-20261225.md
 - Existing Run 478/492 HTTP results remain prior evidence only; they are not relabelled as fresh Run 493 checks.
 - Same-viewport before/after comparison is BELUM DIKETAHUI; 430px and desktop current captures remain outstanding. Public baseline remains PARTIAL / NO-GO.
 - No public/auth source, route, Worker setting, D1 data, or traffic was changed.
+
+## Run 493 — Cloudflare Worker route telemetry (24h)
+
+Cloudflare Workers Observability query for script biner, timeframe 2026-12-24T02:27:14Z through 2026-12-25T02:27:14Z (24 hours). Grouped by $workers.event.path and $workers.event.response.status. These are observed Worker requests, not Browser Rendering synthetic checks.
+
+| Path | Observed status | Count |
+|---|---:|---:|
+| / | 200 | 52 |
+| /index.html | 200 | 1 |
+| /privacy | 200 | 3 |
+| /privacy-policy | 200 | 1 |
+| /terms | 200 | 3 |
+| /terms-of-service | 200 | 1 |
+| /admin | 200 | 2 |
+| /owner | 200 | 1 |
+| /admin/login | 200 | 2 |
+| /owner/login | 200 | 3 |
+| /manifest.webmanifest | 200 | 28 |
+| /favicon.svg | 301 | 1 |
+| /api/health | 200 | 1 |
+| /api/config | 200 | 1 |
+| /api/market | 200 | 16 |
+| /api/market | status 0 / canceled | 4 |
+| /robots.txt | 404 | 13 |
+
+Additional top-path telemetry observed /favicon.ico 404 (24 requests), /api/notifications 200 (23), and /api/auth/me 200 (20) / 401 (15). The 4 /api/market status-0 events were inspected in Workers events: outcome=canceled, originating from Browser Rendering HeadlessChrome/AI Assistant requests; they are not evidence of 4 origin 5xx responses. The /favicon.svg redirect destination /brand/biner-favicon.webp was observed 200 in the same 24h window.
+
+This telemetry materially closes HTTP route coverage for the named public routes, but it does not replace the missing 430px and desktop screenshots or same-viewport visual comparison. /mou/{uuid} 410 and /not-found 404 remain supported by earlier direct Browser Rendering evidence.

@@ -926,3 +926,9 @@ Overall decision: NO-GO. No functional round, ledger, provisioning, schema/data 
 - PASS (source-level): deployed v89 and current main disable legacy wallet, deposit, withdrawal, exchange, Dipay and trading APIs with HTTP 410 / LEGACY_FEATURE_DISABLED before normal auth/Koin dispatch.
 - BELUM DIKETAHUI: fresh runtime HTTP 410 for each legacy endpoint; Browser Rendering 429 blocked route-by-route capture.
 - Historical finance tables remain in production D1 but do not prove active API reachability. Gate 0 remains NO-GO for independent Owner/assignment, production stake cap, public baseline completeness, restore/rollback, market acceptance and independent security review.
+## Run 493 public telemetry addendum
+
+- PASS: 24h Cloudflare Worker telemetry observed HTTP 200 for /, /index.html, /privacy, /privacy-policy, /terms, /terms-of-service, /admin, /owner, /admin/login, /owner/login, /manifest.webmanifest, /api/health, /api/config and /api/market; /favicon.svg returned 301 and its target asset returned 200.
+- INFO: /robots.txt and /favicon.ico returned 404; these are not source-declared public content routes and remain documented baseline behavior.
+- INFO: four /api/market status-0 telemetry events were Browser Rendering cancellations, not origin 5xx responses.
+- PARTIAL: current 360px screenshot is persisted; 430px/desktop captures and same-viewport pixel/SSIM comparison remain open. Public baseline remains PARTIAL / NO-GO.
