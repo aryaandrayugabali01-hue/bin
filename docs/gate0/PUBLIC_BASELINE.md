@@ -399,3 +399,12 @@ Full evidence: evidence/run486-api-external-consumers-live-d1-20261225.md.
 - This screenshot request did not independently return the route HTTP status. Existing Run 465/478 route-status evidence remains the basis for HTTP observations.
 - The screenshot improves mobile baseline coverage, but the full route/viewport matrix and same-viewport visual comparison remain incomplete. Gate 0 stays NO-GO.
 - Full evidence: `docs/gate0/evidence/run491-public-baseline-screenshot-20261225.md`.
+
+
+## Run 492 — fresh public HTTP evidence (2026-12-25T08:25:52+07:00)
+
+Cloudflare Browser Rendering content checks returned `/` 200 (title `Biner | BINER`, 570,802-byte HTML), `/privacy` 200 (title `Kebijakan Privasi | BINER`, 19,368 bytes), `/terms` 200 (title `Syarat dan Ketentuan | BINER`, 19,794 bytes), and `/owner/login` 200 (generic app-shell title, password input present). `/admin/login` capture attempt was rate-limited by the Browser Rendering API (429, error 2001); its origin status is BELUM DIKETAHUI from that attempt. This API rate limit is not an origin failure.
+
+The root HTML still carries the existing meta description `BINER digital asset wallet and trading platform`; it remains recorded as frozen baseline content. Existing Run491 root mobile screenshot remains 390×844 with SHA-256 `b9dd073a30adb5021e914f08b20a0bb8974ae6870377d2701d9946b267aaf805`. No new screenshot or same-viewport visual comparison was produced. Remaining route/viewport matrix and pixel/SSIM comparison remain incomplete; public baseline stays PARTIAL / NO-GO.
+
+Full evidence: [Run 492](evidence/run492-production-d1-market-public-20261225.md).
