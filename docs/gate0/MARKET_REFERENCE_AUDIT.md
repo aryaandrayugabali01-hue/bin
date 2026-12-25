@@ -405,3 +405,12 @@ Full source evidence: evidence/run486-api-external-consumers-live-d1-20261225.md
 - Added `tests/gate0-market-reference-isolation.test.mjs` at commit `77b2e53ead2ce2e5f4534b3d262be6eca0bec26c`. CI #3072 / run `51679321526` PASS: `npm run check && npm test`, 426/426 tests; local D1 migration validation PASS; production deploy SKIPPED.
 - Overall decision remains NO-GO because provider entitlement, exact pair proof, live Member feed, 30m mapping and upstream timestamp/freshness behavior are not evidenced.
 - Detailed evidence: `docs/gate0/evidence/run489-market-reference-provider-entitlement-20261225.md`.
+
+
+## Run 492 — current-main provider, symbols, freshness and licence recheck
+
+Current-main `src/market-data.js` blob `d6913319fcdf4268022f8ef6cee02b157f24fc43` uses Kraken → Binance → CoinGecko fallback, a 5-second ticker cache and 60-second maximum stale fallback. `updatedAt` is generated from local fetch time, not an upstream event timestamp. Its base set is PAXG, BTC, ETH, BNB, SOL and XRP plus USDT/USD; XAU/GOLD maps to a PAXG proxy; EUR/USD is absent. Chart intervals include 1m/5m/15m/1h/4h/1d/1w/1M; 30m is absent. This does not satisfy the approved four-symbol/five-timeframe Market Reference contract.
+
+Official licensing pages checked 2026-12-25: Twelve Data individual plans are internal-use only; customer-facing display requires Venture/Enterprise business licensing and exchange approvals, with redistribution separately licensed. Binance API Market Data Terms v1.0 (updated 2026-12-04) require a separate written enterprise licence for commercial use. CoinGecko paid plans allow public display with attribution; redistribution/resale requires a separately scoped custom licence. BINER's actual provider tier, exchange permission and executed licence remain BELUM DIKETAHUI.
+
+Market Reference remains visual-only and is not used by the current-main Koin outcome engine. Full evidence and official source links: [Run 492](evidence/run492-production-d1-market-public-20261225.md).
