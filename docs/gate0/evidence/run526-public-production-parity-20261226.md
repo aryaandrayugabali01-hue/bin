@@ -100,3 +100,12 @@ At 2026-12-26T09:06:46Z, Browser Rendering `/content` returned origin HTTP 200 f
 ## Run 526 canonical `/terms` status correction
 
 At 2026-12-26T09:07:03Z, Browser Rendering `/content` returned origin HTTP 200 for `/terms`, title `Syarat dan Ketentuan | BINER`, content type `text/html; charset=utf-8`, 19,794 HTML bytes. This confirms the canonical Terms link discovered from the root page. The `/terms-of-service` alias separately returned HTTP 200.
+
+## Run 526 canonical/alias screenshot parity
+
+The canonical and alias route captures produced identical stored SVG artifact SHA-256 values at matched viewports:
+- `/privacy` and `/privacy-policy`, 1440×900 desktop: `af28ba320e8bc26810c3dac7b71430b126c9e3b49e061c5597258f79c0d78f27`.
+- `/terms` and `/terms-of-service`, 390×844 mobile: `077a780de05678f7dcc35358787d27f42ff871d988d7926e80eb36f5406e291e`.
+- `/terms` and `/terms-of-service`, 1440×900 desktop: `6010cdb66872e03f9b8efe1e25a59d70154da4ece2ac5d5d9217aa5e6b3f1891`.
+
+The matching hashes mean the stored screenshot wrappers and embedded PNG payloads are byte-identical for these matched route/viewport pairs. This is alias-equivalence evidence, not a comparison to the historical Run 465 baseline.
