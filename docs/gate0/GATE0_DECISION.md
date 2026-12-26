@@ -1784,3 +1784,23 @@ Critical blockers remain:
 No public/auth source, production Worker, D1 schema/data, account, balance, ledger, round, settlement, secret, binding, domain or traffic was changed. QA success does not close production parity.
 
 **Release decision remains NO-GO.**
+
+
+## Run 532 decision-matrix refresh — 2026-12-26 20:31 WIB
+
+| Gate 0 area | Run 532 finding | Status |
+|---|---|---|
+| Baseline identity | Current main, Worker v89/100%, D1 binding and migration 0028 re-verified | PARTIAL |
+| Public baseline | 21-route historical contract retained; fresh capture blocked by Browser Rendering 429; no new screenshot | NO-GO |
+| Frontend / market | Approved four symbols remain placeholders; current provider mapping lacks direct XAU/USD, EUR/USD and 30m | NO-GO |
+| API / outcome | Current main resolver is PROBABILITY-only; production Worker/schema parity not proven | NO-GO |
+| DB / ledger | Production has no Koin accounts, ledger, rounds or policy versions; 100,000 cap and legacy batch schema remain | NO-GO |
+| Auth / ownership | No production Owner, no Owner secret names, no auth_epoch, no assignment table | NO-GO |
+| QA / rollback | Candidate CI and isolated snapshot restore pass; v89 rollback incompatibility after schema changes is proven; no accepted production rollback | PARTIAL |
+| Independent security | PR #170 has no requested reviewer or formal review submission | NO-GO |
+
+PR #127 is confirmed merged on 2026-12-19. This does not change the live production snapshot. PR #170 remains Draft and cannot be treated as independent security approval.
+
+**Decision: NO-GO.** Critical production parity, Owner/assignment enforcement, independent review, full public visual baseline, licensed/validated market feed, and production rollback/change-control evidence remain open. No production resources or user data were changed in this run.
+
+Evidence: `evidence/run532-independent-security-public-market-rollback-20261226.md`.
