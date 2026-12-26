@@ -709,3 +709,10 @@ The only observed BINER API calls with the site Origin were `POST /api/admin/log
 Direct and encoded secret-file/debug path probes were aggregated: selected paths returned 404; `/api/.env`, `/api/env` and `/api/debug/env` returned only 401/404. No 200 was observed for the selected probe paths.
 
 Evidence: [Run 533](evidence/run533-api-external-consumer-rollback-control-20261226.md).
+
+
+### Run 533 follow-up — Deployed Worker v89 source, not current-main inference
+
+The active Cloudflare deployment was resolved to version 89 at 100% traffic and its deployed bundle was retrieved read-only. The bundle contains `DIPAY_CALLBACK_URL` but disables `/api/dipay/callback`; contains `owner_guard`; contains no `auth_epoch` or `admin_user_assignments`; and retains `MAX_ROUND_STAKE_CENTS = 1e5 * 100`. The deployed binding-name inventory has D1 `DB`, Admin username/password and Google client ID/secret only; no Owner credential/bootstrap binding names. No secret values were read.
+
+This closes the prior deployment-source uncertainty for these fields and confirms that v89 is not the schema-aware PR #170 candidate. Evidence: [Run 533](evidence/run533-api-external-consumer-rollback-control-20261226.md).
