@@ -146,7 +146,7 @@ test('live candlestick chart adds market-derived MA overlays, price scale, local
   const end=APP_HTML.indexOf('function notificationIconSvg()',start);
   const chart=APP_HTML.slice(start,end);
   assert.ok(start>=0&&end>start);
-  assert.ok(chart.includes("movingAverage(9,'#ffe02f')"));
+  assert.ok(chart.includes("movingAverage(9,'#00d5e8')"));
   assert.ok(chart.includes("movingAverage(21,'#1da7ff')"));
   assert.ok(chart.includes('candle.t'));
   assert.ok(chart.includes("timeZone:'Asia/Jakarta'"));
@@ -277,7 +277,7 @@ test('Admin Member directory returns only safe account fields',()=>{
  const end=worker.indexOf("if (path === '/api/admin/invites'",start);
  const route=worker.slice(start,end);
  assert.ok(start>=0&&end>start);
- assert.match(route,/SELECT id,phone,display_name,role,status,created_at,is_verified/);
+ assert.match(route,/SELECT u\.id,u\.phone,u\.display_name,u\.role,u\.status,u\.created_at,u\.is_verified/);
  assert.doesNotMatch(route,/wallets|account_number|account_name|last_ip|last_city|last_region|last_country/);
  const admin=APP_HTML.slice(APP_HTML.indexOf('async function adminView(){'),APP_HTML.indexOf('async function ownerView(){'));
  assert.ok(admin.includes("api('/api/admin/users')"));

@@ -1,7 +1,7 @@
 name: Biner CI
 on:
   push:
-    branches: [main, 'security/owner-guard-csrf-mainline-20261215']
+    branches: [main, 'security/owner-guard-csrf-mainline-20261215', 'qa/biner-v11-12-symbols-qris-sync-20261224']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -53,6 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
@@ -83,6 +84,28 @@ jobs:
         run: npm run db:local
       - name: Validate source and regression tests
         run: npm run check && npm test
+      - name: Build schema-aware Worker artifact without deployment
+        env:
+          CLOUDFLARE_API_TOKEN: ""
+          CF_API_TOKEN: ""
+          CLOUDFLARE_TOKEN: ""
+        shell: bash
+        run: |
+          set -euo pipefail
+          build_dir="$RUNNER_TEMP/biner-worker-build"
+          rm -rf "$build_dir"
+          npx wrangler deploy --dry-run --outdir "$build_dir"
+          test -s "$build_dir/index.js"
+          cp wrangler.jsonc "$build_dir/wrangler.jsonc"
+          printf '%s\n' "$(git rev-parse HEAD)" > "$build_dir/commit.sha"
+          (cd "$build_dir" && sha256sum index.js > SHA256SUMS)
+      - name: Retain schema-aware Worker build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: biner-schema-aware-worker-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/biner-worker-build/
+          if-no-files-found: error
+          retention-days: 30
   deploy-production:
     name: Deploy existing BINER Worker
     runs-on: ubuntu-latest
@@ -93,8 +116,6 @@ jobs:
       inputs.release_authorized == 'YES' &&
       inputs.approve_d1_migrations == 'YES' &&
       inputs.approve_worker_deploy == 'YES'
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -117,23 +138,43 @@ jobs:
           audit_head="$(git rev-parse refs/remotes/origin/audit/gate0-v11)"
           test "$GATE0_AUDIT_COMMIT" = "$audit_head"
           decision="$(git show "$GATE0_AUDIT_COMMIT:docs/gate0/GATE0_DECISION.md")"
-          grep -qx 'GATE0_DECISION: GO' <(printf '%s\\n' "$decision")
+          grep -qx 'GATE0_DECISION: GO' <(printf '%s\n' "$decision")
           backup="$(git show "$GATE0_AUDIT_COMMIT:$BACKUP_RESTORE_EVIDENCE")"
           rollback="$(git show "$GATE0_AUDIT_COMMIT:$WORKER_ROLLBACK_EVIDENCE")"
-          grep -qx 'BACKUP_RESTORE_VERIFIED: PASS' <(printf '%s\\n' "$backup")
-          grep -qx 'WORKER_ROLLBACK_VERIFIED: PASS' <(printf '%s\\n' "$rollback")
+          grep -qx 'BACKUP_RESTORE_VERIFIED: PASS' <(printf '%s\n' "$backup")
+          grep -qx 'WORKER_ROLLBACK_VERIFIED: PASS' <(printf '%s\n' "$rollback")
           echo "Gate 0 and release evidence verified for $CHANGE_REFERENCE"
-      - name: Verify Owner authentication mode and singleton state before production D1 migrations
-        if: env.CLOUDFLARE_API_TOKEN != ''
+      - name: Detect Cloudflare deployment credential
+        id: cloudflare-token
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
+        shell: bash
+        run: |
+          if [[ -n "$CLOUDFLARE_API_TOKEN" ]]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Verify Owner authentication mode and singleton state before production deployment
+        if: steps.cloudflare-token.outputs.available == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
         run: node scripts/check-owner-secrets.mjs
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Apply pending D1 production migrations
-        if: env.CLOUDFLARE_API_TOKEN != ''
-        run: npm run db:remote
-      - name: Deploy Worker biner to production
-        if: env.CLOUDFLARE_API_TOKEN != ''
+      # Deploy the schema-aware Worker while production D1 is still on schema 0028.
+      # This preserves Member compatibility and fails closed for Owner/Admin until
+      # auth_epoch and Admin–Member assignment migrations are applied.
+      - name: Deploy schema-aware Worker before production D1 migrations
+        if: steps.cloudflare-token.outputs.available == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
         run: npm run deploy
+      - name: Apply pending D1 production migrations after Worker deployment
+        if: steps.cloudflare-token.outputs.available == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
+        run: npm run db:remote
       - name: Report missing Cloudflare token
-        if: env.CLOUDFLARE_API_TOKEN == ''
-        run: echo "::notice::Cloudflare deployment skipped because no supported API token secret is configured."
+        if: steps.cloudflare-token.outputs.available != 'true'
+        run: echo "::notice::Cloudflare deployment and D1 migrations were skipped because no supported API token secret is configured."

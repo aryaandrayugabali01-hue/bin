@@ -42,9 +42,9 @@ body.nx-public-document .content{margin-top:18px;padding:26px 30px;border:1px so
 body.nx-public-document .section{border-bottom-color:rgba(130,164,197,.18)}
 body.nx-public-document .section h2{color:#00d5e8}
 body.nx-public-document .section p{color:#d1dce8}
-body.nx-public-document .notice{border:1px solid rgba(0,213,232,.22);border-left:3px solid #ff6b2c;background:rgba(13,34,58,.9);color:#d1dce8}
+body.nx-public-document .notice{border:1px solid rgba(0,213,232,.22);border-left:3px solid #00d5e8;background:rgba(13,34,58,.9);color:#d1dce8}
 body.nx-public-document .notice a{color:#00d5e8!important}
-body.nx-public-document .nx-public-nav a.nx-public-nav-cta{background:#ff6b2c!important;border-color:#ff6b2c!important;color:#fff!important}
+body.nx-public-document .nx-public-nav a.nx-public-nav-cta{background:#00d5e8!important;border-color:#00d5e8!important;color:#071629!important}
 @media(max-width:680px){body.nx-public-document .wrap{margin:15px auto 40px;padding:0 12px}body.nx-public-document .hero{padding:26px 20px;border-radius:18px}body.nx-public-document .content{padding:18px 18px;border-radius:16px}body.nx-public-document .section p{font-size:14px}}
 `,
     '</style></head><body class=\"nx-public-document\">',

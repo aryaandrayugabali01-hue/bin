@@ -1,0 +1,25 @@
+BINER Gate 0 exact production artifact rollback rehearsal.
+
+Candidate branch: qa/biner-v11-12-symbols-qris-sync-20261224
+Required evidence:
+- Read-only Cloudflare D1 production snapshot, verified exactly at migration 0028.
+- Read-only retrieval of the exact active production Worker biner v89 artifact from Cloudflare, pinned to version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b and module SHA-256 da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7.
+- Restore snapshot only to isolated local D1 and apply candidate migrations through 0041.
+- Verify legacy Koin ledger rows survive the 0041 ledger table rebuild.
+- Execute the fetched v89 artifact against the migrated clone and verify its auth_epoch/assignment incompatibility and absence of Koin ledger / paid Top Up corruption.
+- Run the retained schema-aware candidate Worker against the same migrated clone to prove positive application rollback compatibility.
+- No production migration, Worker deployment, D1 write, Owner bootstrap, credential/secret change, provisioning, balance/ledger write, or payment action.
+
+Cloudflare credentials may be exposed only to the read-only snapshot export and artifact retrieval steps. Dependency installation, restore, migrations and test steps must not receive Cloudflare credentials.
+
+RUN 2 AFTER OWNER ROUTE TEST CORRECTION
+CHECKOUT: exact commit from push event.
+Retain the pinned active v89 artifact digest and verify schema-0028 snapshot, migration 0041 ledger preservation, v89 negative compatibility, candidate positive compatibility. Production remains read-only.
+RUN 3 STRICT EXACT BRANCH HEAD
+CHECKOUT: exact push-event SHA, verify git rev-parse HEAD equals GITHUB_SHA.
+PURPOSE: Fetch the active deployed v89 artifact read-only, clone verified production schema 0028 to isolated local D1, apply through 0041, test v89 negative compatibility and schema-aware candidate positive rollback on local D1. No production writes or deployment.
+
+RUN 4 STRICT BRANCH HEAD
+CHECKOUT: exact push-event SHA; verify git rev-parse HEAD equals GITHUB_SHA. Read-only fetch active v89 artifact and schema-0028 snapshot; migrate only isolated local clone through 0041; test v89 negative compatibility and schema-aware candidate positive rollback. No production writes or deployment.
+RUN 5 EXACT CANDIDATE HEAD
+Fetch deployed Worker v89 and production schema-0028 snapshot read-only; restore/migrate only isolated local D1 through 0041; verify actual v89 compatibility and exact-candidate regressions. No production writes/deploy.

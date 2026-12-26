@@ -1,0 +1,20 @@
+BINER public visual baseline trigger — Gate 0 acceptance retry, 25 December 2026.
+Candidate branch: qa/biner-v11-12-symbols-qris-sync-20261224
+Capture the five public routes at 1365x900 desktop and 390x844 mobile through Playwright.
+Save screenshots, status, title, route metadata, console/page errors and SHA-256 manifest.
+Read-only. No login, production writes, D1 migration, secret change or deployment.
+Run 2: capture the current exact candidate; do not bypass or weaken Cloudflare WAF.
+Run 3: capture current push-event SHA; a blocked route is invalid evidence, never PASS.
+Run 4: repeat on strict exact branch HEAD after the CI checkout correction. Keep public access read-only.
+
+Run 5: capture valid public desktop/mobile baseline on strict latest branch HEAD. If WAF returns a challenge, retain NO-GO; no WAF policy bypass.
+Run 6: capture desktop/mobile public pages on exact candidate head. Preserve WAF challenge failures as NO-GO; no WAF bypass or exception.
+
+Run 8 — G0-505 initial retry, 25 December 2026.
+The exact-head retry trigger was queued before the full canonical route inventory was reconciled. Use its result only as a five-route retry sample; do not call it complete public-route coverage.
+
+Run 9 — G0-505 complete public route smoke, 25 December 2026.
+Run the source-derived route/alias/API/negative/static-asset matrix over both the custom domain and workers.dev host. Capture all twelve unauthenticated page routes on desktop 1365x900 DPR 1 and mobile 390x844 DPR 2. Save HTTP status, redirect target/final status, content type, page title, challenge/error metadata, screenshot PNGs, and SHA-256 manifests. Read-only; no WAF weakening, login, data write or production deployment. Any Cloudflare challenge status is NO_GO; tool-level unavailability is not an origin outage finding.
+
+Run 10 — G0-505 host reconciliation, 25 December 2026.
+Repeat the full HTTP route inventory with /robots.txt classified as an observed Cloudflare edge surface (not a stale hard-coded 404), preserving its body sample and hash. Capture the twelve application page routes on both biner.my.id and biner.premiumdigital-id.workers.dev at desktop 1365x900 DPR 1 and mobile 390x844 DPR 2. The workers.dev captures are supplemental runtime evidence only; they do not substitute for custom-domain screenshots or waive the custom-domain challenge. Read-only; no WAF change.

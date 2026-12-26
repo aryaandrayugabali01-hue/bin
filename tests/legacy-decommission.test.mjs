@@ -16,10 +16,6 @@ const routes=[
   ['GET','/api/trading/positions'],
   ['POST','/api/trading/open'],
   ['POST','/api/trade/open'],
-  ['POST','/api/dipay/callback'],
-  ['GET','/api/dipay/callback'],
-  ['POST','/api/dipay/invoices'],
-  ['GET','/api/dipay/invoices/'+id+'/status'],
   ['GET','/api/admin/overview'],
   ['GET','/api/admin/deposits'],
   ['GET','/api/admin/deposits/'+id+'/proof'],
@@ -89,7 +85,8 @@ test('Koin configuration stays preview-only with zero initial allocation',async(
   assert.equal(body.koin.provisioning,'ADMIN_MANUAL');
   assert.equal(body.koin.minimumPerRound,100);
   assert.equal(body.koin.maximumPerRound,50000);
-  assert.deepEqual(body.rounds.durationsSeconds,[15,30,45,60,300]);
+  assert.deepEqual(body.rounds.durationsSeconds,[15,30,45,60]);
+  assert.deepEqual(body.rounds.hybridResolution,{enabled:false,reason:'MARKET_RESOLUTION_NOT_READY'});
   assert.equal(body.rounds.enabled,false);
   assert.equal(body.adminWinrate.global,'NOT_CONFIGURED');
   assert.equal(body.adminWinrate.perUser,'NOT_CONFIGURED');
@@ -119,7 +116,7 @@ test('retired backend implementations are physically removed while active routes
     'if (path === \'/api/trading/open\' && method === \'POST\')',
     'if (path === \'/api/admin/overview\' && method === \'GET\')'
   ]) assert.equal(workerSource.includes(symbol),false,'retired implementation remains: '+symbol);
-  assert.match(workerSource,/if \(isLegacyFinancialApiRoute\(path, method, url\)\)/);
+  assert.match(workerSource,/if \(path !== '\/api\/dipay\/callback' && isLegacyFinancialApiRoute\(path, method, url\)\)/);
   for(const route of [
     "path === '/api/auth/register'",
     "path === '/api/auth/login'",

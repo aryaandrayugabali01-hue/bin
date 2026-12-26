@@ -7,6 +7,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import net from 'node:net';
 import test from 'node:test';
+import { startLockedLocalWorker, releaseLocalWorkerSocketLock } from './helpers/wrangler-worker-lock.mjs';
 
 const enabled = process.env.CI === 'true' || process.env.BINER_OWNER_D1_INTEGRATION === '1';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -117,7 +118,7 @@ async function freePort() {
 async function startWorker(cwd, persistDir) {
   const port = await freePort();
   const base = 'http://127.0.0.1:' + port;
-  const child = spawn(wrangler, [
+  const child = await startLockedLocalWorker(() => spawn(wrangler, [
     'dev', '--local', '--ip', '127.0.0.1', '--port', String(port),
     '--persist-to', persistDir, '--log-level', 'error'
   ], {
@@ -132,39 +133,49 @@ async function startWorker(cwd, persistDir) {
       CLOUDFLARE_TOKEN: ''
     },
     stdio: ['ignore', 'pipe', 'pipe']
-  });
+  }));
   let logs = '';
   child.stdout.on('data', chunk => { logs += chunk.toString(); });
   child.stderr.on('data', chunk => { logs += chunk.toString(); });
-
-  for (let attempt = 0; attempt < 100; attempt += 1) {
-    if (child.exitCode !== null) {
-      throw new Error('Wrangler local Worker exited before readiness:\n' + logs);
+  try {
+    for (let attempt = 0; attempt < 100; attempt += 1) {
+      if (child.exitCode !== null) {
+        throw new Error('Wrangler local Worker exited before readiness:\n' + logs);
+      }
+      try {
+        const response = await fetch(base + '/api/health', { signal: AbortSignal.timeout(1500) });
+        if (response.status < 600) return { child, base, logs: () => logs };
+      } catch {}
+      await new Promise(resolve => setTimeout(resolve, 250));
     }
-    try {
-      const response = await fetch(base + '/api/health', { signal: AbortSignal.timeout(1500) });
-      if (response.status < 600) return { child, base, logs: () => logs };
-    } catch {}
-    await new Promise(resolve => setTimeout(resolve, 250));
+    child.kill('SIGTERM');
+    throw new Error('Wrangler local Worker did not become ready:\n' + logs);
+  } catch (error) {
+    await stopWorker(child);
+    throw error;
   }
-  child.kill('SIGTERM');
-  throw new Error('Wrangler local Worker did not become ready:\n' + logs);
 }
 
 async function stopWorker(child) {
-  if (!child || child.exitCode !== null) return;
-  await new Promise(resolve => {
-    const timer = setTimeout(() => {
-      child.kill('SIGKILL');
-      resolve();
-    }, 5000);
-    timer.unref();
-    child.once('exit', () => {
-      clearTimeout(timer);
-      resolve();
-    });
-    child.kill('SIGTERM');
-  });
+  if (!child) return;
+  try {
+    if (child.exitCode === null) {
+      await new Promise(resolve => {
+        const timer = setTimeout(() => {
+          child.kill('SIGKILL');
+          resolve();
+        }, 5000);
+        timer.unref();
+        child.once('exit', () => {
+          clearTimeout(timer);
+          resolve();
+        });
+        child.kill('SIGTERM');
+      });
+    }
+  } finally {
+    await releaseLocalWorkerSocketLock(child);
+  }
 }
 
 function cookieHeader(name, token) {
@@ -181,6 +192,7 @@ async function api(base, path, options = {}) {
   }
   if (options.origin !== undefined) headers.Origin = options.origin;
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+  if (options.headers && typeof options.headers === 'object') Object.assign(headers, options.headers);
   return fetch(base + path, {
     method: options.method || 'GET',
     headers,
@@ -193,6 +205,13 @@ function ownerCookie(response) {
   const value = response.headers.get('set-cookie') || '';
   const match = value.match(/(?:^|,\s*)biner_owner_session=([^;]+)/);
   assert.ok(match, 'successful Owner bootstrap/recovery must issue biner_owner_session');
+  return decodeURIComponent(match[1]);
+}
+
+function adminCookie(response) {
+  const value = response.headers.get('set-cookie') || '';
+  const match = value.match(/(?:^|,\s*)biner_admin_session=([^;]+)/);
+  assert.ok(match, 'successful Admin login must issue biner_admin_session');
   return decodeURIComponent(match[1]);
 }
 
@@ -220,6 +239,7 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
   const persistDir = join(tempDir, 'd1-state');
   const memberA = randomUUID();
   const memberB = randomUUID();
+  const memberC = randomUUID();
   const rogueOwner = randomUUID();
   const memberTokenA = 'qa-member-a-' + randomUUID();
   const memberTokenB = 'qa-member-b-' + randomUUID();
@@ -230,6 +250,7 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
   const rogueHash = hash(rogueToken);
   const emailA = 'qa-owner-a-' + memberA + '@example.test';
   const emailB = 'qa-owner-b-' + memberB + '@example.test';
+  const emailC = 'qa-owner-c-' + memberC + '@example.test';
   const rogueEmail = 'qa-rogue-owner-' + rogueOwner + '@example.test';
   const expires = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
   const bootstrapKey = makeBootstrapKey();
@@ -249,6 +270,8 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
         [memberA,emailA,'QA Member A','local-only-hash','user','ACTIVE'].map(sqlLiteral).join(',') + ');',
       'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
         [memberB,emailB,'QA Member B','local-only-hash','user','ACTIVE'].map(sqlLiteral).join(',') + ');',
+      'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
+        [memberC,emailC,'QA Member C','local-only-hash','user','ACTIVE'].map(sqlLiteral).join(',') + ');',
       'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
         [memberHashA,memberA,expires].map(sqlLiteral).join(',') + ');',
       'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
@@ -342,8 +365,153 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     });
     assert.equal(ownerRoute.status, 200, 'new Owner cookie must pass guard-bound Owner authorization');
 
-    const memberKoinAccount = await api(base, '/api/koin/account', {
+    const adminAUsername = 'qa-admin-a-' + memberA.slice(0,8);
+    const adminBUsername = 'qa-admin-b-' + memberB.slice(0,8);
+    const adminAPassword = 'QaAdminA!2026-Strong';
+    const adminBPassword = 'QaAdminB!2026-Strong';
+    const createdAdminA = await api(base, '/api/owner/admins', {
+      cookieName:'biner_owner_session', token:firstOwnerToken, origin:base, method:'POST',
+      body:{username:adminAUsername,password:adminAPassword}
+    });
+    const createdAdminB = await api(base, '/api/owner/admins', {
+      cookieName:'biner_owner_session', token:firstOwnerToken, origin:base, method:'POST',
+      body:{username:adminBUsername,password:adminBPassword}
+    });
+    assert.equal(createdAdminA.status, 201);
+    assert.equal(createdAdminB.status, 201);
+    const adminAId = (await createdAdminA.json()).admin.id;
+    const adminALogin = await api(base, '/api/admin/login', {
+      origin:base, method:'POST', body:{username:adminAUsername,password:adminAPassword}
+    });
+    const adminBLogin = await api(base, '/api/admin/login', {
+      origin:base, method:'POST', body:{username:adminBUsername,password:adminBPassword}
+    });
+    assert.equal(adminALogin.status, 200);
+    assert.equal(adminBLogin.status, 200);
+    const adminAToken = adminCookie(adminALogin);
+    const adminBToken = adminCookie(adminBLogin);
+    const adminAAuth = {cookieName:'biner_admin_session',token:adminAToken,origin:base};
+    const adminBAuth = {cookieName:'biner_admin_session',token:adminBToken,origin:base};
+
+    const adminAInitial = await api(base, '/api/admin/users', adminAAuth);
+    const adminBInitial = await api(base, '/api/admin/users', adminBAuth);
+    const adminAInitialBody = await adminAInitial.json();
+    const adminBInitialBody = await adminBInitial.json();
+    assert.ok(adminAInitialBody.unassigned.some(row=>row.id===memberB));
+    assert.ok(adminAInitialBody.unassigned.some(row=>row.id===memberC));
+    assert.equal(adminAInitialBody.users.some(row=>row.id===memberB), false);
+    assert.equal(adminBInitialBody.users.some(row=>row.id===memberB), false);
+
+    const claimA = await api(base, '/api/admin/users/'+memberB+'/claim', {
+      ...adminAAuth,method:'POST',body:{}
+    });
+    assert.equal(claimA.status, 201);
+    const claimB = await api(base, '/api/admin/users/'+memberB+'/claim', {
+      ...adminBAuth,method:'POST',body:{}
+    });
+    assert.equal(claimB.status, 404, 'Admin B must not claim a Member assigned to Admin A');
+
+    const adminAUsers = await api(base, '/api/admin/users', adminAAuth);
+    const adminBUsers = await api(base, '/api/admin/users', adminBAuth);
+    const adminAUsersBody = await adminAUsers.json();
+    const adminBUsersBody = await adminBUsers.json();
+    assert.ok(adminAUsersBody.users.some(row=>row.id===memberB));
+    assert.equal(adminAUsersBody.unassigned.some(row=>row.id===memberB), false);
+    assert.equal(adminBUsersBody.users.some(row=>row.id===memberB), false);
+    assert.equal(adminBUsersBody.unassigned.some(row=>row.id===memberB), false);
+
+    const provisionA = await api(base, '/api/admin/koin/accounts/'+memberB+'/provision', {
+      ...adminAAuth,method:'POST',body:{amountKoin:'100.00',reason:'QA assignment provision'},
+      headers:{'Idempotency-Key':'qa-admin-a-provision-'+memberB}
+    });
+    const provisionABody = await provisionA.clone().json().catch(() => ({}));
+    const provisionOperationSnapshot = queryRows(workspace,persistDir,
+      'SELECT operation_type,target_user_id,amount_cents,actor_user_id,actor_role,idempotency_key FROM koin_admin_operations WHERE actor_user_id=' + sqlLiteral(adminAId) + ' AND idempotency_key=' + sqlLiteral('qa-admin-a-provision-'+memberB)
+    );
+    const provisionAccountSnapshot = queryRows(workspace,persistDir,
+      'SELECT available_cents,reserved_cents FROM koin_accounts WHERE user_id=' + sqlLiteral(memberB)
+    );
+    const provisionLedgerSnapshot = queryRows(workspace,persistDir,
+      "SELECT l.event_type,l.delta_available_cents,l.reference_type,l.reference_id FROM koin_ledger l JOIN koin_admin_operations o ON l.reference_type='ADMIN_OPERATION' AND l.reference_id=o.id WHERE o.actor_user_id=" + sqlLiteral(adminAId) + " AND o.idempotency_key=" + sqlLiteral('qa-admin-a-provision-'+memberB)
+    );
+    assert.equal(provisionA.status, 201, JSON.stringify({body:provisionABody,provisionOperationSnapshot,provisionAccountSnapshot,provisionLedgerSnapshot}));
+    assert.equal(provisionOperationSnapshot.length, 1, 'Provisioning must persist exactly one Admin operation.');
+    assert.equal(provisionAccountSnapshot[0]?.available_cents, 10000, 'Provisioning trigger must create exactly 100.00 Koin available.');
+    assert.equal(provisionAccountSnapshot[0]?.reserved_cents, 0, 'Provisioning must not reserve Koin.');
+    assert.equal(provisionLedgerSnapshot.length, 1, 'Provisioning trigger must append exactly one Koin ledger event.');
+    const provisionB = await api(base, '/api/admin/koin/accounts/'+memberB+'/provision', {
+      ...adminBAuth,method:'POST',body:{amountKoin:'100.00',reason:'Cross Admin attempt'},
+      headers:{'Idempotency-Key':'qa-admin-b-provision-'+memberB}
+    });
+    assert.equal(provisionB.status, 404, 'Admin B must not provision a Member assigned to Admin A');
+
+    const accountA = await api(base, '/api/admin/koin/accounts/'+memberB, adminAAuth);
+    const accountB = await api(base, '/api/admin/koin/accounts/'+memberB, adminBAuth);
+    assert.equal(accountA.status, 200);
+    assert.equal(accountB.status, 404, 'Admin B must not read a Member Koin account assigned to Admin A');
+
+    const freezeA = await api(base, '/api/admin/users/'+memberB+'/status', {
+      ...adminAAuth,method:'POST',body:{status:'FROZEN'}
+    });
+    const freezeB = await api(base, '/api/admin/users/'+memberB+'/status', {
+      ...adminBAuth,method:'POST',body:{status:'FROZEN'}
+    });
+    assert.equal(freezeA.status, 200);
+    assert.equal(freezeB.status, 404, 'Admin B must not change a Member assigned to Admin A');
+
+    const adminBAuditBeforeRelease = await api(base, '/api/admin/audit', adminBAuth);
+    const adminBAuditBeforeReleaseBody = await adminBAuditBeforeRelease.json();
+    assert.equal((adminBAuditBeforeReleaseBody.logs||[]).some(row=>row.entity_id===memberB), false);
+
+    const disableAdminA = await api(base, '/api/owner/admins/'+adminAId, {
+      cookieName:'biner_owner_session',token:firstOwnerToken,origin:base,method:'DELETE'
+    });
+    assert.equal(disableAdminA.status, 200);
+    const disabledAdminSession = await api(base, '/api/admin/users', adminAAuth);
+    assert.equal(disabledAdminSession.status, 401, 'Owner disable must revoke the Admin session');
+
+    const adminBAfterRelease = await api(base, '/api/admin/users', adminBAuth);
+    const adminBAfterReleaseBody = await adminBAfterRelease.json();
+    assert.ok(adminBAfterReleaseBody.unassigned.some(row=>row.id===memberB));
+    const reclaimedByB = await api(base, '/api/admin/users/'+memberB+'/claim', {
+      ...adminBAuth,method:'POST',body:{}
+    });
+    assert.equal(reclaimedByB.status, 201, 'another Admin may claim only after Owner releases the old assignment');
+    const unfreezeB = await api(base, '/api/admin/users/'+memberB+'/status', {
+      ...adminBAuth,method:'POST',body:{status:'ACTIVE'}
+    });
+    assert.equal(unfreezeB.status, 200);
+    const provisionAfterRelease = await api(base, '/api/admin/koin/accounts/'+memberB+'/provision', {
+      ...adminBAuth,method:'POST',body:{amountKoin:'50.00',reason:'QA reassignment provision'},
+      headers:{'Idempotency-Key':'qa-admin-b-reprovision-'+memberB}
+    });
+    assert.equal(provisionAfterRelease.status, 201);
+    const ownerAudit = await api(base, '/api/owner/audit', {
+      cookieName:'biner_owner_session',token:firstOwnerToken
+    });
+    const ownerAuditBody = await ownerAudit.json();
+    assert.ok((ownerAuditBody.logs||[]).some(row=>row.action==='ADMIN_MEMBER_ASSIGNMENT_RELEASED'&&row.entity_id===memberB));
+
+    const staleMemberKoinAccount = await api(base, '/api/koin/account', {
       cookieName:'biner_session', token:memberTokenB
+    });
+    assert.equal(staleMemberKoinAccount.status, 401, 'freeze/unfreeze must revoke the pre-change Member session');
+    const memberTokenBActive = 'qa-member-b-active-' + randomUUID();
+    const memberHashBActive = hash(memberTokenBActive);
+    await executeSqlFile(workspace,persistDir,'refresh-member-b-session.sql',
+      'INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch) SELECT ' +
+      sqlLiteral(memberHashBActive) + ',id,' + sqlLiteral(expires) + ',auth_epoch FROM users WHERE id=' +
+      sqlLiteral(memberB) + " AND role='user' AND status='ACTIVE';"
+    );
+    const refreshedSessionCount = queryRows(workspace,persistDir,
+      'SELECT COUNT(*) AS count FROM sessions WHERE token_hash=' + sqlLiteral(memberHashBActive) +
+      ' AND auth_epoch=(SELECT auth_epoch FROM users WHERE id=' + sqlLiteral(memberB) + ')'
+    )[0]?.count;
+    assert.equal(Number(refreshedSessionCount), 1, 'refreshed Member session must use the current auth epoch');
+    memberBIsolationAuth.token = memberTokenBActive;
+
+    const memberKoinAccount = await api(base, '/api/koin/account', {
+      cookieName:'biner_session', token:memberTokenBActive
     });
     assert.equal(memberKoinAccount.status, 200, 'Member session must reach the Member Koin read API');
     assert.equal((await memberKoinAccount.json()).ok, true);
@@ -351,18 +519,18 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     const ownerKoinOverview = await api(base, '/api/admin/koin/overview', {
       cookieName:'biner_owner_session', token:firstOwnerToken
     });
-    assert.equal(ownerKoinOverview.status, 200, 'guard-bound Owner session must reach Admin Koin control API');
-    assert.equal((await ownerKoinOverview.json()).ok, true);
+    assert.equal(ownerKoinOverview.status, 403, 'Owner must not use Admin Koin provisioning or Winrate operations');
+    assert.equal((await ownerKoinOverview.json()).error.code, 'OWNER_ADMIN_OPERATIONS_FORBIDDEN');
 
     const memberKoinAdminDenied = await api(base, '/api/admin/koin/overview', {
-      cookieName:'biner_session', token:memberTokenB
+      cookieName:'biner_session', token:memberTokenBActive
     });
     assert.equal(memberKoinAdminDenied.status, 401, 'Member session must not access Admin Koin control API');
 
     const memberTokenInAdminCookie = await api(base, '/api/admin/koin/overview', {
-      cookieName:'biner_admin_session', token:memberTokenB
+      cookieName:'biner_admin_session', token:memberTokenBActive
     });
-    assert.equal(memberTokenInAdminCookie.status, 403, 'copying a Member token into the Admin cookie namespace must still fail role enforcement');
+    assert.equal(memberTokenInAdminCookie.status, 401, 'a Member token in the Admin cookie namespace must not authenticate as Admin');
 
     const revokedMemberSession = await api(base, '/api/auth/me', {
       cookieName:'biner_session', token:memberTokenA
@@ -390,7 +558,7 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
 
     const secondMemberAttempt = await api(base, '/api/owner/bootstrap', {
       cookieName:'biner_session',
-      token:memberTokenB,
+      token:memberTokenBActive,
       origin:base,
       method:'POST',
       body:{ bootstrapKey },
@@ -399,13 +567,13 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     assert.equal(secondMemberAttempt.status, 409, 'a second Member must not claim the singleton Owner');
     assert.equal((await secondMemberAttempt.json()).error.code, 'OWNER_ALREADY_INITIALIZED');
     const memberBAuth = await api(base, '/api/auth/me', {
-      cookieName:'biner_session', token:memberTokenB
+      cookieName:'biner_session', token:memberTokenBActive
     });
     assert.equal(memberBAuth.status, 200, 'rejected second bootstrap must preserve Member B');
 
     const crossOrigin = await api(base, '/api/profile', {
       cookieName:'biner_session',
-      token:memberTokenB,
+      token:memberTokenBActive,
       method:'PATCH',
       origin:'https://attacker.example',
       fetchSite:'cross-site',
@@ -418,7 +586,7 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     const sameSiteSiblingOrigin = await fetch(base + '/api/profile', {
       method:'PATCH',
       headers:{
-        Cookie:cookieHeader('biner_session', memberTokenB),
+        Cookie:cookieHeader('biner_session', memberTokenBActive),
         Origin:'https://sibling.biner.my.id',
         'Sec-Fetch-Site':'same-site',
         'Content-Type':'text/plain'
@@ -431,19 +599,20 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     const memberBAfterSibling = await api(base, '/api/auth/me', memberBIsolationAuth);
     assert.equal((await memberBAfterSibling.json()).user.display_name, 'QA Member B');
 
-    // No-Origin server-to-server requests remain supported; this path is isolated local QA.
+    // Cookie-authenticated mutations without same-origin Origin or Fetch Metadata are rejected for CSRF protection.
     const noOriginMutation = await fetch(base + '/api/profile', {
       method:'PATCH',
       headers:{
-        Cookie:cookieHeader('biner_session', memberTokenB),
+        Cookie:cookieHeader('biner_session', memberTokenBActive),
         'Content-Type':'application/json'
       },
       body:JSON.stringify({ name:'QA Member B Server Updated' }),
       signal:AbortSignal.timeout(10000)
     });
-    assert.equal(noOriginMutation.status, 200);
+    assert.equal(noOriginMutation.status, 403);
+    assert.equal((await noOriginMutation.json()).error.code, 'CROSS_ORIGIN_FORBIDDEN');
     const memberBAfterNoOrigin = await api(base, '/api/auth/me', memberBIsolationAuth);
-    assert.equal((await memberBAfterNoOrigin.json()).user.display_name, 'QA Member B Server Updated');
+    assert.equal((await memberBAfterNoOrigin.json()).user.display_name, 'QA Member B');
 
     const rogueSeed = [
       'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +

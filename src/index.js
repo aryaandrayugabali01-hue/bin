@@ -5,6 +5,10 @@ import { STATIC_ASSETS_CORE } from './static-assets-core.js';
 import { STATIC_ASSETS_EXTRA } from './static-assets-extra.js';
 import { STATIC_ASSETS_BRAND } from './static-assets-brand.js';
 import { handleKoinRequest, settleDueRounds } from './koin-engine.js';
+import { handleKoinTopupRequest, handleDipayTopupCallback } from './koin-topup.js';
+import { claimAdminMember } from './admin-member-assignment.js';
+import { IMMUTABLE_INSTRUMENTS, SUPPORTED_KOIN_SYMBOLS } from './config/catalog.js';
+import { getMemberInstrumentCatalog, getMemberInstrumentCandles, sanitizeMemberMarketCatalog } from './member-market.js';
 
 const INVITE_CODE_WHITELIST = Object.freeze(['ibiner', 'binerlive']);
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
@@ -79,25 +83,85 @@ function parseCookie(request, name) {
 function sessionCookie(token, maxAge = SESSION_SECONDS, name = 'biner_session', sameSite = 'Lax') {
   return `${name}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=${sameSite}; Max-Age=${maxAge}`;
 }
+async function authSchemaCapabilities(env) {
+  try {
+    const row = await env.DB.prepare(`SELECT
+      (SELECT COUNT(*) FROM pragma_table_info('users') WHERE name='auth_epoch') AS user_auth_epoch,
+      (SELECT COUNT(*) FROM pragma_table_info('sessions') WHERE name='auth_epoch') AS session_auth_epoch,
+      (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='admin_user_assignments') AS admin_assignments,
+      (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='koin_topup_orders') AS topup_orders,
+      (SELECT COUNT(*) FROM d1_migrations WHERE name IN (
+        '0031_seed_global_winrate_50.sql',
+        '0032_koin_max_stake_50000.sql',
+        '0033_retire_batch_policy_writes.sql',
+        '0035_auth_session_generation.sql',
+        '0038_koin_market_master_v3_symbols.sql',
+        '0039_admin_user_assignments.sql',
+        '0040_retire_batch_quota_write_paths.sql'
+      )) AS koin_contract_migrations,
+      (SELECT COUNT(*) FROM d1_migrations WHERE name='0041_koin_topup_qris.sql') AS topup_migration
+    `).first();
+    if (!row) return { known:false, authEpoch:null, adminAssignments:null, koinContract:null, topupOrders:null };
+    return {
+      known:true,
+      authEpoch:Number(row.user_auth_epoch || 0)>0 && Number(row.session_auth_epoch || 0)>0,
+      adminAssignments:Number(row.admin_assignments || 0)>0,
+      koinContract:Number(row.koin_contract_migrations || 0)===7,
+      topupOrders:Number(row.topup_orders || 0)>0 && Number(row.topup_migration || 0)===1
+    };
+  } catch {
+    return { known:false, authEpoch:null, adminAssignments:null, koinContract:null, topupOrders:null };
+  }
+}
+function schemaUpgradeRequired(code,message) {
+  return fail(message,503,code);
+}
 async function currentUser(request, env, cookieName = 'biner_session') {
-  const token = parseCookie(request, cookieName);
+  const expectedRole = cookieName === 'biner_session' ? 'user'
+    : cookieName === 'biner_admin_session' ? 'admin'
+      : cookieName === 'biner_owner_session' ? 'owner' : null;
+  if (!expectedRole) return null;
+  const token = parseCookie(request,cookieName);
   if (!token) return null;
+  const capabilities = await authSchemaCapabilities(env);
+  if (capabilities.known && !capabilities.authEpoch) {
+    // D1 0028 retains existing Member sessions; privileged roles stay closed until upgrade.
+    if (expectedRole !== 'user') return null;
+    const tokenHash = await digest(token);
+    return await env.DB.prepare(`SELECT u.id,
+      CASE WHEN ai.email IS NOT NULL THEN ai.email
+           WHEN u.email NOT LIKE '%@internal.biner.invalid' THEN u.email
+           ELSE COALESCE(u.phone,u.display_name) END AS email,
+      u.phone,u.display_name,u.role,u.status,u.created_at,u.bank,u.account_number,u.account_name,u.is_verified
+      FROM sessions s JOIN users u ON u.id=s.user_id
+      LEFT JOIN auth_identities ai ON ai.user_id=u.id AND ai.provider='google'
+      WHERE s.token_hash=? AND s.expires_at>? AND u.status='ACTIVE' AND u.role='user'
+      LIMIT 1`).bind(tokenHash,new Date().toISOString()).first();
+  }
+  if (capabilities.known && expectedRole === 'admin' && !capabilities.adminAssignments) return null;
   const tokenHash = await digest(token);
-  return await env.DB.prepare(`SELECT u.id,
+  const user = await env.DB.prepare(`SELECT u.id,
     CASE WHEN ai.email IS NOT NULL THEN ai.email
          WHEN u.email NOT LIKE '%@internal.biner.invalid' THEN u.email
          ELSE COALESCE(u.phone,u.display_name) END AS email,
-    u.phone, u.display_name, u.role, u.status, u.created_at, u.bank, u.account_number, u.account_name, u.is_verified
+    u.phone,u.display_name,u.role,u.status,u.created_at,u.bank,u.account_number,u.account_name,u.is_verified,
+    s.auth_epoch AS session_auth_epoch
     FROM sessions s JOIN users u ON u.id=s.user_id
     LEFT JOIN auth_identities ai ON ai.user_id=u.id AND ai.provider='google'
-    WHERE s.token_hash=? AND s.expires_at > ? AND u.status='ACTIVE'
+    WHERE s.token_hash=? AND s.expires_at>? AND u.status='ACTIVE'
+      AND s.auth_epoch=u.auth_epoch AND u.role=?
       AND (u.role<>'owner' OR (
-        EXISTS (SELECT 1 FROM owner_guard g WHERE g.singleton_id=1 AND g.owner_user_id=u.id)
+        EXISTS(SELECT 1 FROM owner_guard g WHERE g.singleton_id=1 AND g.owner_user_id=u.id)
         AND (SELECT COUNT(*) FROM users owner_identity WHERE owner_identity.role='owner')=1
       ))
-    LIMIT 1`)
-    .bind(tokenHash, new Date().toISOString()).first();
+    LIMIT 1`).bind(tokenHash,new Date().toISOString(),expectedRole).first();
+  if (!user) return null;
+  const {session_auth_epoch:sessionAuthEpoch,...publicUser}=user;
+  Object.defineProperty(publicUser,'sessionAuthEpoch',{value:Number(sessionAuthEpoch),enumerable:true});
+  Object.defineProperty(publicUser,'toJSON',{value(){const {sessionAuthEpoch,...safeUser}=this;return safeUser;},enumerable:false});
+  return publicUser;
 }
+
 async function requireUser(request, env, cookieName = 'biner_session') {
   const user = await currentUser(request, env, cookieName);
   if (!user) throw Object.assign(new Error('Sesi berakhir. Silakan login kembali.'), { status: 401, code: 'UNAUTHENTICATED' });
@@ -106,13 +170,37 @@ async function requireUser(request, env, cookieName = 'biner_session') {
 
 async function requireKoinAdminUser(request, env) {
   const adminUser = await currentUser(request, env, 'biner_admin_session');
-  if (adminUser) return adminUser;
+  if (adminUser?.role === 'admin') return adminUser;
   const ownerUser = await currentUser(request, env, 'biner_owner_session');
-  if (ownerUser?.role === 'owner') return ownerUser;
-  throw Object.assign(new Error('Sesi berakhir. Silakan login kembali.'), { status: 401, code: 'UNAUTHENTICATED' });
+  if (ownerUser?.role === 'owner') throw Object.assign(new Error('Owner tidak memiliki kewenangan operasional Koin Admin.'), { status: 403, code: 'OWNER_ADMIN_OPERATIONS_FORBIDDEN' });
+  throw Object.assign(new Error('Sesi Admin tidak aktif. Silakan login kembali.'), { status: 401, code: 'UNAUTHENTICATED' });
 }
 function requireRole(user, roles = ['admin', 'owner']) {
   if (!roles.includes(user.role)) throw Object.assign(new Error('Akses tidak diizinkan.'), { status: 403, code: 'FORBIDDEN' });
+}
+function currentOwnerActorPredicate(alias='owner_actor') {
+  return `${alias}.id=? AND ${alias}.role='owner' AND ${alias}.status='ACTIVE'
+    AND ${alias}.auth_epoch=? AND EXISTS (SELECT 1 FROM owner_guard g WHERE g.singleton_id=1 AND g.owner_user_id=${alias}.id)
+    AND (SELECT COUNT(*) FROM users owner_identity WHERE owner_identity.role='owner')=1`;
+}
+function currentOwnerActorBindings(user) {
+  const epoch = Number(user?.sessionAuthEpoch);
+  return [user?.id || '', Number.isSafeInteger(epoch) && epoch >= 0 ? epoch : -1];
+}
+async function currentOwnerActorIsActive(env,user) {
+  const row = await env.DB.prepare(`SELECT 1 AS ok FROM users owner_actor WHERE ${currentOwnerActorPredicate('owner_actor')}`)
+    .bind(...currentOwnerActorBindings(user)).first();
+  return Boolean(row);
+}
+async function currentSessionActorIsActive(env,user) {
+  const epoch = Number(user?.sessionAuthEpoch);
+  if (!user?.id || !user?.role || !Number.isSafeInteger(epoch) || epoch < 0) return false;
+  const row = await env.DB.prepare("SELECT 1 AS ok FROM users WHERE id=? AND role=? AND status='ACTIVE' AND auth_epoch=?")
+    .bind(user.id,user.role,epoch).first();
+  return Boolean(row);
+}
+function staleSessionGenerationReply() {
+  return fail('Sesi akun tidak lagi aktif. Silakan login kembali.', 401, 'SESSION_GENERATION_CHANGED');
 }
 function auditRequestContext(request){if(!request)return {};const cf=request.cf||{};return {ip:request.headers.get('CF-Connecting-IP')||null,city:cf.city||null,region:cf.region||null,country:cf.country||null,timezone:cf.timezone||null,userAgent:String(request.headers.get('User-Agent')||'').slice(0,240)};}
 function auditStatement(env,actor,action,entityType,entityId,metadata={},request=null,requirePreviousChange=false){
@@ -180,12 +268,27 @@ async function runIdempotentBatch(env, userId, ticket, statements) {
 }
 
 
-async function sessionForUser(env, userId, maxAgeSeconds = SESSION_SECONDS) {
-  const tokenBytes = crypto.getRandomValues(new Uint8Array(32));
-  const token = Array.from(tokenBytes, b => b.toString(16).padStart(2, '0')).join('');
-  const tokenHash = await digest(token);
-  const expiresAt = new Date(Date.now() + maxAgeSeconds * 1000).toISOString();
-  await env.DB.prepare('INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (?,?,?)').bind(tokenHash, userId, expiresAt).run();
+async function sessionForUser(env,userId,maxAgeSeconds=SESSION_SECONDS,authEpoch=0) {
+  const tokenBytes=crypto.getRandomValues(new Uint8Array(32));
+  const token=Array.from(tokenBytes,b=>b.toString(16).padStart(2,'0')).join('');
+  const tokenHash=await digest(token);
+  const expiresAt=new Date(Date.now()+maxAgeSeconds*1000).toISOString();
+  const capabilities=await authSchemaCapabilities(env);
+  if(capabilities.known&&!capabilities.authEpoch){
+    const result=await env.DB.prepare(`INSERT INTO sessions(token_hash,user_id,expires_at)
+      SELECT ?,u.id,? FROM users u WHERE u.id=? AND u.status='ACTIVE' AND u.role='user'`)
+      .bind(tokenHash,expiresAt,userId).run();
+    if(Number(result?.meta?.changes||0)!==1){
+      throw Object.assign(new Error('Sesi Member tidak dapat diterbitkan pada schema lama.'),{status:503,code:'AUTH_SCHEMA_UPGRADE_REQUIRED'});
+    }
+    return token;
+  }
+  const result=await env.DB.prepare(`INSERT INTO sessions(token_hash,user_id,expires_at,auth_epoch)
+    SELECT ?,u.id,?,u.auth_epoch FROM users u WHERE u.id=? AND u.status='ACTIVE' AND u.auth_epoch=?`)
+    .bind(tokenHash,expiresAt,userId,Number(authEpoch)).run();
+  if(Number(result?.meta?.changes||0)!==1){
+    throw Object.assign(new Error('Sesi berubah saat login. Silakan login kembali.'),{status:401,code:'SESSION_GENERATION_CHANGED'});
+  }
   return token;
 }
 
@@ -266,11 +369,34 @@ function googleLoginErrorRedirect(request, reason) {
   const target = new URL('/?auth=login&google_error=' + encodeURIComponent(reason), request.url);
   return redirectWithCookies(target.href, clearGoogleCookies());
 }
+function resolveGoogleRedirectUri(request, env) {
+  const requestUrl = new URL(request.url);
+  const configured = String(env.GOOGLE_REDIRECT_URI || '').trim();
+  const defaultOrigin = requestUrl.hostname.toLowerCase() === 'www.biner.my.id'
+    ? 'https://biner.my.id'
+    : requestUrl.origin;
+  const callbackUrl = new URL(configured || '/api/auth/google/callback', defaultOrigin);
+  const localHost = ['localhost', '127.0.0.1'].includes(callbackUrl.hostname);
+  if ((callbackUrl.protocol !== 'https:' && !localHost) ||
+      callbackUrl.username || callbackUrl.password ||
+      callbackUrl.pathname !== '/api/auth/google/callback' ||
+      callbackUrl.search || callbackUrl.hash) {
+    throw new Error('Google callback URL is invalid.');
+  }
+  return callbackUrl.href;
+}
 async function beginGoogleLogin(request, env) {
+  const redirectUri = resolveGoogleRedirectUri(request, env);
+  const callbackOrigin = new URL(redirectUri).origin;
+  if (new URL(request.url).origin !== callbackOrigin) {
+    return redirectWithCookies(
+      new URL('/api/auth/google/start', callbackOrigin).href,
+      clearGoogleCookies()
+    );
+  }
   const clientId = String(env.GOOGLE_CLIENT_ID || '').trim();
   const clientSecret = String(env.GOOGLE_CLIENT_SECRET || '').trim();
   if (!clientId || !clientSecret) return googleLoginErrorRedirect(request, 'not_configured');
-  const redirectUri = String(env.GOOGLE_REDIRECT_URI || 'https://biner.my.id/api/auth/google/callback').trim();
   const state = randomOAuthToken(32), nonce = randomOAuthToken(32), verifier = randomOAuthToken(48);
   const challenge = base64UrlEncode(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
   const discovery = await getGoogleOidcConfig();
@@ -309,7 +435,7 @@ async function completeGoogleLogin(request, env) {
   if (url.searchParams.get('error')) return googleLoginErrorRedirect(request, 'cancelled');
   if (!code || !state || !savedState || !nonce || !verifier || !constantTimeEqual(state, savedState)) return googleLoginErrorRedirect(request, 'state');
   const clientId = String(env.GOOGLE_CLIENT_ID || '').trim(), clientSecret = String(env.GOOGLE_CLIENT_SECRET || '').trim();
-  const redirectUri = String(env.GOOGLE_REDIRECT_URI || 'https://biner.my.id/api/auth/google/callback').trim();
+  const redirectUri = resolveGoogleRedirectUri(request, env);
   if (!clientId || !clientSecret) return googleLoginErrorRedirect(request, 'not_configured');
   try {
     const discovery = await getGoogleOidcConfig();
@@ -323,7 +449,9 @@ async function completeGoogleLogin(request, env) {
     const claims = await verifyGoogleIdToken(tokenData.id_token, nonce, clientId, discovery);
     const subject = String(claims.sub), email = String(claims.email).trim().toLowerCase().slice(0, 254);
     const now = new Date().toISOString();
-    const selectIdentity = () => env.DB.prepare('SELECT ai.id AS identity_id, ai.user_id, ai.email AS provider_email, u.display_name, u.role, u.status FROM auth_identities ai JOIN users u ON u.id=ai.user_id WHERE ai.provider=? AND ai.provider_subject=? LIMIT 1').bind('google', subject).first();
+    const capabilities = await authSchemaCapabilities(env);
+    const identityEpochProjection = capabilities.known && !capabilities.authEpoch ? '' : ',u.auth_epoch';
+    const selectIdentity = () => env.DB.prepare(`SELECT ai.id AS identity_id,ai.user_id,ai.email AS provider_email,u.display_name,u.role,u.status${identityEpochProjection} FROM auth_identities ai JOIN users u ON u.id=ai.user_id WHERE ai.provider=? AND ai.provider_subject=? LIMIT 1`).bind('google',subject).first();
     let identity = await selectIdentity();
     if (!identity) {
       const fingerprint = (await digest('google:' + subject)).replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 32);
@@ -340,7 +468,7 @@ async function completeGoogleLogin(request, env) {
     } else {
       await env.DB.prepare('UPDATE auth_identities SET email=?,last_login_at=? WHERE id=?').bind(email, now, identity.identity_id).run();
     }
-    const ownerRecovery = identity?.role === 'owner' && await isGuardedOwnerGoogleIdentity(env, identity);
+    const ownerRecovery = Boolean(capabilities.known && capabilities.authEpoch && identity?.role === 'owner' && await isGuardedOwnerGoogleIdentity(env, identity));
     if (!identity || identity.status !== 'ACTIVE' || (identity.role !== 'user' && !ownerRecovery)) {
       return googleLoginErrorRedirect(request, 'account_unavailable');
     }
@@ -350,7 +478,7 @@ async function completeGoogleLogin(request, env) {
     await audit(env, { id: identity.user_id, role: sessionRole },
       ownerRecovery ? 'OWNER_GOOGLE_SESSION_RECOVERED' : 'GOOGLE_LOGIN',
       'AUTH_IDENTITY', identity.identity_id, { providerEmail: email }, request);
-    const session = await sessionForUser(env, identity.user_id, sessionMaxAge);
+    const session = await sessionForUser(env, identity.user_id, sessionMaxAge, Number(identity.auth_epoch ?? 0));
     const headers = new Headers({ Location: new URL('/', request.url).href, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
     for (const cookie of clearGoogleCookies()) headers.append('Set-Cookie', cookie);
     headers.append('Set-Cookie', sessionCookie(session, sessionMaxAge, sessionCookieName, ownerRecovery ? 'Strict' : 'Lax'));
@@ -391,7 +519,7 @@ function ownerSingletonConflict() {
 }
 async function ensureOwnerControlUser(env, username, email) {
   const readOwners = async () => {
-    const result = await env.DB.prepare("SELECT id,email,display_name,role,status FROM users WHERE role='owner' ORDER BY created_at ASC LIMIT 2").all();
+    const result = await env.DB.prepare("SELECT id,email,display_name,role,status,auth_epoch FROM users WHERE role='owner' ORDER BY created_at ASC LIMIT 2").all();
     return result.results || [];
   };
   const readGuard = async () => env.DB.prepare('SELECT owner_user_id FROM owner_guard WHERE singleton_id=1').first();
@@ -439,12 +567,12 @@ async function ensureControlUser(env, role, username) {
   const suffix = fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24);
   const email = role + '-' + suffix + '@internal.biner.invalid';
   if (role === 'owner') return ensureOwnerControlUser(env, username, email);
-  let account = await env.DB.prepare('SELECT id,email,display_name,role,status FROM users WHERE email=? LIMIT 1').bind(email).first();
+  let account = await env.DB.prepare('SELECT id,email,display_name,role,status,auth_epoch FROM users WHERE email=? LIMIT 1').bind(email).first();
   if (!account) {
     const id = uuid();
     await env.DB.prepare("INSERT OR IGNORE INTO users(id,email,display_name,password_hash,role,status) VALUES(?,?,?,'control-secret-only',?,'ACTIVE')")
       .bind(id, email, username, role).run();
-    account = await env.DB.prepare('SELECT id,email,display_name,role,status FROM users WHERE email=? LIMIT 1').bind(email).first();
+    account = await env.DB.prepare('SELECT id,email,display_name,role,status,auth_epoch FROM users WHERE email=? LIMIT 1').bind(email).first();
   }
   if (!account) throw new Error('Control account could not be created.');
   if(account.role!==role)throw Object.assign(new Error('Role akun kontrol tidak sesuai konfigurasi.'),{status:403,code:'CONTROL_ROLE_MISMATCH'});
@@ -464,13 +592,38 @@ async function controlLogin(request, env, role) {
   const body = await readJson(request);
   const username = String(body.username || '').trim();
   const password = String(body.password || '');
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const limiterKeys = [
+    ('control-login:' + role + ':ip:' + ip).slice(0, 220),
+    ('control-login:' + role + ':user:' + username.toLowerCase()).slice(0, 220)
+  ];
+  let preloadedManagedAccount = null;
+  let managedAccountFound = false;
+  if (role === 'admin' && credentials.length === 0) {
+    if (/^[a-zA-Z0-9_.-]{3,40}$/.test(username)) {
+      const fingerprint = await digest('managed-admin:' + username.toLowerCase());
+      const email = 'managed-admin-' + fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) + '@internal.biner.invalid';
+      preloadedManagedAccount = await env.DB.prepare("SELECT id,email,display_name,role,status,password_hash,auth_epoch FROM users WHERE email=? AND role='admin' LIMIT 1").bind(email).first();
+      managedAccountFound = Boolean(preloadedManagedAccount);
+    }
+    if (!managedAccountFound) {
+      return fail('Akun Admin belum dikonfigurasi. Tambahkan pasangan ADMIN_USERNAME dan ADMIN_PASSWORD (atau ADMIN_USERNAME2 dan ADMIN_PASSWORD2) pada Cloudflare Worker Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
+    }
+  }
+  // Apply the dual rate limit before any managed-account PBKDF2 verification.
+  // Otherwise a blocked username can still force expensive password hashing work.
+  if (!(await admitDualRateLimitAttempt(env, limiterKeys))) {
+    return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
+  }
   let matched = credentials.some(item => constantTimeEqual(username, item.username) && constantTimeEqual(password, item.password));
   let account = null;
-  let managedAccountFound = false;
   if (!matched && role === 'admin' && /^[a-zA-Z0-9_.-]{3,40}$/.test(username)) {
-    const fingerprint = await digest('managed-admin:' + username.toLowerCase());
-    const email = 'managed-admin-' + fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) + '@internal.biner.invalid';
-    const managed = await env.DB.prepare("SELECT id,email,display_name,role,status,password_hash FROM users WHERE email=? AND role='admin' LIMIT 1").bind(email).first();
+    let managed = preloadedManagedAccount;
+    if (!managed) {
+      const fingerprint = await digest('managed-admin:' + username.toLowerCase());
+      const email = 'managed-admin-' + fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) + '@internal.biner.invalid';
+      managed = await env.DB.prepare("SELECT id,email,display_name,role,status,password_hash,auth_epoch FROM users WHERE email=? AND role='admin' LIMIT 1").bind(email).first();
+    }
     managedAccountFound = Boolean(managed);
     if (managed && managed.status === 'ACTIVE' && await verifyPassword(password, managed.password_hash)) {
       account = managed;
@@ -480,20 +633,12 @@ async function controlLogin(request, env, role) {
   if (role === 'admin' && credentials.length === 0 && !managedAccountFound) {
     return fail('Akun Admin belum dikonfigurasi. Tambahkan pasangan ADMIN_USERNAME dan ADMIN_PASSWORD (atau ADMIN_USERNAME2 dan ADMIN_PASSWORD2) pada Cloudflare Worker Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
   }
-  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
-  const limiterKeys = [
-    ('control-login:' + role + ':ip:' + ip).slice(0, 220),
-    ('control-login:' + role + ':user:' + username.toLowerCase()).slice(0, 220)
-  ];
-  if (!(await admitDualRateLimitAttempt(env, limiterKeys))) {
-    return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
-  }
   if (!matched) return fail('Username atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
   await env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(limiterKeys[1]).run();
   if (!account) account = await ensureControlUser(env, role, username);
   const maxAge = role === 'owner' ? 4 * 60 * 60 : 2 * 60 * 60;
   const cookieName = role === 'owner' ? 'biner_owner_session' : 'biner_admin_session';
-  const token = await sessionForUser(env, account.id, maxAge);
+  const token = await sessionForUser(env, account.id, maxAge, account.auth_epoch);
   await audit(env, account, role.toUpperCase() + '_LOGIN', 'CONTROL_ACCOUNT', account.id, { username: username }, request);
   const user = {
     id: account.id, phone: null, email: username, display_name: username,
@@ -501,7 +646,6 @@ async function controlLogin(request, env, role) {
   };
   return json({ ok: true, authenticated: true, user: user }, 200, { 'Set-Cookie': sessionCookie(token, maxAge, cookieName, role === 'owner' ? 'Strict' : 'Lax') });
 }
-
 async function rateLimitAuth(env, key, success) {
   const now = Math.floor(Date.now() / 1000);
   if (success) {
@@ -604,14 +748,45 @@ async function routeApi(request, env, ctx) {
   let path = url.pathname;
   if (path === '/api/trade/open') path = '/api/trading/open';
   const method = request.method.toUpperCase();
-  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
-    const origin = request.headers.get('Origin');
-    const fetchSite = request.headers.get('Sec-Fetch-Site');
-    if ((origin && origin !== url.origin) || fetchSite === 'cross-site') {
-      return fail('Permintaan lintas origin tidak diizinkan.', 403, 'CROSS_ORIGIN_FORBIDDEN');
+  const schemaCapabilities = await authSchemaCapabilities(env);
+  if (schemaCapabilities.known) {
+    if ((path.startsWith('/api/admin/') || path.startsWith('/api/owner/')) &&
+        (!schemaCapabilities.authEpoch || !schemaCapabilities.adminAssignments)) {
+      return schemaUpgradeRequired(
+        !schemaCapabilities.authEpoch ? 'AUTH_SCHEMA_UPGRADE_REQUIRED' : 'ADMIN_ASSIGNMENT_SCHEMA_REQUIRED',
+        'Operasi Owner/Admin menunggu migration auth_epoch dan assignment Admin–Member.'
+      );
+    }
+    if (path.startsWith('/api/koin/') &&
+        (!schemaCapabilities.authEpoch || !schemaCapabilities.adminAssignments || !schemaCapabilities.koinContract)) {
+      return schemaUpgradeRequired('KOIN_SCHEMA_UPGRADE_REQUIRED',
+        'Koin menunggu rangkaian migration Koin dan assignment selesai.');
+    }
+    if ((path === '/api/dipay/callback' || path.startsWith('/api/koin/topups')) &&
+        (!schemaCapabilities.topupOrders || !schemaCapabilities.authEpoch)) {
+      return schemaUpgradeRequired('TOPUP_SCHEMA_UPGRADE_REQUIRED',
+        'Top Up Dipay menunggu migration Top Up dan auth_epoch.');
+    }
+    if (path === '/api/profile/password' && !schemaCapabilities.authEpoch) {
+      return schemaUpgradeRequired('AUTH_SCHEMA_UPGRADE_REQUIRED',
+        'Perubahan password memerlukan migration auth_epoch.');
     }
   }
-  if (isLegacyFinancialApiRoute(path, method, url)) {
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method) && path !== '/api/dipay/callback') {
+    const origin = request.headers.get('Origin');
+    const fetchSite = request.headers.get('Sec-Fetch-Site');
+    const sessionCookiePresent = ['biner_session', 'biner_admin_session', 'biner_owner_session']
+      .some(cookieName => Boolean(parseCookie(request, cookieName)));
+    const originMatches = origin === url.origin;
+    const fetchMetadataMatches = fetchSite === 'same-origin';
+    const invalidOrigin = origin !== null && !originMatches;
+    const invalidFetchSite = fetchSite !== null && !fetchMetadataMatches;
+    const missingCookieContext = sessionCookiePresent && !originMatches && !fetchMetadataMatches;
+    if (invalidOrigin || invalidFetchSite || missingCookieContext) {
+      return fail('Permintaan mutasi harus berasal dari origin yang sama.', 403, 'CROSS_ORIGIN_FORBIDDEN');
+    }
+  }
+  if (path !== '/api/dipay/callback' && isLegacyFinancialApiRoute(path, method, url)) {
     return fail('Fitur wallet, deposit, penarikan, pertukaran, Dipay, dan trading lama telah dinonaktifkan.', 410, 'LEGACY_FEATURE_DISABLED');
   }
 
@@ -627,6 +802,7 @@ async function routeApi(request, env, ctx) {
 
   const control=await env.DB.prepare('SELECT is_paused FROM system_control WHERE singleton_id=1').first();const paused=Number(control?.is_paused||0)===1;const pauseExemptPaths=['/api/auth/login','/api/auth/logout','/api/admin/login','/api/admin/logout','/api/owner/login','/api/owner/logout'];const ownerResume=path==='/api/owner/system'&&method==='POST';if(paused&&method!=='GET'&&!pauseExemptPaths.includes(path)&&!ownerResume)return fail('Seluruh aktivitas aplikasi sedang dijeda oleh Owner.',503,'SYSTEM_PAUSED');
   if(paused&&!path.startsWith('/api/owner/'))return fail('Seluruh aplikasi sedang dijeda oleh Owner.',503,'SYSTEM_PAUSED');
+  if (path === '/api/dipay/callback') return await handleDipayTopupCallback(request, env);
 
   if (path === '/api/health' && method === 'GET') {
     const row = await env.DB.prepare(`SELECT 1 AS ok,
@@ -642,13 +818,19 @@ async function routeApi(request, env, ctx) {
   if (path === '/api/config' && method === 'GET') {
     const row = await env.DB.prepare(`SELECT
       (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('koin_accounts','koin_admin_operations','koin_ledger','koin_policy_versions','koin_policy_control','koin_policy_audit','koin_policy_batches','koin_rounds')) AS koin_table_count,
+      (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='koin_topup_orders') AS koin_topup_table_count,
       (SELECT COUNT(*) FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL AND is_enabled=1
         AND effective_at<=strftime('%Y-%m-%dT%H:%M:%fZ','now')
         AND (expires_at IS NULL OR expires_at>strftime('%Y-%m-%dT%H:%M:%fZ','now'))) AS active_global_policy
       FROM system_control WHERE singleton_id=1`).first();
     const koinReady = Number(row?.koin_table_count || 0) === 8;
     const policyReady = koinReady && Number(row?.active_global_policy || 0) > 0;
-    return json({ ok: true, brand: 'BINER', app: 'BINER Member v1.1', mode: policyReady ? 'KOIN_BACKEND' : 'KOIN_PREVIEW', legacyFeatures: 'DISABLED', realExecution: false, koin: { engine: koinReady ? 'READY' : 'NOT_CONFIGURED', initialProvisioning: 0, provisioning: 'ADMIN_MANUAL', minimumPerRound: 100, maximumPerRound: 50000, closedLoop: true, topUp: 'DISABLED', precision: 2 }, rounds: { enabled: policyReady, durationsSeconds: [15, 30, 45, 60, 300] }, adminWinrate: { global: policyReady ? 'CONFIGURED' : 'NOT_CONFIGURED', perUser: koinReady ? 'AVAILABLE' : 'NOT_CONFIGURED' }, payout: { mode: 'SYSTEM_RANDOM_ON_WIN', minimumTotalMultiplier: 1.85, maximumTotalMultiplier: 1.95, step: 0.01, includesStake: true, appliesTo: ['UP','DOWN'], adminConfigurable: false } });
+    const dipayMode = String(env.DIPAY_MODE || 'sandbox').toLowerCase();
+    const dipayKeyConfigured = Boolean(String(dipayMode === 'live' ? env.DIPAY_API_KEY || '' : env.DIPAY_SANDBOX_API_KEY || '').trim());
+    const dipayMinimumIdr = Number(env.DIPAY_MIN_TOPUP_IDR);
+    const dipayMinimumConfigured = Number.isSafeInteger(dipayMinimumIdr) && dipayMinimumIdr > 0;
+    const topupSchemaReady = Number(row?.koin_topup_table_count || 0) > 0;
+    return json({ ok: true, brand: 'BINER', app: 'BINER Member v1.1', mode: policyReady ? 'KOIN_BACKEND' : 'KOIN_PREVIEW', legacyFeatures: 'DISABLED', realExecution: false, koin: { engine: koinReady ? 'READY' : 'NOT_CONFIGURED', initialProvisioning: 0, provisioning: 'ADMIN_MANUAL', minimumPerRound: 100, maximumPerRound: 50000, closedLoop: true, topUp: { enabled: true, provider: 'DIPAY_QRIS', mode: dipayMode, configured: dipayKeyConfigured, schemaReady: topupSchemaReady, minimumConfigured: dipayMinimumConfigured, ready: topupSchemaReady && dipayKeyConfigured && dipayMinimumConfigured, minimumKoin: dipayMinimumConfigured ? dipayMinimumIdr / 100 : null, credit: 'AFTER_VERIFIED_PAID' }, precision: 2 }, rounds: { enabled: policyReady, durationsSeconds: [15, 30, 45, 60], hybridResolution: { enabled: false, reason: 'MARKET_RESOLUTION_NOT_READY' } }, adminWinrate: { global: policyReady ? 'CONFIGURED' : 'NOT_CONFIGURED', perUser: koinReady ? 'AVAILABLE' : 'NOT_CONFIGURED' }, payout: { mode: 'SYSTEM_RANDOM_ON_WIN', minimumTotalMultiplier: 1.85, maximumTotalMultiplier: 1.95, step: 0.01, includesStake: true, appliesTo: ['UP','DOWN'], adminConfigurable: false } });
   }
   if (path === '/api/market' && method === 'GET') {
     try {
@@ -673,7 +855,7 @@ async function routeApi(request, env, ctx) {
     if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))) return fail('Format email tidak valid.');
     if (email && email.endsWith('@internal.biner.invalid')) return fail('Domain email internal khusus sistem tidak dapat digunakan untuk pendaftaran.', 400, 'RESERVED_EMAIL_DOMAIN');
     if (displayName.length < 2) return fail('Nama lengkap minimal 2 karakter.');
-    if (password.length < 6 || password.length > 128) return fail('Password harus terdiri dari 6 sampai 128 karakter.');
+    if (password.length < 8 || password.length > 128) return fail('Password harus terdiri dari 8 sampai 128 karakter.');
     const existingPhone = await env.DB.prepare('SELECT id FROM users WHERE phone=? LIMIT 1').bind(phone).first();
     if (existingPhone) return fail('Nomor WhatsApp sudah terdaftar.', 409, 'PHONE_EXISTS');
     if (email) {
@@ -696,7 +878,7 @@ async function routeApi(request, env, ctx) {
       if (String(error).toLowerCase().includes('unique')) return fail('Email atau nomor WhatsApp sudah terdaftar.', 409, 'ACCOUNT_EXISTS');
       throw error;
     }
-    const token = await sessionForUser(env, userId);
+    const token = await sessionForUser(env, userId, SESSION_SECONDS, 0);
     return json({ ok: true, user: { id: userId, phone, email: email || phone, display_name: displayName, role: 'user', status: 'ACTIVE' } }, 201, { 'Set-Cookie': sessionCookie(token) });
   }
 
@@ -715,15 +897,17 @@ async function routeApi(request, env, ctx) {
     if (!(await admitDualRateLimitAttempt(env, limiterKeys))) {
       return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
     }
+    const capabilities = await authSchemaCapabilities(env);
+    const epochProjection = capabilities.known && !capabilities.authEpoch ? '' : ',auth_epoch';
     const user = email
-      ? await env.DB.prepare('SELECT id,email,phone,display_name,password_hash,role,status FROM users WHERE lower(email)=? LIMIT 1').bind(email).first()
+      ? await env.DB.prepare(`SELECT id,email,phone,display_name,password_hash,role,status${epochProjection} FROM users WHERE lower(email)=? AND role='user' LIMIT 1`).bind(email).first()
       : phone
-        ? await env.DB.prepare('SELECT id,email,phone,display_name,password_hash,role,status FROM users WHERE phone=? LIMIT 1').bind(phone).first()
+        ? await env.DB.prepare(`SELECT id,email,phone,display_name,password_hash,role,status${epochProjection} FROM users WHERE phone=? AND role='user' LIMIT 1`).bind(phone).first()
         : null;
     const verified = Boolean(user && await verifyPassword(password, user.password_hash));
     if (!verified || !user || user.status !== 'ACTIVE') return fail('Email/nomor WhatsApp atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
     await env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(limiterKeys[1]).run();
-    const token = await sessionForUser(env, user.id);
+    const token = await sessionForUser(env, user.id, SESSION_SECONDS, Number(user.auth_epoch ?? 0));
     await audit(env, user, 'USER_LOGIN', 'USER', user.id, {}, request);
     const publicEmail = user.email && !String(user.email).endsWith('@internal.biner.invalid') ? user.email : (user.phone || phone);
     return json({ ok: true, user: { id: user.id, phone: user.phone, email: publicEmail, display_name: user.display_name, role: user.role, status: user.status } }, 200, { 'Set-Cookie': sessionCookie(token) });
@@ -766,18 +950,88 @@ if (path === '/api/auth/logout' && method === 'POST') {
   }
 
   const isOwnerBootstrap = path === '/api/owner/bootstrap' && method === 'POST';
-  const ownerBootstrapUsesOwnerSession = isOwnerBootstrap && Boolean(parseCookie(request, 'biner_owner_session'));
+  const ownerBootstrapSession = isOwnerBootstrap
+    ? await currentUser(request, env, 'biner_owner_session')
+    : null;
+  const ownerBootstrapUsesOwnerSession = Boolean(ownerBootstrapSession);
   const isKoinAdminApi = path.startsWith('/api/admin/koin/');
   const sessionName = path.startsWith('/api/admin/') ? 'biner_admin_session'
     : path.startsWith('/api/owner/') && (!isOwnerBootstrap || ownerBootstrapUsesOwnerSession)
       ? 'biner_owner_session'
       : 'biner_session';
-  const user = isKoinAdminApi
-    ? await requireKoinAdminUser(request, env)
-    : await requireUser(request, env, sessionName);
+  const user = ownerBootstrapUsesOwnerSession
+    ? ownerBootstrapSession
+    : isKoinAdminApi
+      ? await requireKoinAdminUser(request, env)
+      : await requireUser(request, env, sessionName);
+
+  // Catalog access is authenticated and read-only for every application role.
+  const instrumentRoute = ['/api/member/instruments', '/api/admin/instruments', '/api/owner/instruments']
+    .some(route => path === route || path.startsWith(route + '/'));
+  if (instrumentRoute && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+    return fail('Katalog instrumen bersifat immutable dan hanya dapat diubah melalui source/configuration versioned.', 403, 'CATALOG_IMMUTABLE');
+  }
+  if (path === '/api/member/instruments' && method === 'GET') {
+    const catalog = await getMemberInstrumentCatalog();
+    return json({
+      ok: true,
+      count: SUPPORTED_KOIN_SYMBOLS.length,
+      supported_koin_symbols: SUPPORTED_KOIN_SYMBOLS,
+      ...sanitizeMemberMarketCatalog(catalog)
+    });
+  }
+  const memberInstrumentCandlesMatch = path.match(/^\/api\/member\/instruments\/([A-Za-z0-9]+)\/candles$/);
+  if (memberInstrumentCandlesMatch && method === 'GET') {
+    const url = new URL(request.url);
+    const interval = String(url.searchParams.get('interval') || '').trim().toUpperCase();
+    const candles = await getMemberInstrumentCandles(memberInstrumentCandlesMatch[1], interval);
+    if (!candles) return fail('Simbol tidak ditemukan pada Market Master.', 404, 'INSTRUMENT_NOT_FOUND');
+    if (candles.ok === false) {
+      return json({ ok: false, error: { code: candles.code, message: 'Interval chart tidak didukung.' }, available_timeframes: candles.available_timeframes }, 400);
+    }
+    return json(candles);
+  }
+  const memberInstrumentQuoteMatch = path.match(/^\/api\/member\/instruments\/([A-Za-z0-9]+)\/quote$/);
+  if (memberInstrumentQuoteMatch && method === 'GET') {
+    const catalog = sanitizeMemberMarketCatalog(await getMemberInstrumentCatalog());
+    const instrument = catalog.instruments.find(item => item.symbol === memberInstrumentQuoteMatch[1].toUpperCase());
+    if (!instrument) return fail('Simbol tidak ditemukan pada Market Master.', 404, 'INSTRUMENT_NOT_FOUND');
+    return json({ ok: true, instrument });
+  }
+  if (instrumentRoute) return fail('Endpoint katalog tidak ditemukan.', 404, 'NOT_FOUND');
+
+  const topupResponse = await handleKoinTopupRequest(request, env, user);
+  if (topupResponse) return topupResponse;
   const koinResponse = await handleKoinRequest(request, env, user);
   if (koinResponse) return koinResponse;
 
+
+  if (path === '/api/profile/sessions' && method === 'GET') {
+    const token = parseCookie(request, 'biner_session');
+    if (!token || user.role !== 'user') return fail('Sesi Member tidak ditemukan.', 401, 'UNAUTHENTICATED');
+    const currentTokenHash = await digest(token);
+    const now = new Date().toISOString();
+    const rows = await env.DB.prepare(`SELECT created_at,expires_at,
+        CASE WHEN token_hash=? THEN 1 ELSE 0 END AS is_current
+      FROM sessions WHERE user_id=? AND expires_at>?
+      ORDER BY created_at DESC LIMIT 50`)
+      .bind(currentTokenHash,user.id,now).all();
+    return json({ok:true,sessions:(rows.results||[]).map(row=>({
+      createdAt:row.created_at,
+      expiresAt:row.expires_at,
+      isCurrent:Number(row.is_current)===1
+    }))});
+  }
+  if (path === '/api/profile/sessions/revoke-others' && method === 'POST') {
+    const token = parseCookie(request, 'biner_session');
+    if (!token || user.role !== 'user') return fail('Sesi Member tidak ditemukan.', 401, 'UNAUTHENTICATED');
+    const currentTokenHash = await digest(token);
+    const result = await env.DB.prepare('DELETE FROM sessions WHERE user_id=? AND token_hash<>?')
+      .bind(user.id,currentTokenHash).run();
+    const revoked = Number(result.meta?.changes||0);
+    if (revoked>0) await audit(env,user,'USER_SESSIONS_REVOKED','USER',user.id,{revoked},request);
+    return json({ok:true,revoked});
+  }
 
   if (path === '/api/profile' && method === 'PATCH') {
     const body = await readJson(request);
@@ -788,15 +1042,22 @@ if (path === '/api/auth/logout' && method === 'POST') {
     return json({ ok: true, display_name: name });
   }
   if (path === '/api/profile/password' && method === 'POST') {
+    const passwordSchema = await authSchemaCapabilities(env);
+    if (passwordSchema.known && !passwordSchema.authEpoch) {
+      return schemaUpgradeRequired('AUTH_SCHEMA_UPGRADE_REQUIRED','Perubahan password memerlukan migration auth_epoch.');
+    }
     const body = await readJson(request);
     const oldPassword = String(body.currentPassword || '');
     const newPassword = String(body.newPassword || '');
     const row = await env.DB.prepare('SELECT password_hash FROM users WHERE id=?').bind(user.id).first();
     if (!await verifyPassword(oldPassword, row?.password_hash)) return fail('Password saat ini tidak sesuai.', 401);
     if (newPassword.length < 10 || newPassword.length > 128) return fail('Password baru harus 10 sampai 128 karakter.');
-    await env.DB.prepare('UPDATE users SET password_hash=?,updated_at=? WHERE id=?').bind(await hashPassword(newPassword), new Date().toISOString(), user.id).run();
+    // Bind the new session to the generation produced by this exact password update.
+    // Re-reading auth_epoch afterwards could accidentally adopt a later concurrent generation.
+    const passwordUpdate = await env.DB.prepare("UPDATE users SET password_hash=?,auth_epoch=auth_epoch+1,updated_at=? WHERE id=? AND status='ACTIVE' AND auth_epoch=? RETURNING auth_epoch").bind(await hashPassword(newPassword), new Date().toISOString(), user.id, Number(user.sessionAuthEpoch)).first();
+    if (!passwordUpdate) return fail('Status akun berubah. Silakan login kembali.', 409, 'SESSION_GENERATION_CHANGED');
     await env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(user.id).run();
-    const token = await sessionForUser(env, user.id);
+    const token = await sessionForUser(env, user.id, SESSION_SECONDS, Number(passwordUpdate.auth_epoch));
     await audit(env, user, 'PASSWORD_CHANGED', 'USER', user.id, {}, request);
     return json({ ok: true }, 200, { 'Set-Cookie': sessionCookie(token) });
   }
@@ -882,33 +1143,34 @@ if (path === '/api/auth/logout' && method === 'POST') {
     let auditInsertIndex;
     if (user.role === 'user') {
       statements.push(env.DB.prepare(`INSERT INTO owner_guard(singleton_id,owner_user_id)
-        SELECT 1,? WHERE EXISTS (SELECT 1 FROM users WHERE id=? AND role='user' AND status='ACTIVE')
+        SELECT 1,? WHERE EXISTS (SELECT 1 FROM users WHERE id=? AND role='user' AND status='ACTIVE' AND auth_epoch=?)
         AND NOT EXISTS (SELECT 1 FROM users WHERE role='owner')
-        ON CONFLICT(singleton_id) DO NOTHING`).bind(user.id, user.id));
-      statements.push(env.DB.prepare(`UPDATE users SET role='owner',updated_at=?
-        WHERE id=? AND role='user' AND status='ACTIVE'
+        ON CONFLICT(singleton_id) DO NOTHING`).bind(user.id, user.id, Number(user.sessionAuthEpoch)));
+      statements.push(env.DB.prepare(`UPDATE users SET role='owner',auth_epoch=auth_epoch+1,updated_at=?
+        WHERE id=? AND role='user' AND status='ACTIVE' AND auth_epoch=?
         AND EXISTS (SELECT 1 FROM owner_guard WHERE singleton_id=1 AND owner_user_id=?)
-        AND NOT EXISTS (SELECT 1 FROM users WHERE role='owner')`).bind(new Date().toISOString(), user.id, user.id));
-      statements.push(env.DB.prepare(`INSERT INTO sessions (token_hash,user_id,expires_at)
-        SELECT ?,?,? WHERE changes()=1 AND EXISTS (
-          SELECT 1 FROM users WHERE id=? AND role='owner' AND status='ACTIVE'
-          AND EXISTS (SELECT 1 FROM owner_guard WHERE singleton_id=1 AND owner_user_id=?)
-        )`).bind(tokenHash, user.id, expiresAt, user.id, user.id));
+        AND NOT EXISTS (SELECT 1 FROM users WHERE role='owner')`).bind(new Date().toISOString(), user.id, Number(user.sessionAuthEpoch), user.id));
+      statements.push(env.DB.prepare(`INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch)
+        SELECT ?,u.id,?,u.auth_epoch FROM users u
+        WHERE u.id=? AND changes()=1 AND u.role='owner' AND u.status='ACTIVE'
+          AND EXISTS (SELECT 1 FROM owner_guard WHERE singleton_id=1 AND owner_user_id=u.id)
+        `).bind(tokenHash, expiresAt, user.id));
       statements.push(auditStatement(env, { ...user, role:'owner' }, 'OWNER_BOOTSTRAPPED', 'USER', user.id, {}, request, true));
       statements.push(env.DB.prepare('DELETE FROM sessions WHERE token_hash=? AND user_id=? AND changes()=1')
         .bind(memberTokenHash, user.id));
       results = await env.DB.batch(statements);
       if (!(results[1]?.meta?.changes > 0)) {
+        if (!(await currentSessionActorIsActive(env,user))) return staleSessionGenerationReply();
         return fail('Owner utama sudah ditetapkan atau akun tidak lagi memenuhi syarat.', 409, 'OWNER_ALREADY_INITIALIZED');
       }
       sessionInsertIndex = 2;
       auditInsertIndex = 3;
     } else {
-      statements.push(env.DB.prepare(`INSERT INTO sessions (token_hash,user_id,expires_at)
-        SELECT ?,?,? WHERE EXISTS (
-          SELECT 1 FROM users WHERE id=? AND role='owner' AND status='ACTIVE'
-          AND EXISTS (SELECT 1 FROM owner_guard WHERE singleton_id=1 AND owner_user_id=?)
-        )`).bind(tokenHash, user.id, expiresAt, user.id, user.id));
+      statements.push(env.DB.prepare(`INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch)
+        SELECT ?,u.id,?,u.auth_epoch FROM users u
+        WHERE u.id=? AND u.role='owner' AND u.status='ACTIVE' AND u.auth_epoch=?
+          AND EXISTS (SELECT 1 FROM owner_guard WHERE singleton_id=1 AND owner_user_id=u.id)
+        `).bind(tokenHash, expiresAt, user.id, Number(user.sessionAuthEpoch)));
       statements.push(auditStatement(env, user, 'OWNER_SESSION_RECOVERED', 'USER', user.id, {}, request, true));
       statements.push(env.DB.prepare('DELETE FROM sessions WHERE token_hash=? AND user_id=? AND changes()=1')
         .bind(memberTokenHash, user.id));
@@ -918,6 +1180,10 @@ if (path === '/api/auth/logout' && method === 'POST') {
     }
     if (!(results[sessionInsertIndex]?.meta?.changes > 0) ||
         !(results[auditInsertIndex]?.meta?.changes > 0)) {
+      const actorStillCurrent = user.role === 'owner'
+        ? await currentOwnerActorIsActive(env,user)
+        : await currentSessionActorIsActive(env,user);
+      if (!actorStillCurrent) return staleSessionGenerationReply();
       return fail('Sesi Owner tidak dapat diterbitkan. Periksa konfigurasi Owner.', 409, 'OWNER_SESSION_NOT_ISSUED');
     }
 
@@ -932,11 +1198,46 @@ if (path === '/api/auth/logout' && method === 'POST') {
     requireRole(user, path.startsWith('/api/admin/') ? ['admin'] : ['owner']);
     
   if (path === '/api/admin/users' && method === 'GET') {
-      const rows = await env.DB.prepare(`SELECT id,phone,display_name,role,status,created_at,is_verified
-        FROM users ORDER BY created_at DESC LIMIT 200`).all();
-      return json({ ok: true, users: rows.results || [] });
+      requireRole(user,['admin']);
+      const [assigned,unassigned]=await Promise.all([
+        env.DB.prepare(`SELECT u.id,u.phone,u.display_name,u.role,u.status,u.created_at,u.is_verified FROM users u
+          WHERE u.role='user' AND EXISTS(SELECT 1 FROM admin_user_assignments a WHERE a.user_id=u.id AND a.admin_id=? AND a.status='ACTIVE')
+          ORDER BY u.created_at DESC LIMIT 250`).bind(user.id).all(),
+        env.DB.prepare(`SELECT u.id,u.display_name,u.status,u.created_at FROM users u WHERE u.role='user' AND u.status IN ('ACTIVE','FROZEN')
+          AND NOT EXISTS(SELECT 1 FROM admin_user_assignments a WHERE a.user_id=u.id AND a.status='ACTIVE')
+          ORDER BY u.created_at ASC LIMIT 100`).all()
+      ]);
+      return json({ok:true,users:assigned.results||[],unassigned:unassigned.results||[]});
     }
-    if(path.startsWith('/api/admin/users/')&&path.endsWith('/status')&&method==='POST'){requireRole(user,['admin']);const id=path.split('/')[4];const body=await readJson(request);const status=String(body.status||'').toUpperCase();if(!/^[0-9a-f-]{36}$/i.test(id)||!['ACTIVE','FROZEN'].includes(status))return fail('Status pengguna tidak valid.',400,'INVALID_USER_STATUS');const target=await env.DB.prepare('SELECT id,role,status FROM users WHERE id=? LIMIT 1').bind(id).first();if(!target)return fail('Pengguna tidak ditemukan.',404,'USER_NOT_FOUND');if(target.id===user.id||target.role!=='user')return fail('Admin hanya dapat mengubah status akun User.',403,'ROLE_CHANGE_FORBIDDEN');if(target.status!==status){await env.DB.prepare("UPDATE users SET status=?,updated_at=? WHERE id=? AND role='user'").bind(status,new Date().toISOString(),id).run();await audit(env,user,status==='FROZEN'?'USER_FROZEN':'USER_UNFROZEN','USER',id,{previousStatus:target.status,status},request);}return json({ok:true,status,changed:target.status!==status});}
+    const adminUserClaim=path.match(/^\/api\/admin\/users\/([0-9a-f-]{36})\/claim$/i);
+    if(adminUserClaim&&method==='POST'){
+      requireRole(user,['admin']);
+      const result=await claimAdminMember(env,user,adminUserClaim[1],request);
+      if(!result.ok)return fail('Member tidak ditemukan atau tidak dapat diakses.',result.status||404,result.code||'MEMBER_NOT_FOUND_OR_NOT_ASSIGNED');
+      return json({ok:true,claimed:result.claimed,assignment:result.assignment},result.claimed?201:200);
+    }
+    const adminUserStatus=path.match(/^\/api\/admin\/users\/([0-9a-f-]{36})\/status$/i);
+    if(adminUserStatus&&method==='POST'){
+      requireRole(user,['admin']);
+      const targetId=adminUserStatus[1],body=await readJson(request),status=String(body.status||'').toUpperCase();
+      if(!['ACTIVE','FROZEN'].includes(status))return fail('Status pengguna tidak valid.',400,'INVALID_USER_STATUS');
+      const target=await env.DB.prepare(`SELECT u.id,u.status FROM users u WHERE u.id=? AND u.role='user' AND u.status IN ('ACTIVE','FROZEN')
+        AND EXISTS(SELECT 1 FROM admin_user_assignments a WHERE a.user_id=u.id AND a.admin_id=? AND a.status='ACTIVE') LIMIT 1`).bind(targetId,user.id).first();
+      if(!target)return fail('Member tidak ditemukan atau tidak ditangani Admin ini.',404,'MEMBER_NOT_FOUND_OR_NOT_ASSIGNED');
+      if(target.status!==status){
+        const now=new Date().toISOString();
+        const actorEpoch=Number(user.sessionAuthEpoch);
+        const update=env.DB.prepare(`UPDATE users SET status=?,auth_epoch=auth_epoch+1,updated_at=? WHERE id=? AND role='user' AND status=?
+          AND EXISTS(SELECT 1 FROM admin_user_assignments a WHERE a.user_id=users.id AND a.admin_id=? AND a.status='ACTIVE')
+          AND EXISTS(SELECT 1 FROM users actor WHERE actor.id=? AND actor.role='admin' AND actor.status='ACTIVE' AND actor.auth_epoch=?)`).bind(status,now,targetId,target.status,user.id,user.id,actorEpoch);
+        const results=await env.DB.batch([update,auditStatement(env,user,status==='FROZEN'?'USER_FROZEN':'USER_UNFROZEN','USER',targetId,{previousStatus:target.status,status},request,true),env.DB.prepare('DELETE FROM sessions WHERE user_id=? AND changes()=1').bind(targetId)]);
+        if(Number(results?.[0]?.meta?.changes||0)!==1){
+          if(!(await currentSessionActorIsActive(env,user)))return staleSessionGenerationReply();
+          return fail('Status akun berubah atau Member tidak lagi ditangani Admin ini.',409,'USER_STATUS_CHANGED');
+        }
+      }
+      return json({ok:true,status,changed:target.status!==status});
+    }
     if (path === '/api/admin/invites' && method === 'GET') {
       requireRole(user, ['admin']);
       const rows = await env.DB.prepare('SELECT id,is_active,use_count,created_at,last_used_at FROM invite_codes ORDER BY created_at DESC LIMIT 100').all();
@@ -963,8 +1264,20 @@ if (path === '/api/auth/logout' && method === 'POST') {
       const existing=await env.DB.prepare('SELECT id FROM users WHERE email=? LIMIT 1').bind(email).first();
       if(existing)return fail('ID Admin sudah pernah digunakan.',409,'ADMIN_ID_EXISTS');
       const id=uuid(),passwordHash=await hashPassword(password),now=new Date().toISOString();
-      await env.DB.prepare("INSERT INTO users(id,email,display_name,password_hash,role,status,created_at,updated_at) VALUES(?,?,?,?,'admin','ACTIVE',?,?)").bind(id,email,username,passwordHash,now,now).run();
-      await audit(env,user,'ADMIN_CREATED','CONTROL_ACCOUNT',id,{username},request);
+      const ownerActorPredicate=currentOwnerActorPredicate('owner_actor');
+      const ownerActorBindings=currentOwnerActorBindings(user);
+      const results=await env.DB.batch([
+        env.DB.prepare(`INSERT INTO users(id,email,display_name,password_hash,role,status,created_at,updated_at)
+          SELECT ?,?,?,?,'admin','ACTIVE',?,?
+          WHERE EXISTS (SELECT 1 FROM users owner_actor WHERE ${ownerActorPredicate})
+          ON CONFLICT(email) DO NOTHING`).bind(id,email,username,passwordHash,now,now,...ownerActorBindings),
+        auditStatement(env,user,'ADMIN_CREATED','CONTROL_ACCOUNT',id,{username},request,true)
+      ]);
+      if(Number(results[0]?.meta?.changes||0)!==1){
+        if(!(await currentOwnerActorIsActive(env,user)))return staleSessionGenerationReply();
+        return fail('ID Admin sudah pernah digunakan.',409,'ADMIN_ID_EXISTS');
+      }
+      if(Number(results[1]?.meta?.changes||0)!==1)throw new Error('Admin creation audit was not committed.');
       return json({ok:true,admin:{id,username,status:'ACTIVE',createdAt:now}},201);
     }
     const ownerAdminDelete=path.match(/^\/api\/owner\/admins\/([0-9a-f-]+)$/i);
@@ -973,19 +1286,61 @@ if (path === '/api/auth/logout' && method === 'POST') {
       const target=await env.DB.prepare("SELECT id,display_name,status,role FROM users WHERE id=? LIMIT 1").bind(ownerAdminDelete[1]).first();
       if(!target||target.role!=='admin')return fail('Akun Admin tidak ditemukan.',404,'ADMIN_NOT_FOUND');
       if(target.status==='CLOSED')return fail('Akun Admin sudah dinonaktifkan.',409,'ADMIN_ALREADY_DISABLED');
-      const active=await env.DB.prepare("SELECT COUNT(*) AS count FROM users WHERE role='admin' AND status='ACTIVE'").first();
-      if(Number(active?.count||0)<=1)return fail('Minimal satu akun Admin aktif harus dipertahankan.',409,'LAST_ACTIVE_ADMIN');
       const now=new Date().toISOString();
-      await env.DB.batch([
-        env.DB.prepare("UPDATE users SET status='CLOSED',updated_at=? WHERE id=? AND role='admin'").bind(now,target.id),
-        env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(target.id)
-      ]);
-      await audit(env,user,'ADMIN_DISABLED','CONTROL_ACCOUNT',target.id,{username:target.display_name},request);
-      return json({ok:true,admin:{id:target.id,status:'CLOSED'}});
+      const ownerActorPredicate=currentOwnerActorPredicate('owner_actor');
+      const ownerActorBindings=currentOwnerActorBindings(user);
+      const close=env.DB.prepare(`UPDATE users SET status='CLOSED',auth_epoch=auth_epoch+1,updated_at=?
+        WHERE id=? AND role='admin' AND status=?
+          AND EXISTS(SELECT 1 FROM users owner_actor WHERE ${ownerActorPredicate})`).bind(now,target.id,target.status,...ownerActorBindings);
+      const closeAudit=auditStatement(env,user,'ADMIN_DISABLED','CONTROL_ACCOUNT',target.id,
+        {username:target.display_name,previousStatus:target.status,status:'CLOSED'},request,true);
+      const releaseAssignments=env.DB.prepare(`UPDATE admin_user_assignments
+        SET status='RELEASED',released_at=?,release_reason='ADMIN_DISABLED',released_by_role='owner',released_by_id=?
+        WHERE admin_id=? AND status='ACTIVE'
+          AND EXISTS(SELECT 1 FROM users owner_actor WHERE ${ownerActorPredicate})
+          AND EXISTS(SELECT 1 FROM users disabled_admin WHERE disabled_admin.id=? AND disabled_admin.role='admin' AND disabled_admin.status='CLOSED')`)
+        .bind(now,user.id,target.id,...ownerActorBindings,target.id);
+      const assignmentAudit=env.DB.prepare(`INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json)
+        SELECT lower(hex(randomblob(16))),?,'ADMIN_MEMBER_ASSIGNMENT_RELEASED','USER',user_id,
+          json_object('adminId',?,'reason','ADMIN_DISABLED')
+        FROM admin_user_assignments
+        WHERE admin_id=? AND status='RELEASED' AND released_at=? AND released_by_id=? AND changes()>0`)
+        .bind(user.id,target.id,target.id,now,user.id);
+      const clearSessions=env.DB.prepare(`DELETE FROM sessions WHERE user_id=?
+        AND EXISTS(SELECT 1 FROM users disabled_admin WHERE disabled_admin.id=? AND disabled_admin.role='admin' AND disabled_admin.status='CLOSED')`)
+        .bind(target.id,target.id);
+      const results=await env.DB.batch([close,closeAudit,releaseAssignments,assignmentAudit,clearSessions]);
+      if(Number(results?.[0]?.meta?.changes||0)!==1){
+        if(!(await currentOwnerActorIsActive(env,user)))return staleSessionGenerationReply();
+        return fail('Status Admin berubah; muat ulang daftar Admin.',409,'ADMIN_STATUS_CHANGED');
+      }
+      return json({ok:true,admin:{id:target.id,status:'CLOSED'},releasedAssignments:Number(results?.[2]?.meta?.changes||0)>0});
     }
     if(path==='/api/owner/system'&&method==='GET'){requireRole(user,['owner']);const x=await env.DB.prepare('SELECT is_paused,reason,updated_by,updated_at FROM system_control WHERE singleton_id=1').first();return json({ok:true,system:{paused:Number(x?.is_paused||0)===1,reason:x?.reason||'',updatedBy:x?.updated_by||null,updatedAt:x?.updated_at||null}});}
-    if(path==='/api/owner/system'&&method==='POST'){requireRole(user,['owner']);const body=await readJson(request);const paused=body.paused===true||String(body.paused||'').toLowerCase()==='true';const reason=String(body.reason||'').trim().slice(0,180);if(paused&&reason.length<5)return fail('Alasan pause minimal 5 karakter.',400,'PAUSE_REASON_REQUIRED');const now=new Date().toISOString();const old=await env.DB.prepare('SELECT is_paused FROM system_control WHERE singleton_id=1').first();await env.DB.prepare('UPDATE system_control SET is_paused=?,reason=?,updated_by=?,updated_at=? WHERE singleton_id=1').bind(paused?1:0,paused?reason:'',user.id,now).run();await audit(env,user,paused?'SYSTEM_PAUSED':'SYSTEM_RESUMED','SYSTEM','1',{previousPaused:Number(old?.is_paused||0)===1,paused,reason:paused?reason:''},request);return json({ok:true,system:{paused,reason:paused?reason:'',updatedBy:user.id,updatedAt:now}});}
-    if(path==='/api/admin/audit'&&method==='GET'){requireRole(user,['admin']);const logs=await env.DB.prepare("SELECT a.*,COALESCE(u.phone,u.display_name) AS actor_email FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id WHERE a.actor_user_id=? OR a.actor_user_id IN (SELECT id FROM users WHERE role='admin') ORDER BY a.created_at DESC LIMIT 200").bind(user.id).all();return json({ok:true,logs:logs.results||[]});}
+    if(path==='/api/owner/system'&&method==='POST'){
+      requireRole(user,['owner']);
+      const body=await readJson(request);
+      const paused=body.paused===true||String(body.paused||'').toLowerCase()==='true';
+      const reason=String(body.reason||'').trim().slice(0,180);
+      if(paused&&reason.length<5)return fail('Alasan pause minimal 5 karakter.',400,'PAUSE_REASON_REQUIRED');
+      const now=new Date().toISOString();
+      const old=await env.DB.prepare('SELECT is_paused FROM system_control WHERE singleton_id=1').first();
+      const ownerActorPredicate=currentOwnerActorPredicate('owner_actor');
+      const ownerActorBindings=currentOwnerActorBindings(user);
+      const update=env.DB.prepare(`UPDATE system_control SET is_paused=?,reason=?,updated_by=?,updated_at=?
+        WHERE singleton_id=1 AND EXISTS (SELECT 1 FROM users owner_actor WHERE ${ownerActorPredicate})`)
+        .bind(paused?1:0,paused?reason:'',user.id,now,...ownerActorBindings);
+      const auditWrite=auditStatement(env,user,paused?'SYSTEM_PAUSED':'SYSTEM_RESUMED','SYSTEM','1',
+        {previousPaused:Number(old?.is_paused||0)===1,paused,reason:paused?reason:''},request,true);
+      const results=await env.DB.batch([update,auditWrite]);
+      if(Number(results[0]?.meta?.changes||0)!==1){
+        if(!(await currentOwnerActorIsActive(env,user)))return staleSessionGenerationReply();
+        return fail('Kontrol sistem tidak tersedia.',503,'SYSTEM_CONTROL_UNAVAILABLE');
+      }
+      if(Number(results[1]?.meta?.changes||0)!==1)throw new Error('System control audit was not committed.');
+      return json({ok:true,system:{paused,reason:paused?reason:'',updatedBy:user.id,updatedAt:now}});
+    }
+    if(path==='/api/admin/audit'&&method==='GET'){requireRole(user,['admin']);const logs=await env.DB.prepare("SELECT a.*,COALESCE(u.phone,u.display_name) AS actor_email FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id WHERE a.actor_user_id=? OR (a.entity_type='USER' AND EXISTS (SELECT 1 FROM admin_user_assignments assigned WHERE assigned.user_id=a.entity_id AND assigned.admin_id=? AND assigned.status='ACTIVE')) ORDER BY a.created_at DESC LIMIT 200").bind(user.id,user.id).all();return json({ok:true,logs:logs.results||[]});}
     if (path === '/api/owner/audit' && method === 'GET') {
       requireRole(user, ['owner']);
       const rows = await env.DB.prepare(`SELECT a.*,COALESCE(u.phone,u.display_name) AS actor_email FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id ORDER BY a.created_at DESC LIMIT 300`).all();
