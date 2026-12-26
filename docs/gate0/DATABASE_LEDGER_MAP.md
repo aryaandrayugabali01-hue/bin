@@ -781,3 +781,20 @@ Cloudflare D1 query against `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa983248
 | Batch retirement triggers | Only `koin_policy_batches_no_delete`; INSERT/UPDATE retirement guards absent |
 
 All query metadata: `rows_written=0`, `changed_db=false`, `changes=0`. This is a fresh read-only snapshot and confirms that migrations 0031/0032/0035/0039/0040 and their product/auth/assignment guards are not live. No DDL, DML, migration, restore or production data mutation was executed.
+
+## Run 522 — live production D1 schema and trigger verification (2026-12-26T12:28:45+07:00 Asia/Jakarta)
+
+Fresh Cloudflare D1 Studio read-only SELECTs against `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` verified the actual deployed schema, not the candidate schema.
+
+- `d1_migrations` contains IDs 1–28 only; latest applied migration is 0028.
+- `users.auth_epoch` and `sessions.auth_epoch` are absent; `admin_user_assignments` is absent.
+- Roles remain 0 Owner, 1 ACTIVE Admin, 11 ACTIVE Members; `owner_guard` has 0 rows.
+- Koin accounts, Admin operations, ledger, rounds, policy versions, policy audit and legacy batch rows are all 0.
+- `koin_accounts` stores `available_cents` and `reserved_cents` as integer cents. `koin_ledger` has immutable UPDATE/DELETE triggers. These tables are present but empty; there is no production Koin balance to reconcile.
+- `koin_rounds` still has the six legacy `.vxc` symbol CHECK, batch-related columns and schema values accepting `BATCH_QUOTA`. The current production trigger `koin_round_probability_only` rejects batch-mode new rounds and rejects client-supplied payout fields, but the batch table has only its no-delete trigger; INSERT/UPDATE retirement guards from the later migration are not live.
+- The live stake-bound trigger rejects `stake_cents > 10000000`, so the production cap remains 100,000.00 Koin, not the approved 50,000.00 Koin.
+- Reservation trigger moves available cents into reserved cents and appends a ROUND_RESERVED ledger event on round insert. Settlement trigger applies only on RUNNING→SETTLED and appends a single win/loss ledger event; these are schema capabilities, not live acceptance because production Koin tables are empty.
+
+Evidence: D1 Studio table list (24 tables); applied migration SELECT (28 rows); `sqlite_master` table definitions (11 relevant tables); role/auth/Koin aggregate SELECT; `sqlite_master` trigger definitions (13 triggers). All statements were SELECT-only; `rows_written=0`, `changed_db=false`. No DDL/DML/migration or production mutation occurred.
+
+**Gate 0 status:** NO-GO. Production schema and data remain below the approved product/auth contract.
