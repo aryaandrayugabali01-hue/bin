@@ -688,3 +688,11 @@ Fresh Browser Rendering content returned `/terms` HTTP 200 at 2026-12-26T09:07:0
 ### Run 526 canonical/alias visual parity
 
 Captured canonical `/privacy` at 1440×900 and canonical `/terms` at 390×844 and 1440×900. Their stored screenshot artifact hashes exactly match the same-viewport alias captures (`/privacy-policy`, `/terms-of-service`). The exact SHA-256 values and file paths are in `docs/gate0/PUBLIC_BASELINE.md`. This closes only those alias pairs; remaining public routes/viewports and historical SSIM remain open.
+
+### Run 526 atomic GLOBAL pause task ledger
+
+- **Task ID:** `G0-526-GLOBAL-PAUSE-ATOMICITY-SOURCE-VERIFY-001`.
+- **Current-main evidence:** `src/koin-engine.js:268–271,279` checks `is_paused=0` in the same `INSERT ... SELECT ... WHERE EXISTS` statement and returns `KOIN_POLICY_PAUSED` when the guard blocks insertion.
+- **Regression evidence:** `tests/koin-engine-d1.integration.test.mjs:320–346` simulates a pause after policy resolution and before INSERT; verifies 503, unchanged account reservation values, no round row and no ledger event.
+- **Validation:** audit code/test head CI #3556 passed 435/435; deploy skipped. PR #103 itself is closed/unmerged, but the atomic implementation and test are present in current main; no PR cherry-pick was performed.
+- **Result:** atomic GLOBAL pause sub-item PASS. Overall Gate 0 remains NO-GO for the other production parity, Owner, public baseline, market and rollback blockers.
