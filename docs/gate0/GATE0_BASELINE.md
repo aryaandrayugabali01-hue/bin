@@ -664,3 +664,12 @@ Repository refs at this recheck: main `242fe22363af465aa926dbb27acfd1e89f68d711`
 - D1 binding `DB`: `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
 - Applied D1 migration: 0028.
 - Execution mode: production read-only inspection and isolated GitHub QA; no production write or deploy.
+
+## Run 525 identity refresh — 2026-12-26T15:41:00+07:00
+
+- Authority package: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS.
+- Main HEAD: `242fe22363af465aa926dbb27acfd1e89f68d711`.
+- Audit branch HEAD before report update: `c23e119308d1e4d2ef7fd13d8a5002293d28b733`.
+- Worker `biner`: deployed version 89, 100% traffic; version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment ID `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+- Domain: `https://biner.my.id`; D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest applied migration 0028.
+- Mode: production read-only inspection and isolated audit branch work. No production write/deployment.
