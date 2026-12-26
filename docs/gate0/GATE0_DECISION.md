@@ -2001,3 +2001,8 @@ Web retrieval for the root, privacy, terms, Admin login and Owner login routes r
 ## Run 541 follow-up decision note (2026-12-27T04:36:24+07:00)
 
 Remote `biner-qa-db` acceptance is schema-drifted by historical migrations 0038 and 0041 and contains `koin_topup_orders`; it is not exact-candidate schema proof. The Member route map confirms legacy financial routes are excluded from Member rendering and the Top Up tab is an inert disabled placeholder. However, the exact required confirmation disclosure is incomplete and Market Reference feed/timeframe UI acceptance is incomplete. These findings reinforce **NO-GO**.
+
+
+## Run 541 market-source qualification (2026-12-27T04:36:24+07:00)
+
+The current legacy market adapter uses Kraken/Binance/CoinGecko, but the Member Koin UI does not consume it. Its symbol set is PAXG/BTC/ETH/BNB/SOL/XRP, not the approved four symbols; PAXG is not XAU/USD, EUR/USD is absent, and 30m is absent. Ticker cache is 5s with maximum stale fallback 60s; source timestamps are not provider timestamps. CoinGecko customer-facing public display requires a paid plan and attribution; Kraken requires prior permission for certain non-personal commercial public market-data use; Binance project-specific display rights remain unverified. Market feed/timeframe/licensing remain NO-GO.
