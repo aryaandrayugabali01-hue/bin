@@ -519,3 +519,12 @@ Production policy control is unpaused but has no policy version or audit row. Th
 ### Run 534 follow-up — active Worker payout and factor-lock timing
 
 The active Worker v89 source contains the approved 85–95 profit-component range and no legacy 0.89 literal or BATCH_QUOTA runtime string. It calls `randomWinProfitPercent()` during winning settlement. The 19 December amendment explicitly leaves sampling distribution and factor-lock timing unspecified, so settlement-time selection is a deployed implementation fact but not a confirmed product requirement. Gate 0 must not treat it as an approved timing contract without explicit product evidence. Deployed v89 also retains the 100,000.00 stake maximum, while current main source validates 50,000.00.
+
+
+## Run 536 — initial Global Winrate 50.00% acceptance gap
+
+- Candidate migration 0031 seeds 50.00% only when an ACTIVE Admin exists at migration time. The restored production snapshot has zero active Admins, and exact restore #620 logs: `GLOBAL_WINRATE_SEED_50: NO_ACTIVE_ADMIN_ACTOR`, `GLOBAL_POLICY_STATE: NOT_CONFIGURED`, `GLOBAL_POLICY_ROWS: 0`, `ACTIVE_GLOBAL_POLICY_ROWS: 0`.
+- Candidate migration 0031 is marked applied in the isolated restore. Creating an Admin later does not rerun an already-applied migration automatically.
+- Current main `src/ui.js:4626-4627` leaves `globalValue` empty when no policy exists and displays `Belum dikonfigurasi`; the first Global slider is not prefilled to 50.00%.
+- Therefore the explicit BOS initial Global Winrate default 50.00% is not demonstrated by the current production snapshot or current Admin UI. Rounds remain fail-closed until an Admin creates an effective Global policy. This is a product-contract gap to resolve in QA after Gate 0, not permission to seed or mutate production now.
+- Evidence: [Run 536](evidence/run536-deployed-v89-source-d1-auth-default-market-20261226.md); restore #620 logs; `src/ui.js:4626-4627`; candidate `migrations/0031_seed_global_winrate_50.sql`.
