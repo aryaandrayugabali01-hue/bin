@@ -1,0 +1,379 @@
+import assert from 'node:assert/strict';
+import { createHash, randomUUID } from 'node:crypto';
+import { execFileSync, spawn } from 'node:child_process';
+import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve, sep } from 'node:path';
+import net from 'node:net';
+import test from 'node:test';
+
+const enabled = process.env.CI === 'true' && process.env.BINER_RESTORED_D1_INTEGRATION === '1';
+const root = resolve(new URL('..', import.meta.url).pathname);
+const wrangler = join(root, 'node_modules', '.bin', 'wrangler');
+const persistDir = process.env.BINER_RESTORED_D1_PERSIST_DIR || '';
+
+function sqlLiteral(value) {
+  return "'" + String(value).replaceAll("'", "''") + "'";
+}
+
+function runWrangler(args) {
+  assert.ok(args.includes('--local'), 'every restored-clone D1/Worker command must explicitly target local runtime');
+  assert.ok(!args.includes('--remote'), 'production D1 must never be targeted by this test');
+  try {
+    return execFileSync(wrangler, args, {
+      cwd: root,
+      encoding: 'utf8',
+      maxBuffer: 32 * 1024 * 1024,
+      env: {
+        ...process.env,
+        CI: 'true',
+        NO_COLOR: '1',
+        WRANGLER_SEND_METRICS: 'false',
+        CLOUDFLARE_API_TOKEN: '',
+        CF_API_TOKEN: '',
+        CLOUDFLARE_TOKEN: ''
+      },
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
+  } catch (error) {
+    const details = [error.stdout?.toString(), error.stderr?.toString(), error.message]
+      .filter(Boolean).join('\n');
+    throw new Error('wrangler ' + args.join(' ') + ' failed:\n' + details);
+  }
+}
+
+function parseWranglerJson(output) {
+  const candidates = [output.trim()];
+  const arrayStart = output.indexOf('[');
+  const objectStart = output.indexOf('{');
+  if (arrayStart >= 0) candidates.push(output.slice(arrayStart).trim());
+  if (objectStart >= 0) candidates.push(output.slice(objectStart).trim());
+  for (const candidate of candidates) {
+    try { return JSON.parse(candidate); } catch {}
+  }
+  throw new Error('Wrangler did not return parseable JSON.');
+}
+
+function queryRows(sql) {
+  const output = runWrangler([
+    'd1', 'execute', 'biner-db', '--local', '--persist-to', persistDir,
+    '--command', sql, '--json'
+  ]);
+  const parsed = parseWranglerJson(output);
+  return (Array.isArray(parsed) ? parsed : [parsed])
+    .flatMap(item => item.results || item.result?.results || []);
+}
+
+async function executeSqlFile(directory, filename, sql) {
+  const file = join(directory, filename);
+  await writeFile(file, sql);
+  runWrangler([
+    'd1', 'execute', 'biner-db', '--local', '--persist-to', persistDir,
+    '--file', file
+  ]);
+}
+
+async function freePort() {
+  const server = net.createServer();
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  const port = server.address().port;
+  await new Promise(resolve => server.close(resolve));
+  return port;
+}
+
+async function startWorker() {
+  const port = await freePort();
+  const base = 'http://127.0.0.1:' + port;
+  const child = spawn(wrangler, [
+    'dev', '--local', '--ip', '127.0.0.1', '--port', String(port),
+    '--persist-to', persistDir, '--log-level', 'error'
+  ], {
+    cwd: root,
+    env: {
+      ...process.env,
+      CI: 'true',
+      NO_COLOR: '1',
+      WRANGLER_SEND_METRICS: 'false',
+      CLOUDFLARE_API_TOKEN: '',
+      CF_API_TOKEN: '',
+      CLOUDFLARE_TOKEN: ''
+    },
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+  let logs = '';
+  child.stdout.on('data', chunk => { logs += chunk.toString(); });
+  child.stderr.on('data', chunk => { logs += chunk.toString(); });
+  for (let attempt = 0; attempt < 100; attempt += 1) {
+    if (child.exitCode !== null) {
+      throw new Error('Wrangler local Worker exited before readiness:\n' + logs);
+    }
+    try {
+      const response = await fetch(base + '/api/health', { signal: AbortSignal.timeout(1500) });
+      if (response.status < 600) return { child, base, logs: () => logs };
+    } catch {}
+    await new Promise(resolve => setTimeout(resolve, 250));
+  }
+  child.kill('SIGTERM');
+  throw new Error('Wrangler local Worker did not become ready:\n' + logs);
+}
+
+async function stopWorker(child) {
+  if (!child || child.exitCode !== null) return;
+  await new Promise(resolve => {
+    const timer = setTimeout(() => {
+      child.kill('SIGKILL');
+      resolve();
+    }, 5000);
+    timer.unref();
+    child.once('exit', () => {
+      clearTimeout(timer);
+      resolve();
+    });
+    child.kill('SIGTERM');
+  });
+}
+
+function cookieHeader(name, token) {
+  return name + '=' + encodeURIComponent(token);
+}
+
+async function api(base, path, options = {}) {
+  const headers = {
+    'CF-Connecting-IP': options.ip || '203.0.113.10',
+    'Sec-Fetch-Site': 'same-origin',
+    Origin: base
+  };
+  if (options.cookieName && options.token) {
+    headers.Cookie = cookieHeader(options.cookieName, options.token);
+  }
+  if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+  return fetch(base + path, {
+    method: options.method || 'GET',
+    headers,
+    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    signal: AbortSignal.timeout(10000)
+  });
+}
+
+async function jsonBody(response) {
+  const text = await response.text();
+  try { return JSON.parse(text); }
+  catch { throw new Error('Expected JSON response, received: ' + text.slice(0, 300)); }
+}
+
+test('Admin list, claim and status HTTP contracts isolate Admin A/B on restored production D1 clone', {
+  skip: !enabled,
+  timeout: 240000
+}, async () => {
+  assert.ok(persistDir, 'restored local D1 persistence directory is required');
+  const runnerTemp = resolve(process.env.RUNNER_TEMP || '');
+  assert.ok(runnerTemp && persistDir.startsWith(runnerTemp + sep),
+    'restored local D1 state must be isolated under GitHub RUNNER_TEMP');
+  await mkdir(persistDir, { recursive: true });
+
+  const requiredMigrations = new Set(queryRows(
+    "SELECT name FROM d1_migrations WHERE name IN (" +
+    "'0031_seed_global_winrate_50.sql'," +
+    "'0032_koin_max_stake_50000.sql'," +
+    "'0033_retire_batch_policy_writes.sql'," +
+    "'0035_auth_session_generation.sql'," +
+    "'0039_admin_user_assignments.sql'," +
+    "'0040_retire_batch_quota_write_paths.sql') ORDER BY name"
+  ).map(row => row.name));
+  for (const name of [
+    '0031_seed_global_winrate_50.sql',
+    '0032_koin_max_stake_50000.sql',
+    '0033_retire_batch_policy_writes.sql',
+    '0035_auth_session_generation.sql',
+    '0039_admin_user_assignments.sql',
+    '0040_retire_batch_quota_write_paths.sql'
+  ]) {
+    assert.ok(requiredMigrations.has(name), 'restored clone must include ' + name);
+  }
+  const snapshotUserCount = Number(queryRows('SELECT COUNT(*) AS count FROM users')[0]?.count || 0);
+  assert.ok(snapshotUserCount > 0, 'test must run against a non-empty restored production snapshot, not a fresh fixture database');
+
+  const adminA = randomUUID();
+  const adminB = randomUUID();
+  const memberA = randomUUID();
+  const memberB = randomUUID();
+  const adminTokenA = 'qa-restored-admin-a-' + randomUUID();
+  const adminTokenB = 'qa-restored-admin-b-' + randomUUID();
+  const memberToken = 'qa-restored-member-' + randomUUID();
+  const tokenHash = token => createHash('sha256').update(token).digest('base64');
+  const expiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+  const synthetic = [
+    [adminA, 'qa-restored-admin-a-' + adminA + '@example.test', 'QA Restored Admin A', 'admin'],
+    [adminB, 'qa-restored-admin-b-' + adminB + '@example.test', 'QA Restored Admin B', 'admin'],
+    [memberA, 'qa-restored-member-a-' + memberA + '@example.test', 'QA Restored Member A', 'user'],
+    [memberB, 'qa-restored-member-b-' + memberB + '@example.test', 'QA Restored Member B', 'user']
+  ];
+  const seedSql = [
+    ...synthetic.map(([id, email, name, role]) =>
+      'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
+      [id, email, name, 'qa-only-invalid-password-hash', role, 'ACTIVE'].map(sqlLiteral).join(',') + ');'),
+    'INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch) VALUES (' +
+      [tokenHash(adminTokenA), adminA, expiresAt].map(sqlLiteral).join(',') + ',0);',
+    'INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch) VALUES (' +
+      [tokenHash(adminTokenB), adminB, expiresAt].map(sqlLiteral).join(',') + ',0);',
+    'INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch) VALUES (' +
+      [tokenHash(memberToken), memberA, expiresAt].map(sqlLiteral).join(',') + ',0);'
+  ].join('\n');
+
+  const tempDir = await mkdtemp(join(tmpdir(), 'biner-admin-assignment-restored-d1-'));
+  let worker;
+  try {
+    await executeSqlFile(tempDir, 'seed-admin-assignment-qa.sql', seedSql);
+    worker = await startWorker();
+    const base = worker.base;
+    const adminAuthA = { cookieName: 'biner_admin_session', token: adminTokenA };
+    const adminAuthB = { cookieName: 'biner_admin_session', token: adminTokenB };
+
+    const anonymousList = await api(base, '/api/admin/users');
+    assert.equal(anonymousList.status, 401, 'Admin list must require an authenticated Admin session');
+
+    const memberPortal = await api(base, '/api/admin/users', {
+      cookieName: 'biner_session',
+      token: memberToken
+    });
+    assert.equal(memberPortal.status, 403, 'Member session must not access the Admin list');
+
+    const initialAResponse = await api(base, '/api/admin/users', adminAuthA);
+    assert.equal(initialAResponse.status, 200);
+    const initialA = await jsonBody(initialAResponse);
+    assert.deepEqual(Object.keys(initialA).sort(), ['ok', 'unassigned', 'users']);
+    assert.equal(initialA.ok, true);
+    assert.ok(initialA.unassigned.some(row => row.id === memberA));
+    assert.ok(initialA.unassigned.some(row => row.id === memberB));
+    assert.deepEqual(initialA.users.filter(row => row.id === memberA || row.id === memberB), []);
+
+    const claimAResponse = await api(base, '/api/admin/users/' + memberA + '/claim', {
+      ...adminAuthA,
+      method: 'POST',
+      body: { user_id: memberB }
+    });
+    assert.equal(claimAResponse.status, 201);
+    const claimA = await jsonBody(claimAResponse);
+    assert.deepEqual(Object.keys(claimA).sort(), ['assignment', 'claimed', 'ok']);
+    assert.equal(claimA.ok, true);
+    assert.equal(claimA.claimed, true);
+    assert.deepEqual(Object.keys(claimA.assignment).sort(), [
+      'adminId', 'assignedAt', 'id', 'status', 'userId'
+    ]);
+    assert.equal(claimA.assignment.userId, memberA);
+    assert.equal(claimA.assignment.adminId, adminA);
+    assert.equal(claimA.assignment.status, 'ACTIVE');
+
+    const repeatClaim = await api(base, '/api/admin/users/' + memberA + '/claim', {
+      ...adminAuthA,
+      method: 'POST',
+      body: {}
+    });
+    assert.equal(repeatClaim.status, 200, 'same Admin claim must be idempotent');
+    const repeatPayload = await jsonBody(repeatClaim);
+    assert.equal(repeatPayload.claimed, false);
+    assert.equal(repeatPayload.assignment.id, claimA.assignment.id);
+
+    const crossClaim = await api(base, '/api/admin/users/' + memberA + '/claim', {
+      ...adminAuthB,
+      method: 'POST',
+      body: {}
+    });
+    assert.equal(crossClaim.status, 404);
+    assert.equal((await jsonBody(crossClaim)).error.code, 'MEMBER_NOT_FOUND_OR_NOT_ASSIGNED');
+
+    const assignedListAResponse = await api(base, '/api/admin/users?user_id=' + memberB, adminAuthA);
+    assert.equal(assignedListAResponse.status, 200);
+    const assignedListA = await jsonBody(assignedListAResponse);
+    assert.deepEqual(assignedListA.users.map(row => row.id), [memberA],
+      'Admin A list must be derived from the session and ignore a foreign user_id query');
+    assert.ok(assignedListA.unassigned.some(row => row.id === memberB));
+    assert.ok(!assignedListA.unassigned.some(row => row.id === memberA));
+
+    const assignedListBResponse = await api(base, '/api/admin/users', adminAuthB);
+    assert.equal(assignedListBResponse.status, 200);
+    const assignedListB = await jsonBody(assignedListBResponse);
+    assert.deepEqual(assignedListB.users, [], 'Admin B must not see Admin A assigned Members');
+    assert.ok(assignedListB.unassigned.some(row => row.id === memberB));
+    assert.ok(!assignedListB.unassigned.some(row => row.id === memberA));
+
+    const crossStatus = await api(base, '/api/admin/users/' + memberA + '/status', {
+      ...adminAuthB,
+      method: 'POST',
+      body: { status: 'FROZEN', user_id: memberB }
+    });
+    assert.equal(crossStatus.status, 404);
+    assert.equal((await jsonBody(crossStatus)).error.code, 'MEMBER_NOT_FOUND_OR_NOT_ASSIGNED');
+
+    const invalidStatus = await api(base, '/api/admin/users/' + memberB + '/status', {
+      ...adminAuthA,
+      method: 'POST',
+      body: { status: 'DISABLED' }
+    });
+    assert.equal(invalidStatus.status, 400);
+    assert.equal((await jsonBody(invalidStatus)).error.code, 'INVALID_USER_STATUS');
+
+    const unassignedStatus = await api(base, '/api/admin/users/' + memberB + '/status', {
+      ...adminAuthA,
+      method: 'POST',
+      body: { status: 'FROZEN' }
+    });
+    assert.equal(unassignedStatus.status, 404);
+    assert.equal((await jsonBody(unassignedStatus)).error.code, 'MEMBER_NOT_FOUND_OR_NOT_ASSIGNED');
+
+    const freezeResponse = await api(base, '/api/admin/users/' + memberA + '/status', {
+      ...adminAuthA,
+      method: 'POST',
+      body: { status: 'FROZEN', user_id: memberB }
+    });
+    assert.equal(freezeResponse.status, 200);
+    assert.deepEqual(await jsonBody(freezeResponse), { ok: true, status: 'FROZEN', changed: true });
+
+    let state = queryRows(
+      'SELECT status,auth_epoch FROM users WHERE id=' + sqlLiteral(memberA)
+    )[0];
+    assert.equal(state.status, 'FROZEN');
+    assert.equal(Number(state.auth_epoch), 1);
+    state = queryRows(
+      'SELECT status,auth_epoch FROM users WHERE id=' + sqlLiteral(memberB)
+    )[0];
+    assert.equal(state.status, 'ACTIVE', 'client user_id must not redirect the status mutation');
+    assert.equal(Number(state.auth_epoch), 0);
+    assert.equal(Number(queryRows(
+      'SELECT COUNT(*) AS count FROM sessions WHERE user_id=' + sqlLiteral(memberA)
+    )[0].count), 0, 'freezing a Member must revoke its sessions');
+
+    const unfreezeResponse = await api(base, '/api/admin/users/' + memberA + '/status', {
+      ...adminAuthA,
+      method: 'POST',
+      body: { status: 'ACTIVE' }
+    });
+    assert.equal(unfreezeResponse.status, 200);
+    assert.deepEqual(await jsonBody(unfreezeResponse), { ok: true, status: 'ACTIVE', changed: true });
+    state = queryRows(
+      'SELECT status,auth_epoch FROM users WHERE id=' + sqlLiteral(memberA)
+    )[0];
+    assert.equal(state.status, 'ACTIVE');
+    assert.equal(Number(state.auth_epoch), 2);
+    assert.equal(Number(queryRows(
+      'SELECT COUNT(*) AS count FROM sessions WHERE user_id=' + sqlLiteral(memberA)
+    )[0].count), 0, 'reactivation must not revive old Member sessions');
+
+    const assignmentRows = queryRows(
+      'SELECT admin_id,status,COUNT(*) AS count FROM admin_user_assignments WHERE user_id=' +
+      sqlLiteral(memberA) + ' GROUP BY admin_id,status'
+    );
+    assert.deepEqual(assignmentRows, [{ admin_id: adminA, status: 'ACTIVE', count: 1 }]);
+    const auditCount = Number(queryRows(
+      "SELECT COUNT(*) AS count FROM audit_logs WHERE actor_user_id=" + sqlLiteral(adminA) +
+      " AND action='ADMIN_MEMBER_ASSIGNED' AND entity_id=" + sqlLiteral(memberA)
+    )[0].count);
+    assert.equal(auditCount, 1, 'successful claim must emit exactly one assignment audit record');
+  } finally {
+    await stopWorker(worker?.child);
+    await rm(tempDir, { recursive: true, force: true });
+  }
+});
