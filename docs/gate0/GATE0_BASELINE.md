@@ -823,3 +823,12 @@ Active Worker settings list only `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLI
 ### Run 540 follow-up — Worker source/settings parity
 
 Active Worker settings expose only Admin and Google secret names; no Owner credential/bootstrap secret is configured. The deployed v89 source does contain the Owner login path reading `OWNER_USERNAME` and `OWNER_PASSWORD`, but those bindings are absent from active settings. Deployed source still has `MAX_ROUND_STAKE_CENTS = 1e5 * 100` and the `koin-topup-detail` route mapping; `auth_epoch` and `admin_user_assignments` are absent. No secret values were read or changed.
+
+
+## Run 541 identity recheck — 2026-12-27T04:33:17+07:00 (Asia/Jakarta)
+
+- Main HEAD: `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run HEAD: `1c2ce4be7d09073824fb0b9b65644d3b9b1ff13d`.
+- Worker `biner`: deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic.
+- D1 `biner-db`: UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`, storage version `production`, migration head 0028.
+- Current D1 Time Travel bookmark is available; actual plan retention remains BELUM DIKETAHUI. No restore was executed.
+- Exact ZIP SHA-256 reverified; production mode remained read-only.
