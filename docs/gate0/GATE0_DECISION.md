@@ -1521,3 +1521,26 @@ First attempt #51897466512 failed because Wrangler 4.45.0 `d1 export` rejects `-
 Production remains Worker v89 / 100% and D1 migration 0028. Owner and assignment schema are not live. PR #170 remains Draft/unmerged and has no formal reviews. Public visual baseline, approved Market Reference entitlement/freshness, independent security review and rollback acceptance remain open.
 
 No production Worker, D1, balance, ledger, round, settlement, user, secret, binding, domain, traffic, public page or auth page changed. Gate 0 remains NO-GO.
+
+
+## Run 521 final Gate 0 matrix refresh — 2026-12-26T11:37+07:00 Asia/Jakarta
+
+Fresh Cloudflare D1 SELECT evidence reconfirms the critical production parity gap: migration 0028; no users/sessions auth_epoch; no admin_user_assignments; owner_guard rows 0; 0 Owner; 1 active Admin; 11 active Members; Koin account/operation/ledger/round/policy/audit/batch row counts all 0; maximum stake trigger still 100,000.00 Koin; only batch no-delete trigger present. Query metadata for every statement: rows_written=0, changed_db=false, changes=0.
+
+The candidate PR #170 now has a gated real-Worker HTTP test against the same restored local D1 clone. The corrected restore workflow is currently running on candidate head `6650170a20dcec942aa71a7fb107f7e556dafb33`. The first attempt failed only because Wrangler `d1 export` does not accept `--persist-to`; the workflow was corrected to use the default local Wrangler state consistently. Corrected restore #510 (`51897644405`) and Biner CI #3430 (`51897648121`) were still in progress at the last check. No pass is claimed.
+
+The official Twelve Data license recheck confirms that individual Basic/Grow/Pro/Ultra tiers are internal-use, Venture/Enterprise provide external display subject to exchange licensing, and Enterprise+ is the redistribution tier. BINER account plan and exact XAU/USD/EUR/USD exchange entitlements remain BELUM DIKETAHUI.
+
+| Critical area | Run 521 status |
+|---|---|
+| Baseline identity | PARTIAL — current main and Worker/D1 binding verified; deployed v89 remains older than main |
+| Public baseline | NO-GO — edge screenshot challenge and visual comparison unresolved |
+| Frontend route map | PARTIAL — source map exists; visual/route-state acceptance remains incomplete |
+| API/Worker | PARTIAL — candidate Admin list/claim/status HTTP test added; exact-head result pending; main/production assignment enforcement absent |
+| Database/ledger | NO-GO — production 0028, 100,000 stake cap, absent auth_epoch/assignment and empty Koin rows |
+| Outcome/Admin | NO-GO — current-main policy code does not prove deployed production parity; Global seed not live |
+| Market Reference | NO-GO — exact feed/licensing/freshness entitlement remains unverified |
+| Auth/ownership | NO-GO — Owner and assignment guard are absent in production; candidate unmerged/unreviewed |
+| QA/release/rollback | NO-GO — corrected restore and exact-head CI pending; independent security review and safe v89 rollback bridge remain open |
+
+**Decision: NO-GO.** No functional round, ledger, provisioning, schema/data migration or production deployment is authorized. Continue the candidate QA test and independent Gate 0 evidence only.
