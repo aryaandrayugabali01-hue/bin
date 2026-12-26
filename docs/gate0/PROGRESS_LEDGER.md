@@ -1688,3 +1688,12 @@ Full evidence: `docs/gate0/evidence/run527-public-route-and-production-parity-20
 | G0-527-PUBLIC-BASELINE-EDGE-CHALLENGE-005 | Expanded public route contract to 21 routes; captured route status matrix in CI | workflow #5 51929817243, artifact 17905655214 | 21/21 route statuses match; 17/17 browser screenshots blocked by edge 403 | Browser Run capture API rate-limited 51,672s; no valid fresh screenshot from CI | Continue independent API/Auth audit while screenshot capture is blocked |
 
 Production boundary: public/auth source NO CHANGE; Worker NO CHANGE; D1 NO CHANGE; balances/ledger/rounds/settlements/users NO CHANGE.
+
+
+## Run 528 — API/Auth/Owner enforcement inventory (2026-12-26T10:02:57.773Z; Asia/Jakarta 2026-12-26 17:02:57)
+
+| Task ID | Work performed | Evidence/files | Commit/test/query | Result | Blocker | Next exact task |
+|---|---|---|---|---|---|---|
+| G0-528-API-AUTH-OWNER-ENFORCEMENT-INVENTORY-001 | Reopened and SHA-verified authority ZIP; rechecked main/v89 API source, Owner/session routing, Koin ownership predicates, production D1 role/schema/trigger state, Cloudflare Worker deployment metadata and PR #170 review state; fixed stale 18-route assertion to 21 and added auth-state/retired-route assertions | API_INVENTORY.md; AUTH_ISOLATION_AUDIT.md; DATABASE_LEDGER_MAP.md; GATE0_DECISION.md; QA_RELEASE_BASELINE.md; evidence/run528-api-auth-owner-enforcement-20261226.md; tests/gate0-public-route-contract.test.mjs | Main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit pre-run `c271cc18cc8e3fb99d07d71f950286a6f0b06552`; test fix `7f725d24e1f6fd37752c989cc8ee643a2a1dd5f0`; production D1 SELECT-only; replacement CI #51931575616 pending | Route contract now matches 21 observed routes; API and Owner/assignment gaps traced to source and production schema | PR #170 has 0 formal reviews; production Owner/assignment/auth_epoch absent; external-consumer/response contracts incomplete; screenshot capture blocked by edge 403 | G0-529-OWNER-AUTH-GENERATION-AND-ADMIN-ASSIGNMENT-CANDIDATE-REVIEW-001 |
+
+Production boundary for Run 528: public/auth source NO CHANGE; Worker NO CHANGE; D1 NO CHANGE; balances/ledger/rounds/settlements/users NO CHANGE; secrets/bindings/domain/traffic NO CHANGE. Only audit-branch test and Gate 0 documentation/evidence were updated.
