@@ -490,3 +490,11 @@ Current-main src/koin-engine.js confirms the 19 December BOS correction is repre
 - No market price, symbol quote, candle or provider is read by the Koin outcome engine. This source-level separation supports the visual-only Market Reference rule.
 
 This confirms source logic on main only; production D1 is still migration 0028 and no live Koin round/policy acceptance exists. Gate 0 remains NO-GO.
+
+## Run 529 — production outcome/Admin parity refresh
+
+Production D1 remains at migration 0028. The Global pause control row exists and is unpaused (`is_paused=0`), but there are zero Global policy versions and zero Global policy audit events. Koin accounts, rounds and Koin ledger remain empty; no production round/outcome acceptance is evidenced.
+
+The production stake-bound trigger still permits 100,000.00 Koin. The approved 50,000.00 cap is not live. The legacy `koin_policy_batches` table has only a no-delete trigger; INSERT/UPDATE retirement guards are absent. Policy/round table CHECK constraints retain BATCH_QUOTA compatibility even though the active round insert trigger rejects non-PROBABILITY rounds. The historical table is therefore not fully retired at the database layer.
+
+PR #170's candidate migration/QA chain is isolated and passed its exact-head checks, but none of those migrations is live in production. Outcome/Admin remains NO-GO. Read-only evidence is in `evidence/run529-owner-auth-assignment-candidate-review-20261226.md`.
