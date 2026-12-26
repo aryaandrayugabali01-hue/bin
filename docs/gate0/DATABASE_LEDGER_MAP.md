@@ -967,3 +967,20 @@ Two read-only aggregate checks returned 12 CLOSED user rows and zero active user
 ### Run 539 settlement-trigger addendum
 
 Production `koin_round_probability_only` enforces PROBABILITY-only round creation, null batch references and the 1.85x–1.95x total-return snapshot. `koin_round_validate_settlement` enforces `win_profit_percent=85..95` and integer ceiling arithmetic for the profit and total payout. This confirms the 19 December payout correction is present in the production D1 triggers. The separate stake-bound trigger still allows 100,000.00 Koin; `koin_policy_batches` remains in schema without direct-write retirement guards. No policy/account/round rows exist. SELECT-only, rows_written=0, changed_db=false.
+
+
+## Run 540 — production and existing QA D1 schema/readback
+
+Production `biner-db` was re-read using SELECT-only D1 Studio queries:
+- Applied migration high-water mark is 0028 (`0028_winrate_multiplier_contract.sql`).
+- `sqlite_master` contains 24 application tables plus Cloudflare `_cf_KV`.
+- `owner_guard` exists with 0 rows; `admin_user_assignments` is absent. `users.auth_epoch` and `sessions.auth_epoch` are absent.
+- Aggregate user status is 1 Admin CLOSED and 11 User CLOSED; no Owner.
+- Koin accounts, Admin provisioning operations, Koin ledger, rounds, policy versions and policy audit counts are all 0.
+- `koin_policy_batches` remains. Production has PROBABILITY-only policy/round triggers, but no dedicated direct batch-table insert/update retirement guards in the inspected trigger inventory.
+- `koin_round_validate_stake_bounds` still enforces the old 10,000,000-cent upper bound (100,000.00 Koin), not 5,000,000 cents.
+- Read-only query metadata: `rows_written=0`; no DDL/DML/migration.
+
+Existing QA `biner-qa-db` was also read-only checked: 38 migrations through 0041; one ACTIVE Owner, one ACTIVE Admin, one owner_guard; one enabled Global policy version at 5000 bp / PROBABILITY and one Admin-attributed POLICY_ENABLED audit; assignment rows 0; Koin accounts/ledger/rounds 0. No QA rows were changed in this run.
+
+Evidence: [Run 540](evidence/run540-final-qa-restore-and-production-recheck-20261227.md).
