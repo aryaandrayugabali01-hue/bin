@@ -1961,3 +1961,10 @@ Run 540 change boundary: public/auth source NO CHANGE; production Worker/version
 | Task ID | Work performed | Evidence | Result | Next |
 |---|---|---|---|---|
 | G0-540-MARKET-LICENSING-AND-SYMBOL-COVERAGE-003 | Rechecked current official Twelve Data pricing/Terms/Forex API v2/interval docs and Binance public Spot market-data docs; compared coverage and display-rights requirements with the approved Member reference set. | [Run 540 evidence](evidence/run540-final-qa-restore-and-production-recheck-20261227.md); official provider URLs recorded in MARKET_REFERENCE_AUDIT.md | Twelve Data technically supports EUR/USD, XAU and required intraday interval family, but public/member-facing display requires a business plan and applicable exchange approvals; non-US data needs additional approval and redistribution needs separate rights. Binance public Spot endpoints can support crypto references, but endpoint availability does not prove external-display rights. Current BINER entitlement remains BELUM DIKETAHUI. | Keep Market Reference visual-only and NO-GO until actual provider entitlement and all four symbol/timeframe/freshness/error states are evidenced. |
+
+
+### Run 540 follow-up — public route retrieval attempt
+
+| Task ID | Work performed | Evidence | Result | Next |
+|---|---|---|---|---|
+| G0-540-PUBLIC-ROUTE-RETRIEVAL-004 | Attempted direct web retrieval of root, privacy, terms, Admin login and Owner login routes; respected Browser Rendering Retry-After. | [Run 540 evidence](evidence/run540-final-qa-restore-and-production-recheck-20261227.md); web retrieval results for the five URLs | All five direct retrievals returned tool-level inaccessible/internal errors; no origin status can be asserted. Browser Rendering retry window remains active; no screenshot/hash produced. | Retry screenshot capture only after the server-provided wait expires; retain PUBLIC_BASELINE PARTIAL until comparable artifacts exist. |
