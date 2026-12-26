@@ -72,3 +72,16 @@ Fresh Cloudflare D1 SELECT checks reconfirmed:
 **NO-GO remains.** This run adds a candidate QA test and corrects the isolated restore workflow. It does not close production Owner/bootstrap, Admin assignment, migration parity, public screenshot/visual baseline, Market Reference entitlement/freshness, independent security review or rollback acceptance.
 
 **Production boundary:** no public/auth page, Worker, D1 production, secret, binding, domain, traffic, user, balance, ledger, round or settlement was changed. Production SQL was SELECT-only.
+
+
+## Fresh production D1 parity query — 2026-12-26T11:37+07:00 Asia/Jakarta
+
+Cloudflare D1 API SELECT-only recheck against `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` confirmed:
+- `users.auth_epoch` absent; `sessions.auth_epoch` absent; `admin_user_assignments` absent; `owner_guard` has 0 rows.
+- Roles: 0 Owner, 1 ACTIVE Admin, 11 ACTIVE Members.
+- Koin accounts 0; Admin operations 0; ledger 0; rounds 0; policy versions 0; policy audit 0; policy batches 0.
+- Live stake trigger still permits `stake_cents <= 10000000`, i.e. 100,000.00 Koin, not the approved 50,000.00 cap.
+- Only batch-related trigger found is `koin_policy_batches_no_delete`; live INSERT/UPDATE retirement guards are absent.
+- Every query returned `rows_written=0`, `changed_db=false`, `changes=0`.
+
+This independently confirms the production migration-0028 and product-parity blockers. No DDL, DML, migration or production mutation was executed.
