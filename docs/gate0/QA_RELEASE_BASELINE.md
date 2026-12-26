@@ -1063,3 +1063,12 @@ These QA results do not authorize production migration or deployment. Gate 0 rem
 - Official references: [Cloudflare rollback docs](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/), [Cloudflare versions and deployments](https://developers.cloudflare.com/workers/versions-and-deployments/), [Wrangler rollback](https://developers.cloudflare.com/workers/wrangler/commands/workers/), [GitHub deployment protection](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments).
 
 **QA/release status: PARTIAL / NO-GO.** Evidence: [Run 533](evidence/run533-api-external-consumer-rollback-control-20261226.md).
+
+
+### Run 533 follow-up — Production request telemetry and probe responses
+
+Worker-specific seven-day Cloudflare telemetry (`$workers.scriptName='biner'`, `dry=true`) showed no third-party `/api/*` consumer from the observed Origin or CF-Worker values. External Worker origins were limited to public root/static-asset requests. The site Origin produced Admin login 429 ×86 and 401 ×34, plus registration 409 ×2 and 201 ×1. This is aggregate-only evidence; Origin is not authentication and clients omitting Origin/CF-Worker remain unknown.
+
+Selected direct and encoded secret-file/debug probes returned only 404 or 401, with no 200 in the inspected seven-day aggregate. This supports fail-closed response behavior for those observed paths, not a complete security assurance.
+
+Evidence: [Run 533](evidence/run533-api-external-consumer-rollback-control-20261226.md).
