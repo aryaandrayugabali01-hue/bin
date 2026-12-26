@@ -2016,3 +2016,8 @@ The disclosure defect is confirmed in current main/production v89, but the exist
 ## Run 541 deployed source provenance gap (2026-12-27T04:36:24+07:00)
 
 Worker version 89 is active at 100%, but Cloudflare version metadata lacks `workers/commit_sha` and repository/PR annotations. The exact source commit deployed to production is BELUM DIKETAHUI. Baseline identity remains PARTIAL until deployment provenance is reconciled.
+
+
+## Run 541 candidate CI result (2026-12-27T04:40:16+07:00)
+
+PR #170 candidate CI #52011778494 is SUCCESS: source pack/check/tests passed (492 tests, 491 pass, 0 fail, 1 skip); the missing-token fail-closed regression passed; production deployment was SKIPPED. PR #170 remains Draft/unmerged with zero formal reviews. Candidate CI success does not change the Gate 0 NO-GO decision.
