@@ -7,6 +7,7 @@ PURPOSE: Exact-head read-only production snapshot restore through migration 0041
 RUN 2 AFTER OWNER ROUTE TEST CORRECTION
 EXPECTED_PARENT: 2805d31d49d989f62512fcb64e74493a3d5be02c
 CHECKOUT: exact commit from push event; migrations and Worker requests only on isolated local D1.
+
 RUN 3 STRICT EXACT BRANCH HEAD
 CHECKOUT: exact push-event SHA, verify git rev-parse HEAD equals GITHUB_SHA.
 PURPOSE: Re-export production D1 read-only, restore only to isolated local D1, apply migrations through 0041, verify all schema/policy/data invariants, run exact-candidate source and regression suite. No production writes or deployment.
@@ -15,3 +16,9 @@ RUN 4 STRICT BRANCH HEAD
 CHECKOUT: exact push-event SHA; verify git rev-parse HEAD equals GITHUB_SHA. Run production snapshot read-only export, restore to isolated local D1, migrate through 0041, verify schema/policy/data invariants and full exact-candidate regressions. No production writes or deployment.
 RUN 5 EXACT CANDIDATE HEAD
 Restore read-only production schema-0028 snapshot only into isolated local D1; apply through 0041; validate integrity, settings, ledger invariants and the complete 532+ regression suite on this exact HEAD. No production writes/deploy.
+
+RUN 6 EXACT HEAD ADMIN HTTP + RESTORE VERIFICATION
+PARENT: b748b1b956cf2294733d4d9033265ff1201017f0
+SCOPE: Add Worker-level HTTP regressions for GET /api/admin/users, POST /api/admin/users/{id}/claim and POST /api/admin/users/{id}/status. Exercise Admin A/B session isolation, claim payload ownership spoofing, competing claims, assignment-scoped status changes, Member session revocation and atomic audit writes.
+RESTORE: Export production D1 read-only, verify source schema 0028, restore only into ephemeral local D1, apply this exact candidate's complete migration chain, run restored-schema verifier and full test suite including Admin HTTP tests, then remove temporary snapshot files.
+RELEASE BOUNDARY: No production D1 write/migration, Worker deployment, traffic change, secret mutation, Owner bootstrap, Koin provisioning or payment action.
