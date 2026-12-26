@@ -899,3 +899,11 @@ Evidence: [Run 533](evidence/run533-api-external-consumer-rollback-control-20261
 - No route is marked PASS/FAIL from this attempt; status remains **BELUM DIKETAHUI**. No screenshot or SHA-256 visual artifact was produced.
 - Prior Run 536 evidence still records edge HTTP 403 on screenshot retrieval. The public baseline remains incomplete; approved public pages were not changed.
 - Evidence: \`docs/gate0/evidence/G0-538_OWNER-SESSION-GLOBAL50-UI-READBACK.md\`.
+
+
+## Run 539 public retrieval retry — 2026-12-27T02:25:38+07:00 Asia/Jakarta
+
+- Web retrieval attempts for `/`, `/privacy`, `/terms`, `/admin/login` and `/owner/login` returned tool-level inaccessible/internal errors. No origin HTTP status is inferred from these results.
+- Cloudflare Browser Rendering `/content` returned HTTP 429, Ray ID `a7027bc9ecf6ccf8-SJC`, with a server-provided wait of 16,346 seconds. No retry was sent after the rate-limit response.
+- No screenshot bytes or SHA-256 were produced in this run. Route runtime status and same-viewport visual comparison remain BELUM DIKETAHUI/PARTIAL. Approved public/auth pages were not changed.
+- Evidence: [Run 539](evidence/run539-exact-head-ci-production-d1-public-recheck-20261227.md).
