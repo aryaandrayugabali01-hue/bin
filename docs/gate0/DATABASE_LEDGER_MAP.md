@@ -853,3 +853,10 @@ Current main source contains the approved follow-up migrations:
 - `migrations/0033_retire_batch_policy_writes.sql` (blob `097ccc326ecb3ed96bf34c2af5071fc47ea4dac7`) blocks new BATCH_QUOTA policy rows and INSERT/UPDATE on the retained historical batch table.
 
 Production D1 remains at migration 0028, so none of 0031–0033 is live. The current production 100,000.00 Koin cap and absent batch INSERT/UPDATE guards are therefore consistent with the applied schema snapshot. Mainline migration presence is not production parity.
+
+
+## Run 528 — production D1 ownership and product parity refresh
+
+Fresh D1 Studio SELECT-only evidence against `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` confirms migration head 0028, 24 application tables, one ACTIVE Admin, eleven ACTIVE Members and zero Owner. `owner_guard` is empty; `admin_user_assignments` is absent; `users.auth_epoch` and `sessions.auth_epoch` are absent. Koin accounts, ledger, rounds, policy versions and policy audit are empty.
+
+The live stake trigger still allows up to 10,000,000 cents (100,000.00 Koin). The probability-only round trigger is present, but the batch table has only a no-delete trigger; INSERT/UPDATE retirement guards are absent. The 50,000.00 Koin cap and full batch write retirement are not live. Every query returned `rowsWritten=0`; no production DDL/DML/migration occurred. Full source/query/deployment identifiers: [Run 528 evidence](evidence/run528-api-auth-owner-enforcement-20261226.md).
