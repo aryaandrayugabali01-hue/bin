@@ -27,6 +27,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: qa/gate0-owner-auth-clean-main-20261224-run468
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
