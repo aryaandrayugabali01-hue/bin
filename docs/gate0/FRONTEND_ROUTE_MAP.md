@@ -461,3 +461,11 @@ This is source-level route ownership evidence; browser authentication/role isola
 - src/ui.js:5060–5075 Member Home and 5079–5090 Arena render the four approved Market Reference labels as placeholders; there is no Member fetch hook for /api/market.
 - src/ui.js:5351 authenticated userArea maps home/results/profit/sim-wallet to memberKoinHomeView/memberKoinLogView/memberKoinStatsView/memberKoinBagView. The Member Log control data-page=results resolves to memberKoinLogView for authenticated Member. Legacy homeView/resultsView/profitView/simWalletView remain in the bundle but are not the authenticated Member view mapping.
 - The authenticated Member page allowlist excludes legacy trade and legacy-trade routes; the old loadTradeMarket call is not used by the v1.1 Member Arena. No production route or UI was changed.
+
+
+## Run 536 — deployed Member UI parity finding
+
+- Active v89 source map confirms Member Log exposes an enabled `Pratinjau Detail Top Up` action and `koin-topup-detail` route backed by `memberKoinTopUpDetailView`. This is not the approved inert `Segera Hadir` placeholder.
+- Current main `src/ui.js:5173-5176` has the Top Up tab and a disabled `Segera Hadir` button, with no detail route/function. Production UI is behind current main and the approved Top Up-disabled contract.
+- Deployed v89 Home/Arena still use legacy `.vxc` instruments; current main Koin Arena uses the canonical four symbols but no live quote integration is proven.
+- Evidence: [Run 536](evidence/run536-deployed-v89-source-d1-auth-default-market-20261226.md).
