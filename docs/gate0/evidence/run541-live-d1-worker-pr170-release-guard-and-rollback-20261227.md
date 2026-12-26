@@ -120,3 +120,8 @@ Change boundary:
 ## Worker version metadata qualification
 
 A second read-only Worker Versions API lookup confirmed version 89's metadata and bindings: compatibility date `2026-11-16`, `nodejs_compat`, handlers `fetch` and `scheduled`, and D1 binding `DB` to the same production UUID. Version annotations contain only `workers/triggered_by=version_upload`; `workers/commit_sha`, repository URL and PR annotations are absent. Therefore the exact Git commit that produced deployed Worker v89 is **BELUM DIKETAHUI**; current main SHA must not be assumed to be the deployed source SHA. The deployed version binding list also contains only Admin and Google secret names, no Owner credential/bootstrap binding. No secret values were retrieved.
+
+
+## Candidate CI completion — Run 541
+
+CI #52011778494 completed **SUCCESS** at `2026-12-26T21:40:16Z` (2026-12-27 04:40:16 WIB). Validate job PASS; existing BINER Worker deployment job SKIPPED. `npm run source:pack` PASS; `npm run check` PASS; `npm test` PASS: 492 tests, 491 passed, 0 failed, 1 skipped. The new test `Authorized production release fails closed when Cloudflare token is missing` passed as test 274. This verifies the release workflow false-green correction on the QA candidate only.
