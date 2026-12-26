@@ -52,3 +52,16 @@ The current /terms 1440×900 PNG hash exactly matches the underlying Run465 refe
 NO-GO. Screenshot capture for the two target routes is complete across the requested viewports. Full public route coverage, current route-status verification, remaining visual comparisons, Owner/account isolation production parity, Market Reference acceptance, independent security review, rollback and live acceptance remain incomplete.
 
 Next exact task: G0-524-PUBLIC-BASELINE-PIXEL-COMPARISON-AND-ROUTE-STATUS-001 — compute same-viewport pixel/SSIM for /admin/login 1440×900 and other available reference pairs, verify current HTTP status via Browser Rendering content after rate-limit reset, and continue remaining public route coverage.
+
+## Run 523 follow-up — fresh HTTP and visual review
+
+Timestamp: 2026-12-26T13:43:01+07:00 (Asia/Jakarta)
+
+The fresh Browser Rendering content probes succeeded after the earlier rate limit cleared:
+
+| Route | HTTP | Title | Content type | HTML bytes | CF-Ray |
+|---|---:|---|---|---:|---|
+| /terms | 200 | Syarat dan Ketentuan | text/html; charset=utf-8 | 19,794 | a6fe1afb1a4069ba-DFW |
+| /admin/login | 200 | Admin Login | text/html; charset=utf-8 | 571,932 | a6fe1b38bc276e3b-OMA |
+
+The 390×844 screenshot captures were visually inspected: /terms shows the Terms page and /admin/login shows the Admin login form. The Admin login 1440×900 current capture was visually compared with the Run465 reference: the page structure and controls match; visible color/antialiasing differences remain unquantified. The Terms 1440×900 PNG is byte-identical to its Run465 reference. Numeric SSIM remains pending.

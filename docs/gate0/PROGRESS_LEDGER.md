@@ -1635,3 +1635,9 @@ PR #170 remains Draft/open/unmerged with zero formal reviews. Exact candidate CI
 - Screenshot bundle, evidence report, and Gate 0 document updates were committed in 179f7aba422bf2591343dd6a4709b5c4059a9237.
 - Eight screenshot PNGs were verified in the resulting Git tree with their expected blob SHAs and byte sizes.
 - This ledger finalization is documentation-only; no runtime or production resource changed.
+
+### Run 523 follow-up — fresh public route status
+
+- Cloudflare Browser Rendering /content returned HTTP 200 for /terms (title Syarat dan Ketentuan | BINER, 19,794 HTML bytes, CF-Ray a6fe1afb1a4069ba-DFW) and /admin/login (title Admin Login | Biner, 571,932 HTML bytes, CF-Ray a6fe1b38bc276e3b-OMA).
+- This supersedes the earlier Run523 rate-limit note for the two routes. The 390×844 screenshots were visually inspected and show the actual route content. Admin desktop structure visually matches Run465; quantitative SSIM remains pending. Terms desktop PNG hash matches Run465 exactly.
+- Public baseline remains PARTIAL / NO-GO due other route/viewport coverage and uncomputed comparisons.

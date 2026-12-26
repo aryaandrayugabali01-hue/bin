@@ -673,3 +673,16 @@ Visual comparison evidence:
 - The 360, 390 and 430 screenshots have no prior same-route baseline at those exact viewports; comparison remains pending.
 
 This closes capture coverage for the two target routes at all four requested viewports. It does not close the complete public baseline: other routes/aliases/static assets still lack full viewport captures, the Admin login desktop comparison remains pending, and the current fresh origin status probe was rate-limited. Public baseline remains PARTIAL / NO-GO.
+
+### Run 523 follow-up — fresh origin HTTP status and visual review (2026-12-26T13:43:01+07:00, Asia/Jakarta)
+
+A subsequent Cloudflare Browser Rendering /content probe succeeded after the earlier API rate limit cleared and supersedes the temporary BELUM DIKETAHUI note for these two routes:
+
+| Route | Fresh origin HTTP | Title | Content type | HTML bytes | CF-Ray |
+|---|---:|---|---|---:|---|
+| /terms | 200 | Syarat dan Ketentuan | text/html; charset=utf-8 | 19,794 | a6fe1afb1a4069ba-DFW |
+| /admin/login | 200 | Admin Login | text/html; charset=utf-8 | 571,932 | a6fe1b38bc276e3b-OMA |
+
+Visual review of the persisted /admin/login 1440×900 current capture against the Run465 1440×900 baseline confirms the same Admin login card structure, logo, title, username/password fields, submit button, security note and return link. Color/antialiasing differences are visible; numeric SSIM/pixel-difference remains pending. The /terms 1440×900 PNG remains byte-identical to its Run465 reference. The 390×844 captures were visually inspected and show the actual Terms page and Admin Login page, not a Cloudflare challenge.
+
+The earlier Run523 statement that current origin status was BELUM DIKETAHUI is superseded for /terms and /admin/login by these fresh HTTP 200 observations. The overall public baseline remains PARTIAL / NO-GO because other public routes, viewport pairs and quantitative comparison remain incomplete.

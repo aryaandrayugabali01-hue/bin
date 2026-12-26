@@ -1613,3 +1613,7 @@ Cloudflare API recheck confirms deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1
 | QA/release/rollback | Candidate CI and isolated restore pass; independent security review, production parity, safe rollback and live acceptance incomplete | NO-GO |
 
 Decision: NO-GO. Run 523 closes only the two target-route screenshot capture matrix. It does not authorize functional round, outcome, balance, ledger, provisioning, migration or production deployment work.
+
+### Run 523 follow-up — public route status correction (2026-12-26T13:43:01+07:00, Asia/Jakarta)
+
+Fresh Browser Rendering content checks now confirm /terms HTTP 200 (title Syarat dan Ketentuan | BINER) and /admin/login HTTP 200 (title Admin Login | Biner). This supersedes the temporary Run523 rate-limit note for those two routes. Visual review confirms the Admin login desktop layout remains structurally consistent with Run465; quantitative SSIM is still pending. The public baseline is still PARTIAL / NO-GO because the remaining public routes and viewport comparisons are incomplete.
