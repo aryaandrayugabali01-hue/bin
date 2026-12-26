@@ -660,3 +660,8 @@ Evidence: [Run 533 candidate regression](evidence/run533-route-isolation-regress
 Current production D1 recheck (two SELECT aggregates) returned 1 Admin with status CLOSED and 11 Users with status CLOSED. No Owner record and no owner_guard row exist. `admin_user_assignments` is absent; `auth_epoch` is absent from both `users` and `sessions`. Cause of the changed user statuses compared with the prior Run 533 snapshot is BELUM DIKETAHUI and requires a non-PII audit trail explanation before any activation or Owner acceptance.
 
 The current PR #170 test candidate also exposed a test-harness defect: cookie-authenticated mutation requests omitted same-origin metadata and were rejected by the CSRF guard before role assertions. The test helper was corrected on the QA branch in commit `b86409a6ef404c3c6703d40c1329f8121997e0ef`; runtime auth code was not changed. Exact-head CI #3749 was still running at capture time.
+
+
+### Run 534 follow-up — unexplained all-CLOSED production account state
+
+A second read-only aggregate confirms all 12 production user rows are CLOSED (1 Admin, 11 User), with no Owner and zero owner_guard rows. Aggregate audit_logs contains registration/login/logout/profile events but no status/close/disable action. Current main registration source omits status and the D1 default is ACTIVE; the reason for all-CLOSED status is therefore BELUM DIKETAHUI. No user PII or audit metadata payload was read. This is a critical live-auth acceptance blocker.
