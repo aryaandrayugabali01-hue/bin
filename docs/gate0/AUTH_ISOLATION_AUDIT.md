@@ -531,3 +531,19 @@ Exact-head CI `51851488482` passed 484/484; isolated snapshot restore `518514863
 
 Production remains unprotected by Admin–Member assignment: main source has no assignment predicates, production D1 migration is 0028, `admin_user_assignments` and auth_epoch columns are absent, and the active v89 Worker is not the candidate. Owner count is zero. Therefore A/B assignment is **not accepted in production** and the Auth/ownership Gate 0 row remains NO-GO. Full Worker-level Admin claim/list route tests and a candidate A/B test against the restored local D1 clone remain open.
 undefined
+
+## Run 522 — restored-production-clone Admin A/B HTTP isolation PASS
+
+Candidate PR #170 head `fc1fbe9a7cf9e47363e4160ae809b07e2fced973`, restore workflow run `51903304765` / #518. The test ran the real candidate Worker under Wrangler local HTTP against the non-empty production D1 snapshot restored into ephemeral local D1, after candidate migrations through 0040.
+
+The gated test `tests/admin-assignment-restored-d1-http.integration.test.mjs` passed:
+- Anonymous Admin list: 401.
+- Member cookie sent to the Admin-only session namespace: 401. This is correct because Admin routes resolve only `biner_admin_session`; no source authorization change was needed.
+- Admin A list/claim/status response schemas: PASS.
+- Admin B cross-Admin claim/list/status attempts and unassigned/foreign resources: 404.
+- Repeat claim idempotency: PASS.
+- Foreign `user_id` query/body tampering does not redirect target ownership: PASS.
+- Freeze/reactivate advances `auth_epoch` and revokes Member sessions: PASS.
+- Exactly one assignment audit row in the local clone: PASS.
+
+Restore run result: 485 tests passed, 0 failed, 0 skipped. The test and synthetic identities were confined to ephemeral local D1. This is candidate QA evidence only; production D1 0028 has no `auth_epoch` columns or `admin_user_assignments` table, and PR #170 is still Draft/unmerged with no independent formal review.
