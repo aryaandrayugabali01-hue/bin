@@ -958,3 +958,9 @@ No production deployment or D1 migration was requested or performed.
 - Production restore/rollback, Owner bootstrap, production assignment, market acceptance and live transaction acceptance remain incomplete.
 
 No production Worker deployment, D1 migration, data mutation or traffic change occurred.
+
+### Run 526 CI follow-up
+
+- Screenshot artifact pushes for commits `e20eb91075ea532184525f80f6830f87ae573952`, `eb8a78133e1b6cf65fea2acdadf4585f288630e4`, and `24e69135fdb663693c79dbe2a453f1ce8fd9f2a6` started Biner CI runs #3558, #3560 and #3562; GitHub later marked all three **CANCELLED** as subsequent audit-branch pushes superseded them. These were documentation/screenshot-only commits, not test failures.
+- Latest checkpoint/report commit `3165bdbc58a58124f20d7707c924b1c878c135be` has no associated push workflow run. No source or test code changed after the passing #3556 code/test head.
+- Do not treat cancelled docs-only runs as successful validation. The verified code/test evidence remains #3556: 435 passed, 0 failed, deploy skipped.
