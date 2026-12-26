@@ -86,7 +86,7 @@ test('Email and WhatsApp login plus separate Google signup and login actions', (
   assert.ok(worker.includes('function normalizePhone(value)'));
   assert.ok(worker.includes('WHERE phone=? LIMIT 1'));
   assert.match(worker, /invite_code_used/);
-  assert.match(worker, /Password harus terdiri dari 6 sampai 128 karakter/);
+  assert.match(worker, /Password harus terdiri dari 8 sampai 128 karakter/);
   assert.match(APP_HTML, /Email atau Nomor WhatsApp/);
   assert.match(APP_HTML, /name="identifier"/);
   assert.match(APP_HTML, /name="phone"/);
