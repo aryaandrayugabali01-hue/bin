@@ -92,3 +92,7 @@ Public baseline remains PARTIAL / NO-GO because remaining routes, viewport pairs
 ## Run 526 root-link inventory
 
 Cloudflare Browser Rendering `/links` on `https://biner.my.id/` succeeded at 2026-12-26T09:06:20Z, origin HTTP 200. The rendered root page links to `/`, `/?auth=register`, `/?auth=login`, `/privacy`, and `/terms`. The `/privacy-policy` and `/terms-of-service` paths are aliases not linked from the root. A subsequent `/privacy` content probe was rate-limited by the Browser Rendering API before origin status; this is not an origin error.
+
+## Run 526 canonical `/privacy` status correction
+
+At 2026-12-26T09:06:46Z, Browser Rendering `/content` returned origin HTTP 200 for `/privacy`, title `Kebijakan Privasi | BINER`, content type `text/html; charset=utf-8`, 19,368 HTML bytes. This supersedes the temporary 429 note for this route. The Run 522 390×844 screenshot remains the current canonical-route mobile artifact.
