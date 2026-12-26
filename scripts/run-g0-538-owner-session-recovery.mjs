@@ -39,6 +39,7 @@ const ownerUsername = 'qa-owner-g0538-' + suffix;
 const ownerPassword = randomBytes(36).toString('base64url');
 const adminUsername = 'qa-admin-g0538-' + suffix;
 const adminPassword = randomBytes(36).toString('base64url');
+const bootstrapKey = randomBytes(32).toString('hex');
 const config = {
   '$schema': 'node_modules/wrangler/config-schema.json',
   name: 'biner-g0-538-qa-rehearsal',
@@ -193,7 +194,8 @@ try {
   await mkdir(join(root, 'artifacts'), { recursive: true });
   await writeFile(varsPath,
     'OWNER_USERNAME=' + ownerUsername + '\n' +
-    'OWNER_PASSWORD=' + ownerPassword + '\n',
+    'OWNER_PASSWORD=' + ownerPassword + '\n' +
+    'BINER_BOOTSTRAP_KEY=' + bootstrapKey + '\n',
     { flag: 'wx', mode: 0o600 }
   );
   await writeFile(configPath, JSON.stringify(config, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
@@ -220,37 +222,44 @@ try {
   assert.equal(policyBefore[0]?.actor_role, 'admin');
   assert.equal(policyBefore[0]?.request_id, 'system-default-global-winrate-50-20261218');
 
-  worker = spawn('node_modules/.bin/wrangler', [
-    'dev',
-    '--config', configPath,
-    '--ip', '127.0.0.1',
-    '--port', String(port),
-    '--log-level', 'error'
-  ], {
-    cwd: root,
-    env: { ...process.env, CLOUDFLARE_API_TOKEN: token },
-    stdio: ['ignore', 'pipe', 'pipe']
-  });
-  worker.stdout.on('data', chunk => { workerLogs += chunk.toString(); });
-  worker.stderr.on('data', chunk => { workerLogs += chunk.toString(); });
-
-  for (let attempt = 0; attempt < 90; attempt += 1) {
-    if (worker.exitCode !== null) throw new Error('Wrangler QA Worker exited before readiness.');
-    try {
-      const response = await fetch(origin + '/api/health', { signal: AbortSignal.timeout(2500) });
-      if (response.ok) {
-        const health = await jsonResponse(response);
-        assert.equal(health.ok, true);
-        assert.equal(health.database, true, 'Local Worker must reach only the existing QA D1 binding.');
-        ready = true;
-        break;
+  const startWorker = () => {
+    ready = false;
+    worker = spawn('node_modules/.bin/wrangler', [
+      'dev',
+      '--config', configPath,
+      '--ip', '127.0.0.1',
+      '--port', String(port),
+      '--log-level', 'error'
+    ], {
+      cwd: root,
+      env: { ...process.env, CLOUDFLARE_API_TOKEN: token },
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
+    worker.stdout.on('data', chunk => { workerLogs += chunk.toString(); });
+    worker.stderr.on('data', chunk => { workerLogs += chunk.toString(); });
+  };
+  const waitForReady = async () => {
+    for (let attempt = 0; attempt < 90; attempt += 1) {
+      if (worker.exitCode !== null) throw new Error('Wrangler QA Worker exited before readiness.');
+      try {
+        const response = await fetch(origin + '/api/health', { signal: AbortSignal.timeout(2500) });
+        if (response.ok) {
+          const health = await jsonResponse(response);
+          assert.equal(health.ok, true);
+          assert.equal(health.database, true, 'Local Worker must reach only the existing QA D1 binding.');
+          ready = true;
+          break;
+        }
+      } catch {
+        // Wait for Wrangler and its existing remote QA D1 binding.
       }
-    } catch {
-      // Wait for Wrangler and its existing remote QA D1 binding.
+      await delay(1000);
     }
-    await delay(1000);
-  }
-  assert.equal(ready, true, 'Local QA Worker did not become ready.');
+    assert.equal(ready, true, 'Local QA Worker did not become ready.');
+  };
+
+  startWorker();
+  await waitForReady();
 
   const ownerLogin = await request('/api/owner/login', {
     method: 'POST',
@@ -290,6 +299,36 @@ try {
   const ownerCounts = await readCounts();
   assert.equal(Number(ownerCounts?.active_owners), 1);
   assert.equal(Number(ownerCounts?.owner_guard_rows), 1);
+
+  const recoveryAuditBeforeRows = await d1Query(
+    "SELECT COUNT(*) AS count FROM audit_logs WHERE actor_user_id='" + ownerId +
+    "' AND action='OWNER_SESSION_RECOVERED'"
+  );
+  const recoveryAuditBefore = Number(recoveryAuditBeforeRows[0]?.count || 0);
+  await stopWorker();
+  await writeFile(varsPath, 'BINER_BOOTSTRAP_KEY=' + bootstrapKey + '\\n', { flag: 'w', mode: 0o600 });
+  startWorker();
+  await waitForReady();
+  const bootstrapRecovery = await request('/api/owner/bootstrap', {
+    method: 'POST',
+    cookie: ownerCookie,
+    body: { bootstrapKey }
+  });
+  assert.equal(bootstrapRecovery.response.status, 200,
+    'Existing guarded Owner must recover a fresh session through the dedicated bootstrap recovery path.');
+  assert.equal(bootstrapRecovery.body.role, 'owner');
+  assert.match(String(bootstrapRecovery.body.message || ''), /dipulihkan/i);
+  ownerCookie = sessionCookie(bootstrapRecovery.response, 'biner_owner_session');
+  const bootstrapRecoveredSession = await request('/api/owner/login', { cookie: ownerCookie });
+  assert.equal(bootstrapRecoveredSession.response.status, 200,
+    'Owner session issued by bootstrap recovery must be accepted.');
+  assert.equal(bootstrapRecoveredSession.body.user?.id, ownerId);
+  const recoveryAuditAfterRows = await d1Query(
+    "SELECT COUNT(*) AS count FROM audit_logs WHERE actor_user_id='" + ownerId +
+    "' AND action='OWNER_SESSION_RECOVERED'"
+  );
+  assert.equal(Number(recoveryAuditAfterRows[0]?.count || 0), recoveryAuditBefore + 1,
+    'Owner session recovery must append one attributed audit event.');
 
   const createdAdmin = await request('/api/owner/admins', {
     method: 'POST',
@@ -339,7 +378,7 @@ try {
   await page.waitForFunction(() => {
     const output = document.querySelector('[data-admin-winrate-value="global"]');
     return output && output.textContent.trim() === '50.00%';
-  }, { timeout: 15000 });
+  }, undefined, { timeout: 15000 });
   const sliderValue = await page.locator('[data-admin-winrate-slider="global"]').getAttribute('value');
   const sliderMin = await page.locator('[data-admin-winrate-slider="global"]').getAttribute('min');
   const sliderMax = await page.locator('[data-admin-winrate-slider="global"]').getAttribute('max');
@@ -378,6 +417,7 @@ try {
   assert.equal(Number(after?.koin_rounds), 0);
 
   console.log('G0-538_OWNER_SESSION_RECOVERY: PASS');
+  console.log('G0-538_OWNER_BOOTSTRAP_RECOVERY_AUDIT: PASS (OWNER_SESSION_RECOVERED)');
   console.log('G0-538_STALE_OWNER_SESSION_REJECTED_AFTER_AUTH_EPOCH_ROTATION: PASS');
   console.log('G0-538_OWNER_REAUTHENTICATION_REUSED_SINGLETON_GUARD: PASS');
   console.log('G0-538_OWNER_ADMIN_ROLE_BOUNDARY: PASS');
