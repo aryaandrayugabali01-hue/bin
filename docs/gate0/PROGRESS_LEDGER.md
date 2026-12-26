@@ -1954,3 +1954,10 @@ Run 540 change boundary: public/auth source NO CHANGE; production Worker/version
 | Task ID | Work performed | Evidence | Result | Next |
 |---|---|---|---|---|
 | G0-540-WORKER-SETTINGS-OWNER-CAP-PARITY-002 | Re-read active Worker v89 settings and deployed source, returning binding names only and narrow source snippets for Owner login, stake cap, Top Up route, auth generation and assignment. | Run 540 evidence; Cloudflare GET `/workers/scripts/biner/settings` and active script source | Owner login code reads `OWNER_USERNAME`/`OWNER_PASSWORD`, but those secret names are absent from configured settings; active source retains 100,000.00 Koin cap and Top Up detail route; no auth_epoch or assignment marker. No secret values read or changed. | Keep production NO-GO; continue public baseline/reviewer/market acceptance and prepare controlled Owner config only after release gates are approved. |
+
+
+### Run 540 follow-up — market feed rights and symbol coverage
+
+| Task ID | Work performed | Evidence | Result | Next |
+|---|---|---|---|---|
+| G0-540-MARKET-LICENSING-AND-SYMBOL-COVERAGE-003 | Rechecked current official Twelve Data pricing/Terms/Forex API v2/interval docs and Binance public Spot market-data docs; compared coverage and display-rights requirements with the approved Member reference set. | [Run 540 evidence](evidence/run540-final-qa-restore-and-production-recheck-20261227.md); official provider URLs recorded in MARKET_REFERENCE_AUDIT.md | Twelve Data technically supports EUR/USD, XAU and required intraday interval family, but public/member-facing display requires a business plan and applicable exchange approvals; non-US data needs additional approval and redistribution needs separate rights. Binance public Spot endpoints can support crypto references, but endpoint availability does not prove external-display rights. Current BINER entitlement remains BELUM DIKETAHUI. | Keep Market Reference visual-only and NO-GO until actual provider entitlement and all four symbol/timeframe/freshness/error states are evidenced. |
