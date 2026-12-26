@@ -855,7 +855,7 @@ async function routeApi(request, env, ctx) {
     if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))) return fail('Format email tidak valid.');
     if (email && email.endsWith('@internal.biner.invalid')) return fail('Domain email internal khusus sistem tidak dapat digunakan untuk pendaftaran.', 400, 'RESERVED_EMAIL_DOMAIN');
     if (displayName.length < 2) return fail('Nama lengkap minimal 2 karakter.');
-    if (password.length < 6 || password.length > 128) return fail('Password harus terdiri dari 6 sampai 128 karakter.');
+    if (password.length < 8 || password.length > 128) return fail('Password harus terdiri dari 8 sampai 128 karakter.');
     const existingPhone = await env.DB.prepare('SELECT id FROM users WHERE phone=? LIMIT 1').bind(phone).first();
     if (existingPhone) return fail('Nomor WhatsApp sudah terdaftar.', 409, 'PHONE_EXISTS');
     if (email) {
