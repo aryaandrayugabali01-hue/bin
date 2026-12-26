@@ -762,3 +762,22 @@ Cloudflare D1 Studio read-only checks against `biner-db` UUID `25ca82bc-ff0a-48e
 - Every executed D1 Studio step was SELECT-only and reported `rowsWritten=0`. The separate Cloudflare D1 query metadata reported `rows_written=0` and `changed_db=false`.
 
 PR #170's assignment migration 0039 is candidate-only. No DDL, DML, migration, restore, provisioning, or production data mutation was executed.
+
+
+## Run 521 — fresh production D1 schema and product-parity SELECT
+
+Cloudflare D1 query against `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`:
+
+| Check | Observed production result |
+|---|---|
+| Latest applied migration | `0028_winrate_multiplier_contract.sql` |
+| `users.auth_epoch` / `sessions.auth_epoch` | Both absent |
+| `admin_user_assignments` | Table absent |
+| `owner_guard` rows / Owner users | 0 / 0 |
+| Active Admin / active Member | 1 / 11 |
+| Koin accounts / Admin operations / ledger / rounds | 0 / 0 / 0 / 0 |
+| Policy versions / audit / batches | 0 / 0 / 0 |
+| Live maximum stake trigger | `stake_cents > 10000000` rejected; live maximum remains 100,000.00 Koin |
+| Batch retirement triggers | Only `koin_policy_batches_no_delete`; INSERT/UPDATE retirement guards absent |
+
+All query metadata: `rows_written=0`, `changed_db=false`, `changes=0`. This is a fresh read-only snapshot and confirms that migrations 0031/0032/0035/0039/0040 and their product/auth/assignment guards are not live. No DDL, DML, migration, restore or production data mutation was executed.
