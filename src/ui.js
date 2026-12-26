@@ -5251,7 +5251,7 @@ function updateMemberKoinCountdown(userArea){
    const valid=Number.isFinite(deadline),expired=valid&&deadline<=Date.now();
    node.textContent=memberKoinCountdownLabel(node.dataset.koinCountdown);
    const status=node.parentElement?.querySelector('[data-koin-countdown-status]');
-   if(status)status.textContent=!valid?'Waktu server belum tersedia':expired?'Menunggu hasil server':'Menuju settlement';
+   if(status)status.textContent=!valid?'Waktu server belum tersedia':expired?'Menunggu hasil server':'';
   });
  };
  update();
@@ -5513,11 +5513,11 @@ function memberKoinRoundsView(){
  const rounds=(state.koinRounds||[]).filter(round=>!memberKoinIsSettledOutcome(round));
  const active=rounds.filter(round=>round.status==='RUNNING').length;
  const technical=rounds.length-active;
- const rows=rounds.length?'<div class="biner-koin-active-round-list">'+rounds.map(memberKoinRoundCard).join('')+'</div>':memberKoinEmptyState('Belum ada ronde berjalan','Ronde aktif untuk akun ini belum tersedia.','arena','Buka Arena');
+ const rows=rounds.length?rounds.map(memberKoinRoundCard).join(''):memberKoinEmptyState('Belum ada ronde berjalan','Ronde aktif untuk akun ini belum tersedia.','arena','Buka Arena');
  const error=state.koinError?'<p class="biner-koin-data-error" role="alert">'+esc(state.koinError)+'</p>':'';
- const technicalNote=technical?'<p class="biner-koin-data-error" role="status">'+String(technical)+' ronde memerlukan sinkronisasi status dari server.</p>':'';
+ const technicalNote=technical?'<p class="biner-koin-data-error" role="status">'+String(technical)+' status teknis perlu sinkronisasi dari server.</p>':'';
  return '<div class="biner-koin-page">'+memberKoinHeader('GAME AREA / RONDE','Ronde Berjalan','Pantau ronde aktif dan sisa waktu berdasarkan record server.')+error+technicalNote+
-  '<section class="biner-koin-active-round-list">'+(rows.includes('biner-koin-active-round-list')?'':rows)+'</section>'+
+  '<section class="biner-koin-active-round-list">'+rows+'</section>'+
   '<section class="biner-koin-round-note"><b>INFO SIMULASI</b><p>Winrate dan outcome dikunci saat ronde dibuat. Perubahan Admin hanya berlaku untuk ronde baru.</p></section></div>';
 }
 
