@@ -1591,3 +1591,9 @@ Current-main source confirms the approved Member feed is still a placeholder: th
 ### Run 522 exact deployed Worker version evidence
 
 Cloudflare API recheck confirms deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1` runs Worker version 89 `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at 100% traffic. Runtime compatibility date is 2026-11-16 with `nodejs_compat`; deployed D1 binding is `DB` → `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. This confirms the current production snapshot but does not close source/schema parity: production D1 remains migration 0028.
+
+### Run 522 public screenshot coverage update
+
+- Root mobile artifact: `docs/gate0/screenshots/run522-public-root-390x844.jpg`, 39,791 bytes, SHA-256 `b0970f5d24adc5ca19a5ef29d110a99ebcc58108149e298047f35a88e991d534`; 390×844, mobile emulation, touch enabled, DPR 1.
+- Privacy route artifact: `docs/gate0/screenshots/run522-public-privacy-390x844.jpg`, 40,038 bytes, SHA-256 `70c4adc854474cd2e48d3533522da1111a170f9c9dc3498f1a8755b469de47b8`; 390×844, mobile emulation, touch enabled, DPR 1.
+- Public baseline gains two fresh mobile artifacts. Other public/auth routes, 360/430/1440 viewport captures and quantitative SSIM remain open; decision remains NO-GO.
