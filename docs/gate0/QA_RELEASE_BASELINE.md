@@ -1079,3 +1079,10 @@ Evidence: [Run 533](evidence/run533-api-external-consumer-rollback-control-20261
 Cloudflare deployment read confirms deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1` serves version 89 (`dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`) at 100%. Deployed bundle retrieval and metadata confirm the live script ETag, fetch/scheduled handlers, binding names and absence of Owner/auth_epoch/assignment schema support. Its stake maximum remains 100,000.00 Koin. PR #170's schema-aware candidate is not deployed. The active v89 is not a valid rollback target after migrations 0035/0039.
 
 Evidence: [Run 533](evidence/run533-api-external-consumer-rollback-control-20261226.md).
+
+
+### Run 533 candidate route-isolation test — verification pending
+
+Added the exact candidate Admin/Owner route matrix to `tests/role-isolation.test.mjs` on the existing PR #170 QA branch. The restore trigger file was updated to request a fresh exact-head isolated-D1 rehearsal. No Actions run or commit status was returned for the new candidate head, so this test has no PASS claim. Prior CI/restore results apply only to the earlier candidate commit.
+
+Evidence: [Run 533 candidate regression](evidence/run533-route-isolation-regression-candidate-20261226.md).
