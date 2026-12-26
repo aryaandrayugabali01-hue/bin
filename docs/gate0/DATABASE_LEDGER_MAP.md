@@ -941,3 +941,12 @@ Two read-only aggregate checks returned 12 CLOSED user rows and zero active user
 - QA `koin_accounts`, `koin_ledger`, and `koin_rounds` remain empty. No Koin balances or gameplay records were created by the Owner/Admin acceptance.
 - Production database `biner-db` remains at migration 0028; the latest read-only query returned `rows_written=0`, `changed_db=false`. Production Koin accounts/ledger/rounds and Global policy/audit remain empty.
 - Evidence: [Run 537](evidence/run537-owner-direct-credential-global-50-qa-acceptance-20261227.md).
+
+## Run 538 production schema refresh
+
+- Production D1 migration head remains 0028. Read-only schema inspection confirms \`users.auth_epoch\` and \`sessions.auth_epoch\` are absent and \`admin_user_assignments\` does not exist.
+- Candidate migration 0035 adds the two auth-generation columns; 0039 creates exclusive Admin-to-Member assignments. Neither is production-applied.
+- Production \`koin_round_validate_stake_bounds\` still permits 10,000,000 cents (100,000.00 Koin); candidate/source migration 0032 sets 5,000,000 cents (50,000.00 Koin), not production-applied.
+- Production \`koin_policy_batches\` has no insert/update retirement guards in the observed trigger inventory. Candidate migration 0040 adds insert/update/delete and legacy immutability guards. It is not production-applied.
+- Production aggregate remains 12 users, all CLOSED; zero active Owner/Admin, zero Owner guard, zero Global policy, zero Koin accounts, zero Koin ledger rows and zero Koin rounds. All Run 538 production queries were SELECT-only: \`rows_written=0\`, \`changed_db=false\`.
+- See the Run 538 evidence file for source paths, migration names and D1 IDs.
