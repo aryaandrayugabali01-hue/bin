@@ -3883,6 +3883,37 @@ body.user-portal-active .biner-koin-stats-summary p{margin:0;color:#f5a34c;font-
 .biner-member-top-nav-inner button span{font-size:11px;white-space:nowrap}
 .biner-member-top-nav-inner button.is-active{border-color:#00cfe0;background:rgba(0,207,224,.12);color:#00ddeb}
 @media(max-width:430px){.biner-member-top-nav-inner{gap:4px;padding:12px 8px}.biner-member-top-nav-inner button{min-height:68px;border-radius:11px}.biner-member-top-nav-inner button b{font-size:19px}.biner-member-top-nav-inner button span{font-size:10px}}
+
+body.user-portal-active .biner-koin-round-countdown{flex-direction:row;flex-wrap:wrap;align-items:center}
+body.user-portal-active .biner-koin-round-countdown small{margin-left:auto;text-align:right}
+body.user-portal-active .biner-profile-v11-identity{gap:18px;padding:20px 18px;min-height:118px}
+body.user-portal-active .biner-profile-v11-avatar{flex-basis:76px;width:76px;height:76px;font-size:34px}
+body.user-portal-active .biner-profile-v11-person h2{font-size:20px}
+body.user-portal-active .biner-profile-v11-person p{font-size:12px}
+body.user-portal-active .biner-profile-v11-menu{gap:12px;padding:0}
+body.user-portal-active .biner-profile-v11-menu button{min-height:72px;padding:12px 14px;border:1px solid rgba(22,174,216,.4);border-radius:13px;background:#0d223a}
+body.user-portal-active .biner-profile-v11-menu button>span:first-child{display:grid;flex:1;gap:5px;min-width:0}
+body.user-portal-active .biner-profile-v11-menu button b{font-size:13px}
+body.user-portal-active .biner-profile-v11-menu button small{font-size:10px}
+body.user-portal-active .biner-profile-v11-menu button>i{font-size:22px}
+body.user-portal-active .biner-profile-v11-logout{min-height:58px;margin-top:2px;border:1px solid #f45469;border-radius:13px;background:#f45469;color:#fff;font-size:14px;font-weight:800}
+body.user-portal-active .biner-profile-v11-account-card{display:grid;gap:0;padding:18px 22px;border:1px solid rgba(22,174,216,.35);border-radius:17px;background:#0d223a}
+body.user-portal-active .biner-profile-v11-account-field{display:grid;gap:8px;padding:15px 0;border-bottom:1px solid rgba(130,164,197,.2)}
+body.user-portal-active .biner-profile-v11-account-field:last-child{border-bottom:0}
+body.user-portal-active .biner-profile-v11-account-field small{color:#9db2c6;font-size:12px}
+body.user-portal-active .biner-profile-v11-account-field b{color:#eff7ff;font-size:15px;font-weight:700;overflow-wrap:anywhere}
+body.user-portal-active .biner-profile-v11-back{width:100%;min-height:56px;margin-top:12px;border:1px solid #00cfe0;border-radius:13px;background:#00cfe0;color:#052238;font:inherit;font-size:15px;font-weight:800}
+body.user-portal-active .biner-koin-detail-countdown{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:16px 18px;border:1px solid rgba(22,174,216,.4);border-radius:16px;background:#0d223a}
+body.user-portal-active .biner-koin-detail-countdown>div{display:grid;gap:6px}
+body.user-portal-active .biner-koin-detail-countdown>div>small{color:#9db2c6;font-size:10px;font-weight:800}
+body.user-portal-active .biner-koin-detail-countdown strong{color:#00ddeb;font-size:clamp(28px,7vw,38px);font-variant-numeric:tabular-nums}
+body.user-portal-active .biner-koin-detail-countdown span{color:#9db2c6;font-size:10px}
+body.user-portal-active .biner-koin-detail-countdown>small{color:#9db2c6;font-size:11px}
+body.user-portal-active .biner-koin-detail-market{display:grid;gap:12px;padding:16px;border:1px solid rgba(22,174,216,.35);border-radius:16px;background:#0d223a}
+body.user-portal-active .biner-koin-detail-market>div:first-child{display:grid;gap:4px}
+body.user-portal-active .biner-koin-detail-market>div:first-child b{color:#eaf5fa;font-size:13px}
+body.user-portal-active .biner-koin-detail-market>div:first-child small{color:#9db2c6;font-size:10px}
+body.user-portal-active .biner-koin-detail-market-empty{padding:28px 12px;border:1px dashed rgba(148,184,210,.25);border-radius:12px;color:#9db2c6;font-size:11px;line-height:1.55;text-align:center}
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat Biner">
@@ -5061,11 +5092,11 @@ function memberTopNavMarkup(){
 function memberNavTarget(page){
  const route=String(page||'home');
  if(['home','arena','results','profile'].includes(route))return route;
- if(route==='account-settings')return 'profile';
+ if(['account-settings','koin-password','koin-sessions','koin-verification','koin-settings','koin-about','messages','help','koin-notification-detail'].includes(route))return 'profile';
  return '';
 }
 function memberKoinHeader(eyebrow,title,description){
- const secondary=['contracts','profit','sim-wallet','messages','help','koin-round-detail','koin-topup-detail','koin-ledger-detail','koin-notification-detail','account-settings','koin-password','koin-sessions','koin-verification','koin-settings','koin-about','all-symbols'].includes(String(state.page||''));
+ const secondary=['contracts','profit','sim-wallet','messages','help','koin-round-detail','koin-topup-detail','koin-ledger-detail','koin-notification-detail','koin-password','koin-sessions','koin-verification','koin-settings','koin-about','all-symbols'].includes(String(state.page||''));
  const badge=state.page==='arena'?'<span class="biner-koin-mode">MODE PRATINJAU</span>':'';
  return (secondary?memberBackControl():'')+'<header class="biner-koin-heading"><div><small>'+esc(eyebrow)+'</small><h1>'+esc(title)+'</h1><p>'+esc(description)+'</p></div>'+badge+'</header>';
 }
@@ -5212,6 +5243,10 @@ async function loadMemberKoinData(options={}){
   const next=Array.isArray(results[2].value.rounds)?results[2].value.rounds:[];
   for(const round of next){const old=previous.get(String(round.id));if(old&&old.status==='RUNNING'&&round.status==='SETTLED'){state.koinLastResult=memberKoinOutcomeRecord(round);transitioned=true;}}
   state.koinRounds=next;
+  if(state.page==='koin-round-detail'&&state.koinSelectedRound){
+   const latest=next.find(round=>String(round.id)===String(state.koinSelectedRound.id));
+   if(latest)state.koinSelectedRound=latest;
+  }
  }
  if(includeLedger&&results[3]&&results[3].status==='fulfilled')state.koinLedger=Array.isArray(results[3].value.ledger)?results[3].value.ledger:[];
  const [topupResult,configResult]=await Promise.all([api('/api/koin/topups?limit=50').catch(()=>null),api('/api/config').catch(()=>null)]);
@@ -5270,7 +5305,7 @@ function memberKoinCountdownLabel(endAt,now=Date.now()){
 }
 function updateMemberKoinCountdown(userArea){
  const nodes=document.querySelectorAll('[data-koin-countdown]');
- if(!userArea||state.page!=='contracts'||!nodes.length){
+ if(!userArea||!['contracts','koin-round-detail'].includes(state.page)||!nodes.length){
   if(state.koinCountdownTimer){window.clearInterval(state.koinCountdownTimer);state.koinCountdownTimer=null;}
   return;
  }
@@ -5608,6 +5643,16 @@ function memberKoinRoundDetailView(){
  const settled=related.find(item=>item.event_type==='ROUND_SETTLED_WIN'||item.event_type==='ROUND_SETTLED_LOSS');
  const before=reserved?memberKoinNumber(reserved.availableAfter)+memberKoinNumber(round&&round.stake):null;
  const after=settled?memberKoinNumber(settled.availableAfter):null;
+ const countdown=round&&round.status==='RUNNING'
+  ?'<section class="biner-koin-detail-countdown"><div><small>RONDE AKTIF</small><strong data-koin-countdown="'+esc(round.endsAt||'')+'">'+memberKoinCountdownLabel(round.endsAt)+'</strong><span data-koin-countdown-status>'+(Number.isFinite(Date.parse(round.endsAt||''))&&Date.parse(round.endsAt||'')<=Date.now()?'Menunggu hasil server':'')+'</span></div><small>Sisa waktu</small></section>'
+  :'';
+ const marketKey=String(state.koinMarketCandlesKey||'');
+ const marketReady=Boolean(round&&marketKey.startsWith(String(round.symbol||'')+':')
+  &&state.koinMarketCandlesAcceptance==='ACCEPTED'
+  &&Array.isArray(state.koinMarketCandles)&&state.koinMarketCandles.length>=2);
+ const market=marketReady
+  ?memberKoinMarketCandleSvg(state.koinMarketCandles,round.symbol)
+  :'<div class="biner-koin-detail-market-empty">Market Reference UNAVAILABLE. Grafik hanya ditampilkan setelah feed simbol dan timeframe diterima oleh layanan server.</div>';
  const fields=round?[
   ['ID Ronde',round.id],
   ['Tanggal',round.createdAt?new Date(round.createdAt).toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta'}):'—'],
@@ -5621,13 +5666,17 @@ function memberKoinRoundDetailView(){
   ['Saldo setelah',after==null?'—':memberKoinFormat(after)+' Koin'],
   ['Winrate Snapshot',policy.effectiveWinrate==null?'—':memberKoinFormat(policy.effectiveWinrate)+'%'],
   ['Sumber Policy',policy.scope||'—'],
+  ['Versi Policy',policy.version||policy.globalVersion||'—'],
   ['Pengali Total',round.payoutMultiplier==null?'Tidak menang':Number(round.payoutMultiplier).toFixed(2)+'x'],
   ['Nilai Menang',String(round.winAmount||'0.00')+' Koin'],
   ['Total Dibayar',String(round.totalPayout||'0.00')+' Koin'],
   ['Hasil',resultLabel],
   ['Status',round.status||'—']
  ]:[['Detail','Pilih ronde dari Log terlebih dahulu.']];
- return '<div class="biner-koin-page biner-log-v11-detail">'+memberKoinHeader('LOG / DETAIL PERMAINAN','Detail Permainan','Rincian ronde dari record server, ledger dan snapshot policy.')+'<section class="biner-log-v11-detail-card"><div class="biner-log-v11-detail-title"><b>Detail Permainan</b><span>'+esc(round&&round.status||'BELUM DIPILIH')+'</span></div>'+fields.map(item=>'<div class="biner-log-v11-detail-row"><span>'+esc(item[0])+'</span><b>'+esc(item[1]??'—')+'</b></div>').join('')+'</section><p class="biner-log-v11-note">Saldo sebelum dan setelah dihitung dari entri ledger ronde. Detail hanya menampilkan ronde milik sesi akun ini.</p></div>';
+ return '<div class="biner-koin-page biner-log-v11-detail">'+memberKoinHeader('LOG / DETAIL PERMAINAN','Detail Ronde','Status, countdown server, Market Reference, dan snapshot ronde.')+
+  countdown+
+  '<section class="biner-koin-detail-market"><div><b>Market Reference</b><small>'+esc(round&&round.symbol||'—')+' · '+esc(state.koinMarketCandlesKey||'Timeframe belum dimuat')+'</small></div>'+market+'</section>'+
+  '<section class="biner-log-v11-detail-card"><div class="biner-log-v11-detail-title"><b>Detail Permainan</b><span>'+esc(round&&round.status||'BELUM DIPILIH')+'</span></div>'+fields.map(item=>'<div class="biner-log-v11-detail-row"><span>'+esc(item[0])+'</span><b>'+esc(item[1]??'—')+'</b></div>').join('')+'</section><p class="biner-log-v11-note">Saldo sebelum dan setelah dihitung dari entri ledger ronde. Detail hanya menampilkan ronde milik sesi akun ini.</p></div>';
 }
 
 function memberKoinProgressChart(rounds){
@@ -5667,7 +5716,6 @@ function memberKoinStatsView(){
  const wins=rounds.filter(round=>round.outcome==='MENANG'),losses=rounds.filter(round=>round.outcome==='KALAH');
  const winrate=rounds.length?memberKoinFormat(wins.length/rounds.length*100)+'%':'—';
  const winTotal=wins.reduce((sum,round)=>sum+memberKoinNumber(round.winAmount),0);
- const lossStake=losses.reduce((sum,round)=>sum+memberKoinNumber(round.stake),0);
  const average=rounds.length?winTotal/rounds.length:0;
  const periodLabel=active==='today'?'Hari Ini · WIB':active==='7d'?'7 hari terakhir':'30 hari terakhir';
  return '<div class="biner-koin-page">'+memberKoinHeader('GAME AREA / STATISTIK','Statistik &amp; Performa','Ringkasan hasil ronde '+periodLabel.toLowerCase()+'.')+
@@ -5675,7 +5723,7 @@ function memberKoinStatsView(){
   '<section class="biner-koin-stats-total"><small>TOTAL RONDE</small><strong>'+String(rounds.length)+'</strong><span>'+String(wins.length)+' MENANG <i>•</i> '+String(losses.length)+' KALAH</span></section>'+
   '<section class="biner-koin-stats-winrate"><div><span>Winrate aktual</span><b>'+winrate+'</b></div><div><span>Menang / Kalah</span><b>'+String(wins.length)+' / '+String(losses.length)+'</b></div><div><span>Akurasi</span><b>'+winrate+'</b></div></section></section>'+
   '<section class="biner-koin-panel biner-koin-stats-chart-panel"><div class="biner-koin-panel-head"><div><h2>Performa Koin</h2><p>Kurva hasil bersih kumulatif dari ronde selesai dalam periode ini.</p></div></div>'+memberKoinProgressChart(rounds)+'</section>'+
-  '<section class="biner-koin-stats-summary"><div><span>Total nilai kemenangan</span><b>'+memberKoinFormat(winTotal)+' Koin</b></div><div><span>Rata-rata / ronde</span><b>'+memberKoinFormat(average)+' Koin</b></div><div><span>Total modal kalah</span><b>'+memberKoinFormat(lossStake)+' Koin</b></div><p>Winrate aktual merupakan hasil ronde Member dan dapat berbeda dari target Admin.</p></section></div>';
+  '<section class="biner-koin-stats-summary"><div><span>Total nilai kemenangan</span><b>'+memberKoinFormat(winTotal)+' Koin</b></div><div><span>Rata-rata / ronde</span><b>'+memberKoinFormat(average)+' Koin</b></div><div><span>Total modal kalah</span><b>— dihitung dari ledger</b></div><p>Winrate aktual merupakan hasil ronde Member dan dapat berbeda dari target Admin.</p></section></div>';
 }
 
 
@@ -5738,27 +5786,32 @@ function memberKoinMaskEmail(email){
 }
 function memberKoinProfileView(){
  const user=state.user||{};
- const contact=user.phone?maskPhone(user.phone):memberKoinMaskEmail(user.email||'');
- const status=String(user.status||'').toUpperCase();
+ const memberId=String(user.id||'Belum tersedia');
  return '<div class="biner-koin-page biner-profile-v11">'+memberKoinHeader('BINER / MEMBER','Profil &amp; Keamanan','Identitas dan perlindungan akun BINER.')+
-  '<section class="biner-profile-v11-identity"><span class="biner-profile-v11-avatar" aria-hidden="true">'+esc(String(user.display_name||'M').trim().charAt(0).toUpperCase())+'</span><div class="biner-profile-v11-person"><small>IDENTITAS MEMBER</small><h2>'+esc(user.display_name||'Pemain')+'</h2><p>'+esc(contact)+'</p><small class="biner-profile-v11-member-id">ID: '+esc(user.id||'Belum tersedia')+'</small><span class="biner-profile-v11-status '+(status==='ACTIVE'?'is-active':'')+'">'+(status==='ACTIVE'?'AKUN AKTIF':esc(status||'STATUS BELUM TERSEDIA'))+'</span></div></section>'+
+  '<section class="biner-profile-v11-identity"><span class="biner-profile-v11-avatar" aria-hidden="true">'+esc(String(user.display_name||'M').trim().charAt(0).toUpperCase())+'</span><div class="biner-profile-v11-person"><h2>'+esc(user.display_name||'Member BINER')+'</h2><p>ID: '+esc(memberId)+'</p></div></section>'+
   '<section class="biner-profile-v11-section"><div class="biner-profile-v11-menu">'+
-   '<button type="button" data-page="account-settings"><span class="biner-profile-v11-menu-icon">♙</span><span><b>Data Akun</b><small>Kelola identitas akun</small></span><i>›</i></button>'+
-   '<button type="button" data-page="koin-password"><span class="biner-profile-v11-menu-icon">♢</span><span><b>Keamanan Akun</b><small>Password dan sesi</small></span><i>›</i></button>'+
-   '<button type="button" data-page="koin-sessions"><span class="biner-profile-v11-menu-icon">▣</span><span><b>Perangkat &amp; Sesi</b><small>Perangkat aktif</small></span><i>›</i></button>'+
-   '<button type="button" data-page="messages"><span class="biner-profile-v11-menu-icon">✉</span><span><b>Notifikasi</b><small>Preferensi pemberitahuan</small></span><i>›</i></button>'+
-   '<button type="button" data-page="help"><span class="biner-profile-v11-menu-icon">?</span><span><b>Pusat Bantuan</b><small>Panduan penggunaan</small></span><i>›</i></button>'+
-   '<button type="button" data-page="koin-about"><span class="biner-profile-v11-menu-icon">ⓘ</span><span><b>Tentang BINER</b><small>Informasi aplikasi</small></span><i>›</i></button>'+
-  '</div></section>'+memberKoinNotice()+'<button type="button" id="logout" class="biner-profile-v11-logout">Keluar dari Akun</button></div>';
+   '<button type="button" data-page="account-settings"><span><b>Data Akun</b><small>Kelola identitas akun</small></span><i>›</i></button>'+
+   '<button type="button" data-page="koin-password"><span><b>Keamanan Akun</b><small>Password dan sesi</small></span><i>›</i></button>'+
+   '<button type="button" data-page="koin-sessions"><span><b>Perangkat &amp; Sesi</b><small>Perangkat aktif</small></span><i>›</i></button>'+
+   '<button type="button" data-page="messages"><span><b>Notifikasi</b><small>Preferensi pemberitahuan</small></span><i>›</i></button>'+
+   '<button type="button" data-page="help"><span><b>Pusat Bantuan</b><small>Panduan penggunaan</small></span><i>›</i></button>'+
+   '<button type="button" data-page="koin-about"><span><b>Tentang BINER</b><small>Informasi aplikasi</small></span><i>›</i></button>'+
+  '</div></section><button type="button" id="logout" class="biner-profile-v11-logout">Keluar dari Akun</button></div>';
 }
 function memberKoinAccountView(){
  const user=state.user||{};
- const contact=user.phone?maskPhone(user.phone):'Belum tersedia';
- const email=memberKoinMaskEmail(user.email||'');
- return '<div class="biner-koin-page biner-profile-v11-sub">'+memberKoinHeader('PROFIL / DATA AKUN','Data Akun','Kelola informasi dasar akun BINER.')+
-  '<section class="biner-profile-v11-form-card"><div class="biner-profile-v11-form-head"><b>Informasi Akun</b><small>Data kontak ditampilkan secara terlindungi</small></div><div class="biner-profile-v11-readonly"><span>Email</span><b>'+esc(email)+'</b></div><div class="biner-profile-v11-readonly"><span>Nomor Telepon</span><b>'+esc(contact)+'</b></div>'+
-  '<form id="profile-form" class="biner-profile-v11-form"><label for="profile-display-name">Nama tampilan</label><input id="profile-display-name" name="name" type="text" value="'+esc(user.display_name||'')+'" minlength="2" maxlength="70" autocomplete="name" required><button type="submit">Simpan Perubahan</button></form></section>'+
-  '<p class="biner-profile-v11-note">Email dan nomor telepon merupakan informasi akun. Perubahan nama dikirim melalui layanan profil yang sudah tersedia.</p></div>';
+ const status=String(user.status||'').toUpperCase();
+ const fields=[
+  ['Nama tampilan',user.display_name||'Belum tersedia'],
+  ['Username','Belum tersedia'],
+  ['Email',memberKoinMaskEmail(user.email||'')],
+  ['ID Anggota',user.id||'Belum tersedia'],
+  ['Status akun',status==='ACTIVE'?'Aktif':status||'Belum tersedia'],
+  ['Winrate efektif',memberKoinPolicyText()]
+ ];
+ return '<div class="biner-koin-page biner-profile-v11-sub">'+memberKoinHeader('PROFIL / DATA AKUN','Data Akun','Informasi identitas dan status akun Member BINER.')+
+  '<section class="biner-profile-v11-account-card">'+fields.map(item=>'<div class="biner-profile-v11-account-field"><small>'+esc(item[0])+'</small><b>'+esc(item[1])+'</b></div>').join('')+'</section>'+
+  '<button type="button" class="biner-profile-v11-back" data-member-back>Kembali</button></div>';
 }
 async function loadMemberSessions(force=false){
  if(!state.user||state.user.role!=='user'||state.portal!=='user')return;
