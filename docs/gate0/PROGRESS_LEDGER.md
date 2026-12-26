@@ -1842,3 +1842,10 @@ Audit evidence/report commits from Run 534:
 | Task ID | Work performed | Evidence | Result | Next |
 |---|---|---|---|---|
 | G0-534-ACCOUNT-STATUS-CAUSE-READONLY-002 | Repeated production role/status counts; aggregated audit event types/timestamps without reading user IDs, metadata payloads or PII; compared registration source and schema default. | Run 534 evidence; `src/index.js:689`; D1 `PRAGMA table_info('users')`; aggregate `audit_logs` query | All 12 rows remain CLOSED; no status/close/disable audit event; registration source omits status and schema default is ACTIVE. Cause BELUM DIKETAHUI. | Keep live auth acceptance blocked; require an auditable explanation from an authorized non-PII source before any account activation/provisioning. |
+
+
+### Run 534 follow-up — deployed Worker v89 source parity
+
+| Task ID | Work performed | Evidence | Result | Next |
+|---|---|---|---|---|
+| G0-534-WORKER-V89-PAYOUT-CAP-AUTH-PARITY-003 | Read active Worker v89 content through Cloudflare GET and checked only source markers for payout range, legacy BATCH_QUOTA, auth generation, assignment schema and stake cap. | Run 534 evidence; Worker version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; source size 2,570,868 chars | v89 has 85–95, no BATCH_QUOTA/auth_epoch/assignment, but max stake is 100,000.00; factor selected during winning settlement (timing not specified by BOS product amendment). | Keep production parity NO-GO; after CI, verify restored-D1 candidate and complete independent review. |
