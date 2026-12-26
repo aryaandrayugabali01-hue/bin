@@ -449,3 +449,13 @@ Fresh production `sqlite_master` inspection and read-only row counts establish:
 - No policy versions, rounds, Koin accounts, ledger entries, provisioning operations, or policy audit events exist in production.
 
 These are deployed schema/trigger facts, not proof of active Worker handler behavior. Production outcome/round execution remains unaccepted and Gate 0 remains NO-GO. All inspection was SELECT-only with `rowsWritten=0`.
+
+## Run 526 — production Winrate and retired-batch parity recheck (2026-12-26T16:02:47+07:00 Asia/Jakarta)
+
+- `koin_policy_control` singleton exists and is unpaused (`is_paused=0`), but `koin_policy_versions` and `koin_policy_audit` each have 0 rows. Therefore no persisted effective Global 50.00% policy or Per User override is evidenced in production.
+- `koin_round_probability_only` rejects non-PROBABILITY rounds and batch references. The legacy `koin_policy_batches` table remains present and has 0 rows; only a no-delete trigger exists. Production INSERT/UPDATE retirement guards remain absent.
+- Production Koin rounds and ledger are empty, so no live outcome distribution, immutable policy snapshot, settlement idempotency or technical-state recovery transaction was accepted in production by this run.
+- The live stake trigger remains at 100,000.00 Koin maximum; the approved new-round maximum is 50,000.00 Koin.
+- All evidence is read-only. No policy, outcome, Koin balance, ledger or round was written.
+
+**Status: NO-GO.** The candidate source/QA tests do not replace production parity or live acceptance. Full evidence: `docs/gate0/evidence/run526-public-production-parity-20261226.md`.
