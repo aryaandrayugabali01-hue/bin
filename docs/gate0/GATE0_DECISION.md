@@ -1880,3 +1880,8 @@ Critical blockers remain:
 6. Production rollback compatibility and live acceptance remain unapproved; Worker v89 remains at 100% traffic.
 
 The exact-candidate restored-D1 QA item is closed as PASS, but this does not authorize production migration, provisioning, deployment, or live rounds. No public/auth page, production Worker, D1, balance, ledger, round, settlement, user, secret or binding was changed.
+
+
+### Run 535 Market Reference licensing addendum — 2026-12-26T22:56:44+07:00 Asia/Jakarta
+
+Official provider documentation strengthens the existing Market Reference blocker. Twelve Data states individual plans are internal-only; app/website display to external users requires a business plan, and Venture/Enterprise display is subject to exchange licensing. Non-US market data requires additional approval; redistribution requires a separate agreement. The current BINER account entitlement and approvals are BELUM DIKETAHUI. Binance documents public Spot market-data endpoints and WebSocket streams, but public API access alone does not prove the project’s external-display rights or exact feed acceptance. Market Reference remains NO-GO pending account-level entitlement and implementation verification. See [Run 535 market evidence](evidence/run535-market-data-licensing-recheck-20261226.md).
