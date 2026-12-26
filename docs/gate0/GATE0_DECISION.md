@@ -1820,3 +1820,10 @@ Evidence: `evidence/run532-independent-security-public-market-rollback-20261226.
 | Market Reference | NO-GO; approved live feed and entitlement remain unresolved | MARKET_REFERENCE_AUDIT.md |
 
 `GATE0_DECISION: NO-GO` remains unchanged. Critical unknowns and production parity gaps are not cleared by source inspection or isolated QA.
+
+
+### Run 533 follow-up — External consumer telemetry
+
+Seven-day Worker-specific telemetry found no third-party `/api/*` calls from observed Origin or CF-Worker values. The observed external Worker requests were public root/static assets only; the `evil-pulsar.invalid` Origin had one GET root request and no API path. External clients without Origin/CF-Worker headers and traffic outside the telemetry window remain BELUM DIKETAHUI. Selected secret-file/debug probes returned 401/404 only.
+
+This narrows the external consumer uncertainty but does not close the API inventory or account-isolation gate. `GATE0_DECISION: NO-GO` remains unchanged.
