@@ -1508,3 +1508,16 @@ New evidence:
 | QA / rollback | Candidate 484/484 and isolated restore pass; not production acceptance; independent review absent | NO-GO |
 
 No production Worker, D1, balance, ledger, round, settlement, user, secret, binding, domain, traffic, public page or auth page changed. No production migration or deployment occurred. Gate 0 remains NO-GO.
+
+
+## Run 521 re-evaluation — 2026-12-26T11:37+07:00 Asia/Jakarta
+
+**Decision remains NO-GO.**
+
+New QA work: PR #170 now contains a gated Worker-level Admin list/claim/status integration test. The restore workflow uses one shared default local Wrangler D1 state for production snapshot import, candidate migrations, export and `wrangler dev --local`; the test verifies the non-empty restored snapshot and migrations 0031/0032/0033/0035/0039/0040 before inserting synthetic QA identities. It checks Admin A/B claim/list/status isolation, idempotent claim, foreign `user_id` tampering, response schemas, auth_epoch increments and session revocation.
+
+First attempt #51897466512 failed because Wrangler 4.45.0 `d1 export` rejects `--persist-to`. The import and migrations through 0040 succeeded in the isolated local database; verification and HTTP tests were skipped. Workflow was corrected. Corrected restore #51897644405 and exact-head Biner CI #51897648121 were IN_PROGRESS at the last check; no pass is claimed.
+
+Production remains Worker v89 / 100% and D1 migration 0028. Owner and assignment schema are not live. PR #170 remains Draft/unmerged and has no formal reviews. Public visual baseline, approved Market Reference entitlement/freshness, independent security review and rollback acceptance remain open.
+
+No production Worker, D1, balance, ledger, round, settlement, user, secret, binding, domain, traffic, public page or auth page changed. Gate 0 remains NO-GO.
