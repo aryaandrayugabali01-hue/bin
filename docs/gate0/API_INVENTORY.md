@@ -668,3 +668,7 @@ PR #170 candidate HEAD `fc1fbe9a7cf9e47363e4160ae809b07e2fced973` adds:
 - Owner-only Admin lifecycle routes guarded by the current singleton Owner and session generation.
 
 Candidate source/test behavior is QA-only. Full request/response/error contracts for all external consumers and production-v89 parity remain BELUM DIKETAHUI. Evidence: `evidence/run529-owner-auth-assignment-candidate-review-20261226.md`.
+
+## Run 530 — Owner login/bootstrap contract
+
+Candidate `src/index.js` and Owner tests confirm: direct login requires paired `OWNER_USERNAME`/`OWNER_PASSWORD`; first-claim bootstrap uses a Member session plus a 256-bit `BINER_BOOTSTRAP_KEY`; successful claim promotes the Member, increments auth generation, issues a four-hour Strict Owner session and consumes the Member session. Existing Owner session can be reissued while still valid. Bootstrap key alone cannot recover after singleton creation; Google recovery requires an existing guarded Owner Google identity. Exact source/test evidence is in `evidence/run530-owner-recovery-credential-mode-and-bootstrap-regression-20261226.md`.

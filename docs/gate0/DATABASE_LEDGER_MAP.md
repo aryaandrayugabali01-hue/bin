@@ -873,3 +873,7 @@ Fresh trigger/schema evidence:
 - The current round symbol CHECK retains six legacy `.vxc` symbols; this does not prove the required visual Market Reference mapping.
 
 All successful statements were SELECT-only; `rows_written=0`, `changed_db=false`, `changes=0`. No DDL/DML/migration occurred. See `evidence/run529-owner-auth-assignment-candidate-review-20261226.md`.
+
+## Run 530 — fresh production schema snapshot
+
+D1 Studio confirmed 24 tables and migration 0028. `users` and `sessions` lack `auth_epoch`; `owner_guard` exists but is empty; `admin_user_assignments` is absent. Production has no Owner, one active Admin and eleven active Members. The live stake trigger still permits 10,000,000 cents (100,000.00 Koin). Batch table has only a no-delete trigger. Koin account/ledger/round/policy-version/policy-audit tables are empty; legacy wallets contain 18 rows. All queries were read-only with `rows_written=0`. See Run 530 evidence.

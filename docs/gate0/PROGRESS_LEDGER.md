@@ -1717,3 +1717,13 @@ Audit report commits created this run:
 - GATE0_DECISION: `1dfd283baf1908b0b53d9ff331914941bf5186ce`
 
 Production boundary for Run 529: public/auth source NO CHANGE; Worker/version/traffic NO CHANGE; D1/schema/data NO CHANGE; balances/ledger/rounds/settlements/users/Owner NO CHANGE; secrets/bindings/domain/routes NO CHANGE. No DDL, DML, migration, provisioning or deployment.
+
+## Run 530 — Owner recovery credential mode and bootstrap regression (2026-12-26T18:30:23+07:00; Asia/Jakarta)
+
+| Task ID | Work performed | Files/refs | Commit / test / query | Result | Blocker | Next exact action |
+|---|---|---|---|---|---|---|
+| G0-530-OWNER-RECOVERY-CREDENTIAL-MODE-AND-BOOTSTRAP-REGRESSION-001 | Reopened and SHA-verified the authority ZIP; rechecked main/audit/PR heads, Cloudflare Worker deployment and binding, production secret-name metadata, D1 schema/roles/triggers; audited Owner direct-login, bootstrap, Google recovery and session-generation paths; added a non-secret warning for bootstrap-only first-claim mode and a unit regression on the existing PR #170 auth/security branch | `evidence/run530-owner-recovery-credential-mode-and-bootstrap-regression-20261226.md`; candidate `scripts/check-owner-secrets.mjs`, `tests/owner-secret-preflight.test.mjs`, `docs/gate0/evidence/run468-restore-rehearsal.trigger`; updated Gate 0 baseline/API/DB/auth/QA/decision reports | ZIP SHA exact; main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit pre-run `bc8d435f5bad193a3144acdf937e0d78c420b47e`; candidate commit `4b7f0de006789090d0c7df4cf54442cda3c1254f`; Biner CI #3676 `51941338508` IN_PROGRESS; restore #589 `51941333244` IN_PROGRESS; D1 SELECT/PRAGMA rows_written=0 | Bootstrap-only first-claim warning and regression committed; read-only production snapshot refreshed; both exact-head QA workflows started | PR #170 Draft/0 reviews; production Owner/Owner secrets/auth_epoch/assignment absent; 100,000 Koin cap; batch INSERT/UPDATE retirement absent; public visual baseline, Market Reference, rollback and live acceptance incomplete | Poll exact-head CI #3676 and restore #589; fix any concrete failure, then persist final outcomes |
+
+Production boundary: public/auth source NO CHANGE; Worker/version/traffic NO CHANGE; D1/schema/data NO CHANGE; Owner/Admin/Member records and sessions NO CHANGE; balances/ledger/rounds/settlements NO CHANGE; secrets/bindings/domain/routes NO CHANGE. No DDL, DML, migration, provisioning or deployment.
+
+Full evidence: `docs/gate0/evidence/run530-owner-recovery-credential-mode-and-bootstrap-regression-20261226.md`.

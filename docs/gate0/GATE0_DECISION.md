@@ -1758,3 +1758,7 @@ Decision remains NO-GO. Route HTTP coverage is evidenced, but public screenshots
 **Decision: NO-GO.** Candidate QA progress does not establish production parity or independent security acceptance. No functional round, outcome, Koin provisioning, ledger mutation, schema migration or production deployment is authorized. No production resource changed in Run 529.
 
 Full evidence: `evidence/run529-owner-auth-assignment-candidate-review-20261226.md`.
+
+## Run 530 decision update
+
+**GATE0_DECISION: NO-GO.** The Owner bootstrap/recovery source contract is now documented and a non-secret bootstrap-mode warning plus regression test are committed to the existing auth/security candidate PR #170. Production still lacks Owner/Owner secret names, auth_epoch, Admin–Member assignment, 50,000 Koin cap, full batch write retirement and Global policy seed. Public screenshot/visual baseline, Market Reference, independent security review, rollback and live acceptance are incomplete. No functional phase, production migration or deployment is authorized by this evidence.

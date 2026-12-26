@@ -1016,3 +1016,7 @@ Run 528 source/API/auth and production D1 evidence: [run528-api-auth-owner-enfor
 - PR #170 restored production snapshot #518 / run `51903304765` SUCCESS; read-only export at migration 0028, isolated local restore and migrations, integrity/policy validation and restored-D1 HTTP regression: 485 passed, 0 failed, 0 skipped. Snapshot and local state cleanup passed.
 - PR #170 remains Draft/unmerged with zero formal reviews. CI and restore are QA evidence only, not independent security approval or production release acceptance.
 - Production Worker v89 and D1 0028 were not changed. Evidence: `evidence/run529-owner-auth-assignment-candidate-review-20261226.md`.
+
+## Run 530 — exact candidate validation
+
+Candidate PR #170 HEAD `4b7f0de006789090d0c7df4cf54442cda3c1254f` adds a bootstrap-only recovery warning and a unit regression. Biner CI #3676 (`51941338508`) is in progress after source packing and dependency installation; local migrations are running. Restored-production-D1 workflow #589 (`51941333244`) is in progress after read-only export and migration-0028 snapshot verification; restore/migrations run only in ephemeral local D1. No exact-head PASS is claimed yet. Both workflows must complete before acceptance is recorded.

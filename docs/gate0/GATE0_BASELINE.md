@@ -707,3 +707,7 @@ Evidence: `docs/gate0/evidence/run527-public-route-and-production-parity-2026122
 - Existing domain `biner.my.id`; deployed D1 binding `DB` → `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; one-minute cron remains configured.
 - Production D1 version is `production`, 24 application tables, latest applied migration 0028. Inspection remained read-only.
 - Full evidence: `evidence/run529-owner-auth-assignment-candidate-review-20261226.md`.
+
+## Run 530 baseline refresh (2026-12-26T18:30:23+07:00; Asia/Jakarta)
+
+Authority ZIP SHA and archive integrity were reverified. Main remains `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run HEAD was `bc8d435f5bad193a3144acdf937e0d78c420b47e`; production Worker remains v89/100% on deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; D1 `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028. Exact evidence: `evidence/run530-owner-recovery-credential-mode-and-bootstrap-regression-20261226.md`.
