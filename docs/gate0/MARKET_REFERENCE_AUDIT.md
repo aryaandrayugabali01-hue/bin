@@ -523,3 +523,14 @@ Source refs are from current main `242fe22363af465aa926dbb27acfd1e89f68d711`; th
 Verified gaps: approved BTC/USDT, ETH/USDT, XAU/USD and EUR/USD feed is not wired to Member Koin UI; required 30m timeframe is absent; XAU/USD is only proxied by PAXG in the legacy chart feed; EUR/USD is absent; provider/exchange display entitlement, exact freshness policy for the approved feed, rate-limit/backoff contract and deployed-v89 source parity remain BELUM DIKETAHUI. Existing Koin outcome code does not use market prices; Market Reference remains visual-only by contract.
 
 No source, public page, Worker, D1, binding, secret, user, balance, ledger or round was changed. Gate 0 remains NO-GO.
+
+## Run 525 — current-main Member Market Reference source recheck (2026-12-26T15:41:00+07:00)
+
+Current-main source inspection (`242fe22363af465aa926dbb27acfd1e89f68d711`) confirms:
+- `src/ui.js` Member Home renders the required four labels (BTC/USDT, ETH/USDT, XAU/USD, EUR/USD) with price `—` and text `Feed visual belum tersedia`.
+- `src/member-market.js` is absent on current main (GitHub contents lookup returned 404).
+- `src/market-data.js` remains the legacy market feed: PAXG, BTC, ETH, BNB, SOL, XRP; GOLD maps to PAXG proxy; intervals are 1m, 5m, 15m, 1H, 4H, 1D, 1W and 1M. Providers/fallback are Kraken → Binance → CoinGecko for tickers and Binance → Kraken for trade candles.
+- The legacy `GET /api/market` route is separate from the Member Koin placeholders. It does not prove the approved four-symbol/five-timeframe Member contract.
+- Freshness/cache evidence in the legacy feed (5-second ticker TTL and 60-second stale ceiling) does not establish a Member feed policy. Member loading/missing/stale/disconnect/rate-limit/error/fallback behavior remains BELUM DIKETAHUI.
+
+**Market Reference status: NO-GO.** No market source or Member UI was changed.
