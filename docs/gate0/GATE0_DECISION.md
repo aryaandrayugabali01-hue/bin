@@ -1996,3 +1996,8 @@ Current official provider documentation confirms Twelve Data can technically sup
 ### Run 540 follow-up — public route retrieval remains unverified
 
 Web retrieval for the root, privacy, terms, Admin login and Owner login routes returned tool-level inaccessible/internal errors; no origin HTTP status is asserted. The Browser Rendering retry window has not expired and no screenshot was captured. PUBLIC_BASELINE remains PARTIAL / NO-GO.
+
+
+## Run 541 follow-up decision note (2026-12-27T04:36:24+07:00)
+
+Remote `biner-qa-db` acceptance is schema-drifted by historical migrations 0038 and 0041 and contains `koin_topup_orders`; it is not exact-candidate schema proof. The Member route map confirms legacy financial routes are excluded from Member rendering and the Top Up tab is an inert disabled placeholder. However, the exact required confirmation disclosure is incomplete and Market Reference feed/timeframe UI acceptance is incomplete. These findings reinforce **NO-GO**.
