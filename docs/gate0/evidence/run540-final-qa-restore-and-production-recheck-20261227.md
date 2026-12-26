@@ -100,3 +100,8 @@ This narrows the Owner blocker to unconfigured production secret bindings plus m
 Current official Twelve Data documentation confirms that the required EUR/USD and XAU data plus 1m/5m/15m/30m/1h intervals are technically supported. However, user-facing app/site display requires a business plan and is subject to exchange licensing; non-US data requires additional approval and redistribution needs a separate agreement. The BINER account entitlement is still BELUM DIKETAHUI. Binance documents public Spot market-data endpoints relevant to BTC/USDT and ETH/USDT, but endpoint availability alone does not prove external-display rights. No provider credential or feed configuration was changed.
 
 Sources checked 2026-12-27: https://twelvedata.com/pricing ; https://twelvedata.com/pricing-business ; https://twelvedata.com/terms ; https://support.twelvedata.com/en/articles/12520817-forex-api-v2 ; https://support.twelvedata.com/en/articles/5656039-how-to-get-historical-prices ; https://developers.binance.com/en/docs/products/derivatives-trading-portfolio-margin-pro/general-info
+
+
+## Run 540 follow-up — direct public-route retrieval
+
+Direct web retrieval was attempted for `/`, `/privacy`, `/terms`, `/admin/login`, and `/owner/login`. All five returned tool-level inaccessible/internal errors. These are not origin HTTP statuses and are not treated as evidence of site downtime or route failure. Browser Rendering's prior 16,346-second Retry-After window had not elapsed; no screenshot retry was made. Public route/status/screenshot matrix remains PARTIAL / NO-GO.
