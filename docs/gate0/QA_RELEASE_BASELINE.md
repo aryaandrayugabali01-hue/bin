@@ -1008,3 +1008,11 @@ The audit-head CI on `c271cc18cc8e3fb99d07d71f950286a6f0b06552` failed one test:
 Replacement Biner CI run `51931575616` was IN_PROGRESS at report capture. Prior audit-head CI #3624 passed 435/435. No PASS is claimed for the corrected head until run 51931575616 completes. No deployment was requested or performed.
 
 Run 528 source/API/auth and production D1 evidence: [run528-api-auth-owner-enforcement-20261226.md](evidence/run528-api-auth-owner-enforcement-20261226.md). Public screenshot capture remains blocked by Cloudflare edge HTTP 403 (17/17 attempts); quantitative comparison remains /terms PASS and /admin/login REVIEW.
+
+## Run 529 — exact-head CI and restored-D1 QA refresh
+
+- Audit branch pre-run HEAD `87ca4a84b17c2202d5c8b719fbaaea8ddc241767`: Biner CI #3662 / run `51932016493` SUCCESS; full isolated local migration history, `npm run check`, and `npm test`: 435 passed, 0 failed, 0 skipped. Deploy job SKIPPED.
+- PR #170 exact HEAD `fc1fbe9a7cf9e47363e4160ae809b07e2fced973`: Biner CI #3471 / run `51903312911` SUCCESS; 484 passed, 0 failed, 1 skipped; deploy job SKIPPED.
+- PR #170 restored production snapshot #518 / run `51903304765` SUCCESS; read-only export at migration 0028, isolated local restore and migrations, integrity/policy validation and restored-D1 HTTP regression: 485 passed, 0 failed, 0 skipped. Snapshot and local state cleanup passed.
+- PR #170 remains Draft/unmerged with zero formal reviews. CI and restore are QA evidence only, not independent security approval or production release acceptance.
+- Production Worker v89 and D1 0028 were not changed. Evidence: `evidence/run529-owner-auth-assignment-candidate-review-20261226.md`.
