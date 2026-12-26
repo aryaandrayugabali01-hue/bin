@@ -733,3 +733,11 @@ Thresholds: global SSIM ≥ 0.98 and local SSIM 8×8 ≥ 0.95. The Terms screens
 Evidence: `docs/gate0/evidence/run524-public-baseline-pixel-comparison-and-route-status-20261226.md`.
 
 **Public baseline remains PARTIAL / NO-GO.** Remaining route/viewport screenshots, synthetic current HTTP checks after Browser Rendering rate-limit reset, and Admin Login visual-difference root cause remain open.
+
+## Run 525 — fresh Admin Login capture and visual drift
+
+- Captured at 2026-12-26T15:41:00+07:00 using Cloudflare Browser Rendering, 1440×900, DPR 1, full-page PNG embedded in SVG, 2,500 ms wait.
+- Artifact: `docs/gate0/screenshots/run525-public-admin-login-1440x900.svg`; 234,684 PNG bytes; SHA-256 `6100f483f1b59d96d67da7693283e43080941d47afecb2feb3fd278700f60bc8`.
+- Rendered HTML title: `Admin Login | Biner`; 583,591 bytes. The HTML contains 9 keyframe names and 206 CSS linear-gradient occurrences. `nx-auth-arrive` is declared for 0.62 seconds; exact active selector/timing and renderer version delta remain BELUM DIKETAHUI.
+- The new capture visually tracks Run523's current screenshot. The older Run465 baseline has small tone/saturation differences. Run524 metrics remain global SSIM 0.812664, local SSIM 0.946654, MAE 0.008194 and exact-pixel ratio 0.769656. The root cause is not yet proven.
+- This adds one fresh 1440×900 capture only. Full public-route/viewport matrix and visual acceptance remain PARTIAL / NO-GO. No public/auth source changed.
