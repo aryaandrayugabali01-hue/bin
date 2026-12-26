@@ -1185,3 +1185,8 @@ Restore workflow #51997117956 / job #160768468386 is running on trigger commit `
 - Static release review found a false-green case when release inputs were YES but Cloudflare token was absent. QA-only fix on PR #170: workflow commit `fb8f55e223c10d1652862f508947849b07c2600e` now fails with exit 1; test commit `8bb41058913f17ca8e635017a09bb23423840a98` asserts this guard. Exact-head CI #52011778494 was QUEUED at audit timestamp; pending result is not claimed.
 - PR #170 remains Draft/unmerged with 0 formal reviews. This self-audit does not replace independent security sign-off.
 - D1 Time Travel current bookmark is available for the production-storage database. Cloudflare docs: 7-day Free / 30-day Paid retention; restore is destructive in-place and can be undone using the returned previous bookmark. Actual account plan/retention remains BELUM DIKETAHUI. No production restore was attempted.
+
+
+## Run 541 follow-up — QA database identity qualification (2026-12-27T04:36:24+07:00)
+
+The existing remote `biner-qa-db` contains historical migrations 0038 and 0041, including `koin_topup_orders`; those migration files are absent from current main and PR #170. The G0-537 script hardcodes this remote database and does not validate migration identity. Its Owner/Admin/Global 50.00% pass is therefore not exact-candidate schema proof. The isolated production-snapshot restore run does apply the exact candidate migration chain but does not run the direct Owner/Admin/Global acceptance script. A clean local-clone acceptance rehearsal remains required.
