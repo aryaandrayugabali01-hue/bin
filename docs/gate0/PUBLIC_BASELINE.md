@@ -624,3 +624,13 @@ Public HTTP baseline is PARTIAL/verified; screenshot and visual-comparison basel
 A direct web retrieval of `https://biner.my.id/` returned an internal retrieval error without an origin HTTP status. Cloudflare Browser Rendering screenshot/content requests were rate-limited with HTTP 429 during this run. One screenshot response returned a data URL but was not retained as a verified PNG artifact; subsequent screenshot/content calls were rate-limited. No new screenshot SHA-256 or valid same-viewport comparison was produced.
 
 This does not establish site downtime. The latest accepted synthetic route smoke remains Run 515 (18/18 route-status matches); the 13 HTTP-403 challenge-page screenshots remain invalid as site baseline screenshots. Public baseline remains PARTIAL/NO-GO pending an approved browser path that reaches the actual site and yields reproducible screenshots.
+
+## Run 522 — fresh public root screenshot (2026-12-26T12:28+07:00 Asia/Jakarta)
+
+- Browser Rendering screenshot: `https://biner.my.id/`.
+- Artifact: `docs/gate0/screenshots/run522-public-root-390x844.jpg`.
+- Viewport: 390×844, mobile emulation, DPR 1, viewport capture (not full page); navigation waited for DOMContentLoaded plus 5 seconds.
+- Artifact bytes: 39954; SHA-256: `cec24934f2a72165d28f3ddbbbeacfd7018eee9b8f7cfcb87522cab333f13591`.
+- The capture displays the actual BINER public landing page, not the Cloudflare challenge page. It is accepted as a fresh 390×844 root visual artifact. The visible content remains the existing public asset/trading landing page; this is recorded as baseline only and no public source was changed.
+- The Browser Rendering screenshot response does not expose the HTTP status in this call. Route HTTP evidence remains Run 515 (18/18 expected-status matches); no new route status is claimed here.
+- Remaining public-baseline gaps: fresh 360/430/1440 captures, route-specific screenshots for every public/auth route, screenshot coverage for aliases/assets, and same-viewport pixel/SSIM comparison. Public baseline remains PARTIAL / NO-GO.
