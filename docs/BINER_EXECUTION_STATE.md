@@ -627,3 +627,9 @@ Task: `G0-522-ADMIN-HTTP-RESTORE-VERIFY`.
 - Runtime: compatibility date 2026-11-16, nodejs_compat; handlers fetch and scheduled.
 - D1 binding DB → biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; scheduled trigger every minute. Secret names recorded only in GATE0_BASELINE.md.
 - Production state unchanged; Gate 0 remains NO-GO.
+
+### Run 522 public screenshot artifact hashes
+
+- Root 390×844 mobile/touch/DPR1: `b0970f5d24adc5ca19a5ef29d110a99ebcc58108149e298047f35a88e991d534`.
+- Privacy 390×844 mobile/touch/DPR1: `70c4adc854474cd2e48d3533522da1111a170f9c9dc3498f1a8755b469de47b8`.
+- Both files are committed on `audit/gate0-v11`. Public baseline still lacks complete route/viewport coverage and numeric comparison.
