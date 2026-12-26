@@ -1794,3 +1794,10 @@ Production boundary Run 533: public/auth source NO CHANGE; Worker/version/traffi
 - Retrieved deployed script content read-only (2,570,868 bytes; `index.js` and `index.js.map`). Confirmed no `auth_epoch` or `admin_user_assignments`, no Owner secret binding names, and 100,000.00 Koin maximum.
 - Updated GATE0_BASELINE, API_INVENTORY, AUTH_ISOLATION_AUDIT, QA_RELEASE_BASELINE and GATE0_DECISION with deployed-source evidence.
 - No production mutation; only Cloudflare GET metadata/content and prior dry-run telemetry queries.
+
+
+### Run 533 additional QA work — route-isolation regression pending
+
+| Task ID | Work performed | Evidence | Commit | Result | Blocker / next |
+|---|---|---|---|---|---|
+| G0-534-EXTERNAL-API-CONTRACTS-AND-ROUTE-LEVEL-OWNER-ASSIGNMENT-REGRESSION-001 | Added table-driven Owner/Admin/Member negative-auth coverage across nine Admin Koin routes, five general Admin routes and five Owner routes to the existing PR #170 QA branch; updated its exact-head restore trigger. | `evidence/run533-route-isolation-regression-candidate-20261226.md`; PR #170 | Test `ce32db97b912146d8ad16acf5ab47c994e7a0e43`; trigger `b72f2191ce4c07f634f0ea5197d723b6b84bb413` | Test change committed to existing QA branch; no production mutation | No exact-head Actions run/status returned. Obtain CI and isolated restore for trigger HEAD before marking PASS. |
