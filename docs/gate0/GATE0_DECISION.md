@@ -1955,3 +1955,22 @@ The CI pass is candidate QA evidence only. The restore workflow has not complete
 The 24-hour Worker telemetry dry query now provides observed HTTP status evidence for root, legal, Admin/Owner entry/login, manifest and health/config/market routes. It also records 404s for `/favicon.ico`, `/robots.txt` and `/sitemap.xml`. This improves the runtime-status matrix but does not supply screenshots, full-page visual hashes, same-viewport comparison or a synthetic smoke test. Browser Rendering remains rate-limited. Public baseline therefore remains PARTIAL and Gate 0 remains **NO-GO**.
 
 The exact-head restored-D1 workflow #51997117956 has passed read-only production export, 0028 snapshot verification, isolated local restore/migrations and clone integrity/Global policy verification; the exact candidate regression suite remains in progress. No overall restore PASS is claimed.
+
+
+## Run 540 decision refresh — GATE 0 remains NO-GO (2026-12-27T03:26:04+07:00 Asia/Jakarta)
+
+| Area | New evidence | Status |
+|---|---|---|
+| Baseline identity | ZIP SHA exact; main `242fe22363af465aa926dbb27acfd1e89f68d711`; Worker v89/100%; D1 0028 and binding UUID re-read | PARTIAL |
+| Public baseline | Previous Browser Rendering 429 Retry-After 16,346 seconds has not elapsed; no screenshot/hash/visual comparison added | NO-GO |
+| Owner/Admin QA | Direct Owner credential, singleton guard, Admin creation/login and role separation passed on existing QA D1 | QA PASS; production NO-GO |
+| Global Winrate | QA confirms 50.00% / 5000 bp / PROBABILITY / enabled with Admin audit; production policy/audit counts remain 0 | QA PASS; production NO-GO |
+| Database/ledger | Production D1 0028; 100,000.00 cap; assignment/auth_epoch absent; Koin accounts/ledger/round/policy/audit rows 0 | NO-GO |
+| Worker parity | Production remains v89 and does not contain the QA candidate's auth/assignment/cap/batch-retirement changes | NO-GO |
+| Market Reference | Canonical live feed, five timeframes, freshness/error handling and external-display rights remain unverified | NO-GO |
+| QA/restore | Exact-trigger CI and Owner QA PASS; restored production snapshot plus candidate migrations and 491/491 regression PASS | QA PASS; release NO-GO |
+| Independent security review | PR #170 has zero formal reviews and zero inline threads | NO-GO |
+
+The exact-trigger CI (#51997122486), G0-537 QA (#51997117942), and restored-D1 workflow (#51997117956) all completed successfully. This closes the pending Run 539 workflow result and proves the Owner/Admin/Global 50 rehearsal and migration/rollback compatibility only in QA/isolated local D1. It does not close production parity, public baseline, market, independent review, or live acceptance.
+
+**Decision: NO-GO.** No functional round, ledger, provisioning, production schema/data migration or Worker deployment is authorized. Production and public/auth resources were not changed. Evidence: [Run 540](evidence/run540-final-qa-restore-and-production-recheck-20261227.md).
