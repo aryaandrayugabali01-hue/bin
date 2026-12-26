@@ -104,6 +104,12 @@ function createVisualArtifacts(baselineBytes, currentBytes) {
   return { diff: PNG.sync.write(diff), overlay: PNG.sync.write(overlay) };
 }
 
+async function readPngAsset(assetPath) {
+  return assetPath.toLowerCase().endsWith('.svg')
+    ? readBaselinePngFromSvg(assetPath)
+    : readFile(path.join(root, assetPath));
+}
+
 function comparePngs(baselineBytes, currentBytes, baselinePath, currentPath) {
   const baseline = PNG.sync.read(baselineBytes);
   const current = PNG.sync.read(currentBytes);
@@ -196,7 +202,7 @@ const pairs = [
     route: '/owner/login',
     viewport: '1440x900',
     baselinePath: 'docs/gate0/screenshots/run465-owner-login-1440x900.svg',
-    currentPath: 'docs/gate0/screenshots/run527-public-owner-login-1440x900.png',
+    currentPath: 'docs/gate0/screenshots/run527-public-owner-login-1440x900.svg',
   },
   {
     route: '/terms',
