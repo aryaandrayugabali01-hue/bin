@@ -159,13 +159,18 @@ const nonKoinAdminRoutes = [
 ];
 
 async function callProtectedRoute(path, method, cookie) {
-  const headers = { cookie };
+  const url = new URL('https://biner.web.id' + path);
+  const headers = {
+    cookie,
+    Origin: url.origin,
+    'Sec-Fetch-Site': 'same-origin'
+  };
   const init = { method, headers };
   if (method !== 'GET' && method !== 'HEAD') {
     headers['content-type'] = 'application/json';
     init.body = '{}';
   }
-  return app.fetch(new Request('https://biner.web.id' + path, init), env, {});
+  return app.fetch(new Request(url, init), env, {});
 }
 
 test('Owner session is denied on every Admin Koin endpoint before route dispatch', async () => {
