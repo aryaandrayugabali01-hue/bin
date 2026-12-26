@@ -1804,3 +1804,19 @@ PR #127 is confirmed merged on 2026-12-19. This does not change the live product
 **Decision: NO-GO.** Critical production parity, Owner/assignment enforcement, independent review, full public visual baseline, licensed/validated market feed, and production rollback/change-control evidence remain open. No production resources or user data were changed in this run.
 
 Evidence: `evidence/run532-independent-security-public-market-rollback-20261226.md`.
+
+
+## Run 533 — API consumer and rollback-control decision
+
+| Gate area | Run 533 result | Evidence |
+|---|---|---|
+| API route/method inventory | PARTIAL; current-main route families and in-repo UI calls mapped | [Run 533](evidence/run533-api-external-consumer-rollback-control-20261226.md) |
+| External API consumers | BELUM DIKETAHUI; no named service-binding/queue consumer or indexed external client found | Run 533 |
+| Owner/Admin assignment | NO-GO in production; candidate PR #170 only | Run 533; PR #170 |
+| D1/auth parity | NO-GO; production migration 0028, Owner/auth_epoch/assignment absent | Run 533 |
+| CI/restore candidate | PASS in isolated QA; no production deployment | Run 533 |
+| Rollback/change control | PARTIAL / NO-GO; v89 incompatible after 0035/0039; no enforced environment reviewer gate proven | Run 533 |
+| Public baseline | PARTIAL; prior screenshot quota/edge blocker remains | Run 532 and PUBLIC_BASELINE.md |
+| Market Reference | NO-GO; approved live feed and entitlement remain unresolved | MARKET_REFERENCE_AUDIT.md |
+
+`GATE0_DECISION: NO-GO` remains unchanged. Critical unknowns and production parity gaps are not cleared by source inspection or isolated QA.
