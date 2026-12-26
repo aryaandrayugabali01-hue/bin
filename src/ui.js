@@ -3838,6 +3838,40 @@ body.user-portal-active .biner-profile-v11-session-row>strong.is-current{color:#
 body.user-portal-active .biner-profile-v11-session-revoke{width:100%;margin-top:14px;padding:12px;border:1px solid rgba(255,119,119,.3);border-radius:12px;background:rgba(116,37,48,.22);color:#ffb2b2;font:inherit;font-weight:700}
 body.user-portal-active .biner-profile-v11-session-revoke:disabled{opacity:.55}
 @media(max-width:390px){body.user-portal-active .biner-profile-v11-session-row{align-items:flex-start}body.user-portal-active .biner-koin-round-countdown{min-width:74px;padding:7px}}
+
+body.user-portal-active .biner-koin-active-round-list{display:grid;gap:18px}
+body.user-portal-active .biner-koin-round-card{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"head head" "symbol symbol" "direction stake" "countdown countdown" "snapshot snapshot";align-items:center;gap:15px;width:100%;padding:18px 16px;border:1px solid rgba(22,174,216,.45);border-radius:18px;background:#0d223a;color:#eff7ff;text-align:left;font:inherit;cursor:pointer}
+body.user-portal-active .biner-koin-round-card-head{grid-area:head;display:flex;align-items:center;justify-content:space-between;gap:12px}
+body.user-portal-active .biner-koin-round-card-head b{font-size:19px;font-weight:800;overflow-wrap:anywhere}
+body.user-portal-active .biner-koin-round-card-head em{flex:none;padding:7px 16px;border:1px solid #00cfe0;border-radius:999px;color:#00ddeb;font-size:11px;font-style:normal;font-weight:800}
+body.user-portal-active .biner-koin-round-symbol{grid-area:symbol;color:#9db2c6;font-size:13px}
+body.user-portal-active .biner-koin-round-direction{grid-area:direction;color:#21d3a2;font-size:20px;font-weight:800}
+body.user-portal-active .biner-koin-round-direction.is-down{color:#ff6578}
+body.user-portal-active .biner-koin-round-stake{grid-area:stake;text-align:right;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+body.user-portal-active .biner-koin-round-countdown{grid-area:countdown;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-top:12px}
+body.user-portal-active .biner-koin-round-countdown b{color:#00ddeb;font-size:clamp(26px,7vw,36px);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+body.user-portal-active .biner-koin-round-countdown small{color:#9db2c6;font-size:11px}
+body.user-portal-active .biner-koin-round-countdown em{width:100%;color:#a9bfd0;font-size:10px;font-style:normal;text-align:right}
+body.user-portal-active .biner-koin-round-snapshot{grid-area:snapshot;color:#8fa9bf;font-size:10px}
+body.user-portal-active .biner-koin-round-note{margin-top:18px;padding:18px;border:1px solid rgba(0,213,232,.42);border-radius:16px;background:#07344c}
+body.user-portal-active .biner-koin-round-note b{color:#00ddeb;font-size:12px}
+body.user-portal-active .biner-koin-round-note p{margin:12px 0 0;color:#d9e9f7;font-size:12px;line-height:1.55}
+body.user-portal-active .biner-koin-stats-total,body.user-portal-active .biner-koin-stats-winrate,body.user-portal-active .biner-koin-stats-summary{padding:18px;border:1px solid rgba(22,174,216,.38);border-radius:17px;background:#0d223a}
+body.user-portal-active .biner-koin-stats-total{display:grid;gap:8px;margin-top:14px}
+body.user-portal-active .biner-koin-stats-total small{color:#9db2c6;font-size:12px;font-weight:800}
+body.user-portal-active .biner-koin-stats-total strong{font-size:32px;color:#eff7ff;font-variant-numeric:tabular-nums}
+body.user-portal-active .biner-koin-stats-total span{color:#00ddeb;font-size:12px}
+body.user-portal-active .biner-koin-stats-total i{font-style:normal}
+body.user-portal-active .biner-koin-stats-winrate{display:grid;gap:20px;margin-top:14px}
+body.user-portal-active .biner-koin-stats-winrate>div,body.user-portal-active .biner-koin-stats-summary>div{display:flex;align-items:center;justify-content:space-between;gap:14px}
+body.user-portal-active .biner-koin-stats-winrate span,body.user-portal-active .biner-koin-stats-summary span{color:#9db2c6;font-size:12px}
+body.user-portal-active .biner-koin-stats-winrate b{color:#25d6a4;font-size:15px}
+body.user-portal-active .biner-koin-stats-chart-panel{margin-top:18px}
+body.user-portal-active .biner-koin-stats-summary{display:grid;gap:22px;margin-top:18px}
+body.user-portal-active .biner-koin-stats-summary b{color:#eff7ff;font-size:15px;font-variant-numeric:tabular-nums;text-align:right}
+body.user-portal-active .biner-koin-stats-summary>div:first-child b{color:#25d6a4}
+body.user-portal-active .biner-koin-stats-summary p{margin:0;color:#f5a34c;font-size:11px;line-height:1.5}
+@media(max-width:390px){body.user-portal-active .biner-koin-round-card{padding:15px 13px;gap:13px}body.user-portal-active .biner-koin-round-card-head b{font-size:16px}body.user-portal-active .biner-koin-round-stake{font-size:15px}}
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat Biner">
@@ -5189,8 +5223,13 @@ function memberKoinRoundCard(round){
  const date=round.settledAt||round.endsAt||round.createdAt;
  const time=date?new Date(date).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'medium',timeStyle:'short'}):'—';
  const policy=round.policy||{};
- const countdown=active?'<span class="biner-koin-round-countdown"><small>Sisa waktu</small><b data-koin-countdown="'+esc(round.endsAt||'')+'">'+memberKoinCountdownLabel(round.endsAt)+'</b><small data-koin-countdown-status>'+(Date.parse(round.endsAt||'')>Date.now()?'Menuju settlement':'Menunggu hasil server')+'</small></span>':'';
- return '<button type="button" class="biner-koin-round-card" data-koin-round-open="'+esc(round.id)+'"><span><b>'+esc(round.symbol||'—')+' · '+esc(round.direction||'—')+'</b><small>'+esc(time)+'</small></span><strong>'+result+'</strong><span><small>Koin</small><b>'+esc(round.stake||'—')+'</b></span><span><small>Winrate Snapshot</small><b>'+esc(policy.effectiveWinrate==null?'—':memberKoinFormat(policy.effectiveWinrate)+'%')+' · '+esc(policy.scope||'—')+'</b></span><span><small>Durasi</small><b>'+String(round.durationSeconds||0)+' detik</b></span>'+countdown+'</button>';
+ if(active){
+  const direction=String(round.direction||'').toUpperCase();
+  const directionLabel=direction==='UP'?'NAIK':direction==='DOWN'?'TURUN':direction||'—';
+  const directionClass=direction==='UP'?'is-up':direction==='DOWN'?'is-down':'';
+  return '<button type="button" class="biner-koin-round-card biner-koin-round-card-active" data-koin-round-open="'+esc(round.id)+'" aria-label="Detail ronde '+esc(round.id)+'"><span class="biner-koin-round-card-head"><b>'+esc(round.id||'ID ronde belum tersedia')+'</b><em>BERJALAN</em></span><small class="biner-koin-round-symbol">'+esc(round.symbol||'—')+'</small><span class="biner-koin-round-direction '+directionClass+'">'+esc(directionLabel)+'</span><strong class="biner-koin-round-stake">'+esc(round.stake||'—')+' Koin</strong><span class="biner-koin-round-countdown"><b data-koin-countdown="'+esc(round.endsAt||'')+'">'+memberKoinCountdownLabel(round.endsAt)+'</b><small>Sisa waktu</small><em data-koin-countdown-status>'+(Number.isFinite(Date.parse(round.endsAt||''))&&Date.parse(round.endsAt||'')<=Date.now()?'Menunggu hasil server':'')+'</em></span><small class="biner-koin-round-snapshot">Winrate '+esc(policy.effectiveWinrate==null?'—':memberKoinFormat(policy.effectiveWinrate)+'%')+' · '+esc(policy.scope||'—')+'</small></button>';
+ }
+ return '<button type="button" class="biner-koin-round-card" data-koin-round-open="'+esc(round.id)+'"><span><b>'+esc(round.symbol||'—')+' · '+esc(round.direction||'—')+'</b><small>'+esc(time)+'</small></span><strong>'+result+'</strong><span><small>Koin</small><b>'+esc(round.stake||'—')+'</b></span><span><small>Winrate Snapshot</small><b>'+esc(policy.effectiveWinrate==null?'—':memberKoinFormat(policy.effectiveWinrate)+'%')+' · '+esc(policy.scope||'—')+'</b></span><span><small>Durasi</small><b>'+String(round.durationSeconds||0)+' detik</b></span></button>';
 }
 function memberKoinCountdownLabel(endAt,now=Date.now()){
  const deadline=Date.parse(endAt||'');
@@ -5474,15 +5513,14 @@ function memberKoinRoundsView(){
  const rounds=(state.koinRounds||[]).filter(round=>!memberKoinIsSettledOutcome(round));
  const active=rounds.filter(round=>round.status==='RUNNING').length;
  const technical=rounds.length-active;
- const account=state.koinAccount||{};
- const inUse=state.koinAccount?memberKoinFormat(account.inUse??0)+' Koin':'—';
- const status=technical>0?'Perlu sinkronisasi':active>0?'Berjalan':'Tidak ada ronde';
- const rows=rounds.length?rounds.map(memberKoinRoundCard).join(''):memberKoinEmptyState('Belum ada ronde berjalan','Ronde aktif untuk akun ini belum tersedia.','arena','Buka Arena');
+ const rows=rounds.length?'<div class="biner-koin-active-round-list">'+rounds.map(memberKoinRoundCard).join('')+'</div>':memberKoinEmptyState('Belum ada ronde berjalan','Ronde aktif untuk akun ini belum tersedia.','arena','Buka Arena');
  const error=state.koinError?'<p class="biner-koin-data-error" role="alert">'+esc(state.koinError)+'</p>':'';
- return '<div class="biner-koin-page">'+memberKoinHeader('GAME AREA / RONDE','Ronde Berjalan','Pantau ronde aktif, countdown server, dan status teknis.')+memberKoinNotice()+error+
-  '<section class="biner-koin-metrics">'+memberKoinMetric('Ronde Berjalan',String(active),String(technical)+' status teknis')+memberKoinMetric('Koin Dipakai',inUse,'Reservasi ronde aktif')+memberKoinMetric('Status Ronde',status,'Mengikuti status server')+'</section>'+
-  '<section class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h2>Ronde Aktif &amp; Pemulihan</h2><p>Countdown mengikuti endsAt dari record server; hasil hanya berubah setelah settlement dikonfirmasi server.</p></div><span>STATUS RONDE</span></div>'+rows+'</section></div>';
+ const technicalNote=technical?'<p class="biner-koin-data-error" role="status">'+String(technical)+' ronde memerlukan sinkronisasi status dari server.</p>':'';
+ return '<div class="biner-koin-page">'+memberKoinHeader('GAME AREA / RONDE','Ronde Berjalan','Pantau ronde aktif dan sisa waktu berdasarkan record server.')+error+technicalNote+
+  '<section class="biner-koin-active-round-list">'+(rows.includes('biner-koin-active-round-list')?'':rows)+'</section>'+
+  '<section class="biner-koin-round-note"><b>INFO SIMULASI</b><p>Winrate dan outcome dikunci saat ronde dibuat. Perubahan Admin hanya berlaku untuk ronde baru.</p></section></div>';
 }
+
 
 
 function memberKoinLogView(){
@@ -5595,22 +5633,20 @@ function memberKoinStatsView(){
   const settledAt=new Date(round.settledAt||round.createdAt||0).getTime();
   return Number.isFinite(settledAt)&&settledAt>=since&&settledAt<=now;
  });
- const todayKey=memberKoinWibDate(new Date(now));
- const todayRounds=(state.koinRounds||[]).filter(round=>memberKoinIsSettledOutcome(round)&&memberKoinWibDate(round.settledAt||round.createdAt)===todayKey);
- const todayNet=memberKoinNet(todayRounds);
- const wins=rounds.filter(round=>round.outcome==='MENANG'),losses=rounds.filter(round=>round.outcome==='KALAH'),net=memberKoinNet(rounds);
- const accuracy=rounds.length?memberKoinFormat(wins.length/rounds.length*100)+'%':'—',avg=rounds.length?memberKoinFormat(net/rounds.length)+' Koin':'—';
+ const wins=rounds.filter(round=>round.outcome==='MENANG'),losses=rounds.filter(round=>round.outcome==='KALAH');
+ const winrate=rounds.length?memberKoinFormat(wins.length/rounds.length*100)+'%':'—';
+ const winTotal=wins.reduce((sum,round)=>sum+memberKoinNumber(round.winAmount),0);
+ const lossStake=losses.reduce((sum,round)=>sum+memberKoinNumber(round.stake),0);
+ const average=rounds.length?winTotal/rounds.length:0;
  const periodLabel=active==='today'?'Hari Ini · WIB':active==='7d'?'7 hari terakhir':'30 hari terakhir';
- return '<div class="biner-koin-page">'+memberKoinHeader('GAME AREA / STATISTIK','Statistik &amp; Performa','Ringkasan hasil ronde '+periodLabel.toLowerCase()+'.')+memberKoinNotice()+'<section class="biner-koin-section"><div class="biner-koin-section-head"><div><small>RINGKASAN PERFORMA</small><h2>Statistik Ronde</h2></div><span>DATA AKUN</span></div><div class="biner-koin-filter-row" role="group" aria-label="Periode statistik">'+periods.map(item=>'<button type="button" data-koin-stats-period="'+item[0]+'" class="'+(active===item[0]?'is-active':'')+'">'+item[1]+'</button>').join('')+'</div><div class="biner-koin-metrics">'+
- memberKoinMetric('Total Perolehan Koin',(net>0?'+':'')+memberKoinFormat(net)+' Koin',periodLabel)+
- memberKoinMetric('Koin Hari Ini',(todayNet>0?'+':'')+memberKoinFormat(todayNet)+' Koin',String(todayRounds.length)+' ronde hari ini')+
- memberKoinMetric('Akurasi Hasil',accuracy,String(wins.length)+' MENANG dari '+String(rounds.length))+
- memberKoinMetric('Ronde Selesai',String(rounds.length),'Periode terpilih')+
- memberKoinMetric('Ronde Menang',String(wins.length),'MENANG')+
- memberKoinMetric('Ronde Kalah',String(losses.length),'KALAH')+
- memberKoinMetric('Rata-rata Bersih / Ronde',avg,'Koin bersih rata-rata')+
- '</div></section><section class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h2>Kurva Progres Koin</h2><p>Akumulasi hasil bersih dari ronde yang sama dengan Log Ronde.</p></div></div>'+memberKoinProgressChart(rounds)+'</section></div>';
+ return '<div class="biner-koin-page">'+memberKoinHeader('GAME AREA / STATISTIK','Statistik &amp; Performa','Ringkasan hasil ronde '+periodLabel.toLowerCase()+'.')+
+  '<section class="biner-koin-section"><div class="biner-koin-filter-row" role="group" aria-label="Periode statistik">'+periods.map(item=>'<button type="button" data-koin-stats-period="'+item[0]+'" class="'+(active===item[0]?'is-active':'')+'">'+item[1]+'</button>').join('')+'</div>'+
+  '<section class="biner-koin-stats-total"><small>TOTAL RONDE</small><strong>'+String(rounds.length)+'</strong><span>'+String(wins.length)+' MENANG <i>•</i> '+String(losses.length)+' KALAH</span></section>'+
+  '<section class="biner-koin-stats-winrate"><div><span>Winrate aktual</span><b>'+winrate+'</b></div><div><span>Menang / Kalah</span><b>'+String(wins.length)+' / '+String(losses.length)+'</b></div><div><span>Akurasi</span><b>'+winrate+'</b></div></section></section>'+
+  '<section class="biner-koin-panel biner-koin-stats-chart-panel"><div class="biner-koin-panel-head"><div><h2>Performa Koin</h2><p>Kurva hasil bersih kumulatif dari ronde selesai dalam periode ini.</p></div></div>'+memberKoinProgressChart(rounds)+'</section>'+
+  '<section class="biner-koin-stats-summary"><div><span>Total nilai kemenangan</span><b>'+memberKoinFormat(winTotal)+' Koin</b></div><div><span>Rata-rata / ronde</span><b>'+memberKoinFormat(average)+' Koin</b></div><div><span>Total modal kalah</span><b>'+memberKoinFormat(lossStake)+' Koin</b></div><p>Winrate aktual merupakan hasil ronde Member dan dapat berbeda dari target Admin.</p></section></div>';
 }
+
 
 function memberKoinBagView(){
  const account=state.koinAccount||{},accountLoaded=Boolean(state.koinAccount),ledger=Array.isArray(state.koinLedger)?state.koinLedger:[];
