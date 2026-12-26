@@ -665,3 +665,8 @@ The current PR #170 test candidate also exposed a test-harness defect: cookie-au
 ### Run 534 follow-up — unexplained all-CLOSED production account state
 
 A second read-only aggregate confirms all 12 production user rows are CLOSED (1 Admin, 11 User), with no Owner and zero owner_guard rows. Aggregate audit_logs contains registration/login/logout/profile events but no status/close/disable action. Current main registration source omits status and the D1 default is ACTIVE; the reason for all-CLOSED status is therefore BELUM DIKETAHUI. No user PII or audit metadata payload was read. This is a critical live-auth acceptance blocker.
+
+
+### Run 534 follow-up — Owner secret binding and status-trigger evidence
+
+Worker settings expose only the existing Admin and Google secret names; no Owner credential or bootstrap secret name exists. No secret values were retrieved. Production `users` has default status ACTIVE and no triggers, yet all 12 existing rows are CLOSED. The aggregate audit log contains no status-change event. The cause of the all-CLOSED state is BELUM DIKETAHUI.
