@@ -1808,3 +1808,11 @@ Production boundary Run 533: public/auth source NO CHANGE; Worker/version/traffi
 - Added seven-day Worker-specific aggregate security-probe results to `PUBLIC_BASELINE.md`: selected direct/encoded secret-file paths returned 404; selected `/api/*` debug paths returned 401/404 only; no 200 for selected probes.
 - Commit: `520ba5429dc3b0a4e4533f779c79b7eaf23af16c`.
 - This does not close the full public route/smoke/screenshot matrix; PUBLIC_BASELINE remains PARTIAL.
+
+
+### Run 533 candidate CI poll — 21:40 WIB
+
+- PR #170 exact candidate HEAD: `b72f2191ce4c07f634f0ea5197d723b6b84bb413`, still Draft/open/unmerged; formal review count 0.
+- Biner CI #3734 / run `51962270530`: IN_PROGRESS on the exact candidate HEAD. Source pack, install and full local D1 migration passed; regression-test step still running.
+- No exact-head restored-D1 workflow run returned for this candidate; prior restore #589 is historical and does not cover the new route-isolation test.
+- Evidence: `evidence/run533-route-isolation-regression-candidate-20261226.md`.
