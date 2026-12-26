@@ -755,3 +755,8 @@ The deployed Worker is not the schema-aware PR #170 candidate. Production remain
 ### Run 534 follow-up — deployed Worker v89 source markers
 
 Read-only active Worker v89 source retrieval confirmed profit constants 85–95, no legacy 0.89 literal, no runtime BATCH_QUOTA string, and no auth_epoch/admin_user_assignments. Deployed stake maximum is `1e5 * 100` (100,000.00 Koin), unlike current main's 50,000.00. Source calls `randomWinProfitPercent()` during winning settlement; the 19 December product clarification does not specify factor-lock timing, so this is recorded as implementation behavior, not an approved product decision. Full details: Run 534 evidence.
+
+
+### Run 534 follow-up — Owner secret binding names
+
+Active Worker settings list only `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` secret binding names. No `OWNER_USERNAME`, `OWNER_PASSWORD` or `BOOTSTRAP_KEY` name is present. Secret values were not read. The production `users` table has no triggers and defaults status to ACTIVE, but all 12 existing records are CLOSED; audit logs contain no status-change event. Cause is BELUM DIKETAHUI.
