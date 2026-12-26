@@ -614,3 +614,13 @@ PR #170 candidate `4b7f0de006789090d0c7df4cf54442cda3c1254f` contains:
 QA Owner recovery and preflight tests pass on the candidate, but production still has no Owner, no Owner secret bindings, no auth-generation columns, and no Admin–Member assignment table. PR #170 remains Draft and has zero formal reviews. Independent security approval and production parity remain open.
 
 **Gate 0: NO-GO.**
+
+
+## Run 532 independent-review and live Owner parity recheck — 2026-12-26 20:31 WIB
+
+- PR #170 remains Draft/open/unmerged at HEAD `4b7f0de006789090d0c7df4cf54442cda3c1254f`; requested reviewers and formal review submissions are both empty.
+- The current connected project identity is the PR author, so it cannot provide the independent approval required by Gate 0. No secondary GitHub identity was used.
+- Candidate CI #3676 and isolated restore #589 pass, but production still has no Owner, no Owner secret names, empty `owner_guard`, no `auth_epoch` columns, and no `admin_user_assignments` table.
+- Production role aggregate is 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner. The candidate's QA bootstrap/assignment tests do not prove production Owner provisioning or route-level isolation.
+- Independent security approval and production auth/assignment parity remain critical NO-GO items.
+- Evidence: `evidence/run532-independent-security-public-market-rollback-20261226.md`.
