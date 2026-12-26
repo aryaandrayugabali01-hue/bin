@@ -661,3 +661,7 @@ Task: `G0-522-ADMIN-HTTP-RESTORE-VERIFY`.
 
 - Biner CI #3556 on code/test head `9bf60b3197cfccd7f591c86c8710c9a22e18c9b8` is the passing code validation: 435/435, source pack/local migrations/`npm run check`/`npm test` PASS, deploy SKIPPED.
 - Screenshot-only pushes #3558, #3560 and #3562 were CANCELLED by later audit-branch pushes; no test failure is recorded. The latest docs-only checkpoint commit `3165bdbc58a58124f20d7707c924b1c878c135be` has no associated push run. No code/test source changed after #3556.
+
+### Run 526 public-route status follow-up
+
+The later Browser Rendering `/content` probe for `/terms-of-service` succeeded at 2026-12-26T09:05:08Z: HTTP 200, title `Syarat dan Ketentuan | BINER`, 19,794 bytes. This supersedes the temporary API 429 note. Added `docs/gate0/screenshots/run526-public-terms-of-service-390x844.svg` with SHA-256 `077a780de05678f7dcc35358787d27f42ff871d988d7926e80eb36f5406e291e`. Remaining public routes/viewports and numeric SSIM still block Gate 0.
