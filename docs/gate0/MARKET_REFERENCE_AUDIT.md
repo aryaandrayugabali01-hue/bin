@@ -589,3 +589,33 @@ The four required Member symbols are present as labels only. The provider and ti
 - No XAU/USD or EUR/USD mapping was found in that adapter. PAXG is not equivalent to the required XAU/USD reference.
 - Member Koin Home displays BTC/USDT, ETH/USDT, XAU/USD and EUR/USD labels but currently reports “Feed visual belum tersedia”; no active Koin timeframe selector for 1m/5m/15m/30m/1H was found.
 - Koin outcome code does not import/use this market adapter. This supports the visual-only outcome boundary, but the required reference feed, symbol mapping and freshness/error states are not implemented in the active Member view.
+
+
+## Run 540 — current provider coverage and external-display licensing recheck (2026-12-27)
+
+### Twelve Data
+
+- Official Forex API v2 documentation confirms 1,300+ fiat pairs including EUR/USD, precious metals including XAU, and aggregated candlestick intervals from 1 minute upward. The approved BINER timeframe set (1m, 5m, 15m, 30m, 1H) is technically within the documented interval family.
+- The provider states that individual plans are for personal/internal use. Display to customers, clients, app/site users or the public requires a business plan. Venture/Enterprise external display is still subject to exchange licensing; non-US market data requires additional approval; redistribution requires a separate agreement.
+- Forex API v2 licensing is subscription-dependent and redistribution through an API or similar mechanism requires a separate licensing agreement. Current BINER account plan, exchange add-ons, non-US approval and redistribution rights remain **BELUM DIKETAHUI**.
+- Therefore Twelve Data is a technically plausible source for EUR/USD and XAU references, but its use in the public/member-facing BINER UI is not approved until the actual account entitlement and applicable exchange licenses are verified.
+
+### Binance
+
+- Official Binance developer documentation describes public Spot market-data endpoints on `data-api.binance.vision`, including `klines`, `ticker/price`, `ticker/bookTicker` and `time`. This is technically relevant to BTC/USDT and ETH/USDT.
+- The documentation establishes endpoint availability and rate-limit behavior, not BINER's right to display or redistribute that data to its Members. External-display/redistribution entitlement remains **BELUM DIKETAHUI**; do not infer it from the public endpoint.
+- Binance Spot does not close the required direct XAU/USD and EUR/USD coverage gap in the current audited adapter.
+
+### Current implementation status
+
+- Current main `src/market-data.js` still uses the existing Kraken/Binance/CoinGecko adapter and PAXG gold proxy; it does not supply direct XAU/USD and EUR/USD for the Member Koin reference.
+- The active Member Koin view still lacks the accepted live feed/timeframe/freshness/error-state integration. Market Reference remains visual-only and is not used for round outcomes.
+- No provider plan, add-on, credential, endpoint, source mapping or runtime configuration was changed during this audit.
+
+Official references checked 2026-12-27:
+- Twelve Data Individual Pricing: https://twelvedata.com/pricing
+- Twelve Data Business Pricing: https://twelvedata.com/pricing-business
+- Twelve Data Terms of Use: https://twelvedata.com/terms
+- Twelve Data Forex API v2: https://support.twelvedata.com/en/articles/12520817-forex-api-v2
+- Twelve Data supported intervals: https://support.twelvedata.com/en/articles/5656039-how-to-get-historical-prices
+- Binance public market-data endpoints: https://developers.binance.com/en/docs/products/derivatives-trading-portfolio-margin-pro/general-info
