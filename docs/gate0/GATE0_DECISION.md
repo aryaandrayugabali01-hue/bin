@@ -1740,3 +1740,21 @@ Decision remains NO-GO. Route HTTP coverage is evidenced, but public screenshots
 | CI | Route-contract stale count corrected in audit branch; replacement CI #51931575616 pending at evidence capture | PENDING |
 
 **Gate 0 remains NO-GO.** PR #170 remains Draft/unmerged and has no formal review; isolated QA tests are not production proof. No functional round/ledger/schema/data phase is authorized by this decision.
+
+## Run 529 decision-matrix refresh — 2026-12-26T17:28:36+07:00 Asia/Jakarta
+
+| Gate 0 area | Fresh evidence | Status |
+|---|---|---|
+| Baseline identity | Authority ZIP hash/integrity, main SHA, audit branch pre-run HEAD, Worker v89/100%, domain, DB binding/UUID rechecked | PARTIAL |
+| Public baseline | 21/21 route-status contract remains evidenced; 17/17 fresh screenshot attempts remain edge-blocked; /terms comparison PASS and /admin/login REVIEW | PARTIAL / NO-GO |
+| Frontend route map | Nine Member, fourteen derived states and three Admin Winrate screens remain source-mapped; deployed/browser acceptance incomplete | PARTIAL |
+| API/ownership | PR #170 candidate Owner/Admin A/B route tests pass on isolated restored D1; current main and production lack assignment schema/handlers | NO-GO |
+| Database/ledger | Production 0028; no Owner/auth_epoch/assignment; 100,000 Koin cap; batch table write retirement incomplete; Koin rows empty | NO-GO |
+| Outcome/Admin | No Global policy version/audit rows; live pause control is unpaused; no live round acceptance | NO-GO |
+| Market Reference | Required four-symbol/five-timeframe mapping, freshness and provider entitlement remain unverified | NO-GO |
+| Auth/Owner | Owner secret names absent; Owner/guard/assignment/auth_epoch absent in production; PR #170 has zero formal reviews | NO-GO |
+| QA/release/rollback | Audit CI #3662 435/435 PASS; PR #170 CI #3471 484/485 with one skipped; restore #518 485/485 PASS; independent review and production rollback/live acceptance absent | NO-GO |
+
+**Decision: NO-GO.** Candidate QA progress does not establish production parity or independent security acceptance. No functional round, outcome, Koin provisioning, ledger mutation, schema migration or production deployment is authorized. No production resource changed in Run 529.
+
+Full evidence: `evidence/run529-owner-auth-assignment-candidate-review-20261226.md`.
