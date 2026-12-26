@@ -1608,3 +1608,11 @@ Production boundary: public/auth pages NO CHANGE; Worker NO CHANGE; D1 NO CHANGE
 | G0-521-ADMIN-CLAIM-HTTP-CONTRACT-AND-RESTORED-LOCAL-D1-ASSIGNMENT-REGRESSION-001 | Added a gated Worker HTTP integration test for Admin list/claim/status against the same local D1 state restored from the read-only production snapshot; corrected restore workflow to use Wrangler's shared default local state after proving d1 export does not accept --persist-to | PR #170 branch test `tests/admin-assignment-restored-d1-http.integration.test.mjs`; `.github/workflows/biner-gate0-production-restore.yml`; trigger file; evidence `evidence/run521-restored-d1-admin-assignment-http-regression-20261226.md` | Candidate head `6650170a20dcec942aa71a7fb107f7e556dafb33`; restore #510 / `51897644405` and Biner CI #3430 / `51897648121` were IN_PROGRESS at last check | Test and workflow are committed to the existing PR #170 QA branch; production D1 export is read-only | First restore #509 failed only at unsupported d1 export --persist-to after migrations 0029–0040 succeeded; corrected run pending | Recheck #510 and #3430; if green, record HTTP test pass and continue Owner/security/public/market blockers |
 
 Production boundary: public/auth pages NO CHANGE; Worker NO CHANGE; production D1 NO CHANGE; balances, ledger, rounds, settlements and users NO CHANGE; secrets, bindings, domain and traffic NO CHANGE. All production D1 queries SELECT-only; rows_written=0; changed_db=false.
+
+
+### Run 521 latest polling — 2026-12-26T11:40+07:00 Asia/Jakarta
+
+- Candidate head: `6650170a20dcec942aa71a7fb107f7e556dafb33`.
+- Restore #510 / `51897644405`: snapshot export, 0028 baseline verification, local restore/migrations and restored-clone verifier all PASS; exact candidate source/regression suite still IN_PROGRESS.
+- Biner CI #3430 / `51897648121`: full migration application PASS; validation/test step still IN_PROGRESS.
+- No exact-head PASS is claimed yet. Next action: poll both jobs to completion, inspect the new HTTP test result, and correct only QA-branch failures.
