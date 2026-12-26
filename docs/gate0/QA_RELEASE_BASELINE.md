@@ -1174,3 +1174,14 @@ Restore workflow #51997117956 / job #160768468386 is running on trigger commit `
 - PR #170 has zero formal review submissions and zero inline review threads. QA/restore PASS does not replace independent security review or production release acceptance.
 - Production remains Worker v89 / 100% and D1 0028. No production deployment, migration, Owner provisioning, Koin provisioning, ledger/round mutation or secret change occurred.
 - Evidence: [Run 540](evidence/run540-final-qa-restore-and-production-recheck-20261227.md); [CI](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/51997122486), [QA](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/51997117942), [restore](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/51997117956).
+
+
+## Run 541 — exact-head CI and release workflow security check (2026-12-27T04:33:17+07:00)
+
+- Biner CI #51997122486: SUCCESS, 491 tests, 490 passed, 0 failed, 1 skipped; deployment SKIPPED.
+- Owner/Admin/Global QA #51997117942: SUCCESS, 491 tests, 490 passed, 0 failed, 1 skipped; Owner/Admin/Global 50.00% QA acceptance PASS.
+- Production-snapshot restore #51997117956: SUCCESS, 491/491; production export read-only, restore and migrations isolated locally; no production restore.
+- Audit-branch Biner CI #52004575678: SUCCESS; deployment SKIPPED.
+- Static release review found a false-green case when release inputs were YES but Cloudflare token was absent. QA-only fix on PR #170: workflow commit `fb8f55e223c10d1652862f508947849b07c2600e` now fails with exit 1; test commit `8bb41058913f17ca8e635017a09bb23423840a98` asserts this guard. Exact-head CI #52011778494 was QUEUED at audit timestamp; pending result is not claimed.
+- PR #170 remains Draft/unmerged with 0 formal reviews. This self-audit does not replace independent security sign-off.
+- D1 Time Travel current bookmark is available for the production-storage database. Cloudflare docs: 7-day Free / 30-day Paid retention; restore is destructive in-place and can be undone using the returned previous bookmark. Actual account plan/retention remains BELUM DIKETAHUI. No production restore was attempted.
