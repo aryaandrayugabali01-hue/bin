@@ -560,3 +560,7 @@ PR #170 remains Draft/open/unmerged at exact head `fc1fbe9a7cf9e47363e4160ae809b
 
 Auth/ownership Gate 0 remains NO-GO until Owner/bootstrap and assignment enforcement are present and verified in the existing production architecture under the approved release process.
 Full evidence: `docs/gate0/evidence/run527-public-route-and-production-parity-20261226.md`.
+
+## Run 527 auth render follow-up (2026-12-26T16:33:11.686+07:00 Asia/Jakarta)
+
+Fresh Playwright render evidence confirms the public `/?auth=login` and `/?auth=register` forms render (HTTP 200), and both privileged login pages render username/password inputs (HTTP 200). No credentials were entered and no form was submitted. This does not prove Owner account provisioning or successful Owner authentication. Production still has 0 Owner, 0 owner_guard rows, no admin_user_assignments table, and no auth_epoch columns. Auth/ownership remains NO-GO.

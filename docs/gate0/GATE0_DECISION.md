@@ -1701,3 +1701,7 @@ Main contains migrations 0031 (conditional Global 50.00% seed), 0032 (50,000.00 
 **Decision: NO-GO.** Public HTTP evidence is improved, but critical production parity, Owner, market, independent review, restore/rollback and live acceptance requirements remain open. No functional round, outcome, provisioning, ledger mutation, migration or production deployment is authorized by this evidence. Production resources remain unchanged.
 
 Full evidence: `docs/gate0/evidence/run527-public-route-and-production-parity-20261226.md`.
+
+### Run 527 auth-state render follow-up (2026-12-26T16:33:11.686+07:00 Asia/Jakarta)
+
+The public login and registration query states both returned HTTP 200 and rendered the expected forms. Owner/Admin login routes returned HTTP 200 and rendered username/password inputs. No form was submitted. This improves route/render coverage only; it does not close visual screenshot/SSIM, Owner bootstrap or production assignment enforcement. Gate 0 remains NO-GO.

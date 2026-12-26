@@ -85,3 +85,16 @@ During this run:
 - Production D1 schema/data: NO CHANGE.
 - Balances, ledger, rounds, settlements and users: NO CHANGE.
 - Secrets, bindings and domain: NO CHANGE.
+
+## Run 527 follow-up — auth-state and Owner/Admin login render (2026-12-26T16:33:11.686+07:00 Asia/Jakarta)
+
+A fresh Browser Run Playwright render check covered the public auth query states and the two privileged login routes without submitting any credentials or forms:
+
+| Route | HTTP | Rendered state |
+|---|---:|---|
+| `/?auth=login` | 200 | Login form rendered; identifier text input and password input present |
+| `/?auth=register` | 200 | Registration form rendered; email, password, display-name and telephone inputs present |
+| `/owner/login` | 200 | `Owner Login | Biner`; username and password inputs present |
+| `/admin/login` | 200 | `Admin Login | Biner`; username and password inputs present |
+
+No form was submitted. These are render/route checks only and do not establish a valid Owner credential, successful Owner bootstrap, or role enforcement after login. Production D1 still has zero Owner users, zero `owner_guard` rows, no assignment table, and no `auth_epoch` columns. Public/auth source remains unchanged.

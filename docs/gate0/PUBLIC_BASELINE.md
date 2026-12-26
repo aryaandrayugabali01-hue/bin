@@ -839,3 +839,7 @@ The 404 sitemap and 410 retired MOU route are recorded baseline behavior. Query-
 
 **Public baseline status:** HTTP status coverage for the 18 listed routes is refreshed; screenshot/viewport coverage and quantitative same-viewport comparisons remain PARTIAL / NO-GO.
 Full evidence: `docs/gate0/evidence/run527-public-route-and-production-parity-20261226.md`.
+
+### Run 527 auth-state render follow-up (2026-12-26T16:33:11.686+07:00 Asia/Jakarta)
+
+Browser Run Playwright confirmed `/?auth=login` and `/?auth=register` both return HTTP 200 and render their respective forms. `/owner/login` and `/admin/login` return HTTP 200 and render username/password inputs; hydrated page titles are `Owner Login | Biner` and `Admin Login | Biner`. No form was submitted. This closes the query-auth route/render check only; screenshot viewport coverage and quantitative comparison remain open. Owner bootstrap and production role/assignment enforcement remain NO-GO.
