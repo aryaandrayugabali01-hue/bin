@@ -1570,3 +1570,9 @@ Fresh evidence:
 | QA/rollback | NO-GO — candidate CI/restore after test correction pending; v89 remains unsafe after candidate auth/assignment migrations; live rollback and acceptance absent |
 
 No production deployment, D1 write/migration, Owner provisioning, Koin provisioning, balance/ledger/round/settlement mutation, secret/binding/domain/traffic change, or public/auth source change occurred. Continue Gate 0 only.
+
+### Run 522 public screenshot addendum
+
+- Fresh valid root capture stored at `docs/gate0/screenshots/run522-public-root-390x844.jpg`; 39,954 bytes; SHA-256 `cec24934f2a72165d28f3ddbbbeacfd7018eee9b8f7cfcb87522cab333f13591`.
+- Manual same-viewport review against the existing Run465 390×844 root image found the same major layout structure; live market values and carousel content differ as expected. Numeric SSIM remains pending.
+- This closes one fresh root screenshot item only. Public baseline remains NO-GO for missing viewport and route-specific coverage.
