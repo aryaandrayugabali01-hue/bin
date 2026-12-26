@@ -56,3 +56,19 @@ This is a Member UI contract defect isolated to the Member confirmation componen
 - Legacy financial APIs return 410; Member routes do not expose legacy wallet pages.
 - Market feed/timeframe acceptance and exact Member disclosure remain open.
 - Gate 0 remains NO-GO.
+
+
+## Run 541 market adapter source and license recheck (2026-12-27T04:36:24+07:00)
+
+Current main source identities: `src/market-data.js` `d6913319fcdf4268022f8ef6cee02b157f24fc43`; `src/ui.js` `bb73f7d4692acde9a56854ede8ba950310c8e3b9`; `src/index.js` `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735`.
+
+- The legacy market adapter in `src/market-data.js` uses Kraken → Binance → CoinGecko fallback. It is called by `GET /api/market` through `getLiveMarketSnapshot()`; the Member Koin Arena renderer does not call this adapter and displays unavailable feed placeholders.
+- Legacy adapter ticker bases are `PAXG, BTC, ETH, BNB, SOL, XRP` plus USDT; it does not provide EUR/USD. Gold is a PAXG proxy, not the required XAU/USD pair. The approved Koin symbols are not fully mapped.
+- `TRADE_INTERVALS` supports 1m, 5m, 15m, 1H, 4H, 1D, 1W and 1M; 30m is missing. The Member Koin Arena has no 1m/5m/15m/30m/1H Market Reference timeframe control.
+- Legacy adapter cache TTL is 5 seconds; maximum stale fallback is 60 seconds. Ticker requests time out after 5 seconds; candle/orderbook requests after 7 seconds. It sets `updatedAt` to the fetch time, not a verified provider exchange timestamp. If all providers fail, it returns cached data as stale only while within 60 seconds; otherwise it throws. HTTP errors fall through to the next provider; no explicit provider-specific 429 policy is documented.
+- The Member UI has no feed, so the exact freshness, stale, missing, disconnect, rate-limit and fallback states required by the Koin Market Reference are not implemented/accepted.
+- CoinGecko's current official license guidance says customer-facing public display requires a paid plan and prominent attribution; Demo/free keyless access does not provide commercial rights. Redistribution/resale requires custom rights. Current source uses the public keyless endpoint and no attribution is shown in the Koin UI (because the Koin UI is not connected yet).
+- Kraken's official API documentation says prior permission is required for certain non-personal commercial use of public endpoints, including market data. Binance public market-data endpoints exist, but project-specific commercial display permission/terms have not been established.
+- Market data licensing and provider entitlement remain BELUM DIKETAHUI. These legacy providers are not an approved Koin Market Reference integration.
+
+Official source references: CoinGecko API pricing/license (https://www.coingecko.com/en/api/pricing), CoinGecko API Terms (https://www.coingecko.com/en/api_terms), Kraken API documentation (https://docs-legacy.kraken.com/api/docs/guides/global-intro/), Kraken public API rate limits (https://support.kraken.com/gb/articles/206548367-what-are-the-api-rate-limits-), Binance public market data endpoint guidance (https://www.binance.com/en/academy/articles/how-to-use-binance-spot-rest-api).
