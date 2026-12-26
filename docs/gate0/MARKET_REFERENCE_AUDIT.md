@@ -573,3 +573,12 @@ The four required Member symbols are present as labels only. The provider and ti
 - Binance Developer Docs (last modified 2026-12-25) document unauthenticated public Spot market-data endpoints on `data-api.binance.vision`, including klines, and public WebSocket market streams on `data-stream.binance.vision`. Exact project symbol/timeframe/freshness and display-rights acceptance remain BELUM DIKETAHUI.
 - Current BINER Twelve Data plan, exchange approvals, add-ons and redistribution agreement remain BELUM DIKETAHUI. Market Reference stays NO-GO pending actual entitlement and feed acceptance.
 - Evidence: [Run 535 provider licensing recheck](evidence/run535-market-data-licensing-recheck-20261226.md). Official sources: https://twelvedata.com/pricing, https://twelvedata.com/pricing-business, https://twelvedata.com/terms, https://support.twelvedata.com/en/articles/12520817-forex-api-v2, https://developers.binance.com/en/docs/products/spot/faqs/market_data_only.
+
+
+## Run 536 — deployed symbol parity and feed gap
+
+- Deployed Worker v89 Member Home/Arena source map still contains legacy symbols: Home `XAUUSD.vxc`, `BTCUSD.vxc`, `EURUSD.vxc`, `XAGUSD.vxc`, `ETHUSD.vxc`; Arena `XAUUSD.vxc`, `BTCUSD.vxc`, `CADJPY.vxc`, `EURUSD.vxc`, `EURCAD.vxc`, `XAGUSD.vxc`.
+- Current main Koin Arena uses the approved four canonical references (BTC/USDT, ETH/USDT, XAU/USD, EUR/USD) but still renders Market Reference as unavailable; no live Koin feed/freshness/error-state integration is proven.
+- Current main legacy `src/market-data.js` supports PAXG as a GOLD proxy plus crypto bases PAXG/BTC/ETH/BNB/SOL/XRP; it does not provide the required direct XAU/USD and EUR/USD Koin references. This module is not evidence of an accepted Koin feed.
+- Market Reference remains visual-only and NO-GO until all four canonical symbols, five timeframes, freshness/stale/disconnect/error behavior, and provider display rights are verified.
+- Evidence: [Run 536](evidence/run536-deployed-v89-source-d1-auth-default-market-20261226.md); current main `src/ui.js:5079`, `src/market-data.js:56-78,183-196`.
