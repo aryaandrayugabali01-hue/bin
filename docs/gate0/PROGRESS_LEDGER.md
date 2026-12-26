@@ -1745,3 +1745,25 @@ Full evidence: `docs/gate0/evidence/run530-owner-recovery-credential-mode-and-bo
 2. Continue public route baseline and Market Reference acceptance without changing approved public/auth pages.
 3. Complete rollback evidence for the schema-aware candidate and preserve the v89 incompatibility finding.
 4. Re-evaluate Gate 0 matrix; remain NO-GO while any critical production or acceptance item is unresolved.
+
+
+## Run 532 — 2026-12-26 20:31 WIB (Asia/Jakarta)
+
+| Task ID | Work completed | Files/evidence | Commit SHA | Check/result | Blocker | Next |
+|---|---|---|---|---|---|---|
+| G0-532-INDEPENDENT-SECURITY-REVIEW-AND-PUBLIC-MARKET-ROLLBACK-EVIDENCE-001 | Reopened and SHA-verified the exact Library ZIP; rechecked Worker v89/100% and D1 0028; ran read-only D1 schema/count/trigger inspection; rechecked PR #170 formal review state, exact-head CI #3676 and restore #589; inspected current market source and official provider terms; attempted fresh public capture; updated Gate 0 reports. | `docs/gate0/evidence/run532-independent-security-public-market-rollback-20261226.md`; `GATE0_BASELINE.md`; `PUBLIC_BASELINE.md`; `DATABASE_LEDGER_MAP.md`; `MARKET_REFERENCE_AUDIT.md`; `AUTH_ISOLATION_AUDIT.md`; `QA_RELEASE_BASELINE.md`; `OUTCOME_ADMIN_AUDIT.md`; `GATE0_DECISION.md` | Evidence `d734f27c0cf6644d16d7f43cb7dfa620f465e700`; report updates through `fd272173286da8c0d8c2bcc74dc56e02152a7086` | ZIP SHA/CRC PASS; D1 rows_written=0 and changed_db=false; CI #3676 PASS; restore #589 PASS; deploy SKIPPED; no production writes. | Independent formal reviewer absent; Browser Rendering HTTP 429 Retry-After 37,550s; production Owner/auth/assignment and 0031/0032/0040 parity absent; market rights/mapping incomplete. | `G0-533-API-EXTERNAL-CONSUMER-AND-ROLLBACK-CONTROL-INVENTORY-001` |
+
+### Run 532 verified production state
+
+- Worker v89 version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic.
+- D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, latest applied migration 0028.
+- Owner count 0; owner_guard rows 0; admin_user_assignments absent; auth_epoch absent from users and sessions.
+- Koin accounts/ledger/rounds/policy versions/policy audit/batches all empty; legacy wallets 18.
+- Production stake maximum remains 100,000.00 Koin; current-main source has 50,000.00. Global seed and BATCH_QUOTA retirement migration are not live.
+- PR #170 is Draft with zero requested reviewers and zero formal reviews. QA restore success is not independent security approval or production rollback approval.
+
+### Next exact task
+
+`G0-533-API-EXTERNAL-CONSUMER-AND-ROLLBACK-CONTROL-INVENTORY-001`
+
+Continue with API external-consumer mapping, route-level Owner/assignment enforcement evidence, and rollback/change-control inventory. Keep all production inspection read-only; do not retry Browser Rendering before its 37,550-second Retry-After expires.
