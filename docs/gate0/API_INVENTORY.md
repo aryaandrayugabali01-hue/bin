@@ -716,3 +716,8 @@ Evidence: [Run 533](evidence/run533-api-external-consumer-rollback-control-20261
 The active Cloudflare deployment was resolved to version 89 at 100% traffic and its deployed bundle was retrieved read-only. The bundle contains `DIPAY_CALLBACK_URL` but disables `/api/dipay/callback`; contains `owner_guard`; contains no `auth_epoch` or `admin_user_assignments`; and retains `MAX_ROUND_STAKE_CENTS = 1e5 * 100`. The deployed binding-name inventory has D1 `DB`, Admin username/password and Google client ID/secret only; no Owner credential/bootstrap binding names. No secret values were read.
 
 This closes the prior deployment-source uncertainty for these fields and confirms that v89 is not the schema-aware PR #170 candidate. Evidence: [Run 533](evidence/run533-api-external-consumer-rollback-control-20261226.md).
+
+
+## Run 534 — route-level auth regression test harness
+
+The PR #170 route-isolation candidate's prior CI failure was traced to the test helper, not a demonstrated runtime authorization bypass. The helper sent cookie-authenticated POST requests without same-origin metadata; `src/index.js` correctly returned `CROSS_ORIGIN_FORBIDDEN` before reaching Owner/Admin role checks. The helper now sets `Origin` to the request URL origin and `Sec-Fetch-Site: same-origin` in commit `b86409a6ef404c3c6703d40c1329f8121997e0ef`. Exact-head CI #3749 remains pending at capture time. Production Owner and assignment enforcement remains unverified because production has no Owner, no owner_guard row, no assignment table and no auth_epoch columns.
