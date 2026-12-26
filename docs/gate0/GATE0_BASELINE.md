@@ -832,3 +832,8 @@ Active Worker settings expose only Admin and Google secret names; no Owner crede
 - D1 `biner-db`: UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`, storage version `production`, migration head 0028.
 - Current D1 Time Travel bookmark is available; actual plan retention remains BELUM DIKETAHUI. No restore was executed.
 - Exact ZIP SHA-256 reverified; production mode remained read-only.
+
+
+## Run 541 deployed Worker version metadata (2026-12-27T04:36:24+07:00)
+
+Worker version 89 metadata confirms compatibility date `2026-11-16`, `nodejs_compat`, `fetch` and `scheduled` handlers, and D1 binding `DB` to production UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. Version annotations contain only `workers/triggered_by=version_upload`; `workers/commit_sha` and repository/PR annotations are absent. The exact Git commit behind deployed v89 is BELUM DIKETAHUI; do not equate it with current main SHA.
