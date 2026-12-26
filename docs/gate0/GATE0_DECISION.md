@@ -1853,3 +1853,8 @@ The production status aggregate was repeated and all 12 users remain CLOSED; no 
 ### Run 534 follow-up — deployed Worker source parity
 
 Active Worker v89 source has payout range 85–95 and no BATCH_QUOTA runtime path, but still sets the stake maximum to 100,000.00 Koin. Current main has 50,000.00. The Worker selects the profit component during winning settlement; the 19 December product amendment leaves factor-lock timing and sampling distribution unspecified, so this behavior remains a source fact rather than an approved product contract. Owner/auth_epoch/assignment parity is also absent. Gate 0 remains NO-GO.
+
+
+### Run 534 follow-up — Owner bootstrap readiness
+
+Current Worker settings have no Owner credential/bootstrap secret binding names, and production D1 has no Owner record or owner_guard row. All 12 existing users are CLOSED; users table has no status trigger and aggregate audit logs contain no status-change event. Cause is BELUM DIKETAHUI. Owner bootstrap and live auth acceptance remain blocked.
