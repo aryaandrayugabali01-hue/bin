@@ -673,3 +673,15 @@ Repository refs at this recheck: main `242fe22363af465aa926dbb27acfd1e89f68d711`
 - Worker `biner`: deployed version 89, 100% traffic; version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment ID `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
 - Domain: `https://biner.my.id`; D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest applied migration 0028.
 - Mode: production read-only inspection and isolated audit branch work. No production write/deployment.
+
+## Run 526 — fresh repository, Worker and D1 identity (2026-12-26T16:02:47+07:00 Asia/Jakarta)
+
+- Authority ZIP was reopened and SHA-256 verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS.
+- Main HEAD: `242fe22363af465aa926dbb27acfd1e89f68d711`.
+- Existing audit branch at run start: `audit/gate0-v11` HEAD `9bf60b3197cfccd7f591c86c8710c9a22e18c9b8`; Run 526 screenshot/evidence commits were added to this branch only.
+- Cloudflare architecture snapshot: 2026-12-26T08:56:45.522Z. Worker `biner` v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. Domain `biner.my.id`; binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; cron `* * * * *`; workers.dev enabled.
+- D1 read-only snapshots: 2026-12-26T15:58:51.493+07:00 and 2026-12-26T16:01:09.702+07:00. Applied migration head remains 0028. 24 application tables; 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner; `owner_guard` rows 0; `admin_user_assignments` absent; Koin accounts/ledger/rounds and policy version/audit/batch rows all 0.
+- Production stake trigger still permits up to 10,000,000 cents (100,000.00 Koin). Batch table has only a no-delete trigger; INSERT/UPDATE retirement guards are absent. Global control singleton is unpaused but has no policy versions.
+- Direct D1 query metadata: `rows_written=0`, `changed_db=false`, `changes=0`. D1 Studio SELECTs reported `rowsWritten=0`.
+- No production setting, secret, binding, domain, traffic allocation, Worker, D1 schema/data, account, balance, ledger, round or settlement was changed.
+- Full evidence: `docs/gate0/evidence/run526-public-production-parity-20261226.md`.
