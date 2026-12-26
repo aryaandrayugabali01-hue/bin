@@ -906,3 +906,15 @@ These are candidate QA contracts, not current-main or production API contracts. 
 - PR #170 remains Draft/open/unmerged. The independent formal security review is still absent; the connected primary account is the PR author. No alternate GitHub identity was used.
 
 Production boundary: the snapshot export is read-only; restore, migrations, synthetic identities and Worker HTTP tests run only in ephemeral local D1. No production Worker deployment, D1 write/migration, secret change, Owner/Admin provisioning, balance/ledger/round/settlement mutation or public/auth page change.
+
+## Run 522 — exact candidate CI and restored-D1 HTTP acceptance PASS
+
+Candidate PR #170 exact HEAD: `fc1fbe9a7cf9e47363e4160ae809b07e2fced973`.
+
+- Biner CI #3471 / run `51903312911`: SUCCESS. `npm run check` PASS; `npm test`: 484 passed, 0 failed, 1 skipped. The restored-D1 HTTP integration is intentionally gated and is run in the restore workflow.
+- Production snapshot restore #518 / run `51903304765`: SUCCESS. Read-only production snapshot export; exact pre-migration D1 0028 verified; restore and migrations through 0040 applied only to ephemeral local D1; restored-clone integrity, migration and Global-policy verification PASS; `npm run source:pack`, `npm run check`, and `npm test` PASS.
+- Restored-D1 full suite: 485 passed, 0 failed, 0 skipped. The new Admin A/B Worker HTTP contract test passed against the restored local clone.
+- Cleanup step removed both SQL snapshot files and the local Wrangler D1 state. Worker deploy job: SKIPPED.
+- PR #170 remains Draft/open/unmerged; formal reviews: 0; requested reviewers: 0. Independent security approval remains a critical release blocker.
+
+This closes the exact-head candidate QA and restored-clone Admin HTTP test only. It does not close production parity, Owner, public visual baseline, Market Reference, independent review, production rollback or live acceptance.
