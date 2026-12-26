@@ -684,3 +684,7 @@ Fresh Browser Rendering content returned `/privacy` HTTP 200 at 2026-12-26T09:06
 ### Run 526 canonical terms status follow-up
 
 Fresh Browser Rendering content returned `/terms` HTTP 200 at 2026-12-26T09:07:03Z, title `Syarat dan Ketentuan | BINER`, 19,794 bytes. The canonical route linked from the root is now confirmed; `/terms-of-service` alias also returned HTTP 200.
+
+### Run 526 canonical/alias visual parity
+
+Captured canonical `/privacy` at 1440×900 and canonical `/terms` at 390×844 and 1440×900. Their stored screenshot artifact hashes exactly match the same-viewport alias captures (`/privacy-policy`, `/terms-of-service`). The exact SHA-256 values and file paths are in `docs/gate0/PUBLIC_BASELINE.md`. This closes only those alias pairs; remaining public routes/viewports and historical SSIM remain open.
