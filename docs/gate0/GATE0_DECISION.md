@@ -1832,3 +1832,14 @@ This narrows the external consumer uncertainty but does not close the API invent
 ### Run 533 follow-up — Deployed-source parity
 
 Direct retrieval of the active Worker v89 bundle confirms the production runtime has no `auth_epoch` or Admin–Member assignment implementation and still uses the 100,000.00 Koin stake maximum. Production D1 is also at 0028. The schema-aware PR #170 candidate has not been deployed. This confirms a critical production parity gap and preserves **NO-GO**.
+
+
+## Run 534 — decision refresh
+
+**GATE0_DECISION: NO-GO**
+
+New evidence confirms the current main source and production schema are not at parity. Production D1 remains at migration 0028, with a 100,000.00 Koin stake ceiling, no Owner/owner_guard, no Admin–Member assignment table, no auth_epoch, no Global policy row, and no Koin accounts/ledger/rounds. Production still lacks migration 0032 (50,000 cap) and migration 0033 (direct batch-table insert/update retirement). All 12 current user records are CLOSED; cause is BELUM DIKETAHUI. Public screenshot/viewport/SSIM, live Market Reference, independent security review, restore/rollback and controlled live acceptance remain incomplete.
+
+The PR #170 test-harness CSRF metadata defect was corrected in candidate commit `b86409a6ef404c3c6703d40c1329f8121997e0ef`; exact-head CI #3749 was still running at evidence capture. This does not establish production auth parity or independent approval.
+
+No production DDL/DML, migration, provisioning, deployment, traffic shift or public/auth source change occurred. All D1 reads reported `rows_written=0`. Gate 0 remains NO-GO for any functional round, ledger, schema or production data change.
