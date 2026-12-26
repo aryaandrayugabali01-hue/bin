@@ -698,3 +698,14 @@ Production Cloudflare metadata currently returns no Owner credential/bootstrap b
 - PR #170 exact-head CI #3676 PASS (485 passed, 1 skipped); isolated restore #589 PASS (486/486); formal review submissions and review threads remain zero.
 
 **API inventory status: PARTIAL / NO-GO.** Evidence: [Run 533](evidence/run533-api-external-consumer-rollback-control-20261226.md).
+
+
+### Run 533 follow-up — Worker-specific external consumer telemetry
+
+Seven-day Cloudflare Workers Observability queries were filtered to `$workers.scriptName='biner'` (2026-12-19T14:33:20Z to 2026-12-26T14:33:20Z, all `dry=true`). Observed Origin values were only `https://biner.my.id` and `https://evil-pulsar.invalid`. The latter had one `GET /` 200 and no API route. Three CF-Worker origins made only public root/static-asset requests; no `/api/*` route was observed from them. The account-wide values that included other Workers were excluded from this conclusion.
+
+The only observed BINER API calls with the site Origin were `POST /api/admin/login` (429 ×86, 401 ×34) and `POST /api/auth/register` (409 ×2, 201 ×1). These counts confirm the Admin login rate limiter is returning 429, but do not identify individual callers. No third-party API route consumer was observed in this seven-day telemetry window. Server-to-server callers without Origin/CF-Worker headers and clients outside retention remain BELUM DIKETAHUI.
+
+Direct and encoded secret-file/debug path probes were aggregated: selected paths returned 404; `/api/.env`, `/api/env` and `/api/debug/env` returned only 401/404. No 200 was observed for the selected probe paths.
+
+Evidence: [Run 533](evidence/run533-api-external-consumer-rollback-control-20261226.md).
