@@ -950,3 +950,11 @@ Evidence: [Run 540](evidence/run540-final-qa-restore-and-production-recheck-2026
 ## Run 540 follow-up — direct public-route retrieval
 
 Direct web retrieval was attempted for `/`, `/privacy`, `/terms`, `/admin/login`, and `/owner/login`. All five returned tool-level inaccessible/internal errors. These are not origin HTTP statuses and are not treated as evidence of site downtime or route failure. Browser Rendering's prior 16,346-second Retry-After window had not elapsed; no screenshot retry was made. Public route/status/screenshot matrix remains PARTIAL / NO-GO.
+
+
+## Run 541 public capture recheck — 2026-12-27T04:33:17+07:00 (Asia/Jakarta)
+
+- Existing baseline artifacts are not empty: Run 465 includes desktop captures for `/`, `/privacy`, `/terms` and Admin/Owner login captures; Run 491 includes the root mobile screenshot at 390×844. Run 478 retains earlier route-status evidence.
+- Browser Rendering's last server Retry-After was 16,346 seconds from approximately 02:25:38 WIB; this window had not expired at 04:33:17 WIB (earliest retry approximately 06:58:04 WIB). No screenshot retry was made before expiry.
+- Direct web open of `https://biner.my.id/` returned a tool-level internal error, not an origin HTTP status. No site downtime is inferred.
+- Complete public-route runtime matrix, route-specific login screenshots, same-viewport before/after comparison and visual diff remain incomplete. Public baseline remains PARTIAL / Gate 0 NO-GO.
