@@ -1712,7 +1712,7 @@ The public login and registration query states both returned HTTP 200 and render
 - `/terms` comparison passed at 1440×900 (global/local SSIM 1.0; MAE 0; exact pixels 1.0).
 - `/admin/login` remains REVIEW at 1440×900 (global SSIM 0.812664; local SSIM 0.946654; MAE 0.008194; exact pixel ratio 0.769656). Regional differences are mainly card/text/footer; outer background regions are 0.999869 SSIM.
 - First attempt #5 and #6 failed because screenshot comparison helper was missing; #7 failed because a Run527 SVG path was absent. Truncated Run527 screenshot files were removed; comparison inputs restored to validated Run523 PNGs. Run #8 is the valid comparison result.
-- The new Public Baseline Capture workflow #5 (`51929817243`) is IN_PROGRESS on commit `88f870ae198b01beae018fa80d7c76727fb41ffd`; it now includes auth query states, 360/390/430/1440 root captures, Admin/Owner desktop captures, reduced-motion and font/visible-image readiness. No result is claimed until the workflow completes.
+- The new Public Baseline Capture workflow #5 (`51929817243`) completed with 21/21 route statuses matching and 17/17 screenshots blocked by Cloudflare edge HTTP 403; see the following Run 527 decision update.
 
 ## Run 527 decision-matrix refresh — public and market evidence (2026-12-26T16:51:34.674+07:00 Asia/Jakarta)
 

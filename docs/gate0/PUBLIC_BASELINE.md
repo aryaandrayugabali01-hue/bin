@@ -855,7 +855,7 @@ Gate 0 screenshot comparison workflow #8 succeeded operationally and uploaded `g
 
 Admin differences are concentrated in the login card, brand/title, controls and footer; the outer-left/right regions are 0.999869 SSIM. Source inspection found a 0.62s `.auth` arrival animation in `src/ui.js:927` with keyframes/reduced-motion handling in `src/public-shell.js`. The font stack references Inter but no local font-face/import was found. Renderer/font-rasterization or capture timing is a plausible explanation, not yet proven. No public/auth source change was made.
 
-Incomplete Run527 PNG artifacts were removed after PNG chunk validation showed truncated IDAT data; they are not part of the accepted baseline. New stable Playwright capture is running under workflow #5.
+Incomplete Run527 PNG artifacts were removed after PNG chunk validation showed truncated IDAT data; they are not part of the accepted baseline. The Playwright capture workflow #5 completed with 17/17 screenshots blocked by Cloudflare edge HTTP 403; see the Run 527 workflow result below.
 
 ## Run 527 — public baseline capture workflow #5 (2026-12-26T16:51:34.674+07:00 Asia/Jakarta)
 
