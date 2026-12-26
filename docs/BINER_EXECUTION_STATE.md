@@ -676,3 +676,7 @@ The later Browser Rendering `/content` probe for `/terms-of-service` succeeded a
 ### Run 526 root-link discovery
 
 Browser Rendering `/links` on the root page returned HTTP 200 and five internal links: `/`, `/?auth=register`, `/?auth=login`, `/privacy`, `/terms`. The canonical `/privacy` content probe was rate-limited before origin status; the earlier Run 478 status remains historical. This expands the public-route inventory but does not close the route/viewport matrix.
+
+### Run 526 canonical privacy status follow-up
+
+Fresh Browser Rendering content returned `/privacy` HTTP 200 at 2026-12-26T09:06:46Z, title `Kebijakan Privasi | BINER`, 19,368 bytes. This supersedes the temporary API rate-limit note. Run 522 already has the canonical `/privacy` 390×844 screenshot; Run 526 captured the `/privacy-policy` desktop alias.
