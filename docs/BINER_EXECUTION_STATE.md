@@ -696,3 +696,10 @@ Captured canonical `/privacy` at 1440×900 and canonical `/terms` at 390×844 an
 - **Regression evidence:** `tests/koin-engine-d1.integration.test.mjs:320–346` simulates a pause after policy resolution and before INSERT; verifies 503, unchanged account reservation values, no round row and no ledger event.
 - **Validation:** audit code/test head CI #3556 passed 435/435; deploy skipped. PR #103 itself is closed/unmerged, but the atomic implementation and test are present in current main; no PR cherry-pick was performed.
 - **Result:** atomic GLOBAL pause sub-item PASS. Overall Gate 0 remains NO-GO for the other production parity, Owner, public baseline, market and rollback blockers.
+
+### Run 526 mainline migration parity task ledger
+
+- **Task ID:** `G0-526-MAINLINE-MIGRATION-VS-PRODUCTION-PARITY-001`.
+- **Mainline source:** migration 0031 `1b90497a6dbceb30b165dcfdbae07f0a4853d75d` (conditional Global 50.00% seed); migration 0032 `af3bfd614b092669232414fd8494529bc5fd0e62` (50,000.00 Koin cap); migration 0033 `097ccc326ecb3ed96bf34c2af5071fc47ea4dac7` (PROBABILITY-only and batch INSERT/UPDATE retirement).
+- **Regression:** `tests/koin-batch-policy-retirement.test.mjs:9–50,52–62` verifies historic records remain readable, new batch writes are blocked, and legacy batch listing returns 410.
+- **Result:** source/test coverage exists in main, but production D1 is still migration 0028; these migrations are not live. Production cap remains 100,000.00 Koin and batch-table write guards are absent. This is a production-parity blocker, not a missing-source blocker.
