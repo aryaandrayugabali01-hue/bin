@@ -459,3 +459,14 @@ These are deployed schema/trigger facts, not proof of active Worker handler beha
 - All evidence is read-only. No policy, outcome, Koin balance, ledger or round was written.
 
 **Status: NO-GO.** The candidate source/QA tests do not replace production parity or live acceptance. Full evidence: `docs/gate0/evidence/run526-public-production-parity-20261226.md`.
+
+## Run 526 — atomic GLOBAL pause source/test verification
+
+Current-main source evidence confirms the atomic pause correction is present:
+- `src/koin-engine.js:268–271` creates the round with a single `INSERT ... SELECT ... WHERE EXISTS` statement that checks `koin_policy_control.singleton_id=1 AND is_paused=0` in the same statement as the round insert.
+- `src/koin-engine.js:279` returns `KOIN_POLICY_PAUSED` when the guarded insert creates no row because Global pause is active.
+- `tests/koin-engine-d1.integration.test.mjs:320–346` injects a synthetic pause after policy resolution and immediately before the round INSERT. It asserts HTTP 503/`KOIN_POLICY_PAUSED`, unchanged available/reserved account values, unchanged round count and unchanged ledger count.
+- This verifies the atomic GLOBAL pause behavior in current main. PR #103 itself is closed/unmerged; the current main source and regression test are the proof, so no historical PR is cherry-picked.
+- Exact audit code/test head CI #3556 passed 435/435, including the integration test suite. This is isolated QA evidence; production Global control is currently unpaused and no production round exists.
+
+**Sub-item status:** atomic GLOBAL pause source/test PASS. Overall Outcome/Admin remains **NO-GO** because production has no persisted policy versions/audit rows, incomplete batch-table write retirement and no live round acceptance.
