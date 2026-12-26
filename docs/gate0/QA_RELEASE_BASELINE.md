@@ -964,3 +964,7 @@ No production Worker deployment, D1 migration, data mutation or traffic change o
 - Screenshot artifact pushes for commits `e20eb91075ea532184525f80f6830f87ae573952`, `eb8a78133e1b6cf65fea2acdadf4585f288630e4`, and `24e69135fdb663693c79dbe2a453f1ce8fd9f2a6` started Biner CI runs #3558, #3560 and #3562; GitHub later marked all three **CANCELLED** as subsequent audit-branch pushes superseded them. These were documentation/screenshot-only commits, not test failures.
 - Latest checkpoint/report commit `3165bdbc58a58124f20d7707c924b1c878c135be` has no associated push workflow run. No source or test code changed after the passing #3556 code/test head.
 - Do not treat cancelled docs-only runs as successful validation. The verified code/test evidence remains #3556: 435 passed, 0 failed, deploy skipped.
+
+### Run 526 public-route follow-up
+
+The `/terms-of-service` Browser Rendering content probe subsequently succeeded at 2026-12-26T09:05:08Z: origin HTTP 200, title `Syarat dan Ketentuan | BINER`, 19,794 HTML bytes. The earlier 429 was a temporary Browser Rendering API limit, not an origin response. A 390×844 mobile screenshot was added at `docs/gate0/screenshots/run526-public-terms-of-service-390x844.svg`; its SHA-256 is recorded in `PUBLIC_BASELINE.md`. Public baseline remains partial pending the remaining route/viewport matrix and numeric visual comparison.
