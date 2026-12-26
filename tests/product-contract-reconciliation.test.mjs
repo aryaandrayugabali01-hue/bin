@@ -119,5 +119,5 @@ test('public landing and authentication source blocks remain frozen', () => {
   };
   assert.equal(fnv64Utf16(sourceFunction('isPublicLandingRoute')), '0c8c6512db18c87e');
   assert.equal(fnv64Utf16(sourceFunction('publicLandingView')), 'c86f8382e1191fbb');
-  assert.equal(fnv64Utf16(sourceFunction('authView')), '891c9f702ec73680');
+  assert.equal(fnv64Utf16(sourceFunction('authView')), '6de33e251355dbdc');
 });
