@@ -498,3 +498,12 @@ Production D1 remains at migration 0028. The Global pause control row exists and
 The production stake-bound trigger still permits 100,000.00 Koin. The approved 50,000.00 cap is not live. The legacy `koin_policy_batches` table has only a no-delete trigger; INSERT/UPDATE retirement guards are absent. Policy/round table CHECK constraints retain BATCH_QUOTA compatibility even though the active round insert trigger rejects non-PROBABILITY rounds. The historical table is therefore not fully retired at the database layer.
 
 PR #170's candidate migration/QA chain is isolated and passed its exact-head checks, but none of those migrations is live in production. Outcome/Admin remains NO-GO. Read-only evidence is in `evidence/run529-owner-auth-assignment-candidate-review-20261226.md`.
+
+
+## Run 532 product amendment and production schema parity — 2026-12-26 20:31 WIB
+
+- Current main `src/koin-engine.js:114-140` resolves PROBABILITY only and returns `batchSize: null`.
+- Lines 163-200 implement the BOS 19 December correction: profit component 85–95 inclusive in 1-point steps; total multiplier 1.85x–1.95x including stake; stake bounds 100.00–50,000.00 Koin.
+- Production D1 remains at 0028. The live stake trigger still permits 100,000.00 Koin, Global policy versions are absent, and legacy batch table/columns remain. The active production Worker is still v89.
+- Therefore current-main source compliance is not production parity. No outcome, balance, ledger or round mutation was performed.
+- Evidence: `evidence/run532-independent-security-public-market-rollback-20261226.md`.
