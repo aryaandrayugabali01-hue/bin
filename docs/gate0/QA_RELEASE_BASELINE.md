@@ -1157,3 +1157,9 @@ The exact-candidate production-snapshot restore workflow #603 (`51962262590`, ca
 ### Run 539 restored-D1 workflow progress update
 
 Restore workflow #51997117956 / job #160768468386 is running on trigger commit `2aab281de9d853d784339e44111199808ba895e3`. The following steps completed successfully: read-only production D1 export; verify exported snapshot is exactly migration 0028; restore snapshot and apply candidate migrations to isolated local D1; verify restored clone integrity, migration state and Global policy. The exact candidate source/regression suite is still in progress. Overall restore acceptance remains pending.
+
+
+### Run 539 QA preflight and exact trigger-commit workflow poll
+
+- Read-only check of existing `biner-qa-db` UUID `9e9c1359-db5b-4837-a53e-bc63ef38a07a`: 38 migrations through 0041; one ACTIVE Owner, one ACTIVE Admin, one Owner guard, one Global policy at 5000 bp / PROBABILITY and one matching Global audit. Koin accounts/ledger/rounds remain 0. All queries rows_written=0, changed_db=false.
+- Trigger commit `2aab281de9d853d784339e44111199808ba895e3` started Biner CI #51997122486, G0-537 QA #51997117942, and production-snapshot restore #51997117956. At poll, CI and QA regression steps were running; QA D1 rehearsal step pending; restore's exact candidate suite running after successful export, 0028 verification, isolated local restore/migrations and clone verification. Final conclusions pending.
