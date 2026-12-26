@@ -5788,7 +5788,7 @@ function memberKoinProfileView(){
  const user=state.user||{};
  const memberId=String(user.id||'Belum tersedia');
  return '<div class="biner-koin-page biner-profile-v11">'+memberKoinHeader('BINER / MEMBER','Profil &amp; Keamanan','Identitas dan perlindungan akun BINER.')+
-  '<section class="biner-profile-v11-identity"><span class="biner-profile-v11-avatar" aria-hidden="true">'+esc(String(user.display_name||'M').trim().charAt(0).toUpperCase())+'</span><div class="biner-profile-v11-person"><h2>'+esc(user.display_name||'Member BINER')+'</h2><p>ID: '+esc(memberId)+'</p></div></section>'+
+  '<section class="biner-profile-v11-identity"><span class="biner-profile-v11-avatar" aria-hidden="true">'+esc(String(user.display_name||'M').trim().charAt(0).toUpperCase())+'</span><div class="biner-profile-v11-person"><h2>'+esc(user.display_name||'Member BINER')+'</h2><p class="biner-profile-v11-member-id">ID: '+esc(memberId)+'</p></div></section>'+
   '<section class="biner-profile-v11-section"><div class="biner-profile-v11-menu">'+
    '<button type="button" data-page="account-settings"><span><b>Data Akun</b><small>Kelola identitas akun</small></span><i>›</i></button>'+
    '<button type="button" data-page="koin-password"><span><b>Keamanan Akun</b><small>Password dan sesi</small></span><i>›</i></button>'+
@@ -5801,10 +5801,13 @@ function memberKoinProfileView(){
 function memberKoinAccountView(){
  const user=state.user||{};
  const status=String(user.status||'').toUpperCase();
+ const rawEmail=String(user.email||'').trim();
+ const hasEmail=rawEmail.includes('@')&&!rawEmail.toLowerCase().endsWith('@internal.biner.invalid');
+ const contact=hasEmail?memberKoinMaskEmail(rawEmail):user.phone?maskPhone(user.phone):'Belum tersedia';
  const fields=[
   ['Nama tampilan',user.display_name||'Belum tersedia'],
   ['Username','Belum tersedia'],
-  ['Email',memberKoinMaskEmail(user.email||'')],
+  [hasEmail?'Email':'Nomor telepon',contact],
   ['ID Anggota',user.id||'Belum tersedia'],
   ['Status akun',status==='ACTIVE'?'Aktif':status||'Belum tersedia'],
   ['Winrate efektif',memberKoinPolicyText()]
