@@ -31,3 +31,6 @@ The previously failing Market Reference unit test used a fixed Frankfurter FX da
 
 RUN 9 FINAL CURRENT BRANCH HEAD
 This trigger commit is the current QA branch head after the adjacent Member UI artboard and countdown updates. Run exact-head Biner CI and read-only production snapshot restore at this SHA. The restored clone must execute Admin A/B HTTP tests from the exported local D1 SQL; apply migrations through 0041; verify restore invariants; full regression suite; always clean temporary snapshot files. No production D1 write and no Worker deployment.
+
+RUN 10 LATEST MEMBER UI ALIGNED HEAD
+Candidate includes the Member profile/top-navigation, chart-grid and related UI regression updates committed after RUN 9. Run the complete exact HEAD CI and production-read-only snapshot restore at this SHA; restore/migrate only the local D1 clone through migration 0041; run all Worker HTTP Admin A/B regressions against the restored SQL export; verify invariants and cleanup. No remote D1 writes and no Worker deployment.
