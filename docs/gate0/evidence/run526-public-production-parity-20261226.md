@@ -88,3 +88,7 @@ At 2026-12-26T09:05:08Z, a later Browser Rendering `/content` request succeeded 
 Additional mobile screenshot: `docs/gate0/screenshots/run526-public-terms-of-service-390x844.svg`, 390×844, mobile/touch, DPR 1; SHA-256 of stored SVG artifact `077a780de05678f7dcc35358787d27f42ff871d988d7926e80eb36f5406e291e`.
 
 Public baseline remains PARTIAL / NO-GO because remaining routes, viewport pairs and quantitative comparison are incomplete.
+
+## Run 526 root-link inventory
+
+Cloudflare Browser Rendering `/links` on `https://biner.my.id/` succeeded at 2026-12-26T09:06:20Z, origin HTTP 200. The rendered root page links to `/`, `/?auth=register`, `/?auth=login`, `/privacy`, and `/terms`. The `/privacy-policy` and `/terms-of-service` paths are aliases not linked from the root. A subsequent `/privacy` content probe was rate-limited by the Browser Rendering API before origin status; this is not an origin error.
