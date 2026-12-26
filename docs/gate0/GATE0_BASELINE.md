@@ -818,3 +818,8 @@ Active Worker settings list only `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLI
 - Existing QA D1 `biner-qa-db` is at migration 0041 and confirms the Run 537 Owner/Admin/Global 50 fixture. QA readback was SELECT-only.
 - Mode: production read-only + existing QA read-only; no production or QA mutation in this run. D1 read-only metadata: `rows_written=0`, `changed_db=false`.
 - Evidence: [Run 540](evidence/run540-final-qa-restore-and-production-recheck-20261227.md).
+
+
+### Run 540 follow-up — Worker source/settings parity
+
+Active Worker settings expose only Admin and Google secret names; no Owner credential/bootstrap secret is configured. The deployed v89 source does contain the Owner login path reading `OWNER_USERNAME` and `OWNER_PASSWORD`, but those bindings are absent from active settings. Deployed source still has `MAX_ROUND_STAKE_CENTS = 1e5 * 100` and the `koin-topup-detail` route mapping; `auth_epoch` and `admin_user_assignments` are absent. No secret values were read or changed.
