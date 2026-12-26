@@ -286,3 +286,17 @@ test('Observed production Owner secret bindings without any Owner binding fail c
     }
   );
 });
+
+
+test('Authorized production release fails closed when Cloudflare token is missing', () => {
+  const deployJob = workflow.split('  deploy-production:\n')[1];
+  assert.ok(deployJob, 'production deployment job must exist');
+  const marker = '      - name: Fail closed when Cloudflare token is missing';
+  const start = deployJob.indexOf(marker);
+  assert.notEqual(start, -1, 'missing-token release guard must exist');
+  const next = deployJob.indexOf('\n      - name:', start + marker.length);
+  const block = deployJob.slice(start, next < 0 ? deployJob.length : next);
+  assert.match(block, /if: env\.CLOUDFLARE_TOKEN_PRESENT != 'true'/);
+  assert.match(block, /::error::Release was authorized/);
+  assert.match(block, /exit 1/);
+});
