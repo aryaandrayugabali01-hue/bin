@@ -596,3 +596,26 @@ The current main alias /api/trade/open is normalized to /api/trading/open before
 Cloudflare GET Worker settings returned binding names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and D1 binding DB. No OWNER_USERNAME, OWNER_PASSWORD, BINER_BOOTSTRAP_KEY or other Owner/bootstrap binding name exists on production biner. No secret values were read. Production user-role aggregate is 1 ACTIVE Admin, 11 ACTIVE Member, 0 Owner; owner_guard remains 0.
 
 Additional deployment parity: current main GET /api/config advertises maximumPerRound 50,000.00 Koin; deployed v89 source advertises 100,000.00 Koin. Current main GET /api/admin/koin/batches returns 410, while v89 still returns archived batch rows. Both differences remain production NO-GO evidence.
+
+## Run 520 — Admin–Member assignment A/B and route-contract recheck (2026-12-26T10:22+07:00 Asia/Jakarta)
+
+### Current main versus QA candidate
+
+- Current main remains `242fe22363af465aa926dbb27acfd1e89f68d711`. Current-main `src/index.js` blob `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735` has the Admin user list/status handlers at lines 934–939 but no `admin_user_assignments` reference or `/claim` route. Current-main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4` also has no assignment predicate. Migration `0039_admin_user_assignments.sql` is absent from main.
+- PR #170 candidate remains Draft/open/unmerged at `ec95c22a4cf877d4264618f121f0afe8a5cfc30d`. Candidate `src/index.js` blob `ae55a2932a2af4e99e5cb391451b5c9e8b09064f` adds `GET /api/admin/users`, `POST /api/admin/users/{uuid}/claim`, and assignment-scoped status changes at lines 1130–1164. Candidate `src/koin-engine.js` blob `aeff9c20291c84456547e4188b7905d551a5d2b4` scopes Admin overview, account detail, provisioning and PER_USER policy to active assignments; the detail read combines assignment authorization and account/ledger retrieval in one SQL statement at lines 189–213.
+
+### A/B regression evidence
+
+- Candidate `tests/koin-engine-d1.integration.test.mjs` blob `9289860bce0f66a09a1a8b17088bec611dd7dc6f` applies the full migration chain in an isolated `node:sqlite` database through the custom D1 adapter and invokes the actual `handleKoinRequest` Koin router. Lines 144–159 assert Admin A can claim Member A while Admin B cannot claim, provision, set a PER_USER policy for, or read that Member; the cross-Admin responses are 404 `MEMBER_NOT_FOUND_OR_NOT_ASSIGNED`, and Owner Koin access is 403. Lines 250–257 assert Admin A sees only its assigned rounds and Admin B sees zero. Lines 284–293 verify the PER_USER policy is visible only to the assigned Member.
+- Candidate `tests/admin-user-assignment.test.mjs` blob `60dccf796b50e7f05c84d30377821ee57454fae1` has five isolated database tests at lines 23, 36, 46, 56 and 65: exclusive claims, stale Admin session generation, cross-Admin provisioning/policy trigger rejection, Owner-only release/history immutability, and assignment-scoped account/ledger detail.
+- Candidate `tests/admin-user-assignment-source.test.mjs` blob `d97fd2b0552fddd16a08b030bc4cb5f7432174ec` checks the Admin list/claim/status source contract and assignment predicates at lines 8–22.
+- Important boundary: these A/B behavior tests use an isolated in-memory SQLite D1 adapter, not a request against the production D1 and not the restored local D1 clone. The separate restore workflow verifies the production snapshot and migration chain through 0040, but it does not run the A/B route test against that restored clone. Full Worker-level HTTP tests for the Admin list/claim route and complete JSON request/response schemas remain BELUM DIKETAHUI.
+
+### Exact-head QA and production state
+
+- PR #170 exact-head Biner CI run `51851488482` completed SUCCESS; validation job `160305266580` reports `npm test` 484/484 passed, 0 failed, including the A/B assignment regression cases. Deployment job `160307978889` was SKIPPED.
+- Exact-head snapshot restore run `51851486321` completed SUCCESS; job `160305152839` exported production D1 read-only, verified migration 0028, restored only to an isolated local D1, applied candidate migrations through 0040 and passed integrity/foreign-key/Global-policy/assignment schema verification. No production restore or overwrite occurred.
+- PR #170 still has zero formal review submissions and zero inline review threads. Its 46-file candidate diff is QA evidence only, not a reviewed or merged production change.
+- Current production D1 remains at migration 0028. The live catalog has `owner_guard` but no `admin_user_assignments`; `users.auth_epoch` and `sessions.auth_epoch` are absent. Aggregate roles remain 1 ACTIVE Admin and 11 ACTIVE Members. Koin accounts, Admin operations, ledger, rounds, policies, policy audit and batch rows are all zero. The six row-count queries returned zero; the production migration history ends at 0028. D1 metadata remained `rows_written=0`; `changed_db=false`.
+
+**API inventory status: PARTIAL.** Candidate A/B assignment behavior is covered in isolated SQLite-D1 QA and exact-head CI, but current main and production do not contain the assignment schema or enforcement. Full Admin claim/list HTTP contract coverage and exhaustive response schemas remain open. Gate 0 remains NO-GO.

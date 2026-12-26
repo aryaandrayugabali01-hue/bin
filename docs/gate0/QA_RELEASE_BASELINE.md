@@ -877,3 +877,11 @@ The exact candidate PR #170 remains separately validated at 484/484 tests and is
 - npm test: 434 tests passed, 0 failed; the five malformed-JSON route regressions passed (Member round create, Global policy, Per User policy, Global pause, manual provisioning).
 - Production deployment job SKIPPED. Production snapshot restore workflow #507 SKIPPED. No production Worker/D1 action was invoked.
 - These are audit-branch QA results only; production remains v89 / D1 migration 0028 and Gate 0 remains NO-GO.
+
+## Run 520 — exact-head assignment QA recheck (2026-12-26T10:22+07:00 Asia/Jakarta)
+
+- PR #170 candidate head: `ec95c22a4cf877d4264618f121f0afe8a5cfc30d`; PR remains Draft/open/unmerged, with no submitted review and no inline review thread.
+- Biner CI run `51851488482`: SUCCESS. Validation job `160305266580` ran the full suite and logged `# tests 484`, `# pass 484`, `# fail 0`. The A/B cases include cross-Admin claim, provisioning, PER_USER policy and account-detail denial, and Admin-specific overview scoping. Deploy job `160307978889`: SKIPPED.
+- Production snapshot restore run `51851486321`: SUCCESS. Job `160305152839` verified the read-only production snapshot at migration 0028, restored only to an isolated local D1, applied the candidate migration chain through 0040, and completed schema/integrity/foreign-key/Global-policy checks. No production restore or deployment occurred.
+- A/B test limitation: the behavioral tests use an in-memory SQLite D1 adapter, not the restored local D1 clone. A Worker-level HTTP test for the Admin list/claim endpoints is still required. Exact full JSON schemas and error contract coverage remain incomplete.
+- Audit branch Run 519 code/test head `909f1d99a3d34b57dcc0fabeb19266c104e883ff` remains green on CI `51885027172` and `51885021992`: 434/434 tests, deployment skipped. The current docs-only branch head was `8016fb9a84f9bbac03ba383235fc1a8bc244b5b9` before this Run 520 evidence commit.

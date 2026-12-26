@@ -522,3 +522,11 @@ Cloudflare Worker settings expose only the Admin/Google secret binding names; Ow
 PR #170 remains Draft/open at actual head `ec95c22a4cf877d4264618f121f0afe8a5cfc30d`, with no requested reviewers and zero formal reviews. Its exact-head CI and isolated restore pass are QA-only and do not establish production Owner bootstrap or A/B assignment enforcement. Owner/account isolation remains NO-GO.
 
 No secret values, user PII, production account, role, session, or D1 data were read beyond aggregate/schema metadata or changed. Full evidence: `evidence/run517-production-d1-worker-recheck-20261226.md`.
+
+## Run 520 — Admin A/B assignment evidence and live boundary (2026-12-26T10:22+07:00 Asia/Jakarta)
+
+PR #170 candidate exact head `ec95c22a4cf877d4264618f121f0afe8a5cfc30d` contains an Admin–Member assignment implementation and isolated regressions. The integration test at `tests/koin-engine-d1.integration.test.mjs:144–159` proves Admin A can claim a Member and Admin B receives 404 for cross-Admin claim, provisioning, PER_USER policy and account-detail access; `250–257` proves the overview only exposes rounds belonging to the calling Admin's assigned Members. The test uses an in-memory SQLite D1 adapter and synthetic QA identities. Separate assignment tests cover exclusive concurrent claim, stale auth_epoch, assignment-trigger enforcement, Owner-only release and immutable history.
+
+Exact-head CI `51851488482` passed 484/484; isolated snapshot restore `51851486321` passed through migration 0040. These results are candidate QA only. PR #170 remains Draft/unmerged with zero formal reviews and zero inline review threads.
+
+Production remains unprotected by Admin–Member assignment: main source has no assignment predicates, production D1 migration is 0028, `admin_user_assignments` and auth_epoch columns are absent, and the active v89 Worker is not the candidate. Owner count is zero. Therefore A/B assignment is **not accepted in production** and the Auth/ownership Gate 0 row remains NO-GO. Full Worker-level Admin claim/list route tests and a candidate A/B test against the restored local D1 clone remain open.

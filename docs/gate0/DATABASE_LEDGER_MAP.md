@@ -751,3 +751,14 @@ Production D1 `biner-db` was read with SELECT/PRAGMA only. Latest applied migrat
 - Atomic reserve/settlement triggers and separate 85–95 profit / 1.85x–1.95x return validation are present. No production Koin rows exist, so live settlement/recovery acceptance remains BELUM DIKETAHUI.
 
 D1 query metadata: `rows_written=0`, `changed_db=false`, `changes=0`. No DDL, DML, migration or restore overwrite was executed. Full evidence: `evidence/run517-production-d1-worker-recheck-20261226.md`.
+
+## Run 520 — production D1 assignment parity recheck (2026-12-26T10:22+07:00 Asia/Jakarta)
+
+Cloudflare D1 Studio read-only checks against `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` reconfirmed:
+- Applied migration history ends at `0028_winrate_multiplier_contract.sql`; migrations 0031/0032 and candidate 0039 are not live.
+- `owner_guard` exists; `admin_user_assignments` does not. Neither `users.auth_epoch` nor `sessions.auth_epoch` exists.
+- Aggregate roles: 1 ACTIVE Admin, 11 ACTIVE Members; no Owner.
+- `koin_accounts`, `koin_admin_operations`, `koin_ledger`, `koin_rounds`, `koin_policy_versions`, `koin_policy_audit` and `koin_policy_batches` each contain zero rows.
+- Every executed D1 Studio step was SELECT-only and reported `rowsWritten=0`. The separate Cloudflare D1 query metadata reported `rows_written=0` and `changed_db=false`.
+
+PR #170's assignment migration 0039 is candidate-only. No DDL, DML, migration, restore, provisioning, or production data mutation was executed.

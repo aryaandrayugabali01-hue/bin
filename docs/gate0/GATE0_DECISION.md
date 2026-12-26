@@ -1489,3 +1489,22 @@ No production Worker, D1, balance, ledger, round, settlement, user, secret, bind
 - Audit code/test head 909f1d99a3d34b57dcc0fabeb19266c104e883ff passed Biner CI #3379 / 51885027172 and push CI #3378 / 51885021992. Logs show npm run check PASS; full isolated D1 migration history PASS; npm test 434/434 PASS, 0 failed, including the five new INVALID_JSON regression cases. Deployment and production restore jobs were SKIPPED.
 - This closes the malformed-JSON request-validation defect on the audit branch only. It does not close the Owner, assignment, public baseline, Market Reference, production parity, independent review or rollback gates.
 - Gate 0 remains NO-GO.
+
+## Run 520 re-evaluation — 2026-12-26T10:22+07:00 Asia/Jakarta
+
+**Decision remains NO-GO.**
+
+New evidence:
+- PR #170 candidate A/B assignment and Koin route regressions pass in exact-head CI 51851488482 (484/484); its isolated production-snapshot restore rehearsal 51851486321 passes through migration 0040.
+- Candidate tests prove Admin A/B assignment isolation, cross-Admin provisioning/PER_USER/account denial and Admin-specific overview filtering. The behavior test uses an in-memory SQLite D1 adapter; a test against the restored local D1 clone and Worker-level Admin list/claim HTTP contract remain open.
+- Current main SHA remains 242fe22363af465aa926dbb27acfd1e89f68d711 and has no Admin–Member assignment source or migration 0039. Production D1 remains migration 0028, with no assignment table or auth_epoch columns; Owner is absent.
+- PR #170 remains Draft/unmerged and has zero formal review submissions and zero inline review threads.
+
+| Area | Run 520 evidence | Status |
+|---|---|---|
+| API / Admin ownership | Candidate A/B QA passes; current main and production have no assignment enforcement; Worker-level claim/list contract and complete response schemas remain unknown | PARTIAL / NO-GO |
+| Database / migration parity | Production 0028; no assignment/auth_epoch; Koin rows remain zero; read-only metadata rows_written=0 and changed_db=false | NO-GO |
+| Auth / Owner | Production Owner 0; Owner/bootstrap bindings absent from prior live settings check; candidate not merged/reviewed | NO-GO |
+| QA / rollback | Candidate 484/484 and isolated restore pass; not production acceptance; independent review absent | NO-GO |
+
+No production Worker, D1, balance, ledger, round, settlement, user, secret, binding, domain, traffic, public page or auth page changed. No production migration or deployment occurred. Gate 0 remains NO-GO.
