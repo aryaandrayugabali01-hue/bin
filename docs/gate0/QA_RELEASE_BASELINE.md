@@ -1135,3 +1135,10 @@ The exact-candidate production-snapshot restore workflow #603 (`51962262590`, ca
 - Admin overview returned HTTP 200; the persisted policy was verified by read-only D1 queries. Source mapping is verified at `src/koin-engine.js:536` and `src/ui.js:4627-4628`; a browser-level DOM/screenshot assertion remains pending.
 - PR #170 has zero formal review submissions and zero requested reviewers. QA PASS does not authorize merge/deploy or close Gate 0.
 - Evidence: [Run 537](evidence/run537-owner-direct-credential-global-50-qa-acceptance-20261227.md).
+
+## Run 538 QA and CI result
+
+- Added \`tests/admin-koin-ui.test.mjs\` on the existing PR #170 QA branch. It evaluates the current Admin Winrate render function against mocked authenticated API responses and asserts 50.00%, 5000 bp, slider 0–100/0.01, and the current combined panel layout.
+- Exact-head Biner CI run #51991701052 for candidate commit \`f4684c51c2853168cba4f46e47193d8c2bb63d4e\` was **in progress** at 2026-12-27 01:46 Asia/Jakarta; no pass/fail claim is made here.
+- Browser-level Playwright attempt did not reach the test script: Playwright 1.58.2 could not install system dependencies on the \`ubuntu-latest\` Ubuntu 26.04 image. The temporary test workflow/script and lockfile were removed. Browser screenshot acceptance remains open.
+- No production deployment, D1 migration, restore, rollback or live acceptance was performed in this run.
