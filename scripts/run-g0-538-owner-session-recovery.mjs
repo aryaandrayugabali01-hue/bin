@@ -306,7 +306,7 @@ try {
   );
   const recoveryAuditBefore = Number(recoveryAuditBeforeRows[0]?.count || 0);
   await stopWorker();
-  await writeFile(varsPath, 'BINER_BOOTSTRAP_KEY=' + bootstrapKey + '\\n', { flag: 'w', mode: 0o600 });
+  await writeFile(varsPath, 'BINER_BOOTSTRAP_KEY=' + bootstrapKey + '\n', { flag: 'w', mode: 0o600 });
   startWorker();
   await waitForReady();
   const bootstrapRecovery = await request('/api/owner/bootstrap', {
