@@ -28,3 +28,6 @@ The Admin A/B HTTP integration fixture loads the exact exported biner-restored-l
 
 RUN 8 EXACT HEAD FX TEST FIXTURE
 The previously failing Market Reference unit test used a fixed Frankfurter FX date of 2026-12-23 while its test clock was the current runtime date. The fixture now derives the FX date from the same test clock and asserts that exact value. Production freshness remains unchanged at the existing 72-hour policy. Re-run exact-head CI and restored local D1 Admin A/B HTTP regression suite on this exact HEAD.
+
+RUN 9 FINAL CURRENT BRANCH HEAD
+This trigger commit is the current QA branch head after the adjacent Member UI artboard and countdown updates. Run exact-head Biner CI and read-only production snapshot restore at this SHA. The restored clone must execute Admin A/B HTTP tests from the exported local D1 SQL; apply migrations through 0041; verify restore invariants; full regression suite; always clean temporary snapshot files. No production D1 write and no Worker deployment.
