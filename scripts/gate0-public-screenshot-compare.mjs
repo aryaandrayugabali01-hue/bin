@@ -161,7 +161,7 @@ const lines = [
   `Generated: ${report.generatedAtUtc}`,
   '',
   '| Route | Viewport | Global SSIM | Local SSIM 8×8 | Normalized RGB MAE | Exact pixel ratio | Threshold |',
-  '|---|---:|---:|---:|---:|---:|---|`,
+  '|---|---:|---:|---:|---:|---:|---|',
   ...comparisons.map((item) => `| ${item.route} | ${item.viewport} | ${item.globalSsim} | ${item.localSsim8x8} | ${item.maeNormalizedRgb} | ${item.exactPixelRatio} | ${item.thresholdPass ? 'PASS' : 'REVIEW'} |`),
   '',
   'Thresholds: global SSIM ≥ 0.98 and mean local 8×8 SSIM ≥ 0.95. A REVIEW result is a visual difference requiring human review, not a production test failure.',
