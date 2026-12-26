@@ -28,7 +28,7 @@ test('Authenticated Member is routed to the v1.1 Koin-mode screens and detail ro
   assert.match(ui,/memberKoinRoundDetailView/);
   assert.match(ui,/koin-topup-detail/);
   assert.match(ui,/function memberKoinTopupDetailView/);
-  assert.match(ui,/if\(route==='account-settings'\)return 'profile'/);
+  assert.match(ui,/if\(\['account-settings','koin-password','koin-sessions','koin-verification','koin-settings','koin-about','messages','help','koin-notification-detail'\]\.includes\(route\)\)return 'profile'/);
   for (const fn of ['memberKoinHomeView','memberKoinArenaView','memberKoinRoundsView','memberKoinLogView','memberKoinRoundDetailView','memberKoinStatsView','memberKoinBagView','memberKoinProfileView','memberKoinNotificationsView','memberKoinHelpView']) {
     assert.ok(ui.includes('function '+fn+'()'), 'missing Member screen '+fn);
   }
@@ -111,7 +111,7 @@ test('Arena stage selector uses the final catalog and preview does not submit a 
 
 test('Member Profile follows the v1.1 account, security and preferences hierarchy', () => {
   const profile=blockBetween(ui,'function memberKoinProfileView(){','function memberKoinAccountView(){');
-  assert.match(profile,/IDENTITAS MEMBER/);
+  assert.match(profile,/Profil &amp; Keamanan/);
   assert.match(profile,/biner-profile-v11-member-id/);
   assert.match(profile,/user\.id/);
   assert.match(profile,/Data Akun/);
