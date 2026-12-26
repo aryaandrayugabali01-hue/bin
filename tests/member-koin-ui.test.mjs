@@ -349,3 +349,18 @@ test('Member Market Reference uses the canonical four symbols and does not enabl
   assert.match(arena,/harga tidak menentukan hasil ronde/);
   assert.match(ui,/Market hanya referensi visual/);
 });
+test('Authenticated Member renderer overrides legacy IDR prototype views', () => {
+  const render = blockBetween(ui, 'function render(){', 'async function boot(){');
+  assert.ok(render.includes("if(userArea)Object.assign(views,{home:memberKoinHomeView"));
+  for (const route of [
+    'arena:memberKoinArenaView',
+    'contracts:memberKoinRoundsView',
+    'results:memberKoinLogView',
+    'profit:memberKoinStatsView',
+    "'sim-wallet':memberKoinBagView",
+    'profile:memberKoinProfileView',
+    'messages:memberKoinNotificationsView',
+    'help:memberKoinHelpView'
+  ]) assert.ok(render.includes(route), 'Member route must use v1.1 view: ' + route);
+  assert.match(render, /if\(userArea&&!\['home','results','arena','contracts','profit','sim-wallet'/);
+});
