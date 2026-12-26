@@ -1205,3 +1205,15 @@ Cloudflare Worker version 89 metadata has no `workers/commit_sha`, repository UR
 ## Run 541 CI completion (2026-12-27T04:40:16+07:00)
 
 PR #170 candidate CI #52011778494 completed SUCCESS. `npm run source:pack`, `npm run check` and `npm test` passed; 492 tests, 491 passed, 0 failed, 1 skipped. The new missing-Cloudflare-token fail-closed regression passed. The production Worker deployment job was SKIPPED. PR #170 remains Draft/unmerged and has 0 formal reviews; this is not production release acceptance.
+
+## Run 542 — exact-head workflow and release-security recheck (2026-12-27T05:29:04+07:00)
+
+- PR #170 candidate head before trigger: 8bb41058913f17ca8e635017a09bb23423840a98; Run 542 trigger commit: 48b8d7f321c90164d266f1ed645f6fe6adfe22dc.
+- Candidate workflow .github/workflows/biner-gate0-production-restore.yml scopes the Cloudflare API token to the read-only production export step. tests/production-backup-restore-workflow.test.mjs asserts the job scope and dependency-install step do not receive the token, and that the export step is the only step with the supported token fallback.
+- Previous exact-head CI #52011778494: SUCCESS, 491 passed, 0 failed, 1 skipped; deployment skipped.
+- New exact-trigger Biner CI #52018519709, Owner/Admin/Global QA #52018512645, and production-snapshot restore #52018512654 were IN_PROGRESS at the Run 542 timestamp. Restore export, exact 0028 verification, isolated local restore/migrations and clone verifier had passed; exact candidate regression suite was still running. No overall PASS is claimed until the workflow concludes.
+- Remote biner-qa-db is not exact candidate schema: it contains migration 0041 and koin_topup_orders, absent from current main/candidate migration directory. Owner/Admin/Global data there remains QA-only; exact candidate acceptance must be based on the isolated production-snapshot clone.
+- PR #170 remains Draft/open with 0 formal reviews. Candidate QA does not replace independent security approval or production release acceptance.
+- No production deployment, production D1 mutation, secrets/bindings change, provisioning, balance/ledger/round/settlement mutation or public/auth change occurred.
+
+Evidence: [Run 542](evidence/run542-exact-head-restore-prod-qa-schema-recheck-20261227.md).
