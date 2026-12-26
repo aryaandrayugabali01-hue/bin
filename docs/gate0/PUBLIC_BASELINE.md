@@ -945,3 +945,8 @@ Evidence: [Run 539](evidence/run539-exact-head-ci-production-d1-public-recheck-2
 The last Browser Rendering response was HTTP 429 with Retry-After 16,346 seconds at 2026-12-27 02:25 WIB. At 03:26 WIB this server-provided wait had not elapsed, so no retry was made. No new screenshot bytes or SHA-256 were produced. Existing route telemetry remains supplemental HTTP evidence only; same-viewport screenshot coverage and quantitative visual comparison remain PARTIAL / NO-GO. No public/auth source was changed.
 
 Evidence: [Run 540](evidence/run540-final-qa-restore-and-production-recheck-20261227.md).
+
+
+## Run 540 follow-up — direct public-route retrieval
+
+Direct web retrieval was attempted for `/`, `/privacy`, `/terms`, `/admin/login`, and `/owner/login`. All five returned tool-level inaccessible/internal errors. These are not origin HTTP statuses and are not treated as evidence of site downtime or route failure. Browser Rendering's prior 16,346-second Retry-After window had not elapsed; no screenshot retry was made. Public route/status/screenshot matrix remains PARTIAL / NO-GO.
