@@ -1580,3 +1580,10 @@ No production deployment, D1 write/migration, Owner provisioning, Koin provision
 ### Run 522 Market Reference source addendum
 
 Current-main source confirms the approved Member feed is still a placeholder: the four required symbols render with no quote, the Arena chart is explicitly unavailable, and the legacy public `/api/market` endpoint is a separate PAXG/BTC/ETH/BNB/SOL/XRP feed. Legacy chart intervals omit 30m; EUR/USD is unsupported; XAU/USD uses PAXG proxy. Ticker fallback is Kraken → Binance → CoinGecko with 5-second cache and 60-second stale ceiling; chart fallback is Binance → Kraken. Provider/exchange display entitlements and deployed-v89 source parity remain BELUM DIKETAHUI. Market Reference gate remains NO-GO.
+
+### Run 522 candidate restored-D1 HTTP QA completion
+
+- PR #170 exact candidate head `fc1fbe9a7cf9e47363e4160ae809b07e2fced973` is now verified by Biner CI #3471 (484 passed, 0 failed, 1 intentionally skipped) and production-snapshot restore #518 (485 passed, 0 failed, 0 skipped).
+- The restored-D1 Worker HTTP test passed Admin A/B list, claim, status, cross-Admin denial, idempotency, foreign user_id tampering, auth_epoch revocation and audit-row assertions. The Member-cookie assertion was corrected to 401 because the Admin route accepts only the Admin session cookie namespace.
+- Both jobs kept deployment skipped; production export was read-only and all restore/migration/test operations were local. PR #170 remains Draft/unmerged with zero formal reviews and zero requested reviewers.
+- This is QA progress, not production acceptance. Current main and production remain without Owner/auth_epoch/Admin assignment parity. Gate 0 remains NO-GO.
