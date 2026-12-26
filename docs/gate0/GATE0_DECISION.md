@@ -1669,3 +1669,7 @@ Next task: `G0-525-ADMIN-LOGIN-SSIM-ROOT-CAUSE-AND-REMAINING-PUBLIC-ROUTE-COVERA
 **Decision: NO-GO.** No functional round/outcome, Koin provisioning, ledger mutation, migration, production deployment or traffic shift is authorized by this evidence. Public/auth source and all production resources remain unchanged.
 
 **Next exact task:** `G0-527-PUBLIC-ROUTE-STATUS-RETRY-AND-VIEWPORT-COVERAGE-001` — continue the public route/status and same-viewport screenshot matrix after Browser Rendering rate-limit cooldown; add quantitative comparison where matched baselines exist. In parallel, preserve Owner/assignment and production migration parity as critical NO-GO gates.
+
+### Run 526 public-status correction — 2026-12-26T16:05:08+07:00
+
+The temporary Run 526 Browser Rendering rate-limit note for `/terms-of-service` is superseded: a later fresh origin content request returned HTTP 200, title `Syarat dan Ketentuan | BINER`, 19,794 bytes. A new 390×844 mobile screenshot artifact is stored at `docs/gate0/screenshots/run526-public-terms-of-service-390x844.svg` (SHA-256 `077a780de05678f7dcc35358787d27f42ff871d988d7926e80eb36f5406e291e`). Public baseline remains PARTIAL / NO-GO because remaining route/viewport coverage and numeric SSIM are incomplete.
