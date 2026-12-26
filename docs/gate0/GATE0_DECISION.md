@@ -1858,3 +1858,25 @@ Active Worker v89 source has payout range 85–95 and no BATCH_QUOTA runtime pat
 ### Run 534 follow-up — Owner bootstrap readiness
 
 Current Worker settings have no Owner credential/bootstrap secret binding names, and production D1 has no Owner record or owner_guard row. All 12 existing users are CLOSED; users table has no status trigger and aggregate audit logs contain no status-change event. Cause is BELUM DIKETAHUI. Owner bootstrap and live auth acceptance remain blocked.
+
+
+## Run 535 re-evaluation — 2026-12-26T22:56:44+07:00 Asia/Jakarta
+
+**Decision remains NO-GO.**
+
+New evidence:
+- Exact QA candidate HEAD `0dd1d0dcc091e6d6730af32042b828de8c24107e` passed Biner CI #3786 and production-snapshot restore #620.
+- The restore workflow exported production D1 read-only, verified migration 0028, restored into isolated local D1, applied candidate migrations only locally, verified clone integrity/Global policy, ran the exact candidate source/regression suite, and removed temporary snapshot files.
+- Restored-D1 suite: 489 passed, 0 failed, 0 skipped. Worker deployment was skipped.
+- Fresh production read-only checks confirm D1 remains at migration 0028; max stake trigger remains 100,000.00 Koin; Owner guard and Admin assignment table are absent; all 12 existing users are CLOSED; Koin accounts/ledger/rounds/policy/audit remain empty; direct batch INSERT/UPDATE retirement triggers are absent. Query metadata rows_written=0.
+- PR #170 remains Draft/open with no formal review submissions.
+
+Critical blockers remain:
+1. Production Owner/assignment parity and account-status provenance are unresolved; all 12 production user rows are CLOSED and the cause is BELUM DIKETAHUI.
+2. Migrations 0031/0032/0033 are not applied in production; the live stake cap is 100,000.00 Koin and batch direct-write retirement triggers are absent.
+3. The independent security review is still missing; the connected PR author identity cannot provide an independent review.
+4. Approved Market Reference feed mapping, freshness and entitlement evidence remain incomplete.
+5. Public route screenshots and quantitative same-viewport visual comparison remain incomplete.
+6. Production rollback compatibility and live acceptance remain unapproved; Worker v89 remains at 100% traffic.
+
+The exact-candidate restored-D1 QA item is closed as PASS, but this does not authorize production migration, provisioning, deployment, or live rounds. No public/auth page, production Worker, D1, balance, ledger, round, settlement, user, secret or binding was changed.
