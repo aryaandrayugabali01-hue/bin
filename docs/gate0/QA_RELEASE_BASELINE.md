@@ -885,3 +885,12 @@ The exact candidate PR #170 remains separately validated at 484/484 tests and is
 - Production snapshot restore run `51851486321`: SUCCESS. Job `160305152839` verified the read-only production snapshot at migration 0028, restored only to an isolated local D1, applied the candidate migration chain through 0040, and completed schema/integrity/foreign-key/Global-policy checks. No production restore or deployment occurred.
 - A/B test limitation: the behavioral tests use an in-memory SQLite D1 adapter, not the restored local D1 clone. A Worker-level HTTP test for the Admin list/claim endpoints is still required. Exact full JSON schemas and error contract coverage remain incomplete.
 - Audit branch Run 519 code/test head `909f1d99a3d34b57dcc0fabeb19266c104e883ff` remains green on CI `51885027172` and `51885021992`: 434/434 tests, deployment skipped. The current docs-only branch head was `8016fb9a84f9bbac03ba383235fc1a8bc244b5b9` before this Run 520 evidence commit.
+
+
+## Run 521 — Admin list/claim/status HTTP contract QA added
+
+Candidate PR #170 adds `tests/admin-assignment-restored-d1-http.integration.test.mjs`. The test invokes the real Worker via Wrangler local HTTP against the same local D1 state produced by the production snapshot restore workflow. It verifies the snapshot is non-empty and migrations 0031, 0032, 0033, 0035, 0039 and 0040 are applied before synthetic QA identities are inserted.
+
+Candidate response contracts now exercised: `GET /api/admin/users` returns `{ok, users, unassigned}`; `POST /api/admin/users/{uuid}/claim` returns `{ok, claimed, assignment:{id,userId,adminId,status,assignedAt}}`; `POST /api/admin/users/{uuid}/status` returns `{ok,status,changed}`. Error contracts cover 401 unauthenticated, 403 Member-to-Admin role rejection, 404 cross-Admin/unassigned Member rejection and 400 invalid status. The test verifies query/body-supplied foreign `user_id` cannot redirect target ownership.
+
+These are candidate QA contracts, not current-main or production API contracts. Candidate exact-head restore #510 and Biner CI #3430 remain pending at last check. Production D1 remains migration 0028 with no `admin_user_assignments` table.
