@@ -66,3 +66,16 @@ Poll exact-head Biner CI #3749 on commit `b86409a6ef404c3c6703d40c1329f8121997e0
 - The current production aggregate was rechecked: all 12 user rows are `CLOSED` (1 Admin, 11 User); Owner guard remains 0.
 - Aggregate `audit_logs` review found 11 `USER_REGISTERED` events, 6 `GOOGLE_LOGIN` events, 3 `USER_LOGOUT` events, 1 `USER_LOGIN`, 1 `PROFILE_UPDATED`, and 1 historical `ADMIN_LOGIN`. No account-status/close/disable audit event was present in the aggregate.
 - Current main registration source inserts users without an explicit status and the D1 schema default is `ACTIVE`; Owner/Admin disable paths write audit actions, but none are present in the current aggregate. Therefore the transition to all-CLOSED is **BELUM DIKETAHUI** and cannot be attributed from the available audit data. No personal record or metadata_json was read.
+
+
+## 8. Active Worker v89 source-parity probe
+
+Cloudflare read-only Get Worker Script Content for the exact active version (89) returned a 2,570,868-character multipart payload. Content-marker checks found:
+
+- Profit component constants 85 and 95 are present; obsolete `0.89` literal is absent.
+- Runtime `BATCH_QUOTA` string is absent.
+- `auth_epoch` and `admin_user_assignments` are absent.
+- Deployed `MAX_ROUND_STAKE_CENTS` is `1e5 * 100`, i.e. 100,000.00 Koin, not the approved 50,000.00 cap in current main.
+- The deployed source calls `randomWinProfitPercent()` while settling a winning round. The 19 December product clarification leaves factor sampling distribution and factor-lock timing unspecified; this observed settlement-time behavior is source/deployment fact, not an approved timing decision.
+
+This confirms payout-range parity but exposes stake-cap and auth/assignment parity gaps. Source content was inspected read-only; no secret values were retrieved.
