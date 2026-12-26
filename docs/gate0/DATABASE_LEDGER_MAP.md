@@ -894,3 +894,14 @@ Verified schema facts:
 This confirms that migration 0031 Global seed, 0032 50,000 Koin cap, 0033 batch-write retirement, 0035 auth generation, 0039 Admin–Member assignment, and 0040 candidate retirement guards are not applied to production; the actual applied migration ledger stops at 0028. The production stake trigger remains at 100,000.00 Koin according to the existing 0028 schema audit.
 
 All inspection statements were SELECT-only. D1 metadata reported `rows_written=0`; production data and schema were unchanged.
+
+
+## Run 532 production D1 schema and ledger recheck — 2026-12-26 20:31 WIB
+
+- Production D1 still has 24 tables and 28 applied migrations, latest `0028_winrate_multiplier_contract.sql`.
+- Read-only role aggregate: 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner. `owner_guard` has 0 rows; `admin_user_assignments` is absent; `users.auth_epoch` and `sessions.auth_epoch` are absent.
+- `koin_accounts`, `koin_ledger`, `koin_rounds`, `koin_policy_versions`, `koin_policy_audit`, and `koin_policy_batches` each have 0 rows; legacy `wallets` has 18 rows.
+- `koin_policy_batches` and legacy batch columns remain. Its only live table trigger is `koin_policy_batches_no_delete`; 0040 write-retirement is not live. The round insert trigger requires PROBABILITY and null batch references, but this does not replace the missing schema retirement migration.
+- Production stake trigger still enforces 100.00–100,000.00 Koin; the approved 50,000.00 cap is not live. Global policy seed remains absent.
+- SELECT/PRAGMA only; every D1 query returned `rows_written=0`, `changed_db=false`, `changes=0`.
+- Evidence: `evidence/run532-independent-security-public-market-rollback-20261226.md`.
