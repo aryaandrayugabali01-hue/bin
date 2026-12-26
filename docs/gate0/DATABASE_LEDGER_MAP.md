@@ -1000,3 +1000,11 @@ Evidence: [Run 540](evidence/run540-final-qa-restore-and-production-recheck-2026
 ## Run 541 follow-up — remote QA schema drift (2026-12-27T04:36:24+07:00)
 
 Existing `biner-qa-db` has applied migrations 0031, 0032, 0033, 0035, 0038, 0039, 0040 and 0041. It contains `koin_topup_orders` plus indexes. Migration files 0038 and 0041 are absent from current main, PR #170 candidate and audit branch. The G0-537 remote acceptance script uses this database without validating its migration chain. Treat its Owner/Admin/Global acceptance as a specific workflow rehearsal only, not exact-candidate schema proof. The production-snapshot restore workflow is the exact candidate local schema rehearsal, but it does not run the direct Owner/Admin/Global acceptance script. See [Run 541 follow-up](evidence/run541-followup-qa-d1-drift-and-member-contract-audit-20261227.md).
+
+## Run 542 — production D1 and remote QA schema recheck (2026-12-27T05:29:04+07:00)
+
+Production biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485 remains at migration 0028. Read-only schema inspection confirms users.auth_epoch and sessions.auth_epoch are absent, admin_user_assignments is absent, and owner_guard has 0 rows. Aggregate user status remains 1 Admin CLOSED and 11 users CLOSED. Koin accounts, ledger, rounds, policy versions and policy audit are all 0. The stake trigger still permits 10,000,000 cents (100,000.00 Koin); koin_policy_batches has only a no-delete trigger, with direct INSERT/UPDATE retirement guards absent. All production queries were SELECT-only and reported rows_written=0.
+
+Existing biner-qa-db UUID 9e9c1359-db5b-4837-a53e-bc63ef38a07a remains at 38 migrations through 0041_koin_topup_qris.sql; its schema contains koin_topup_orders. Current main/PR #170 migration directory ends at 0040_retire_batch_quota_write_paths.sql; 0041 is absent. QA currently contains one ACTIVE Owner, one ACTIVE Admin, one Owner guard row, one Global policy at 5000 bp / PROBABILITY with Admin actor role, and one policy audit; Koin accounts/ledger/rounds remain 0. Treat remote QA as schema-drifted and do not use it as exact-candidate migration proof.
+
+Evidence: [Run 542](evidence/run542-exact-head-restore-prod-qa-schema-recheck-20261227.md).
