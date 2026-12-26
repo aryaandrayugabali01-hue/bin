@@ -608,3 +608,15 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - Koin Home/Arena show the four approved symbols but no live feed; legacy public `GET /api/market` is a separate PAXG/BTC/ETH/BNB/SOL/XRP provider surface. 30m and EUR/USD are absent; XAU/USD is a PAXG proxy only.
 - Legacy market cache: 5-second TTL; stale fallback up to 60 seconds. Exact approved feed, provider licensing, exchange entitlement and deployed-v89 parity remain BELUM DIKETAHUI.
 - Market Reference acceptance remains open; no source change was made.
+
+### Run 522 — candidate restored-D1 Admin HTTP test completed
+
+Task: `G0-522-ADMIN-HTTP-RESTORE-VERIFY`.
+
+- Candidate test fix commit: `0eb2108d78db890f4a670e0f981e692dc089d611`; restore trigger commit: `fc1fbe9a7cf9e47363e4160ae809b07e2fced973`.
+- Biner CI #3471 / `51903312911`: PASS, `npm run check` PASS, 484 passed, 0 failed, 1 gated integration skip.
+- Restored-D1 workflow #518 / `51903304765`: PASS, exact production snapshot export read-only, baseline 0028 verified, local migrations through 0040, integrity/Global policy checks PASS, full test suite 485/485 PASS including Admin A/B HTTP contract.
+- Worker deployment SKIPPED. Snapshot files and local D1 state cleaned up by workflow.
+- PR #170 remains Draft/unmerged; 0 formal reviews and 0 requested reviewers. Independent security review is still missing.
+- Production Worker v89, D1 0028, users, secrets, bindings, balances, ledger, rounds and settlements remain unchanged.
+- Next exact checklist task: continue PUBLIC_BASELINE route/viewport capture, starting with /terms and /admin/login at 390×844, then fill 360/430/1440 and compare same-viewport images. Gate 0 remains NO-GO.
