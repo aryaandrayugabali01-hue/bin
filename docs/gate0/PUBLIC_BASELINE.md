@@ -635,3 +635,12 @@ This does not establish site downtime. The latest accepted synthetic route smoke
 - The Browser Rendering screenshot response does not expose the HTTP status in this call. Route HTTP evidence remains Run 515 (18/18 expected-status matches); no new route status is claimed here.
 - Same-viewport visual review against the stored Run465 390×844 root screenshot: header/logo, hero composition, feature strip, market card and promo carousel retain the same structural layout. Market values and carousel content are dynamic. No structural layout regression was observed by manual side-by-side review; a numeric SSIM/pixel-diff score has not been computed.
 - Remaining public-baseline gaps: fresh 360/430/1440 captures, route-specific screenshots for every public/auth route, screenshot coverage for aliases/assets, and quantitative pixel/SSIM comparison. Public baseline remains PARTIAL / NO-GO.
+
+## Run 522 — fresh mobile privacy route screenshot
+
+- Route: `https://biner.my.id/privacy`.
+- Artifact: `docs/gate0/screenshots/run522-public-privacy-390x844.jpg`.
+- Viewport: 390×844, mobile emulation, touch enabled, DPR 1, viewport capture; DOMContentLoaded plus 2.5-second wait.
+- Bytes: 40038; SHA-256: `70c4adc854474cd2e48d3533522da1111a170f9c9dc3498f1a8755b469de47b8`.
+- This adds one route-specific mobile screenshot. The HTTP status is not exposed by the screenshot endpoint; existing route status evidence remains Run 515.
+- The full public baseline remains PARTIAL / NO-GO pending remaining public/auth routes, aliases/assets, 360/430/1440 captures and quantitative comparison.
