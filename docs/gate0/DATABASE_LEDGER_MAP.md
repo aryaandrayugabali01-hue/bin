@@ -919,3 +919,15 @@ Production `koin_rounds` has a probability-only insert trigger and a stake-bound
 ### Run 534 follow-up — status audit gap
 
 Two read-only aggregate checks returned 12 CLOSED user rows and zero active users. Aggregate audit_logs has no status/close/disable event that explains this state. Registration source and schema default indicate ACTIVE for new records, so the cause remains BELUM DIKETAHUI. No PII or metadata payload was queried.
+
+
+## Run 536 — fresh production D1 aggregate and trigger verification
+
+- Read-only schema inventory: 24 application tables, 60 table/trigger objects; `d1_migrations` has 28 rows, latest `0028_winrate_multiplier_contract.sql`.
+- User aggregate: 1 Admin CLOSED + 11 Members CLOSED; zero active Admins/Members. All 12 `updated_at` values are `2026-12-26T15:23:40.944Z`.
+- Owner rows 0; `owner_guard` rows 0; `admin_user_assignments` table absent; `users.auth_epoch` absent.
+- Koin accounts, ledger, rounds, policy versions and policy audit all 0 rows. `koin_policy_batches` has 0 rows. Production lacks batch insert/update retirement triggers; stake trigger remains 100,000.00 Koin.
+- Legacy wallets/deposit_requests/withdrawal_requests/exchange_trades are currently 0 rows.
+- Aggregated audit_logs contains registration/login/logout/profile/Admin login events but no USER_STATUS_CHANGED, USER_CLOSED or ADMIN_DISABLED event. Worker D1-write telemetry for 15:15Z–15:35Z returned no matching write event. Status-change cause remains BELUM DIKETAHUI.
+- Direct D1 API metadata: `rows_written=0`, `changed_db=false`; SELECT only.
+- Evidence: [Run 536](evidence/run536-deployed-v89-source-d1-auth-default-market-20261226.md).
