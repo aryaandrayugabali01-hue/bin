@@ -647,3 +647,29 @@ This does not establish site downtime. The latest accepted synthetic route smoke
 
 
 Run 522 root screenshot was recaptured with `hasTouch=true` to match the Run465 mobile/touch device settings exactly. The existing artifact path was replaced atomically on the audit branch; current bytes 39791, SHA-256 `b0970f5d24adc5ca19a5ef29d110a99ebcc58108149e298047f35a88e991d534`.
+
+## Run 523 — fixed-viewport public/auth screenshot coverage (2026-12-26T13:39:47+07:00, Asia/Jakarta)
+
+Capture source: Cloudflare Browser Rendering screenshot endpoint, production URL, Chromium, DPR 1, viewport-only PNG (fullPage=false), JavaScript enabled, waitUntil=domcontentloaded, 1-second render wait. Mobile viewports used mobile emulation and touch; desktop used non-mobile emulation. No authentication cookies or credentials were supplied.
+
+| Artifact | Viewport | Bytes | SHA-256 |
+|---|---:|---:|---|
+| docs/gate0/screenshots/run523-public-terms-390x844.png | 390×844 | 212,124 | 95dd1d82429fe07423800335511f7a84b9a7e4e00c7269dd5af9ca11f7d9609d |
+| docs/gate0/screenshots/run523-public-admin-login-390x844.png | 390×844 | 153,037 | 20ded64532e99135870bace9842aa6045f8c350bea54a32021b261c4188b7943 |
+| docs/gate0/screenshots/run523-public-terms-360x844.png | 360×844 | 197,326 | 578ee5390382d2a4b2cff7424c8483887abd18f605c8df8f8da4367d973175b2 |
+| docs/gate0/screenshots/run523-public-admin-login-360x844.png | 360×844 | 147,013 | 4474811e8fb960f85f18f211705cade41afaebb86183d62f9a1eafc5ec9e27e7 |
+| docs/gate0/screenshots/run523-public-terms-430x932.png | 430×932 | 246,049 | 683e381f7d288aa4fe24da342b868027bf6bdc9c4b3688b1b03332f4dc8b2059 |
+| docs/gate0/screenshots/run523-public-admin-login-430x932.png | 430×932 | 163,390 | ae7afa418c8a0a309a998381e82a5654d187dcbade0f4bb3598a69355ddb07e2 |
+| docs/gate0/screenshots/run523-public-terms-1440x900.png | 1440×900 | 494,401 | f53886a0e36d555cc39ebb97cbdc75dde7d5250c147721b85b442845f3676cbe |
+| docs/gate0/screenshots/run523-public-admin-login-1440x900.png | 1440×900 | 233,977 | 73df972784bf70074cb5cf4c4f661d8c3786571f388cf3cd9793f74e59097cce |
+
+Fresh screenshot capture succeeded for both /terms and /admin/login at 360×844, 390×844, 430×932 and 1440×900 (8/8 artifacts). The PNG dimensions in each artifact match the requested viewport exactly.
+
+Origin HTTP status is not returned by the screenshot endpoint. The latest prior successful Browser Rendering route-status matrix (Run 478, 2026-12-24) recorded /terms and /admin/login as HTTP 200. A separate fresh Browser Rendering /content status probe in Run 523 was rate-limited (HTTP 429, API error 2001), so current origin status is BELUM DIKETAHUI from that probe. Direct web retrieval also returned an internal access error, not an origin HTTP response.
+
+Visual comparison evidence:
+- Current /terms 1440×900 PNG SHA-256 exactly matches the underlying Run 465 desktop Terms PNG SHA-256 f53886a0e36d555cc39ebb97cbdc75dde7d5250c147721b85b442845f3676cbe; byte-identical screenshot evidence.
+- Current /admin/login 1440×900 screenshot differs from the Run 465 reference PNG hash f82ea715bbd5dfd8ebe2b3cb4961d2c2a9e0c99fddd6fd939b38b20303db783d; quantitative SSIM/pixel comparison is pending.
+- The 360, 390 and 430 screenshots have no prior same-route baseline at those exact viewports; comparison remains pending.
+
+This closes capture coverage for the two target routes at all four requested viewports. It does not close the complete public baseline: other routes/aliases/static assets still lack full viewport captures, the Admin login desktop comparison remains pending, and the current fresh origin status probe was rate-limited. Public baseline remains PARTIAL / NO-GO.

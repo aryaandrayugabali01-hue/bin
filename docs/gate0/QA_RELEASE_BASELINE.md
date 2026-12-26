@@ -918,3 +918,11 @@ Candidate PR #170 exact HEAD: `fc1fbe9a7cf9e47363e4160ae809b07e2fced973`.
 - PR #170 remains Draft/open/unmerged; formal reviews: 0; requested reviewers: 0. Independent security approval remains a critical release blocker.
 
 This closes the exact-head candidate QA and restored-clone Admin HTTP test only. It does not close production parity, Owner, public visual baseline, Market Reference, independent review, production rollback or live acceptance.
+
+## Run 523 — exact candidate CI and restore status (2026-12-26T13:39:47+07:00, Asia/Jakarta)
+
+- PR #170 exact head: fc1fbe9a7cf9e47363e4160ae809b07e2fced973; PR remains Draft, open and unmerged. GitHub review submissions: 0; requested reviewers: 0.
+- Biner CI run #3471 / 51903312911: SUCCESS; validate job PASS; 484 tests passed, 0 failed, 1 intentionally skipped; production deployment job SKIPPED.
+- Production-snapshot restore run #518 / 51903304765: SUCCESS; restored local D1 verification and candidate regression PASS; 485 tests passed, 0 failed, 0 skipped; ephemeral snapshot files removed; no production deployment.
+- Earlier corrected-attempt predecessor #510 / 51897644405 failed at the source/regression suite; #518 is the subsequent successful exact candidate restore. The current candidate QA result is green, but it is not a production acceptance or security approval.
+- Independent formal security review remains outstanding. Gate 0 stays NO-GO.

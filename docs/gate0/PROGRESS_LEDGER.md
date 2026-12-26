@@ -1616,3 +1616,15 @@ Production boundary: public/auth pages NO CHANGE; Worker NO CHANGE; production D
 - Restore #510 / `51897644405`: snapshot export, 0028 baseline verification, local restore/migrations and restored-clone verifier all PASS; exact candidate source/regression suite still IN_PROGRESS.
 - Biner CI #3430 / `51897648121`: full migration application PASS; validation/test step still IN_PROGRESS.
 - No exact-head PASS is claimed yet. Next action: poll both jobs to completion, inspect the new HTTP test result, and correct only QA-branch failures.
+
+## Run 523 — 2026-12-26T13:39:47+07:00 (Asia/Jakarta)
+
+| Task ID | Work performed | Files/refs | Commit / test / query | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-523-PUBLIC-BASELINE-ROUTE-VIEWPORT-COVERAGE-001 | Reopened and verified the exact authority ZIP; captured and persisted eight public/auth screenshots for /terms and /admin/login at 360/390/430/1440; rechecked production Worker architecture and D1 with read-only SQL; rechecked PR #170 CI/restore | docs/gate0/PUBLIC_BASELINE.md; GATE0_BASELINE.md; GATE0_DECISION.md; QA_RELEASE_BASELINE.md; docs/gate0/screenshots/run523-*; evidence/run523-public-baseline-route-viewport-coverage-20261226.md | ZIP SHA 37c951...; main 242fe223...; pre-run audit HEAD ba472d46e32ba265b0a865cb89bdef81dcd1f82b; PR #170 head fc1fbe9...; CI #3471 484 PASS / 0 FAIL / 1 skipped; restore #518 485 PASS / 0 FAIL / 0 skipped; D1 SELECT-only | Screenshot capture 8/8 PASS; Terms desktop screenshot byte-identical to Run465 reference; candidate CI/restore PASS | Fresh Browser Rendering content status probe rate-limited; admin desktop SSIM and other route/viewport comparisons pending; production parity/Owner/security review still NO-GO | G0-524-PUBLIC-BASELINE-PIXEL-COMPARISON-AND-ROUTE-STATUS-001 |
+
+Run 523 production D1 SELECT evidence: latest migration 0028; 24 tables; 1 Admin/11 Members/0 Owner; owner_guard 0; assignment table absent; users/sessions auth_epoch absent; Global policy 0; Koin accounts 0; Koin ledger 0; stake cap 100,000.00 Koin; only batch no-delete trigger present. All query metadata rowsWritten=0. No production resource was changed.
+
+Run 523 public screenshot evidence: eight PNGs captured for /terms and /admin/login at 360x844, 390x844, 430x932 and 1440x900, DPR 1; SHA-256 values and artifacts are in PUBLIC_BASELINE.md and the Run 523 evidence file. Browser Rendering content status probe returned HTTP 429/API error 2001; this is a capture-service limit, not an origin response. Current origin status remains BELUM DIKETAHUI from that fresh probe.
+
+PR #170 remains Draft/open/unmerged with zero formal reviews. Exact candidate CI #3471 passed 484 tests (0 failed, 1 intentionally skipped); restored-D1 #518 passed 485 tests (0 failed, 0 skipped); deployment skipped. Gate 0 remains NO-GO.

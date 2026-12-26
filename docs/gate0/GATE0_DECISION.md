@@ -1597,3 +1597,19 @@ Cloudflare API recheck confirms deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1
 - Root mobile artifact: `docs/gate0/screenshots/run522-public-root-390x844.jpg`, 39,791 bytes, SHA-256 `b0970f5d24adc5ca19a5ef29d110a99ebcc58108149e298047f35a88e991d534`; 390×844, mobile emulation, touch enabled, DPR 1.
 - Privacy route artifact: `docs/gate0/screenshots/run522-public-privacy-390x844.jpg`, 40,038 bytes, SHA-256 `70c4adc854474cd2e48d3533522da1111a170f9c9dc3498f1a8755b469de47b8`; 390×844, mobile emulation, touch enabled, DPR 1.
 - Public baseline gains two fresh mobile artifacts. Other public/auth routes, 360/430/1440 viewport captures and quantitative SSIM remain open; decision remains NO-GO.
+
+## Run 523 decision-matrix refresh — 2026-12-26T13:39:47+07:00 (Asia/Jakarta)
+
+| Gate 0 area | Run 523 evidence | Status |
+|---|---|---|
+| Baseline identity | ZIP hash/integrity, main/audit refs, deployed Worker control-plane identity and D1 binding rechecked | PARTIAL |
+| Public baseline | 8 fresh PNGs for /terms and /admin/login across 360/390/430/1440; Terms desktop is byte-identical to Run465; fresh content-status probe rate-limited; other route/viewport and SSIM evidence remain open | PARTIAL / NO-GO |
+| Frontend route map | Existing 9/9 Member + 14/14 derived + 3/3 Admin source map remains partial on browser/deployed parity | PARTIAL |
+| API/ownership | PR #170 restored-D1 Worker HTTP A/B candidate tests pass; current main and production still lack assignment enforcement | PARTIAL / NO-GO |
+| Database/ledger | Production migration 0028; 100,000 Koin cap; no Owner, assignment, auth_epoch or Koin accounts/ledger; batch INSERT/UPDATE retirement guards absent | NO-GO |
+| Outcome/Admin | No production Global policy rows; live stake cap and batch retirement differ from BOS authority | NO-GO |
+| Market Reference | Approved four-symbol/five-timeframe feed, provider entitlement and freshness still unverified | NO-GO |
+| Auth/Owner | Production Owner/owner_guard/assignment/auth_epoch absent; PR #170 remains Draft and unreviewed | NO-GO |
+| QA/release/rollback | Candidate CI and isolated restore pass; independent security review, production parity, safe rollback and live acceptance incomplete | NO-GO |
+
+Decision: NO-GO. Run 523 closes only the two target-route screenshot capture matrix. It does not authorize functional round, outcome, balance, ledger, provisioning, migration or production deployment work.

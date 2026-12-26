@@ -644,3 +644,12 @@ Cloudflare API source: deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, deploy
 Deployed resource identity: custom domain `biner.my.id`; workers.dev `biner.premiumdigital-id.workers.dev`; D1 binding `DB` → `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; scheduled trigger `* * * * *`. Secret binding names observed only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Values were not read or printed.
 
 Repository refs at this recheck: main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch before this baseline update `13091add7274b891ecc5eef6ae412dbd548dd19c`. Worker and D1 were read-only inspected; no deployment, binding, secret or data mutation occurred.
+
+## Run 523 identity and production D1 recheck — 2026-12-26T13:39:47+07:00 (Asia/Jakarta)
+
+- Reopened the pinned Library ZIP; expected SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; ZIP integrity PASS.
+- Current main: 242fe22363af465aa926dbb27acfd1e89f68d711; audit branch pre-run HEAD: ba472d46e32ba265b0a865cb89bdef81dcd1f82b.
+- Cloudflare Worker architecture was re-read from the control plane. Worker biner remains on version 89 at 100% traffic; domain, D1 binding and deployment identity are unchanged from the recorded production baseline.
+- D1 biner-db was queried read-only. d1_migrations latest row is migration 0028 (0028_winrate_multiplier_contract.sql). Production has 24 application tables; Admin/Member aggregates are 1/11; Owner is 0; owner_guard has 0 rows; admin_user_assignments is absent; users.auth_epoch and sessions.auth_epoch are absent; Global policy versions 0; Koin accounts 0; Koin ledger 0.
+- Actual live trigger SQL confirms stake maximum 10,000,000 cents = 100,000.00 Koin, not 50,000.00. The only batch trigger found is koin_policy_batches_no_delete; production INSERT/UPDATE retirement guards are absent.
+- D1 Studio metadata for all queries reports rowsWritten=0. No DML, DDL or migration was run.
