@@ -112,6 +112,8 @@ test('Arena stage selector uses the final catalog and preview does not submit a 
 test('Member Profile follows the v1.1 account, security and preferences hierarchy', () => {
   const profile=blockBetween(ui,'function memberKoinProfileView(){','function memberKoinAccountView(){');
   assert.match(profile,/IDENTITAS MEMBER/);
+  assert.match(profile,/biner-profile-v11-member-id/);
+  assert.match(profile,/user\.id/);
   assert.match(profile,/Data Akun/);
   assert.match(profile,/Keamanan Akun/);
   assert.match(profile,/data-page=\"koin-password\"/);
@@ -500,6 +502,8 @@ test('Member performance curve is cumulative from the same settled round records
  assert.match(chart,/sort\(\(a,b\)=>a\.timestamp-b\.timestamp\)/);
  assert.match(chart,/memberKoinNet\(\[item\.round\]\)/);
  assert.match(chart,/<polyline points=/);
+ assert.match(chart,/biner-koin-progress-grid/);
+ assert.match(chart,/markers=points\.map/);
  assert.match(stats,/memberKoinProgressChart\(rounds\)/);
  assert.match(stats,/TOTAL RONDE/);
  assert.match(stats,/memberKoinNumber\(round\.winAmount\)/);
