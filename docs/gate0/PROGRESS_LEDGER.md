@@ -1988,3 +1988,6 @@ Run 541 production boundary: public/auth source NO CHANGE; Worker v89/version/tr
 
 
 Run 541 market follow-up (2026-12-27T04:36:24+07:00): inspected `src/market-data.js` and `src/ui.js`; confirmed legacy Kraken/Binance/CoinGecko adapter is not connected to Member Koin UI, uses PAXG proxy and omits EUR/USD/30m; documented CoinGecko paid-plan/attribution and Kraken prior-permission requirements. Current Market Reference remains NO-GO. Evidence: `docs/gate0/evidence/run541-followup-qa-d1-drift-and-member-contract-audit-20261227.md`. Next: poll PR #170 CI #52011778494, then fix the exact Member confirmation disclosure and add regression coverage; separately plan a clean local-clone Owner/Admin/Global acceptance path.
+
+
+Run 541 disclosure clarification (2026-12-27T04:36:24+07:00): current main has the older disclosure text, but PR #170's QA candidate already includes the exact BOS wording and a regression test in `tests/member-koin-ui.test.mjs`; `tests/member-koin-noncash-ui.test.mjs` covers non-cash UI and disabled Top Up. No duplicate patch was made. Next: poll candidate CI #52011778494; then close formal independent review and exact-candidate local Owner/Admin/Global acceptance gaps.
