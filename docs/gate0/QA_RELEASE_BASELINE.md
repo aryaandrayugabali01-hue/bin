@@ -1152,3 +1152,8 @@ The exact-candidate production-snapshot restore workflow #603 (`51962262590`, ca
 - Production snapshot restore run #51997117956 is **IN_PROGRESS** on that exact trigger commit. At first poll, checkout passed and Node setup was in progress; snapshot export/restore/verification/regression steps had not reported outcomes. No restore PASS is claimed.
 - No production D1 write/migration, Worker deployment, traffic shift, provisioning, balance/ledger/round mutation or public/auth source change occurred.
 - Evidence: [Run 539](evidence/run539-exact-head-ci-production-d1-public-recheck-20261227.md).
+
+
+### Run 539 restored-D1 workflow progress update
+
+Restore workflow #51997117956 / job #160768468386 is running on trigger commit `2aab281de9d853d784339e44111199808ba895e3`. The following steps completed successfully: read-only production D1 export; verify exported snapshot is exactly migration 0028; restore snapshot and apply candidate migrations to isolated local D1; verify restored clone integrity, migration state and Global policy. The exact candidate source/regression suite is still in progress. Overall restore acceptance remains pending.
