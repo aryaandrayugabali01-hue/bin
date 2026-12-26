@@ -633,3 +633,16 @@ Task: `G0-522-ADMIN-HTTP-RESTORE-VERIFY`.
 - Root 390×844 mobile/touch/DPR1: `b0970f5d24adc5ca19a5ef29d110a99ebcc58108149e298047f35a88e991d534`.
 - Privacy 390×844 mobile/touch/DPR1: `70c4adc854474cd2e48d3533522da1111a170f9c9dc3498f1a8755b469de47b8`.
 - Both files are committed on `audit/gate0-v11`. Public baseline still lacks complete route/viewport coverage and numeric comparison.
+
+## Run 526 — public baseline and production parity continuation (2026-12-26T16:02:47+07:00 Asia/Jakarta)
+
+- Authority ZIP reopened and SHA-256 verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS.
+- Main HEAD: `242fe22363af465aa926dbb27acfd1e89f68d711`. Audit branch at run start: `9bf60b3197cfccd7f591c86c8710c9a22e18c9b8`; Run 526 added screenshot artifacts and evidence to `audit/gate0-v11`.
+- Cloudflare Worker `biner` v89 remains 100% traffic; D1 binding `DB` → `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. Fresh D1 migration head remains 0028.
+- Fresh public origin checks: `/index.html` 200 and `/privacy-policy` 200. `/terms-of-service` content probe was rate-limited before origin status; prior Run 478 200 remains historical.
+- New screenshots: `run526-public-index-390x844.svg`, `run526-public-privacy-policy-1440x900.svg`, `run526-public-terms-of-service-1440x900.svg`; SHA-256 values are recorded in `docs/gate0/PUBLIC_BASELINE.md`.
+- Production D1: 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner; `owner_guard` 0; assignment table absent; Koin accounts/ledger/rounds/policy versions/audit/batches 0; live stake cap 100,000.00 Koin; batch table INSERT/UPDATE retirement guards absent. D1 statements SELECT-only; `rows_written=0`, `changed_db=false`.
+- Exact audit code/test commit `9bf60b3197cfccd7f591c86c8710c9a22e18c9b8` CI #3556 passed 435/435; deploy skipped. PR #170 remains Draft/unmerged with no formal reviews or inline threads.
+- **Gate 0 remains NO-GO.** No public/auth source, production Worker, D1, balances, ledger, rounds, settlements, users, secrets, bindings, domain or traffic were changed.
+
+**Next task:** `G0-527-PUBLIC-ROUTE-STATUS-RETRY-AND-VIEWPORT-COVERAGE-001` — continue the public route/status and same-viewport screenshot matrix after Browser Rendering rate-limit cooldown, then perform quantitative comparison for matched routes/viewports.
