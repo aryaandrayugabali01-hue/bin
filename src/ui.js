@@ -3815,8 +3815,8 @@ body.user-portal-active .biner-log-v11-topup-qr{display:grid;justify-items:cente
 body.user-portal-active .biner-log-v11-topup-qr img{display:block;width:min(100%,280px);height:auto;object-fit:contain}
 body.user-portal-active .biner-log-v11-topup-qr small{color:#425267;font-size:10px}
 
-body.user-portal-active .biner-koin-round-countdown{display:flex;flex-direction:column;gap:3px;min-width:82px;padding:8px 10px;border:1px solid rgba(42,220,185,.22);border-radius:12px;background:rgba(11,43,58,.56)}
-body.user-portal-active .biner-koin-round-countdown b{font-size:15px;font-variant-numeric:tabular-nums;color:#67f2cf}
+body.user-portal-active .biner-koin-round-countdown{flex-direction:column;gap:3px;min-width:82px;padding:8px 10px;border:1px solid rgba(42,220,185,.22);border-radius:12px;background:rgba(11,43,58,.56)}
+body.user-portal-active .biner-koin-round-countdown b{font-size:15px;color:#67f2cf}
 body.user-portal-active .biner-koin-round-countdown small{font-size:10px;color:#9bb7cc}
 body.user-portal-active .biner-koin-progress-chart{display:flex;flex-direction:column;gap:10px;padding:12px 8px 8px}
 body.user-portal-active .biner-koin-progress-chart-head,body.user-portal-active .biner-koin-progress-chart-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#9bb7cc;font-size:11px}
@@ -3839,7 +3839,7 @@ body.user-portal-active .biner-profile-v11-session-row>strong{flex:none;color:#f
 body.user-portal-active .biner-profile-v11-session-row>strong.is-current{color:#67f2cf}
 body.user-portal-active .biner-profile-v11-session-revoke{width:100%;margin-top:14px;padding:12px;border:1px solid rgba(255,119,119,.3);border-radius:12px;background:rgba(116,37,48,.22);color:#ffb2b2;font:inherit;font-weight:700}
 body.user-portal-active .biner-profile-v11-session-revoke:disabled{opacity:.55}
-@media(max-width:390px){body.user-portal-active .biner-profile-v11-session-row{align-items:flex-start}body.user-portal-active .biner-koin-round-countdown{min-width:74px;padding:7px}}
+@media(max-width:430px){body.user-portal-active .biner-profile-v11-session-row{align-items:flex-start}body.user-portal-active .biner-koin-round-countdown{min-width:74px;padding:7px}}
 
 body.user-portal-active .biner-koin-active-round-list{display:grid;gap:18px}
 body.user-portal-active .biner-koin-round-card{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"head head" "symbol symbol" "direction stake" "countdown countdown" "snapshot snapshot";align-items:center;gap:15px;width:100%;padding:18px 16px;border:1px solid rgba(22,174,216,.45);border-radius:18px;background:#0d223a;color:#eff7ff;text-align:left;font:inherit;cursor:pointer}
@@ -3873,7 +3873,7 @@ body.user-portal-active .biner-koin-stats-summary{display:grid;gap:22px;margin-t
 body.user-portal-active .biner-koin-stats-summary b{color:#eff7ff;font-size:15px;font-variant-numeric:tabular-nums;text-align:right}
 body.user-portal-active .biner-koin-stats-summary>div:first-child b{color:#25d6a4}
 body.user-portal-active .biner-koin-stats-summary p{margin:0;color:#f5a34c;font-size:11px;line-height:1.5}
-@media(max-width:390px){body.user-portal-active .biner-koin-round-card{padding:15px 13px;gap:13px}body.user-portal-active .biner-koin-round-card-head b{font-size:16px}body.user-portal-active .biner-koin-round-stake{font-size:15px}}
+@media(max-width:430px){body.user-portal-active .biner-koin-round-card{padding:15px 13px;gap:13px}body.user-portal-active .biner-koin-round-card-head b{font-size:16px}body.user-portal-active .biner-koin-round-stake{font-size:15px}}
 
 .biner-member-top-nav{width:100%;border-top:1px solid rgba(130,164,197,.2);border-bottom:1px solid rgba(130,164,197,.2);background:#071629}
 .biner-member-top-nav[hidden]{display:none}
@@ -3882,7 +3882,7 @@ body.user-portal-active .biner-koin-stats-summary p{margin:0;color:#f5a34c;font-
 .biner-member-top-nav-inner button b{font-size:22px;font-weight:800;line-height:1}
 .biner-member-top-nav-inner button span{font-size:11px;white-space:nowrap}
 .biner-member-top-nav-inner button.is-active{border-color:#00cfe0;background:rgba(0,207,224,.12);color:#00ddeb}
-@media(max-width:390px){.biner-member-top-nav-inner{gap:4px;padding:12px 8px}.biner-member-top-nav-inner button{min-height:68px;border-radius:11px}.biner-member-top-nav-inner button b{font-size:19px}.biner-member-top-nav-inner button span{font-size:10px}}
+@media(max-width:430px){.biner-member-top-nav-inner{gap:4px;padding:12px 8px}.biner-member-top-nav-inner button{min-height:68px;border-radius:11px}.biner-member-top-nav-inner button b{font-size:19px}.biner-member-top-nav-inner button span{font-size:10px}}
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat Biner">
