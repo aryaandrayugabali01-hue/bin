@@ -931,3 +931,13 @@ Two read-only aggregate checks returned 12 CLOSED user rows and zero active user
 - Aggregated audit_logs contains registration/login/logout/profile/Admin login events but no USER_STATUS_CHANGED, USER_CLOSED or ADMIN_DISABLED event. Worker D1-write telemetry for 15:15Z–15:35Z returned no matching write event. Status-change cause remains BELUM DIKETAHUI.
 - Direct D1 API metadata: `rows_written=0`, `changed_db=false`; SELECT only.
 - Evidence: [Run 536](evidence/run536-deployed-v89-source-d1-auth-default-market-20261226.md).
+
+
+
+## Run 537 — isolated QA D1 state after Owner/Admin acceptance
+
+- Existing QA database: `biner-qa-db`, UUID `9e9c1359-db5b-4837-a53e-bc63ef38a07a`; 38 applied migrations, latest `0041_koin_topup_qris.sql`.
+- The QA rehearsal retained two synthetic control users (one active Owner, one active Admin), one Owner guard row, one Global policy row and one Global policy audit row.
+- QA `koin_accounts`, `koin_ledger`, and `koin_rounds` remain empty. No Koin balances or gameplay records were created by the Owner/Admin acceptance.
+- Production database `biner-db` remains at migration 0028; the latest read-only query returned `rows_written=0`, `changed_db=false`. Production Koin accounts/ledger/rounds and Global policy/audit remain empty.
+- Evidence: [Run 537](evidence/run537-owner-direct-credential-global-50-qa-acceptance-20261227.md).
