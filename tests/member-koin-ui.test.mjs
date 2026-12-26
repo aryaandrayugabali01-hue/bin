@@ -510,8 +510,8 @@ test('Member device and session screen reads own sessions and offers revoke-othe
  assert.match(profile,/data-page=\"koin-sessions\"/);
  assert.match(sessions,/api\('\/api\/profile\/sessions'\)/);
  assert.match(sessions,/data-koin-sessions-revoke/);
- assert.match(sessions,/Informasi perangkat belum direkam/);
- assert.match(ui,/koin-sessions:memberKoinSessionsView/);
+ assert.match(sessions,/Nama, model, serta lokasi perangkat belum direkam/);
+ assert.match(ui,/'koin-sessions':memberKoinSessionsView/);
  assert.match(ui,/api\('\/api\/profile\/sessions\/revoke-others'/);
  assert.match(ui,/state\.koinCountdownTimer/);
 });
