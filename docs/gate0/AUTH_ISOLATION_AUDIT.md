@@ -637,3 +637,10 @@ QA Owner recovery and preflight tests pass on the candidate, but production stil
 - Full external consumer ownership and production request-origin inventory remain BELUM DIKETAHUI.
 
 **Auth/account isolation remains NO-GO.** Evidence: [Run 533](evidence/run533-api-external-consumer-rollback-control-20261226.md).
+
+
+### Run 533 follow-up — Direct production Worker source proof
+
+The exact active Worker version 89 bundle was fetched from Cloudflare. It has no `auth_epoch` or `admin_user_assignments` symbols and no Owner credential/bootstrap binding names. D1 separately confirms 0 Owner rows, 0 owner_guard rows, and no auth-generation or assignment schema. PR #170 assignment-aware code remains candidate-only; production route isolation is not accepted.
+
+Evidence: [Run 533](evidence/run533-api-external-consumer-rollback-control-20261226.md).
