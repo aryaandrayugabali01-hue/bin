@@ -995,3 +995,8 @@ Evidence: [Run 540](evidence/run540-final-qa-restore-and-production-recheck-2026
 - `koin_round_validate_stake_bounds` currently allows 10,000–10,000,000 cents (100.00–100,000.00 Koin), above the approved 50,000.00 maximum.
 - D1 database version is `production`; current Time Travel bookmark was retrieved. Retention entitlement remains BELUM DIKETAHUI; no restore/write was performed.
 - D1 API SELECT metadata: `rows_written=0`, `changed_db=false`.
+
+
+## Run 541 follow-up — remote QA schema drift (2026-12-27T04:36:24+07:00)
+
+Existing `biner-qa-db` has applied migrations 0031, 0032, 0033, 0035, 0038, 0039, 0040 and 0041. It contains `koin_topup_orders` plus indexes. Migration files 0038 and 0041 are absent from current main, PR #170 candidate and audit branch. The G0-537 remote acceptance script uses this database without validating its migration chain. Treat its Owner/Admin/Global acceptance as a specific workflow rehearsal only, not exact-candidate schema proof. The production-snapshot restore workflow is the exact candidate local schema rehearsal, but it does not run the direct Owner/Admin/Global acceptance script. See [Run 541 follow-up](evidence/run541-followup-qa-d1-drift-and-member-contract-audit-20261227.md).
