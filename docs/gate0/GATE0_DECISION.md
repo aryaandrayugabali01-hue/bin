@@ -1827,3 +1827,8 @@ Evidence: `evidence/run532-independent-security-public-market-rollback-20261226.
 Seven-day Worker-specific telemetry found no third-party `/api/*` calls from observed Origin or CF-Worker values. The observed external Worker requests were public root/static assets only; the `evil-pulsar.invalid` Origin had one GET root request and no API path. External clients without Origin/CF-Worker headers and traffic outside the telemetry window remain BELUM DIKETAHUI. Selected secret-file/debug probes returned 401/404 only.
 
 This narrows the external consumer uncertainty but does not close the API inventory or account-isolation gate. `GATE0_DECISION: NO-GO` remains unchanged.
+
+
+### Run 533 follow-up — Deployed-source parity
+
+Direct retrieval of the active Worker v89 bundle confirms the production runtime has no `auth_epoch` or Admin–Member assignment implementation and still uses the 100,000.00 Koin stake maximum. Production D1 is also at 0028. The schema-aware PR #170 candidate has not been deployed. This confirms a critical production parity gap and preserves **NO-GO**.
