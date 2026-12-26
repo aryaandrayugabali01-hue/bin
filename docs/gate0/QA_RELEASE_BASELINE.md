@@ -1195,3 +1195,8 @@ The existing remote `biner-qa-db` contains historical migrations 0038 and 0041, 
 ## Run 541 PR #170 candidate UI regression qualification (2026-12-27T04:36:24+07:00)
 
 The QA candidate branch already includes the exact Member disclosure implementation and tests in `tests/member-koin-ui.test.mjs` and `tests/member-koin-noncash-ui.test.mjs`. These tests are included in candidate CI #52011778494 alongside the missing-Cloudflare-token fail-closed test. Current main/production v89 remains unchanged; CI was still in progress at the last poll.
+
+
+## Run 541 deployed source provenance (2026-12-27T04:36:24+07:00)
+
+Cloudflare Worker version 89 metadata has no `workers/commit_sha`, repository URL or PR annotation. The deployed source commit is BELUM DIKETAHUI. Future controlled release evidence must preserve the Git commit SHA in Worker version annotations so deployed Worker and repository source can be reconciled.
