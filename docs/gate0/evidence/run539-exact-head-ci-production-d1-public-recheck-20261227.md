@@ -77,3 +77,12 @@ Next exact task: poll restore workflow #51997117956 and inspect the exact-head r
 - Observed 404s: `/favicon.ico` 46; `/robots.txt` 13; `/sitemap.xml` 5. These are observed traffic results, not inferred route requirements. A sample of status-0 `/favicon.ico` events had Worker outcome `canceled` and HeadlessChrome user agent; status 0 is not treated as an origin HTTP status.
 - This is real 24-hour Worker telemetry, not a synthetic smoke test, screenshot, or same-viewport visual comparison. It partially improves runtime route evidence but does not close PUBLIC_BASELINE.
 - Restore workflow #51997117956 has advanced: production D1 read-only export PASS; exact migration-0028 snapshot verification PASS; isolated local restore and candidate migrations PASS; restored-clone integrity/foreign-key/migration/Global policy verifier PASS. Exact candidate source/regression suite is still IN_PROGRESS; overall workflow has no final conclusion yet.
+
+
+## 9. Existing QA D1 preflight and workflow poll
+
+- Existing QA database: `biner-qa-db`, UUID `9e9c1359-db5b-4837-a53e-bc63ef38a07a`; read-only migration count 38, latest `0041_koin_topup_qris.sql`.
+- Non-PII QA aggregate: one ACTIVE Owner, one ACTIVE Admin, one `owner_guard` row, one Global policy at 5000 bp / PROBABILITY, one Global policy audit row. `koin_accounts=0`, `koin_ledger=0`, `koin_rounds=0`.
+- QA D1 queries were SELECT-only and returned `rows_written=0`, `changed_db=false`; no QA record was mutated by this readback.
+- Push trigger also started G0-537 QA workflow #51997117942 and Biner CI #51997122486 on trigger commit `2aab281de9d853d784339e44111199808ba895e3`. At poll: QA source/regression checks IN_PROGRESS, remote QA rehearsal step PENDING; Biner CI migration step PASS and source/regression step IN_PROGRESS; production-snapshot restore workflow #51997117956 has passed export/0028 verification/local restore/migrations/clone verification and is still running the exact candidate suite.
+- All three workflow outcomes remain pending; no new PASS is claimed.
