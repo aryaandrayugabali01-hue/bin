@@ -1452,3 +1452,33 @@ New exact evidence:
 Critical matrix remains NO-GO: production parity, Owner/assignment/auth generation, public screenshot baseline, Market Reference acceptance, independent security review, and production-safe rollback/live acceptance remain incomplete. Full evidence is in `docs/gate0/evidence/run518-schema-aware-rollback-and-production-parity-recheck-20261226.md`.
 
 No production resource or user data was changed.
+
+
+
+## Run 519 API and ownership re-evaluation — 2026-12-26T09:34:26+07:00 Asia/Jakarta
+
+**Decision remains NO-GO.**
+
+New verified evidence:
+- Reopened authority ZIP; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; ZIP integrity PASS.
+- Rechecked main 242fe22363af465aa926dbb27acfd1e89f68d711 and audit branch e4a28eabde022ec587caf9918d5d71e2c0977a88.
+- Reconfirmed Worker biner v89 at 100% traffic and D1 biner-db migration 0028.
+- Completed source-level endpoint/method/role/session-owner map for deployed v89 and current main; confirmed Member account/round/ledger reads bind to session-derived user.id in current main.
+- Current main still lacks Admin–Member assignment enforcement; PR #170 candidate is Draft/unmerged and has no formal review submissions or inline review comments.
+- Deployed v89 Owner bootstrap is unreachable for first-claim Member; Owner rows/guard are absent in production.
+- 24-hour OTel aggregate showed no /api/koin/* requests. Caller identity and long-term external-consumer registry remain BELUM DIKETAHUI.
+- Added audit-branch regression handling for malformed JSON in Koin POST handlers; production source is unchanged.
+
+| Area | Run 519 evidence | Status |
+|---|---|---|
+| Baseline identity | Main/audit refs, Worker v89/version/deployment/traffic and D1 binding/UUID rechecked | PARTIAL |
+| Public baseline | Existing route/screenshot evidence remains partial; no new deterministic screenshot comparison in this run | NO-GO |
+| Frontend route map | Run 516 source map remains 9/9 + 14/14 + 3/3, but browser and acceptance gaps remain | PARTIAL |
+| API/ownership | Source routes mapped; current-main Member owner binding proven; Admin assignment absent; full runtime schemas and caller identity unknown | PARTIAL |
+| Database/ledger | D1 0028; no Owner or Koin rows; auth_epoch/assignment schema absent | NO-GO |
+| Outcome/Admin | Production policy seed/cap/batch-retirement parity and live acceptance remain absent | NO-GO |
+| Market Reference | Approved live four-symbol/five-timeframe feed and entitlement/freshness evidence remain incomplete | NO-GO |
+| Auth/Owner | Production Owner absent; v89 bootstrap path unusable; current-main assignment missing; PR #170 lacks independent formal review | NO-GO |
+| QA/release/rollback | Candidate CI/isolated restore pass only; production rollback/live acceptance not complete | NO-GO |
+
+No production Worker, D1, balance, ledger, round, settlement, user, secret, binding, domain, public page or auth page changed. No production migration or deployment occurred.
