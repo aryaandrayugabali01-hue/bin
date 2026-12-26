@@ -32,3 +32,11 @@ Candidate commits:
 Obtain an exact-head Biner CI and restored-production-D1 run for candidate HEAD `b72f2191ce4c07f634f0ea5197d723b6b84bb413`. If GitHub App commits do not trigger Actions, the workflow must be dispatched by an authorized repository operator; no production deployment or D1 write is involved.
 
 No production Worker, D1, users, Owner, balances, ledger, rounds, settlements, secrets, bindings, domain, public pages or auth pages were changed.
+
+
+## Verification poll — 2026-12-26T21:40+07:00
+
+- Candidate PR #170 head is now `b72f2191ce4c07f634f0ea5197d723b6b84bb413`, still Draft/open/unmerged.
+- Biner CI #3734 / run `51962270530` is **IN_PROGRESS** on the exact trigger HEAD. Source packing, dependency installation and full local D1 migration completed successfully; `Validate source and regression tests` is still running. No PASS is claimed yet.
+- No restored-production-D1 workflow run was returned for the exact candidate HEAD via `workflow_dispatch`; the prior restore #589 applies to the earlier candidate HEAD only.
+- Formal PR review count remains zero.
