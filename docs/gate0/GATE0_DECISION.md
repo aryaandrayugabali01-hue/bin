@@ -1617,3 +1617,21 @@ Decision: NO-GO. Run 523 closes only the two target-route screenshot capture mat
 ### Run 523 follow-up — public route status correction (2026-12-26T13:43:01+07:00, Asia/Jakarta)
 
 Fresh Browser Rendering content checks now confirm /terms HTTP 200 (title Syarat dan Ketentuan | BINER) and /admin/login HTTP 200 (title Admin Login | Biner). This supersedes the temporary Run523 rate-limit note for those two routes. Visual review confirms the Admin login desktop layout remains structurally consistent with Run465; quantitative SSIM is still pending. The public baseline is still PARTIAL / NO-GO because the remaining public routes and viewport comparisons are incomplete.
+
+## Run 524 decision-matrix refresh — 2026-12-26T14:31:20+07:00 Asia/Jakarta
+
+| Gate 0 area | Run 524 evidence | Status |
+|---|---|---|
+| Baseline identity | Authority ZIP verified; main/audit branch and Cloudflare Worker/D1 identity rechecked | PARTIAL |
+| Public baseline | 24-hour Worker telemetry covers 18 routes; root fresh Browser Rendering HTTP 200; screenshot comparison: Terms exact PASS, Admin Login SSIM REVIEW; subsequent Browser Rendering route probes rate-limited | PARTIAL / NO-GO |
+| Frontend route map | Existing 9/9 Member, 14/14 derived state and 3/3 Admin source map remains subject to deployed/browser acceptance | PARTIAL |
+| API/ownership | PR #170 candidate restored-D1 Admin A/B HTTP tests previously passed; current main/production still lack assignment table/guard | PARTIAL / NO-GO |
+| Database/ledger | Production migration 0028; Owner 0; no assignment/auth_epoch; max stake 100,000 Koin; BATCH_QUOTA table write retirement incomplete; Koin data rows remain zero | NO-GO |
+| Outcome/Admin | Global control row exists unpaused, but policy versions are zero; batch schema remnants remain; production runtime acceptance absent | NO-GO |
+| Market Reference | Approved feed, exact symbols/timeframes, freshness and provider entitlement remain unverified | NO-GO |
+| Auth/isolation | Production Owner/owner_guard/assignment/auth_epoch absent; PR #170 Draft/unmerged/unreviewed | NO-GO |
+| QA/release/rollback | Screenshot comparison workflow #3 PASS; Admin Login visual threshold REVIEW; Biner CI #3525 pending at last poll; independent security review and production rollback acceptance absent | NO-GO |
+
+**Decision: NO-GO.** No functional round, outcome, Koin provisioning, ledger mutation, production migration or production deployment is authorized. Public/auth source remains unchanged. The Admin Login screenshot mismatch requires investigation; the route telemetry is observational and does not replace complete synthetic smoke and visual baseline acceptance.
+
+Next task: `G0-525-ADMIN-LOGIN-SSIM-ROOT-CAUSE-AND-REMAINING-PUBLIC-ROUTE-COVERAGE-001`.
