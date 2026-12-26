@@ -128,3 +128,72 @@ test('Owner session token copied into Admin cookie cannot access Admin Koin over
   const body = await response.json();
   assert.equal(body.ok, false);
 });
+
+
+const adminKoinRoutes = [
+  { path: '/api/admin/koin/overview', method: 'GET' },
+  { path: '/api/admin/koin/policies', method: 'GET' },
+  { path: '/api/admin/koin/accounts/00000000-0000-0000-0000-000000000000', method: 'GET' },
+  { path: '/api/admin/koin/audit', method: 'GET' },
+  { path: '/api/admin/koin/batches', method: 'GET' },
+  { path: '/api/admin/koin/policies/global', method: 'POST' },
+  { path: '/api/admin/koin/policies/per-user', method: 'POST' },
+  { path: '/api/admin/koin/pause', method: 'POST' },
+  { path: '/api/admin/koin/accounts/00000000-0000-0000-0000-000000000000/provision', method: 'POST' }
+];
+
+const ownerRoutes = [
+  { path: '/api/owner/admins', method: 'GET' },
+  { path: '/api/owner/system', method: 'GET' },
+  { path: '/api/owner/audit', method: 'GET' },
+  { path: '/api/owner/admins', method: 'POST' },
+  { path: '/api/owner/system', method: 'POST' }
+];
+
+const nonKoinAdminRoutes = [
+  { path: '/api/admin/users', method: 'GET' },
+  { path: '/api/admin/audit', method: 'GET' },
+  { path: '/api/admin/invites', method: 'GET' },
+  { path: '/api/admin/users/00000000-0000-0000-0000-000000000000/claim', method: 'POST' },
+  { path: '/api/admin/users/00000000-0000-0000-0000-000000000000/status', method: 'POST' }
+];
+
+async function callProtectedRoute(path, method, cookie) {
+  const headers = { cookie };
+  const init = { method, headers };
+  if (method !== 'GET' && method !== 'HEAD') {
+    headers['content-type'] = 'application/json';
+    init.body = '{}';
+  }
+  return app.fetch(new Request('https://biner.web.id' + path, init), env, {});
+}
+
+test('Owner session is denied on every Admin Koin endpoint before route dispatch', async () => {
+  for (const route of adminKoinRoutes) {
+    const response = await callProtectedRoute(route.path, route.method, 'biner_owner_session=owner-token');
+    assert.equal(response.status, 403, 'Owner must be denied on ' + route.method + ' ' + route.path);
+    const body = await response.json();
+    assert.equal(body.error.code, 'OWNER_ADMIN_OPERATIONS_FORBIDDEN', route.path);
+  }
+});
+
+test('Member session is denied on every Admin Koin, general Admin and Owner route', async () => {
+  const routes = [...adminKoinRoutes, ...nonKoinAdminRoutes, ...ownerRoutes];
+  for (const route of routes) {
+    const response = await callProtectedRoute(route.path, route.method, 'biner_session=user-token');
+    assert.equal(response.status, 401, 'Member must be denied on ' + route.method + ' ' + route.path);
+    const body = await response.json();
+    assert.equal(body.ok, false, route.path);
+  }
+});
+
+test('Owner cookie cannot enter general Admin routes and Admin cookie cannot enter Owner routes', async () => {
+  for (const route of nonKoinAdminRoutes) {
+    const response = await callProtectedRoute(route.path, route.method, 'biner_owner_session=owner-token');
+    assert.equal(response.status, 401, 'Owner cookie must not authenticate general Admin route ' + route.path);
+  }
+  for (const route of ownerRoutes) {
+    const response = await callProtectedRoute(route.path, route.method, 'biner_admin_session=admin-token');
+    assert.equal(response.status, 401, 'Admin cookie must not authenticate Owner route ' + route.path);
+  }
+});
