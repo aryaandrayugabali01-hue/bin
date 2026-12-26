@@ -133,7 +133,9 @@ test('Member Data Akun follows the read-only identity reference and Keamanan Aku
   const account=blockBetween(ui,'function memberKoinAccountView(){','async function loadMemberSessions');
   const password=blockBetween(ui,'function memberKoinPasswordView(){','function memberKoinVerificationView(){');
   for(const field of ['Nama tampilan','Username','Email','ID Anggota','Status akun','Winrate efektif'])assert.ok(account.includes(field),'missing account field '+field);
-  assert.match(account,/memberKoinMaskEmail\(user\.email\|\|''\)/);
+  assert.match(account,/memberKoinMaskEmail\(rawEmail\)/);
+  assert.match(account,/maskPhone\(user\.phone\)/);
+  assert.match(account,/internal\.biner\.invalid/);
   assert.match(account,/memberKoinPolicyText\(\)/);
   assert.match(account,/data-member-back/);
   assert.match(account,/Kembali/);
@@ -262,7 +264,8 @@ test('Member email contact is masked when no phone number is available', () => {
   assert.match(helper,/value\.slice\(0,1\)\+\'\*\*\*\'\+value\.slice\(at\)/);
   const profile=blockBetween(ui,'function memberKoinProfileView(){','function memberKoinAccountView(){');
   const account=blockBetween(ui,'function memberKoinAccountView(){','async function loadMemberSessions');
-  assert.match(account,/memberKoinMaskEmail\(user\.email\|\|''\)/);
+  assert.match(account,/memberKoinMaskEmail\(rawEmail\)/);
+  assert.match(account,/maskPhone\(user\.phone\)/);
   assert.doesNotMatch(profile,/memberKoinMaskEmail/);
 });
 
