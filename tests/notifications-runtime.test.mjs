@@ -22,8 +22,10 @@ const user = {
 };
 
 class NotificationD1 {
-  constructor() {
-    this.rows = [
+  constructor(sessionUser = user, expectedTokenHash = tokenHash, rows = null) {
+    this.sessionUser = sessionUser;
+    this.expectedTokenHash = expectedTokenHash;
+    this.rows = rows || [
       { id: 'notif-unread-1', user_id: user.id, title: 'Trade Dibuka', body: 'Posisi LONG PAXG dibuka.', type: 'info', reference_type: 'POSITION', reference_id: 'position-1', is_read: 0, created_at: '2026-11-17T01:00:00.000Z', read_at: null },
       { id: 'notif-read-1', user_id: user.id, title: 'Trade Profit', body: 'Trade selesai.', type: 'success', reference_type: 'POSITION', reference_id: 'position-2', is_read: 1, created_at: '2026-11-17T00:00:00.000Z', read_at: '2026-11-17T00:01:00.000Z' },
       { id: 'notif-other-user', user_id: 'another-user', title: 'Private', body: 'Other account.', type: 'info', reference_type: null, reference_id: null, is_read: 0, created_at: '2026-11-17T02:00:00.000Z', read_at: null }
@@ -45,8 +47,8 @@ class NotificationD1 {
   async first(sql, args) {
     if (sql.includes('SELECT is_paused FROM system_control')) return { is_paused: 0 };
     if (sql.includes('FROM sessions s JOIN users u')) {
-      assert.equal(args[0], tokenHash);
-      return user;
+      assert.equal(args[0], this.expectedTokenHash);
+      return this.sessionUser;
     }
     if (sql.includes('SELECT COUNT(*) AS unread_count FROM user_notifications')) {
       return { unread_count: this.rows.filter(row => row.user_id === args[0] && row.is_read === 0).length };
@@ -96,11 +98,14 @@ class NotificationD1 {
   }
 }
 
-function request(path, method = 'GET', body) {
+function request(path, method = 'GET', body, sessionToken = token) {
   return new Request('https://biner.web.id' + path, {
     method,
     headers: {
-      Cookie: 'biner_session=' + token,
+      Cookie: 'biner_session=' + sessionToken,
+      ...(method === 'POST' || method === 'PUT' || method === 'PATCH' || method === 'DELETE'
+        ? { Origin: 'https://biner.web.id', 'Sec-Fetch-Site': 'same-origin' }
+        : {}),
       ...(body ? { 'Content-Type': 'application/json' } : {})
     },
     ...(body ? { body: JSON.stringify(body) } : {})
@@ -167,4 +172,49 @@ test('all-notifications view includes read and unread records belonging only to 
   assert.equal(body.items.length, 2);
   assert.deepEqual(body.items.map(row => row.id).sort(), ['notif-read-1', 'notif-unread-1']);
   assert.equal(body.unreadCount, 1);
+});
+
+ 
+test('A/B notification reads and writes stay session-owned when user_id is tampered', async () => {
+  const tokenA = 'biner-notification-member-A-session';
+  const tokenB = 'biner-notification-member-B-session';
+  const hashA = createHash('sha256').update(tokenA).digest('base64');
+  const hashB = createHash('sha256').update(tokenB).digest('base64');
+  const userA = { ...user, id: 'member-A', display_name: 'Member A' };
+  const userB = { ...user, id: 'member-B', display_name: 'Member B' };
+  const rows = [
+    { id: 'notif-A-unread', user_id: userA.id, title: 'A private', body: 'A only', type: 'info', reference_type: 'KOIN', reference_id: 'round-A', is_read: 0, created_at: '2026-12-25T00:00:00.000Z', read_at: null },
+    { id: 'notif-B-unread', user_id: userB.id, title: 'B private', body: 'B only', type: 'info', reference_type: 'KOIN', reference_id: 'round-B', is_read: 0, created_at: '2026-12-25T00:01:00.000Z', read_at: null }
+  ];
+  const dbA = new NotificationD1(userA, hashA, rows);
+  const dbB = new NotificationD1(userB, hashB, rows);
+
+  const readA = await app.fetch(request('/api/notifications?user_id=' + userB.id, 'GET', undefined, tokenA), { DB: dbA }, {});
+  const readB = await app.fetch(request('/api/notifications?user_id=' + userA.id, 'GET', undefined, tokenB), { DB: dbB }, {});
+  assert.equal(readA.status, 200);
+  assert.equal(readB.status, 200);
+  assert.deepEqual((await readA.json()).items.map(item => item.id), ['notif-A-unread']);
+  assert.deepEqual((await readB.json()).items.map(item => item.id), ['notif-B-unread']);
+
+  const foreignRead = await app.fetch(request('/api/notifications', 'POST', {
+    notificationId: 'notif-B-unread',
+    user_id: userB.id
+  }, tokenA), { DB: dbA }, {});
+  assert.equal(foreignRead.status, 404);
+  assert.equal(rows.find(row => row.id === 'notif-B-unread').is_read, 0);
+
+  const markA = await app.fetch(request('/api/notifications', 'POST', {
+    markAllRead: true,
+    user_id: userB.id
+  }, tokenA), { DB: dbA }, {});
+  assert.equal(markA.status, 200);
+  assert.equal((await markA.json()).count, 1);
+  assert.equal(rows.find(row => row.id === 'notif-A-unread').is_read, 1);
+  assert.equal(rows.find(row => row.id === 'notif-B-unread').is_read, 0);
+
+  const readBAfter = await app.fetch(request('/api/notifications?unread=true&user_id=' + userA.id, 'GET', undefined, tokenB), { DB: dbB }, {});
+  assert.equal(readBAfter.status, 200);
+  const bodyBAfter = await readBAfter.json();
+  assert.equal(bodyBAfter.unreadCount, 1);
+  assert.deepEqual(bodyBAfter.items.map(item => item.id), ['notif-B-unread']);
 });

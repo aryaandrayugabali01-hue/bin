@@ -8,8 +8,12 @@ test('Password change audit stores request context',()=>assert.ok(source.include
 test('Owner bootstrap audit stores request context inside the atomic batch',()=>{assert.ok(source.includes("auditStatement(env, { ...user, role:'owner' }, 'OWNER_BOOTSTRAPPED', 'USER', user.id, {}, request, true)"));assert.match(source,/auditStatement\(env,[\s\S]{0,800}request,[\s\S]{0,80}true\)/);});
 test('Admin Member directory uses the protected minimal account API',()=>{
  assert.ok(source.includes("path === '/api/admin/users'"));assert.ok(source.includes("path==='/api/admin/audit'"));
- const query=source.slice(source.indexOf("if (path === '/api/admin/users'"),source.indexOf("if (path === '/api/admin/deposits'"));
- assert.ok(query.includes('SELECT id,phone,display_name,role,status,created_at,is_verified'));
+ const start=source.indexOf("if (path === '/api/admin/users'");
+ const end=source.indexOf("if (path === '/api/admin/invites'",start);
+ const query=source.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.match(query,/SELECT u\.id,u\.phone,u\.display_name,u\.role,u\.status,u\.created_at,u\.is_verified/);
+ assert.match(query,/admin_user_assignments/);
  assert.doesNotMatch(query,/wallets|account_number|account_name|bank|last_ip/);
  const admin=ui.slice(ui.indexOf('async function adminView(){'),ui.indexOf('function mouDocumentHtml('));
  assert.ok(admin.includes("api('/api/admin/users')"));assert.ok(admin.includes("api('/api/admin/audit')"));
@@ -17,5 +21,5 @@ test('Admin Member directory uses the protected minimal account API',()=>{
 });
 test('Admin dashboard totals describe Member accounts and inactive Koin systems',()=>{
  const admin=ui.slice(ui.indexOf('async function adminView(){'),ui.indexOf('function mouDocumentHtml('));
- for(const marker of ['Total anggota','Anggota aktif','Akun Koin','Ronde selesai','WINRATE GLOBAL BELUM DISETEL'])assert.ok(admin.includes(marker));
+ for(const marker of ['Member ditangani','Antrean UNASSIGNED','Akun Koin','Ronde selesai','WINRATE GLOBAL BELUM DISETEL'])assert.ok(admin.includes(marker));
 });

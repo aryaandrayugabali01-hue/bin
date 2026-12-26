@@ -15,8 +15,16 @@ test('User, Admin and Owner keep independent server-side sessions',()=>{
  for(const marker of ['biner_admin_session','biner_owner_session','biner_session'])assert.ok(worker.includes(marker));
  assert.ok(worker.includes("path.startsWith('/api/admin/')")); assert.ok(worker.includes("path.startsWith('/api/owner/')"));
 });
-test('Admin can freeze only User accounts and records the action',()=>{
- for(const marker of ["target.role!=='user'","USER_FROZEN","USER_UNFROZEN"])assert.ok(worker.includes(marker));
+test('Admin can freeze only assigned User accounts and records the action',()=>{
+ const start=worker.indexOf('const adminUserStatus=');
+ const end=worker.indexOf("if (path === '/api/admin/invites'",start);
+ const route=worker.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.match(route,/u\.role='user'/);
+ assert.match(route,/a\.admin_id=\?/);
+ assert.match(route,/env\.DB\.batch\(\[\s*update,\s*auditStatement/);
+ assert.match(route,/USER_FROZEN/);
+ assert.match(route,/USER_UNFROZEN/);
  assert.ok(ui.includes('data-user-status='));
 });
 test('Owner retains Admin management, system controls and audit without legacy finance routes',()=>{

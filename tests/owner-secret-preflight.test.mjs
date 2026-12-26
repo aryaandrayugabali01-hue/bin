@@ -5,7 +5,9 @@ import {
   fetchOwnerSecretBindings,
   fetchOwnerState,
   resolveOwnerAuthMode,
+  ownerAuthModeNotice,
   OWNER_AUTH_SECRET_NAMES,
+  OWNER_GUARD_SCHEMA_SQL,
   OWNER_STATE_SQL
 } from '../scripts/check-owner-secrets.mjs';
 
@@ -44,10 +46,21 @@ test('Bootstrap-only mode is valid only while the Owner singleton is uninitializ
   });
 });
 
+test('Bootstrap-only preflight warns that direct credentials must be configured before Owner session expiry', () => {
+  const notice = ownerAuthModeNotice('BOOTSTRAP_KEY');
+  assert.match(notice, /first Owner claim only/);
+  assert.match(notice, /OWNER_USERNAME/);
+  assert.match(notice, /OWNER_PASSWORD/);
+  assert.match(notice, /four-hour Owner session expires/);
+  assert.match(notice, /cannot recover an expired Owner session/);
+  assert.equal(ownerAuthModeNotice('DIRECT_CREDENTIALS'), null);
+  assert.doesNotMatch(notice, /[a-f0-9]{64}/i, 'notice must not contain a bootstrap-key value');
+});
+
 test('Existing Owner without direct credentials cannot pass release preflight', () => {
   assert.equal(
     resolveOwnerAuthMode([secret('BINER_BOOTSTRAP_KEY')], {
-      ownerCount: 1, ownerGuardCount: 0, activeOwnerCount: 1, guardMatchCount: 0
+      ownerCount: 1, ownerGuardCount: 1, activeOwnerCount: 1, guardMatchCount: 1
     }).reason,
     'OWNER_REAUTH_CREDENTIALS_REQUIRED'
   );
@@ -128,45 +141,52 @@ test('Cloudflare secret lookup returns only name and type metadata', async () =>
   assert.equal(JSON.stringify(bindings).includes('must-not-escape'), false);
 });
 
-test('D1 Owner-state lookup uses one SELECT and verifies zero writes', async () => {
-  let requestUrl = '';
-  let requestOptions = {};
+test('D1 Owner-state lookup probes schema then performs one guarded SELECT and verifies zero writes', async () => {
+  const calls = [];
+  const fetchImpl = async (url, options) => {
+    calls.push({ url, options, sql: JSON.parse(options.body).sql });
+    const sql = JSON.parse(options.body).sql;
+    const row = sql === OWNER_GUARD_SCHEMA_SQL
+      ? { owner_guard_table_count: 1 }
+      : { owner_count: 0, owner_guard_count: 0, active_owner_count: 0, guard_match_count: 0 };
+    return {
+      ok: true, status: 200,
+      json: async () => ({ success: true, result: [{
+        results: [row], meta: { changed_db: false, rows_written: 0 }
+      }] })
+    };
+  };
   const state = await fetchOwnerState({
-    accountId: 'account-qa', databaseId: 'database-qa', token: 'synthetic-token',
-    fetchImpl: async (url, options) => {
-      requestUrl = url;
-      requestOptions = options;
-      return {
-        ok: true,
-        status: 200,
-        json: async () => ({
-          success: true,
-          result: [{
-            results: [{ owner_count: 0, owner_guard_count: 0, active_owner_count: 0, guard_match_count: 0 }],
-            meta: { changed_db: false, rows_written: 0 }
-          }]
-        })
-      };
-    }
+    accountId: 'account-qa', databaseId: 'database-qa', token: 'synthetic-token', fetchImpl
   });
-  assert.match(requestUrl, /accounts\/account-qa\/d1\/database\/database-qa\/query$/);
-  assert.equal(requestOptions.method, 'POST');
-  assert.deepEqual(JSON.parse(requestOptions.body), { sql: OWNER_STATE_SQL });
+  assert.equal(calls.length, 2);
+  assert.match(calls[0].url, /accounts\/account-qa\/d1\/database\/database-qa\/query$/);
+  assert.equal(calls[0].options.method, 'POST');
+  assert.deepEqual(JSON.parse(calls[0].options.body), { sql: OWNER_GUARD_SCHEMA_SQL });
+  assert.deepEqual(JSON.parse(calls[1].options.body), { sql: OWNER_STATE_SQL });
+  assert.match(OWNER_GUARD_SCHEMA_SQL, /^SELECT/);
   assert.match(OWNER_STATE_SQL, /^SELECT/);
   assert.deepEqual(state, uninitialized);
 });
 
-test('D1 Owner-state lookup accepts a SELECT when changed_db is true but rows_written is zero', async () => {
+test('D1 Owner-state lookup accepts changed_db true only when rows_written remains zero', async () => {
+  let call = 0;
   const state = await fetchOwnerState({
     accountId: 'account-qa', databaseId: 'database-qa', token: 'synthetic-token',
-    fetchImpl: async () => ({
-      ok: true, status: 200,
-      json: async () => ({ success: true, result: [{
-        results: [{ owner_count: 0, owner_guard_count: 0, active_owner_count: 0, guard_match_count: 0 }],
-        meta: { changed_db: true, rows_written: 0 }
-      }] })
-    })
+    fetchImpl: async () => {
+      call += 1;
+      const row = call === 1
+        ? { owner_guard_table_count: 1 }
+        : { owner_count: 0, owner_guard_count: 0, active_owner_count: 0, guard_match_count: 0 };
+      return {
+        ok: true, status: 200,
+        json: async () => ({ success: true, result: [{
+          results: [row], meta: { changed_db: true, rows_written: 0 }
+        }] })
+      };
+    }
   });
+  assert.equal(call, 2);
   assert.deepEqual(state, uninitialized);
 });
 
@@ -217,5 +237,52 @@ test('Release workflow checks Owner authentication mode and singleton state befo
   assert.ok(preflight < migration);
   assert.ok(preflight < deploy);
   assert.match(workflow, /node scripts\/check-owner-secrets\.mjs/);
-  assert.match(workflow, /if: env\.CLOUDFLARE_API_TOKEN != ''/);
+  assert.match(workflow, /if: env\.CLOUDFLARE_TOKEN_PRESENT == 'true'/);
+});
+
+test('Production Cloudflare token is scoped away from dependency installation', () => {
+  const deployJob = workflow.split('  deploy-production:\n')[1];
+  assert.ok(deployJob, 'production deployment job must exist');
+  const jobHeader = deployJob.split('    steps:\n')[0];
+  assert.match(jobHeader, /CLOUDFLARE_TOKEN_PRESENT:/);
+  assert.doesNotMatch(jobHeader, /^\s+CLOUDFLARE_API_TOKEN:/m);
+
+  const step = name => {
+    const marker = '      - name: ' + name;
+    const start = deployJob.indexOf(marker);
+    assert.notEqual(start, -1, 'missing deployment step: ' + name);
+    const next = deployJob.indexOf('\n      - name:', start + marker.length);
+    return deployJob.slice(start, next < 0 ? deployJob.length : next);
+  };
+  const install = step('Install dependencies');
+  assert.doesNotMatch(install, /CLOUDFLARE_API_TOKEN/);
+
+  for (const name of [
+    'Verify Owner authentication mode and singleton state before production D1 migrations',
+    'Deploy Worker biner to production',
+    'Apply pending D1 production migrations'
+  ]) {
+    const block = step(name);
+    assert.match(block, /if: env\.CLOUDFLARE_TOKEN_PRESENT == 'true'/);
+    assert.match(block, /CLOUDFLARE_API_TOKEN:\s*\$\{\{ secrets\./);
+  }
+});
+
+
+test('Observed production Owner secret bindings without any Owner binding fail closed', () => {
+  const observedProductionBindings = [
+    secret('ADMIN_PASSWORD'),
+    secret('ADMIN_USERNAME'),
+    secret('GOOGLE_CLIENT_ID'),
+    secret('GOOGLE_CLIENT_SECRET')
+  ];
+  assert.deepEqual(
+    resolveOwnerAuthMode(observedProductionBindings, uninitialized),
+    {
+      ok: false,
+      mode: null,
+      missing: [...OWNER_AUTH_SECRET_NAMES],
+      reason: 'OWNER_AUTH_MODE_NOT_CONFIGURED'
+    }
+  );
 });

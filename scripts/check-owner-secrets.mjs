@@ -8,6 +8,12 @@ export const OWNER_AUTH_SECRET_NAMES = Object.freeze([
   'BINER_BOOTSTRAP_KEY'
 ]);
 
+export const OWNER_GUARD_SCHEMA_SQL = "SELECT COUNT(*) AS owner_guard_table_count FROM sqlite_master WHERE type='table' AND name='owner_guard'";
+export const OWNER_STATE_NO_GUARD_SQL = `SELECT
+  (SELECT COUNT(*) FROM users WHERE role='owner') AS owner_count,
+  0 AS owner_guard_count,
+  (SELECT COUNT(*) FROM users WHERE role='owner' AND status='ACTIVE') AS active_owner_count,
+  0 AS guard_match_count`;
 export const OWNER_STATE_SQL = `SELECT
   (SELECT COUNT(*) FROM users WHERE role='owner') AS owner_count,
   (SELECT COUNT(*) FROM owner_guard) AS owner_guard_count,
@@ -33,6 +39,7 @@ function normalizeOwnerState(ownerState) {
   if (guardMatchCount > ownerCount || guardMatchCount > ownerGuardCount) return null;
   if (ownerCount === 0 && (ownerGuardCount !== 0 || activeOwnerCount !== 0 || guardMatchCount !== 0)) return null;
   if (ownerCount === 1 && activeOwnerCount !== 1 && activeOwnerCount !== 0) return null;
+  if (ownerCount > 0 && ownerGuardCount === 0) return null;
   if (ownerCount === 1 && ownerGuardCount === 1 && guardMatchCount !== 1) return null;
   if (ownerGuardCount === 0 && guardMatchCount !== 0) return null;
   return { ownerCount, ownerGuardCount, activeOwnerCount, guardMatchCount };
@@ -83,6 +90,11 @@ export function resolveOwnerAuthMode(secretRows, ownerState) {
   return result(false, null, 'OWNER_AUTH_MODE_NOT_CONFIGURED', {
     missing: [...OWNER_AUTH_SECRET_NAMES]
   });
+}
+
+export function ownerAuthModeNotice(mode) {
+  if (mode !== 'BOOTSTRAP_KEY') return null;
+  return 'Bootstrap-key mode is for the first Owner claim only. After the Owner singleton is created, configure both OWNER_USERNAME and OWNER_PASSWORD in Cloudflare Worker Secrets before the four-hour Owner session expires; the bootstrap key cannot recover an expired Owner session.';
 }
 
 function requireTokenAndIdentity({ accountId, scriptName, token, fetchImpl }) {
@@ -137,27 +149,38 @@ export async function fetchOwnerState({
   const url = 'https://api.cloudflare.com/client/v4/accounts/' +
     encodeURIComponent(accountId) + '/d1/database/' +
     encodeURIComponent(databaseId) + '/query';
-  const result = await readJsonResponse(await fetchImpl(url, {
-    method: 'POST',
-    headers: {
-      Authorization: 'Bearer ' + token,
-      Accept: 'application/json',
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({ sql: OWNER_STATE_SQL })
-  }), 'Cloudflare D1 Owner-state lookup');
 
-  if (result.length !== 1 || !Array.isArray(result[0]?.results) || result[0].results.length !== 1) {
-    throw new Error('Cloudflare D1 Owner-state lookup returned an invalid result set.');
+  async function querySingleReadOnlyRow(sql, operation) {
+    const result = await readJsonResponse(await fetchImpl(url, {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + token,
+        Accept: 'application/json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ sql })
+    }), operation);
+    if (result.length !== 1 || !Array.isArray(result[0]?.results) || result[0].results.length !== 1) {
+      throw new Error(operation + ' returned an invalid result set.');
+    }
+    const meta = result[0].meta;
+    if (!meta || meta.rows_written !== 0) {
+      throw new Error(operation + ' was not confirmed read-only.');
+    }
+    return result[0].results[0];
   }
-  const meta = result[0].meta;
-  // Cloudflare's D1 Query API can report changed_db=true for a SELECT while
-  // rows_written remains 0. OWNER_STATE_SQL is a fixed SELECT, so the write
-  // safety check must use the explicit rows_written counter.
-  if (!meta || meta.rows_written !== 0) {
-    throw new Error('Cloudflare D1 Owner-state lookup was not confirmed read-only.');
+
+  // D1 0028 predates owner_guard. Probe sqlite_master first so a missing
+  // table is treated as an uninitialized Owner state, not as a failed SQL query.
+  const schema = await querySingleReadOnlyRow(OWNER_GUARD_SCHEMA_SQL, 'Cloudflare D1 Owner-guard schema lookup');
+  const guardTableCount = Number(schema.owner_guard_table_count);
+  if (!Number.isSafeInteger(guardTableCount) || (guardTableCount !== 0 && guardTableCount !== 1)) {
+    throw new Error('Cloudflare D1 Owner-guard schema lookup returned an invalid table count.');
   }
-  const row = result[0].results[0];
+  const row = await querySingleReadOnlyRow(
+    guardTableCount === 1 ? OWNER_STATE_SQL : OWNER_STATE_NO_GUARD_SQL,
+    'Cloudflare D1 Owner-state lookup'
+  );
   const state = {
     ownerCount: Number(row.owner_count),
     ownerGuardCount: Number(row.owner_guard_count),
@@ -212,6 +235,8 @@ async function main() {
     return;
   }
 
+  const notice = ownerAuthModeNotice(mode.mode);
+  if (notice) console.warn('Owner authentication preflight notice: ' + notice);
   console.log('Owner authentication preflight passed using ' + mode.mode +
     '; D1 Owner state was checked read-only.');
 }
