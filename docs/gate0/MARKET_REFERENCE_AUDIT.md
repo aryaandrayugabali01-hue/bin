@@ -624,3 +624,17 @@ Official references checked 2026-12-27:
 ## Run 541 Member Market Reference UI check (2026-12-27T04:36:24+07:00)
 
 The Member Home/Arena views list the four approved symbols, but all quote/chart values remain placeholders and no 1m/5m/15m/30m/1H Market Reference timeframe control was found in the inspected Arena renderer. The legacy `GET /api/market` path is separate from the Koin UI. Provider, exact symbol mapping, freshness/error handling and external-display entitlement remain BELUM DIKETAHUI; Market Reference acceptance is NO-GO.
+
+
+## Run 541 exact source/provider audit (2026-12-27T04:36:24+07:00)
+
+Current main's legacy adapter `src/market-data.js` uses Kraken, Binance and CoinGecko, with fallback in that order. It is used by the legacy `GET /api/market` path, not by the new Member Koin Arena. The Koin Home/Arena views still display placeholders.
+
+- Ticker bases are PAXG, BTC, ETH, BNB, SOL and XRP plus USDT; no EUR/USD. Gold uses PAXG proxy, not XAU/USD.
+- Supported legacy intervals are 1m, 5m, 15m, 1H, 4H, 1D, 1W and 1M; required 30m is absent.
+- Cache TTL 5s; stale fallback maximum 60s; ticker timeout 5s; candle/orderbook timeout 7s. `updatedAt` is fetch time, not a verified provider timestamp. HTTP failures fall through providers; no explicit 429-specific retry policy is present.
+- Member Koin UI has no market feed/timeframe control and no accepted stale/disconnect/error states. This is a critical acceptance gap.
+- CoinGecko's current paid plans include commercial public display only with prominent attribution; free Demo/keyless access is not commercial, and redistribution requires custom rights. Kraken's API docs require prior permission for certain non-personal commercial use of public market-data endpoints. Binance project-specific public-display rights remain unverified. No provider entitlement is evidenced in project configuration.
+- The legacy adapter is not an approved Koin reference source; provider licensing and canonical XAU/USD/EUR/USD coverage remain BELUM DIKETAHUI.
+
+Official references: https://www.coingecko.com/en/api/pricing ; https://www.coingecko.com/en/api_terms ; https://docs-legacy.kraken.com/api/docs/guides/global-intro/ ; https://support.kraken.com/gb/articles/206548367-what-are-the-api-rate-limits/ ; https://www.binance.com/en/academy/articles/how-to-use-binance-spot-rest-api.
