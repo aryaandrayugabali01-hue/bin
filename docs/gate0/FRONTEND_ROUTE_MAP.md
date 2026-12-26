@@ -469,3 +469,11 @@ This is source-level route ownership evidence; browser authentication/role isola
 - Current main `src/ui.js:5173-5176` has the Top Up tab and a disabled `Segera Hadir` button, with no detail route/function. Production UI is behind current main and the approved Top Up-disabled contract.
 - Deployed v89 Home/Arena still use legacy `.vxc` instruments; current main Koin Arena uses the canonical four symbols but no live quote integration is proven.
 - Evidence: [Run 536](evidence/run536-deployed-v89-source-d1-auth-default-market-20261226.md).
+
+## Run 538 route/UI verification delta
+
+- The active Member render map routes \`home/results/arena/contracts/profit/sim-wallet/help/profile/messages\` and secondary Member destinations to the Koin views. Legacy IDR/DATA CONTOH prototype functions remain in source but are not selected by the active Member route map.
+- Member Home displays the four required reference symbols but currently renders “Feed visual belum tersedia”; no active Koin timeframe selector for 1m/5m/15m/30m/1H was found.
+- The Log view exposes a clickable Top Up tab whose content is a disabled “Segera Hadir” placeholder. The tab itself is not disabled; this is a UI contract gap, with no Top Up API/mutation observed in this view.
+- Admin UI currently has one combined Winrate panel containing Global and Per User controls/history, not three distinct Admin Winrate screens.
+- Candidate test \`tests/admin-koin-ui.test.mjs\` was added on PR #170 to assert Global 50.00% render output from the Admin API response. It characterizes the current single-panel layout; it does not establish the three-screen acceptance.
