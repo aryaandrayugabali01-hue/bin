@@ -1816,3 +1816,22 @@ Production boundary Run 533: public/auth source NO CHANGE; Worker/version/traffi
 - Biner CI #3734 / run `51962270530`: IN_PROGRESS on the exact candidate HEAD. Source pack, install and full local D1 migration passed; regression-test step still running.
 - No exact-head restored-D1 workflow run returned for this candidate; prior restore #589 is historical and does not cover the new route-isolation test.
 - Evidence: `evidence/run533-route-isolation-regression-candidate-20261226.md`.
+
+
+## Run 534 — Owner route regression and production parity refresh (2026-12-26T15:35:20.233Z; Asia/Jakarta 2026-12-26 22:33)
+
+| Task ID | Work performed | Evidence/files | Commit / test / query | Result | Blocker | Next exact task |
+|---|---|---|---|---|---|---|
+| G0-534-EXTERNAL-API-CONTRACTS-AND-ROUTE-LEVEL-OWNER-ASSIGNMENT-REGRESSION-001 | Reopened and SHA-verified the exact authority ZIP; rechecked current main, Worker v89, production D1 migration/schema/triggers/role counts; traced PR #170 CI failures to missing same-origin metadata in the synthetic route helper; corrected the test helper on the existing QA branch; refreshed Gate 0 baseline/API/DB/outcome/auth/QA/decision reports. | `evidence/run534-owner-route-regression-and-production-parity-20261226.md`; GATE0_BASELINE.md; API_INVENTORY.md; DATABASE_LEDGER_MAP.md; OUTCOME_ADMIN_AUDIT.md; AUTH_ISOLATION_AUDIT.md; QA_RELEASE_BASELINE.md; GATE0_DECISION.md | ZIP SHA exact; main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit pre-run `dc6da665c8d538a2090f6a9be7cc549ee3017e5f`; PR #170 test fix `b86409a6ef404c3c6703d40c1329f8121997e0ef`; CI #3734 `51962270530` failed 3 synthetic POST assertions; corrected exact-head CI #3749 `51968690424` in progress; D1 SELECT/PRAGMA only, rows_written=0. | Root cause isolated to CSRF test metadata; corrected helper committed; production schema parity facts refreshed. | Exact-head CI #3749 pending; PR #170 Draft with 0 formal reviews; Owner/auth_epoch/assignment absent; all 12 users currently CLOSED (cause BELUM DIKETAHUI); production cap 100,000; migration 0033 batch insert/update guards absent; public screenshot, market, restore/rollback and live acceptance incomplete. | Poll exact-head CI #3749; if green, obtain restored-D1 HTTP regression on the same candidate head. |
+
+Run 534 production boundary: public/auth source NO CHANGE; production Worker/version/traffic NO CHANGE; D1 schema/data NO CHANGE; balances/ledger/rounds/settlements/users/Owner NO CHANGE; secrets/bindings/domain/routes NO CHANGE. No DDL, DML, migration, provisioning, deployment or traffic shift. All D1 queries were read-only and reported rows_written=0.
+
+Audit evidence/report commits from Run 534:
+- Evidence: `eaf981af9cb42d35e0631b00c51479bbdad332ec`
+- GATE0_BASELINE: `ec21606e74f0d7419fa4e96331fe28dd9b8fc533`
+- DATABASE_LEDGER_MAP: `96328e1d41554d0cf79d9bd2d309f6080fddf7dd`
+- OUTCOME_ADMIN_AUDIT: `6ac40b17bf25aa7a9b2f7a138dc4a83c6ed82f4c`
+- AUTH_ISOLATION_AUDIT: `1e263ab55fc93050415b6d8ec3534396e6caafbe`
+- QA_RELEASE_BASELINE: `2e4e4ec9ba1eccea2abd8e43bc4ddf89e02e5afb`
+- GATE0_DECISION: `a9e96aad919b648f810bf7cebcb6182c8b4815ed`
+- API_INVENTORY: `439c3793c2399f12a03b091ab4ef9ef75a7e9eb6`
