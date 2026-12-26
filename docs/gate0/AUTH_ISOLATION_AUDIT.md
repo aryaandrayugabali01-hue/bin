@@ -653,3 +653,10 @@ The existing PR #170 QA branch received a table-driven extension to `tests/role-
 Candidate test commit: `ce32db97b912146d8ad16acf5ab47c994e7a0e43`; restore trigger commit: `b72f2191ce4c07f634f0ea5197d723b6b84bb413`. GitHub returned no workflow run or commit status for these exact commits. The new test is NOT YET VERIFIED and does not clear the production Owner/assignment gap.
 
 Evidence: [Run 533 candidate regression](evidence/run533-route-isolation-regression-candidate-20261226.md).
+
+
+## Run 534 — production Owner and user-state recheck
+
+Current production D1 recheck (two SELECT aggregates) returned 1 Admin with status CLOSED and 11 Users with status CLOSED. No Owner record and no owner_guard row exist. `admin_user_assignments` is absent; `auth_epoch` is absent from both `users` and `sessions`. Cause of the changed user statuses compared with the prior Run 533 snapshot is BELUM DIKETAHUI and requires a non-PII audit trail explanation before any activation or Owner acceptance.
+
+The current PR #170 test candidate also exposed a test-harness defect: cookie-authenticated mutation requests omitted same-origin metadata and were rejected by the CSRF guard before role assertions. The test helper was corrected on the QA branch in commit `b86409a6ef404c3c6703d40c1329f8121997e0ef`; runtime auth code was not changed. Exact-head CI #3749 was still running at capture time.
