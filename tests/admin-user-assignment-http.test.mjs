@@ -42,11 +42,25 @@ class SqliteD1 {
 
 async function makeEnvironment() {
   const database=new DatabaseSync(':memory:');
-  const migrationNames=(await readdir(new URL('../migrations/',import.meta.url)))
-    .filter(name=>/^\d{4}_.+\.sql$/.test(name)).sort();
-  for(const name of migrationNames) {
-    database.exec(await readFile(new URL('../migrations/'+name,import.meta.url),'utf8'));
+  const restoredSnapshotPath=String(process.env.BINER_RESTORED_D1_SQL||'').trim();
+  if(restoredSnapshotPath) {
+    const restoredSql=await readFile(restoredSnapshotPath,'utf8');
+    assert.ok(restoredSql.trim().length>0,'Restored D1 snapshot export must not be empty.');
+    database.exec(restoredSql);
+    const tables=new Set(database.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(row=>row.name));
+    for(const name of ['users','sessions','admin_user_assignments','audit_logs','system_control','koin_topup_orders']) {
+      assert.ok(tables.has(name),'Restored D1 clone is missing required table: '+name);
+    }
+    const unpaused=database.prepare('UPDATE system_control SET is_paused=0 WHERE singleton_id=1').run();
+    assert.equal(Number(unpaused.changes),1,'Only the isolated restored clone is opened for HTTP QA.');
+  } else {
+    const migrationNames=(await readdir(new URL('../migrations/',import.meta.url)))
+      .filter(name=>/^\d{4}_.+\.sql$/.test(name)).sort();
+    for(const name of migrationNames) {
+      database.exec(await readFile(new URL('../migrations/'+name,import.meta.url),'utf8'));
+    }
   }
+  database.exec('PRAGMA foreign_keys=ON');
   return { database, env:{ DB:new SqliteD1(database) } };
 }
 
@@ -102,6 +116,8 @@ async function seedPair(database,ids) {
   insertUser(database,ids.unassigned,'user','unassigned@biner.test');
   seedAssignment(database,ids.memberA,ids.adminA);
   seedAssignment(database,ids.memberB,ids.adminB);
+  database.prepare("UPDATE users SET created_at='0001-01-01T00:00:00.000Z' WHERE id IN (?,?,?)")
+    .run(ids.memberA,ids.memberB,ids.unassigned);
 }
 
 async function seedAdminSessions(database,ids) {
@@ -122,16 +138,17 @@ test('HTTP GET /api/admin/users returns only each Admin assignment and a safe UN
   const a=await callAdmin(env,'/api/admin/users',tokenA);
   assert.equal(a.response.status,200,JSON.stringify(a.body));
   assert.deepEqual(a.body.users.map(row=>row.id),[ids.memberA]);
-  assert.deepEqual(a.body.unassigned.map(row=>row.id),[ids.unassigned]);
+  const aQueueMember=a.body.unassigned.find(row=>row.id===ids.unassigned);
+  assert.ok(aQueueMember,'Admin A must see the unassigned test Member in its claim queue.');
   assert.equal(a.body.users.some(row=>row.id===ids.memberB),false);
   assert.equal(a.body.unassigned.some(row=>row.id===ids.memberB),false);
-  assert.equal('phone' in a.body.unassigned[0],false);
-  assert.equal('is_verified' in a.body.unassigned[0],false);
+  assert.equal('phone' in aQueueMember,false);
+  assert.equal('is_verified' in aQueueMember,false);
 
   const b=await callAdmin(env,'/api/admin/users',tokenB);
   assert.equal(b.response.status,200,JSON.stringify(b.body));
   assert.deepEqual(b.body.users.map(row=>row.id),[ids.memberB]);
-  assert.deepEqual(b.body.unassigned.map(row=>row.id),[ids.unassigned]);
+  assert.ok(b.body.unassigned.some(row=>row.id===ids.unassigned));
   assert.equal(b.body.users.some(row=>row.id===ids.memberA),false);
 
   const unauthenticated=await worker.fetch(new Request('https://biner.test/api/admin/users'),env,{waitUntil(){}});

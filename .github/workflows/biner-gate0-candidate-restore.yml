@@ -70,7 +70,9 @@ jobs:
           BINER_RESTORED_D1_SQL: ${{ runner.temp }}/biner-restored-local.sql
         run: node scripts/verify-restored-production-d1.mjs
 
-      - name: Run exact candidate source and regression suite
+      - name: Run exact candidate source and Admin HTTP regressions on restored local D1
+        env:
+          BINER_RESTORED_D1_SQL: ${{ runner.temp }}/biner-restored-local.sql
         run: |
           npm run source:pack
           npm run check
