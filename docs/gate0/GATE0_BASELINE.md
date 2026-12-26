@@ -741,3 +741,12 @@ Cloudflare deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1` maps 100% traffic t
 Read-only deployed source retrieval returned 2,570,868 bytes (`index.js`, `index.js.map`). The deployed bundle contains no `auth_epoch` or `admin_user_assignments`, retains the 100,000.00 Koin stake constant and has no Owner credential/bootstrap binding names. The exact active source findings and deployment identifiers are in [Run 533 evidence](evidence/run533-api-external-consumer-rollback-control-20261226.md).
 
 The deployed Worker is not the schema-aware PR #170 candidate. Production remains at v89 / D1 0028; no Worker, binding, secret, route or D1 change was made.
+
+
+## Run 534 — source/deployment identity refresh
+
+- Authority ZIP was reopened and SHA-256 verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP CRC test passed.
+- Current main HEAD: `242fe22363af465aa926dbb27acfd1e89f68d711`. Audit branch pre-run HEAD: `dc6da665c8d538a2090f6a9be7cc549ee3017e5f`.
+- Cloudflare confirms Worker `biner` v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. D1 binding `DB` points to `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Production D1 remains at migration 0028. Current read-only role/status aggregate returned 1 Admin CLOSED and 11 User CLOSED; Owner=0, owner_guard=0, assignment table absent, and auth_epoch absent from users/sessions. Cause of the status change from the earlier Run 533 snapshot is BELUM DIKETAHUI.
+- All D1 queries in this run were SELECT/PRAGMA only and reported `rows_written=0`. Full evidence: `evidence/run534-owner-route-regression-and-production-parity-20261226.md`.
