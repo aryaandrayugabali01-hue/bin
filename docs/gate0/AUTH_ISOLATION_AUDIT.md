@@ -547,3 +547,7 @@ The gated test `tests/admin-assignment-restored-d1-http.integration.test.mjs` pa
 - Exactly one assignment audit row in the local clone: PASS.
 
 Restore run result: 485 tests passed, 0 failed, 0 skipped. The test and synthetic identities were confined to ephemeral local D1. This is candidate QA evidence only; production D1 0028 has no `auth_epoch` columns or `admin_user_assignments` table, and PR #170 is still Draft/unmerged with no independent formal review.
+
+## Run 524 — production Owner and assignment parity recheck (2026-12-26T14:31:20+07:00 Asia/Jakarta)
+
+Fresh production D1 SELECT confirms 1 Admin, 11 Members and 0 Owner; `owner_guard` row count is 0; `admin_user_assignments` table is absent; `auth_epoch` is absent from `users` and `sessions`. The Global policy-control singleton exists and is unpaused, but no policy versions exist. Candidate Admin A/B HTTP regression remains isolated QA evidence only and does not establish production assignment enforcement. Auth/Owner isolation remains NO-GO.
