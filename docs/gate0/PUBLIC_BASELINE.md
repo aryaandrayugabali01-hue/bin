@@ -875,3 +875,12 @@ Status: HTTP route matrix PASS; screenshot/viewport/SSIM baseline remains PARTIA
 - No new screenshot was captured or accepted. This is a capture-service quota blocker, not evidence of site downtime.
 - Same-viewport screenshot coverage and quantitative visual comparison remain PARTIAL / NO-GO.
 - Evidence: `evidence/run532-independent-security-public-market-rollback-20261226.md`.
+
+
+## Run 533 — Supplemental public security-probe telemetry
+
+Seven-day Cloudflare Workers Observability results filtered to Worker script `biner` (2026-12-19T14:33:20Z through 2026-12-26T14:33:20Z; `dry=true`) show direct and encoded probes for secret/config/debug paths. Selected direct paths (`/.env`, `/.env.production`, `/.env.local`, `/.git/config`, `/.git/HEAD`, `/.aws/credentials`, `/backend/.env`, `/auth.json`, `/credentials.json`, `/docker-compose.yml`, `/config/secrets.yml`) returned 404. Encoded variants returned 404. `/api/.env`, `/api/env` and `/api/debug/env` returned 401/404 only. No 200 was observed for the selected secret-file/debug paths.
+
+This is supplemental aggregate telemetry, not a complete HTTP route smoke test, visual screenshot baseline, or proof that every public route is correct. PUBLIC_BASELINE remains PARTIAL until the approved route/status/screenshot matrix is complete.
+
+Evidence: [Run 533](evidence/run533-api-external-consumer-rollback-control-20261226.md).
