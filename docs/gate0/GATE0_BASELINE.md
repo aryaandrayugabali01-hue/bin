@@ -795,3 +795,13 @@ Active Worker settings list only `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLI
 - Existing QA D1 `biner-qa-db`, UUID `9e9c1359-db5b-4837-a53e-bc63ef38a07a`, 38 migrations through 0041. G0-537 QA retained two synthetic control users, one Owner guard, one Global 50.00% policy and one audit row; QA Koin accounts/ledger/rounds remain zero.
 - Mode: production read-only inspection + existing QA D1 test writes through a local Wrangler Worker; no production mutation/deployment.
 - Evidence: [Run 537](evidence/run537-owner-direct-credential-global-50-qa-acceptance-20261227.md).
+
+## Run 538 identity refresh — 2026-12-27 01:46 Asia/Jakarta
+
+- Authoritative package and SHA reverified: \`BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip\`, \`37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad\`.
+- Production source: \`main\` at \`242fe22363af465aa926dbb27acfd1e89f68d711\`.
+- Production Worker: \`biner\`, v89, 100% traffic; deployment version ID \`dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b\`.
+- Domain: \`https://biner.my.id\`.
+- Production D1: \`biner-db\`, \`25ca82bc-ff0a-48ef-8a53-71cfa9832485\`, applied migration head 0028.
+- Run mode: production read-only inspection; candidate QA branch only for tests. No production deployment or write.
+- Detailed evidence: \`docs/gate0/evidence/G0-538_OWNER-SESSION-GLOBAL50-UI-READBACK.md\`.
