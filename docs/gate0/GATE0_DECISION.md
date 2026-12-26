@@ -1948,3 +1948,10 @@ Decision: **NO-GO** for functional round/ledger/schema/data changes and producti
 | QA/rollback | PR #170 candidate CI #51991701052 PASS (490 passed, 0 failed, 1 skipped); exact-head restore #51997117956 is in progress; no independent security review. | PARTIAL / NO-GO |
 
 The CI pass is candidate QA evidence only. The restore workflow has not completed and no restored-D1 acceptance is claimed. Production remains unchanged. No functional round, ledger, provisioning, schema/data migration, production deployment or release is authorized. See [Run 539 evidence](evidence/run539-exact-head-ci-production-d1-public-recheck-20261227.md).
+
+
+### Run 539 public telemetry addendum
+
+The 24-hour Worker telemetry dry query now provides observed HTTP status evidence for root, legal, Admin/Owner entry/login, manifest and health/config/market routes. It also records 404s for `/favicon.ico`, `/robots.txt` and `/sitemap.xml`. This improves the runtime-status matrix but does not supply screenshots, full-page visual hashes, same-viewport comparison or a synthetic smoke test. Browser Rendering remains rate-limited. Public baseline therefore remains PARTIAL and Gate 0 remains **NO-GO**.
+
+The exact-head restored-D1 workflow #51997117956 has passed read-only production export, 0028 snapshot verification, isolated local restore/migrations and clone integrity/Global policy verification; the exact candidate regression suite remains in progress. No overall restore PASS is claimed.
