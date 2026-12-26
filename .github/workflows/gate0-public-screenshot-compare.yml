@@ -1,0 +1,45 @@
+name: Gate 0 Public Screenshot Comparison
+
+on:
+  push:
+    branches:
+      - audit/gate0-v11
+    paths:
+      - '.github/workflows/gate0-public-screenshot-compare.yml'
+      - 'scripts/gate0-public-screenshot-compare.mjs'
+      - 'docs/gate0/screenshots/run465-admin-login-1440x900.svg'
+      - 'docs/gate0/screenshots/run465-public-terms-1440x900.svg'
+      - 'docs/gate0/screenshots/run523-public-admin-login-1440x900.png'
+      - 'docs/gate0/screenshots/run523-public-terms-1440x900.png'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    name: Compare accepted same-viewport public screenshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout audit branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install PNG decoder
+        run: npm install --no-save pngjs
+
+      - name: Compute pixel and SSIM comparisons
+        run: node scripts/gate0-public-screenshot-compare.mjs
+
+      - name: Upload comparison report
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate0-public-screenshot-comparison-${{ github.run_number }}
+          path: artifacts/gate0-public-screenshot-comparison/
+          if-no-files-found: error
+          retention-days: 30
