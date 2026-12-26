@@ -749,3 +749,8 @@ The PR #170 route-isolation candidate's prior CI failure was traced to the test 
 - Run 537 QA acceptance previously verified direct Owner login, managed Admin creation/login, Global 50 seed/audit and Admin Koin API readback on the existing QA D1.
 - Candidate source includes explicit Owner recovery/bootstrap and Admin role checks; PR #170 tests cover Google Owner recovery and auth-generation races. The new Run 538 Admin UI render test is pending exact-head CI.
 - Production API readiness remains **NO-GO**: production D1 is still at migration 0028, has no \`users.auth_epoch\`, no \`sessions.auth_epoch\`, no \`admin_user_assignments\`, no active Owner/Admin and no Owner guard row. Live owner/session and Admin assignment enforcement cannot be accepted from QA-only evidence.
+
+
+## Run 541 legacy-route and Koin config recheck (2026-12-27T04:36:24+07:00)
+
+`routeApi()` applies `isLegacyFinancialApiRoute()` before normal API handlers and returns HTTP 410 `LEGACY_FEATURE_DISABLED` for legacy wallet, deposit, withdrawal, exchange, Dipay invoice/callback, trading, and old Admin/Owner financial endpoints. `GET /api/config` advertises minimum 100, maximum 50,000 Koin, initial provisioning 0, Admin manual provisioning, Top Up disabled, and 1.85–1.95 total multiplier including stake. The Member Arena's Market Reference UI is not connected to the legacy `GET /api/market` endpoint; the Koin feed remains unavailable and timeframe acceptance is unverified.
