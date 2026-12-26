@@ -1573,3 +1573,11 @@ Run511 browser-capture addendum: Gate 0 Public Baseline Capture #1 (`51830073469
 - Evidence: `docs/gate0/evidence/run518-schema-aware-rollback-and-production-parity-recheck-20261226.md`.
 - Gate 0 remains NO-GO. Next exact task: `G0-519-API-OWNER-ENFORCEMENT-EXTERNAL-CONSUMER-INVENTORY-001` — complete endpoint/method, auth, session-derived owner, request/response/error, idempotency, CORS/rate-limit and external-consumer mapping using current main and deployed-v89 source evidence.
 - No public/auth page, production Worker, D1, balance, ledger, round, settlement, user, secret, binding, domain or traffic changed.
+
+
+### Run 518 follow-up — Time Travel documentation and final audit CI state
+
+- Added official Cloudflare D1 Time Travel note to `docs/gate0/evidence/run518-schema-aware-rollback-and-production-parity-recheck-20261226.md`: D1 `version=production` supports Time Travel; current docs specify 7-day retention on Workers Free / 30-day on Workers Paid; exact account plan/retention remains BELUM DIKETAHUI. Restore overwrites D1 in place and is destructive. No restore invoked.
+- Evidence commit: `3b2610ef831f467f9f59e4d0bc5a66e70ce05ddd`; current audit branch HEAD after the note is that SHA.
+- CI #3370 / run `51877537560` is still IN_PROGRESS on preceding docs commit `0775c46a5086435acf6601e370f5290b17ed2c3d`; source packing, dependency installation and full isolated D1 migration validation passed; `npm test` step remains running. No PASS is claimed for #3370 or the latest note commit. The latest note commit has no exact-head workflow run registered yet.
+- Next exact task: `G0-519-API-OWNER-ENFORCEMENT-EXTERNAL-CONSUMER-INVENTORY-001`.
