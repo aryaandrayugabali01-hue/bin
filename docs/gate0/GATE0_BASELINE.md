@@ -805,3 +805,16 @@ Active Worker settings list only `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLI
 - Production D1: \`biner-db\`, \`25ca82bc-ff0a-48ef-8a53-71cfa9832485\`, applied migration head 0028.
 - Run mode: production read-only inspection; candidate QA branch only for tests. No production deployment or write.
 - Detailed evidence: \`docs/gate0/evidence/G0-538_OWNER-SESSION-GLOBAL50-UI-READBACK.md\`.
+
+
+## Run 540 — baseline identity refresh (2026-12-27T03:26:04+07:00 Asia/Jakarta)
+
+- Authority Library package reopened; SHA-256 exact: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- Repository main HEAD: `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run HEAD: `e93f3b7a93e8323f99719befba848f7f755b8446`.
+- QA candidate branch `qa/gate0-owner-auth-clean-main-20261224-run468`, exact trigger commit `2aab281de9d853d784339e44111199808ba895e3`.
+- Worker `biner`: v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic.
+- Domain: `https://biner.my.id`. D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration head 0028.
+- Production read-only schema snapshot: 24 application tables plus `_cf_KV`; Owner guard exists with 0 rows; Admin assignment table and auth_epoch columns absent; Koin account/provision/ledger/round/policy/audit rows 0; stake trigger remains 100,000.00 Koin.
+- Existing QA D1 `biner-qa-db` is at migration 0041 and confirms the Run 537 Owner/Admin/Global 50 fixture. QA readback was SELECT-only.
+- Mode: production read-only + existing QA read-only; no production or QA mutation in this run. D1 read-only metadata: `rows_written=0`, `changed_db=false`.
+- Evidence: [Run 540](evidence/run540-final-qa-restore-and-production-recheck-20261227.md).
