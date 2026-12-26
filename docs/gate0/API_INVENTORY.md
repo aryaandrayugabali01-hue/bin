@@ -721,3 +721,12 @@ This closes the prior deployment-source uncertainty for these fields and confirm
 ## Run 534 — route-level auth regression test harness
 
 The PR #170 route-isolation candidate's prior CI failure was traced to the test helper, not a demonstrated runtime authorization bypass. The helper sent cookie-authenticated POST requests without same-origin metadata; `src/index.js` correctly returned `CROSS_ORIGIN_FORBIDDEN` before reaching Owner/Admin role checks. The helper now sets `Origin` to the request URL origin and `Sec-Fetch-Site: same-origin` in commit `b86409a6ef404c3c6703d40c1329f8121997e0ef`. Exact-head CI #3749 remains pending at capture time. Production Owner and assignment enforcement remains unverified because production has no Owner, no owner_guard row, no assignment table and no auth_epoch columns.
+
+
+## Run 536 — deployed Worker v89 vs current-main API parity
+
+- Active v89 source bundle confirms legacy wallet/deposit/withdrawal/exchange/trading and Dipay invoice/callback routes are explicitly rejected with HTTP 410 `LEGACY_FEATURE_DISABLED`; current main `src/index.js:574-615` retains the disabled-route guard.
+- Deployed v89 still serves `GET /api/admin/koin/batches` from the legacy batch table. Current main `src/koin-engine.js:519-520` returns HTTP 410 `LEGACY_FEATURE_DISABLED`. This is a production parity gap; no batch policy/round creation was found in this check.
+- Candidate PR #170 adds the stronger batch retirement migration 0040; it is not production-applied. Production D1 still lacks batch insert/update retirement triggers.
+- Candidate Owner direct-credential path uses paired `OWNER_USERNAME` + `OWNER_PASSWORD` and creates the Owner singleton through control login. Current production Worker v89 is not schema-aware and Owner secret names are absent.
+- Evidence: [Run 536](evidence/run536-deployed-v89-source-d1-auth-default-market-20261226.md).
