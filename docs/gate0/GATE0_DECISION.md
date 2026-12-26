@@ -1,37 +1,44 @@
 # Gate 0 Decision — BINER v1.1
 
-**Decision timestamp:** 2026-12-24T04:35:00+07:00  
-**Decision:** **NO-GO**
+**Decision timestamp:** 2026-12-27T04:33:17+07:00 (Asia/Jakarta)  
+**Decision:** **NO-GO**  
+**Authority package SHA-256:** `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`  
+**Main HEAD:** `242fe22363af465aa926dbb27acfd1e89f68d711`  
+**Audit branch pre-Run-541 HEAD:** `1c2ce4be7d09073824fb0b9b65644d3b9b1ff13d`  
+**Production Worker:** `biner`, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic.  
+**Production D1:** `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028.
 
-## Decision matrix
+## Current decision matrix — Run 541
 
-| Area | Evidence | Status |
+| Area | Current evidence | Status |
 |---|---|---|
-| Baseline identity | Main SHA, Worker v89/version/deployment/100% traffic, D1 binding/UUID, migration 0028 | PARTIAL |
-| Public baseline | Source route map exists; HTTP smoke tests/screenshots/hash/visual comparison missing | NO-GO |
-| Frontend route map | Nine renderers and fourteen source states mapped; bottom-nav order is wrong, secondary/detail highlighting is partial, and three Admin Winrate artboards are not separate accepted screens | NO-GO |
-| Worker/API inventory | Main handlers and Koin endpoints mapped; external consumers and every request/response/error contract not fully tested | PARTIAL |
-| Database/ledger | Production triggers confirm reservation/settlement and immutable ledger; live stake cap is 100,000.00 Koin instead of required 50,000.00; Koin rows remain empty | NO-GO |
-| Outcome/Admin | Source supports probability/global/per-user and separate payout; production Global seed absent | PARTIAL |
-| Market Reference | Current providers/symbols/intervals mapped; approved XAU/USD/EUR/USD/30m feed not implemented | NO-GO |
-| Auth/account isolation | Fresh production D1 confirms 0 Owner/owner_guard and no assignment table; PR #170 QA candidate CI/restore pass on isolated clone only; independent security review absent | NO-GO |
-| QA/release/rollback | PR #170 exact-head CI #2903 (476/476) and isolated restore #278 PASS; deployment skipped; latest PR #60 docs commit has no CI run; independent security review and production rollback parity remain open | NO-GO |
-| Migration parity | Production 0028 vs main 0031–0033 and candidate 0035/0039 | NO-GO |
+| Baseline identity | Main/audit SHAs, active Worker deployment/version/traffic, D1 UUID/binding/migration, current Time Travel bookmark | PARTIAL |
+| Public baseline | Run465 desktop and Run491 mobile artifacts exist; full route matrix and same-viewport visual comparison incomplete; Browser Rendering retry window active | NO-GO |
+| Frontend route map | Nine Member renderers and states mapped in prior audit; exact 9+14+3 UI acceptance and viewport evidence incomplete | NO-GO |
+| Worker/API inventory | Main and deployed-v89 route/source differences documented; full external-consumer and per-endpoint contract acceptance incomplete | PARTIAL |
+| Database/ledger | Production D1 0028; stake cap 100,000.00; no auth_epoch/assignment; legacy batch table lacks direct INSERT/UPDATE retirement guards; Koin rows empty | NO-GO |
+| Outcome/Admin | QA proves Owner-created Admin and Global 50.00%; production Global policy absent; source-level behavior is not production acceptance | PARTIAL |
+| Market Reference | Exact approved symbols/timeframes, freshness/error handling and external-display entitlement remain unverified | NO-GO |
+| Auth/account isolation | No production Owner/Owner secrets/assignment/auth_epoch; all 12 users CLOSED; QA acceptance only | NO-GO |
+| QA/release/rollback | Candidate CI and isolated restore pass; new missing-token fail-closed test is queued; independent review absent; D1 retention plan unknown | NO-GO |
+| Migration parity | Production 0028 versus candidate 0031/0035/0039/0040; cap, Owner/auth, assignment and batch guards not live | NO-GO |
 
-## Critical blockers
+## Current critical blockers
 
-1. Production D1 remains at migration 0028; Global Winrate 50% seed and 50,000 Koin cap are not live.
-2. Owner does not exist; owner_guard is empty; Owner/bootstrap bindings are absent from Worker v89.
-3. auth_epoch and Admin–Member assignment schema are absent in production.
-4. The v89 Worker is not a safe rollback target after the approved auth/assignment migrations.
-5. Public HTTP/screenshot baseline is incomplete.
-6. Market Reference lacks the approved XAU/USD and EUR/USD mappings and 30m interval; the Koin UI currently shows placeholder feed.
-7. Exact UI acceptance for all 9 screens, 14 derived states, and 3 Admin Winrate screens is not fully evidenced.
-8. PR #166 includes unauthorized 12-symbol and QRIS Top Up changes; PR #169 is based on that branch and is audit-only.
+1. Production has no Owner or Owner secret binding; all 12 existing accounts are CLOSED.
+2. Production D1 remains at 0028; auth_epoch and Admin–Member assignment are absent.
+3. Production stake cap remains 100,000.00 Koin instead of 50,000.00 Koin.
+4. Legacy batch table has only a no-delete trigger; direct INSERT/UPDATE retirement guards are absent.
+5. Worker v89 remains the 100%-traffic production version and is not the schema-aware candidate.
+6. PR #170 remains Draft/unmerged with zero formal independent reviews; Run 541's release-guard regression CI is queued.
+7. Public route/runtime and visual baseline remains incomplete; existing screenshots cover only part of the route/viewport matrix.
+8. Market provider rights and exact feed/freshness/error acceptance remain BELUM DIKETAHUI.
+9. D1 Time Travel bookmark exists, but actual plan retention is BELUM DIKETAHUI; restore is destructive in-place and has not been tested against production.
+10. Full acceptance of nine Member screens, fourteen derived states and three Admin Winrate screens is incomplete.
 
 ## Release decision
 
-No functional round, ledger, provisioning, schema/data migration, or production deployment is authorized by this Gate 0 result. Continue safe QA/source verification until every critical matrix item is evidenced.
+No functional round, outcome, ledger, provisioning, production schema/data migration, secret mutation or production Worker deployment is authorized by this Gate 0 result. Continue isolated QA and evidence work until every critical matrix item is evidenced and the decision is explicitly changed to GO.
 
 
 ## Run 462 re-evaluation — 2026-12-24T05:24:46+07:00
