@@ -569,3 +569,8 @@ Evidence: [Run 540](evidence/run540-final-qa-restore-and-production-recheck-2026
 ## Run 541 exact Member disclosure recheck (2026-12-27T04:36:24+07:00)
 
 The Member confirmation renderer currently displays `SIMULASI KOIN NON-TUNAI. Hasil ditentukan server melalui snapshot policy. Grafik hanya referensi visual.` It does not include the exact required Admin-configured winrate sentence or the explicit statement that Market Reference does not determine the result. This is a Member UI contract defect; the exact copy correction and regression test remain required. No source change was made in this run.
+
+
+## Run 541 candidate correction — exact disclosure already in PR #170 (2026-12-27T04:36:24+07:00)
+
+The exact disclosure mismatch remains in current main/production v89, but PR #170's existing QA candidate already contains the exact required sentence and `[value]% (GLOBAL/PER USER)` formatting. Regression coverage is present in `tests/member-koin-ui.test.mjs` under “Member confirmation uses the exact approved non-cash winrate disclosure”. `tests/member-koin-noncash-ui.test.mjs` additionally asserts no Rp/IDR/sample-data content and an inert disabled Top Up placeholder. Candidate CI #52011778494 was still running at the last poll; no production fix is claimed.
