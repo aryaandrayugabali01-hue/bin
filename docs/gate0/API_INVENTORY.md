@@ -743,3 +743,9 @@ The PR #170 route-isolation candidate's prior CI failure was traced to the test 
 - `GET /api/owner/admins`: Admin session was rejected with 401/403.
 - The test was run against the existing QA D1 only. Production Worker v89 and production D1 0028 were not changed. Browser-level API-to-DOM readback remains pending.
 - Evidence: [Run 537](evidence/run537-owner-direct-credential-global-50-qa-acceptance-20261227.md).
+
+## Run 538 API evidence delta
+
+- Run 537 QA acceptance previously verified direct Owner login, managed Admin creation/login, Global 50 seed/audit and Admin Koin API readback on the existing QA D1.
+- Candidate source includes explicit Owner recovery/bootstrap and Admin role checks; PR #170 tests cover Google Owner recovery and auth-generation races. The new Run 538 Admin UI render test is pending exact-head CI.
+- Production API readiness remains **NO-GO**: production D1 is still at migration 0028, has no \`users.auth_epoch\`, no \`sessions.auth_epoch\`, no \`admin_user_assignments\`, no active Owner/Admin and no Owner guard row. Live owner/session and Admin assignment enforcement cannot be accepted from QA-only evidence.
