@@ -1050,3 +1050,16 @@ These QA results do not authorize production migration or deployment. Gate 0 rem
 - Candidate rollback test explicitly proves Worker v89 is not rollback-compatible after `auth_epoch` and assignment migrations, while the retained schema-aware candidate build passes an isolated clone rollback rehearsal. This is not a production rollback rehearsal or release authorization.
 - PR #170 still has no independent formal review. Gate 0 remains NO-GO.
 - Evidence: `evidence/run532-independent-security-public-market-rollback-20261226.md`.
+
+
+## Run 533 — Release controls and schema-aware rollback evidence
+
+- Current-main `.github/workflows/deploy.yml` requires manual dispatch on `main`, three explicit YES inputs, exact audit HEAD SHA, backup/restore evidence path, rollback evidence path and change reference. The workflow validates exact PASS markers before production deployment.
+- The current-main production job has no `environment:` reviewer gate. GitHub branch metadata reports main `protected=false` and required status checks disabled; repository rulesets are empty. Required-reviewer enforcement is therefore not proven by repository configuration.
+- Current-main workflow exposes the Cloudflare token at deploy-job scope, including dependency installation. PR #170 candidate scopes the token only to Owner preflight, deploy and migration steps; dependency installation has no token. Candidate workflow is not merged.
+- Current main runs remote D1 migrations before Worker deploy. PR #170 candidate changes to schema-aware Worker deploy first, then D1 migration. This candidate sequence is not production accepted.
+- Cloudflare rollback selects a Worker version and creates a new 100% deployment; it does not revert D1 state. Candidate regression proves v89 is incompatible after auth_epoch/assignment migrations. A schema-aware retained candidate passes the isolated-clone rollback rehearsal, but no production rollback has been authorized or executed.
+- PR #170 formal review state remains 0 requested reviewers, 0 formal reviews and 0 inline threads. CI #3676 PASS (485 passed, 1 skipped); isolated restore #589 PASS (486/486); both deploy paths skipped/no production mutation.
+- Official references: [Cloudflare rollback docs](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/), [Cloudflare versions and deployments](https://developers.cloudflare.com/workers/versions-and-deployments/), [Wrangler rollback](https://developers.cloudflare.com/workers/wrangler/commands/workers/), [GitHub deployment protection](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments).
+
+**QA/release status: PARTIAL / NO-GO.** Evidence: [Run 533](evidence/run533-api-external-consumer-rollback-control-20261226.md).
