@@ -865,3 +865,13 @@ Incomplete Run527 PNG artifacts were removed after PNG chunk validation showed t
 - The Browser Run capture endpoint is separately rate-limited for 51,672 seconds. The valid historical screenshots from Run 465/493/523/526 remain the available baseline; fresh complete screenshot coverage is still open.
 
 Status: HTTP route matrix PASS; screenshot/viewport/SSIM baseline remains PARTIAL / NO-GO due edge challenge and capture quota.
+
+
+## Run 532 fresh public capture attempt — 2026-12-26 20:31 WIB
+
+- The existing 21-route status contract and prior HTTP evidence remain the available route baseline.
+- Fresh Cloudflare Browser Rendering `/content` request to the public root returned HTTP 429 with Retry-After 37,550 seconds before an origin response was obtained.
+- Direct web retrieval attempts for the root, `/robots.txt`, and `/sitemap.xml` returned tool-level inaccessible/internal errors; these are not origin HTTP statuses.
+- No new screenshot was captured or accepted. This is a capture-service quota blocker, not evidence of site downtime.
+- Same-viewport screenshot coverage and quantitative visual comparison remain PARTIAL / NO-GO.
+- Evidence: `evidence/run532-independent-security-public-market-rollback-20261226.md`.
