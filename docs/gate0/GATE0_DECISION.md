@@ -1919,3 +1919,16 @@ No critical item is closed by QA-only evidence. Production deployment, migration
 | Security/rollback | PR #170 remains Draft with zero formal review submissions; schema-aware production rollback and live acceptance not approved. | NO-GO |
 
 Run 537 closes the Owner direct-credential, Admin creation, and initial Global 50.00% acceptance only on the existing QA database. It does not close any production release gate. No production Worker/D1 mutation or deployment occurred. See [Run 537 evidence](evidence/run537-owner-direct-credential-global-50-qa-acceptance-20261227.md).
+
+## Run 538 decision update — NO-GO
+
+Critical production blockers reconfirmed:
+
+1. D1 remains at 0028; auth-generation columns, Admin assignment table, 50,000 Koin stake cap and batch-table retirement guards are not live.
+2. No active Owner/Admin and no Owner guard exist in production; Owner credential/bootstrap secret names are absent from current Worker settings.
+3. Global 50 seed migration is not live. Main migration 0031 has an Owner fallback mismatch; the Admin-only correction is present only in the PR #170 QA candidate.
+4. Required market reference symbols/timeframes are not connected to the active Member view; the current adapter uses a different symbol set.
+5. Public HTTP/screenshot baseline, exact-head restore/rollback evidence, independent security reviewer approval and live acceptance remain incomplete.
+6. Admin UI remains one combined Winrate panel, and the Top Up tab itself is clickable rather than a disabled-only placeholder.
+
+Decision: **NO-GO** for functional round/ledger/schema/data changes and production release. Run 538 changed no production resources. Detailed evidence is in \`docs/gate0/evidence/G0-538_OWNER-SESSION-GLOBAL50-UI-READBACK.md\`.
