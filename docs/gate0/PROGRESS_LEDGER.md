@@ -1849,3 +1849,10 @@ Audit evidence/report commits from Run 534:
 | Task ID | Work performed | Evidence | Result | Next |
 |---|---|---|---|---|
 | G0-534-WORKER-V89-PAYOUT-CAP-AUTH-PARITY-003 | Read active Worker v89 content through Cloudflare GET and checked only source markers for payout range, legacy BATCH_QUOTA, auth generation, assignment schema and stake cap. | Run 534 evidence; Worker version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; source size 2,570,868 chars | v89 has 85–95, no BATCH_QUOTA/auth_epoch/assignment, but max stake is 100,000.00; factor selected during winning settlement (timing not specified by BOS product amendment). | Keep production parity NO-GO; after CI, verify restored-D1 candidate and complete independent review. |
+
+
+### Run 534 follow-up — Owner bootstrap and user-state source check
+
+| Task ID | Work performed | Evidence | Result | Next |
+|---|---|---|---|---|
+| G0-534-OWNER-BOOTSTRAP-SECRET-AND-STATUS-TRIGGER-004 | Rechecked active Worker settings binding names; inspected production users table DDL/triggers and aggregate status/audit event counts. | Run 534 evidence; Cloudflare Worker settings GET; D1 `sqlite_master`, `PRAGMA table_info(users)`, aggregate audit SELECT | No Owner credential/bootstrap secret names; no users triggers; status default ACTIVE; all 12 users CLOSED; no status-change audit event. Cause BELUM DIKETAHUI. | Preserve production NO-GO; resolve Owner bootstrap/account-state provenance with independent authorized evidence. |
