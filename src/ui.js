@@ -5701,6 +5701,7 @@ async function loadMemberSessions(force=false){
  if(!state.user||state.user.role!=='user'||state.portal!=='user')return;
  if(state.koinSessionsLoading||(state.koinSessionsLoaded&&!force))return;
  state.koinSessionsLoading=true;state.koinSessionsError='';
+ if(state.page==='koin-sessions')render();
  try{
   const result=await api('/api/profile/sessions');
   state.koinSessions=Array.isArray(result.sessions)?result.sessions:[];
