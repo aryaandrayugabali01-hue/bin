@@ -564,3 +564,8 @@ The existing QA D1 readback confirms one enabled Global policy version at 5000 b
 Production D1 remains at migration 0028 with zero Global policy versions and zero policy audit rows. The QA policy does not prove a production seed or deployed Admin Winrate persistence. No production migration, policy creation, Koin provisioning or settlement was performed. Gate 0 remains NO-GO.
 
 Evidence: [Run 540](evidence/run540-final-qa-restore-and-production-recheck-20261227.md).
+
+
+## Run 541 exact Member disclosure recheck (2026-12-27T04:36:24+07:00)
+
+The Member confirmation renderer currently displays `SIMULASI KOIN NON-TUNAI. Hasil ditentukan server melalui snapshot policy. Grafik hanya referensi visual.` It does not include the exact required Admin-configured winrate sentence or the explicit statement that Market Reference does not determine the result. This is a Member UI contract defect; the exact copy correction and regression test remain required. No source change was made in this run.
