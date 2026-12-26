@@ -1663,3 +1663,13 @@ PR status: #127 is merged; #166 remains Draft/open and contains migration 0041 Q
 Production boundary: public/auth source NO CHANGE; Worker NO CHANGE; D1 NO CHANGE; balances, ledger, rounds, settlements and users NO CHANGE; secrets, bindings, domain and traffic NO CHANGE.
 
 Run 525 frontend source clarification: `src/ui.js:5351` maps authenticated Member users to the v1.1 `memberKoin*` views (home 5060, arena 5079, rounds/log 5158–5165, stats 5210, bag 5227, profile 5284, notifications 5330, help 5339). Legacy `homeView`/`profitView`/`profileView` still contain Rp/IDR and DATA CONTOH strings (lines 4246, 4331, 4765) but are overridden for `userArea`; the legacy source was not modified. Top Up remains a disabled inert placeholder at `src/ui.js:5173-5177`.
+
+## Run 527 — public route smoke and production parity (2026-12-26T16:31:19.359+07:00 Asia/Jakarta)
+
+| Task ID | Work performed | Files/refs | Commit / test / query | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-527-PUBLIC-ROUTE-STATUS-RETRY-AND-VIEWPORT-COVERAGE-001 | Reopened and SHA-verified the authority ZIP; rechecked current main/audit HEAD, Worker deployment and D1 binding; ran a fresh Playwright HTTP smoke for 18 public/system routes; rechecked production D1 migrations, roles, Owner guard, assignment/auth_epoch, Koin row counts and trigger SQL; verified exact-head audit CI and PR #170 candidate CI/restore | `docs/gate0/evidence/run527-public-route-and-production-parity-20261226.md`; PUBLIC_BASELINE.md; GATE0_BASELINE.md; GATE0_DECISION.md; AUTH_ISOLATION_AUDIT.md; QA_RELEASE_BASELINE.md | ZIP SHA exact; main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit HEAD `7d4a5f9ef80d05770e0e737bfbb0cbe2f76d8b60`; Worker v89/100%; D1 migration 0028; public routes 18 statuses; D1 SELECT/PRAGMA rowsWritten=0; CI #3624 `51926453447` 435/435 PASS; PR #170 CI #3471 484 PASS/1 skipped; restore #518 485/485 PASS | Fresh route HTTP evidence and production parity evidence persisted; audit-branch exact-head CI is green | Owner/assignment/auth_epoch absent in production; 100,000 Koin cap; batch INSERT/UPDATE guards absent; PR #170 has 0 formal reviews; Browser Run screenshot retry 429; market/rollback/live acceptance incomplete | G0-528-PUBLIC-AUTH-QUERY-STATE-AND-OWNER-LOGIN-RENDER-001 |
+
+Production boundary: public/auth source NO CHANGE; Worker NO CHANGE; D1 NO CHANGE; balances/ledger/rounds/settlements/users NO CHANGE; secrets/bindings/domain/traffic NO CHANGE. Production D1 used SELECT/PRAGMA only; `rows_written=0`, `changed_db=false`.
+
+Full evidence: `docs/gate0/evidence/run527-public-route-and-production-parity-20261226.md`.

@@ -551,3 +551,12 @@ Restore run result: 485 tests passed, 0 failed, 0 skipped. The test and syntheti
 ## Run 524 — production Owner and assignment parity recheck (2026-12-26T14:31:20+07:00 Asia/Jakarta)
 
 Fresh production D1 SELECT confirms 1 Admin, 11 Members and 0 Owner; `owner_guard` row count is 0; `admin_user_assignments` table is absent; `auth_epoch` is absent from `users` and `sessions`. The Global policy-control singleton exists and is unpaused, but no policy versions exist. Candidate Admin A/B HTTP regression remains isolated QA evidence only and does not establish production assignment enforcement. Auth/Owner isolation remains NO-GO.
+
+## Run 527 — production auth parity and candidate review refresh (2026-12-26T16:31:19.359+07:00 Asia/Jakarta)
+
+Fresh production D1 PRAGMA/SELECT confirms `users.auth_epoch` and `sessions.auth_epoch` are absent, `admin_user_assignments` is absent, Owner count is 0 and `owner_guard` count is 0. The current deployed Worker remains v89 at 100%; production is still migration 0028.
+
+PR #170 remains Draft/open/unmerged at exact head `fc1fbe9a7cf9e47363e4160ae809b07e2fced973`. Formal review submissions: 0; inline review threads: 0. Its current candidate CI #3471 passed 484 tests, 0 failed, 1 skipped; isolated production-snapshot restore #518 passed 485/485. These are candidate QA results, not production auth acceptance or independent security approval.
+
+Auth/ownership Gate 0 remains NO-GO until Owner/bootstrap and assignment enforcement are present and verified in the existing production architecture under the approved release process.
+Full evidence: `docs/gate0/evidence/run527-public-route-and-production-parity-20261226.md`.

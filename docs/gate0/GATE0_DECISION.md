@@ -1683,3 +1683,21 @@ This closes only the atomic-pause source/test sub-item. Outcome/Admin remains NO
 ### Run 526 mainline migration parity note
 
 Main contains migrations 0031 (conditional Global 50.00% seed), 0032 (50,000.00 Koin new-round cap) and 0033 (PROBABILITY-only policy plus batch-table INSERT/UPDATE retirement guards), with a local regression test for 0033. Production D1 is still at 0028, so none is applied. This confirms a source/deployment parity blocker rather than missing migration source. The database and Outcome/Admin decision remains NO-GO.
+
+## Run 527 decision-matrix refresh (2026-12-26T16:31:19.359+07:00 Asia/Jakarta)
+
+| Gate 0 area | Fresh Run 527 evidence | Status |
+|---|---|---|
+| Baseline identity | Main/audit HEAD, Worker v89/100%, deployment ID, domain, DB binding UUID and authority ZIP SHA rechecked | PARTIAL |
+| Public baseline | 18 route/system HTTP statuses refreshed; Admin login selector check passed; query-auth states and fresh screenshot artifact/remaining viewport comparison still open | PARTIAL / NO-GO |
+| Frontend route map | Existing 9 Member screens/14 derived states/3 Admin screens source map remains partial; all 26 mockups and exact route-state coverage still require final cross-check | PARTIAL |
+| API/ownership | Candidate PR #170 A/B ownership tests and restored D1 clone pass; production assignment table/auth_epoch absent | NO-GO |
+| Database/ledger | Production D1 migration 0028; 0 Owner; 0 owner_guard; no assignment table/auth_epoch; 100,000 Koin stake ceiling; Koin tables empty | NO-GO |
+| Outcome/Admin | No production policy versions/audit rows; batch table still lacks INSERT/UPDATE retirement guards | NO-GO |
+| Market Reference | Approved BTC/ETH/XAU/EUR symbol and timeframe/freshness acceptance remains unverified | NO-GO |
+| Auth/Owner | 0 Owner and no production assignment enforcement; PR #170 has zero formal reviews | NO-GO |
+| QA/release/rollback | Audit exact-head CI #3624 passed 435/435; PR #170 CI #3471 passed 484 with 1 skipped; isolated restore #518 passed 485/485; production rollback/live acceptance and independent review absent | NO-GO |
+
+**Decision: NO-GO.** Public HTTP evidence is improved, but critical production parity, Owner, market, independent review, restore/rollback and live acceptance requirements remain open. No functional round, outcome, provisioning, ledger mutation, migration or production deployment is authorized by this evidence. Production resources remain unchanged.
+
+Full evidence: `docs/gate0/evidence/run527-public-route-and-production-parity-20261226.md`.

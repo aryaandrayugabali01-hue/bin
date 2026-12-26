@@ -685,3 +685,16 @@ Repository refs at this recheck: main `242fe22363af465aa926dbb27acfd1e89f68d711`
 - Direct D1 query metadata: `rows_written=0`, `changed_db=false`, `changes=0`. D1 Studio SELECTs reported `rowsWritten=0`.
 - No production setting, secret, binding, domain, traffic allocation, Worker, D1 schema/data, account, balance, ledger, round or settlement was changed.
 - Full evidence: `docs/gate0/evidence/run526-public-production-parity-20261226.md`.
+
+## Run 527 — fresh baseline identity and D1 recheck (2026-12-26T16:31:19.359+07:00 Asia/Jakarta)
+
+- Authority package `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` PASS.
+- Main HEAD: `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch at run start: `7d4a5f9ef80d05770e0e737bfbb0cbe2f76d8b60`.
+- Worker `biner` version 89, active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic; active deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+- Domain `https://biner.my.id`; binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- D1 migration head remains 0028. Fresh SELECT/PRAGMA: 24 application tables; 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner; owner_guard 0; assignment table absent; users/sessions auth_epoch absent; legacy wallets 18; Koin accounts/ledger/rounds 0; policy versions/audit/batches 0; Global pause flag 0.
+- Production stake trigger still permits 100,000.00 Koin. Batch table has only a no-delete trigger; INSERT/UPDATE retirement guards remain absent.
+- Worker settings expose only the existing DB binding and secret names `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; values were not read.
+- Read-only mode. All D1 queries were SELECT/PRAGMA; rowsWritten=0. No production write/deploy.
+
+Evidence: `docs/gate0/evidence/run527-public-route-and-production-parity-20261226.md`.

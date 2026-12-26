@@ -809,3 +809,33 @@ Additional canonical screenshots were captured with the same device settings as 
 | `/terms` | `/terms-of-service` | 1440×900 desktop, DPR 1 | `docs/gate0/screenshots/run526-public-terms-1440x900.svg` | `6010cdb66872e03f9b8efe1e25a59d70154da4ece2ac5d5d9217aa5e6b3f1891` |
 
 The corresponding alias artifacts have the same SHA-256 at the same viewport, proving byte-identical stored screenshot wrappers (and embedded PNG payloads) for these pairs. This closes visual alias parity for the listed pairs only; it does not close the remaining public route/viewport matrix or comparisons against the historical baseline.
+
+## Run 527 — fresh public route HTTP smoke (2026-12-26T16:31:19.359+07:00 Asia/Jakarta)
+
+Cloudflare Browser Run custom Playwright navigation was repeated against production. The script recorded the actual response status and final URL for each route:
+
+| Route | HTTP | Final URL / note |
+|---|---:|---|
+| `/` | 200 | `https://biner.my.id/` |
+| `/index.html` | 200 | Same route |
+| `/admin` | 200 | Same route |
+| `/owner` | 200 | Same route |
+| `/admin/login` | 200 | Hydrated selector check: title `Admin Login | Biner`, one password input |
+| `/owner/login` | 200 | Route status confirmed; hydrated selector check not repeated |
+| `/privacy` | 200 | `Kebijakan Privasi | BINER` |
+| `/privacy-policy` | 200 | Alias, same legal title |
+| `/terms` | 200 | `Syarat dan Ketentuan | BINER` |
+| `/terms-of-service` | 200 | Alias, same legal title |
+| `/favicon.svg` | 200 | Redirect final URL `/brand/biner-favicon.webp` |
+| `/manifest.webmanifest` | 200 | Same route |
+| `/robots.txt` | 200 | Same route |
+| `/sitemap.xml` | 404 | No sitemap response |
+| `/mou/00000000-0000-0000-0000-000000000000` | 410 | Retired route |
+| `/api/health` | 200 | Public health endpoint |
+| `/api/config` | 200 | Public config endpoint |
+| `/api/market` | 200 | Public market endpoint |
+
+The 404 sitemap and 410 retired MOU route are recorded baseline behavior. Query-auth states `/?auth=login` and `/?auth=register` were not exercised in this run. Run 527 did not persist a new screenshot artifact: Browser Run returned the PNG payload in a binary Buffer shape, and a later screenshot retry was rate-limited (HTTP 429). The 429 is a Browser Run control-plane limit, not an origin HTTP result. Existing screenshot and static-asset evidence remains in earlier Run 465/493/526 sections.
+
+**Public baseline status:** HTTP status coverage for the 18 listed routes is refreshed; screenshot/viewport coverage and quantitative same-viewport comparisons remain PARTIAL / NO-GO.
+Full evidence: `docs/gate0/evidence/run527-public-route-and-production-parity-20261226.md`.

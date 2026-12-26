@@ -976,3 +976,14 @@ Current main `src/koin-engine.js:268–271` performs the pause check inside the 
 ### Run 526 migration source and test coverage
 
 Current main has migration 0031 Global 50.00% seed, 0032 50,000.00 Koin cap, and 0033 PROBABILITY-only/batch-write retirement. `tests/koin-batch-policy-retirement.test.mjs:9–50` verifies legacy batch history remains readable while new batch policy/INSERT/UPDATE are rejected; lines 52–62 verify the legacy batch admin endpoint returns 410. These migrations are not live in production D1 (still migration 0028). Production deployment acceptance is therefore not passed.
+
+## Run 527 — exact-head CI and restore evidence (2026-12-26T16:31:19.359+07:00 Asia/Jakarta)
+
+- Audit branch HEAD at run start `7d4a5f9ef80d05770e0e737bfbb0cbe2f76d8b60`: Biner CI run `51926453447` / #3624 SUCCESS. Job `validate` completed full local D1 migration chain, `npm run check`, and `npm test`; TAP: 435 passed, 0 failed, 0 skipped. Existing Worker deploy job SKIPPED.
+- Audit branch restore workflow `51926453439` / #567 SKIPPED. No restore PASS is claimed for the current audit head.
+- PR #170 head `fc1fbe9a7cf9e47363e4160ae809b07e2fced973`: CI run `51903312911` / #3471 SUCCESS; TAP: 484 passed, 0 failed, 1 skipped; deployment SKIPPED.
+- PR #170 isolated restore run `51903304765` / #518 SUCCESS; TAP: 485 passed, 0 failed, 0 skipped. It verified a read-only production D1 export at migration 0028, restored the clone and applied candidate migrations locally, verified clone integrity/policy, ran candidate tests, then removed exported snapshot files from the ephemeral runner.
+- PR #170 still has zero formal review submissions and zero inline review threads. Independent security review is outstanding.
+- No production Worker deployment, D1 migration, production data mutation or traffic shift occurred.
+
+Full evidence: `docs/gate0/evidence/run527-public-route-and-production-parity-20261226.md`.
