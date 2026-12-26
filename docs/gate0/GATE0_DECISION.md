@@ -1932,3 +1932,19 @@ Critical production blockers reconfirmed:
 6. Admin UI remains one combined Winrate panel, and the Top Up tab itself is clickable rather than a disabled-only placeholder.
 
 Decision: **NO-GO** for functional round/ledger/schema/data changes and production release. Run 538 changed no production resources. Detailed evidence is in \`docs/gate0/evidence/G0-538_OWNER-SESSION-GLOBAL50-UI-READBACK.md\`.
+
+
+## Run 539 decision refresh — GATE 0 remains NO-GO
+
+| Area | New evidence | Decision |
+|---|---|---|
+| Baseline identity | Reconfirmed main HEAD, Worker v89/version/deployment at 100%, D1 binding UUID and migration high-water mark 0028; authority ZIP hash exact. | PARTIAL |
+| Public baseline | Current web retrieval failed at tool level; Browser Rendering returned 429 with a 16,346-second wait. No current screenshot hash or same-viewport comparison. | NO-GO |
+| Frontend/API | Exact candidate CI passed, but candidate remains QA-only; deployed Worker v89 remains unchanged and source parity is not released. | NO-GO production parity |
+| Database/ledger | Direct SELECT confirms 24 application tables plus _cf_KV; max stake remains 100,000.00 Koin; batch table persists; Koin account/ledger/round/policy rows are zero. | NO-GO |
+| Auth/ownership | All 12 production user rows are CLOSED (1 admin, 11 user); Owner/owner_guard absent; assignment table and auth_epoch columns absent. | NO-GO |
+| Outcome/Admin | Global policy table has zero rows; initial 50.00% seed and 50,000 cap are not production-applied. | NO-GO |
+| Market | Required canonical feed, timeframe, freshness and external-display entitlement remain unverified. | NO-GO |
+| QA/rollback | PR #170 candidate CI #51991701052 PASS (490 passed, 0 failed, 1 skipped); exact-head restore #51997117956 is in progress; no independent security review. | PARTIAL / NO-GO |
+
+The CI pass is candidate QA evidence only. The restore workflow has not completed and no restored-D1 acceptance is claimed. Production remains unchanged. No functional round, ledger, provisioning, schema/data migration, production deployment or release is authorized. See [Run 539 evidence](evidence/run539-exact-head-ci-production-d1-public-recheck-20261227.md).
