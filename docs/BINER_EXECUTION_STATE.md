@@ -656,3 +656,8 @@ Task: `G0-522-ADMIN-HTTP-RESTORE-VERIFY`.
 - **Production read-only evidence:** migration 0028, live cap 100,000.00 Koin, Owner 0, assignment table absent, Koin accounts/ledger/rounds/policy rows 0, batch table INSERT/UPDATE retirement guards absent. D1 SELECT metadata: `rows_written=0`, `changed_db=false`, `changes=0`.
 - **Blockers:** public route/viewport coverage and quantitative SSIM remain incomplete; Browser Rendering rate-limited the `/terms-of-service` content probe; production Owner/assignment and 50,000 cap parity remain absent; persisted Global Winrate is absent; independent security review and production restore/rollback/live acceptance remain open.
 - **Next exact task:** `G0-527-PUBLIC-ROUTE-STATUS-RETRY-AND-VIEWPORT-COVERAGE-001`.
+
+### Run 526 CI follow-up
+
+- Biner CI #3556 on code/test head `9bf60b3197cfccd7f591c86c8710c9a22e18c9b8` is the passing code validation: 435/435, source pack/local migrations/`npm run check`/`npm test` PASS, deploy SKIPPED.
+- Screenshot-only pushes #3558, #3560 and #3562 were CANCELLED by later audit-branch pushes; no test failure is recorded. The latest docs-only checkpoint commit `3165bdbc58a58124f20d7707c924b1c878c135be` has no associated push run. No code/test source changed after #3556.
