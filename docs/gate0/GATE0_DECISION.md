@@ -1725,3 +1725,18 @@ The public login and registration query states both returned HTTP 200 and render
 | Production auth/Owner | 0 Owner, 0 owner_guard, no assignment table/auth_epoch; PR #170 no formal reviews | NO-GO |
 
 Decision remains NO-GO. Route HTTP coverage is evidenced, but public screenshots, Member market feed, Owner/production parity, restore/rollback, independent review and live acceptance remain open. No production changes occurred.
+
+
+## Run 528 decision update — API/Auth/Owner enforcement
+
+| Gate 0 area | Run 528 evidence | Decision |
+|---|---|---|
+| API inventory | Main and deployed-v89 route families reviewed; request/response/error/retry schemas and external consumers are not exhaustive | PARTIAL |
+| Member ownership | Member Koin reads and create-round owner derive from server session | SOURCE PASS; production runtime acceptance pending |
+| Admin–Member isolation | Current main/v89 lack assignment table/predicates; Admin target UUID operations are not assignment-scoped | NO-GO |
+| Owner/session security | Production has no Owner/guard row or auth_epoch; v89 currentUser lacks Owner guard and generation check | NO-GO |
+| Production DB parity | Migration 0028, 100,000.00 Koin cap, batch INSERT/UPDATE retirement absent | NO-GO |
+| Public baseline | 21/21 HTTP route statuses match; 17/17 fresh screenshots edge-blocked; /terms comparison PASS and /admin/login REVIEW | PARTIAL |
+| CI | Route-contract stale count corrected in audit branch; replacement CI #51931575616 pending at evidence capture | PENDING |
+
+**Gate 0 remains NO-GO.** PR #170 remains Draft/unmerged and has no formal review; isolated QA tests are not production proof. No functional round/ledger/schema/data phase is authorized by this decision.
