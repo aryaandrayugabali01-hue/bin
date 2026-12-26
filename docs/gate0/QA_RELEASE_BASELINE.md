@@ -968,3 +968,7 @@ No production Worker deployment, D1 migration, data mutation or traffic change o
 ### Run 526 public-route follow-up
 
 The `/terms-of-service` Browser Rendering content probe subsequently succeeded at 2026-12-26T09:05:08Z: origin HTTP 200, title `Syarat dan Ketentuan | BINER`, 19,794 HTML bytes. The earlier 429 was a temporary Browser Rendering API limit, not an origin response. A 390×844 mobile screenshot was added at `docs/gate0/screenshots/run526-public-terms-of-service-390x844.svg`; its SHA-256 is recorded in `PUBLIC_BASELINE.md`. Public baseline remains partial pending the remaining route/viewport matrix and numeric visual comparison.
+
+### Run 526 atomic Global pause regression evidence
+
+Current main `src/koin-engine.js:268–271` performs the pause check inside the same round INSERT statement. `tests/koin-engine-d1.integration.test.mjs:320–346` injects a pause at the pre-INSERT race boundary and verifies a 503/`KOIN_POLICY_PAUSED` response with no Koin reservation, round or ledger mutation. The audit branch exact-head CI #3556 passed 435/435, including this regression. This is candidate/isolated QA evidence; production Global control is unpaused and no live round acceptance exists.
