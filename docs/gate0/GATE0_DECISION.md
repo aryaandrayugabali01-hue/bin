@@ -1651,3 +1651,21 @@ Next task: `G0-525-ADMIN-LOGIN-SSIM-ROOT-CAUSE-AND-REMAINING-PUBLIC-ROUTE-COVERA
 | QA/release/rollback | PR #170 CI #3471 and isolated restore #518 pass on candidate; independent security review and production rollback acceptance absent; script-only audit commit has no CI run | NO-GO |
 
 **Decision: NO-GO.** No functional round, outcome, provisioning, ledger mutation, migration or production deployment is authorized by this evidence. Production resources remain unchanged.
+
+## Run 526 decision-matrix refresh — 2026-12-26T16:02:47+07:00 Asia/Jakarta
+
+| Gate 0 area | Run 526 evidence | Status |
+|---|---|---|
+| Baseline identity | Main `242fe22363af465aa926dbb27acfd1e89f68d711`; Worker v89 / 100%; domain and D1 binding UUID rechecked; migration 0028 confirmed | PARTIAL |
+| Public baseline | Fresh `/index.html` and `/privacy-policy` HTTP 200; three new screenshot artifacts/hashes; `/terms-of-service` content probe rate-limited; remaining routes/viewports and numeric SSIM incomplete | PARTIAL / NO-GO |
+| Frontend route map | Existing 9/9 Member, 14/14 derived-state and 3/3 Admin source map remains partial; source-level navigation/disclosure/state gaps and deployed/browser parity remain open | PARTIAL |
+| API/ownership | PR #170 restored-D1 A/B HTTP candidate evidence is QA-only; production Owner/assignment/auth_epoch parity is absent | PARTIAL / NO-GO |
+| Database/ledger | Migration 0028; Owner 0; assignment table absent; Koin account/ledger/rounds 0; live cap 100,000; batch INSERT/UPDATE guards absent | NO-GO |
+| Outcome/Admin | Global control unpaused but policy versions/audit 0; BATCH_QUOTA table remains writable; no live Koin round acceptance | NO-GO |
+| Market Reference | Exact approved feed/provider, symbol mapping, timeframe, freshness and entitlement remain BELUM DIKETAHUI | NO-GO |
+| Auth/ownership | No Owner/owner_guard row or production Admin–Member assignment; PR #170 Draft/unreviewed | NO-GO |
+| QA/release/rollback | CI #3556 passed 435/435 and deploy skipped; independent security review, production-safe rollback and live acceptance remain incomplete | NO-GO |
+
+**Decision: NO-GO.** No functional round/outcome, Koin provisioning, ledger mutation, migration, production deployment or traffic shift is authorized by this evidence. Public/auth source and all production resources remain unchanged.
+
+**Next exact task:** `G0-527-PUBLIC-ROUTE-STATUS-RETRY-AND-VIEWPORT-COVERAGE-001` — continue the public route/status and same-viewport screenshot matrix after Browser Rendering rate-limit cooldown; add quantitative comparison where matched baselines exist. In parallel, preserve Owner/assignment and production migration parity as critical NO-GO gates.
