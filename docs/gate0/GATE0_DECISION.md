@@ -1885,3 +1885,20 @@ The exact-candidate restored-D1 QA item is closed as PASS, but this does not aut
 ### Run 535 Market Reference licensing addendum — 2026-12-26T22:56:44+07:00 Asia/Jakarta
 
 Official provider documentation strengthens the existing Market Reference blocker. Twelve Data states individual plans are internal-only; app/website display to external users requires a business plan, and Venture/Enterprise display is subject to exchange licensing. Non-US market data requires additional approval; redistribution requires a separate agreement. The current BINER account entitlement and approvals are BELUM DIKETAHUI. Binance documents public Spot market-data endpoints and WebSocket streams, but public API access alone does not prove the project’s external-display rights or exact feed acceptance. Market Reference remains NO-GO pending account-level entitlement and implementation verification. See [Run 535 market evidence](evidence/run535-market-data-licensing-recheck-20261226.md).
+
+
+## Run 536 decision refresh — GATE 0 remains NO-GO
+
+| Area | Current evidence | Decision |
+|---|---|---|
+| Baseline identity | Worker v89 source and D1 0028 rechecked; ZIP SHA exact. | PARTIAL |
+| Public baseline | Public URLs inaccessible to web retrieval; Browser Rendering screenshot returned 429 / Retry-After 26,447 seconds; no screenshot hashes. | NO-GO |
+| Frontend | Deployed v89 still has interactive Top Up detail route and legacy .vxc market symbols; current main has inert Top Up placeholder and canonical four symbols. | NO-GO production parity |
+| API | Deployed v89 GET /api/admin/koin/batches still lists archived batch rows; current main returns 410. Legacy financial API routes return 410. | NO-GO production parity |
+| Database/ledger | D1 0028; stake max 100,000; no assignment/auth_epoch; batch insert/update retirement triggers absent; all Koin rows 0. | NO-GO |
+| Auth/ownership | Owner 0, guard 0, no Owner secret names; all 12 existing accounts CLOSED; no status-change audit event. Candidate direct credential Owner mode exists but is not configured. | NO-GO |
+| Outcome/Admin | No Global policy; restore #620 reports NO_ACTIVE_ADMIN_ACTOR / NOT_CONFIGURED; main Admin UI leaves first value blank rather than 50.00%. | NO-GO |
+| Market | Deployed v89 symbol lists are noncanonical; current Koin UI has no live feed; legacy market module uses PAXG proxy and crypto bases, not the required XAU/USD + EUR/USD feed. | NO-GO |
+| QA/rollback | Candidate CI #3786 and restore #620 pass in isolated QA; PR #170 remains Draft with zero formal reviews; no production release approval. | NO-GO |
+
+No critical item is closed by QA-only evidence. Production deployment, migrations, provisioning, balance/ledger/round mutation remain blocked. See [Run 536 evidence](evidence/run536-deployed-v89-source-d1-auth-default-market-20261226.md).
