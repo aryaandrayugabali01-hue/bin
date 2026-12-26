@@ -894,3 +894,15 @@ Candidate PR #170 adds `tests/admin-assignment-restored-d1-http.integration.test
 Candidate response contracts now exercised: `GET /api/admin/users` returns `{ok, users, unassigned}`; `POST /api/admin/users/{uuid}/claim` returns `{ok, claimed, assignment:{id,userId,adminId,status,assignedAt}}`; `POST /api/admin/users/{uuid}/status` returns `{ok,status,changed}`. Error contracts cover 401 unauthenticated, 403 Member-to-Admin role rejection, 404 cross-Admin/unassigned Member rejection and 400 invalid status. The test verifies query/body-supplied foreign `user_id` cannot redirect target ownership.
 
 These are candidate QA contracts, not current-main or production API contracts. Candidate exact-head restore #510 and Biner CI #3430 remain pending at last check. Production D1 remains migration 0028 with no `admin_user_assignments` table.
+
+## Run 522 — restored-D1 Admin HTTP auth namespace regression (2026-12-26T12:28:45+07:00 Asia/Jakarta)
+
+- PR #170 candidate head before correction: `6650170a20dcec942aa71a7fb107f7e556dafb33`.
+- Corrected restore #510 / run `51897644405` completed its read-only production snapshot export, exact 0028 verification, isolated local restore, migrations through 0040 and restored-clone integrity/Global-policy checks. The HTTP regression then failed one assertion: expected 403, actual 401 for a Member cookie sent to `GET /api/admin/users`. Overall test result: 484 passed, 1 failed.
+- Source inspection confirms Admin routes select `biner_admin_session` before resolving the actor. A `biner_session` cookie is not an authenticated Admin session, so 401 is the correct contract. `requireRole()` returns 403 only after an Admin-namespace session has authenticated. The authorization source was not changed.
+- Updated only `tests/admin-assignment-restored-d1-http.integration.test.mjs` to assert 401 and clarify the cookie-namespace contract. Test commit: `0eb2108d78db890f4a670e0f981e692dc089d611`.
+- Updated the existing exact-head restore trigger with the corrected contract and Run 522 evidence. Trigger commit: `fc1fbe9a7cf9e47363e4160ae809b07e2fced973`.
+- New exact-head Biner CI #3471 / run `51903312911` and snapshot restore #518 / run `51903304765` are IN_PROGRESS at this checkpoint. No PASS is claimed yet.
+- PR #170 remains Draft/open/unmerged. The independent formal security review is still absent; the connected primary account is the PR author. No alternate GitHub identity was used.
+
+Production boundary: the snapshot export is read-only; restore, migrations, synthetic identities and Worker HTTP tests run only in ephemeral local D1. No production Worker deployment, D1 write/migration, secret change, Owner/Admin provisioning, balance/ledger/round/settlement mutation or public/auth page change.
