@@ -1801,3 +1801,10 @@ Production boundary Run 533: public/auth source NO CHANGE; Worker/version/traffi
 | Task ID | Work performed | Evidence | Commit | Result | Blocker / next |
 |---|---|---|---|---|---|
 | G0-534-EXTERNAL-API-CONTRACTS-AND-ROUTE-LEVEL-OWNER-ASSIGNMENT-REGRESSION-001 | Added table-driven Owner/Admin/Member negative-auth coverage across nine Admin Koin routes, five general Admin routes and five Owner routes to the existing PR #170 QA branch; updated its exact-head restore trigger. | `evidence/run533-route-isolation-regression-candidate-20261226.md`; PR #170 | Test `ce32db97b912146d8ad16acf5ab47c994e7a0e43`; trigger `b72f2191ce4c07f634f0ea5197d723b6b84bb413` | Test change committed to existing QA branch; no production mutation | No exact-head Actions run/status returned. Obtain CI and isolated restore for trigger HEAD before marking PASS. |
+
+
+### Run 533 public baseline supplemental evidence
+
+- Added seven-day Worker-specific aggregate security-probe results to `PUBLIC_BASELINE.md`: selected direct/encoded secret-file paths returned 404; selected `/api/*` debug paths returned 401/404 only; no 200 for selected probes.
+- Commit: `520ba5429dc3b0a4e4533f779c79b7eaf23af16c`.
+- This does not close the full public route/smoke/screenshot matrix; PUBLIC_BASELINE remains PARTIAL.
