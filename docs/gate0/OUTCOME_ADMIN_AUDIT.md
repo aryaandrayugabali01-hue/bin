@@ -470,3 +470,13 @@ Current-main source evidence confirms the atomic pause correction is present:
 - Exact audit code/test head CI #3556 passed 435/435, including the integration test suite. This is isolated QA evidence; production Global control is currently unpaused and no production round exists.
 
 **Sub-item status:** atomic GLOBAL pause source/test PASS. Overall Outcome/Admin remains **NO-GO** because production has no persisted policy versions/audit rows, incomplete batch-table write retirement and no live round acceptance.
+
+## Run 526 — mainline probability-only retirement and seed evidence
+
+Mainline candidate migrations and tests were inspected:
+- `migrations/0031_seed_global_winrate_50.sql`: conditional Global 50.00% seed, with an ACTIVE Admin/Owner actor; production has one ACTIVE Admin but migration 0031 is not applied.
+- `migrations/0033_retire_batch_policy_writes.sql:5–35`: inserts to new policy rows are restricted to PROBABILITY semantics, and INSERT/UPDATE on the historical batch table abort with `KOIN_POLICY_BATCHES_RETIRED`.
+- `tests/koin-batch-policy-retirement.test.mjs:9–50`: historical BATCH_QUOTA rows remain readable while new batch policy, batch INSERT and batch UPDATE are rejected; lines 52–62 verify the legacy admin batch endpoint returns 410.
+- `migrations/0032_koin_max_stake_50000.sql`: the intended new-round maximum is 5,000,000 cents (50,000.00 Koin).
+
+Production D1 is still at 0028, so these three migrations are present in main but not applied. Production policy versions/audit/batch rows remain 0 and the live stake trigger remains at 100,000.00 Koin. The mainline source is ready for isolated QA evidence, not production acceptance.
