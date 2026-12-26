@@ -530,3 +530,4 @@ PR #170 candidate exact head `ec95c22a4cf877d4264618f121f0afe8a5cfc30d` contains
 Exact-head CI `51851488482` passed 484/484; isolated snapshot restore `51851486321` passed through migration 0040. These results are candidate QA only. PR #170 remains Draft/unmerged with zero formal reviews and zero inline review threads.
 
 Production remains unprotected by Admin–Member assignment: main source has no assignment predicates, production D1 migration is 0028, `admin_user_assignments` and auth_epoch columns are absent, and the active v89 Worker is not the candidate. Owner count is zero. Therefore A/B assignment is **not accepted in production** and the Auth/ownership Gate 0 row remains NO-GO. Full Worker-level Admin claim/list route tests and a candidate A/B test against the restored local D1 clone remain open.
+undefined
