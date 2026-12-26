@@ -1767,3 +1767,12 @@ Full evidence: `docs/gate0/evidence/run530-owner-recovery-credential-mode-and-bo
 `G0-533-API-EXTERNAL-CONSUMER-AND-ROLLBACK-CONTROL-INVENTORY-001`
 
 Continue with API external-consumer mapping, route-level Owner/assignment enforcement evidence, and rollback/change-control inventory. Keep all production inspection read-only; do not retry Browser Rendering before its 37,550-second Retry-After expires.
+
+
+## Run 533 — API external consumers and rollback control inventory (2026-12-26 21:25 WIB)
+
+| Task ID | Work performed | Evidence/files | Commit / test / query | Result | Blocker | Next exact task |
+|---|---|---|---|---|---|---|
+| G0-533-API-EXTERNAL-CONSUMER-AND-ROLLBACK-CONTROL-INVENTORY-001 | Reopened and SHA-verified the exact authority ZIP; rechecked main/audit branch refs, Worker architecture and D1 migration/schema; enumerated current-main API route families and UI call sites; compared PR #170 Owner/Admin assignment routes; inspected current/candidate deployment workflows, branch protection and rollback rehearsal; updated API/Auth/QA/Decision evidence. | `evidence/run533-api-external-consumer-rollback-control-20261226.md`; API_INVENTORY.md; AUTH_ISOLATION_AUDIT.md; QA_RELEASE_BASELINE.md; GATE0_DECISION.md | ZIP SHA exact; main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit pre-run HEAD `14d7ee12c4f907a7d57726efb8c2e800b096e0b1`; audit CI #3708 run `51955542652` validate SUCCESS / deploy SKIPPED; PR #170 CI #3676 run `51941338508` PASS 485 passed/1 skipped; restore #589 run `51941333244` PASS 486/486; production D1 SELECT-only rows_written=0 | API route families and known in-repository consumers mapped; external consumer absence not assumed; rollback workflow and schema compatibility blockers documented | Third-party callers/request-origin inventory BELUM DIKETAHUI; Owner/auth_epoch/assignment absent in production; PR #170 Draft with 0 formal reviews; main unprotected/rulesets empty; v89 incompatible after assignment/auth-generation migrations; public screenshots and market feed remain incomplete | G0-534-EXTERNAL-API-CONTRACTS-AND-ROUTE-LEVEL-OWNER-ASSIGNMENT-REGRESSION-001 |
+
+Production boundary Run 533: public/auth source NO CHANGE; Worker/version/traffic NO CHANGE; D1 schema/data NO CHANGE; balances/ledger/rounds/settlements/users/Owner NO CHANGE; secrets/bindings/domain/routes NO CHANGE. No DDL, DML, migration, provisioning, deployment or public-page change. D1 inspection used SELECT only; rows_written=0.
