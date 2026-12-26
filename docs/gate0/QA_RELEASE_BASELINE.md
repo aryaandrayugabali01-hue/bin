@@ -999,3 +999,12 @@ Full evidence: `docs/gate0/evidence/run527-public-route-and-production-parity-20
 - Public Baseline Capture workflow #5 51929817243 FAILURE: route status check 21/21 matched; screenshot browser requests 17/17 returned Cloudflare edge 403 challenge; root visual comparisons 0 compared / 2 blocked. Artifact 17905655214, digest sha256:2378c7478c7ad3da8fb6406f7b0dffb0f303dedb06f1857a96284c457c8669eb.
 - Screenshot Comparison workflow #8 51929519655 SUCCESS: /terms PASS at 1440×900; /admin/login REVIEW (global SSIM 0.812664, local SSIM 0.946654). Artifact 17904392747, digest sha256:dc6a86cddd89a3f23d8dccbb69dc8fd4c36dd628cf46c2d32c68e212fd2fa8b2.
 - Public/auth source was not modified; no Worker deploy or production D1 write occurred. Market feed is a source-level gap, not a production migration task at this gate.
+
+
+## Run 528 — route-contract test correction and API/Auth evidence
+
+The audit-head CI on `c271cc18cc8e3fb99d07d71f950286a6f0b06552` failed one test: `tests/gate0-public-route-contract.test.mjs:8` expected 18 routes while the latest observed matrix contains 21. No application source or public page failed; this was a stale assertion in the audit test. The assertion was corrected to 21 and explicit checks were added for `/?auth=login` (200), `/?auth=register` (200) and the retired MOU sentinel (410), commit `7f725d24e1f6fd37752c989cc8ee643a2a1dd5f0`.
+
+Replacement Biner CI run `51931575616` was IN_PROGRESS at report capture. Prior audit-head CI #3624 passed 435/435. No PASS is claimed for the corrected head until run 51931575616 completes. No deployment was requested or performed.
+
+Run 528 source/API/auth and production D1 evidence: [run528-api-auth-owner-enforcement-20261226.md](evidence/run528-api-auth-owner-enforcement-20261226.md). Public screenshot capture remains blocked by Cloudflare edge HTTP 403 (17/17 attempts); quantitative comparison remains /terms PASS and /admin/login REVIEW.
