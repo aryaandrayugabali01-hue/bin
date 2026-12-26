@@ -77,6 +77,7 @@ test('Member secondary pages have a working back-stack control', () => {
   assert.ok(APP_HTML.includes('state.memberBackStack=stack.slice(-12)'));
   assert.ok(APP_HTML.includes("if(b.hasAttribute('data-member-back')){memberBack();render();return}"));
   assert.ok(APP_HTML.includes("'koin-sessions':'profile'"));
+  assert.ok(APP_HTML.includes("'koin-about':'profile'"));
 });
 
 test('Member inbox is independent from MOU links and never renders MOU notification actions', () => {
@@ -84,4 +85,16 @@ test('Member inbox is independent from MOU links and never renders MOU notificat
   assert.ok(APP_HTML.includes('visibleNotifications=(state.notifications||[]).filter'));
   assert.doesNotMatch(APP_HTML, /nx-mou-notification-action/);
   assert.ok(APP_HTML.includes('function messagesView()'));
+});
+
+
+test('Member top tabs provide the reference quick links and remain scoped to Member sessions',()=>{
+ assert.ok(APP_HTML.includes('id="member-top-nav"'));
+ assert.ok(APP_HTML.includes('function memberTopNavMarkup()'));
+ assert.ok(APP_HTML.includes("['arena','A','Arena']"));
+ assert.ok(APP_HTML.includes("['sim-wallet','K','Tas Koin']"));
+ assert.ok(APP_HTML.includes("['contracts','R','Ronde']"));
+ assert.ok(APP_HTML.includes("['profit','S','Statistik']"));
+ assert.ok(APP_HTML.includes("['profile','P','Profil']"));
+ assert.ok(APP_HTML.includes("memberTopNav.hidden=!userArea"));
 });
