@@ -1727,3 +1727,21 @@ Production boundary for Run 529: public/auth source NO CHANGE; Worker/version/tr
 Production boundary: public/auth source NO CHANGE; Worker/version/traffic NO CHANGE; D1/schema/data NO CHANGE; Owner/Admin/Member records and sessions NO CHANGE; balances/ledger/rounds/settlements NO CHANGE; secrets/bindings/domain/routes NO CHANGE. No DDL, DML, migration, provisioning or deployment.
 
 Full evidence: `docs/gate0/evidence/run530-owner-recovery-credential-mode-and-bootstrap-regression-20261226.md`.
+
+
+## Run 531 — 2026-12-26 19:25 WIB
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-OWNER-RECOVERY-531 | Reopened and SHA-verified the authoritative ZIP; inspected Owner preflight, secret metadata handling, Google Owner recovery tests, PR #170 and exact-head workflow results | Library ZIP; PR #170; `scripts/check-owner-secrets.mjs`; `tests/owner-secret-preflight.test.mjs`; `tests/google-owner-recovery.test.mjs` | ZIP SHA `37c951f...`; candidate `4b7f0de...`; CI #3676 PASS 485/486 (1 skipped); restore #589 PASS 486/486 | QA acceptance PASS | PR #170 Draft; independent formal security review absent | Keep production NO-GO; obtain independent review and continue public/market/rollback evidence |
+| G0-PRODUCTION-OWNER-531 | Re-read Cloudflare Worker/deployment, D1 migration ledger/schema/counts and Owner secret binding names | Worker `biner`; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` | Worker v89 / 100%; 28 migrations ending 0028; D1 SELECT only, rows_written=0 | Verified | Owner=0, owner_guard rows=0, Owner secret names absent; auth_epoch and assignment schema absent | Production parity remains blocked pending Gate 0 release controls |
+| G0-AUDIT-UPDATE-531 | Updated Gate 0 identity, auth, DB, API, QA and decision evidence on audit branch | `docs/gate0/*.md`; Run 531 evidence | Audit commit to be recorded after commit creation | In progress | Audit branch lease must remain at inspected parent | Verify commit and exact-head CI after write |
+
+### Next exact task
+
+`G0-532-INDEPENDENT-SECURITY-REVIEW-AND-PUBLIC-MARKET-ROLLBACK-EVIDENCE-001`
+
+1. Obtain formal review from an independent reviewer identity for PR #170; the PR author cannot approve their own PR.
+2. Continue public route baseline and Market Reference acceptance without changing approved public/auth pages.
+3. Complete rollback evidence for the schema-aware candidate and preserve the v89 incompatibility finding.
+4. Re-evaluate Gate 0 matrix; remain NO-GO while any critical production or acceptance item is unresolved.

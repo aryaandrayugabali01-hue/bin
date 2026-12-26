@@ -585,3 +585,32 @@ Fresh production checks still show 0 Owner, 0 owner_guard rows, absent `auth_epo
 ## Run 530 — Owner credential recovery regression
 
 Bootstrap-only mode is first-claim only. Direct Owner credentials are required after the Owner singleton is created; the current valid Owner session can use the bootstrap endpoint to reissue a session, and guarded Google identity can provide the separate Google recovery path. A preflight warning was added on PR #170 to tell operators to configure both direct credentials before the four-hour Owner session expires. The warning exposes secret names only, never values. No Owner login/authorization runtime code changed. PR #170 remains Draft and has zero formal reviews; production Owner and Owner secrets are absent. Gate 0 remains NO-GO.
+
+
+## Run 531 — Owner recovery exact-head acceptance and production binding recheck — 2026-12-26 19:25 WIB (Asia/Jakarta)
+
+### Production evidence (Cloudflare read-only)
+
+- Worker `biner`: active version **89**, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, **100% traffic**.
+- D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`: applied migration history contains 28 rows and ends at `0028_winrate_multiplier_contract.sql`.
+- `owner_guard` table **exists** in migration 0028, but contains **0 rows**. Owner users: 0.
+- `users.auth_epoch` and `sessions.auth_epoch` are absent; `admin_user_assignments` is absent.
+- Active accounts: 1 Admin and 11 Members.
+- `koin_policy_control`: 1 row; policy versions and policy audit: 0; Koin accounts, ledger and rounds: 0.
+- Owner secret-binding metadata lookup returned none of `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY`. Secret values were not requested or read.
+- All D1 inspection was SELECT-only; every query reported `rows_written=0`. No production write occurred.
+
+### QA candidate Owner recovery proof
+
+PR #170 candidate `4b7f0de006789090d0c7df4cf54442cda3c1254f` contains:
+- Owner preflight that reads only secret binding names/types and checks the Owner singleton with SELECT queries.
+- Bootstrap-key mode accepted only while no Owner exists; an initialized Owner requires the direct credential pair for the release preflight.
+- Invalid secret type, partial credential pair, disabled Owner, inconsistent singleton/guard state, missing auth mode, malformed Cloudflare response, or nonzero D1 `rows_written` fail closed.
+- Google OAuth recovery test accepts only the active singleton Owner whose identity matches `owner_guard`; it creates a Strict four-hour Owner-only session and audit event. Mismatched guard and multiple Owner rows are rejected.
+- Secret-value access is explicitly prohibited by tests; only binding metadata is retained.
+
+### Acceptance boundary
+
+QA Owner recovery and preflight tests pass on the candidate, but production still has no Owner, no Owner secret bindings, no auth-generation columns, and no Admin–Member assignment table. PR #170 remains Draft and has zero formal reviews. Independent security approval and production parity remain open.
+
+**Gate 0: NO-GO.**

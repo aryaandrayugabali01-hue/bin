@@ -711,3 +711,13 @@ Evidence: `docs/gate0/evidence/run527-public-route-and-production-parity-2026122
 ## Run 530 baseline refresh (2026-12-26T18:30:23+07:00; Asia/Jakarta)
 
 Authority ZIP SHA and archive integrity were reverified. Main remains `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run HEAD was `bc8d435f5bad193a3144acdf937e0d78c420b47e`; production Worker remains v89/100% on deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; D1 `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028. Exact evidence: `evidence/run530-owner-recovery-credential-mode-and-bootstrap-regression-20261226.md`.
+
+
+## Run 531 identity refresh — 2026-12-26 19:25 WIB (Asia/Jakarta)
+
+- Authority ZIP: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS.
+- Repository `aryaandrayugabali01-hue/bin`: main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch `audit/gate0-v11` before this evidence commit `899a0ddebb3cf3c39a0aeb9255f27192fb081de5`.
+- QA candidate: PR #170 HEAD `4b7f0de006789090d0c7df4cf54442cda3c1254f`.
+- Worker `biner`: version 89, 100% traffic, active deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+- D1 `biner-db`: UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 28 applied migrations, latest 0028.
+- Mode: production read-only inspection plus isolated QA restore; no production write.

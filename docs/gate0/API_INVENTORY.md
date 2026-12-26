@@ -672,3 +672,15 @@ Candidate source/test behavior is QA-only. Full request/response/error contracts
 ## Run 530 — Owner login/bootstrap contract
 
 Candidate `src/index.js` and Owner tests confirm: direct login requires paired `OWNER_USERNAME`/`OWNER_PASSWORD`; first-claim bootstrap uses a Member session plus a 256-bit `BINER_BOOTSTRAP_KEY`; successful claim promotes the Member, increments auth generation, issues a four-hour Strict Owner session and consumes the Member session. Existing Owner session can be reissued while still valid. Bootstrap key alone cannot recover after singleton creation; Google recovery requires an existing guarded Owner Google identity. Exact source/test evidence is in `evidence/run530-owner-recovery-credential-mode-and-bootstrap-regression-20261226.md`.
+
+
+## Run 531 — Owner preflight and recovery contract
+
+The PR #170 QA candidate includes `scripts/check-owner-secrets.mjs` and corresponding tests:
+- Owner secret binding lookup reads only `name` and `type`; secret values are not copied, accessed, or logged.
+- D1 Owner-state preflight probes whether `owner_guard` exists, then runs guarded SELECT statements and requires metadata proving `rows_written=0`.
+- Bootstrap-key authentication is accepted only when no Owner exists. Once the Owner singleton exists, both `OWNER_USERNAME` and `OWNER_PASSWORD` are required by release preflight.
+- Inconsistent singleton/guard state, multiple Owners, inactive Owner, incomplete credential pair, invalid secret type, or missing auth mode fails closed.
+- Google OAuth Owner recovery is restricted to the active singleton Owner whose linked identity matches `owner_guard`; the QA test verifies Strict Owner-only cookie separation, four-hour expiry, audit event, and rejection of mismatched guard or multiple Owner rows.
+
+Production Cloudflare metadata currently returns no Owner credential/bootstrap binding names. The candidate preflight is QA evidence only and has not been run as a production release gate. Production Owner recovery remains unavailable until approved credentials/bootstrap are configured through release change control.

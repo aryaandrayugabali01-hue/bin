@@ -1762,3 +1762,25 @@ Full evidence: `evidence/run529-owner-auth-assignment-candidate-review-20261226.
 ## Run 530 decision update
 
 **GATE0_DECISION: NO-GO.** The Owner bootstrap/recovery source contract is now documented and a non-secret bootstrap-mode warning plus regression test are committed to the existing auth/security candidate PR #170. Production still lacks Owner/Owner secret names, auth_epoch, Admin–Member assignment, 50,000 Koin cap, full batch write retirement and Global policy seed. Public screenshot/visual baseline, Market Reference, independent security review, rollback and live acceptance are incomplete. No functional phase, production migration or deployment is authorized by this evidence.
+
+
+## Run 531 decision refresh — 2026-12-26 19:25 WIB (Asia/Jakarta)
+
+**GATE0_DECISION: NO-GO**
+
+Newly closed QA evidence:
+- Exact PR #170 candidate CI #3676 passed with 485 tests passing, 1 skipped and 0 failed.
+- Exact PR #170 candidate production-snapshot restore #589 passed with 486 tests passing, 0 skipped and 0 failed.
+- Owner direct-credential/bootstrap mode tests, secret-value non-access tests, Google singleton-Owner recovery tests, and D1 read-only preflight tests are included in the candidate validation.
+- Worker v89 and active traffic were re-read from Cloudflare; production D1 migration history and Owner/assignment schema were re-read from D1.
+
+Critical blockers remain:
+1. Production has no Owner or Owner secret bindings; `owner_guard` exists but is empty.
+2. Production lacks `users.auth_epoch`, `sessions.auth_epoch`, and `admin_user_assignments`.
+3. Production D1 remains at migration 0028; the 50,000 Koin cap, Global seed and full BATCH_QUOTA write retirement are not live. The production policy schema still accepts the legacy mode.
+4. PR #170 is Draft and has no formal independent security review.
+5. Public baseline, full Market Reference acceptance, production rollback/change-control and live acceptance remain incomplete.
+
+No public/auth source, production Worker, D1 schema/data, account, balance, ledger, round, settlement, secret, binding, domain or traffic was changed. QA success does not close production parity.
+
+**Release decision remains NO-GO.**

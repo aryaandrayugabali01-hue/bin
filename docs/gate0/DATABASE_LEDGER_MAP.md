@@ -877,3 +877,20 @@ All successful statements were SELECT-only; `rows_written=0`, `changed_db=false`
 ## Run 530 — fresh production schema snapshot
 
 D1 Studio confirmed 24 tables and migration 0028. `users` and `sessions` lack `auth_epoch`; `owner_guard` exists but is empty; `admin_user_assignments` is absent. Production has no Owner, one active Admin and eleven active Members. The live stake trigger still permits 10,000,000 cents (100,000.00 Koin). Batch table has only a no-delete trigger. Koin account/ledger/round/policy-version/policy-audit tables are empty; legacy wallets contain 18 rows. All queries were read-only with `rows_written=0`. See Run 530 evidence.
+
+
+## Run 531 — production D1 exact schema recheck — 2026-12-26 19:25 WIB (Asia/Jakarta)
+
+Cloudflare D1 Studio confirmed 24 application tables and 28 applied migrations, with the ledger ending at `0028_winrate_multiplier_contract.sql`.
+
+Verified schema facts:
+- `owner_guard` exists as a singleton table, but has 0 rows.
+- `users` has no `auth_epoch`; `sessions` has no `auth_epoch`.
+- `admin_user_assignments` is absent.
+- `koin_policy_versions` still has a CHECK constraint accepting both `PROBABILITY` and legacy `BATCH_QUOTA`; the retired mode has not been fully removed from the production schema contract.
+- `koin_policy_control` has 1 row; `koin_policy_versions`, `koin_policy_audit`, `koin_policy_batches`, `koin_accounts`, `koin_ledger`, and `koin_rounds` each have 0 rows.
+- Account counts: 0 Owner, 1 ACTIVE Admin, 11 ACTIVE Members.
+
+This confirms that migration 0031 Global seed, 0032 50,000 Koin cap, 0033 batch-write retirement, 0035 auth generation, 0039 Admin–Member assignment, and 0040 candidate retirement guards are not applied to production; the actual applied migration ledger stops at 0028. The production stake trigger remains at 100,000.00 Koin according to the existing 0028 schema audit.
+
+All inspection statements were SELECT-only. D1 metadata reported `rows_written=0`; production data and schema were unchanged.

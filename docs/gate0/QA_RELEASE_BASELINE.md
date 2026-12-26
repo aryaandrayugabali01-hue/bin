@@ -1020,3 +1020,23 @@ Run 528 source/API/auth and production D1 evidence: [run528-api-auth-owner-enfor
 ## Run 530 — exact candidate validation
 
 Candidate PR #170 HEAD `4b7f0de006789090d0c7df4cf54442cda3c1254f` adds a bootstrap-only recovery warning and a unit regression. Biner CI #3676 (`51941338508`) is in progress after source packing and dependency installation; local migrations are running. Restored-production-D1 workflow #589 (`51941333244`) is in progress after read-only export and migration-0028 snapshot verification; restore/migrations run only in ephemeral local D1. No exact-head PASS is claimed yet. Both workflows must complete before acceptance is recorded.
+
+
+## Run 531 — exact-head Owner recovery CI and snapshot restore — 2026-12-26 19:25 WIB (Asia/Jakarta)
+
+Candidate: PR #170, branch `qa/gate0-owner-auth-clean-main-20261224-run468`, exact HEAD `4b7f0de006789090d0c7df4cf54442cda3c1254f`.
+
+| Workflow | Run | Result | Test result | Production deployment |
+|---|---:|---|---|---|
+| Biner CI #3676 | 51941338508 | PASS | 485 passed, 1 skipped, 0 failed (486 total) | SKIPPED |
+| Gate 0 snapshot restore #589 | 51941333244 | PASS | 486 passed, 0 skipped, 0 failed | Not part of restore workflow |
+
+Biner CI steps passed: source packing, dependency install, full local D1 migration history, `npm run check`, and `npm test`.
+
+Restore steps passed: read-only production snapshot export, verification that the source snapshot is exactly D1 0028, restore to isolated local D1, application of candidate migrations, integrity/foreign-key/policy verification, exact candidate regression suite, and cleanup of temporary production snapshot files.
+
+The restore run did not write to production D1. Both candidate workflow deployments were skipped.
+
+PR #170 remains **Draft / open / unmerged**. Formal review list is empty. The prior P1 finding about job-scoped Cloudflare credentials is remediated in the candidate workflow by scoping the token to the snapshot-export step; a separate reviewer must still formally review and approve the change.
+
+These QA results do not authorize production migration or deployment. Gate 0 remains NO-GO.
