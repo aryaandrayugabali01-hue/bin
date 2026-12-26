@@ -10,6 +10,7 @@ import {
 } from '../scripts/check-owner-secrets.mjs';
 
 const workflow = await readFile(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
+const restoreWorkflow = await readFile(new URL('../.github/workflows/biner-gate0-production-restore.yml', import.meta.url), 'utf8');
 const script = await readFile(new URL('../scripts/check-owner-secrets.mjs', import.meta.url), 'utf8');
 const uninitialized = {
   ownerCount: 0, ownerGuardCount: 0, activeOwnerCount: 0, guardMatchCount: 0
@@ -217,5 +218,44 @@ test('Release workflow checks Owner authentication mode and singleton state befo
   assert.ok(preflight < migration);
   assert.ok(preflight < deploy);
   assert.match(workflow, /node scripts\/check-owner-secrets\.mjs/);
-  assert.match(workflow, /if: env\.CLOUDFLARE_API_TOKEN != ''/);
+  assert.match(workflow, /if: env\.CLOUDFLARE_TOKEN_PRESENT == 'true'/);
+});
+
+
+
+test('Production Cloudflare tokens are scoped to the exact steps that need them', () => {
+  const deployJob = workflow.split('  deploy-production:\n')[1];
+  assert.ok(deployJob, 'production deployment job must exist');
+  const deployHeader = deployJob.split('    steps:\n')[0];
+  assert.match(deployHeader, /CLOUDFLARE_TOKEN_PRESENT:/);
+  assert.doesNotMatch(deployHeader, /^\s+CLOUDFLARE_API_TOKEN:/m);
+
+  const getStep = (job, name) => {
+    const marker = '      - name: ' + name;
+    const start = job.indexOf(marker);
+    assert.notEqual(start, -1, 'missing step: ' + name);
+    const next = job.indexOf('\n      - name:', start + marker.length);
+    return job.slice(start, next < 0 ? job.length : next);
+  };
+
+  const install = getStep(deployJob, 'Install dependencies');
+  assert.doesNotMatch(install, /CLOUDFLARE_API_TOKEN/);
+  for (const name of [
+    'Verify Owner authentication mode and singleton state before production D1 migrations',
+    'Deploy Worker biner to production',
+    'Apply pending D1 production migrations'
+  ]) {
+    const block = getStep(deployJob, name);
+    assert.match(block, /if: env\.CLOUDFLARE_TOKEN_PRESENT == 'true'/);
+    assert.match(block, /CLOUDFLARE_API_TOKEN:\s*\x24\x7b\x7b\s*secrets\./);
+  }
+
+  const restoreJob = restoreWorkflow.split('  restore-and-acceptance:\n')[1];
+  assert.ok(restoreJob, 'snapshot restore job must exist');
+  const restoreHeader = restoreJob.split('    steps:\n')[0];
+  assert.doesNotMatch(restoreHeader, /^\s+CLOUDFLARE_API_TOKEN:/m);
+  const restoreInstall = getStep(restoreJob, 'Install current main dependencies');
+  assert.doesNotMatch(restoreInstall, /CLOUDFLARE_API_TOKEN/);
+  const exportStep = getStep(restoreJob, 'Export production D1 snapshot (read-only)');
+  assert.match(exportStep, /CLOUDFLARE_API_TOKEN:\s*\x24\x7b\x7b\s*secrets\./);
 });

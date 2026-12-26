@@ -1,0 +1,584 @@
+# Market Reference Audit — Gate 0
+
+## 1. Approved product contract
+
+Member Market Reference is visual only and never determines outcome, payout, or Koin value. Required symbols: BTC/USDT, ETH/USDT, XAU/USD, EUR/USD. Required visual timeframes: 1m, 5m, 15m, 30m, 1H.
+
+## 2. Current source providers
+
+`src/market-data.js` currently uses:
+- Kraken
+- Binance (including the public data API host)
+- CoinGecko for ticker fallback
+
+Current market ticker bases are PAXG, BTC, ETH, BNB, SOL, and XRP, plus USDT. Gold is represented through PAXG proxy in the old market module. EUR/USD is not present in the current market base mapping.
+
+## 3. Freshness and cache behavior
+
+- Market ticker cache TTL is 5 seconds.
+- Market ticker maximum stale fallback is 60 seconds.
+- Chart snapshot cache is 5 seconds; a cached chart may be returned stale for up to 60 seconds after provider failure.
+- Requests use a 5-second timeout for ticker calls and 7-second timeout for chart calls.
+- Snapshot `updatedAt` is set to server fetch time; exchange-provided event timestamp freshness is not established.
+- Current chart interval map includes 1m, 5m, 15m, 1H, 4H, 1D, 1W, and 1M. Required 30m is missing.
+
+## 4. Koin UI integration
+
+- The Koin Home and Arena UI list the four approved symbols.
+- The current Koin Arena chart displays “Market Reference belum tersedia”; the UI does not load a live Koin chart.
+- The generic `/api/market` endpoint serves the legacy market module, but the Koin UI does not call it through `loadMemberKoinData()`.
+- XAU/USD and EUR/USD mapping, provider support, chart timestamp, freshness threshold, stale/disconnect/error states, and rate-limit handling for the approved symbols are **BELUM DIKETAHUI**.
+
+## 5. Outcome isolation
+
+The Koin outcome engine does not import or consume `src/market-data.js`. Outcome is selected from server-side Winrate policy. Market Reference therefore remains separate from the outcome path in current source.
+
+## 6. Required next evidence
+
+- Map BTC/USDT, ETH/USDT, XAU/USD, EUR/USD to supported providers without PAXG substitution for XAU/USD.
+- Add the required 30m interval.
+- Capture provider timestamps, freshness/stale threshold, refresh, rate-limit, missing-symbol, disconnect, and fallback behavior.
+- Prove the feed remains visual-only and cannot influence round outcome or Koin accounting.
+- Complete provider/license and external-display permission review before any live feed release.
+
+**Gate 0:** NO-GO; approved market feed is not yet implemented or evidenced.
+
+
+## Run 462 source-level verification — 2026-12-24T05:24:46+07:00
+
+Main source was re-read at the production baseline commit. Blob identities:
+- src/market-data.js: d6913319fcdf4268022f8ef6cee02b157f24fc43
+- src/ui.js: bb73f7d4692acde9a56854ede8ba950310c8e3b9
+- src/koin-engine.js: 07a9fea0b6a4a8b0b222da3aff28221cf8c749b4
+- src/index.js: c2cd7b2ba170b2858e347dc96e1bc340ec1b2735
+
+Verified details:
+- src/market-data.js lines 1–3: chart intervals are 1m, 5m, 15m, 1H, 4H, 1D, 1W, 1M; 30m is absent.
+- Lines 55–82: Binance maps GOLD/PAXG to PAXGUSDT and all other symbols to SYMBOLUSDT; chart calls fetch klines, depth and ticker.
+- Lines 132–173: Kraken maps GOLD/PAXG to PAXGUSD, BTC to XBTUSD and other listed crypto assets; XAU/USD is not a direct instrument.
+- Lines 175–183: ticker cache TTL 5 seconds, max stale 60 seconds; required bases are PAXG, BTC, ETH, BNB, SOL and XRP, plus USDT. EUR/USD is absent.
+- Lines 185–190: ticker request timeout is 5 seconds. Chart requests use 7 seconds at lines 46–51.
+- Lines 217–297: Kraken, Binance and CoinGecko ticker providers are attempted in order.
+- Lines 299–332: cached ticker is reused for 5 seconds; provider fallback is attempted; stale data is returned up to 60 seconds, after which the endpoint reports unavailable.
+- Lines 334–365: chart snapshots accept PAXG/BTC/ETH/BNB/SOL/XRP/GOLD and the legacy intervals; 5-second cache and 60-second stale fallback.
+- src/ui.js lines 5080–5094: Koin Arena lists the four required symbols, but quote values are placeholders and the chart explicitly says reference feed is unavailable.
+- src/ui.js lines 4903–4926: loadMemberKoinData fetches Koin policy, account, rounds and optional ledger only; it does not call /api/market.
+- src/index.js lines 653–659: GET /api/market serves the legacy market snapshot and returns a safe unavailable payload when providers fail.
+- src/koin-engine.js lines 54–65 and 260: outcome is sampled server-side using secureRandomInt and effective Winrate; the engine does not import or consume market-data.js. Lines 173–193 calculate the independent random winning-profit component.
+
+Conclusion: source-level outcome isolation is confirmed. The Koin UI is currently honest about the unavailable visual feed, but the four required instruments and 30m timeframe are not connected to a live provider. Market Reference acceptance remains NO-GO.
+
+
+## Run 462 deployed-v89 source correction
+
+Production v89 UI source uses six legacy symbols (XAUUSD.vxc, BTCUSD.vxc, CADJPY.vxc, EURUSD.vxc, EURCAD.vxc, XAGUSD.vxc), while current main uses the four approved canonical symbols. The deployed v89 chart remains a placeholder and the Koin UI does not load the generic /api/market feed. The shared market-data module blob is identical between v89 and main, but it does not support direct XAU/USD or EUR/USD mapping and does not include 30m. XAU is only represented as PAXG proxy in the legacy market module.
+
+The outcome engine is independent of this feed. Production v89 koin-engine uses secure random and server-side Winrate; no market-data import or price input is present. Market Reference acceptance remains NO-GO because the deployed UI/catalog and live provider mapping do not meet the approved four-symbol/timeframe contract.
+
+
+## Run 463 provider coverage and licensing recheck — 2026-12-24T06:22:16+07:00
+
+Official provider documentation was checked on 2026-12-24:
+- Twelve Data Forex API v2 describes coverage of 1,300+ fiat pairs, explicitly including EUR/USD, and precious metals including XAU; its candlestick intervals range from 1 minute to 1 month. Exact account-level availability and a live response for the canonical `XAU/USD`, `EUR/USD` and 30m requests have not been tested, so these remain **BELUM DIKETAHUI**. Source: https://support.twelvedata.com/en/articles/12520817-forex-api-v2
+- Twelve Data's current support guidance says external display to users of an app/site requires a Venture or Enterprise business plan; redistribution requires Enterprise+ or a separate agreement. Its business pricing page states non-US market data needs additional commercial approval. The app's required Member-facing display is external display; no applicable subscription, exchange approval or redistribution agreement is evidenced in the project. Sources: https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data and https://twelvedata.com/pricing-business
+- Twelve Data's terms grant data use for internal use by default; external display and redistribution are allowed only where the tier/add-on or separate written agreement expressly permits them. Source: https://twelvedata.com/terms
+- Binance official Spot REST documentation supports 30m klines and public market-data endpoints. This proves the interval is available in Binance's API, not that Binance supplies the required XAU/USD and EUR/USD instruments. Existing source maps GOLD/PAXG to PAXG, which is not an exact XAU/USD mapping. Sources: https://github.com/binance/binance-spot-api-docs/blob/master/rest-api.md and https://github.com/binance/binance-spot-api-docs/blob/master/faqs/market_data_only.md
+
+Assessment:
+- Twelve Data is a candidate source for the required FX/metal symbols, but symbol-specific live responses, account entitlements, commercial display rights, exchange approvals, freshness SLA, rate limits and cache behavior are not verified.
+- Binance can provide 30m bars for supported spot symbols, but it does not resolve the direct XAU/USD and EUR/USD mapping gap.
+- No provider selection, credentials, source code, secrets or runtime configuration were changed.
+- The existing Koin outcome source remains separate from market data; this provider research does not alter that source-level isolation.
+
+**Gate 0 remains NO-GO.** Market acceptance requires exact symbol and timeframe responses, freshness/error behavior, and documented external-display licensing before the visual feed can be accepted.
+
+## Run 464 official provider recheck — 2026-12-24
+
+New official Twelve Data documentation was checked on this run:
+- Forex API v2 says its feed covers 1,300+ fiat pairs and precious metals including XAU, with aggregated candlesticks from 1 minute to 1 month. It explicitly names EUR/USD coverage. This supports candidate symbol coverage, but does not prove the project's account entitlement or a successful live response for every exact requested interval. Source: https://support.twelvedata.com/en/articles/12520817-forex-api-v2
+- Twelve Data's Commodity exchange page lists `XAU/USD` as a trial symbol and says intraday data spans 1 minute to 8 hours, which includes the requested 30-minute interval. A trial symbol is not evidence that the production account is entitled to call it. Source: https://twelvedata.com/exchanges/commodity?group=core
+- Twelve Data's current Crypto exchange page lists BTC/USD as its trial symbol; the official source retrieved here does not establish BTC/USDT or ETH/USDT. Keep Binance as the existing candidate for those exact USDT pairs. Source: https://twelvedata.com/exchanges/DIGITAL_CURRENCY?group=core
+- Twelve Data's current support article, updated this week, states Basic/Grow/Pro/Ultra are internal-use plans; Venture/Enterprise permit external use; Enterprise+ permits redistribution. Its current Terms define redistribution broadly as publication, distribution, or provision of data to third parties and require explicit authorization for external display/redistribution. Because BINER would show data to Member users through its UI/API, exact classification and required rights need written provider confirmation. Sources: https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data and https://twelvedata.com/terms
+- The individual pricing page also states that data shown to customers, clients, app/site users or the public requires a business plan. Source: https://twelvedata.com/pricing
+
+Assessment:
+- Candidate source coverage is now evidenced for XAU/USD (Twelve Data Commodity) and EUR/USD (Twelve Data Forex API v2); exact live response, per-symbol entitlement, 1m/5m/15m/30m/1H response behavior, event timestamps and stale threshold remain BELUM DIKETAHUI.
+- Existing source remains Kraken/Binance/CoinGecko and still does not implement the required direct XAU/USD + EUR/USD Koin feed. Koin UI still does not consume the legacy `/api/market` module.
+- No provider was selected or integrated. No API key, secret, source code, Worker, D1 or production configuration was changed.
+- Market feed remains strictly visual and isolated from outcome logic.
+
+**Gate 0 remains NO-GO.** Provider coverage is partly clarified, but external display/redistribution rights and live API evidence remain open.
+
+### Production-v89 symbol mismatch — direct source evidence
+- Deployed Worker v89 source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`, `src/ui.js` blob `851cf271f31aa8fbd5b17cbb80eb60ef197c5c65`, shows `memberKoinHomeView()` using `XAUUSD.vxc`, `BTCUSD.vxc`, `EURUSD.vxc`, `XAGUSD.vxc`, and `ETHUSD.vxc`.
+- Current main `src/ui.js` uses exactly `BTC/USDT`, `ETH/USDT`, `XAU/USD`, and `EUR/USD` in the active Member Koin home view. This confirms a deployed UI parity gap, not merely an API-provider question.
+- No market price is used as outcome input in the current main Koin engine; market data remains a visual reference. Runtime provider freshness and licensing acceptance remain open.
+
+
+## Run 465 official provider and licensing recheck — 2026-12-24T08:41:14.544+07:00
+
+Current official Twelve Data documentation was rechecked on 2026-12-24:
+
+- Forex API v2 support page lists EUR/USD and precious metals including XAU, states intraday intervals from 1-minute to 1-month, and says API/WebSocket redistribution requires a separate licensing agreement: https://support.twelvedata.com/en/articles/12520817-forex-api-v2
+- Individual pricing page states Basic/Grow/Pro/Ultra are for personal/internal use; data shown to customers, app users or the public requires a business plan: https://twelvedata.com/pricing
+- Business pricing page states Venture/Enterprise support external display subject to exchange licensing; Enterprise+ is the redistribution tier; non-US market data requires additional commercial approval: https://twelvedata.com/pricing-business
+- Support usage guide explicitly classifies app users outside the company as external use and identifies Venture/Enterprise for external use and Enterprise+ for redistribution: https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data
+- The commodity marketing page separately says “No licensing” for commodity data: https://twelvedata.com/commodities. This conflicts in wording with the support and business-pricing restrictions above; it is not sufficient evidence for external Member display rights. Written confirmation for the exact XAU/USD feed, usage and exchange permissions is still required.
+
+The documented interval set includes 1min, 5min, 15min, 30min and 1h, so the five required timeframes have a plausible provider API representation. This does not prove account-level entitlement or exact live responses for both canonical symbols.
+
+Source recheck:
+- Current main src/market-data.js blob: d6913319fcdf4268022f8ef6cee02b157f24fc43; it still uses Kraken, Binance and CoinGecko legacy mappings and has no direct XAU/USD or EUR/USD mapping.
+- Current main src/ui.js blob: bb73f7d4692acde9a56854ede8ba950310c8e3b9; Koin Home lists BTC/USDT, ETH/USDT, XAU/USD and EUR/USD as Market Reference placeholders, with no live quote value.
+- Worker settings expose no market-provider secret binding name. Secret values were not read.
+
+Decision: provider coverage is plausible, but external display licensing, exact symbol responses, timestamps/freshness, stale handling and all five timeframe acceptance remain BELUM DIKETAHUI. No provider selection, API integration, secret change or production modification is made. Market Reference remains NO-GO and strictly visual-only; outcome engine stays independent.
+
+
+## Run 466 — Koin market-feed wiring check — 2026-12-24T08:56:18+07:00
+
+Current-main source confirms the legacy market endpoint is not wired into the Koin Member feed:
+
+- `src/index.js` lines 797–803 expose `GET /api/market` through the existing `marketData()` provider wrapper.
+- `src/ui.js` lines 4063–4073 call `/api/market` only when `state.user` is false. For an authenticated Member, the refresh path skips that request.
+- `memberKoinHomeView()` at line 5060 and `memberKoinArenaView()` at line 5079 render placeholders (“Feed visual belum tersedia” / “Market Reference belum tersedia”) for BTC/USDT, ETH/USDT, XAU/USD and EUR/USD. No Koin quote, timestamp, stale threshold, refresh or error state is wired to those views.
+- The legacy trading chart calls `/api/market?symbol=...` at line 3844, but Member navigation maps the legacy trade entry to Arena; that request is not the Koin reference feed.
+- The Koin engine remains independent of market data. No outcome or payout dependency was introduced.
+
+Provider selection, exact live responses, account entitlement, external-display licensing, timestamps/freshness, stale handling, rate limits and all five required timeframe acceptance remain BELUM DIKETAHUI. No provider, secret or runtime configuration was changed.
+
+## Run 468 — exact current-main Market Reference wiring audit — 2026-12-24T10:23:06+07:00
+
+Current main source was re-read at exact blob SHAs:
+- `src/market-data.js`: `d6913319fcdf4268022f8ef6cee02b157f24fc43`.
+- `src/index.js`: `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735`.
+- `src/ui.js`: `bb73f7d4692acde9a56854ede8ba950310c8e3b9`.
+- `tests/member-koin-ui.test.mjs`: `504ba906ad31609dc993dbb60da262a347087d00`.
+
+Verified source facts:
+- `src/market-data.js` lines 1–3 maps chart intervals to 1m, 5m, 15m, 1H, 4H, 1D, 1W and 1M; there is no 30m interval.
+- Legacy market ticker lines 179–183 maps PAXG, BTC, ETH, BNB, SOL and XRP, plus a USDT/USD reference. Binance, Kraken and CoinGecko are tried in order at lines 217–297. Ticker cache TTL is 5 seconds and maximum stale age 60 seconds at lines 175–177 and 299–332.
+- Legacy chart requests lines 55–87 use Binance; lines 132–173 use Kraken. `GOLD` and `PAXG` map to PAXGUSDT/PAXGUSD, not direct XAU/USD.
+- `src/index.js` lines 598–600 only marks `/api/market` as retired when `rates` or `symbol` query parameters are supplied. Plain GET `/api/market` remains a legacy public snapshot endpoint at lines 653–659.
+- Koin Arena lines 5079–5096 and All Symbols lines 5099–5109 show the four required symbols, but quote, Bid, Ask and chart data remain placeholders. No freshness timestamp or refresh/error state is wired.
+- The Koin Member loader fetches policy/account/rounds/optional ledger, not `/api/market`; current Koin UI does not consume the legacy market snapshot.
+- Koin engine remains separate from `src/market-data.js`; no price or market provider is used for outcome.
+- Current Member UI tests lines 345–350 assert canonical four symbols and visual-only outcome isolation, but do not test a live provider or freshness behavior.
+
+Decision: the legacy public/trading market module is not the approved Koin Market Reference provider. The required direct BTC/USDT, ETH/USDT, XAU/USD, EUR/USD feed with 1m/5m/15m/30m/1H intervals remains unimplemented in Koin Member. Provider selection, exact live responses, timestamp semantics, stale threshold, refresh, missing/disconnected/rate-limit handling and external display rights remain BELUM DIKETAHUI. Market Reference remains NO-GO; outcome isolation remains source-confirmed.
+
+
+
+### Run 470 — source-level market provider and Koin UI audit
+
+**Current source evidence (main `242fe22363af465aa926dbb27acfd1e89f68d711`):**
+- `src/market-data.js` legacy ticker providers are Kraken → Binance → CoinGecko. Required bases are PAXG, BTC, ETH, BNB, SOL and XRP, plus a fixed USDT quote. There is no EUR/USD provider mapping.
+- Legacy chart providers are Binance then Kraken. Supported chart symbols are PAXG, BTC, ETH, BNB, SOL, XRP and GOLD (GOLD is explicitly a PAXG proxy). Supported intervals are 1m, 5m, 15m, 1H, 4H, 1D, 1W and 1M. 30m and EUR/USD are absent; XAU/USD is not a direct XAU/USD feed.
+- Provider request timeouts are 5 seconds for ticker requests and 7 seconds for chart requests. Cache TTL is 5 seconds; stale cached data may be served for up to 60 seconds. Fallback providers are attempted sequentially; when all fail and cache is too old, the API returns unavailable/503.
+- `src/index.js` exposes `/api/market` through `getLiveMarketSnapshot()`, which is used by public/legacy UI. The Member refresh path in `src/ui.js` skips the market request when an authenticated Member is active.
+- Member Koin screens `memberKoinHomeView`, `memberKoinArenaView` and `memberKoinAllSymbolsView` display BTC/USDT, ETH/USDT, XAU/USD and EUR/USD but render `—` / “Feed visual belum tersedia” / “Market Reference belum tersedia”. No chart, timeframe selector, bid/ask or live price is currently wired into these Koin views.
+- `src/koin-engine.js` accepts exactly BTC/USDT, ETH/USDT, XAU/USD and EUR/USD as round reference symbols. Outcome is selected server-side with `secureRandomInt(10000) < policy.effectiveWinrateBp`; settlement reads the stored `planned_outcome` and never reads market price or candle data. This supports the visual-only boundary.
+- Provider terms/licensing/entitlement and explicit provider-specific rate-limit policy are **BELUM DIKETAHUI** from repository evidence.
+
+**Gate 0 result:** visual-only outcome separation is supported by source; exact Member Market Reference feed, four-symbol mapping, 30m timeframe, stale/error/disconnect UI and provider licensing remain unverified/incomplete. No market implementation was changed before Gate 0 GO.
+
+
+### Run 470 supplement — Member feed wiring and visual-only proof
+
+- The Member refresh path skips `/api/market` when an authenticated Member is active; `/api/market` is wired to the legacy `getLiveMarketSnapshot()` module.
+- The Member Koin home, Arena and All Symbols views show the four approved symbol labels but display placeholders (`—`, “Feed visual belum tersedia”, “Market Reference belum tersedia”). No Koin chart or 1m/5m/15m/30m/1H timeframe selector is rendered.
+- The shared Member Koin source block has no Rp/IDR or DATA CONTOH text; the old PAXG/IDR/legacy trade UI remains outside the authenticated Member page allowlist.
+- The server round engine does not call the market module. Outcome resolution uses the stored policy snapshot and server randomness; Market Reference is not an outcome input.
+- Market data remains a Gate 0 gap even though the outcome/data separation is source-verified.
+
+## Run 471 — exact symbol/timeframe and external-display licensing recheck — 2026-12-24T11:27:10+07:00
+
+### Current source evidence
+
+- Current-main `src/market-data.js` blob: `d6913319fcdf4268022f8ef6cee02b157f24fc43`.
+- Implemented chart intervals are `1m`, `5m`, `15m`, `1H`, `4H`, `1D`, `1W`, `1M`; the required `30m` interval is absent.
+- Supported symbols are `PAXG`, `BTC`, `ETH`, `BNB`, `SOL`, `XRP`, and `GOLD`. `GOLD` is mapped to PAXG, a proxy, not the exact required `XAU/USD`; `EUR/USD` is unsupported.
+- Provider paths are Binance Spot and Kraken for candle snapshots, with CoinGecko as a ticker fallback. The candle cache is 5 seconds; a cached candle can be returned as stale for up to 60 seconds after provider errors.
+- Current-main `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9` does not call `getLiveTradeMarketData` from the Member Koin view. Arena rows display “Market Reference belum tersedia”; no live reference feed is wired into the Member Arena.
+
+### Current public provider documentation
+
+- Twelve Data documents time-series intervals `1min`, `5min`, `15min`, `30min`, and `1h`; its support page says intraday history varies by instrument and should be checked through `/earliest_timestamp`. Sources: https://twelvedata.com/docs/statistic-functions/linearregintercept and https://support.twelvedata.com/en/articles/5656039-how-to-get-historical-prices (checked 2026-12-24).
+- Twelve Data's business pricing states Venture/Enterprise plans are required for external display to customers/users, subject to exchange licensing; non-US regional data may require additional approval, and redistribution requires a separate agreement. Its Terms of Use also restrict external display/redistribution to qualifying subscriptions/add-ons. Sources: https://twelvedata.com/pricing-business and https://twelvedata.com/terms (checked 2026-12-24).
+- Binance Spot `GET /api/v3/klines` supports `1m`, `5m`, `15m`, `30m`, and `1h`, among other intervals. Source: https://github.com/binance/binance-spot-api-docs/blob/master/rest-api.md (checked 2026-12-24).
+
+### Remaining unknowns / decision
+
+- Exact XAU/USD and EUR/USD symbol availability, exchange/source mapping, timestamps, freshness policy and error behavior have not been proven for a licensed production provider.
+- Twelve Data plan, exchange entitlements and external-display rights for this application are BELUM DIKETAHUI. Binance external-display rights for this use are also BELUM DIKETAHUI.
+- No provider credentials or account plan were inspected. No market data API was called with production secrets.
+- Market Reference remains visual only and is not used by round outcome, payout or Koin valuation. Market Gate 0 item remains **NO-GO** until exact symbols/timeframes, licensed access, timestamp/freshness, stale/disconnect/rate-limit handling and UI wiring are evidenced.
+
+## Run 472 — current provider licensing recheck — 2026-12-24T12:34:21.709+07:00 (Asia/Jakarta; UTC 2026-12-24T05:34:21.709Z)
+
+Official provider terms were rechecked on 24 December 2026:
+
+- Twelve Data's current support guidance says displaying prices or charts to users on a public website, app or client portal requires a Venture or Enterprise plan; datasets may additionally require exchange-specific licensing. See [How you can use the data](https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data) and [Commercial and personal usage](https://support.twelvedata.com/en/articles/5332349-commercial-and-personal-usage). Its [Terms of Use](https://twelvedata.com/terms) (last updated 28 November 2026) permits external display/redistribution only where the subscription tier, add-on or separate written agreement expressly authorizes it.
+- Binance's [API Market Data Terms](https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf) version 1.0, last updated 4 December 2026, grants a CC BY-NC-SA 4.0 non-commercial license; commercial utilization requires a separate written enterprise data license. The terms prohibit commercial exploitation/hosting of derivative real-time or historical feeds and integration into commercial financial products or consumer-facing trading software (sections 3–4).
+
+The current BINER Member feed is user-facing. The actual Twelve Data subscription tier, exchange add-ons, Binance enterprise license and any written external-display permission for this application are BELUM DIKETAHUI. Neither provider may be assumed licensed for production display. This is a critical Market Reference blocker independent of the technical symbol/timeframe gaps. No provider credentials were inspected and no market API call or production source change was made.
+
+
+### Run 472 technical catalogue addendum — 2026-12-24T05:35:50.666Z
+
+- Twelve Data's current official reference catalogue documents EUR/USD through the forex_pairs endpoint and XAU/USD through the commodities endpoint; its public search page also lists EUR/USD and XAU/USD. The crypto catalogue is broad, but the current official example/trial symbol is BTC/USD and the public docs do not establish the exact required BTC/USDT and ETH/USDT access for this account. Those two exact pairs remain BELUM DIKETAHUI until checked through the account's authenticated symbol/plan response.
+- Required UI timeframes map to supported Twelve Data intervals: 1m -> 1min, 5m -> 5min, 15m -> 15min, 30m -> 30min, 1H -> 1h. Provider support for an interval does not prove account entitlement, symbol availability or external-display licensing.
+- Official references: [Twelve Data supported symbols](https://support.twelvedata.com/en/articles/5620513-how-to-find-all-available-symbols-at-twelve-data), [Twelve Data supported intervals](https://support.twelvedata.com/en/articles/5656039-how-to-get-historical-prices), [Twelve Data crypto coverage](https://twelvedata.com/cryptocurrency).
+
+
+
+## Run 473 — current official provider terms and display-rights recheck — 2026-12-24T13:27:59+07:00
+
+Current official Twelve Data pages were rechecked on 24 December 2026:
+
+- [Business pricing](https://twelvedata.com/pricing-business) identifies Venture as including external display data access and Enterprise as including external distribution. The page states that external display is subject to exchange licensing and that data for regions outside the United States may require additional commercial approval.
+- [Individual pricing](https://twelvedata.com/pricing) describes Basic/Grow/Pro/Ultra as personal/internal-use plans; data shown to app users requires a business plan. Basic is not licensed for commercial use.
+- [Twelve Data API documentation](https://twelvedata.com/docs/momentum-indicators) confirms the interval vocabulary includes 1min, 5min, 15min, 30min and 1h. This establishes interval support only, not entitlement or exact symbol coverage for the existing BINER account.
+- [Twelve Data XAU/USD market page](https://twelvedata.com/markets/300755/commodity/xau-usd) confirms a listed Gold Spot / US Dollar instrument. Exact live account access, EUR/USD, BTC/USDT and ETH/USDT symbol mapping, exchange entitlements and rate limits remain BELUM DIKETAHUI.
+- [Binance API Market Data Terms](https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf), version 1.0 last updated 4 December 2026, state that covered datasets are non-commercial under CC BY-NC-SA 4.0 and commercial use requires a separate written enterprise data licence. [Binance Vision FAQ dated 21 December 2026](https://data.binance.vision/faq.pdf) distinguishes covered REST/WebSocket API data from historical archives and points to the applicable API Market Data Terms.
+
+The exact BINER display-rights entitlement, written exchange permissions, freshness/stale thresholds, reconnect behaviour and provider fallback remain unverified. Market Reference remains visual-only and must not feed outcome, payout or Koin calculations.
+
+## Run 474 — current official provider terms, symbol evidence and freshness
+
+Official Twelve Data documentation was rechecked on 2026-12-24:
+
+- The official crypto exchange page identifies BTC/USD as its trial symbol and exposes a daily-updated `/cryptocurrencies` reference-data endpoint plus `/symbol_search`. This does not prove exact `BTC/USDT` or `ETH/USDT` availability for the existing account: https://twelvedata.com/exchanges/digital_currency
+- The official commodity exchange page identifies `XAU/USD` as a trial symbol and shows intraday data from 1 minute to 8 hours: https://twelvedata.com/exchanges/commodity?group=reference
+- The official forex exchange page identifies `EUR/USD` as a trial symbol: https://twelvedata.com/exchanges/physical_currency?group=reference
+- Twelve Data's historical-price support page lists `1min`, `5min`, `15min`, `30min`, and `1h`: https://support.twelvedata.com/en/articles/5656039-how-to-get-historical-prices
+- Twelve Data's current use guide says charts shown to people outside the company require Venture or Enterprise; data export or even one price delivered to another company's system requires Enterprise+ or a separate agreement. Attribution is required for external display: https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data and https://support.twelvedata.com/en/articles/12647398-attribution-rules
+- Current Terms of Use grant internal use by default and permit external display/redistribution only when expressly authorized by subscription tier, add-on or separate written agreement: https://twelvedata.com/terms
+- Provider timing guidance states REST candle data typically arrives 0.3–2 minutes after candle close; WebSocket averages about 170 ms but can vary up to 2 minutes. This is provider timing guidance, not a BINER-approved stale threshold: https://support.twelvedata.com/en/articles/5203307-data-delays
+
+Assessment:
+- Candidate coverage is documented for XAU/USD and EUR/USD, but only as trial-symbol/catalog evidence; production entitlement and live response remain BELUM DIKETAHUI.
+- BTC/USD is the documented crypto trial symbol. Exact BTC/USDT and ETH/USDT responses remain BELUM DIKETAHUI.
+- The five required timeframe representations are documented by the provider, but account entitlement and live response for every required symbol/interval remain BELUM DIKETAHUI.
+- BINER's own freshness threshold, server/provider timestamp semantics, stale transition, refresh cadence, disconnect/rate-limit behavior and fallback policy remain BELUM DIKETAHUI.
+- The current repository still uses Kraken/Binance/CoinGecko legacy mappings and the authenticated Koin UI does not consume that feed. No provider, API key, source, Worker, secret or production configuration was changed.
+
+**Decision:** Market Reference remains NO-GO. The feed is visual-only and must not influence outcome, payout or Koin value. Exact symbol entitlement, external-display license, timestamp/freshness policy and Member UI error states remain open.
+
+
+## Run 478 — live market API and approved-symbol mismatch — 2026-12-24T11:37:44.481Z (2026-12-24T18:37:44.481+07:00)
+
+Live GET /api/market returned HTTP 200, source Kraken, isLive=true, stale=false, updatedAt=2026-12-24T11:31:47.639Z. Response preview includes PAXGUSDT, BTCUSDT, ETHUSDT, BNBUSDT, SOLUSDT and XRPUSDT; full symbol list not captured.
+
+This is a legacy market feed, not the approved four-reference contract BTC/USDT, ETH/USDT, XAU/USD and EUR/USD. Current market-data.js uses Kraken/Binance/CoinGecko and PAXG/GOLD/crypto legacy mappings; XAU/USD and EUR/USD mapping is not implemented in this feed. Koin outcome engine does not import this module; Market Reference is not an outcome input.
+
+Exchange entitlement, external display/redistribution license, exact symbol equivalence and approved freshness policy remain BELUM DIKETAHUI. No provider or secret changed.
+
+Full evidence: [Run 478](evidence/run478-production-api-d1-public-http-20261224.md).
+
+
+## Run 480 — current official source and licensing recheck — 2026-12-24T20:22:08+07:00
+
+- Twelve Data's official Forex API v2 documentation lists EUR/USD and precious-metal coverage including XAU, with intraday candle intervals from 1 minute to 1 month. The official exchange reference pages identify XAU/USD and EUR/USD as trial symbols.
+- Exact BTC/USDT and ETH/USDT access for the existing account is not proven by public catalog pages; provider documentation explicitly distinguishes public symbol catalogs from plan entitlement.
+- Current Terms and Pricing require external display to be covered by an eligible business tier, redistribution add-on or separate written agreement. A commodity marketing page says no additional license is needed for commodity data, so the public documentation has a scope conflict. No account-specific entitlement or written clarification is available.
+- BINER's own freshness/stale thresholds, timestamps, refresh cadence, reconnect and fallback remain BELUM DIKETAHUI.
+- Market Reference remains visual-only and NO-GO; it must not influence outcome, payout or Koin value.
+- Sources: https://support.twelvedata.com/en/articles/12520817-forex-api-v2 ; https://support.twelvedata.com/en/articles/5620513-how-to-find-all-available-symbols-at-twelve-data ; https://twelvedata.com/terms ; https://twelvedata.com/pricing ; https://twelvedata.com/exchanges/commodity?group=reference ; https://twelvedata.com/exchanges/physical_currency?group=reference .
+
+
+## Run 481 — official Twelve Data use-rights recheck — 2026-12-24
+
+Current official provider documentation was rechecked:
+
+- [Terms of Use](https://twelvedata.com/terms): external display/redistribution must be expressly authorized by the subscription tier, data add-on or separate written agreement.
+- [How you can use the data](https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data): Venture/Enterprise are the tiers for external display; Enterprise+ is required when data is passed into another party's system.
+- [Individual pricing](https://twelvedata.com/pricing): individual plans are for personal/internal use; showing data to app users or the public requires a business plan.
+- [Business pricing](https://twelvedata.com/pricing-business): external display remains subject to exchange licensing.
+- [Forex API v2](https://support.twelvedata.com/en/articles/12520817-forex-api-v2): coverage includes EUR/USD and precious metals such as XAU, with intraday intervals from 1 minute to 1 month.
+
+This confirms a possible catalogue/plan path, not BINER's actual account entitlement. Exact BTC/USDT and ETH/USDT account access, exchange-specific permission, applicable external-display rights, provider timestamps, freshness/stale threshold, refresh cadence, disconnect/rate-limit handling and fallback remain **BELUM DIKETAHUI**. No account credentials or API keys were inspected. No market provider, source, secret or production setting was changed.
+
+**Decision remains NO-GO.** Market Reference stays visual-only and must not determine round outcome, payout or Koin value. Full evidence: [Run 481](evidence/run481-current-recheck-20261224.md).
+
+
+### Run 481 — current-main and deployed v89 market source comparison
+
+- Current main `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9` displays the required four Member symbols (BTC/USDT, ETH/USDT, XAU/USD, EUR/USD), but its Member chart states that the visual feed is not connected and prices do not determine outcomes.
+- Current main `src/market-data.js` blob `d6913319fcdf4268022f8ef6cee02b157f24fc43` is the legacy trade feed: Binance/Kraken, required bases PAXG/BTC/ETH/BNB/SOL/XRP, intervals 1m/5m/15m/1h/4h/1d/1w/1M. It maps GOLD to PAXG proxy and does not provide the exact XAU/USD + EUR/USD Member contract or 30m timeframe.
+- Direct deployed v89 source inspection shows Member Arena symbols XAUUSD.vxc, BTCUSD.vxc, CADJPY.vxc, EURUSD.vxc, EURCAD.vxc and XAGUSD.vxc. It is not the current-main four-symbol Member UI.
+- The legacy market provider data path and current Member visual placeholder are not a validated provider integration. Provider account entitlement and external-display rights remain BELUM DIKETAHUI; freshness/stale/disconnect/rate-limit handling for the four required Member symbols is not implemented/proven.
+
+Market Reference remains a separate visual-only stream. No market price may determine outcome, payout or Koin value. No provider secret or production code was changed.
+
+## Run 482 — current provider capability and use-rights recheck — 2026-12-24T22:26:49+07:00
+
+Official Twelve Data documentation was rechecked:
+- Forex API v2 states coverage includes EUR/USD and precious metals including XAU; its intraday candle range starts at one minute and extends to one month.
+- Historical-data documentation explicitly lists 30-minute intervals.
+- Individual Basic/Grow/Pro/Ultra plans are for personal/internal use; displaying data to app users or the public requires a business plan.
+- Twelve Data support identifies Venture/Enterprise for external display and Enterprise+ for redistribution.
+
+These pages establish a possible provider capability and the licensing distinction, not BINER's account entitlement. Exact live responses for BTC/USDT, ETH/USDT, XAU/USD and EUR/USD, exchange permissions, attribution, freshness/stale policy, disconnect/rate-limit handling and fallback remain BELUM DIKETAHUI. No provider, API key, secret or market source was changed. Market Reference remains visual-only and NO-GO.
+
+Sources:
+- https://support.twelvedata.com/en/articles/12520817-forex-api-v2
+- https://support.twelvedata.com/en/articles/5656039-how-to-get-historical-prices
+- https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data
+- https://twelvedata.com/pricing
+- https://twelvedata.com/terms
+
+Full evidence: [Run 482](evidence/run482-live-readonly-20261224.md).
+
+
+## Run 483 — current-main and deployed-v89 market feed source audit — 2026-12-24T23:29:40+07:00
+
+Source recheck:
+
+- Current main `src/market-data.js` blob: `d6913319fcdf4268022f8ef6cee02b157f24fc43`.
+- Deployed Worker v89 source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` has the same `src/market-data.js` blob SHA. This establishes source parity for the market module, not Koin Member UI integration.
+- `src/index.js` imports `getLiveMarketSnapshot()`; public `GET /api/market` returns that general market snapshot. The Member Koin Arena has no request to this endpoint and still shows “Market Reference belum tersedia”.
+
+Existing market module behavior:
+
+- Snapshot provider order: Kraken → Binance → CoinGecko.
+- Snapshot base list: PAXG, BTC, ETH, BNB, SOL, XRP; mapped output symbols are base + USDT, plus USDT/USD.
+- Gold is represented as PAXG proxy in the existing module, not exact XAU/USD. EUR/USD is not in the snapshot base list.
+- Chart feed supports PAXG/BTC/ETH/BNB/SOL/XRP/GOLD; GOLD maps to PAXG proxy. EUR/USD is unsupported.
+- Chart intervals are 1m, 5m, 15m, 1H, 4H, 1D, 1W, 1M. Required 30m is absent.
+- Snapshot cache TTL is 5 seconds; stale cached fallback is allowed up to 60 seconds, after which the API returns unavailable. Chart cache also uses a 5-second fresh window and up to 60 seconds stale fallback.
+- These existing routes are legacy/general market data, not the required Koin Member visual reference. No outcome/payout/Koin code reads this market feed.
+
+Exact required Koin symbols are BTC/USDT, ETH/USDT, XAU/USD, EUR/USD. Current feed can provide BTC/USDT and ETH/USDT in concatenated Binance-style output, but no exact XAU/USD or EUR/USD feed. PAXG proxy is not an acceptable substitute for XAU/USD. The 30m timeframe is also absent. The Koin Member UI is not connected to the general `/api/market` response.
+
+Twelve Data is not the current BINER integration. Its current public documentation is recorded only as provider research:
+- Individual Basic/Grow/Pro/Ultra plans are personal/internal-use; external display to app users requires a business plan.
+- Business Venture/Enterprise permit external display subject to exchange licensing; redistribution requires Enterprise+ / separate rights.
+- Official time-series documentation supports 1min, 5min, 15min, 30min and 1h intervals.
+- Public symbol search results show BTC/USD, ETH/USD, XAU/USD and EUR/USD; exact BTC/USDT and ETH/USDT coverage remains unconfirmed from the retrieved catalog results. The official `/cryptocurrencies` reference endpoint is the authoritative pair-list lookup.
+- BINER account entitlement and any separate exchange licensing remain BELUM DIKETAHUI.
+
+Official public sources checked 2026-12-24:
+- [Twelve Data Terms of Use](https://twelvedata.com/terms)
+- [Twelve Data business pricing](https://twelvedata.com/pricing-business)
+- [Twelve Data symbol catalog guidance](https://support.twelvedata.com/en/articles/5620513-how-to-find-all-available-symbols-at-twelve-data)
+- [Twelve Data intraday intervals](https://support.twelvedata.com/en/articles/5656039-how-to-get-historical-prices)
+
+**Decision:** Market Reference remains NO-GO. Required exact symbols, 30m interval, Koin Member integration, source entitlement, timestamp/freshness contract and stale/error/disconnect UI acceptance are incomplete. Full evidence: [Run 483](evidence/run483-library-live-d1-pr-recheck-20261224.md).
+
+
+## Run 483 supplement — provider terms and source entitlement review
+
+The source module's provider chain is Kraken → Binance → CoinGecko. Public provider documentation was checked on 2026-12-24:
+
+- Kraken confirms its public REST market-data endpoints are unauthenticated and rate-limited by IP/pair for OHLC/trades; this establishes access mechanics, not a complete external-display license conclusion. Sources: [Kraken public endpoints](https://support.kraken.com/articles/360000919986-public-endpoint-examples-you-can-try-them-directly-in-a-web-browser-), [Kraken API rate limits](https://support.kraken.com/gb/articles/206548367-what-are-the-api-rate-limits-).
+- Binance's current API Market Data Terms state commercial dataset use requires a commercial licence discussion and restrict commercial exploitation/redistribution of datasets and derivative feeds. Source: [Binance API Market Data Terms](https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf).
+- CoinGecko's current licensing guidance permits public display under paid commercial plans with prominent attribution; redistribution, resale and white-label use require separately agreed custom rights. Source: [CoinGecko licensing guidance](https://support.coingecko.com/articles/1043089972-what-are-the-differences-between-commercial-and-custom-licenses).
+
+BINER's provider-account entitlements, any Binance commercial licence, and any CoinGecko paid-plan/attribution rights remain BELUM DIKETAHUI. No evidence of an attribution element for the Koin Member Market Reference exists because the Koin Arena is not connected to the general market endpoint.
+
+The current code's 5-second cache and 60-second stale fallback are source facts for the general market module only. They do not establish a Koin Member freshness SLA or user-facing stale/error/disconnect behavior.
+
+
+## Run 484 — Live source, Worker, D1, and Arena regression recheck (2026-12-25)
+
+Current Member source `src/ui.js` renders BTC/USDT, ETH/USDT, XAU/USD, and EUR/USD as visual-only placeholders with quote value `—` and text `Feed visual belum tersedia`. Arena and All Symbols state explicitly that the chart is not an outcome source. A verified live Member feed, per-symbol provider mapping, 1m/5m/15m/30m/1H coverage, stale threshold, external-display entitlement, and error/fallback behavior remain BELUM DIKETAHUI. General trading market data is not evidence of a compliant Member Market Reference feed.
+
+
+## Run 486 — current-main market provider versus Koin Market Reference
+
+Current-main src/ui.js renders the four approved symbols as placeholders at lines 5068 and 5079–5094; no Koin-specific market-data request was found in the Member Arena. The general src/market-data.js module (blob d6913319fcdf4268022f8ef6cee02b157f24fc43) uses Kraken → Binance → CoinGecko for its legacy ticker snapshot and Binance → Kraken for chart candles. It is not the Koin Market Reference service.
+
+The chart module accepts PAXG, BTC, ETH, BNB, SOL, XRP and GOLD. GOLD is a PAXG proxy; it is not XAU/USD. EUR/USD is unsupported. Timeframes are 1m, 5m, 15m, 1H, 4H, 1D, 1W and 1M; required 30m is absent. General ticker cache is 5 seconds with stale fallback up to 60 seconds; chart cache is 5 seconds with stale fallback up to 60 seconds. These timings do not establish a Member-facing stale threshold or error/disconnect state.
+
+The four canonical symbols and five required timeframes are therefore not implemented as a verified Koin feed. Provider account entitlements, attribution and external-display rights remain BELUM DIKETAHUI. Market Reference remains visual-only by product authority and is not an outcome or Koin-value source.
+
+Full source evidence: evidence/run486-api-external-consumers-live-d1-20261225.md.
+
+
+## Run 489 — 25 December 2026
+
+- Current main source audit confirms the legacy market module does not meet the canonical Member contract: no 30m interval, GOLD maps to PAXG, and the trade-market allowlist does not provide direct XAU/USD or EUR/USD.
+- Member Koin UI remains placeholder and does not consume the generic public `GET /api/market` route. The server-side Koin outcome engine has no market-data dependency.
+- Provider review: Twelve Data external display requires a Business tier (Venture/Enterprise), exchange licensing and additional approval for non-US price data; redistribution requires separate agreement. Binance API Market Data Terms (last updated 4 December 2026) exclude commercial use without a separate written enterprise data licence. CoinGecko paid commercial display requires attribution; redistribution needs custom rights. BINER account entitlements and executed agreements remain BELUM DIKETAHUI.
+- Exact BTC/USDT and ETH/USDT catalog membership remains BELUM DIKETAHUI; direct Twelve Data catalog and Binance exchangeInfo probes were not accessible in this run.
+- Added `tests/gate0-market-reference-isolation.test.mjs` at commit `77b2e53ead2ce2e5f4534b3d262be6eca0bec26c`. CI #3072 / run `51679321526` PASS: `npm run check && npm test`, 426/426 tests; local D1 migration validation PASS; production deploy SKIPPED.
+- Overall decision remains NO-GO because provider entitlement, exact pair proof, live Member feed, 30m mapping and upstream timestamp/freshness behavior are not evidenced.
+- Detailed evidence: `docs/gate0/evidence/run489-market-reference-provider-entitlement-20261225.md`.
+
+
+## Run 492 — current-main provider, symbols, freshness and licence recheck
+
+Current-main `src/market-data.js` blob `d6913319fcdf4268022f8ef6cee02b157f24fc43` uses Kraken → Binance → CoinGecko fallback, a 5-second ticker cache and 60-second maximum stale fallback. `updatedAt` is generated from local fetch time, not an upstream event timestamp. Its base set is PAXG, BTC, ETH, BNB, SOL and XRP plus USDT/USD; XAU/GOLD maps to a PAXG proxy; EUR/USD is absent. Chart intervals include 1m/5m/15m/1h/4h/1d/1w/1M; 30m is absent. This does not satisfy the approved four-symbol/five-timeframe Market Reference contract.
+
+Official licensing pages checked 2026-12-25: Twelve Data individual plans are internal-use only; customer-facing display requires Venture/Enterprise business licensing and exchange approvals, with redistribution separately licensed. Binance API Market Data Terms v1.0 (updated 2026-12-04) require a separate written enterprise licence for commercial use. CoinGecko paid plans allow public display with attribution; redistribution/resale requires a separately scoped custom licence. BINER's actual provider tier, exchange permission and executed licence remain BELUM DIKETAHUI.
+
+Market Reference remains visual-only and is not used by the current-main Koin outcome engine. Full evidence and official source links: [Run 492](evidence/run492-production-d1-market-public-20261225.md).
+
+
+## Run 495 provider licensing recheck — 2026-12-25 11:39 WIB (Asia/Jakarta)
+
+Current official provider terms were re-opened:
+
+- **Binance API Market Data Terms v1.0, last updated 4 December 2026:** the datasets are under CC BY-NC-SA 4.0 for non-commercial use; commercial utilization requires a separate written enterprise data licence. The terms also prohibit commercial exploitation of derivative real-time or historical feeds and impose source-specific limits. A public endpoint being technically accessible does not establish commercial display rights. Source: [Binance API Market Data Terms](https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf).
+- **Twelve Data individual plans:** Basic/Grow/Pro/Ultra are personal or internal-use plans; customer-facing display requires a business plan. Source: [Twelve Data individual pricing](https://twelvedata.com/pricing).
+- **Twelve Data business plans:** Venture/Enterprise/Enterprise+ cover commercial customer-facing display, subject to exchange licensing; price data for regions outside the US needs additional approval, and redistribution needs a separate agreement. Source: [Twelve Data business pricing](https://twelvedata.com/pricing-business).
+- **CoinGecko:** paid standard commercial plans permit customer-facing display with attribution; redistribution, resale and white-label display require separate custom rights. Source: [CoinGecko data licensing](https://www.coingecko.com/en/api/enterprise/data-license).
+
+BINER's exact provider account, subscription tier, exchange add-ons, commercial classification, attribution configuration and contractual rights remain **belum diketahui**. Closed-loop non-cash product status alone does not prove that a provider's non-commercial license applies. No provider is selected or enabled by this audit. Exact mappings for BTC/USDT, ETH/USDT, XAU/USD, EUR/USD; timeframes 1m/5m/15m/30m/1H; timestamps, stale threshold, refresh, rate limits and fallback remain unverified. Market Reference remains visual-only and is not an outcome source.
+
+## Run 498 — official market-data licensing recheck (2026-12-25T13:25:05+07:00 (Asia/Jakarta))
+
+- Twelve Data's current business pricing page states that Venture, Enterprise and Enterprise+ are licensed for commercial customer-facing display, subject to exchange licensing; price data for regions outside the United States needs additional approval, and redistribution requires a separate agreement. Source: https://twelvedata.com/pricing-business
+- Twelve Data's individual pricing page limits Basic/Grow/Pro/Ultra to personal or internal use and directs customer-facing display to a business plan. Source: https://twelvedata.com/pricing
+- Binance API Market Data Terms v1.0, last updated 4 December 2026, grants a CC BY-NC-SA 4.0 non-commercial licence and states commercial utilization requires a separate written enterprise data licence. Source: https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf
+- BINER's actual provider, account tier, exchange add-ons, contractual permissions, attribution settings and commercial classification remain BELUM DIKETAHUI. No provider is selected or enabled by this audit.
+- Exact four-symbol/five-timeframe mapping, upstream timestamps, stale threshold, refresh, error/fallback behavior and licensing acceptance remain NO-GO. Market Reference remains visual-only and is not an outcome source.
+
+
+## Run 499 — Koin Market Reference is not connected
+
+- Candidate Arena lists BTC/USDT, ETH/USDT, XAU/USD and EUR/USD.
+- UI quote rows/chart explicitly say Market Reference/feed is not available or not connected.
+- No Koin-specific `/api/koin/market` route was found in candidate `src/index.js`; Koin engine accepts symbol/direction/duration/stake but does not fetch market prices.
+- No 1m/5m/15m/30m/1H timeframe control exists in the Member Arena.
+- Provider, mapping, timestamps, freshness/stale threshold, refresh, disconnect/rate-limit/error/fallback remain BELUM DIKETAHUI. Existing legacy ticker tests do not prove Koin Market Reference integration.
+
+
+## Run 500 — current official provider terms recheck (2026-12-25)
+
+Provider entitlement remains **BELUM DIKETAHUI** because the project has not selected a provider or supplied an executed plan/contract. Current official public terms establish these constraints:
+
+- **Binance API Market Data Terms v1.0, last updated 4 December 2026:** dataset access is under CC BY-NC-SA 4.0 non-commercial terms; any commercial utilization requires a separate written enterprise data licence. The public market-data-only endpoint is technically accessible without API authentication, but technical access is not a commercial display licence. Sources: https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf and https://developers.binance.me/en/docs/products/spot/faqs/market_data_only
+- **Twelve Data:** individual Basic/Grow/Pro/Ultra plans are internal-use only. Customer-facing or public display requires a business plan; the current support guide lists Venture/Enterprise for external display and Enterprise+ for redistribution. Sources: https://twelvedata.com/pricing and https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data
+- **CoinGecko:** paid self-serve plans include commercial public display with prominent attribution; Demo/free access does not include commercial rights. Current pricing lists freshness from 60 seconds on Demo, from 10 seconds on Basic, and real-time on higher paid tiers. Sources: https://www.coingecko.com/en/api/pricing and https://support.coingecko.com/articles/1043089972-what-are-the-differences-between-commercial-and-custom-licenses
+
+Candidate UI still renders placeholders for all four symbols and has no Koin Market Reference provider/API, timeframe selector, timestamp/freshness metadata, stale threshold, refresh/error/disconnect handling, or fallback feed. Required symbols remain BTC/USDT, ETH/USDT, XAU/USD, EUR/USD; required timeframes remain 1m, 5m, 15m, 30m, 1H. Market Reference remains visual-only and must not influence outcome, payout or Koin value.
+
+**Decision:** NO-GO for Market Reference activation until provider, plan/licence, external-display rights, attribution, freshness and failure-state acceptance are documented.
+
+## Run 503 — deployed v89 Market Reference source audit
+
+Active Worker v89 content response SHA-256: 4450c74f7112e71e289c63c3041d3002e6d5e272dda9edc8073f5a1ec1107328.
+
+- Authenticated Member Home and Arena render quote placeholders and "Harga belum tersedia"; no Koin Market Reference API call was found in memberKoinHomeView/memberKoinArenaView.
+- Deployed Arena symbol list is XAUUSD.vxc, BTCUSD.vxc, CADJPY.vxc, EURUSD.vxc, EURCAD.vxc and XAGUSD.vxc. Home quote list is XAUUSD.vxc, BTCUSD.vxc, EURUSD.vxc, XAGUSD.vxc and ETHUSD.vxc. This does not match the locked four-symbol Market Reference contract BTC/USDT, ETH/USDT, XAU/USD and EUR/USD.
+- No Koin Market Reference endpoint, provider, symbol mapping, quote timestamp, freshness/stale threshold, refresh cadence or Koin-specific loading/error/disconnect fallback was found. These are BELUM DIKETAHUI / not implemented in the deployed Member surface.
+- The only symbol-query market call found is in legacy trade code: GET /api/market?symbol=...&interval=... . The central legacy financial route guard returns HTTP 410 LEGACY_FEATURE_DISABLED for /api/market requests containing symbol or rates query parameters. The authenticated Member route map excludes trade/legacy-trade and does not use this call.
+- Koin Arena round-duration choices (15s, 30s, 45s, 60s, 5m) are not Market Reference chart timeframes. The required 1m, 5m, 15m, 30m and 1H reference timeframes are not exposed in the deployed Koin Arena UI.
+- Market Reference remains visual-only by product contract; no evidence was found that Koin outcome uses market data. Live Market Reference acceptance is NO-GO.
+
+## Run 503 — legacy market provider capability versus Koin contract
+
+Current-main src/market-data.js blob d6913319fcdf4268022f8ef6cee02b157f24fc43:
+- Legacy providers: Binance Spot, Kraken public market API, and CoinGecko ticker fallback.
+- Required market bases in this module: PAXG, BTC, ETH, BNB, SOL, XRP. GOLD is mapped to a PAXG proxy, not direct XAU/USD.
+- No EUR/USD feed is implemented. Binance/Kraken pairs are PAXG/BTC/ETH/BNB/SOL/XRP against USDT/USD.
+- Legacy intervals: 1m, 5m, 15m, 1H, 4H, 1D, 1W, 1M; required 30m is missing and extras are present.
+- Legacy ticker cache TTL is 5 seconds; max stale age is 60 seconds; request timeouts are 5–7 seconds. This does not prove Koin Market Reference freshness because Koin Home/Arena do not call this module.
+- Current-main /api/market without query returns the legacy snapshot. The legacy guard blocks symbol/rates query variants with 410. Koin Member UI remains placeholder/unwired.
+- No BINER account entitlement, exchange display right, redistribution right or provider contract evidence was found in this source audit. Market Reference readiness remains NO-GO.
+
+
+## Run 512 — live source and licensing recheck (2026-12-26T02:26:55+07:00 Asia/Jakarta)
+
+- Current-main `src/market-data.js` blob: `d6913319fcdf4268022f8ef6cee02b157f24fc43`. The same blob is present at the verified v89 deployment source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`; the legacy market module itself is unchanged between those source snapshots.
+- Current-main `src/ui.js` blob: `bb73f7d4692acde9a56854ede8ba950310c8e3b9`. Its Member Home and Arena render placeholders for BTC/USDT, ETH/USDT, XAU/USD and EUR/USD and explicitly state that the visual feed is unavailable. Those Koin views do not call `/api/market`. The generic public `GET /api/market` handler calls `getLiveMarketSnapshot()`, but that legacy response is not wired into the Member Koin UI.
+- Verified v89 source commit UI blob: `851cf271f31aa8fbd5b17cbb80eb60ef197c5c65`. The deployed v89 Member UI uses legacy `.vxc` symbols (XAUUSD, BTCUSD, CADJPY, EURUSD, EURCAD, XAGUSD) and still includes the legacy Top Up detail route. It does not implement the locked four-symbol/five-timeframe Market Reference contract.
+- Legacy module provider order is Kraken → Binance → CoinGecko; ticker cache TTL is 5 seconds and maximum stale fallback is 60 seconds; HTTP timeouts are 5–7 seconds. It maps GOLD/PAXG to PAXGUSDT/PAXGUSD, uses PAXG/BTC/ETH/BNB/SOL/XRP plus USDT, has no EUR/USD mapping, and lacks 30m. Its `updatedAt` is generated from local fetch time, not the provider's upstream event timestamp. These behaviors are not an acceptable Koin Market Reference implementation.
+- Current public provider terms rechecked on 2026-12-26:
+  - Binance API Market Data Terms v1.0, last updated 4 December 2026: non-commercial CC BY-NC-SA 4.0; commercial utilization requires a separate written enterprise data licence. Public endpoint access does not establish commercial display rights: https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf
+  - Twelve Data customer-facing display requires a Business plan (Venture/Enterprise/Enterprise+) and applicable exchange licensing; price data outside the US requires additional approval; redistribution requires a separate agreement. Individual plans are personal/internal use: https://twelvedata.com/pricing-business and https://twelvedata.com/pricing
+  - CoinGecko paid self-serve plans include customer-facing commercial display with attribution; the free Demo plan does not include commercial rights; redistribution/resale requires custom rights: https://www.coingecko.com/en/api/pricing and https://www.coingecko.com/en/api/enterprise/data-license
+- BINER's selected provider, account tier, exchange add-ons, executed licence, attribution configuration, exact pair entitlements and freshness SLA remain **BELUM DIKETAHUI**. No feed was enabled or source changed. Market Reference remains visual-only and is not used by the Koin outcome engine.
+- Decision: **NO-GO** for Market Reference activation until the exact four symbols, five timeframes, upstream timestamps, freshness/stale threshold, refresh/error/fallback behavior and licence entitlement are evidenced.
+
+
+## Run 521 — official Twelve Data license-scope recheck (2026-12-26)
+
+Current official Twelve Data pages were rechecked:
+- Individual Basic/Grow/Pro/Ultra plans are for personal/internal use; data is not to be shown outside the customer's own company/system. The pricing FAQ explicitly says apps displaying data to customers, clients, app users or the public require a business plan.
+- Business Venture/Enterprise plans permit external display, subject to exchange licensing. The official business pricing page states non-US market data requires additional approval for commercial use.
+- Enterprise+ is the tier listed for redistribution; the Terms of Use also require a Redistribution Rights Add-On or separate written agreement for redistribution/external display as applicable.
+
+Sources:
+- https://twelvedata.com/pricing
+- https://twelvedata.com/pricing-business
+- https://twelvedata.com/terms
+- https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data
+
+This strengthens the licensing boundary but does not establish BINER's actual account plan, exchange approvals for the required XAU/USD and EUR/USD data, or a written right to expose the feed to Member users. Those account-specific entitlements remain **BELUM DIKETAHUI**. No provider credentials, secrets, market-data code or production resource was changed. Market Reference remains a Gate 0 NO-GO item.
+
+## Run 522 — current-main Market Reference source verification (2026-12-26T12:28+07:00 Asia/Jakarta)
+
+Source refs are from current main `242fe22363af465aa926dbb27acfd1e89f68d711`; they are not proof that deployed Worker v89 contains the same bundle.
+
+- `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9`, lines 5068–5074: Member Home renders BTC/USDT, ETH/USDT, XAU/USD and EUR/USD as rows with em-dash values and “Feed visual belum tersedia”; the page explicitly says the feed is not connected.
+- `src/ui.js`, lines 5085–5094: Arena symbol rows and chart render “Market Reference belum tersedia” / “Grafik referensi belum tersedia”. The required four symbols are present as UI labels only; no live quote binding is shown in these render functions.
+- `src/ui.js`, lines 4004–4014: legacy trading workspace uses PAXG, BTC, ETH, BNB, SOL and XRP, with chart periods 1m, 5m, 15m, 1H, 4H and 1D. It does not implement the approved four-symbol/five-timeframe Koin reference contract.
+- `src/market-data.js` blob `d6913319fcdf4268022f8ef6cee02b157f24fc43`, lines 2–4 and 332–364: legacy chart provider maps PAXG/GOLD to PAXGUSDT/PAXGUSD proxy, supports BTC/ETH/BNB/SOL/XRP/PAXG/GOLD and intervals 1m/5m/15m/1H/4H/1D/1W/1M. EUR/USD is not supported; XAU/USD is represented only by a PAXG proxy, not a direct XAU/USD feed.
+- `src/market-data.js`, lines 176–190 and 299–330: legacy ticker providers are Kraken, Binance and CoinGecko; required ticker bases are PAXG/BTC/ETH/BNB/SOL/XRP; cache TTL is 5 seconds and stale fallback ceiling is 60 seconds. Chart data uses Binance then Kraken, 5-second per-symbol/interval cache and 60-second stale fallback. Fetch timeouts are 5 seconds for ticker and 7 seconds for chart requests.
+- `src/index.js` blob `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735`, lines 598 and 665: public `GET /api/market` returns the legacy live-market snapshot. It is not connected to the Member Koin placeholder rows above.
+
+Verified gaps: approved BTC/USDT, ETH/USDT, XAU/USD and EUR/USD feed is not wired to Member Koin UI; required 30m timeframe is absent; XAU/USD is only proxied by PAXG in the legacy chart feed; EUR/USD is absent; provider/exchange display entitlement, exact freshness policy for the approved feed, rate-limit/backoff contract and deployed-v89 source parity remain BELUM DIKETAHUI. Existing Koin outcome code does not use market prices; Market Reference remains visual-only by contract.
+
+No source, public page, Worker, D1, binding, secret, user, balance, ledger or round was changed. Gate 0 remains NO-GO.
+
+## Run 525 — current-main Member Market Reference source recheck (2026-12-26T15:41:00+07:00)
+
+Current-main source inspection (`242fe22363af465aa926dbb27acfd1e89f68d711`) confirms:
+- `src/ui.js` Member Home renders the required four labels (BTC/USDT, ETH/USDT, XAU/USD, EUR/USD) with price `—` and text `Feed visual belum tersedia`.
+- `src/member-market.js` is absent on current main (GitHub contents lookup returned 404).
+- `src/market-data.js` remains the legacy market feed: PAXG, BTC, ETH, BNB, SOL, XRP; GOLD maps to PAXG proxy; intervals are 1m, 5m, 15m, 1H, 4H, 1D, 1W and 1M. Providers/fallback are Kraken → Binance → CoinGecko for tickers and Binance → Kraken for trade candles.
+- The legacy `GET /api/market` route is separate from the Member Koin placeholders. It does not prove the approved four-symbol/five-timeframe Member contract.
+- Freshness/cache evidence in the legacy feed (5-second ticker TTL and 60-second stale ceiling) does not establish a Member feed policy. Member loading/missing/stale/disconnect/rate-limit/error/fallback behavior remains BELUM DIKETAHUI.
+
+**Market Reference status: NO-GO.** No market source or Member UI was changed.
+
+### Run 525 source line references
+
+- Member Home placeholder: `src/ui.js:5068`; symbol descriptions: `src/ui.js:5080`.
+- Legacy provider intervals: `src/market-data.js:1-4`.
+- Legacy GOLD/PAXG proxy: `src/market-data.js:56,78,135,168`.
+- Legacy symbol set: `src/market-data.js:183`; provider symbol mappings: `src/market-data.js:219,249,281-284`; allowed trade symbols: `src/market-data.js:338`.
+- Legacy public endpoint: `src/index.js:653-658`.
+- Member UI uses the separate `memberKoinHomeView` at `src/ui.js:5060`; its active route mapping is applied by `render()` at `src/ui.js:5351`.
+
+The four required Member symbols are present as labels only. The provider and timeframe implementation is not the approved Member contract.
+
+## Run 527 — fresh Market Reference source audit (2026-12-26T16:51:07.945+07:00 Asia/Jakarta)
+
+- src/market-data.js:180–188: legacy snapshot bases PAXG, BTC, ETH, BNB, SOL and XRP; no EUR. src/market-data.js:196–215 maps them to USDT pairs; PAXG represents PAX Gold, not XAU/USD.
+- src/market-data.js:180–188,299–330: ticker TTL 5s, stale fallback ceiling 60s, provider timeout 5s, fallback Kraken → Binance → CoinGecko. Chart path uses Binance → Kraken, 7s timeout and 5s cache; supported intervals omit 30m.
+- src/index.js:129,581–598,653–658: public GET /api/market returns the legacy snapshot; query variants with symbol or rates are retired. If all providers fail, the endpoint returns HTTP 200 with marketAvailable=false and no markets.
+- Approved BTC/USDT, ETH/USDT, XAU/USD and EUR/USD labels are placeholders in Member UI, not connected to the legacy provider.
+- Gate 0 Market Reference remains NO-GO. No source or production changes were made.
+
+
+## Run 532 source and provider-entitlement recheck — 2026-12-26 20:31 WIB
+
+- Current main `src/market-data.js:1-3` omits 30m. Lines 55-56 map GOLD/PAXG to Binance `PAXGUSDT`; lines 132-135 map GOLD/PAXG to Kraken `PAXGUSD`. Neither is a direct XAU/USD feed; EUR/USD is absent.
+- Lines 175-183 retain PAXG/BTC/ETH/BNB/SOL/XRP as required bases, 5-second ticker TTL and 60-second stale ceiling. Lines 336-355 expose only the legacy asset mappings.
+- Member `src/ui.js:4903-4926` does not fetch `/api/market`; lines 5080-5094 show approved symbols with unavailable placeholders.
+- Binance official Spot REST supports 30m klines and public market-data endpoints, but only for Binance-listed spot symbols; it does not supply the required XAU/USD and EUR/USD contract mapping. See https://github.com/binance/binance-spot-api-docs/blob/master/rest-api.md and https://github.com/binance/binance-spot-api-docs/blob/master/faqs/market_data_only.md.
+- Twelve Data official terms/support rechecked 2026-12-26: external display requires Venture or Enterprise; redistribution requires Enterprise+; attribution applies. No project evidence proves the required subscription tier, exchange entitlements or written permission. See https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data, https://support.twelvedata.com/en/articles/12647398-attribution-rules and https://twelvedata.com/terms.
+- Outcome resolver remains separate from market data (`src/koin-engine.js:114-140`). Market Reference remains visual-only; four-symbol live-feed acceptance remains NO-GO.
+- Evidence: `evidence/run532-independent-security-public-market-rollback-20261226.md`.
+
+
+## Run 535 official provider licensing recheck — 2026-12-26T22:56:44+07:00 Asia/Jakarta
+
+- Twelve Data individual plans are internal-use only; external display to app/website users requires a business plan. Venture/Enterprise provide external-display access subject to exchange licensing; non-US market data needs additional approval; redistribution requires a separate agreement. Terms of Use last updated 2026-11-28.
+- Twelve Data Forex API v2 documents EUR/USD, XAU and intervals from 1m to 1mo, but technical coverage does not establish the BINER account's external-display entitlement.
+- Binance Developer Docs (last modified 2026-12-25) document unauthenticated public Spot market-data endpoints on `data-api.binance.vision`, including klines, and public WebSocket market streams on `data-stream.binance.vision`. Exact project symbol/timeframe/freshness and display-rights acceptance remain BELUM DIKETAHUI.
+- Current BINER Twelve Data plan, exchange approvals, add-ons and redistribution agreement remain BELUM DIKETAHUI. Market Reference stays NO-GO pending actual entitlement and feed acceptance.
+- Evidence: [Run 535 provider licensing recheck](evidence/run535-market-data-licensing-recheck-20261226.md). Official sources: https://twelvedata.com/pricing, https://twelvedata.com/pricing-business, https://twelvedata.com/terms, https://support.twelvedata.com/en/articles/12520817-forex-api-v2, https://developers.binance.com/en/docs/products/spot/faqs/market_data_only.
+
+
+## Run 536 — deployed symbol parity and feed gap
+
+- Deployed Worker v89 Member Home/Arena source map still contains legacy symbols: Home `XAUUSD.vxc`, `BTCUSD.vxc`, `EURUSD.vxc`, `XAGUSD.vxc`, `ETHUSD.vxc`; Arena `XAUUSD.vxc`, `BTCUSD.vxc`, `CADJPY.vxc`, `EURUSD.vxc`, `EURCAD.vxc`, `XAGUSD.vxc`.
+- Current main Koin Arena uses the approved four canonical references (BTC/USDT, ETH/USDT, XAU/USD, EUR/USD) but still renders Market Reference as unavailable; no live Koin feed/freshness/error-state integration is proven.
+- Current main legacy `src/market-data.js` supports PAXG as a GOLD proxy plus crypto bases PAXG/BTC/ETH/BNB/SOL/XRP; it does not provide the required direct XAU/USD and EUR/USD Koin references. This module is not evidence of an accepted Koin feed.
+- Market Reference remains visual-only and NO-GO until all four canonical symbols, five timeframes, freshness/stale/disconnect/error behavior, and provider display rights are verified.
+- Evidence: [Run 536](evidence/run536-deployed-v89-source-d1-auth-default-market-20261226.md); current main `src/ui.js:5079`, `src/market-data.js:56-78,183-196`.

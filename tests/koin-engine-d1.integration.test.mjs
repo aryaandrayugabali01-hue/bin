@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFile, readdir } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID, webcrypto } from 'node:crypto';
+import worker from '../src/index.js';
 import { handleKoinRequest, settleDueRounds } from '../src/koin-engine.js';
 
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
@@ -18,12 +21,17 @@ class SqliteD1Statement {
       this.adapter.failNextSettlement=false;
       throw new Error('Synthetic transient settlement write failure');
     }
+    if (this.adapter.failAfterCommitSettlement && this.sql.startsWith("UPDATE koin_rounds SET status='SETTLED'")) {
+      this.adapter.failAfterCommitSettlement=false;
+      this.adapter.database.prepare(this.sql).run(...this.values);
+      throw new Error('Synthetic timeout after settlement commit');
+    }
     const result=this.adapter.database.prepare(this.sql).run(...this.values);
     return {success:true,meta:{changes:Number(result.changes)}};
   }
 }
 class SqliteD1 {
-  constructor(database) { this.database=database; this.failNextSettlement=false; this.beforeRun=null; }
+  constructor(database) { this.database=database; this.failNextSettlement=false; this.failAfterCommitSettlement=false; this.beforeRun=null; }
   prepare(sql) { return new SqliteD1Statement(this,sql); }
   async batch(statements) {
     this.database.exec('BEGIN IMMEDIATE');
@@ -362,5 +370,139 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
   } finally {
     globalThis.Date=RealDate;
     database.close();
+  }
+});
+
+
+test('Koin recovery survives a fresh D1 adapter after restart; scheduled and GET settlement remain exactly once',async()=>{
+  const directory=await mkdtemp(join(tmpdir(),'biner-koin-recovery-'));
+  const databasePath=join(directory,'recovery.sqlite');
+  let database=new DatabaseSync(databasePath);
+  const env={DB:new SqliteD1(database)};
+  const RealDate=globalThis.Date;
+  let fakeNow=RealDate.now();
+  class TestDate extends RealDate {
+    constructor(...args){super(...(args.length?args:[fakeNow]));}
+    static now(){return fakeNow;}
+  }
+  const adminId=randomUUID(),memberId=randomUUID();
+  const admin={id:adminId,role:'admin'};
+  const member={id:memberId,role:'user'};
+  const scheduledPass=()=>worker.scheduled({},env,{});
+  const roundState=id=>database.prepare('SELECT status,outcome,win_profit_percent,total_multiplier_bp,total_payout_cents FROM koin_rounds WHERE id=?').get(id);
+  const ledgerCount=id=>Number(database.prepare('SELECT COUNT(*) AS count FROM koin_ledger WHERE reference_id=?').get(id).count);
+  try {
+    const migrationDirectory=new URL('../migrations/',import.meta.url);
+    const migrationNames=(await readdir(migrationDirectory))
+      .filter(name=>/^\d{4}_.+\.sql$/.test(name)).sort();
+    assert.ok(migrationNames.includes('0029_global_winrate_requires_explicit_admin_configuration.sql'));
+    let usersInserted=false;
+    for(const name of migrationNames){
+      if(name==='0029_global_winrate_requires_explicit_admin_configuration.sql'){
+        const columns=database.prepare('PRAGMA table_info(users)').all().map(row=>row.name);
+        assert.ok(columns.includes('is_verified'),'migration chain must create verified Member state');
+        const insertUser=database.prepare('INSERT INTO users(id,email,display_name,password_hash,role,status,is_verified) VALUES(?,?,?,?,?,?,?)');
+        insertUser.run(adminId,'restart-admin@biner.test','Restart QA Admin','fixture','admin','ACTIVE',1);
+        insertUser.run(memberId,'restart-member@biner.test','Restart QA Member','fixture','user','ACTIVE',1);
+        usersInserted=true;
+      }
+      database.exec(await readFile(new URL('../migrations/'+name,import.meta.url),'utf8'));
+      if(name==='0029_global_winrate_requires_explicit_admin_configuration.sql'){
+        const policyCount=Number(database.prepare("SELECT COUNT(*) AS count FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL").get().count);
+        assert.equal(policyCount,0,'migration 0029 must not create a Global policy');
+        const global=await api(env,admin,'/api/admin/koin/policies/global','POST',{
+          targetWinrate:50,reason:'QA restart recovery: explicit initial Global policy'
+        },'policy-global-restart-qa-0001');
+        assert.equal(global.status,201);
+      }
+    }
+    assert.equal(usersInserted,true);
+    globalThis.Date=TestDate;
+    const deterministicGlobal=await api(env,admin,'/api/admin/koin/policies/global','POST',{
+      targetWinrate:100,reason:'QA restart recovery: deterministic winning policy'
+    },'policy-global-restart-win-100-0001');
+    assert.equal(deterministicGlobal.status,201);
+
+    const provision=await api(env,admin,'/api/admin/koin/accounts/'+memberId+'/provision','POST',{
+      amountKoin:'1000',reason:'Isolated QA fixture for Worker restart recovery'
+    },'provision-restart-member-0001');
+    assert.equal(provision.status,201);
+
+    const createRound=key=>api(env,member,'/api/koin/rounds','POST',{
+      symbol:'XAU/USD',direction:'UP',stake:'100',durationSeconds:15
+    },key);
+
+    // Simulate a Worker isolate restart: the running round and reservation are
+    // persisted to a file-backed D1 adapter, then a fresh adapter reopens it.
+    const restartRound=await createRound('round-restart-worker-qa-0001');
+    assert.equal(restartRound.status,201);
+    const restartRoundId=restartRound.body.round.id;
+    assert.equal(roundState(restartRoundId).status,'RUNNING');
+    assert.equal(ledgerCount(restartRoundId),1,'reservation must persist before restart');
+    fakeNow+=20000;
+    database.close();
+    database=new DatabaseSync(databasePath);
+    env.DB=new SqliteD1(database);
+    await scheduledPass();
+    const afterRestart=roundState(restartRoundId);
+    assert.equal(afterRestart.status,'SETTLED');
+    assert.equal(afterRestart.outcome,'MENANG');
+    assert.ok(Number(afterRestart.win_profit_percent)>=85 && Number(afterRestart.win_profit_percent)<=95);
+    assert.equal(ledgerCount(restartRoundId),2,'one reserve and one settlement event must persist');
+    const afterRestartAccount=database.prepare('SELECT available_cents,reserved_cents FROM koin_accounts WHERE user_id=?').get(memberId);
+    assert.equal(Number(afterRestartAccount.reserved_cents),0);
+    assert.ok(Number(afterRestartAccount.available_cents)>=108500 && Number(afterRestartAccount.available_cents)<=109500);
+    await scheduledPass();
+    assert.equal(ledgerCount(restartRoundId),2,'repeated scheduled invocation must not duplicate settlement');
+
+    // A transient pre-commit failure must fail the Cron invocation visibly,
+    // preserve RUNNING, and settle on the next scheduled retry.
+    const scheduledRetryRound=await createRound('round-scheduled-retry-qa-0001');
+    assert.equal(scheduledRetryRound.status,201);
+    const scheduledRetryRoundId=scheduledRetryRound.body.round.id;
+    fakeNow+=20000;
+    env.DB.failNextSettlement=true;
+    await assert.rejects(()=>scheduledPass(),/Synthetic transient settlement write failure/);
+    assert.equal(roundState(scheduledRetryRoundId).status,'RUNNING');
+    await scheduledPass();
+    assert.equal(roundState(scheduledRetryRoundId).status,'SETTLED');
+    assert.equal(ledgerCount(scheduledRetryRoundId),2,'scheduled retry must append one settlement event');
+
+    // Simulate a response timeout after the settlement SQL has committed. A
+    // fresh adapter and the next cron pass must observe SETTLED and do nothing.
+    const timeoutRound=await createRound('round-timeout-after-commit-qa-0001');
+    assert.equal(timeoutRound.status,201);
+    const timeoutRoundId=timeoutRound.body.round.id;
+    fakeNow+=20000;
+    env.DB.failAfterCommitSettlement=true;
+    await assert.rejects(()=>settleDueRounds(env),/Synthetic timeout after settlement commit/);
+    assert.equal(roundState(timeoutRoundId).status,'SETTLED','the synthetic timeout happens after the SQL commit');
+    const committedLedgerCount=ledgerCount(timeoutRoundId);
+    assert.equal(committedLedgerCount,2);
+    database.close();
+    database=new DatabaseSync(databasePath);
+    env.DB=new SqliteD1(database);
+    await scheduledPass();
+    assert.equal(roundState(timeoutRoundId).status,'SETTLED');
+    assert.equal(ledgerCount(timeoutRoundId),committedLedgerCount,'retry after timeout must not duplicate ledger settlement');
+
+    // A Member GET account read currently invokes settleDueRounds. Verify the
+    // observable side effect and exactly-once ledger behavior in isolated QA.
+    const getRound=await createRound('round-get-triggered-settlement-qa-0001');
+    assert.equal(getRound.status,201);
+    const getRoundId=getRound.body.round.id;
+    fakeNow+=20000;
+    assert.equal(roundState(getRoundId).status,'RUNNING');
+    const accountRead=await api(env,member,'/api/koin/account?user_id='+randomUUID(),'GET');
+    assert.equal(accountRead.status,200);
+    assert.equal(roundState(getRoundId).status,'SETTLED','GET account must settle due round in current implementation');
+    assert.equal(ledgerCount(getRoundId),2);
+    const ledgerRead=await api(env,member,'/api/koin/ledger','GET');
+    assert.equal(ledgerRead.status,200);
+    assert.equal(ledgerCount(getRoundId),2,'subsequent GET must not duplicate settlement');
+  } finally {
+    globalThis.Date=RealDate;
+    try{database.close();}catch{}
+    await rm(directory,{recursive:true,force:true});
   }
 });

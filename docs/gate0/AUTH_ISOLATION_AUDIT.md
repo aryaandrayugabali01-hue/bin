@@ -1,0 +1,682 @@
+# Authentication and Account Isolation Audit — Gate 0
+
+## 1. Production identity
+
+- Active Worker: v89, 100% traffic.
+- Active D1 migration: 0028.
+- Users: 1 Admin and 11 Member.
+- Owner: 0.
+- `owner_guard`: 0 rows.
+- `users.auth_epoch`: absent.
+- `sessions.auth_epoch`: absent.
+- `admin_user_assignments`: absent.
+- Active Worker binding metadata has Admin and Google secret names plus D1 binding; Owner username/password and bootstrap-key bindings are absent.
+
+## 2. Production source risks
+
+- Worker v89 source has no `auth_epoch` or `admin_user_assignments` enforcement.
+- Admin Member-list source is not assignment-scoped in the deployed v89 audit.
+- A stale Admin/Member session cannot be proven invalidated by a per-user auth generation in production.
+- Owner bootstrap route exists in source, but no Owner exists and active Worker bindings do not contain Owner/bootstrap settings.
+- Owner/Admin role enforcement on every production route is not proven.
+
+## 3. Session and Member ownership
+
+- Main source resolves Member identity from the server-side session cookie.
+- Member Koin account, rounds, and ledger queries use the authenticated `user.id`; client-supplied user IDs are not used as the owner selector in the Member handlers.
+- Direct resource-ID tampering and A/B cross-account isolation still require QA evidence.
+- Production Member sessions do not have auth_epoch generation binding.
+
+## 4. QA remediation in PR #161
+
+PR #161 QA branch now contains a schema-aware compatibility bridge:
+- D1 0028 compatibility mode allows Member-only sessions using the legacy sessions schema.
+- Admin/Owner routes fail closed with schema-required 503 until auth_epoch and Admin–Member assignment are present.
+- Koin APIs fail closed until auth_epoch and the approved Koin contract migrations are present.
+- Legacy Member password change revokes all existing sessions before issuing a new session.
+- Regression test covers Member login/session, password-session revocation, blocked Admin/Owner bootstrap, and blocked Koin API on isolated D1 0028.
+
+This remediation is **pending CI verification** at head `9a2cae97e44734f157dcbc023ed8f8a1b84befb3`; it is not deployed.
+
+## 5. Owner and assignment acceptance still required
+
+- Apply/verify approved migrations only after Gate 0 GO and release approval.
+- Bootstrap exactly one Owner with a secure existing Worker binding process.
+- Verify owner_guard singleton, role/session generation, and Owner recovery.
+- Assign Admin–Member ownership and test A/B access, revocation, re-assignment, and direct resource-ID tampering.
+- Verify every balance, round, ledger, statistics, notification, profile, and policy read is account-scoped.
+
+**Gate 0:** NO-GO.
+
+
+## Run 461 follow-up — 2026-12-24T04:52:00+07:00
+
+- PR #161 current QA head: `266417682ec2e67043c8709f75d25ee29ee66521`.
+- Exact-head validation run: `51446023869`, currently IN PROGRESS at this timestamp; source packing and isolated full D1 migration step have passed, regression test step is running.
+- Earlier run `51443516340` on head `9a2cae97...` failed with 24 test failures. The first bridge implementation incorrectly treated schema-probe failures as D1 0028 and gated all privileged routes before normal auth/legacy-route checks.
+- Follow-up fixes distinguish a failed/unknown schema probe from a confirmed old schema, preserve strict behavior for test doubles, narrow the legacy-schema gate to Admin/Owner login and Owner bootstrap, run the Koin schema gate only after Member authentication, and allow Owner login/bootstrap on auth_epoch schema before the assignment table while keeping Admin login and Owner Admin-management gated on assignment schema.
+- Test fixture phone was normalized to `6281234567890`; the assignment-table count assertion now uses numeric conversion.
+- These fixes are QA-only. No production Worker, D1, secret, user, balance, ledger, round, settlement, or public page was changed.
+
+
+## Run 462 live Worker binding and Owner bootstrap recheck — 2026-12-24T05:38:04+07:00
+
+Cloudflare Worker settings were queried read-only. Only binding names/types were returned; no secret values were requested or printed.
+
+Active Worker secret bindings:
+- ADMIN_PASSWORD
+- ADMIN_USERNAME
+- GOOGLE_CLIENT_ID
+- GOOGLE_CLIENT_SECRET
+
+Other binding: DB (D1). Plain variable names: none.
+
+Missing Owner bootstrap bindings:
+- OWNER_USERNAME
+- OWNER_PASSWORD
+- BINER_BOOTSTRAP_KEY
+
+Production D1 still has 0 Owner users and 0 owner_guard rows. The deployed v89 currentUser() resolver does not compare session.auth_epoch with users.auth_epoch and does not enforce Admin–Member assignment. The deployed source commit is 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f. The assignment table is absent in production D1.
+
+This confirms a production Owner bootstrap and privileged-session enforcement blocker. The QA candidate adds schema-aware fail-closed behavior and passed 458/458 tests on its prior exact head; the new 0035/0039/0040 matrix is still running. No secret was created or modified.
+
+
+## Run 463 PR #161 QA schema matrix — 2026-12-24T06:22:16+07:00
+
+PR #161 exact-head CI `51454703398` passed on `26c4398a22cb82dcd33fa1c1657ee2ac80bb0c04`; the dedicated test file blob is `5e11064a759444698d8aea73b5c77841bd44b460`.
+- D1 0028 compatibility test: candidate allows Member-only legacy session operation, revokes old Member sessions on password change, and does not create an Owner or owner_guard.
+- D1 0035 state: Owner login works with auth_epoch; Admin login fails closed with `ADMIN_ASSIGNMENT_SCHEMA_REQUIRED` until assignment migration is present.
+- D1 0039 state: Admin login and claim of an unassigned QA Member succeed; cross-Admin Member visibility is rejected by the test.
+- D1 0040 state: legacy BATCH_QUOTA endpoint returns 410 `LEGACY_FEATURE_DISABLED`.
+- Historic Worker v89 test demonstrates that v89 accepts stale Admin sessions and does not enforce Admin–Member assignment after the newer schema is present. This confirms v89 is not an acceptable rollback target after those migrations.
+
+The CI job ran `npm run check && npm test`: 462/462 passed, 0 failed, 0 skipped. The deployment job was SKIPPED. PR #161 remains Draft and unmerged.
+
+Production remains at migration 0028 with no Owner, no owner_guard, no auth_epoch columns and no assignment table. QA results do not establish production Owner bootstrap or production account isolation. Gate 0 remains NO-GO.
+
+## Run 464 live account and Owner login verification — 2026-12-24
+
+Production D1 read-only account counts: 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner. `owner_guard` has 0 rows; `admin_user_assignments` table is absent; `users.auth_epoch` is absent on migration 0028.
+
+New QA integration test `tests/owner-control-login-d1.integration.test.mjs` (PR #161 head `c689cc453851ceef7daeade857dc12f03a1a0ae4`) covers secret-configured Owner control login, singleton owner_guard creation, logout/re-login without duplicate Owner, and fail-closed Admin/Owner login on D1 0028. CI is still running; this test is not yet accepted as passing evidence.
+
+Production Owner bootstrap and Admin assignment remain blocked by the current production schema and missing Owner account/guard. No user record or secret was changed.
+
+### Run 464 Cloudflare Worker binding/secret-name recheck
+
+Cloudflare Worker settings API (read-only) returned these secret binding names only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Owner-specific secret names `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent. Secret values were not requested or exposed.
+
+Worker settings also confirm compatibility date `2026-11-16`, `nodejs_compat`, D1 binding `DB` to the existing `biner-db`, and observability enabled. This confirms the Owner bootstrap configuration blocker at the deployed Worker level.
+
+
+## Run 465 deployed Auth/Owner binding recheck — 2026-12-24T08:39:22.419+07:00
+
+Cloudflare Worker settings were read without retrieving any secret values. Binding names/types:
+- DB — D1, existing database UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+- Secret names present: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET.
+- Owner-specific secret names absent: OWNER_USERNAME, OWNER_PASSWORD, BINER_BOOTSTRAP_KEY.
+
+Production D1 aggregate confirms 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner, 0 owner_guard, no users/sessions auth_epoch and no admin_user_assignments table. Therefore deployed Owner login/bootstrap and Admin–Member assignment are not operationally provisioned in the current production snapshot.
+
+PR #161 exact head c689cc453851ceef7daeade857dc12f03a1a0ae4 now has CI run 51473969498 / #2786 SUCCESS. The PR remains Draft; review list and review threads are empty. Its 37-file diff includes auth/session generation, Owner bootstrap, assignment, Koin engine, UI and migrations. Green CI is QA evidence only, not an independent security approval or production release authorization.
+
+
+## Run 466 — PR #161 static auth/ownership review — 2026-12-24T08:56:18+07:00
+
+Reviewed the PR #161 candidate at head `c689cc453851ceef7daeade857dc12f03a1a0ae4` (37 changed files; exact-head CI run #2786 passed; PR remains Draft and has no submitted reviews). Inspected the session resolver, Owner bootstrap, Admin assignment routes, assignment migration and Koin handlers:
+
+- `src/index.js` Owner bootstrap (lines 1025–1124) checks the bootstrap key, rate limits by IP and user, enforces the singleton Owner/guard relation, checks session generation, issues an Owner-only cookie and writes an audit event.
+- Admin Member list/claim/status routes (lines 1130–1174) derive the acting Admin from the authenticated session and filter Member access by an ACTIVE `admin_user_assignments` row. Status writes recheck the Admin session epoch in the same SQL write batch.
+- Owner Admin lifecycle routes (lines 1185–1290) require the Owner role and singleton guard, increment auth_epoch when Admin status changes, revoke sessions, and release assignments on permanent Admin disable.
+- `src/koin-engine.js` uses a server-session actor predicate with role/status/auth_epoch and Owner guard (lines 59–72). Member account/round handlers bind ownership to the authenticated `user.id`; Admin queries filter by active assignment. The inspected Member round/account/history paths do not consume a client-supplied `user_id`.
+- `migrations/0039_admin_user_assignments.sql` enforces one ACTIVE assignment per Member, validates Admin/Member roles, restricts release to Owner, and prevents assignment-history deletion. Koin provisioning and PER_USER policy writes are guarded by assignment ownership in the candidate source/migration path.
+
+No direct authorization bypass was found in the inspected paths. This is a preliminary source review only, not the required independent security review. PR #161 is 76 commits ahead and 1 commit behind current main, so it must be reconciled with current main and revalidated before review/merge. Production remains on migration 0028 with no auth_epoch columns, no assignment table and zero Owner guard rows; the candidate is not production-ready.
+
+
+## Run 467 — production account and Owner isolation recheck — 2026-12-24T09:27:57+07:00
+
+Read-only D1 aggregate evidence:
+- User roles/status: 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner.
+- `owner_guard` has 0 rows. `admin_user_assignments` is absent.
+- `users.auth_epoch` and `sessions.auth_epoch` are absent from the live table definitions.
+- There are 11 session rows and 5 Google auth identity rows; no account identifiers or personal records were selected.
+- Koin accounts, Admin provisioning operations, ledger, rounds and policy versions have zero rows. Legacy wallets remain 18 rows.
+- The live Worker v89 exposes only the Admin/Google secret binding names documented in the previous settings audit; Owner bootstrap binding names remain absent.
+
+PR #161 review status was rechecked: exact head `c689cc453851ceef7daeade857dc12f03a1a0ae4`, CI #2786 SUCCESS, 76 commits ahead / 1 behind current main, Draft, zero review submissions and zero review threads. Its base branch is the QA candidate branch that contains the unauthorized 12-symbol/QRIS Top Up scope. The PR head must not be treated as a clean auth-only release candidate. No direct bypass was found in the previously inspected candidate paths, but independent security review and clean-main reconciliation remain open.
+
+No production account, role, session, assignment, Koin balance, ledger, round or Owner record was changed.
+
+## Run 468 — clean-main Owner/auth candidate and live schema recheck — 2026-12-24T10:23:06+07:00
+
+Production D1 was rechecked with aggregate SELECTs only. It remains at migration 0028; `users.auth_epoch` and `sessions.auth_epoch` are absent; `admin_user_assignments` is absent; `owner_guard` has zero rows. There is one ACTIVE Admin and eleven ACTIVE Members, with no Owner. Koin account/operation/ledger/round/policy tables remain empty. All queries report `rows_written=0` and `changed_db=false`.
+
+The earlier PR #161 candidate was not used as a branch base. A clean QA branch was created directly from current main:
+- Branch: `qa/gate0-owner-auth-clean-main-20261224-run468`
+- Commit: `410b46d0c1b30a0827a923f246f3e81ffa8b11cd`
+- PR: #170, Draft, open, mergeable, not merged.
+- Base: `main` at `242fe22363af465aa926dbb27acfd1e89f68d711`.
+- Scope: auth session generation, stale-session write fencing, singleton Owner bootstrap/control, exclusive Admin–Member assignment, assignment-scoped Koin admin operations, PROBABILITY-only migration guards, and regression tests.
+
+The clean branch tree was reconstructed from the candidate's 37-file diff against current main. It excludes `migrations/0038_koin_market_master_v3_symbols.sql`, `migrations/0041_koin_topup_qris.sql`, `src/koin-topup.js`, Top Up detail UI and the legacy `.vxc` market catalog. `src/ui.js` changes are limited to Owner Admin freeze/reactivate controls; the public page source is not part of the intended change. Legacy Dipay/finance API paths remain blocked by the central HTTP 410 guard.
+
+Migration 0031 in the clean candidate seeds Global 50.00% only when an ACTIVE Admin exists, matching the Admin-only policy actor guard in migration 0039. Migration 0035 adds session generation fields; migration 0039 adds exclusive Admin assignment and server-side assignment guards; migration 0040 makes BATCH_QUOTA write paths archive-only. These are QA branch files only and have not been applied to production.
+
+PR #170 Actions #2834 was still running at the time of this audit. The source-pack and full local migration-history steps had passed; regression test execution was in progress. Independent security review has not yet been submitted. Production Owner bootstrap secret names remain absent from the deployed Worker settings, and no Owner account/guard exists.
+
+Decision: source-level reconciliation has progressed, but production auth/Owner/account isolation is still NO-GO. No production role, session, assignment, secret or user record was changed.
+
+### Run 468 — schema-aware release preflight and session compatibility
+
+The release preflight previously referenced `owner_guard` directly, so it could not run against current production D1 0028 where that table does not exist. PR #170 adds a read-only `sqlite_master` schema probe and a no-guard state query. It accepts the uninitialized zero-Owner state only; if an Owner record exists without the singleton guard, preflight fails.
+
+The candidate Worker uses a deliberate D1 0028 compatibility boundary: Member registration/session lookup remains available; Admin and Owner login fail closed before privileged account writes until auth generation and assignment migrations are present. New tests exercise this boundary. The release workflow is changed on the QA branch to deploy the schema-aware Worker before migrations, preventing v89 from remaining active after the new auth/assignment schema is applied.
+
+This change is QA-only and pending exact-head CI. Production still has no Owner guard or Admin assignments. Owner secret names/values are not configured or changed in this run. Production role enforcement remains NO-GO until migration, deployment and live acceptance evidence exist.
+
+### Run 468 — deployed Owner secret-name inventory
+
+Cloudflare Worker settings were read without requesting secret values. Present secret names are `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. The required Owner names `OWNER_USERNAME`, `OWNER_PASSWORD` and `BINER_BOOTSTRAP_KEY` are absent. No secret value was read or recorded.
+
+The Owner release preflight therefore remains blocked on production configuration even after the QA schema-aware preflight fix. No secrets were created, changed or exposed.
+
+
+
+### Run 469 — live Owner/auth prerequisites and clean-main QA result
+
+- Production D1 has 0 Owner records and 0 rows in the existing `owner_guard` singleton table. The table exists in migration 0028; the blocker is the missing Owner/guard row and missing auth-generation/assignment schema, not a missing `owner_guard` table.
+- Production `users` and `sessions` have no `auth_epoch` column; `admin_user_assignments` is absent.
+- Production Worker secret-name inventory contains Admin and Google names only. Owner names `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent. Secret values were never requested.
+- PR #170's clean-main candidate includes migration 0035 auth generation, migration 0039 Admin–Member assignment, schema-aware Owner preflight and assignment-scoped Koin Admin guards. Exact source head `2690d0dfc321a31e221d027e2fc95f13bfe24678` passed CI #2848 (471/471; check and full local migrations PASS). PR remains Draft and has 0 independent reviews.
+- The QA marker commit `273ac2f9a14250c79dc2826e5e2596292270ec24` does not change runtime auth code. Candidate restore remains pending because the default-branch restore workflow does not yet activate the candidate-aware workflow revision.
+- Production Owner bootstrap and account isolation remain NO-GO until the approved Owner configuration, schema rollout, Worker compatibility, assignment data and cross-account live acceptance are proven under change control.
+
+No production user, session, Owner record, assignment, secret, Worker, D1 row or public/auth page was changed.
+
+
+### Run 470 — Owner bootstrap fail-closed regression
+
+A source audit found that `POST /api/owner/bootstrap` used auth_epoch-dependent writes without an explicit schema capability preflight. On D1 0028, a Member with a configured bootstrap key could reach a SQL error rather than a controlled fail-closed 503. This was reproduced by code-path analysis against the verified D1 0028 schema.
+
+QA fix committed on PR #170 branch as `5faf8ab81c5a08e42c4fcbcd03460b5ab79c74f2`: Owner bootstrap now returns `AUTH_SCHEMA_UPGRADE_REQUIRED` when the schema probe is unknown or auth_epoch is absent, before rate-limit or Owner writes. Added local-D1 regression test creates a synthetic Member session on migration 0028, supplies a random 256-bit bootstrap key, and asserts 503, zero Owner, zero owner_guard rows, zero auth_attempts and preserved Member session.
+
+The fix is under CI #2861 and candidate production-snapshot restore run #253. No production Owner, session, user, secret or D1 row was changed. Independent security review remains outstanding.
+
+
+### Run 470 supplement — deployed v89 historical source and rollback risk
+
+The active Worker v89 source is now authoritatively mapped to commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` by successful deploy job #152266075106 in Actions run #1232; the logged version ID matches Cloudflare's active version ID.
+
+The candidate test `historic-worker-v89-rollback-compatibility.test.mjs` pins this exact commit and source hashes. Its isolated harness demonstrates missing auth_epoch fencing for stale Admin sessions, missing Admin–Member assignment isolation, and an unsafe Owner-session boundary. Consequently v89 must not be used as rollback after migrations 0035/0039. The first schema-aware Worker candidate must be retained and verified as the rollback baseline. This is a source-harness result; no production rollback or live account mutation occurred.
+
+## Run 471 — Owner bootstrap and assignment candidate recheck — 2026-12-24T11:26:12+07:00
+
+- Production remains at migration 0028: 0 active Owner, 0 `owner_guard` rows, no `auth_epoch` columns, and no `admin_user_assignments` table. Active Worker v89 bindings expose Admin/Google secret names only; Owner bootstrap names remain absent. Secret values were not read.
+- Current clean-main QA PR #170 head is `80a2951b8757357542f893a0b886c7435618e4ca`, based on main `242fe22363af465aa926dbb27acfd1e89f68d711`. Source now performs the Owner bootstrap auth-schema capability check before the bootstrap handler/rate-limit path and returns `AUTH_SCHEMA_UPGRADE_REQUIRED` when auth_epoch is absent or the probe is unknown (`src/index.js`, route dispatch preflight).
+- The QA candidate includes local D1 0028 fail-closed coverage, auth_epoch session-generation tests, Owner singleton checks and Admin–Member assignment tests. Exact-head CI #2887 and production-snapshot restore rehearsal #265 are in progress; both have passed their setup/migration prerequisites but the source/regression suite is not yet complete.
+- PR #170 has no submitted independent review. No production Owner provisioning, secret mutation, schema migration or session/account change occurred. Production cross-account A/B acceptance remains unproven.
+
+## Run 472 — Owner/auth production and QA recheck — 2026-12-24T12:34:21.709+07:00 (Asia/Jakarta; UTC 2026-12-24T05:34:21.709Z)
+
+Production D1 SELECT confirms 0 active Owner, 0 owner_guard rows, no users.auth_epoch, no sessions.auth_epoch, and no admin_user_assignments table. Active Worker v89 settings expose ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and D1 binding DB; OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent. Secret values were not read.
+
+Two isolated QA-only test corrections were committed on PR #170 branch:
+- tests/owner-control-login-d1.integration.test.mjs now asserts absence of owner-bootstrap:% rate-limit rows rather than requiring the entire auth_attempts table to be empty; the separate Member registration limiter legitimately creates its own row.
+- tests/owner-session-generation-race.test.mjs now creates and populates Wrangler-compatible d1_migrations metadata while applying migrations to its in-memory SQLite fixture. Without this metadata, authSchemaCapabilities() treated the complete test schema as unknown and returned 503 before the intended session-generation race assertion.
+
+Commits: 4732a1452b72d697e3358058acc374bd67b5a51f and ef2026699db84971639f9ae6df01bc5bbe5031c3. Exact-head CI #2894 / Actions 51518474665 is running; source packing, dependency installation and full local migration history passed, regression tests are in progress. PR #170 remains Draft with no independent review. Production Owner/bootstrap/account state was not changed.
+
+## Run 474 — Owner/auth candidate review status
+
+- PR #170 exact head `ac0578cf36d11941dfa71f3c0e3b91313ff0016f` passes exact-head CI and local D1 restore rehearsal. Tests cover Owner bootstrap, auth generation, assignment schema, Member-A/Member-B isolation and rollback compatibility.
+- GitHub reports 0 review submissions, 0 inline review threads and 0 comments on PR #170. Independent security review is still outstanding; QA pass is not security acceptance.
+- Production D1 has 0 Owner and 0 `owner_guard` rows; `auth_epoch` is absent from users/sessions; `admin_user_assignments` is absent. Worker settings expose only existing Admin/Google secret binding names; no Owner credential/bootstrap binding is present.
+- No production user, session, role, secret or assignment was changed.
+
+## Run 475 — clean-main Owner/auth candidate verification — 2026-12-24
+
+PR #170 current QA head `ac0578cf36d11941dfa71f3c0e3b91313ff0016f` passed exact-head CI #2903 / `51530445599`: 476/476 tests, 0 failed, 0 skipped; Worker deployment skipped. Current-head restore #278 / `51530436078` also passed using a read-only production D1 export and isolated local D1 restore. The restored candidate verified migration history, integrity, foreign keys, Global 50.00% policy seed, and one active Global policy.
+
+Production remains on migration 0028 with no Owner, zero owner_guard rows, no auth_epoch columns, and no admin_user_assignments table. Therefore candidate QA proves the tested code path only; it does not prove production bootstrap, assignment, or live account isolation. PR #170 remains Draft/unmerged and independent security review remains outstanding.
+
+Full evidence: [Run 475 evidence](evidence/run475-production-d1-ci-recheck-20261224.md).
+
+
+## Run 476 — fresh production Owner/role aggregate — 2026-12-24T16:31:09+07:00
+
+Read-only D1 aggregate confirms 1 ACTIVE Admin and 11 ACTIVE Members, with no Owner role row and 0 `owner_guard` rows. Current table inventory also contains no `admin_user_assignments` table. This is aggregate-only evidence; no PII was queried or exposed. Production Owner/bootstrap and Admin–Member assignment remain NO-GO.
+
+
+## Run 477 — fresh production auth schema and role aggregate
+
+Current production D1 still has no Owner role row and zero `owner_guard` rows. `admin_user_assignments` is absent; `users.auth_epoch` and `sessions.auth_epoch` are absent. The aggregate contains 1 ACTIVE Admin and 11 ACTIVE Members. No personal records were selected. All checks were read-only with `rows_written=0` and `changed_db=false`.
+
+PR #170 remains Draft/open with zero submitted reviews; its QA tests do not establish production Owner bootstrap or assignment. Auth/account-isolation remains **NO-GO**. See [Run 477 evidence](evidence/run477-frontend-source-coverage-d1-public-recheck-20261224.md).
+
+
+## Run 480 — Owner/auth production parity and QA candidate — 2026-12-24T20:22:08+07:00
+
+Production D1 still has no Owner row or owner_guard record, no `users.auth_epoch`, no `sessions.auth_epoch`, and no `admin_user_assignments` table. Current production remains on migration 0028. PR #170 candidate head `406af69609ba0d32a52e94439fcb9a07d5fc7442` passed exact-head CI and isolated restore, but the candidate remains Draft/unmerged and has no formal independent review submission. This is QA evidence only; production Owner/bootstrap and Admin–Member assignment acceptance remains NO-GO.
+
+Full evidence: [Run 480](evidence/run480-d1-market-public-ci-recheck-20261224.md).
+
+
+## Run 481 — production auth/Owner isolation recheck — 2026-12-24
+
+Read-only D1 inspection confirms: no Owner role row, `owner_guard` count 0, no `users.auth_epoch`, no `sessions.auth_epoch`, and no `admin_user_assignments` table. Production currently has 1 ACTIVE Admin and 11 ACTIVE Members. No user identity or personal record was selected.
+
+PR #170's isolated QA candidate adds auth generation and assignment enforcement, and its exact-head CI/restore are green, but production schema and Worker v89 have not been upgraded. The candidate remains Draft/unmerged and has no formal independent review submission. Production ownership parity is therefore still NO-GO.
+
+All D1 checks were SELECT-only (`rows_written=0`, `changed_db=false`). No user, session, role, assignment, credential or secret was modified. Full evidence: [Run 481](evidence/run481-current-recheck-20261224.md).
+
+
+### Run 481 — deployed Owner bootstrap binding verification
+
+Cloudflare's direct active-version metadata lists only `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET` as secret bindings. `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent. This matches the production D1 finding of 0 Owner and 0 `owner_guard` rows. No secret values were read or changed. Owner bootstrap remains a production blocker.
+
+## Run 482 — production Owner/auth and candidate recheck — 2026-12-24T22:26:49+07:00
+
+Cloudflare active Worker settings were read via GET. Only `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET` secret names are present; Owner bootstrap names are absent. No secret values were read.
+
+Live D1 aggregate and schema SELECTs confirm 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner, 0 owner_guard rows, no `users.auth_epoch`, no `sessions.auth_epoch`, and no `admin_user_assignments` table. No personal records were selected.
+
+PR #170 candidate HEAD `406af69609ba0d32a52e94439fcb9a07d5fc7442` remains Draft/unmerged. Exact-head CI `51587208446` and isolated production-snapshot restore `51587199599` both completed SUCCESS; PR evidence reports 477/477 tests, with deployment skipped. GitHub review submissions and inline review threads remain empty. A separate formal human security review is still required.
+
+Production account/role/session/assignment state was not changed. Gate 0 remains NO-GO. Full evidence: [Run 482](evidence/run482-live-readonly-20261224.md).
+
+## Run 482 — A/B ownership source proof and test coverage boundary — 2026-12-24
+
+Current-main source confirms Member ownership is taken from the hashed session cookie:
+- `src/index.js` `currentUser()` joins the session's server-side `user_id` to the active user; no client-selected Member owner is used.
+- `src/koin-engine.js` scopes Koin policy/account/round list/detail/ledger queries and round idempotency to `user.id`. Foreign round detail IDs return 404.
+- `src/index.js` profile/password and notification list/read operations are scoped to `user.id`.
+- Current-main Admin Koin endpoints do not enforce Admin–Member assignment for Per User policy, provisioning and account detail. PR #170 candidate adds assignment predicates for these paths and filters Admin overview/audit to assigned Member accounts, but it remains QA-only.
+- Current-main `tests/koin-engine.test.mjs` has a specific foreign-round detail isolation test. It does not establish full A/B negative coverage for balance, ledger, statistics, profile and notifications; broader test evidence remains BELUM DIKETAHUI.
+- Current-main session query has no `auth_epoch` check. PR #170 adds session-generation fencing; production D1 and Worker remain on the old schema/source.
+
+No API, session, user or Koin state was changed. Gate 0 remains NO-GO.
+
+
+## Run 484 — Live source, Worker, D1, and Arena regression recheck (2026-12-25)
+
+Source-level main audit confirms authenticated session-derived Member identity and per-user SQL predicates for account, rounds, round detail, and ledger. Admin Koin routes accept Admin/Owner roles. Production identity remains incomplete: 0 Owner, owner_guard 0 rows, no Admin–Member assignment table, and active Worker v89 has no OWNER_USERNAME / OWNER_PASSWORD / BINER_BOOTSTRAP_KEY bindings. PR #170 remains Draft with no submitted review; production Owner/assignment acceptance is unverified.
+
+
+## Run 484 follow-up — PR #170 candidate QA and CI verification
+
+PR #170 candidate source adds auth_epoch capability gating, fail-closed privileged sessions while legacy D1 0028 is active, Owner bootstrap credential/key validation, and exclusive Admin–Member assignment triggers. Its migrations 0035, 0039, and 0040 are present on the QA branch; candidate CI and isolated restore pass. Active production Worker v89 still lacks OWNER_USERNAME, OWNER_PASSWORD, and BINER_BOOTSTRAP_KEY bindings; production D1 lacks auth_epoch and admin_user_assignments. No independent review has been submitted.
+
+## Run 485 — deployed-v89 session and Owner parity
+
+Direct inspection of active Worker v89 confirms that Member identity is resolved from the hashed session cookie and the server-side `sessions.user_id` join. Member Koin operations bind to that resolved `user.id`; no client-supplied Member owner is used by the inspected paths.
+
+The deployed v89 session query does not enforce `auth_epoch` and does not include the current-main Owner-guard predicate. Admin Koin dispatch checks `user.role` for Admin/Owner but has no Admin–Member assignment predicate. Production D1 confirms:
+- 0 users with role Owner;
+- 0 `owner_guard` rows;
+- no `users.auth_epoch` or `sessions.auth_epoch`;
+- no `admin_user_assignments` table.
+
+The active Worker version metadata contains no `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY` binding names. Secret values were not read. Owner bootstrap/login remains unavailable on the active v89 configuration until the required release path and production acceptance are completed.
+
+PR #170 candidate HEAD `406af69609ba0d32a52e94439fcb9a07d5fc7442` has passing exact-head CI and isolated restore evidence, but remains Draft/unmerged. GitHub formal review submissions and inline review threads are empty; separate human security approval remains outstanding.
+
+Full evidence: [Run 485](evidence/run485-deployed-v89-api-owner-d1-pr171-20261225.md). Production auth/ownership Gate 0 remains NO-GO.
+
+
+## Run 486 — Owner binding and review-state recheck
+
+Cloudflare Worker settings GET returned only ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and D1 binding DB. OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent; secret values were not read. Production D1 still has no Owner account, no owner_guard row, no users.auth_epoch, no sessions.auth_epoch and no admin_user_assignments table.
+
+PR #170 remains Draft/unmerged. Exact-head CI is green and isolated restore passed, but GitHub formal review submissions and inline review threads remain empty. No independent human security approval is evidenced. The current production Worker remains v89 and does not enforce auth_epoch or Admin–Member assignment. Auth/Owner Gate 0 remains NO-GO.
+
+Full evidence: evidence/run486-api-external-consumers-live-d1-20261225.md.
+
+
+## Run 488 — A/B account ownership matrix
+
+| Resource | Candidate evidence | Production-v89 result |
+|---|---|---|
+| Balance + aggregate stats | koin-engine-d1.integration.test.mjs lines 323–336; foreign user_id ignored for A and B | Member session-scoped in inspected source; auth_epoch absent |
+| Round log/list | same test lines 338–342 | Member session-scoped |
+| Round detail | same test lines 240–242; foreign Member receives 404 ROUND_NOT_FOUND | Member session-scoped |
+| Ledger | same test lines 343–350; A/B rows remain separate | Member session-scoped |
+| Profile | user-runtime.test.mjs lines 64–83; A/B body user_id spoof ignored | Profile update uses resolved user.id |
+| Notifications | notifications-runtime.test.mjs lines 178–221; A/B session, query/body tampering, foreign ID 404 and mark-all scope | Reads and writes use resolved user.id |
+| Admin assignment | admin-user-assignment.test.mjs lines 46–85; cross-Admin provisioning/policy/detail denied | v89 has no assignment table or predicate |
+| Role portal | role-isolation.test.mjs lines 61–130 | v89 has separate role cookies but no auth_epoch/Owner guard generation check |
+
+Candidate PR #170 source and tests are QA-only. New notification A/B test commit 871f5634118a59d36845db4f1bd9db47b892d93f is awaiting CI run 51670111299; validation is still in progress. Production D1 confirms no Owner, no owner_guard, no auth_epoch columns and no admin_user_assignments table. Production account/ledger/round/policy rows remain zero. External HTTP consumers remain BELUM DIKETAHUI.
+
+**Decision:** Member A/B query ownership is supported by inspected source and candidate tests, but production Owner/Admin assignment isolation is not release-ready. Gate 0 remains NO-GO. Full evidence: evidence/run488-api-owner-isolation-20261225.md.
+
+## Run 490 — production parity and PR #170 review recheck
+
+Production D1 SELECT confirms migration 0028, 0 Owner rows, 0 owner_guard rows, no `admin_user_assignments`, no `users.auth_epoch` or `sessions.auth_epoch`, and zero Koin account/ledger/round/policy-version rows. `rows_written=0`; `changed_db=false`.
+
+PR #170 remains Draft/open at exact head `871f5634118a59d36845db4f1bd9db47b892d93f`. Exact-head CI `51670111299` passed, but formal review submissions and inline review threads are both empty. The candidate source includes Owner singleton/session-generation checks and Admin–Member assignment enforcement, but these candidate controls are not deployed to Worker v89/D1 0028. Independent human security review and production Owner/assignment acceptance remain NO-GO.
+
+Full evidence: [Run 490](evidence/run490-public-baseline-d1-owner-review-20261225.md).
+
+
+## Run 492 — production Owner and account-isolation snapshot
+
+Production D1 aggregate counts: 1 active Admin, 11 active Members, 0 Owner; `owner_guard` table exists with 0 rows; `admin_user_assignments` table is absent; `users.auth_epoch` and `sessions.auth_epoch` columns are absent; 11 sessions exist. Worker v89 bindings include Admin username/password, Google client ID/secret and D1 only; no Owner bootstrap binding appears. Secret values were not accessed.
+
+PR #170 still has 0 formal review submissions and 0 inline review threads. Candidate source/CI evidence does not establish production Owner bootstrap, Admin–Member assignment enforcement or auth-generation parity. Owner/account-isolation gate remains NO-GO.
+
+Full evidence: [Run 492](evidence/run492-production-d1-market-public-20261225.md).
+
+## Run 493 — production Admin assignment trigger check
+
+D1 trigger koin_admin_operation_validate_user only checks target_user_id resolves to an ACTIVE role=user. No Admin–Member assignment predicate is present in the trigger. The admin_user_assignments table is absent in production schema 0028; owner_guard exists but has zero rows. This does not prove every API route is exploitable, but database-level assignment enforcement is not present. PR #170 candidate remains unmerged and undeployed.
+
+## Run 494 — Owner/assignment candidate restore
+
+- PR #170 remains Draft/open with 0 formal review submissions; independent security review is still required.
+- Candidate branch head after trigger-only commit: `967d4e1a5f4d8257474b1b4bf82145a4e6953ddb`. The preceding code commit `871f5634118a59d36845db4f1bd9db47b892d93f` differs only in `tests/notifications-runtime.test.mjs` (A/B notification ownership regression).
+- Exact candidate restore workflow #413 / `51718585066` checks out the exact triggering candidate commit. Read-only D1 export, pre-migration 0028 verification, isolated restore, candidate migrations, integrity/foreign-key and Global-policy verification have passed; exact candidate source/regression suite is still running.
+- Candidate verifier checks `users.auth_epoch`, `sessions.auth_epoch`, `admin_user_assignments`, migrations 0035/0039/0040, Koin 50,000 cap, PROBABILITY-only and batch retirement guards. It does not create or provision a production Owner.
+- No production Owner, assignment, auth_epoch, Koin account, or ledger provisioning was performed.
+
+
+## Run 495 live Owner and candidate-auth recheck — 2026-12-25 11:28 WIB (Asia/Jakarta)
+
+Production D1 read-only results: role aggregate 1 Admin / 11 Member / 0 Owner; `owner_guard` 0 rows; `admin_user_assignments` absent; `users.auth_epoch` and `sessions.auth_epoch` absent. Current Worker secret-name list contains only `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`; Owner bootstrap secret names are absent. Secret values were not accessed.
+
+PR #170 candidate head `967d4e1a5f4d8257474b1b4bf82145a4e6953ddb` passed Biner CI #3101 (478/478) and isolated production-snapshot restore #413 (478/478; candidate migrations applied only to local D1). Candidate behavior on production D1 0028 is explicitly fail-closed for privileged Admin/Owner paths; it does not provision an Owner in production. PR #170 remains Draft/open/unmerged with 0 formal reviews and no requested reviewers. Independent security review and production Owner/bootstrap/assignment acceptance remain open.
+
+
+## Run 496 candidate source audit — 2026-12-25 11:46 WIB (Asia/Jakarta)
+
+Candidate branch `qa/gate0-owner-auth-clean-main-20261224-run468`, current head `0a54734a920290c25aa7ea9c26ace7180b8251b1` (PR #170, Draft/unmerged):
+
+- `src/index.js` schema capability and session lookup distinguishes legacy D1 0028 from the auth-generation schema. On D1 0028, Member sessions retain a legacy compatibility path; Admin/Owner privileged paths fail closed until `auth_epoch` exists. Owner sessions additionally require the exact singleton `owner_guard` binding.
+- First Owner claim requires a 256-bit bootstrap key and a Member session, then batches singleton guard insert, Member→Owner role promotion, auth-generation increment, Owner session creation, old Member-session revocation and audit event. The integration test covers audit failure rollback, successful claim, one-winner concurrent claim, old-session revocation and Owner recovery. Direct Owner credentials are required after the singleton is initialized; bootstrap key is first-claim only.
+- `src/admin-member-assignment.js` binds assignment claims to an active Admin session/auth generation; active assignment is unique per Member; assigned-Member detail uses the assignment predicate in the same query. Migration 0039 adds database guards for Admin/Member roles, exclusive assignment, Owner-only release with reason, and assignment checks on Koin Admin operations and Per User policy/audit writes.
+- `src/koin-engine.js` checks privileged actor/session generation and assignment ownership before Admin-scoped Koin/policy operations.
+- Candidate migration sequence: 0031 Global 50.00% seed only when an active Admin exists; 0032 50,000.00 Koin stake cap; 0033 batch-policy INSERT/UPDATE retirement; 0035 auth_epoch; 0039 Admin–Member assignments; 0040 policy/round INSERT+UPDATE guards, batch-table INSERT+UPDATE+DELETE guards, and immutable legacy BATCH_QUOTA policy rows.
+- Production D1 is still at 0028, so none of these candidate migrations is live. Production Owner state and secret-name gaps remain unchanged.
+
+Source/test evidence: `tests/owner-bootstrap-wrangler-d1.integration.test.mjs`, `tests/owner-control-login-d1.integration.test.mjs`, `tests/owner-secret-preflight.test.mjs`, `tests/check-owner-secrets-schema-compatibility.test.mjs`, `tests/admin-user-assignment.test.mjs`, and `tests/historic-worker-v89-rollback-compatibility.test.mjs`. These are candidate QA evidence, not production acceptance. Independent formal security review remains outstanding.
+
+
+## Run 497 — live Owner bootstrap preflight
+
+Cloudflare GET secret-binding metadata (names/types only) shows `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`. The required `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` bindings are absent; no secret values were retrieved.
+
+Production D1 SELECT confirms 0 Owner rows and 0 `owner_guard` rows. `admin_user_assignments` is absent, and `users.auth_epoch` / `sessions.auth_epoch` are absent. Candidate `scripts/check-owner-secrets.mjs` evaluates this live metadata as `OWNER_AUTH_MODE_NOT_CONFIGURED`; the production deployment workflow runs this check before Worker deployment and D1 migration. The preflight was not run through a production deployment, and no Owner was provisioned.
+
+PR #170 candidate tests cover direct Owner credentials, first-claim bootstrap-only mode, singleton state, fail-closed behavior and D1 0028 compatibility. Candidate CI #3107 and restore #419 pass 479/479 in isolated QA; PR #170 remains Draft with zero formal reviews. Production Owner acceptance remains NO-GO. Evidence: [Run 497](evidence/run497-owner-preflight-rollback-20261225.md).
+
+
+## Run 499 — independent review identity check (2026-12-25)
+
+- PR #170 currently has zero formal review submissions, zero inline review threads and no requested reviewers.
+- Its two inspected issue comments are authored by the repository owner.
+- The 100 most recent repository commits and 100 most recent listed PRs identify only the repository owner as author.
+- The second linked GitHub identity is `indrabli00-bot`; GitHub profile and repository permission checks identify it as a bot with read-only permission. It is not an eligible independent human reviewer.
+- No independent human reviewer is identified by the current connected evidence. The independent review requirement remains open; no approval was fabricated.
+
+
+## Run 502 — production auth and ownership recheck (2026-12-25)
+
+Fresh aggregate D1 SELECT confirms 1 ACTIVE Admin, 11 ACTIVE `user` accounts, 0 Owner and 0 `owner_guard` rows. Both auth_epoch columns and `admin_user_assignments` remain absent in production migration 0028. Deployed Worker v89 binding metadata contains DB and Admin/Google secret names only; Owner bootstrap bindings are absent. No secret values or user PII were accessed.
+
+PR #170 candidate exact-head CI and isolated restore both pass 483/483 and include Owner/auth/assignment migration checks on an isolated D1 clone. This does not establish production Owner bootstrap or live A/B account isolation. PR #170 still has no independent formal reviewer. Gate 0 remains NO-GO.
+
+
+## Run 503 — fresh production identity and assignment recheck (2026-12-25T17:28:32+07:00)
+
+Read-only aggregate SELECT reconfirms 1 ACTIVE Admin, 11 ACTIVE Members, 0 ACTIVE Owners and 0 `owner_guard` rows. Production schema still has no `admin_user_assignments`, `users.auth_epoch`, or `sessions.auth_epoch`. Koin account/ledger/round/policy tables remain empty. No PII was selected or emitted; no credentials or secret values were accessed. Production Owner bootstrap and A/B isolation remain NO-GO.
+
+
+## Run 503 — Owner bootstrap source and schema-generation parity
+
+Current-main Owner bootstrap source `src/index.js` blob `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735` and PR #170 candidate blob `ae55a2932a2af4e99e5cb391451b5c9e8b09064f` use the Owner secret pair or a first-claim bootstrap key and require `users.auth_epoch` / `sessions.auth_epoch` for session-generation fencing. Production D1 0028 lacks both columns; migration `0035_auth_session_generation.sql` is not live. Production v89 has no Owner secret binding names, 0 Owner rows and 0 owner_guard rows. Candidate preflight `scripts/check-owner-secrets.mjs` would fail closed with `OWNER_AUTH_MODE_NOT_CONFIGURED` for this state. Candidate CI includes passing tests for D1-0028 fail-closed bootstrap, no configured Owner auth mode, real Wrangler/local-D1 bootstrap and concurrent singleton claims; this is not production acceptance.
+
+Migration `0039_admin_user_assignments.sql` is also absent from production 0028 and is required for exclusive Admin-to-Member ownership. Migration `0040_retire_batch_quota_write_paths.sql` contains the active batch retirement guards; those are not live. No secret values, PII or production state were modified.
+
+## Run 503 — deployed Worker v89 Owner/auth source parity
+
+The actual deployed v89 script-content response was fetched read-only (response SHA-256 4450c74f7112e71e289c63c3041d3002e6d5e272dda9edc8073f5a1ec1107328; 2,570,868 bytes). It contains the legacy Owner bootstrap path but no auth_epoch or admin_user_assignments references. The bootstrap key is compared using direct string equality; owner_guard insertion, role promotion and audit are separate writes. This differs from the PR #170 candidate's constant-time key validation, generation-fenced Owner session and atomic batch.
+
+Production Worker v89 binding metadata contains no OWNER_USERNAME, OWNER_PASSWORD or BINER_BOOTSTRAP_KEY names. Direct Owner login is therefore not configured; first-claim bootstrap has no configured key. Owner production authentication remains NO-GO. The deployed source hash is evidence of the script content response, not a Git commit SHA; source commit parity remains BELUM DIKETAHUI.
+
+
+## Run 506 — deployed-v89 Owner bootstrap and authorization correction
+
+The Run503 statement that deployed v89 `POST /api/owner/bootstrap` uses the Member session path is incorrect and is superseded by direct source evidence. Deployed `src/index.js` lines 593–596 route every `/api/owner/*` request, including bootstrap, through `biner_owner_session` before the handler. Lines 651–662 then reject `user.role==='owner'` with 409. A Member cannot reach first claim; an Owner reaches the handler only to be rejected. The production route is unusable.
+
+Live secret-name metadata contains only `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; Owner username/password/bootstrap-key names are absent. No secret values were accessed. Production D1 has 0 Owner rows, 0 owner_guard rows, no `users.auth_epoch`, no `sessions.auth_epoch`, and no `admin_user_assignments`.
+
+Current main `src/index.js` blob `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735` has a first-claim Member-session fallback, Origin/Sec-Fetch-Site mutation validation and atomic guard/role/session/audit batch. It fails closed when auth_epoch schema capability is missing; production remains at migration 0028.
+
+PR #170 candidate head `0734662318b75f47d58800b142b5f516a66e8fc9` adds generation-fenced sessions, Owner guard binding, constant-time bootstrap-key comparison, dual-scope bootstrap throttling, atomic bootstrap/recovery and Admin–Member assignment checks. Exact-head CI #51755738504 and isolated restore #51755731361 pass 483/483. PR #170 remains Draft/unmerged with zero formal review submissions and zero inline review comments.
+
+Member Koin/profile/notification reads are session-scoped; round detail and notification ID queries include session-derived `user.id`. Admin Koin target UUIDs are not assignment-scoped in deployed v89. Admin status changes also lack assignment predicates. Production A/B assignment isolation remains NO-GO. No production auth/account/session/ledger mutation occurred.
+
+
+
+## Run 507 — auth-generation and Admin assignment source correction
+
+Fresh current-main source inspection supersedes the prior statement that current main fails closed when auth_epoch is missing:
+
+- Current main src/index.js blob c2cd7b2ba170b2858e347dc96e1bc340ec1b2735 contains zero auth_epoch references and zero admin_user_assignments references. currentUser() checks session token hash, expiry, user ACTIVE status, and Owner singleton guard; it does not compare a session generation.
+- Current main requireKoinAdminUser() checks the Admin session, then the Owner session, and returns either identity. It has no assignment predicate. Admin Koin target-user operations therefore remain unscoped to an assigned Member.
+- Current main Owner bootstrap does use one D1 batch for guard, role promotion, Owner session issuance, audit and Member-session deletion, and its route can use the Member session for first claim. This fixes the v89 route dead-end but does not provide auth-generation revocation.
+- The exact PR #170 candidate branch source blob ae55a2932a2af4e99e5cb391451b5c9e8b09064f contains 55 auth_epoch references and 8 admin_user_assignments references. Candidate HEAD 0734662318b75f47d58800b142b5f516a66e8fc9; exact-head CI #51755738504 and isolated restore #51755731361 succeeded. PR remains Draft/unmerged with zero formal review submissions.
+- Production D1 users has 14 columns and no auth_epoch; admin_user_assignments does not exist; owner_guard has zero rows. Owner and Admin assignment remain NO-GO.
+
+No user/session/account data was changed. Evidence: evidence/run507-api-contract-error-retry-external-consumer-closure-20261225.md.
+
+## Run 510 — production ownership schema recheck (2026-12-26T00:31:51+07:00)
+
+Fresh production D1 SELECT/PRAGMA evidence confirms 12 users (1 ACTIVE Admin, 11 ACTIVE Members), 0 Owner rows and 0 owner_guard rows. The users table has no auth_epoch column; admin_user_assignments is absent. The seven Koin account/operation/ledger/round/policy/audit/batch tables remain empty.
+
+The deployed-v89 Admin Koin path therefore has no production assignment table to enforce. PR #170 remains a Draft QA candidate with auth-generation and Admin–Member assignment changes; its exact candidate head is not production evidence and has no independent formal reviewer approval. Owner and Admin–Member assignment acceptance remain NO-GO. No user or session data was selected or changed.
+
+## Run 510B — independent review state
+
+GitHub review submissions were rechecked for PR #170 and PR #60. Both returned zero submitted reviews. PR #170 remains Draft/unmerged; PR #60 remains Draft/unmerged. The PR #170 QA candidate and its passing CI/isolated restore rehearsal do not satisfy the required independent security reviewer approval. Owner and Admin–Member assignment remain NO-GO.
+
+
+## Run 511 — independent review availability
+
+- PR #170 remains Draft/open at head `0734662318b75f47d58800b142b5f516a66e8fc9`; no requested reviewers, 0 submitted reviews and 0 inline review threads.
+- PR #60 remains Draft/open at audit head `f8c6a80f79b4a2cfb38de1b69b019079ed318c93`; no requested reviewers and 0 submitted reviews.
+- Main repository root and `.github` contain no CODEOWNERS, SECURITY.md or CONTRIBUTING.md; `.github` contains only workflows.
+- GitHub branch-protection read is HTTP 403 to the connected integration; required-review policy is BELUM DIKETAHUI.
+- Collaborator-list endpoint is unavailable through the connected GitHub fetch action; no eligible independent reviewer was identified. No review was fabricated or substituted with the secondary bot identity.
+
+**Independent human security review: NOT PROVIDED / NO-GO.** Full evidence: `evidence/run511-public-baseline-telemetry-independent-review-20261226.md`.
+
+
+## Independent review brief prepared — Run511
+
+Added `docs/gate0/INDEPENDENT_SECURITY_REVIEW_BRIEF.md` for PR #170 exact head `0734662318b75f47d58800b142b5f516a66e8fc9`. It scopes Owner bootstrap, auth_epoch, Admin–Member assignment, policy/round snapshot, BATCH_QUOTA retirement, Koin rounding/settlement, GET side effects, Market Reference, deploy/rollback and privacy minimization. The reviewer brief is not a substitute for a formal independent human review; no reviewer is currently assigned.
+
+
+### Run 513 addendum — Owner bootstrap and rollback boundary (2026-12-26T03:33:08+07:00)
+
+- Live Worker secret metadata has only ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET. OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent. No secret values were read.
+- Production Owner state is empty: 0 Owner users, 0 owner_guard rows, 0 matching guard; admin_user_assignments is absent; users.auth_epoch and sessions.auth_epoch are absent on D1 0028.
+- Candidate Owner preflight explicitly fails the observed production binding set as OWNER_AUTH_MODE_NOT_CONFIGURED. Candidate local D1 tests prove direct Owner credentials create exactly one guarded Owner after auth_epoch exists, and D1 0028 Owner bootstrap fails before rate-limit/account writes.
+- Candidate source is generation-bound and role-bound. However the active v89 rollback test proves v89 accepts stale Admin sessions, lists cross-Admin/unassigned Members, and accepts a Member token copied into the Owner cookie namespace to bootstrap Owner after auth_epoch/assignment migrations.
+- Therefore v89 cannot be an approved rollback target after migrations 0035/0039. Gate 0 remains NO-GO pending a schema-aware rollback target, Owner secret preflight, and independent security review.
+- Evidence: `docs/gate0/evidence/run513-owner-bootstrap-assignment-production-parity-restore-review-20261226.md`.
+
+
+## Run 515 — Owner and account-isolation live binding recheck (2026-12-26T05:37:51+07:00)
+
+Cloudflare Worker settings were read without exposing secret values. Active binding names are `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; no Owner credential/bootstrap binding is configured. Production D1 still has 0 Owner rows, 0 `owner_guard` rows, no `admin_user_assignments`, and no auth-generation columns in users or sessions. The 1 Admin / 11 Member population does not satisfy Owner bootstrap or Admin–Member assignment acceptance.
+
+PR #170 remains a Draft QA candidate with no submitted formal review. Its successful exact-head CI and isolated restore rehearsal do not replace production Owner setup or the required independent human security review. Owner/account isolation remains NO-GO.
+
+
+
+## Run 517 — live Owner and account-isolation binding recheck (2026-12-26T07:30:42+07:00)
+
+Cloudflare Worker settings expose only the Admin/Google secret binding names; Owner username/password/bootstrap-key bindings are absent. Production D1 remains at migration 0028 with 0 Owner rows, 0 owner_guard rows, no admin_user_assignments table, and no auth_epoch columns on users or sessions. The aggregate user count remains 1 ACTIVE Admin and 11 ACTIVE Members.
+
+PR #170 remains Draft/open at actual head `ec95c22a4cf877d4264618f121f0afe8a5cfc30d`, with no requested reviewers and zero formal reviews. Its exact-head CI and isolated restore pass are QA-only and do not establish production Owner bootstrap or A/B assignment enforcement. Owner/account isolation remains NO-GO.
+
+No secret values, user PII, production account, role, session, or D1 data were read beyond aggregate/schema metadata or changed. Full evidence: `evidence/run517-production-d1-worker-recheck-20261226.md`.
+
+## Run 520 — Admin A/B assignment evidence and live boundary (2026-12-26T10:22+07:00 Asia/Jakarta)
+
+PR #170 candidate exact head `ec95c22a4cf877d4264618f121f0afe8a5cfc30d` contains an Admin–Member assignment implementation and isolated regressions. The integration test at `tests/koin-engine-d1.integration.test.mjs:144–159` proves Admin A can claim a Member and Admin B receives 404 for cross-Admin claim, provisioning, PER_USER policy and account-detail access; `250–257` proves the overview only exposes rounds belonging to the calling Admin's assigned Members. The test uses an in-memory SQLite D1 adapter and synthetic QA identities. Separate assignment tests cover exclusive concurrent claim, stale auth_epoch, assignment-trigger enforcement, Owner-only release and immutable history.
+
+Exact-head CI `51851488482` passed 484/484; isolated snapshot restore `51851486321` passed through migration 0040. These results are candidate QA only. PR #170 remains Draft/unmerged with zero formal reviews and zero inline review threads.
+
+Production remains unprotected by Admin–Member assignment: main source has no assignment predicates, production D1 migration is 0028, `admin_user_assignments` and auth_epoch columns are absent, and the active v89 Worker is not the candidate. Owner count is zero. Therefore A/B assignment is **not accepted in production** and the Auth/ownership Gate 0 row remains NO-GO. Full Worker-level Admin claim/list route tests and a candidate A/B test against the restored local D1 clone remain open.
+undefined
+
+## Run 522 — restored-production-clone Admin A/B HTTP isolation PASS
+
+Candidate PR #170 head `fc1fbe9a7cf9e47363e4160ae809b07e2fced973`, restore workflow run `51903304765` / #518. The test ran the real candidate Worker under Wrangler local HTTP against the non-empty production D1 snapshot restored into ephemeral local D1, after candidate migrations through 0040.
+
+The gated test `tests/admin-assignment-restored-d1-http.integration.test.mjs` passed:
+- Anonymous Admin list: 401.
+- Member cookie sent to the Admin-only session namespace: 401. This is correct because Admin routes resolve only `biner_admin_session`; no source authorization change was needed.
+- Admin A list/claim/status response schemas: PASS.
+- Admin B cross-Admin claim/list/status attempts and unassigned/foreign resources: 404.
+- Repeat claim idempotency: PASS.
+- Foreign `user_id` query/body tampering does not redirect target ownership: PASS.
+- Freeze/reactivate advances `auth_epoch` and revokes Member sessions: PASS.
+- Exactly one assignment audit row in the local clone: PASS.
+
+Restore run result: 485 tests passed, 0 failed, 0 skipped. The test and synthetic identities were confined to ephemeral local D1. This is candidate QA evidence only; production D1 0028 has no `auth_epoch` columns or `admin_user_assignments` table, and PR #170 is still Draft/unmerged with no independent formal review.
+
+## Run 524 — production Owner and assignment parity recheck (2026-12-26T14:31:20+07:00 Asia/Jakarta)
+
+Fresh production D1 SELECT confirms 1 Admin, 11 Members and 0 Owner; `owner_guard` row count is 0; `admin_user_assignments` table is absent; `auth_epoch` is absent from `users` and `sessions`. The Global policy-control singleton exists and is unpaused, but no policy versions exist. Candidate Admin A/B HTTP regression remains isolated QA evidence only and does not establish production assignment enforcement. Auth/Owner isolation remains NO-GO.
+
+## Run 527 — production auth parity and candidate review refresh (2026-12-26T16:31:19.359+07:00 Asia/Jakarta)
+
+Fresh production D1 PRAGMA/SELECT confirms `users.auth_epoch` and `sessions.auth_epoch` are absent, `admin_user_assignments` is absent, Owner count is 0 and `owner_guard` count is 0. The current deployed Worker remains v89 at 100%; production is still migration 0028.
+
+PR #170 remains Draft/open/unmerged at exact head `fc1fbe9a7cf9e47363e4160ae809b07e2fced973`. Formal review submissions: 0; inline review threads: 0. Its current candidate CI #3471 passed 484 tests, 0 failed, 1 skipped; isolated production-snapshot restore #518 passed 485/485. These are candidate QA results, not production auth acceptance or independent security approval.
+
+Auth/ownership Gate 0 remains NO-GO until Owner/bootstrap and assignment enforcement are present and verified in the existing production architecture under the approved release process.
+Full evidence: `docs/gate0/evidence/run527-public-route-and-production-parity-20261226.md`.
+
+## Run 527 auth render follow-up (2026-12-26T16:33:11.686+07:00 Asia/Jakarta)
+
+Fresh Playwright render evidence confirms the public `/?auth=login` and `/?auth=register` forms render (HTTP 200), and both privileged login pages render username/password inputs (HTTP 200). No credentials were entered and no form was submitted. This does not prove Owner account provisioning or successful Owner authentication. Production still has 0 Owner, 0 owner_guard rows, no admin_user_assignments table, and no auth_epoch columns. Auth/ownership remains NO-GO.
+
+
+## Run 528 — fresh session/Owner/Admin assignment parity
+
+Fresh current-main source review confirms Member Koin ownership is session-derived, but current-main Worker source has no `auth_epoch` or `admin_user_assignments` references. Admin Koin overview/detail/provisioning/PER_USER policy are not assignment-scoped, and the Koin Admin router still accepts Owner. The deployed-v89 source is weaker: `currentUser()` does not enforce the Owner singleton guard and does not validate a session generation; its bootstrap path relies on the Owner-cookie namespace and separate guard/role writes.
+
+Fresh production D1 SELECTs confirm migration 0028, zero Owner, zero `owner_guard` rows, no assignment table, and no `auth_epoch` columns in users/sessions. The aggregate population is one active Admin and eleven active Members. No Koin account, ledger, round or policy records exist.
+
+PR #170 candidate source contains session/user auth_epoch comparison, guarded Owner identity, Owner Koin denial and Admin assignment predicates. Its assignment migration and A/B/HTTP tests are candidate-only; PR remains Draft/unmerged with zero formal reviews and zero inline threads. Candidate CI/restore passes do not establish production acceptance. Auth/account isolation remains **NO-GO** pending reviewed candidate, Owner bootstrap proof, production parity and exact release/rollback acceptance.
+
+## Run 529 — Owner/Auth generation and Admin assignment candidate review
+
+PR #170 exact candidate HEAD `fc1fbe9a7cf9e47363e4160ae809b07e2fced973` remains Draft/open/unmerged. Candidate source implements role-specific session cookies, `auth_epoch` checks, singleton Owner guard, Owner bootstrap/recovery, and exclusive Admin–Member assignment checks. Targeted review of `src/index.js`, `src/admin-member-assignment.js`, migrations 0035/0039 and restored-D1 HTTP tests found no direct bypass in the inspected paths. This is not an independent security review.
+
+The restored-D1 HTTP regression covers anonymous/Member-cookie rejection, Admin A/B assignment isolation, repeat-claim idempotency, foreign `user_id` tampering, cross-Admin 404, status validation, freeze/reactivate session revocation and one assignment audit row. Exact-head candidate CI #3471 passed 484/485 with one skipped; restored snapshot #518 passed 485/485. Deployment was skipped in both.
+
+Fresh production checks still show 0 Owner, 0 owner_guard rows, absent `auth_epoch` columns and absent assignment table. Production Worker secret-name inventory contains Admin/Google names only; `OWNER_USERNAME`, `OWNER_PASSWORD` and `BINER_BOOTSTRAP_KEY` are absent. Owner login/bootstrap is not provisioned in production. PR #170 has zero formal review submissions and no requested reviewer. Gate 0 remains NO-GO.
+
+## Run 530 — Owner credential recovery regression
+
+Bootstrap-only mode is first-claim only. Direct Owner credentials are required after the Owner singleton is created; the current valid Owner session can use the bootstrap endpoint to reissue a session, and guarded Google identity can provide the separate Google recovery path. A preflight warning was added on PR #170 to tell operators to configure both direct credentials before the four-hour Owner session expires. The warning exposes secret names only, never values. No Owner login/authorization runtime code changed. PR #170 remains Draft and has zero formal reviews; production Owner and Owner secrets are absent. Gate 0 remains NO-GO.
+
+
+## Run 531 — Owner recovery exact-head acceptance and production binding recheck — 2026-12-26 19:25 WIB (Asia/Jakarta)
+
+### Production evidence (Cloudflare read-only)
+
+- Worker `biner`: active version **89**, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, **100% traffic**.
+- D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`: applied migration history contains 28 rows and ends at `0028_winrate_multiplier_contract.sql`.
+- `owner_guard` table **exists** in migration 0028, but contains **0 rows**. Owner users: 0.
+- `users.auth_epoch` and `sessions.auth_epoch` are absent; `admin_user_assignments` is absent.
+- Active accounts: 1 Admin and 11 Members.
+- `koin_policy_control`: 1 row; policy versions and policy audit: 0; Koin accounts, ledger and rounds: 0.
+- Owner secret-binding metadata lookup returned none of `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY`. Secret values were not requested or read.
+- All D1 inspection was SELECT-only; every query reported `rows_written=0`. No production write occurred.
+
+### QA candidate Owner recovery proof
+
+PR #170 candidate `4b7f0de006789090d0c7df4cf54442cda3c1254f` contains:
+- Owner preflight that reads only secret binding names/types and checks the Owner singleton with SELECT queries.
+- Bootstrap-key mode accepted only while no Owner exists; an initialized Owner requires the direct credential pair for the release preflight.
+- Invalid secret type, partial credential pair, disabled Owner, inconsistent singleton/guard state, missing auth mode, malformed Cloudflare response, or nonzero D1 `rows_written` fail closed.
+- Google OAuth recovery test accepts only the active singleton Owner whose identity matches `owner_guard`; it creates a Strict four-hour Owner-only session and audit event. Mismatched guard and multiple Owner rows are rejected.
+- Secret-value access is explicitly prohibited by tests; only binding metadata is retained.
+
+### Acceptance boundary
+
+QA Owner recovery and preflight tests pass on the candidate, but production still has no Owner, no Owner secret bindings, no auth-generation columns, and no Admin–Member assignment table. PR #170 remains Draft and has zero formal reviews. Independent security approval and production parity remain open.
+
+**Gate 0: NO-GO.**
+
+
+## Run 532 independent-review and live Owner parity recheck — 2026-12-26 20:31 WIB
+
+- PR #170 remains Draft/open/unmerged at HEAD `4b7f0de006789090d0c7df4cf54442cda3c1254f`; requested reviewers and formal review submissions are both empty.
+- The current connected project identity is the PR author, so it cannot provide the independent approval required by Gate 0. No secondary GitHub identity was used.
+- Candidate CI #3676 and isolated restore #589 pass, but production still has no Owner, no Owner secret names, empty `owner_guard`, no `auth_epoch` columns, and no `admin_user_assignments` table.
+- Production role aggregate is 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner. The candidate's QA bootstrap/assignment tests do not prove production Owner provisioning or route-level isolation.
+- Independent security approval and production auth/assignment parity remain critical NO-GO items.
+- Evidence: `evidence/run532-independent-security-public-market-rollback-20261226.md`.
+
+
+## Run 533 — Owner and Admin assignment route comparison
+
+- Current-main `requireKoinAdminUser()` can return an Owner session for the Admin Koin router; the current-main Koin Admin endpoints have no Admin–Member assignment predicate. General Admin user listing/status routes also lack the assignment table because migration 0039 is absent from main.
+- Current-main Member Koin ownership is session-derived and round/detail/ledger queries bind to the session user. This does not close the Admin assignment boundary.
+- PR #170 candidate exact HEAD `4b7f0de006789090d0c7df4cf54442cda3c1254f` changes Koin Admin authentication to Admin-only, rejects Owner with `OWNER_ADMIN_OPERATIONS_FORBIDDEN`, validates `auth_epoch`, and adds exclusive assignment claim/list/status paths.
+- Candidate source has an atomic `INSERT OR IGNORE` claim guarded by active Admin identity and session generation. Status updates require the Member to be assigned to the current Admin, increment auth generation, revoke Member sessions and add an audit record.
+- Candidate CI #3676 and isolated restore #589 pass; these are QA-only. PR #170 remains Draft/unmerged with no requested reviewer, formal review submission or inline review thread.
+- Production D1 recheck confirms 0 Owner, 0 owner_guard rows, no users/sessions auth_epoch and no admin_user_assignments table. Owner secret names are absent from current production metadata (values not read).
+- Full external consumer ownership and production request-origin inventory remain BELUM DIKETAHUI.
+
+**Auth/account isolation remains NO-GO.** Evidence: [Run 533](evidence/run533-api-external-consumer-rollback-control-20261226.md).
+
+
+### Run 533 follow-up — Direct production Worker source proof
+
+The exact active Worker version 89 bundle was fetched from Cloudflare. It has no `auth_epoch` or `admin_user_assignments` symbols and no Owner credential/bootstrap binding names. D1 separately confirms 0 Owner rows, 0 owner_guard rows, and no auth-generation or assignment schema. PR #170 assignment-aware code remains candidate-only; production route isolation is not accepted.
+
+Evidence: [Run 533](evidence/run533-api-external-consumer-rollback-control-20261226.md).
+
+
+### Run 533 candidate regression extension — pending exact-head verification
+
+The existing PR #170 QA branch received a table-driven extension to `tests/role-isolation.test.mjs` covering Owner denial across nine Admin Koin endpoints, Member denial across Admin Koin/general Admin/Owner routes, Owner-cookie rejection on general Admin routes and Admin-cookie rejection on Owner routes.
+
+Candidate test commit: `ce32db97b912146d8ad16acf5ab47c994e7a0e43`; restore trigger commit: `b72f2191ce4c07f634f0ea5197d723b6b84bb413`. GitHub returned no workflow run or commit status for these exact commits. The new test is NOT YET VERIFIED and does not clear the production Owner/assignment gap.
+
+Evidence: [Run 533 candidate regression](evidence/run533-route-isolation-regression-candidate-20261226.md).
+
+
+## Run 534 — production Owner and user-state recheck
+
+Current production D1 recheck (two SELECT aggregates) returned 1 Admin with status CLOSED and 11 Users with status CLOSED. No Owner record and no owner_guard row exist. `admin_user_assignments` is absent; `auth_epoch` is absent from both `users` and `sessions`. Cause of the changed user statuses compared with the prior Run 533 snapshot is BELUM DIKETAHUI and requires a non-PII audit trail explanation before any activation or Owner acceptance.
+
+The current PR #170 test candidate also exposed a test-harness defect: cookie-authenticated mutation requests omitted same-origin metadata and were rejected by the CSRF guard before role assertions. The test helper was corrected on the QA branch in commit `b86409a6ef404c3c6703d40c1329f8121997e0ef`; runtime auth code was not changed. Exact-head CI #3749 was still running at capture time.
+
+
+### Run 534 follow-up — unexplained all-CLOSED production account state
+
+A second read-only aggregate confirms all 12 production user rows are CLOSED (1 Admin, 11 User), with no Owner and zero owner_guard rows. Aggregate audit_logs contains registration/login/logout/profile events but no status/close/disable action. Current main registration source omits status and the D1 default is ACTIVE; the reason for all-CLOSED status is therefore BELUM DIKETAHUI. No user PII or audit metadata payload was read. This is a critical live-auth acceptance blocker.
+
+
+### Run 534 follow-up — Owner secret binding and status-trigger evidence
+
+Worker settings expose only the existing Admin and Google secret names; no Owner credential or bootstrap secret name exists. No secret values were retrieved. Production `users` has default status ACTIVE and no triggers, yet all 12 existing rows are CLOSED. The aggregate audit log contains no status-change event. The cause of the all-CLOSED state is BELUM DIKETAHUI.
+
+
+## Run 536 — Owner bootstrap mode and current account state
+
+- Current production has zero Owner, zero owner_guard rows, no auth_epoch, no Admin–Member assignment table, and all 12 existing accounts CLOSED. No status-change audit event explains this state; cause remains BELUM DIKETAHUI.
+- Cloudflare Worker secret-name list exposes only existing Admin and Google secret names. `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent; no secret values were read.
+- Candidate PR #170 provides a direct Owner credential mode: paired `OWNER_USERNAME` + `OWNER_PASSWORD` resolves to `DIRECT_CREDENTIALS`; `ensureOwnerControlUser` creates the singleton and owner_guard when no Owner exists. This mode does not require an ACTIVE Member. The separate one-time bootstrap-key endpoint does require an ACTIVE Member session.
+- This direct-credential route is a viable QA/release bootstrap path for the current all-CLOSED Member snapshot, but it is not configured or deployed. Production remains NO-GO pending schema-aware Worker, migrations, credentials and controlled acceptance.
+- Candidate Admin assignment trigger accepts ACTIVE/FROZEN Member only; CLOSED accounts are not eligible for assignment. Existing CLOSED Members have no Admin-side reactivation path in the candidate route inventory; whether those accounts should remain permanently closed or require a separately authorized recovery path is BELUM DIKETAHUI.
+- Evidence: [Run 536](evidence/run536-deployed-v89-source-d1-auth-default-market-20261226.md).

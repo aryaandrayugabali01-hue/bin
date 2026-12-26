@@ -6,6 +6,13 @@ function reply(data, status = 200) {
 function errorReply(message, status = 400, code = 'BAD_REQUEST') {
   return reply({ ok: false, error: { code, message } }, status);
 }
+async function readKoinJson(request) {
+  try {
+    return await request.json();
+  } catch {
+    throw Object.assign(new Error('Body JSON tidak valid.'), { status: 400, code: 'INVALID_JSON' });
+  }
+}
 function uuid() { return crypto.randomUUID(); }
 function isoNow() { return new Date().toISOString(); }
 function validIdempotencyKey(request) {
@@ -312,7 +319,7 @@ async function memberHandler(request, env, user, path, method, url) {
     ]);
     return reply({ok:true,account,rounds:{total:Number(rounds?.total||0),active:Number(rounds?.active||0),finished:Number(rounds?.finished||0),wins:Number(rounds?.wins||0),losses:Number(rounds?.losses||0),winrate:Number(rounds?.finished||0)?Number((Number(rounds.wins||0)/Number(rounds.finished||0)*100).toFixed(2)):null}});
   }
-  if (path === '/api/koin/rounds' && method === 'POST') return startRound(env,user,request,await request.json());
+  if (path === '/api/koin/rounds' && method === 'POST') return startRound(env,user,request,await readKoinJson(request));
   if (path === '/api/koin/rounds' && method === 'GET') {
     await settleDueRounds(env,user.id);
     const status = String(url.searchParams.get('status')||'all').toLowerCase();
@@ -437,11 +444,11 @@ async function adminHandler(request, env, user, path, method, url) {
       effective_at:row.effective_at,expires_at:row.expires_at,reason:row.reason,actor_user_id:row.actor_user_id,created_at:row.created_at});
     return reply({ok:true,global:(globalRows.results||[]).map(publicPolicy),perUser:(userRows.results||[]).map(publicPolicy)});
   }
-  if (path === '/api/admin/koin/policies/global' && method === 'POST') return insertPolicy(env,user,request,await request.json(),'GLOBAL');
-  if (path === '/api/admin/koin/policies/per-user' && method === 'POST') return insertPolicy(env,user,request,await request.json(),'PER_USER');
+  if (path === '/api/admin/koin/policies/global' && method === 'POST') return insertPolicy(env,user,request,await readKoinJson(request),'GLOBAL');
+  if (path === '/api/admin/koin/policies/per-user' && method === 'POST') return insertPolicy(env,user,request,await readKoinJson(request),'PER_USER');
   if (path === '/api/admin/koin/pause' && method === 'POST') {
     const requestId = validIdempotencyKey(request);
-    const body = await request.json();
+    const body = await readKoinJson(request);
     const paused = body.paused === true || String(body.paused).toLowerCase()==='true';
     const reason = String(body.reason||'').trim().slice(0,1000);
     if (reason.length < 5) return errorReply('Alasan perubahan status pause wajib minimal 5 karakter.',400,'POLICY_REASON_REQUIRED');
@@ -462,7 +469,7 @@ async function adminHandler(request, env, user, path, method, url) {
   const provision = path.match(new RegExp('^/api/admin/koin/accounts/([0-9a-f-]{36})/provision$', 'i'));
   if (provision && method === 'POST') {
     const requestId = validIdempotencyKey(request);
-    const body = await request.json();
+    const body = await readKoinJson(request);
     const amountCents = parseKoinCents(body.amountKoin ?? body.amount);
     const reason = String(body.reason||'').trim().slice(0,1000);
     if (reason.length < 5) return errorReply('Alasan provisioning wajib minimal 5 karakter.',400,'PROVISION_REASON_REQUIRED');
