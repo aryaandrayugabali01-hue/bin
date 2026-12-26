@@ -784,3 +784,10 @@ Cloudflare Browser Rendering `/links` on `https://biner.my.id/` succeeded at 202
 - `/terms`
 
 The `/privacy-policy` and `/terms-of-service` aliases captured above are not linked from the root page. A subsequent fresh `/privacy` content probe was rate-limited by the Browser Rendering API before an origin status was returned; prior Run 478 route-status evidence remains the available status for that canonical route. Root link discovery does not replace the remaining route/viewport smoke matrix.
+
+### Run 526 follow-up — canonical `/privacy` origin status
+
+A later Browser Rendering `/content` request succeeded at 2026-12-26T09:06:46Z (16:06:46 Asia/Jakarta):
+- `/privacy`: origin HTTP 200; title `Kebijakan Privasi | BINER`; content type `text/html; charset=utf-8`; 19,368 HTML bytes; final URL remained `https://biner.my.id/privacy`.
+
+This supersedes the temporary Run 526 rate-limit note for `/privacy`. Existing Run 522 mobile screenshot `docs/gate0/screenshots/run522-public-privacy-390x844.jpg` remains the available 390×844 visual artifact; the new Run 526 desktop screenshot is for the `/privacy-policy` alias. Public baseline remains PARTIAL / NO-GO.
