@@ -653,3 +653,14 @@ Repository refs at this recheck: main `242fe22363af465aa926dbb27acfd1e89f68d711`
 - D1 biner-db was queried read-only. d1_migrations latest row is migration 0028 (0028_winrate_multiplier_contract.sql). Production has 24 application tables; Admin/Member aggregates are 1/11; Owner is 0; owner_guard has 0 rows; admin_user_assignments is absent; users.auth_epoch and sessions.auth_epoch are absent; Global policy versions 0; Koin accounts 0; Koin ledger 0.
 - Actual live trigger SQL confirms stake maximum 10,000,000 cents = 100,000.00 Koin, not 50,000.00. The only batch trigger found is koin_policy_batches_no_delete; production INSERT/UPDATE retirement guards are absent.
 - D1 Studio metadata for all queries reports rowsWritten=0. No DML, DDL or migration was run.
+
+## Run 524 — baseline identity recheck (2026-12-26T14:31:20+07:00 Asia/Jakarta)
+
+- Authority ZIP SHA-256: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS.
+- Main: `242fe22363af465aa926dbb27acfd1e89f68d711`.
+- Audit branch: `audit/gate0-v11`, HEAD `85bf630bcad80c03682d8ff4db1f10ed0f19bbdc` at Run524 evidence capture.
+- Cloudflare Worker `biner`: version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+- Domain: `https://biner.my.id`.
+- D1 binding `DB`: `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Applied D1 migration: 0028.
+- Execution mode: production read-only inspection and isolated GitHub QA; no production write or deploy.
