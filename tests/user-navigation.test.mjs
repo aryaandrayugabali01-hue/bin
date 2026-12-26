@@ -29,7 +29,7 @@ test('Tas Koin and other secondary pages do not occupy a primary bottom tab', ()
   for (const page of ['trade','legacy-trade','all-symbols','koin-round-detail','koin-notification-detail','koin-ledger-detail','koin-sessions']) {
     assert.ok(!helper.includes("route==='"+page+"'"), page+' must not highlight a primary tab');
   }
-  assert.ok(helper.includes("if(route==='account-settings')return 'profile';"));
+  assert.ok(helper.includes("if(['account-settings','koin-password','koin-sessions','koin-verification','koin-settings','koin-about','messages','help','koin-notification-detail'].includes(route))return 'profile';"));
   assert.ok(helper.includes("return '';"));
   const nav = APP_HTML.match(/<nav id="bottom" class="bottom" aria-label="Navigasi utama">[\s\S]*?<\/nav>/)?.[0] || '';
   assert.doesNotMatch(nav, /data-nav="sim-wallet"/);
