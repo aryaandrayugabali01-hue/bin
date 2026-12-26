@@ -741,3 +741,21 @@ Evidence: `docs/gate0/evidence/run524-public-baseline-pixel-comparison-and-route
 - Rendered HTML title: `Admin Login | Biner`; 583,591 bytes. The HTML contains 9 keyframe names and 206 CSS linear-gradient occurrences. `nx-auth-arrive` is declared for 0.62 seconds; exact active selector/timing and renderer version delta remain BELUM DIKETAHUI.
 - The new capture visually tracks Run523's current screenshot. The older Run465 baseline has small tone/saturation differences. Run524 metrics remain global SSIM 0.812664, local SSIM 0.946654, MAE 0.008194 and exact-pixel ratio 0.769656. The root cause is not yet proven.
 - This adds one fresh 1440×900 capture only. Full public-route/viewport matrix and visual acceptance remain PARTIAL / NO-GO. No public/auth source changed.
+
+## Run 526 — public alias route and screenshot capture (2026-12-26T16:02:47+07:00 Asia/Jakarta)
+
+Fresh Browser Rendering `/content` origin observations:
+- `/index.html`: HTTP 200, title `Biner | BINER`, 580,921 HTML bytes; response date 2026-12-26T08:59:13Z.
+- `/privacy-policy`: HTTP 200, title `Kebijakan Privasi | BINER`, 19,368 HTML bytes; response date 2026-12-26T09:01:22Z.
+- `/terms-of-service`: fresh content-status request was rate-limited by the Browser Rendering API (429 before origin status). Prior Run 478 recorded HTTP 200. This 429 is not an origin response and does not prove the route is unavailable.
+
+New screenshot artifacts (SVG wrappers containing the original PNG data URI):
+| Artifact | Route | Viewport/device | SHA-256 of stored SVG |
+|---|---|---|---|
+| `docs/gate0/screenshots/run526-public-index-390x844.svg` | `/index.html` | 390×844, mobile/touch, DPR 1 | `21e842c5b25aa30a49e1530cf3b11a2627bf4d0001747b9a496e1671882c971e` |
+| `docs/gate0/screenshots/run526-public-privacy-policy-1440x900.svg` | `/privacy-policy` | 1440×900, desktop, DPR 1 | `af28ba320e8bc26810c3dac7b71430b126c9e3b49e061c5597258f79c0d78f27` |
+| `docs/gate0/screenshots/run526-public-terms-of-service-1440x900.svg` | `/terms-of-service` | 1440×900, desktop, DPR 1 | `6010cdb66872e03f9b8efe1e25a59d70154da4ece2ac5d5d9217aa5e6b3f1891` |
+
+The screenshot endpoint does not return an origin HTTP status or exact capture timestamp; the content observations are recorded separately. Numeric SSIM/pixel comparison for these new artifacts is not yet run. Other public routes, aliases, static assets and required viewport pairs remain incomplete. **Public baseline remains PARTIAL / NO-GO.**
+
+Full run evidence: `docs/gate0/evidence/run526-public-production-parity-20261226.md`. No public/auth source was changed.
