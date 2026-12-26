@@ -113,13 +113,14 @@ test('Member Profile follows the v1.1 account, security and preferences hierarch
   const profile=blockBetween(ui,'function memberKoinProfileView(){','function memberKoinAccountView(){');
   assert.match(profile,/IDENTITAS MEMBER/);
   assert.match(profile,/Data Akun/);
-  assert.match(profile,/Ubah Kata Sandi/);
+  assert.match(profile,/Keamanan Akun/);
+  assert.match(profile,/data-page=\"koin-password\"/);
   assert.match(profile,/Perangkat &amp; Sesi/);
   assert.match(profile,/data-page=\"koin-sessions\"/);
-  assert.match(profile,/Verifikasi Akun/);
   assert.match(profile,/Notifikasi/);
-  assert.match(profile,/Pengaturan/);
   assert.match(profile,/Pusat Bantuan/);
+  assert.match(profile,/Tentang BINER/);
+  assert.match(profile,/data-page=\"koin-about\"/);
   assert.match(profile,/id="logout"/);
   assert.doesNotMatch(profile,/Rekening Wallet Akun Lama|Saldo IDR|Deposit|Withdraw|Exchange|USDT|Rp\s*\d/i);
 });
@@ -517,4 +518,32 @@ test('Member device and session screen reads own sessions and offers revoke-othe
  assert.match(ui,/'koin-sessions':memberKoinSessionsView/);
  assert.match(ui,/api\('\/api\/profile\/sessions\/revoke-others'/);
  assert.match(ui,/state\.koinCountdownTimer/);
+});
+
+
+test('Member profile about page is mapped to a real secondary route',()=>{
+ const about=blockBetween(ui,'function memberKoinAboutView(){','function memberKoinSettingsView(){');
+ assert.match(about,/Tentang BINER/);
+ assert.match(about,/BINER Member v1\.1/);
+ assert.match(ui,/'koin-about':memberKoinAboutView/);
+ assert.match(ui,/koin-about/);
+});
+
+test('Member top navigation matches five reference destinations without replacing bottom navigation',()=>{
+ const top=APP_HTML.match(/<nav id="member-top-nav" class="biner-member-top-nav" aria-label="Navigasi anggota" hidden><\/nav>/);
+ assert.ok(top,'secondary Member navigation shell must exist');
+ const helper=blockBetween(ui,'function memberTopNavTarget(page){','function memberNavTarget(page){');
+ for(const pair of [
+  "['arena','A','Arena']","['sim-wallet','K','Tas Koin']","['contracts','R','Ronde']",
+  "['profit','S','Statistik']","['profile','P','Profil']"
+ ])assert.ok(ui.includes(pair),'missing secondary navigation destination '+pair);
+ assert.match(helper,/'contracts':'contracts'/);
+ assert.match(helper,/'profit':'profit'/);
+ assert.match(ui,/memberTopNav\.innerHTML=userArea\?memberTopNavMarkup\(\):''/);
+ assert.match(ui,/memberTopNav\.hidden=!userArea/);
+ const bottom=APP_HTML.match(/<nav id="bottom" class="bottom" aria-label="Navigasi utama">[\\s\\S]*?<\\/nav>/)?.[0]||'';
+ assert.match(bottom,/data-nav="home"/);
+ assert.match(bottom,/data-nav="results"/);
+ assert.match(bottom,/data-nav="arena"/);
+ assert.match(bottom,/data-nav="profile"/);
 });
