@@ -154,3 +154,18 @@ The same Worker-specific seven-day aggregate showed direct probes for `/.env`, `
 ### Consumer inventory conclusion
 
 No third-party API route consumer was observed through the seven-day Worker-specific Origin or CF-Worker telemetry. Third-party server-to-server clients that omit both headers, traffic outside the retained telemetry window, and external systems not routed through this Worker remain **BELUM DIKETAHUI**. The earlier account-wide telemetry values were intentionally excluded from the BINER conclusion because they included other Workers in the same Cloudflare account.
+
+
+## 9. Deployed Worker v89 source verification
+
+Cloudflare API read-only retrieval was performed for the exact active deployment and version:
+
+- Deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1` reports version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at 100% traffic.
+- Version number 89; created 2026-12-15T04:30:15.055542Z; source `wrangler`; handlers `fetch` and `scheduled`; script ETag `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`.
+- Binding metadata (names/types only): `DB` D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` secret_text. No Owner credential/bootstrap binding name is present. No secret values were requested or returned.
+- Read-only deployed content retrieval returned 2,570,868 bytes with `index.js` and `index.js.map`.
+- Deployed bundle contains the legacy `DIPAY_CALLBACK_URL` constant and classifies `/api/dipay/callback` as disabled; it contains `owner_guard`, but no `auth_epoch` or `admin_user_assignments` reference.
+- Deployed bundle stake constant is `MAX_ROUND_STAKE_CENTS = 1e5 * 100` (100,000.00 Koin), confirming the live cap mismatch.
+- The deployed bundle is therefore not the schema-aware PR #170 candidate. It remains the active v89 runtime and is not a safe rollback target after auth-generation/assignment migrations 0035/0039.
+
+This directly verifies the active production source state; it does not rely on current-main source as a substitute for deployment evidence.
