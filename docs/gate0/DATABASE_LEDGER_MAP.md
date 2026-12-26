@@ -962,3 +962,8 @@ Two read-only aggregate checks returned 12 CLOSED user rows and zero active user
 - Live round insertion guard enforces PROBABILITY and null batch references, but direct batch-table retirement guards are not present in the observed production trigger inventory.
 - Every query was SELECT-only and reported `rows_written=0`, `changed_db=false`.
 - Evidence: [Run 539](evidence/run539-exact-head-ci-production-d1-public-recheck-20261227.md).
+
+
+### Run 539 settlement-trigger addendum
+
+Production `koin_round_probability_only` enforces PROBABILITY-only round creation, null batch references and the 1.85x–1.95x total-return snapshot. `koin_round_validate_settlement` enforces `win_profit_percent=85..95` and integer ceiling arithmetic for the profit and total payout. This confirms the 19 December payout correction is present in the production D1 triggers. The separate stake-bound trigger still allows 100,000.00 Koin; `koin_policy_batches` remains in schema without direct-write retirement guards. No policy/account/round rows exist. SELECT-only, rows_written=0, changed_db=false.
