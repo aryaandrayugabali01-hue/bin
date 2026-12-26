@@ -837,3 +837,11 @@ Active Worker settings expose only Admin and Google secret names; no Owner crede
 ## Run 541 deployed Worker version metadata (2026-12-27T04:36:24+07:00)
 
 Worker version 89 metadata confirms compatibility date `2026-11-16`, `nodejs_compat`, `fetch` and `scheduled` handlers, and D1 binding `DB` to production UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. Version annotations contain only `workers/triggered_by=version_upload`; `workers/commit_sha` and repository/PR annotations are absent. The exact Git commit behind deployed v89 is BELUM DIKETAHUI; do not equate it with current main SHA.
+
+## Run 542 identity refresh (2026-12-27T05:29:04+07:00 Asia/Jakarta)
+
+Authority ZIP SHA-256 reverified: 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; archive integrity PASS. Repository main/base SHA remains 242fe22363af465aa926dbb27acfd1e89f68d711. Existing audit branch pre-run HEAD was 4e085f5930f8abe3d35fad62e00515e119a7eff8. PR #170 candidate branch qa/gate0-owner-auth-clean-main-20261224-run468 was advanced to trigger commit 48b8d7f321c90164d266f1ed645f6fe6adfe22dc for exact-head CI and restore.
+
+Cloudflare read-only architecture/version inspection confirms Worker biner v89 at 100% traffic, deployment ID f5623454-2c7c-451e-a0c2-fb59e28edff1, active version ID dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, domain biner.my.id, and D1 binding DB to biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485. D1 remains migration 0028. Worker metadata still lacks repository commit annotation; deployed source SHA remains BELUM DIKETAHUI.
+
+All production D1 reads were SELECT-only and reported rows_written=0. No production Worker, D1, user, balance, ledger, round, settlement, secret, binding or public/auth resource changed. See [Run 542 evidence](evidence/run542-exact-head-restore-prod-qa-schema-recheck-20261227.md).
