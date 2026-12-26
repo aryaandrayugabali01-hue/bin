@@ -907,3 +907,34 @@ Evidence: [Run 533](evidence/run533-api-external-consumer-rollback-control-20261
 - Cloudflare Browser Rendering `/content` returned HTTP 429, Ray ID `a7027bc9ecf6ccf8-SJC`, with a server-provided wait of 16,346 seconds. No retry was sent after the rate-limit response.
 - No screenshot bytes or SHA-256 were produced in this run. Route runtime status and same-viewport visual comparison remain BELUM DIKETAHUI/PARTIAL. Approved public/auth pages were not changed.
 - Evidence: [Run 539](evidence/run539-exact-head-ci-production-d1-public-recheck-20261227.md).
+
+
+## Run 539 — supplemental 24-hour Worker route telemetry
+
+Cloudflare Workers Observability dry query `biner-g0-539-public-routes-only`, run `bys9v4jffwvi1mbe6xzxmbwi`, covers 2026-12-25T19:29:11Z–2026-12-26T19:29:11Z and filters the deployed Worker script `biner`.
+
+| Route | Observed status/count | Evidence type |
+|---|---:|---|
+| `/` | 200 × 69 | Worker request telemetry |
+| `/index.html` | 200 × 7 | Worker request telemetry |
+| `/privacy` | 200 × 8 | Worker request telemetry |
+| `/privacy-policy` | 200 × 6 | Worker request telemetry |
+| `/terms` | 200 × 19 | Worker request telemetry |
+| `/terms-of-service` | 200 × 7 | Worker request telemetry |
+| `/admin` | 200 × 4 | Worker request telemetry |
+| `/owner` | 200 × 4 | Worker request telemetry |
+| `/admin/login` | 200 × 22 | Worker request telemetry |
+| `/owner/login` | 200 × 7 | Worker request telemetry |
+| `/manifest.webmanifest` | 200 × 26 | Worker request telemetry |
+| `/favicon.svg` | 301 × 4 | Worker request telemetry |
+| `/api/health` | 200 × 4 | Worker request telemetry |
+| `/api/config` | 200 × 4 | Worker request telemetry |
+| `/api/market` | 200 × 46 | Worker request telemetry |
+| `/favicon.ico` | 404 × 46 | Worker request telemetry |
+| `/robots.txt` | 404 × 13 | Worker request telemetry |
+| `/sitemap.xml` | 404 × 5 | Worker request telemetry |
+
+A sample of status-0 `/favicon.ico` events was inspected and showed Worker outcome `canceled` with a HeadlessChrome user agent; those events are not origin HTTP responses. Telemetry establishes observed status for the routes above but does not replace synthetic route smoke tests, complete route inventory, current screenshots or same-viewport visual comparison.
+
+The current Browser Rendering request remains rate-limited (HTTP 429, Ray ID `a7027bc9ecf6ccf8-SJC`, wait 16,346 seconds); no screenshot/hash was produced. PUBLIC_BASELINE remains PARTIAL / NO-GO.
+Evidence: [Run 539](evidence/run539-exact-head-ci-production-d1-public-recheck-20261227.md).
