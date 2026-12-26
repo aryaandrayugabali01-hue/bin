@@ -948,3 +948,13 @@ No production deployment or D1 migration was requested or performed.
 - Latest audit-head CI before that script commit: Biner CI #3537 (push) and #3538 (pull_request) succeeded on the prior audit head.
 - PR #170 exact candidate head `fc1fbe9a7cf9e47363e4160ae809b07e2fced973`: Biner CI #3471 passed 484 tests, 0 failed, 1 skipped; isolated production-snapshot restore #518 passed 485 tests, 0 failed, 0 skipped; deployment job SKIPPED. Formal independent review submissions remain 0.
 - PR #166 CI #3513 succeeded, but the candidate includes migration 0041 QRIS Top Up and a 12-symbol market scope, both outside the active BOS authority; this candidate is excluded from Gate 0 acceptance.
+
+## Run 526 — exact-head CI, reviewer and public capture recheck (2026-12-26T16:02:47+07:00 Asia/Jakarta)
+
+- Existing audit code/test commit `9bf60b3197cfccd7f591c86c8710c9a22e18c9b8`: Biner CI run `51923804468` / #3556 completed SUCCESS. Logs show `npm run source:pack`, full isolated local D1 migrations, `npm run check && npm test`; TAP result 435 passed, 0 failed. Worker deploy job SKIPPED.
+- Screenshot artifact commit `e20eb91075ea532184525f80f6830f87ae573952`: Biner CI run `51925137318` / #3558 was IN_PROGRESS at the last poll. This is audit-branch validation only.
+- PR #170 remains Draft/open, unmerged, with no requested reviewers, no submitted formal reviews and no inline review threads. Independent human security review is still missing.
+- Public Browser Rendering origin checks succeeded for `/index.html` and `/privacy-policy` (HTTP 200). The `/terms-of-service` status probe was rate-limited by the Browser Rendering API; prior Run 478 recorded HTTP 200. Three new screenshot artifacts and hashes are recorded in `PUBLIC_BASELINE.md`.
+- Production restore/rollback, Owner bootstrap, production assignment, market acceptance and live transaction acceptance remain incomplete.
+
+No production Worker deployment, D1 migration, data mutation or traffic change occurred.
