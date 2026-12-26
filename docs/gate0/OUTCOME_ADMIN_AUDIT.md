@@ -538,3 +538,10 @@ The active Worker v89 source contains the approved 85–95 profit-component rang
 - The Admin Koin overview endpoint returned HTTP 200. Its response maps the stored Global basis points to `globalPolicy.targetWinrate` (`src/koin-engine.js:536`); the Admin UI formats the current/latest policy to two decimals (`src/ui.js:4627-4628`). The persisted value is therefore 50.00% when the created policy is present. Browser-level rendered DOM verification remains pending.
 - QA target was the existing isolated `biner-qa-db`; production D1 remains at 0028 with zero Global policy rows. No production seed, policy, round or ledger mutation occurred.
 - Evidence: [Run 537](evidence/run537-owner-direct-credential-global-50-qa-acceptance-20261227.md).
+
+## Run 538 outcome and policy reconciliation
+
+- Main \`src/koin-engine.js\` uses PROBABILITY-only outcome selection and server-side secure randomness. Winning profit component is 85–95% inclusive in 1% steps; total return is 1.85x–1.95x including stake. Market-data code is not imported by the Koin outcome engine.
+- Main migration 0031 currently allows an Owner fallback actor when no active Admin exists. PR #170 candidate changes the seed to active Admin only; \`tests/global-winrate-seed-admin-only.test.mjs\` covers Owner-only/no-Admin cases. The main migration mismatch remains unresolved until the candidate fix is accepted through Gate 0.
+- Production has zero Global policy rows. Migration 0031 is not applied and the production snapshot has no active Admin/Owner actor; applying the current main seed as-is would not produce the required Admin-attributed default.
+- Candidate Admin UI readback is covered by the new source-render test; exact-head CI is pending. The current UI still exposes one combined Global/Per User panel rather than three separate Admin Winrate screens.
