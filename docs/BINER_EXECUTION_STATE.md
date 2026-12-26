@@ -646,3 +646,13 @@ Task: `G0-522-ADMIN-HTTP-RESTORE-VERIFY`.
 - **Gate 0 remains NO-GO.** No public/auth source, production Worker, D1, balances, ledger, rounds, settlements, users, secrets, bindings, domain or traffic were changed.
 
 **Next task:** `G0-527-PUBLIC-ROUTE-STATUS-RETRY-AND-VIEWPORT-COVERAGE-001` — continue the public route/status and same-viewport screenshot matrix after Browser Rendering rate-limit cooldown, then perform quantitative comparison for matched routes/viewports.
+
+### Run 526 task ledger
+
+- **Task ID:** `G0-526-PUBLIC-ALIAS-BASELINE-AND-PRODUCTION-PARITY-001`.
+- **Files added:** `docs/gate0/screenshots/run526-public-index-390x844.svg` (commit `e20eb91075ea532184525f80f6830f87ae573952`); `docs/gate0/screenshots/run526-public-privacy-policy-1440x900.svg` (commit `eb8a78133e1b6cf65fea2acdadf4585f288630e4`); `docs/gate0/screenshots/run526-public-terms-of-service-1440x900.svg` (commit `24e69135fdb663693c79dbe2a453f1ce8fd9f2a6`); `docs/gate0/evidence/run526-public-production-parity-20261226.md` (commit `d1d8394952d711ec30ade912453e6553c015fc7d`).
+- **Files updated:** `docs/gate0/PUBLIC_BASELINE.md` (commit `c88a9cd4e29d7780e37471d5fbbd37163233500b`); `docs/gate0/GATE0_BASELINE.md` (`ae01a794d199c2c894380c5912f838fa702562b5`); `docs/gate0/DATABASE_LEDGER_MAP.md` (`460857b383590107bdca30a4a9178e2178f06311`); `docs/gate0/OUTCOME_ADMIN_AUDIT.md` (`5123a25669e02df1bf6387bc02e7eabd3dd6c79f`); `docs/gate0/QA_RELEASE_BASELINE.md` (`1f78f55812cf37368cdff7a3dc21727328287254`); `docs/gate0/GATE0_DECISION.md` (`5342d39739b1aa246c4ca96df4a23934048d3635`).
+- **Validation:** existing audit code/test head `9bf60b3197cfccd7f591c86c8710c9a22e18c9b8`, Biner CI #3556 / run `51923804468`: PASS; source pack, full isolated local D1 migrations, `npm run check`, `npm test`; 435 passed, 0 failed; Worker deploy SKIPPED. New screenshot/document commits are audit-only; their CI status is tracked separately.
+- **Production read-only evidence:** migration 0028, live cap 100,000.00 Koin, Owner 0, assignment table absent, Koin accounts/ledger/rounds/policy rows 0, batch table INSERT/UPDATE retirement guards absent. D1 SELECT metadata: `rows_written=0`, `changed_db=false`, `changes=0`.
+- **Blockers:** public route/viewport coverage and quantitative SSIM remain incomplete; Browser Rendering rate-limited the `/terms-of-service` content probe; production Owner/assignment and 50,000 cap parity remain absent; persisted Global Winrate is absent; independent security review and production restore/rollback/live acceptance remain open.
+- **Next exact task:** `G0-527-PUBLIC-ROUTE-STATUS-RETRY-AND-VIEWPORT-COVERAGE-001`.
