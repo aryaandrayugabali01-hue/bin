@@ -444,3 +444,14 @@ The current-main Member UI test file contains 28 declarations. PR #170 candidate
 6. Browser/viewport validation and production v89-to-main route parity remain BELUM DIKETAHUI / not accepted.
 
 **Run 516 conclusion:** current-main source mapping for all nine primary artboards, fourteen derived states and three Admin Winrate artboards is now traced. Frontend acceptance is **PARTIAL**, not GO: the source-level map is documented, but the above implementation mismatches, production-v89 parity and browser/viewport evidence remain open.
+
+## Run 525 — active Member view ownership and legacy fixture reachability
+
+Source checked on main `242fe22363af465aa926dbb27acfd1e89f68d711`:
+- `src/ui.js:5351` computes `userArea` only for authenticated `role==='user'` in the `user` portal. The same render function overrides the legacy `views` map for this area with the v1.1 Member views.
+- Active Member view functions: Beranda `memberKoinHomeView` line 5060; Arena line 5079; Ronde/Log lines 5158–5165; Statistik line 5210; Tas Koin line 5227; Profil line 5284; Notifikasi line 5330; Bantuan line 5339. This confirms the active Member view ownership at source level.
+- Legacy `homeView` (line 4246), `profitView` (line 4331) and legacy `profileView` (line 4765) still contain IDR/Rp and `DATA CONTOH` strings. They are not the Member view implementations because `render()` replaces those entries for `userArea`. The legacy code remains in the bundle and should be removed only in a later approved cleanup after Gate 0; it was not changed in this run.
+- The active Member Log Top Up tab is a disabled placeholder at lines 5173–5177: `Top Up Segera Hadir`, no payment or Koin addition, and a disabled `Segera Hadir` button. The click handler at line 5372 only changes the local log tab; no top-up request is issued.
+- The active Member home Market Reference labels are at line 5068 and the four symbol descriptions at line 5080. Prices remain `—` with `Feed visual belum tersedia`.
+
+This is source-level route ownership evidence; browser authentication/role isolation still requires the separate QA matrix.
