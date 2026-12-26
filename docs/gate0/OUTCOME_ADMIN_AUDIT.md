@@ -507,3 +507,10 @@ PR #170's candidate migration/QA chain is isolated and passed its exact-head che
 - Production D1 remains at 0028. The live stake trigger still permits 100,000.00 Koin, Global policy versions are absent, and legacy batch table/columns remain. The active production Worker is still v89.
 - Therefore current-main source compliance is not production parity. No outcome, balance, ledger or round mutation was performed.
 - Evidence: `evidence/run532-independent-security-public-market-rollback-20261226.md`.
+
+
+## Run 534 — active PROBABILITY-only source versus production compatibility schema
+
+Current main `src/koin-engine.js` and `src/index.js` contain no BATCH_QUOTA implementation references; `tests/koin-engine.test.mjs` explicitly asserts BATCH_QUOTA retirement. Production D1 already blocks non-PROBABILITY inserts into `koin_rounds` and Global `koin_policy_versions`, but historical table CHECK constraints still name BATCH_QUOTA and `koin_policy_batches` lacks insert/update retirement triggers. Main migration 0033 supplies those direct-write guards and remains unapplied in production. Thus application behavior is probability-only, while production schema retirement is incomplete.
+
+Production policy control is unpaused but has no policy version or audit row. There is no live round or ledger data to validate settlement/recovery. See Run 534 evidence file for exact trigger and count results.
