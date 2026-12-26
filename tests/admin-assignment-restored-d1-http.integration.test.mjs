@@ -234,7 +234,7 @@ test('Admin list, claim and status HTTP contracts isolate Admin A/B on restored 
       cookieName: 'biner_session',
       token: memberToken
     });
-    assert.equal(memberPortal.status, 403, 'Member session must not access the Admin list');
+    assert.equal(memberPortal.status, 401, 'Member cookie must not authenticate to the Admin session namespace');
 
     const initialAResponse = await api(base, '/api/admin/users', adminAuthA);
     assert.equal(initialAResponse.status, 200);
