@@ -958,3 +958,9 @@ Direct web retrieval was attempted for `/`, `/privacy`, `/terms`, `/admin/login`
 - Browser Rendering's last server Retry-After was 16,346 seconds from approximately 02:25:38 WIB; this window had not expired at 04:33:17 WIB (earliest retry approximately 06:58:04 WIB). No screenshot retry was made before expiry.
 - Direct web open of `https://biner.my.id/` returned a tool-level internal error, not an origin HTTP status. No site downtime is inferred.
 - Complete public-route runtime matrix, route-specific login screenshots, same-viewport before/after comparison and visual diff remain incomplete. Public baseline remains PARTIAL / Gate 0 NO-GO.
+
+## Run 542 public retrieval recheck (2026-12-27T05:29:04+07:00 Asia/Jakarta)
+
+Direct web retrieval attempts for /, /robots.txt, /sitemap.xml, and /login returned tool-level inaccessible/internal errors. These results do not establish origin HTTP status or site downtime. Browser screenshot retry window recorded in Run 541 had not elapsed at this timestamp; no screenshot file, SHA-256 evidence, or same-viewport comparison was produced. PUBLIC_BASELINE remains PARTIAL / NO-GO.
+
+Evidence: [Run 542](evidence/run542-exact-head-restore-prod-qa-schema-recheck-20261227.md).
