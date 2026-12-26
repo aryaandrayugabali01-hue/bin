@@ -1040,3 +1040,13 @@ The restore run did not write to production D1. Both candidate workflow deployme
 PR #170 remains **Draft / open / unmerged**. Formal review list is empty. The prior P1 finding about job-scoped Cloudflare credentials is remediated in the candidate workflow by scoping the token to the snapshot-export step; a separate reviewer must still formally review and approve the change.
 
 These QA results do not authorize production migration or deployment. Gate 0 remains NO-GO.
+
+
+## Run 532 exact-head CI and rollback rehearsal recheck — 2026-12-26 20:31 WIB
+
+- PR #170 exact HEAD `4b7f0de006789090d0c7df4cf54442cda3c1254f`.
+- Biner CI #3676 (`51941338508`) completed SUCCESS: source pack, dependencies, full local D1 migrations, `npm run check` and `npm test` passed; recorded suite 485 passed, 0 failed, 1 skipped. Production deploy job SKIPPED.
+- Production snapshot restore #589 (`51941333244`) completed SUCCESS: read-only export of live D1, verification at 0028, isolated restore, candidate migration application, integrity/policy checks, candidate regression suite and temporary-file cleanup; recorded suite 486/486 passed. No production D1 write.
+- Candidate rollback test explicitly proves Worker v89 is not rollback-compatible after `auth_epoch` and assignment migrations, while the retained schema-aware candidate build passes an isolated clone rollback rehearsal. This is not a production rollback rehearsal or release authorization.
+- PR #170 still has no independent formal review. Gate 0 remains NO-GO.
+- Evidence: `evidence/run532-independent-security-public-market-rollback-20261226.md`.
