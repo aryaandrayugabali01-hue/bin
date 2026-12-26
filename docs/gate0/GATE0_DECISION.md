@@ -1544,3 +1544,29 @@ The official Twelve Data license recheck confirms that individual Basic/Grow/Pro
 | QA/release/rollback | NO-GO — corrected restore and exact-head CI pending; independent security review and safe v89 rollback bridge remain open |
 
 **Decision: NO-GO.** No functional round, ledger, provisioning, schema/data migration or production deployment is authorized. Continue the candidate QA test and independent Gate 0 evidence only.
+
+## Run 522 re-evaluation — 2026-12-26T12:28:45+07:00 Asia/Jakarta
+
+**Decision: NO-GO.**
+
+Fresh evidence:
+- Authority ZIP reopened and SHA-256 verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- Current main remains `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch at run start was `07373e273ceb940c3fdd28988b95f806371beffd`.
+- Production Worker `biner` v89 remains at 100% traffic; D1 binding `DB` points to `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Fresh production SELECT confirms migrations 1–28 only, no Owner, no `owner_guard` row, no auth_epoch columns, no Admin–Member assignment table, and empty Koin account/ledger/round/policy tables.
+- Actual production trigger definitions confirm the live maximum is 100,000.00 Koin, legacy `.vxc` symbols remain in the round CHECK, and batch INSERT/UPDATE retirement triggers are absent.
+- Candidate PR #170 restored-D1 HTTP regression exposed a stale test expectation (401 is correct for a Member cookie presented to the Admin-only cookie namespace). The test-only correction was committed; exact-head CI #3471 and restore #518 are in progress.
+
+| Gate 0 area | Run 522 status |
+|---|---|
+| Baseline identity | PARTIAL — repo, Worker, domain, binding and D1 UUID rechecked; production source parity and exact deployment commit remain incomplete |
+| Public baseline | NO-GO — route smoke evidence exists, but accepted same-viewport screenshots/visual comparison remain blocked by Cloudflare edge challenge/rate limit |
+| Frontend route map | PARTIAL — 9/9 screens and 14/14 derived states mapped; full visual acceptance and 3 separate Admin Winrate screen acceptance remain incomplete |
+| API/ownership | PARTIAL — candidate Worker HTTP test correction is pending exact-head CI/restore; production assignment enforcement absent |
+| Database/ledger | NO-GO — production migration 0028, 100,000 Koin cap, old symbol/batch schema, empty Koin rows, no Owner/auth_epoch/assignment |
+| Outcome/Admin | NO-GO — production Global seed 50% and migration parity not live; current production data has no policy versions |
+| Market Reference | NO-GO — exact approved feed, live symbol/timeframe response, freshness and external-display entitlement not verified |
+| Auth/isolation | NO-GO — production Owner/owner_guard/assignment/auth_epoch absent; PR #170 remains unmerged and without independent formal review |
+| QA/rollback | NO-GO — candidate CI/restore after test correction pending; v89 remains unsafe after candidate auth/assignment migrations; live rollback and acceptance absent |
+
+No production deployment, D1 write/migration, Owner provisioning, Koin provisioning, balance/ledger/round/settlement mutation, secret/binding/domain/traffic change, or public/auth source change occurred. Continue Gate 0 only.
