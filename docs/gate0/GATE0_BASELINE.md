@@ -698,3 +698,12 @@ Repository refs at this recheck: main `242fe22363af465aa926dbb27acfd1e89f68d711`
 - Read-only mode. All D1 queries were SELECT/PRAGMA; rowsWritten=0. No production write/deploy.
 
 Evidence: `docs/gate0/evidence/run527-public-route-and-production-parity-20261226.md`.
+
+## Run 529 — control-plane identity recheck (2026-12-26T17:28:36+07:00 Asia/Jakarta)
+
+- Authority package re-opened; SHA-256 exact: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` PASS.
+- Current main: `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run HEAD: `87ca4a84b17c2202d5c8b719fbaaea8ddc241767`.
+- Cloudflare deployment: Worker `biner` version 89 / version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic.
+- Existing domain `biner.my.id`; deployed D1 binding `DB` → `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; one-minute cron remains configured.
+- Production D1 version is `production`, 24 application tables, latest applied migration 0028. Inspection remained read-only.
+- Full evidence: `evidence/run529-owner-auth-assignment-candidate-review-20261226.md`.
