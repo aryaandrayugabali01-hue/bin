@@ -8,7 +8,7 @@ function errorReply(message, status = 400, code = 'BAD_REQUEST') {
 }
 async function readKoinJson(request) {
   try {
-    return await readKoinJson(request);
+    return await request.json();
   } catch {
     throw Object.assign(new Error('Body JSON tidak valid.'), { status: 400, code: 'INVALID_JSON' });
   }
