@@ -564,3 +564,12 @@ The four required Member symbols are present as labels only. The provider and ti
 - Twelve Data official terms/support rechecked 2026-12-26: external display requires Venture or Enterprise; redistribution requires Enterprise+; attribution applies. No project evidence proves the required subscription tier, exchange entitlements or written permission. See https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data, https://support.twelvedata.com/en/articles/12647398-attribution-rules and https://twelvedata.com/terms.
 - Outcome resolver remains separate from market data (`src/koin-engine.js:114-140`). Market Reference remains visual-only; four-symbol live-feed acceptance remains NO-GO.
 - Evidence: `evidence/run532-independent-security-public-market-rollback-20261226.md`.
+
+
+## Run 535 official provider licensing recheck — 2026-12-26T22:56:44+07:00 Asia/Jakarta
+
+- Twelve Data individual plans are internal-use only; external display to app/website users requires a business plan. Venture/Enterprise provide external-display access subject to exchange licensing; non-US market data needs additional approval; redistribution requires a separate agreement. Terms of Use last updated 2026-11-28.
+- Twelve Data Forex API v2 documents EUR/USD, XAU and intervals from 1m to 1mo, but technical coverage does not establish the BINER account's external-display entitlement.
+- Binance Developer Docs (last modified 2026-12-25) document unauthenticated public Spot market-data endpoints on `data-api.binance.vision`, including klines, and public WebSocket market streams on `data-stream.binance.vision`. Exact project symbol/timeframe/freshness and display-rights acceptance remain BELUM DIKETAHUI.
+- Current BINER Twelve Data plan, exchange approvals, add-ons and redistribution agreement remain BELUM DIKETAHUI. Market Reference stays NO-GO pending actual entitlement and feed acceptance.
+- Evidence: [Run 535 provider licensing recheck](evidence/run535-market-data-licensing-recheck-20261226.md). Official sources: https://twelvedata.com/pricing, https://twelvedata.com/pricing-business, https://twelvedata.com/terms, https://support.twelvedata.com/en/articles/12520817-forex-api-v2, https://developers.binance.com/en/docs/products/spot/faqs/market_data_only.
