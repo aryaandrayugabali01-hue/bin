@@ -1163,3 +1163,14 @@ Restore workflow #51997117956 / job #160768468386 is running on trigger commit `
 
 - Read-only check of existing `biner-qa-db` UUID `9e9c1359-db5b-4837-a53e-bc63ef38a07a`: 38 migrations through 0041; one ACTIVE Owner, one ACTIVE Admin, one Owner guard, one Global policy at 5000 bp / PROBABILITY and one matching Global audit. Koin accounts/ledger/rounds remain 0. All queries rows_written=0, changed_db=false.
 - Trigger commit `2aab281de9d853d784339e44111199808ba895e3` started Biner CI #51997122486, G0-537 QA #51997117942, and production-snapshot restore #51997117956. At poll, CI and QA regression steps were running; QA D1 rehearsal step pending; restore's exact candidate suite running after successful export, 0028 verification, isolated local restore/migrations and clone verification. Final conclusions pending.
+
+
+## Run 540 — exact-trigger CI, Owner QA and restored-D1 acceptance (2026-12-27T03:26:04+07:00 Asia/Jakarta)
+
+- Candidate branch: `qa/gate0-owner-auth-clean-main-20261224-run468`; exact trigger commit: `2aab281de9d853d784339e44111199808ba895e3`; PR #170 remains Draft/open/unmerged.
+- Biner CI #51997122486: SUCCESS; source pack, full local migration application, `npm run check`, and `npm test` passed; 491 total, 490 passed, 0 failed, 1 skipped; Worker deployment SKIPPED.
+- G0-537 QA #51997117942: SUCCESS; 491 total, 490 passed, 0 failed, 1 skipped; direct Owner credential, singleton guard, Owner-created Admin, managed Admin login, role separation, Global 50.00% / 5000 bp / PROBABILITY / enabled and Admin-attributed audit all PASS.
+- Production snapshot restore #51997117956: SUCCESS; production export was read-only and verified at migration 0028; restore/candidate migrations ran on isolated local D1; clone integrity and exact candidate regression passed; 491 passed, 0 failed, 0 skipped; temporary snapshot files removed.
+- PR #170 has zero formal review submissions and zero inline review threads. QA/restore PASS does not replace independent security review or production release acceptance.
+- Production remains Worker v89 / 100% and D1 0028. No production deployment, migration, Owner provisioning, Koin provisioning, ledger/round mutation or secret change occurred.
+- Evidence: [Run 540](evidence/run540-final-qa-restore-and-production-recheck-20261227.md); [CI](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/51997122486), [QA](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/51997117942), [restore](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/51997117956).
