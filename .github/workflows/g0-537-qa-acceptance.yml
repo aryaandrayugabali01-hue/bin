@@ -46,6 +46,6 @@ jobs:
 
       - name: Run direct Owner credential and Admin/Global 50 acceptance on biner-qa-db
         env:
-          CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
+          CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}'
           G0_537_VERBOSE_FAILURE: '0'
         run: node scripts/run-g0-537-qa-acceptance.mjs
