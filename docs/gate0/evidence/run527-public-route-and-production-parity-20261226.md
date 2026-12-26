@@ -106,3 +106,16 @@ No form was submitted. These are render/route checks only and do not establish a
 - `/terms` 1440×900: global/local SSIM 1.000000; MAE 0; exact-pixel ratio 1.000000; **PASS**.
 - Source review: `src/ui.js` line 927 applies `.auth` animation `nx-auth-arrive` for 0.62s; `src/public-shell.js` contains the keyframes and reduced-motion rule. The auth font stack names Inter but no `@font-face`/Inter import was found. The visual difference may be renderer/font-rasterization or capture timing; this is a hypothesis, not a proven root cause. Public/auth source was not changed.
 - Screenshot capture correction: the attempted Run527 PNG payloads were truncated by Browser Run response serialization (PNG IDAT declared 4096 bytes while returned files were only 3286–3289 bytes). Those incomplete artifacts were removed and are not accepted as evidence. The screenshot comparison script was restored to the validated Run523 PNG inputs; workflow #8 then passed. Browser Run now reports a 51,672-second rate-limit wait for new captures. The new Playwright CI baseline workflow is running separately with reduced-motion and font/image readiness.
+
+## Run 527 follow-up — public baseline capture and Market Reference audit (2026-12-26T16:51:07.945+07:00 Asia/Jakarta)
+
+Public Baseline Capture workflow #5 (run 51929817243) failed only at the browser screenshot stage: GitHub Actions Chromium received Cloudflare edge HTTP 403 for every browser-rendered route. Independent HTTP route checks passed 21/21. Screenshot summary: 17 targets attempted, 17 edge-blocked, 0 accepted site screenshots; root comparisons 0 compared / 2 blocked. Artifact gate0-public-baseline-5 ID 17905655214, SHA-256 digest 2378c7478c7ad3da8fb6406f7b0dffb0f303dedb06f1857a96284c457c8669eb.
+
+Market Reference source audit:
+- src/ui.js:5060–5075 Member Home renders BTC/USDT, ETH/USDT, XAU/USD and EUR/USD as — with “Feed visual belum tersedia”; src/ui.js:5079–5090 Arena renders the same four symbols with “Market Reference belum tersedia”. No Member fetch hook calls the public market API.
+- src/market-data.js:180–188 legacy snapshot bases are PAXG, BTC, ETH, BNB, SOL and XRP. src/market-data.js:196–215 maps them to USDT pairs; PAXG is a proxy, not XAU/USD. EUR/USD is absent. Ticker TTL 5 seconds, stale ceiling 60 seconds, provider timeout 5 seconds; providers Kraken → Binance → CoinGecko (src/market-data.js:299–330). Chart feed uses Binance → Kraken and 7-second request timeout; supported intervals omit 30m.
+- src/index.js:129 wraps getLiveMarketSnapshot; src/index.js:598 marks /api/market?symbol=... and ?rates as retired legacy routes; src/index.js:653–658 public GET /api/market returns the legacy snapshot or HTTP 200 with marketAvailable=false when providers fail. It is not wired to Member Koin UI.
+- src/koin-engine.js has no market-data import/reference. Outcome is secureRandomInt(10000) < effectiveWinrateBp; market prices do not determine outcome.
+- Market Reference remains NO-GO: approved four-symbol feed, required 30m timeframe, per-symbol freshness and stale behavior, missing/disconnect/rate-limit UX and acceptance are not implemented in Member UI.
+
+Browser Run capture endpoint separately reports a 51,672-second rate-limit wait. Earlier Run527 PNG attempts were truncated and removed; they are not accepted evidence. No production resources changed.

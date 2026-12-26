@@ -480,3 +480,13 @@ Mainline candidate migrations and tests were inspected:
 - `migrations/0032_koin_max_stake_50000.sql`: the intended new-round maximum is 5,000,000 cents (50,000.00 Koin).
 
 Production D1 is still at 0028, so these three migrations are present in main but not applied. Production policy versions/audit/batch rows remain 0 and the live stake trigger remains at 100,000.00 Koin. The mainline source is ready for isolated QA evidence, not production acceptance.
+
+## Run 527 — outcome and Market Reference separation recheck (2026-12-26T16:51:07.945+07:00 Asia/Jakarta)
+
+Current-main src/koin-engine.js confirms the 19 December BOS correction is represented separately from Admin Winrate:
+- MIN_WIN_PROFIT_PERCENT=85, MAX_WIN_PROFIT_PERCENT=95; randomWinProfitPercent() chooses an integer 85–95 inclusive using secureRandomInt (lines 189–195).
+- On MENANG, winAmount uses integer ceiling arithmetic (stake_cents × winProfitPercent + 99) / 100; totalMultiplierBp = 10000 + percent × 100, so total return is 18500–19500 bp (1.85x–1.95x including stake). KALAH has no win amount (lines 175–182).
+- Outcome distribution is separately secureRandomInt(10000) < policy.effectiveWinrateBp and the immutable policy snapshot stores scope, effective Winrate, policy versions, distribution mode PROBABILITY and payout rule (lines 240–267).
+- No market price, symbol quote, candle or provider is read by the Koin outcome engine. This source-level separation supports the visual-only Market Reference rule.
+
+This confirms source logic on main only; production D1 is still migration 0028 and no live Koin round/policy acceptance exists. Gate 0 remains NO-GO.

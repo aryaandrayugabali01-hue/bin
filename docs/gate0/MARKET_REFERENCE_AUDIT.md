@@ -545,3 +545,11 @@ Current-main source inspection (`242fe22363af465aa926dbb27acfd1e89f68d711`) conf
 - Member UI uses the separate `memberKoinHomeView` at `src/ui.js:5060`; its active route mapping is applied by `render()` at `src/ui.js:5351`.
 
 The four required Member symbols are present as labels only. The provider and timeframe implementation is not the approved Member contract.
+
+## Run 527 — fresh Market Reference source audit (2026-12-26T16:51:07.945+07:00 Asia/Jakarta)
+
+- src/market-data.js:180–188: legacy snapshot bases PAXG, BTC, ETH, BNB, SOL and XRP; no EUR. src/market-data.js:196–215 maps them to USDT pairs; PAXG represents PAX Gold, not XAU/USD.
+- src/market-data.js:180–188,299–330: ticker TTL 5s, stale fallback ceiling 60s, provider timeout 5s, fallback Kraken → Binance → CoinGecko. Chart path uses Binance → Kraken, 7s timeout and 5s cache; supported intervals omit 30m.
+- src/index.js:129,581–598,653–658: public GET /api/market returns the legacy snapshot; query variants with symbol or rates are retired. If all providers fail, the endpoint returns HTTP 200 with marketAvailable=false and no markets.
+- Approved BTC/USDT, ETH/USDT, XAU/USD and EUR/USD labels are placeholders in Member UI, not connected to the legacy provider.
+- Gate 0 Market Reference remains NO-GO. No source or production changes were made.

@@ -455,3 +455,9 @@ Source checked on main `242fe22363af465aa926dbb27acfd1e89f68d711`:
 - The active Member home Market Reference labels are at line 5068 and the four symbol descriptions at line 5080. Prices remain `—` with `Feed visual belum tersedia`.
 
 This is source-level route ownership evidence; browser authentication/role isolation still requires the separate QA matrix.
+
+## Run 527 — frontend route and fixture isolation recheck (2026-12-26T16:51:07.945+07:00 Asia/Jakarta)
+
+- src/ui.js:5060–5075 Member Home and 5079–5090 Arena render the four approved Market Reference labels as placeholders; there is no Member fetch hook for /api/market.
+- src/ui.js:5351 authenticated userArea maps home/results/profit/sim-wallet to memberKoinHomeView/memberKoinLogView/memberKoinStatsView/memberKoinBagView. The Member Log control data-page=results resolves to memberKoinLogView for authenticated Member. Legacy homeView/resultsView/profitView/simWalletView remain in the bundle but are not the authenticated Member view mapping.
+- The authenticated Member page allowlist excludes legacy trade and legacy-trade routes; the old loadTradeMarket call is not used by the v1.1 Member Arena. No production route or UI was changed.
