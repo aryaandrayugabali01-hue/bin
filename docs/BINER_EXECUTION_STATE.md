@@ -665,3 +665,10 @@ Task: `G0-522-ADMIN-HTTP-RESTORE-VERIFY`.
 ### Run 526 public-route status follow-up
 
 The later Browser Rendering `/content` probe for `/terms-of-service` succeeded at 2026-12-26T09:05:08Z: HTTP 200, title `Syarat dan Ketentuan | BINER`, 19,794 bytes. This supersedes the temporary API 429 note. Added `docs/gate0/screenshots/run526-public-terms-of-service-390x844.svg` with SHA-256 `077a780de05678f7dcc35358787d27f42ff871d988d7926e80eb36f5406e291e`. Remaining public routes/viewports and numeric SSIM still block Gate 0.
+
+### Run 526 final public capture ledger
+
+- Added `docs/gate0/screenshots/run526-public-terms-of-service-390x844.svg` in commit `76043872d44e895b7bbaf205642dd395b37151e5`; SHA-256 `077a780de05678f7dcc35358787d27f42ff871d988d7926e80eb36f5406e291e`.
+- Fresh `/terms-of-service` origin status: HTTP 200 at 2026-12-26T09:05:08Z, title `Syarat dan Ketentuan | BINER`, 19,794 bytes. The earlier 429 was only a Browser Rendering API rate limit and is superseded.
+- Correction commits: `PUBLIC_BASELINE.md` `5ba48194ea2cdaa5c779e80b3dd52a33a892a62f`; `GATE0_DECISION.md` `9691167e3feabcfb0a31d8a3c51977d0179ebe5b`; `QA_RELEASE_BASELINE.md` `e601141e746ac5c2c3bc815b9d33ca7795c8c0fd`; evidence file `f66bf7733e89fa1fe229c0bdd685b05272309a50`.
+- Public status coverage improved, but remaining public route aliases/static assets, 360/390/430/1440 viewport matrix and quantitative SSIM remain open. Gate 0 remains NO-GO.
