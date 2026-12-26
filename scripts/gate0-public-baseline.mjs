@@ -11,18 +11,38 @@ await mkdir(outputDir, { recursive: true });
 
 const expectedStatuses = new Map(expectedPublicRouteStatuses);
 // /robots.txt currently returns Cloudflare Content Signals policy (HTTP 200), not the Worker 404 fallback.
-const htmlRoutes = ['/', '/index.html', '/privacy', '/privacy-policy', '/terms', '/terms-of-service', '/admin', '/admin/login', '/owner', '/owner/login'];
+const htmlRoutes = ['/', '/index.html', '/privacy', '/privacy-policy', '/terms', '/terms-of-service', '/admin', '/admin/login', '/owner', '/owner/login', '/?auth=login', '/?auth=register'];
 const rootViewports = [
   { name: '360x844', width: 360, height: 844 },
   { name: '390x844', width: 390, height: 844 },
   { name: '430x932', width: 430, height: 932 },
   { name: '1440x900', width: 1440, height: 900 },
 ];
+async function waitForVisualStability(page, route = '/') {
+  const selectors = {
+    '/admin/login': 'input[name="password"]',
+    '/owner/login': 'input[name="password"]',
+    '/?auth=login': '#auth-identifier',
+    '/?auth=register': '#auth-register-email',
+  };
+  const selector = selectors[route];
+  if (selector) await page.waitForSelector(selector, { timeout: 15000 }).catch(() => {});
+  await page.evaluate(async () => {
+    if (document.fonts?.ready) await document.fonts.ready;
+    const visibleImages = [...document.images].filter((img) => {
+      const rect = img.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight;
+    });
+    await Promise.all(visibleImages.map((img) => img.decode().catch(() => {})));
+  });
+  await page.waitForTimeout(120);
+}
+
 const results = {
   target: baseUrl,
   capturedAtUtc: new Date().toISOString(),
   capturedAtAsiaJakarta: new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta', dateStyle: 'short', timeStyle: 'medium', hour12: false }).format(new Date()).replace(' ', 'T') + '+07:00',
-  method: 'Playwright Chromium; direct GET with redirects disabled for HTTP status; viewport-only PNG captures; SHA-256; same-dimension pixel/SSIM comparison against the Run493 baseline.',
+  method: 'Playwright Chromium; direct GET with redirects disabled for HTTP status; reduced-motion viewport-only PNG captures; wait for document.fonts and visible image decode; SHA-256; same-dimension pixel/SSIM comparison against the Run493 baseline.',
   routeChecks: [], screenshots: [], comparisons: [],
 };
 const api = await playwrightRequest.newContext({ timeout: 30000, ignoreHTTPSErrors: false });
@@ -40,11 +60,11 @@ await api.dispose();
 
 const browser = await chromium.launch({ headless: true });
 for (const viewport of rootViewports) {
-  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1, isMobile: viewport.width < 500, hasTouch: viewport.width < 500 });
+  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1, isMobile: viewport.width < 500, hasTouch: viewport.width < 500, reducedMotion: 'reduce' });
   const page = await context.newPage();
   try {
     const response = await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
-    await page.waitForTimeout(750);
+    await waitForVisualStability(page, '/');
     const filename = `root-${viewport.name}.png`;
     const filePath = path.join(outputDir, filename);
     await page.screenshot({ path: filePath, fullPage: false, animations: 'disabled' });
@@ -56,12 +76,13 @@ for (const viewport of rootViewports) {
   await context.close();
 }
 for (const route of htmlRoutes.filter((item) => item !== '/')) {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
   const page = await context.newPage();
   try {
     const response = await page.goto(new URL(route, baseUrl).toString(), { waitUntil: 'domcontentloaded', timeout: 30000 });
-    await page.waitForTimeout(750);
-    const filename = `${route.replaceAll('/', '_').replace(/^_/, '') || 'root'}-390x844.png`;
+    await waitForVisualStability(page, route);
+    const slug = route.replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '') || 'root';
+    const filename = `${slug}-390x844.png`;
     const filePath = path.join(outputDir, filename);
     await page.screenshot({ path: filePath, fullPage: false, animations: 'disabled' });
     const bytes = await readFile(filePath);
@@ -71,6 +92,24 @@ for (const route of htmlRoutes.filter((item) => item !== '/')) {
   }
   await context.close();
 }
+
+for (const route of ['/admin/login', '/owner/login']) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  try {
+    const response = await page.goto(new URL(route, baseUrl).toString(), { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await waitForVisualStability(page, route);
+    const filename = `${route.replaceAll('/', '_').replace(/^_/, '')}-1440x900.png`;
+    const filePath = path.join(outputDir, filename);
+    await page.screenshot({ path: filePath, fullPage: false, animations: 'disabled' });
+    const bytes = await readFile(filePath);
+    results.screenshots.push({ route, viewport: '1440x900', width: 1440, height: 900, status: response?.status() ?? null, blockedByEdge: response?.status() === 403, finalUrl: page.url(), title: await page.title(), file: filename, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'), reducedMotion: 'reduce', visualStabilityWait: 'document.fonts + visible image decode' });
+  } catch (error) {
+    results.screenshots.push({ route, viewport: '1440x900', status: null, error: String(error?.message ?? error).slice(0, 300) });
+  }
+  await context.close();
+}
+
 await browser.close();
 
 function luminance(data, offset) { return 0.2126 * data[offset] + 0.7152 * data[offset + 1] + 0.0722 * data[offset + 2]; }

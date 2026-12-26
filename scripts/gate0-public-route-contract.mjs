@@ -17,4 +17,7 @@ export const expectedPublicRouteStatuses = Object.freeze([
   ['/api/health', 200],
   ['/api/config', 200],
   ['/api/market', 200],
+  ['/?auth=login', 200],
+  ['/?auth=register', 200],
+  ['/mou/00000000-0000-0000-0000-000000000000', 410],
 ]);

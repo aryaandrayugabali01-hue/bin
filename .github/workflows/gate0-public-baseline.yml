@@ -7,6 +7,7 @@ on:
     paths:
       - '.github/workflows/gate0-public-baseline.yml'
       - 'scripts/gate0-public-baseline.mjs'
+      - 'scripts/gate0-public-route-contract.mjs'
   workflow_dispatch:
 
 permissions:
