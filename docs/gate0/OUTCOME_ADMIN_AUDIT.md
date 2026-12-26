@@ -514,3 +514,8 @@ PR #170's candidate migration/QA chain is isolated and passed its exact-head che
 Current main `src/koin-engine.js` and `src/index.js` contain no BATCH_QUOTA implementation references; `tests/koin-engine.test.mjs` explicitly asserts BATCH_QUOTA retirement. Production D1 already blocks non-PROBABILITY inserts into `koin_rounds` and Global `koin_policy_versions`, but historical table CHECK constraints still name BATCH_QUOTA and `koin_policy_batches` lacks insert/update retirement triggers. Main migration 0033 supplies those direct-write guards and remains unapplied in production. Thus application behavior is probability-only, while production schema retirement is incomplete.
 
 Production policy control is unpaused but has no policy version or audit row. There is no live round or ledger data to validate settlement/recovery. See Run 534 evidence file for exact trigger and count results.
+
+
+### Run 534 follow-up — active Worker payout and factor-lock timing
+
+The active Worker v89 source contains the approved 85–95 profit-component range and no legacy 0.89 literal or BATCH_QUOTA runtime string. It calls `randomWinProfitPercent()` during winning settlement. The 19 December amendment explicitly leaves sampling distribution and factor-lock timing unspecified, so settlement-time selection is a deployed implementation fact but not a confirmed product requirement. Gate 0 must not treat it as an approved timing contract without explicit product evidence. Deployed v89 also retains the 100,000.00 stake maximum, while current main source validates 50,000.00.
