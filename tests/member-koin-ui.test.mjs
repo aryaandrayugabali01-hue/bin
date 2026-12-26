@@ -566,3 +566,33 @@ test('Member top navigation matches five reference destinations without replacin
  assert.match(bottom,/data-nav="arena"/);
  assert.match(bottom,/data-nav="profile"/);
 });
+
+
+test('Member empty states use reference copy and route to the correct recovery action',()=>{
+ const helper=blockBetween(ui,'function memberKoinEmptyState(','function memberKoinHomeView(){');
+ const rounds=blockBetween(ui,'function memberKoinRoundsView(){','function memberKoinLogView(){');
+ const log=blockBetween(ui,'function memberKoinLogView(){','async function openMemberKoinTopup(id){');
+ const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
+ assert.match(helper,/data-koin-data-refresh/);
+ assert.match(helper,/is-warning/);
+ assert.match(helper,/is-error/);
+ assert.match(rounds,/Belum Ada Ronde Aktif/);
+ assert.match(rounds,/Mulai ronde pertama dari Arena/);
+ assert.match(rounds,/Data Belum Tersedia/);
+ assert.match(rounds,/Coba Lagi/);
+ assert.match(log,/Log Masih Kosong/);
+ assert.match(log,/Ronde selesai akan tercatat di sini/);
+ assert.match(log,/Ke Arena/);
+ assert.match(arena,/Koin Tidak Cukup/);
+ assert.match(arena,/Saldo tersedia belum cukup untuk modal ini/);
+ assert.match(arena,/Lihat Tas Koin/);
+ assert.match(ui,/if\(b\.hasAttribute\('data-koin-data-refresh'\)\)/);
+ assert.match(ui,/loadMemberKoinData\(\{includeLedger:state\.page==='sim-wallet'\|\|state\.page==='results'\}\)/);
+});
+
+test('Member empty/error cards match the reference layout and semantic color variants',()=>{
+ const css=ui.slice(ui.indexOf('<style>'),ui.indexOf('</style>'));
+ assert.match(css,/\.biner-koin-empty\{display:flex;min-height:246px/);
+ assert.match(css,/\.biner-koin-empty\.is-warning/);
+ assert.match(css,/\.biner-koin-empty\.is-error/);
+});
