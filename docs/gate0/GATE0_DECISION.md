@@ -2021,3 +2021,20 @@ Worker version 89 is active at 100%, but Cloudflare version metadata lacks `work
 ## Run 541 candidate CI result (2026-12-27T04:40:16+07:00)
 
 PR #170 candidate CI #52011778494 is SUCCESS: source pack/check/tests passed (492 tests, 491 pass, 0 fail, 1 skip); the missing-token fail-closed regression passed; production deployment was SKIPPED. PR #170 remains Draft/unmerged with zero formal reviews. Candidate CI success does not change the Gate 0 NO-GO decision.
+
+## Run 542 decision refresh — Gate 0 remains NO-GO (2026-12-27T05:29:04+07:00 Asia/Jakarta)
+
+| Area | Fresh evidence | Status |
+|---|---|---|
+| Authority package | Exact Library ZIP SHA verified; archive integrity PASS; README is inside the package root folder. | PASS |
+| Baseline identity | Main/base SHA 242fe22363af465aa926dbb27acfd1e89f68d711; Worker v89/100%; D1 binding UUID verified. Deployed source commit still lacks annotation. | PARTIAL |
+| Production DB | D1 0028; all 12 users CLOSED; Owner guard 0; auth_epoch and assignment absent; cap 100,000; batch direct INSERT/UPDATE guards absent. | NO-GO |
+| QA Owner/Admin/Global | Existing remote QA DB has Owner/Admin/Global 50.00% and audit, but it contains historical 0038/0041 drift not in candidate migrations. | PARTIAL; not exact-candidate proof |
+| Exact candidate restore | Read-only export, 0028 baseline, isolated local restore/migrations and verifier passed; regression suite pending at audit timestamp. | PARTIAL |
+| Release workflow security | Cloudflare token is step-scoped to export; test asserts no job-level or install-step token. Exact-head CI pending after trigger commit. | PARTIAL |
+| Top Up | Candidate API source has no Koin Top Up endpoints; Member placeholder is disabled and regression-tested. Remote QA-only koin_topup_orders table is schema drift. | Candidate source PASS; QA schema drift noted |
+| Public baseline | Direct retrieval failed at tool level; no origin status or screenshot/hash asserted. | NO-GO |
+| Market | Member feed entitlement, canonical symbol/timeframe coverage and freshness/error acceptance remain incomplete. | NO-GO |
+| Independent review | PR #170 remains Draft/open with zero formal review submissions. | NO-GO |
+
+**Decision: NO-GO.** No functional round/ledger implementation, provisioning, production migration, production deployment or release is authorized. Evidence: [Run 542](evidence/run542-exact-head-restore-prod-qa-schema-recheck-20261227.md).
