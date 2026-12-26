@@ -1673,3 +1673,9 @@ Next task: `G0-525-ADMIN-LOGIN-SSIM-ROOT-CAUSE-AND-REMAINING-PUBLIC-ROUTE-COVERA
 ### Run 526 public-status correction — 2026-12-26T16:05:08+07:00
 
 The temporary Run 526 Browser Rendering rate-limit note for `/terms-of-service` is superseded: a later fresh origin content request returned HTTP 200, title `Syarat dan Ketentuan | BINER`, 19,794 bytes. A new 390×844 mobile screenshot artifact is stored at `docs/gate0/screenshots/run526-public-terms-of-service-390x844.svg` (SHA-256 `077a780de05678f7dcc35358787d27f42ff871d988d7926e80eb36f5406e291e`). Public baseline remains PARTIAL / NO-GO because remaining route/viewport coverage and numeric SSIM are incomplete.
+
+### Run 526 atomic GLOBAL pause sub-item
+
+**PASS at current-main source/test level:** `src/koin-engine.js:268–271` checks the Global pause singleton in the same guarded round INSERT; `tests/koin-engine-d1.integration.test.mjs:320–346` simulates a pause racing between policy resolution and INSERT and verifies 503/`KOIN_POLICY_PAUSED`, no reservation change, no round row and no ledger event. PR #103 itself is closed/unmerged, but the atomic behavior is present in current main; no cherry-pick is needed.
+
+This closes only the atomic-pause source/test sub-item. Outcome/Admin remains NO-GO due missing production policy versions/audit rows, incomplete batch-table write retirement and absent production live acceptance.
