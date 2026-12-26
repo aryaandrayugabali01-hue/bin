@@ -1863,3 +1863,10 @@ Audit evidence/report commits from Run 534:
 | Task ID | Work performed | Evidence | Result | Next |
 |---|---|---|---|---|
 | G0-534-RESTORE-603-FAILURE-ROOT-CAUSE-005 | Retrieved exact restore workflow #603 logs and correlated its 3 failing route assertions with Biner CI #3734. | Restore #603 `51962262590`, job `160657972182`; Biner CI #3734 `51962270530`; test fix `b86409a6ef404c3c6703d40c1329f8121997e0ef` | Snapshot export, 0028 verification, local restore, candidate migrations and clone integrity passed; same test-helper CSRF metadata defect caused 3 failures. Corrected Biner CI #3749 remains IN_PROGRESS. | After #3749 finishes, update the existing restore trigger file to request a fresh exact-head restored-D1 run. |
+
+
+### Run 535 — exact-head restored-D1 acceptance and production parity recheck
+
+| Task ID | Work performed | Evidence | Result | Next |
+|---|---|---|---|---|
+| G0-535-EXACT-HEAD-RESTORE-OWNER-PARITY-001 | Reopened and hash-verified the authoritative Library ZIP; polled exact candidate CI and restored-D1 workflow; re-read deployed Worker architecture and production D1 schema/migration state. | [Run 535 evidence](evidence/run535-exact-head-restored-d1-owner-parity-20261226.md); CI #3786 `51969589676`; restore #620 `51969583050`; Worker v89 deployment/version; D1 read-only migration, schema-trigger and aggregate queries | Exact candidate HEAD `0dd1d0dcc091e6d6730af32042b828de8c24107e`: CI SUCCESS; restored production snapshot 0028 → isolated local D1 + candidate migrations SUCCESS; 489 passed, 0 failed, 0 skipped; deployment skipped. Production remains at 0028, 100,000.00 Koin trigger, Owner/assignment absent, all 12 users CLOSED, Koin records empty, batch direct-write retirement triggers absent. D1 rows_written=0. | Continue independent security/public/market acceptance; resolve Owner/account-status provenance using authorized non-PII evidence. |
