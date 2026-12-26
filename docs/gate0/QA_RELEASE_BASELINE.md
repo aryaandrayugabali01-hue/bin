@@ -1095,3 +1095,8 @@ Evidence: [Run 533 candidate regression](evidence/run533-route-isolation-regress
 - Exact-head Biner CI #3749 (`51968690424`) passed source packing, dependency install and full isolated local D1 migration; regression test step was IN_PROGRESS at 22:33:25 Asia/Jakarta. No PASS claimed.
 - Production deployment job remains skipped for PR validation. No production Worker or D1 operation was performed.
 - Restored-D1 HTTP regression still needs to be run on the corrected exact candidate head; the available connector has no workflow-dispatch action, so this step is pending an available authorized workflow trigger.
+
+
+### Run 534 follow-up — restored-D1 workflow #603
+
+The exact-candidate production-snapshot restore workflow #603 (`51962262590`, candidate HEAD `b72f2191ce4c07f634f0ea5197d723b6b84bb413`) completed the read-only production export, migration-0028 verification, isolated local restore, candidate migrations and restored-clone integrity checks successfully. Its final source/regression suite failed the same three synthetic role-isolation POST assertions as Biner CI #3734 because the test helper omitted same-origin metadata. The helper correction is on candidate commit `b86409a6ef404c3c6703d40c1329f8121997e0ef`; the corrected Biner CI #3749 is in progress. A fresh restored-D1 run must be triggered on the corrected exact HEAD after CI completes.
