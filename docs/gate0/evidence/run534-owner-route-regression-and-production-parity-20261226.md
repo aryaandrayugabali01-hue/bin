@@ -59,3 +59,10 @@ During this run: public/auth pages **NO CHANGE**; production Worker/version/traf
 ## 6. Next exact action
 
 Poll exact-head Biner CI #3749 on commit `b86409a6ef404c3c6703d40c1329f8121997e0ef`. If it passes, obtain an exact-head restored-D1 HTTP regression run for the same candidate. Keep Gate 0 NO-GO until the independent security review, Owner/assignment production parity, 50,000 cap, batch-write retirement, public baseline, Market Reference, restore/rollback and live acceptance evidence are complete.
+
+
+## 7. Non-PII account-status audit follow-up
+
+- The current production aggregate was rechecked: all 12 user rows are `CLOSED` (1 Admin, 11 User); Owner guard remains 0.
+- Aggregate `audit_logs` review found 11 `USER_REGISTERED` events, 6 `GOOGLE_LOGIN` events, 3 `USER_LOGOUT` events, 1 `USER_LOGIN`, 1 `PROFILE_UPDATED`, and 1 historical `ADMIN_LOGIN`. No account-status/close/disable audit event was present in the aggregate.
+- Current main registration source inserts users without an explicit status and the D1 schema default is `ACTIVE`; Owner/Admin disable paths write audit actions, but none are present in the current aggregate. Therefore the transition to all-CLOSED is **BELUM DIKETAHUI** and cannot be attributed from the available audit data. No personal record or metadata_json was read.
