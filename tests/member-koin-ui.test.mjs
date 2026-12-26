@@ -114,6 +114,8 @@ test('Member Profile follows the v1.1 account, security and preferences hierarch
   assert.match(profile,/IDENTITAS MEMBER/);
   assert.match(profile,/Data Akun/);
   assert.match(profile,/Ubah Kata Sandi/);
+  assert.match(profile,/Perangkat &amp; Sesi/);
+  assert.match(profile,/data-page=\"koin-sessions\"/);
   assert.match(profile,/Verifikasi Akun/);
   assert.match(profile,/Notifikasi/);
   assert.match(profile,/Pengaturan/);
@@ -476,4 +478,40 @@ test('Member round readiness accepts only symbols from the final Market Watch re
  const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
  assert.ok(arena.includes('15s/30s/45s/60s memakai Winrate PROBABILITY'));
  assert.match(arena,/Ronde 5 menit tetap nonaktif sampai Hybrid 2 pip lulus QA/);
+});
+
+test('Member active rounds expose a server-end-time countdown and wait for server settlement',()=>{
+ const rounds=blockBetween(ui,'function memberKoinRoundsView(){','function memberKoinLogView(){');
+ const card=blockBetween(ui,'function memberKoinRoundCard(round){','async function submitMemberKoinRound(){');
+ assert.match(rounds,/countdown server/);
+ assert.match(card,/data-koin-countdown=/);
+ assert.match(card,/round\.endsAt/);
+ assert.match(card,/memberKoinCountdownLabel\(round\.endsAt\)/);
+ assert.match(card,/Menunggu hasil server/);
+ assert.match(ui,/function updateMemberKoinCountdown\(userArea\)/);
+ assert.match(ui,/window\.setInterval\(update,1000\)/);
+});
+
+test('Member performance curve is cumulative from the same settled round records as Log',()=>{
+ const chart=blockBetween(ui,'function memberKoinProgressChart(rounds){','function memberKoinStatsView(){');
+ const stats=blockBetween(ui,'function memberKoinStatsView(){','function memberKoinBagView(){');
+ assert.match(chart,/filter\(memberKoinIsSettledOutcome\)/);
+ assert.match(chart,/sort\(\(a,b\)=>a\.timestamp-b\.timestamp\)/);
+ assert.match(chart,/memberKoinNet\(\[item\.round\]\)/);
+ assert.match(chart,/<polyline points=/);
+ assert.match(stats,/memberKoinProgressChart\(rounds\)/);
+ assert.match(stats,/memberKoinMetric\('Koin Hari Ini'/);
+ assert.match(stats,/memberKoinWibDate\(round\.settledAt\|\|round\.createdAt\)/);
+});
+
+test('Member device and session screen reads own sessions and offers revoke-others only',()=>{
+ const profile=blockBetween(ui,'function memberKoinProfileView(){','function memberKoinAccountView(){');
+ const sessions=blockBetween(ui,'async function loadMemberSessions(force=false){','function memberKoinPasswordView(){');
+ assert.match(profile,/data-page=\"koin-sessions\"/);
+ assert.match(sessions,/api\('\/api\/profile\/sessions'\)/);
+ assert.match(sessions,/data-koin-sessions-revoke/);
+ assert.match(sessions,/Informasi perangkat belum direkam/);
+ assert.match(ui,/koin-sessions:memberKoinSessionsView/);
+ assert.match(ui,/api\('\/api\/profile\/sessions\/revoke-others'/);
+ assert.match(ui,/state\.koinCountdownTimer/);
 });
