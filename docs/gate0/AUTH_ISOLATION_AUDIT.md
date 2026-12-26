@@ -714,3 +714,11 @@ Evidence: [Run 540](evidence/run540-final-qa-restore-and-production-recheck-2026
 ### Run 540 follow-up — Owner source support is present but not configured in production
 
 Cloudflare active Worker settings list Admin and Google secret names only; Owner username/password/bootstrap bindings are not configured. The v89 source nevertheless contains the Owner control-login branch reading `env.OWNER_USERNAME` and `env.OWNER_PASSWORD`. Production D1 still lacks auth_epoch columns and the Admin assignment table, and Owner/owner_guard counts remain zero. This is a configuration/schema parity gap, not proof that the Owner login code is absent. No secret values were read or changed.
+
+
+## Run 541 — Owner credential and candidate release review (2026-12-27T04:33:17+07:00)
+
+- Active Worker secret metadata contains only Admin and Google secret names; no `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY`. Secret values were not accessed.
+- Production D1 has 12 CLOSED accounts (1 Admin, 11 Members), 0 Owner, 0 owner_guard rows, no auth_epoch columns and no admin_user_assignments table.
+- PR #170 remains OPEN/DRAFT/UNMERGED with zero formal reviews and no requested reviewer. QA-only release guard now fails closed if an authorized production release lacks a Cloudflare token; regression test is pending exact-head CI #52011778494.
+- Owner direct credential/Admin/Global 50.00% acceptance remains proven only in isolated QA; production Owner/account recovery and ownership isolation remain NO-GO.
