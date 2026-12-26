@@ -732,3 +732,11 @@ Active version 89 bindings include D1 `DB`, Admin secret names and Google OAuth 
 ## Run 541 release guard regression result (2026-12-27T04:40:16+07:00)
 
 PR #170 candidate CI #52011778494 passed the new test `Authorized production release fails closed when Cloudflare token is missing` (test 274). This confirms missing Cloudflare credentials cannot produce a green authorized release job on the candidate. Independent formal security review remains 0; PR #170 is still Draft/unmerged.
+
+## Run 542 production and QA account-isolation recheck (2026-12-27T05:29:04+07:00 Asia/Jakarta)
+
+Production aggregate remains 1 Admin CLOSED and 11 users CLOSED, with no Owner and owner_guard row count 0. users.auth_epoch and sessions.auth_epoch are absent; admin_user_assignments is absent. No production Koin account, ledger, round or policy records exist. These facts keep live Owner/Admin and A/B account-isolation acceptance blocked.
+
+Existing remote QA D1 has one ACTIVE Owner, one ACTIVE Admin, one Owner guard row, one Admin-attributed Global policy at 5000 bp / PROBABILITY and one policy audit. This QA database has 38 migrations through 0041 and is schema-drifted from current main/PR #170, so the remote QA rehearsal is not exact-candidate schema proof. The exact candidate production-snapshot restore workflow is running against an isolated local clone; regression suite outcome remains pending at this timestamp.
+
+Evidence: [Run 542](evidence/run542-exact-head-restore-prod-qa-schema-recheck-20261227.md).
