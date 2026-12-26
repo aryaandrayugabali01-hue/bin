@@ -709,3 +709,8 @@ The three exact-trigger workflows completed successfully on candidate commit `2a
 Production remains unchanged and does not meet parity: 0 Owner, 0 owner_guard rows, no Owner secret names, no auth_epoch columns, no Admin assignment table, and all 12 current users are CLOSED. The cause/provenance of the all-CLOSED state remains **BELUM DIKETAHUI**. PR #170 remains Draft/unmerged with zero formal reviews and zero review threads; the candidate's passing tests are QA evidence, not independent security approval or production acceptance.
 
 Evidence: [Run 540](evidence/run540-final-qa-restore-and-production-recheck-20261227.md); QA run [#51997117942](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/51997117942).
+
+
+### Run 540 follow-up — Owner source support is present but not configured in production
+
+Cloudflare active Worker settings list Admin and Google secret names only; Owner username/password/bootstrap bindings are not configured. The v89 source nevertheless contains the Owner control-login branch reading `env.OWNER_USERNAME` and `env.OWNER_PASSWORD`. Production D1 still lacks auth_epoch columns and the Admin assignment table, and Owner/owner_guard counts remain zero. This is a configuration/schema parity gap, not proof that the Owner login code is absent. No secret values were read or changed.
