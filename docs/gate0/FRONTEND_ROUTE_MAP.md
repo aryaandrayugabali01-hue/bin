@@ -486,3 +486,8 @@ This is source-level route ownership evidence; browser authentication/role isola
 - Member Log's Top Up tab displays a disabled `Segera Hadir` button and no top-up API action. This is the current inert placeholder.
 - Member Arena lists BTC/USDT, ETH/USDT, XAU/USD and EUR/USD but uses feed placeholders and has no verified 1m/5m/15m/30m/1H Market Reference timeframe selector. This remains a UI acceptance gap.
 - Member confirmation disclosure copy does not yet match the exact BOS-required sentence; see Run 541 follow-up evidence.
+
+
+## Run 541 candidate disclosure and non-cash regression coverage (2026-12-27T04:36:24+07:00)
+
+PR #170's QA candidate already contains the exact BOS-required Member confirmation disclosure and formats effective source as `[value]% (GLOBAL/PER USER)`. Existing regression coverage is in `tests/member-koin-ui.test.mjs`; `tests/member-koin-noncash-ui.test.mjs` checks no Rp/IDR/DATA CONTOH and disabled inert Top Up. Current main/production v89 still has the older disclosure copy, so the fix is not live. Candidate CI #52011778494 remains pending.
