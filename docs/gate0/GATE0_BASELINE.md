@@ -732,3 +732,12 @@ Authority ZIP SHA and archive integrity were reverified. Main remains `242fe2236
 - Owner secret names are absent from the live Worker secret metadata; no secret values were read.
 - All production inspection was read-only. D1 SELECT/PRAGMA metadata consistently returned `rows_written=0` and `changed_db=false`.
 - Full evidence: `evidence/run532-independent-security-public-market-rollback-20261226.md`.
+
+
+## Run 533 — Active Worker source and binding verification
+
+Cloudflare deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1` maps 100% traffic to Worker version 89 (`dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`). Version metadata reports fetch/scheduled handlers and script ETag `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`.
+
+Read-only deployed source retrieval returned 2,570,868 bytes (`index.js`, `index.js.map`). The deployed bundle contains no `auth_epoch` or `admin_user_assignments`, retains the 100,000.00 Koin stake constant and has no Owner credential/bootstrap binding names. The exact active source findings and deployment identifiers are in [Run 533 evidence](evidence/run533-api-external-consumer-rollback-control-20261226.md).
+
+The deployed Worker is not the schema-aware PR #170 candidate. Production remains at v89 / D1 0028; no Worker, binding, secret, route or D1 change was made.
