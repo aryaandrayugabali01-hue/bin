@@ -828,3 +828,19 @@ Fresh Cloudflare D1 Studio SELECT/PRAGMA against `biner-db` UUID `25ca82bc-ff0a-
 - `koin_rounds` retains BATCH_QUOTA compatibility in its table CHECK; the active probability-only insert trigger rejects new batch-mode rounds, but the batch table retirement is incomplete.
 - The live stake trigger still permits 10,000,000 cents (100,000.00 Koin), not the approved 5,000,000-cent cap.
 - All steps were SELECT/PRAGMA only. D1 Studio reported rowsWritten=0; changed_db=false. No DDL, DML, migration, restore overwrite or production mutation.
+
+## Run 526 — fresh production D1 schema and ledger snapshot (2026-12-26T16:02:47+07:00 Asia/Jakarta)
+
+Read-only D1 Studio checks at 15:58:51.493+07 and 16:01:09.702+07 confirmed:
+- Applied migrations end at ID 28, `0028_winrate_multiplier_contract.sql`.
+- 24 application tables; roles: 1 ACTIVE Admin, 11 ACTIVE Members; Owner count 0; `owner_guard` count 0; `admin_user_assignments` table absent.
+- `koin_accounts`, `koin_ledger`, `koin_rounds`, `koin_policy_versions`, `koin_policy_audit`, and `koin_policy_batches` each contain 0 rows.
+- `koin_policy_control` has its singleton row with `is_paused=0`.
+- Live `koin_round_validate_stake_bounds` rejects `stake_cents > 10000000`; production maximum remains 100,000.00 Koin.
+- `koin_policy_batches` has only `koin_policy_batches_no_delete`; no INSERT/UPDATE retirement guards are present.
+- `koin_round_probability_only` is present and rejects non-PROBABILITY rounds or batch references. This does not complete physical/behavioral retirement of the historical batch table.
+- Last Run 524 evidence still records `users.auth_epoch` and `sessions.auth_epoch` as absent; those columns were not re-read in Run 526.
+
+All D1 Studio statements were SELECT-only and reported `rowsWritten=0`. The direct Cloudflare D1 query endpoint independently reported `rows_written=0`, `changed_db=false`, and `changes=0` for the fresh migration-head query. No DDL, DML, migration, restore overwrite or production mutation occurred.
+
+**Gate 0: NO-GO.** Production schema/data remain below the approved 50,000 Koin cap, Owner/assignment and persisted-policy requirements. See `docs/gate0/evidence/run526-public-production-parity-20261226.md`.
