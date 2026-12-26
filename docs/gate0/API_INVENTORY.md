@@ -635,3 +635,15 @@ Current-main source evidence:
 - Current-main route/API source is not deployment evidence for Worker v89; deployed source parity remains BELUM DIKETAHUI.
 
 The approved Koin Market Reference API response schema, cache ownership, client refresh cadence and provider-specific rate-limit behavior are BELUM DIKETAHUI. No external consumer or API contract was inferred from the public legacy endpoint.
+
+## Run 522 — candidate Admin Member assignment HTTP response contract
+
+The candidate Worker HTTP test on PR #170 exact head `fc1fbe9a7cf9e47363e4160ae809b07e2fced973` now passes against the restored local production snapshot clone.
+
+| Candidate endpoint | Success response | Error contract exercised |
+|---|---|---|
+| `GET /api/admin/users` | `{ok, users, unassigned}` | 401 anonymous; 401 Member cookie because Admin namespace requires `biner_admin_session` |
+| `POST /api/admin/users/{uuid}/claim` | `{ok, claimed, assignment:{id,userId,adminId,status,assignedAt}}` | 404 cross-Admin/unassigned; idempotent repeat claim; foreign `user_id` body cannot redirect |
+| `POST /api/admin/users/{uuid}/status` | `{ok, status, changed}` | 400 invalid status; 404 foreign/unassigned; freeze/reactivate advances auth_epoch and revokes Member sessions |
+
+The above is candidate-only QA. Current main `242fe22363af465aa926dbb27acfd1e89f68d711` and production Worker v89/D1 0028 still lack assignment enforcement and the migration-0039 table. Do not treat these response schemas as live production API contracts.
