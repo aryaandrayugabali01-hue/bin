@@ -680,3 +680,7 @@ Browser Rendering `/links` on the root page returned HTTP 200 and five internal 
 ### Run 526 canonical privacy status follow-up
 
 Fresh Browser Rendering content returned `/privacy` HTTP 200 at 2026-12-26T09:06:46Z, title `Kebijakan Privasi | BINER`, 19,368 bytes. This supersedes the temporary API rate-limit note. Run 522 already has the canonical `/privacy` 390×844 screenshot; Run 526 captured the `/privacy-policy` desktop alias.
+
+### Run 526 canonical terms status follow-up
+
+Fresh Browser Rendering content returned `/terms` HTTP 200 at 2026-12-26T09:07:03Z, title `Syarat dan Ketentuan | BINER`, 19,794 bytes. The canonical route linked from the root is now confirmed; `/terms-of-service` alias also returned HTTP 200.
