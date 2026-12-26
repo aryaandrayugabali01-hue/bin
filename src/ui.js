@@ -3307,7 +3307,7 @@ body:has(.nx-admin-console){
 .biner-koin-modal-footer{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:14px}
 .biner-koin-modal-footer button{min-height:40px;border-radius:11px;background:var(--accent);color:#071629;font-size:11px}
 @media(max-width:760px){.biner-koin-page{padding:10px 0 calc(100px + env(safe-area-inset-bottom))}.biner-koin-heading{flex-direction:column;gap:9px}.biner-koin-arena-grid{grid-template-columns:minmax(0,1fr)}.biner-koin-section,.biner-koin-panel{padding:13px}.biner-koin-modal-backdrop{padding:10px}.biner-koin-modal{max-height:88dvh}}
-@media(max-width:390px){.biner-koin-page{gap:11px}.biner-koin-balance-card{padding:15px}.biner-koin-metric{padding:11px}.biner-koin-profile-menu button{padding:10px}.biner-koin-heading h1,.biner-koin-welcome h1{font-size:25px}.biner-koin-asset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}body.user-portal-active .biner-arena-v11-all-symbols{padding:4px 6px;font-size:7px}body.user-portal-active .biner-koin-result-card{padding:18px 15px 0;border-radius:19px}body.user-portal-active .biner-koin-result-row{min-height:49px}}
+@media(max-width:390px){.biner-koin-page{gap:11px}.biner-koin-balance-card{padding:15px}.biner-koin-metric{padding:11px}.biner-koin-profile-menu button{padding:10px}.biner-koin-heading h1,.biner-koin-welcome h1{font-size:25px}.biner-koin-asset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}body.user-portal-active .biner-arena-v11-all-symbols{padding:4px 6px;font-size:7px}body.user-portal-active .biner-koin-result-card{padding:18px 15px 0;border-radius:19px}body.user-portal-active .biner-koin-result-row{min-height:49px}body.user-portal-active .biner-koin-empty{min-height:220px;padding:22px 14px}}
 @media(max-width:360px){.biner-koin-balance-top strong{font-size:29px}.biner-koin-balance-split b{font-size:15px}.biner-koin-metrics{gap:7px}.biner-koin-metric small{font-size:9px}.biner-koin-presets{gap:6px}.biner-koin-asset-card{padding:10px}.biner-koin-asset-card b{font-size:11px}}
 @media(min-width:391px) and (max-width:430px){.biner-koin-page{gap:13px}.biner-koin-balance-card{padding:18px}.biner-koin-section,.biner-koin-panel{padding:15px}}
 @media(min-width:761px){.biner-koin-page{padding:20px 0 42px}.biner-koin-arena-grid{grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr)}.biner-koin-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.biner-koin-modal-backdrop{align-items:center}.biner-koin-modal{border-radius:20px}}
@@ -3926,7 +3926,7 @@ body.user-portal-active .biner-koin-empty.is-warning button{border-color:#f6a24a
 body.user-portal-active .biner-koin-empty.is-error{border-color:#ff596d}
 body.user-portal-active .biner-koin-empty.is-error .biner-koin-empty-icon{color:#ff596d}
 body.user-portal-active .biner-koin-empty.is-error button{border-color:#ff596d;color:#ff596d}
-@media(max-width:390px){body.user-portal-active .biner-koin-empty{min-height:220px;padding:22px 14px}}
+
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat Biner">
@@ -5449,8 +5449,10 @@ function memberKoinEmptyState(title,description,page,label,tone='info'){
   ?'<button type="button" data-koin-data-refresh>'+esc(label||'Coba Lagi')+'</button>'
   :page?'<button type="button" data-page="'+esc(page)+'">'+esc(label||'Buka Arena Tantangan')+'</button>':'';
  const icon=tone==='warning'?'!':tone==='error'?'i':'◯';
- const stateClass=['warning','error'].includes(tone)?' is-'+tone:'';
- return '<section class="biner-koin-empty'+stateClass+'" role="status" aria-live="polite"><span class="biner-koin-empty-icon" aria-hidden="true">'+icon+'</span><h3>'+esc(title)+'</h3><p>'+esc(description)+'</p>'+action+'</section>';
+ const stateClass=tone==='warning'?' is-warning':tone==='error'?' is-error':'';
+ const role=tone==='error'?'alert':'status';
+ const live=tone==='error'?'assertive':'polite';
+ return '<section class="biner-koin-empty'+stateClass+'" role="'+role+'" aria-live="'+live+'"><span class="biner-koin-empty-icon" aria-hidden="true">'+icon+'</span><h3>'+esc(title)+'</h3><p>'+esc(description)+'</p>'+action+'</section>';
 }
 
 function memberKoinHomeView(){
