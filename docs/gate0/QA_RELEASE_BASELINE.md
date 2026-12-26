@@ -926,3 +926,17 @@ This closes the exact-head candidate QA and restored-clone Admin HTTP test only.
 - Production-snapshot restore run #518 / 51903304765: SUCCESS; restored local D1 verification and candidate regression PASS; 485 tests passed, 0 failed, 0 skipped; ephemeral snapshot files removed; no production deployment.
 - Earlier corrected-attempt predecessor #510 / 51897644405 failed at the source/regression suite; #518 is the subsequent successful exact candidate restore. The current candidate QA result is green, but it is not a production acceptance or security approval.
 - Independent formal security review remains outstanding. Gate 0 stays NO-GO.
+
+## Run 524 — public screenshot comparison CI and exact-head QA status (2026-12-26T14:31:20+07:00 Asia/Jakarta)
+
+Added a dedicated offline PNG comparison script and audit-only workflow:
+- `scripts/gate0-public-screenshot-compare.mjs`
+- `.github/workflows/gate0-public-screenshot-compare.yml`
+
+Workflow #3 / run `51915848652`: SUCCESS. It decoded archived Run465 PNG data from SVG, compared the persisted Run523 desktop screenshots, generated global/local SSIM and RGB pixel metrics, and uploaded artifact `gate0-public-screenshot-comparison-3` (artifact ID `17899840233`, SHA-256 `c922525e8584e1917a25170d1b919f9859aefe2bdaa27633e72a63aa86b9e984`).
+
+Results: `/terms` 1440×900 exact pixel match and SSIM 1.000000; `/admin/login` 1440×900 SSIM 0.812664 global / 0.946654 local 8×8, REVIEW. The comparison workflow itself passed; the Admin Login visual threshold did not.
+
+Biner CI #3525 / run `51915848642` was still running the full source/regression test step at the last poll. No PASS is claimed for exact audit HEAD `85bf630bcad80c03682d8ff4db1f10ed0f19bbdc` until that run completes. Historical PR #170 candidate CI #3471 and restored-D1 #518 remain PASS on their exact candidate head; PR #170 remains Draft/unmerged with no formal review.
+
+No production deployment or D1 migration was requested or performed.
