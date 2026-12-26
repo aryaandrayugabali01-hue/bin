@@ -13,9 +13,15 @@ function sha256(bytes) {
 
 async function readBaselinePngFromSvg(svgPath) {
   const svg = await readFile(path.join(root, svgPath), 'utf8');
-  const match = svg.match(/data:image\\/png;base64,([A-Za-z0-9+/=]+)/);
-  if (!match) throw new Error(`No embedded PNG data URI in ${svgPath}`);
-  return Buffer.from(match[1], 'base64');
+  const marker = 'data:image/png;base64,';
+  const markerIndex = svg.indexOf(marker);
+  if (markerIndex < 0) throw new Error(`No embedded PNG data URI in ${svgPath}`);
+  const payloadStart = markerIndex + marker.length;
+  const quoteCandidates = [svg.indexOf('"', payloadStart), svg.indexOf("'", payloadStart)].filter((index) => index >= 0);
+  const payloadEnd = quoteCandidates.length ? Math.min(...quoteCandidates) : svg.length;
+  const payload = svg.slice(payloadStart, payloadEnd).trim();
+  if (!payload) throw new Error(`Empty embedded PNG data URI in ${svgPath}`);
+  return Buffer.from(payload, 'base64');
 }
 
 function luminance(data, offset) {
@@ -148,7 +154,7 @@ const report = {
 };
 const jsonPath = path.join(outDir, 'public-screenshot-comparison.json');
 const mdPath = path.join(outDir, 'public-screenshot-comparison.md');
-await writeFile(jsonPath, JSON.stringify(report, null, 2) + '\\n');
+await writeFile(jsonPath, JSON.stringify(report, null, 2) + '\n');
 const lines = [
   '# Public Screenshot Pixel Comparison — Run 524',
   '',
@@ -173,5 +179,5 @@ const lines = [
     '',
   ]),
 ];
-await writeFile(mdPath, lines.join('\\n') + '\\n');
+await writeFile(mdPath, lines.join('\n') + '\n');
 console.log(JSON.stringify({ jsonPath, mdPath, comparisons }, null, 2));
