@@ -25,3 +25,6 @@ RELEASE BOUNDARY: No production D1 write/migration, Worker deployment, traffic c
 
 RUN 7 RESTORED CLONE FIXTURE GUARANTEE
 The Admin A/B HTTP integration fixture loads the exact exported biner-restored-local.sql generated after production snapshot restore and candidate migrations. It asserts that the restored clone contains users, sessions, admin_user_assignments, audit_logs and system_control, then clears system_control.is_paused only in the in-memory copy used by tests. The test falls back to full local migration setup only in the ordinary exact-head CI runner when no restored-snapshot path is supplied. Queue assertions tolerate historical production users and do not assume the restored snapshot is empty.
+
+RUN 8 EXACT HEAD FX TEST FIXTURE
+The previously failing Market Reference unit test used a fixed Frankfurter FX date of 2026-12-23 while its test clock was the current runtime date. The fixture now derives the FX date from the same test clock and asserts that exact value. Production freshness remains unchanged at the existing 72-hour policy. Re-run exact-head CI and restored local D1 Admin A/B HTTP regression suite on this exact HEAD.
