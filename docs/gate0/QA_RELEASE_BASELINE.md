@@ -1072,3 +1072,10 @@ Worker-specific seven-day Cloudflare telemetry (`$workers.scriptName='biner'`, `
 Selected direct and encoded secret-file/debug probes returned only 404 or 401, with no 200 in the inspected seven-day aggregate. This supports fail-closed response behavior for those observed paths, not a complete security assurance.
 
 Evidence: [Run 533](evidence/run533-api-external-consumer-rollback-control-20261226.md).
+
+
+### Run 533 follow-up — Active Worker v89 deployment identity
+
+Cloudflare deployment read confirms deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1` serves version 89 (`dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`) at 100%. Deployed bundle retrieval and metadata confirm the live script ETag, fetch/scheduled handlers, binding names and absence of Owner/auth_epoch/assignment schema support. Its stake maximum remains 100,000.00 Koin. PR #170's schema-aware candidate is not deployed. The active v89 is not a valid rollback target after migrations 0035/0039.
+
+Evidence: [Run 533](evidence/run533-api-external-consumer-rollback-control-20261226.md).
