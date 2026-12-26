@@ -861,3 +861,10 @@ Audit branch code head `9bfd8359f79179273430f71f77cff45f24307a02` passed Biner C
 
 The exact candidate PR #170 remains separately validated at 484/484 tests and isolated restore through migration 0040. These are QA-only results; no production Worker deployment or D1 restore occurred.
 
+
+
+## Run 517 — exact-head audit CI and candidate QA status (2026-12-26T07:30:42+07:00)
+
+- Audit PR #60 branch `audit/gate0-v11` at `67e82e9e9d5f1fbc2e4721431220508bddb6a1b7`: Biner CI #3365 / `51864943980` completed SUCCESS. Job logs report `npm run source:pack`, full local D1 migrations, `npm run check`, and `npm test`: 429 passed, 0 failed. Deploy-existing-Worker job was SKIPPED.
+- PR #170 actual live head is `ec95c22a4cf877d4264618f121f0afe8a5cfc30d` (the PR body still cites an older SHA). Exact-head Biner CI #3340 / `51851488482` and isolated production-snapshot restore #`51851486321` completed successfully; prior recorded exact-head suite was 484/484. These are isolated QA results, not production acceptance. PR #170 remains Draft/open with zero formal reviews and no requested reviewers.
+- No production Worker deployment, D1 restore/migration, Owner provisioning, secret update or account/ledger/round mutation occurred.

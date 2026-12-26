@@ -625,3 +625,14 @@ Authoritative archive reopened and SHA-256 reverified: `BINER_Member_v1.1_ACUAN_
 - Koin accounts, admin operations, ledger, rounds, policy versions, policy audit, policy batches, idempotency requests and notifications: 0 rows each. Legacy wallets: 18; legacy ledger: 0. Both control rows are unpaused.
 - All D1 reads were SELECT-only; `rows_written=0`, `changed_db=false`. No migration, DDL, DML, restore overwrite or user/account mutation.
 
+
+
+## Run 517 — live Worker/D1 identity refresh (2026-12-26T07:30:42+07:00 Asia/Jakarta)
+
+The exact authority archive was reopened and verified (SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS). Main remains `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-update head was `67e82e9e9d5f1fbc2e4721431220508bddb6a1b7`.
+
+Cloudflare confirms Worker `biner` version 89 at 100% traffic, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, domain `biner.my.id`, and binding `DB` to D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. Cron remains `* * * * *`. Owner credential/bootstrap binding names remain absent.
+
+Production D1 latest migration remains `0028_winrate_multiplier_contract.sql`. The read-only catalog shows 24 application tables; the D1 list endpoint's `num_tables=0` field is inconsistent with the catalog. User aggregate is 1 ACTIVE Admin, 11 ACTIVE Members and 0 Owner; owner_guard has 0 rows; assignment and auth_epoch columns remain absent. Koin account/ledger/round/policy data is empty. Every D1 query reports `rows_written=0`, `changed_db=false`.
+
+Audit branch exact-head CI #3365 passed 429/429; deployment was skipped. Gate 0 remains NO-GO. Full details: `evidence/run517-production-d1-worker-recheck-20261226.md`.

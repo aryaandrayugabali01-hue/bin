@@ -735,3 +735,19 @@ Fresh SELECT-only production recheck against D1 UUID `25ca82bc-ff0a-48ef-8a53-71
 
 The trigger query returned `rows_written=0`; no schema or data mutation occurred.
 
+
+
+## Run 517 — production schema, ledger and trigger recheck (2026-12-26T07:30:42+07:00)
+
+Production D1 `biner-db` was read with SELECT/PRAGMA only. Latest applied migration is `0028_winrate_multiplier_contract.sql` (28 applied migrations). Actual SQLite catalog contains 24 application tables; D1 list metadata reported `num_tables=0`, a discrepancy recorded without treating the metadata value as the live schema.
+
+- Users: 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner; 0 owner_guard rows.
+- `admin_user_assignments` absent; `users.auth_epoch` and `sessions.auth_epoch` absent.
+- `koin_accounts`, `koin_admin_operations`, `koin_ledger`, `koin_rounds`, `koin_policy_versions`, `koin_policy_audit`, and `koin_policy_batches`: 0 rows each.
+- Legacy `wallets`: 18 rows; legacy `ledger`: 0; idempotency requests: 0; notifications: 0.
+- `koin_policy_control` and `system_control` are unpaused.
+- `koin_round_validate_stake_bounds` still allows 10,000,000 cents (100,000.00 Koin) maximum; 0032 is not applied.
+- `koin_policy_batches_no_delete` is the only batch-table retirement trigger; INSERT/UPDATE remain unguarded. The new-round and policy-insert guards reject BATCH_QUOTA execution/configuration, but historical batch storage is not write-immutable until the missing retirement migrations are applied.
+- Atomic reserve/settlement triggers and separate 85–95 profit / 1.85x–1.95x return validation are present. No production Koin rows exist, so live settlement/recovery acceptance remains BELUM DIKETAHUI.
+
+D1 query metadata: `rows_written=0`, `changed_db=false`, `changes=0`. No DDL, DML, migration or restore overwrite was executed. Full evidence: `evidence/run517-production-d1-worker-recheck-20261226.md`.

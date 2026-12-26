@@ -426,3 +426,12 @@ Production D1 trigger definitions confirm the current stake ceiling is 100,000.0
 
 The deployed schema includes atomic reservation and RUNNING→SETTLED ledger triggers, and settlement validation checks the separate 85–95 profit component / 1.85x–1.95x total return contract. These are schema-level invariants only: production Koin account, round, ledger and policy tables are empty. No live Koin settlement has been accepted or tested against production data.
 
+
+
+## Run 517 — deployed trigger-level outcome and retirement recheck (2026-12-26T07:30:42+07:00)
+
+The 19 production `koin_*` trigger definitions were read from D1. New round inserts are constrained to PROBABILITY with null batch fields, and new Global policy inserts reject non-PROBABILITY/batch-size configuration. However, `koin_policy_batches` has only a no-delete trigger; there is no INSERT/UPDATE retirement guard in production. Migration 0033/0040 protections are not live.
+
+The production stake trigger still permits 100,000.00 Koin, not the approved 50,000.00 maximum. Reservation and RUNNING→SETTLED ledger triggers and the separate 85–95 profit / 1.85x–1.95x return validation exist at schema level, but production Koin accounts, policies, rounds and ledger are empty. Live outcome/settlement acceptance remains BELUM DIKETAHUI. All reads were SELECT-only with `rows_written=0` and `changed_db=false`.
+
+Full evidence: `evidence/run517-production-d1-worker-recheck-20261226.md`.

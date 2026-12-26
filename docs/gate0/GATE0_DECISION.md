@@ -1415,3 +1415,24 @@ The audit branch code head `9bfd8359f79179273430f71f77cff45f24307a02` passed bot
 - Existing audit branch parent `9f813e90d8bd13c424156a7da8fea897383e9161` had Biner CI #3360/#3361 PASS with deploy SKIPPED. This run changed documentation only; no Worker or D1 operation was requested.
 - Decision remains **NO-GO**. The frontend map progress does not waive public screenshot, production parity, Owner/account isolation, Market Reference, rollback, independent security review or live acceptance gates.
 
+
+
+## Run 517 — Gate 0 decision re-evaluation (2026-12-26T07:30:42+07:00 Asia/Jakarta)
+
+**Decision: NO-GO.**
+
+| Area | Fresh evidence | Status |
+|---|---|---|
+| Baseline identity | Worker v89/100%, deployment, domain, D1 binding/UUID and main/audit heads rechecked | PARTIAL |
+| Public baseline | Existing Run515 route smoke remains 18/18; current Browser Rendering requests HTTP 429; no valid new screenshot/hash | NO-GO |
+| Frontend map | Run516 source map covers 9/9 primary, 14/14 derived and 3/3 Admin artboards, but documented source gaps and browser/deployed parity remain | PARTIAL |
+| API/ownership | Existing inventory shows GET settlement side effects and missing production Admin–Member assignment enforcement; no new production acceptance | PARTIAL |
+| DB/ledger | Production migration 0028; 100,000 Koin stake maximum; batch table lacks INSERT/UPDATE retirement guards; Koin data empty | NO-GO |
+| Outcome/Admin | PROBABILITY guards and settlement triggers exist, but batch-table write retirement and 50,000 cap are not production-parity complete; no production Koin acceptance | NO-GO |
+| Market Reference | Exact four-symbol/five-timeframe live feed and provider entitlement remain BELUM DIKETAHUI | NO-GO |
+| Auth/Owner | Owner bindings/rows absent; owner_guard 0; auth_epoch and admin_user_assignments absent | NO-GO |
+| QA/release/rollback | Audit CI #3365 429/429 PASS, deploy skipped; PR #170 candidate CI/isolated restore pass; independent review and production-safe rollback remain open | NO-GO |
+
+The 19 December BOS authority remains applied: profit component 0.85–0.95 inclusive, step 0.01; total return 1.85x–1.95x including stake; Admin Winrate is separate; BATCH_QUOTA is retired; Koin is closed-loop non-cash with no IDR conversion; Top Up remains disabled.
+
+No functional round, outcome, balance, ledger, provisioning, migration, production deployment or user mutation is authorized by this NO-GO decision. Full evidence: `evidence/run517-production-d1-worker-recheck-20261226.md`.

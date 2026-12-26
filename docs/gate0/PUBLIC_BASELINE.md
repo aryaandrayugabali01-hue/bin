@@ -617,3 +617,10 @@ GitHub Actions `Gate 0 Public Baseline Capture #4`, run ID `51858393002`, head `
 
 Public HTTP baseline is PARTIAL/verified; screenshot and visual-comparison baseline remains BLOCKED. No public page source changed.
 
+
+
+## Run 517 — public capture retry status (2026-12-26T07:30:42+07:00)
+
+A direct web retrieval of `https://biner.my.id/` returned an internal retrieval error without an origin HTTP status. Cloudflare Browser Rendering screenshot/content requests were rate-limited with HTTP 429 during this run. One screenshot response returned a data URL but was not retained as a verified PNG artifact; subsequent screenshot/content calls were rate-limited. No new screenshot SHA-256 or valid same-viewport comparison was produced.
+
+This does not establish site downtime. The latest accepted synthetic route smoke remains Run 515 (18/18 route-status matches); the 13 HTTP-403 challenge-page screenshots remain invalid as site baseline screenshots. Public baseline remains PARTIAL/NO-GO pending an approved browser path that reaches the actual site and yields reproducible screenshots.

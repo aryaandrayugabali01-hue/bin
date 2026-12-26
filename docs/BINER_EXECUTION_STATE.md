@@ -549,3 +549,20 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - Gate 0: NO-GO.
 
 **Next exact task:** `G0-512-PUBLIC-BASELINE-WORKFLOW-EXECUTION-AND-REVIEWER-ACCESS-001` — obtain a permitted workflow_dispatch or external runner to execute the committed public capture workflow; collect screenshot artifact and verify SHA/SSIM; establish a separate human security reviewer through an existing authorized GitHub collaborator path.
+
+
+## Run 517 — production Worker/D1 and audit CI recheck (2026-12-26T07:30:42+07:00, Asia/Jakarta)
+
+- Reopened the pinned Library ZIP and recomputed SHA-256: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` passed.
+- Main HEAD remains `242fe22363af465aa926dbb27acfd1e89f68d711`; existing audit branch before this run was `audit/gate0-v11` at `67e82e9e9d5f1fbc2e4721431220508bddb6a1b7`.
+- Cloudflare recheck confirms Worker `biner` v89 / 100% traffic, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, domain `biner.my.id`, D1 binding `DB` → `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, and cron `* * * * *`.
+- Worker binding names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner credential/bootstrap binding names remain absent; no secret values were accessed.
+- Production D1 latest applied migration remains `0028_winrate_multiplier_contract.sql`; 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner; owner_guard 0; assignment table absent; auth_epoch absent from users and sessions. Koin accounts/operations/ledger/rounds/policies/audit/batch rows remain 0; 18 legacy wallets remain; control rows are unpaused.
+- Actual SQLite catalog contains 24 application tables. D1 list metadata's `num_tables=0` conflicts with the live catalog result and is recorded as a metadata discrepancy.
+- Production stake trigger still permits 100,000.00 Koin; batch table has only a no-delete trigger and remains INSERT/UPDATE writable. PROBABILITY-only new-round and policy-insert guards are present. Reservation/settlement triggers exist but production Koin tables are empty.
+- D1 reads: `rows_written=0`, `changed_db=false`, `changes=0`.
+- Audit branch exact-head CI #3365 (`51864943980`) passed 429/429; deploy job SKIPPED. PR #170 remains Draft/unmerged, actual head `ec95c22a4cf877d4264618f121f0afe8a5cfc30d`, zero formal reviews; exact-head CI #3340 and isolated restore passed in QA only.
+- Browser Rendering screenshot/content retrieval was rate-limited (HTTP 429); no valid new screenshot/hash. Public baseline remains PARTIAL/NO-GO.
+- **Gate 0 remains NO-GO.** No production or public/auth change occurred.
+- Full evidence: `docs/gate0/evidence/run517-production-d1-worker-recheck-20261226.md`.
+- **Next exact task:** G0-518 — verify retained schema-aware Worker rollback and the current production restore/rollback evidence chain; keep the production v89 incompatibility and independent security review as explicit release gates.

@@ -513,3 +513,12 @@ Cloudflare Worker settings were read without exposing secret values. Active bind
 
 PR #170 remains a Draft QA candidate with no submitted formal review. Its successful exact-head CI and isolated restore rehearsal do not replace production Owner setup or the required independent human security review. Owner/account isolation remains NO-GO.
 
+
+
+## Run 517 — live Owner and account-isolation binding recheck (2026-12-26T07:30:42+07:00)
+
+Cloudflare Worker settings expose only the Admin/Google secret binding names; Owner username/password/bootstrap-key bindings are absent. Production D1 remains at migration 0028 with 0 Owner rows, 0 owner_guard rows, no admin_user_assignments table, and no auth_epoch columns on users or sessions. The aggregate user count remains 1 ACTIVE Admin and 11 ACTIVE Members.
+
+PR #170 remains Draft/open at actual head `ec95c22a4cf877d4264618f121f0afe8a5cfc30d`, with no requested reviewers and zero formal reviews. Its exact-head CI and isolated restore pass are QA-only and do not establish production Owner bootstrap or A/B assignment enforcement. Owner/account isolation remains NO-GO.
+
+No secret values, user PII, production account, role, session, or D1 data were read beyond aggregate/schema metadata or changed. Full evidence: `evidence/run517-production-d1-worker-recheck-20261226.md`.
