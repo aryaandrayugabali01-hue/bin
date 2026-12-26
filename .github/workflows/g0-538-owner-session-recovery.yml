@@ -1,0 +1,62 @@
+name: G0-538 Owner Session Recovery and Global 50 Admin UI Readback
+
+on:
+  push:
+    branches:
+      - qa/gate0-owner-auth-clean-main-20261224-run468
+    paths:
+      - scripts/run-g0-538-owner-session-recovery.mjs
+      - .github/workflows/g0-538-owner-session-recovery.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: g0-538-owner-session-recovery
+  cancel-in-progress: false
+
+jobs:
+  owner-session-and-admin-ui:
+    name: Owner session recovery and Global 50 API/UI acceptance
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: qa/gate0-owner-auth-clean-main-20261224-run468
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install repository dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Install isolated browser test dependency
+        run: |
+          npm install --no-save --no-package-lock playwright@1.58.2
+          npx playwright install --with-deps chromium
+
+      - name: Pack canonical source and run repository checks
+        run: |
+          npm run source:pack
+          npm run check
+          npm test
+
+      - name: Run Owner session recovery and Admin Winrate API/UI acceptance on existing QA D1
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
+          G0_538_VERBOSE_FAILURE: '0'
+        run: node scripts/run-g0-538-owner-session-recovery.mjs
+
+      - name: Upload Admin Winrate 50.00% UI evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: g0-538-admin-winrate-50-390x844
+          path: artifacts/g0-538-admin-winrate-50-390x844.png
+          if-no-files-found: warn
+          retention-days: 30
