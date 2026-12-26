@@ -555,3 +555,12 @@ The active Worker v89 source contains the approved 85–95 profit-component rang
 - The production stake trigger still allows 100,000.00 Koin, not 50,000.00 Koin. All observations are from SELECT-only schema inspection; `rows_written=0`, `changed_db=false`.
 - This confirms the payout correction at the database-constraint layer only. It does not prove an active Global 50.00% policy, Owner/Admin assignment, successful live round, or complete rollback/recovery acceptance.
 - Evidence: [Run 539](evidence/run539-exact-head-ci-production-d1-public-recheck-20261227.md).
+
+
+## Run 540 — Global 50.00% QA acceptance and production parity
+
+The existing QA D1 readback confirms one enabled Global policy version at 5000 basis points (50.00%) in PROBABILITY mode, with one matching `POLICY_ENABLED` audit event attributed to an Admin actor. G0-537 workflow #51997117942 passed the direct Owner/Admin/Global acceptance. Biner CI #51997122486 and the production-snapshot restore workflow #51997117956 also completed successfully on the exact trigger commit; the restored clone completed 491/491 tests.
+
+Production D1 remains at migration 0028 with zero Global policy versions and zero policy audit rows. The QA policy does not prove a production seed or deployed Admin Winrate persistence. No production migration, policy creation, Koin provisioning or settlement was performed. Gate 0 remains NO-GO.
+
+Evidence: [Run 540](evidence/run540-final-qa-restore-and-production-recheck-20261227.md).
