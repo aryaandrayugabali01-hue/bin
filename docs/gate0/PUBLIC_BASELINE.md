@@ -630,7 +630,7 @@ This does not establish site downtime. The latest accepted synthetic route smoke
 - Browser Rendering screenshot: `https://biner.my.id/`.
 - Artifact: `docs/gate0/screenshots/run522-public-root-390x844.jpg`.
 - Viewport: 390×844, mobile emulation, touch enabled, DPR 1, viewport capture (not full page); navigation waited for DOMContentLoaded plus 5 seconds.
-- Artifact bytes: 39954; SHA-256: `b0970f5d24adc5ca19a5ef29d110a99ebcc58108149e298047f35a88e991d534`.
+- Artifact bytes: 39791; SHA-256: `b0970f5d24adc5ca19a5ef29d110a99ebcc58108149e298047f35a88e991d534`.
 - The capture displays the actual BINER public landing page, not the Cloudflare challenge page. It is accepted as a fresh 390×844 root visual artifact. The visible content remains the existing public asset/trading landing page; this is recorded as baseline only and no public source was changed.
 - The Browser Rendering screenshot response does not expose the HTTP status in this call. Route HTTP evidence remains Run 515 (18/18 expected-status matches); no new route status is claimed here.
 - Same-viewport visual review against the stored Run465 390×844 root screenshot: header/logo, hero composition, feature strip, market card and promo carousel retain the same structural layout. Market values and carousel content are dynamic. No structural layout regression was observed by manual side-by-side review; a numeric SSIM/pixel-diff score has not been computed.
