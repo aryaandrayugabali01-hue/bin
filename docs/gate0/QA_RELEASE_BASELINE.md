@@ -1109,3 +1109,13 @@ The exact-candidate production-snapshot restore workflow #603 (`51962262590`, ca
 - Production snapshot restore #620 / run `51969583050`: SUCCESS on the exact same HEAD. Production export read-only; snapshot verified at migration 0028; restore and candidate migrations executed only on isolated local D1; clone integrity and Global policy checks passed; temporary snapshot files removed.
 - Exact restored-D1 regression suite: **489 passed, 0 failed, 0 skipped**.
 - PR #170 remains Draft/open, unmerged, and has no formal review submissions. This is QA evidence only; no production deployment, migration, provisioning or data mutation occurred.
+
+
+## Run 536 — exact candidate CI/restore and release review state
+
+- PR #170 remains Draft/open/unmerged at HEAD `0dd1d0dcc091e6d6730af32042b828de8c24107e`; formal reviews: 0; requested reviewers: none.
+- Candidate CI #3786: PASS, 489 tests, 1 skipped. Exact restored-production-snapshot workflow #620: PASS, 489 tests, 0 skipped. Production deployment skipped; restore and candidate migrations ran only on isolated local D1.
+- Audit branch CI #3797: PASS. Audit branch restore #622: skipped (documentation-only push; no restore trigger). These results do not replace independent security review or production acceptance.
+- Cloudflare rollback guidance states rollback creates a new 100% deployment and does not restore D1; older code may fail when the schema has changed. Schema-aware rollback remains required and must be rehearsed against the target schema. Official docs: https://developers.cloudflare.com/workers/configuration/versions-and-deployments/rollback-versions/.
+- Browser Rendering screenshot baseline remains blocked by HTTP 429 / Retry-After 26,447 seconds.
+- Evidence: [Run 536](evidence/run536-deployed-v89-source-d1-auth-default-market-20261226.md).
