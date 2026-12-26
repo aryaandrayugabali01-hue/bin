@@ -1848,3 +1848,8 @@ No production DDL/DML, migration, provisioning, deployment, traffic shift or pub
 ### Run 534 follow-up — active account availability
 
 The production status aggregate was repeated and all 12 users remain CLOSED; no Owner exists. Aggregate audit_logs contains no account-status change event, while current main registration source omits status and schema default is ACTIVE. The cause is BELUM DIKETAHUI. Live Owner/Admin/Member acceptance cannot proceed from the current account state. Gate 0 remains NO-GO.
+
+
+### Run 534 follow-up — deployed Worker source parity
+
+Active Worker v89 source has payout range 85–95 and no BATCH_QUOTA runtime path, but still sets the stake maximum to 100,000.00 Koin. Current main has 50,000.00. The Worker selects the profit component during winning settlement; the 19 December product amendment leaves factor-lock timing and sampling distribution unspecified, so this behavior remains a source fact rather than an approved product contract. Owner/auth_epoch/assignment parity is also absent. Gate 0 remains NO-GO.
