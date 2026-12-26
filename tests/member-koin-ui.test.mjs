@@ -541,7 +541,7 @@ test('Member top navigation matches five reference destinations without replacin
  assert.match(helper,/'profit':'profit'/);
  assert.match(ui,/memberTopNav\.innerHTML=userArea\?memberTopNavMarkup\(\):''/);
  assert.match(ui,/memberTopNav\.hidden=!userArea/);
- const bottom=APP_HTML.match(/<nav id="bottom" class="bottom" aria-label="Navigasi utama">[\\s\\S]*?<\\/nav>/)?.[0]||'';
+ const bottom=APP_HTML.match(/<nav id="bottom" class="bottom" aria-label="Navigasi utama">[\s\S]*?<\/nav>/)?.[0]||'';
  assert.match(bottom,/data-nav="home"/);
  assert.match(bottom,/data-nav="results"/);
  assert.match(bottom,/data-nav="arena"/);
