@@ -508,3 +508,18 @@ Sources:
 - https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data
 
 This strengthens the licensing boundary but does not establish BINER's actual account plan, exchange approvals for the required XAU/USD and EUR/USD data, or a written right to expose the feed to Member users. Those account-specific entitlements remain **BELUM DIKETAHUI**. No provider credentials, secrets, market-data code or production resource was changed. Market Reference remains a Gate 0 NO-GO item.
+
+## Run 522 — current-main Market Reference source verification (2026-12-26T12:28+07:00 Asia/Jakarta)
+
+Source refs are from current main `242fe22363af465aa926dbb27acfd1e89f68d711`; they are not proof that deployed Worker v89 contains the same bundle.
+
+- `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9`, lines 5068–5074: Member Home renders BTC/USDT, ETH/USDT, XAU/USD and EUR/USD as rows with em-dash values and “Feed visual belum tersedia”; the page explicitly says the feed is not connected.
+- `src/ui.js`, lines 5085–5094: Arena symbol rows and chart render “Market Reference belum tersedia” / “Grafik referensi belum tersedia”. The required four symbols are present as UI labels only; no live quote binding is shown in these render functions.
+- `src/ui.js`, lines 4004–4014: legacy trading workspace uses PAXG, BTC, ETH, BNB, SOL and XRP, with chart periods 1m, 5m, 15m, 1H, 4H and 1D. It does not implement the approved four-symbol/five-timeframe Koin reference contract.
+- `src/market-data.js` blob `d6913319fcdf4268022f8ef6cee02b157f24fc43`, lines 2–4 and 332–364: legacy chart provider maps PAXG/GOLD to PAXGUSDT/PAXGUSD proxy, supports BTC/ETH/BNB/SOL/XRP/PAXG/GOLD and intervals 1m/5m/15m/1H/4H/1D/1W/1M. EUR/USD is not supported; XAU/USD is represented only by a PAXG proxy, not a direct XAU/USD feed.
+- `src/market-data.js`, lines 176–190 and 299–330: legacy ticker providers are Kraken, Binance and CoinGecko; required ticker bases are PAXG/BTC/ETH/BNB/SOL/XRP; cache TTL is 5 seconds and stale fallback ceiling is 60 seconds. Chart data uses Binance then Kraken, 5-second per-symbol/interval cache and 60-second stale fallback. Fetch timeouts are 5 seconds for ticker and 7 seconds for chart requests.
+- `src/index.js` blob `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735`, lines 598 and 665: public `GET /api/market` returns the legacy live-market snapshot. It is not connected to the Member Koin placeholder rows above.
+
+Verified gaps: approved BTC/USDT, ETH/USDT, XAU/USD and EUR/USD feed is not wired to Member Koin UI; required 30m timeframe is absent; XAU/USD is only proxied by PAXG in the legacy chart feed; EUR/USD is absent; provider/exchange display entitlement, exact freshness policy for the approved feed, rate-limit/backoff contract and deployed-v89 source parity remain BELUM DIKETAHUI. Existing Koin outcome code does not use market prices; Market Reference remains visual-only by contract.
+
+No source, public page, Worker, D1, binding, secret, user, balance, ledger or round was changed. Gate 0 remains NO-GO.
