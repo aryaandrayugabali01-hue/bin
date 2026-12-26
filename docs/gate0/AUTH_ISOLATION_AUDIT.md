@@ -670,3 +670,13 @@ A second read-only aggregate confirms all 12 production user rows are CLOSED (1 
 ### Run 534 follow-up — Owner secret binding and status-trigger evidence
 
 Worker settings expose only the existing Admin and Google secret names; no Owner credential or bootstrap secret name exists. No secret values were retrieved. Production `users` has default status ACTIVE and no triggers, yet all 12 existing rows are CLOSED. The aggregate audit log contains no status-change event. The cause of the all-CLOSED state is BELUM DIKETAHUI.
+
+
+## Run 536 — Owner bootstrap mode and current account state
+
+- Current production has zero Owner, zero owner_guard rows, no auth_epoch, no Admin–Member assignment table, and all 12 existing accounts CLOSED. No status-change audit event explains this state; cause remains BELUM DIKETAHUI.
+- Cloudflare Worker secret-name list exposes only existing Admin and Google secret names. `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent; no secret values were read.
+- Candidate PR #170 provides a direct Owner credential mode: paired `OWNER_USERNAME` + `OWNER_PASSWORD` resolves to `DIRECT_CREDENTIALS`; `ensureOwnerControlUser` creates the singleton and owner_guard when no Owner exists. This mode does not require an ACTIVE Member. The separate one-time bootstrap-key endpoint does require an ACTIVE Member session.
+- This direct-credential route is a viable QA/release bootstrap path for the current all-CLOSED Member snapshot, but it is not configured or deployed. Production remains NO-GO pending schema-aware Worker, migrations, credentials and controlled acceptance.
+- Candidate Admin assignment trigger accepts ACTIVE/FROZEN Member only; CLOSED accounts are not eligible for assignment. Existing CLOSED Members have no Admin-side reactivation path in the candidate route inventory; whether those accounts should remain permanently closed or require a separately authorized recovery path is BELUM DIKETAHUI.
+- Evidence: [Run 536](evidence/run536-deployed-v89-source-d1-auth-default-market-20261226.md).
