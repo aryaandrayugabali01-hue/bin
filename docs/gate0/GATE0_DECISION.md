@@ -1974,3 +1974,8 @@ The exact-head restored-D1 workflow #51997117956 has passed read-only production
 The exact-trigger CI (#51997122486), G0-537 QA (#51997117942), and restored-D1 workflow (#51997117956) all completed successfully. This closes the pending Run 539 workflow result and proves the Owner/Admin/Global 50 rehearsal and migration/rollback compatibility only in QA/isolated local D1. It does not close production parity, public baseline, market, independent review, or live acceptance.
 
 **Decision: NO-GO.** No functional round, ledger, provisioning, production schema/data migration or Worker deployment is authorized. Production and public/auth resources were not changed. Evidence: [Run 540](evidence/run540-final-qa-restore-and-production-recheck-20261227.md).
+
+
+### Run 540 follow-up — deployed Worker Owner/cap/Top Up markers
+
+A fresh active Worker settings/source GET shows Owner credential code exists in v89 but its `OWNER_USERNAME`/`OWNER_PASSWORD` secret bindings are not configured. The same deployed source retains the 100,000.00 Koin stake maximum and `koin-topup-detail` route mapping, and has no `auth_epoch` or `admin_user_assignments` markers. This confirms production parity remains NO-GO despite the QA candidate passing its exact-head tests. No secrets or runtime settings were changed.
