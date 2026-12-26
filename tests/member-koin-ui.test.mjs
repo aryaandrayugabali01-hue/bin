@@ -41,7 +41,7 @@ test('Koin Member screens do not render legacy IDR, trading or sample-balance co
     ['rounds','function memberKoinRoundsView(){','function memberKoinLogView(){'],
     ['stats','function memberKoinStatsView(){','function memberKoinBagView(){'],
     ['bag','function memberKoinBagView(){','function memberKoinProfileView(){'],
-    ['profile','function memberKoinProfileView(){','function memberKoinNotificationsView(){'],
+    ['profile','function memberKoinProfileView(){','function memberKoinAccountView(){'],
     ['help','function memberKoinHelpView(){','function render(){']
   ];
   for (const [name,start,end] of names) {
@@ -405,7 +405,7 @@ test('Member initial balance is shown as 0.00 only after backend account data lo
 });
 
 test('Member market filters are reapplied after route renders so category and search state stay in sync',()=>{
- assert.ok(ui.includes("app.innerHTML=(views[state.page]||homeView)();if(userArea&&(state.page==='arena'||state.page==='all-symbols'))memberKoinApplyMarketFilters(app)"));
+ assert.match(ui,/app\.innerHTML=\(views\[state\.page\]\|\|homeView\)\(\);updateMemberKoinCountdown\(userArea\);[\s\S]*?memberKoinApplyMarketFilters\(app\)/);
  assert.ok(ui.includes('row.hidden=!(categoryMatch&&searchMatch)'));
  assert.match(ui,/data-market-symbol-row/);
 });
@@ -509,7 +509,7 @@ test('Member performance curve is cumulative from the same settled round records
  assert.match(stats,/memberKoinNumber\(round\.winAmount\)/);
  assert.match(stats,/memberKoinNumber\(round\.stake\)/);
  assert.match(stats,/Winrate aktual merupakan hasil ronde Member/);
- assert.match(stats,/memberKoinWibDate\(round\.settledAt\|\|round\.createdAt\)/);
+ assert.match(stats,/memberKoinWibDayStart\(new Date\(now\)\)/);
 });
 
 test('Member device and session screen reads own sessions and offers revoke-others only',()=>{
@@ -534,7 +534,7 @@ test('Member profile about page is mapped to a real secondary route',()=>{
 });
 
 test('Member top navigation matches five reference destinations without replacing bottom navigation',()=>{
- const top=APP_HTML.match(/<nav id="member-top-nav" class="biner-member-top-nav" aria-label="Navigasi anggota" hidden><\/nav>/);
+ const top=ui.match(/<nav id="member-top-nav" class="biner-member-top-nav" aria-label="Navigasi anggota" hidden><\/nav>/);
  assert.ok(top,'secondary Member navigation shell must exist');
  const helper=blockBetween(ui,'function memberTopNavTarget(page){','function memberNavTarget(page){');
  for(const pair of [
@@ -545,7 +545,7 @@ test('Member top navigation matches five reference destinations without replacin
  assert.match(helper,/'profit':'profit'/);
  assert.match(ui,/memberTopNav\.innerHTML=userArea\?memberTopNavMarkup\(\):''/);
  assert.match(ui,/memberTopNav\.hidden=!userArea/);
- const bottom=APP_HTML.match(/<nav id="bottom" class="bottom" aria-label="Navigasi utama">[\s\S]*?<\/nav>/)?.[0]||'';
+ const bottom=ui.match(/<nav id="bottom" class="bottom" aria-label="Navigasi utama">[\s\S]*?<\/nav>/)?.[0]||'';
  assert.match(bottom,/data-nav="home"/);
  assert.match(bottom,/data-nav="results"/);
  assert.match(bottom,/data-nav="arena"/);
