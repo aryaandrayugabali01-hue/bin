@@ -477,3 +477,12 @@ This is source-level route ownership evidence; browser authentication/role isola
 - The Log view exposes a clickable Top Up tab whose content is a disabled “Segera Hadir” placeholder. The tab itself is not disabled; this is a UI contract gap, with no Top Up API/mutation observed in this view.
 - Admin UI currently has one combined Winrate panel containing Global and Per User controls/history, not three distinct Admin Winrate screens.
 - Candidate test \`tests/admin-koin-ui.test.mjs\` was added on PR #170 to assert Global 50.00% render output from the Admin API response. It characterizes the current single-panel layout; it does not establish the three-screen acceptance.
+
+
+## Run 541 Member route and Top Up contract recheck (2026-12-27T04:36:24+07:00)
+
+- `render()` restricts authenticated Member `userArea` to v1.1 routes and maps Member pages to `memberKoinHomeView`, `memberKoinArenaView`, `memberKoinRoundsView`, `memberKoinLogView`, `memberKoinStatsView`, `memberKoinBagView`, `memberKoinProfileView`, `memberKoinNotificationsView`, and `memberKoinHelpView` plus detail states.
+- Legacy deposit/withdraw/exchange/transactions routes are excluded from the Member route whitelist; Member profile uses `memberKoinProfileView`, not legacy wallet profile.
+- Member Log's Top Up tab displays a disabled `Segera Hadir` button and no top-up API action. This is the current inert placeholder.
+- Member Arena lists BTC/USDT, ETH/USDT, XAU/USD and EUR/USD but uses feed placeholders and has no verified 1m/5m/15m/30m/1H Market Reference timeframe selector. This remains a UI acceptance gap.
+- Member confirmation disclosure copy does not yet match the exact BOS-required sentence; see Run 541 follow-up evidence.
