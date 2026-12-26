@@ -1,0 +1,50 @@
+name: G0-537 Owner Direct Credential and Global 50 QA Acceptance
+
+on:
+  push:
+    branches:
+      - qa/gate0-owner-auth-clean-main-20261224-run468
+    paths:
+      - src/index.js
+      - scripts/run-g0-537-qa-acceptance.mjs
+      - .github/workflows/g0-537-qa-acceptance.yml
+      - docs/gate0/evidence/run468-restore-rehearsal.trigger
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: g0-537-owner-direct-qa
+  cancel-in-progress: false
+
+jobs:
+  regression-and-remote-qa:
+    name: Regression and isolated remote D1 QA rehearsal
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: qa/gate0-owner-auth-clean-main-20261224-run468
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install repository dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Pack canonical source
+        run: npm run source:pack
+
+      - name: Source and regression checks
+        run: |
+          npm run check
+          npm test
+
+      - name: Run direct Owner credential and Admin/Global 50 acceptance on biner-qa-db
+        env:
+          CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
+          G0_537_VERBOSE_FAILURE: '0'
+        run: node scripts/run-g0-537-qa-acceptance.mjs
