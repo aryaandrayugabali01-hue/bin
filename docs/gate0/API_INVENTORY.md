@@ -619,3 +619,10 @@ Additional deployment parity: current main GET /api/config advertises maximumPer
 - Current production D1 remains at migration 0028. The live catalog has `owner_guard` but no `admin_user_assignments`; `users.auth_epoch` and `sessions.auth_epoch` are absent. Aggregate roles remain 1 ACTIVE Admin and 11 ACTIVE Members. Koin accounts, Admin operations, ledger, rounds, policies, policy audit and batch rows are all zero. The six row-count queries returned zero; the production migration history ends at 0028. D1 metadata remained `rows_written=0`; `changed_db=false`.
 
 **API inventory status: PARTIAL.** Candidate A/B assignment behavior is covered in isolated SQLite-D1 QA and exact-head CI, but current main and production do not contain the assignment schema or enforcement. Full Admin claim/list HTTP contract coverage and exhaustive response schemas remain open. Gate 0 remains NO-GO.
+
+
+## Run 521 — Admin–Member HTTP ownership regression added (QA only)
+
+The PR #170 candidate now has a gated end-to-end Worker HTTP test using the restored local production D1 clone. It covers Admin A/B list, exclusive claim, repeat-claim idempotency, status transitions, cross-Admin denial, Member-to-Admin denial, foreign `user_id` query/body tampering, exact response shape, `auth_epoch` advancement, session revocation and one audit record. Synthetic QA identities are inserted only into the ephemeral local clone, and the restore workflow deletes the local Wrangler state and SQL snapshot files in its always-run cleanup.
+
+The first restore attempt exposed an unsupported Wrangler CLI flag on `d1 export`; the workflow was corrected to use Wrangler's default local state consistently. Corrected restore #51897644405 and Biner CI #51897648121 were pending at the last check. This is not accepted until the exact-head HTTP test and both workflows pass. Production Owner/assignment enforcement remains absent; no production change occurred.
