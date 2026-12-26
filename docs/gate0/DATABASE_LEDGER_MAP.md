@@ -1008,3 +1008,8 @@ Production biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485 remains at migrati
 Existing biner-qa-db UUID 9e9c1359-db5b-4837-a53e-bc63ef38a07a remains at 38 migrations through 0041_koin_topup_qris.sql; its schema contains koin_topup_orders. Current main/PR #170 migration directory ends at 0040_retire_batch_quota_write_paths.sql; 0041 is absent. QA currently contains one ACTIVE Owner, one ACTIVE Admin, one Owner guard row, one Global policy at 5000 bp / PROBABILITY with Admin actor role, and one policy audit; Koin accounts/ledger/rounds remain 0. Treat remote QA as schema-drifted and do not use it as exact-candidate migration proof.
 
 Evidence: [Run 542](evidence/run542-exact-head-restore-prod-qa-schema-recheck-20261227.md).
+## Run 543 — production D1 schema recheck (2026-12-27T06:34:11+07:00)
+
+Read-only Cloudflare D1 queries against biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485 reconfirmed migration 0028 and rows_written=0. Current aggregate counts: Owner 0, Admin 1, Member 11, CLOSED accounts 12, owner_guard 0, Koin accounts/ledger/rounds/policy versions/policy audit all 0.
+
+Live trigger definitions confirm the stake guard remains 10,000–10,000,000 cents (100.00–100,000.00 Koin). koin_round_probability_only rejects non-PROBABILITY round inserts and non-null batch IDs/positions, but the legacy koin_policy_batches table remains with only a no-delete trigger; no direct INSERT/UPDATE retirement trigger exists. Legacy batch columns remain in the schema. Production cap and complete BATCH_QUOTA retirement therefore remain NO-GO until migration/production parity is proven.
