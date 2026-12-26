@@ -583,3 +583,14 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - No public/auth page, production Worker, D1, balances, ledger, rounds, settlements, users, secrets, bindings, domain or traffic changed.
 
 **Next exact task:** G0-520-API-REQUEST-RESPONSE-CONTRACT-AND-ADMIN-ASSIGNMENT-REGRESSION-001 — finish runtime request/response/error coverage and A/B assignment isolation on isolated D1, then recheck exact-head CI.
+
+## Run 522 — live D1 contract and Admin HTTP QA correction (2026-12-26T12:28:45+07:00 Asia/Jakarta)
+
+- Reopened the pinned Library ZIP and verified SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- Current main: `242fe22363af465aa926dbb27acfd1e89f68d711`. Audit branch at run start: `07373e273ceb940c3fdd28988b95f806371beffd`.
+- Production Worker `biner` v89 remains 100% traffic; D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Fresh read-only D1 checks: migration 0028; no Owner/owner_guard row, no users/sessions auth_epoch, no admin_user_assignments; 1 active Admin, 11 active Members; Koin accounts/operations/ledger/rounds/policy versions/audit/batches all zero. Live stake trigger still caps at 100,000.00 Koin. New-round DB trigger is PROBABILITY-only, but batch-table INSERT/UPDATE retirement guards are absent.
+- All D1 queries were SELECT-only; rows_written=0 and changed_db=false. No production writes.
+- Candidate PR #170 restored-D1 HTTP run #510 failed one stale assertion: Member cookie on Admin-only route returned 401, as required by the separate cookie namespace. Corrected the test only; no authorization source change. Test commit `0eb2108d78db890f4a670e0f981e692dc089d611`; exact restore trigger commit `fc1fbe9a7cf9e47363e4160ae809b07e2fced973`.
+- Exact-head Biner CI #3471 / `51903312911` and snapshot restore #518 / `51903304765` are in progress. Acceptance is not claimed until both pass.
+- Gate 0 remains NO-GO. Next task: inspect the exact-head #3471/#518 results and fix any remaining restored-D1 HTTP assertion or migration/rollback regression on the same QA branch; then refresh the audit decision matrix.
