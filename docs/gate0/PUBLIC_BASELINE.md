@@ -773,3 +773,14 @@ Additional screenshot:
 - SHA-256 of stored SVG artifact: `077a780de05678f7dcc35358787d27f42ff871d988d7926e80eb36f5406e291e`.
 
 The public baseline remains PARTIAL / NO-GO: the remaining route aliases/static assets, full 360/390/430/1440 viewport matrix and numeric visual comparisons are incomplete.
+
+### Run 526 root-link discovery
+
+Cloudflare Browser Rendering `/links` on `https://biner.my.id/` succeeded at 2026-12-26T09:06:20Z (16:06:20 Asia/Jakarta), origin HTTP 200. The rendered root page exposes these links:
+- `/`
+- `/?auth=register`
+- `/?auth=login`
+- `/privacy`
+- `/terms`
+
+The `/privacy-policy` and `/terms-of-service` aliases captured above are not linked from the root page. A subsequent fresh `/privacy` content probe was rate-limited by the Browser Rendering API before an origin status was returned; prior Run 478 route-status evidence remains the available status for that canonical route. Root link discovery does not replace the remaining route/viewport smoke matrix.
