@@ -1119,3 +1119,19 @@ The exact-candidate production-snapshot restore workflow #603 (`51962262590`, ca
 - Cloudflare rollback guidance states rollback creates a new 100% deployment and does not restore D1; older code may fail when the schema has changed. Schema-aware rollback remains required and must be rehearsed against the target schema. Official docs: https://developers.cloudflare.com/workers/configuration/versions-and-deployments/rollback-versions/.
 - Browser Rendering screenshot baseline remains blocked by HTTP 429 / Retry-After 26,447 seconds.
 - Evidence: [Run 536](evidence/run536-deployed-v89-source-d1-auth-default-market-20261226.md).
+
+
+
+## Run 537 — exact-head Owner / Admin / Global 50 QA acceptance (2026-12-27 00:36 WIB)
+
+- Candidate branch: `qa/gate0-owner-auth-clean-main-20261224-run468`; exact HEAD `b2401827adfd9554a2a48712c5b7a504f2a63ffd`; PR #170 remains Draft/open/unmerged.
+- G0-537 workflow #5 / run `51982902703`: SUCCESS; job `160723268199`: SUCCESS.
+- `npm run source:pack`: PASS; `npm run check`: PASS; `npm test`: 489 tests, 488 passed, 0 failed, 1 skipped.
+- First attempt #4 failed at the first D1 preflight with HTTP 401 because the workflow YAML had a literal backslash before the GitHub Actions secret expression. Corrected the expression in commit `b2401827adfd9554a2a48712c5b7a504f2a63ffd`; no secret value was read or changed. The corrected exact-head run passed.
+- Direct Owner credential login without bootstrap key: PASS. Owner singleton and guard: PASS. Owner creates one Admin: PASS. Managed Admin login: PASS. Owner/Admin route boundary: PASS.
+- Initial Global policy: 50.00% / 5000 bp / PROBABILITY / enabled; policy actor is the new Admin; one matching POLICY_ENABLED audit row: PASS.
+- QA target is the pre-existing `biner-qa-db` UUID `9e9c1359-db5b-4837-a53e-bc63ef38a07a`, not production D1. It already had all 38 migrations through `0041_koin_topup_qris.sql` and zero users/policy before the test. The test retained two synthetic control users, one Owner guard, one Global policy and one audit row. Koin accounts/ledger/rounds remain zero.
+- No production Worker deploy or production D1 write occurred. Current production remains Worker v89 at 100% traffic and D1 migration 0028.
+- Admin overview returned HTTP 200; the persisted policy was verified by read-only D1 queries. Source mapping is verified at `src/koin-engine.js:536` and `src/ui.js:4627-4628`; a browser-level DOM/screenshot assertion remains pending.
+- PR #170 has zero formal review submissions and zero requested reviewers. QA PASS does not authorize merge/deploy or close Gate 0.
+- Evidence: [Run 537](evidence/run537-owner-direct-credential-global-50-qa-acceptance-20261227.md).
