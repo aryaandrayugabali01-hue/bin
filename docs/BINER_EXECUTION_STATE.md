@@ -601,3 +601,10 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - Browser Rendering reached the actual public landing page at 390×844 (mobile emulation, DPR 1, 5-second post-DOM wait); screenshot was not the Cloudflare challenge.
 - Manual comparison with Run465 390×844 found no structural layout change; quantitative SSIM and remaining viewport/route captures are still open.
 - Public baseline remains PARTIAL / NO-GO.
+
+### Run 522 Market Reference source evidence
+
+- Current main source refs: `src/market-data.js` blob `d6913319fcdf4268022f8ef6cee02b157f24fc43`; `src/index.js` blob `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735`; `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9`.
+- Koin Home/Arena show the four approved symbols but no live feed; legacy public `GET /api/market` is a separate PAXG/BTC/ETH/BNB/SOL/XRP provider surface. 30m and EUR/USD are absent; XAU/USD is a PAXG proxy only.
+- Legacy market cache: 5-second TTL; stale fallback up to 60 seconds. Exact approved feed, provider licensing, exchange entitlement and deployed-v89 parity remain BELUM DIKETAHUI.
+- Market Reference acceptance remains open; no source change was made.
