@@ -1902,3 +1902,20 @@ Official provider documentation strengthens the existing Market Reference blocke
 | QA/rollback | Candidate CI #3786 and restore #620 pass in isolated QA; PR #170 remains Draft with zero formal reviews; no production release approval. | NO-GO |
 
 No critical item is closed by QA-only evidence. Production deployment, migrations, provisioning, balance/ledger/round mutation remain blocked. See [Run 536 evidence](evidence/run536-deployed-v89-source-d1-auth-default-market-20261226.md).
+
+
+
+## Run 537 decision refresh — GATE 0 remains NO-GO
+
+| Area | New evidence | Decision |
+|---|---|---|
+| Owner bootstrap | Direct Owner credential login without bootstrap key, singleton guard and Owner-created Admin passed on existing isolated QA D1. | QA PASS; production NO-GO |
+| Admin/Owner separation | Admin direct login passed; Owner was denied Admin Koin controls; Admin was denied Owner management routes. | QA PASS; production NO-GO |
+| Global default | First Admin creation created one enabled Global policy at 50.00% / 5000 bp in PROBABILITY mode, with Admin actor and matching audit row. | QA PASS; production NO-GO |
+| QA/release | Exact-head G0-537 workflow #5 passed source pack, `npm run check`, and `npm test` (488 passed, 1 skipped, 0 failed). | QA PASS |
+| Production parity | Worker v89 remains at 100%; D1 remains 0028; no Owner, auth_epoch, assignment table, 50,000 cap or batch retirement guards. | NO-GO |
+| Public baseline | Full HTTP/screenshot matrix and comparable screenshot hashes remain incomplete. | NO-GO |
+| Market | Required canonical feeds, freshness/error behavior and external-display entitlement remain unverified. | NO-GO |
+| Security/rollback | PR #170 remains Draft with zero formal review submissions; schema-aware production rollback and live acceptance not approved. | NO-GO |
+
+Run 537 closes the Owner direct-credential, Admin creation, and initial Global 50.00% acceptance only on the existing QA database. It does not close any production release gate. No production Worker/D1 mutation or deployment occurred. See [Run 537 evidence](evidence/run537-owner-direct-credential-global-50-qa-acceptance-20261227.md).
