@@ -626,3 +626,12 @@ Additional deployment parity: current main GET /api/config advertises maximumPer
 The PR #170 candidate now has a gated end-to-end Worker HTTP test using the restored local production D1 clone. It covers Admin A/B list, exclusive claim, repeat-claim idempotency, status transitions, cross-Admin denial, Member-to-Admin denial, foreign `user_id` query/body tampering, exact response shape, `auth_epoch` advancement, session revocation and one audit record. Synthetic QA identities are inserted only into the ephemeral local clone, and the restore workflow deletes the local Wrangler state and SQL snapshot files in its always-run cleanup.
 
 The first restore attempt exposed an unsupported Wrangler CLI flag on `d1 export`; the workflow was corrected to use Wrangler's default local state consistently. Corrected restore #51897644405 and Biner CI #51897648121 were pending at the last check. This is not accepted until the exact-head HTTP test and both workflows pass. Production Owner/assignment enforcement remains absent; no production change occurred.
+
+## Run 522 — Market API and Member feed separation
+
+Current-main source evidence:
+- `GET /api/market` in `src/index.js` lines 665–671 returns `getLiveMarketSnapshot()` from the legacy trade market module and labels it `tradingMode: SANDBOX`; when all providers fail it returns `marketAvailable:false` with an empty market list.
+- The legacy route is not a Koin Member feed contract. The Member Home and Arena Koin renderers in `src/ui.js` lines 5068–5094 still render the approved four symbols as placeholders and do not bind to the public legacy response.
+- Current-main route/API source is not deployment evidence for Worker v89; deployed source parity remains BELUM DIKETAHUI.
+
+The approved Koin Market Reference API response schema, cache ownership, client refresh cadence and provider-specific rate-limit behavior are BELUM DIKETAHUI. No external consumer or API contract was inferred from the public legacy endpoint.
