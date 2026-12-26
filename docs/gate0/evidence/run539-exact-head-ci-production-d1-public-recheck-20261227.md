@@ -68,3 +68,12 @@
 **Gate 0 remains NO-GO.** The exact-head CI success is QA evidence only. Production D1 remains 0028 with the 100,000 Koin cap, missing Owner/auth-generation/assignment parity, no Global policy, and no Koin account/ledger/round records. Public screenshot acceptance and independent security review remain open.
 
 Next exact task: poll restore workflow #51997117956 and inspect the exact-head restored-D1 job logs; then record the result without changing production. Continue public baseline only when Browser Rendering quota permits or another verified capture path is available.
+
+
+## 8. Supplemental 24-hour Worker route telemetry and restore progress
+
+- Cloudflare Workers Observability dry query ID: `biner-g0-539-public-routes-only`; run ID `bys9v4jffwvi1mbe6xzxmbwi`; window 2026-12-25T19:29:11Z–2026-12-26T19:29:11Z; filter `$workers.scriptName=biner`.
+- Observed Worker route/status aggregates: `/` 69×200; `/index.html` 7×200; `/privacy` 8×200; `/privacy-policy` 6×200; `/terms` 19×200; `/terms-of-service` 7×200; `/admin` 4×200; `/owner` 4×200; `/admin/login` 22×200; `/owner/login` 7×200; `/manifest.webmanifest` 26×200; `/favicon.svg` 4×301; `/api/health` 4×200; `/api/config` 4×200; `/api/market` 46×200.
+- Observed 404s: `/favicon.ico` 46; `/robots.txt` 13; `/sitemap.xml` 5. These are observed traffic results, not inferred route requirements. A sample of status-0 `/favicon.ico` events had Worker outcome `canceled` and HeadlessChrome user agent; status 0 is not treated as an origin HTTP status.
+- This is real 24-hour Worker telemetry, not a synthetic smoke test, screenshot, or same-viewport visual comparison. It partially improves runtime route evidence but does not close PUBLIC_BASELINE.
+- Restore workflow #51997117956 has advanced: production D1 read-only export PASS; exact migration-0028 snapshot verification PASS; isolated local restore and candidate migrations PASS; restored-clone integrity/foreign-key/migration/Global policy verifier PASS. Exact candidate source/regression suite is still IN_PROGRESS; overall workflow has no final conclusion yet.
