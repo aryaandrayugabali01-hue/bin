@@ -644,3 +644,12 @@ QA Owner recovery and preflight tests pass on the candidate, but production stil
 The exact active Worker version 89 bundle was fetched from Cloudflare. It has no `auth_epoch` or `admin_user_assignments` symbols and no Owner credential/bootstrap binding names. D1 separately confirms 0 Owner rows, 0 owner_guard rows, and no auth-generation or assignment schema. PR #170 assignment-aware code remains candidate-only; production route isolation is not accepted.
 
 Evidence: [Run 533](evidence/run533-api-external-consumer-rollback-control-20261226.md).
+
+
+### Run 533 candidate regression extension — pending exact-head verification
+
+The existing PR #170 QA branch received a table-driven extension to `tests/role-isolation.test.mjs` covering Owner denial across nine Admin Koin endpoints, Member denial across Admin Koin/general Admin/Owner routes, Owner-cookie rejection on general Admin routes and Admin-cookie rejection on Owner routes.
+
+Candidate test commit: `ce32db97b912146d8ad16acf5ab47c994e7a0e43`; restore trigger commit: `b72f2191ce4c07f634f0ea5197d723b6b84bb413`. GitHub returned no workflow run or commit status for these exact commits. The new test is NOT YET VERIFIED and does not clear the production Owner/assignment gap.
+
+Evidence: [Run 533 candidate regression](evidence/run533-route-isolation-regression-candidate-20261226.md).
