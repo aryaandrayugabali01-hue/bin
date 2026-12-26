@@ -594,3 +594,10 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - Candidate PR #170 restored-D1 HTTP run #510 failed one stale assertion: Member cookie on Admin-only route returned 401, as required by the separate cookie namespace. Corrected the test only; no authorization source change. Test commit `0eb2108d78db890f4a670e0f981e692dc089d611`; exact restore trigger commit `fc1fbe9a7cf9e47363e4160ae809b07e2fced973`.
 - Exact-head Biner CI #3471 / `51903312911` and snapshot restore #518 / `51903304765` are in progress. Acceptance is not claimed until both pass.
 - Gate 0 remains NO-GO. Next task: inspect the exact-head #3471/#518 results and fix any remaining restored-D1 HTTP assertion or migration/rollback regression on the same QA branch; then refresh the audit decision matrix.
+
+### Run 522 public baseline capture follow-up
+
+- Stored `docs/gate0/screenshots/run522-public-root-390x844.jpg` on audit branch; SHA-256 `cec24934f2a72165d28f3ddbbbeacfd7018eee9b8f7cfcb87522cab333f13591`.
+- Browser Rendering reached the actual public landing page at 390×844 (mobile emulation, DPR 1, 5-second post-DOM wait); screenshot was not the Cloudflare challenge.
+- Manual comparison with Run465 390×844 found no structural layout change; quantitative SSIM and remaining viewport/route captures are still open.
+- Public baseline remains PARTIAL / NO-GO.
