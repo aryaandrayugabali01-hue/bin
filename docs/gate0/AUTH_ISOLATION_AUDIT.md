@@ -680,3 +680,16 @@ Worker settings expose only the existing Admin and Google secret names; no Owner
 - This direct-credential route is a viable QA/release bootstrap path for the current all-CLOSED Member snapshot, but it is not configured or deployed. Production remains NO-GO pending schema-aware Worker, migrations, credentials and controlled acceptance.
 - Candidate Admin assignment trigger accepts ACTIVE/FROZEN Member only; CLOSED accounts are not eligible for assignment. Existing CLOSED Members have no Admin-side reactivation path in the candidate route inventory; whether those accounts should remain permanently closed or require a separately authorized recovery path is BELUM DIKETAHUI.
 - Evidence: [Run 536](evidence/run536-deployed-v89-source-d1-auth-default-market-20261226.md).
+
+
+
+## Run 537 — direct Owner credential and Admin role-boundary QA
+
+- On the existing isolated QA D1 (`biner-qa-db`, UUID `9e9c1359-db5b-4837-a53e-bc63ef38a07a`), the actual candidate Worker was started locally with a remote QA D1 binding. No deployed Worker was changed.
+- Direct Owner credential login succeeded without the bootstrap key. The first Owner claim created exactly one active Owner and one `owner_guard` singleton row.
+- The Owner created exactly one active managed Admin; the Admin logged in using the managed-account password verifier.
+- Role separation passed: Owner access to Admin Koin controls returned 403; Admin access to Owner account-management returned 401/403.
+- QA D1 now retains two synthetic control users, one Owner guard, one Global policy and one audit row. No QA Koin account, ledger or round was created.
+- Production remains unchanged: zero Owner/guard, no Owner secret names, no `auth_epoch`, no `admin_user_assignments`, and 12 existing accounts remain CLOSED. Their status provenance remains BELUM DIKETAHUI.
+- This closes the direct-credential/Owner singleton/Admin creation rehearsal only in QA. Production Owner bootstrap, account-status provenance, independent review and live acceptance remain NO-GO.
+- Evidence: [Run 537](evidence/run537-owner-direct-credential-global-50-qa-acceptance-20261227.md).
