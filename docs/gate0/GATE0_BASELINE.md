@@ -750,3 +750,8 @@ The deployed Worker is not the schema-aware PR #170 candidate. Production remain
 - Cloudflare confirms Worker `biner` v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. D1 binding `DB` points to `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
 - Production D1 remains at migration 0028. Current read-only role/status aggregate returned 1 Admin CLOSED and 11 User CLOSED; Owner=0, owner_guard=0, assignment table absent, and auth_epoch absent from users/sessions. Cause of the status change from the earlier Run 533 snapshot is BELUM DIKETAHUI.
 - All D1 queries in this run were SELECT/PRAGMA only and reported `rows_written=0`. Full evidence: `evidence/run534-owner-route-regression-and-production-parity-20261226.md`.
+
+
+### Run 534 follow-up — deployed Worker v89 source markers
+
+Read-only active Worker v89 source retrieval confirmed profit constants 85–95, no legacy 0.89 literal, no runtime BATCH_QUOTA string, and no auth_epoch/admin_user_assignments. Deployed stake maximum is `1e5 * 100` (100,000.00 Koin), unlike current main's 50,000.00. Source calls `randomWinProfitPercent()` during winning settlement; the 19 December product clarification does not specify factor-lock timing, so this is recorded as implementation behavior, not an approved product decision. Full details: Run 534 evidence.
