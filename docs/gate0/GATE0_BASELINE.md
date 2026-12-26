@@ -760,3 +760,13 @@ Read-only active Worker v89 source retrieval confirmed profit constants 85–95,
 ### Run 534 follow-up — Owner secret binding names
 
 Active Worker settings list only `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` secret binding names. No `OWNER_USERNAME`, `OWNER_PASSWORD` or `BOOTSTRAP_KEY` name is present. Secret values were not read. The production `users` table has no triggers and defaults status to ACTIVE, but all 12 existing records are CLOSED; audit logs contain no status-change event. Cause is BELUM DIKETAHUI.
+
+
+## Run 535 identity and production parity refresh — 2026-12-26T22:56:44+07:00 Asia/Jakarta
+
+- Pinned Library ZIP SHA-256 reverified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- Repository `main`: `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch before this update: `25bdafb44b2058b9bbdc1eb0efdf0aa7f1a39b84`; exact QA candidate: `0dd1d0dcc091e6d6730af32042b828de8c24107e`.
+- Worker `biner` v89 / version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` / deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1` / 100% traffic; domain `biner.my.id`.
+- D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; applied migration head remains 0028.
+- Read-only D1 verification: 1 Admin CLOSED + 11 User CLOSED; Owner guard 0; assignment table absent; Koin account/ledger/round/policy/audit row counts all 0; policy pause false; stake trigger still 100,000.00 Koin; batch direct-write retirement triggers absent. All query metadata rows_written=0; changed_db=false.
+- Mode: read-only production inspection + isolated QA restore. No production mutation or deployment.
