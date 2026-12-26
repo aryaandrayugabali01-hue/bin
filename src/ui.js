@@ -3824,10 +3824,12 @@ body.user-portal-active .biner-koin-progress-chart-head strong{font-size:16px;co
 body.user-portal-active .biner-koin-progress-chart-head strong.is-positive{color:#67f2cf}
 body.user-portal-active .biner-koin-progress-chart-head strong.is-negative{color:#ff9a9a}
 body.user-portal-active .biner-koin-progress-chart svg{display:block;width:100%;height:auto;max-height:210px;overflow:visible}
+body.user-portal-active .biner-koin-progress-grid{stroke:rgba(152,184,210,.16);stroke-width:1}
 body.user-portal-active .biner-koin-progress-zero{stroke:rgba(152,184,210,.28);stroke-width:1;stroke-dasharray:4 5}
 body.user-portal-active .biner-koin-progress-line{fill:none;stroke:#32d8b4;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 body.user-portal-active .biner-koin-progress-point{fill:#32d8b4;stroke:#d9fff5;stroke-width:2}
 body.user-portal-active .biner-koin-progress-empty,body.user-portal-active .biner-profile-v11-session-empty{padding:18px 14px;border:1px dashed rgba(148,184,210,.25);border-radius:14px;color:#a9bfd0;font-size:12px;line-height:1.55;text-align:center}
+body.user-portal-active .biner-profile-v11-member-id{display:block;margin-top:2px;color:#9bb5ca;font-size:10px;overflow-wrap:anywhere}
 body.user-portal-active .biner-profile-v11-session-list{display:grid;gap:10px}
 body.user-portal-active .biner-profile-v11-session-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid rgba(148,184,210,.17);border-radius:14px;background:rgba(16,39,64,.62)}
 body.user-portal-active .biner-profile-v11-session-row>div{display:grid;gap:5px;min-width:0}
@@ -5646,8 +5648,10 @@ function memberKoinProgressChart(rounds){
  const x=index=>points.length===1?(left+right)/2:left+(right-left)*index/(points.length-1);
  const y=value=>bottom-(value-min)/(max-min)*(bottom-top);
  const polyline=points.map(point=>x(point.index).toFixed(2)+','+y(point.value).toFixed(2)).join(' ');
+ const guides=[1,2,3].map(step=>{const gy=top+(bottom-top)*step/4;return '<line x1="'+left+'" y1="'+gy.toFixed(2)+'" x2="'+right+'" y2="'+gy.toFixed(2)+'" class="biner-koin-progress-grid"/>';}).join('');
+ const markers=points.map(point=>'<circle cx="'+x(point.index).toFixed(2)+'" cy="'+y(point.value).toFixed(2)+'" r="3" class="biner-koin-progress-point"/>').join('');
  const zeroY=y(0).toFixed(2),last=points[points.length-1],net=last.value;
- return '<div class="biner-koin-progress-chart"><div class="biner-koin-progress-chart-head"><small>Kurva bersih kumulatif · '+String(points.length)+' ronde</small><strong class="'+(net>0?'is-positive':net<0?'is-negative':'')+'">'+(net>0?'+':'')+memberKoinFormat(net)+' Koin</strong></div><svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Kurva progres Koin dari '+String(points.length)+' ronde selesai"><line x1="'+left+'" y1="'+zeroY+'" x2="'+right+'" y2="'+zeroY+'" class="biner-koin-progress-zero"/><polyline points="'+polyline+'" class="biner-koin-progress-line"/><circle cx="'+x(last.index).toFixed(2)+'" cy="'+y(last.value).toFixed(2)+'" r="5" class="biner-koin-progress-point"/></svg><div class="biner-koin-progress-chart-foot"><span>Awal: 0,00 Koin</span><span>Hasil akhir: '+(net>0?'+':'')+memberKoinFormat(net)+' Koin</span></div></div>';
+ return '<div class="biner-koin-progress-chart"><div class="biner-koin-progress-chart-head"><small>Kurva bersih kumulatif · '+String(points.length)+' ronde</small><strong class="'+(net>0?'is-positive':net<0?'is-negative':'')+'">'+(net>0?'+':'')+memberKoinFormat(net)+' Koin</strong></div><svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Kurva progres Koin dari '+String(points.length)+' ronde selesai">'+guides+'<line x1="'+left+'" y1="'+zeroY+'" x2="'+right+'" y2="'+zeroY+'" class="biner-koin-progress-zero"/><polyline points="'+polyline+'" class="biner-koin-progress-line"/>'+markers+'</svg><div class="biner-koin-progress-chart-foot"><span>Awal: 0,00 Koin</span><span>Hasil akhir: '+(net>0?'+':'')+memberKoinFormat(net)+' Koin</span></div></div>';
 }
 
 function memberKoinStatsView(){
@@ -5737,7 +5741,7 @@ function memberKoinProfileView(){
  const contact=user.phone?maskPhone(user.phone):memberKoinMaskEmail(user.email||'');
  const status=String(user.status||'').toUpperCase();
  return '<div class="biner-koin-page biner-profile-v11">'+memberKoinHeader('BINER / MEMBER','Profil &amp; Keamanan','Identitas dan perlindungan akun BINER.')+
-  '<section class="biner-profile-v11-identity"><span class="biner-profile-v11-avatar" aria-hidden="true">♙</span><div class="biner-profile-v11-person"><small>IDENTITAS MEMBER</small><h2>'+esc(user.display_name||'Pemain')+'</h2><p>'+esc(contact)+'</p><span class="biner-profile-v11-status '+(status==='ACTIVE'?'is-active':'')+'">'+(status==='ACTIVE'?'AKUN AKTIF':esc(status||'STATUS BELUM TERSEDIA'))+'</span></div></section>'+
+  '<section class="biner-profile-v11-identity"><span class="biner-profile-v11-avatar" aria-hidden="true">'+esc(String(user.display_name||'M').trim().charAt(0).toUpperCase())+'</span><div class="biner-profile-v11-person"><small>IDENTITAS MEMBER</small><h2>'+esc(user.display_name||'Pemain')+'</h2><p>'+esc(contact)+'</p><small class="biner-profile-v11-member-id">ID: '+esc(user.id||'Belum tersedia')+'</small><span class="biner-profile-v11-status '+(status==='ACTIVE'?'is-active':'')+'">'+(status==='ACTIVE'?'AKUN AKTIF':esc(status||'STATUS BELUM TERSEDIA'))+'</span></div></section>'+
   '<section class="biner-profile-v11-section"><div class="biner-profile-v11-menu">'+
    '<button type="button" data-page="account-settings"><span class="biner-profile-v11-menu-icon">♙</span><span><b>Data Akun</b><small>Kelola identitas akun</small></span><i>›</i></button>'+
    '<button type="button" data-page="koin-password"><span class="biner-profile-v11-menu-icon">♢</span><span><b>Keamanan Akun</b><small>Password dan sesi</small></span><i>›</i></button>'+
