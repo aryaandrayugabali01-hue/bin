@@ -115,3 +115,8 @@ Change boundary:
 - Production secrets/bindings/domain: unchanged.
 - Production SQL: SELECT-only, `rows_written=0`, `changed_db=false`.
 - QA branch only: release workflow missing-token fail-closed guard and regression test.
+
+
+## Worker version metadata qualification
+
+A second read-only Worker Versions API lookup confirmed version 89's metadata and bindings: compatibility date `2026-11-16`, `nodejs_compat`, handlers `fetch` and `scheduled`, and D1 binding `DB` to the same production UUID. Version annotations contain only `workers/triggered_by=version_upload`; `workers/commit_sha`, repository URL and PR annotations are absent. Therefore the exact Git commit that produced deployed Worker v89 is **BELUM DIKETAHUI**; current main SHA must not be assumed to be the deployed source SHA. The deployed version binding list also contains only Admin and Google secret names, no Owner credential/bootstrap binding. No secret values were retrieved.
