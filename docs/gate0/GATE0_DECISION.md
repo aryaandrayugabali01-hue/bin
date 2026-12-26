@@ -1679,3 +1679,7 @@ The temporary Run 526 Browser Rendering rate-limit note for `/terms-of-service` 
 **PASS at current-main source/test level:** `src/koin-engine.js:268–271` checks the Global pause singleton in the same guarded round INSERT; `tests/koin-engine-d1.integration.test.mjs:320–346` simulates a pause racing between policy resolution and INSERT and verifies 503/`KOIN_POLICY_PAUSED`, no reservation change, no round row and no ledger event. PR #103 itself is closed/unmerged, but the atomic behavior is present in current main; no cherry-pick is needed.
 
 This closes only the atomic-pause source/test sub-item. Outcome/Admin remains NO-GO due missing production policy versions/audit rows, incomplete batch-table write retirement and absent production live acceptance.
+
+### Run 526 mainline migration parity note
+
+Main contains migrations 0031 (conditional Global 50.00% seed), 0032 (50,000.00 Koin new-round cap) and 0033 (PROBABILITY-only policy plus batch-table INSERT/UPDATE retirement guards), with a local regression test for 0033. Production D1 is still at 0028, so none is applied. This confirms a source/deployment parity blocker rather than missing migration source. The database and Outcome/Admin decision remains NO-GO.
