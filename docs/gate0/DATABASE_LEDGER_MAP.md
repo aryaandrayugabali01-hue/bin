@@ -844,3 +844,12 @@ Read-only D1 Studio checks at 15:58:51.493+07 and 16:01:09.702+07 confirmed:
 All D1 Studio statements were SELECT-only and reported `rowsWritten=0`. The direct Cloudflare D1 query endpoint independently reported `rows_written=0`, `changed_db=false`, and `changes=0` for the fresh migration-head query. No DDL, DML, migration, restore overwrite or production mutation occurred.
 
 **Gate 0: NO-GO.** Production schema/data remain below the approved 50,000 Koin cap, Owner/assignment and persisted-policy requirements. See `docs/gate0/evidence/run526-public-production-parity-20261226.md`.
+
+## Run 526 — mainline migration availability versus production application
+
+Current main source contains the approved follow-up migrations:
+- `migrations/0031_seed_global_winrate_50.sql` (blob `1b90497a6dbceb30b165dcfdbae07f0a4853d75d`) seeds a 50.00% Global policy only when none exists and an ACTIVE Admin/Owner actor is available.
+- `migrations/0032_koin_max_stake_50000.sql` (blob `af3bfd614b092669232414fd8494529bc5fd0e62`) replaces the new-round maximum trigger with 5,000,000 cents (50,000.00 Koin).
+- `migrations/0033_retire_batch_policy_writes.sql` (blob `097ccc326ecb3ed96bf34c2af5071fc47ea4dac7`) blocks new BATCH_QUOTA policy rows and INSERT/UPDATE on the retained historical batch table.
+
+Production D1 remains at migration 0028, so none of 0031–0033 is live. The current production 100,000.00 Koin cap and absent batch INSERT/UPDATE guards are therefore consistent with the applied schema snapshot. Mainline migration presence is not production parity.
