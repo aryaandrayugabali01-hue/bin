@@ -1217,3 +1217,10 @@ PR #170 candidate CI #52011778494 completed SUCCESS. `npm run source:pack`, `npm
 - No production deployment, production D1 mutation, secrets/bindings change, provisioning, balance/ledger/round/settlement mutation or public/auth change occurred.
 
 Evidence: [Run 542](evidence/run542-exact-head-restore-prod-qa-schema-recheck-20261227.md).
+## Run 543 — exact restored-clone Owner/Admin/Global test added (2026-12-27T06:34:11+07:00)
+
+The existing PR #170 candidate's restored-production-D1 HTTP integration test was extended to exercise direct Owner credential login on the actual restored production snapshot clone, create two managed Admins through the Owner API, log both in, assert strict Owner/Admin route separation, and verify the initial Global 50.00% PROBABILITY policy plus Admin-attributed audit event. Random Owner credentials are written to a temporary .dev.vars file using exclusive creation and removed in finally.
+
+The exact candidate trigger commit is bfff66f0c42a3f1ca2eebcd6b567d4f10d5093a9. At capture, Biner CI #52025515926, snapshot restore #52025511838, and remote QA #52025511904 were IN_PROGRESS. The restore workflow had already passed the read-only production snapshot export, exact migration-0028 verification, isolated local restore/migrations and clone verifier; the new source/regression suite was still running. No PASS is claimed for the new test until completion.
+
+Prior exact-head evidence remains: CI #52018519709 = 491 passed / 0 failed / 1 skipped; restore #52018512654 = 492 passed / 0 failed / 0 skipped. Production deployment was skipped. PR #170 remains Draft/unmerged with zero formal review submissions. This is candidate QA only, not production release acceptance.
