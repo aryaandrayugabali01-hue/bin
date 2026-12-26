@@ -860,3 +860,16 @@ Production D1 remains at migration 0028, so none of 0031–0033 is live. The cur
 Fresh D1 Studio SELECT-only evidence against `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` confirms migration head 0028, 24 application tables, one ACTIVE Admin, eleven ACTIVE Members and zero Owner. `owner_guard` is empty; `admin_user_assignments` is absent; `users.auth_epoch` and `sessions.auth_epoch` are absent. Koin accounts, ledger, rounds, policy versions and policy audit are empty.
 
 The live stake trigger still allows up to 10,000,000 cents (100,000.00 Koin). The probability-only round trigger is present, but the batch table has only a no-delete trigger; INSERT/UPDATE retirement guards are absent. The 50,000.00 Koin cap and full batch write retirement are not live. Every query returned `rowsWritten=0`; no production DDL/DML/migration occurred. Full source/query/deployment identifiers: [Run 528 evidence](evidence/run528-api-auth-owner-enforcement-20261226.md).
+
+## Run 529 — fresh production D1 schema and ownership snapshot
+
+Cloudflare SELECT-only queries reconfirm migration head 0028, 24 application tables, 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner, 0 `owner_guard` rows, no `admin_user_assignments`, and no `auth_epoch` columns on `users` or `sessions`. Koin accounts, Koin ledger, Koin rounds, policy versions and policy audit remain empty; legacy wallets remain 18 rows.
+
+Fresh trigger/schema evidence:
+- `koin_round_validate_stake_bounds` still permits 10,000,000 cents (100,000.00 Koin).
+- `koin_policy_batches` still has only a no-delete trigger; no INSERT/UPDATE retirement guards.
+- Policy and round CHECK constraints still retain BATCH_QUOTA compatibility; the round insert trigger rejects non-PROBABILITY mode, but the legacy batch table is not fully write-retired.
+- `koin_policy_control` is unpaused, but there are zero Global policy versions and zero Global policy audit rows.
+- The current round symbol CHECK retains six legacy `.vxc` symbols; this does not prove the required visual Market Reference mapping.
+
+All successful statements were SELECT-only; `rows_written=0`, `changed_db=false`, `changes=0`. No DDL/DML/migration occurred. See `evidence/run529-owner-auth-assignment-candidate-review-20261226.md`.
