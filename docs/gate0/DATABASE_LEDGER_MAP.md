@@ -914,3 +914,8 @@ Read-only Cloudflare D1 inspection reconfirmed 24 application tables and applied
 Production `koin_rounds` has a probability-only insert trigger and a stake-bound trigger of 10,000–10,000,000 cents (100.00–100,000.00 Koin). Production `koin_policy_versions` has a trigger that rejects non-PROBABILITY Global policy inserts. Historical BATCH_QUOTA values remain in table CHECK constraints, but active policy/round insertion triggers reject them. The batch table is empty and has only a no-delete trigger; production does not yet have the no-insert/no-update triggers from main migration `0033_retire_batch_policy_writes.sql`. Migration 0032's 50,000 cap is also not applied.
 
 `koin_policy_control.is_paused=0`; there is no Global policy row. `rows_written=0` for every query. Evidence: `evidence/run534-owner-route-regression-and-production-parity-20261226.md`.
+
+
+### Run 534 follow-up — status audit gap
+
+Two read-only aggregate checks returned 12 CLOSED user rows and zero active users. Aggregate audit_logs has no status/close/disable event that explains this state. Registration source and schema default indicate ACTIVE for new records, so the cause remains BELUM DIKETAHUI. No PII or metadata payload was queried.
