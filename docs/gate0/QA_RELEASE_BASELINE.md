@@ -1100,3 +1100,12 @@ Evidence: [Run 533 candidate regression](evidence/run533-route-isolation-regress
 ### Run 534 follow-up — restored-D1 workflow #603
 
 The exact-candidate production-snapshot restore workflow #603 (`51962262590`, candidate HEAD `b72f2191ce4c07f634f0ea5197d723b6b84bb413`) completed the read-only production export, migration-0028 verification, isolated local restore, candidate migrations and restored-clone integrity checks successfully. Its final source/regression suite failed the same three synthetic role-isolation POST assertions as Biner CI #3734 because the test helper omitted same-origin metadata. The helper correction is on candidate commit `b86409a6ef404c3c6703d40c1329f8121997e0ef`; the corrected Biner CI #3749 is in progress. A fresh restored-D1 run must be triggered on the corrected exact HEAD after CI completes.
+
+
+## Run 535 — exact candidate restored-D1 acceptance (2026-12-26T22:56:44+07:00 Asia/Jakarta)
+
+- Candidate branch: `qa/gate0-owner-auth-clean-main-20261224-run468`; exact HEAD `0dd1d0dcc091e6d6730af32042b828de8c24107e`.
+- Biner CI #3786 / run `51969589676`: SUCCESS; source pack, local migration validation, `npm run check`, and `npm test` passed; deploy job SKIPPED.
+- Production snapshot restore #620 / run `51969583050`: SUCCESS on the exact same HEAD. Production export read-only; snapshot verified at migration 0028; restore and candidate migrations executed only on isolated local D1; clone integrity and Global policy checks passed; temporary snapshot files removed.
+- Exact restored-D1 regression suite: **489 passed, 0 failed, 0 skipped**.
+- PR #170 remains Draft/open, unmerged, and has no formal review submissions. This is QA evidence only; no production deployment, migration, provisioning or data mutation occurred.
