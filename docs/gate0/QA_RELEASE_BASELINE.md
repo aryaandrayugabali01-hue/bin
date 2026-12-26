@@ -1086,3 +1086,12 @@ Evidence: [Run 533](evidence/run533-api-external-consumer-rollback-control-20261
 Added the exact candidate Admin/Owner route matrix to `tests/role-isolation.test.mjs` on the existing PR #170 QA branch. The restore trigger file was updated to request a fresh exact-head isolated-D1 rehearsal. No Actions run or commit status was returned for the new candidate head, so this test has no PASS claim. Prior CI/restore results apply only to the earlier candidate commit.
 
 Evidence: [Run 533 candidate regression](evidence/run533-route-isolation-regression-candidate-20261226.md).
+
+
+## Run 534 — Owner route regression CI
+
+- Previous PR #170 exact-head Biner CI #3734 (`51962270530`) failed 3 role-isolation tests because synthetic POST requests omitted `Origin` and `Sec-Fetch-Site: same-origin`; source CSRF protection correctly returned `CROSS_ORIGIN_FORBIDDEN` before role checks.
+- Test helper correction committed to existing PR #170 QA branch: `b86409a6ef404c3c6703d40c1329f8121997e0ef` (`tests/role-isolation.test.mjs`).
+- Exact-head Biner CI #3749 (`51968690424`) passed source packing, dependency install and full isolated local D1 migration; regression test step was IN_PROGRESS at 22:33:25 Asia/Jakarta. No PASS claimed.
+- Production deployment job remains skipped for PR validation. No production Worker or D1 operation was performed.
+- Restored-D1 HTTP regression still needs to be run on the corrected exact candidate head; the available connector has no workflow-dispatch action, so this step is pending an available authorized workflow trigger.
