@@ -582,3 +582,10 @@ The four required Member symbols are present as labels only. The provider and ti
 - Current main legacy `src/market-data.js` supports PAXG as a GOLD proxy plus crypto bases PAXG/BTC/ETH/BNB/SOL/XRP; it does not provide the required direct XAU/USD and EUR/USD Koin references. This module is not evidence of an accepted Koin feed.
 - Market Reference remains visual-only and NO-GO until all four canonical symbols, five timeframes, freshness/stale/disconnect/error behavior, and provider display rights are verified.
 - Evidence: [Run 536](evidence/run536-deployed-v89-source-d1-auth-default-market-20261226.md); current main `src/ui.js:5079`, `src/market-data.js:56-78,183-196`.
+
+## Run 538 provider and Member integration check
+
+- Main \`src/market-data.js\` currently maps PAXG/BTC/ETH/BNB/SOL/XRP and uses Kraken, Binance and CoinGecko; cache TTL is 5 seconds and the stale threshold is 60 seconds.
+- No XAU/USD or EUR/USD mapping was found in that adapter. PAXG is not equivalent to the required XAU/USD reference.
+- Member Koin Home displays BTC/USDT, ETH/USDT, XAU/USD and EUR/USD labels but currently reports “Feed visual belum tersedia”; no active Koin timeframe selector for 1m/5m/15m/30m/1H was found.
+- Koin outcome code does not import/use this market adapter. This supports the visual-only outcome boundary, but the required reference feed, symbol mapping and freshness/error states are not implemented in the active Member view.
