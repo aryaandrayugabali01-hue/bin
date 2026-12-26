@@ -1576,3 +1576,7 @@ No production deployment, D1 write/migration, Owner provisioning, Koin provision
 - Fresh valid root capture stored at `docs/gate0/screenshots/run522-public-root-390x844.jpg`; 39,954 bytes; SHA-256 `cec24934f2a72165d28f3ddbbbeacfd7018eee9b8f7cfcb87522cab333f13591`.
 - Manual same-viewport review against the existing Run465 390×844 root image found the same major layout structure; live market values and carousel content differ as expected. Numeric SSIM remains pending.
 - This closes one fresh root screenshot item only. Public baseline remains NO-GO for missing viewport and route-specific coverage.
+
+### Run 522 Market Reference source addendum
+
+Current-main source confirms the approved Member feed is still a placeholder: the four required symbols render with no quote, the Arena chart is explicitly unavailable, and the legacy public `/api/market` endpoint is a separate PAXG/BTC/ETH/BNB/SOL/XRP feed. Legacy chart intervals omit 30m; EUR/USD is unsupported; XAU/USD uses PAXG proxy. Ticker fallback is Kraken → Binance → CoinGecko with 5-second cache and 60-second stale ceiling; chart fallback is Binance → Kraken. Provider/exchange display entitlements and deployed-v89 source parity remain BELUM DIKETAHUI. Market Reference gate remains NO-GO.
