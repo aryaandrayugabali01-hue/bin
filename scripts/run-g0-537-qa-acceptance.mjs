@@ -141,6 +141,62 @@ async function stopWorker() {
   });
 }
 
+
+const existingState = await d1Query(
+  "SELECT (SELECT COUNT(*) FROM users) AS total_users," +
+  " (SELECT COUNT(*) FROM users WHERE role='owner' AND status='ACTIVE') AS active_owners," +
+  " (SELECT COUNT(*) FROM users WHERE role='admin' AND status='ACTIVE') AS active_admins," +
+  " (SELECT COUNT(*) FROM owner_guard) AS owner_guard_rows," +
+  " (SELECT COUNT(*) FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL) AS global_policies," +
+  " (SELECT COUNT(*) FROM koin_policy_audit WHERE scope='GLOBAL' AND target_user_id IS NULL) AS global_audits"
+);
+const prior = existingState[0];
+const priorCounts = prior && [
+  Number(prior.total_users), Number(prior.active_owners), Number(prior.active_admins),
+  Number(prior.owner_guard_rows), Number(prior.global_policies), Number(prior.global_audits)
+];
+if (priorCounts?.some(value => value > 0)) {
+  assert.deepEqual(priorCounts, [2, 1, 1, 1, 1, 1],
+    'QA D1 contains a partial or unexpected fixture; stop for manual review instead of recreating identities.');
+  const guard = await d1Query(
+    "SELECT guard.owner_user_id,user.role,user.status FROM owner_guard AS guard" +
+    " JOIN users AS user ON user.id=guard.owner_user_id WHERE guard.singleton_id=1"
+  );
+  assert.equal(guard.length, 1);
+  assert.equal(guard[0]?.role, 'owner');
+  assert.equal(guard[0]?.status, 'ACTIVE');
+  const policy = await d1Query(
+    "SELECT policy.target_winrate_bp,policy.distribution_mode,policy.actor_user_id,policy.actor_role," +
+    " policy.request_id,policy.is_enabled,actor.role AS actor_current_role,actor.status AS actor_status" +
+    " FROM koin_policy_versions AS policy JOIN users AS actor ON actor.id=policy.actor_user_id" +
+    " WHERE policy.scope='GLOBAL' AND policy.target_user_id IS NULL"
+  );
+  assert.equal(policy.length, 1);
+  assert.equal(Number(policy[0]?.target_winrate_bp), 5000);
+  assert.equal(policy[0]?.distribution_mode, 'PROBABILITY');
+  assert.equal(policy[0]?.actor_role, 'admin');
+  assert.equal(policy[0]?.actor_current_role, 'admin');
+  assert.equal(policy[0]?.actor_status, 'ACTIVE');
+  assert.equal(policy[0]?.is_enabled, 1);
+  assert.equal(policy[0]?.request_id, 'system-default-global-winrate-50-20261218');
+  const audit = await d1Query(
+    "SELECT event_type,actor_user_id,actor_role,request_id FROM koin_policy_audit" +
+    " WHERE scope='GLOBAL' AND target_user_id IS NULL"
+  );
+  assert.equal(audit.length, 1);
+  assert.equal(audit[0]?.event_type, 'POLICY_ENABLED');
+  assert.equal(audit[0]?.actor_user_id, policy[0]?.actor_user_id);
+  assert.equal(audit[0]?.actor_role, 'admin');
+  assert.equal(audit[0]?.request_id, policy[0]?.request_id);
+  console.log('G0-537_QA_ACCEPTANCE_ALREADY_VERIFIED: PASS');
+  console.log('QA_TARGET: ' + databaseName + ' (' + databaseId + ')');
+  console.log('QA_FIXTURE: one active Owner, one active Admin, one owner_guard row.');
+  console.log('GLOBAL_WINRATE: 50.00% / 5000 bp / PROBABILITY / enabled.');
+  console.log('GLOBAL_POLICY_ACTOR: active Admin; Owner is excluded.');
+  console.log('GLOBAL_POLICY_AUDIT: PASS.');
+  process.exit(0);
+}
+
 try {
   await writeFile(varsPath,
     'OWNER_USERNAME=' + ownerUsername + '\n' +
