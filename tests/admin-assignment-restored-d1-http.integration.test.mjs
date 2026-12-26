@@ -1,16 +1,15 @@
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
 import { execFileSync, spawn } from 'node:child_process';
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, resolve, sep } from 'node:path';
+import { join, resolve } from 'node:path';
 import net from 'node:net';
 import test from 'node:test';
 
 const enabled = process.env.CI === 'true' && process.env.BINER_RESTORED_D1_INTEGRATION === '1';
 const root = resolve(new URL('..', import.meta.url).pathname);
 const wrangler = join(root, 'node_modules', '.bin', 'wrangler');
-const persistDir = process.env.BINER_RESTORED_D1_PERSIST_DIR || '';
 
 function sqlLiteral(value) {
   return "'" + String(value).replaceAll("'", "''") + "'";
@@ -56,8 +55,7 @@ function parseWranglerJson(output) {
 
 function queryRows(sql) {
   const output = runWrangler([
-    'd1', 'execute', 'biner-db', '--local', '--persist-to', persistDir,
-    '--command', sql, '--json'
+    'd1', 'execute', 'biner-db', '--local', '--command', sql, '--json'
   ]);
   const parsed = parseWranglerJson(output);
   return (Array.isArray(parsed) ? parsed : [parsed])
@@ -68,8 +66,7 @@ async function executeSqlFile(directory, filename, sql) {
   const file = join(directory, filename);
   await writeFile(file, sql);
   runWrangler([
-    'd1', 'execute', 'biner-db', '--local', '--persist-to', persistDir,
-    '--file', file
+    'd1', 'execute', 'biner-db', '--local', '--file', file
   ]);
 }
 
@@ -88,8 +85,7 @@ async function startWorker() {
   const port = await freePort();
   const base = 'http://127.0.0.1:' + port;
   const child = spawn(wrangler, [
-    'dev', '--local', '--ip', '127.0.0.1', '--port', String(port),
-    '--persist-to', persistDir, '--log-level', 'error'
+    'dev', '--local', '--ip', '127.0.0.1', '--port', String(port), '--log-level', 'error'
   ], {
     cwd: root,
     env: {
@@ -168,11 +164,10 @@ test('Admin list, claim and status HTTP contracts isolate Admin A/B on restored 
   skip: !enabled,
   timeout: 240000
 }, async () => {
-  assert.ok(persistDir, 'restored local D1 persistence directory is required');
-  const runnerTemp = resolve(process.env.RUNNER_TEMP || '');
-  assert.ok(runnerTemp && persistDir.startsWith(runnerTemp + sep),
-    'restored local D1 state must be isolated under GitHub RUNNER_TEMP');
-  await mkdir(persistDir, { recursive: true });
+  assert.equal(process.env.CI, 'true');
+  assert.equal(process.env.BINER_RESTORED_D1_INTEGRATION, '1');
+  // Wrangler D1 execute, export and dev share the default local .wrangler/state database.
+  // The restore workflow creates it from the read-only production snapshot and deletes it afterward.
 
   const requiredMigrations = new Set(queryRows(
     "SELECT name FROM d1_migrations WHERE name IN (" +
