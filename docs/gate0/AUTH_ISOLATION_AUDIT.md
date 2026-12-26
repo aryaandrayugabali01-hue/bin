@@ -564,3 +564,12 @@ Full evidence: `docs/gate0/evidence/run527-public-route-and-production-parity-20
 ## Run 527 auth render follow-up (2026-12-26T16:33:11.686+07:00 Asia/Jakarta)
 
 Fresh Playwright render evidence confirms the public `/?auth=login` and `/?auth=register` forms render (HTTP 200), and both privileged login pages render username/password inputs (HTTP 200). No credentials were entered and no form was submitted. This does not prove Owner account provisioning or successful Owner authentication. Production still has 0 Owner, 0 owner_guard rows, no admin_user_assignments table, and no auth_epoch columns. Auth/ownership remains NO-GO.
+
+
+## Run 528 — fresh session/Owner/Admin assignment parity
+
+Fresh current-main source review confirms Member Koin ownership is session-derived, but current-main Worker source has no `auth_epoch` or `admin_user_assignments` references. Admin Koin overview/detail/provisioning/PER_USER policy are not assignment-scoped, and the Koin Admin router still accepts Owner. The deployed-v89 source is weaker: `currentUser()` does not enforce the Owner singleton guard and does not validate a session generation; its bootstrap path relies on the Owner-cookie namespace and separate guard/role writes.
+
+Fresh production D1 SELECTs confirm migration 0028, zero Owner, zero `owner_guard` rows, no assignment table, and no `auth_epoch` columns in users/sessions. The aggregate population is one active Admin and eleven active Members. No Koin account, ledger, round or policy records exist.
+
+PR #170 candidate source contains session/user auth_epoch comparison, guarded Owner identity, Owner Koin denial and Admin assignment predicates. Its assignment migration and A/B/HTTP tests are candidate-only; PR remains Draft/unmerged with zero formal reviews and zero inline threads. Candidate CI/restore passes do not establish production acceptance. Auth/account isolation remains **NO-GO** pending reviewed candidate, Owner bootstrap proof, production parity and exact release/rollback acceptance.
