@@ -435,3 +435,17 @@ The 19 production `koin_*` trigger definitions were read from D1. New round inse
 The production stake trigger still permits 100,000.00 Koin, not the approved 50,000.00 maximum. Reservation and RUNNING→SETTLED ledger triggers and the separate 85–95 profit / 1.85x–1.95x return validation exist at schema level, but production Koin accounts, policies, rounds and ledger are empty. Live outcome/settlement acceptance remains BELUM DIKETAHUI. All reads were SELECT-only with `rows_written=0` and `changed_db=false`.
 
 Full evidence: `evidence/run517-production-d1-worker-recheck-20261226.md`.
+
+## Run 524 — actual production policy and outcome trigger evidence (2026-12-26T14:31:20+07:00 Asia/Jakarta)
+
+Fresh production `sqlite_master` inspection and read-only row counts establish:
+
+- Global control singleton exists and is unpaused (`is_paused=0`); Global/Per User policy version count is 0.
+- The live policy-version table CHECK still allows the historical `BATCH_QUOTA` enum, but its `koin_policy_config_only_winrate` BEFORE INSERT trigger rejects new Global policy rows unless `distribution_mode='PROBABILITY'` and `batch_size IS NULL`.
+- The live round table CHECK still contains historical BATCH_QUOTA branches, but `koin_round_probability_only` BEFORE INSERT rejects any new round unless PROBABILITY and rejects non-null batch ID/position.
+- `koin_policy_batches` currently has only a no-delete trigger. INSERT and UPDATE retirement triggers are absent; table-level BATCH_QUOTA compatibility is therefore not fully retired at the database layer.
+- `koin_round_validate_stake_bounds` still permits 100,000.00 Koin maximum, which conflicts with BOS's 50,000.00 Koin maximum.
+- Profit component checks are 85–95 and total multiplier checks are 18,500–19,500 basis points. The legacy `payout_factor_bp` column remains but the active round insert/settlement triggers require it to be NULL; the settlement contract uses `win_profit_percent` and `total_multiplier_bp`.
+- No policy versions, rounds, Koin accounts, ledger entries, provisioning operations, or policy audit events exist in production.
+
+These are deployed schema/trigger facts, not proof of active Worker handler behavior. Production outcome/round execution remains unaccepted and Gate 0 remains NO-GO. All inspection was SELECT-only with `rowsWritten=0`.
