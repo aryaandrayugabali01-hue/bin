@@ -730,3 +730,16 @@ The PR #170 route-isolation candidate's prior CI failure was traced to the test 
 - Candidate PR #170 adds the stronger batch retirement migration 0040; it is not production-applied. Production D1 still lacks batch insert/update retirement triggers.
 - Candidate Owner direct-credential path uses paired `OWNER_USERNAME` + `OWNER_PASSWORD` and creates the Owner singleton through control login. Current production Worker v89 is not schema-aware and Owner secret names are absent.
 - Evidence: [Run 536](evidence/run536-deployed-v89-source-d1-auth-default-market-20261226.md).
+
+
+
+## Run 537 — Owner/Admin control route QA evidence
+
+- `POST /api/owner/login`: direct credential mode succeeded in isolated QA without bootstrap key; Owner session cookie was issued.
+- `GET /api/owner/admins`: Owner session returned the empty initial Admin list.
+- `POST /api/owner/admins`: Owner created one active managed Admin; the route also created the initial Global 50.00% policy and its audit event in the same D1 batch.
+- `POST /api/admin/login`: the new managed Admin authenticated successfully.
+- `GET /api/admin/koin/overview`: Admin session returned HTTP 200. Owner session was rejected with 403.
+- `GET /api/owner/admins`: Admin session was rejected with 401/403.
+- The test was run against the existing QA D1 only. Production Worker v89 and production D1 0028 were not changed. Browser-level API-to-DOM readback remains pending.
+- Evidence: [Run 537](evidence/run537-owner-direct-credential-global-50-qa-acceptance-20261227.md).
