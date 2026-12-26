@@ -1835,3 +1835,10 @@ Audit evidence/report commits from Run 534:
 - QA_RELEASE_BASELINE: `2e4e4ec9ba1eccea2abd8e43bc4ddf89e02e5afb`
 - GATE0_DECISION: `a9e96aad919b648f810bf7cebcb6182c8b4815ed`
 - API_INVENTORY: `439c3793c2399f12a03b091ab4ef9ef75a7e9eb6`
+
+
+### Run 534 follow-up — non-PII account-status audit
+
+| Task ID | Work performed | Evidence | Result | Next |
+|---|---|---|---|---|
+| G0-534-ACCOUNT-STATUS-CAUSE-READONLY-002 | Repeated production role/status counts; aggregated audit event types/timestamps without reading user IDs, metadata payloads or PII; compared registration source and schema default. | Run 534 evidence; `src/index.js:689`; D1 `PRAGMA table_info('users')`; aggregate `audit_logs` query | All 12 rows remain CLOSED; no status/close/disable audit event; registration source omits status and schema default is ACTIVE. Cause BELUM DIKETAHUI. | Keep live auth acceptance blocked; require an auditable explanation from an authorized non-PII source before any account activation/provisioning. |
