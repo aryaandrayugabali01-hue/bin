@@ -1142,3 +1142,13 @@ The exact-candidate production-snapshot restore workflow #603 (`51962262590`, ca
 - Exact-head Biner CI run #51991701052 for candidate commit \`f4684c51c2853168cba4f46e47193d8c2bb63d4e\` was **in progress** at 2026-12-27 01:46 Asia/Jakarta; no pass/fail claim is made here.
 - Browser-level Playwright attempt did not reach the test script: Playwright 1.58.2 could not install system dependencies on the \`ubuntu-latest\` Ubuntu 26.04 image. The temporary test workflow/script and lockfile were removed. Browser screenshot acceptance remains open.
 - No production deployment, D1 migration, restore, rollback or live acceptance was performed in this run.
+
+
+## Run 539 exact-head CI and restore status — 2026-12-27T02:25:38+07:00 Asia/Jakarta
+
+- Candidate branch: `qa/gate0-owner-auth-clean-main-20261224-run468`; candidate HEAD before trigger: `f4684c51c2853168cba4f46e47193d8c2bb63d4e`.
+- Biner CI #51991701052: **SUCCESS**. Validation ran `npm run check && npm test`; 491 tests, 490 passed, 0 failed, 1 skipped. Full local D1 migration step passed; Worker deployment job was SKIPPED.
+- Existing restore trigger file was updated on the same QA branch, creating trigger commit `2aab281de9d853d784339e44111199808ba895e3`.
+- Production snapshot restore run #51997117956 is **IN_PROGRESS** on that exact trigger commit. At first poll, checkout passed and Node setup was in progress; snapshot export/restore/verification/regression steps had not reported outcomes. No restore PASS is claimed.
+- No production D1 write/migration, Worker deployment, traffic shift, provisioning, balance/ledger/round mutation or public/auth source change occurred.
+- Evidence: [Run 539](evidence/run539-exact-head-ci-production-d1-public-recheck-20261227.md).
