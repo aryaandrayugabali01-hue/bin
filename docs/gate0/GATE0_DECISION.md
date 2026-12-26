@@ -2011,3 +2011,8 @@ The current legacy market adapter uses Kraken/Binance/CoinGecko, but the Member 
 ## Run 541 candidate disclosure correction (2026-12-27T04:36:24+07:00)
 
 The disclosure defect is confirmed in current main/production v89, but the existing PR #170 QA candidate already implements the exact BOS wording and has regression coverage. This is a candidate fix, not a production acceptance. PR #170 remains Draft/unmerged with zero formal reviews; CI #52011778494 is pending. Gate 0 remains NO-GO until the candidate is reviewed and all production parity/public/market/rollback evidence is complete.
+
+
+## Run 541 deployed source provenance gap (2026-12-27T04:36:24+07:00)
+
+Worker version 89 is active at 100%, but Cloudflare version metadata lacks `workers/commit_sha` and repository/PR annotations. The exact source commit deployed to production is BELUM DIKETAHUI. Baseline identity remains PARTIAL until deployment provenance is reconciled.
