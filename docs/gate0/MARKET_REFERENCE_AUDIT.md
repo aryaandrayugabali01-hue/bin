@@ -492,3 +492,19 @@ Current-main src/market-data.js blob d6913319fcdf4268022f8ef6cee02b157f24fc43:
   - CoinGecko paid self-serve plans include customer-facing commercial display with attribution; the free Demo plan does not include commercial rights; redistribution/resale requires custom rights: https://www.coingecko.com/en/api/pricing and https://www.coingecko.com/en/api/enterprise/data-license
 - BINER's selected provider, account tier, exchange add-ons, executed licence, attribution configuration, exact pair entitlements and freshness SLA remain **BELUM DIKETAHUI**. No feed was enabled or source changed. Market Reference remains visual-only and is not used by the Koin outcome engine.
 - Decision: **NO-GO** for Market Reference activation until the exact four symbols, five timeframes, upstream timestamps, freshness/stale threshold, refresh/error/fallback behavior and licence entitlement are evidenced.
+
+
+## Run 521 — official Twelve Data license-scope recheck (2026-12-26)
+
+Current official Twelve Data pages were rechecked:
+- Individual Basic/Grow/Pro/Ultra plans are for personal/internal use; data is not to be shown outside the customer's own company/system. The pricing FAQ explicitly says apps displaying data to customers, clients, app users or the public require a business plan.
+- Business Venture/Enterprise plans permit external display, subject to exchange licensing. The official business pricing page states non-US market data requires additional approval for commercial use.
+- Enterprise+ is the tier listed for redistribution; the Terms of Use also require a Redistribution Rights Add-On or separate written agreement for redistribution/external display as applicable.
+
+Sources:
+- https://twelvedata.com/pricing
+- https://twelvedata.com/pricing-business
+- https://twelvedata.com/terms
+- https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data
+
+This strengthens the licensing boundary but does not establish BINER's actual account plan, exchange approvals for the required XAU/USD and EUR/USD data, or a written right to expose the feed to Member users. Those account-specific entitlements remain **BELUM DIKETAHUI**. No provider credentials, secrets, market-data code or production resource was changed. Market Reference remains a Gate 0 NO-GO item.
