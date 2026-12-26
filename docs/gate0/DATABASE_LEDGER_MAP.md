@@ -817,3 +817,14 @@ Read-only D1 Studio checks against `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cf
 - The live round schema retains the profit component range 85–95 and total multiplier range 18,500–19,500 basis points. The `payout_factor_bp` field is forced NULL by round insertion/settlement guards.
 
 Every production D1 statement in Run524 was SELECT-only; D1 Studio metadata reports `rowsWritten=0`. No D1 state changed.
+
+## Run 525 — production D1 read-only parity refresh (2026-12-26T15:41:00+07:00)
+
+Fresh Cloudflare D1 Studio SELECT/PRAGMA against `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`:
+- `d1_migrations` ends at ID 28, `0028_winrate_multiplier_contract.sql`.
+- Catalog confirms the 24 application tables. `owner_guard` exists with 0 rows; `admin_user_assignments` is absent.
+- Aggregate users: 1 ACTIVE Admin, 11 ACTIVE Members; 0 Owner. `users.auth_epoch` and `sessions.auth_epoch` are absent.
+- `koin_accounts`, `koin_ledger`, `koin_rounds` and `koin_policy_versions` each contain 0 rows.
+- `koin_rounds` retains BATCH_QUOTA compatibility in its table CHECK; the active probability-only insert trigger rejects new batch-mode rounds, but the batch table retirement is incomplete.
+- The live stake trigger still permits 10,000,000 cents (100,000.00 Koin), not the approved 5,000,000-cent cap.
+- All steps were SELECT/PRAGMA only. D1 Studio reported rowsWritten=0; changed_db=false. No DDL, DML, migration, restore overwrite or production mutation.
