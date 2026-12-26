@@ -80,3 +80,11 @@ Critical blockers remain:
 5. Production restore/rollback and live acceptance remain incomplete.
 
 No public page source, auth source, production Worker, D1 schema/data, balances, ledger, rounds, settlements, users, secrets, bindings, domain, traffic allocation or deployment was changed in this run.
+
+## Run 526 follow-up — `/terms-of-service` status correction
+
+At 2026-12-26T09:05:08Z, a later Browser Rendering `/content` request succeeded for `/terms-of-service`: origin HTTP 200, title `Syarat dan Ketentuan | BINER`, content type `text/html; charset=utf-8`, 19,794 HTML bytes. This supersedes the temporary 429 note in the first Run 526 capture batch; the 429 was a Browser Rendering API rate-limit response, not an origin response.
+
+Additional mobile screenshot: `docs/gate0/screenshots/run526-public-terms-of-service-390x844.svg`, 390×844, mobile/touch, DPR 1; SHA-256 of stored SVG artifact `077a780de05678f7dcc35358787d27f42ff871d988d7926e80eb36f5406e291e`.
+
+Public baseline remains PARTIAL / NO-GO because remaining routes, viewport pairs and quantitative comparison are incomplete.
