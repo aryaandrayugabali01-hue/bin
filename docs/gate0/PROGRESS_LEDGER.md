@@ -1856,3 +1856,10 @@ Audit evidence/report commits from Run 534:
 | Task ID | Work performed | Evidence | Result | Next |
 |---|---|---|---|---|
 | G0-534-OWNER-BOOTSTRAP-SECRET-AND-STATUS-TRIGGER-004 | Rechecked active Worker settings binding names; inspected production users table DDL/triggers and aggregate status/audit event counts. | Run 534 evidence; Cloudflare Worker settings GET; D1 `sqlite_master`, `PRAGMA table_info(users)`, aggregate audit SELECT | No Owner credential/bootstrap secret names; no users triggers; status default ACTIVE; all 12 users CLOSED; no status-change audit event. Cause BELUM DIKETAHUI. | Preserve production NO-GO; resolve Owner bootstrap/account-state provenance with independent authorized evidence. |
+
+
+### Run 534 follow-up — restored-D1 failure correlation
+
+| Task ID | Work performed | Evidence | Result | Next |
+|---|---|---|---|---|
+| G0-534-RESTORE-603-FAILURE-ROOT-CAUSE-005 | Retrieved exact restore workflow #603 logs and correlated its 3 failing route assertions with Biner CI #3734. | Restore #603 `51962262590`, job `160657972182`; Biner CI #3734 `51962270530`; test fix `b86409a6ef404c3c6703d40c1329f8121997e0ef` | Snapshot export, 0028 verification, local restore, candidate migrations and clone integrity passed; same test-helper CSRF metadata defect caused 3 failures. Corrected Biner CI #3749 remains IN_PROGRESS. | After #3749 finishes, update the existing restore trigger file to request a fresh exact-head restored-D1 run. |
