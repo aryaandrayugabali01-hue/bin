@@ -79,3 +79,11 @@ Task: G0-530-OWNER-RECOVERY-CREDENTIAL-MODE-AND-BOOTSTRAP-REGRESSION-001.
 Change: Owner preflight now emits a non-secret operational warning when BOOTSTRAP_KEY is the selected first-claim mode. It explicitly requires OWNER_USERNAME and OWNER_PASSWORD to be configured before the four-hour Owner session expires; the bootstrap key cannot recover an expired Owner session after singleton creation. Direct-credential mode emits no warning. Added a unit regression for the notice and a no-bootstrap-value assertion.
 Required proof: exact-head Biner CI (source pack, npm run check, npm test) and restored-production-D1 QA workflow. Restore must export production D1 read-only, verify migration 0028, restore and migrate only in isolated local D1, and run Owner/Admin/session-generation/assignment/batch-retirement regression tests.
 Production boundary: no production Worker deployment, D1 write/migration, Owner/Admin provisioning, secrets change, balance/ledger/round/settlement mutation, or public/auth source change. QA only.
+
+
+Run 533/534 exact candidate Admin/Owner route-isolation rehearsal — 2026-12-26T21:36+07:00 Asia/Jakarta.
+Candidate branch: qa/gate0-owner-auth-clean-main-20261224-run468
+Candidate test HEAD before this trigger update: ce32db97b912146d8ad16acf5ab47c994e7a0e43
+New regression in tests/role-isolation.test.mjs: Owner session must receive 403 OWNER_ADMIN_OPERATIONS_FORBIDDEN on every Admin Koin GET/POST endpoint; Member session must receive 401 across Admin Koin, general Admin and Owner endpoints; Owner cookie must not authenticate general Admin routes; Admin cookie must not authenticate Owner routes. Test requests are rejected before protected route dispatch and do not mutate QA or production data.
+Required proof: export production D1 read-only; verify exact migration 0028 baseline; restore and apply candidate migrations only in isolated local D1; run source pack, npm run check, npm test, Admin A/B assignment HTTP integration, role namespace regression, Owner bootstrap and v89 rollback compatibility.
+Production boundary: no production D1 writes/migrations, Worker deployment, secrets/bindings changes, Owner/Admin provisioning, balance/ledger/round/settlement mutations or public/auth source changes. QA only.
