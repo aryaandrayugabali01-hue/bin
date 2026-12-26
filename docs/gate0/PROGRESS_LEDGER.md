@@ -1678,4 +1678,13 @@ Full evidence: `docs/gate0/evidence/run527-public-route-and-production-parity-20
 
 | Task ID | Work performed | Files/refs | Result | Blocker | Next action |
 |---|---|---|---|---|---|
-| G0-527-AUTH-STATE-RENDER-002 | Render-checked `/?auth=login`, `/?auth=register`, `/owner/login` and `/admin/login` via Browser Run Playwright; verified input types/names and hydrated titles; no form submission | `docs/gate0/evidence/run527-public-route-and-production-parity-20261226.md`; PUBLIC_BASELINE.md; AUTH_ISOLATION_AUDIT.md | All four routes HTTP 200; login/register and Owner/Admin forms rendered | Screenshot/SSIM and responsive viewport coverage remain open; Owner bootstrap and production assignment/auth_epoch absent | G0-528-PUBLIC-AUTH-VIEWPORT-AND-SSIM-COVERAGE-001 |undefined
+| G0-527-AUTH-STATE-RENDER-002 | Render-checked `/?auth=login`, `/?auth=register`, `/owner/login` and `/admin/login` via Browser Run Playwright; verified input types/names and hydrated titles; no form submission | `docs/gate0/evidence/run527-public-route-and-production-parity-20261226.md`; PUBLIC_BASELINE.md; AUTH_ISOLATION_AUDIT.md | All four routes HTTP 200; login/register and Owner/Admin forms rendered | Screenshot/SSIM and responsive viewport coverage remain open; Owner bootstrap and production assignment/auth_epoch absent | G0-528-PUBLIC-AUTH-VIEWPORT-AND-SSIM-COVERAGE-001
+
+### Run 527 follow-up — Market Reference and public screenshot blocker (2026-12-26T16:51:34.674+07:00 Asia/Jakarta)
+
+| Task ID | Work performed | Evidence | Result | Blocker | Next action |
+|---|---|---|---|---|---|
+| G0-527-MARKET-REFERENCE-SOURCE-AND-OUTCOME-SEPARATION-004 | Traced Member Home/Arena placeholders, legacy market provider symbols/TTL/fallback, /api/market route/legacy guard, authenticated Member view ownership and Koin engine outcome/payout source | src/ui.js:5060–5090,5351; src/market-data.js:180–188,196–215,299–330; src/index.js:129,581–598,653–658; src/koin-engine.js:132–145,175–195,240–267 | Confirmed Member feed not connected; legacy feed symbol mismatch; Koin outcome independent of market; 19 Dec payout correction present in main source | Approved four-symbol/five-timeframe feed and UI states not implemented; production parity still unverified | G0-528-API-AUTH-OWNER-ENFORCEMENT-INVENTORY-001 |
+| G0-527-PUBLIC-BASELINE-EDGE-CHALLENGE-005 | Expanded public route contract to 21 routes; captured route status matrix in CI | workflow #5 51929817243, artifact 17905655214 | 21/21 route statuses match; 17/17 browser screenshots blocked by edge 403 | Browser Run capture API rate-limited 51,672s; no valid fresh screenshot from CI | Continue independent API/Auth audit while screenshot capture is blocked |
+
+Production boundary: public/auth source NO CHANGE; Worker NO CHANGE; D1 NO CHANGE; balances/ledger/rounds/settlements/users NO CHANGE.

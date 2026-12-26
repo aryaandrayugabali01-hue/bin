@@ -993,3 +993,9 @@ Full evidence: `docs/gate0/evidence/run527-public-route-and-production-parity-20
 | Task ID | Work performed | Evidence | Result | Blocker / next action |
 |---|---|---|---|---|
 | G0-527-SSIM-COMPARISON-003 | Downloaded and inspected screenshot comparison artifact #8; confirmed /terms PASS and /admin/login REVIEW; reviewed source CSS and removed truncated screenshot artifacts; restored comparison workflow inputs | Run #8 `51929519655`; artifact `17904392747`; `src/ui.js:927`; `src/public-shell.js` | Valid comparison job SUCCESS; admin visual parity remains REVIEW; terms PASS | Capture new stable Playwright baseline and compare in same renderer. Browser Run fresh capture is rate-limited for 51,672 seconds; CI baseline workflow #5 is IN_PROGRESS |
+
+## Run 527 — public baseline and Market Reference workflow results (2026-12-26T16:51:34.674+07:00 Asia/Jakarta)
+
+- Public Baseline Capture workflow #5 51929817243 FAILURE: route status check 21/21 matched; screenshot browser requests 17/17 returned Cloudflare edge 403 challenge; root visual comparisons 0 compared / 2 blocked. Artifact 17905655214, digest sha256:2378c7478c7ad3da8fb6406f7b0dffb0f303dedb06f1857a96284c457c8669eb.
+- Screenshot Comparison workflow #8 51929519655 SUCCESS: /terms PASS at 1440×900; /admin/login REVIEW (global SSIM 0.812664, local SSIM 0.946654). Artifact 17904392747, digest sha256:dc6a86cddd89a3f23d8dccbb69dc8fd4c36dd628cf46c2d32c68e212fd2fa8b2.
+- Public/auth source was not modified; no Worker deploy or production D1 write occurred. Market feed is a source-level gap, not a production migration task at this gate.

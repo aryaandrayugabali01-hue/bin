@@ -856,3 +856,12 @@ Gate 0 screenshot comparison workflow #8 succeeded operationally and uploaded `g
 Admin differences are concentrated in the login card, brand/title, controls and footer; the outer-left/right regions are 0.999869 SSIM. Source inspection found a 0.62s `.auth` arrival animation in `src/ui.js:927` with keyframes/reduced-motion handling in `src/public-shell.js`. The font stack references Inter but no local font-face/import was found. Renderer/font-rasterization or capture timing is a plausible explanation, not yet proven. No public/auth source change was made.
 
 Incomplete Run527 PNG artifacts were removed after PNG chunk validation showed truncated IDAT data; they are not part of the accepted baseline. New stable Playwright capture is running under workflow #5.
+
+## Run 527 — public baseline capture workflow #5 (2026-12-26T16:51:34.674+07:00 Asia/Jakarta)
+
+- Route contract check: 21/21 routes matched expected status, including /?auth=login 200, /?auth=register 200, /sitemap.xml 404 and retired MOU sentinel 410.
+- Screenshot step: 17/17 blocked by Cloudflare edge HTTP 403 challenge from the GitHub Actions Playwright browser. No site screenshot from this artifact is accepted. Root comparison summary: 0 compared, 2 blocked.
+- Artifact gate0-public-baseline-5, ID 17905655214, SHA-256 digest 2378c7478c7ad3da8fb6406f7b0dffb0f303dedb06f1857a96284c457c8669eb.
+- The Browser Run capture endpoint is separately rate-limited for 51,672 seconds. The valid historical screenshots from Run 465/493/523/526 remain the available baseline; fresh complete screenshot coverage is still open.
+
+Status: HTTP route matrix PASS; screenshot/viewport/SSIM baseline remains PARTIAL / NO-GO due edge challenge and capture quota.

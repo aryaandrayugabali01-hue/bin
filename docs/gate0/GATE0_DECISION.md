@@ -1713,3 +1713,15 @@ The public login and registration query states both returned HTTP 200 and render
 - `/admin/login` remains REVIEW at 1440×900 (global SSIM 0.812664; local SSIM 0.946654; MAE 0.008194; exact pixel ratio 0.769656). Regional differences are mainly card/text/footer; outer background regions are 0.999869 SSIM.
 - First attempt #5 and #6 failed because screenshot comparison helper was missing; #7 failed because a Run527 SVG path was absent. Truncated Run527 screenshot files were removed; comparison inputs restored to validated Run523 PNGs. Run #8 is the valid comparison result.
 - The new Public Baseline Capture workflow #5 (`51929817243`) is IN_PROGRESS on commit `88f870ae198b01beae018fa80d7c76727fb41ffd`; it now includes auth query states, 360/390/430/1440 root captures, Admin/Owner desktop captures, reduced-motion and font/visible-image readiness. No result is claimed until the workflow completes.
+
+## Run 527 decision-matrix refresh — public and market evidence (2026-12-26T16:51:34.674+07:00 Asia/Jakarta)
+
+| Gate 0 area | Run 527 evidence | Status |
+|---|---|---|
+| Public route HTTP | 21/21 status contract entries matched, including login/register query states and retired MOU sentinel | PASS for HTTP status coverage |
+| Public screenshot baseline | 17/17 Playwright screenshots blocked by Cloudflare edge 403; Browser Run capture quota wait 51,672 seconds; prior screenshots remain partial | NO-GO |
+| Member Market Reference | Four labels are placeholders; legacy feed has PAXG/BTC/ETH/BNB/SOL/XRP only, no EUR/USD, no 30m, and no Member fetch | NO-GO |
+| Outcome/market separation | Koin engine uses server-side probability and random payout; no market dependency found | SOURCE PASS; production parity still unverified |
+| Production auth/Owner | 0 Owner, 0 owner_guard, no assignment table/auth_epoch; PR #170 no formal reviews | NO-GO |
+
+Decision remains NO-GO. Route HTTP coverage is evidenced, but public screenshots, Member market feed, Owner/production parity, restore/rollback, independent review and live acceptance remain open. No production changes occurred.
