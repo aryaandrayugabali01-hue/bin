@@ -104,12 +104,6 @@ function createVisualArtifacts(baselineBytes, currentBytes) {
   return { diff: PNG.sync.write(diff), overlay: PNG.sync.write(overlay) };
 }
 
-async function readPngAsset(assetPath) {
-  return assetPath.toLowerCase().endsWith('.svg')
-    ? readBaselinePngFromSvg(assetPath)
-    : readFile(path.join(root, assetPath));
-}
-
 function comparePngs(baselineBytes, currentBytes, baselinePath, currentPath) {
   const baseline = PNG.sync.read(baselineBytes);
   const current = PNG.sync.read(currentBytes);
@@ -196,13 +190,7 @@ const pairs = [
     route: '/admin/login',
     viewport: '1440x900',
     baselinePath: 'docs/gate0/screenshots/run465-admin-login-1440x900.svg',
-    currentPath: 'docs/gate0/screenshots/run527-public-admin-login-1440x900.svg',
-  },
-  {
-    route: '/owner/login',
-    viewport: '1440x900',
-    baselinePath: 'docs/gate0/screenshots/run465-owner-login-1440x900.svg',
-    currentPath: 'docs/gate0/screenshots/run527-public-owner-login-1440x900.svg',
+    currentPath: 'docs/gate0/screenshots/run523-public-admin-login-1440x900.png',
   },
   {
     route: '/terms',
@@ -215,7 +203,7 @@ const pairs = [
 const comparisons = [];
 for (const pair of pairs) {
   const baselineBytes = await readBaselinePngFromSvg(pair.baselinePath);
-  const currentBytes = await readPngAsset(pair.currentPath);
+  const currentBytes = await readFile(path.join(root, pair.currentPath));
   const metrics = comparePngs(baselineBytes, currentBytes, pair.baselinePath, pair.currentPath);
   const artifacts = createVisualArtifacts(baselineBytes, currentBytes);
   const slug = pair.route.slice(1).replace(/[^a-z0-9-]/gi, '-') || 'root';
@@ -233,7 +221,7 @@ for (const pair of pairs) {
 }
 
 const report = {
-  task: 'G0-528-PUBLIC-AUTH-VIEWPORT-AND-SSIM-COVERAGE-001',
+  task: 'G0-525-ADMIN-LOGIN-SSIM-ROOT-CAUSE-AND-REMAINING-PUBLIC-ROUTE-COVERAGE-001',
   generatedAtUtc: new Date().toISOString(),
   method: 'PNG decode with pngjs; RGB pixel error; global luminance SSIM; mean 8x8 local luminance SSIM. Baseline PNG bytes are extracted from the archived Run465 SVG data URI. No browser navigation or production mutation occurs in this comparison job.',
   comparisons,
@@ -242,7 +230,7 @@ const jsonPath = path.join(outDir, 'public-screenshot-comparison.json');
 const mdPath = path.join(outDir, 'public-screenshot-comparison.md');
 await writeFile(jsonPath, JSON.stringify(report, null, 2) + '\n');
 const lines = [
-  '# Public Screenshot Pixel Comparison — Run 528',
+  '# Public Screenshot Pixel Comparison — Run 524',
   '',
   `Generated: ${report.generatedAtUtc}`,
   '',
