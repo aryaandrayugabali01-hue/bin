@@ -1697,3 +1697,23 @@ Production boundary: public/auth source NO CHANGE; Worker NO CHANGE; D1 NO CHANG
 | G0-528-API-AUTH-OWNER-ENFORCEMENT-INVENTORY-001 | Reopened and SHA-verified authority ZIP; rechecked main/v89 API source, Owner/session routing, Koin ownership predicates, production D1 role/schema/trigger state, Cloudflare Worker deployment metadata and PR #170 review state; fixed stale 18-route assertion to 21 and added auth-state/retired-route assertions | API_INVENTORY.md; AUTH_ISOLATION_AUDIT.md; DATABASE_LEDGER_MAP.md; GATE0_DECISION.md; QA_RELEASE_BASELINE.md; evidence/run528-api-auth-owner-enforcement-20261226.md; tests/gate0-public-route-contract.test.mjs | Main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit pre-run `c271cc18cc8e3fb99d07d71f950286a6f0b06552`; test fix `7f725d24e1f6fd37752c989cc8ee643a2a1dd5f0`; production D1 SELECT-only; replacement CI #51931575616 pending | Route contract now matches 21 observed routes; API and Owner/assignment gaps traced to source and production schema | PR #170 has 0 formal reviews; production Owner/assignment/auth_epoch absent; external-consumer/response contracts incomplete; screenshot capture blocked by edge 403 | G0-529-OWNER-AUTH-GENERATION-AND-ADMIN-ASSIGNMENT-CANDIDATE-REVIEW-001 |
 
 Production boundary for Run 528: public/auth source NO CHANGE; Worker NO CHANGE; D1 NO CHANGE; balances/ledger/rounds/settlements/users NO CHANGE; secrets/bindings/domain/traffic NO CHANGE. Only audit-branch test and Gate 0 documentation/evidence were updated.
+
+## Run 529 — Owner/Auth generation and Admin–Member assignment candidate review (2026-12-26T17:28:36+07:00 Asia/Jakarta)
+
+| Task ID | Work performed | Files/refs | Commit / test / query | Result | Blocker | Next exact task |
+|---|---|---|---|---|---|---|
+| G0-529-OWNER-AUTH-GENERATION-AND-ADMIN-ASSIGNMENT-CANDIDATE-REVIEW-001 | Reopened and SHA-verified the authority ZIP; rechecked main/audit branch, Worker deployment/binding, production D1 schema/rows/triggers and Owner secret names; reviewed PR #170 Owner/session/assignment source and restored-D1 HTTP tests; verified exact-head CI and restore; updated Gate 0 evidence reports | `docs/gate0/evidence/run529-owner-auth-assignment-candidate-review-20261226.md`; GATE0_BASELINE.md; API_INVENTORY.md; DATABASE_LEDGER_MAP.md; OUTCOME_ADMIN_AUDIT.md; AUTH_ISOLATION_AUDIT.md; QA_RELEASE_BASELINE.md; GATE0_DECISION.md | Authority ZIP SHA exact; main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit pre-run HEAD `87ca4a84b17c2202d5c8b719fbaaea8ddc241767`; PR #170 HEAD `fc1fbe9a7cf9e47363e4160ae809b07e2fced973`; audit CI #3662 `51932016493` 435/435 PASS; PR #170 CI #3471 `51903312911` 484/485 PASS, 1 skipped; restore #518 `51903304765` 485/485 PASS; production D1 SELECT-only | Candidate Owner/Admin A/B isolation and restored-D1 HTTP tests are green in isolated QA; source-level review found no direct bypass in inspected paths; production parity facts were refreshed | PR #170 remains Draft/unmerged with 0 formal reviews; production has no Owner or Owner secret names, no auth_epoch/assignment schema, 100,000 Koin cap, incomplete batch write retirement; independent security review, public screenshot baseline, Market Reference and production rollback/live acceptance remain open | G0-530-OWNER-RECOVERY-CREDENTIAL-MODE-AND-BOOTSTRAP-REGRESSION-001 |
+
+Run 529 production snapshot: Worker v89 / 100% traffic; D1 migration 0028, 24 application tables; 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner; owner_guard 0; assignment table absent; users/sessions auth_epoch absent; Koin accounts/ledger/rounds/policy versions/audit 0; legacy wallets 18; Global control unpaused but no Global policy version/audit; live max stake 100,000.00 Koin; batch table has only no-delete trigger; Owner secret names absent. Successful SELECT metadata: rows_written=0, changed_db=false, changes=0.
+
+Audit report commits created this run:
+- Evidence: `ff3e3213f186f5752f8764b07d8ac7cb0aaad951`
+- GATE0_BASELINE: `a6743f012ffeea0948c802b56ee01d1ce5341ee1`
+- API_INVENTORY: `c0f3e15cf50c6b06a6e8d50d6d61664368b914af`
+- DATABASE_LEDGER_MAP: `e33e686d91f29f8c2a8e227f5112379ee0bf9f88`
+- OUTCOME_ADMIN_AUDIT: `4000b634176943ff0f975dd34ce1cf74f5083545`
+- AUTH_ISOLATION_AUDIT: `ed5f0068bc09c74432316dbda32d2090a7352c87`
+- QA_RELEASE_BASELINE: `329efde60b163b7105c62531caac7f262aa0dee6`
+- GATE0_DECISION: `1dfd283baf1908b0b53d9ff331914941bf5186ce`
+
+Production boundary for Run 529: public/auth source NO CHANGE; Worker/version/traffic NO CHANGE; D1/schema/data NO CHANGE; balances/ledger/rounds/settlements/users/Owner NO CHANGE; secrets/bindings/domain/routes NO CHANGE. No DDL, DML, migration, provisioning or deployment.
