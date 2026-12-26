@@ -783,3 +783,15 @@ Active Worker settings list only `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLI
 - Koin accounts/ledger/rounds/policy/audit rows 0; batch insert/update retirement triggers absent; stake maximum still 100,000.00 Koin.
 - D1 read-only metadata: rows_written=0; changed_db=false. No production mutation.
 - Evidence: [Run 536](evidence/run536-deployed-v89-source-d1-auth-default-market-20261226.md).
+
+
+
+## Run 537 — baseline refresh (2026-12-27 00:36 WIB)
+
+- Authority ZIP exact SHA-256: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS.
+- Main HEAD: `242fe22363af465aa926dbb27acfd1e89f68d711`; QA PR #170 exact HEAD: `b2401827adfd9554a2a48712c5b7a504f2a63ffd`.
+- Active production Worker: `biner` v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic.
+- Production D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, 28 migrations through 0028. Latest SELECT: 12 users, zero Owner/owner_guard, zero Koin accounts/ledger/rounds; assignment table, auth_epoch columns and BATCH_QUOTA retirement guards absent. `rows_written=0`, `changed_db=false`.
+- Existing QA D1 `biner-qa-db`, UUID `9e9c1359-db5b-4837-a53e-bc63ef38a07a`, 38 migrations through 0041. G0-537 QA retained two synthetic control users, one Owner guard, one Global 50.00% policy and one audit row; QA Koin accounts/ledger/rounds remain zero.
+- Mode: production read-only inspection + existing QA D1 test writes through a local Wrangler Worker; no production mutation/deployment.
+- Evidence: [Run 537](evidence/run537-owner-direct-credential-global-50-qa-acceptance-20261227.md).
