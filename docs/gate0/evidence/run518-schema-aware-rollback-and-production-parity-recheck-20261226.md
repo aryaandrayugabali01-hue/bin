@@ -71,3 +71,11 @@ Cloudflare D1 Studio executed SELECT-only inspection. Every query reported `rows
 ## Production change statement
 
 Public pages: unchanged. Auth pages: unchanged. Worker production: unchanged. D1 production: read-only. Balances, ledger, rounds, settlements, users, secrets, bindings, domain and traffic: unchanged.
+
+
+## Time Travel capability note — current Cloudflare documentation
+
+- D1 metadata reports `version=production`, so this database uses the storage subsystem supported by D1 Time Travel.
+- Cloudflare D1 documentation last updated 2026-12-08 states retention is 7 days on Workers Free and 30 days on Workers Paid; Cloudflare Limits documentation last updated 2026-12-23 repeats those plan-dependent limits. The exact plan attached to this account and effective retention window are **BELUM DIKETAHUI** from the available account evidence.
+- Cloudflare describes Time Travel restore as destructive and in-place: it overwrites the database and cancels in-flight queries/transactions. No Time Travel restore was invoked in this run.
+- Sources: https://developers.cloudflare.com/d1/reference/time-travel/ and https://developers.cloudflare.com/d1/platform/limits/.
