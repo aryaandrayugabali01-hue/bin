@@ -656,3 +656,15 @@ The above is candidate-only QA. Current main `242fe22363af465aa926dbb27acfd1e89f
 - Deployed v89 differs further: its session resolver lacks the current-main Owner singleton predicate and has no auth-generation check. Production D1 confirms no auth_epoch, no assignment table and no Owner record/guard row.
 - Mutating requests reject cross-origin/Fetch-Metadata requests; no explicit CORS allowlist or OPTIONS handler was found. Auth/control/Owner bootstrap rate limits exist; no dedicated Koin endpoint rate limiter was found. Idempotency protects round/policy/pause/provision mutations. Member GET account/round/detail/ledger and Admin GET overview invoke due-round settlement and can have write side effects.
 - Exact schemas/error contracts for every endpoint, external consumers and retry semantics remain **BELUM DIKETAHUI**. API inventory remains PARTIAL; Gate 0 remains NO-GO.
+
+## Run 529 — Owner/Admin assignment candidate route evidence
+
+Current main `242fe22363af465aa926dbb27acfd1e89f68d711` was re-fetched: `src/index.js` blob `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735` and `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4` contain no `admin_user_assignments` references; `migrations/0039_admin_user_assignments.sql` is absent from main. Therefore current main and production v89 do not provide the candidate assignment enforcement.
+
+PR #170 candidate HEAD `fc1fbe9a7cf9e47363e4160ae809b07e2fced973` adds:
+- `GET /api/admin/users`: assigned Member list plus unassigned claim queue.
+- `POST /api/admin/users/{uuid}/claim`: session-derived Admin claim; exclusive assignment and idempotent repeat.
+- `POST /api/admin/users/{uuid}/status`: assigned-Member-only ACTIVE/FROZEN transition with auth-generation increment and session revocation.
+- Owner-only Admin lifecycle routes guarded by the current singleton Owner and session generation.
+
+Candidate source/test behavior is QA-only. Full request/response/error contracts for all external consumers and production-v89 parity remain BELUM DIKETAHUI. Evidence: `evidence/run529-owner-auth-assignment-candidate-review-20261226.md`.
