@@ -1200,3 +1200,8 @@ The QA candidate branch already includes the exact Member disclosure implementat
 ## Run 541 deployed source provenance (2026-12-27T04:36:24+07:00)
 
 Cloudflare Worker version 89 metadata has no `workers/commit_sha`, repository URL or PR annotation. The deployed source commit is BELUM DIKETAHUI. Future controlled release evidence must preserve the Git commit SHA in Worker version annotations so deployed Worker and repository source can be reconciled.
+
+
+## Run 541 CI completion (2026-12-27T04:40:16+07:00)
+
+PR #170 candidate CI #52011778494 completed SUCCESS. `npm run source:pack`, `npm run check` and `npm test` passed; 492 tests, 491 passed, 0 failed, 1 skipped. The new missing-Cloudflare-token fail-closed regression passed. The production Worker deployment job was SKIPPED. PR #170 remains Draft/unmerged and has 0 formal reviews; this is not production release acceptance.
