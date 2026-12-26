@@ -984,3 +984,14 @@ Production `biner-db` was re-read using SELECT-only D1 Studio queries:
 Existing QA `biner-qa-db` was also read-only checked: 38 migrations through 0041; one ACTIVE Owner, one ACTIVE Admin, one owner_guard; one enabled Global policy version at 5000 bp / PROBABILITY and one Admin-attributed POLICY_ENABLED audit; assignment rows 0; Koin accounts/ledger/rounds 0. No QA rows were changed in this run.
 
 Evidence: [Run 540](evidence/run540-final-qa-restore-and-production-recheck-20261227.md).
+
+
+## Run 541 — exact production D1 read-only schema recheck (2026-12-27T04:33:17+07:00)
+
+- Migration ledger latest row: ID 28, `0028_winrate_multiplier_contract.sql`, applied `2026-12-15 04:30:11`.
+- `users` and `sessions` definitions do not contain `auth_epoch`; `admin_user_assignments` is absent; `owner_guard` exists with 0 rows.
+- User aggregate: 1 Admin CLOSED, 11 Members CLOSED. Koin accounts, ledger, rounds, policy versions and policy audit each contain 0 rows.
+- `koin_policy_batches` still contains historical quota columns. Its only trigger is `koin_policy_batches_no_delete`; production direct INSERT/UPDATE retirement triggers are absent. Existing policy-version/round guards still reject batch fields on new policy/round records.
+- `koin_round_validate_stake_bounds` currently allows 10,000–10,000,000 cents (100.00–100,000.00 Koin), above the approved 50,000.00 maximum.
+- D1 database version is `production`; current Time Travel bookmark was retrieved. Retention entitlement remains BELUM DIKETAHUI; no restore/write was performed.
+- D1 API SELECT metadata: `rows_written=0`, `changed_db=false`.
