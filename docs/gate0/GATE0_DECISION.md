@@ -2006,3 +2006,8 @@ Remote `biner-qa-db` acceptance is schema-drifted by historical migrations 0038 
 ## Run 541 market-source qualification (2026-12-27T04:36:24+07:00)
 
 The current legacy market adapter uses Kraken/Binance/CoinGecko, but the Member Koin UI does not consume it. Its symbol set is PAXG/BTC/ETH/BNB/SOL/XRP, not the approved four symbols; PAXG is not XAU/USD, EUR/USD is absent, and 30m is absent. Ticker cache is 5s with maximum stale fallback 60s; source timestamps are not provider timestamps. CoinGecko customer-facing public display requires a paid plan and attribution; Kraken requires prior permission for certain non-personal commercial public market-data use; Binance project-specific display rights remain unverified. Market feed/timeframe/licensing remain NO-GO.
+
+
+## Run 541 candidate disclosure correction (2026-12-27T04:36:24+07:00)
+
+The disclosure defect is confirmed in current main/production v89, but the existing PR #170 QA candidate already implements the exact BOS wording and has regression coverage. This is a candidate fix, not a production acceptance. PR #170 remains Draft/unmerged with zero formal reviews; CI #52011778494 is pending. Gate 0 remains NO-GO until the candidate is reviewed and all production parity/public/market/rollback evidence is complete.
