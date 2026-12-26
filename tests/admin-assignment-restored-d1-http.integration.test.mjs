@@ -136,6 +136,13 @@ function cookieHeader(name, token) {
   return name + '=' + encodeURIComponent(token);
 }
 
+function responseCookieToken(response, name) {
+  const raw = response.headers.get('set-cookie') || '';
+  const match = raw.match(new RegExp('(?:^|,\\s*)' + name + '=([^;]+)'));
+  assert.ok(match, 'Expected ' + name + ' session cookie.');
+  return decodeURIComponent(match[1]);
+}
+
 async function api(base, path, options = {}) {
   const headers = {
     'CF-Connecting-IP': options.ip || '203.0.113.10',
@@ -191,18 +198,18 @@ test('Admin list, claim and status HTTP contracts isolate Admin A/B on restored 
   const snapshotUserCount = Number(queryRows('SELECT COUNT(*) AS count FROM users')[0]?.count || 0);
   assert.ok(snapshotUserCount > 0, 'test must run against a non-empty restored production snapshot, not a fresh fixture database');
 
-  const adminA = randomUUID();
-  const adminB = randomUUID();
   const memberA = randomUUID();
   const memberB = randomUUID();
-  const adminTokenA = 'qa-restored-admin-a-' + randomUUID();
-  const adminTokenB = 'qa-restored-admin-b-' + randomUUID();
   const memberToken = 'qa-restored-member-' + randomUUID();
+  const ownerUsername = 'qa-restored-owner-' + randomUUID().slice(0, 8);
+  const ownerPassword = randomUUID() + randomUUID();
+  const adminAUsername = 'qa-restored-admin-a-' + randomUUID().slice(0, 8);
+  const adminAPassword = randomUUID() + randomUUID();
+  const adminBUsername = 'qa-restored-admin-b-' + randomUUID().slice(0, 8);
+  const adminBPassword = randomUUID() + randomUUID();
   const tokenHash = token => createHash('sha256').update(token).digest('base64');
   const expiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
   const synthetic = [
-    [adminA, 'qa-restored-admin-a-' + adminA + '@example.test', 'QA Restored Admin A', 'admin'],
-    [adminB, 'qa-restored-admin-b-' + adminB + '@example.test', 'QA Restored Admin B', 'admin'],
     [memberA, 'qa-restored-member-a-' + memberA + '@example.test', 'QA Restored Member A', 'user'],
     [memberB, 'qa-restored-member-b-' + memberB + '@example.test', 'QA Restored Member B', 'user']
   ];
@@ -211,21 +218,118 @@ test('Admin list, claim and status HTTP contracts isolate Admin A/B on restored 
       'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
       [id, email, name, 'qa-only-invalid-password-hash', role, 'ACTIVE'].map(sqlLiteral).join(',') + ');'),
     'INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch) VALUES (' +
-      [tokenHash(adminTokenA), adminA, expiresAt].map(sqlLiteral).join(',') + ',0);',
-    'INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch) VALUES (' +
-      [tokenHash(adminTokenB), adminB, expiresAt].map(sqlLiteral).join(',') + ',0);',
-    'INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch) VALUES (' +
       [tokenHash(memberToken), memberA, expiresAt].map(sqlLiteral).join(',') + ',0);'
-  ].join('\n');
+  ].join('\\n');
 
   const tempDir = await mkdtemp(join(tmpdir(), 'biner-admin-assignment-restored-d1-'));
+  const varsPath = join(root, '.dev.vars');
+  let varsCreated = false;
   let worker;
   try {
+    await writeFile(varsPath,
+      'OWNER_USERNAME=' + ownerUsername + '\\n' +
+      'OWNER_PASSWORD=' + ownerPassword + '\\n',
+      { flag: 'wx', mode: 0o600 }
+    );
+    varsCreated = true;
     await executeSqlFile(tempDir, 'seed-admin-assignment-qa.sql', seedSql);
     worker = await startWorker();
     const base = worker.base;
-    const adminAuthA = { cookieName: 'biner_admin_session', token: adminTokenA };
-    const adminAuthB = { cookieName: 'biner_admin_session', token: adminTokenB };
+
+    const ownerLoginResponse = await api(base, '/api/owner/login', {
+      method: 'POST',
+      body: { username: ownerUsername, password: ownerPassword }
+    });
+    assert.equal(ownerLoginResponse.status, 200, 'Owner must log in with direct configured credentials on the restored production clone.');
+    const ownerLogin = await jsonBody(ownerLoginResponse);
+    assert.equal(ownerLogin.user?.role, 'owner');
+    const ownerId = ownerLogin.user.id;
+    const ownerToken = responseCookieToken(ownerLoginResponse, 'biner_owner_session');
+    const ownerAuth = { cookieName: 'biner_owner_session', token: ownerToken };
+
+    const ownerGuardRows = queryRows(
+      'SELECT guard.owner_user_id,user.role,user.status FROM owner_guard AS guard ' +
+      'JOIN users AS user ON user.id=guard.owner_user_id WHERE guard.singleton_id=1'
+    );
+    assert.equal(ownerGuardRows.length, 1, 'direct Owner login must create exactly one owner_guard row.');
+    assert.equal(ownerGuardRows[0]?.owner_user_id, ownerId);
+    assert.equal(ownerGuardRows[0]?.role, 'owner');
+    assert.equal(ownerGuardRows[0]?.status, 'ACTIVE');
+
+    const adminACreateResponse = await api(base, '/api/owner/admins', {
+      ...ownerAuth,
+      method: 'POST',
+      body: { username: adminAUsername, password: adminAPassword }
+    });
+    assert.equal(adminACreateResponse.status, 201, 'Owner must create the first managed Admin on the restored production clone.');
+    const createdAdminA = await jsonBody(adminACreateResponse);
+    assert.equal(createdAdminA.admin?.username, adminAUsername);
+    const adminA = createdAdminA.admin.id;
+
+    const adminBCreateResponse = await api(base, '/api/owner/admins', {
+      ...ownerAuth,
+      method: 'POST',
+      body: { username: adminBUsername, password: adminBPassword }
+    });
+    assert.equal(adminBCreateResponse.status, 201, 'Owner must create a second independent managed Admin.');
+    const createdAdminB = await jsonBody(adminBCreateResponse);
+    assert.equal(createdAdminB.admin?.username, adminBUsername);
+    const adminB = createdAdminB.admin.id;
+
+    const adminALoginResponse = await api(base, '/api/admin/login', {
+      method: 'POST',
+      body: { username: adminAUsername, password: adminAPassword }
+    });
+    assert.equal(adminALoginResponse.status, 200, 'Owner-created Admin A must log in with its managed credentials.');
+    const adminALogin = await jsonBody(adminALoginResponse);
+    assert.equal(adminALogin.user?.role, 'admin');
+    assert.equal(adminALogin.user?.id, adminA);
+    const adminAuthA = {
+      cookieName: 'biner_admin_session',
+      token: responseCookieToken(adminALoginResponse, 'biner_admin_session')
+    };
+
+    const adminBLoginResponse = await api(base, '/api/admin/login', {
+      method: 'POST',
+      body: { username: adminBUsername, password: adminBPassword }
+    });
+    assert.equal(adminBLoginResponse.status, 200, 'Owner-created Admin B must log in with its managed credentials.');
+    const adminBLogin = await jsonBody(adminBLoginResponse);
+    assert.equal(adminBLogin.user?.role, 'admin');
+    assert.equal(adminBLogin.user?.id, adminB);
+    const adminAuthB = {
+      cookieName: 'biner_admin_session',
+      token: responseCookieToken(adminBLoginResponse, 'biner_admin_session')
+    };
+
+    const ownerKoinDenied = await api(base, '/api/admin/koin/overview', ownerAuth);
+    assert.equal(ownerKoinDenied.status, 403, 'Owner must remain excluded from Admin Koin controls.');
+    const adminKoinAllowed = await api(base, '/api/admin/koin/overview', adminAuthA);
+    assert.equal(adminKoinAllowed.status, 200, 'Managed Admin must access Admin Koin controls.');
+    const adminOwnerDenied = await api(base, '/api/owner/admins', adminAuthA);
+    assert.ok([401, 403].includes(adminOwnerDenied.status), 'Admin must remain excluded from Owner account management.');
+
+    const globalPolicies = queryRows(
+      "SELECT target_winrate_bp,distribution_mode,actor_user_id,actor_role,is_enabled,request_id " +
+      "FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL"
+    );
+    assert.equal(globalPolicies.length, 1, 'the first Owner-created Admin must seed one Global policy.');
+    assert.equal(Number(globalPolicies[0]?.target_winrate_bp), 5000, 'initial Global Winrate must be 50.00%.');
+    assert.equal(globalPolicies[0]?.distribution_mode, 'PROBABILITY');
+    assert.equal(globalPolicies[0]?.actor_user_id, adminA, 'the initial Global policy actor must be Admin A, never Owner.');
+    assert.equal(globalPolicies[0]?.actor_role, 'admin');
+    assert.equal(Number(globalPolicies[0]?.is_enabled), 1);
+    assert.equal(globalPolicies[0]?.request_id, 'system-default-global-winrate-50-20261218');
+
+    const globalPolicyAudits = queryRows(
+      "SELECT event_type,actor_user_id,actor_role,request_id FROM koin_policy_audit " +
+      "WHERE scope='GLOBAL' AND target_user_id IS NULL"
+    );
+    assert.equal(globalPolicyAudits.length, 1, 'initial Global policy must have one audit event.');
+    assert.equal(globalPolicyAudits[0]?.event_type, 'POLICY_ENABLED');
+    assert.equal(globalPolicyAudits[0]?.actor_user_id, adminA);
+    assert.equal(globalPolicyAudits[0]?.actor_role, 'admin');
+    assert.equal(globalPolicyAudits[0]?.request_id, 'system-default-global-winrate-50-20261218');
 
     const anonymousList = await api(base, '/api/admin/users');
     assert.equal(anonymousList.status, 401, 'Admin list must require an authenticated Admin session');
@@ -359,5 +463,6 @@ test('Admin list, claim and status HTTP contracts isolate Admin A/B on restored 
   } finally {
     await stopWorker(worker?.child);
     await rm(tempDir, { recursive: true, force: true });
+    if (varsCreated) await rm(varsPath, { force: true });
   }
 });
