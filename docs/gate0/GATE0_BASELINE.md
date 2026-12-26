@@ -636,3 +636,11 @@ Cloudflare confirms Worker `biner` version 89 at 100% traffic, version ID `dbe2f
 Production D1 latest migration remains `0028_winrate_multiplier_contract.sql`. The read-only catalog shows 24 application tables; the D1 list endpoint's `num_tables=0` field is inconsistent with the catalog. User aggregate is 1 ACTIVE Admin, 11 ACTIVE Members and 0 Owner; owner_guard has 0 rows; assignment and auth_epoch columns remain absent. Koin account/ledger/round/policy data is empty. Every D1 query reports `rows_written=0`, `changed_db=false`.
 
 Audit branch exact-head CI #3365 passed 429/429; deployment was skipped. Gate 0 remains NO-GO. Full details: `evidence/run517-production-d1-worker-recheck-20261226.md`.
+
+## Run 522 — deployed Worker identity recheck (2026-12-26T12:39:47+07:00 Asia/Jakarta)
+
+Cloudflare API source: deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, deployed Worker version 89 `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, traffic 100%. Deployment creation time: `2026-12-15T04:30:16.168586Z`. Version metadata reports runtime compatibility date `2026-11-16`, `nodejs_compat`, and handlers `fetch` + `scheduled`.
+
+Deployed resource identity: custom domain `biner.my.id`; workers.dev `biner.premiumdigital-id.workers.dev`; D1 binding `DB` → `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; scheduled trigger `* * * * *`. Secret binding names observed only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Values were not read or printed.
+
+Repository refs at this recheck: main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch before this baseline update `13091add7274b891ecc5eef6ae412dbd548dd19c`. Worker and D1 were read-only inspected; no deployment, binding, secret or data mutation occurred.
