@@ -127,3 +127,30 @@ Official references:
 No public/auth source, production Worker, D1 schema/data, balance, ledger, round, settlement, user, Owner, secret, binding, domain, route or traffic was changed. Production D1 inspection was SELECT-only; returned rows_written=0. No DDL, DML, migration, provisioning or deployment was performed.
 
 **Next exact task:** `G0-534-EXTERNAL-API-CONTRACTS-AND-ROUTE-LEVEL-OWNER-ASSIGNMENT-REGRESSION-001` — close exact endpoint response/error schemas and test every Admin/Owner/Koin route against Admin A/B and Owner/Member synthetic identities in isolated restored D1; separately record which external consumer facts remain unavailable.
+
+
+## 8. Seven-day Worker-specific request-origin and route telemetry
+
+Cloudflare Workers Observability was queried for dataset `cloudflare-workers`, filtered by `$workers.scriptName = biner`, from 2026-12-19T14:33:20Z through 2026-12-26T14:33:20Z. All telemetry queries used `dry=true`; results were not persisted. Only aggregate origin, route, method and response-status values were inspected.
+
+### Observed request origins
+
+- Origin header values on Worker `biner`: `https://biner.my.id` and `https://evil-pulsar.invalid`.
+- `https://biner.my.id`: `POST /api/admin/login` returned 429 86 times and 401 34 times; `POST /api/auth/register` returned 409 twice and 201 once.
+- `https://evil-pulsar.invalid`: one `GET /` returned 200; no API path was observed for this origin.
+- Origin is a caller-supplied request header, not caller authentication.
+
+### Cloudflare Worker subrequest origins
+
+- `cloudflare-browser-rendering-085.workers.dev`: `HEAD /` 200 ×3; `GET /sitemap.xml` 404 ×2; `GET /robots.txt` 404 ×2.
+- `favindex.workers.dev`: `GET /` 200 ×1; `GET /brand/biner-favicon.webp` 200 ×1.
+- `alexandruparaschiv27.workers.dev`: `GET /` 200 ×1.
+- No `/api/*` path was returned for these three CF-Worker origins in the seven-day aggregate. The observed requests are public root/static asset requests, not evidence of external API consumers.
+
+### Public secret-file and debug-path probes
+
+The same Worker-specific seven-day aggregate showed direct probes for `/.env`, `/.env.production`, `/.env.local`, `/.git/config`, `/.git/HEAD`, `/.aws/credentials`, `/backend/.env`, `/auth.json`, `/credentials.json`, `/docker-compose.yml` and `/config/secrets.yml` returning 404. Encoded traversal variants observed in the telemetry also returned 404. `/api/.env` returned 401 ×3 and 404 ×1; `/api/env` returned 401 ×1; `/api/debug/env` returned 401 ×1. No 200 response was returned for the selected secret-file/debug paths.
+
+### Consumer inventory conclusion
+
+No third-party API route consumer was observed through the seven-day Worker-specific Origin or CF-Worker telemetry. Third-party server-to-server clients that omit both headers, traffic outside the retained telemetry window, and external systems not routed through this Worker remain **BELUM DIKETAHUI**. The earlier account-wide telemetry values were intentionally excluded from the BINER conclusion because they included other Workers in the same Cloudflare account.
