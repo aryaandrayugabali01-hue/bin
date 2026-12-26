@@ -96,3 +96,7 @@ Cloudflare Browser Rendering `/links` on `https://biner.my.id/` succeeded at 202
 ## Run 526 canonical `/privacy` status correction
 
 At 2026-12-26T09:06:46Z, Browser Rendering `/content` returned origin HTTP 200 for `/privacy`, title `Kebijakan Privasi | BINER`, content type `text/html; charset=utf-8`, 19,368 HTML bytes. This supersedes the temporary 429 note for this route. The Run 522 390×844 screenshot remains the current canonical-route mobile artifact.
+
+## Run 526 canonical `/terms` status correction
+
+At 2026-12-26T09:07:03Z, Browser Rendering `/content` returned origin HTTP 200 for `/terms`, title `Syarat dan Ketentuan | BINER`, content type `text/html; charset=utf-8`, 19,794 HTML bytes. This confirms the canonical Terms link discovered from the root page. The `/terms-of-service` alias separately returned HTTP 200.
