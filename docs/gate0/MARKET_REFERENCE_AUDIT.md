@@ -553,3 +553,14 @@ The four required Member symbols are present as labels only. The provider and ti
 - src/index.js:129,581–598,653–658: public GET /api/market returns the legacy snapshot; query variants with symbol or rates are retired. If all providers fail, the endpoint returns HTTP 200 with marketAvailable=false and no markets.
 - Approved BTC/USDT, ETH/USDT, XAU/USD and EUR/USD labels are placeholders in Member UI, not connected to the legacy provider.
 - Gate 0 Market Reference remains NO-GO. No source or production changes were made.
+
+
+## Run 532 source and provider-entitlement recheck — 2026-12-26 20:31 WIB
+
+- Current main `src/market-data.js:1-3` omits 30m. Lines 55-56 map GOLD/PAXG to Binance `PAXGUSDT`; lines 132-135 map GOLD/PAXG to Kraken `PAXGUSD`. Neither is a direct XAU/USD feed; EUR/USD is absent.
+- Lines 175-183 retain PAXG/BTC/ETH/BNB/SOL/XRP as required bases, 5-second ticker TTL and 60-second stale ceiling. Lines 336-355 expose only the legacy asset mappings.
+- Member `src/ui.js:4903-4926` does not fetch `/api/market`; lines 5080-5094 show approved symbols with unavailable placeholders.
+- Binance official Spot REST supports 30m klines and public market-data endpoints, but only for Binance-listed spot symbols; it does not supply the required XAU/USD and EUR/USD contract mapping. See https://github.com/binance/binance-spot-api-docs/blob/master/rest-api.md and https://github.com/binance/binance-spot-api-docs/blob/master/faqs/market_data_only.md.
+- Twelve Data official terms/support rechecked 2026-12-26: external display requires Venture or Enterprise; redistribution requires Enterprise+; attribution applies. No project evidence proves the required subscription tier, exchange entitlements or written permission. See https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data, https://support.twelvedata.com/en/articles/12647398-attribution-rules and https://twelvedata.com/terms.
+- Outcome resolver remains separate from market data (`src/koin-engine.js:114-140`). Market Reference remains visual-only; four-symbol live-feed acceptance remains NO-GO.
+- Evidence: `evidence/run532-independent-security-public-market-rollback-20261226.md`.
