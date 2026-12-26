@@ -534,3 +534,14 @@ Current-main source inspection (`242fe22363af465aa926dbb27acfd1e89f68d711`) conf
 - Freshness/cache evidence in the legacy feed (5-second ticker TTL and 60-second stale ceiling) does not establish a Member feed policy. Member loading/missing/stale/disconnect/rate-limit/error/fallback behavior remains BELUM DIKETAHUI.
 
 **Market Reference status: NO-GO.** No market source or Member UI was changed.
+
+### Run 525 source line references
+
+- Member Home placeholder: `src/ui.js:5068`; symbol descriptions: `src/ui.js:5080`.
+- Legacy provider intervals: `src/market-data.js:1-4`.
+- Legacy GOLD/PAXG proxy: `src/market-data.js:56,78,135,168`.
+- Legacy symbol set: `src/market-data.js:183`; provider symbol mappings: `src/market-data.js:219,249,281-284`; allowed trade symbols: `src/market-data.js:338`.
+- Legacy public endpoint: `src/index.js:653-658`.
+- Member UI uses the separate `memberKoinHomeView` at `src/ui.js:5060`; its active route mapping is applied by `render()` at `src/ui.js:5351`.
+
+The four required Member symbols are present as labels only. The provider and timeframe implementation is not the approved Member contract.
