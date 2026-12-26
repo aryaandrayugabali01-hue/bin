@@ -94,3 +94,10 @@ No public/auth page, production Worker, production D1, balance, ledger, round, s
 - Current-main legacy routes intercepted as 410 include Dipay callback/invoice/status, trading open/position close, Admin trade settlement, Admin/Owner deposit and withdrawal proof/approval, MOU list/sign/admin/acknowledge, and legacy /api/market rates/symbol query variants. These are not active external consumer contracts.
 - Production config parity: current main advertises max stake 50,000.00 Koin; deployed v89 source advertises 100,000.00 Koin. Current main returns 410 for /api/admin/koin/batches; deployed v89 still reads legacy batch rows.
 - Fresh query metadata remains rows_written=0; changed_db=false; changes=0.
+
+
+## Exact-head CI completion
+
+- Audit code/test commit 909f1d99a3d34b57dcc0fabeb19266c104e883ff passed Biner CI #3379 / 51885027172 and push CI #3378 / 51885021992.
+- npm run check: PASS. Full isolated local D1 migration history: PASS. npm test: 434 passed, 0 failed; new malformed-JSON tests 110–114 all passed.
+- Deployment and production restore jobs were SKIPPED. No production resource was changed.

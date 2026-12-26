@@ -576,7 +576,7 @@ Cloudflare Workers Observability OTel dry queries:
 
 ### Run 519 API validation regression
 
-Source trace found five direct request.json() calls in Koin POST handlers. A malformed JSON SyntaxError was caught by handleKoinRequest without an HTTP status and therefore mapped to 500. The audit branch adds readKoinJson(), mapping malformed bodies to 400 INVALID_JSON, and a regression test covering Member round creation, Global/Per User policy writes, Global pause and manual provisioning. This is an audit-branch-only source/test change; no main or production code is changed. Exact-head CI result is recorded after the workflow completes.
+Source trace found five direct request.json() calls in Koin POST handlers. A malformed JSON SyntaxError was caught by handleKoinRequest without an HTTP status and therefore mapped to 500. The audit branch adds readKoinJson(), mapping malformed bodies to 400 INVALID_JSON, and a regression test covering Member round creation, Global/Per User policy writes, Global pause and manual provisioning. This is an audit-branch-only source/test change; no main or production code is changed. Exact-head Biner CI #3379 (51885027172) and push CI #3378 (51885021992) both completed SUCCESS on 909f1d99a3d34b57dcc0fabeb19266c104e883ff; npm run check passed, isolated full D1 migration history passed, and npm test reported 434/434 passed, 0 failed. Deployment was skipped.
 
 **API inventory status: PARTIAL.** Route/method and source-level owner derivation are mapped, but full runtime response schemas, external caller identities, Admin–Member assignment enforcement and deployed-v89 parity remain open.
 

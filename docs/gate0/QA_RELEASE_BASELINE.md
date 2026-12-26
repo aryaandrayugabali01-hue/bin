@@ -868,3 +868,12 @@ The exact candidate PR #170 remains separately validated at 484/484 tests and is
 - Audit PR #60 branch `audit/gate0-v11` at `67e82e9e9d5f1fbc2e4721431220508bddb6a1b7`: Biner CI #3365 / `51864943980` completed SUCCESS. Job logs report `npm run source:pack`, full local D1 migrations, `npm run check`, and `npm test`: 429 passed, 0 failed. Deploy-existing-Worker job was SKIPPED.
 - PR #170 actual live head is `ec95c22a4cf877d4264618f121f0afe8a5cfc30d` (the PR body still cites an older SHA). Exact-head Biner CI #3340 / `51851488482` and isolated production-snapshot restore #`51851486321` completed successfully; prior recorded exact-head suite was 484/484. These are isolated QA results, not production acceptance. PR #170 remains Draft/open with zero formal reviews and no requested reviewers.
 - No production Worker deployment, D1 restore/migration, Owner provisioning, secret update or account/ledger/round mutation occurred.
+
+
+## Run 519 — audit API regression CI completion (2026-12-26T09:45+07:00 Asia/Jakarta)
+
+- Audit code/test head: 909f1d99a3d34b57dcc0fabeb19266c104e883ff.
+- Biner CI PR run #3379 / 51885027172: SUCCESS. Push run #3378 / 51885021992: SUCCESS. Both exact-head runs executed source packing, dependency installation, full local D1 migration history, npm run check and npm test.
+- npm test: 434 tests passed, 0 failed; the five malformed-JSON route regressions passed (Member round create, Global policy, Per User policy, Global pause, manual provisioning).
+- Production deployment job SKIPPED. Production snapshot restore workflow #507 SKIPPED. No production Worker/D1 action was invoked.
+- These are audit-branch QA results only; production remains v89 / D1 migration 0028 and Gate 0 remains NO-GO.

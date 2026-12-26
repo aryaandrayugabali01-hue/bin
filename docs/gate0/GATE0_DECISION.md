@@ -1482,3 +1482,10 @@ New verified evidence:
 | QA/release/rollback | Candidate CI/isolated restore pass only; production rollback/live acceptance not complete | NO-GO |
 
 No production Worker, D1, balance, ledger, round, settlement, user, secret, binding, domain, public page or auth page changed. No production migration or deployment occurred.
+
+
+### Run 519 QA completion — 2026-12-26T09:45+07:00 Asia/Jakarta
+
+- Audit code/test head 909f1d99a3d34b57dcc0fabeb19266c104e883ff passed Biner CI #3379 / 51885027172 and push CI #3378 / 51885021992. Logs show npm run check PASS; full isolated D1 migration history PASS; npm test 434/434 PASS, 0 failed, including the five new INVALID_JSON regression cases. Deployment and production restore jobs were SKIPPED.
+- This closes the malformed-JSON request-validation defect on the audit branch only. It does not close the Owner, assignment, public baseline, Market Reference, production parity, independent review or rollback gates.
+- Gate 0 remains NO-GO.
