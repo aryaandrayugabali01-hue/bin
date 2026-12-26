@@ -72,3 +72,10 @@ Current main source identities: `src/market-data.js` `d6913319fcdf4268022f8ef6ce
 - Market data licensing and provider entitlement remain BELUM DIKETAHUI. These legacy providers are not an approved Koin Market Reference integration.
 
 Official source references: CoinGecko API pricing/license (https://www.coingecko.com/en/api/pricing), CoinGecko API Terms (https://www.coingecko.com/en/api_terms), Kraken API documentation (https://docs-legacy.kraken.com/api/docs/guides/global-intro/), Kraken public API rate limits (https://support.kraken.com/gb/articles/206548367-what-are-the-api-rate-limits-), Binance public market data endpoint guidance (https://www.binance.com/en/academy/articles/how-to-use-binance-spot-rest-api).
+
+
+## Candidate-branch correction — disclosure already fixed in PR #170
+
+The exact-disclosure mismatch above is present in current `main` (`src/ui.js` SHA `bb73f7d4692acde9a56854ede8ba950310c8e3b9`) and therefore is not proven fixed in production Worker v89. However, inspection of PR #170's existing QA branch shows the candidate already contains the exact required disclosure in `memberKoinConfirmHtml()` and the effective source format `[value]% (GLOBAL/PER USER)`. Existing regression coverage is in `tests/member-koin-ui.test.mjs` (test: “Member confirmation uses the exact approved non-cash winrate disclosure”). `tests/member-koin-noncash-ui.test.mjs` also asserts no Rp/IDR/sample-data content and an inert disabled Top Up placeholder.
+
+No duplicate UI patch/test was made in Run 541. Candidate CI #52011778494 includes these tests plus the new release-token fail-closed regression and was still in progress at the last poll. Main and production remain unchanged; this candidate fix is not live until PR approval/merge and controlled deployment.
