@@ -938,3 +938,10 @@ A sample of status-0 `/favicon.ico` events was inspected and showed Worker outco
 
 The current Browser Rendering request remains rate-limited (HTTP 429, Ray ID `a7027bc9ecf6ccf8-SJC`, wait 16,346 seconds); no screenshot/hash was produced. PUBLIC_BASELINE remains PARTIAL / NO-GO.
 Evidence: [Run 539](evidence/run539-exact-head-ci-production-d1-public-recheck-20261227.md).
+
+
+## Run 540 — Browser Rendering retry window not elapsed
+
+The last Browser Rendering response was HTTP 429 with Retry-After 16,346 seconds at 2026-12-27 02:25 WIB. At 03:26 WIB this server-provided wait had not elapsed, so no retry was made. No new screenshot bytes or SHA-256 were produced. Existing route telemetry remains supplemental HTTP evidence only; same-viewport screenshot coverage and quantitative visual comparison remain PARTIAL / NO-GO. No public/auth source was changed.
+
+Evidence: [Run 540](evidence/run540-final-qa-restore-and-production-recheck-20261227.md).
