@@ -619,3 +619,8 @@ Official references checked 2026-12-27:
 - Twelve Data Forex API v2: https://support.twelvedata.com/en/articles/12520817-forex-api-v2
 - Twelve Data supported intervals: https://support.twelvedata.com/en/articles/5656039-how-to-get-historical-prices
 - Binance public market-data endpoints: https://developers.binance.com/en/docs/products/derivatives-trading-portfolio-margin-pro/general-info
+
+
+## Run 541 Member Market Reference UI check (2026-12-27T04:36:24+07:00)
+
+The Member Home/Arena views list the four approved symbols, but all quote/chart values remain placeholders and no 1m/5m/15m/30m/1H Market Reference timeframe control was found in the inspected Arena renderer. The legacy `GET /api/market` path is separate from the Koin UI. Provider, exact symbol mapping, freshness/error handling and external-display entitlement remain BELUM DIKETAHUI; Market Reference acceptance is NO-GO.
