@@ -1436,3 +1436,19 @@ The audit branch code head `9bfd8359f79179273430f71f77cff45f24307a02` passed bot
 The 19 December BOS authority remains applied: profit component 0.85–0.95 inclusive, step 0.01; total return 1.85x–1.95x including stake; Admin Winrate is separate; BATCH_QUOTA is retired; Koin is closed-loop non-cash with no IDR conversion; Top Up remains disabled.
 
 No functional round, outcome, balance, ledger, provisioning, migration, production deployment or user mutation is authorized by this NO-GO decision. Full evidence: `evidence/run517-production-d1-worker-recheck-20261226.md`.
+
+
+## Run 518 re-evaluation — 2026-12-26T01:27:53.414Z (2026-12-26, 08:27:53 Asia/Jakarta)
+
+**Decision remains NO-GO.**
+
+New exact evidence:
+- Library ZIP SHA reverified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; integrity PASS.
+- Worker `biner` remains version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at 100% traffic; D1 `biner-db` remains migration 0028.
+- Fresh production D1 SELECT: auth_epoch absent on users/sessions; assignment table absent; Owner 0; owner_guard 0; Koin accounts/ledger/rounds/policies/batches all 0; legacy wallets 18; stake cap remains 100,000.00 Koin; batch write-retirement triggers from candidate 0040 are not live. Query metadata rowsWritten=0; changed_db=false.
+- PR #170 exact head `ec95c22a4cf877d4264618f121f0afe8a5cfc30d`: CI #3340 484/484 PASS and isolated production-snapshot restore #492 PASS. Schema-aware rollback rehearsal covers 0035/0039/0040 and confirms v89 is not a safe rollback target after those migrations. Candidate remains Draft/unmerged with zero formal reviews; separate security approval is absent.
+- Audit branch head before this evidence update `c0a0a98a6d2edddfe02e849794b45d0c2abb3d5e`: CI #3366 and PR-event #3367 both PASS, 429/429, deployment SKIPPED.
+
+Critical matrix remains NO-GO: production parity, Owner/assignment/auth generation, public screenshot baseline, Market Reference acceptance, independent security review, and production-safe rollback/live acceptance remain incomplete. Full evidence is in `docs/gate0/evidence/run518-schema-aware-rollback-and-production-parity-recheck-20261226.md`.
+
+No production resource or user data was changed.
