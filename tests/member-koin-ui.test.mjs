@@ -124,20 +124,25 @@ test('Member Profile follows the v1.1 account, security and preferences hierarch
   assert.match(profile,/Tentang BINER/);
   assert.match(profile,/data-page=\"koin-about\"/);
   assert.match(profile,/id="logout"/);
+  assert.match(profile,/Keluar dari Akun/);
+  assert.doesNotMatch(profile,/memberKoinNotice\(\)/);
   assert.doesNotMatch(profile,/Rekening Wallet Akun Lama|Saldo IDR|Deposit|Withdraw|Exchange|USDT|Rp\s*\d/i);
 });
 
-test('Member account and password screens keep the existing authenticated form endpoints', () => {
-  const account=blockBetween(ui,'function memberKoinAccountView(){','function memberKoinPasswordView(){');
+test('Member Data Akun follows the read-only identity reference and Keamanan Akun keeps password endpoints', () => {
+  const account=blockBetween(ui,'function memberKoinAccountView(){','async function loadMemberSessions');
   const password=blockBetween(ui,'function memberKoinPasswordView(){','function memberKoinVerificationView(){');
-  assert.match(account,/id="profile-form"/);
-  assert.match(account,/profile-display-name/);
-  assert.match(account,/memberKoinMaskEmail/);
+  for(const field of ['Nama tampilan','Username','Email','ID Anggota','Status akun','Winrate efektif'])assert.ok(account.includes(field),'missing account field '+field);
+  assert.match(account,/memberKoinMaskEmail\(user\.email\|\|''\)/);
+  assert.match(account,/memberKoinPolicyText\(\)/);
+  assert.match(account,/data-member-back/);
+  assert.match(account,/Kembali/);
+  assert.doesNotMatch(account,/<form|profile-form|profile-display-name/);
+  assert.match(account,/Username','Belum tersedia/);
   assert.match(password,/id="password-form"/);
   assert.match(password,/profile-current-password/);
   assert.match(password,/profile-new-password/);
   assert.match(password,/minlength="10"/);
-  assert.ok(ui.includes("f.id==='profile-form'"));
   assert.ok(ui.includes("f.id==='password-form'"));
 });
 
@@ -192,6 +197,10 @@ test('Member round detail remains available and Top Up opens an invoice detail r
   assert.match(game,/Detail Permainan/);
   assert.match(game,/Saldo sebelum/);
   assert.match(game,/Saldo setelah/);
+  assert.match(game,/data-koin-countdown=/);
+  assert.match(game,/Versi Policy/);
+  assert.match(game,/memberKoinMarketCandleSvg/);
+  assert.match(game,/Market Reference UNAVAILABLE/);
   assert.match(ui,/function memberKoinTopupDetailView/);
   assert.match(ui,/data-koin-topup-check/);
   assert.match(ui,/memberNavigate\('koin-topup-detail'\)/);
@@ -251,8 +260,10 @@ test('Member round flow is server-backed and Top Up credits only after verified 
 test('Member email contact is masked when no phone number is available', () => {
   const helper=blockBetween(ui,'function memberKoinMaskEmail(email){','function memberKoinProfileView(){');
   assert.match(helper,/value\.slice\(0,1\)\+\'\*\*\*\'\+value\.slice\(at\)/);
-  const profile=blockBetween(ui,'function memberKoinProfileView(){','function memberKoinNotificationsView(){');
-  assert.match(profile,/memberKoinMaskEmail\(user\.email\|\|''\)/);
+  const profile=blockBetween(ui,'function memberKoinProfileView(){','function memberKoinAccountView(){');
+  const account=blockBetween(ui,'function memberKoinAccountView(){','async function loadMemberSessions');
+  assert.match(account,/memberKoinMaskEmail\(user\.email\|\|''\)/);
+  assert.doesNotMatch(profile,/memberKoinMaskEmail/);
 });
 
 test('Member logout requires explicit confirmation before calling the session endpoint', () => {
@@ -507,7 +518,8 @@ test('Member performance curve is cumulative from the same settled round records
  assert.match(stats,/memberKoinProgressChart\(rounds\)/);
  assert.match(stats,/TOTAL RONDE/);
  assert.match(stats,/memberKoinNumber\(round\.winAmount\)/);
- assert.match(stats,/memberKoinNumber\(round\.stake\)/);
+ assert.match(stats,/— dihitung dari ledger/);
+ assert.doesNotMatch(stats,/memberKoinNumber\(round\.stake\)/);
  assert.match(stats,/Winrate aktual merupakan hasil ronde Member/);
  assert.match(stats,/memberKoinWibDayStart\(new Date\(now\)\)/);
 });
