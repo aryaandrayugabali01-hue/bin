@@ -1843,3 +1843,8 @@ New evidence confirms the current main source and production schema are not at p
 The PR #170 test-harness CSRF metadata defect was corrected in candidate commit `b86409a6ef404c3c6703d40c1329f8121997e0ef`; exact-head CI #3749 was still running at evidence capture. This does not establish production auth parity or independent approval.
 
 No production DDL/DML, migration, provisioning, deployment, traffic shift or public/auth source change occurred. All D1 reads reported `rows_written=0`. Gate 0 remains NO-GO for any functional round, ledger, schema or production data change.
+
+
+### Run 534 follow-up — active account availability
+
+The production status aggregate was repeated and all 12 users remain CLOSED; no Owner exists. Aggregate audit_logs contains no account-status change event, while current main registration source omits status and schema default is ACTIVE. The cause is BELUM DIKETAHUI. Live Owner/Admin/Member acceptance cannot proceed from the current account state. Gate 0 remains NO-GO.
