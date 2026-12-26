@@ -892,3 +892,10 @@ Evidence: [Run 533](evidence/run533-api-external-consumer-rollback-control-20261
 - Cloudflare Browser Rendering screenshot at viewport 390×844 returned HTTP 429, Retry-After 26,447 seconds. Do not retry before the server-provided interval expires.
 - No screenshot bytes or SHA-256 were produced. Public route/status/screenshot matrix remains PARTIAL; no public source was changed.
 - Evidence: [Run 536](evidence/run536-deployed-v89-source-d1-auth-default-market-20261226.md).
+
+## Run 538 retrieval attempt
+
+- Direct DNS/HTTP retrieval of \`https://biner.my.id\` from the current execution environment did not return an origin HTTP status.
+- No route is marked PASS/FAIL from this attempt; status remains **BELUM DIKETAHUI**. No screenshot or SHA-256 visual artifact was produced.
+- Prior Run 536 evidence still records edge HTTP 403 on screenshot retrieval. The public baseline remains incomplete; approved public pages were not changed.
+- Evidence: \`docs/gate0/evidence/G0-538_OWNER-SESSION-GLOBAL50-UI-READBACK.md\`.
