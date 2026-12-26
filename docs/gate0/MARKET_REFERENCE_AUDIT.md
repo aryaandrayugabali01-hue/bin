@@ -638,3 +638,6 @@ Current main's legacy adapter `src/market-data.js` uses Kraken, Binance and Coin
 - The legacy adapter is not an approved Koin reference source; provider licensing and canonical XAU/USD/EUR/USD coverage remain BELUM DIKETAHUI.
 
 Official references: https://www.coingecko.com/en/api/pricing ; https://www.coingecko.com/en/api_terms ; https://docs-legacy.kraken.com/api/docs/guides/global-intro/ ; https://support.kraken.com/gb/articles/206548367-what-are-the-api-rate-limits/ ; https://www.binance.com/en/academy/articles/how-to-use-binance-spot-rest-api.
+
+
+**Source reconciliation:** Run 541 searched the full current `src/market-data.js` and found zero Twelve Data references. This current-source finding supersedes earlier Twelve Data assumptions in historical audit notes. Current code is Kraken/Binance/CoinGecko for the legacy market endpoint only; Koin Member does not consume it. The Member UI contains 1m/5m/15m/1H text in legacy contexts but no 30m option (0 occurrences of `30m` in current `src/ui.js`).
