@@ -545,3 +545,13 @@ The active Worker v89 source contains the approved 85–95 profit-component rang
 - Main migration 0031 currently allows an Owner fallback actor when no active Admin exists. PR #170 candidate changes the seed to active Admin only; \`tests/global-winrate-seed-admin-only.test.mjs\` covers Owner-only/no-Admin cases. The main migration mismatch remains unresolved until the candidate fix is accepted through Gate 0.
 - Production has zero Global policy rows. Migration 0031 is not applied and the production snapshot has no active Admin/Owner actor; applying the current main seed as-is would not produce the required Admin-attributed default.
 - Candidate Admin UI readback is covered by the new source-render test; exact-head CI is pending. The current UI still exposes one combined Global/Per User panel rather than three separate Admin Winrate screens.
+
+
+## Run 539 production trigger confirmation — BOS payout range and PROBABILITY guard
+
+- Read-only `sqlite_master` inspection of production D1 confirms `koin_round_probability_only` rejects non-PROBABILITY round creation and non-null `batch_id`/`batch_position`; its payout snapshot requires RANDOM_PER_WIN, includes_stake=true and total multiplier bounds 18,500–19,500 bp.
+- Production `koin_round_validate_settlement` enforces winning profit component `win_profit_percent BETWEEN 85 AND 95` (1 percentage-point steps), `total_multiplier_bp = 10000 + win_profit_percent*100`, and ceiling arithmetic for `win_amount_cents` and `total_payout_cents`. This matches the explicit 19 December correction: r=0.85–0.95, total return 1.85x–1.95x including stake. Admin Winrate remains a separate policy distribution setting.
+- Production `koin_policy_batches` schema still exists; the active round trigger rejects batch references, but direct batch-table retirement guards are absent. No Global policy row exists.
+- The production stake trigger still allows 100,000.00 Koin, not 50,000.00 Koin. All observations are from SELECT-only schema inspection; `rows_written=0`, `changed_db=false`.
+- This confirms the payout correction at the database-constraint layer only. It does not prove an active Global 50.00% policy, Owner/Admin assignment, successful live round, or complete rollback/recovery acceptance.
+- Evidence: [Run 539](evidence/run539-exact-head-ci-production-d1-public-recheck-20261227.md).
