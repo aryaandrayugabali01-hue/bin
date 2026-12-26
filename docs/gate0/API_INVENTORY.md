@@ -684,3 +684,17 @@ The PR #170 QA candidate includes `scripts/check-owner-secrets.mjs` and correspo
 - Google OAuth Owner recovery is restricted to the active singleton Owner whose linked identity matches `owner_guard`; the QA test verifies Strict Owner-only cookie separation, four-hour expiry, audit event, and rejection of mismatched guard or multiple Owner rows.
 
 Production Cloudflare metadata currently returns no Owner credential/bootstrap binding names. The candidate preflight is QA evidence only and has not been run as a production release gate. Production Owner recovery remains unavailable until approved credentials/bootstrap are configured through release change control.
+
+
+## Run 533 — External consumers, API side effects and Owner/assignment comparison
+
+- Current-main API route families and UI call sites were re-enumerated from `src/index.js`, `src/koin-engine.js` and `src/ui.js`. Public/system, Member auth, Admin/Owner auth, Member Koin, profile/notifications, Admin Koin, general Admin and Owner route families are documented in [Run 533 evidence](evidence/run533-api-external-consumer-rollback-control-20261226.md).
+- The browser UI in `src/ui.js` is the only in-repository browser consumer found. The Worker cron invokes `settleDueRounds()` every minute. Google OIDC/JWKS and legacy Binance/Kraken/CoinGecko endpoints are upstream dependencies.
+- Cloudflare's one-hop architecture scan did not return a named service-binding or queue consumer. Global GitHub search for `biner.my.id` found only unrelated domain inventory files. Third-party HTTP callers, mobile clients outside this repository, webhook consumers and production request-origin inventory remain **BELUM DIKETAHUI**.
+- Legacy Dipay callback/invoice routes are classified by `isLegacyFinancialApiRoute()` and return 410; the remaining `DIPAY_CALLBACK_URL` constant does not establish an active callback consumer.
+- GET `/api/koin/account`, `/api/koin/rounds`, `/api/koin/rounds/{uuid}`, `/api/koin/ledger` and Admin Koin overview call `settleDueRounds()`; these reads can trigger settlement writes. Exact request/response/error schemas and retry contracts for every endpoint remain BELUM DIKETAHUI.
+- Current main Koin Admin session resolution accepts the Owner session namespace and Admin Koin routes are not assignment-scoped. PR #170 candidate denies Owner Koin Admin operations and adds assignment-aware Admin/Member routes, but it remains Draft/unmerged and candidate-only.
+- Production D1 recheck: migration 0028; 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner; owner_guard rows 0; auth_epoch and admin_user_assignments absent; stake trigger still permits up to 100,000.00 Koin. D1 reads returned rows_written=0.
+- PR #170 exact-head CI #3676 PASS (485 passed, 1 skipped); isolated restore #589 PASS (486/486); formal review submissions and review threads remain zero.
+
+**API inventory status: PARTIAL / NO-GO.** Evidence: [Run 533](evidence/run533-api-external-consumer-rollback-control-20261226.md).
