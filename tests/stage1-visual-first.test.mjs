@@ -170,7 +170,7 @@ test('Rise/Fall workspace is a disabled prototype with no order API or wallet mu
 
 test('Legacy trading module is no longer reachable from the Member portal', () => {
   const render = blockBetween(ui, 'function render(){', 'async function boot(){');
-  assert.match(render, /if\(userArea&&!\['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages','koin-round-detail','koin-topup-detail','koin-ledger-detail','koin-notification-detail','koin-password','koin-verification','koin-settings','all-symbols'\]\.includes\(state\.page\)\)state\.page='home'/);
+  assert.match(render, /if\(userArea&&!\['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages','koin-round-detail','koin-topup-detail','koin-ledger-detail','koin-notification-detail','koin-password','koin-sessions','koin-verification','koin-settings','koin-about','all-symbols'\]\.includes\(state\.page\)\)state\.page='home'/);
   const refresh = blockBetween(ui, 'async function refresh(options={}){', 'function nav(){');
   assert.doesNotMatch(refresh, /api\('\/api\/(wallet|transactions|trading\/positions)'\)/);
 });
