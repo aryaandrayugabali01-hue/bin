@@ -573,3 +573,11 @@ Fresh current-main source review confirms Member Koin ownership is session-deriv
 Fresh production D1 SELECTs confirm migration 0028, zero Owner, zero `owner_guard` rows, no assignment table, and no `auth_epoch` columns in users/sessions. The aggregate population is one active Admin and eleven active Members. No Koin account, ledger, round or policy records exist.
 
 PR #170 candidate source contains session/user auth_epoch comparison, guarded Owner identity, Owner Koin denial and Admin assignment predicates. Its assignment migration and A/B/HTTP tests are candidate-only; PR remains Draft/unmerged with zero formal reviews and zero inline threads. Candidate CI/restore passes do not establish production acceptance. Auth/account isolation remains **NO-GO** pending reviewed candidate, Owner bootstrap proof, production parity and exact release/rollback acceptance.
+
+## Run 529 — Owner/Auth generation and Admin assignment candidate review
+
+PR #170 exact candidate HEAD `fc1fbe9a7cf9e47363e4160ae809b07e2fced973` remains Draft/open/unmerged. Candidate source implements role-specific session cookies, `auth_epoch` checks, singleton Owner guard, Owner bootstrap/recovery, and exclusive Admin–Member assignment checks. Targeted review of `src/index.js`, `src/admin-member-assignment.js`, migrations 0035/0039 and restored-D1 HTTP tests found no direct bypass in the inspected paths. This is not an independent security review.
+
+The restored-D1 HTTP regression covers anonymous/Member-cookie rejection, Admin A/B assignment isolation, repeat-claim idempotency, foreign `user_id` tampering, cross-Admin 404, status validation, freeze/reactivate session revocation and one assignment audit row. Exact-head candidate CI #3471 passed 484/485 with one skipped; restored snapshot #518 passed 485/485. Deployment was skipped in both.
+
+Fresh production checks still show 0 Owner, 0 owner_guard rows, absent `auth_epoch` columns and absent assignment table. Production Worker secret-name inventory contains Admin/Google names only; `OWNER_USERNAME`, `OWNER_PASSWORD` and `BINER_BOOTSTRAP_KEY` are absent. Owner login/bootstrap is not provisioned in production. PR #170 has zero formal review submissions and no requested reviewer. Gate 0 remains NO-GO.
