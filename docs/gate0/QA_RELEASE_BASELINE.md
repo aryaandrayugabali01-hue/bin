@@ -940,3 +940,11 @@ Results: `/terms` 1440×900 exact pixel match and SSIM 1.000000; `/admin/login` 
 Biner CI #3525 / run `51915848642` was still running the full source/regression test step at the last poll. No PASS is claimed for exact audit HEAD `85bf630bcad80c03682d8ff4db1f10ed0f19bbdc` until that run completes. Historical PR #170 candidate CI #3471 and restored-D1 #518 remain PASS on their exact candidate head; PR #170 remains Draft/unmerged with no formal review.
 
 No production deployment or D1 migration was requested or performed.
+
+## Run 525 — screenshot diagnostic and candidate QA status (2026-12-26T15:41:00+07:00)
+
+- The audit-only comparison script was extended in commit `0a25dd60876eac45188f28619cdd2cb396e9534d` to produce regional SSIM/MAE, 5× difference PNGs and 50/50 overlays.
+- No workflow run or combined CI status is recorded for that script-only commit; its execution result remains BELUM DIKETAHUI. No test PASS is claimed for the new diagnostics.
+- Latest audit-head CI before that script commit: Biner CI #3537 (push) and #3538 (pull_request) succeeded on the prior audit head.
+- PR #170 exact candidate head `fc1fbe9a7cf9e47363e4160ae809b07e2fced973`: Biner CI #3471 passed 484 tests, 0 failed, 1 skipped; isolated production-snapshot restore #518 passed 485 tests, 0 failed, 0 skipped; deployment job SKIPPED. Formal independent review submissions remain 0.
+- PR #166 CI #3513 succeeded, but the candidate includes migration 0041 QRIS Top Up and a 12-symbol market scope, both outside the active BOS authority; this candidate is excluded from Gate 0 acceptance.
