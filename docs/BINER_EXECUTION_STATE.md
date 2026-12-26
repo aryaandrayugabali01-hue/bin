@@ -620,3 +620,10 @@ Task: `G0-522-ADMIN-HTTP-RESTORE-VERIFY`.
 - PR #170 remains Draft/unmerged; 0 formal reviews and 0 requested reviewers. Independent security review is still missing.
 - Production Worker v89, D1 0028, users, secrets, bindings, balances, ledger, rounds and settlements remain unchanged.
 - Next exact checklist task: continue PUBLIC_BASELINE route/viewport capture, starting with /terms and /admin/login at 390×844, then fill 360/430/1440 and compare same-viewport images. Gate 0 remains NO-GO.
+
+### Run 522 deployed Worker identity completion
+
+- Cloudflare API confirms Worker version 89 ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, traffic 100%.
+- Runtime: compatibility date 2026-11-16, nodejs_compat; handlers fetch and scheduled.
+- D1 binding DB → biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; scheduled trigger every minute. Secret names recorded only in GATE0_BASELINE.md.
+- Production state unchanged; Gate 0 remains NO-GO.
