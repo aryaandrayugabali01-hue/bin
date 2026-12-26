@@ -528,3 +528,13 @@ The active Worker v89 source contains the approved 85–95 profit-component rang
 - Current main `src/ui.js:4626-4627` leaves `globalValue` empty when no policy exists and displays `Belum dikonfigurasi`; the first Global slider is not prefilled to 50.00%.
 - Therefore the explicit BOS initial Global Winrate default 50.00% is not demonstrated by the current production snapshot or current Admin UI. Rounds remain fail-closed until an Admin creates an effective Global policy. This is a product-contract gap to resolve in QA after Gate 0, not permission to seed or mutate production now.
 - Evidence: [Run 536](evidence/run536-deployed-v89-source-d1-auth-default-market-20261226.md); restore #620 logs; `src/ui.js:4626-4627`; candidate `migrations/0031_seed_global_winrate_50.sql`.
+
+
+
+## Run 537 — initial Global Winrate 50.00% after Admin creation
+
+- The candidate Owner Admin-creation route inserts the new Admin, then performs an idempotent initial Global policy insert and a matching audit insert in the same D1 batch (`src/index.js:1212-1213`). The actor is selected from active Admin accounts; Owner is excluded.
+- QA acceptance verified exactly one Global policy with `target_winrate_bp=5000`, `distribution_mode='PROBABILITY'`, enabled state, Admin actor, and exactly one matching `POLICY_ENABLED` audit row. This proves the initial 50.00% policy is created when the first Admin is created, even if migration 0031 had already been applied before an Admin existed.
+- The Admin Koin overview endpoint returned HTTP 200. Its response maps the stored Global basis points to `globalPolicy.targetWinrate` (`src/koin-engine.js:536`); the Admin UI formats the current/latest policy to two decimals (`src/ui.js:4627-4628`). The persisted value is therefore 50.00% when the created policy is present. Browser-level rendered DOM verification remains pending.
+- QA target was the existing isolated `biner-qa-db`; production D1 remains at 0028 with zero Global policy rows. No production seed, policy, round or ledger mutation occurred.
+- Evidence: [Run 537](evidence/run537-owner-direct-credential-global-50-qa-acceptance-20261227.md).
