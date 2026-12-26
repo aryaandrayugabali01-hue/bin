@@ -82,3 +82,14 @@ The restore workflow used the production snapshot only as a read-only export. Ca
 ## 7. Next exact action
 
 Complete independent security review of PR #170 and capture the public route screenshots/visual baseline once the server-provided Browser Rendering retry window expires. Continue resolving production Owner/account-state provenance, market-feed licensing/acceptance and production rollback parity without changing production.
+
+
+## Run 540 follow-up — active Worker source versus configured settings
+
+A fresh Cloudflare GET of Worker script settings and deployed script source confirmed:
+- Configured secret names are `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`. No `OWNER_USERNAME`, `OWNER_PASSWORD`, or bootstrap-key secret binding is configured. Secret values were not read.
+- The deployed v89 bundle does contain Owner login code that reads `env.OWNER_USERNAME` and `env.OWNER_PASSWORD`; source support therefore exists, but the corresponding production secret bindings are absent.
+- The deployed source still defines `MAX_ROUND_STAKE_CENTS = 1e5 * 100` (100,000.00 Koin) and retains the `koin-topup-detail` route in its Member back-stack mapping.
+- The deployed bundle contains no `auth_epoch` or `admin_user_assignments` markers.
+
+This narrows the Owner blocker to unconfigured production secret bindings plus missing production auth-generation/assignment schema and Owner guard row. No setting or secret was changed. Evidence is the Cloudflare Worker settings/source GET performed in Run 540.
