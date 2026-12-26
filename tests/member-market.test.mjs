@@ -82,6 +82,7 @@ test('Market API retries a missing Biquote symbol by exact pair and maps Kraken 
   const now = Date.now();
   const nowIso = new Date(now).toISOString();
   const nowSeconds = Math.floor(now / 1000);
+  const fxDate = new Date(now).toISOString().slice(0, 10);
   const calls = [];
   globalThis.fetch = async input => {
     const url = new URL(String(input));
@@ -136,7 +137,7 @@ test('Market API retries a missing Biquote symbol by exact pair and maps Kraken 
     if (url.hostname === 'api.frankfurter.dev') {
       const base = url.searchParams.get('base');
       const rate = base === 'EUR' ? 17500 : 16000;
-      return jsonResponse([{ date: '2026-12-23', base, quote: 'IDR', rate }]);
+      return jsonResponse([{ date: fxDate, base, quote: 'IDR', rate }]);
     }
     throw new Error('Unexpected provider request: ' + url.toString());
   };
@@ -154,7 +155,7 @@ test('Market API retries a missing Biquote symbol by exact pair and maps Kraken 
     assert.equal(biquote.quote.source_ask, '1.10020');
     assert.equal(biquote.quote.source_mid, '1.10010');
     assert.equal(biquote.quote.price_koin, '176.02');
-    assert.equal(biquote.quote.fx_rate_date, '2026-12-23');
+    assert.equal(biquote.quote.fx_rate_date, fxDate);
 
     const btceur = catalog.instruments.find(item => item.symbol === 'BTCEUR');
     assert.equal(btceur.provider, 'Kraken Spot');
