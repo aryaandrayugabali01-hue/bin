@@ -727,3 +727,8 @@ Cloudflare active Worker settings list Admin and Google secret names only; Owner
 ## Run 541 deployed Worker binding confirmation (2026-12-27T04:36:24+07:00)
 
 Active version 89 bindings include D1 `DB`, Admin secret names and Google OAuth secret names only. No Owner credential or bootstrap secret binding is present. Version metadata has no `workers/commit_sha` annotation, so deployed source commit identity remains BELUM DIKETAHUI. Secret values were not retrieved.
+
+
+## Run 541 release guard regression result (2026-12-27T04:40:16+07:00)
+
+PR #170 candidate CI #52011778494 passed the new test `Authorized production release fails closed when Cloudflare token is missing` (test 274). This confirms missing Cloudflare credentials cannot produce a green authorized release job on the candidate. Independent formal security review remains 0; PR #170 is still Draft/unmerged.
