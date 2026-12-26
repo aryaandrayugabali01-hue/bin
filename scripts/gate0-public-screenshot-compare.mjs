@@ -190,7 +190,13 @@ const pairs = [
     route: '/admin/login',
     viewport: '1440x900',
     baselinePath: 'docs/gate0/screenshots/run465-admin-login-1440x900.svg',
-    currentPath: 'docs/gate0/screenshots/run523-public-admin-login-1440x900.png',
+    currentPath: 'docs/gate0/screenshots/run527-public-admin-login-1440x900.png',
+  },
+  {
+    route: '/owner/login',
+    viewport: '1440x900',
+    baselinePath: 'docs/gate0/screenshots/run465-owner-login-1440x900.svg',
+    currentPath: 'docs/gate0/screenshots/run527-public-owner-login-1440x900.png',
   },
   {
     route: '/terms',
@@ -221,7 +227,7 @@ for (const pair of pairs) {
 }
 
 const report = {
-  task: 'G0-525-ADMIN-LOGIN-SSIM-ROOT-CAUSE-AND-REMAINING-PUBLIC-ROUTE-COVERAGE-001',
+  task: 'G0-528-PUBLIC-AUTH-VIEWPORT-AND-SSIM-COVERAGE-001',
   generatedAtUtc: new Date().toISOString(),
   method: 'PNG decode with pngjs; RGB pixel error; global luminance SSIM; mean 8x8 local luminance SSIM. Baseline PNG bytes are extracted from the archived Run465 SVG data URI. No browser navigation or production mutation occurs in this comparison job.',
   comparisons,
@@ -230,7 +236,7 @@ const jsonPath = path.join(outDir, 'public-screenshot-comparison.json');
 const mdPath = path.join(outDir, 'public-screenshot-comparison.md');
 await writeFile(jsonPath, JSON.stringify(report, null, 2) + '\n');
 const lines = [
-  '# Public Screenshot Pixel Comparison — Run 524',
+  '# Public Screenshot Pixel Comparison — Run 528',
   '',
   `Generated: ${report.generatedAtUtc}`,
   '',
