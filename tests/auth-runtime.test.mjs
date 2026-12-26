@@ -465,3 +465,49 @@ test('successful Owner control login preserves the shared IP rate limit', async 
   }), env, {});
   assert.equal(blocked.status, 429);
 });
+
+test('Member login rate limit blocks one account across rotating source IPs', async () => {
+  const DB = new FakeD1();
+  const env = { DB };
+  const registration = await app.fetch(request('/api/auth/register', {
+    phone:'081234567890', password:'BinerTest!2026'
+  }), env, {});
+  assert.equal(registration.status, 201);
+
+  for (let index = 1; index <= 8; index += 1) {
+    const failed = await app.fetch(request('/api/auth/login', {
+      phone:'081234567890', password:'wrong-password-' + index
+    }, { 'CF-Connecting-IP': '198.51.100.' + index }), env, {});
+    assert.equal(failed.status, 401, 'the first eight failed attempts are counted');
+  }
+
+  const blocked = await app.fetch(request('/api/auth/login', {
+    phone:'081234567890', password:'wrong-password-after-rotation'
+  }, { 'CF-Connecting-IP': '198.51.100.99' }), env, {});
+  assert.equal(blocked.status, 429);
+
+  const identifierLimit = DB.authAttempts.get('member-login:identifier:081234567890');
+  assert.equal(identifierLimit?.attempts, 8);
+  assert.ok(identifierLimit?.blocked_until > Math.floor(Date.now() / 1000));
+});
+
+test('Owner login rate limit blocks one account across rotating source IPs', async () => {
+  const DB = new FakeD1();
+  const env = { DB, OWNER_USERNAME:'runtime-owner', OWNER_PASSWORD:'OwnerRuntime!2026' };
+
+  for (let index = 1; index <= 8; index += 1) {
+    const failed = await app.fetch(request('/api/owner/login', {
+      username:'runtime-owner', password:'wrong-password-' + index
+    }, { 'CF-Connecting-IP': '192.0.2.' + index }), env, {});
+    assert.equal(failed.status, 401, 'the first eight failed attempts are counted');
+  }
+
+  const blocked = await app.fetch(request('/api/owner/login', {
+    username:'runtime-owner', password:'wrong-password-after-rotation'
+  }, { 'CF-Connecting-IP': '192.0.2.99' }), env, {});
+  assert.equal(blocked.status, 429);
+
+  const identifierLimit = DB.authAttempts.get('control-login:owner:user:runtime-owner');
+  assert.equal(identifierLimit?.attempts, 8);
+  assert.ok(identifierLimit?.blocked_until > Math.floor(Date.now() / 1000));
+});
