@@ -1661,3 +1661,5 @@ Run 525 production D1 read-only snapshot: latest migration 0028; 24 application 
 PR status: #127 is merged; #166 remains Draft/open and contains migration 0041 QRIS Top Up plus a 12-symbol scope, which conflicts with the active BOS authority and is excluded; #170 remains Draft/open at `fc1fbe9a7cf9e47363e4160ae809b07e2fced973`, CI #3471 passed 484/484 with 1 skipped and restore #518 passed 485/485 with deployment skipped, but formal independent reviews remain 0.
 
 Production boundary: public/auth source NO CHANGE; Worker NO CHANGE; D1 NO CHANGE; balances, ledger, rounds, settlements and users NO CHANGE; secrets, bindings, domain and traffic NO CHANGE.
+
+Run 525 frontend source clarification: `src/ui.js:5351` maps authenticated Member users to the v1.1 `memberKoin*` views (home 5060, arena 5079, rounds/log 5158–5165, stats 5210, bag 5227, profile 5284, notifications 5330, help 5339). Legacy `homeView`/`profitView`/`profileView` still contain Rp/IDR and DATA CONTOH strings (lines 4246, 4331, 4765) but are overridden for `userArea`; the legacy source was not modified. Top Up remains a disabled inert placeholder at `src/ui.js:5173-5177`.
