@@ -1635,3 +1635,19 @@ Fresh Browser Rendering content checks now confirm /terms HTTP 200 (title Syarat
 **Decision: NO-GO.** No functional round, outcome, Koin provisioning, ledger mutation, production migration or production deployment is authorized. Public/auth source remains unchanged. The Admin Login screenshot mismatch requires investigation; the route telemetry is observational and does not replace complete synthetic smoke and visual baseline acceptance.
 
 Next task: `G0-525-ADMIN-LOGIN-SSIM-ROOT-CAUSE-AND-REMAINING-PUBLIC-ROUTE-COVERAGE-001`.
+
+## Run 525 decision-matrix refresh — 2026-12-26T15:41:00+07:00
+
+| Gate 0 area | Fresh evidence | Status |
+|---|---|---|
+| Baseline identity | Authority ZIP hash verified; main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch HEAD before report update `c23e119308d1e4d2ef7fd13d8a5002293d28b733`; Worker v89 / 100%; D1 binding and UUID rechecked | PARTIAL |
+| Public baseline | Fresh Admin Login 1440×900 capture persisted with SHA-256; Run524 SSIM remains 0.812664 global / 0.946654 local; rendered HTML exposes animation/gradient declarations but exact cause is unproven; remaining routes/viewports incomplete | PARTIAL / NO-GO |
+| Frontend route map | 9/9 Member and 14/14 derived states remain mapped in audit docs; market feed is still a placeholder in current main | PARTIAL |
+| API/ownership | PR #170 restored-D1 Admin A/B HTTP QA passes on candidate only; production still lacks assignment/auth_epoch | PARTIAL / NO-GO |
+| Database/ledger | Production migration 0028; no Owner/assignment/auth_epoch; live max stake 100,000 Koin; batch retirement incomplete; Koin tables empty | NO-GO |
+| Outcome/Admin | Production policy-version count 0; new-round trigger is PROBABILITY-only but historical BATCH_QUOTA schema/table remnants remain | NO-GO |
+| Market Reference | Member home renders four placeholders; legacy market source has PAXG/BTC/ETH/BNB/SOL/XRP and legacy intervals; no exact BTC/USDT + ETH/USDT + XAU/USD + EUR/USD feed or 30m contract | NO-GO |
+| Auth/Owner | 0 Owner; owner_guard 0; Owner secret bindings absent; assignment table and auth_epoch columns absent; PR #170 unreviewed | NO-GO |
+| QA/release/rollback | PR #170 CI #3471 and isolated restore #518 pass on candidate; independent security review and production rollback acceptance absent; script-only audit commit has no CI run | NO-GO |
+
+**Decision: NO-GO.** No functional round, outcome, provisioning, ledger mutation, migration or production deployment is authorized by this evidence. Production resources remain unchanged.
