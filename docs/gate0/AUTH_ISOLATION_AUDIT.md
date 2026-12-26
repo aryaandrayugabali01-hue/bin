@@ -693,3 +693,10 @@ Worker settings expose only the existing Admin and Google secret names; no Owner
 - Production remains unchanged: zero Owner/guard, no Owner secret names, no `auth_epoch`, no `admin_user_assignments`, and 12 existing accounts remain CLOSED. Their status provenance remains BELUM DIKETAHUI.
 - This closes the direct-credential/Owner singleton/Admin creation rehearsal only in QA. Production Owner bootstrap, account-status provenance, independent review and live acceptance remain NO-GO.
 - Evidence: [Run 537](evidence/run537-owner-direct-credential-global-50-qa-acceptance-20261227.md).
+
+## Run 538 production/QA isolation delta
+
+- Production D1 lacks \`auth_epoch\` on both users and sessions, lacks \`admin_user_assignments\`, has zero active Owner/Admin and zero \`owner_guard\` rows. Current Worker settings expose no Owner credential/bootstrap secret names; secret values were not read.
+- Candidate PR #170 includes migration 0035 auth-session generation and migration 0039 exclusive Admin assignment, plus tests for Google Owner recovery, stale-session generation races and Admin-only Global seed.
+- Existing Run 537 QA fixture has one active Owner, one active Admin, one Owner guard and one Global 50 policy/audit; no Koin accounts, ledger or rounds. Run 538 did not write to QA D1 because the browser workflow failed before executing its script.
+- Production account isolation remains unverified and NO-GO until the candidate migrations and live Owner/Admin readiness are proven through approved release evidence.
