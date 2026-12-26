@@ -722,3 +722,8 @@ Cloudflare active Worker settings list Admin and Google secret names only; Owner
 - Production D1 has 12 CLOSED accounts (1 Admin, 11 Members), 0 Owner, 0 owner_guard rows, no auth_epoch columns and no admin_user_assignments table.
 - PR #170 remains OPEN/DRAFT/UNMERGED with zero formal reviews and no requested reviewer. QA-only release guard now fails closed if an authorized production release lacks a Cloudflare token; regression test is pending exact-head CI #52011778494.
 - Owner direct credential/Admin/Global 50.00% acceptance remains proven only in isolated QA; production Owner/account recovery and ownership isolation remain NO-GO.
+
+
+## Run 541 deployed Worker binding confirmation (2026-12-27T04:36:24+07:00)
+
+Active version 89 bindings include D1 `DB`, Admin secret names and Google OAuth secret names only. No Owner credential or bootstrap secret binding is present. Version metadata has no `workers/commit_sha` annotation, so deployed source commit identity remains BELUM DIKETAHUI. Secret values were not retrieved.
