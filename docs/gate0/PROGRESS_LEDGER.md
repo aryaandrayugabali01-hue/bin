@@ -1628,3 +1628,10 @@ Run 523 production D1 SELECT evidence: latest migration 0028; 24 tables; 1 Admin
 Run 523 public screenshot evidence: eight PNGs captured for /terms and /admin/login at 360x844, 390x844, 430x932 and 1440x900, DPR 1; SHA-256 values and artifacts are in PUBLIC_BASELINE.md and the Run 523 evidence file. Browser Rendering content status probe returned HTTP 429/API error 2001; this is a capture-service limit, not an origin response. Current origin status remains BELUM DIKETAHUI from that fresh probe.
 
 PR #170 remains Draft/open/unmerged with zero formal reviews. Exact candidate CI #3471 passed 484 tests (0 failed, 1 intentionally skipped); restored-D1 #518 passed 485 tests (0 failed, 0 skipped); deployment skipped. Gate 0 remains NO-GO.
+
+
+### Run 523 commit finalization — 2026-12-26T13:40+07:00
+
+- Screenshot bundle, evidence report, and Gate 0 document updates were committed in 179f7aba422bf2591343dd6a4709b5c4059a9237.
+- Eight screenshot PNGs were verified in the resulting Git tree with their expected blob SHAs and byte sizes.
+- This ledger finalization is documentation-only; no runtime or production resource changed.
