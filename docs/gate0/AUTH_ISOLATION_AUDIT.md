@@ -624,3 +624,16 @@ QA Owner recovery and preflight tests pass on the candidate, but production stil
 - Production role aggregate is 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner. The candidate's QA bootstrap/assignment tests do not prove production Owner provisioning or route-level isolation.
 - Independent security approval and production auth/assignment parity remain critical NO-GO items.
 - Evidence: `evidence/run532-independent-security-public-market-rollback-20261226.md`.
+
+
+## Run 533 — Owner and Admin assignment route comparison
+
+- Current-main `requireKoinAdminUser()` can return an Owner session for the Admin Koin router; the current-main Koin Admin endpoints have no Admin–Member assignment predicate. General Admin user listing/status routes also lack the assignment table because migration 0039 is absent from main.
+- Current-main Member Koin ownership is session-derived and round/detail/ledger queries bind to the session user. This does not close the Admin assignment boundary.
+- PR #170 candidate exact HEAD `4b7f0de006789090d0c7df4cf54442cda3c1254f` changes Koin Admin authentication to Admin-only, rejects Owner with `OWNER_ADMIN_OPERATIONS_FORBIDDEN`, validates `auth_epoch`, and adds exclusive assignment claim/list/status paths.
+- Candidate source has an atomic `INSERT OR IGNORE` claim guarded by active Admin identity and session generation. Status updates require the Member to be assigned to the current Admin, increment auth generation, revoke Member sessions and add an audit record.
+- Candidate CI #3676 and isolated restore #589 pass; these are QA-only. PR #170 remains Draft/unmerged with no requested reviewer, formal review submission or inline review thread.
+- Production D1 recheck confirms 0 Owner, 0 owner_guard rows, no users/sessions auth_epoch and no admin_user_assignments table. Owner secret names are absent from current production metadata (values not read).
+- Full external consumer ownership and production request-origin inventory remain BELUM DIKETAHUI.
+
+**Auth/account isolation remains NO-GO.** Evidence: [Run 533](evidence/run533-api-external-consumer-rollback-control-20261226.md).
