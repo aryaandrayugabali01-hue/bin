@@ -721,3 +721,14 @@ Authority ZIP SHA and archive integrity were reverified. Main remains `242fe2236
 - Worker `biner`: version 89, 100% traffic, active deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
 - D1 `biner-db`: UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 28 applied migrations, latest 0028.
 - Mode: production read-only inspection plus isolated QA restore; no production write.
+
+
+## Run 532 identity refresh — 2026-12-26 20:31 WIB (Asia/Jakarta)
+
+- Reopened exact authority ZIP; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; 65 entries and archive CRC integrity PASS.
+- Repository main: `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch at run start: `7549ebf83a89be0f783c3a3f629ee7f5d4950a3d`.
+- Worker `biner`: version 89 (`dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b)); active deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1); 100% traffic.
+- D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; applied migration history ends at 0028.
+- Owner secret names are absent from the live Worker secret metadata; no secret values were read.
+- All production inspection was read-only. D1 SELECT/PRAGMA metadata consistently returned `rows_written=0` and `changed_db=false`.
+- Full evidence: `evidence/run532-independent-security-public-market-rollback-20261226.md`.
