@@ -24,15 +24,31 @@ const user={
 };
 
 class AuthSnapshotD1 {
-  constructor(sessionUser=user){this.sessionUser=sessionUser;this.updates=[];this.audits=[];}
+  constructor(sessionUser=user){
+    this.sessionUser=sessionUser;this.updates=[];this.audits=[];
+    this.sessions=[
+      {token_hash:tokenHash,user_id:sessionUser.id,created_at:'2026-12-26T01:00:00.000Z',expires_at:'2099-01-01T00:00:00.000Z'},
+      {token_hash:'other-active-session-hash',user_id:sessionUser.id,created_at:'2026-12-25T01:00:00.000Z',expires_at:'2099-01-01T00:00:00.000Z'}
+    ];
+  }
   prepare(sql){
     const db=this;
     return{
       sql,args:[],
       bind(...args){this.args=args;return this;},
       first(){return db.first(this.sql,this.args);},
-      run(){return db.run(this.sql,this.args);}
+      run(){return db.run(this.sql,this.args);},
+      all(){return db.all(this.sql,this.args);}
     };
+  }
+  async all(sql,args){
+    if(sql.includes('FROM sessions WHERE user_id=?')){
+      const [currentHash,userId,now]=args;
+      return {results:this.sessions.filter(row=>row.user_id===userId&&row.expires_at>now).map(row=>({
+        created_at:row.created_at,expires_at:row.expires_at,is_current:row.token_hash===currentHash?1:0
+      }))};
+    }
+    throw new Error('Unexpected auth snapshot list query: '+sql);
   }
   async first(sql,args){
     if(sql.includes('SELECT is_paused FROM system_control'))return{is_paused:0};
@@ -46,6 +62,11 @@ class AuthSnapshotD1 {
     throw new Error('Unexpected auth snapshot query: '+sql);
   }
   async run(sql,args){
+    if(sql.includes('DELETE FROM sessions WHERE user_id=? AND token_hash<>?')){
+      const [userId,currentHash]=args, before=this.sessions.length;
+      this.sessions=this.sessions.filter(row=>row.user_id!==userId||row.token_hash===currentHash);
+      return {meta:{changes:before-this.sessions.length}};
+    }
     if(sql.includes('UPDATE users SET display_name=?')){this.updates.push({sql,args});return{meta:{changes:1}};}
     if(sql.includes('INSERT INTO audit_logs')){this.audits.push({sql,args});return{meta:{changes:1}};}
     throw new Error('Unexpected auth snapshot mutation: '+sql);
@@ -88,3 +109,41 @@ for (const [sessionUser, foreignId] of [
     assert.equal(db.audits[0].args[4],sessionUser.id);
   });
 }
+
+
+test('Member session inventory returns current and other active sessions from the signed-in account only',async()=>{
+  const db=new AuthSnapshotD1({...user,id:'member-A'});
+  db.sessions.push({token_hash:'foreign-member-session',user_id:'member-B',created_at:'2026-12-25T00:00:00.000Z',expires_at:'2099-01-01T00:00:00.000Z'});
+  const response=await app.fetch(new Request('https://biner.my.id/api/profile/sessions',{
+    headers:{Cookie:'biner_session='+token}
+  }),{DB:db,BINER_LEGACY_FEATURES:'enabled'},{});
+  assert.equal(response.status,200);
+  const body=await response.json();
+  assert.equal(body.ok,true);
+  assert.equal(body.sessions.length,2);
+  assert.equal(body.sessions.filter(item=>item.isCurrent).length,1);
+  assert.ok(body.sessions.every(item=>item.createdAt&&item.expiresAt));
+  assert.equal(JSON.stringify(body).includes('foreign-member-session'),false);
+  assert.equal(JSON.stringify(body).includes(tokenHash),false);
+});
+
+test('Member can revoke other active sessions while retaining the current session',async()=>{
+  const db=new AuthSnapshotD1();
+  const response=await app.fetch(new Request('https://biner.my.id/api/profile/sessions/revoke-others',{
+    method:'POST',
+    headers:{
+      Cookie:'biner_session='+token,
+      'Content-Type':'application/json',
+      Origin:'https://biner.my.id',
+      'Sec-Fetch-Site':'same-origin'
+    },
+    body:'{}'
+  }),{DB:db,BINER_LEGACY_FEATURES:'enabled'},{});
+  assert.equal(response.status,200);
+  const body=await response.json();
+  assert.equal(body.ok,true);
+  assert.equal(body.revoked,1);
+  assert.equal(db.sessions.length,1);
+  assert.equal(db.sessions[0].token_hash,tokenHash);
+  assert.equal(db.audits.length,1);
+});
