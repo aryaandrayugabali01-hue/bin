@@ -1587,3 +1587,7 @@ Current-main source confirms the approved Member feed is still a placeholder: th
 - The restored-D1 Worker HTTP test passed Admin A/B list, claim, status, cross-Admin denial, idempotency, foreign user_id tampering, auth_epoch revocation and audit-row assertions. The Member-cookie assertion was corrected to 401 because the Admin route accepts only the Admin session cookie namespace.
 - Both jobs kept deployment skipped; production export was read-only and all restore/migration/test operations were local. PR #170 remains Draft/unmerged with zero formal reviews and zero requested reviewers.
 - This is QA progress, not production acceptance. Current main and production remain without Owner/auth_epoch/Admin assignment parity. Gate 0 remains NO-GO.
+
+### Run 522 exact deployed Worker version evidence
+
+Cloudflare API recheck confirms deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1` runs Worker version 89 `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at 100% traffic. Runtime compatibility date is 2026-11-16 with `nodejs_compat`; deployed D1 binding is `DB` → `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. This confirms the current production snapshot but does not close source/schema parity: production D1 remains migration 0028.
