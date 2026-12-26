@@ -798,3 +798,14 @@ A fresh Browser Rendering `/content` request succeeded at 2026-12-26T09:07:03Z (
 - `/terms`: origin HTTP 200; title `Syarat dan Ketentuan | BINER`; content type `text/html; charset=utf-8`; 19,794 HTML bytes; final URL remained `https://biner.my.id/terms`.
 
 This confirms the canonical Terms route linked from the public root. The `/terms-of-service` alias separately returned HTTP 200 at 16:05:08+07. Public baseline remains PARTIAL / NO-GO pending remaining route aliases/static assets and quantitative visual comparisons.
+
+### Run 526 canonical/alias screenshot parity
+
+Additional canonical screenshots were captured with the same device settings as their aliases:
+| Canonical route | Alias route | Viewport | Canonical artifact | SHA-256 (same for both) |
+|---|---|---:|---|---|
+| `/privacy` | `/privacy-policy` | 1440×900 desktop, DPR 1 | `docs/gate0/screenshots/run526-public-privacy-1440x900.svg` | `af28ba320e8bc26810c3dac7b71430b126c9e3b49e061c5597258f79c0d78f27` |
+| `/terms` | `/terms-of-service` | 390×844 mobile/touch, DPR 1 | `docs/gate0/screenshots/run526-public-terms-390x844.svg` | `077a780de05678f7dcc35358787d27f42ff871d988d7926e80eb36f5406e291e` |
+| `/terms` | `/terms-of-service` | 1440×900 desktop, DPR 1 | `docs/gate0/screenshots/run526-public-terms-1440x900.svg` | `6010cdb66872e03f9b8efe1e25a59d70154da4ece2ac5d5d9217aa5e6b3f1891` |
+
+The corresponding alias artifacts have the same SHA-256 at the same viewport, proving byte-identical stored screenshot wrappers (and embedded PNG payloads) for these pairs. This closes visual alias parity for the listed pairs only; it does not close the remaining public route/viewport matrix or comparisons against the historical baseline.
