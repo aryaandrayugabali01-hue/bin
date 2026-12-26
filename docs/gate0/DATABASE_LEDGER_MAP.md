@@ -798,3 +798,22 @@ Fresh Cloudflare D1 Studio read-only SELECTs against `biner-db` UUID `25ca82bc-f
 Evidence: D1 Studio table list (24 tables); applied migration SELECT (28 rows); `sqlite_master` table definitions (11 relevant tables); role/auth/Koin aggregate SELECT; `sqlite_master` trigger definitions (13 triggers). All statements were SELECT-only; `rows_written=0`, `changed_db=false`. No DDL/DML/migration or production mutation occurred.
 
 **Gate 0 status:** NO-GO. Production schema and data remain below the approved product/auth contract.
+
+## Run 524 — fresh production D1 schema and ledger recheck (2026-12-26T14:31:20+07:00 Asia/Jakarta)
+
+Read-only D1 Studio checks against `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` confirm:
+
+- Latest migration is ID 28, `0028_winrate_multiplier_contract.sql`.
+- Schema inventory contains 24 application tables.
+- Roles: 1 Admin, 11 Member, 0 Owner.
+- `owner_guard` has 0 rows; `admin_user_assignments` table is absent; `auth_epoch` is absent from both `users` and `sessions`.
+- `koin_accounts`, `koin_admin_operations`, `koin_ledger`, `koin_policy_audit`, `koin_policy_batches`, `koin_policy_versions`, and `koin_rounds` each have 0 rows.
+- `koin_policy_control` has its singleton row with `is_paused=0`; there are no policy versions.
+- `koin_round_validate_stake_bounds` still allows up to 10,000,000 cents (100,000.00 Koin), not the approved 5,000,000 cents (50,000.00 Koin).
+- `users` and `sessions` have no `auth_epoch` column.
+- The live `koin_rounds` table CHECK still contains BATCH_QUOTA compatibility branches; the `koin_round_probability_only` BEFORE INSERT trigger rejects new non-PROBABILITY rows and any batch reference.
+- `koin_policy_versions` table CHECK still contains BATCH_QUOTA; `koin_policy_config_only_winrate` BEFORE INSERT rejects new non-PROBABILITY Global policy rows.
+- `koin_policy_batches` has only `koin_policy_batches_no_delete`; no INSERT/UPDATE retirement guards are present.
+- The live round schema retains the profit component range 85–95 and total multiplier range 18,500–19,500 basis points. The `payout_factor_bp` field is forced NULL by round insertion/settlement guards.
+
+Every production D1 statement in Run524 was SELECT-only; D1 Studio metadata reports `rowsWritten=0`. No D1 state changed.
