@@ -79,3 +79,8 @@ Cloudflare read-only Get Worker Script Content for the exact active version (89)
 - The deployed source calls `randomWinProfitPercent()` while settling a winning round. The 19 December product clarification leaves factor sampling distribution and factor-lock timing unspecified; this observed settlement-time behavior is source/deployment fact, not an approved timing decision.
 
 This confirms payout-range parity but exposes stake-cap and auth/assignment parity gaps. Source content was inspected read-only; no secret values were retrieved.
+
+
+## 9. Owner secret-name and user-status trigger check
+
+Cloudflare Worker settings expose secret binding names `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`; no `OWNER_USERNAME`, `OWNER_PASSWORD` or `BOOTSTRAP_KEY` binding name was present. No secret values were read. D1 `users` has default status `ACTIVE` and no user-table triggers; all 12 existing records currently read `CLOSED`. Aggregate audit logs contain no status/close/disable event. The reason remains BELUM DIKETAHUI.
