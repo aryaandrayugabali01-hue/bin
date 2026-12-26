@@ -1979,3 +1979,8 @@ The exact-trigger CI (#51997122486), G0-537 QA (#51997117942), and restored-D1 w
 ### Run 540 follow-up — deployed Worker Owner/cap/Top Up markers
 
 A fresh active Worker settings/source GET shows Owner credential code exists in v89 but its `OWNER_USERNAME`/`OWNER_PASSWORD` secret bindings are not configured. The same deployed source retains the 100,000.00 Koin stake maximum and `koin-topup-detail` route mapping, and has no `auth_epoch` or `admin_user_assignments` markers. This confirms production parity remains NO-GO despite the QA candidate passing its exact-head tests. No secrets or runtime settings were changed.
+
+
+### Run 540 follow-up — provider licensing remains a Gate 0 blocker
+
+Current official provider documentation confirms Twelve Data can technically supply EUR/USD, XAU and the requested intraday interval family. It also explicitly requires business-plan external-display access for app/site users, subject to exchange licensing, additional approval for non-US data, and separate redistribution rights. The BINER subscription/add-ons/approvals remain BELUM DIKETAHUI. Binance documents public Spot market-data endpoints for crypto pairs, but the public API documentation does not prove BINER's external-display rights. The active Member feed remains unimplemented. Market Reference remains NO-GO until entitlement, symbols, timeframes, freshness and failure-state acceptance are evidenced. References: https://twelvedata.com/pricing-business ; https://twelvedata.com/terms ; https://support.twelvedata.com/en/articles/12520817-forex-api-v2 ; https://developers.binance.com/en/docs/products/derivatives-trading-portfolio-margin-pro/general-info.
