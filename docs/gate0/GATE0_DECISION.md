@@ -2038,3 +2038,20 @@ PR #170 candidate CI #52011778494 is SUCCESS: source pack/check/tests passed (49
 | Independent review | PR #170 remains Draft/open with zero formal review submissions. | NO-GO |
 
 **Decision: NO-GO.** No functional round/ledger implementation, provisioning, production migration, production deployment or release is authorized. Evidence: [Run 542](evidence/run542-exact-head-restore-prod-qa-schema-recheck-20261227.md).
+## Run 543 decision update (2026-12-27T06:34:11+07:00 Asia/Jakarta)
+
+Decision remains NO-GO. New QA integration coverage is in the existing PR #170 candidate branch; it has not been merged or deployed. Exact-head CI #52025515926, production-snapshot restore #52025511838 and remote QA #52025511904 were still running at capture. Restore export, migration-0028 verification, isolated local migration and clone integrity checks had passed; new Owner/Admin/Global HTTP assertions were pending.
+
+| Area | Run 543 evidence | Status |
+|---|---|---|
+| Baseline identity | Main SHA, audit branch, Worker v89/version 89 at 100%, domain and D1 binding/UUID rechecked | PARTIAL |
+| Public baseline | Current web open returned tool-level Internal Error; no HTTP status inferred; screenshot/route matrix incomplete | NO-GO |
+| Frontend | Existing 9-artboard map retained; exact full viewport/state acceptance still incomplete | NO-GO |
+| API / Owner | Candidate local restored-clone Owner/Admin HTTP test added; result pending; production Owner absent | PARTIAL |
+| Database / ledger | Production migration 0028; Koin tables empty; cap still 100,000; legacy batch table remains | NO-GO |
+| Outcome / Winrate | QA 50.00% PROBABILITY acceptance exists; production policy absent | PARTIAL |
+| Market Reference | Provider entitlement, approved symbols/timeframes and freshness/error acceptance unresolved | NO-GO |
+| QA / rollback | Previous exact restore passed; new exact-head run pending; independent security review absent | NO-GO |
+| Production parity | Candidate migrations 0031/0032/0035/0039/0040 not live | NO-GO |
+
+No production Worker, D1, balance, ledger, round, settlement, user, public/auth page, secret, binding or domain changes occurred.
