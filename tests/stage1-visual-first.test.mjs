@@ -499,7 +499,7 @@ test('Only four Member primary pages highlight the bottom navigation; secondary 
   for (const page of ['trade','legacy-trade','all-symbols','koin-round-detail','koin-notification-detail','koin-ledger-detail']) {
     assert.ok(!helper.includes("route==='"+page+"'"), page+' must not highlight a primary tab');
   }
-  assert.ok(helper.includes("if(route==='account-settings')return 'profile';"));
+  assert.ok(helper.includes("if(['account-settings','koin-password','koin-sessions','koin-verification','koin-settings','koin-about','messages','help','koin-notification-detail'].includes(route))return 'profile';"));
   assert.ok(helper.includes("return '';"));
   for (const page of ['contracts','profit','help','messages','sim-wallet','transactions','deposit','withdraw','exchange','mou','legacy-trade']) {
     assert.ok(!helper.includes("route==='" + page + "'"), page + ' must remain a secondary route');
