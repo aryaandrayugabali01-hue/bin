@@ -5,6 +5,7 @@ import {
   fetchOwnerSecretBindings,
   fetchOwnerState,
   resolveOwnerAuthMode,
+  ownerAuthModeNotice,
   OWNER_AUTH_SECRET_NAMES,
   OWNER_GUARD_SCHEMA_SQL,
   OWNER_STATE_SQL
@@ -43,6 +44,17 @@ test('Bootstrap-only mode is valid only while the Owner singleton is uninitializ
     missing: ['OWNER_USERNAME', 'OWNER_PASSWORD'],
     reason: 'OWNER_REAUTH_CREDENTIALS_REQUIRED'
   });
+});
+
+test('Bootstrap-only preflight warns that direct credentials must be configured before Owner session expiry', () => {
+  const notice = ownerAuthModeNotice('BOOTSTRAP_KEY');
+  assert.match(notice, /first Owner claim only/);
+  assert.match(notice, /OWNER_USERNAME/);
+  assert.match(notice, /OWNER_PASSWORD/);
+  assert.match(notice, /four-hour Owner session expires/);
+  assert.match(notice, /cannot recover an expired Owner session/);
+  assert.equal(ownerAuthModeNotice('DIRECT_CREDENTIALS'), null);
+  assert.doesNotMatch(notice, /[a-f0-9]{64}/i, 'notice must not contain a bootstrap-key value');
 });
 
 test('Existing Owner without direct credentials cannot pass release preflight', () => {

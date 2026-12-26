@@ -92,6 +92,11 @@ export function resolveOwnerAuthMode(secretRows, ownerState) {
   });
 }
 
+export function ownerAuthModeNotice(mode) {
+  if (mode !== 'BOOTSTRAP_KEY') return null;
+  return 'Bootstrap-key mode is for the first Owner claim only. After the Owner singleton is created, configure both OWNER_USERNAME and OWNER_PASSWORD in Cloudflare Worker Secrets before the four-hour Owner session expires; the bootstrap key cannot recover an expired Owner session.';
+}
+
 function requireTokenAndIdentity({ accountId, scriptName, token, fetchImpl }) {
   if (!token) throw new Error('CLOUDFLARE_API_TOKEN is required for Owner authentication preflight.');
   if (!accountId || !scriptName) throw new Error('Worker account or script identity is missing.');
@@ -230,6 +235,8 @@ async function main() {
     return;
   }
 
+  const notice = ownerAuthModeNotice(mode.mode);
+  if (notice) console.warn('Owner authentication preflight notice: ' + notice);
   console.log('Owner authentication preflight passed using ' + mode.mode +
     '; D1 Owner state was checked read-only.');
 }
