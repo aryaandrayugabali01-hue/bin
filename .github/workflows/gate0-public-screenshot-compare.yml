@@ -13,6 +13,8 @@ on:
       - 'docs/gate0/screenshots/run523-public-terms-1440x900.png'
       - 'docs/gate0/screenshots/run527-public-admin-login-1440x900.png'
       - 'docs/gate0/screenshots/run527-public-owner-login-1440x900.png'
+      - 'docs/gate0/screenshots/run527-public-admin-login-1440x900.svg'
+      - 'docs/gate0/screenshots/run527-public-owner-login-1440x900.svg'
   workflow_dispatch:
 
 permissions:

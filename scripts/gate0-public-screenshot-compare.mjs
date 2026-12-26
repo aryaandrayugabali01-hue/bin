@@ -190,7 +190,7 @@ const pairs = [
     route: '/admin/login',
     viewport: '1440x900',
     baselinePath: 'docs/gate0/screenshots/run465-admin-login-1440x900.svg',
-    currentPath: 'docs/gate0/screenshots/run527-public-admin-login-1440x900.png',
+    currentPath: 'docs/gate0/screenshots/run527-public-admin-login-1440x900.svg',
   },
   {
     route: '/owner/login',
@@ -209,7 +209,7 @@ const pairs = [
 const comparisons = [];
 for (const pair of pairs) {
   const baselineBytes = await readBaselinePngFromSvg(pair.baselinePath);
-  const currentBytes = await readFile(path.join(root, pair.currentPath));
+  const currentBytes = await readPngAsset(pair.currentPath);
   const metrics = comparePngs(baselineBytes, currentBytes, pair.baselinePath, pair.currentPath);
   const artifacts = createVisualArtifacts(baselineBytes, currentBytes);
   const slug = pair.route.slice(1).replace(/[^a-z0-9-]/gi, '-') || 'root';
