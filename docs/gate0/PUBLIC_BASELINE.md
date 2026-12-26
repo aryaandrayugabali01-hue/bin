@@ -759,3 +759,17 @@ New screenshot artifacts (SVG wrappers containing the original PNG data URI):
 The screenshot endpoint does not return an origin HTTP status or exact capture timestamp; the content observations are recorded separately. Numeric SSIM/pixel comparison for these new artifacts is not yet run. Other public routes, aliases, static assets and required viewport pairs remain incomplete. **Public baseline remains PARTIAL / NO-GO.**
 
 Full run evidence: `docs/gate0/evidence/run526-public-production-parity-20261226.md`. No public/auth source was changed.
+
+### Run 526 follow-up — `/terms-of-service` origin status and mobile capture
+
+A fresh Browser Rendering `/content` request succeeded at 2026-12-26T09:05:08Z (16:05:08 Asia/Jakarta):
+- `/terms-of-service`: origin HTTP 200; title `Syarat dan Ketentuan | BINER`; content type `text/html; charset=utf-8`; 19,794 HTML bytes; final URL remained `https://biner.my.id/terms-of-service`.
+
+The prior Run 526 429 was a Browser Rendering API rate-limit response before an origin status was obtained; it is superseded for this route by the fresh HTTP 200 above.
+
+Additional screenshot:
+- `docs/gate0/screenshots/run526-public-terms-of-service-390x844.svg`
+- Viewport 390×844, mobile/touch, DPR 1.
+- SHA-256 of stored SVG artifact: `077a780de05678f7dcc35358787d27f42ff871d988d7926e80eb36f5406e291e`.
+
+The public baseline remains PARTIAL / NO-GO: the remaining route aliases/static assets, full 360/390/430/1440 viewport matrix and numeric visual comparisons are incomplete.
