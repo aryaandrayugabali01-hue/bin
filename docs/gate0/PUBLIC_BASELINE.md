@@ -884,3 +884,11 @@ Seven-day Cloudflare Workers Observability results filtered to Worker script `bi
 This is supplemental aggregate telemetry, not a complete HTTP route smoke test, visual screenshot baseline, or proof that every public route is correct. PUBLIC_BASELINE remains PARTIAL until the approved route/status/screenshot matrix is complete.
 
 Evidence: [Run 533](evidence/run533-api-external-consumer-rollback-control-20261226.md).
+
+
+## Run 536 — public retrieval and screenshot retry result
+
+- Web retrieval attempts for `https://biner.my.id/`, `/robots.txt`, and `/sitemap.xml` returned a tool-level inaccessible result; no HTTP status can be asserted from those attempts.
+- Cloudflare Browser Rendering screenshot at viewport 390×844 returned HTTP 429, Retry-After 26,447 seconds. Do not retry before the server-provided interval expires.
+- No screenshot bytes or SHA-256 were produced. Public route/status/screenshot matrix remains PARTIAL; no public source was changed.
+- Evidence: [Run 536](evidence/run536-deployed-v89-source-d1-auth-default-market-20261226.md).
