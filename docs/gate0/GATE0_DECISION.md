@@ -1984,3 +1984,8 @@ A fresh active Worker settings/source GET shows Owner credential code exists in 
 ### Run 540 follow-up — provider licensing remains a Gate 0 blocker
 
 Current official provider documentation confirms Twelve Data can technically supply EUR/USD, XAU and the requested intraday interval family. It also explicitly requires business-plan external-display access for app/site users, subject to exchange licensing, additional approval for non-US data, and separate redistribution rights. The BINER subscription/add-ons/approvals remain BELUM DIKETAHUI. Binance documents public Spot market-data endpoints for crypto pairs, but the public API documentation does not prove BINER's external-display rights. The active Member feed remains unimplemented. Market Reference remains NO-GO until entitlement, symbols, timeframes, freshness and failure-state acceptance are evidenced. References: https://twelvedata.com/pricing-business ; https://twelvedata.com/terms ; https://support.twelvedata.com/en/articles/12520817-forex-api-v2 ; https://developers.binance.com/en/docs/products/derivatives-trading-portfolio-margin-pro/general-info.
+
+
+### Run 540 follow-up — public route retrieval remains unverified
+
+Web retrieval for the root, privacy, terms, Admin login and Owner login routes returned tool-level inaccessible/internal errors; no origin HTTP status is asserted. The Browser Rendering retry window has not expired and no screenshot was captured. PUBLIC_BASELINE remains PARTIAL / NO-GO.
