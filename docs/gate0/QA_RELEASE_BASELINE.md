@@ -972,3 +972,7 @@ The `/terms-of-service` Browser Rendering content probe subsequently succeeded a
 ### Run 526 atomic Global pause regression evidence
 
 Current main `src/koin-engine.js:268–271` performs the pause check inside the same round INSERT statement. `tests/koin-engine-d1.integration.test.mjs:320–346` injects a pause at the pre-INSERT race boundary and verifies a 503/`KOIN_POLICY_PAUSED` response with no Koin reservation, round or ledger mutation. The audit branch exact-head CI #3556 passed 435/435, including this regression. This is candidate/isolated QA evidence; production Global control is unpaused and no live round acceptance exists.
+
+### Run 526 migration source and test coverage
+
+Current main has migration 0031 Global 50.00% seed, 0032 50,000.00 Koin cap, and 0033 PROBABILITY-only/batch-write retirement. `tests/koin-batch-policy-retirement.test.mjs:9–50` verifies legacy batch history remains readable while new batch policy/INSERT/UPDATE are rejected; lines 52–62 verify the legacy batch admin endpoint returns 410. These migrations are not live in production D1 (still migration 0028). Production deployment acceptance is therefore not passed.
