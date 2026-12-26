@@ -686,3 +686,50 @@ A subsequent Cloudflare Browser Rendering /content probe succeeded after the ear
 Visual review of the persisted /admin/login 1440×900 current capture against the Run465 1440×900 baseline confirms the same Admin login card structure, logo, title, username/password fields, submit button, security note and return link. Color/antialiasing differences are visible; numeric SSIM/pixel-difference remains pending. The /terms 1440×900 PNG remains byte-identical to its Run465 reference. The 390×844 captures were visually inspected and show the actual Terms page and Admin Login page, not a Cloudflare challenge.
 
 The earlier Run523 statement that current origin status was BELUM DIKETAHUI is superseded for /terms and /admin/login by these fresh HTTP 200 observations. The overall public baseline remains PARTIAL / NO-GO because other public routes, viewport pairs and quantitative comparison remain incomplete.
+
+## Run 524 — quantitative screenshot comparison and fresh route telemetry (2026-12-26T14:31:20+07:00 Asia/Jakarta)
+
+The exact authority ZIP was reopened and verified: SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`, ZIP integrity PASS.
+
+### Current route telemetry
+
+Cloudflare Workers Observability query, Worker `biner`, dataset `cloudflare-workers`, window 2026-12-25T14:28:35.326+07:00 through 2026-12-26T14:28:35.326+07:00. Returned 511 event rows across 18 unique paths and 19 path/status groups.
+
+| Route | Worker-observed status | Events |
+|---|---:|---:|
+| / | 200 | 84 |
+| /index.html | 200 | 9 |
+| /privacy | 200 | 14 |
+| /privacy-policy | 200 | 12 |
+| /terms | 200 | 23 |
+| /terms-of-service | 200 | 12 |
+| /admin | 200 | 12 |
+| /admin/login | 200 | 17 |
+| /owner | 200 | 12 |
+| /owner/login | 200 | 12 |
+| /manifest.webmanifest | 200 | 11 |
+| /favicon.svg | 301 | 11 |
+| /favicon.ico | 404 | 185 |
+| /robots.txt | 404 | 25 |
+| /sitemap.xml | 404 | 10 |
+| /api/health | 200 | 11 |
+| /api/config | 200 | 11 |
+| /api/market | 200 | 39 |
+| /api/market | response status absent | 1 |
+
+These are observed Worker events, not synthetic HTTP smoke results. A fresh Browser Rendering content request returned origin HTTP 200 for `/`; subsequent route content calls were rate-limited with HTTP 429 and were not retried. Prior fresh HTTP 200 observations for `/terms` and `/admin/login` from Run523 remain in the evidence history.
+
+### Quantitative same-viewport screenshot comparison
+
+GitHub Actions workflow **Gate 0 Public Screenshot Comparison #3** (run `51915848652`) completed SUCCESS and uploaded artifact `gate0-public-screenshot-comparison-3` (artifact ID `17899840233`, SHA-256 `c922525e8584e1917a25170d1b919f9859aefe2bdaa27633e72a63aa86b9e984`).
+
+| Route | Viewport | Global SSIM | Local SSIM 8×8 | Normalized RGB MAE | Exact pixel ratio | Result |
+|---|---:|---:|---:|---:|---:|---|
+| /admin/login | 1440×900 | 0.812664 | 0.946654 | 0.008194 | 0.769656 | REVIEW |
+| /terms | 1440×900 | 1.000000 | 1.000000 | 0.000000 | 1.000000 | PASS |
+
+Thresholds: global SSIM ≥ 0.98 and local SSIM 8×8 ≥ 0.95. The Terms screenshot is byte-identical to its Run465 baseline. Admin Login has a measurable visual difference requiring human review; root cause remains BELUM DIKETAHUI. The audit records the difference without changing public/auth source.
+
+Evidence: `docs/gate0/evidence/run524-public-baseline-pixel-comparison-and-route-status-20261226.md`.
+
+**Public baseline remains PARTIAL / NO-GO.** Remaining route/viewport screenshots, synthetic current HTTP checks after Browser Rendering rate-limit reset, and Admin Login visual-difference root cause remain open.
