@@ -143,6 +143,8 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
         run: npm run db:remote
-      - name: Report missing Cloudflare token
+      - name: Fail closed when Cloudflare token is missing
         if: env.CLOUDFLARE_TOKEN_PRESENT != 'true'
-        run: echo "::notice::Cloudflare deployment skipped because no supported API token secret is configured."
+        run: |
+          echo "::error::Release was authorized but no supported Cloudflare API token secret is configured."
+          exit 1
