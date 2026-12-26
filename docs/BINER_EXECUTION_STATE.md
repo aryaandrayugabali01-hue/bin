@@ -597,7 +597,7 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 
 ### Run 522 public baseline capture follow-up
 
-- Stored `docs/gate0/screenshots/run522-public-root-390x844.jpg` on audit branch; SHA-256 `cec24934f2a72165d28f3ddbbbeacfd7018eee9b8f7cfcb87522cab333f13591`.
+- Stored `docs/gate0/screenshots/run522-public-root-390x844.jpg` on audit branch; SHA-256 `b0970f5d24adc5ca19a5ef29d110a99ebcc58108149e298047f35a88e991d534`.
 - Browser Rendering reached the actual public landing page at 390×844 (mobile emulation, DPR 1, 5-second post-DOM wait); screenshot was not the Cloudflare challenge.
 - Manual comparison with Run465 390×844 found no structural layout change; quantitative SSIM and remaining viewport/route captures are still open.
 - Public baseline remains PARTIAL / NO-GO.
