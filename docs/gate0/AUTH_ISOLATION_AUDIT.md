@@ -700,3 +700,12 @@ Worker settings expose only the existing Admin and Google secret names; no Owner
 - Candidate PR #170 includes migration 0035 auth-session generation and migration 0039 exclusive Admin assignment, plus tests for Google Owner recovery, stale-session generation races and Admin-only Global seed.
 - Existing Run 537 QA fixture has one active Owner, one active Admin, one Owner guard and one Global 50 policy/audit; no Koin accounts, ledger or rounds. Run 538 did not write to QA D1 because the browser workflow failed before executing its script.
 - Production account isolation remains unverified and NO-GO until the candidate migrations and live Owner/Admin readiness are proven through approved release evidence.
+
+
+## Run 540 — Owner/Admin QA acceptance finalized; production remains blocked
+
+The three exact-trigger workflows completed successfully on candidate commit `2aab281de9d853d784339e44111199808ba895e3`. G0-537 QA confirms direct Owner credential login without bootstrap key, singleton Owner/guard, Owner-created Admin, managed Admin login, strict Owner/Admin route separation, and initial Global 50.00% PROBABILITY policy with Admin actor/audit. The existing QA D1 readback confirms one ACTIVE Owner, one ACTIVE Admin and one owner_guard row; no Member assignment was created in this rehearsal.
+
+Production remains unchanged and does not meet parity: 0 Owner, 0 owner_guard rows, no Owner secret names, no auth_epoch columns, no Admin assignment table, and all 12 current users are CLOSED. The cause/provenance of the all-CLOSED state remains **BELUM DIKETAHUI**. PR #170 remains Draft/unmerged with zero formal reviews and zero review threads; the candidate's passing tests are QA evidence, not independent security approval or production acceptance.
+
+Evidence: [Run 540](evidence/run540-final-qa-restore-and-production-recheck-20261227.md); QA run [#51997117942](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/51997117942).
