@@ -98,3 +98,11 @@ A fresh Browser Run Playwright render check covered the public auth query states
 | `/admin/login` | 200 | `Admin Login | Biner`; username and password inputs present |
 
 No form was submitted. These are render/route checks only and do not establish a valid Owner credential, successful Owner bootstrap, or role enforcement after login. Production D1 still has zero Owner users, zero `owner_guard` rows, no assignment table, and no `auth_epoch` columns. Public/auth source remains unchanged.
+
+## Run 527 follow-up — screenshot comparison artifact and correction (2026-12-26T16:45:20.349+07:00 Asia/Jakarta)
+
+- Gate 0 Public Screenshot Comparison workflow run #8 (`51929519655`) completed SUCCESS on audit commit `3551b024a20a5b1b70fd1b768766b1d923238659` and uploaded artifact `gate0-public-screenshot-comparison-8` (artifact ID `17904392747`, SHA-256 digest `dc6a86cddd89a3f23d8dccbb69dc8fd4c36dd628cf46c2d32c68e212fd2fa8b2`).
+- `/admin/login` 1440×900: global SSIM 0.812664; local SSIM 8×8 0.946654; normalized RGB MAE 0.008194; exact-pixel ratio 0.769656; **REVIEW**. Outer-left/right regions SSIM 0.999869; differences concentrate in login card, brand/title, form controls and footer.
+- `/terms` 1440×900: global/local SSIM 1.000000; MAE 0; exact-pixel ratio 1.000000; **PASS**.
+- Source review: `src/ui.js` line 927 applies `.auth` animation `nx-auth-arrive` for 0.62s; `src/public-shell.js` contains the keyframes and reduced-motion rule. The auth font stack names Inter but no `@font-face`/Inter import was found. The visual difference may be renderer/font-rasterization or capture timing; this is a hypothesis, not a proven root cause. Public/auth source was not changed.
+- Screenshot capture correction: the attempted Run527 PNG payloads were truncated by Browser Run response serialization (PNG IDAT declared 4096 bytes while returned files were only 3286–3289 bytes). Those incomplete artifacts were removed and are not accepted as evidence. The screenshot comparison script was restored to the validated Run523 PNG inputs; workflow #8 then passed. Browser Run now reports a 51,672-second rate-limit wait for new captures. The new Playwright CI baseline workflow is running separately with reduced-motion and font/image readiness.

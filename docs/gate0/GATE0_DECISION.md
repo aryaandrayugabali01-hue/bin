@@ -1705,3 +1705,11 @@ Full evidence: `docs/gate0/evidence/run527-public-route-and-production-parity-20
 ### Run 527 auth-state render follow-up (2026-12-26T16:33:11.686+07:00 Asia/Jakarta)
 
 The public login and registration query states both returned HTTP 200 and rendered the expected forms. Owner/Admin login routes returned HTTP 200 and rendered username/password inputs. No form was submitted. This improves route/render coverage only; it does not close visual screenshot/SSIM, Owner bootstrap or production assignment enforcement. Gate 0 remains NO-GO.
+
+## Run 527 follow-up — screenshot QA workflow (2026-12-26T16:45:20.349+07:00 Asia/Jakarta)
+
+- Screenshot comparison workflow #8: SUCCESS; artifact `gate0-public-screenshot-comparison-8`, ID `17904392747`, SHA-256 digest `dc6a86cddd89a3f23d8dccbb69dc8fd4c36dd628cf46c2d32c68e212fd2fa8b2`.
+- `/terms` comparison passed at 1440×900 (global/local SSIM 1.0; MAE 0; exact pixels 1.0).
+- `/admin/login` remains REVIEW at 1440×900 (global SSIM 0.812664; local SSIM 0.946654; MAE 0.008194; exact pixel ratio 0.769656). Regional differences are mainly card/text/footer; outer background regions are 0.999869 SSIM.
+- First attempt #5 and #6 failed because screenshot comparison helper was missing; #7 failed because a Run527 SVG path was absent. Truncated Run527 screenshot files were removed; comparison inputs restored to validated Run523 PNGs. Run #8 is the valid comparison result.
+- The new Public Baseline Capture workflow #5 (`51929817243`) is IN_PROGRESS on commit `88f870ae198b01beae018fa80d7c76727fb41ffd`; it now includes auth query states, 360/390/430/1440 root captures, Admin/Owner desktop captures, reduced-motion and font/visible-image readiness. No result is claimed until the workflow completes.

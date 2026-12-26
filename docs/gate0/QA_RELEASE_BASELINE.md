@@ -987,3 +987,9 @@ Current main has migration 0031 Global 50.00% seed, 0032 50,000.00 Koin cap, and
 - No production Worker deployment, D1 migration, production data mutation or traffic shift occurred.
 
 Full evidence: `docs/gate0/evidence/run527-public-route-and-production-parity-20261226.md`.
+
+### Run 527 follow-up — screenshot comparison and baseline capture task (2026-12-26T16:45:20.349+07:00 Asia/Jakarta)
+
+| Task ID | Work performed | Evidence | Result | Blocker / next action |
+|---|---|---|---|---|
+| G0-527-SSIM-COMPARISON-003 | Downloaded and inspected screenshot comparison artifact #8; confirmed /terms PASS and /admin/login REVIEW; reviewed source CSS and removed truncated screenshot artifacts; restored comparison workflow inputs | Run #8 `51929519655`; artifact `17904392747`; `src/ui.js:927`; `src/public-shell.js` | Valid comparison job SUCCESS; admin visual parity remains REVIEW; terms PASS | Capture new stable Playwright baseline and compare in same renderer. Browser Run fresh capture is rate-limited for 51,672 seconds; CI baseline workflow #5 is IN_PROGRESS |

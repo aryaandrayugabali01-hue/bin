@@ -843,3 +843,16 @@ Full evidence: `docs/gate0/evidence/run527-public-route-and-production-parity-20
 ### Run 527 auth-state render follow-up (2026-12-26T16:33:11.686+07:00 Asia/Jakarta)
 
 Browser Run Playwright confirmed `/?auth=login` and `/?auth=register` both return HTTP 200 and render their respective forms. `/owner/login` and `/admin/login` return HTTP 200 and render username/password inputs; hydrated page titles are `Owner Login | Biner` and `Admin Login | Biner`. No form was submitted. This closes the query-auth route/render check only; screenshot viewport coverage and quantitative comparison remain open. Owner bootstrap and production role/assignment enforcement remain NO-GO.
+
+## Run 527 follow-up — quantitative screenshot comparison (2026-12-26T16:45:20.349+07:00 Asia/Jakarta)
+
+Gate 0 screenshot comparison workflow #8 succeeded operationally and uploaded `gate0-public-screenshot-comparison-8` (artifact ID `17904392747`, digest `sha256:dc6a86cddd89a3f23d8dccbb69dc8fd4c36dd628cf46c2d32c68e212fd2fa8b2`). Results:
+
+| Route | Viewport | Global SSIM | Local SSIM 8×8 | MAE | Exact pixels | Result |
+|---|---:|---:|---:|---:|---:|---|
+| `/admin/login` | 1440×900 | 0.812664 | 0.946654 | 0.008194 | 76.9656% | REVIEW |
+| `/terms` | 1440×900 | 1.000000 | 1.000000 | 0 | 100% | PASS |
+
+Admin differences are concentrated in the login card, brand/title, controls and footer; the outer-left/right regions are 0.999869 SSIM. Source inspection found a 0.62s `.auth` arrival animation in `src/ui.js:927` with keyframes/reduced-motion handling in `src/public-shell.js`. The font stack references Inter but no local font-face/import was found. Renderer/font-rasterization or capture timing is a plausible explanation, not yet proven. No public/auth source change was made.
+
+Incomplete Run527 PNG artifacts were removed after PNG chunk validation showed truncated IDAT data; they are not part of the accepted baseline. New stable Playwright capture is running under workflow #5.
