@@ -770,3 +770,16 @@ Active Worker settings list only `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLI
 - D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; applied migration head remains 0028.
 - Read-only D1 verification: 1 Admin CLOSED + 11 User CLOSED; Owner guard 0; assignment table absent; Koin account/ledger/round/policy/audit row counts all 0; policy pause false; stake trigger still 100,000.00 Koin; batch direct-write retirement triggers absent. All query metadata rows_written=0; changed_db=false.
 - Mode: read-only production inspection + isolated QA restore. No production mutation or deployment.
+
+
+## Run 536 — baseline refresh
+
+- Captured: 2026-12-26T16:37:41.984Z / 2026-12-26 23:37:41.984+07:00 Asia/Jakarta.
+- Authority ZIP SHA-256 verified exact: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- Main HEAD: `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch before update: `a13eb1b28108b403d5bed38472f1cb153bcf43d1`.
+- Active Worker source version: `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic. Deployed source bundle and source map were retrieved read-only for parity inspection.
+- D1 UUID: `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 28 applied migrations, latest `0028_winrate_multiplier_contract.sql`; 24 tables and 60 table/trigger objects.
+- Owner count 0; owner_guard rows 0; Admin assignment table absent; users.auth_epoch absent; all 12 users CLOSED; active Admin/Member counts 0.
+- Koin accounts/ledger/rounds/policy/audit rows 0; batch insert/update retirement triggers absent; stake maximum still 100,000.00 Koin.
+- D1 read-only metadata: rows_written=0; changed_db=false. No production mutation.
+- Evidence: [Run 536](evidence/run536-deployed-v89-source-d1-auth-default-market-20261226.md).
