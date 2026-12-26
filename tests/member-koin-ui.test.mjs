@@ -483,7 +483,7 @@ test('Member round readiness accepts only symbols from the final Market Watch re
 test('Member active rounds expose a server-end-time countdown and wait for server settlement',()=>{
  const rounds=blockBetween(ui,'function memberKoinRoundsView(){','function memberKoinLogView(){');
  const card=blockBetween(ui,'function memberKoinRoundCard(round){','async function submitMemberKoinRound(){');
- assert.match(rounds,/countdown server/);
+ assert.match(rounds,/sisa waktu berdasarkan record server/);
  assert.match(card,/data-koin-countdown=/);
  assert.match(card,/round\.endsAt/);
  assert.match(card,/memberKoinCountdownLabel\(round\.endsAt\)/);
@@ -500,7 +500,10 @@ test('Member performance curve is cumulative from the same settled round records
  assert.match(chart,/memberKoinNet\(\[item\.round\]\)/);
  assert.match(chart,/<polyline points=/);
  assert.match(stats,/memberKoinProgressChart\(rounds\)/);
- assert.match(stats,/memberKoinMetric\('Koin Hari Ini'/);
+ assert.match(stats,/TOTAL RONDE/);
+ assert.match(stats,/memberKoinNumber\(round\.winAmount\)/);
+ assert.match(stats,/memberKoinNumber\(round\.stake\)/);
+ assert.match(stats,/Winrate aktual merupakan hasil ronde Member/);
  assert.match(stats,/memberKoinWibDate\(round\.settledAt\|\|round\.createdAt\)/);
 });
 
