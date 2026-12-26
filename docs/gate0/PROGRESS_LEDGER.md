@@ -1991,3 +1991,6 @@ Run 541 market follow-up (2026-12-27T04:36:24+07:00): inspected `src/market-data
 
 
 Run 541 disclosure clarification (2026-12-27T04:36:24+07:00): current main has the older disclosure text, but PR #170's QA candidate already includes the exact BOS wording and a regression test in `tests/member-koin-ui.test.mjs`; `tests/member-koin-noncash-ui.test.mjs` covers non-cash UI and disabled Top Up. No duplicate patch was made. Next: poll candidate CI #52011778494; then close formal independent review and exact-candidate local Owner/Admin/Global acceptance gaps.
+
+
+Run 541 Worker provenance follow-up (2026-12-27T04:36:24+07:00): read-only Cloudflare version 89 metadata confirms DB binding and secret names but has no `workers/commit_sha` or repository/PR annotations. Exact deployed source commit is BELUM DIKETAHUI. Next release pipeline must preserve commit SHA in Worker version annotations; production remains unchanged.
