@@ -84,3 +84,13 @@ The five direct request.json() calls in Koin POST handlers previously allowed ma
 API inventory is PARTIAL. Gate 0 remains NO-GO because deployed Owner bootstrap and current-main Admin–Member assignment enforcement are incomplete, production schema/Worker parity is absent, and complete runtime request/response schemas and external caller identities remain unknown.
 
 No public/auth page, production Worker, production D1, balance, ledger, round, settlement, user, secret, binding, domain or traffic was changed. No production migration or deployment occurred.
+
+
+
+## Run 519 live binding and route-surface addendum
+
+- Worker settings were read via Cloudflare GET. Binding names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, DB (D1). Owner-related names returned an empty list; no secret values were accessed.
+- Production role aggregate: 1 ACTIVE Admin, 11 ACTIVE Member, 0 Owner. Read-only ownership check: admin_user_assignments table 0; users.auth_epoch 0; sessions.auth_epoch 0; owner_guard rows 0.
+- Current-main legacy routes intercepted as 410 include Dipay callback/invoice/status, trading open/position close, Admin trade settlement, Admin/Owner deposit and withdrawal proof/approval, MOU list/sign/admin/acknowledge, and legacy /api/market rates/symbol query variants. These are not active external consumer contracts.
+- Production config parity: current main advertises max stake 50,000.00 Koin; deployed v89 source advertises 100,000.00 Koin. Current main returns 410 for /api/admin/koin/batches; deployed v89 still reads legacy batch rows.
+- Fresh query metadata remains rows_written=0; changed_db=false; changes=0.

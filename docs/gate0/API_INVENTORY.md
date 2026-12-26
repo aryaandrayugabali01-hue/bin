@@ -579,3 +579,20 @@ Cloudflare Workers Observability OTel dry queries:
 Source trace found five direct request.json() calls in Koin POST handlers. A malformed JSON SyntaxError was caught by handleKoinRequest without an HTTP status and therefore mapped to 500. The audit branch adds readKoinJson(), mapping malformed bodies to 400 INVALID_JSON, and a regression test covering Member round creation, Global/Per User policy writes, Global pause and manual provisioning. This is an audit-branch-only source/test change; no main or production code is changed. Exact-head CI result is recorded after the workflow completes.
 
 **API inventory status: PARTIAL.** Route/method and source-level owner derivation are mapped, but full runtime response schemas, external caller identities, Admin–Member assignment enforcement and deployed-v89 parity remain open.
+
+
+
+### Run 519 addendum — exact disabled route surface and deployed settings (2026-12-26T09:40+07:00)
+
+The legacy-route gate in current main returns 410 LEGACY_FEATURE_DISABLED for these exact route families:
+- /api/dipay/callback (all methods), POST /api/dipay/invoices, GET /api/dipay/invoices/{uuid}/status.
+- POST /api/trading/open (also reached through /api/trade/open alias), POST /api/trading/positions/{uuid}/close.
+- POST /api/admin/trades/{uuid}/settle; GET /api/admin/deposits/{uuid}/proof; POST /api/admin/deposits/{uuid}/approve|reject; POST /api/admin/withdrawals/{uuid}/approve|reject.
+- GET /api/owner/deposits/{uuid}/proof and /api/owner/withdrawals/{uuid}/proof.
+- GET /api/mous; POST /api/mous/{uuid}/sign; GET/POST /api/admin/mous; GET /api/admin/mous/{uuid}; POST /api/admin/mous/{uuid}/acknowledge; POST /api/public/mous/{uuid}/sign.
+- GET /api/market with legacy rates or symbol query parameters.
+The current main alias /api/trade/open is normalized to /api/trading/open before the legacy gate. This is a retired API surface, not an active external callback contract.
+
+Cloudflare GET Worker settings returned binding names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and D1 binding DB. No OWNER_USERNAME, OWNER_PASSWORD, BINER_BOOTSTRAP_KEY or other Owner/bootstrap binding name exists on production biner. No secret values were read. Production user-role aggregate is 1 ACTIVE Admin, 11 ACTIVE Member, 0 Owner; owner_guard remains 0.
+
+Additional deployment parity: current main GET /api/config advertises maximumPerRound 50,000.00 Koin; deployed v89 source advertises 100,000.00 Koin. Current main GET /api/admin/koin/batches returns 410, while v89 still returns archived batch rows. Both differences remain production NO-GO evidence.

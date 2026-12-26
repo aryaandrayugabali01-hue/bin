@@ -566,3 +566,20 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - **Gate 0 remains NO-GO.** No production or public/auth change occurred.
 - Full evidence: `docs/gate0/evidence/run517-production-d1-worker-recheck-20261226.md`.
 - **Next exact task:** G0-518 — verify retained schema-aware Worker rollback and the current production restore/rollback evidence chain; keep the production v89 incompatibility and independent security review as explicit release gates.
+
+
+
+## Run 519 continuation state — 2026-12-26T09:40+07:00 Asia/Jakarta
+
+- Authority ZIP re-opened and SHA-256 verified: 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad.
+- Main remains 242fe22363af465aa926dbb27acfd1e89f68d711. Audit branch code/test head: 909f1d99a3d34b57dcc0fabeb19266c104e883ff.
+- Production Worker biner remains v89 / 100% traffic, version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b; D1 biner-db binding DB UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485 remains migration 0028.
+- Current Worker settings names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, DB. Owner/bootstrap secret names absent; no secret values accessed.
+- Fresh D1 SELECT: 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner; owner_guard 0; assignment table absent; auth_epoch absent on users and sessions; Koin account/operation/ledger/round/policy/audit tables 0 rows. All SELECT metadata rows_written=0, changed_db=false, changes=0.
+- 24-hour OTel dry aggregate: no /api/koin/* requests; observed destination hosts are biner.my.id and biner.premiumdigital-id.workers.dev. Caller identities remain BELUM DIKETAHUI; no incoming service binding consumer named in the Worker topology.
+- Audit-only API fix: malformed JSON in five Koin POST routes now returns 400 INVALID_JSON through readKoinJson(); regression tests cover round create, Global/Per User policy writes, pause and provisioning.
+- Exact code/test head CI #3379 and push CI #3378 are still validating at this timestamp; source pack, dependency installation and full isolated local migration history passed. No test PASS is claimed until those workflows finish.
+- Gate 0 remains NO-GO: production v89 has an unusable first-claim Owner bootstrap; current main lacks Admin–Member assignment enforcement; no Owner secret/row exists; production D1 remains 0028; public screenshot baseline, market acceptance, independent review and production-safe rollback/live acceptance remain open.
+- No public/auth page, production Worker, D1, balances, ledger, rounds, settlements, users, secrets, bindings, domain or traffic changed.
+
+**Next exact task:** G0-520-API-REQUEST-RESPONSE-CONTRACT-AND-ADMIN-ASSIGNMENT-REGRESSION-001 — finish runtime request/response/error coverage and A/B assignment isolation on isolated D1, then recheck exact-head CI.
