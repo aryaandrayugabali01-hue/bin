@@ -1786,3 +1786,11 @@ Production boundary Run 533: public/auth source NO CHANGE; Worker/version/traffi
 - Selected direct/encoded secret-file and debug probes returned 401/404 only; no 200 observed.
 - Evidence: `docs/gate0/evidence/run533-api-external-consumer-rollback-control-20261226.md`.
 - External consumer conclusion: no third-party API route consumer observed in the seven-day telemetry window; callers without Origin/CF-Worker and traffic outside retention remain BELUM DIKETAHUI.
+
+
+### Run 533 follow-up — Active Worker source retrieval
+
+- Queried the exact Cloudflare deployment and version metadata: deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, version 89 `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic, script ETag `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`.
+- Retrieved deployed script content read-only (2,570,868 bytes; `index.js` and `index.js.map`). Confirmed no `auth_epoch` or `admin_user_assignments`, no Owner secret binding names, and 100,000.00 Koin maximum.
+- Updated GATE0_BASELINE, API_INVENTORY, AUTH_ISOLATION_AUDIT, QA_RELEASE_BASELINE and GATE0_DECISION with deployed-source evidence.
+- No production mutation; only Cloudflare GET metadata/content and prior dry-run telemetry queries.
