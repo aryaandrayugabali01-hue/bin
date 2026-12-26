@@ -950,3 +950,15 @@ Two read-only aggregate checks returned 12 CLOSED user rows and zero active user
 - Production \`koin_policy_batches\` has no insert/update retirement guards in the observed trigger inventory. Candidate migration 0040 adds insert/update/delete and legacy immutability guards. It is not production-applied.
 - Production aggregate remains 12 users, all CLOSED; zero active Owner/Admin, zero Owner guard, zero Global policy, zero Koin accounts, zero Koin ledger rows and zero Koin rounds. All Run 538 production queries were SELECT-only: \`rows_written=0\`, \`changed_db=false\`.
 - See the Run 538 evidence file for source paths, migration names and D1 IDs.
+
+
+## Run 539 production D1 recheck — 2026-12-27T02:25:38+07:00 Asia/Jakarta
+
+- Database `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; applied migration ledger has 28 rows, latest `0028_winrate_multiplier_contract.sql`.
+- Direct `sqlite_master` SELECT returned 24 application tables plus Cloudflare `_cf_KV`. Cloudflare D1 list metadata reported `num_tables=0`, which conflicts with the live schema query; table inventory is based on the SELECT result.
+- User aggregate: `admin/CLOSED=1`, `user/CLOSED=11`; Owner absent. `owner_guard=0`; `admin_user_assignments` absent; `users.auth_epoch` and `sessions.auth_epoch` absent.
+- `koin_accounts=0`, `koin_ledger=0`, `koin_rounds=0`, `koin_policy_versions=0`. The legacy `koin_policy_batches` table remains present with quota columns.
+- Live `koin_round_validate_stake_bounds` trigger still allows 10,000,000 cents (100,000.00 Koin), exceeding the approved 50,000.00 Koin maximum. Candidate 0032 is not production-applied.
+- Live round insertion guard enforces PROBABILITY and null batch references, but direct batch-table retirement guards are not present in the observed production trigger inventory.
+- Every query was SELECT-only and reported `rows_written=0`, `changed_db=false`.
+- Evidence: [Run 539](evidence/run539-exact-head-ci-production-d1-public-recheck-20261227.md).
