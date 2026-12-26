@@ -1006,6 +1006,33 @@ if (path === '/api/auth/logout' && method === 'POST') {
   if (koinResponse) return koinResponse;
 
 
+  if (path === '/api/profile/sessions' && method === 'GET') {
+    const token = parseCookie(request, 'biner_session');
+    if (!token || user.role !== 'user') return fail('Sesi Member tidak ditemukan.', 401, 'UNAUTHENTICATED');
+    const currentTokenHash = await digest(token);
+    const now = new Date().toISOString();
+    const rows = await env.DB.prepare(`SELECT created_at,expires_at,
+        CASE WHEN token_hash=? THEN 1 ELSE 0 END AS is_current
+      FROM sessions WHERE user_id=? AND expires_at>?
+      ORDER BY created_at DESC LIMIT 50`)
+      .bind(currentTokenHash,user.id,now).all();
+    return json({ok:true,sessions:(rows.results||[]).map(row=>({
+      createdAt:row.created_at,
+      expiresAt:row.expires_at,
+      isCurrent:Number(row.is_current)===1
+    }))});
+  }
+  if (path === '/api/profile/sessions/revoke-others' && method === 'POST') {
+    const token = parseCookie(request, 'biner_session');
+    if (!token || user.role !== 'user') return fail('Sesi Member tidak ditemukan.', 401, 'UNAUTHENTICATED');
+    const currentTokenHash = await digest(token);
+    const result = await env.DB.prepare('DELETE FROM sessions WHERE user_id=? AND token_hash<>?')
+      .bind(user.id,currentTokenHash).run();
+    const revoked = Number(result.meta?.changes||0);
+    if (revoked>0) await audit(env,user,'USER_SESSIONS_REVOKED','USER',user.id,{revoked},request);
+    return json({ok:true,revoked});
+  }
+
   if (path === '/api/profile' && method === 'PATCH') {
     const body = await readJson(request);
     const name = String(body.name || '').trim().slice(0, 70);
