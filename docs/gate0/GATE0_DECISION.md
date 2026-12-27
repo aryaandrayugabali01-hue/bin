@@ -2652,3 +2652,21 @@ All current-run production D1 queries were SELECT-only; `rows_written=0`; `chang
 | Production Owner/Admin | Active Owner=0, active Admin=0; Owner guard/assignment/auth_epoch gaps remain. | NO-GO |
 
 **GATE0_DECISION remains NO-GO** until local Owner/Admin acceptance passes and production Owner/Admin release prerequisites are evidenced.
+
+
+## Run 566 decision delta — 2026-12-28T01:32:31+07:00 Asia/Jakarta
+
+| Critical area | Run 566 evidence | Status |
+|---|---|---|
+| Baseline identity | Exact Library ZIP hash; current main SHA; audit/QA branch heads; Worker v89 at 100%; D1 binding and migration head refreshed. | PASS |
+| Database/ledger | Production D1 remains at 0028; 100,000.00 stake ceiling, legacy `.vxc` symbol constraint and missing batch INSERT/UPDATE retirement guards remain. Koin accounts/ledger/round/policy rows are empty. | NO-GO |
+| Auth/Owner | Active Admin=0, active Owner=0, owner_guard=0; auth_epoch and Admin assignment schema absent. | NO-GO |
+| Outcome/Admin | No live Global policy or policy audit; migration 0031 seed is not applied and has no eligible active Admin/Owner actor. | NO-GO |
+| QA/release | Stale test assertion corrected on PR #170 head `846fce9`; exact-head CI `52153011543` is still in progress; Owner/Admin local-D1 acceptance and restore rerun are pending. | PENDING |
+| Public baseline | Last complete screenshot set remains Run 557; canonical-domain runtime/visual comparison and remaining asset/status coverage are incomplete. | PARTIAL / NO-GO |
+| Market Reference | Run 565 confirms placeholders in Koin UI and no approved four-symbol/timeframe feed integration; provider entitlement remains unverified. | NO-GO |
+| Rollback/restore | Exact-head restore rehearsal on the repaired PR #170 head is pending; D1 retention entitlement remains BELUM DIKETAHUI. | NO-GO |
+
+**GATE0_DECISION remains NO-GO.** No functional round, outcome, ledger, provisioning, production schema/data migration, secret mutation or Worker deployment is authorized by this decision.
+
+Evidence: [Run 566](evidence/run566-owner-qa-assertion-repair-and-production-d1-recheck-20261228.md).
