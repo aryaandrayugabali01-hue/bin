@@ -37,3 +37,13 @@ Rehearse on the newest branch head:
 - Run exact-head regressions, including Owner bootstrap, Admin provisioning and Admin-attributed Global Winrate seed.
 - Delete ephemeral production snapshot and raw deployed artifact after the run; retain only non-secret CI evidence.
 No production D1 writes/migrations, Worker deployment, traffic changes, Owner bootstrap, credential/secret writes, Admin provisioning, Koin balance/ledger writes or payment actions.
+
+RUN 7 G0-550 AFTER ACCEPTANCE FIXES
+Exact branch HEAD before push: 6f5e24f99aa5c1fec385c201ebb14ffddd88e7a4
+Changes included:
+- Production snapshot verifier treats preserved CLOSED historical Admin/Member accounts as valid snapshot state; active actor checks occur only in isolated test fixtures.
+- Historic rollback rehearsal creates temporary ACTIVE Admin/Member fixtures only in restored local D1, before legacy ledger and migration 0041 checks.
+- Owner integration verifies first Owner bootstrap, creates two Admins, verifies Admin-authored Global Winrate 50.00% and immutable audit, then continues assignment/Koin regression.
+- Added regression for a valid production schema-0028 snapshot with only CLOSED historical accounts.
+Re-run read-only production export, actual deployed Worker v89 fetch/digest verification, isolated restore through 0041, legacy ledger preservation, v89 negative compatibility, schema-aware candidate rollback positive compatibility, and cleanup.
+No production writes, migration, traffic/deployment, secret update, Owner bootstrap, Admin provisioning, Koin balance/ledger or payment action.
