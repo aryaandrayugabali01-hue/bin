@@ -885,3 +885,12 @@ Current audit/gate0-v11 HEAD after all Run 547 evidence commits: 51be16238c06592
 - D1: `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, applied migration `0028`.
 - Mode: production control-plane and D1 SELECT-only inspection; candidate validation isolated to existing QA branch/QA D1/local restore.
 - Production writes/migrations: none.
+
+
+## Run 549 — active Worker v89 deployment identity and source fingerprint
+
+Cloudflare Workers API recheck confirms version 89 (`dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`) was created `2026-12-15T04:30:15.055542Z`, source `wrangler`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1` was created `2026-12-15T04:30:16.168586Z` and serves 100% traffic. Script ETag: `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`.
+
+Deployed version bindings (names/types only): `DB` (D1), `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. No `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY` binding exists. No Git commit annotation is present; deployed source-to-repository commit mapping remains BELUM DIKETAHUI.
+
+Read-only download of the active Worker script shows production v89 is not the current-main/candidate v1.1 source: it contains the six legacy `.vxc` symbols, `MAX_ROUND_STAKE_CENTS = 100000 * 100`, and no 0030/0032/0040 schema-gate identifiers. It does contain `MIN_WIN_PROFIT_PERCENT = 85` and `MAX_WIN_PROFIT_PERCENT = 95`, so the 19 December profit-component correction is present in this deployed source. It contains no `BATCH_QUOTA` string, but still has the read-only `/api/admin/koin/batches` handler. No production configuration was changed.
