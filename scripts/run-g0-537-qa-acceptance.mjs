@@ -158,7 +158,7 @@ try {
     '--config', configPath, '--force'
   ]);
   const candidateMigrationNames = (await readdir(join(root, 'migrations')))
-    .filter(name => /^\\d+_.+\\.sql$/.test(name))
+    .filter(name => /^\d+_.+\.sql$/.test(name))
     .sort();
   assert.equal(candidateMigrationNames.at(-1), '0040_retire_batch_quota_write_paths.sql',
     'Candidate migration head must remain the approved 0040 contract.');
@@ -172,8 +172,8 @@ try {
   assert.equal(Number(topupSchema[0]?.table_count), 0,
     'Local D1 must not contain the out-of-scope Top Up schema.');
 
-  // This runs the branch's Worker locally while only the D1 binding is remote.
-  // It does not deploy or mutate the deployed Worker, its secrets, or production D1.
+  // This runs the branch's Worker and D1 locally in a disposable persistence directory.
+  // It does not contact or mutate any Cloudflare resource.
   worker = spawn('node_modules/.bin/wrangler', [
     'dev',
     '--config', configPath,
@@ -203,7 +203,7 @@ try {
         break;
       }
     } catch {
-      // Continue polling until Wrangler has bound the local port and remote D1.
+      // Continue polling until Wrangler has bound the local port and local D1.
     }
     await delay(1000);
   }
@@ -311,7 +311,7 @@ try {
   console.log('GLOBAL_POLICY_ACTOR: admin ' + adminId + ' (Owner excluded)');
   console.log('GLOBAL_POLICY_AUDIT: PASS');
   console.log('DEPLOYMENT_BOUNDARY: local Worker + local D1 only; no Cloudflare API, remote D1, or deployment.');
-  console.log('QA_TEST_FIXTURES: one Owner, one Admin, one Global policy retained in QA D1.');
+  console.log('QA_TEST_FIXTURES: one Owner, one Admin, one Global policy; disposable local D1 removed at exit.');
 } finally {
   await stopWorker();
   await Promise.all([
