@@ -1202,3 +1202,13 @@ Production D1 remains at migration 0028. Read-only `sqlite_master` inspection co
 - Main contains migrations 0030–0033, but none is applied to production. This is a schema/source parity blocker, not permission to migrate.
 - Every successful SQL statement was SELECT-only; `rows_written=0`; `changed_db=false`. No DDL, DML or migration ran.
 - Evidence: [Run 566](evidence/run566-owner-qa-assertion-repair-and-production-d1-recheck-20261228.md).
+
+## Run 567 — live D1 read-only identity and ledger snapshot (2026-12-28T02:29:21+07:00 Asia/Jakarta)
+
+- D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, backend `version=production`; 24 application tables; latest applied migration ID 28, `0028_winrate_multiplier_contract.sql`.
+- User aggregate: 1 Admin/CLOSED, 4 Member/ACTIVE, 11 Member/CLOSED. `owner_guard`=0; `admin_user_assignments` absent; `users.auth_epoch` and `sessions.auth_epoch` absent.
+- `koin_accounts`, `koin_ledger`, `koin_rounds`, `koin_policy_versions` each have 0 rows. `koin_topup_orders` is absent.
+- Current and historical D1 Time Travel bookmark reads succeeded, including timestamp `2026-12-15T00:00:00Z`. No restore request was sent. Exact account retention entitlement remains BELUM DIKETAHUI.
+- Every successful SQL statement was SELECT-only with `rows_written=0` and `changed_db=false`. No migration, DDL or DML ran.
+
+Production remains at migration 0028; the 50,000.00 Koin cap, canonical four-symbol constraints, batch write retirement and Owner/auth_epoch parity are not live. Evidence: [Run 567](evidence/run567-owner-admin-global50-market-recheck-20261228.md).
