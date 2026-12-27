@@ -19,3 +19,6 @@ candidate_head=846fce9dbfc100dc08f5a6bbf7f970a5aecc20cc
 reason=Re-run disposable local-D1 direct Owner credential, Owner-created Admin and exactly-one Global 50.00% acceptance after repairing the stale migration-order assertion; concurrently export production D1 read-only, verify baseline 0028, restore only to isolated local D1, apply exact candidate migrations, verify candidate/rollback compatibility and clean ephemeral snapshot files.
 run567-exact-head-local-owner-global50-and-restore-recheck
 reason=QA-only readiness assertion now explicitly identifies disposable local D1; rerun local Owner/Admin/Global-50 acceptance, Biner CI and read-only production-snapshot isolated restore on the exact candidate head. No runtime source or production change.
+run572-owner-preflight-readonly-metadata-and-exact-head-rollback
+candidate_head=87845a210f98e58bef6077ac5d3d51439462c71b
+reason=Require Cloudflare D1 Owner preflight to prove both changed_db=false and rows_written=0; rerun exact-head CI, direct Owner/Admin/Global-50 QA on disposable local D1, and read-only production snapshot restore with 0035/0039/0040 rollback compatibility. No production mutation or deployment.
