@@ -2080,7 +2080,7 @@ PR #170 has zero formal review submissions and zero inline review threads. The p
 | Owner/Admin/Global QA | Fresh G0-537 direct Owner → Admin → Global 50 acceptance passed; exact restored-production-clone HTTP test passed on candidate HEAD `55754515...`. | QA PASS |
 | Production auth/schema | D1 0028; 0 Owner/guard; no assignment or auth_epoch; all 12 production users CLOSED; cause BELUM DIKETAHUI. | NO-GO |
 | Production Koin parity | 0031/0032/0033/0035/0039/0040 absent; Koin records all 0; stake trigger still allows 100,000.00 Koin. | NO-GO |
-| Public baseline | Five primary routes now return HTTP 200; six durable screenshots captured (root mobile/desktop, privacy, terms, Admin login, Owner login). Remaining aliases/assets, full synthetic smoke and same-viewport comparison remain open. | PARTIAL / NO-GO |
+| Public baseline | 19 canonical routes/API/asset entries rechecked: 200 for primary routes and public APIs, favicon 301→200, retired MOU 410, sitemap 404; six durable screenshots captured. Query-state and non-favicon assets, visual comparison remain open. | PARTIAL / NO-GO |
 | Market Reference | Provider rights, approved four symbols/five timeframes, provider timestamps/freshness and error-state acceptance remain unverified. | NO-GO |
 | QA/rollback | Exact restored clone, candidate migrations through 0040, integration and regression suite passed; production release/rollback acceptance remains unapproved. | QA PASS; release NO-GO |
 | Independent security review | PR #170 remains Draft/open/unmerged; formal reviews = 0. | NO-GO |
