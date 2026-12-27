@@ -1071,3 +1071,10 @@ The exact G0-537 acceptance script checks this precise existing fixture and exit
 Current main includes migrations 0029–0033 after 0028; the QA candidate additionally contains 0035, 0039 and 0040. Production D1 remains at 0028. The live koin_rounds symbol CHECK permits only historical .vxc symbols, while current-main validation accepts BTC/USDT, ETH/USDT, XAU/USD and EUR/USD. Migration 0030 expands the schema to those four canonical references while retaining historical rows, but is not applied in production.
 
 Migration 0031's 50.00% Global seed requires an active Admin/Owner actor. The current production user aggregate is 12 CLOSED accounts, so its actor SELECT returns no row and the seed would not create a Global policy on the current snapshot. The separate QA D1 contains an active Owner/Admin fixture and a verified Global 50.00% policy. Production remains NO-GO.
+
+
+## Run 547 — legacy financial API and table recheck
+
+Current-main src/index.js lines 575–615 place legacy wallet, transaction, deposit, withdrawal, exchange, trading, Dipay invoice/callback and old Admin/Owner financial routes behind isLegacyFinancialApiRoute(); routeApi() returns HTTP 410 LEGACY_FEATURE_DISABLED before normal handlers. The production D1 still retains deposit_requests, withdrawal_requests and exchange_trades tables, but each currently has 0 rows. No dipay_invoices, trades or positions table exists in the current D1 schema. Koin accounts, Koin ledger and Koin rounds also have 0 rows.
+
+This is current-main source plus a production read-only count; the deployed v89 endpoint behavior is separately supported by the Run 546 live config and deployed-source evidence. No production write occurred (rows_written=0, changed_db=false).
