@@ -1331,3 +1331,10 @@ The exact QA candidate head is now `9834ed4e574cf5ca70811ae8350a51e23ef206ca`, i
 - No production Worker/D1/secret/user/balance/ledger/round/settlement/public-page changes.
 
 Evidence: [CI #4190](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/52057336688), [restore #739](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/52057332213), [G0-537 QA #16](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/52057332190).
+
+
+## Run 549 — active Worker v89 parity evidence
+
+Cloudflare API confirms version 89 (created 2026-12-15T04:30:15.055542Z) at 100% traffic. The downloaded active script ETag is `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`. Binding names: `DB`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; Owner credential bindings are absent.
+
+The deployed source uses legacy `.vxc` symbols and a 100,000.00 Koin maximum, lacks the candidate schema gate, and still includes the clickable Top Up detail preview. It contains the 85–95 profit range, and legacy Dipay invoice/callback routes are blocked with HTTP 410. Source-to-Git commit mapping is BELUM DIKETAHUI. Current main/candidate source uses canonical symbols and 50,000.00 Koin, so production Worker/DB parity is not achieved.
