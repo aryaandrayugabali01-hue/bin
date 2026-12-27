@@ -2076,3 +2076,17 @@ Run 547 supplementary evidence: current-main source implements cryptographic per
 - G0-537 QA #52050668310: PASS. Direct QA acceptance verified the existing biner-qa-db fixture: one active Owner, one active Admin, one owner_guard row, Global Winrate 50.00% / 5000 bp / PROBABILITY enabled, Admin actor and matching POLICY_ENABLED audit. The script returned QA_ACCEPTANCE_ALREADY_VERIFIED and did not recreate the fixture.
 - Production-snapshot restore #52050668350: production snapshot export (read-only), exact D1 0028 verification, isolated local restore, candidate migration application, clone integrity and Global-policy checks all completed successfully. The exact-candidate regression suite is still running; final restore PASS and ephemeral snapshot cleanup are pending.
 - Production Worker/D1 and all production user/Koin data remain unchanged.
+
+
+## Run 547 final restore result (2026-12-27T10:35:03+07:00 Asia/Jakarta)
+
+Restore workflow #52050668350 on exact candidate HEAD 54964a0a6d3bd205c8bea6cf21d930885a6e63cb: SUCCESS.
+
+- Production D1 export was read-only: 55,053 bytes; SHA-256 395271c9399669c477ae8ab02a78bb9bd0a985856666ffbe2ad87afc52d61baa.
+- Snapshot verifier: exact migration 0028, integrity PASS, foreign-key check PASS; auth_epoch ABSENT; Admin assignments ABSENT; Top Up orders ABSENT; Owner count 0; owner_guard count 0; user count 12.
+- Restore and candidate migrations ran only on isolated local D1. Restored local migration history, integrity, foreign keys, canonical Koin symbols, 50,000.00 Koin cap and BATCH_QUOTA retirement all PASS.
+- Important: the Global seed did NOT create a policy on the restored production snapshot. Exact verifier output: GLOBAL_WINRATE_SEED_50=NO_ACTIVE_ADMIN_ACTOR; GLOBAL_POLICY_STATE=NOT_CONFIGURED; GLOBAL_POLICY_ROWS=0; ACTIVE_GLOBAL_POLICY_ROWS=0. This is expected from the snapshot's 12 CLOSED users and zero Owner. The restore workflow completed successfully because it records this missing-actor state; this is not Global 50.00% acceptance.
+- Exact candidate source/regression suite on the restored clone: 493 tests, 493 passed, 0 failed, 0 skipped. Ephemeral production and restored SQL files plus Wrangler state were removed by the workflow cleanup step.
+- Separate biner-qa-db Owner/Admin/Global 50 acceptance remains PASS; prior fresh direct Owner credential / Owner-created Admin rehearsal is documented in Run 537 workflow #51982902703. Current Run 547 QA workflow #52050668310 verified the existing fixture and did not recreate identities.
+
+This closes the exact-head restore and regression subtask, but not Gate 0. Production still has no active Owner/Admin, no Global policy, D1 0028, the 100,000.00 cap and legacy symbol/batch write guards.
