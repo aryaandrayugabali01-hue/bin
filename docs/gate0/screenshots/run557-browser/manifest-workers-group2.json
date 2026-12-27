@@ -1,0 +1,234 @@
+{
+  "schema": "BINER_GATE0_BROWSER_BASELINE_V1",
+  "generated_at": "2026-12-27T20:30:01+07:00",
+  "host": "https://biner.premiumdigital-id.workers.dev",
+  "viewport_contract": [
+    {
+      "name": "desktop",
+      "width": 1365,
+      "height": 900,
+      "dpr": 1,
+      "isMobile": false,
+      "hasTouch": false
+    },
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "isMobile": true,
+      "hasTouch": true
+    }
+  ],
+  "routes": [
+    {
+      "name": "admin-login",
+      "path": "/admin/login"
+    },
+    {
+      "name": "owner-login",
+      "path": "/owner/login"
+    },
+    {
+      "name": "privacy",
+      "path": "/privacy"
+    },
+    {
+      "name": "privacy-alias",
+      "path": "/privacy-policy"
+    },
+    {
+      "name": "terms",
+      "path": "/terms"
+    },
+    {
+      "name": "terms-alias",
+      "path": "/terms-of-service"
+    }
+  ],
+  "captured": 12,
+  "expected": 12,
+  "captures": [
+    {
+      "host": "workers-dev",
+      "route": "admin-login",
+      "path": "/admin/login",
+      "viewport": "desktop",
+      "width": 1365,
+      "height": 900,
+      "dpr": 1,
+      "status": 200,
+      "title": "Admin Login | Biner",
+      "finalUrl": "https://biner.premiumdigital-id.workers.dev/admin/login",
+      "bytes": 25082,
+      "sha256": "6102dd5c684c8e00eb5998e8e941ed9fd92e987063b2f0b6c1c7510b2122ceb7",
+      "error": null
+    },
+    {
+      "host": "workers-dev",
+      "route": "owner-login",
+      "path": "/owner/login",
+      "viewport": "desktop",
+      "width": 1365,
+      "height": 900,
+      "dpr": 1,
+      "status": 200,
+      "title": "Owner Login | Biner",
+      "finalUrl": "https://biner.premiumdigital-id.workers.dev/owner/login",
+      "bytes": 26490,
+      "sha256": "a3b6dd288f28a7277666abf18564f574b99ac4df027bf9e3a00d1ce5c09dbfa9",
+      "error": null
+    },
+    {
+      "host": "workers-dev",
+      "route": "privacy",
+      "path": "/privacy",
+      "viewport": "desktop",
+      "width": 1365,
+      "height": 900,
+      "dpr": 1,
+      "status": 200,
+      "title": "Kebijakan Privasi | BINER",
+      "finalUrl": "https://biner.premiumdigital-id.workers.dev/privacy",
+      "bytes": 283840,
+      "sha256": "d9fdbb8c13b8b7552f7cc7595da184a79dbff4e0beb4e8a326f13b60d3def2e1",
+      "error": null
+    },
+    {
+      "host": "workers-dev",
+      "route": "privacy-alias",
+      "path": "/privacy-policy",
+      "viewport": "desktop",
+      "width": 1365,
+      "height": 900,
+      "dpr": 1,
+      "status": 200,
+      "title": "Kebijakan Privasi | BINER",
+      "finalUrl": "https://biner.premiumdigital-id.workers.dev/privacy-policy",
+      "bytes": 283840,
+      "sha256": "d9fdbb8c13b8b7552f7cc7595da184a79dbff4e0beb4e8a326f13b60d3def2e1",
+      "error": null
+    },
+    {
+      "host": "workers-dev",
+      "route": "terms",
+      "path": "/terms",
+      "viewport": "desktop",
+      "width": 1365,
+      "height": 900,
+      "dpr": 1,
+      "status": 200,
+      "title": "Syarat dan Ketentuan | BINER",
+      "finalUrl": "https://biner.premiumdigital-id.workers.dev/terms",
+      "bytes": 307310,
+      "sha256": "fbf7aa42ed6fa4c06cde97302e16e2cc80b6a3d5fc193b2c18045884c5d3956c",
+      "error": null
+    },
+    {
+      "host": "workers-dev",
+      "route": "terms-alias",
+      "path": "/terms-of-service",
+      "viewport": "desktop",
+      "width": 1365,
+      "height": 900,
+      "dpr": 1,
+      "status": 200,
+      "title": "Syarat dan Ketentuan | BINER",
+      "finalUrl": "https://biner.premiumdigital-id.workers.dev/terms-of-service",
+      "bytes": 307310,
+      "sha256": "fbf7aa42ed6fa4c06cde97302e16e2cc80b6a3d5fc193b2c18045884c5d3956c",
+      "error": null
+    },
+    {
+      "host": "workers-dev",
+      "route": "admin-login",
+      "path": "/admin/login",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "status": 200,
+      "title": "Admin Login | Biner",
+      "finalUrl": "https://biner.premiumdigital-id.workers.dev/admin/login",
+      "bytes": 48204,
+      "sha256": "e47481aa3840480cd89257912ab5094fb4d690bbe964b398f9434555fca482ba",
+      "error": null
+    },
+    {
+      "host": "workers-dev",
+      "route": "owner-login",
+      "path": "/owner/login",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "status": 200,
+      "title": "Owner Login | Biner",
+      "finalUrl": "https://biner.premiumdigital-id.workers.dev/owner/login",
+      "bytes": 50769,
+      "sha256": "3f9a7e8ea2cc1b696d932587fc17ec12b3a1de6600861760c69bf566c8eee24a",
+      "error": null
+    },
+    {
+      "host": "workers-dev",
+      "route": "privacy",
+      "path": "/privacy",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "status": 200,
+      "title": "Kebijakan Privasi | BINER",
+      "finalUrl": "https://biner.premiumdigital-id.workers.dev/privacy",
+      "bytes": 603206,
+      "sha256": "bf623e343f820f74ea99f9a0bd67378660b55c9f0a43d0f24a36851aa4603642",
+      "error": null
+    },
+    {
+      "host": "workers-dev",
+      "route": "privacy-alias",
+      "path": "/privacy-policy",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "status": 200,
+      "title": "Kebijakan Privasi | BINER",
+      "finalUrl": "https://biner.premiumdigital-id.workers.dev/privacy-policy",
+      "bytes": 603206,
+      "sha256": "bf623e343f820f74ea99f9a0bd67378660b55c9f0a43d0f24a36851aa4603642",
+      "error": null
+    },
+    {
+      "host": "workers-dev",
+      "route": "terms",
+      "path": "/terms",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "status": 200,
+      "title": "Syarat dan Ketentuan | BINER",
+      "finalUrl": "https://biner.premiumdigital-id.workers.dev/terms",
+      "bytes": 650166,
+      "sha256": "90a2a26cc0692c092b3f47486a179891361bc38cedb8e1399c61e733e67fc21f",
+      "error": null
+    },
+    {
+      "host": "workers-dev",
+      "route": "terms-alias",
+      "path": "/terms-of-service",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "status": 200,
+      "title": "Syarat dan Ketentuan | BINER",
+      "finalUrl": "https://biner.premiumdigital-id.workers.dev/terms-of-service",
+      "bytes": 650166,
+      "sha256": "90a2a26cc0692c092b3f47486a179891361bc38cedb8e1399c61e733e67fc21f",
+      "error": null
+    }
+  ],
+  "overall_status": "PASS"
+}
