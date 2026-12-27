@@ -1,9 +1,11 @@
+import jpeg from 'jpeg-js';
 import { PNG } from 'pngjs';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const root = process.cwd();
+const manifestPath = 'docs/gate0/screenshots/run557-browser/manifest-run557-48.json';
 const outDir = path.join(root, 'artifacts', 'gate0-public-screenshot-comparison');
 await mkdir(outDir, { recursive: true });
 
@@ -11,17 +13,12 @@ function sha256(bytes) {
   return createHash('sha256').update(bytes).digest('hex');
 }
 
-async function readBaselinePngFromSvg(svgPath) {
-  const svg = await readFile(path.join(root, svgPath), 'utf8');
-  const marker = 'data:image/png;base64,';
-  const markerIndex = svg.indexOf(marker);
-  if (markerIndex < 0) throw new Error(`No embedded PNG data URI in ${svgPath}`);
-  const payloadStart = markerIndex + marker.length;
-  const quoteCandidates = [svg.indexOf('"', payloadStart), svg.indexOf("'", payloadStart)].filter((index) => index >= 0);
-  const payloadEnd = quoteCandidates.length ? Math.min(...quoteCandidates) : svg.length;
-  const payload = svg.slice(payloadStart, payloadEnd).trim();
-  if (!payload) throw new Error(`Empty embedded PNG data URI in ${svgPath}`);
-  return Buffer.from(payload, 'base64');
+function decodeJpeg(bytes, file) {
+  const decoded = jpeg.decode(bytes, { useTArray: true, formatAsRGBA: true });
+  if (!decoded?.data || !decoded.width || !decoded.height) {
+    throw new Error(`Unable to decode JPEG screenshot: ${file}`);
+  }
+  return decoded;
 }
 
 function luminance(data, offset) {
@@ -41,72 +38,7 @@ function scoreSsim(sumA, sumB, sumA2, sumB2, sumAB, n) {
     ((meanA ** 2 + meanB ** 2 + c1) * (varianceA + varianceB + c2));
 }
 
-
-function regionMetrics(baseline, current) {
-  const regions = [
-    { name: 'outer-left', x: 0, y: 0, width: 480, height: baseline.height },
-    { name: 'outer-right', x: 960, y: 0, width: baseline.width - 960, height: baseline.height },
-    { name: 'login-card', x: 480, y: 130, width: 480, height: 620 },
-    { name: 'brand-and-title', x: 560, y: 155, width: 320, height: 220 },
-    { name: 'form-controls', x: 505, y: 385, width: 430, height: 250 },
-    { name: 'footer', x: 505, y: 635, width: 430, height: 120 },
-  ];
-  return regions.map((region) => {
-    const xEnd = Math.min(baseline.width, region.x + region.width);
-    const yEnd = Math.min(baseline.height, region.y + region.height);
-    let sumA = 0, sumB = 0, sumA2 = 0, sumB2 = 0, sumAB = 0;
-    let absoluteRgbError = 0, exactPixels = 0, count = 0;
-    for (let y = region.y; y < yEnd; y++) {
-      for (let x = region.x; x < xEnd; x++) {
-        const offset = (y * baseline.width + x) * 4;
-        const a = luminance(baseline.data, offset);
-        const b = luminance(current.data, offset);
-        sumA += a; sumB += b; sumA2 += a * a; sumB2 += b * b; sumAB += a * b;
-        let exact = true;
-        for (let channel = 0; channel < 3; channel++) {
-          const delta = Math.abs(baseline.data[offset + channel] - current.data[offset + channel]);
-          absoluteRgbError += delta;
-          if (delta !== 0) exact = false;
-        }
-        if (exact) exactPixels++;
-        count++;
-      }
-    }
-    return {
-      name: region.name,
-      globalSsim: Number(scoreSsim(sumA, sumB, sumA2, sumB2, sumAB, count).toFixed(6)),
-      maeNormalizedRgb: Number((absoluteRgbError / (count * 3 * 255)).toFixed(6)),
-      exactPixelRatio: Number((exactPixels / count).toFixed(6)),
-      pixels: count,
-    };
-  });
-}
-
-function createVisualArtifacts(baselineBytes, currentBytes) {
-  const baseline = PNG.sync.read(baselineBytes);
-  const current = PNG.sync.read(currentBytes);
-  if (baseline.width !== current.width || baseline.height !== current.height) {
-    throw new Error('Cannot create visual artifacts for screenshots with different dimensions.');
-  }
-  const diff = new PNG({ width: baseline.width, height: baseline.height });
-  const overlay = new PNG({ width: baseline.width, height: baseline.height });
-  for (let i = 0; i < baseline.width * baseline.height; i++) {
-    const offset = i * 4;
-    for (let channel = 0; channel < 3; channel++) {
-      const a = baseline.data[offset + channel];
-      const b = current.data[offset + channel];
-      diff.data[offset + channel] = Math.min(255, Math.abs(a - b) * 5);
-      overlay.data[offset + channel] = Math.round((a + b) / 2);
-    }
-    diff.data[offset + 3] = 255;
-    overlay.data[offset + 3] = 255;
-  }
-  return { diff: PNG.sync.write(diff), overlay: PNG.sync.write(overlay) };
-}
-
-function comparePngs(baselineBytes, currentBytes, baselinePath, currentPath) {
-  const baseline = PNG.sync.read(baselineBytes);
-  const current = PNG.sync.read(currentBytes);
+function compareImages(baseline, current, baselinePath, currentPath, baselineSha256, currentSha256) {
   if (baseline.width !== current.width || baseline.height !== current.height) {
     return {
       status: 'dimension-mismatch',
@@ -114,6 +46,8 @@ function comparePngs(baselineBytes, currentBytes, baselinePath, currentPath) {
       current: { width: current.width, height: current.height },
       baselinePath,
       currentPath,
+      baselineSha256,
+      currentSha256,
     };
   }
 
@@ -166,103 +100,149 @@ function comparePngs(baselineBytes, currentBytes, baselinePath, currentPath) {
   const localSsim8x8 = localSsimTotal / localSsimBlocks;
   const maeNormalizedRgb = absoluteRgbError / (pixels * 3 * 255);
   const exactPixelRatio = exactRgbPixels / pixels;
-  const regions = regionMetrics(baseline, current);
+  const threshold = { globalSsimAtLeast: 0.98, localSsim8x8AtLeast: 0.95 };
+
   return {
     status: 'compared',
     width,
     height,
     baselinePath,
     currentPath,
-    baselinePngSha256: sha256(baselineBytes),
-    currentPngSha256: sha256(currentBytes),
+    baselineSha256,
+    currentSha256,
     globalSsim: Number(globalSsim.toFixed(6)),
     localSsim8x8: Number(localSsim8x8.toFixed(6)),
     maeNormalizedRgb: Number(maeNormalizedRgb.toFixed(6)),
     exactPixelRatio: Number(exactPixelRatio.toFixed(6)),
-    regions,
-    threshold: { globalSsimAtLeast: 0.98, localSsim8x8AtLeast: 0.95 },
-    thresholdPass: globalSsim >= 0.98 && localSsim8x8 >= 0.95,
+    threshold,
+    thresholdPass: globalSsim >= threshold.globalSsimAtLeast &&
+      localSsim8x8 >= threshold.localSsim8x8AtLeast,
   };
 }
 
-const pairs = [
-  {
-    route: '/admin/login',
-    viewport: '1440x900',
-    baselinePath: 'docs/gate0/screenshots/run465-admin-login-1440x900.svg',
-    currentPath: 'docs/gate0/screenshots/run523-public-admin-login-1440x900.png',
-  },
-  {
-    route: '/terms',
-    viewport: '1440x900',
-    baselinePath: 'docs/gate0/screenshots/run465-public-terms-1440x900.svg',
-    currentPath: 'docs/gate0/screenshots/run523-public-terms-1440x900.png',
-  },
-];
-
-const comparisons = [];
-for (const pair of pairs) {
-  const baselineBytes = await readBaselinePngFromSvg(pair.baselinePath);
-  const currentBytes = await readFile(path.join(root, pair.currentPath));
-  const metrics = comparePngs(baselineBytes, currentBytes, pair.baselinePath, pair.currentPath);
-  const artifacts = createVisualArtifacts(baselineBytes, currentBytes);
-  const slug = pair.route.slice(1).replace(/[^a-z0-9-]/gi, '-') || 'root';
-  const diffPath = path.join(outDir, slug + '-' + pair.viewport + '-diff-5x.png');
-  const overlayPath = path.join(outDir, slug + '-' + pair.viewport + '-overlay.png');
-  await writeFile(diffPath, artifacts.diff);
-  await writeFile(overlayPath, artifacts.overlay);
-  comparisons.push({
-    route: pair.route,
-    viewport: pair.viewport,
-    ...metrics,
-    diffArtifact: path.relative(root, diffPath),
-    overlayArtifact: path.relative(root, overlayPath),
-  });
+function createVisualArtifacts(baseline, current) {
+  const diff = new PNG({ width: baseline.width, height: baseline.height });
+  const overlay = new PNG({ width: baseline.width, height: baseline.height });
+  for (let i = 0; i < baseline.width * baseline.height; i++) {
+    const offset = i * 4;
+    for (let channel = 0; channel < 3; channel++) {
+      const a = baseline.data[offset + channel];
+      const b = current.data[offset + channel];
+      diff.data[offset + channel] = Math.min(255, Math.abs(a - b) * 5);
+      overlay.data[offset + channel] = Math.round((a + b) / 2);
+    }
+    diff.data[offset + 3] = 255;
+    overlay.data[offset + 3] = 255;
+  }
+  return { diff: PNG.sync.write(diff), overlay: PNG.sync.write(overlay) };
 }
 
+const manifestBytes = await readFile(path.join(root, manifestPath));
+const manifest = JSON.parse(manifestBytes.toString('utf8'));
+if (!Array.isArray(manifest.captures) || manifest.captures.length !== 48) {
+  throw new Error(`Expected 48 Run557 captures; found ${manifest.captures?.length ?? 'none'}.`);
+}
+
+const captureMap = new Map();
+for (const capture of manifest.captures) {
+  if (capture.status !== 200 || capture.error || !capture.screenshot_file || !capture.sha256) {
+    throw new Error(`Run557 capture is not valid for comparison: ${capture.host}/${capture.route}/${capture.viewport}`);
+  }
+  captureMap.set(`${capture.host}|${capture.route}|${capture.viewport}`, capture);
+}
+
+const routes = [...new Set(manifest.captures.map((capture) => capture.route))].sort();
+const viewports = [...new Set(manifest.captures.map((capture) => capture.viewport))].sort();
+const comparisons = [];
+
+for (const route of routes) {
+  for (const viewport of viewports) {
+    const baselineCapture = captureMap.get(`custom-domain|${route}|${viewport}`);
+    const currentCapture = captureMap.get(`workers-dev|${route}|${viewport}`);
+    if (!baselineCapture || !currentCapture) {
+      throw new Error(`Missing same-route/viewport host pair: ${route} / ${viewport}`);
+    }
+
+    const baselineBytes = await readFile(path.join(root, baselineCapture.screenshot_file));
+    const currentBytes = await readFile(path.join(root, currentCapture.screenshot_file));
+    const baselineSha256 = sha256(baselineBytes);
+    const currentSha256 = sha256(currentBytes);
+    if (baselineSha256 !== baselineCapture.sha256 || currentSha256 !== currentCapture.sha256) {
+      throw new Error(`Screenshot SHA-256 mismatch in manifest for ${route} / ${viewport}`);
+    }
+
+    const baseline = decodeJpeg(baselineBytes, baselineCapture.screenshot_file);
+    const current = decodeJpeg(currentBytes, currentCapture.screenshot_file);
+    const metrics = compareImages(
+      baseline, current,
+      baselineCapture.screenshot_file, currentCapture.screenshot_file,
+      baselineSha256, currentSha256,
+    );
+    const artifacts = createVisualArtifacts(baseline, current);
+    const slug = `${route}-${viewport}`.replace(/[^a-z0-9-]/gi, '-');
+    const diffPath = path.join(outDir, `${slug}-diff-5x.png`);
+    const overlayPath = path.join(outDir, `${slug}-overlay.png`);
+    await writeFile(diffPath, artifacts.diff);
+    await writeFile(overlayPath, artifacts.overlay);
+    comparisons.push({
+      route,
+      viewport,
+      baselineHost: 'custom-domain',
+      currentHost: 'workers-dev',
+      ...metrics,
+      diffArtifact: path.relative(root, diffPath),
+      overlayArtifact: path.relative(root, overlayPath),
+    });
+  }
+}
+
+const passed = comparisons.filter((item) => item.status === 'compared' && item.thresholdPass).length;
+const reviewed = comparisons.filter((item) => item.status === 'compared' && !item.thresholdPass).length;
+const failed = comparisons.filter((item) => item.status !== 'compared').length;
 const report = {
-  task: 'G0-525-ADMIN-LOGIN-SSIM-ROOT-CAUSE-AND-REMAINING-PUBLIC-ROUTE-COVERAGE-001',
+  task: 'G0-570-PUBLIC-ROUTE-NUMERIC-VISUAL-COMPARISON-AND-UNCONFIRMED-ASSET-STATUS-001',
   generatedAtUtc: new Date().toISOString(),
-  method: 'PNG decode with pngjs; RGB pixel error; global luminance SSIM; mean 8x8 local luminance SSIM. Baseline PNG bytes are extracted from the archived Run465 SVG data URI. No browser navigation or production mutation occurs in this comparison job.',
+  comparisonType: 'Cross-host parity between the approved custom domain and the same deployed Worker workers.dev host; this is not a before/after change comparison.',
+  sourceManifest: manifestPath,
+  sourceManifestSha256: sha256(manifestBytes),
+  method: 'JPEG screenshots decoded with jpeg-js; same route and viewport are compared at the same pixel dimensions. Metrics: global luminance SSIM, mean local 8x8 luminance SSIM, normalized RGB mean absolute error, and exact RGB pixel ratio. Diff images amplify per-channel RGB error 5x; overlays blend the two captures 50/50. Dynamic ticker values can produce localized differences and require human review.',
+  thresholds: { globalSsimAtLeast: 0.98, localSsim8x8AtLeast: 0.95 },
+  summary: { compared: comparisons.length, pass: passed, review: reviewed, failed },
+  routes,
+  viewports,
   comparisons,
 };
-const jsonPath = path.join(outDir, 'public-screenshot-comparison.json');
-const mdPath = path.join(outDir, 'public-screenshot-comparison.md');
-await writeFile(jsonPath, JSON.stringify(report, null, 2) + '\n');
+await writeFile(path.join(outDir, 'public-screenshot-comparison.json'), JSON.stringify(report, null, 2) + '\n');
+
 const lines = [
-  '# Public Screenshot Pixel Comparison — Run 524',
+  '# Public Screenshot Numeric Comparison — Run557 Cross-Host Matrix',
   '',
   `Generated: ${report.generatedAtUtc}`,
+  `Manifest SHA-256: ${report.sourceManifestSha256}`,
   '',
-  '| Route | Viewport | Global SSIM | Local SSIM 8×8 | Normalized RGB MAE | Exact pixel ratio | Threshold |',
-  '|---|---:|---:|---:|---:|---:|---|',
-  ...comparisons.map((item) => `| ${item.route} | ${item.viewport} | ${item.globalSsim} | ${item.localSsim8x8} | ${item.maeNormalizedRgb} | ${item.exactPixelRatio} | ${item.thresholdPass ? 'PASS' : 'REVIEW'} |`),
+  'This is a cross-host parity comparison, not a before/after change comparison.',
   '',
-  'Thresholds: global SSIM ≥ 0.98 and mean local 8×8 SSIM ≥ 0.95. A REVIEW result is a visual difference requiring human review, not a production test failure.',
+  '| Route | Viewport | Global SSIM | Local SSIM 8×8 | Normalized RGB MAE | Exact pixel ratio | Result |',
+  '|---|---|---:|---:|---:|---:|---|',
+  ...comparisons.map((item) => `| ${item.route} | ${item.viewport} | ${item.globalSsim ?? 'n/a'} | ${item.localSsim8x8 ?? 'n/a'} | ${item.maeNormalizedRgb ?? 'n/a'} | ${item.exactPixelRatio ?? 'n/a'} | ${item.thresholdPass ? 'PASS' : item.status === 'compared' ? 'REVIEW' : 'FAIL'} |`),
   '',
-  ...comparisons.flatMap((item) => [
-    `### Regional analysis — ${item.route}`,
-    '',
-    '| Region | SSIM | Normalized RGB MAE | Exact pixel ratio | Pixels |',
-    '|---|---:|---:|---:|---:|',
-    ...item.regions.map((region) => `| ${region.name} | ${region.globalSsim} | ${region.maeNormalizedRgb} | ${region.exactPixelRatio} | ${region.pixels} |`),
-    `- Difference map (5×): \`${item.diffArtifact}\``,
-    `- 50/50 overlay: \`${item.overlayArtifact}\``,
-    '',
-  ]),
+  `Summary: ${passed} PASS, ${reviewed} REVIEW, ${failed} FAIL across ${comparisons.length} route/viewport pairs.`,
+  '',
+  'Thresholds: global SSIM ≥ 0.98 and mean local 8×8 SSIM ≥ 0.95. REVIEW indicates a measurable visual difference and requires human review; it is not a production test failure.',
   '',
   ...comparisons.flatMap((item) => [
     `## ${item.route} — ${item.viewport}`,
     '',
-    `- Baseline: \`${item.baselinePath}\` (${item.baselinePngSha256})`,
-    `- Current: \`${item.currentPath}\` (${item.currentPngSha256})`,
-    `- Global SSIM: ${item.globalSsim}`,
-    `- Local SSIM 8×8: ${item.localSsim8x8}`,
-    `- Normalized RGB MAE: ${item.maeNormalizedRgb}`,
-    `- Exact pixel ratio: ${item.exactPixelRatio}`,
-    `- Threshold: ${item.thresholdPass ? 'PASS' : 'REVIEW'}`,
+    `- Custom domain: \`${item.baselinePath}\` (${item.baselineSha256})`,
+    `- workers.dev: \`${item.currentPath}\` (${item.currentSha256})`,
+    `- Global SSIM: ${item.globalSsim ?? 'n/a'}`,
+    `- Local SSIM 8×8: ${item.localSsim8x8 ?? 'n/a'}`,
+    `- Normalized RGB MAE: ${item.maeNormalizedRgb ?? 'n/a'}`,
+    `- Exact pixel ratio: ${item.exactPixelRatio ?? 'n/a'}`,
+    `- Diff: \`${item.diffArtifact}\``,
+    `- Overlay: \`${item.overlayArtifact}\``,
     '',
   ]),
 ];
-await writeFile(mdPath, lines.join('\n') + '\n');
-console.log(JSON.stringify({ jsonPath, mdPath, comparisons }, null, 2));
+await writeFile(path.join(outDir, 'public-screenshot-comparison.md'), lines.join('\n') + '\n');
+console.log(JSON.stringify({ summary: report.summary, sourceManifestSha256: report.sourceManifestSha256, output: outDir }, null, 2));
