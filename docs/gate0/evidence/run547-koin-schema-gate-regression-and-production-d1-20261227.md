@@ -104,3 +104,12 @@ Migration 0031 seeds the initial Global 50.00% policy only when an active Admin 
 Current-main src/index.js lines 575–615 place legacy wallet, transaction, deposit, withdrawal, exchange, trading, Dipay invoice/callback and old Admin/Owner financial routes behind isLegacyFinancialApiRoute(); routeApi() returns HTTP 410 LEGACY_FEATURE_DISABLED before normal handlers. The production D1 still retains deposit_requests, withdrawal_requests and exchange_trades tables, but each currently has 0 rows. No dipay_invoices, trades or positions table exists in the current D1 schema. Koin accounts, Koin ledger and Koin rounds also have 0 rows.
 
 This is current-main source plus a production read-only count; the deployed v89 endpoint behavior is separately supported by the Run 546 live config and deployed-source evidence. No production write occurred (rows_written=0, changed_db=false).
+
+
+## Run 547 workflow result update (2026-12-27T10:34:03+07:00 Asia/Jakarta)
+
+- Exact candidate head: 54964a0a6d3bd205c8bea6cf21d930885a6e63cb.
+- Biner CI #52050671529: PASS. The workflow ran npm run check && npm test; 493 tests, 492 passed, 0 failed, 1 skipped. The corrected schema bridge now expects 503 / KOIN_SCHEMA_UPGRADE_REQUIRED at migration states 0035 and 0039, and 200 after 0040.
+- G0-537 QA #52050668310: PASS. Direct QA acceptance verified the existing biner-qa-db fixture: one active Owner, one active Admin, one owner_guard row, Global Winrate 50.00% / 5000 bp / PROBABILITY enabled, Admin actor and matching POLICY_ENABLED audit. The script returned QA_ACCEPTANCE_ALREADY_VERIFIED and did not recreate the fixture.
+- Production-snapshot restore #52050668350: production snapshot export (read-only), exact D1 0028 verification, isolated local restore, candidate migration application, clone integrity and Global-policy checks all completed successfully. The exact-candidate regression suite is still running; final restore PASS and ephemeral snapshot cleanup are pending.
+- Production Worker/D1 and all production user/Koin data remain unchanged.
