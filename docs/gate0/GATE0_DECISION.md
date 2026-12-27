@@ -2198,3 +2198,15 @@ Restore workflow #52050668350 on exact candidate HEAD 54964a0a6d3bd205c8bea6cf21
 - Separate biner-qa-db Owner/Admin/Global 50 acceptance remains PASS; prior fresh direct Owner credential / Owner-created Admin rehearsal is documented in Run 537 workflow #51982902703. Current Run 547 QA workflow #52050668310 verified the existing fixture and did not recreate identities.
 
 This closes the exact-head restore and regression subtask, but not Gate 0. Production still has no active Owner/Admin, no Global policy, D1 0028, the 100,000.00 cap and legacy symbol/batch write guards.
+
+
+## Run 547 closure update (2026-12-27T10:36:30+07:00 Asia/Jakarta)
+
+The corrected-head workflows are now final:
+- Biner CI #52050671529: SUCCESS; npm run check and npm test passed; 493 tests, 492 pass, 0 fail, 1 skipped.
+- G0-537 QA #52050668310: SUCCESS; QA fixture readback and Global 50.00% / PROBABILITY / Admin-attributed audit PASS. The fresh direct Owner credential/Admin creation rehearsal remains evidenced by earlier workflow #51982902703; this run did not recreate existing QA identities.
+- Production snapshot restore #52050668350: SUCCESS; export read-only (55,053 bytes, SHA-256 395271c9399669c477ae8ab02a78bb9bd0a985856666ffbe2ad87afc52d61baa); exact 0028 snapshot, local restore, migrations, integrity/FK, canonical symbols, 50,000 cap, batch retirement and 493/493 local tests PASS; ephemeral snapshot files cleaned. Global seed result remains NO_ACTIVE_ADMIN_ACTOR / NOT_CONFIGURED / 0 rows on the production snapshot clone.
+
+The exact-head CI/QA/restore subtask is CLOSED. Gate 0 remains NO-GO because production has no active Owner/Admin, no Owner guard row, no auth_epoch/assignment schema, no Global policy, D1 0028, 100,000.00 Koin cap, legacy symbol CHECK, and incomplete production parity. PR #170 remains Draft with zero formal reviews; public baseline and Market Reference licensing/data acceptance remain incomplete.
+
+**Next exact task:** G0-548-PRODUCTION-PARITY-OWNER-BOOTSTRAP-PUBLIC-MARKET-INDEPENDENT-REVIEW-001.
