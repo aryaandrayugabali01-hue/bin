@@ -1028,3 +1028,11 @@ Root link extraction discovered `/?auth=login` and `/?auth=register`; their sepa
 - `/api/config` returned HTTP 200 with JSON: `mode=KOIN_PREVIEW`, `koin.engine=READY`, `minimumPerRound=100`, `maximumPerRound=100000`, `initialProvisioning=0`, `provisioning=ADMIN_MANUAL`, `topUp=DISABLED`, `rounds.enabled=false`, `adminWinrate.global=NOT_CONFIGURED`, payout total multiplier 1.85–1.95 including stake.
 - `/api/market` returned HTTP 200 with `source=Kraken`, `isLive=true`, `stale=false`, `marketAvailable=true`, `tradingMode=SANDBOX`, and symbols PAXGUSDT/BTCUSDT/ETHUSDT/BNBUSDT/SOLUSDT/XRPUSDT/USDT.
 - The public market response is the legacy market snapshot and does not satisfy the four-symbol Member Market Reference contract. Current production API status is therefore available, but product parity is not.
+
+
+### Run 545 Member auth query-state status recheck
+
+- `/?auth=login`: HTTP 200; final URL preserved; document title `Biner | BINER`.
+- `/?auth=register`: HTTP 200; final URL preserved; document title `Biner | BINER`.
+- The Browser Rendering `content` response is the server HTML wrapper and did not expose a rendered form/DOM state. A screenshot attempt for the login query state was rate-limited (HTTP 429), so the modal's visible state and screenshot evidence remain BELUM DIKETAHUI.
+- Both query-state URLs are therefore route-available (HTTP 200), but their client-rendered auth UI acceptance is not closed.
