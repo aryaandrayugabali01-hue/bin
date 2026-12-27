@@ -1451,3 +1451,15 @@ Main commit `242fe223` CI run `51418185764` completed successfully. The validate
 - PR #166 candidate still contains active Dipay/QRIS Top Up, IDR conversion constants and a 12-symbol catalog, conflicting with current BOS authority. Keep OPEN/DRAFT; no merge/deploy.
 - Repository main is reported unprotected with required status-check enforcement off. Production change-control remains NO-GO.
 - Evidence: `evidence/run559-production-owner-qa-public-recheck-20261227.md`.
+
+
+### Run 559 follow-up — 2026-12-27 — artifact byte verification and current-head rollback
+
+- Downloaded PR artifact #17961702451 and push artifact #17961882652. ZIP integrity PASS for both; ZIP SHA-256 matches the recorded values:
+  - PR: `7760b1b2c516ff2c713da6855c8ba518de3c39d6fa577d44f3bf6a3b532b1f83`
+  - Push: `70533e1bd53b544d36d176746628df3dceec6960085c1a657fb76f90f3cda469`
+- Both archives contain `commit.sha=e8df3ad31e65afe7ef17c8f7fe1d71ddf7e4542d`; bundled `index.js` SHA-256 is `352f69777efd60a1cdfb7a62c2a6f6f182c21985d9026e9c91b7ddfd8f257f6b`. This is the exact schema-aware runtime artifact for the PR's last code-bearing commit.
+- PR head is now `44bf7548d1d6492758b87893ba74bd7149129869`; its only change from `e8df3ad` is modification of `docs/gate0/evidence/run166-v89-artifact-rollback.trigger`. No runtime code changed.
+- Current-head rollback workflow #797: `https://github.com/aryaandrayugabali01-hue/bin/actions/runs/52123867050`. Production D1 export (read-only), deployed v89 artifact fetch, schema-0028 verification, local restore/migrations and restored-clone integrity checks have passed; exact-head test step is IN_PROGRESS. No production write or deployment.
+- Audit branch CI #4406 and #4407 both SUCCESS, each 440/440 tests, 0 fail/skip/TODO. These runs validate audit-branch documentation/source state, not the candidate's 553-test suite.
+- Cloudflare subscriptions API is blocked by missing `billing:read`; backup retention duration remains BELUM DIKETAHUI.

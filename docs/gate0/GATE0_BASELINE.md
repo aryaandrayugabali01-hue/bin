@@ -946,3 +946,11 @@ Main source inspected at `242fe22363af465aa926dbb27acfd1e89f68d711`. Worker vers
 - Production SELECT-only counts: Owner=0, owner_guard=0, active Admin=0, Koin accounts/ledger/rounds/policy versions/policy audit/batches=0; policy_control=1. Its semantic state remains BELUM DIKETAHUI. Time Travel bookmark exists; retention duration remains BELUM DIKETAHUI.
 - D1 query metadata: rows_written=0; changed_db=false. No production or user data changed.
 - Full evidence: `evidence/run559-production-owner-qa-public-recheck-20261227.md`.
+
+
+### Run 559 follow-up — 2026-12-27 — backup permission and exact artifact follow-up
+
+- Cloudflare D1 Time Travel bookmark endpoint succeeds, but `GET /accounts/{account_id}/subscriptions` returns HTTP 403 / error 10000 because this Cloudflare connection lacks `billing:read`. Subscription plan and retention duration remain BELUM DIKETAHUI.
+- Browser Rendering rate-limit response specifies a 33,897-second cooldown. Do not retry that endpoint before the returned cooldown expires.
+- Exact candidate artifact ZIPs were downloaded and rehashed. Both archives pass `unzip -tq`; both contain `commit.sha=e8df3ad31e65afe7ef17c8f7fe1d71ddf7e4542d` and `index.js` SHA-256 `352f69777efd60a1cdfb7a62c2a6f6f182c21985d9026e9c91b7ddfd8f257f6b`.
+- Audit-branch CI #4406 and #4407 both completed SUCCESS, 440/440 tests, 0 failures, 0 skipped, 0 TODO.

@@ -2528,3 +2528,12 @@ No production resource changed.
 | Market / backup | Four-symbol live freshness/licensing acceptance and exact backup retention remain incomplete. Time Travel bookmark exists; retention is BELUM DIKETAHUI. | NO-GO / PARTIAL |
 
 The 429 and DNS failures are audit-environment limitations, not proof of public-site outage. No production resource changed. Full evidence: `evidence/run559-production-owner-qa-public-recheck-20261227.md`.
+
+
+### Run 559 follow-up — 2026-12-27 — follow-up blockers and exact artifact verification
+
+- Backup retention remains **BELUM DIKETAHUI**: D1 Time Travel bookmark exists, but Cloudflare subscriptions API returns 403 / error 10000 because `billing:read` is not granted.
+- Public recheck must wait: Browser Rendering returned a 33,897-second cooldown. Do not retry before expiry; last valid baseline remains Run 557.
+- Exact candidate Worker artifacts were downloaded and SHA-256 verified against PR evidence. Artifact runtime commit is `e8df3ad`; the subsequent PR head `44bf754` changes only the rollback trigger file.
+- Audit docs CI #4406/#4407 passed 440/440 each. Current-head v89 restore workflow #797 is in progress; pre-test export/fetch/0028 verification/local restore/schema-integrity steps have passed, exact-head regression is still running.
+- Decision remains **NO-GO** until backup retention, current-head rollback, Owner, public, market and independent approval gates are evidenced.

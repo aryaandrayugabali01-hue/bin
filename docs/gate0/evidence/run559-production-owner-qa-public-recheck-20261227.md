@@ -69,3 +69,13 @@ No public/auth source, production Worker, D1 schema/data, bindings, secrets, tra
 
 ## Next exact task
 `G0-RUN560-PUBLIC-API-ASSET-ROUTE-MATRIX-AND-SSIM-ACCEPTANCE-001`: complete the canonical-domain public route/API/asset matrix and same-viewport visual comparison after the Browser Rendering rate-limit window clears; retain the Run 557 screenshots as the comparison baseline. If the Browser Rendering API remains rate-limited, continue the independent Owner bootstrap preflight and backup-retention evidence without changing production.
+
+
+## Run 559 follow-up — artifact verification, restore workflow and access scopes
+
+- Cloudflare Browser Rendering returned HTTP 429 and explicitly requested a 33,897-second wait. No retry should be sent before that cooldown expires.
+- Cloudflare `GET /accounts/{account_id}/subscriptions` returned HTTP 403 / error 10000. The connected Cloudflare authorization lacks `billing:read`; D1 Time Travel bookmark exists, but account plan/retention duration remains BELUM DIKETAHUI.
+- PR artifact #17961702451 and push artifact #17961882652 were downloaded. Both ZIPs pass integrity testing; their SHA-256 values match the PR evidence. Both contain `commit.sha=e8df3ad31e65afe7ef17c8f7fe1d71ddf7e4542d` and `index.js` SHA-256 `352f69777efd60a1cdfb7a62c2a6f6f182c21985d9026e9c91b7ddfd8f257f6b`.
+- Current PR head `44bf7548d1d6492758b87893ba74bd7149129869` differs from artifact commit only by the rollback trigger file; no runtime source changed.
+- Current-head rollback workflow #797 is in progress at `https://github.com/aryaandrayugabali01-hue/bin/actions/runs/52123867050`. Production snapshot export, deployed-v89 fetch, schema-0028 verification, local restore/migrations and restored-clone integrity checks passed. Exact-head regression is still in progress.
+- Audit branch CI #4406 and #4407 passed 440/440 tests each, with 0 failures, 0 skipped, 0 TODO.

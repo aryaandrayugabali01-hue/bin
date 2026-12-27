@@ -1148,3 +1148,9 @@ Compared canonical-domain and workers.dev root screenshots at 1365×900 DPR 1 an
 - Numeric pixel/SSIM scoring, per-route comparison for the other 11 routes, and the public API/asset matrix remain incomplete. Public metadata/legal copy discrepancy recorded in Run 558 remains unresolved because public pages are frozen.
 - Public baseline remains PARTIAL / NO-GO. No WAF, security, DNS, public route, auth page or source setting was changed.
 - Evidence: `evidence/run559-production-owner-qa-public-recheck-20261227.md`.
+
+
+### Run 559 follow-up — 2026-12-27 — Browser Rendering retry window
+
+- The Cloudflare Browser Rendering API returned HTTP 429 with a requested wait of 33,897 seconds. Do not retry within that cooldown. This is a service rate limit, not an HTTP status from the public website.
+- Direct container DNS resolution also failed in this environment. Run 557 remains the last successful public route/screenshot evidence; numeric SSIM, 11-route visual diff and API/asset matrix remain pending.
