@@ -1,45 +1,44 @@
 # Gate 0 Decision — BINER v1.1
 
-**Decision timestamp:** 2026-12-27T04:33:17+07:00 (Asia/Jakarta)  
+**Decision timestamp:** 2026-12-27T08:46:52+07:00 (Asia/Jakarta)  
 **Decision:** **NO-GO**  
 **Authority package SHA-256:** `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`  
 **Main HEAD:** `242fe22363af465aa926dbb27acfd1e89f68d711`  
-**Audit branch pre-Run-541 HEAD:** `1c2ce4be7d09073824fb0b9b65644d3b9b1ff13d`  
-**Production Worker:** `biner`, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic.  
+**QA candidate branch / HEAD:** `qa/gate0-owner-auth-clean-main-20261224-run468` / `55754515f74b20e40f7a10711cead51986a0aeb4`  
+**Audit branch before this summary update:** `a4f78cb6c6fe785dbbc3d914bf8ec4d9c1e9ade1`  
+**Production Worker:** `biner`, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.  
 **Production D1:** `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028.
 
-## Current decision matrix — Run 541
+## Current decision matrix — Run 545
 
 | Area | Current evidence | Status |
 |---|---|---|
-| Baseline identity | Main/audit SHAs, active Worker deployment/version/traffic, D1 UUID/binding/migration, current Time Travel bookmark | PARTIAL |
-| Public baseline | Run465 desktop and Run491 mobile artifacts exist; full route matrix and same-viewport visual comparison incomplete; Browser Rendering retry window active | NO-GO |
-| Frontend route map | Nine Member renderers and states mapped in prior audit; exact 9+14+3 UI acceptance and viewport evidence incomplete | NO-GO |
-| Worker/API inventory | Main and deployed-v89 route/source differences documented; full external-consumer and per-endpoint contract acceptance incomplete | PARTIAL |
-| Database/ledger | Production D1 0028; stake cap 100,000.00; no auth_epoch/assignment; legacy batch table lacks direct INSERT/UPDATE retirement guards; Koin rows empty | NO-GO |
-| Outcome/Admin | QA proves Owner-created Admin and Global 50.00%; production Global policy absent; source-level behavior is not production acceptance | PARTIAL |
-| Market Reference | Exact approved symbols/timeframes, freshness/error handling and external-display entitlement remain unverified | NO-GO |
-| Auth/account isolation | No production Owner/Owner secrets/assignment/auth_epoch; all 12 users CLOSED; QA acceptance only | NO-GO |
-| QA/release/rollback | Candidate CI and isolated restore pass; new missing-token fail-closed test is queued; independent review absent; D1 retention plan unknown | NO-GO |
-| Migration parity | Production 0028 versus candidate 0031/0035/0039/0040; cap, Owner/auth, assignment and batch guards not live | NO-GO |
+| Baseline identity | Pinned ZIP and hash reverified; main, QA candidate, Worker v89, domain and D1 binding/UUID recorded. Deployed Worker commit annotation remains absent. | PARTIAL |
+| Public baseline | 21 canonical route/API/asset/query entries rechecked; main routes/API 200, favicon 301→200, retired MOU 410, sitemap 404; six durable viewport screenshots with SHA-256 stored. Query-state DOM, full asset coverage and pixel/SSIM comparison remain open. | PARTIAL / NO-GO |
+| Frontend route map | Nine Member renderers, fourteen derived states and three Admin Winrate artboards mapped. Active Member role mapping excludes legacy Rp/DATA CONTOH views. Mainline nav order, preview direction, technical-state mapping, exact disclosure and Admin-screen gaps remain; exact disclosure exists only in unmerged PR #170. | PARTIAL / NO-GO |
+| Worker/API inventory | Current source and public API behavior documented. Production `/api/config` reports KOIN_PREVIEW, 100,000.00 Koin maximum, Global NOT_CONFIGURED and rounds disabled. | NO-GO |
+| Database/ledger | Production D1 0028; Owner/guard/assignment/auth_epoch absent; all Koin account/ledger/round/policy/audit counts 0; stake trigger still 100,000.00 Koin; legacy batch table remains. | NO-GO |
+| Outcome/Admin | Main/candidate source uses server-side PROBABILITY, immutable policy snapshot and separate 85–95 profit component. Fresh QA Owner→Admin→Global 50 and exact restored-clone HTTP tests pass; production Global policy is absent. | QA PASS / PRODUCTION NO-GO |
+| Market Reference | Member four symbols are placeholders; no live feed/timeframe selector or accepted stale/error states. Legacy `/api/market` returns Kraken and PAXG/BTC/ETH/BNB/SOL/XRP/USDT; provider display rights unknown. Outcome engine does not use market data. | NO-GO |
+| Auth/account isolation | Direct Owner/Admin and Admin A/B isolation pass in QA/restored clone. Production Owner/guard/assignment/auth_epoch absent; all 12 production users CLOSED; provenance BELUM DIKETAHUI. | NO-GO |
+| QA/release/rollback | Exact candidate CI and restored-production-snapshot clone pass; restored suite 492/492. PR #170 remains Draft/open/unmerged with zero formal reviews; production rollback acceptance and retention plan remain unproven. | QA PASS / RELEASE NO-GO |
+| Migration parity | Candidate migrations 0031/0032/0033/0035/0039/0040 are not live; production remains 0028. | NO-GO |
 
 ## Current critical blockers
 
-1. Production has no Owner or Owner secret binding; all 12 existing accounts are CLOSED.
-2. Production D1 remains at 0028; auth_epoch and Admin–Member assignment are absent.
-3. Production stake cap remains 100,000.00 Koin instead of 50,000.00 Koin.
-4. Legacy batch table has only a no-delete trigger; direct INSERT/UPDATE retirement guards are absent.
-5. Worker v89 remains the 100%-traffic production version and is not the schema-aware candidate.
-6. PR #170 remains Draft/unmerged with zero formal independent reviews; Run 541's release-guard regression CI is queued.
-7. Public route/runtime and visual baseline remains incomplete; existing screenshots cover only part of the route/viewport matrix.
-8. Market provider rights and exact feed/freshness/error acceptance remain BELUM DIKETAHUI.
-9. D1 Time Travel bookmark exists, but actual plan retention is BELUM DIKETAHUI; restore is destructive in-place and has not been tested against production.
-10. Full acceptance of nine Member screens, fourteen derived states and three Admin Winrate screens is incomplete.
+1. Production D1 remains at 0028. There is no production Owner/owner_guard, auth_epoch or Admin assignment table; all 12 production user rows are CLOSED and the cause is BELUM DIKETAHUI.
+2. Production Worker v89 remains at 100% traffic. Live `/api/config` still exposes the obsolete 100,000.00 Koin maximum and Global NOT_CONFIGURED; candidate 50,000 cap and Owner/Admin changes are not deployed.
+3. Candidate PR #170 is Draft/open/unmerged with zero formal independent review submissions.
+4. Member Market Reference has no live canonical feed or five approved timeframe selector; public legacy market API is not an accepted substitute. Provider display/redistribution entitlement is BELUM DIKETAHUI.
+5. Public route status and six screenshot artifacts are recorded, but client-rendered login/register states, remaining static assets and same-viewport pixel/SSIM comparison remain incomplete.
+6. Full Member UI acceptance still has navigation order, stale preview direction, unknown technical-state rendering and three-screen Admin Winrate gaps.
+7. Production backup/restore and rollback acceptance, D1 Time Travel retention and live acceptance remain unproven.
 
 ## Release decision
 
-No functional round, outcome, ledger, provisioning, production schema/data migration, secret mutation or production Worker deployment is authorized by this Gate 0 result. Continue isolated QA and evidence work until every critical matrix item is evidenced and the decision is explicitly changed to GO.
+**NO-GO.** No functional round, outcome, ledger, provisioning, production schema/data migration, secret mutation or production Worker deployment is authorized by this Gate 0 result. Continue isolated QA and evidence work until every critical matrix item is evidenced and the decision is explicitly changed to GO.
 
+**Latest evidence:** [Run 545](evidence/run545-g0-537-direct-owner-admin-global50-exact-restore-20261227.md); [PUBLIC_BASELINE](PUBLIC_BASELINE.md); [MARKET_REFERENCE_AUDIT](MARKET_REFERENCE_AUDIT.md); [OUTCOME_ADMIN_AUDIT](OUTCOME_ADMIN_AUDIT.md).
 
 ## Run 462 re-evaluation — 2026-12-24T05:24:46+07:00
 
