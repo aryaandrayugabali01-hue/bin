@@ -791,3 +791,13 @@ Source-level API inventory from main `242fe223` is recorded in [Run 558 evidence
 - Koin Member home and Arena render four Market Reference placeholders and do not call this endpoint. The Koin page's chart/timeframe/loading/stale/error states are not wired.
 - The legacy module is identical in deployed-v89 and current main, but its supported assets/intervals do not match the approved Koin contract (PAXG proxy instead of direct XAU/USD, no EUR/USD, no 30m).
 - No external consumer inventory for `/api/market` is complete; external consumers remain **BELUM DIKETAHUI**.
+
+
+## Run 566 — current-main round pause and retired batch API source proof (2026-12-28T01:32:31+07:00 Asia/Jakarta)
+
+- Current-main `src/koin-engine.js` blob: `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`.
+- `startRound` inserts a round with an SQL `WHERE EXISTS` predicate against `koin_policy_control.singleton_id=1 AND is_paused=0` (lines 262–270). A zero-row insert re-reads the control and returns a fail-closed pause/control error. This is the atomic GLOBAL pause protection already present in current main; no PR #103 cherry-pick or merge was attempted.
+- Current main `GET /api/admin/koin/batches` returns HTTP 410 with `LEGACY_FEATURE_DISABLED` (lines 519–520).
+- Current main sets maximum stake to 50,000.00 Koin (line 198) and profit component to 85–95 inclusive (lines 187–188).
+- These are current-main source facts, not production acceptance. The deployed Worker remains v89; Run 563 evidence maps v89 to historical source that retains the 100,000.00 ceiling, lacks the atomic pause predicate and still serves a read-only batch listing. Production API/source parity remains NO-GO.
+- Evidence: [Run 566](evidence/run566-owner-qa-assertion-repair-and-production-d1-recheck-20261228.md).
