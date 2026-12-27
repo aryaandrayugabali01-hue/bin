@@ -2558,3 +2558,22 @@ The 429 and DNS failures are audit-environment limitations, not proof of public-
 All production SQL was SELECT-only; rows_written=0; changed_db=false. No public/auth source, Worker, D1, user, credential, balance, ledger, round, settlement, secret, binding, domain or traffic was changed.
 
 **Next exact task:** `G0-561-MARKET-REFERENCE-FOUR-SYMBOL-PROVIDER-FRESHNESS-AND-LICENSING-AUDIT-001`.
+
+
+## Run 561 decision delta — 2026-12-27T23:25:36+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO.**
+
+| Critical area | Run 561 evidence | Status |
+|---|---|---|
+| Authority / identity | Exact Library ZIP SHA; main 242fe223; audit branch pre-run 1f7fa1f; Worker v89 at 100%; D1 binding/UUID verified. | PASS identity |
+| Market source | Main source remains legacy Kraken/Binance/CoinGecko; direct XAU/USD and EUR/USD plus 30m are absent; Koin UI is placeholder-only and not wired to /api/market. | NO-GO |
+| Market provider | Biquote docs support 1m/5m/15m/30m/1h and explicit quote freshness fields; terms permit product display/cache but prohibit raw-feed redistribution, have no SLA and retain upstream-source terms. | PARTIAL |
+| Market live freshness | Run554 4/4 mapping + 20/20 OHLC; Run556 2/4 quotes fresh. Current Browser Rendering probe was blocked by Cloudflare HTTP 429/error 2001; current provider quote state BELUM DIKETAHUI. | NO-GO |
+| Outcome isolation | Current main koin-engine has no market-data import/call. | PASS — SOURCE ONLY |
+| Production D1 | Migration 0028; 1 Admin/CLOSED, 4 Member/ACTIVE, 11 Member/CLOSED; verified active Member 0; Owner/owner_guard 0; Koin accounts/operations/ledger/rounds/policies/audit/batches all 0. | NO-GO |
+| Production safety | D1 queries SELECT-only, rows_written=0, changed_db=false; no Worker or data mutation. | PASS — READ ONLY |
+
+No production/public/auth source, Worker, D1, binding, secret, domain, traffic, user, balance, ledger, round or settlement was changed.
+
+**Next exact task:** `G0-562-PUBLIC-BASELINE-ROUTE-ASSET-AND-PER-ROUTE-VISUAL-ACCEPTANCE-001`.
