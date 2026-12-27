@@ -2349,3 +2349,24 @@ Run 551 closes the exact-head rollback rehearsal and first-Admin Global 50 QA ac
 **Safety:** production Worker, D1, secrets, bindings, domain, public pages, users, balances, ledger, rounds and settlements were unchanged. Production D1 queries were SELECT-only with `rows_written=0`, `changed_db=false`. No production migration, deployment, provisioning or destructive restore occurred.
 
 **Next exact task:** `G0-552-PRODUCTION-PARITY-OWNER-PREFLIGHT-PUBLIC-MARKET-AND-INDEPENDENT-REVIEW-001`.
+
+## Run 552 decision delta — 2026-12-27T15:27:14+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO.**
+
+| Critical area | Run 552 evidence | Status |
+|---|---|---|
+| Authority package | Exact Library ZIP SHA reverified; archive integrity PASS. | PASS |
+| Current identity | main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch `audit/gate0-v11`; Worker v89 / 100%; D1 UUID and binding confirmed. | PARTIAL |
+| Production D1 parity | Migration 0028; 100,000.00 stake cap and legacy .vxc symbols; 0030/0032/0033/0040 guards absent. | NO-GO |
+| Owner/auth isolation | No Owner credentials, Owner row or guard row; no auth_epoch or Admin assignment table. | NO-GO |
+| Koin ledger/policy | Accounts, ledger, rounds, policy versions and audit rows all zero; no live Global 50.00% policy. | NO-GO |
+| BATCH_QUOTA retirement | Policy/round insert triggers enforce PROBABILITY, but direct writes to empty koin_policy_batches remain possible because 0033/0040 insert/update guards are not live. | NO-GO |
+| Market Reference | Member feed/timeframes/freshness and external-display rights not implemented/evidenced. | NO-GO |
+| Public baseline | Existing screenshots exist; complete route smoke and same-viewport visual comparison remain partial. | PARTIAL |
+| QA/restore | Exact candidate CI #4254 and restored-clone workflow #762 passed; remote QA #18 correctly failed closed on schema drift. | PASS — QA only |
+| Independent review | PR #170 has 0 formal reviews and 0 inline review comments. | NO-GO |
+
+The production user aggregate increased from 13 to 14 since Run 551. A second ACTIVE Member was created at 2026-12-27T07:49:14.818Z; actor/source is BELUM DIKETAHUI. This run performed no user mutation.
+
+Exact candidate QA success does not authorize production migration/deployment. Production parity, Owner bootstrap, public baseline, market feed, rollback/live acceptance and independent security review remain incomplete.

@@ -737,3 +737,9 @@ Assessment:
 - EUR/USD exact support/mapping remains BELUM DIKETAHUI.
 - Rate-limit behavior, 429/backoff, event timestamp freshness, stale/disconnect/error UI, and 30m bars still require implementation-level tests for the exact approved symbols.
 - Commercial external-display permission is a release blocker until documented. No provider, code, secret, or runtime configuration was changed.
+
+## Run 552 — current-main Member and provider source recheck (2026-12-27T15:27:14+07:00)
+
+Current-main `src/ui.js` Member Home/Arena shows the four approved labels (BTC/USDT, ETH/USDT, XAU/USD, EUR/USD) with em-dash values and “Feed visual belum tersedia” / “Market Reference belum tersedia” messaging. The active Arena chart is a placeholder and the visible duration controls are round durations (15s/30s/45s/60s/5m), not the required market timeframe controls (1m/5m/15m/30m/1H).
+
+Current-main `src/market-data.js` still maps PAXG/BTC/ETH/BNB/SOL/XRP plus USDT, with 5-second ticker cache TTL and 60-second maximum stale fallback. PAXG is not canonical XAU/USD; direct EUR/USD is absent. No Member-specific accepted live feed, provider-origin timestamp/freshness contract or explicit commercial display/redistribution entitlement is evidenced. The existing legacy feed is not a compliant substitute. Market Reference remains NO-GO and visual-only.

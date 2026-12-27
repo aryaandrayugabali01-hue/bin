@@ -813,3 +813,11 @@ Exact candidate CI #4190 and isolated production-snapshot restore #739 pass; the
 The passing CI test `tests/historic-worker-v89-rollback-compatibility.test.mjs` verifies the active Worker v89 source against historical commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` and reproduces, on an isolated D1 clone, three post-migration security failures in v89: stale Admin session remains accepted after `auth_epoch` rotation; Admin list/claim scope exposes Members assigned to another Admin or unassigned; and a Member session copied into the Owner cookie namespace can pass the historic Owner bootstrap path. The current candidate rejects those cases. This test is QA evidence only; no production identity or session was touched.
 
 The same CI test confirms the current candidate supports Member-only operation on production D1 migration 0028 while failing closed for Owner/Admin and Koin APIs until required auth/Koin migrations are present. The test title still contains a historical PR #161 label; the test ran on the current PR #170 candidate head.
+
+## Run 552 — Owner binding and account aggregate recheck (2026-12-27T15:27:14+07:00)
+
+Read-only Worker settings metadata lists Admin and Google secret binding names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent. Secret values were not accessed.
+
+Production D1 has no Owner role in the aggregate, owner_guard=0, no admin_user_assignments table, and no auth_epoch column in users or sessions. Role/status aggregate: 1 Admin/CLOSED, 2 Members/ACTIVE, 11 Members/CLOSED. One additional ACTIVE Member was created at 2026-12-27T07:49:14.818Z, after the Run 551 snapshot. This is a new account-state observation, not a change made by this audit run; creation actor/source remains BELUM DIKETAHUI. No user identity or PII was queried.
+
+PR #170 remains Draft/open; GitHub currently reports 0 formal review submissions and 0 inline review comments. Owner/Admin A/B and Global 50.00% acceptance remains QA-only on an isolated restored production snapshot. Production Owner bootstrap and account-isolation acceptance remain NO-GO.

@@ -633,3 +633,15 @@ The exact candidate restored-D1 integration test passes Owner credential login a
 Migration `0031_seed_global_winrate_50.sql` seeds a default Global policy only when an active Admin exists and no Global policy exists. The exact restored-D1 HTTP integration test confirms that creating the first Admin through the Owner-controlled provisioning path creates exactly one Global policy at 5000 bp (50.00%), `PROBABILITY`, with the Admin as actor and an immutable audit record. Production has no active Admin and zero Global policy rows; the QA result is not production acceptance.
 
 The active Worker v89 and D1 0028 both contain profit component bounds 85–95 and total multiplier bounds 18,500–19,500 bp. The 19 December payout correction is therefore present in that part of the production contract. The separate v89 rollback test proves the old Worker must not be restored after `auth_epoch`/Admin-assignment migrations.
+
+## Run 552 — production policy, round and retired-batch enforcement (2026-12-27T15:27:14+07:00)
+
+Current main source `src/koin-engine.js` hardcodes `distributionMode: 'PROBABILITY'`, contains no `BATCH_QUOTA` or `koin_policy_batches` reference, selects server-side profit component 85–95 inclusive, and uses total multiplier 18,500–19,500 bp. Its due-round transition is conditional on RUNNING and due time. This is source evidence for current main, not deployed v89 parity.
+
+Production migration 0028 DDL shows:
+- `koin_policy_config_only_winrate` blocks non-PROBABILITY Global inserts and batch-size settings.
+- `koin_round_probability_only` blocks non-PROBABILITY round inserts and any batch reference.
+- `koin_policy_batches` has no retired INSERT/UPDATE triggers; only its no-delete trigger exists. Migration 0033 adds those retired-write guards and is not live in production. The table is empty today, but direct writes remain possible.
+- No Global policy rows exist; `koin_policy_control` and `system_control` are unpaused.
+
+Therefore current policy/round inserts are probability-only at the active D1 trigger boundary, but the legacy batch compatibility table is not fully write-retired in production. Gate 0 remains NO-GO pending migration parity and verified release/rollback.

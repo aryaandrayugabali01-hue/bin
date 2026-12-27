@@ -1138,3 +1138,15 @@ At 2026-12-27T14:26:25+07:00, Cloudflare D1 Studio performed read-only SELECTs a
 - Production stake bound remains the legacy 100,000.00 Koin trigger from the Run 550 schema inspection; migration 0032 remains unapplied.
 
 Every D1 Studio query was SELECT-only and returned `rowsWritten=0`; `changed_db=false`. No schema, row or account was changed.
+
+## Run 552 — production schema and ledger recheck (2026-12-27T15:27:14+07:00)
+
+Direct D1 SELECTs reconfirmed 28 applied migrations through 0028 and 24 application tables. Current aggregate is 1 Admin/CLOSED, 2 Members/ACTIVE, 11 Members/CLOSED. The second ACTIVE Member was created at 2026-12-27T07:49:14.818Z after Run 551; no PII was selected and actor/source is BELUM DIKETAHUI.
+
+Counts: owner_guard=0; koin_accounts=0; koin_ledger=0; koin_rounds=0; koin_policy_versions=0; koin_policy_audit=0; koin_policy_batches=0; koin_policy_control=1; system_control=1. Both pause rows are unpaused. No active Global policy exists.
+
+The actual `koin_rounds` stake trigger still enforces 10,000–10,000,000 cents (100.00–100,000.00 Koin); migration 0032's 5,000,000-cent cap is not applied. The table CHECK still uses historical `.vxc` symbols; migration 0030 is not applied. The payout trigger uses `win_profit_percent` 85–95 and `total_multiplier_bp` 18,500–19,500, consistent with the 19 December correction, and rejects legacy `payout_factor_bp`.
+
+The Global policy insert trigger and round insert trigger enforce PROBABILITY only. However, `koin_policy_batches` has no retired INSERT/UPDATE triggers in production; only the no-delete trigger is present. Migration 0033/0040 guards are not live, so direct writes to the retired compatibility table remain a D1-layer gap. Current-main `src/koin-engine.js` contains no batch-table reference and always sets PROBABILITY, but deployed v89/current production D1 parity is not established.
+
+All successful SQL statements were SELECT-only; each returned rows_written=0 and changed_db=false. No production DDL/DML or migration was run.

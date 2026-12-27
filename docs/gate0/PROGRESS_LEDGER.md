@@ -2245,3 +2245,32 @@ Fresh read-only D1 aggregate query returned 1 Admin/CLOSED, 1 Member/ACTIVE and 
 - PR #170 formal review submissions: 0; inline review threads: 0.
 
 **Next exact task:** `G0-552-PRODUCTION-PARITY-OWNER-PREFLIGHT-PUBLIC-MARKET-AND-INDEPENDENT-REVIEW-001`.
+
+## Run 552 — 2026-12-27T15:27:14+07:00 Asia/Jakarta
+
+**Task ID:** `G0-552-PRODUCTION-PARITY-OWNER-PREFLIGHT-PUBLIC-MARKET-AND-INDEPENDENT-REVIEW-001`  
+**Authority ZIP:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`, SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` (verified; `unzip -t` PASS).  
+**Repository:** main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch `audit/gate0-v11` before commit `6497a303d20af1a731c0afe9b560aee1b64eec17`.  
+**Production:** Worker v89 / 100%; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028.
+
+### Work performed
+- Reopened and hash-verified the exact authority ZIP.
+- Rechecked current main, existing audit branch, PR #170 and exact candidate CI/restore/QA workflow status.
+- Read Worker binding metadata by name/type only; confirmed Owner secret names absent.
+- Ran fresh production D1 SELECT-only queries for migration history, table/schema, role/status aggregates, Owner guard, auth_epoch/assignment schema, Koin table counts, pause controls and active-user timestamps.
+- Inspected current-main `src/koin-engine.js`, `src/index.js`, `src/ui.js`, `src/market-data.js` and migrations 0028/0032/0033.
+- Reconfirmed no independent formal security review on PR #170.
+- Recorded a newly observed active Member created after Run 551 without querying identity/PII.
+
+### Evidence
+- `evidence/run552-live-d1-owner-policy-market-source-20261227.md`
+- Main source: `src/koin-engine.js` lines 136–137, 187–193, 197–200, 248–255, 315–332; `src/index.js` lines 642–658; `src/ui.js` Member Koin Home/Arena; `src/market-data.js` lines 175–214.
+- Production D1: migration ledger 1–28; SELECT-only schema/trigger/count queries; every successful query reported `rows_written=0`, `changed_db=false`.
+- Candidate: CI #4254 PASS (493 pass, 0 fail, 1 skipped); restore #762 PASS (494/494); remote QA #18 FAIL-CLOSED before writes (38 vs 36 migrations, extra 0038/0041); PR #170 reviews/comments 0/0.
+
+### Result
+Production migration 0028, Owner absence, missing assignment/auth_epoch schema, legacy 100,000.00 cap and .vxc symbols, empty Koin/policy tables, and missing batch-table write-retirement triggers are freshly confirmed. Current-main source is PROBABILITY-only and payout 85–95, but is not deployed. Member Market Reference remains placeholder/unwired.
+
+**Gate 0: NO-GO.** No production Worker, D1, secrets, bindings, domain, traffic, public page, balance, ledger, round, settlement or user was changed by this run. One new ACTIVE Member account was observed in production after Run 551; actor/source is BELUM DIKETAHUI.
+
+**Next exact task:** `G0-553-PRODUCTION-OWNER-BOOTSTRAP-AND-ACCOUNT-STATE-DELTA-FORENSIC-RECHECK-001` — verify the source of the new ACTIVE Member aggregate through non-PII audit/registration metadata if available, recheck Owner credential readiness, and continue public baseline/market/independent-review closure in parallel.
