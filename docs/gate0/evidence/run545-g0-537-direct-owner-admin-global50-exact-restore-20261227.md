@@ -73,7 +73,7 @@ All queries below were SELECT/PRAGMA only. Each returned `rows_written=0` and `c
 - Production Owner and `owner_guard` are absent. Current production user rows are all CLOSED; status provenance is BELUM DIKETAHUI.
 - Active Worker metadata has no Owner credential/bootstrap secret binding names. No secret values were read.
 - PR #170 is still Draft/open/unmerged; current formal review submissions: 0. Independent security approval remains outstanding.
-- Public route baseline remains incomplete. Current web retrieval of root, privacy, terms, Admin and Owner routes returned tool-level Internal Error; no origin HTTP status or screenshot is inferred.
+- Public route baseline remains incomplete. Six durable viewport screenshots are stored on the audit branch (root mobile/desktop, privacy, terms, Admin login and Owner login) with SHA-256 values recorded in `PUBLIC_BASELINE.md`. Direct web retrieval still returns tool-level errors, so current origin HTTP status remains BELUM DIKETAHUI; route aliases/assets and same-viewport comparison remain incomplete.
 - Market Reference provider entitlement, approved symbol/timeframe coverage, freshness and error-state acceptance remain BELUM DIKETAHUI.
 - Restore/rollback is proven only on isolated QA/local clones, not as a production release acceptance.
 
@@ -84,3 +84,16 @@ All queries below were SELECT/PRAGMA only. Each returned `rows_written=0` and `c
 - Changed: audit documentation only, on `audit/gate0-v11`.
 - Not changed: public pages, auth pages, production Worker, Worker traffic, production D1, balances, ledger, rounds, settlements, users, secrets, bindings or domain.
 - Next exact Gate 0 work: close checklist item 2 with a complete public-route HTTP/screenshot baseline and source ownership evidence; then continue unresolved item 7 market provider/entitlement/freshness verification.
+
+## 6. Public screenshot artifacts captured during Run 545
+
+- Browser Rendering captured and stored six JPEG viewport artifacts on `audit/gate0-v11`:
+  - `evidence/public-root-mobile-390x844.jpg` — 390×844 — SHA-256 `8887ebefc0f18317a4c227de258c158334b292ca539db875999d58747f739f4b`.
+  - `evidence/public-root-desktop-1440x900.jpg` — 1440×900 — SHA-256 `8b4b406ac0fdafb0672a96c849990e3c9a9402ae072aa9a62f088385d32e4723`.
+  - `evidence/public-privacy-desktop-1440x900.jpg` — 1440×900 — SHA-256 `19a696fa127ec9fd6d8479a1cb86588aa2bceecfe062d312c52fb819d57810fa`.
+  - `evidence/public-terms-desktop-1440x900.jpg` — 1440×900 — SHA-256 `bea27e6ef35376f07a3dee4644afa4428335cc201013e0f335c800c6cfa6d6cb`.
+  - `evidence/public-admin-login-desktop-1440x900.jpg` — 1440×900 — SHA-256 `6f15e6cd51ff9729bf229ce9af05b545bbafe302fe99ac5375aeeaf53607b1df`.
+  - `evidence/public-owner-login-desktop-1440x900.jpg` — 1440×900 — SHA-256 `42c452745c71c25019e97f6dc0c144072072f075e37b200f9a7bea84a0905c7d`.
+- All six files are stored in the existing audit branch; no public/auth source was changed. The mobile root capture visibly preserves the existing public marketing copy and asset-market content; this is baseline evidence, not a request to alter the frozen public page.
+- Direct web open for `/`, `/privacy`, `/terms`, `/admin` and `/owner` still returned tool-level Internal Error / inaccessible results. No origin HTTP status or site downtime is inferred.
+- Existing Run 539 telemetry remains supplemental route-status evidence. Current synthetic HTTP smoke results, route aliases/assets, and same-viewport visual comparison are still incomplete; PUBLIC_BASELINE remains PARTIAL / NO-GO.
