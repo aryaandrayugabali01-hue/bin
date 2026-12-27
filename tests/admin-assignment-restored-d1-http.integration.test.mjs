@@ -219,7 +219,7 @@ test('Admin list, claim and status HTTP contracts isolate Admin A/B on restored 
       [id, email, name, 'qa-only-invalid-password-hash', role, 'ACTIVE'].map(sqlLiteral).join(',') + ');'),
     'INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch) VALUES (' +
       [tokenHash(memberToken), memberA, expiresAt].map(sqlLiteral).join(',') + ',0);'
-  ].join('\\n');
+  ].join('\n');
 
   const tempDir = await mkdtemp(join(tmpdir(), 'biner-admin-assignment-restored-d1-'));
   const varsPath = join(root, '.dev.vars');
@@ -227,8 +227,8 @@ test('Admin list, claim and status HTTP contracts isolate Admin A/B on restored 
   let worker;
   try {
     await writeFile(varsPath,
-      'OWNER_USERNAME=' + ownerUsername + '\\n' +
-      'OWNER_PASSWORD=' + ownerPassword + '\\n',
+      'OWNER_USERNAME=' + ownerUsername + '\n' +
+      'OWNER_PASSWORD=' + ownerPassword + '\n',
       { flag: 'wx', mode: 0o600 }
     );
     varsCreated = true;
