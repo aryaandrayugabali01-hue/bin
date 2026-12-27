@@ -2537,3 +2537,23 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 **Gate 0:** NO-GO. Market Reference remains blocked by missing Koin feed integration, incomplete fresh quote acceptance, and unresolved upstream rights/SLA/freshness criteria.
 
 **Next exact task:** `G0-562-PUBLIC-BASELINE-ROUTE-ASSET-AND-PER-ROUTE-VISUAL-ACCEPTANCE-001`. Inspect the 12 approved public routes and their static/API dependencies from the current source, reconcile HTTP and asset route coverage, and record per-route visual comparison gaps. Browser Rendering REST probe is on cooldown; do not retry before its stated wait expires.
+
+
+## Run 562 — Public baseline source parity and route/asset inventory — 2026-12-27T23:26:00+07:00 Asia/Jakarta
+
+**Task:** `G0-562-PUBLIC-BASELINE-ROUTE-ASSET-AND-PER-ROUTE-VISUAL-ACCEPTANCE-001`
+
+- Compared deployed-v89 commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` with main `242fe22363af465aa926dbb27acfd1e89f68d711`.
+- Confirmed byte-identical legal pages, public shell, static core/extra/brand assets, and non-API public route handler.
+- Confirmed identical public landing/auth render functions and zero changed CSS rules across 63 classes used by those renderers.
+- Enumerated 22 source-declared static assets (5 brand, 6 core, 11 extra). Individual current asset HTTP statuses remain BELUM DIKETAHUI.
+- Existing Run557 remains 48/48 screenshot captures across 12 routes, two hosts and two fixed viewports. Numeric pixel/SSIM and per-route visual comparison for 11 routes remain open.
+- Fresh web-reader opens for /, /privacy, /terms and /manifest.webmanifest were tool-level inaccessible errors. Browser Rendering remains on the Run561 HTTP 429 cooldown; no retry was made.
+- Public route source parity is PASS, but public baseline remains PARTIAL / NO-GO. Run546 production /api/config showed 100,000 Koin cap while current main returns 50,000; production API parity remains open. Frozen public meta/legal copy discrepancy remains open.
+- Evidence file: `docs/gate0/evidence/run562-public-baseline-source-parity-and-route-asset-inventory-20261227.md`.
+- Updated: `docs/gate0/PUBLIC_BASELINE.md`, `docs/gate0/PROGRESS_LEDGER.md`, `docs/gate0/GATE0_DECISION.md`.
+- No code change; no tests run; no production/public/auth resource modified.
+
+**Gate 0:** NO-GO. Public source parity is verified, but runtime/visual and API/asset evidence is incomplete.
+
+**Next exact task:** `G0-563-API-CONFIG-PRODUCTION-PARITY-AND-DEPLOYED-V89-ROUTE-INVENTORY-001`. Reconcile current-main API route declarations against deployed-v89 source and live production API response evidence, focusing on the 100,000 vs 50,000 stake-cap mismatch and owner/admin readiness; use source and existing evidence while Browser Rendering remains rate-limited.
