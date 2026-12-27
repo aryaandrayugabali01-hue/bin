@@ -2186,3 +2186,41 @@ Latest QA candidate head: `9834ed4e574cf5ca70811ae8350a51e23ef206ca`. Biner CI #
 - CI #4190: v89 rollback incompatibility test PASS; candidate Member-only compatibility on migration-0028 D1 PASS.
 - Security cases reproduced only on isolated QA D1: stale Admin session accepted after epoch rotation; cross-Admin/unassigned Member scope exposed; Member cookie accepted in Owner cookie namespace. Candidate rejects all three.
 - The companion test title still contains historical PR #161 wording; it ran on the current PR #170 candidate head.
+
+## Run 550 — 2026-12-27T13:30:35+07:00 Asia/Jakarta
+
+**Task ID:** `G0-550-ROLLBACK-TARGET-AND-PRODUCTION-RELEASE-SEQUENCE-ACCEPTANCE-001`  
+**Authority ZIP:** exact Library artifact verified; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.  
+**Repository:** main `242fe22363af465aa926dbb27acfd1e89f68d711`; existing audit branch `audit/gate0-v11`; QA candidate `qa/gate0-owner-auth-clean-main-20261224-run468` @ `df60c3abf188a8b2c44da5e7860452c911e9b695`; PR #170 remains Draft/unmerged with zero formal review submissions.
+
+### Work completed
+- Reopened and hash-verified the authoritative ZIP; inspected active README, Master Plan, product decision, revision notes, Admin Winrate specification, Gate 0 checklist and public baseline template.
+- Extended `tests/historic-worker-v89-rollback-compatibility.test.mjs` on the existing QA candidate. The retained schema-aware Worker test now verifies Owner-created first Admin provisioning and the exactly-once 50.00% / 5000 bp PROBABILITY Global policy plus Admin-attributed immutable audit after migrations 0035/0039/0040.
+- Corrected the new Admin cookie matcher and retriggered exact-head validation/restore.
+- Rechecked production D1 migration history, schema, trigger definitions and row counts with SELECT-only Cloudflare D1 API calls.
+- Rechecked Cloudflare Worker settings and deployment metadata; Owner secret names are absent from the active settings response. Secret values were not requested or read.
+- Verified D1 backend `version=production` and retrieved current and historical Time Travel bookmarks. A bookmark at 2026-12-09T06:28:00Z is available, proving at least 18 days of history; exact plan/maximum retention remain BELUM DIKETAHUI.
+- Persisted detailed evidence in `docs/gate0/evidence/run550-rollback-target-first-admin-global50-20261227.md`.
+
+### Candidate commits
+- Test extension: `e9030e7651bac2cbcf08e29249451dc5e3eb913f`.
+- Cookie matcher correction: `e6f61e548df69c9ac68db66482073ca71553490b`.
+- Restore trigger: `df60c3abf188a8b2c44da5e7860452c911e9b695`.
+
+### Test / workflow results
+- Biner CI #4254, run ID `52068965520`: IN_PROGRESS on exact candidate head `df60c3a`; full local migration and source packing completed; regression test step running.
+- Production snapshot restore #762, run ID `52068962013`: IN_PROGRESS on exact candidate head `df60c3a`; read-only production export, exact 0028 verification, isolated restore/migrations and restored-clone verifier completed; exact source/regression suite running.
+- G0-537 remote QA #18, run ID `52068962046`: PENDING. Prior run #16 failed closed on the existing QA D1's 38-versus-36 migration mismatch and out-of-scope Top Up table. No QA write was performed.
+- Prior exact-head CI #4190 and restore #739 passed on candidate `9834ed4`; these do not yet cover the new Run 550 test additions.
+
+### Production snapshot
+- D1 `biner-db`: migration 0028; 24 tables; 12 users (1 Admin/CLOSED, 11 user/CLOSED); Owner guard 0; Koin accounts/ledger/rounds/policies/audit 0; assignment table absent; auth_epoch columns absent.
+- Existing stake trigger maximum remains 100,000.00 Koin; legacy `.vxc` symbols remain; batch policy table lacks INSERT/UPDATE retirement guards.
+- Active Worker Owner secret bindings are absent; candidate Owner preflight requires `OWNER_USERNAME`, `OWNER_PASSWORD`, and first-claim `BINER_BOOTSTRAP_KEY`.
+- All production SQL queries: `rows_written=0`, `changed_db=false`.
+
+### Blockers and safety
+- Gate 0 remains **NO-GO** pending exact-head rollback/first-Admin acceptance, production parity, Owner credential configuration, public baseline completion, market feed/rights/freshness acceptance, independent security review and live acceptance.
+- Public pages, production Worker, production D1, secrets, bindings, domain, balances, ledger, rounds, settlements and users: **UNCHANGED**. No production deployment, migration, DML, provisioning or destructive restore.
+
+**Next exact task:** `G0-551-VERIFY-RUN550-CI-RESTORE-AND-CLOSE-ROLLBACK-EVIDENCE-001` — poll #4254/#762, record exact-head results, remediate any failing QA assertion, then update the Gate 0 decision matrix.
