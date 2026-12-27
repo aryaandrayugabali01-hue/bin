@@ -13,3 +13,7 @@ reason=Re-run exact production snapshot restore with enhanced retained pre-migra
 run550-final-cookie-matcher-regression
 candidate_head=e6f61e548df69c9ac68db66482073ca71553490b
 reason=Re-run CI, exact production snapshot restore and remote QA fail-closed preflight after correcting the Admin session-cookie matcher in the new rollback/first-Admin Global 50.00% acceptance test.
+
+run566-exact-head-owner-admin-global50-and-restore
+candidate_head=846fce9dbfc100dc08f5a6bbf7f970a5aecc20cc
+reason=Re-run disposable local-D1 direct Owner credential, Owner-created Admin and exactly-one Global 50.00% acceptance after repairing the stale migration-order assertion; concurrently export production D1 read-only, verify baseline 0028, restore only to isolated local D1, apply exact candidate migrations, verify candidate/rollback compatibility and clean ephemeral snapshot files.
