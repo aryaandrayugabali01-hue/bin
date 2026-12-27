@@ -1543,3 +1543,19 @@ Evidence: [Run 562 CI validation](evidence/run562-ci-validation-440-20261227.md)
 - Production snapshot restore `52154097991`: IN_PROGRESS; job is installing candidate dependencies before the read-only production export and isolated restore.
 - Biner CI `52154102503`: IN_PROGRESS; isolated local D1 migration application is running.
 - All three workflows target exact head `3de4d5b252b9f227e703e6895e5e7ec42cadd900`. No result is claimed yet.
+
+## Run 567 — exact-head Owner/Admin, restore and CI evidence (2026-12-28T02:29:21+07:00 Asia/Jakarta)
+
+Validated prior candidate head: `3de4d5b252b9f227e703e6895e5e7ec42cadd900` on PR #170.
+
+| Workflow | Run | Result | Test summary |
+|---|---:|---|---|
+| G0-537 Owner/Admin/Global-50 local-D1 acceptance | 52154097882 | SUCCESS | 494 total; 493 passed; 0 failed; 1 skipped; dedicated acceptance PASS |
+| Read-only production snapshot export + isolated local restore | 52154097991 | SUCCESS | 494/494 passed; 0 failed; 0 skipped |
+| Biner CI | 52154102503 | SUCCESS | 494 total; 493 passed; 0 failed; 1 skipped; source pack, `npm run check`, `npm test` PASS; deploy SKIPPED |
+
+The Owner harness uses disposable local D1 and local Worker (`remote:false`); no Cloudflare API token, remote D1 binding or deployed Worker is used. Restore workflow exports production D1 read-only, verifies exact migration 0028, restores and applies candidate migrations only on isolated local D1 through migration 0040, then passes integrity, foreign-key and policy checks. No production restore or deployment was run.
+
+A test-only wording correction was committed as `f5f78b4d46029a14d729fe0036a49db9b8878ba9`; the existing restore trigger sentinel was updated in `a73b425045ae9987c36cdb62842108285da48eb6`. The latest branch head is `a73b4250`; GitHub reports no workflow runs or commit statuses for that head. The passing workflow results above therefore apply to `3de4d5b`, not the latest head. No runtime source or migration changed in the two later commits.
+
+Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has no formal independent review. Exact evidence: [Run 567](evidence/run567-owner-admin-global50-market-recheck-20261228.md).
