@@ -504,3 +504,10 @@ PR #170's QA candidate already contains the exact BOS-required Member confirmati
 - Existing mainline gaps remain: bottom-nav order is Home → Arena → Log → Profil (approved order is Home → Log → Arena → Profil); a prior direction can persist into a later PRATINJAU; unknown round statuses render as `SELESAI`; and the three Admin Winrate artboards remain one combined Winrate panel plus generic Audit.
 - Candidate exact-head CI and restored-clone integration pass are documented in Run 545; this does not promote the candidate to production.
 - Frontend acceptance remains PARTIAL / NO-GO pending browser-authenticated route tests, approved UI corrections and production v89 parity. No source was changed in this run.
+
+
+## Run 549 — production Member Top Up route parity
+
+The active Worker v89 bundle contains a Member Log Top Up tab, a clickable `Pratinjau Detail Top Up` control, and a `koin-topup-detail` view route. The deployed view says transactions are not activated, but the preview/detail control remains interactive and the route remains mapped. Current main and the exact QA candidate have changed the log content to a disabled `Segera Hadir` button and no longer expose the Top Up detail renderer in the candidate source. The current-main/candidate tab itself remains selectable, so the final inert-placeholder acceptance still needs browser-level confirmation.
+
+The legacy DPay invoice/callback API paths are separately blocked with HTTP 410 by the Worker route guard. The active Member route map overrides legacy `homeView`/wallet prototype functions containing Rp or `DATA CONTOH`; those functions are not the `role=user`/`portal=user` render targets. The deployed-v89 Top Up detail UI remains a production parity blocker.
