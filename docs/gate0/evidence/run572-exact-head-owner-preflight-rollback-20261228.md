@@ -59,7 +59,7 @@ No public pages, production Worker, production D1, balances, ledger, rounds, set
 
 ## Next exact task
 
-Fetch the final Biner CI #4536 result. If green, record it and keep PR #170 Draft until independent review and production Owner readiness are satisfied. Resolve the legacy Admin secret bootstrap policy gap, retry public screenshot capture after cooldown, then continue the remaining Market Reference/API/route Gate 0 evidence. Gate 0 remains NO-GO.
+Next task: `G0-573-MARKET-REFERENCE-PROVIDER-FRESHNESS-AND-FAILURE-MODE-AUDIT-001`. Inspect the actual provider, symbol mapping, timestamps, freshness/stale threshold, refresh, loading, missing-data, disconnect, rate-limit and fallback behavior from source/tests. Retry the same-viewport public screenshot set after the 06:58 Asia/Jakarta cooldown. Keep production Owner readiness, legacy Admin bootstrap policy and independent review open. Gate 0 remains NO-GO.
 
 ## Final CI completion (2026-12-28T06:42:00+07:00 Asia/Jakarta)
 
