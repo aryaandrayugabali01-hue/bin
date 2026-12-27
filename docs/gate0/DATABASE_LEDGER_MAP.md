@@ -1050,3 +1050,10 @@ Fixes on the existing candidate branch:
 - `docs/gate0/evidence/run468-restore-rehearsal.trigger`: retrigger exact production-snapshot restore for the latest candidate. Commit `221b91b947af33048e92f203ce20a1500ae6995f`.
 
 Latest candidate head: `221b91b947af33048e92f203ce20a1500ae6995f`. CI run `52045808205`, G0-537 QA run `52045801688`, and restored-production-snapshot run `52045801684` are in progress. No PASS is claimed for this new patch until those workflows complete.
+
+
+## Run 547 — direct production D1 recheck (2026-12-27T10:28:10+07:00 Asia/Jakarta)
+
+Direct SELECT recheck confirms D1 migration 0028 is still the latest applied migration. Aggregate counts: 12 users (1 Admin CLOSED, 11 Member CLOSED); owner_guard=0; no auth_epoch columns and no admin_user_assignments; legacy wallets=0, ledger=0; koin_accounts=0, koin_admin_operations=0, koin_ledger=0, koin_rounds=0, koin_policy_versions=0, koin_policy_audit=0, koin_policy_batches=0. Both pause controls are unpaused.
+
+The live stake trigger still allows 100.00–100,000.00 Koin. The production trigger inventory lacks migration 0040's batch INSERT/UPDATE retirement guards; the legacy batch table is only protected against DELETE. Production D1 therefore remains out of parity with the approved 50,000.00 cap and PROBABILITY-only contract. Each SELECT returned rows_written=0 and changed_db=false. See [Run 547 evidence](evidence/run547-koin-schema-gate-regression-and-production-d1-20261227.md).
