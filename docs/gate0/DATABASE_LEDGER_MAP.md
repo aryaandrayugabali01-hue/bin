@@ -1113,3 +1113,12 @@ The current candidate does not contain 0038 or 0041. The QA acceptance script pr
 Read-only Cloudflare D1 Studio recheck at 2026-12-27T12:28:23+07:00 confirms 28 applied migrations, latest `0028_winrate_multiplier_contract.sql`, and 24 tables. `owner_guard` is a real table but has 0 rows; no active Owner user exists. `users.auth_epoch` and `sessions.auth_epoch` are absent. `admin_user_assignments` and `koin_topup_orders` are absent. `koin_policy_batches` remains in the 0028 schema. Aggregate user state is 1 Admin/CLOSED and 11 user/CLOSED. `koin_accounts`, `koin_ledger`, `koin_rounds`, and `koin_policy_versions` each contain 0 rows. Query metadata for all statements: `rows_written=0`.
 
 This supersedes any shorthand that described the `owner_guard` table itself as absent: the table exists; its singleton row is absent. Production schema and data were not changed.
+
+
+## Run 549 — deployed schema versus current-main Koin contract
+
+Production D1 is at migration 0028. Direct schema inspection shows `koin_rounds.symbol` permits only `XAUUSD.vxc`, `BTCUSD.vxc`, `CADJPY.vxc`, `EURUSD.vxc`, `EURCAD.vxc`, and `XAGUSD.vxc`; the live stake trigger permits up to 10,000,000 cents (100,000.00 Koin). Current-main `src/koin-engine.js` validates only `BTC/USDT`, `ETH/USDT`, `XAU/USD`, and `EUR/USD`, and caps stake at 5,000,000 cents (50,000.00 Koin). Migration 0030 expands the schema to canonical symbols while retaining historical `.vxc` rows; migration 0032 changes the DB stake trigger to 5,000,000 cents. Neither is applied in production. The active Worker v89 source still validates legacy `.vxc` symbols and 100,000.00 Koin, matching the old production schema rather than current main.
+
+The `koin_policy_batches` table has only `koin_policy_batches_no_delete`; there are no INSERT or UPDATE retirement triggers in production 0028. The table has 0 rows. Migration 0033 adds INSERT/UPDATE rejection and migration 0040 adds policy/round update retirement plus archive immutability. Both remain unapplied. Existing `koin_policy_config_only_winrate` and `koin_round_probability_only` triggers reject BATCH_QUOTA policy/round inserts, but the batch table itself is not fully archive-only until 0033/0040 are applied.
+
+The production D1 schema already enforces profit component 85–95 and total multiplier 18,500–19,500 bp, consistent with the 19 December correction. No Koin round, account, ledger, or policy records exist. All inspection was read-only (`rows_written=0`).
