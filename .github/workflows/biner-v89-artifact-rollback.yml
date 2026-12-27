@@ -50,11 +50,17 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$CLOUDFLARE_API_TOKEN"
-          npx wrangler d1 export biner-db --remote --output="$BINER_PRODUCTION_D1_SNAPSHOT_SQL"
+          EXPORT_DIAGNOSTICS="$RUNNER_TEMP/wrangler-d1-export.private.log"
+          if ! npx wrangler d1 export biner-db --remote --output="$BINER_PRODUCTION_D1_SNAPSHOT_SQL" >"$EXPORT_DIAGNOSTICS" 2>&1; then
+            echo "::error::Production D1 export failed. Raw Wrangler diagnostics are retained only on the ephemeral runner and will not be printed."
+            rm -f "$BINER_PRODUCTION_D1_SNAPSHOT_SQL" "$EXPORT_DIAGNOSTICS"
+            exit 1
+          fi
           test -s "$BINER_PRODUCTION_D1_SNAPSHOT_SQL"
           echo "Production D1 export completed (read-only)."
           echo "Snapshot bytes: $(wc -c < "$BINER_PRODUCTION_D1_SNAPSHOT_SQL")"
           echo "Snapshot SHA-256: $(sha256sum "$BINER_PRODUCTION_D1_SNAPSHOT_SQL" | cut -d' ' -f1)"
+          rm -f "$EXPORT_DIAGNOSTICS"
 
       - name: Capture D1 Time Travel and backup retention evidence (read-only)
         env:
@@ -137,3 +143,4 @@ jobs:
         run: |
           rm -f "$RUNNER_TEMP/biner-production.sql" "$RUNNER_TEMP/biner-restored-local.sql"
           rm -f "$RUNNER_TEMP/biner-v89-index.js" "$RUNNER_TEMP/biner-v89-metadata.json"
+          rm -f "$RUNNER_TEMP/wrangler-d1-export.private.log"
