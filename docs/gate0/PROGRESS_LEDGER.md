@@ -2064,3 +2064,6 @@ Run 547 boundary: candidate test and trigger only; audit evidence/docs only on a
 
 
 Run 547 QA preflight: separate biner-qa-db UUID 9e9c1359-db5b-4837-a53e-bc63ef38a07a is at migration 0041 and contains the exact expected 2-user fixture (1 active Owner, 1 active Admin), one owner_guard row, one enabled Global 50.00% PROBABILITY policy and one matching Admin-attributed POLICY_ENABLED audit. Read-only metadata: rows_written=0, changed_db=false. Workflow #52050668310 is still in source/regression; no QA acceptance PASS is claimed until it completes.
+
+
+Run 547 supplementary evidence: current-main source implements cryptographic per-round PROBABILITY outcome, GLOBAL/PER_USER precedence with GLOBAL pause, the independent 85–95 profit component, 1.85x–1.95x total return and 100.00–50,000.00 Koin cap. Current-main legacy wallet/deposit/withdrawal/exchange/Dipay/trading endpoints are short-circuited to HTTP 410 LEGACY_FEATURE_DISABLED. Production D1 still has the old .vxc-only symbol CHECK and legacy financial tables (all three deposit/withdrawal/exchange counts are 0); migrations 0030–0033 are not applied. These current-main source contracts do not prove Worker v89 parity.
