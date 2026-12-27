@@ -63,6 +63,11 @@ jobs:
           CF_DATABASE_ID: '25ca82bc-ff0a-48ef-8a53-71cfa9832485'
         run: node scripts/capture-d1-time-travel-retention.mjs
 
+      - name: Verify live Owner authentication mode and singleton state (read-only)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
+        run: node scripts/check-owner-secrets.mjs
+
       - name: Verify snapshot is exactly production D1 schema 0028
         env:
           BINER_PRODUCTION_D1_SNAPSHOT_SQL: ${{ runner.temp }}/biner-production.sql
