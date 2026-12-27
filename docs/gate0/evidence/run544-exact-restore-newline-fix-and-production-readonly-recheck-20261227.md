@@ -53,3 +53,9 @@ A fresh web open of `https://biner.my.id/` returned a tool-level Internal Error.
 **Gate 0 remains NO-GO.** Exact-head test repair is QA-only. No public/auth source, production Worker, production D1, secrets, bindings, balances, ledger, rounds, settlements or users were changed. No production deployment or migration occurred.
 
 Next task: poll #52031940590, #52031938441 and #52031938444; if restored-D1 regression fails, inspect the exact failing test and fix on the same QA branch; if it passes, preserve the run URL and continue independent review, public baseline and market/rollback evidence.
+
+## 5. Independent review and HTTP recheck
+
+- PR #170 review submissions: 0; inline review threads: 0. Independent formal security review remains outstanding.
+- Fresh web retrieval of the public root returned a tool-level Internal Error. Container HTTP probes for root, privacy, terms, Admin login, Owner login, robots, sitemap and favicon returned HTTP 000 because the origin could not be reached from the execution environment. These results do not establish origin status codes.
+- No screenshots, screenshot hashes or same-viewport visual comparisons were obtained.
