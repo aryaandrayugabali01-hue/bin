@@ -612,3 +612,10 @@ The repository tree confirms the following migrations exist on current main afte
 The actual production koin_rounds table CHECK currently permits only the legacy .vxc symbols (XAUUSD.vxc, BTCUSD.vxc, CADJPY.vxc, EURUSD.vxc, EURCAD.vxc, XAGUSD.vxc). Current-main API validation permits the four canonical visual references (BTC/USDT, ETH/USDT, XAU/USD, EUR/USD). Migration 0030 is the source change that expands the table constraint while retaining historical .vxc rows; it is not live in production. This is a further concrete API/schema parity blocker.
 
 Migration 0031 seeds the initial Global 50.00% policy only when an active Admin or Owner actor exists. The production aggregate currently shows 12 users, all CLOSED; therefore the migration's actor subquery would return no row and would not create the Global policy on the current snapshot. The QA database has the required active Owner/Admin fixture and a verified 50.00% Global policy, but this is not production evidence.
+
+
+## Run 548 candidate schema-gate correction — 2026-12-27
+
+The QA candidate's `authSchemaCapabilities()` now includes migration `0030_koin_canonical_market_reference_symbols.sql` in the required Koin contract migration set, alongside 0031, 0032, 0033 and 0040. The gate requires all five migrations before Koin APIs are enabled. Regression coverage checks that the canonical-symbol migration is present in the capability query and that a four-of-five migration state returns HTTP 503 / `KOIN_SCHEMA_UPGRADE_REQUIRED`.
+
+This is a candidate-only fail-closed correction. It does not establish that production D1 has the canonical symbol constraint: production remains at migration 0028. Exact-head CI, Owner QA and restored-production-snapshot verification are pending. No outcome, balance, ledger, round or policy implementation was changed in this run.
