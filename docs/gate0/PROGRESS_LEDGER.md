@@ -2669,3 +2669,11 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - `API_INVENTORY.md` follow-up commit: `8220af26e0c8bb687f2c122c7e7c05b113288f44`.
 - `AUTH_ISOLATION_AUDIT.md` follow-up commit: `8e54fae6547d06698e74f95a4be5d2f6e0eba2ec`.
 - This is source-level current-main evidence only; production-v89 parity, auth_epoch, Admin assignment and live account-A/B isolation remain open.
+
+
+### Run 566 CI completion
+
+- Repaired PR #170 head `846fce9dbfc100dc08f5a6bbf7f970a5aecc20cc` passed Biner CI run `52153011543`.
+- `npm run check` PASS; `npm test` PASS — 494 total, 493 pass, 0 fail, 1 skipped, 0 TODO. Full isolated local D1 migration application passed.
+- Production deployment job skipped.
+- Local Owner/Admin/Global-50 acceptance and exact-head production-snapshot restore remain pending; next action is to trigger the existing G0-537 and restore workflows via the existing run468 sentinel file.
