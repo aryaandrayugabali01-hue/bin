@@ -795,3 +795,17 @@ A fresh read of Biquote `/api/latest` through Cloudflare Browser Rendering at 20
 ## Run 558 — current Worker market provider audit
 
 Current main `src/market-data.js` uses Binance, Kraken and CoinGecko, with PAXG/BTC/ETH/BNB/SOL/XRP/USDT; it does not supply required XAU/USD or EUR/USD. PAXG is not a substitute for XAU/USD. Timeframe map includes 1m, 5m, 15m and 1H but omits 30m. Cache TTL is 5 seconds and stale threshold 60 seconds. The Biquote probe in Run 554 is not integrated into current Worker source. Market Reference source acceptance remains NO-GO until provider/symbol/timeframe mapping and stale/fallback states match the locked contract. See [Run 558 evidence](evidence/run558-source-and-production-parity-audit-20261227.md).
+
+
+## Run 561 — source/provider/freshness/licensing recheck (2026-12-27T23:25:36+07:00 Asia/Jakarta)
+
+Current main source was re-read at exact blobs: `src/market-data.js` `d6913319fcdf4268022f8ef6cee02b157f24fc43`, `src/ui.js` `bb73f7d4692acde9a56854ede8ba950310c8e3b9`, and `src/koin-engine.js` `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`.
+
+- Main's legacy providers remain Kraken, Binance and CoinGecko. Required bases remain PAXG/BTC/ETH/BNB/SOL/XRP plus USDT; GOLD/PAXG is a PAXG proxy. Direct EUR/USD is absent and direct XAU/USD is not implemented.
+- The legacy chart map supports 1m/5m/15m/1H but not 30m. Cache TTL is 5 seconds and stale fallback is 60 seconds; provider quote timestamp is not preserved as the displayed freshness timestamp.
+- Koin Home/Arena still render the four approved symbols as placeholders. The Koin loader does not call the generic `/api/market` endpoint. `src/koin-engine.js` has no market-data import/call, so outcome isolation remains source-confirmed.
+- Official Biquote docs confirm public read endpoints, quote timestamp/state/stale/age fields, 5-minute strict stale cutoff, OHLC 1m/5m/15m/30m/1h, batch `/api/latest`, 429 Retry-After and 503 handling. Terms permit product display/caching but prohibit raw-feed redistribution; data is indicative, has no SLA and may be subject to upstream-source terms. References: https://api.biquote.io/docs/ and https://api.biquote.io/terms.html.
+- Run 554 exact-symbol QA remains 4/4 mappings and 20/20 OHLC endpoints, but XAU/USD and EUR/USD were closed/stale. Run 556 quote recheck was 2/4 fresh. A new Browser Rendering probe in this run was blocked by Cloudflare API HTTP 429/error 2001 with a 27,312-second wait request; no retry was made. Current quote state is BELUM DIKETAHUI.
+- Fresh D1 SELECT-only recheck: migration 0028; 1 Admin/CLOSED, 4 Member/ACTIVE, 11 Member/CLOSED; verified ACTIVE Members 0; Owner/owner_guard 0; all Koin account/operation/ledger/round/policy/audit/batch counts 0. Latest USER_REGISTERED audit event was 2026-12-27T15:44:20.903Z; no PII selected. Every successful statement had rowsWritten=0 and changed_db=false.
+
+**Market Reference remains NO-GO.** Current source is not integrated, only 2/4 quotes were fresh in the latest accepted probe, and this run could not obtain a newer quote due the Browser Rendering control-plane rate limit. Full evidence: [Run 561](evidence/run561-market-reference-source-provider-freshness-licensing-20261227.md).
