@@ -887,3 +887,13 @@ Main source `src/index.js` uses server session cookies `biner_session`, `biner_a
 - The Koin API dispatcher obtains the server-side user from the role-specific session cookie. `src/koin-engine.js` uses `user.id` for round ownership and does not accept a client `user_id` in round input.
 - `handleKoinRequest()` checks Admin/Owner role on Admin Koin routes and Member role on Member Koin routes.
 - This is current-main source evidence only. Production v89 parity remains unverified; live D1 still lacks `auth_epoch` and `admin_user_assignments`, and active Owner/Admin counts are zero. Admin–Member assignment enforcement and live account-A/B tamper tests remain open.
+
+## Run 567 — Owner/Admin local acceptance and production secret recheck (2026-12-28T02:29:21+07:00 Asia/Jakarta)
+
+- Production Worker settings expose only `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and D1 binding `DB`. No `OWNER_USERNAME`, `OWNER_PASSWORD` or `BINER_BOOTSTRAP_KEY` binding exists; secret values were not read.
+- Production D1 aggregate remains 1 Admin/CLOSED, 4 Member/ACTIVE, 11 Member/CLOSED; active Admin=0, active Owner=0, `owner_guard` rows=0. `users.auth_epoch` and `sessions.auth_epoch` are absent. No production Owner credential or account was provisioned.
+- G0-537 local-D1 acceptance on prior exact PR #170 head `3de4d5b` passed: direct Owner credential login without bootstrap key, singleton Owner guard, Owner-created Admin, Admin login and role boundary, Global 50.00% PROBABILITY seed and immutable audit event. The harness source explicitly uses `remote:false`, `--local`, disposable local persistence and no Cloudflare API token or remote D1.
+- The QA-only assertion message was corrected to identify the disposable local D1. Latest QA branch head is `a73b4250`; no new workflow run/status exists for this newer head, so it remains unverified after the text-only correction.
+- `admin_user_assignments` is absent but current main provisioning uses Owner-managed `/api/owner/admins` and `users.role`; absence is not independently a blocker. Production Owner bootstrap, active Admin and auth_epoch/session-generation parity remain NO-GO. Account-A/B resource tamper and notification/statistics isolation acceptance remain open.
+
+No production identity, credential, session, role, user or account changed. Evidence: [Run 567](evidence/run567-owner-admin-global50-market-recheck-20261228.md).
