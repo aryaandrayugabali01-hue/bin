@@ -2362,3 +2362,28 @@ Production migration 0028, Owner absence, missing assignment/auth_epoch schema, 
 **Safety:** Public pages, production Worker, D1, bindings, secrets, domain, traffic, users, balances, ledger, rounds, settlements and payments unchanged. No production DDL/DML/migration/deployment/provisioning. SELECT-only queries report rows_written=0 and changed_db=false.
 
 **Next exact task:** G0-556-CLOUDFLARE-BROWSER-CHECK-403-CORRELATION-AND-FOUR-SYMBOL-SESSION-REOPEN-RECHECK-001.
+
+
+## Run 556 — 2026-12-27T19:34:36+07:00 Asia/Jakarta
+
+**Task ID:** G0-556-CLOUDFLARE-BROWSER-CHECK-403-CORRELATION-AND-FOUR-SYMBOL-SESSION-REOPEN-RECHECK-001.
+
+**Authority:** Reopened and hash-verified `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` PASS.
+
+**Deliverables:** Added `scripts/gate0-cloudflare-browser-baseline.mjs`, `tests/gate0-cloudflare-browser-baseline.test.mjs`, and `.github/workflows/gate0-cloudflare-browser-baseline.yml` on the existing `audit/gate0-v11` branch. Added detailed evidence `docs/gate0/evidence/run556-bot-fight-mode-public-403-correlation-and-market-recheck-20261227.md`; updated PUBLIC_BASELINE, MARKET_REFERENCE_AUDIT, AUTH_ISOLATION_AUDIT, QA_RELEASE_BASELINE and GATE0_DECISION.
+
+**Completed checks:**
+1. Correlated canonical-domain HTTP 403 records with Cloudflare Security Events. Exact source/rule/action: `botFight` / `bot_fight_mode` / `managed_challenge`. Smoke User-Agent and Playwright HeadlessChrome were challenged; normal Chrome/Mozilla requests returned HTTP 200. Bot Fight Mode is enabled; BIC is also on but is not the event source for these records. No security setting was changed.
+2. Cloudflare Browser Rendering retrieved the canonical root with origin HTTP 200 and unchanged final URL.
+3. Fresh Biquote `/api/latest` read: BTCUSDT and ETHUSDT fresh; XAUUSD and EURUSD closed/stale. Mapping 4/4 and Run 554 OHLC 20/20 remain; current freshness acceptance 2/4, NO-GO.
+4. Rechecked Worker v89 at 100%, D1 binding DB → biner-db UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, latest migration 0028.
+5. Read-only Owner preflight: no `OWNER_USERNAME`, `OWNER_PASSWORD` or `BINER_BOOTSTRAP_KEY` secret binding names; owner_guard=0; Admin assignment table absent; 1 Admin/CLOSED, 2 Member/ACTIVE, 11 Member/CLOSED; Koin accounts/ledger/rounds each 0.
+6. Audit Biner CI #4377: 440/440 PASS, 0 FAIL; production deploy SKIPPED.
+
+**Browser baseline workflow:** initial run #1 (`52108884799`) exposed a script syntax error; corrected in commit `37c7817c440115ce726256621362e5b7307609b8`. Run #2 (`52108942889`) was IN PROGRESS and run #3 (`52108949323`) PENDING at report time. The workflow is designed to capture 48 screenshots (two hosts × 12 routes × two viewports), record per-image SHA-256 and upload a 30-day artifact. No 48/48 PASS is claimed until the artifact is available.
+
+**Production safety:** no public/auth page, Worker, D1, binding, secret, WAF/Bot Fight setting, DNS, user, balance, ledger, round or settlement changed. D1 queries were SELECT-only; `rows_written=0`, `changed_db=false`. No production deployment, migration, provisioning or payment action.
+
+**Result:** Gate 0 remains **NO-GO**. 403 root cause is closed; public screenshot/visual acceptance, 4/4 fresh market quotes, production Owner/auth parity, production 50,000 Koin cap, active Global 50.00% policy, restore/rollback and independent review remain open.
+
+**Next exact task:** G0-557-VERIFY-CLOUDFLARE-BROWSER-BASELINE-48-CAPTURES-AND-RECONCILE-OWNER-PREFLIGHT-001.
