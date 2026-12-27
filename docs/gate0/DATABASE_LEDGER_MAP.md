@@ -1172,3 +1172,16 @@ Production remains schema-incompatible with the active BOS contract for the new-
 ## Run 558 — live D1 schema and ledger trigger audit
 
 Production D1 remains at migration 0028. Read-only `sqlite_master` inspection confirms materialized `koin_accounts`, immutable `koin_ledger`, round reservation/settlement triggers, probability-only policy/round insert guards, and legacy batch table/columns. Current DB symbol CHECK still accepts only legacy `.vxc` values, while main API validates the four canonical symbols; migration 0030 is required before canonical rounds can be accepted. Current DB stake trigger max is 100,000 Koin; migration 0032 is required for 50,000. Batch table direct INSERT/UPDATE retirement triggers from 0033 are absent. Migration 0031 requires an ACTIVE Admin/Owner actor; current production has no active Admin or Owner. Detailed schema/trigger findings and rows_written=0 are in [Run 558 evidence](evidence/run558-source-and-production-parity-audit-20261227.md).
+
+
+## Run 563 — production D1 schema, Owner and stake-cap recheck
+
+- Cloudflare D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`: production version, 24 tables, 28 applied migrations; latest `0028_winrate_multiplier_contract.sql`.
+- SELECT-only role aggregate: 1 Admin/CLOSED, 4 Member/ACTIVE, 11 Member/CLOSED; active Admin=0; active Owner=0.
+- `owner_guard` exists with 0 rows. `admin_user_assignments` absent. `users` and `sessions` schemas both lack `auth_epoch`.
+- Koin rows: accounts=0, Admin operations=0, ledger=0, rounds=0, policy versions=0, policy audit=0, policy batches=0. Legacy wallets=0 and legacy ledger=0. Policy/system control rows exist (1 each), both unpaused.
+- Production stake trigger still permits 10,000–10,000,000 cents (100.00–100,000.00 Koin). Batch table has only a no-delete trigger; retired INSERT/UPDATE guards from migration 0033 are absent.
+- Main migrations 0030–0033 are not applied. Migration 0031's seed actor query requires an ACTIVE Admin/Owner; current production has none, so the 50.00% Global seed cannot be inserted by that migration in the current actor state.
+- Production 0028 payout constraints already enforce profit component 85–95 and total multiplier 18,500–19,500 bp, consistent with the 19 December BOS correction.
+- All successful SQL statements: `rows_written=0`, `changed_db=false`. No DDL/DML/migration executed.
+- Evidence: `evidence/run563-api-config-production-parity-and-deployed-v89-route-inventory-20261228.md`.

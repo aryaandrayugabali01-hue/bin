@@ -773,3 +773,13 @@ The deployed script still contains `GET /api/admin/koin/batches`, which reads `k
 ## Run 558 — source and production parity audit
 
 Source-level API inventory from main `242fe223` is recorded in [Run 558 evidence](evidence/run558-source-and-production-parity-audit-20261227.md). The active Worker routes are grouped into public health/config/market; Member auth/profile/notifications/Koin; Admin users/invites/audit/Koin; and Owner login/bootstrap/admin-management/system/audit. Server session cookies determine user identity; Koin role checks are enforced in `handleKoinRequest()`. Legacy payment, Dipay, money-movement and MOU API routes are centrally retired with HTTP 410. External-consumer/CORS/rate-limit details remain BELUM DIKETAHUI. Owner direct credentials/bootstrap key are not bound in production.
+
+
+## Run 563 — deployed-v89 API/config parity
+
+- Current main `src/index.js` blob `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735`, `GET /api/config` lines 642–651, advertises `maximumPerRound: 50000`, `minimumPerRound: 100`, initial provisioning 0, Admin manual provisioning, closed-loop true, Top Up disabled, and total multiplier 1.85–1.95 including stake.
+- Deployed-v89 source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`, `src/index.js` blob `10ba2752bc426e1678fba64361c849df13e9471e`, lines 474–483, advertises `maximumPerRound: 100000`.
+- Current-main `src/koin-engine.js` uses a 50,000 Koin maximum and returns 410 `LEGACY_FEATURE_DISABLED` for `GET /api/admin/koin/batches`. Deployed v89 `src/koin-engine.js` uses a 100,000 Koin maximum and still reads the batch table on that GET route. No claim is made that a fresh live HTTP request succeeded in this run.
+- Cloudflare confirms v89 at 100% traffic. GitHub Biner CI/deployment run #1232 is SUCCESS on the deployed source commit. Direct web-reader retrieval of current `/api/config` and `/api/health` was inaccessible at the tool layer; live current response status/body remains **BELUM DIKETAHUI**. Prior Run 546 live config evidence reported 100,000.
+- Current API contract and deployed route source therefore have a confirmed source/deployment parity gap. External consumers of the legacy Admin batch GET remain **BELUM DIKETAHUI**.
+- Evidence: `evidence/run563-api-config-production-parity-and-deployed-v89-route-inventory-20261228.md`.

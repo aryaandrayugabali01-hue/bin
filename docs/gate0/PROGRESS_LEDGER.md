@@ -2567,3 +2567,19 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Production deploy job was SKIPPED by workflow conditions (push event, non-main branch). No production resource changed.
 - Evidence: `docs/gate0/evidence/run562-ci-validation-440-20261227.md`.
 - Updated `docs/gate0/QA_RELEASE_BASELINE.md` and this progress ledger.
+
+
+## Run 563 — API config production parity and deployed-v89 route inventory (2026-12-28T00:29:00+07:00 Asia/Jakarta)
+
+**Task:** `G0-563-API-CONFIG-PRODUCTION-PARITY-AND-DEPLOYED-V89-ROUTE-INVENTORY-001`
+
+- Reopened exact Library authority ZIP; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS; embedded manifest 64/64 PASS.
+- Rechecked main `242fe22363af465aa926dbb27acfd1e89f68d711`, existing audit branch pre-run HEAD `ce3a2400923303e117594ce8ce6c982014b45f39`, Cloudflare Worker biner v89/100%, deployment/version IDs and D1 binding/UUID.
+- Compared deployed-v89 `src/index.js` / `src/koin-engine.js` with current main. Confirmed 100,000 vs 50,000 stake-cap mismatch and the legacy Admin batch GET parity gap.
+- Queried production D1 schema, migration history, user-role aggregates, Owner/assignment/auth_epoch presence, Koin/legacy ledger counts and stake/batch triggers. All statements SELECT-only; rows_written=0; changed_db=false.
+- Confirmed migration 0031 requires an ACTIVE Admin/Owner actor; production has neither. The initial Global 50.00% seed remains blocked by actor readiness.
+- Files updated: `GATE0_BASELINE.md`, `API_INVENTORY.md`, `DATABASE_LEDGER_MAP.md`, `GATE0_DECISION.md`, this ledger, and the Run563 evidence report.
+- No code or schema changed. Current-run test result: not run before the documentation commit; audit-branch CI will be checked against the resulting commit.
+- No public/auth source, production Worker, D1 schema/data, binding, secret, domain, traffic, user, balance, ledger, round or settlement changed.
+
+**Next exact task:** `G0-564-OWNER-BOOTSTRAP-ACTIVE-ADMIN-AND-GLOBAL-50-SEED-REHEARSAL-001`.

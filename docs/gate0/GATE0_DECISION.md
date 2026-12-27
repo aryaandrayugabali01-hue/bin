@@ -2605,3 +2605,23 @@ No public/auth source, Worker, D1, binding, secret, domain, traffic, user, balan
 - Production deploy job: SKIPPED by the non-main push condition. No production deployment or D1 migration occurred.
 
 CI baseline is PASS for the audit branch, but **GATE0_DECISION remains NO-GO** because production parity, Owner/bootstrap, public runtime/visual, market freshness/licensing, backup/restore and live acceptance evidence remain incomplete.
+
+
+## Run 563 decision delta — 2026-12-28T00:29:00+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO.**
+
+| Critical area | Run 563 evidence | Status |
+|---|---|---|
+| Authority / identity | Exact ZIP SHA; manifest 64/64; main `242fe223`; audit branch pre-run `ce3a2400923303e117594ce8ce6c982014b45f39`; Worker v89 at 100%; D1 UUID verified. | PASS identity |
+| API / Worker parity | Current main `/api/config` advertises 50,000 Koin; deployed v89 source advertises 100,000 and still exposes legacy Admin batch GET. | NO-GO |
+| Production D1 | Migration 0028; stake trigger still 100,000 Koin; canonical symbol and batch-retirement migrations 0030/0033 absent. | NO-GO |
+| Owner / Admin / Global seed | Active Owner=0, active Admin=0, owner_guard=0, assignment/auth_epoch absent; migration 0031 actor query has no eligible row. | NO-GO |
+| Koin data | Accounts, Admin operations, ledger, rounds, policies, audit and batches all 0. | NO-GO for live acceptance |
+| Public / market / rollback | Run557 captures remain last complete; per-route visual/assets, current market freshness/licensing, backup retention and current-head rollback remain incomplete. | PARTIAL / NO-GO |
+| QA / review | Run562 audit CI 440/440 PASS on its tested commit; current-run documentation commit CI pending. PR #170 remains Draft/unmerged; independent security review absent. | PARTIAL |
+
+All current-run production D1 queries were SELECT-only; `rows_written=0`; `changed_db=false`. No production resource changed.
+
+**Next exact task:** `G0-564-OWNER-BOOTSTRAP-ACTIVE-ADMIN-AND-GLOBAL-50-SEED-REHEARSAL-001`.
+
