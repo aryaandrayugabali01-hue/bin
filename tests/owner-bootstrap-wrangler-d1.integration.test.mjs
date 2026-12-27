@@ -619,23 +619,20 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     });
     assert.equal(revokedMemberSession.status, 401, 'successful bootstrap must consume the former Member session');
 
-    const recovered = await api(base, '/api/owner/bootstrap', {
-      cookieName:'biner_owner_session',
-      token:firstOwnerToken,
+    const recovered = await api(base, '/api/owner/login', {
       origin:base,
       method:'POST',
-      body:{ bootstrapKey },
-      ip:'203.0.113.11'
+      body:{ username:directOwnerUsername, password:directOwnerPassword }
     });
-    assert.equal(recovered.status, 200, 'authenticated Owner cookie must reach the recovery branch');
+    assert.equal(recovered.status, 200, 'direct Owner credentials must recover access after bootstrap');
     const recoveredOwnerToken = ownerCookie(recovered);
-    assert.notEqual(recoveredOwnerToken, firstOwnerToken, 'recovery must issue a fresh Owner session token');
+    assert.notEqual(recoveredOwnerToken, directOwnerToken, 'direct login must issue a fresh Owner session token');
 
-    for (const token of [firstOwnerToken,recoveredOwnerToken]) {
+    for (const token of [firstOwnerToken,directOwnerToken,recoveredOwnerToken]) {
       const check = await api(base, '/api/owner/admins', {
         cookieName:'biner_owner_session', token
       });
-      assert.equal(check.status, 200, 'recovery must not revoke an already valid Owner session');
+      assert.equal(check.status, 200, 'direct credential recovery must not revoke already valid Owner sessions');
     }
 
     const secondMemberAttempt = await api(base, '/api/owner/bootstrap', {
@@ -646,8 +643,8 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
       body:{ bootstrapKey },
       ip:'203.0.113.12'
     });
-    assert.equal(secondMemberAttempt.status, 409, 'a second Member must not claim the singleton Owner');
-    assert.equal((await secondMemberAttempt.json()).error.code, 'OWNER_ALREADY_INITIALIZED');
+    assert.equal(secondMemberAttempt.status, 403, 'bootstrap must be closed once direct Owner credentials are configured');
+    assert.equal((await secondMemberAttempt.json()).error.code, 'OWNER_LOGIN_SEPARATE');
     const memberBAuth = await api(base, '/api/auth/me', {
       cookieName:'biner_session', token:memberTokenBActive
     });
