@@ -66,3 +66,11 @@ RUN 10 G0-550 OWNER DIRECT CREDENTIAL PREFLIGHT
 - Verify migration 0035 auth_epoch and migration 0039 Admin assignment remain compatible with the schema-aware Worker rollback candidate.
 - Capture D1 Time Travel current bookmark and Workers plan-derived D1 retention window.
 No production writes, secrets, migrations, deployment or traffic changes.
+
+RUN 11 G0-550 ROLLBACK CONTINUATION
+Production preflight findings from Run 10:
+- D1 Time Travel is enabled and the current bookmark was captured successfully.
+- D1 backup retention plan is UNKNOWN because Cloudflare account subscription GET returned HTTP 403 / error 10000 (Billing Read not authorized).
+- Production Owner preflight found no OWNER_USERNAME, OWNER_PASSWORD, or BINER_BOOTSTRAP_KEY secret binding while the Owner singleton/guard are uninitialized.
+These are recorded as release blockers. The read-only Owner preflight remains visible but must not prevent the isolated artifact rollback rehearsal from continuing. No production configuration or data is changed.
+Continue: verify schema 0028 snapshot, fetch pinned deployed Worker v89 artifact, restore local D1 through 0041, test v89 negative compatibility and schema-aware Worker positive rollback, verify ledger preservation and cleanup.
