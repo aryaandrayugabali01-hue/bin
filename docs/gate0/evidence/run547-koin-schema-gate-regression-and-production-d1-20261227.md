@@ -97,3 +97,10 @@ The repository tree confirms the following migrations exist on current main afte
 The actual production koin_rounds table CHECK currently permits only the legacy .vxc symbols (XAUUSD.vxc, BTCUSD.vxc, CADJPY.vxc, EURUSD.vxc, EURCAD.vxc, XAGUSD.vxc). Current-main API validation permits the four canonical visual references (BTC/USDT, ETH/USDT, XAU/USD, EUR/USD). Migration 0030 is the source change that expands the table constraint while retaining historical .vxc rows; it is not live in production. This is a further concrete API/schema parity blocker.
 
 Migration 0031 seeds the initial Global 50.00% policy only when an active Admin or Owner actor exists. The production aggregate currently shows 12 users, all CLOSED; therefore the migration's actor subquery would return no row and would not create the Global policy on the current snapshot. The QA database has the required active Owner/Admin fixture and a verified 50.00% Global policy, but this is not production evidence.
+
+
+## Run 547 — legacy financial API and table recheck
+
+Current-main src/index.js lines 575–615 place legacy wallet, transaction, deposit, withdrawal, exchange, trading, Dipay invoice/callback and old Admin/Owner financial routes behind isLegacyFinancialApiRoute(); routeApi() returns HTTP 410 LEGACY_FEATURE_DISABLED before normal handlers. The production D1 still retains deposit_requests, withdrawal_requests and exchange_trades tables, but each currently has 0 rows. No dipay_invoices, trades or positions table exists in the current D1 schema. Koin accounts, Koin ledger and Koin rounds also have 0 rows.
+
+This is current-main source plus a production read-only count; the deployed v89 endpoint behavior is separately supported by the Run 546 live config and deployed-source evidence. No production write occurred (rows_written=0, changed_db=false).
