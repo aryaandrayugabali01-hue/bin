@@ -90,3 +90,12 @@ Previous exact head: `f522616b576fc3c6ea7a499354fdae326ac1d9c8`.
 - `npm run check`: PASS. `npm test`: 494 total, 493 passed, 0 failed, 0 cancelled, 1 skipped, 0 TODO.
 - Full candidate migration history applied to isolated local D1 in CI.
 - Production deploy job skipped. G0-537 local Owner/Admin acceptance and exact-head production-snapshot restore remain pending.
+
+
+## Run 566 exact-head workflow trigger
+
+- Existing sentinel updated on the QA branch; new exact head `3de4d5b252b9f227e703e6895e5e7ec42cadd900`.
+- G0-537 local Owner/Admin/Global-50 acceptance run `52154097882`: QUEUED.
+- Production snapshot read-only export and isolated local restore/rollback run `52154097991`: QUEUED.
+- Biner CI run `52154102503`: QUEUED.
+- No workflow result is claimed yet. Production resources remain unchanged.
