@@ -2637,3 +2637,11 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Public pages, production Worker, D1 schema/data, balances, ledger, rounds, settlements, users, credentials and sessions were not changed.
 
 **Next exact task:** `G0-567-OWNER-ADMIN-GLOBAL50-EXACT-HEAD-CI-RESTORE-AND-LOCAL-D1-ACCEPTANCE-001` — close Biner CI on `846fce9`; then retrigger the existing G0-537 local-D1 Owner/Admin/Global-50 acceptance and the read-only production-snapshot restore on the same repaired QA head; repair failures and record exact-head results before reassessing Gate 0.
+
+
+### Run 566 follow-up — D1 Time Travel capability
+
+- Cloudflare D1 API confirms `biner-db` uses the production storage backend.
+- Read-only current bookmark and historical bookmark lookup at `2026-12-15T00:00:00Z` both succeeded; at least 13 days of Time Travel history are accessible.
+- Exact plan retention remains unknown: Cloudflare docs specify 7 days Free / 30 days Paid, while the connected account cannot read billing entitlement.
+- No restore was executed; no production state changed. The actual restore/rollback acceptance remains part of G0-567.
