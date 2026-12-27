@@ -2175,3 +2175,12 @@ Run 547 supplementary evidence: current-main source implements cryptographic per
 3. Legacy deposit_requests, withdrawal_requests and exchange_trades tables remain in D1 but each has zero rows. Current-main legacy financial API routes are blocked with HTTP 410 LEGACY_FEATURE_DISABLED; deployed v89 route parity remains subject to the live acceptance evidence already recorded.
 
 These findings reinforce NO-GO. The separate QA D1 fixture passes read-only preflight but does not establish production parity.
+
+
+## Run 547 workflow result update (2026-12-27T10:34:03+07:00 Asia/Jakarta)
+
+- Exact candidate head: 54964a0a6d3bd205c8bea6cf21d930885a6e63cb.
+- Biner CI #52050671529: PASS. The workflow ran npm run check && npm test; 493 tests, 492 passed, 0 failed, 1 skipped. The corrected schema bridge now expects 503 / KOIN_SCHEMA_UPGRADE_REQUIRED at migration states 0035 and 0039, and 200 after 0040.
+- G0-537 QA #52050668310: PASS. Direct QA acceptance verified the existing biner-qa-db fixture: one active Owner, one active Admin, one owner_guard row, Global Winrate 50.00% / 5000 bp / PROBABILITY enabled, Admin actor and matching POLICY_ENABLED audit. The script returned QA_ACCEPTANCE_ALREADY_VERIFIED and did not recreate the fixture.
+- Production-snapshot restore #52050668350: production snapshot export (read-only), exact D1 0028 verification, isolated local restore, candidate migration application, clone integrity and Global-policy checks all completed successfully. The exact-candidate regression suite is still running; final restore PASS and ephemeral snapshot cleanup are pending.
+- Production Worker/D1 and all production user/Koin data remain unchanged.
