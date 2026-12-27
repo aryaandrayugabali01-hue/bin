@@ -75,3 +75,9 @@ Previous exact head: `f522616b576fc3c6ea7a499354fdae326ac1d9c8`.
 - Bookmark values are omitted from this evidence file. No restore operation was invoked.
 - Cloudflare documentation states retention is 7 days on Workers Free and 30 days on Workers Paid; exact account plan/max retention remain BELUM DIKETAHUI.
 - Production D1 remained unchanged.
+
+
+## Official D1 Time Travel references
+
+- https://developers.cloudflare.com/d1/reference/time-travel/ — Time Travel availability, bookmark behavior and restore semantics.
+- https://developers.cloudflare.com/d1/platform/limits/ — current plan-based retention limits (7 days Free / 30 days Paid).
