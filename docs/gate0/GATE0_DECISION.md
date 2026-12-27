@@ -2237,6 +2237,8 @@ A new critical NO-GO was confirmed: the existing QA D1 is not reproducible from 
 The candidate QA script now performs exact migration-manifest comparison and rejects the Top Up schema before accepting the existing fixture. This is a fail-closed correction; the current QA database remains unchanged and is expected to fail until reconciled through approved QA-only reset/restore. Gate 0 remains NO-GO.
 
 
+## Run 549 — exact-head CI, restore, and live D1 recheck
+
 ## 2. Exact candidate workflow results
 
 | Workflow | Run | Exact head | Result | Evidence |
