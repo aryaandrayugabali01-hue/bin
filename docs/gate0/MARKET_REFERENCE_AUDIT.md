@@ -757,3 +757,25 @@ The documentation examples use BTCUSD and ETHUSD, not exact BTCUSDT and ETHUSDT.
 The latest candidate Market Reference Run #10 (#52074391781) remains NO-GO: 12/12 candidate symbols observed, 3/12 quote-ready, 5/12 M15 OHLC-ready, 11/12 mapping matches and 3/12 raw runtime passes. This is a 12-symbol candidate test, not acceptance evidence for the BOS four-symbol scope. PR #166 adds a 12-symbol catalog and is not accepted as the active product scope.
 
 No provider acceptance flag, pip/tick-size metadata, spread threshold, outcome policy or production configuration was changed.
+
+
+## Run 554 — Four-symbol Biquote runtime acceptance (2026-12-27T18:02:15+07:00)
+
+Task: G0-554-PR166-SCOPE-RECONCILIATION-AND-FOUR-SYMBOL-MARKET-REFERENCE-ACCEPTANCE-001. Exact authoritative ZIP SHA-256 reverified: 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad.
+
+A dedicated audit-branch collector and workflow were added: scripts/gate0-four-symbol-market-qa.mjs and .github/workflows/gate0-four-symbol-market-qa.yml. Exact audit commit 3be8f585592894ef10238f98b0657ada21f34f25. Workflow Run #1 succeeded and uploaded artifact 17971249018: https://github.com/aryaandrayugabali01-hue/bin/actions/runs/52098683246.
+
+| BOS instrument | Exact Biquote API symbol | HTTP | Source | Quote age | State | Strict allowStale=false |
+|---|---|---:|---|---:|---|---:|
+| BTC/USDT | BTCUSDT | 200 | aggr | 0 s | FRESH | 200 |
+| ETH/USDT | ETHUSDT | 200 | aggr | 0 s | FRESH | 200 |
+| XAU/USD | XAUUSD | 200 | ScoreCM.com | 231451 s | CLOSED / stale | 404 |
+| EUR/USD | EURUSD | 200 | ScoreCM.com | 219816 s | CLOSED / stale | 404 |
+
+Exact mapping passed 4/4. All 20 OHLC requests passed for 1m, 5m, 15m, 30m and 1h; each returned 21 valid candles. BTCUSDT/ETHUSDT latest bars were 10 s (1m) and 130 s (5m–1h) old. XAUUSD/EURUSD OHLC history was approximately 60–65 hours old. The batch quote endpoint returned HTTP 200. Overall runtime acceptance remains NO-GO because only 2/4 current quotes were fresh; closed/stale data is not accepted as live.
+
+Provider documentation confirms tick timestamp, marketState, stale, quoteAgeSeconds and lastQuoteAt fields; allowStale=false returns 404 when quote age exceeds five minutes; closed markets can return HTTP 200 with the last known price; 429 includes Retry-After; 503 signals a provider outage. OHLC supports all five required timeframes. SignalR has no sequence numbers, can drop older updates under load, and requires re-subscription plus history backfill after reconnect. References: https://api.biquote.io/docs/.
+
+Biquote terms allow display and caching inside a commercial product but prohibit raw-feed redistribution through a public API or bulk data product. The feed is indicative and can be delayed/interrupted/incomplete/wrong; underlying source terms may also apply. Upstream rights for aggr and ScoreCM.com remain unverified. Reference: https://api.biquote.io/terms.html. Product-level stale/display threshold beyond the provider's documented five-minute strict cutoff remains BELUM DIKETAHUI. Market Reference remains visual only, never outcome, payout or Koin value.
+
+PR #166 candidate remains a 12-symbol catalog and uses BTCUSD/ETHUSD rather than the accepted BTCUSDT/ETHUSDT pairs. It must not be used as four-symbol acceptance evidence. Its current PR #166 scope conflict is documented in Run 554 evidence.

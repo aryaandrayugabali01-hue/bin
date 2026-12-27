@@ -2308,3 +2308,26 @@ Production migration 0028, Owner absence, missing assignment/auth_epoch schema, 
 **Safety:** production public pages, Worker, D1, bindings, secrets, domain, balances, ledger, rounds, settlements and users unchanged. No production migration, deployment, provisioning, payment action or destructive restore.
 
 **Next exact task:** G0-554-PR166-SCOPE-RECONCILIATION-AND-FOUR-SYMBOL-MARKET-REFERENCE-ACCEPTANCE-001 — keep the QA candidate unmerged; reconcile its active Top Up and 12-symbol changes against PR #127 / current BOS authority on a non-production branch, then continue the four-symbol provider mapping/freshness and canonical-domain public baseline checks.
+
+
+## Run 554 — 2026-12-27T18:02:15+07:00 Asia/Jakarta
+
+**Task ID:** G0-554-PR166-SCOPE-RECONCILIATION-AND-FOUR-SYMBOL-MARKET-REFERENCE-ACCEPTANCE-001.
+
+**Authority:** BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; archive integrity PASS.
+
+**Identity:** main 242fe22363af465aa926dbb27acfd1e89f68d711; audit branch audit/gate0-v11. Worker biner v89, active version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b at 100%, deployment f5623454-2c7c-451e-a0c2-fb59e28edff1. D1 binding DB → biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; applied migration 0028.
+
+**Work completed:**
+1. Reconciled PR #166 against merged PR #127 and current BOS authority. PR #166 is OPEN/DRAFT at e8df3ad; active Dipay/QRIS Top Up, IDR conversion constants, and 12-symbol catalog are explicit scope conflicts. Exact-head CI #4333/#4334 passed 553/553, but its product-contract test now asserts active Top Up. Candidate is not release-eligible.
+2. Added scripts/gate0-four-symbol-market-qa.mjs and .github/workflows/gate0-four-symbol-market-qa.yml on audit/gate0-v11. Workflow Run #1 succeeded, artifact 17971249018. Exact symbol mapping 4/4 and OHLC 20/20 passed; current quote freshness only 2/4. BTCUSDT/ETHUSDT fresh; XAUUSD/EURUSD closed/stale ~61–64 hours. Overall market acceptance NO-GO.
+3. Rechecked exact-head public artifact Run #12: 24/48 captures; workers.dev 24/24; canonical domain 0/24 browser captures due 403 challenge; raw HTTP smoke 82/86 with a browser/raw discrepancy.
+4. Rechecked production Worker and D1 through Cloudflare API. Production Owner/auth parity remains absent; stake cap remains 100000.00 Koin. D1 SELECT-only metadata rows_written=0, changed_db=false.
+
+**Files added:** scripts/gate0-four-symbol-market-qa.mjs; .github/workflows/gate0-four-symbol-market-qa.yml; docs/gate0/evidence/run554-pr166-scope-and-four-symbol-market-qa-20261227.md.
+
+**Tests:** Four-symbol Market QA workflow Run #1 SUCCESS; mapping 4/4 PASS; OHLC 20/20 PASS; overall NO-GO on freshness. PR #166 exact-head CI #4333/#4334 553/553 PASS but product scope conflicts. Audit-branch Biner CI #4354/#4355 was still in progress at the time of this entry.
+
+**Safety:** Public pages, production Worker, D1, bindings, secrets, balances, ledger, rounds, settlements and users unchanged. No migration, DML, provisioning, payment or production deployment. All D1 queries SELECT-only, rows_written=0, changed_db=false.
+
+**Next exact task:** G0-555-CANONICAL-DOMAIN-403-ROOT-CAUSE-AND-FOUR-SYMBOL-FRESHNESS-RECHECK-001.

@@ -1086,3 +1086,10 @@ Latest capture workflow: BINER Public Visual Baseline Run #12, run ID 5207440125
 - Workflow conclusion SUCCESS is not the acceptance result because route probes use continue-on-error; the baseline manifest remains NO_GO.
 
 **Public baseline: NO-GO** until canonical-domain public routes render the approved application pages and same-viewport captures/visual comparison pass without weakening the security policy.
+
+
+## Run 554 recheck — exact current candidate head
+
+Latest public visual baseline remains Run #12 on PR #166 exact head e8df3ad31e65afe7ef17c8f7fe1d71ddf7e4542d. Artifact manifest confirms desktop 1365×900 DPR 1 and mobile 390×844 DPR 2; captures 24/48. workers.dev is 24/24 PASS. Canonical https://biner.my.id is 0/24 in Playwright: all 12 public/admin/owner/auth/legal route captures at both viewports show HTTP 403 “Just a moment...” challenge pages. The same run's raw HTTP smoke is 82/86; four root/auth-entry routes return 403, while other canonical paths return 200 in the raw probe. The browser/raw discrepancy remains unresolved.
+
+Run #12: https://github.com/aryaandrayugabali01-hue/bin/actions/runs/52074401259. The direct web-reader retry against the canonical domain was inaccessible and is not counted as new HTTP evidence. No new public screenshots or production changes were made in Run 554. **Public baseline remains NO-GO.**

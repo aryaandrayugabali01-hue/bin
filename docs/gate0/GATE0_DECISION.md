@@ -2395,3 +2395,25 @@ The new production account delta is explained by a USER_REGISTERED audit event w
 **Release boundary:** PR #166 remains OPEN/DRAFT and must not be merged or deployed while its active Top Up and 12-symbol scope conflicts remain. Successful 553/553 CI is candidate QA evidence only. Production Worker, D1, secrets, bindings, traffic, public pages and user balances remain unchanged.
 
 **Next exact task:** G0-554-PR166-SCOPE-RECONCILIATION-AND-FOUR-SYMBOL-MARKET-REFERENCE-ACCEPTANCE-001.
+
+
+## Run 554 decision delta — 2026-12-27T18:02:15+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO.**
+
+| Critical area | Run 554 evidence | Status |
+|---|---|---|
+| Authority package | Exact Library ZIP name and SHA-256 reverified; archive integrity PASS. | PASS |
+| PR #166 product reconciliation | PR #166 remains OPEN/DRAFT at e8df3ad, 84 files, 455 commits. Candidate adds active Dipay/QRIS Top Up, IDR-per-Koin constants, and 12 symbols. PR #127 is merged and current main retains disabled Top Up. Candidate test was changed to assert active Top Up. | NO-GO |
+| PR #166 CI | Exact-head push #4333 and PR #4334 both 553/553 PASS, but the changed product-contract test accepts the out-of-scope Top Up behaviour. Run #14 rollback was on earlier 035e443, not current exact head. | PARTIAL — QA only |
+| Market symbol mapping | Biquote runtime collector returned exact BTCUSDT, ETHUSDT, XAUUSD and EURUSD; 4/4 mapping PASS. | PASS — mapping only |
+| Market freshness / OHLC | 20/20 OHLC endpoints PASS, 21 valid bars each. BTC/ETH fresh; XAU/EUR closed/stale for ~61–64 hours and strict freshness returns 404. | NO-GO |
+| Provider terms | In-product display/caching allowed; raw feed redistribution prohibited; upstream aggr/ScoreCM rights unverified. | PARTIAL |
+| Public baseline | Exact-head Run #12: 24/48 captures; workers.dev 24/24; canonical domain browser captures 0/24 due HTTP 403 challenge; raw HTTP smoke 82/86. Browser/raw result discrepancy remains unresolved. | NO-GO |
+| Production identity/parity | Worker v89 active version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b at 100%; D1 biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; applied migration 0028. | PARTIAL |
+| Owner / auth | Owner 0; owner_guard 0; admin assignment absent; auth_epoch absent. | NO-GO |
+| Koin / policy / stake | Accounts, ledger, rounds, policy versions/audit 0; control singleton 1; production stake trigger max remains 100000.00 Koin. | NO-GO |
+
+Four-symbol runtime mapping is now evidenced, but current freshness and canonical public baseline still fail. No product implementation or production release is authorized by this run. Production Worker, D1, secrets, bindings, public pages, users, balances, ledger, rounds and settlements were unchanged. D1 queries were SELECT-only with rows_written=0 and changed_db=false.
+
+**Next exact task:** G0-555-CANONICAL-DOMAIN-403-ROOT-CAUSE-AND-FOUR-SYMBOL-FRESHNESS-RECHECK-001.
