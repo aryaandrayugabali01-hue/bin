@@ -778,3 +778,8 @@ Fixes on the existing candidate branch:
 - `docs/gate0/evidence/run468-restore-rehearsal.trigger`: retrigger exact production-snapshot restore for the latest candidate. Commit `221b91b947af33048e92f203ce20a1500ae6995f`.
 
 Latest candidate head: `221b91b947af33048e92f203ce20a1500ae6995f`. CI run `52045808205`, G0-537 QA run `52045801688`, and restored-production-snapshot run `52045801684` are in progress. No PASS is claimed for this new patch until those workflows complete.
+
+
+## Run 546 PR #170 shared-file impact review
+
+The changed-file inventory contains `src/index.js` and `src/ui.js`, so both shared files were inspected. The `src/ui.js` patch hunks are limited to Admin, Owner and Member Koin views/navigation; no public landing or login-page markup/style hunk was found. The `src/index.js` patch changes backend session/auth, Owner/Admin API enforcement, assignment-scoped data access and Koin schema gating; no public landing HTML/CSS route was changed. Auth backend changes are tied to the evidenced production schema gaps (missing auth_epoch/assignment/Owner state) and have regression coverage in auth-runtime, google-auth, role-isolation, Owner bootstrap and restored-D1 HTTP tests. Independent formal review remains outstanding; PR #170 is still Draft.
