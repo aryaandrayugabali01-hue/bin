@@ -2224,3 +2224,24 @@ Latest QA candidate head: `9834ed4e574cf5ca70811ae8350a51e23ef206ca`. Biner CI #
 - Public pages, production Worker, production D1, secrets, bindings, domain, balances, ledger, rounds, settlements and users: **UNCHANGED**. No production deployment, migration, DML, provisioning or destructive restore.
 
 **Next exact task:** `G0-551-VERIFY-RUN550-CI-RESTORE-AND-CLOSE-ROLLBACK-EVIDENCE-001` — poll #4254/#762, record exact-head results, remediate any failing QA assertion, then update the Gate 0 decision matrix.
+
+
+## Run 551 — 2026-12-27T14:26:25+07:00 (Asia/Jakarta)
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-551-VERIFY-RUN550-CI-RESTORE-AND-CLOSE-ROLLBACK-EVIDENCE-001 | Reopened and rehashed the pinned Library ZIP; polled exact-head CI, production-snapshot restore and remote QA; inspected rollback test source/logs; rechecked Worker architecture and D1 schema read-only | ZIP SHA; PR #170; Actions #4254/#762/#18; Cloudflare Worker biner; D1 biner-db | Candidate `df60c3abf188a8b2c44da5e7860452c911e9b695`; CI 493 pass/0 fail/1 skipped; restore 494/494 pass; QA failed closed on 38-vs-36 migrations | Rollback rehearsal and first Owner-created Admin/Global 50.00% acceptance PASS on isolated local D1; remote QA drift correctly rejected | Production remains Worker v89/D1 0028; Owner/auth_epoch/assignment parity absent; public baseline, market rights/freshness and independent review incomplete | Continue production parity and Owner preflight evidence without production writes; close public/market/review items independently |
+
+### Run 551 production snapshot correction
+
+Fresh read-only D1 aggregate query returned 1 Admin/CLOSED, 1 Member/ACTIVE and 11 Members/CLOSED (13 accounts total). This differs from Run 550's 12-account aggregate; the cause is BELUM DIKETAHUI. No PII was queried. D1 remains at migration 0028; owner_guard has zero rows; assignment table and auth_epoch columns are absent; Koin account/ledger/round tables are empty. All D1 Studio steps reported rowsWritten=0.
+
+### Run 551 exact-head results
+
+- CI #4254 on `df60c3abf188a8b2c44da5e7860452c911e9b695`: PASS; source pack, full local migration, `npm run check`, `npm test`; 493 pass, 0 fail, 1 skipped; deploy skipped.
+- Restore #762 on the same exact head: PASS; read-only production export, exact 0028 check, local restore/migrations, integrity/FK checks and 494/494 tests.
+- Rollback integration passed: schema-aware retained Worker remains safe after 0035/0039/0040; Owner creates first Admin; exactly one enabled 50.00% PROBABILITY Global policy and one Admin-attributed POLICY_ENABLED audit; Admin assignment and auth_epoch revocation pass.
+- Remote QA #18: FAIL-CLOSED before D1 writes because the remote QA DB has extra 0038 and 0041 migrations. No remote QA write.
+- PR #170 formal review submissions: 0; inline review threads: 0.
+
+**Next exact task:** `G0-552-PRODUCTION-PARITY-OWNER-PREFLIGHT-PUBLIC-MARKET-AND-INDEPENDENT-REVIEW-001`.
