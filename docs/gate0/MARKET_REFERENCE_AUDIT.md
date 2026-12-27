@@ -669,3 +669,15 @@ Official references: https://www.coingecko.com/en/api/pricing ; https://www.coin
 - Production Worker v89 still runs the older source mapped in Run 536; production D1 is migration 0028. Current main/candidate source parity is not production deployment evidence.
 
 No provider credentials, entitlement settings, market feed configuration, production Worker or D1 were changed.
+
+## Run 546 current provider licensing recheck (2026-12-27T09:32:29+07:00)
+
+Official provider terms checked again:
+
+- Twelve Data says its individual Basic/Grow/Pro/Ultra plans are personal/internal use; customer-facing external display requires a Venture or Enterprise business plan, while redistribution requires Enterprise+ or a separate written agreement. No applicable BINER plan, exchange approval or written agreement is evidenced.
+- Kraken public market-data endpoints are unauthenticated, but Kraken API documentation says prior permission is required for certain non-personal commercial uses of public API data. No BINER permission is evidenced.
+- Binance API Market Data Terms are versioned 4 December 2026. The official Binance public-data FAQ states commercial customer display requires an enterprise licence; free public access is not blanket permission for commercial display or redistribution. No BINER licence is evidenced.
+
+References: https://twelvedata.com/pricing ; https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data ; https://twelvedata.com/terms ; https://docs-legacy.kraken.com/api/docs/guides/global-intro/ ; https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf ; https://github.com/binance/binance-public-data/blob/master/FAQ.md.
+
+The approved Member feed, canonical XAU/USD and EUR/USD mapping, 30m interval, freshness/error states and provider entitlement remain unverified. Market Reference remains NO-GO.
