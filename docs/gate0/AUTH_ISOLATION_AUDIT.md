@@ -757,3 +757,12 @@ The exact candidate Owner/Admin acceptance is now proven in two isolated context
 Production auth/account isolation remains **NO-GO**: D1 is still migration 0028, has no Owner or owner_guard row, no auth_epoch columns and no Admin assignment table; all 12 existing user rows are CLOSED and their status provenance is BELUM DIKETAHUI. Active Worker v89 has no Owner credential/bootstrap binding names. PR #170 remains Draft/unmerged with zero formal review submissions. These QA proofs do not authorize production migration, provisioning or deployment.
 
 Evidence: [Run 545](evidence/run545-g0-537-direct-owner-admin-global50-exact-restore-20261227.md).
+
+## Run 546 exact restored-clone acceptance and production identity (2026-12-27T09:32:29+07:00)
+
+- Exact candidate restored-production-snapshot workflow `52031938441` passed 492/492 tests with zero skipped. The restore-only Owner/Admin/Global HTTP integration test ran in this context.
+- Remote G0-537 acceptance workflow `52031938444` also passed: direct Owner credential, singleton guard, Owner-created Admin, Admin login/role boundary, Global 50.00% PROBABILITY and audit acceptance. Its QA database has historical schema drift and is not the exact-candidate schema proof.
+- Live production D1 remains migration 0028 with 12 CLOSED users (1 Admin, 11 Members), 0 Owner, 0 owner_guard, no auth_epoch columns and no admin_user_assignments table. Active Worker settings have Admin and Google secret names only; Owner secret names are absent.
+- PR #170 remains Draft/unmerged with no formal reviews. Codex review could not run because of usage limits. QA acceptance does not establish production Owner provisioning or live account isolation.
+
+**Gate 0:** NO-GO.
