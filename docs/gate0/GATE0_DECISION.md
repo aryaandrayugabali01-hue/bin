@@ -2055,3 +2055,13 @@ Decision remains NO-GO. New QA integration coverage is in the existing PR #170 c
 | Production parity | Candidate migrations 0031/0032/0035/0039/0040 not live | NO-GO |
 
 No production Worker, D1, balance, ledger, round, settlement, user, public/auth page, secret, binding or domain changes occurred.
+
+## Run 544 execution update — 2026-12-27T07:30:37+07:00 Asia/Jakarta
+
+The latest restored-D1 workflow exposed a deterministic QA fixture defect: the SQL seed file began with a literal backslash because the integration test joined statements with a double-escaped newline. The same escaping defect affected the temporary Owner `.dev.vars` lines. Fixed all three literals on the existing PR #170 candidate branch; test repair commit `73d266a75f3339dca8726ede5cee77dcc5d4faef`; trigger commit `55754515f74b20e40f7a10711cead51986a0aeb4`.
+
+New exact-head runs: Biner CI #52031940590, restored production snapshot #52031938441, and Owner/Admin/Global QA #52031938444. All were in progress at capture; no test PASS is claimed yet.
+
+Fresh Cloudflare read-only checks reconfirm Worker v89/version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at 100% traffic and D1 `biner-db` migration 0028. SELECT aggregates show no production Owner/owner_guard or Koin account/ledger/round/policy data. Stake cap remains 100,000.00 Koin and legacy batch table remains without INSERT/UPDATE retirement guards. D1 metadata rowsWritten=0.
+
+Public root retrieval again returned a tool-level Internal Error; no HTTP status or screenshot is asserted. Gate 0 remains **NO-GO**. No production/public/auth changes or production writes/deployment occurred. Full evidence: [Run 544](evidence/run544-exact-restore-newline-fix-and-production-readonly-recheck-20261227.md).
