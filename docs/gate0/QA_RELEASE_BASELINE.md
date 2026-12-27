@@ -1412,3 +1412,8 @@ PR #166 exact head e8df3ad31e65afe7ef17c8f7fe1d71ddf7e4542d now has completed Pu
 Audit branch pre-run head 2cacb66e246198f9ed04c18cfe6053b3807db8d0 completed CI #4362/#4363 at 435/435 each; deployment skipped. Snapshot restore #781 was skipped. CI is QA evidence only; PR #166 remains out of product scope because it implements active Top Up/IDR conversion and a 12-symbol catalog. Independent review remains absent: PR #166 and #170 each have 0 formal reviews and 0 inline threads.
 
 Run #14 rollback rehearsal remains PASS on its exact runtime head 035e443928854fb44160854dd60d78d7e2554326; it is not a rollback rehearsal on e8df3ad. Production release remains NO-GO.
+
+
+## Run 556 — audit collector regression and CI (2026-12-27T19:34:36+07:00)
+
+Added `scripts/gate0-cloudflare-browser-baseline.mjs` and `tests/gate0-cloudflare-browser-baseline.test.mjs`. The new tests cover the two existing hosts, 12 route probes, fixed desktop/mobile viewport contract, Bot Fight challenge detection and screenshot acceptance predicate. Audit Biner CI #4377 on commit `080633d0579246c72497e57ccc56ea7585df1a49` completed SUCCESS: `npm run check` passed and `npm test` reported 440 tests, 440 pass, 0 fail. Production deployment was SKIPPED. The dedicated Browser Rendering capture workflow run #2 (`52108942889`) was still running; run #3 (`52108949323`) was pending and includes the standalone contract-test step. No screenshot acceptance is claimed until the artifact is available.
