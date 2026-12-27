@@ -964,3 +964,12 @@ Direct web retrieval was attempted for `/`, `/privacy`, `/terms`, `/admin/login`
 Direct web retrieval attempts for /, /robots.txt, /sitemap.xml, and /login returned tool-level inaccessible/internal errors. These results do not establish origin HTTP status or site downtime. Browser screenshot retry window recorded in Run 541 had not elapsed at this timestamp; no screenshot file, SHA-256 evidence, or same-viewport comparison was produced. PUBLIC_BASELINE remains PARTIAL / NO-GO.
 
 Evidence: [Run 542](evidence/run542-exact-head-restore-prod-qa-schema-recheck-20261227.md).
+
+
+## Run 545 — public route retrieval and Browser Rendering retry (2026-12-27T08:30+07:00)
+
+- Direct web open was attempted for `/`, `/privacy`, `/terms`, `/admin` and `/owner`; all returned tool-level Internal Error / inaccessible results. No origin HTTP status or site downtime is inferred.
+- Cloudflare Browser Rendering successfully returned a base64 mobile screenshot response for `/` at 390×844, but the connector truncated the payload before it could be persisted or SHA-256 hashed. A follow-up screenshot request returned HTTP 429 with a server instruction to wait 10 seconds. No durable screenshot/hash artifact is claimed.
+- Existing Run 539 telemetry remains supplemental route-status evidence; it does not replace current synthetic smoke tests, complete route inventory or same-viewport visual comparison.
+- Public/auth pages were not modified. PUBLIC_BASELINE remains PARTIAL / NO-GO.
+- Evidence: [Run 545](evidence/run545-g0-537-direct-owner-admin-global50-exact-restore-20261227.md).
