@@ -69,3 +69,4 @@ PR #170 `src/ui.js` hunk headers are limited to Admin view, Owner view, Member b
 **Gate 0: NO-GO.** Exact candidate CI and restored-clone QA pass do not establish production parity or release authorization. The remote QA D1 is schema-drifted and correctly rejected. Production Worker, D1, public pages, secrets, users, balances, ledger, rounds, and settlements were not changed. No production migration or deployment was run.
 
 **Next task:** Reconcile the remote QA fixture by treating its 0038/0041 schema as non-authoritative, keep exact acceptance on isolated D1 clones, then close public baseline, market feed/freshness/rights, rollback compatibility, independent review, and production parity evidence.
+undefined
