@@ -1043,3 +1043,9 @@ Root link extraction discovered `/?auth=login` and `/?auth=register`; their sepa
 - Higher-quality root desktop capture: `evidence/public-root-desktop-1440x900-q60.jpg` — 1440×900, DPR 1, JPEG quality 60, 2-second post-navigation wait; SHA-256 `d37c31db22e68665f38cbff840c83b0b7b65b2ea19b822b76b30f49654cbde16`.
 - Qualitative side-by-side comparison with the prior Run 465 root screenshot at the same 1440×900 viewport: header/logo, hero text/artwork, award strip, feature row and market ticker layout are unchanged. Quote values and percentage changes differ, consistent with the live market snapshot; no structural visual regression was observed.
 - Pixel/SSIM numeric comparison has not been run. The prior and current captures are different image encodings/quality, so the qualitative result is not reported as a pixel-equivalence test.
+
+## Run 546 live API and browser capture recheck (2026-12-27T09:32:29+07:00)
+
+- Cloudflare Browser Rendering retrieved `https://biner.my.id/api/config` with origin HTTP 200 (CF-Ray `a704e9014ddb94ee-DFW`). The live response advertises maximumPerRound 100000, minimumPerRound 100, Global NOT_CONFIGURED, rounds.enabled false, topUp DISABLED and payout total multiplier 1.85–1.95. This is direct live API evidence, not a browser-origin outage.
+- A new root screenshot request at 1440×900 DPR 1 was rate-limited by Browser Rendering (HTTP 429, Retry-After 10 seconds); no new screenshot artifact was persisted. Existing Run 545 screenshot artifacts and prior route-status evidence remain in place.
+- Direct web retrieval errors are tool-level errors and are not treated as origin HTTP status. Same-viewport pixel/SSIM comparison and full asset coverage remain open.
