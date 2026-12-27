@@ -2577,3 +2577,22 @@ All production SQL was SELECT-only; rows_written=0; changed_db=false. No public/
 No production/public/auth source, Worker, D1, binding, secret, domain, traffic, user, balance, ledger, round or settlement was changed.
 
 **Next exact task:** `G0-562-PUBLIC-BASELINE-ROUTE-ASSET-AND-PER-ROUTE-VISUAL-ACCEPTANCE-001`.
+
+
+## Run 562 decision delta — 2026-12-27T23:26:00+07:00 Asia/Jakarta
+
+| Critical area | Run 562 evidence | Status |
+|---|---|---|
+| Public source ownership | Legal pages, public shell, static assets and non-API route handler are byte-identical between deployed v89 and main. | PASS — SOURCE |
+| Public/auth renderers | Public landing and auth functions identical; 63 used CSS classes have no changed matching rules. | PASS — SOURCE |
+| Public route runtime | Run557 48/48 persisted screenshots remain last successful baseline; current web reader is inaccessible and Browser Rendering is on 27,312-second cooldown. | PARTIAL |
+| Public visual regression | Root qualitative comparison only; 11 route comparisons and numeric pixel/SSIM remain incomplete. | NO-GO |
+| Static assets | 22 source-declared paths; individual current HTTP status matrix not complete. | PARTIAL |
+| Public API parity | Run546 production /api/config reported 100,000 maximum; current main source returns 50,000; production remains v89 / D1 0028. | NO-GO |
+| Frozen public copy | Meta/legal content still references wallet, trading, deposits, withdrawals and exchange; no change made. | OPEN / OWNER REVIEW |
+
+**GATE0_DECISION: NO-GO.** Public/auth source parity is verified, but current runtime, per-route visual, full asset and production API parity evidence remain incomplete.
+
+No public/auth source, Worker, D1, binding, secret, domain, traffic, user, balance, ledger, round or settlement was changed.
+
+**Next exact task:** `G0-563-API-CONFIG-PRODUCTION-PARITY-AND-DEPLOYED-V89-ROUTE-INVENTORY-001`.
