@@ -78,6 +78,8 @@ test('snapshot export and deployed Worker artifact use read-only Cloudflare API 
 test('D1 Time Travel bookmark and account backup-retention evidence are captured read-only', () => {
   assert.match(rollbackWorkflow, /Capture D1 Time Travel and backup retention evidence \\(read-only\\)/);
   assert.match(rollbackWorkflow, /node scripts\\/capture-d1-time-travel-retention[.]mjs/);
+  assert.match(rollbackWorkflow, /Verify live Owner authentication mode and singleton state \\(read-only\\)/);
+  assert.match(rollbackWorkflow, /node scripts\\/check-owner-secrets[.]mjs/);
   assert.match(retentionCapture, /time_travel\\/bookmark/);
   assert.match(retentionCapture, /\/subscriptions/);
   assert.match(retentionCapture, /method: 'GET'/);
