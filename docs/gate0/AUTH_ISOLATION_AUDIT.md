@@ -879,3 +879,11 @@ Main source `src/index.js` uses server session cookies `biner_session`, `biner_a
 - Exact-head Biner CI `52153011543` is IN_PROGRESS. Owner/Admin local-D1 acceptance has not yet been rerun on the repaired head.
 - Production Owner bootstrap, active Admin, role/session generation and assignment enforcement remain NO-GO. No credential, session, role or account was changed.
 - Evidence: [Run 566](evidence/run566-owner-qa-assertion-repair-and-production-d1-recheck-20261228.md).
+
+
+### Run 566 follow-up — current-main Koin session ownership proof
+
+- `src/index.js` `currentUser()` resolves the account through the hashed session cookie and `sessions.user_id`, requires an unexpired session and ACTIVE user, and applies Owner singleton guard checks.
+- The Koin API dispatcher obtains the server-side user from the role-specific session cookie. `src/koin-engine.js` uses `user.id` for round ownership and does not accept a client `user_id` in round input.
+- `handleKoinRequest()` checks Admin/Owner role on Admin Koin routes and Member role on Member Koin routes.
+- This is current-main source evidence only. Production v89 parity remains unverified; live D1 still lacks `auth_epoch` and `admin_user_assignments`, and active Owner/Admin counts are zero. Admin–Member assignment enforcement and live account-A/B tamper tests remain open.
