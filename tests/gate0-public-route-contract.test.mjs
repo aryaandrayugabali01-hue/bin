@@ -5,7 +5,7 @@ import { expectedPublicRouteStatuses } from '../scripts/gate0-public-route-contr
 test('public baseline route contract matches the latest observed status matrix', () => {
   const statuses = new Map(expectedPublicRouteStatuses);
 
-  assert.equal(statuses.size, 21);
+  assert.equal(statuses.size, 28);
   for (const [route, status] of expectedPublicRouteStatuses) {
     assert.equal(route.startsWith('/'), true, `route must be absolute: ${route}`);
     assert.equal(Number.isInteger(status), true, `status must be an integer: ${route}`);
@@ -17,6 +17,18 @@ test('public baseline route contract matches the latest observed status matrix',
     '/manifest.webmanifest', '/api/health', '/api/config', '/api/market',
   ]) {
     assert.equal(statuses.get(route), 200, `${route} baseline status`);
+  }
+
+  for (const asset of [
+    '/brand/biner-logo-dark.webp',
+    '/brand/biner-logo-light.webp',
+    '/brand/biner-logo-light-wide.webp',
+    '/coins/sol.svg',
+    '/hero/03-expert-support.webp',
+    '/hero/1795070629700.webp',
+    '/run-block/assets/list-hover.svg',
+  ]) {
+    assert.equal(statuses.get(asset), 200, `${asset} static asset status`);
   }
 
   assert.equal(statuses.get('/favicon.svg'), 301);
