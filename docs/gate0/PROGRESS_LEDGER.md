@@ -2047,3 +2047,8 @@ Latest candidate head: `221b91b947af33048e92f203ce20a1500ae6995f`. CI run `52045
 ## Run 546 live /api/market response (2026-12-27T09:38:09+07:00)
 
 Cloudflare Browser Rendering retrieved `https://biner.my.id/api/market` with HTTP 200. The live response reports source `Kraken`, `isLive=true`, `stale=false`, and `updatedAt=2026-12-27T02:38:09.536Z`. Current symbols are `PAXGUSDT`, `BTCUSDT`, `ETHUSDT`, `BNBUSDT`, `SOLUSDT`, `XRPUSDT`, and `USDT/USD`. This does not match the approved Member set `BTC/USDT`, `ETH/USDT`, `XAU/USD`, `EUR/USD`; PAXGUSDT is not canonical XAU/USD, EUR/USD is absent, and extra symbols are exposed. Timeframe mapping for 1m/5m/15m/30m/1H is not evidenced in this response. The Koin outcome engine source does not fetch market prices; Market Reference remains visual only in the reviewed Koin engine path. Feed/contract/licensing mismatch keeps Market Reference NO-GO.
+
+
+## Run 546 PR #170 shared-file impact review
+
+The changed-file inventory contains `src/index.js` and `src/ui.js`, so both shared files were inspected. The `src/ui.js` patch hunks are limited to Admin, Owner and Member Koin views/navigation; no public landing or login-page markup/style hunk was found. The `src/index.js` patch changes backend session/auth, Owner/Admin API enforcement, assignment-scoped data access and Koin schema gating; no public landing HTML/CSS route was changed. Auth backend changes are tied to the evidenced production schema gaps (missing auth_epoch/assignment/Owner state) and have regression coverage in auth-runtime, google-auth, role-isolation, Owner bootstrap and restored-D1 HTTP tests. Independent formal review remains outstanding; PR #170 is still Draft.
