@@ -699,3 +699,16 @@ Sources:
 - Binance API Market Data Terms: https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf
 
 No BINER-specific subscription entitlement, exchange licence or redistribution agreement is evidenced. Combined with the Run 546 live /api/market symbol mismatch, Market Reference remains NO-GO. See [Run 547 evidence](evidence/run547-koin-schema-gate-regression-and-production-d1-20261227.md).
+
+
+## Run 548 live endpoint and provider-permission recheck — 2026-12-27T11:29:58+07:00
+
+Cloudflare Browser Rendering retrieved `GET https://biner.my.id/api/market` with HTTP 200. The response reports Kraken, `isLive=true`, `stale=false`, and `updatedAt=2026-12-27T04:28:02.939Z`. Returned instruments are PAXGUSDT, BTCUSDT, ETHUSDT, BNBUSDT, SOLUSDT, XRPUSDT and USDT.
+
+The approved Member list remains BTC/USDT, ETH/USDT, XAU/USD and EUR/USD. PAXGUSDT is a PAX Gold proxy and does not prove a direct XAU/USD feed; EUR/USD is absent. BNB/SOL/XRP/USDT are additional instruments. The live response does not evidence the required 1m/5m/15m/30m/1H timeframe mapping or provider-origin timestamps.
+
+Current source review of `src/market-data.js` confirms `GOLD` is mapped through PAXG, `REQUIRED_MARKET_BASES` is PAXG/BTC/ETH/BNB/SOL/XRP, and the chart interval list lacks 30m. The source's `updatedAt` is generated at server fetch time, not taken from an exchange event timestamp.
+
+Official Kraken API guidance says prior permission is required for certain non-personal commercial uses of publicly accessible data, including market data: https://docs-legacy.kraken.com/api/docs/guides/global-intro/ . The public unauthenticated WebSocket feed described in Kraken's FAQ does not itself establish permission to display/retransmit data to BINER Members: https://support.kraken.com/articles/360022326871-kraken-websocket-api-frequently-asked-questions . No BINER-specific permission or applicable display entitlement is evidenced.
+
+Outcome isolation remains source-confirmed: Koin outcome code does not import or consume market-data prices. Feed mapping, interval/freshness behavior and licensing acceptance remain NO-GO.
