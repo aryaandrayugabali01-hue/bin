@@ -966,10 +966,17 @@ Direct web retrieval attempts for /, /robots.txt, /sitemap.xml, and /login retur
 Evidence: [Run 542](evidence/run542-exact-head-restore-prod-qa-schema-recheck-20261227.md).
 
 
-## Run 545 — public route retrieval and Browser Rendering retry (2026-12-27T08:30+07:00)
+## Run 545 — public route retrieval and Browser Rendering capture (2026-12-27T08:35+07:00)
 
-- Direct web open was attempted for `/`, `/privacy`, `/terms`, `/admin` and `/owner`; all returned tool-level Internal Error / inaccessible results. No origin HTTP status or site downtime is inferred.
-- Cloudflare Browser Rendering returned a complete base64 mobile viewport screenshot response for `/` at 390×844 (19,383 characters). The payload was not persisted to the audit branch or SHA-256 hashed. A subsequent screenshot request returned HTTP 429 with a server instruction to wait 10 seconds. No durable screenshot/hash artifact is claimed.
-- Existing Run 539 telemetry remains supplemental route-status evidence; it does not replace current synthetic smoke tests, complete route inventory or same-viewport visual comparison.
-- Public/auth pages were not modified. PUBLIC_BASELINE remains PARTIAL / NO-GO.
-- Evidence: [Run 545](evidence/run545-g0-537-direct-owner-admin-global50-exact-restore-20261227.md).
+- Browser Rendering captured and stored six JPEG viewport artifacts on `audit/gate0-v11`:
+  - `evidence/public-root-mobile-390x844.jpg` — 390×844 — SHA-256 `8887ebefc0f18317a4c227de258c158334b292ca539db875999d58747f739f4b`.
+  - `evidence/public-root-desktop-1440x900.jpg` — 1440×900 — SHA-256 `8b4b406ac0fdafb0672a96c849990e3c9a9402ae072aa9a62f088385d32e4723`.
+  - `evidence/public-privacy-desktop-1440x900.jpg` — 1440×900 — SHA-256 `19a696fa127ec9fd6d8479a1cb86588aa2bceecfe062d312c52fb819d57810fa`.
+  - `evidence/public-terms-desktop-1440x900.jpg` — 1440×900 — SHA-256 `bea27e6ef35376f07a3dee4644afa4428335cc201013e0f335c800c6cfa6d6cb`.
+  - `evidence/public-admin-login-desktop-1440x900.jpg` — 1440×900 — SHA-256 `6f15e6cd51ff9729bf229ce9af05b545bbafe302fe99ac5375aeeaf53607b1df`.
+  - `evidence/public-owner-login-desktop-1440x900.jpg` — 1440×900 — SHA-256 `42c452745c71c25019e97f6dc0c144072072f075e37b200f9a7bea84a0905c7d`.
+- All six files are stored in the existing audit branch; no public/auth source was changed. The mobile root capture visibly preserves the existing public marketing copy and asset-market content; this is baseline evidence, not a request to alter the frozen public page.
+- Direct web open for `/`, `/privacy`, `/terms`, `/admin` and `/owner` still returned tool-level Internal Error / inaccessible results. No origin HTTP status or site downtime is inferred.
+- Existing Run 539 telemetry remains supplemental route-status evidence. Current synthetic HTTP smoke results, route aliases/assets, and same-viewport visual comparison are still incomplete; PUBLIC_BASELINE remains PARTIAL / NO-GO.
+
+Evidence: [Run 545](evidence/run545-g0-537-direct-owner-admin-global50-exact-restore-20261227.md).
