@@ -1013,3 +1013,14 @@ Evidence: [Run 542](evidence/run542-exact-head-restore-prod-qa-schema-recheck-20
 Read-only Cloudflare D1 queries against biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485 reconfirmed migration 0028 and rows_written=0. Current aggregate counts: Owner 0, Admin 1, Member 11, CLOSED accounts 12, owner_guard 0, Koin accounts/ledger/rounds/policy versions/policy audit all 0.
 
 Live trigger definitions confirm the stake guard remains 10,000–10,000,000 cents (100.00–100,000.00 Koin). koin_round_probability_only rejects non-PROBABILITY round inserts and non-null batch IDs/positions, but the legacy koin_policy_batches table remains with only a no-delete trigger; no direct INSERT/UPDATE retirement trigger exists. Legacy batch columns remain in the schema. Production cap and complete BATCH_QUOTA retirement therefore remain NO-GO until migration/production parity is proven.
+
+
+## Run 545 — current production D1 schema and ledger read-only recheck (2026-12-27T08:30:34+07:00)
+
+- D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; migration head remains `0028_winrate_multiplier_contract.sql`. Migrations 0031, 0032, 0033, 0035, 0039 and 0040 are absent.
+- Role/status aggregate: `admin/CLOSED=1`, `user/CLOSED=11`; Owner count 0. `owner_guard=0`; `admin_user_assignments` absent; `users.auth_epoch` and `sessions.auth_epoch` absent.
+- Koin records: `koin_accounts=0`, `koin_admin_operations=0`, `koin_ledger=0`, `koin_rounds=0`, `koin_policy_versions=0`, `koin_policy_audit=0`.
+- Live trigger re-read confirms `koin_round_probability_only` rejects non-PROBABILITY and non-null batch references; it validates the immutable payout snapshot at 1.85x–1.95x. `koin_round_validate_settlement` enforces profit component 85–95 and integer ceiling arithmetic.
+- `koin_round_validate_stake_bounds` still permits 10,000–10,000,000 cents (100.00–100,000.00 Koin), above the approved 50,000.00 cap. `koin_policy_batches` remains in schema; its trigger inventory contains only no-delete protection, not direct INSERT/UPDATE retirement guards.
+- Each query was SELECT/PRAGMA only and reported `rows_written=0`, `changed_db=false`. No DDL/DML/migration was run.
+- Evidence: [Run 545](evidence/run545-g0-537-direct-owner-admin-global50-exact-restore-20261227.md).
