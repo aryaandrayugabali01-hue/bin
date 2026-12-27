@@ -988,3 +988,15 @@ Main source inspected at `242fe22363af465aa926dbb27acfd1e89f68d711`. Worker vers
 - The bookmark values are intentionally omitted from repository evidence. No restore request was sent and no production database state was changed.
 - Cloudflare's current documentation specifies 7-day retention on Workers Free and 30-day retention on Workers Paid. The exact account plan and maximum retention remain BELUM DIKETAHUI because billing entitlement is not available to the connected account.
 - Time Travel capability is now verified at the bookmark-read level; destructive restore verification, exact plan retention, and compatible Worker rollback remain open.
+
+## Run 567 — identity and deployment recheck (2026-12-28T02:29:21+07:00 Asia/Jakarta)
+
+- Authority ZIP exact SHA-256 verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- Repository main baseline remains `242fe22363af465aa926dbb27acfd1e89f68d711`; current source blob checks: market module `d6913319fcdf4268022f8ef6cee02b157f24fc43`, Koin engine `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`.
+- Existing audit branch: `audit/gate0-v11`. QA branch latest head: `a73b425045ae9987c36cdb62842108285da48eb6`.
+- Worker `biner` v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, active deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic.
+- Domain `https://biner.my.id`; D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; migration 0028.
+- Worker secret names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner direct-credential/bootstrap secret names are absent. No secret values were retrieved.
+- D1 current/historical bookmark reads succeeded; exact plan retention remains BELUM DIKETAHUI. All SQL remained SELECT-only, rows_written=0, changed_db=false.
+
+No public route, production Worker, D1 schema/data, secret, binding, balance, ledger, round, settlement or user was changed. Evidence: [Run 567](evidence/run567-owner-admin-global50-market-recheck-20261228.md).
