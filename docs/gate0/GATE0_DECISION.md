@@ -2228,3 +2228,10 @@ The exact-head CI/QA/restore subtask is CLOSED. Gate 0 remains NO-GO because pro
 | Security/release | PR #170 still Draft; independent formal review is not available; exact-head workflow results pending. | NO-GO |
 
 Production D1 reads remained SELECT-only with `rows_written=0`; no production change occurred. The candidate-only schema-gate correction is committed to the existing QA branch, not main. No Gate 0 item is promoted to GO by this run.
+
+
+## Run 548 QA drift decision update — 2026-12-27
+
+A new critical NO-GO was confirmed: the existing QA D1 is not reproducible from the current candidate migration directory. It has 38 migration records including out-of-scope 0038 market-master v3 and 0041 QRIS Top Up, plus an empty `koin_topup_orders` table containing IDR/DIPAY/QRIS fields. The previous G0-537 script's early fixture exit bypassed the migration check, so the earlier QA PASS is not migration-parity acceptance.
+
+The candidate QA script now performs exact migration-manifest comparison and rejects the Top Up schema before accepting the existing fixture. This is a fail-closed correction; the current QA database remains unchanged and is expected to fail until reconciled through approved QA-only reset/restore. Gate 0 remains NO-GO.
