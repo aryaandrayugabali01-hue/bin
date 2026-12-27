@@ -164,8 +164,8 @@ export async function fetchOwnerState({
       throw new Error(operation + ' returned an invalid result set.');
     }
     const meta = result[0].meta;
-    if (!meta || meta.rows_written !== 0) {
-      throw new Error(operation + ' was not confirmed read-only.');
+    if (!meta || meta.changed_db !== false || meta.rows_written !== 0) {
+      throw new Error(operation + ' was not confirmed read-only (changed_db must be false and rows_written must be zero).');
     }
     return result[0].results[0];
   }

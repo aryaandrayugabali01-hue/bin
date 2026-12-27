@@ -169,25 +169,17 @@ test('D1 Owner-state lookup probes schema then performs one guarded SELECT and v
   assert.deepEqual(state, uninitialized);
 });
 
-test('D1 Owner-state lookup accepts changed_db true only when rows_written remains zero', async () => {
-  let call = 0;
-  const state = await fetchOwnerState({
+test('D1 Owner-state lookup rejects changed_db true even when rows_written is zero', async () => {
+  await assert.rejects(fetchOwnerState({
     accountId: 'account-qa', databaseId: 'database-qa', token: 'synthetic-token',
-    fetchImpl: async () => {
-      call += 1;
-      const row = call === 1
-        ? { owner_guard_table_count: 1 }
-        : { owner_count: 0, owner_guard_count: 0, active_owner_count: 0, guard_match_count: 0 };
-      return {
-        ok: true, status: 200,
-        json: async () => ({ success: true, result: [{
-          results: [row], meta: { changed_db: true, rows_written: 0 }
-        }] })
-      };
-    }
-  });
-  assert.equal(call, 2);
-  assert.deepEqual(state, uninitialized);
+    fetchImpl: async () => ({
+      ok: true, status: 200,
+      json: async () => ({ success: true, result: [{
+        results: [{ owner_guard_table_count: 1 }],
+        meta: { changed_db: true, rows_written: 0 }
+      }] })
+    })
+  }), /not confirmed read-only/);
 });
 
 test('D1 Owner-state lookup rejects any nonzero rows_written count regardless of changed_db', async () => {
@@ -213,6 +205,19 @@ test('D1 Owner-state lookup rejects missing rows_written metadata', async () => 
       json: async () => ({ success: true, result: [{
         results: [{ owner_count: 0, owner_guard_count: 0, active_owner_count: 0, guard_match_count: 0 }],
         meta: { changed_db: false }
+      }] })
+    })
+  }), /not confirmed read-only/);
+});
+
+test('D1 Owner-state lookup rejects missing changed_db metadata', async () => {
+  await assert.rejects(fetchOwnerState({
+    accountId: 'account-qa', databaseId: 'database-qa', token: 'synthetic-token',
+    fetchImpl: async () => ({
+      ok: true, status: 200,
+      json: async () => ({ success: true, result: [{
+        results: [{ owner_guard_table_count: 1 }],
+        meta: { rows_written: 0 }
       }] })
     })
   }), /not confirmed read-only/);
