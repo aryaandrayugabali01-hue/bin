@@ -915,3 +915,11 @@ Fresh SELECT-only D1 aggregate is 1 Admin/CLOSED, 2 Members/ACTIVE, 11 Members/C
 - Production D1 aggregates: 1 Admin/CLOSED, 2 Member/ACTIVE, 11 Member/CLOSED; Owner 0; owner_guard 0; admin_user_assignments absent; users.auth_epoch absent; Koin accounts/ledger/rounds/policies/audit empty.
 - Mode: production control-plane metadata read-only and D1 SELECT-only; CI/restore validation isolated to GitHub Actions/local D1. All D1 reads reported rows_written=0; changed_db=false.
 - Production public pages, Worker, D1, bindings, secrets, domain, traffic, balances, ledger, rounds, settlements and users were not changed.
+
+## Run 555 identity and Cloudflare edge refresh — 2026-12-27T18:31:03+07:00
+
+Main remains 242fe22363af465aa926dbb27acfd1e89f68d711. Audit branch entered this run at 2cacb66e246198f9ed04c18cfe6053b3807db8d0. Worker biner remains deployment f5623454-2c7c-451e-a0c2-fb59e28edff1, version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b at 100%. D1 binding DB → biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; latest applied migration 0028_winrate_multiplier_contract.sql.
+
+Fresh Cloudflare zone inspection: biner.my.id active; browser_check=on; security_level=medium; waf=off; challenge_ttl=1800; always_use_https=on; min_tls_version=1.2. Custom and managed firewall entrypoint rulesets were not found; one leaked-credential rate-limit rule is present. This is evidence of current edge settings, not proof of which feature caused each 403.
+
+Fresh production D1 SELECT-only inspection confirms 25 non-internal sqlite_master tables including _cf_KV (24 application tables), Owner=0, owner_guard=0, Admin=0, no auth_epoch, no admin_user_assignments, no koin_topup_orders, latest migration 0028. Koin accounts/ledger/rounds/policies/audit/batches are empty; policy_control has one row. All successful SQL metadata: rows_written=0; changed_db=false. See evidence/run555-canonical-domain-edge-config-and-production-schema-recheck-20261227.md.
