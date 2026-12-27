@@ -1305,3 +1305,12 @@ At capture:
 - Production snapshot restore #52056934573 (exact candidate head) was in progress.
 
 These statuses are not acceptance PASS. The previous exact-head run 547 CI/QA/restore results remain closed for their earlier commit only. PR #170 remains Draft and has no formal independent review. Production deployment is not authorized; v89 is not a safe rollback target after the auth-generation/assignment migrations. No production Worker or D1 change occurred in Run 548.
+
+
+## Run 548 QA schema-parity correction — 2026-12-27
+
+Fresh read-only QA D1 history contains 38 migrations, while the current candidate repository has 36 migration files ending at 0040. The extra QA records are 0038 market-master v3 and 0041 QRIS Top Up. QA D1 also has an empty `koin_topup_orders` table with IDR/DIPAY/QRIS/payment fields.
+
+The existing QA script had a bypass: it returned PASS for the pre-existing Owner/Admin fixture before running its migration-head assertion. The candidate script now compares the complete ordered D1 migration list with the candidate's local migration manifest, requires 0040 as the candidate head, rejects the Top Up table, and performs these checks before the fixture early exit. A product-contract regression test asserts this ordering.
+
+The existing QA D1 was not modified. The new exact-head QA run is expected to fail closed until this QA-only schema drift is reconciled. Previous Run 547 fixture PASS is not migration-parity acceptance. Candidate script commit `17ae8572acc5ef9dfba63e1ed3640ed1ca7b855a`; test commit `a41f823e6051f2602e1ab91c58e3ef5fb5865e0b`; trigger/head `9834ed4e574cf5ca70811ae8350a51e23ef206ca`.
