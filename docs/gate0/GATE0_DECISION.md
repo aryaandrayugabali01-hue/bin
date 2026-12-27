@@ -15,14 +15,14 @@
 |---|---|---|
 | Baseline identity | Pinned ZIP/hash reverified; main, QA candidate, Worker v89, domain and D1 binding/UUID recorded. Deployed Worker commit annotation remains absent. | PARTIAL |
 | Public baseline | 21 route/API/asset/query entries rechecked; primary routes/APIs 200, favicon 301→200, MOU 410, sitemap 404. Seven screenshot artifacts include root mobile/desktop, privacy, terms, Admin/Owner login and higher-quality root desktop. Same-viewport root comparison shows no layout drift; query-state DOM, full asset coverage and numeric pixel/SSIM remain open. | PARTIAL / NO-GO |
-| Frontend route map | Nine Member renderers, fourteen derived states and three Admin Winrate artboards mapped. Active Member mapping excludes legacy Rp/DATA CONTOH functions. Mainline nav, preview direction, technical-state, disclosure and Admin-screen gaps remain; exact disclosure exists only in unmerged PR #170. | PARTIAL / NO-GO |
-| Worker/API inventory | Current source and public API behavior documented. Production `/api/config` reports KOIN_PREVIEW, 100,000.00 Koin maximum, Global NOT_CONFIGURED and rounds disabled. | NO-GO |
-| Database/ledger | Production D1 0028; 24 tables; Owner absent; owner_guard table exists with 0 rows; auth_epoch and Admin assignment absent; Koin accounts/ledger/round/policy rows 0; Top Up table absent; legacy batch table remains. | NO-GO |
-| Outcome/Admin | Main/candidate source uses server-side PROBABILITY, immutable policy snapshot and separate 85–95 profit component. Fresh Owner→Admin→Global 50 QA and exact restored-clone HTTP tests pass; production Global policy is absent. | QA PASS / PRODUCTION NO-GO |
+| Frontend route map | Nine Member renderers, fourteen derived states and three Admin Winrate artboards mapped. Deployed v89 still has a clickable Top Up detail preview; current main/candidate use a disabled `Segera Hadir` placeholder. Legacy Rp/DATA CONTOH renderers are not the active Member route targets. Navigation, disclosure, technical-state and Admin-screen gaps remain. | NO-GO production parity |
+| Worker/API inventory | Active v89 source uses legacy `.vxc` symbols and 100,000.00 Koin, has no candidate schema gate, and lacks Owner bindings. DPay invoice/callback paths are hard-blocked 410; Owner login returns 503 without secrets; read-only `/api/admin/koin/batches` remains. Source-to-Git SHA mapping is BELUM DIKETAHUI. | NO-GO |
+| Database/ledger | D1 0028; old `.vxc` symbol CHECK and 100,000.00 stake trigger remain; 0030/0032/0033/0040 not live; batch table has only no-delete trigger, no INSERT/UPDATE retirement guards; Koin rows 0. | NO-GO |
+| Outcome/Admin | Deployed v89 and D1 0028 already use profit component 85–95; policy/round triggers reject new BATCH_QUOTA, but the batch table itself lacks INSERT/UPDATE guards. Global policy rows 0; no live settlement acceptance. | NO-GO production parity |
 | Market Reference | Member feed remains unimplemented for canonical symbols. Kraken public feed is unauthenticated but prior permission is required for certain non-personal commercial market-data uses; no permission is evidenced. BTC/USDT and ETH/USDT are listed; XAUT/USD is not XAU/USD; EUR/USD exact mapping remains BELUM DIKETAHUI. 30m and freshness/error acceptance remain open. | NO-GO |
-| Auth/account isolation | Direct Owner/Admin and Admin A/B isolation pass on exact restored clone. Production has no Owner/guard row; owner_guard table exists; auth_epoch and assignment absent; 1 Admin and 11 Members are CLOSED. | NO-GO |
+| Auth/account isolation | Exact restored-clone Owner/Admin A/B QA passes. Production Worker v89 has no Owner credential bindings; Owner login returns 503; D1 has no Owner/guard row, auth_epoch or assignment table; 1 Admin and 11 Members are CLOSED. | NO-GO |
 | QA/release/rollback | Exact-head CI #4190 PASS (493/494, 0 fail, 1 skipped); restored snapshot #739 PASS (494/494); G0-537 remote QA #16 fail-closed on 38-vs-36 migration drift and Top Up schema. PR #170 remains Draft/unmerged with 0 formal reviews. | QA PASS / RELEASE NO-GO |
-| Migration parity | Candidate migrations 0031/0032/0033/0035/0039/0040 are not live; production remains 0028. | NO-GO |
+| Migration parity | Production remains 0028; 0029,0030,0031,0032,0033,0035,0039,0040 are not live. Current main contains 0030/0032; candidate adds auth/assignment/batch guards and fail-closed schema gate. | NO-GO |
 
 ## Current critical blockers
 
@@ -38,7 +38,7 @@
 
 **NO-GO.** No functional round, outcome, ledger, provisioning, production schema/data migration, secret mutation or production Worker deployment is authorized by this Gate 0 result. Continue isolated QA and evidence work until every critical matrix item is evidenced and the decision is explicitly changed to GO.
 
-**Latest evidence:** [Run 545](evidence/run545-g0-537-direct-owner-admin-global50-exact-restore-20261227.md); [PUBLIC_BASELINE](PUBLIC_BASELINE.md); [MARKET_REFERENCE_AUDIT](MARKET_REFERENCE_AUDIT.md); [OUTCOME_ADMIN_AUDIT](OUTCOME_ADMIN_AUDIT.md).
+**Latest evidence:** [Run 549](evidence/run549-live-d1-ci-qa-drift-20261227.md); [PUBLIC_BASELINE](PUBLIC_BASELINE.md); [MARKET_REFERENCE_AUDIT](MARKET_REFERENCE_AUDIT.md); [OUTCOME_ADMIN_AUDIT](OUTCOME_ADMIN_AUDIT.md).
 
 ## Run 462 re-evaluation — 2026-12-24T05:24:46+07:00
 
@@ -2289,3 +2289,12 @@ PR #170 `src/ui.js` hunk headers are limited to Admin view, Owner view, Member b
 **Gate 0: NO-GO.** Exact candidate CI and restored-clone QA pass do not establish production parity or release authorization. The remote QA D1 is schema-drifted and correctly rejected. Production Worker, D1, public pages, secrets, users, balances, ledger, rounds, and settlements were not changed. No production migration or deployment was run.
 
 **Next task:** Reconcile the remote QA fixture by treating its 0038/0041 schema as non-authoritative, keep exact acceptance on isolated D1 clones, then close public baseline, market feed/freshness/rights, rollback compatibility, independent review, and production parity evidence.
+
+
+## Run 549 — deployed Worker and D1 parity blockers
+
+The active Worker v89 source was fetched read-only from Cloudflare. Version 89 is at 100% traffic (created 2026-12-15T04:30:15.055542Z; ETag `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`). It contains legacy `.vxc` symbol validation and a 100,000.00 Koin cap; current main and QA candidate use canonical `BTC/USDT`, `ETH/USDT`, `XAU/USD`, `EUR/USD` and 50,000.00 Koin. The active Worker source lacks the candidate Koin schema gate. Production D1 0028 also retains the legacy symbol constraint and 100,000 cap, so the current product contract is not live.
+
+The deployed v89 source contains an interactive Top Up detail preview; current main/candidate use a disabled `Segera Hadir` placeholder. DPay invoice/callback routes are blocked with HTTP 410. Owner credential bindings are absent and Owner login returns 503. The D1 batch table has no INSERT/UPDATE retirement guards until migrations 0033/0040. The 19 December payout range 85–95 is already present in v89 and D1 0028.
+
+**Gate 0 remains NO-GO.** No production Worker, D1, secrets, traffic, public pages, users, balances, ledger, rounds, or settlements were changed.
