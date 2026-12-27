@@ -414,7 +414,7 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     assert.equal(initialGlobalWinrate.status, 201, JSON.stringify(initialGlobalWinrateBody));
     assert.equal(Number(initialGlobalWinrateBody.policy.targetWinrate), 50);
     assert.equal(initialGlobalWinrateBody.policy.scope, 'GLOBAL');
-    assert.equal(initialGlobalWinrateBody.policy.actorUserId, (await adminALogin.clone().json()).user.id);
+    assert.equal(initialGlobalWinrateBody.policy.actorUserId, adminAId);
 
     const globalPolicyRows = queryRows(workspace,persistDir,
       "SELECT scope,target_user_id,target_winrate_bp,is_enabled,distribution_mode,actor_user_id,actor_role,request_id " +
@@ -424,7 +424,7 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     assert.equal(Number(globalPolicyRows[0].target_winrate_bp), 5000);
     assert.equal(Number(globalPolicyRows[0].is_enabled), 1);
     assert.equal(globalPolicyRows[0].distribution_mode, 'PROBABILITY');
-    assert.equal(globalPolicyRows[0].actor_user_id, (await adminALogin.clone().json()).user.id);
+    assert.equal(globalPolicyRows[0].actor_user_id, adminAId);
     assert.equal(globalPolicyRows[0].actor_role, 'admin');
     assert.equal(globalPolicyRows[0].request_id, globalWinrateRequestId);
 
