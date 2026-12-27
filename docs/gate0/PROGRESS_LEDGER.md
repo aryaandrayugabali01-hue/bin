@@ -2677,3 +2677,13 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - `npm run check` PASS; `npm test` PASS — 494 total, 493 pass, 0 fail, 1 skipped, 0 TODO. Full isolated local D1 migration application passed.
 - Production deployment job skipped.
 - Local Owner/Admin/Global-50 acceptance and exact-head production-snapshot restore remain pending; next action is to trigger the existing G0-537 and restore workflows via the existing run468 sentinel file.
+
+
+### Run 566 exact-head workflow trigger
+
+- Trigger commit: `3de4d5b252b9f227e703e6895e5e7ec42cadd900` on existing QA branch `qa/gate0-owner-auth-clean-main-20261224-run468`.
+- G0-537 local Owner/Admin/Global-50 acceptance run `52154097882`: QUEUED.
+- Production snapshot read-only export + isolated local restore/rollback run `52154097991`: QUEUED.
+- Biner CI run `52154102503`: QUEUED.
+- Exact previous head `846fce9` Biner CI passed 493/494 (1 skipped). New workflows target the sentinel-triggered head `3de4d5b`.
+- Next: poll these exact-head workflows, fix any failing acceptance, and only then reassess Gate 0.
