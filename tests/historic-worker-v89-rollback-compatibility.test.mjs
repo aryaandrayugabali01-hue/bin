@@ -597,9 +597,7 @@ test('schema-aware Worker retained before migration 0035/0039 is a safe rollback
   await writeFile(join(preMigrationWorkspace, '.dev.vars'), [
     'BINER_BOOTSTRAP_KEY=' + bootstrapKey,
     'OWNER_USERNAME=' + ownerUsername,
-    'OWNER_PASSWORD=' + ownerPassword,
-    'ADMIN_USERNAME=' + adminUsername,
-    'ADMIN_PASSWORD=' + adminPassword
+    'OWNER_PASSWORD=' + ownerPassword
   ].join('\n') + '\n');
 
   runWrangler([
@@ -716,15 +714,55 @@ test('schema-aware Worker retained before migration 0035/0039 is a safe rollback
   assert.equal(ownerMe.status, 200);
   assert.equal((await ownerMe.json()).user.role, 'owner');
 
+  const globalBeforeFirstAdmin = queryRows(migrationWorkspace, persistDir,
+    "SELECT COUNT(*) AS count FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL"
+  )[0];
+  assert.equal(Number(globalBeforeFirstAdmin.count), 0,
+    'migration 0031 must not create an unattributed Global policy without an active Admin actor');
+
+  const createAdmin = await api(worker.base, '/api/owner/admins', {
+    method: 'POST',
+    cookie: ownerCookie,
+    body: { username: adminUsername, password: adminPassword }
+  });
+  const createAdminBody = await createAdmin.json();
+  assert.equal(createAdmin.status, 201, JSON.stringify(createAdminBody));
+  assert.equal(createAdminBody.admin.username, adminUsername);
+  const createdAdminId = createAdminBody.admin.id;
+
   const adminLogin = await api(worker.base, '/api/admin/login', {
     method: 'POST',
     body: { username: adminUsername, password: adminPassword }
   });
   const adminBody = await adminLogin.json();
   assert.equal(adminLogin.status, 200, JSON.stringify(adminBody));
-  const adminCookieValue = String(adminLogin.headers.get('set-cookie') || '').match(/(?:^|,\s*)biner_admin_session=([^;]+)/)?.[1];
+  assert.equal(adminBody.user.id, createdAdminId,
+    'managed Admin login must resolve the exact account created by the Owner');
+  const adminCookieValue = String(adminLogin.headers.get('set-cookie') || '').match(/(?:^|,\\s*)biner_admin_session=([^;]+)/)?.[1];
   assert.ok(adminCookieValue);
   const adminCookie = cookie('biner_admin_session', decodeURIComponent(adminCookieValue));
+
+  const globalPolicy = queryRows(migrationWorkspace, persistDir,
+    "SELECT target_winrate_bp,distribution_mode,is_enabled,actor_user_id,actor_role,request_id " +
+    "FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL"
+  );
+  assert.equal(globalPolicy.length, 1, 'first Admin creation must seed exactly one Global policy');
+  assert.equal(Number(globalPolicy[0].target_winrate_bp), 5000, 'initial Global Winrate must be 50.00%');
+  assert.equal(globalPolicy[0].distribution_mode, 'PROBABILITY');
+  assert.equal(Number(globalPolicy[0].is_enabled), 1);
+  assert.equal(globalPolicy[0].actor_user_id, createdAdminId);
+  assert.equal(globalPolicy[0].actor_role, 'admin');
+  assert.equal(globalPolicy[0].request_id, 'system-default-global-winrate-50-20261218');
+
+  const globalAudit = queryRows(migrationWorkspace, persistDir,
+    "SELECT event_type,actor_user_id,actor_role,request_id FROM koin_policy_audit " +
+    "WHERE scope='GLOBAL' AND target_user_id IS NULL"
+  );
+  assert.equal(globalAudit.length, 1, 'first Global policy must have exactly one audit event');
+  assert.equal(globalAudit[0].event_type, 'POLICY_ENABLED');
+  assert.equal(globalAudit[0].actor_user_id, createdAdminId);
+  assert.equal(globalAudit[0].actor_role, 'admin');
+  assert.equal(globalAudit[0].request_id, 'system-default-global-winrate-50-20261218');
 
   const claim = await api(worker.base, '/api/admin/users/' + memberId + '/claim', {
     method: 'POST',
