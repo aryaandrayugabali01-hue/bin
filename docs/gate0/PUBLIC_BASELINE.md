@@ -1060,3 +1060,8 @@ The 1440×900 DPR 1 screenshot is persisted at `docs/gate0/screenshots/run546-pu
 ## Run 546 live market endpoint status
 
 `GET /api/market` returned HTTP 200 via Cloudflare Browser Rendering. Payload source Kraken, isLive=true, stale=false, updatedAt 2026-12-27T02:38:09.536Z. Symbols exposed: PAXGUSDT, BTCUSDT, ETHUSDT, BNBUSDT, SOLUSDT, XRPUSDT, USDT/USD. The approved Member symbols require BTC/USDT, ETH/USDT, XAU/USD, EUR/USD; current payload has no EUR/USD and uses PAXGUSDT instead of canonical XAU/USD.
+
+
+## Run 548 frozen-public content recheck — 2026-12-27T11:29:58+07:00
+
+Cloudflare Browser Rendering successfully retrieved the root page HTML. Its current meta description remains `BINER digital asset wallet and trading platform`. This is a pre-existing frozen-public-content mismatch against the approved non-cash Member contract. The root page was not changed. Existing Run 481 route-status evidence and Run 465 screenshot artifacts remain the route/screenshot baseline; same-viewport before/after visual comparison and remaining public route captures are still incomplete.
