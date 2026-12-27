@@ -1487,3 +1487,16 @@ Evidence: [Run 562 CI validation](evidence/run562-ci-validation-440-20261227.md)
 - Existing PR #170 test harness now uses a disposable local D1 with `wrangler d1 migrations apply --local --persist-to` and local Worker runtime; no remote D1/token is used.
 - Latest exact-head run #21: PENDING. Biner CI #4439: IN_PROGRESS. Both target `f522616b576fc3c6ea7a499354fdae326ac1d9c8`.
 - Acceptance status remains PENDING until both workflows finish.
+
+
+## Run 566 — exact-head Owner QA regression repair (2026-12-28T01:32:31+07:00 Asia/Jakarta)
+
+- PR #170 prior head `f522616b576fc3c6ea7a499354fdae326ac1d9c8`: G0-537 workflow run `52146442997` and Biner CI run `52146448152` failed on one shared test failure; the suites reported 492 passed, 1 failed, 1 skipped.
+- Failure: `tests/product-contract-reconciliation.test.mjs`, test #306, line 106. The assertion expected `if (priorCounts?.some`, a fixture early-exit branch removed when the QA harness moved to disposable local D1 and local Worker execution.
+- Repaired the test to assert the actual invariant: exact candidate migration list, applied migration parity, absence of `koin_topup_orders`, and completion of those checks before local Worker startup.
+- Test-only commit: `846fce9dbfc100dc08f5a6bbf7f970a5aecc20cc`. No runtime source or migration changed.
+- Exact-head Biner CI run `52153011543` is IN_PROGRESS on the repaired head. No PASS is claimed.
+- G0-537 local-D1 Owner/Admin/Global-50 acceptance and the production-snapshot restore rehearsal have not yet been rerun on the repaired head.
+- PR #170 remains Draft/unmerged; formal independent security review is still absent. Production deployment remains skipped/unauthorized.
+- Next: after exact-head CI closes, update the existing `run468-restore-rehearsal.trigger` sentinel on the same QA branch to rerun both disposable local-D1 acceptance and read-only production snapshot restore.
+- Evidence: [Run 566](evidence/run566-owner-qa-assertion-repair-and-production-d1-recheck-20261228.md).
