@@ -1092,3 +1092,10 @@ Restore workflow #52050668350 on exact candidate HEAD 54964a0a6d3bd205c8bea6cf21
 - Separate biner-qa-db Owner/Admin/Global 50 acceptance remains PASS; prior fresh direct Owner credential / Owner-created Admin rehearsal is documented in Run 537 workflow #51982902703. Current Run 547 QA workflow #52050668310 verified the existing fixture and did not recreate identities.
 
 This closes the exact-head restore and regression subtask, but not Gate 0. Production still has no active Owner/Admin, no Global policy, D1 0028, the 100,000.00 cap and legacy symbol/batch write guards.
+
+
+## Run 548 production snapshot recheck — 2026-12-27T11:29:58+07:00
+
+Fresh read-only D1 inspection confirms migration head `0028` and 24 known tables. Counts: users 12; owner_guard 0; koin_accounts 0; koin_admin_operations 0; koin_ledger 0; koin_rounds 0; koin_policy_versions 0; koin_policy_audit 0. User role/status aggregate: one Admin CLOSED and eleven Member/user accounts CLOSED. No Owner exists. Query metadata: rows_written=0; no migration or write statement executed.
+
+Candidate schema capability review also found that the Koin API gate omitted `0030_koin_canonical_market_reference_symbols.sql`. The existing QA candidate now requires 0030, 0031, 0032, 0033 and 0040 before enabling Koin APIs; exact-head CI/QA/restore evidence is pending. Production remains at 0028 and is not changed.
