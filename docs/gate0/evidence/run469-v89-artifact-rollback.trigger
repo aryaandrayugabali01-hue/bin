@@ -59,3 +59,10 @@ Exact-head requirements:
 - Read account subscription metadata via GET and report the supported backup retention window (Workers Free 7 days / Workers Paid 30 days); report UNKNOWN if Billing Read permission or plan identification is unavailable.
 - Do not call any restore, delete, update, migration, deployment or traffic mutation endpoint.
 - Continue exact production snapshot 0028 restore to isolated local D1, migrations through 0041, historical v89 negative compatibility, schema-aware candidate positive rollback, owner/admin/global 50.00% QA, and ephemeral artifact cleanup.
+
+RUN 10 G0-550 OWNER DIRECT CREDENTIAL PREFLIGHT
+- Run scripts/check-owner-secrets.mjs against the live Worker secret-binding metadata and production D1 Owner singleton state using read-only API calls.
+- In isolated Wrangler D1 integration, bootstrap Owner once using the bootstrap credential, authenticate the resulting singleton with OWNER_USERNAME + OWNER_PASSWORD, then provision Admin and create the audited 50.00% Global Winrate using Admin identity.
+- Verify migration 0035 auth_epoch and migration 0039 Admin assignment remain compatible with the schema-aware Worker rollback candidate.
+- Capture D1 Time Travel current bookmark and Workers plan-derived D1 retention window.
+No production writes, secrets, migrations, deployment or traffic changes.
