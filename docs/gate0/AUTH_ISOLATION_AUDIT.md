@@ -792,3 +792,10 @@ The existing Worker secret-binding metadata was rechecked by name only. `OWNER_U
 Candidate source requires direct Owner credentials for `/api/owner/login`; the bootstrap key is only a first-claim path when no direct credentials exist. The `check-owner-secrets.mjs` preflight accepts direct credentials or a bootstrap key while no Owner exists. With all three bindings absent, production Owner authentication is not configured. No secret was created or changed, and no production identity was provisioned.
 
 The separate QA D1 fixture remains evidence only for the isolated Owner/Admin rehearsal. Production Owner/auth isolation remains NO-GO pending gated schema parity and authorized Owner credential bootstrap.
+
+
+## Run 549 — Owner guard and exact-clone acceptance correction
+
+Production D1 0028 contains the `owner_guard` table, but the table has 0 rows and there is no active Owner identity. `users.auth_epoch` and `sessions.auth_epoch` are absent; `admin_user_assignments` is absent. The production user aggregate is 1 Admin/CLOSED and 11 user/CLOSED. All observations came from read-only schema/aggregate queries (`rows_written=0`).
+
+On exact candidate head `9834ed4e574cf5ca70811ae8350a51e23ef206ca`, the production-snapshot restore workflow #739 passed the restored-clone HTTP integration test for direct Owner credential login, Owner-created Admins, role separation, Admin A/B assignment isolation, and initial Global 50.00% / PROBABILITY with Admin-attributed audit. Separate remote QA workflow #16 failed closed because its existing `biner-qa-db` contains out-of-scope migrations 0038/0041 and the Top Up table; this does not invalidate the isolated restored-clone pass and is not production evidence.
