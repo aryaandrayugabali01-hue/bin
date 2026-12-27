@@ -70,3 +70,7 @@ PR #170 `src/ui.js` hunk headers are limited to Admin view, Owner view, Member b
 
 **Next task:** Reconcile the remote QA fixture by treating its 0038/0041 schema as non-authoritative, keep exact acceptance on isolated D1 clones, then close public baseline, market feed/freshness/rights, rollback compatibility, independent review, and production parity evidence.
 undefined
+
+## Run 549 — rollback compatibility result
+
+The exact candidate CI #4190 passed `tests/historic-worker-v89-rollback-compatibility.test.mjs`. The test verifies the active v89 source against historical commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`, reproduces stale Admin session acceptance, cross-Admin/unassigned Member exposure, and Member-to-Owner-cookie escalation after migrations 0035/0039 on isolated D1, and confirms the candidate rejects these cases. A companion test confirms candidate Member-only compatibility on migration-0028 D1 while Owner/Admin/Koin routes fail closed. Therefore v89 cannot be the rollback target after auth_epoch and assignment migrations; a schema-aware candidate or forward-fix strategy is required.
