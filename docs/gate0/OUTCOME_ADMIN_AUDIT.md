@@ -588,3 +588,18 @@ The exact disclosure mismatch remains in current main/production v89, but PR #17
 - Deployed-v89 source mapped in earlier Gate 0 evidence still has the obsolete 100,000.00 maximum and legacy symbol set; current main and candidate fixes are not deployed.
 - The shared `src/ui.js` still contains legacy simulator sample functions with Rp and `DATA CONTOH`, but the active `role=user && portal=user` render mapping overrides those pages with the Koin Member views. Member route DOM proof remains separate from this source-level mapping.
 - Gate 0 remains NO-GO. No production config, policy, round, balance, ledger, Worker or D1 mutation occurred.
+
+
+## Run 547 — current-main source contract cross-check
+
+Current-main source file blob: src/koin-engine.js, SHA 07a9fea0b6a4a8b0b222da3aff28221cf8c749b4.
+
+- Lines 55–68 use crypto.getRandomValues with rejection sampling for unbiased secure integer selection.
+- Lines 104–145 resolve GLOBAL first, block all scopes when the global Koin pause is active, apply an effective PER_USER override only to its target user, otherwise fall back to GLOBAL, and force distributionMode=PROBABILITY.
+- Lines 187–198 define the independent winning-profit component as 85–95 inclusive in one-point steps, total return 18,500–19,500 basis points, and stake bounds 100.00–50,000.00 Koin.
+- Lines 200–215 validate only BTC/USDT, ETH/USDT, XAU/USD and EUR/USD, with 15/30/45/60/300-second rounds.
+- Lines 241–260 store scope, effective Winrate, policy versions, effective time, target user, PROBABILITY and the separate payout rule in the round snapshot; server outcome uses secureRandomInt(10,000) against effective Winrate basis points.
+- Lines 163–184 settle only due RUNNING rounds, choose the 85–95 profit component only for planned MENANG, use integer ceiling arithmetic, and guard the state transition with WHERE status='RUNNING'.
+- Lines 347–363 reject client-supplied payout/mode/batch fields and force PROBABILITY for GLOBAL policy writes.
+
+This confirms the current-main source contract for the BOS 19 December payout correction and the 15 December PROBABILITY-only amendment. It is not deployed-source proof: the production Worker remains v89 and production D1 remains 0028. Main contains migration files 0031/0032/0033 only; the candidate branch additionally contains 0035_auth_session_generation.sql, 0039_admin_user_assignments.sql and 0040_retire_batch_quota_write_paths.sql. Production parity and live outcome/ledger acceptance remain NO-GO.
