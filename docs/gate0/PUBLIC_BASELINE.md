@@ -1056,3 +1056,7 @@ Root link extraction discovered `/?auth=login` and `/?auth=register`; their sepa
 Cloudflare Browser Rendering retrieved `https://biner.my.id/` with origin HTTP 200, title `Biner | BINER`, final URL unchanged. The current HTML meta description is `BINER digital asset wallet and trading platform`. This public copy may be inconsistent with the approved closed-loop non-cash BINER Member contract. The public page is frozen; this is recorded as a content-review risk only, with no public/auth source change.
 
 The 1440×900 DPR 1 screenshot is persisted at `docs/gate0/screenshots/run546-public-root-1440x900.svg`; SHA-256 `c52c449c893f780436a418bf44ed8eedcc87bac15b7d68d7d923be1c42034930`. The live `/api/config` endpoint separately returned HTTP 200 and continues to advertise maximumPerRound=100000 and Global NOT_CONFIGURED.
+
+## Run 546 live market endpoint status
+
+`GET /api/market` returned HTTP 200 via Cloudflare Browser Rendering. Payload source Kraken, isLive=true, stale=false, updatedAt 2026-12-27T02:38:09.536Z. Symbols exposed: PAXGUSDT, BTCUSDT, ETHUSDT, BNBUSDT, SOLUSDT, XRPUSDT, USDT/USD. The approved Member symbols require BTC/USDT, ETH/USDT, XAU/USD, EUR/USD; current payload has no EUR/USD and uses PAXGUSDT instead of canonical XAU/USD.
