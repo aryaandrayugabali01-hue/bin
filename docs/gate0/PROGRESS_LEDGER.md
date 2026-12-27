@@ -2645,3 +2645,19 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Read-only current bookmark and historical bookmark lookup at `2026-12-15T00:00:00Z` both succeeded; at least 13 days of Time Travel history are accessible.
 - Exact plan retention remains unknown: Cloudflare docs specify 7 days Free / 30 days Paid, while the connected account cannot read billing entitlement.
 - No restore was executed; no production state changed. The actual restore/rollback acceptance remains part of G0-567.
+
+
+### Run 566 audit branch commit pointers
+
+- `GATE0_BASELINE.md`: `2acd2fc5b8054717e543287f89720ef94695afee`
+- `PUBLIC_BASELINE.md`: `96fb3103e1eb982c21ad13a46f13f249acdc881b`
+- `FRONTEND_ROUTE_MAP.md`: unchanged this run.
+- `API_INVENTORY.md`: `9b51967d6b8b851ae8f1aebfb16d3e2a6d43a453`
+- `DATABASE_LEDGER_MAP.md`: `d73f38e2bdc8007f6dd9e47fe02b8047e8c67843`
+- `OUTCOME_ADMIN_AUDIT.md`: `db9cff6168800d98f9c13e1c451a907072df4f94`
+- `MARKET_REFERENCE_AUDIT.md`: unchanged this run; Run 565 remains latest evidence.
+- `AUTH_ISOLATION_AUDIT.md`: `717bbedfa041258ba248e69766ae9d19a52cb1b5`
+- `QA_RELEASE_BASELINE.md`: `c4a0bfae035b7f77f87101af38ee1ccf39a8e6e8`
+- `GATE0_DECISION.md`: `7ec03fd1c875aef172d1a716001d5650fe2524a1`
+- Run 566 evidence: `95b9f833633a0c34cf8be2df0b6c51014a985ce0`
+- Existing audit branch only; no changes to `main`, production Worker, production D1 or domain.
