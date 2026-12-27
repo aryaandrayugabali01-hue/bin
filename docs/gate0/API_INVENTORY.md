@@ -754,3 +754,10 @@ The PR #170 route-isolation candidate's prior CI failure was traced to the test 
 ## Run 541 legacy-route and Koin config recheck (2026-12-27T04:36:24+07:00)
 
 `routeApi()` applies `isLegacyFinancialApiRoute()` before normal API handlers and returns HTTP 410 `LEGACY_FEATURE_DISABLED` for legacy wallet, deposit, withdrawal, exchange, Dipay invoice/callback, trading, and old Admin/Owner financial endpoints. `GET /api/config` advertises minimum 100, maximum 50,000 Koin, initial provisioning 0, Admin manual provisioning, Top Up disabled, and 1.85–1.95 total multiplier including stake. The Member Arena's Market Reference UI is not connected to the legacy `GET /api/market` endpoint; the Koin feed remains unavailable and timeframe acceptance is unverified.
+
+
+## Run 547 — legacy financial API and table recheck
+
+Current-main src/index.js lines 575–615 place legacy wallet, transaction, deposit, withdrawal, exchange, trading, Dipay invoice/callback and old Admin/Owner financial routes behind isLegacyFinancialApiRoute(); routeApi() returns HTTP 410 LEGACY_FEATURE_DISABLED before normal handlers. The production D1 still retains deposit_requests, withdrawal_requests and exchange_trades tables, but each currently has 0 rows. No dipay_invoices, trades or positions table exists in the current D1 schema. Koin accounts, Koin ledger and Koin rounds also have 0 rows.
+
+This is current-main source plus a production read-only count; the deployed v89 endpoint behavior is separately supported by the Run 546 live config and deployed-source evidence. No production write occurred (rows_written=0, changed_db=false).
