@@ -14,7 +14,7 @@
 | Area | Current evidence | Status |
 |---|---|---|
 | Baseline identity | Pinned ZIP and hash reverified; main, QA candidate, Worker v89, domain and D1 binding/UUID recorded. Deployed Worker commit annotation remains absent. | PARTIAL |
-| Public baseline | 21 canonical route/API/asset/query entries rechecked; main routes/API 200, favicon 301→200, retired MOU 410, sitemap 404; six durable viewport screenshots with SHA-256 stored. Query-state DOM, full asset coverage and pixel/SSIM comparison remain open. | PARTIAL / NO-GO |
+| Public baseline | 21 canonical route/API/asset/query entries rechecked; main routes/API 200, favicon 301→200, retired MOU 410, sitemap 404; seven screenshot artifacts with SHA-256 stored. Root 1440×900 qualitative comparison shows no layout drift; query-state DOM, full asset coverage and numeric pixel/SSIM remain open. | PARTIAL / NO-GO |
 | Frontend route map | Nine Member renderers, fourteen derived states and three Admin Winrate artboards mapped. Active Member role mapping excludes legacy Rp/DATA CONTOH views. Mainline nav order, preview direction, technical-state mapping, exact disclosure and Admin-screen gaps remain; exact disclosure exists only in unmerged PR #170. | PARTIAL / NO-GO |
 | Worker/API inventory | Current source and public API behavior documented. Production `/api/config` reports KOIN_PREVIEW, 100,000.00 Koin maximum, Global NOT_CONFIGURED and rounds disabled. | NO-GO |
 | Database/ledger | Production D1 0028; Owner/guard/assignment/auth_epoch absent; all Koin account/ledger/round/policy/audit counts 0; stake trigger still 100,000.00 Koin; legacy batch table remains. | NO-GO |
