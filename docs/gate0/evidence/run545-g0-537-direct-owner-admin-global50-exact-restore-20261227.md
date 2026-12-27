@@ -127,3 +127,11 @@ Capture method: Cloudflare Browser Rendering `content` endpoint, JavaScript-enab
 | `/api/market` | 200 | `application/json` | Fresh content check |
 
 Root link extraction discovered `/?auth=login` and `/?auth=register`; their separate query-state recheck was rate-limited (HTTP 429 from Browser Rendering), so those two states remain BELUM DIKETAHUI for this run. Individual non-favicon static asset paths beyond the tested favicon remain BELUM DIKETAHUI. The route matrix is substantially refreshed, but pixel/SSIM comparison and asset-by-asset smoke coverage remain open; PUBLIC_BASELINE is PARTIAL / NO-GO.
+
+
+### Run 545 Member auth query-state status recheck
+
+- `/?auth=login`: HTTP 200; final URL preserved; document title `Biner | BINER`.
+- `/?auth=register`: HTTP 200; final URL preserved; document title `Biner | BINER`.
+- The Browser Rendering `content` response is the server HTML wrapper and did not expose a rendered form/DOM state. A screenshot attempt for the login query state was rate-limited (HTTP 429), so the modal's visible state and screenshot evidence remain BELUM DIKETAHUI.
+- Both query-state URLs are therefore route-available (HTTP 200), but their client-rendered auth UI acceptance is not closed.
