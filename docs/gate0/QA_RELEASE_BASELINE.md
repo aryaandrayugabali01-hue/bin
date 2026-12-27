@@ -1509,3 +1509,10 @@ Evidence: [Run 562 CI validation](evidence/run562-ci-validation-440-20261227.md)
 - The bookmark values are intentionally omitted from repository evidence. No restore request was sent and no production database state was changed.
 - Cloudflare's current documentation specifies 7-day retention on Workers Free and 30-day retention on Workers Paid. The exact account plan and maximum retention remain BELUM DIKETAHUI because billing entitlement is not available to the connected account.
 - Time Travel capability is now verified at the bookmark-read level; destructive restore verification, exact plan retention, and compatible Worker rollback remain open.
+
+
+### Run 566 Time Travel documentation references
+
+- Cloudflare D1 Time Travel: https://developers.cloudflare.com/d1/reference/time-travel/ (last updated 2026-12-08; Time Travel is always enabled for production-backend D1; retention is 7 days Free / 30 days Paid).
+- Cloudflare D1 Limits: https://developers.cloudflare.com/d1/platform/limits/ (last updated 2026-12-23; confirms 7-day / 30-day retention limits).
+- Cloudflare documents restore as an in-place overwrite. This run only read bookmarks; no restore request was issued.
