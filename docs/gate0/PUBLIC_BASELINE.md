@@ -1065,3 +1065,6 @@ The 1440×900 DPR 1 screenshot is persisted at `docs/gate0/screenshots/run546-pu
 ## Run 548 frozen-public content recheck — 2026-12-27T11:29:58+07:00
 
 Cloudflare Browser Rendering successfully retrieved the root page HTML. Its current meta description remains `BINER digital asset wallet and trading platform`. This is a pre-existing frozen-public-content mismatch against the approved non-cash Member contract. The root page was not changed. Existing Run 481 route-status evidence and Run 465 screenshot artifacts remain the route/screenshot baseline; same-viewport before/after visual comparison and remaining public route captures are still incomplete.
+
+
+Run 548 capture note: a fresh 1440×900 screenshot request was attempted through Cloudflare Browser Rendering but returned HTTP 429 (rate limit) before a screenshot artifact was produced. No screenshot hash is claimed for this attempt. Existing Run 465 screenshot artifacts remain the current persisted visual baseline; a same-viewport comparison is still outstanding.
