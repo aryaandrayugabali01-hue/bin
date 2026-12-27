@@ -868,3 +868,14 @@ Main source `src/index.js` uses server session cookies `biner_session`, `biner_a
 - Exact-head Owner/Admin acceptance is pending (run #21); Biner CI is in progress (run #4439). No PASS claim yet.
 - Production remains blocked: active Owner=0, active Admin=0, owner_guard rows=0, Admin assignment/auth_epoch schema absent.
 - Evidence: `evidence/run564-owner-qa-local-d1-isolation-20261228.md`.
+
+
+## Run 566 — production role and Owner prerequisite recheck (2026-12-28T01:32:31+07:00 Asia/Jakarta)
+
+- SELECT-only role/status aggregate remains 1 Admin/CLOSED, 4 Member/ACTIVE and 11 Member/CLOSED. Active Admin=0; active Owner=0.
+- `owner_guard` exists but contains 0 rows. `admin_user_assignments` is absent. Neither `users` nor `sessions` has an `auth_epoch` column.
+- Koin accounts, Admin operations, ledger, rounds and policy rows remain empty. No personal account fields or credentials were selected.
+- PR #170 remains OPEN / DRAFT / NOT MERGED with no formal review submissions. The current QA branch head is `846fce9dbfc100dc08f5a6bbf7f970a5aecc20cc`; the only change in this run was a regression-test assertion correction.
+- Exact-head Biner CI `52153011543` is IN_PROGRESS. Owner/Admin local-D1 acceptance has not yet been rerun on the repaired head.
+- Production Owner bootstrap, active Admin, role/session generation and assignment enforcement remain NO-GO. No credential, session, role or account was changed.
+- Evidence: [Run 566](evidence/run566-owner-qa-assertion-repair-and-production-d1-recheck-20261228.md).
