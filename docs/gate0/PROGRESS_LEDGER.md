@@ -2024,7 +2024,7 @@ Run 546 boundary: production Worker/D1/secrets/bindings/domain/users/balances/le
 
 ## Run 546 screenshot retry completion — 2026-12-27T09:35+07:00
 
-Cloudflare Browser Rendering root screenshot retry succeeded after the initial 429 cooldown. Persisted `docs/gate0/screenshots/run546-public-root-1440x900.svg` (1440×900 DPR 1). SHA-256 `c52c449c893f780436a418bf44ed8eedcc87bac15b7d68d7d923be1c42034930`; Git blob SHA `87fe2d894b05386d9fe515367e0566998ab87d9d`. Public root screenshot capture is now evidenced; visual pixel/SSIM comparison and remaining route captures stay open.
+Initial pre-hydration spinner captures were removed. Loaded root screenshots are now persisted at 1440×900 and 390×844 after `.nx-public-landing` became visible. SHA-256 desktop `d1065507a335bd7cbdb30162d74efe4086e32eca3fbb3a8507c34235276585c6`; mobile `712802d1bd66156c9b067a8539125a9a678c51297ae392e60542111d36377b34`. Manual same-viewport mobile comparison with Run 522 shows no structural layout drift; dynamic ticker offset and market values differ. Pixel/SSIM scoring and remaining route captures stay open.
 
 
 ## Run 546 root route completion — 2026-12-27T09:36+07:00
