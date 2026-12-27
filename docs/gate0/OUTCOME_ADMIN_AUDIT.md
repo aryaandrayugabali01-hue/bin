@@ -655,3 +655,8 @@ The active production D1 triggers enforce PROBABILITY-only creation for new koin
 The settlement trigger validates the 19 December payout contract: profit component 85–95 inclusive and total multiplier 18,500–19,500 basis points including stake. This is separate from Admin Winrate. No active Global/Per User policy or live round snapshot exists in production.
 
 **Outcome/Admin Gate 0: NO-GO** until production schema parity, Owner/Admin authorization, live Global default and rollback acceptance are evidenced.
+
+
+## Run 558 — active main source and live trigger audit
+
+Main source `src/koin-engine.js` implements server-side GLOBAL/PER_USER probability resolution, GLOBAL pause, per-round policy snapshot, server-side planned MENANG/KALAH, and independent 85–95% profit component. Production D1 migration 0028 already has atomic reservation and settlement ledger triggers plus policy/round probability-only insert guards. It still permits direct writes to legacy `koin_policy_batches` because 0033 retirement triggers are not live. Snapshot immutability and terminal outcome checks are enforced by the live round settlement trigger. See [Run 558 evidence](evidence/run558-source-and-production-parity-audit-20261227.md).

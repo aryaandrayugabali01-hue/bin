@@ -768,3 +768,8 @@ This is current-main source plus a production read-only count; the deployed v89 
 The active Worker v89 script was read directly from Cloudflare (version 89, ETag recorded in `GATE0_BASELINE.md`). Its `routeApi()` calls `isLegacyFinancialApiRoute()` before normal handlers. `/api/dipay/callback`, `POST /api/dipay/invoices`, and invoice status GET are explicitly blocked with HTTP 410 `LEGACY_FEATURE_DISABLED`; the DPay base/callback constants remain in source, but no active invoice/payment handler is reachable through those paths.
 
 The deployed script still contains `GET /api/admin/koin/batches`, which reads `koin_policy_batches` (read-only). Owner login code reads `OWNER_USERNAME` and `OWNER_PASSWORD` and returns HTTP 503 `CONTROL_LOGIN_NOT_CONFIGURED` when they are absent. The active version binding inventory has no Owner secret names. The deployed source has no fail-closed Koin schema gate for migrations 0030/0031/0032/0033/0040. This is production-source evidence; no endpoint was mutated or invoked with credentials.
+
+
+## Run 558 — source and production parity audit
+
+Source-level API inventory from main `242fe223` is recorded in [Run 558 evidence](evidence/run558-source-and-production-parity-audit-20261227.md). The active Worker routes are grouped into public health/config/market; Member auth/profile/notifications/Koin; Admin users/invites/audit/Koin; and Owner login/bootstrap/admin-management/system/audit. Server session cookies determine user identity; Koin role checks are enforced in `handleKoinRequest()`. Legacy payment, Dipay, money-movement and MOU API routes are centrally retired with HTTP 410. External-consumer/CORS/rate-limit details remain BELUM DIKETAHUI. Owner direct credentials/bootstrap key are not bound in production.

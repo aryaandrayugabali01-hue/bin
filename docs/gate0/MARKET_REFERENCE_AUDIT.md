@@ -790,3 +790,8 @@ References: https://api.biquote.io/docs/ and https://api.biquote.io/terms.html.
 ## Run 556 — current Biquote four-symbol quote freshness recheck (2026-12-27T19:34:36+07:00)
 
 A fresh read of Biquote `/api/latest` through Cloudflare Browser Rendering at 2026-12-27T12:29:13Z returned exact mappings for the four BOS symbols. BTCUSDT and ETHUSDT were `open` and fresh (quote age 0 seconds). XAUUSD and EURUSD were `closed` and stale (quote ages 236,674 and 225,039 seconds respectively). Exact mapping remains 4/4; Run 554 OHLC checks remain 20/20 across 1m/5m/15m/30m/1h. Current live quote acceptance remains **NO-GO at 2/4 fresh**. Closed/stale quotes are not accepted as live values. No fallback or alternate symbol was substituted. Market Reference remains visual-only and never determines outcome, payout or Koin value.
+
+
+## Run 558 — current Worker market provider audit
+
+Current main `src/market-data.js` uses Binance, Kraken and CoinGecko, with PAXG/BTC/ETH/BNB/SOL/XRP/USDT; it does not supply required XAU/USD or EUR/USD. PAXG is not a substitute for XAU/USD. Timeframe map includes 1m, 5m, 15m and 1H but omits 30m. Cache TTL is 5 seconds and stale threshold 60 seconds. The Biquote probe in Run 554 is not integrated into current Worker source. Market Reference source acceptance remains NO-GO until provider/symbol/timeframe mapping and stale/fallback states match the locked contract. See [Run 558 evidence](evidence/run558-source-and-production-parity-audit-20261227.md).

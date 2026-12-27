@@ -1133,3 +1133,8 @@ Captured all 12 baseline routes on both existing hosts at identical viewport con
 ## Run 557 — same-viewport root visual comparison
 
 Compared canonical-domain and workers.dev root screenshots at 1365×900 DPR 1 and 390×844 DPR 2. Header/logo, hero, awards, feature row, ticker placement, carousel, CTA and footer geometry match. Dynamic ticker values differ as expected between capture times. No structural layout drift was observed. This is a qualitative comparison only; numeric pixel/SSIM and the remaining 11 routes are pending. Public baseline remains PARTIAL / NO-GO.
+
+
+## Run 558 — public content contract discrepancy
+
+48/48 screenshot captures from Run 557 are stored with SHA-256; representative root desktop/mobile canonical-vs-workers.dev visual comparison found no structural layout drift, only dynamic ticker value changes. Source inspection now identifies a public content discrepancy: `src/ui.js` line 5 metadata describes a digital-asset wallet/trading platform, and `src/legal-pages.js` line 2 still references wallet, simulated trading and transaction/deposit/withdrawal processing. This conflicts with the approved closed-loop non-cash Koin game. Public pages remain frozen and were not modified; the discrepancy is recorded as a release/legal consistency blocker pending owner approval. API route/asset matrix and per-route visual diff remain pending.

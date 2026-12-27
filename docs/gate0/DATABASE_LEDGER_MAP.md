@@ -1167,3 +1167,8 @@ Trigger findings:
 - users and sessions lack auth_epoch; admin_user_assignments is absent; owner_guard exists with 0 rows.
 
 Production remains schema-incompatible with the active BOS contract for the new-round maximum, canonical symbols, retired batch-table writes and Owner/Admin assignment/session-generation requirements. No migration, DDL or DML was run.
+
+
+## Run 558 — live D1 schema and ledger trigger audit
+
+Production D1 remains at migration 0028. Read-only `sqlite_master` inspection confirms materialized `koin_accounts`, immutable `koin_ledger`, round reservation/settlement triggers, probability-only policy/round insert guards, and legacy batch table/columns. Current DB symbol CHECK still accepts only legacy `.vxc` values, while main API validates the four canonical symbols; migration 0030 is required before canonical rounds can be accepted. Current DB stake trigger max is 100,000 Koin; migration 0032 is required for 50,000. Batch table direct INSERT/UPDATE retirement triggers from 0033 are absent. Migration 0031 requires an ACTIVE Admin/Owner actor; current production has no active Admin or Owner. Detailed schema/trigger findings and rows_written=0 are in [Run 558 evidence](evidence/run558-source-and-production-parity-audit-20261227.md).
