@@ -2583,3 +2583,10 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - No public/auth source, production Worker, D1 schema/data, binding, secret, domain, traffic, user, balance, ledger, round or settlement changed.
 
 **Next exact task:** `G0-564-OWNER-BOOTSTRAP-ACTIVE-ADMIN-AND-GLOBAL-50-SEED-REHEARSAL-001`.
+
+
+### Run 563 commit pointer
+
+- Evidence/documentation commit: `84ec014167a059478569c1057d519afbe41ddd49`.
+- Evidence report: `docs/gate0/evidence/run563-api-config-production-parity-and-deployed-v89-route-inventory-20261228.md`.
+- This commit contains only Gate 0 audit documentation; it does not touch application source, migrations, public/auth components or production resources.
