@@ -681,3 +681,8 @@ Official provider terms checked again:
 References: https://twelvedata.com/pricing ; https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data ; https://twelvedata.com/terms ; https://docs-legacy.kraken.com/api/docs/guides/global-intro/ ; https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf ; https://github.com/binance/binance-public-data/blob/master/FAQ.md.
 
 The approved Member feed, canonical XAU/USD and EUR/USD mapping, 30m interval, freshness/error states and provider entitlement remain unverified. Market Reference remains NO-GO.
+
+
+## Run 546 live /api/market response (2026-12-27T09:38:09+07:00)
+
+Cloudflare Browser Rendering retrieved `https://biner.my.id/api/market` with HTTP 200. The live response reports source `Kraken`, `isLive=true`, `stale=false`, and `updatedAt=2026-12-27T02:38:09.536Z`. Current symbols are `PAXGUSDT`, `BTCUSDT`, `ETHUSDT`, `BNBUSDT`, `SOLUSDT`, `XRPUSDT`, and `USDT/USD`. This does not match the approved Member set `BTC/USDT`, `ETH/USDT`, `XAU/USD`, `EUR/USD`; PAXGUSDT is not canonical XAU/USD, EUR/USD is absent, and extra symbols are exposed. Timeframe mapping for 1m/5m/15m/30m/1H is not evidenced in this response. The Koin outcome engine source does not fetch market prices; Market Reference remains visual only in the reviewed Koin engine path. Feed/contract/licensing mismatch keeps Market Reference NO-GO.
