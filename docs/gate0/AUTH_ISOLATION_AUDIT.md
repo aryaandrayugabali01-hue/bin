@@ -787,7 +787,7 @@ The changed-file inventory contains `src/index.js` and `src/ui.js`, so both shar
 
 ## Run 548 Owner/auth production recheck — 2026-12-27T11:29:58+07:00
 
-The existing Worker secret-binding metadata was rechecked by name only. `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent. The current production D1 snapshot has 12 CLOSED users (1 Admin, 11 Member), no Owner, no `owner_guard`, no `auth_epoch`, and no `admin_user_assignments`.
+The existing Worker secret-binding metadata was rechecked by name only. `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent. The current production D1 snapshot has 12 CLOSED users (1 Admin, 11 Member), no Owner, an existing `owner_guard` table with 0 rows, no `auth_epoch`, and no `admin_user_assignments`.
 
 Candidate source requires direct Owner credentials for `/api/owner/login`; the bootstrap key is only a first-claim path when no direct credentials exist. The `check-owner-secrets.mjs` preflight accepts direct credentials or a bootstrap key while no Owner exists. With all three bindings absent, production Owner authentication is not configured. No secret was created or changed, and no production identity was provisioned.
 
