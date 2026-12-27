@@ -2303,3 +2303,24 @@ The deployed v89 source contains an interactive Top Up detail preview; current m
 ## Run 549 — exact v89 source identity and rollback boundary
 
 The active Worker v89 source is mapped to historical commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` by the passing exact-source SHA-256 regression test. The same test proves v89 is not rollback-compatible after `auth_epoch` and `admin_user_assignments` migrations: stale Admin sessions, cross-Admin/unassigned Member scope, and Member-to-Owner-cookie escalation are reproduced on isolated D1. The current candidate rejects those cases and supports Member-only mode on D1 0028. Production release remains NO-GO until a schema-aware rollback target and release sequence are verified.
+
+## Run 550 delta — 2026-12-27T13:30:35+07:00
+
+| Gate 0 area | New evidence | Decision |
+|---|---|---|
+| Baseline identity / production binding | Cloudflare D1 detail confirms existing `biner-db` UUID and production backend; Worker deployment metadata rechecked. | PARTIAL |
+| Actual D1 schema | Migration 0028 only; no auth_epoch, assignment table, Owner guard row, Koin accounts/ledger/rounds/policy rows; legacy 100,000.00 cap and BATCH_QUOTA guards remain. | NO-GO |
+| Owner / release preflight | Active Worker settings do not include Owner secret names; Owner guard has zero rows. | NO-GO |
+| Restore / retention | D1 Time Travel has an observed bookmark 18 days back; account plan/max retention unknown. Prior restore #739 passed; new exact-head #762 is still running. | PENDING |
+| Worker rollback | v89 is incompatible after auth_epoch/assignment migrations. The retained schema-aware candidate is under exact-head rollback regression #762. | PENDING |
+| First Admin / Global default | New test now asserts no unattributed Global policy before first Admin and exactly one enabled 50.00% PROBABILITY policy plus matching audit after Owner creates the first Admin. CI #4254 and restore #762 are running. | PENDING |
+| QA release validation | Remote QA run #18 pending; prior #16 failed closed on 38-vs-36 migration drift before writes. | PENDING |
+| Public baseline / market / independent review | No new acceptance evidence closes these existing critical items in Run 550. | NO-GO |
+
+**GATE0_DECISION: NO-GO**
+
+Reason: production D1 remains at migration 0028 while the active Worker remains v89; Owner credentials and Owner singleton are absent; new rollback/first-Admin tests have not yet passed on the exact candidate head; public baseline, market feed rights/freshness, independent review and live acceptance remain incomplete.
+
+**Safety:** all production SQL was read-only (`rows_written=0`, `changed_db=false`). Public pages, Worker, D1, secrets, users, balances, ledger, rounds and settlements were unchanged. No production migration, deployment, provisioning or restore was performed.
+
+**Next task:** `G0-551-VERIFY-RUN550-CI-RESTORE-AND-CLOSE-ROLLBACK-EVIDENCE-001`.
