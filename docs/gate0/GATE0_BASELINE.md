@@ -872,3 +872,16 @@ All production D1 reads were SELECT-only and reported rows_written=0. No product
 ## Run 547 final identity correction (2026-12-27T10:36:30+07:00 Asia/Jakarta)
 
 Current audit/gate0-v11 HEAD after all Run 547 evidence commits: 51be16238c06592f62b05abeb05187137d242da9. PR #60 remains Draft/open; PR #170 remains Draft/open at candidate HEAD 54964a0a6d3bd205c8bea6cf21d930885a6e63cb. Exact candidate CI, G0-537 QA and production-snapshot restore workflows #52050671529, #52050668310 and #52050668350 all completed SUCCESS. Production remains unchanged.
+
+
+## Run 548 identity refresh — 2026-12-27T11:29:58+07:00 Asia/Jakarta
+
+- Authority ZIP: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`, SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- Repository main: `242fe22363af465aa926dbb27acfd1e89f68d711`.
+- Existing audit branch: `audit/gate0-v11`; Run 548 evidence is committed there.
+- Existing QA candidate branch: `qa/gate0-owner-auth-clean-main-20261224-run468`, exact head `a4a469bad216e668c896330d9ca5352eec2efdcd`.
+- Worker: `biner`, active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic.
+- Domain: `https://biner.my.id`.
+- D1: `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, applied migration `0028`.
+- Mode: production control-plane and D1 SELECT-only inspection; candidate validation isolated to existing QA branch/QA D1/local restore.
+- Production writes/migrations: none.
