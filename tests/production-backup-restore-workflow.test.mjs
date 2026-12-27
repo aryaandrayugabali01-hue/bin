@@ -40,7 +40,7 @@ test('production 0028 snapshot verifier accepts preserved accounts when all hist
     'CREATE TABLE owner_guard(singleton_id INTEGER PRIMARY KEY,owner_user_id TEXT);',
     'CREATE TABLE koin_accounts(user_id TEXT PRIMARY KEY);',
     'CREATE TABLE koin_ledger(id TEXT PRIMARY KEY,event_type TEXT);'
-  ].join('\\n');
+  ].join(String.fromCharCode(10));
   const result = runProductionSnapshotVerifier(snapshot);
   assert.equal(result.status, 0, result.stderr || result.stdout);
   assert.match(result.stdout, /PRODUCTION_D1_READ_ONLY_SNAPSHOT: PASS/);
