@@ -2483,3 +2483,8 @@ The 401 from Browser Run is distinct from the earlier origin 403 Bot Fight Mode 
 | QA / restore / review | QA rollback evidence remains local-only; PR #170 has zero formal reviews; production migration/deployment not authorized. | NO-GO |
 
 The full 48 screenshot capture requirement is now satisfied, but visual comparison and API route coverage remain open. Gate 0 remains NO-GO. No production resources were changed.
+
+
+## Run 557 — visual comparison delta
+
+**GATE0_DECISION: NO-GO.** The 48/48 screenshot capture requirement is PASS. Root desktop and mobile canonical-vs-workers.dev screenshots were qualitatively compared at identical viewports; layout is structurally identical, with only live ticker values differing. Numeric SSIM/pixel scoring and per-route comparisons for the other 11 routes remain pending. Public baseline remains PARTIAL. API route matrix, Owner/auth parity, production D1 parity, Market Reference freshness, restore/rollback and independent review remain open.

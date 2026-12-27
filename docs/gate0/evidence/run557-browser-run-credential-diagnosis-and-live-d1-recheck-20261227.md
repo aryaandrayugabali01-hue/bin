@@ -70,3 +70,15 @@ No public/auth source, production Worker, D1 schema/data, binding, secret, domai
 - Latest active Member registration matched a password USER_REGISTERED audit event at `2026-12-27T12:40:25.637Z`; three ACTIVE Member rows now each match a registration event.
 - Browser Run GitHub workflow API credential still returns 401; connected Cloudflare session completed the 48 captures.
 - Overall Gate 0 remains NO-GO.
+
+
+## Run 557 — representative same-viewport visual comparison (2026-12-27T13:45:07.646Z)
+
+Manual side-by-side review of the saved canonical-domain and workers.dev root screenshots:
+
+- Desktop: 1365×900, DPR 1 — `home-desktop.jpg` vs `workers-dev-home-desktop.jpg`.
+- Mobile: 390×844, DPR 2 — `home-mobile.jpg` vs `workers-dev-home-mobile.jpg`.
+- The header/logo, hero layout, awards strip, feature row, asset ticker placement, carousel, CTA, footer and overall page geometry match. No structural layout drift was observed.
+- Only live market ticker values/percentage changes differ between captures, consistent with their separate capture times.
+- This is a qualitative root-page comparison. Numeric pixel/SSIM scoring has not been run, and the other 11 routes have not yet received individual side-by-side visual comparison.
+- Public baseline therefore remains PARTIAL / NO-GO despite the 48/48 capture PASS.

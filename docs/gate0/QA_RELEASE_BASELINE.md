@@ -1429,3 +1429,8 @@ GitHub Actions Browser Run runs #2/#3 failed with Cloudflare API HTTP 401 / erro
 Direct Cloudflare Browser Run custom scripts captured 48/48 screenshots (two hosts × 12 routes × two viewports), all HTTP 200 with SHA-256. The GitHub Actions Browser Run workflow still returns API HTTP 401 / error 10000; the precise cause of its configured secret is BELUM DIKETAHUI. Cloudflare docs require Browser Run - Edit / Browser Run Write for REST API use. Capture acceptance is PASS; same-viewport visual comparison and API route matrix remain pending. Production Worker/D1/secrets unchanged.
 
 The latest active Member account delta is explained by a matching password USER_REGISTERED event at 2026-12-27T12:40:25.637Z. Current D1 migration remains 0028; owner_guard=0; admin_user_assignments absent; Koin accounts/ledger/rounds=0.
+
+
+## Run 557 — visual comparison closeout delta
+
+48/48 screenshot captures are present with SHA-256. Root desktop and mobile canonical-vs-workers.dev screenshots were visually compared at identical viewports; no structural drift was observed, only live ticker value changes. Numeric SSIM/pixel scoring and per-route comparison for the remaining 11 routes remain pending. Biner CI exact-head run #52117492446 is the validation run for audit commit 8f6df657; it was pending at the time of this update.

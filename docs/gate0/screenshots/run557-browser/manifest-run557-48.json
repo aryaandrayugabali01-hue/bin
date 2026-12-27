@@ -40,7 +40,7 @@
   "all_http_200": true,
   "all_sha256_present": true,
   "capture_acceptance": "PASS",
-  "visual_comparison": "PENDING",
+  "visual_comparison": "PARTIAL_ROOT_DESKTOP_MOBILE_QUALITATIVE",
   "api_route_matrix": "PENDING",
   "captures": [
     {
@@ -811,5 +811,6 @@
       "error": null,
       "screenshot_file": "docs/gate0/screenshots/run557-browser/workers-dev-terms-alias-mobile.jpg"
     }
-  ]
+  ],
+  "visual_comparison_details": "Root desktop 1365x900 DPR1 and mobile 390x844 DPR2 compared canonical domain vs workers.dev; structure matches, only dynamic ticker values differ. Numeric SSIM and other 11 route comparisons pending."
 }

@@ -1128,3 +1128,8 @@ Captured all 12 baseline routes on both existing hosts at identical viewport con
 - Routes: /, /index.html, /?auth=login, /?auth=register, /admin, /owner, /admin/login, /owner/login, /privacy, /privacy-policy, /terms, /terms-of-service.
 - Consolidated per-image manifest: `screenshots/run557-browser/manifest-run557-48.json`.
 - Capture acceptance PASS. Visual comparison and public API/asset route matrix remain pending; public baseline remains PARTIAL / NO-GO.
+
+
+## Run 557 — same-viewport root visual comparison
+
+Compared canonical-domain and workers.dev root screenshots at 1365×900 DPR 1 and 390×844 DPR 2. Header/logo, hero, awards, feature row, ticker placement, carousel, CTA and footer geometry match. Dynamic ticker values differ as expected between capture times. No structural layout drift was observed. This is a qualitative comparison only; numeric pixel/SSIM and the remaining 11 routes are pending. Public baseline remains PARTIAL / NO-GO.
