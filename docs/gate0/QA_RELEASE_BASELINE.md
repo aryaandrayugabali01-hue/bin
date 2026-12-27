@@ -1319,3 +1319,15 @@ The existing QA D1 was not modified. The new exact-head QA run is expected to fa
 ### Run 548 final candidate head and workflow state — 2026-12-27T11:34:31+07:00
 
 The exact QA candidate head is now `9834ed4e574cf5ca70811ae8350a51e23ef206ca`, including the fail-closed migration-manifest/Top Up schema guard. Workflow state at capture: Biner CI #52057336688 in progress; G0-537 QA #52057332190 pending; production snapshot restore #52057332213 in progress. The prior exact-head QA run #52056934568 was cancelled when a newer run was queued. Job logs were unavailable while running. No PASS is claimed for the new head.
+
+
+## Run 549 — exact-head CI/restore and remote QA schema drift
+
+- Exact candidate head: `9834ed4e574cf5ca70811ae8350a51e23ef206ca`.
+- Biner CI #4190: SUCCESS; `npm run check` PASS; `npm test` 494 total, 493 passed, 0 failed, 1 skipped; Worker deployment SKIPPED.
+- Production snapshot restore #739: SUCCESS; production D1 export read-only and verified at migration 0028; restore/candidate migrations ran only on isolated local D1; restored suite 494/494, 0 failed, 0 skipped; cleanup PASS. The restored-clone HTTP integration test for direct Owner login, Owner-created Admins, Admin A/B isolation, and Global 50.00% / PROBABILITY passed.
+- G0-537 remote QA #16: FAIL-CLOSED. Existing `biner-qa-db` has 38 migrations through 0041 while the candidate manifest has 36 through 0040; extra migrations 0038 and 0041 and `koin_topup_orders` with IDR/DIPAY/QRIS/payment fields are present. The guard correctly rejects the remote fixture before its early exit. The table is empty (0 rows), but its schema is out of scope. No remote QA write was performed.
+- PR #170 remains Draft/open/unmerged with zero formal reviews. Exact candidate test evidence is QA-only, not production acceptance.
+- No production Worker/D1/secret/user/balance/ledger/round/settlement/public-page changes.
+
+Evidence: [CI #4190](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/52057336688), [restore #739](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/52057332213), [G0-537 QA #16](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/52057332190).
