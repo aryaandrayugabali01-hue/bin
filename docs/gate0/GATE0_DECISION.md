@@ -2139,3 +2139,24 @@ Root public page is HTTP 200 but its current meta description and body still des
 ## Run 546 PR #170 shared-file impact review
 
 The changed-file inventory contains `src/index.js` and `src/ui.js`, so both shared files were inspected. The `src/ui.js` patch hunks are limited to Admin, Owner and Member Koin views/navigation; no public landing or login-page markup/style hunk was found. The `src/index.js` patch changes backend session/auth, Owner/Admin API enforcement, assignment-scoped data access and Koin schema gating; no public landing HTML/CSS route was changed. Auth backend changes are tied to the evidenced production schema gaps (missing auth_epoch/assignment/Owner state) and have regression coverage in auth-runtime, google-auth, role-isolation, Owner bootstrap and restored-D1 HTTP tests. Independent formal review remains outstanding; PR #170 is still Draft.
+
+
+## Run 547 decision delta — 2026-12-27T10:28:10+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO.**
+
+| Critical area | Fresh Run 547 evidence | Status |
+|---|---|---|
+| Authority package | Exact Library ZIP SHA-256 matched; archive integrity PASS. | PASS |
+| Baseline identity | Main 242fe22363af465aa926dbb27acfd1e89f68d711; Worker v89/100%; D1 binding and UUID verified. | PARTIAL |
+| Production D1 parity | Migration 0028; stake trigger still allows 100,000.00 Koin; 0031/0032/0033/0040 absent; BATCH_QUOTA write guards incomplete. | NO-GO |
+| Owner/auth | 12 users CLOSED; owner_guard 0; Owner secrets absent; auth_epoch and assignment table absent. | NO-GO |
+| Koin/ledger | No production Koin accounts, admin operations, ledger or rounds; no seed/default Global policy. | NO-GO |
+| Candidate regression | Stale 0035/0039 schema bridge expected HTTP 200 while code correctly fails closed until 0040. Test corrected; exact corrected-head CI/restore/QA pending. | PARTIAL |
+| Market Reference | Live legacy feed mismatch persists; current provider terms require appropriate commercial/display permissions; BINER entitlement not evidenced. | NO-GO |
+| Public baseline | Loaded root captures exist, but pixel/SSIM comparison and remaining public route captures remain incomplete. | PARTIAL / NO-GO |
+| Security/release | PR #170 remains Draft with zero formal independent reviews; production rollback/live acceptance not approved. | NO-GO |
+
+The current production D1 SELECT-only recheck reports rows_written=0 and changed_db=false. No production resource or data was modified. The corrected test and restore trigger were committed only to the existing QA candidate branch. Audit evidence is on audit/gate0-v11.
+
+**Next exact task:** G0-548-POLL-CORRECTED-HEAD-CI-RESTORE-OWNER-QA-AND-REVIEW-001.
