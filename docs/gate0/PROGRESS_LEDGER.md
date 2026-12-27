@@ -2557,3 +2557,13 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 **Gate 0:** NO-GO. Public source parity is verified, but runtime/visual and API/asset evidence is incomplete.
 
 **Next exact task:** `G0-563-API-CONFIG-PRODUCTION-PARITY-AND-DEPLOYED-V89-ROUTE-INVENTORY-001`. Reconcile current-main API route declarations against deployed-v89 source and live production API response evidence, focusing on the 100,000 vs 50,000 stake-cap mismatch and owner/admin readiness; use source and existing evidence while Browser Rendering remains rate-limited.
+
+
+### Run 562 CI follow-up — 2026-12-27T23:30:23+07:00 Asia/Jakarta
+
+- GitHub Actions Biner CI run #4425 / run ID `52137628544`, commit `790ec5ae5b940e847770f13ce6d39fa9405e0a30`, audit branch.
+- `npm run source:pack`, dependency install, isolated `npm run db:local`, `npm run check` and `npm test` all PASS.
+- Test summary: 440 passed / 0 failed / 0 skipped; 118,234 ms.
+- Production deploy job was SKIPPED by workflow conditions (push event, non-main branch). No production resource changed.
+- Evidence: `docs/gate0/evidence/run562-ci-validation-440-20261227.md`.
+- Updated `docs/gate0/QA_RELEASE_BASELINE.md` and this progress ledger.
