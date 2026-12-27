@@ -2687,3 +2687,11 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Biner CI run `52154102503`: QUEUED.
 - Exact previous head `846fce9` Biner CI passed 493/494 (1 skipped). New workflows target the sentinel-triggered head `3de4d5b`.
 - Next: poll these exact-head workflows, fix any failing acceptance, and only then reassess Gate 0.
+
+
+### Run 566 workflow progress refresh (2026-12-28T01:42:00+07:00 Asia/Jakarta)
+
+- G0-537 local Owner/Admin/Global-50 acceptance `52154097882`: IN_PROGRESS; job is installing candidate dependencies before source checks and disposable local-D1 rehearsal.
+- Production snapshot restore `52154097991`: IN_PROGRESS; job is installing candidate dependencies before the read-only production export and isolated restore.
+- Biner CI `52154102503`: IN_PROGRESS; isolated local D1 migration application is running.
+- All three workflows target exact head `3de4d5b252b9f227e703e6895e5e7ec42cadd900`. No result is claimed yet.
