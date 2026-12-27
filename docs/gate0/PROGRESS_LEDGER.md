@@ -2501,3 +2501,20 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Production changed: NO. D1 rows_written=0, changed_db=false.
 
 **Next:** `G0-559-PRODUCTION-OWNER-BOOTSTRAP-AND-MIGRATION-PARITY-QA-REHEARSAL-001`.
+
+
+## Run 560 — live D1, source, CI and release-gate recheck (2026-12-27T22:23:45+07:00 Asia/Jakarta)
+
+**Task:** `G0-560-LIVE-D1-SCHEMA-OWNER-POLICY-MARKET-CI-RECHECK-001`
+
+- Reopened the exact Library authority ZIP; SHA-256 exact match `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`. Embedded manifest: 64/64 files, byte sizes and SHA-256 all PASS.
+- Rechecked main `242fe22363af465aa926dbb27acfd1e89f68d711`, audit branch HEAD `efb1069a4dbba65e12cb0a5980cffa8fb3a08a2e`, Worker v89/100%, D1 binding/UUID and migration history.
+- Live D1 SELECT-only: migration 0028; 15 users (1 Admin/CLOSED, 3 Member/ACTIVE, 11 Member/CLOSED); Owner=0, owner_guard=0; all Koin account/operation/ledger/round/policy/audit/batch counts=0; policy_control=1. Live stake cap remains 100,000 Koin; legacy .vxc symbol CHECK remains; batch table still lacks the 0033 retired INSERT/UPDATE guards. Every successful query: rows_written=0, changed_db=false.
+- Current-main source inspection: `src/koin-engine.js` uses PROBABILITY, canonical four symbols and 50,000 Koin cap; `src/market-data.js` still exposes legacy PAXG/BTC/ETH/BNB/SOL/XRP mappings and lacks XAU/USD, EUR/USD and 30m. Main migrations 0030–0033 are present but not live.
+- Audit-branch CI #4410/#4411 SUCCESS, 440/440 each; full local migration history, `npm run check` and `npm test` passed; deploy SKIPPED. Candidate PR #166 CI #4408/#4409 553/553 and restore #797 PASS, but candidate remains DRAFT and contains prohibited active Top Up/IDR conversion/12-symbol catalog; not a merge candidate.
+- Owner bindings absent; no active Admin; Global 50% migration seed cannot be applied under the current production actor state. Subscription lookup retried and still returns 403 because `billing:read` is unavailable; actual D1 Time Travel retention remains BELUM DIKETAHUI (official docs: 7 days Free / 30 days Paid).
+- Public baseline remains partial: Run557 48/48 screenshots; root-only qualitative comparison; route-specific visual/API-asset closure outstanding. No new Browser Run capture due existing cooldown.
+- Gate 0 remains NO-GO. No production/public/auth resource or user/Koin state changed.
+
+**Files:** `docs/gate0/evidence/run560-live-d1-source-ci-retention-recheck-20261227.md`, `docs/gate0/PROGRESS_LEDGER.md`, `docs/gate0/GATE0_DECISION.md`.  
+**Next:** `G0-561-MARKET-REFERENCE-FOUR-SYMBOL-PROVIDER-FRESHNESS-AND-LICENSING-AUDIT-001`.
