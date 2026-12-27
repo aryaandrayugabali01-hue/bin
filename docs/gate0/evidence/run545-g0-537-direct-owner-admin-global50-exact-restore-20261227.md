@@ -73,7 +73,7 @@ All queries below were SELECT/PRAGMA only. Each returned `rows_written=0` and `c
 - Production Owner and `owner_guard` are absent. Current production user rows are all CLOSED; status provenance is BELUM DIKETAHUI.
 - Active Worker metadata has no Owner credential/bootstrap secret binding names. No secret values were read.
 - PR #170 is still Draft/open/unmerged; current formal review submissions: 0. Independent security approval remains outstanding.
-- Public route baseline remains incomplete. Six durable viewport screenshots are stored on the audit branch (root mobile/desktop, privacy, terms, Admin login and Owner login) with SHA-256 values recorded in `PUBLIC_BASELINE.md`. Direct web retrieval still returns tool-level errors, so current origin HTTP status remains BELUM DIKETAHUI; route aliases/assets and same-viewport comparison remain incomplete.
+- Public route baseline remains incomplete. Six durable viewport screenshots are stored on the audit branch. Fresh Browser Rendering content checks returned HTTP 200 for `/`, `/privacy`, `/terms`, `/admin/login` and `/owner/login`. Remaining route aliases/assets and same-viewport comparison are still incomplete; direct web retrieval errors are not treated as origin status.
 - Market Reference provider entitlement, approved symbol/timeframe coverage, freshness and error-state acceptance remain BELUM DIKETAHUI.
 - Restore/rollback is proven only on isolated QA/local clones, not as a production release acceptance.
 
