@@ -1314,3 +1314,8 @@ Fresh read-only QA D1 history contains 38 migrations, while the current candidat
 The existing QA script had a bypass: it returned PASS for the pre-existing Owner/Admin fixture before running its migration-head assertion. The candidate script now compares the complete ordered D1 migration list with the candidate's local migration manifest, requires 0040 as the candidate head, rejects the Top Up table, and performs these checks before the fixture early exit. A product-contract regression test asserts this ordering.
 
 The existing QA D1 was not modified. The new exact-head QA run is expected to fail closed until this QA-only schema drift is reconciled. Previous Run 547 fixture PASS is not migration-parity acceptance. Candidate script commit `17ae8572acc5ef9dfba63e1ed3640ed1ca7b855a`; test commit `a41f823e6051f2602e1ab91c58e3ef5fb5865e0b`; trigger/head `9834ed4e574cf5ca70811ae8350a51e23ef206ca`.
+
+
+### Run 548 final candidate head and workflow state — 2026-12-27T11:34:31+07:00
+
+The exact QA candidate head is now `9834ed4e574cf5ca70811ae8350a51e23ef206ca`, including the fail-closed migration-manifest/Top Up schema guard. Workflow state at capture: Biner CI #52057336688 in progress; G0-537 QA #52057332190 pending; production snapshot restore #52057332213 in progress. The prior exact-head QA run #52056934568 was cancelled when a newer run was queued. Job logs were unavailable while running. No PASS is claimed for the new head.
