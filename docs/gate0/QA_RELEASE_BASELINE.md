@@ -1589,3 +1589,9 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - Rollback rehearsal confirms active Worker v89 is unsafe after `0035/0039`; the schema-aware candidate retained before migrations is the safe rollback build. No production Worker rollback was performed.
 - Biner CI #4536 (`52188591635`) was still in progress at report time. Production deploy job was not run.
 - Production Owner preflight remains NO-GO because Owner auth secret bindings and Owner identity are absent. PR #170 is Draft/unmerged with no independent review.
+
+## Run 572 final CI result (2026-12-28T06:42:00+07:00 Asia/Jakarta)
+
+- Biner CI #4536 (`52188591635`) **SUCCESS** on candidate head `da3e5ce300bef63406e313ed6802edcb50d9e52a`: source pack, `npm run check`, and `npm test` succeeded; 495 tests, 494 passed, 0 failed, 1 skipped.
+- Production Worker deployment job was skipped. No deployment or production mutation occurred.
+- Combined exact-head evidence: G0-537 #25 PASS (494 pass, 1 skipped); snapshot restore #844 PASS (495/495 pass); Biner CI #4536 PASS (494 pass, 1 skipped).

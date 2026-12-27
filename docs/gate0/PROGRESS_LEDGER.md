@@ -2792,3 +2792,11 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Public baseline remains PARTIAL: Browser Rendering screenshot request was rate-limited with HTTP 429 and 1,804-second cooldown; the prior 21/24 comparisons and three REVIEW items remain the last accepted set. See the Run 572 addendum in `PUBLIC_BASELINE.md`.
 - Production changes: public pages NO; Worker NO; D1 NO; balances NO; ledger NO; rounds NO; settlements NO; users NO. Only production reads were performed. Candidate code/test changes stayed on the QA branch; audit reports stayed on `audit/gate0-v11`.
 - Gate 0 remains NO-GO. Next exact task: fetch final Biner CI #4536 result; then close production Owner credential readiness and the documented legacy Admin bootstrap policy/review gap; retry public screenshots after cooldown; continue remaining Market Reference and route/API evidence.
+
+#### Run 572 final CI completion (2026-12-28T06:42:00+07:00 Asia/Jakarta)
+
+- Biner CI run #4536 (`52188591635`) completed **SUCCESS** on exact candidate head `da3e5ce300bef63406e313ed6802edcb50d9e52a`.
+- `npm run source:pack` and `npm run check && npm test` completed successfully. Test result: 495 total, 494 passed, 0 failed, 1 skipped.
+- The production Worker deployment job was **SKIPPED**. No production Worker deployment occurred.
+- The separate restore rehearsal #844 remains **PASS** (495/495 tests, zero skipped); G0-537 #25 remains **PASS** (494 passed, zero failed, one skipped).
+- This closes the exact-head code/QA check for Run 572. Gate 0 remains NO-GO because production Owner bindings/identity are absent, PR #170 is Draft with no independent review, public baseline is partial, and other critical market/API/route evidence remains open.

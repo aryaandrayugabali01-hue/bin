@@ -917,3 +917,7 @@ No production identity, credential, session, role, user or account changed. Evid
 - G0-537 #25 passed on disposable local D1: direct Owner credential login, singleton guard, Owner-created Admin, Admin role boundary, Global 50.00% PROBABILITY policy and Admin-only policy actor all passed. Owner remains denied Admin Koin operations.
 - **BELUM DIKETAHUI:** candidate `controlLogin('admin')` still accepts the legacy `ADMIN_USERNAME/PASSWORD` secret pair and may create an Admin account through `ensureControlUser` if no matching managed account exists. Prior decisions establish that Owner manages Admin lifecycle and Admin performs manual Koin provisioning; they do not explicitly settle whether this legacy secret-based Admin-account bootstrap remains permitted. This requires security disposition before release; no speculative code change was made.
 - PR #170 remains Draft/unmerged with zero formal reviews. No production credential, role, session or account was changed.
+
+#### Run 572 CI completion (2026-12-28T06:42:00+07:00 Asia/Jakarta)
+
+Biner CI #4536 completed SUCCESS on the exact candidate head: `npm run source:pack`, `npm run check`, and `npm test` passed (495 tests, 494 passed, 0 failed, 1 skipped). Production Worker deployment job was skipped. This is QA evidence only; production Owner bindings remain absent and PR #170 remains Draft/unreviewed.
