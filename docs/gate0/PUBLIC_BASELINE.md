@@ -1036,3 +1036,10 @@ Root link extraction discovered `/?auth=login` and `/?auth=register`; their sepa
 - `/?auth=register`: HTTP 200; final URL preserved; document title `Biner | BINER`.
 - The Browser Rendering `content` response is the server HTML wrapper and did not expose a rendered form/DOM state. A screenshot attempt for the login query state was rate-limited (HTTP 429), so the modal's visible state and screenshot evidence remain BELUM DIKETAHUI.
 - Both query-state URLs are therefore route-available (HTTP 200), but their client-rendered auth UI acceptance is not closed.
+
+
+### Run 545 higher-quality root desktop and qualitative visual comparison
+
+- Higher-quality root desktop capture: `evidence/public-root-desktop-1440x900-q60.jpg` — 1440×900, DPR 1, JPEG quality 60, 2-second post-navigation wait; SHA-256 `d37c31db22e68665f38cbff840c83b0b7b65b2ea19b822b76b30f49654cbde16`.
+- Qualitative side-by-side comparison with the prior Run 465 root screenshot at the same 1440×900 viewport: header/logo, hero text/artwork, award strip, feature row and market ticker layout are unchanged. Quote values and percentage changes differ, consistent with the live market snapshot; no structural visual regression was observed.
+- Pixel/SSIM numeric comparison has not been run. The prior and current captures are different image encodings/quality, so the qualitative result is not reported as a pixel-equivalence test.
