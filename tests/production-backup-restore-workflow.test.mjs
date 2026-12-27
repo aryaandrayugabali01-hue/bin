@@ -12,6 +12,9 @@ const deployWorkflow = await readFile(new URL('../.github/workflows/deploy.yml',
 const verifier = await readFile(new URL('../scripts/verify-restored-production-d1.mjs', import.meta.url), 'utf8');
 
 const globalPolicyMigration = await readFile(new URL('../migrations/0029_global_winrate_requires_explicit_admin_configuration.sql', import.meta.url), 'utf8');
+const rollbackWorkflow = await readFile(new URL('../.github/workflows/biner-v89-artifact-rollback.yml', import.meta.url), 'utf8');
+const retentionCapture = await readFile(new URL('../scripts/capture-d1-time-travel-retention.mjs', import.meta.url), 'utf8');
+const { summarizeWorkerPlan } = await import('../scripts/capture-d1-time-travel-retention.mjs');
 const productionSnapshotVerifierPath = fileURLToPath(new URL('../scripts/verify-production-0028-snapshot.mjs', import.meta.url));
 
 function runProductionSnapshotVerifier(snapshotSql) {
@@ -70,6 +73,24 @@ test('snapshot export and deployed Worker artifact use read-only Cloudflare API 
   assert.match(artifactFetcher, /createHash\('sha256'\)/);
   assert.doesNotMatch(workflow, /wrangler d1 execute biner-db --remote/);
   assert.doesNotMatch(workflow, /wrangler d1 migrations apply biner-db --remote/);
+});
+
+test('D1 Time Travel bookmark and account backup-retention evidence are captured read-only', () => {
+  assert.match(rollbackWorkflow, /Capture D1 Time Travel and backup retention evidence \\(read-only\\)/);
+  assert.match(rollbackWorkflow, /node scripts\\/capture-d1-time-travel-retention[.]mjs/);
+  assert.match(retentionCapture, /time_travel\\/bookmark/);
+  assert.match(retentionCapture, /\/subscriptions/);
+  assert.match(retentionCapture, /method: 'GET'/);
+  assert.doesNotMatch(retentionCapture, /method: 'POST'|method: 'PUT'|method: 'DELETE'/);
+  assert.deepEqual(
+    summarizeWorkerPlan([{ state:'Paid', rate_plan:{ id:'workers_paid', public_name:'Workers Paid' } }]),
+    { plan:'Workers Paid', retentionDays:30, source:'CLOUDFLARE_ACCOUNT_SUBSCRIPTION' }
+  );
+  assert.deepEqual(
+    summarizeWorkerPlan([{ state:'Paid', rate_plan:{ id:'workers_free', public_name:'Workers Free' } }]),
+    { plan:'Workers Free', retentionDays:7, source:'CLOUDFLARE_ACCOUNT_SUBSCRIPTION' }
+  );
+  assert.equal(summarizeWorkerPlan([]).retentionDays, null);
 });
 
 test('snapshot restore and current migration history run local-only after production export', () => {
