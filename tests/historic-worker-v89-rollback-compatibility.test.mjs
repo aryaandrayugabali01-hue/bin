@@ -326,11 +326,25 @@ test('active production Worker v89 is not rollback-compatible after auth_epoch a
 
     if (useRestoredProductionSnapshot) {
       const productionMember = queryRows(historicWorkspace, persistDir,
-        "SELECT id FROM users WHERE role='user' AND status='ACTIVE' ORDER BY created_at LIMIT 1")[0];
+        "SELECT id,status FROM users WHERE role='user' ORDER BY created_at LIMIT 1")[0];
       const productionAdmin = queryRows(historicWorkspace, persistDir,
-        "SELECT id FROM users WHERE role='admin' AND status='ACTIVE' ORDER BY created_at LIMIT 1")[0];
-      assert.ok(productionMember?.id, 'The restored production snapshot must contain an active Member for the ledger-preservation check.');
-      assert.ok(productionAdmin?.id, 'The restored production snapshot must contain an active Admin actor for the ledger-preservation check.');
+        "SELECT id,status FROM users WHERE role='admin' ORDER BY created_at LIMIT 1")[0];
+      assert.ok(productionMember?.id, 'The restored snapshot must preserve at least one Member record for the isolated ledger fixture.');
+      assert.ok(productionAdmin?.id, 'The restored snapshot must preserve at least one Admin record for the isolated ledger fixture.');
+      // Production currently retains these historical accounts as CLOSED. Activate
+      // them only in the disposable local clone so the rollback rehearsal can seed
+      // realistic Admin-authored ledger rows without requiring live production actors.
+      await executeSqlFile(historicWorkspace, persistDir, 'activate-local-rollback-fixtures.sql', [
+        "UPDATE users SET status='ACTIVE' WHERE id=" + sqlLiteral(productionMember.id) + " AND role='user';",
+        "UPDATE users SET status='ACTIVE' WHERE id=" + sqlLiteral(productionAdmin.id) + " AND role='admin';"
+      ].join('\\n'));
+      const localActors = queryRows(historicWorkspace, persistDir,
+        "SELECT (SELECT COUNT(*) FROM users WHERE id=" + sqlLiteral(productionMember.id) + " AND role='user' AND status='ACTIVE') AS member_active," +
+        " (SELECT COUNT(*) FROM users WHERE id=" + sqlLiteral(productionAdmin.id) + " AND role='admin' AND status='ACTIVE') AS admin_active"
+      )[0];
+      assert.equal(Number(localActors.member_active), 1, 'The local Member fixture must be active.');
+      assert.equal(Number(localActors.admin_active), 1, 'The local Admin fixture must be active.');
+      console.log('ROLLBACK_QA_ACTIVATED_CLOSED_ACCOUNTS_IN_LOCAL_CLONE_ONLY: PASS');
 
       preservedLedgerId = 'qa-ledger-before-0041-' + randomUUID();
       const provisionRef = 'qa-provision-before-0041-' + randomUUID();
