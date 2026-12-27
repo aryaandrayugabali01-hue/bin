@@ -2661,3 +2661,11 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - `GATE0_DECISION.md`: `7ec03fd1c875aef172d1a716001d5650fe2524a1`
 - Run 566 evidence: `95b9f833633a0c34cf8be2df0b6c51014a985ce0`
 - Existing audit branch only; no changes to `main`, production Worker, production D1 or domain.
+
+
+### Run 566 source-level API identity follow-up
+
+- Current-main `src/index.js` session resolution and role-specific Koin routing were inspected; current-main `src/koin-engine.js` uses session-derived `user.id` for round ownership and does not accept client `user_id`.
+- `API_INVENTORY.md` follow-up commit: `8220af26e0c8bb687f2c122c7e7c05b113288f44`.
+- `AUTH_ISOLATION_AUDIT.md` follow-up commit: `8e54fae6547d06698e74f95a4be5d2f6e0eba2ec`.
+- This is source-level current-main evidence only; production-v89 parity, auth_epoch, Admin assignment and live account-A/B isolation remain open.
