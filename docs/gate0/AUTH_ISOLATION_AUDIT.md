@@ -745,3 +745,15 @@ Evidence: [Run 542](evidence/run542-exact-head-restore-prod-qa-schema-recheck-20
 On the existing PR #170 QA branch, tests/admin-assignment-restored-d1-http.integration.test.mjs now boots the local Worker against the restored production snapshot clone with ephemeral Owner credentials, logs in through the direct Owner route, verifies the Owner singleton guard, creates two Admins through Owner management, logs both Admins in, checks Owner cannot access Admin Koin controls and Admin cannot access Owner management, and checks Global 50.00% / PROBABILITY / enabled with an Admin actor and one audit event. Existing Admin A/B assignment isolation, foreign user_id tampering, freeze/reactivate auth_epoch and session-revocation assertions remain.
 
 The new exact-head restore/HTTP workflow is Run #52025511838 and was IN_PROGRESS at capture after the read-only export, exact 0028 check, local restore/migrations and integrity verifier passed. This does not prove production Owner readiness: production still has zero Owner and owner_guard rows, migration 0035 auth_epoch and migration 0039 assignment are not applied. Formal independent security review remains absent.
+
+
+## Run 545 — Owner/Admin direct credential and exact restored-clone isolation acceptance
+
+The exact candidate Owner/Admin acceptance is now proven in two isolated contexts:
+- Existing `biner-qa-db`: fresh direct Owner credential login without bootstrap key, Owner singleton guard, Owner-created Admin, Admin direct login and Owner/Admin route separation passed in G0-537 run `51982902703`.
+- Exact restored-production-snapshot clone: candidate Worker local HTTP test passed direct Owner credential login, Owner guard, creation/login of two managed Admins, Owner denial on Admin Koin APIs, Admin denial on Owner management, and initial Global 50.00% / PROBABILITY / enabled policy with Admin actor and one audit event. The same test retained Admin A/B assignment isolation, foreign `user_id` tampering rejection and freeze/reactivate auth-generation/session-revocation checks. Exact restore run: `52031938441`, candidate HEAD `55754515f74b20e40f7a10711cead51986a0aeb4`.
+- The later G0-537 run `52031938444` only re-verified the persisted QA fixture; the direct-creation proof is from the earlier fresh run and the exact restored-clone HTTP integration test.
+
+Production auth/account isolation remains **NO-GO**: D1 is still migration 0028, has no Owner or owner_guard row, no auth_epoch columns and no Admin assignment table; all 12 existing user rows are CLOSED and their status provenance is BELUM DIKETAHUI. Active Worker v89 has no Owner credential/bootstrap binding names. PR #170 remains Draft/unmerged with zero formal review submissions. These QA proofs do not authorize production migration, provisioning or deployment.
+
+Evidence: [Run 545](evidence/run545-g0-537-direct-owner-admin-global50-exact-restore-20261227.md).
