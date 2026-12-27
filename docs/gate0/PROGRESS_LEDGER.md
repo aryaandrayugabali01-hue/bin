@@ -2169,7 +2169,7 @@ Latest QA candidate head: `9834ed4e574cf5ca70811ae8350a51e23ef206ca`. Biner CI #
 - Cloudflare production and QA D1 queries — read-only; `rows_written=0`, `changed_db=false`.
 
 ### Blockers
-- Production Worker v89 source is behind current main/candidate; source-to-Git commit mapping is BELUM DIKETAHUI.
+- Production Worker v89 source is behind current main/candidate; exact source maps to historical commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` by a passing SHA-256 regression test. The same test proves v89 is unsafe as rollback after migrations 0035/0039.
 - Owner credential bindings absent; Owner login returns 503; production has no active Owner, no auth_epoch, and no Admin assignment table.
 - Production D1 0028 has legacy symbols and 100,000.00 cap; migrations 0030/0032 are not live. Batch table INSERT/UPDATE retirement guards from 0033/0040 are not live.
 - Production v89 retains interactive Top Up detail UI; DPay invoice/callback routes are disabled with 410.
@@ -2178,4 +2178,11 @@ Latest QA candidate head: `9834ed4e574cf5ca70811ae8350a51e23ef206ca`. Biner CI #
 
 **Decision:** Gate 0 remains **NO-GO**. No production Worker, D1, secrets, traffic, public pages, users, balances, ledger, rounds, or settlements were changed.
 
-**Next exact task:** `G0-550-WORKER-V89-ROLLBACK-COMPATIBILITY-AND-OWNER-BOOTSTRAP-RELEASE-SEQUENCE-001` — prove the Worker v89 rollback boundary across migrations 0030/0032/0035/0039/0040; verify Owner bootstrap and first-Admin Global 50.00% sequencing on isolated restored D1; map v89 source to a repository commit if possible; then update the Gate 0 release/rollback matrix.
+**Next exact task:** `G0-550-ROLLBACK-TARGET-AND-PRODUCTION-RELEASE-SEQUENCE-ACCEPTANCE-001` — define and test a schema-aware rollback target after migrations 0035/0039, verify Owner bootstrap and first-Admin Global 50.00% sequencing on isolated restored D1, and close restore/retention/live acceptance evidence.
+
+
+### Run 549 rollback test detail
+- Exact v89 source commit: `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`.
+- CI #4190: v89 rollback incompatibility test PASS; candidate Member-only compatibility on migration-0028 D1 PASS.
+- Security cases reproduced only on isolated QA D1: stale Admin session accepted after epoch rotation; cross-Admin/unassigned Member scope exposed; Member cookie accepted in Owner cookie namespace. Candidate rejects all three.
+- The companion test title still contains historical PR #161 wording; it ran on the current PR #170 candidate head.
