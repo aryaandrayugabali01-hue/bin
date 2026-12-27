@@ -393,6 +393,54 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     const adminAAuth = {cookieName:'biner_admin_session',token:adminAToken,origin:base};
     const adminBAuth = {cookieName:'biner_admin_session',token:adminBToken,origin:base};
 
+    const initialGlobalRows = queryRows(workspace,persistDir,
+      "SELECT COUNT(*) AS count FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL"
+    );
+    assert.equal(Number(initialGlobalRows[0]?.count), 0,
+      'Migration 0031 must leave Global unseeded when the production baseline has no active Admin actor.');
+
+    const globalWinrateRequestId = 'qa-admin-a-global-winrate-' + memberA;
+    const initialGlobalWinrate = await api(base, '/api/admin/koin/policies/global', {
+      ...adminAAuth,
+      method:'POST',
+      body:{
+        targetWinrate:'50.00',
+        enabled:true,
+        reason:'Initial Global Winrate 50.00% after Owner provisions Admin'
+      },
+      headers:{'Idempotency-Key':globalWinrateRequestId}
+    });
+    const initialGlobalWinrateBody = await initialGlobalWinrate.json();
+    assert.equal(initialGlobalWinrate.status, 201, JSON.stringify(initialGlobalWinrateBody));
+    assert.equal(Number(initialGlobalWinrateBody.policy.targetWinrate), 50);
+    assert.equal(initialGlobalWinrateBody.policy.scope, 'GLOBAL');
+    assert.equal(initialGlobalWinrateBody.policy.actorUserId, (await adminALogin.clone().json()).user.id);
+
+    const globalPolicyRows = queryRows(workspace,persistDir,
+      "SELECT scope,target_user_id,target_winrate_bp,is_enabled,distribution_mode,actor_user_id,actor_role,request_id " +
+      "FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL ORDER BY version DESC LIMIT 1"
+    );
+    assert.equal(globalPolicyRows.length, 1);
+    assert.equal(Number(globalPolicyRows[0].target_winrate_bp), 5000);
+    assert.equal(Number(globalPolicyRows[0].is_enabled), 1);
+    assert.equal(globalPolicyRows[0].distribution_mode, 'PROBABILITY');
+    assert.equal(globalPolicyRows[0].actor_user_id, (await adminALogin.clone().json()).user.id);
+    assert.equal(globalPolicyRows[0].actor_role, 'admin');
+    assert.equal(globalPolicyRows[0].request_id, globalWinrateRequestId);
+
+    const globalAuditRows = queryRows(workspace,persistDir,
+      "SELECT event_type,actor_user_id,actor_role,scope,version_after,request_id " +
+      "FROM koin_policy_audit WHERE request_id=" + sqlLiteral(globalWinrateRequestId)
+    );
+    assert.equal(globalAuditRows.length, 1, 'Initial Global Winrate must have one immutable audit record.');
+    assert.equal(globalAuditRows[0].event_type, 'POLICY_ENABLED');
+    assert.equal(globalAuditRows[0].actor_role, 'admin');
+    assert.equal(globalAuditRows[0].actor_user_id, globalPolicyRows[0].actor_user_id);
+    assert.equal(globalAuditRows[0].scope, 'GLOBAL');
+    assert.equal(Number(globalAuditRows[0].version_after), 1);
+    assert.equal(globalAuditRows[0].request_id, globalWinrateRequestId);
+    console.log('OWNER_BOOTSTRAP_ADMIN_PROVISION_GLOBAL_50: PASS');
+
     const adminAInitial = await api(base, '/api/admin/users', adminAAuth);
     const adminBInitial = await api(base, '/api/admin/users', adminBAuth);
     const adminAInitialBody = await adminAInitial.json();
