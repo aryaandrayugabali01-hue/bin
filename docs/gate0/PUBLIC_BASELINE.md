@@ -1073,3 +1073,16 @@ Run 548 capture note: a fresh 1440×900 screenshot request was attempted through
 ## Run 549 — candidate source-diff scope check
 
 PR #170 `src/ui.js` changed hunk locations are limited to `adminView`, `ownerView`, `memberBack`, Member Koin polling/notification/modal functions, the shared delegated click handler, and Admin Koin provisioning. No public landing or public login/register renderer hunk was found. `src/index.js` contains control-auth/session API changes. Because the shared delegated click handler changed, public/auth regression remains PARTIAL until the same-viewport route smoke and visual comparison are complete. This source-diff inspection is not a substitute for the missing runtime screenshots or complete public-route acceptance.
+
+## Run 553 — latest canonical-domain visual baseline result (2026-12-27T16:31:14+07:00 Asia/Jakarta)
+
+Latest capture workflow: BINER Public Visual Baseline Run #12, run ID 52074401259, exact candidate head e8df3ad31e65afe7ef17c8f7fe1d71ddf7e4542d. Artifact ID 17962330693; ZIP SHA-256 4e53e168c40987b6aa282df00ab364e520c59c29191da38ba4a0f8bccf10964d.
+
+- 48 screenshot captures: 24/48 valid overall.
+- workers.dev: 24/24 across 12 routes and both viewports.
+- Canonical https://biner.my.id: 0/24; all 12 routes at desktop and mobile returned Cloudflare HTTP 403 challenge pages.
+- HTTP route matrix: 82/86 gating requests passed; four canonical routes failed: /, /index.html, /?auth=login and /?auth=register.
+- No WAF bypass, exception, rule change or production deployment was made. workers.dev evidence is supplemental and does not satisfy the canonical-domain baseline.
+- Workflow conclusion SUCCESS is not the acceptance result because route probes use continue-on-error; the baseline manifest remains NO_GO.
+
+**Public baseline: NO-GO** until canonical-domain public routes render the approved application pages and same-viewport captures/visual comparison pass without weakening the security policy.

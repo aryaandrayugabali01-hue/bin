@@ -645,3 +645,13 @@ Production migration 0028 DDL shows:
 - No Global policy rows exist; `koin_policy_control` and `system_control` are unpaused.
 
 Therefore current policy/round inserts are probability-only at the active D1 trigger boundary, but the legacy batch compatibility table is not fully write-retired in production. Gate 0 remains NO-GO pending migration parity and verified release/rollback.
+
+## Run 553 — live production Admin policy and outcome trigger audit (2026-12-27T16:31:14+07:00 Asia/Jakarta)
+
+Production D1 has zero koin_policy_versions and zero koin_policy_audit rows, and no active effective GLOBAL policy. The koin_policy_control pause flag is 0, but there is no live 50.00% Global policy. Owner identity and owner_guard row are both absent.
+
+The active production D1 triggers enforce PROBABILITY-only creation for new koin_rounds and Global policy versions, and reject Per User batch settings. Historical table CHECK constraints still include BATCH_QUOTA, and koin_policy_batches remains present with only a no-delete trigger; no INSERT/UPDATE retirement guards are live. The batch table currently has zero rows. Current main source has no BATCH_QUOTA policy path and uses PROBABILITY, but production D1 direct-write parity remains incomplete.
+
+The settlement trigger validates the 19 December payout contract: profit component 85–95 inclusive and total multiplier 18,500–19,500 basis points including stake. This is separate from Admin Winrate. No active Global/Per User policy or live round snapshot exists in production.
+
+**Outcome/Admin Gate 0: NO-GO** until production schema parity, Owner/Admin authorization, live Global default and rollback acceptance are evidenced.
