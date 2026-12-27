@@ -2115,3 +2115,15 @@ Market licensing recheck: Twelve Data external display requires Venture/Enterpri
 QA/restore evidence is not production release acceptance. No production resource, public/auth source, Worker, D1, user, balance, ledger, round, settlement, secret, binding or domain was changed. Production D1 SELECT metadata: rows_written=0; changed_db=false.
 
 Next task: `G0-547-PUBLIC-BASELINE-RETRY-AND-PR170-SECURITY-REVIEW-FOLLOWUP-001`.
+
+
+## 9. Additional Gate 0 security regression found and fixed
+
+Source review of PR #170 found that `authSchemaCapabilities()` required migrations 0031/0032/0033 but did not require migration 0040, and the Koin API route allowed requests to proceed when the schema capability probe returned unknown. This left a fail-open path if the batch-retirement guard migration were missing or the schema probe failed.
+
+Fixes on the existing candidate branch:
+- `src/index.js`: require migration `0040_retire_batch_quota_write_paths.sql` (four required Koin contract migrations) and fail closed for Koin API requests when the schema probe is unknown or the required contract is incomplete. Commit `1e62c2d0a741ef106e970464cf3ce7c3dfa6cf9d`.
+- `tests/auth-runtime.test.mjs`: add runtime regression for missing migration 0040 and unknown schema probe; deterministic token follow-up. Commits `0fe2722d6db643b2561bef024e568a9804999170` and `f50a20aafc181f10844f1b22b4c2cd753480fbff`.
+- `docs/gate0/evidence/run468-restore-rehearsal.trigger`: retrigger exact production-snapshot restore for the latest candidate. Commit `221b91b947af33048e92f203ce20a1500ae6995f`.
+
+Latest candidate head: `221b91b947af33048e92f203ce20a1500ae6995f`. CI run `52045808205`, G0-537 QA run `52045801688`, and restored-production-snapshot run `52045801684` are in progress. No PASS is claimed for this new patch until those workflows complete.
