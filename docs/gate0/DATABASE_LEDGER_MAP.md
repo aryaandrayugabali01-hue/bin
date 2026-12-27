@@ -1064,3 +1064,10 @@ The live stake trigger still allows 100.00–100,000.00 Koin. The production tri
 The existing QA target is distinct from production: biner-qa-db, UUID 9e9c1359-db5b-4837-a53e-bc63ef38a07a (production biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485). Read-only SELECT confirms 38 migrations with head 0041_koin_topup_qris.sql; 2 active QA users (1 Owner, 1 Admin); one owner_guard row linked to the active Owner; one enabled Global policy at 5,000 bp / 50.00% / PROBABILITY; and one matching POLICY_ENABLED audit row attributed to the Admin. Query metadata: rows_written=0, changed_db=false.
 
 The exact G0-537 acceptance script checks this precise existing fixture and exits with QA_ALREADY_VERIFIED rather than recreating identities when the fixture matches. Workflow #52050668310 is still running its source/regression stage; the remote QA acceptance step has not yet completed. The production D1 remains untouched.
+
+
+## Run 547 — current migration and symbol contract
+
+Current main includes migrations 0029–0033 after 0028; the QA candidate additionally contains 0035, 0039 and 0040. Production D1 remains at 0028. The live koin_rounds symbol CHECK permits only historical .vxc symbols, while current-main validation accepts BTC/USDT, ETH/USDT, XAU/USD and EUR/USD. Migration 0030 expands the schema to those four canonical references while retaining historical rows, but is not applied in production.
+
+Migration 0031's 50.00% Global seed requires an active Admin/Owner actor. The current production user aggregate is 12 CLOSED accounts, so its actor SELECT returns no row and the seed would not create a Global policy on the current snapshot. The separate QA D1 contains an active Owner/Admin fixture and a verified Global 50.00% policy. Production remains NO-GO.
