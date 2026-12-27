@@ -2025,3 +2025,8 @@ Run 546 boundary: production Worker/D1/secrets/bindings/domain/users/balances/le
 ## Run 546 screenshot retry completion — 2026-12-27T09:35+07:00
 
 Cloudflare Browser Rendering root screenshot retry succeeded after the initial 429 cooldown. Persisted `docs/gate0/screenshots/run546-public-root-1440x900.svg` (1440×900 DPR 1). SHA-256 `c52c449c893f780436a418bf44ed8eedcc87bac15b7d68d7d923be1c42034930`; Git blob SHA `87fe2d894b05386d9fe515367e0566998ab87d9d`. Public root screenshot capture is now evidenced; visual pixel/SSIM comparison and remaining route captures stay open.
+
+
+## Run 546 root route completion — 2026-12-27T09:36+07:00
+
+Cloudflare Browser Rendering confirmed public root HTTP 200, title `Biner | BINER`, and captured root screenshot at 1440×900 DPR 1. The public meta description still says `BINER digital asset wallet and trading platform`; recorded as a frozen-public-content risk, not changed. /api/config also returned HTTP 200 with production max 100,000 Koin and Global NOT_CONFIGURED. Next: complete same-viewport comparison and remaining public route checks.
