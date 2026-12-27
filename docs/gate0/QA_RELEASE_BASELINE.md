@@ -1338,3 +1338,12 @@ Evidence: [CI #4190](https://github.com/aryaandrayugabali01-hue/bin/actions/runs
 Cloudflare API confirms version 89 (created 2026-12-15T04:30:15.055542Z) at 100% traffic. The downloaded active script ETag is `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`. Binding names: `DB`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; Owner credential bindings are absent.
 
 The deployed source uses legacy `.vxc` symbols and a 100,000.00 Koin maximum, lacks the candidate schema gate, and still includes the clickable Top Up detail preview. It contains the 85–95 profit range, and legacy Dipay invoice/callback routes are blocked with HTTP 410. Source-to-Git commit mapping is BELUM DIKETAHUI. Current main/candidate source uses canonical symbols and 50,000.00 Koin, so production Worker/DB parity is not achieved.
+
+
+## Run 549 — exact v89 rollback compatibility result
+
+The passing CI #4190 test `active production Worker v89 is not rollback-compatible after auth_epoch and assignment migrations` uses exact historical source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` and source SHA-256 assertions. On an isolated D1 clone it demonstrates stale Admin session acceptance after `auth_epoch` rotation, cross-Admin/unassigned Member exposure through the old Admin list/claim scope, and Member-cookie-to-Owner-cookie escalation through the old Owner bootstrap path. The candidate rejects all three cases.
+
+The companion passing test confirms the candidate can serve Member-only routes on migration-0028 D1 while Owner/Admin/Koin routes fail closed until required migrations are applied. Therefore Worker v89 is not an acceptable rollback target after migrations 0035 (`auth_epoch`) and 0039 (`admin_user_assignments`). A release rollback must retain a schema-aware compatibility Worker or use a forward-fix path; reverting to v89 after those migrations is unsafe. Production restore on a local clone is verified, but the final rollback target and production restore/retention acceptance remain open.
+
+The test title for the companion case still references historical PR #161; its execution occurred on PR #170 candidate head `9834ed4e574cf5ca70811ae8350a51e23ef206ca`.
