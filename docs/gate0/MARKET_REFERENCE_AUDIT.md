@@ -785,3 +785,8 @@ PR #166 candidate remains a 12-symbol catalog and uses BTCUSD/ETHUSD rather than
 No new live quote acceptance is claimed in this run: direct Biquote JSON endpoints were inaccessible to the web reader. The latest validated runtime remains Run #554: exact four-symbol mapping 4/4, OHLC 20/20, BTCUSDT/ETHUSDT fresh, XAUUSD/EURUSD closed/stale. Official Biquote documentation states that closed markets may return the last quote with marketState=closed and allowStale=false returns 404 once a quote exceeds five minutes; terms permit in-product display/caching but prohibit raw-feed redistribution. Underlying-source rights and a production freshness threshold remain open. Market Reference stays visual-only and cannot determine outcomes, payout or Koin value.
 
 References: https://api.biquote.io/docs/ and https://api.biquote.io/terms.html.
+
+
+## Run 556 — current Biquote four-symbol quote freshness recheck (2026-12-27T19:34:36+07:00)
+
+A fresh read of Biquote `/api/latest` through Cloudflare Browser Rendering at 2026-12-27T12:29:13Z returned exact mappings for the four BOS symbols. BTCUSDT and ETHUSDT were `open` and fresh (quote age 0 seconds). XAUUSD and EURUSD were `closed` and stale (quote ages 236,674 and 225,039 seconds respectively). Exact mapping remains 4/4; Run 554 OHLC checks remain 20/20 across 1m/5m/15m/30m/1h. Current live quote acceptance remains **NO-GO at 2/4 fresh**. Closed/stale quotes are not accepted as live values. No fallback or alternate symbol was substituted. Market Reference remains visual-only and never determines outcome, payout or Koin value.
