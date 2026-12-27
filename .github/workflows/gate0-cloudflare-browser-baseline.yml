@@ -32,6 +32,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Test the read-only baseline contract
+        run: node --test tests/gate0-cloudflare-browser-baseline.test.mjs
+
       - name: Run read-only canonical and workers.dev browser captures
         env:
           CLOUDFLARE_ACCOUNT_ID: 67d2069a9ae076d3ce63a9aca629ea8b
