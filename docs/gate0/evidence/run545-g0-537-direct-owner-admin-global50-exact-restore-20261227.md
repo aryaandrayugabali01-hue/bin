@@ -97,3 +97,33 @@ All queries below were SELECT/PRAGMA only. Each returned `rows_written=0` and `c
 - All six files are stored in the existing audit branch; no public/auth source was changed. The mobile root capture visibly preserves the existing public marketing copy and asset-market content; this is baseline evidence, not a request to alter the frozen public page.
 - Direct web open for `/`, `/privacy`, `/terms`, `/admin` and `/owner` still returned tool-level Internal Error / inaccessible results. No origin HTTP status or site downtime is inferred.
 - Existing Run 539 telemetry remains supplemental route-status evidence. Current synthetic HTTP smoke results, route aliases/assets, and same-viewport visual comparison are still incomplete; PUBLIC_BASELINE remains PARTIAL / NO-GO.
+
+## 8. Current public route and API status matrix
+
+### Run 545 current canonical route and public API status matrix — 2026-12-27T08:44+07:00
+
+Capture method: Cloudflare Browser Rendering `content` endpoint, JavaScript-enabled Chromium, `waitUntil=domcontentloaded`; response `meta.status`, `meta.finalUrl`, title and content type recorded. No authenticated session or private credentials used.
+
+| Route | HTTP | Final URL / title | Evidence |
+|---|---:|---|---|
+| `/` | 200 | `Biner | BINER` | Fresh content check |
+| `/index.html` | 200 | `Biner | BINER` | Fresh content check |
+| `/admin` | 200 | `Admin Login | Biner` | Fresh content check |
+| `/owner` | 200 | `Owner Login | Biner` | Fresh content check |
+| `/admin/login` | 200 | `Admin Login | Biner` | Fresh content check + screenshot |
+| `/owner/login` | 200 | `Owner Login | Biner` | Fresh content check + screenshot |
+| `/privacy` | 200 | `Kebijakan Privasi | BINER` | Fresh content check + screenshot |
+| `/privacy-policy` | 200 | `Kebijakan Privasi | BINER` | Fresh content check |
+| `/terms` | 200 | `Syarat dan Ketentuan | BINER` | Fresh content check + screenshot |
+| `/terms-of-service` | 200 | `Syarat dan Ketentuan | BINER` | Fresh content check |
+| `/favicon.svg` | 301 → 200 | Redirects to `/brand/biner-favicon.webp` | Fresh redirect chain |
+| `/brand/biner-favicon.webp` | 200 | `image/webp` | Fresh content check |
+| `/manifest.webmanifest` | 200 | `application/manifest+json` | Fresh content check |
+| `/robots.txt` | 200 | `text/plain` | Fresh content check |
+| `/sitemap.xml` | 404 | No sitemap response | Fresh content check |
+| `/mou/00000000-0000-0000-0000-000000000000` | 410 | Retired route | Fresh content check |
+| `/api/health` | 200 | `application/json` | Fresh content check |
+| `/api/config` | 200 | `application/json` | Fresh content check |
+| `/api/market` | 200 | `application/json` | Fresh content check |
+
+Root link extraction discovered `/?auth=login` and `/?auth=register`; their separate query-state recheck was rate-limited (HTTP 429 from Browser Rendering), so those two states remain BELUM DIKETAHUI for this run. Individual non-favicon static asset paths beyond the tested favicon remain BELUM DIKETAHUI. The route matrix is substantially refreshed, but pixel/SSIM comparison and asset-by-asset smoke coverage remain open; PUBLIC_BASELINE is PARTIAL / NO-GO.
