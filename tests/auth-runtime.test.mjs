@@ -24,6 +24,7 @@ class FakeD1 {
     this.ownerGuard = [];
     this.authAttempts = new Map();
     this.schemaCapabilities = null;
+    this.schemaCapabilitySql = null;
   }
 
   prepare(sql) {
@@ -53,6 +54,7 @@ class FakeD1 {
 
   async first(sql, args) {
     if (sql.includes("pragma_table_info('users')") && sql.includes('koin_contract_migrations')) {
+      this.schemaCapabilitySql = sql;
       if (!this.schemaCapabilities) throw new Error('Synthetic schema capability probe unavailable.');
       return this.schemaCapabilities;
     }
@@ -487,7 +489,7 @@ test('successful Owner control login preserves the shared IP rate limit', async 
 });
 
 
-test('Koin APIs fail closed when schema capability is unknown or migration 0040 batch retirement is missing', async () => {
+test('Koin APIs fail closed when schema capability is unknown or any required Koin contract migration is missing', async () => {
   async function requestKoinWithCapabilities(schemaCapabilities) {
     const DB = new FakeD1();
     const token = 'qa-koin-schema-gate-fixed-token';
@@ -512,19 +514,20 @@ test('Koin APIs fail closed when schema capability is unknown or migration 0040 
     const response = await app.fetch(request('/api/koin/account', undefined, {
       Cookie:'biner_session='+token
     }), {DB}, {});
-    return response;
+    return { response, DB };
   }
 
-  const missingBatchRetirement = await requestKoinWithCapabilities({
+  const missingContractMigration = await requestKoinWithCapabilities({
     user_auth_epoch:1,
     session_auth_epoch:1,
     admin_assignments:1,
-    koin_contract_migrations:3
+    koin_contract_migrations:4
   });
-  assert.equal(missingBatchRetirement.status,503);
-  assert.equal((await missingBatchRetirement.json()).error.code,'KOIN_SCHEMA_UPGRADE_REQUIRED');
+  assert.equal(missingContractMigration.response.status,503);
+  assert.equal((await missingContractMigration.response.json()).error.code,'KOIN_SCHEMA_UPGRADE_REQUIRED');
+  assert.match(missingContractMigration.DB.schemaCapabilitySql,/0030_koin_canonical_market_reference_symbols\.sql/);
 
   const unknownSchema = await requestKoinWithCapabilities(null);
-  assert.equal(unknownSchema.status,503);
-  assert.equal((await unknownSchema.json()).error.code,'KOIN_SCHEMA_UPGRADE_REQUIRED');
+  assert.equal(unknownSchema.response.status,503);
+  assert.equal((await unknownSchema.response.json()).error.code,'KOIN_SCHEMA_UPGRADE_REQUIRED');
 });
