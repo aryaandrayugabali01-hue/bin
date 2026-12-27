@@ -965,3 +965,17 @@ Main source inspected at `242fe22363af465aa926dbb27acfd1e89f68d711`. Worker vers
 - Current-run D1 mode: SELECT-only. All successful statements report `rows_written=0`, `changed_db=false`.
 - Production active Owner=0, active Admin=0, owner_guard rows=0; `admin_user_assignments`, `users.auth_epoch` and `sessions.auth_epoch` absent.
 - Gate 0 remains NO-GO; no production resource was changed. Full evidence: `evidence/run563-api-config-production-parity-and-deployed-v89-route-inventory-20261228.md`.
+
+
+## Run 566 — identity and production snapshot refresh (2026-12-28T01:32:31+07:00 Asia/Jakarta)
+
+- Authority package `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`: SHA-256 exact match `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` PASS.
+- Repository `main`: `242fe22363af465aa926dbb27acfd1e89f68d711`.
+- Existing audit branch pre-run HEAD: `1a306d96418106ee18c48fca330d4450b5dbf1c0`; Run 566 evidence commit: `490526828bbe267ab9a0e468571994e33975234e`.
+- Owner/Admin QA branch: `qa/gate0-owner-auth-clean-main-20261224-run468`; repaired exact head: `846fce9dbfc100dc08f5a6bbf7f970a5aecc20cc`.
+- Worker `biner`: version 89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic; active deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+- Domain `https://biner.my.id`; D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Production D1: 24 application tables, 28 applied migrations, latest `0028_winrate_multiplier_contract.sql`. Migration head 0028 is independently re-read from `d1_migrations`.
+- Current run mode: Cloudflare D1 SELECT-only and GitHub QA branch only. Successful D1 statements report `rows_written=0`; `changed_db=false`.
+- Gate 0 remains NO-GO. No public route, production Worker, D1 schema/data, secret, binding, balance, ledger, round, settlement or user was changed.
+- Evidence: [Run 566](evidence/run566-owner-qa-assertion-repair-and-production-d1-recheck-20261228.md).
