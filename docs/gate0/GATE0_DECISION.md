@@ -2088,3 +2088,19 @@ PR #170 has zero formal review submissions and zero inline review threads. The p
 The direct Owner/Admin/Global 50 QA work is complete for the isolated QA and exact candidate restored-clone contexts. It does not establish production parity or close the remaining public, market, independent-review and live acceptance gates.
 
 **Decision: NO-GO.** No production deployment, D1 migration, provisioning, Koin balance/ledger/round/settlement mutation or public/auth page change occurred. Evidence: [Run 545](evidence/run545-g0-537-direct-owner-admin-global50-exact-restore-20261227.md).
+
+
+### Run 545 current source/runtime parity update
+
+### Run 545 current source/runtime parity update (2026-12-27T08:46:52+07:00 Asia/Jakarta)
+
+| Area | Current evidence | Status |
+|---|---|---|
+| Production API contract | `/api/config` 200 reports KOIN_PREVIEW, 100,000.00 Koin maximum, Global NOT_CONFIGURED and rounds disabled. | NO-GO |
+| Main/candidate Koin source | 50,000.00 Koin cap, four canonical symbols, PROBABILITY server outcome, immutable policy snapshot, 85–95 profit component. | SOURCE PASS |
+| Deployed-v89 parity | Runtime API still exposes 100,000.00 Koin; D1 remains 0028 and Global is absent. | NO-GO |
+| Member Market Reference | Four symbols appear as placeholders; no live feed/timeframe selector or accepted freshness/error states. | NO-GO |
+| Legacy public market | `/api/market` 200 uses Kraken and PAXG/BTC/ETH/BNB/SOL/XRP/USDT; not the Member feed. | NOT ACCEPTED |
+| Outcome/market separation | Koin outcome code uses server Winrate probability and stored planned outcome; no market price dependency. | SOURCE PASS |
+
+Gate 0 remains **NO-GO** because production parity, Member market feed/timeframe/freshness acceptance and public visual comparison are incomplete. No production deployment or data mutation was performed.
