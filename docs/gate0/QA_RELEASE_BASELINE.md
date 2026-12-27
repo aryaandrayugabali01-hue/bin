@@ -1463,3 +1463,18 @@ Main commit `242fe223` CI run `51418185764` completed successfully. The validate
 - Current-head rollback workflow #797: `https://github.com/aryaandrayugabali01-hue/bin/actions/runs/52123867050`. Production D1 export (read-only), deployed v89 artifact fetch, schema-0028 verification, local restore/migrations and restored-clone integrity checks have passed; exact-head test step is IN_PROGRESS. No production write or deployment.
 - Audit branch CI #4406 and #4407 both SUCCESS, each 440/440 tests, 0 fail/skip/TODO. These runs validate audit-branch documentation/source state, not the candidate's 553-test suite.
 - Cloudflare subscriptions API is blocked by missing `billing:read`; backup retention duration remains BELUM DIKETAHUI.
+
+
+## Run 562 — CI validation of Gate 0 audit branch — 2026-12-27T23:30:23+07:00 Asia/Jakarta
+
+GitHub Actions Biner CI run #4425 (run ID `52137628544`) on audit branch commit `790ec5ae5b940e847770f13ce6d39fa9405e0a30` completed successfully.
+
+- `npm run source:pack`: PASS.
+- `npm install --no-audit --no-fund`: PASS.
+- `npm run db:local`: PASS; full migration history applied only to the isolated CI-local D1 database.
+- `npm run check`: PASS.
+- `npm test`: PASS — 440/440, 0 failed, 0 skipped; 118,234 ms.
+- Validation job `161218918357`: SUCCESS.
+- Production deploy job: SKIPPED because this was a push to `audit/gate0-v11`; deploy requires manual dispatch on main and explicit release, D1 and Worker approvals.
+
+Evidence: [Run 562 CI validation](evidence/run562-ci-validation-440-20261227.md). This is audit-branch CI evidence only; it does not close production parity, Owner/bootstrap, public runtime/visual, market freshness/licensing, backup/restore or live acceptance blockers. Production resources were unchanged.
