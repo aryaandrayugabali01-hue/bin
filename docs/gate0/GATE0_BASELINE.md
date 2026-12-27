@@ -845,3 +845,12 @@ Authority ZIP SHA-256 reverified: 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b
 Cloudflare read-only architecture/version inspection confirms Worker biner v89 at 100% traffic, deployment ID f5623454-2c7c-451e-a0c2-fb59e28edff1, active version ID dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, domain biner.my.id, and D1 binding DB to biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485. D1 remains migration 0028. Worker metadata still lacks repository commit annotation; deployed source SHA remains BELUM DIKETAHUI.
 
 All production D1 reads were SELECT-only and reported rows_written=0. No production Worker, D1, user, balance, ledger, round, settlement, secret, binding or public/auth resource changed. See [Run 542 evidence](evidence/run542-exact-head-restore-prod-qa-schema-recheck-20261227.md).
+
+
+## Run 545 — live public API contract snapshot
+
+## Run 545 — live public API contract snapshot (2026-12-27T08:46:52+07:00 Asia/Jakarta)
+
+- Browser Rendering `GET /api/config`: HTTP 200; `mode=KOIN_PREVIEW`; `koin.engine=READY`; `initialProvisioning=0`; `provisioning=ADMIN_MANUAL`; `minimumPerRound=100`; `maximumPerRound=100000`; `closedLoop=true`; `topUp=DISABLED`; `rounds.enabled=false`; `adminWinrate.global=NOT_CONFIGURED`; payout multiplier 1.85–1.95 inclusive of stake.
+- Browser Rendering `GET /api/market`: HTTP 200; source Kraken; live true; stale false; updatedAt `2026-12-27T01:46:52.083Z`; symbols PAXGUSDT/BTCUSDT/ETHUSDT/BNBUSDT/SOLUSDT/XRPUSDT/USDT. This is a legacy public market feed, not the new Member reference.
+- This runtime API snapshot confirms the production Worker/D1 mismatch with current main's 50,000.00 Koin cap and active Global policy requirement. No production API, Worker or D1 change occurred.
