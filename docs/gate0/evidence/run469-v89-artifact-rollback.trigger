@@ -94,3 +94,12 @@ The Owner integration now exercises:
 - bootstrap endpoint closed with OWNER_LOGIN_SEPARATE once direct credentials are configured;
 - existing Owner sessions remain accepted.
 Run exact-head CI and production-v89 rollback rehearsal. Production remains read-only.
+
+RUN 14 G0-550 OWNER SESSION AUDIT EXPECTATION
+Pre-trigger commit: 269a1c93ef3372aecfd065a4b9c3a08b159af185
+The Owner integration state now records:
+- three valid Owner sessions (bootstrap, initial direct login, direct-login recovery);
+- one OWNER_BOOTSTRAPPED audit;
+- two OWNER_LOGIN audit events for the two direct-credential logins.
+No OWNER_SESSION_RECOVERED event is expected in direct-credential mode, because the bootstrap recovery branch is disabled once OWNER_USERNAME/OWNER_PASSWORD are configured.
+Run exact-head CI and deployed-v89 rollback rehearsal again; no production writes.
