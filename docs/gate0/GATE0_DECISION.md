@@ -2065,3 +2065,7 @@ New exact-head runs: Biner CI #52031940590, restored production snapshot #520319
 Fresh Cloudflare read-only checks reconfirm Worker v89/version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at 100% traffic and D1 `biner-db` migration 0028. SELECT aggregates show no production Owner/owner_guard or Koin account/ledger/round/policy data. Stake cap remains 100,000.00 Koin and legacy batch table remains without INSERT/UPDATE retirement guards. D1 metadata rowsWritten=0.
 
 Public root retrieval again returned a tool-level Internal Error; no HTTP status or screenshot is asserted. Gate 0 remains **NO-GO**. No production/public/auth changes or production writes/deployment occurred. Full evidence: [Run 544](evidence/run544-exact-restore-newline-fix-and-production-readonly-recheck-20261227.md).
+
+### Run 544 independent-review/public retrieval addendum
+
+PR #170 has zero formal review submissions and zero inline review threads. The public root retrieval failed at the web-tool layer; container HTTP probes for the public route set returned HTTP 000 with no origin response. No screenshot or visual hash is available. These remain Gate 0 blockers; no origin HTTP status is asserted. See [Run 544 evidence](evidence/run544-exact-restore-newline-fix-and-production-readonly-recheck-20261227.md).
