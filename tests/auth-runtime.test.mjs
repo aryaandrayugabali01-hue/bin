@@ -490,7 +490,7 @@ test('successful Owner control login preserves the shared IP rate limit', async 
 test('Koin APIs fail closed when schema capability is unknown or migration 0040 batch retirement is missing', async () => {
   async function requestKoinWithCapabilities(schemaCapabilities) {
     const DB = new FakeD1();
-    const token = 'qa-koin-schema-gate-' + Math.random().toString(36).slice(2);
+    const token = 'qa-koin-schema-gate-fixed-token';
     const userId = '00000000-0000-4000-8000-000000000541';
     DB.schemaCapabilities = schemaCapabilities;
     DB.users.push({
