@@ -2114,7 +2114,7 @@ Market licensing recheck: Twelve Data external display requires Venture/Enterpri
 
 QA/restore evidence is not production release acceptance. No production resource, public/auth source, Worker, D1, user, balance, ledger, round, settlement, secret, binding or domain was changed. Production D1 SELECT metadata: rows_written=0; changed_db=false.
 
-Next task: `G0-547-PUBLIC-BASELINE-RETRY-AND-PR170-SECURITY-REVIEW-FOLLOWUP-001`.
+Next task: `G0-547-POLL-EXACT-HEAD-KOIN-SCHEMA-GATE-CI-RESTORE-QA-AND-SECURITY-REVIEW-001`.
 
 
 ## 9. Additional Gate 0 security regression found and fixed
