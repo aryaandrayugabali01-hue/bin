@@ -1,15 +1,15 @@
 # Gate 0 Decision — BINER v1.1
 
-**Decision timestamp:** 2026-12-27T12:28:23+07:00 (Asia/Jakarta)  
+**Decision timestamp:** 2026-12-27T13:30:35+07:00 (Asia/Jakarta)  
 **Decision:** **NO-GO**  
 **Authority package SHA-256:** `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`  
 **Main HEAD:** `242fe22363af465aa926dbb27acfd1e89f68d711`  
-**QA candidate branch / HEAD:** `qa/gate0-owner-auth-clean-main-20261224-run468` / `9834ed4e574cf5ca70811ae8350a51e23ef206ca`  
-**Audit branch at Run 549 start:** `b36d6cc1451f25fe8a03e0d28718eecc7658d80f`  
+**QA candidate branch / HEAD:** `qa/gate0-owner-auth-clean-main-20261224-run468` / `df60c3abf188a8b2c44da5e7860452c911e9b695`  
+**Audit branch at Run 550 start:** `63b96e551d8785c9637aa60aca37056d46a7825a`; current audit head after Run 550 evidence: `02e6dc53db1255aed695d49d72a0303af0d4c803`  
 **Production Worker:** `biner`, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.  
 **Production D1:** `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028.
 
-## Current decision matrix — Run 549 re-evaluation
+## Current decision matrix — Run 550 re-evaluation
 
 | Area | Current evidence | Status |
 |---|---|---|
