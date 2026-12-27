@@ -66,3 +66,12 @@ Previous exact head: `f522616b576fc3c6ea7a499354fdae326ac1d9c8`.
 - Rollback/restore: exact-head rerun pending.
 
 **Production changes:** none. Public pages: unchanged. Worker deployment/traffic: unchanged. D1 schema/data: unchanged. Users, credentials, sessions, balances, ledger, rounds and settlements: unchanged.
+
+
+## Run 566 follow-up — D1 Time Travel bookmark capability
+
+- Cloudflare API confirms D1 `biner-db` is on the `production` storage backend.
+- Current Time Travel bookmark retrieval succeeded. A historical bookmark lookup at `2026-12-15T00:00:00Z` also succeeded, establishing at least 13 days of accessible history at the observation time.
+- Bookmark values are omitted from this evidence file. No restore operation was invoked.
+- Cloudflare documentation states retention is 7 days on Workers Free and 30 days on Workers Paid; exact account plan/max retention remain BELUM DIKETAHUI.
+- Production D1 remained unchanged.
