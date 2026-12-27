@@ -13,26 +13,26 @@
 
 | Area | Current evidence | Status |
 |---|---|---|
-| Baseline identity | Pinned ZIP/hash reverified; main, QA candidate, Worker v89, domain and D1 binding/UUID recorded. Deployed Worker commit annotation remains absent. | PARTIAL |
+| Baseline identity | Pinned ZIP/hash, main/QA heads, Worker v89 version/ETag, domain, D1 binding/UUID and timestamp recorded. Active v89 source maps to historical commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` via passing exact-source SHA-256 regression. | PASS |
 | Public baseline | 21 route/API/asset/query entries rechecked; primary routes/APIs 200, favicon 301→200, MOU 410, sitemap 404. Seven screenshot artifacts include root mobile/desktop, privacy, terms, Admin/Owner login and higher-quality root desktop. Same-viewport root comparison shows no layout drift; query-state DOM, full asset coverage and numeric pixel/SSIM remain open. | PARTIAL / NO-GO |
 | Frontend route map | Nine Member renderers, fourteen derived states and three Admin Winrate artboards mapped. Deployed v89 still has a clickable Top Up detail preview; current main/candidate use a disabled `Segera Hadir` placeholder. Legacy Rp/DATA CONTOH renderers are not the active Member route targets. Navigation, disclosure, technical-state and Admin-screen gaps remain. | NO-GO production parity |
-| Worker/API inventory | Active v89 source uses legacy `.vxc` symbols and 100,000.00 Koin, has no candidate schema gate, and lacks Owner bindings. DPay invoice/callback paths are hard-blocked 410; Owner login returns 503 without secrets; read-only `/api/admin/koin/batches` remains. Source-to-Git SHA mapping is BELUM DIKETAHUI. | NO-GO |
+| Worker/API inventory | Active v89 source uses legacy `.vxc` symbols and 100,000.00 Koin, has no candidate schema gate, and lacks Owner bindings. DPay invoice/callback paths are hard-blocked 410; Owner login returns 503 without secrets; read-only `/api/admin/koin/batches` remains. Source-to-Git mapping is confirmed to historical commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` by a passing exact-source rollback test. | NO-GO |
 | Database/ledger | D1 0028; old `.vxc` symbol CHECK and 100,000.00 stake trigger remain; 0030/0032/0033/0040 not live; batch table has only no-delete trigger, no INSERT/UPDATE retirement guards; Koin rows 0. | NO-GO |
 | Outcome/Admin | Deployed v89 and D1 0028 already use profit component 85–95; policy/round triggers reject new BATCH_QUOTA, but the batch table itself lacks INSERT/UPDATE guards. Global policy rows 0; no live settlement acceptance. | NO-GO production parity |
 | Market Reference | Member feed remains unimplemented for canonical symbols. Kraken public feed is unauthenticated but prior permission is required for certain non-personal commercial market-data uses; no permission is evidenced. BTC/USDT and ETH/USDT are listed; XAUT/USD is not XAU/USD; EUR/USD exact mapping remains BELUM DIKETAHUI. 30m and freshness/error acceptance remain open. | NO-GO |
-| Auth/account isolation | Exact restored-clone Owner/Admin A/B QA passes. Production Worker v89 has no Owner credential bindings; Owner login returns 503; D1 has no Owner/guard row, auth_epoch or assignment table; 1 Admin and 11 Members are CLOSED. | NO-GO |
-| QA/release/rollback | Exact-head CI #4190 PASS (493/494, 0 fail, 1 skipped); restored snapshot #739 PASS (494/494); G0-537 remote QA #16 fail-closed on 38-vs-36 migration drift and Top Up schema. PR #170 remains Draft/unmerged with 0 formal reviews. | QA PASS / RELEASE NO-GO |
+| Auth/account isolation | Exact restored-clone Owner/Admin A/B QA passes. Production v89 has no Owner bindings and Owner login returns 503; D1 lacks Owner/guard row, auth_epoch and assignment table. Passing rollback test proves v89 stale-session, cross-Admin scope and Member-to-Owner-cookie escalation after 0035/0039. | NO-GO |
+| QA/release/rollback | Exact-head CI #4190 PASS (493/494, 0 fail, 1 skipped); restore #739 PASS (494/494); v89 rollback incompatibility test PASS; candidate Member-only compatibility on D1 0028 PASS; G0-537 remote QA #16 fail-closed on schema drift. PR #170 remains Draft/unmerged with 0 formal reviews. | QA PASS / RELEASE NO-GO |
 | Migration parity | Production remains 0028; 0029,0030,0031,0032,0033,0035,0039,0040 are not live. Current main contains 0030/0032; candidate adds auth/assignment/batch guards and fail-closed schema gate. | NO-GO |
 
 ## Current critical blockers
 
 1. Production D1 remains at 0028. No active Owner or owner_guard row exists; auth_epoch and Admin assignment are absent. The schema still allows legacy `.vxc` symbols and 100,000.00 Koin, and `koin_policy_batches` lacks INSERT/UPDATE retirement guards. All 12 production users are CLOSED; the cause is BELUM DIKETAHUI.
-2. Active Worker v89 source (created 2026-12-15) is not current-main/candidate v1.1: it uses legacy `.vxc` symbols and 100,000.00 Koin, lacks the candidate migration gate, and has no Owner secret bindings. Source-to-Git commit mapping remains BELUM DIKETAHUI; current main/candidate uses canonical symbols and 50,000.00 Koin.
+2. Active Worker v89 source maps to historical commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`; it uses legacy `.vxc` symbols and 100,000.00 Koin, lacks the candidate migration gate, and has no Owner secret bindings. Current main/candidate uses canonical symbols and 50,000.00 Koin.
 3. Candidate PR #170 is Draft/open/unmerged with zero formal independent review submissions.
 4. Member Market Reference has no live canonical feed or five approved timeframe selector. Kraken requires prior permission for certain non-personal commercial use of public market data; no BINER permission is evidenced. XAUT/USD is not an XAU/USD substitute, EUR/USD mapping is BELUM DIKETAHUI, and rate-limit/freshness/error acceptance remains open.
 5. Public route statuses and screenshot hashes are recorded, but client-rendered login/register states, remaining asset coverage and numeric visual comparison remain incomplete.
 6. Full Member UI acceptance still has navigation order, stale preview direction, unknown technical-state rendering and three-screen Admin Winrate gaps. Production v89 also retains a clickable Top Up detail preview; current main/candidate has a disabled placeholder but the Top Up tab remains selectable.
-7. Production backup/restore and rollback acceptance, D1 Time Travel retention and live acceptance remain unproven.
+7. Production backup/restore and rollback acceptance, D1 Time Travel retention and live acceptance remain unproven. The passing exact-source test proves v89 is unsafe as rollback after migrations 0035/0039; PR #170 candidate is not merged/deployed as the schema-aware rollback target.
 
 ## Release decision
 
@@ -2298,3 +2298,8 @@ The active Worker v89 source was fetched read-only from Cloudflare. Version 89 i
 The deployed v89 source contains an interactive Top Up detail preview; current main/candidate use a disabled `Segera Hadir` placeholder. DPay invoice/callback routes are blocked with HTTP 410. Owner credential bindings are absent and Owner login returns 503. The D1 batch table has no INSERT/UPDATE retirement guards until migrations 0033/0040. The 19 December payout range 85–95 is already present in v89 and D1 0028.
 
 **Gate 0 remains NO-GO.** No production Worker, D1, secrets, traffic, public pages, users, balances, ledger, rounds, or settlements were changed.
+
+
+## Run 549 — exact v89 source identity and rollback boundary
+
+The active Worker v89 source is mapped to historical commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` by the passing exact-source SHA-256 regression test. The same test proves v89 is not rollback-compatible after `auth_epoch` and `admin_user_assignments` migrations: stale Admin sessions, cross-Admin/unassigned Member scope, and Member-to-Owner-cookie escalation are reproduced on isolated D1. The current candidate rejects those cases and supports Member-only mode on D1 0028. Production release remains NO-GO until a schema-aware rollback target and release sequence are verified.
