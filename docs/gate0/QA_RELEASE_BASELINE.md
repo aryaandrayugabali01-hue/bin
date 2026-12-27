@@ -1224,3 +1224,14 @@ The existing PR #170 candidate's restored-production-D1 HTTP integration test wa
 The exact candidate trigger commit is bfff66f0c42a3f1ca2eebcd6b567d4f10d5093a9. At capture, Biner CI #52025515926, snapshot restore #52025511838, and remote QA #52025511904 were IN_PROGRESS. The restore workflow had already passed the read-only production snapshot export, exact migration-0028 verification, isolated local restore/migrations and clone verifier; the new source/regression suite was still running. No PASS is claimed for the new test until completion.
 
 Prior exact-head evidence remains: CI #52018519709 = 491 passed / 0 failed / 1 skipped; restore #52018512654 = 492 passed / 0 failed / 0 skipped. Production deployment was skipped. PR #170 remains Draft/unmerged with zero formal review submissions. This is candidate QA only, not production release acceptance.
+
+
+## Run 545 — G0-537 direct Owner/Admin/Global 50 and exact restored-clone acceptance
+
+- Candidate branch `qa/gate0-owner-auth-clean-main-20261224-run468`, exact HEAD `55754515f74b20e40f7a10711cead51986a0aeb4`; PR #170 remains Draft/open/unmerged.
+- Fresh G0-537 workflow #5 (`51982902703`) passed direct Owner credential login without bootstrap key, singleton guard, Owner-created Admin, Admin login, role separation, and initial Global 50.00% / PROBABILITY / enabled with Admin actor and one audit row. Its existing QA D1 was `biner-qa-db` (38 migrations through 0041); no production resource was used.
+- Exact-head restored production snapshot workflow `52031938441` passed read-only export, exact 0028 verification, isolated local restore/candidate migrations through 0040, integrity checks and the fresh Owner/Admin/Global HTTP integration test. The test created two Admins through the Owner API, logged them in, verified Owner/Admin route boundaries, and retained Admin A/B assignment, foreign-ID tampering, auth_epoch and session-revocation checks.
+- Restored-clone suite: **492 passed, 0 failed, 0 skipped**. Exact-head Biner CI `52031940590`: source pack/check passed; **491 passed, 0 failed, 1 skipped**; deployment job SKIPPED.
+- G0-537 workflow #9 (`52031938444`) also passed but took the existing-fixture readback path; it is not counted as a fresh Owner/Admin creation run.
+- Production remains Worker v89 at 100% and D1 0028. Production Owner/guard/assignment/auth_epoch are absent; required candidate migrations are not applied; all production user rows are CLOSED and their status provenance remains BELUM DIKETAHUI.
+- No production Worker/D1, secret, user, balance, ledger, round, settlement or public/auth change occurred. Formal PR #170 reviews remain 0. Gate 0 remains NO-GO. Full evidence: [Run 545](evidence/run545-g0-537-direct-owner-admin-global50-exact-restore-20261227.md).
