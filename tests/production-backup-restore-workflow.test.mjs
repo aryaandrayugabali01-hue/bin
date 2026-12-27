@@ -76,18 +76,20 @@ test('snapshot export and deployed Worker artifact use read-only Cloudflare API 
 });
 
 test('D1 Time Travel bookmark and account backup-retention evidence are captured read-only', () => {
-  assert.match(rollbackWorkflow, /Capture D1 Time Travel and backup retention evidence \\(read-only\\)/);
-  assert.match(rollbackWorkflow, /node scripts\\/capture-d1-time-travel-retention[.]mjs/);
-  assert.match(rollbackWorkflow, /wrangler-d1-export[.]private[.]log/);
-  assert.match(rollbackWorkflow, />"\\$EXPORT_DIAGNOSTICS" 2>&1/);
-  assert.match(rollbackWorkflow, /Verify live Owner authentication mode and singleton state \\(read-only\\)/);
-  assert.match(rollbackWorkflow, /node scripts\\/check-owner-secrets[.]mjs/);
-  assert.match(rollbackWorkflow, /continue-on-error: true/);
-  assert.match(rollbackWorkflow, /Record Owner authentication release blocker/);
-  assert.match(retentionCapture, /time_travel\\/bookmark/);
-  assert.match(retentionCapture, /\/subscriptions/);
-  assert.match(retentionCapture, /method: 'GET'/);
-  assert.doesNotMatch(retentionCapture, /method: 'POST'|method: 'PUT'|method: 'DELETE'/);
+  assert.ok(rollbackWorkflow.includes('Capture D1 Time Travel and backup retention evidence (read-only)'));
+  assert.ok(rollbackWorkflow.includes('node scripts/capture-d1-time-travel-retention.mjs'));
+  assert.ok(rollbackWorkflow.includes('wrangler-d1-export.private.log'));
+  assert.ok(rollbackWorkflow.includes('>"$EXPORT_DIAGNOSTICS" 2>&1'));
+  assert.ok(rollbackWorkflow.includes('Verify live Owner authentication mode and singleton state (read-only)'));
+  assert.ok(rollbackWorkflow.includes('node scripts/check-owner-secrets.mjs'));
+  assert.ok(rollbackWorkflow.includes('continue-on-error: true'));
+  assert.ok(rollbackWorkflow.includes('Record Owner authentication release blocker'));
+  assert.ok(retentionCapture.includes('time_travel/bookmark'));
+  assert.ok(retentionCapture.includes('/subscriptions'));
+  assert.ok(retentionCapture.includes("method: 'GET'"));
+  assert.ok(!retentionCapture.includes("method: 'POST'"));
+  assert.ok(!retentionCapture.includes("method: 'PUT'"));
+  assert.ok(!retentionCapture.includes("method: 'DELETE'"));
   assert.deepEqual(
     summarizeWorkerPlan([{ state:'Paid', rate_plan:{ id:'workers_paid', public_name:'Workers Paid' } }]),
     { plan:'Workers Paid', retentionDays:30, source:'CLOUDFLARE_ACCOUNT_SUBSCRIPTION' }
