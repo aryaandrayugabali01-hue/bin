@@ -2518,3 +2518,22 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 
 **Files:** `docs/gate0/evidence/run560-live-d1-source-ci-retention-recheck-20261227.md`, `docs/gate0/PROGRESS_LEDGER.md`, `docs/gate0/GATE0_DECISION.md`.  
 **Next:** `G0-561-MARKET-REFERENCE-FOUR-SYMBOL-PROVIDER-FRESHNESS-AND-LICENSING-AUDIT-001`.
+
+
+## Run 561 — Market Reference source/provider/freshness/licensing audit — 2026-12-27T23:25:36+07:00 Asia/Jakarta
+
+**Task:** `G0-561-MARKET-REFERENCE-FOUR-SYMBOL-PROVIDER-FRESHNESS-AND-LICENSING-AUDIT-001`
+
+- Reopened exact Library authority ZIP; SHA-256 exact match `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- Rechecked main `242fe22363af465aa926dbb27acfd1e89f68d711`, existing audit branch pre-run HEAD `1f7fa1f089b2e0ecd609734b728d4cd2f315494a`, Worker version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at 100%, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, D1 binding/UUID.
+- Read current main market, Koin UI and outcome source. Main market module still uses Kraken/Binance/CoinGecko legacy mapping, omits direct XAU/USD/EUR/USD and 30m, and Koin Member remains placeholder-only. Outcome engine has no market-data import/call.
+- Rechecked official Biquote docs/terms: five required intervals are documented; quote age/stale/marketState are explicit; closed-market stale quotes can be HTTP 200; strict stale cutoff is five minutes; terms permit product display/caching but prohibit raw-feed redistribution and give no SLA.
+- Prior Run554 mapping/OHLC passed 4/4 and 20/20; Run556 quotes were 2/4 fresh. A new Browser Rendering probe hit Cloudflare HTTP 429/error 2001 (27,312-second wait); no retry. Current quote state remains BELUM DIKETAHUI.
+- Fresh production D1 SELECT-only: migration 0028; 1 Admin/CLOSED, 4 Member/ACTIVE, 11 Member/CLOSED; verified active Members 0; Owner/owner_guard 0; all Koin data/policy counts 0; latest USER_REGISTERED audit timestamp 2026-12-27T15:44:20.903Z. No PII selected. All successful statements: rows_written=0; changed_db=false.
+- Evidence file: `docs/gate0/evidence/run561-market-reference-source-provider-freshness-licensing-20261227.md`.
+- Updated: `docs/gate0/MARKET_REFERENCE_AUDIT.md`, `docs/gate0/PROGRESS_LEDGER.md`, `docs/gate0/GATE0_DECISION.md`.
+- Tests: no code changed; no test command run. No production/public/auth resource changed.
+
+**Gate 0:** NO-GO. Market Reference remains blocked by missing Koin feed integration, incomplete fresh quote acceptance, and unresolved upstream rights/SLA/freshness criteria.
+
+**Next exact task:** `G0-562-PUBLIC-BASELINE-ROUTE-ASSET-AND-PER-ROUTE-VISUAL-ACCEPTANCE-001`. Inspect the 12 approved public routes and their static/API dependencies from the current source, reconcile HTTP and asset route coverage, and record per-route visual comparison gaps. Browser Rendering REST probe is on cooldown; do not retry before its stated wait expires.
