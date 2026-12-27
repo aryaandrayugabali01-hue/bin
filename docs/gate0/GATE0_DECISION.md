@@ -2417,3 +2417,23 @@ The new production account delta is explained by a USER_REGISTERED audit event w
 Four-symbol runtime mapping is now evidenced, but current freshness and canonical public baseline still fail. No product implementation or production release is authorized by this run. Production Worker, D1, secrets, bindings, public pages, users, balances, ledger, rounds and settlements were unchanged. D1 queries were SELECT-only with rows_written=0 and changed_db=false.
 
 **Next exact task:** G0-555-CANONICAL-DOMAIN-403-ROOT-CAUSE-AND-FOUR-SYMBOL-FRESHNESS-RECHECK-001.
+
+## Run 555 decision delta — 2026-12-27T18:31:03+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO.**
+
+| Critical area | Run 555 evidence | Status |
+|---|---|---|
+| Authority / identity | Exact ZIP hash PASS; main 242fe223; audit branch entered at 2cacb66; Worker v89 at 100%; D1 UUID confirmed. | PARTIAL |
+| Production schema parity | Migration 0028; stake trigger still 100,000.00 Koin; legacy .vxc symbols and BATCH_QUOTA CHECK clauses remain; batch table lacks INSERT/UPDATE retirement guards. | NO-GO |
+| Owner / account isolation | Owner=0; owner_guard=0; Admin=0; auth_epoch and admin_user_assignments absent. | NO-GO |
+| Koin / policy state | Accounts, ledger, rounds, policies, audit and batch rows all 0; policy_control singleton 1. | NO-GO |
+| Public baseline | Run #12 24/48; canonical domain 0/24 automated captures. browser_check=on and security_level=medium make an automation challenge plausible, but exact per-request cause and human-browser acceptance are unverified. | NO-GO |
+| Market Reference | Latest accepted runtime Run #554 mapping 4/4 and OHLC 20/20; only 2/4 quotes fresh. No new live quote payload in Run 555. | NO-GO |
+| QA / rollback | PR #166 exact-head CI #4333/#4334 553/553 each; audit CI #4362/#4363 435/435 each; deployment skipped. Run #14 rollback 553/553 on 035e443. | PASS — QA ONLY |
+| Independent review | PR #166 and #170 each have 0 formal reviews and 0 inline review threads. | NO-GO |
+| Backup retention | Account Workers/D1 plan and authoritative maximum retention remain BELUM DIKETAHUI. | PARTIAL |
+
+Exact-head CI success does not authorize release. PR #166 remains OPEN/DRAFT and conflicts with BOS authority through active Top Up/IDR conversion and a 12-symbol catalog. No Gate 0 GO is declared.
+
+**Next exact task:** G0-556-CLOUDFLARE-BROWSER-CHECK-403-CORRELATION-AND-FOUR-SYMBOL-SESSION-REOPEN-RECHECK-001. Obtain a non-automated canonical-domain capture/request-level edge evidence without weakening WAF; rerun four-symbol quote/OHLC QA when the FX/metals session is open; continue backup-retention and independent-review evidence.
