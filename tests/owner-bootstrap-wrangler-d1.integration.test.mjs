@@ -254,12 +254,18 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
   const rogueEmail = 'qa-rogue-owner-' + rogueOwner + '@example.test';
   const expires = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
   const bootstrapKey = makeBootstrapKey();
+  const directOwnerUsername = 'qa-owner-direct-' + memberA.slice(0,8);
+  const directOwnerPassword = 'QaOwner!2026-DirectCredential';
   let worker;
 
   try {
     await prepareWorkspace(workspace);
     await mkdir(persistDir, { recursive: true });
-    await writeFile(join(workspace, '.dev.vars'), 'BINER_BOOTSTRAP_KEY=' + bootstrapKey + '\n');
+    await writeFile(join(workspace, '.dev.vars'), [
+      'BINER_BOOTSTRAP_KEY=' + bootstrapKey,
+      'OWNER_USERNAME=' + directOwnerUsername,
+      'OWNER_PASSWORD=' + directOwnerPassword
+    ].join(String.fromCharCode(10)) + String.fromCharCode(10));
 
     runWrangler([
       'd1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistDir
@@ -360,21 +366,37 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     });
     assert.equal(bootstrapped.status, 200, 'Member must be able to claim the singleton Owner account');
     const firstOwnerToken = ownerCookie(bootstrapped);
-    const ownerRoute = await api(base, '/api/owner/admins', {
-      cookieName:'biner_owner_session', token:firstOwnerToken
+    const directOwnerLogin = await api(base, '/api/owner/login', {
+      origin:base, method:'POST',
+      body:{username:directOwnerUsername,password:directOwnerPassword}
     });
-    assert.equal(ownerRoute.status, 200, 'new Owner cookie must pass guard-bound Owner authorization');
+    const directOwnerBody = await directOwnerLogin.json();
+    assert.equal(directOwnerLogin.status, 200, JSON.stringify(directOwnerBody));
+    assert.equal(directOwnerBody.user.id, memberA,
+      'direct OWNER_USERNAME/OWNER_PASSWORD login must resolve to the bootstrapped singleton Owner');
+    const directOwnerToken = ownerCookie(directOwnerLogin);
+    const directOwnerState = queryRows(workspace,persistDir,
+      'SELECT (SELECT COUNT(*) FROM users WHERE role=\'owner\') AS owner_count,' +
+      ' (SELECT COUNT(*) FROM owner_guard WHERE owner_user_id=' + sqlLiteral(memberA) + ') AS guard_count'
+    )[0];
+    assert.equal(Number(directOwnerState.owner_count), 1);
+    assert.equal(Number(directOwnerState.guard_count), 1);
+    const ownerRoute = await api(base, '/api/owner/admins', {
+      cookieName:'biner_owner_session', token:directOwnerToken
+    });
+    assert.equal(ownerRoute.status, 200, 'direct-credential Owner cookie must pass singleton guard authorization');
+    console.log('OWNER_BOOTSTRAP_AND_DIRECT_CREDENTIAL_LOGIN: PASS');
 
     const adminAUsername = 'qa-admin-a-' + memberA.slice(0,8);
     const adminBUsername = 'qa-admin-b-' + memberB.slice(0,8);
     const adminAPassword = 'QaAdminA!2026-Strong';
     const adminBPassword = 'QaAdminB!2026-Strong';
     const createdAdminA = await api(base, '/api/owner/admins', {
-      cookieName:'biner_owner_session', token:firstOwnerToken, origin:base, method:'POST',
+      cookieName:'biner_owner_session', token:directOwnerToken, origin:base, method:'POST',
       body:{username:adminAUsername,password:adminAPassword}
     });
     const createdAdminB = await api(base, '/api/owner/admins', {
-      cookieName:'biner_owner_session', token:firstOwnerToken, origin:base, method:'POST',
+      cookieName:'biner_owner_session', token:directOwnerToken, origin:base, method:'POST',
       body:{username:adminBUsername,password:adminBPassword}
     });
     assert.equal(createdAdminA.status, 201);
@@ -512,7 +534,7 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     assert.equal((adminBAuditBeforeReleaseBody.logs||[]).some(row=>row.entity_id===memberB), false);
 
     const disableAdminA = await api(base, '/api/owner/admins/'+adminAId, {
-      cookieName:'biner_owner_session',token:firstOwnerToken,origin:base,method:'DELETE'
+      cookieName:'biner_owner_session',token:directOwnerToken,origin:base,method:'DELETE'
     });
     assert.equal(disableAdminA.status, 200);
     const disabledAdminSession = await api(base, '/api/admin/users', adminAAuth);
