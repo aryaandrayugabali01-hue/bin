@@ -2696,3 +2696,14 @@ Gate 0 remains NO-GO. Time Travel bookmark retrieval is capability evidence, not
 | Production release | Deploy job skipped; no production change. | NO-GO |
 
 The CI regression blocker is closed for head `846fce9`. Gate 0 remains NO-GO pending local Owner/Admin acceptance, exact-head restore/rollback, production parity, public baseline, market and independent review.
+
+
+## Run 566 exact-head workflow status — 2026-12-28T01:41:29+07:00 Asia/Jakarta
+
+| Workflow | Exact head | Run | Status |
+|---|---|---:|---|
+| G0-537 Owner/Admin/Global-50 local-D1 acceptance | `3de4d5b` | `52154097882` | QUEUED |
+| Production snapshot read-only export + isolated local restore/rollback | `3de4d5b` | `52154097991` | QUEUED |
+| Biner CI | `3de4d5b` | `52154102503` | QUEUED |
+
+The previous exact-head Biner CI on `846fce9` passed 493/494 (one skipped). New exact-head workflows are queued after adding the existing trigger sentinel. Gate 0 remains NO-GO until these workflows complete and all production parity, Owner, public, market and independent review gates are closed.
