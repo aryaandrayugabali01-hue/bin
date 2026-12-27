@@ -2437,3 +2437,12 @@ Four-symbol runtime mapping is now evidenced, but current freshness and canonica
 Exact-head CI success does not authorize release. PR #166 remains OPEN/DRAFT and conflicts with BOS authority through active Top Up/IDR conversion and a 12-symbol catalog. No Gate 0 GO is declared.
 
 **Next exact task:** G0-556-CLOUDFLARE-BROWSER-CHECK-403-CORRELATION-AND-FOUR-SYMBOL-SESSION-REOPEN-RECHECK-001. Obtain a non-automated canonical-domain capture/request-level edge evidence without weakening WAF; rerun four-symbol quote/OHLC QA when the FX/metals session is open; continue backup-retention and independent-review evidence.
+
+
+## Run 556 decision delta — 2026-12-27T19:34:36+07:00
+
+The canonical-domain 403 cause is now proven and closed for the affected automation clients: Cloudflare Bot Fight Mode (`botFight` / `bot_fight_mode` / `managed_challenge`) challenged the custom smoke User-Agent and Playwright HeadlessChrome. Normal browser requests and Cloudflare Browser Rendering returned HTTP 200 for the canonical root. This closes the 403 root-cause question, not the public-baseline acceptance: the new 48-capture Browser Rendering workflow was still in progress and same-viewport visual comparison remains outstanding.
+
+Market Reference remains NO-GO (BTC/USDT and ETH/USDT fresh; XAU/USD and EUR/USD closed/stale; 2/4 fresh). Production Owner/auth remains NO-GO (Owner secret names absent, owner_guard=0, admin_user_assignments absent). D1 remains migration 0028, with no Koin accounts/ledger/rounds and no production Global policy; the stake maximum remains 100,000.00 Koin. Audit Biner CI #4377 passed 440/440 with deployment skipped.
+
+**Gate 0 remains NO-GO.** The exact evidence is in [Run 556](evidence/run556-bot-fight-mode-public-403-correlation-and-market-recheck-20261227.md).
