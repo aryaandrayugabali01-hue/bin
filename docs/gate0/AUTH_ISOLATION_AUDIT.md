@@ -806,3 +806,10 @@ On exact candidate head `9834ed4e574cf5ca70811ae8350a51e23ef206ca`, the producti
 Cloudflare API reports active Worker v89 created 2026-12-15T04:30:15.055542Z, deployed at 100% traffic. The active version ETag and binding names are recorded in `GATE0_BASELINE.md`. The deployed script scan found legacy `.vxc` symbol validation and a 100,000.00 Koin stake maximum, while current main/candidate `src/koin-engine.js` use the four canonical symbols and 50,000.00 Koin. The active deployed script does not contain the candidate migration capability gate. Git commit provenance for version 89 remains BELUM DIKETAHUI.
 
 Exact candidate CI #4190 and isolated production-snapshot restore #739 pass; these do not establish deployed v89 parity. G0-537 remote QA #16 correctly fails closed on the stale 0038/0041 QA D1. Production remains unchanged.
+
+
+## Run 549 — exact v89 rollback security regression
+
+The passing CI test `tests/historic-worker-v89-rollback-compatibility.test.mjs` verifies the active Worker v89 source against historical commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` and reproduces, on an isolated D1 clone, three post-migration security failures in v89: stale Admin session remains accepted after `auth_epoch` rotation; Admin list/claim scope exposes Members assigned to another Admin or unassigned; and a Member session copied into the Owner cookie namespace can pass the historic Owner bootstrap path. The current candidate rejects those cases. This test is QA evidence only; no production identity or session was touched.
+
+The same CI test confirms the current candidate supports Member-only operation on production D1 migration 0028 while failing closed for Owner/Admin and Koin APIs until required auth/Koin migrations are present. The test title still contains a historical PR #161 label; the test ran on the current PR #170 candidate head.
