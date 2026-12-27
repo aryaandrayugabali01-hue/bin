@@ -90,3 +90,7 @@ Market Reference remains NO-GO: approved Member symbols/timeframes are not serve
 **Gate 0 remains NO-GO.** Critical blockers: production D1/Worker parity, Owner bootstrap and Owner secrets, auth_epoch and assignment schema, 50,000 Koin cap, batch-table retirement migration, public visual baseline, Market Reference feed/licensing, formal independent review, and production rollback/live acceptance.
 
 During this run: public/auth source unchanged; production Worker unchanged; production D1 unchanged; no users/Owner/Admin provisioned; no balances, ledger, rounds or settlements changed; no secrets/bindings/domain changed. No production deployment occurred.
+
+## 8. Root public route verification
+
+Cloudflare Browser Rendering retrieved `https://biner.my.id/` with origin HTTP 200, title `Biner | BINER`, final URL unchanged. The current HTML meta description reads `BINER digital asset wallet and trading platform`, which may be inconsistent with the approved closed-loop non-cash Member contract. This is a public-content risk for owner review; no public/auth source was changed. The root 1440×900 screenshot artifact and SHA-256 are recorded in PUBLIC_BASELINE.md.
