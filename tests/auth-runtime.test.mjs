@@ -23,6 +23,7 @@ class FakeD1 {
     this.audit = [];
     this.ownerGuard = [];
     this.authAttempts = new Map();
+    this.schemaCapabilities = null;
   }
 
   prepare(sql) {
@@ -51,6 +52,10 @@ class FakeD1 {
   }
 
   async first(sql, args) {
+    if (sql.includes("pragma_table_info('users')") && sql.includes('koin_contract_migrations')) {
+      if (!this.schemaCapabilities) throw new Error('Synthetic schema capability probe unavailable.');
+      return this.schemaCapabilities;
+    }
     if (sql.includes('SELECT is_paused FROM system_control')) return { is_paused: 0 };
     if (sql.includes('SELECT blocked_until FROM auth_attempts')) {
       return { blocked_until: this.authAttempts.get(args[0])?.blocked_until || 0 };
@@ -479,4 +484,47 @@ test('successful Owner control login preserves the shared IP rate limit', async 
     username:'another-owner-id', password:'any-password'
   }), env, {});
   assert.equal(blocked.status, 429);
+});
+
+
+test('Koin APIs fail closed when schema capability is unknown or migration 0040 batch retirement is missing', async () => {
+  async function requestKoinWithCapabilities(schemaCapabilities) {
+    const DB = new FakeD1();
+    const token = 'qa-koin-schema-gate-' + Math.random().toString(36).slice(2);
+    const userId = '00000000-0000-4000-8000-000000000541';
+    DB.schemaCapabilities = schemaCapabilities;
+    DB.users.push({
+      id:userId,
+      email:'qa-koin-schema-gate@example.test',
+      display_name:'QA Schema Gate Member',
+      phone:'081234567891',
+      role:'user',
+      status:'ACTIVE',
+      auth_epoch:0,
+      created_at:new Date().toISOString()
+    });
+    DB.sessions.push({
+      token_hash:createHash('sha256').update(token).digest('base64'),
+      user_id:userId,
+      expires_at:new Date(Date.now()+60*60*1000).toISOString(),
+      auth_epoch:0
+    });
+    const response = await app.fetch(request('/api/koin/account', undefined, {
+      Cookie:'biner_session='+token
+    }), {DB}, {});
+    return response;
+  }
+
+  const missingBatchRetirement = await requestKoinWithCapabilities({
+    user_auth_epoch:1,
+    session_auth_epoch:1,
+    admin_assignments:1,
+    koin_contract_migrations:3
+  });
+  assert.equal(missingBatchRetirement.status,503);
+  assert.equal((await missingBatchRetirement.json()).error.code,'KOIN_SCHEMA_UPGRADE_REQUIRED');
+
+  const unknownSchema = await requestKoinWithCapabilities(null);
+  assert.equal(unknownSchema.status,503);
+  assert.equal((await unknownSchema.json()).error.code,'KOIN_SCHEMA_UPGRADE_REQUIRED');
 });
