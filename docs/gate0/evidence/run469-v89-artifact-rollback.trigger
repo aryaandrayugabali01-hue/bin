@@ -52,3 +52,10 @@ RUN 8 G0-550 SQL FIXTURE VALIDATION
 Pre-trigger commit: ee6fdce569354741b9e3f88418de3186ac9ce64f
 The closed-account snapshot regression now joins SQL statements using an actual newline separator (String.fromCharCode(10)).
 Re-run full exact-head validation and the v89 artifact rollback rehearsal using the repository's existing Cloudflare secret. Keep production read-only and all fixture activations/migrations inside the isolated restored D1 clone.
+
+RUN 9 G0-550 RETENTION EVIDENCE
+Exact-head requirements:
+- Capture the current D1 Time Travel bookmark via GET.
+- Read account subscription metadata via GET and report the supported backup retention window (Workers Free 7 days / Workers Paid 30 days); report UNKNOWN if Billing Read permission or plan identification is unavailable.
+- Do not call any restore, delete, update, migration, deployment or traffic mutation endpoint.
+- Continue exact production snapshot 0028 restore to isolated local D1, migrations through 0041, historical v89 negative compatibility, schema-aware candidate positive rollback, owner/admin/global 50.00% QA, and ephemeral artifact cleanup.
