@@ -89,14 +89,15 @@ async function authSchemaCapabilities(env) {
       (SELECT COUNT(*) FROM d1_migrations WHERE name IN (
         '0031_seed_global_winrate_50.sql',
         '0032_koin_max_stake_50000.sql',
-        '0033_retire_batch_policy_writes.sql'
+        '0033_retire_batch_policy_writes.sql',
+        '0040_retire_batch_quota_write_paths.sql'
       )) AS koin_contract_migrations`).first();
     if (!row) return { known: false, authEpoch: null, adminAssignments: null, koinContract: null };
     return {
       known: true,
       authEpoch: Number(row.user_auth_epoch || 0) > 0 && Number(row.session_auth_epoch || 0) > 0,
       adminAssignments: Number(row.admin_assignments || 0) > 0,
-      koinContract: Number(row.koin_contract_migrations || 0) === 3
+      koinContract: Number(row.koin_contract_migrations || 0) === 4
     };
   } catch {
     // Test doubles and transient schema-probe failures must not be mistaken for D1 0028.
@@ -948,7 +949,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
   }
   if (path.startsWith('/api/koin/') && user) {
     const capabilities = await authSchemaCapabilities(env);
-    if (capabilities.known && (!capabilities.authEpoch || !capabilities.koinContract)) {
+    if (!capabilities.known || !capabilities.authEpoch || !capabilities.koinContract) {
       return schemaUpgradeRequired('KOIN_SCHEMA_UPGRADE_REQUIRED',
         'API Koin menunggu migration kontrak Winrate, batas ronde, dan auth_epoch.');
     }
