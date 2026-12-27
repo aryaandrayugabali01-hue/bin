@@ -2210,3 +2210,21 @@ The corrected-head workflows are now final:
 The exact-head CI/QA/restore subtask is CLOSED. Gate 0 remains NO-GO because production has no active Owner/Admin, no Owner guard row, no auth_epoch/assignment schema, no Global policy, D1 0028, 100,000.00 Koin cap, legacy symbol CHECK, and incomplete production parity. PR #170 remains Draft with zero formal reviews; public baseline and Market Reference licensing/data acceptance remain incomplete.
 
 **Next exact task:** G0-548-PRODUCTION-PARITY-OWNER-BOOTSTRAP-PUBLIC-MARKET-INDEPENDENT-REVIEW-001.
+
+
+## Run 548 decision delta — 2026-12-27T11:29:58+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO.**
+
+| Critical area | Fresh Run 548 evidence | Status |
+|---|---|---|
+| Authority package | Exact Library ZIP SHA-256 reverified; archive integrity PASS. | PASS |
+| Baseline identity | Main `242fe22363af465aa926dbb27acfd1e89f68d711`; Worker v89 / 100%; D1 binding and UUID rechecked. | PARTIAL |
+| Production D1 parity | Migration 0028; 12 users all CLOSED; no Owner/owner_guard/auth_epoch/assignment; Koin account, admin operation, ledger, round and policy tables empty. | NO-GO |
+| Owner/auth | `OWNER_USERNAME`, `OWNER_PASSWORD` and `BINER_BOOTSTRAP_KEY` absent; preflight cannot select direct or bootstrap mode. | NO-GO |
+| Koin schema gate | Candidate gate now requires migration 0030 canonical symbols plus 0031/0032/0033/0040. Exact-head CI/QA/restore still pending. | PARTIAL |
+| Market Reference | Live /api/market HTTP 200 still returns PAXG/BTC/ETH/BNB/SOL/XRP/USDT; canonical XAU/USD and EUR/USD missing; BINER display permission not evidenced. | NO-GO |
+| Public baseline | Root HTML still contains wallet/trading meta description; frozen pages unchanged; complete visual route coverage and same-viewport comparison remain open. | PARTIAL / NO-GO |
+| Security/release | PR #170 still Draft; independent formal review is not available; exact-head workflow results pending. | NO-GO |
+
+Production D1 reads remained SELECT-only with `rows_written=0`; no production change occurred. The candidate-only schema-gate correction is committed to the existing QA branch, not main. No Gate 0 item is promoted to GO by this run.
