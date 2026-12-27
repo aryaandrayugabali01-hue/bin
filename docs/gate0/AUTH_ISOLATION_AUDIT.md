@@ -799,3 +799,10 @@ The separate QA D1 fixture remains evidence only for the isolated Owner/Admin re
 Production D1 0028 contains the `owner_guard` table, but the table has 0 rows and there is no active Owner identity. `users.auth_epoch` and `sessions.auth_epoch` are absent; `admin_user_assignments` is absent. The production user aggregate is 1 Admin/CLOSED and 11 user/CLOSED. All observations came from read-only schema/aggregate queries (`rows_written=0`).
 
 On exact candidate head `9834ed4e574cf5ca70811ae8350a51e23ef206ca`, the production-snapshot restore workflow #739 passed the restored-clone HTTP integration test for direct Owner credential login, Owner-created Admins, role separation, Admin A/B assignment isolation, and initial Global 50.00% / PROBABILITY with Admin-attributed audit. Separate remote QA workflow #16 failed closed because its existing `biner-qa-db` contains out-of-scope migrations 0038/0041 and the Top Up table; this does not invalidate the isolated restored-clone pass and is not production evidence.
+
+
+## Run 549 — Worker v89 source-to-repository and test parity
+
+Cloudflare API reports active Worker v89 created 2026-12-15T04:30:15.055542Z, deployed at 100% traffic. The active version ETag and binding names are recorded in `GATE0_BASELINE.md`. The deployed script scan found legacy `.vxc` symbol validation and a 100,000.00 Koin stake maximum, while current main/candidate `src/koin-engine.js` use the four canonical symbols and 50,000.00 Koin. The active deployed script does not contain the candidate migration capability gate. Git commit provenance for version 89 remains BELUM DIKETAHUI.
+
+Exact candidate CI #4190 and isolated production-snapshot restore #739 pass; these do not establish deployed v89 parity. G0-537 remote QA #16 correctly fails closed on the stale 0038/0041 QA D1. Production remains unchanged.
