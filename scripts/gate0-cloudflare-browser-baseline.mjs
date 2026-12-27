@@ -46,14 +46,14 @@ function safeName(value) {
 }
 
 function cleanError(error) {
-  return String(error?.message || error || 'Unknown error').replace(/[\\r\\n]+/g, ' ').slice(0, 500);
+  return String(error?.message || error || 'Unknown error').replace(/[\r\n]+/g, ' ').slice(0, 500);
 }
 
 async function main() {
   const accountId = String(process.env.CLOUDFLARE_ACCOUNT_ID || '').trim();
   const token = String(process.env.CLOUDFLARE_API_TOKEN || process.env.CF_API_TOKEN || process.env.CLOUDFLARE_TOKEN || '').trim();
-  const baseUrl = String(process.env.PUBLIC_BASE_URL || 'https://biner.my.id').replace(/\\/+$/, '');
-  const workersDevUrl = String(process.env.WORKERS_DEV_URL || 'https://biner.premiumdigital-id.workers.dev').replace(/\\/+$/, '');
+  const baseUrl = String(process.env.PUBLIC_BASE_URL || 'https://biner.my.id').replace(/\/+$/, '');
+  const workersDevUrl = String(process.env.WORKERS_DEV_URL || 'https://biner.premiumdigital-id.workers.dev').replace(/\/+$/, '');
   if (!accountId || !token) throw new Error('Cloudflare Browser Rendering credentials are unavailable. No request was sent; token values are never printed.');
 
   const hosts = [
@@ -106,9 +106,14 @@ async function main() {
       }
 
       if (binary) {
+        const contentType = response.headers.get('content-type') || '';
+        if (!contentType.toLowerCase().startsWith('image/')) {
+          const detail = await response.text().catch(() => '');
+          throw new Error('Cloudflare Browser Rendering returned a non-image screenshot response: ' + detail.slice(0, 500));
+        }
         const bytes = Buffer.from(await response.arrayBuffer());
         if (!bytes.length) throw new Error('Cloudflare Browser Rendering returned an empty screenshot.');
-        return { bytes, rayId: response.headers.get('cf-ray'), contentType: response.headers.get('content-type') };
+        return { bytes, rayId: response.headers.get('cf-ray'), contentType };
       }
 
       const payload = await response.json();
@@ -220,7 +225,7 @@ async function main() {
     && manifest.captures.every(item => item.capture_status === 'PASS');
   manifest.overall_status = passed ? 'PASS' : 'NO_GO';
   manifest.generated_at = new Date().toISOString();
-  const json = JSON.stringify(manifest, null, 2) + '\\n';
+  const json = JSON.stringify(manifest, null, 2) + '\n';
   await writeFile(join(outputDir, 'manifest.json'), json);
 
   const rows = [
@@ -237,13 +242,13 @@ async function main() {
     '| Host | Viewport | Route | Origin HTTP | Title | Screenshot | SHA-256 | Challenge | Result |',
     '|---|---|---|---:|---|---|---|---|---|',
     ...manifest.captures.map(item => '| ' + item.host + ' | ' + item.viewport + ' | ' + item.path + ' | ' + (item.origin_status ?? 'N/A')
-      + ' | ' + (item.title || '').replace(/\\|/g, '\\\\|') + ' | ' + (item.screenshot_file || 'missing')
+      + ' | ' + (item.title || '').replace(/\|/g, '\\|') + ' | ' + (item.screenshot_file || 'missing')
       + ' | ' + (item.screenshot_sha256 || 'missing') + ' | ' + (item.is_cloudflare_challenge ? 'yes' : 'no')
       + ' | ' + item.capture_status + ' |'),
     '',
     'The workflow uses Cloudflare Browser Rendering only for read-only page navigation and screenshot capture. It does not change zone settings, WAF/Bot Fight Mode, Worker, D1, bindings, secrets, users, balances or application data.',
     ''
-  ].join('\\n') + '\\n';
+  ].join('\n') + '\n';
   await writeFile(join(outputDir, 'manifest.md'), rows);
   if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, rows);
   console.log('PUBLIC_CANONICAL_BROWSER_BASELINE: ' + manifest.overall_status);
