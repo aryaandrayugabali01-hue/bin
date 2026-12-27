@@ -1,11 +1,11 @@
 # Gate 0 Decision — BINER v1.1
 
-**Decision timestamp:** 2026-12-27T08:46:52+07:00 (Asia/Jakarta)  
+**Decision timestamp:** 2026-12-27T08:50:29+07:00 (Asia/Jakarta)  
 **Decision:** **NO-GO**  
 **Authority package SHA-256:** `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`  
 **Main HEAD:** `242fe22363af465aa926dbb27acfd1e89f68d711`  
 **QA candidate branch / HEAD:** `qa/gate0-owner-auth-clean-main-20261224-run468` / `55754515f74b20e40f7a10711cead51986a0aeb4`  
-**Audit branch before this summary update:** `a4f78cb6c6fe785dbbc3d914bf8ec4d9c1e9ade1`  
+**Audit branch before this summary update:** `1f12f3013ea7a911f0b17c78bf6f9b7ff3508b1d`  
 **Production Worker:** `biner`, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.  
 **Production D1:** `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028.
 
@@ -13,13 +13,13 @@
 
 | Area | Current evidence | Status |
 |---|---|---|
-| Baseline identity | Pinned ZIP and hash reverified; main, QA candidate, Worker v89, domain and D1 binding/UUID recorded. Deployed Worker commit annotation remains absent. | PARTIAL |
-| Public baseline | 21 canonical route/API/asset/query entries rechecked; main routes/API 200, favicon 301→200, retired MOU 410, sitemap 404; seven screenshot artifacts with SHA-256 stored. Root 1440×900 qualitative comparison shows no layout drift; query-state DOM, full asset coverage and numeric pixel/SSIM remain open. | PARTIAL / NO-GO |
-| Frontend route map | Nine Member renderers, fourteen derived states and three Admin Winrate artboards mapped. Active Member role mapping excludes legacy Rp/DATA CONTOH views. Mainline nav order, preview direction, technical-state mapping, exact disclosure and Admin-screen gaps remain; exact disclosure exists only in unmerged PR #170. | PARTIAL / NO-GO |
+| Baseline identity | Pinned ZIP/hash reverified; main, QA candidate, Worker v89, domain and D1 binding/UUID recorded. Deployed Worker commit annotation remains absent. | PARTIAL |
+| Public baseline | 21 route/API/asset/query entries rechecked; primary routes/APIs 200, favicon 301→200, MOU 410, sitemap 404. Seven screenshot artifacts include root mobile/desktop, privacy, terms, Admin/Owner login and higher-quality root desktop. Same-viewport root comparison shows no layout drift; query-state DOM, full asset coverage and numeric pixel/SSIM remain open. | PARTIAL / NO-GO |
+| Frontend route map | Nine Member renderers, fourteen derived states and three Admin Winrate artboards mapped. Active Member mapping excludes legacy Rp/DATA CONTOH functions. Mainline nav, preview direction, technical-state, disclosure and Admin-screen gaps remain; exact disclosure exists only in unmerged PR #170. | PARTIAL / NO-GO |
 | Worker/API inventory | Current source and public API behavior documented. Production `/api/config` reports KOIN_PREVIEW, 100,000.00 Koin maximum, Global NOT_CONFIGURED and rounds disabled. | NO-GO |
 | Database/ledger | Production D1 0028; Owner/guard/assignment/auth_epoch absent; all Koin account/ledger/round/policy/audit counts 0; stake trigger still 100,000.00 Koin; legacy batch table remains. | NO-GO |
-| Outcome/Admin | Main/candidate source uses server-side PROBABILITY, immutable policy snapshot and separate 85–95 profit component. Fresh QA Owner→Admin→Global 50 and exact restored-clone HTTP tests pass; production Global policy is absent. | QA PASS / PRODUCTION NO-GO |
-| Market Reference | Member four symbols are placeholders; no live feed/timeframe selector or accepted stale/error states. Legacy `/api/market` returns Kraken and PAXG/BTC/ETH/BNB/SOL/XRP/USDT; provider display rights unknown. Outcome engine does not use market data. | NO-GO |
+| Outcome/Admin | Main/candidate source uses server-side PROBABILITY, immutable policy snapshot and separate 85–95 profit component. Fresh Owner→Admin→Global 50 QA and exact restored-clone HTTP tests pass; production Global policy is absent. | QA PASS / PRODUCTION NO-GO |
+| Market Reference | Member four symbols remain placeholders; no live feed/timeframe selector or accepted stale/error states. Legacy `/api/market` returns Kraken and PAXG/BTC/ETH/BNB/SOL/XRP/USDT; provider display rights unknown. Outcome engine does not use market data. | NO-GO |
 | Auth/account isolation | Direct Owner/Admin and Admin A/B isolation pass in QA/restored clone. Production Owner/guard/assignment/auth_epoch absent; all 12 production users CLOSED; provenance BELUM DIKETAHUI. | NO-GO |
 | QA/release/rollback | Exact candidate CI and restored-production-snapshot clone pass; restored suite 492/492. PR #170 remains Draft/open/unmerged with zero formal reviews; production rollback acceptance and retention plan remain unproven. | QA PASS / RELEASE NO-GO |
 | Migration parity | Candidate migrations 0031/0032/0033/0035/0039/0040 are not live; production remains 0028. | NO-GO |
@@ -30,7 +30,7 @@
 2. Production Worker v89 remains at 100% traffic. Live `/api/config` still exposes the obsolete 100,000.00 Koin maximum and Global NOT_CONFIGURED; candidate 50,000 cap and Owner/Admin changes are not deployed.
 3. Candidate PR #170 is Draft/open/unmerged with zero formal independent review submissions.
 4. Member Market Reference has no live canonical feed or five approved timeframe selector; public legacy market API is not an accepted substitute. Provider display/redistribution entitlement is BELUM DIKETAHUI.
-5. Public route status and six screenshot artifacts are recorded, but client-rendered login/register states, remaining static assets and same-viewport pixel/SSIM comparison remain incomplete.
+5. Public route statuses and screenshot hashes are recorded, but client-rendered login/register states, remaining asset coverage and numeric visual comparison remain incomplete.
 6. Full Member UI acceptance still has navigation order, stale preview direction, unknown technical-state rendering and three-screen Admin Winrate gaps.
 7. Production backup/restore and rollback acceptance, D1 Time Travel retention and live acceptance remain unproven.
 
