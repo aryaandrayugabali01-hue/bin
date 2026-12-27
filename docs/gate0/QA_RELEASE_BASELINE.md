@@ -1264,3 +1264,12 @@ Latest candidate head: `221b91b947af33048e92f203ce20a1500ae6995f`. CI run `52045
 The existing QA target is distinct from production: biner-qa-db, UUID 9e9c1359-db5b-4837-a53e-bc63ef38a07a (production biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485). Read-only SELECT confirms 38 migrations with head 0041_koin_topup_qris.sql; 2 active QA users (1 Owner, 1 Admin); one owner_guard row linked to the active Owner; one enabled Global policy at 5,000 bp / 50.00% / PROBABILITY; and one matching POLICY_ENABLED audit row attributed to the Admin. Query metadata: rows_written=0, changed_db=false.
 
 The exact G0-537 acceptance script checks this precise existing fixture and exits with QA_ALREADY_VERIFIED rather than recreating identities when the fixture matches. Workflow #52050668310 is still running its source/regression stage; the remote QA acceptance step has not yet completed. The production D1 remains untouched.
+
+
+## Run 547 workflow result update (2026-12-27T10:34:03+07:00 Asia/Jakarta)
+
+- Exact candidate head: 54964a0a6d3bd205c8bea6cf21d930885a6e63cb.
+- Biner CI #52050671529: PASS. The workflow ran npm run check && npm test; 493 tests, 492 passed, 0 failed, 1 skipped. The corrected schema bridge now expects 503 / KOIN_SCHEMA_UPGRADE_REQUIRED at migration states 0035 and 0039, and 200 after 0040.
+- G0-537 QA #52050668310: PASS. Direct QA acceptance verified the existing biner-qa-db fixture: one active Owner, one active Admin, one owner_guard row, Global Winrate 50.00% / 5000 bp / PROBABILITY enabled, Admin actor and matching POLICY_ENABLED audit. The script returned QA_ACCEPTANCE_ALREADY_VERIFIED and did not recreate the fixture.
+- Production-snapshot restore #52050668350: production snapshot export (read-only), exact D1 0028 verification, isolated local restore, candidate migration application, clone integrity and Global-policy checks all completed successfully. The exact-candidate regression suite is still running; final restore PASS and ephemeral snapshot cleanup are pending.
+- Production Worker/D1 and all production user/Koin data remain unchanged.
