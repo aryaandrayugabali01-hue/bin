@@ -18,3 +18,7 @@ Run the source-derived route/alias/API/negative/static-asset matrix over both th
 
 Run 10 — G0-505 host reconciliation, 25 December 2026.
 Repeat the full HTTP route inventory with /robots.txt classified as an observed Cloudflare edge surface (not a stale hard-coded 404), preserving its body sample and hash. Capture the twelve application page routes on both biner.my.id and biner.premiumdigital-id.workers.dev at desktop 1365x900 DPR 1 and mobile 390x844 DPR 2. The workers.dev captures are supplemental runtime evidence only; they do not substitute for custom-domain screenshots or waive the custom-domain challenge. Read-only; no WAF change.
+
+
+Run 11 — exact current-head public route and visual refresh, 27 December 2026.
+Repeat the complete 12-page route inventory for biner.my.id and workers.dev, including redirect/content-type/challenge metadata. Capture all 48 host × route × viewport combinations at desktop 1365x900 DPR 1 and mobile 390x844 DPR 2, plus the HTTP route/alias/API/negative/static-asset matrix. Preserve screenshots and SHA-256 manifests. Cloudflare challenges are NO_GO; workers.dev evidence is supplemental and never substitutes for the canonical custom domain. No WAF bypass, challenge exception, authentication, production write, or deployment.
