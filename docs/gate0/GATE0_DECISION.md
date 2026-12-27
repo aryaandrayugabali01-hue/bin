@@ -2537,3 +2537,24 @@ The 429 and DNS failures are audit-environment limitations, not proof of public-
 - Exact candidate Worker artifacts were downloaded and SHA-256 verified against PR evidence. Artifact runtime commit is `e8df3ad`; the subsequent PR head `44bf754` changes only the rollback trigger file.
 - Audit docs CI #4406/#4407 passed 440/440 each. Current-head v89 restore workflow #797 is in progress; pre-test export/fetch/0028 verification/local restore/schema-integrity steps have passed, exact-head regression is still running.
 - Decision remains **NO-GO** until backup retention, current-head rollback, Owner, public, market and independent approval gates are evidenced.
+
+
+## Run 560 decision delta — 2026-12-27T22:23:45+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO.**
+
+| Critical area | Run 560 evidence | Status |
+|---|---|---|
+| Authority / identity | Exact ZIP SHA and 64/64 manifest verified; main `242fe223`; audit branch `efb1069`; Worker v89 at 100%; D1 UUID confirmed. | PASS identity / release NO-GO |
+| Production D1 parity | Applied migration 0028; live stake trigger still 100,000 Koin; legacy .vxc symbol CHECK; batch table lacks migration-0033 INSERT/UPDATE retirement guards; migrations 0030–0033 not live. | NO-GO |
+| Owner / Admin | Owner bindings absent; Owner=0; owner_guard=0; 1 Admin/CLOSED; no active Admin for migration 0031 Global seed. | NO-GO |
+| Koin data / ledger | Accounts, Admin operations, ledger, rounds, policy versions, policy audit and batches all 0 rows. | NO-GO |
+| Outcome | Current-main Koin engine uses PROBABILITY and 85–95 profit range; production Worker v89 parity and production policy seed remain unproven. | PARTIAL |
+| Market Reference | Current-main market-data module still uses PAXG/BTC/ETH/BNB/SOL/XRP legacy mappings and lacks required XAU/USD, EUR/USD and 30m contract. | NO-GO |
+| Public baseline | Run557 48/48 captures; root-only qualitative comparison; route-level visual and API/asset matrix incomplete; frozen public wording still contains legacy finance language. | PARTIAL / NO-GO |
+| QA / rollback | Audit branch exact-head CI #4410/#4411 440/440; PR166 candidate #4408/#4409 553/553 and restore #797 PASS, QA only. PR166 remains scope-conflicting and unmerged. | PASS — QA ONLY |
+| Backup / approval | D1 retention plan remains BELUM DIKETAHUI because subscription API requires unavailable `billing:read`; independent formal security review remains absent. | NO-GO |
+
+All production SQL was SELECT-only; rows_written=0; changed_db=false. No public/auth source, Worker, D1, user, credential, balance, ledger, round, settlement, secret, binding, domain or traffic was changed.
+
+**Next exact task:** `G0-561-MARKET-REFERENCE-FOUR-SYMBOL-PROVIDER-FRESHNESS-AND-LICENSING-AUDIT-001`.
