@@ -19,3 +19,14 @@
 - Worker `biner` v89 at 100%; version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
 - Domain `biner.my.id`; D1 binding `DB`; database UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest applied migration 0028.
 - No production mutation. Worker source commit parity and full Gate 0 acceptance remain unverified.
+
+
+## Run 571 — production identity and Owner readiness (2026-12-28T05:54:08+07:00 Asia/Jakarta)
+
+- Main HEAD: 242fe22363af465aa926dbb27acfd1e89f68d711; audit branch pre-run HEAD: 2e7f8acd17d49a4293c28a612e5b5ccf8115522b; current evidence is recorded on existing branch audit/gate0-v11 only.
+- Worker biner v89 / 100%; version ID dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b; deployment ID f5623454-2c7c-451e-a0c2-fb59e28edff1.
+- Domain https://biner.my.id; D1 binding DB → biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; applied migration 0028.
+- Worker binding names only: ADMIN_PASSWORD, ADMIN_USERNAME, DB, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. No Owner credential/bootstrap binding name. No secret value was read.
+- D1 aggregate: 1 Admin/CLOSED, 4 Member/ACTIVE, 11 Member/CLOSED; Owner=0; owner_guard=0; auth_epoch absent; admin_user_assignments absent; Koin accounts/operations/ledger/rounds/policy/audit/batches all 0.
+- D1 stake trigger remains 100.00–100,000.00 Koin. Global 50.00% seed and 50,000.00 cap migrations are not applied.
+- Authority ZIP SHA and 64/64 manifest verification PASS. All D1 reads SELECT-only with rows_written=0 and changed_db=false. No production mutation.

@@ -2730,3 +2730,31 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - **Change boundary:** no public/auth pages, production Worker, production D1, balances, ledger, rounds, settlements, users, secrets, bindings or domain changed; no production deployment.
 - **Decision:** Gate 0 remains **NO-GO**.
 - **Next exact task:** `G0-570-PUBLIC-ROUTE-NUMERIC-VISUAL-COMPARISON-AND-UNCONFIRMED-ASSET-STATUS-001`; resume numeric comparisons for the 10 pending routes and obtain explicit HTTP status for the seven unconfirmed assets after Browser Rendering/control-plane access is available.
+
+
+## Run 570 — public route/asset and numeric visual parity (2026-12-28T05:48:40+07:00 Asia/Jakarta)
+
+- Task ID: G0-570-PUBLIC-ROUTE-NUMERIC-VISUAL-COMPARISON-AND-UNCONFIRMED-ASSET-STATUS-001.
+- Existing evidence file: docs/gate0/evidence/run570-public-visual-parity-v89-source-and-production-d1-recheck-20261228.md; commit 2e7f8acd17d49a4293c28a612e5b5ccf8115522b.
+- Authority ZIP SHA-256 and 64/64 embedded manifest checks passed.
+- Direct route/asset matrix: 28/28 expected statuses; all seven previously unconfirmed assets returned HTTP 200. New screenshot batch was edge-blocked (17/17 HTTP 403 challenge pages). Existing Run 557 capture manifest remains 48/48 valid.
+- Numeric cross-host parity: 24 route/viewport pairs; 21 PASS, 3 REVIEW (Admin mobile; Admin Login desktop/mobile). No failing pair. Cross-host parity is not a before/after source-change comparison.
+- Worker v89 / D1 0028 and Owner readiness remained blocked; full details are in the Run 570 evidence file.
+- Next exact task at that checkpoint: G0-571-PRODUCTION-V89-PARITY-AND-OWNER-READINESS-RECONCILIATION-001.
+
+
+
+## Run 571 — production v89 parity and Owner readiness (2026-12-28T05:54:08+07:00 Asia/Jakarta)
+
+- Task ID: G0-571-PRODUCTION-V89-PARITY-AND-OWNER-READINESS-RECONCILIATION-001.
+- Authority: exact Library ZIP SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; unzip integrity PASS; MANIFEST 64/64 PASS.
+- Baseline: main 242fe22363af465aa926dbb27acfd1e89f68d711; audit branch pre-run 2e7f8acd17d49a4293c28a612e5b5ccf8115522b; Worker biner v89 / 100%, version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, deployment f5623454-2c7c-451e-a0c2-fb59e28edff1; D1 DB → biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, migration 0028.
+- Production Worker settings contain only ADMIN_USERNAME, ADMIN_PASSWORD, DB, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET; Owner credentials/bootstrap names absent. Deployed v89 source still has 100,000 Koin cap and legacy symbols; payout component is 85–95.
+- Production D1 SELECT-only: 1 Admin/CLOSED, 4 Member/ACTIVE, 11 Member/CLOSED; Owner=0, owner_guard=0; auth_epoch and assignment table absent; all Koin account/ledger/round/policy rows 0; batch INSERT/UPDATE guards absent. All successful SQL metadata: rows_written=0, changed_db=false.
+- PR #170 exact head a73b425045ae9987c36cdb62842108285da48eb6: CI run 52160334450 SUCCESS, 494 tests / 493 pass / 0 fail / 1 skipped; G0-537 local Owner/Admin/Global-50 run 52160328770 SUCCESS; read-only production snapshot + isolated restore run 52160328769 SUCCESS, 494/494. Deploy skipped.
+- PR #170 remains Draft/unmerged with zero formal reviews and zero inline review threads. Candidate QA does not create production Owner/Admin or authorize production migration/deployment.
+- Files/evidence to be committed on audit branch: Run 571 evidence, GATE0_BASELINE, AUTH_ISOLATION_AUDIT, QA_RELEASE_BASELINE, DATABASE_LEDGER_MAP, PUBLIC_BASELINE, GATE0_DECISION and this ledger.
+- Change boundary: no public/auth source, production Worker, D1, balances, ledger, rounds, settlements, users, credentials, secrets, bindings, domain or traffic changed. No production migration/DDL/DML/deploy.
+- Decision: Gate 0 remains NO-GO.
+- Next exact task: G0-572-EXACT-HEAD-WORKER-ROLLBACK-COMPATIBILITY-AND-OWNER-SECURITY-REVIEW-PREFLIGHT-001.
+

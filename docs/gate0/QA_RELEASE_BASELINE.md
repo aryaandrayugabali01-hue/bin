@@ -1570,3 +1570,13 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - Downloaded exact-head schema-aware QA artifact ID `17981189380`, SHA-256 `d3b03e9499900438b24a45ed71aa1f38dbf033d440659a2f9fa5cfbc3d38b772`; embedded commit SHA matches `44bf7548...`; internal SHA256SUMS passes.
 - PR #166 remains open/unmerged and includes migration 0041 Dipay/QRIS Top Up. This conflicts with the current Top Up-disabled scope; artifact is QA-only and not release eligible. Owner credential preflight remains unresolved.
 - Full evidence: [Run 569](evidence/run569-public-assets-telemetry-market-source-and-schema-aware-qa-artifact-20261228.md).
+
+
+## Run 571 — exact-head Owner/Auth QA and snapshot restore (2026-12-28T05:54:08+07:00 Asia/Jakarta)
+
+- Current PR #170 head: a73b425045ae9987c36cdb62842108285da48eb6, branch qa/gate0-owner-auth-clean-main-20261224-run468.
+- Biner CI run 52160334450: SUCCESS. Source pack, full isolated local D1 migration chain, npm run check and npm test passed; 494 total, 493 passed, 0 failed, 1 skipped. Production deployment job SKIPPED.
+- G0-537 run 52160328770: SUCCESS on the same exact head. Disposable local D1 verified direct Owner credential login, singleton Owner guard, Owner-created Admin, Admin login/role boundary, Global 50.00% PROBABILITY policy and immutable audit. 494 total, 493 passed, 0 failed, 1 skipped.
+- Snapshot restore run 52160328769: SUCCESS on the same exact head. Production D1 was exported read-only at schema 0028, restored into isolated local D1, migrated through 0040 and passed integrity, foreign-key, Global policy and 494/494 regression checks. Temporary snapshot files were removed.
+- The restore rehearsal does not restore production and does not complete a production Worker rollback. The exact v89 compatibility test documents that v89 is unsafe after auth_epoch/assignment migrations; a schema-aware Worker is the required rollback target.
+- PR #170 remains OPEN/DRAFT/UNMERGED with no formal reviews or review threads. No production migration, deployment, Owner provisioning, secret mutation or Koin data change occurred.

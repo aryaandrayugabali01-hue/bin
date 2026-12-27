@@ -23,3 +23,15 @@
 - Validation triggers enforce immutable round/policy snapshot, planned outcome, due time, reserved balance, 85–95 profit component and 1.85–1.95 total return. The PROBABILITY-only insert trigger blocks BATCH_QUOTA for new rounds; policy insert trigger blocks BATCH_QUOTA policies.
 - Gaps: `koin_policy_batches` has only a no-delete trigger, not INSERT/UPDATE retirement guards; table CHECKs still admit BATCH_QUOTA; round symbol CHECK still allows only legacy `.vxc` symbols; stake trigger still caps at 100,000.00 Koin. Migrations 0029–0033 are not live.
 - All statements were SELECT/metadata-only; D1 Studio reported rowsWritten=0. No database change. Full SQL evidence: [Run 569](evidence/run569-public-assets-telemetry-market-source-and-schema-aware-qa-artifact-20261228.md).
+
+
+## Run 571 — live production schema and ledger recheck (2026-12-28T05:54:08+07:00 Asia/Jakarta)
+
+- D1 metadata: biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, backend production, 24 tables, 446,464 bytes.
+- Applied migration registry: 28 rows; latest 0028_winrate_multiplier_contract.sql. Migrations 0029–0033 are present on current main but not applied in production.
+- Production role/status aggregate: 1 Admin/CLOSED, 4 user/ACTIVE, 11 user/CLOSED. owner_guard=0. Koin accounts, Admin operations, Koin ledger, Koin rounds, policy versions, policy audit and policy batches each contain 0 rows.
+- users.auth_epoch and sessions.auth_epoch are absent; admin_user_assignments is absent.
+- koin_round_validate_stake_bounds still checks 10,000–10,000,000 cents (100.00–100,000.00 Koin). koin_policy_batches has only a no-delete trigger; no INSERT/UPDATE retirement guards exist. Existing policy/round insert triggers reject BATCH_QUOTA for new policy/round rows.
+- koin_admin_operation_validate_user validates an ACTIVE Member target but does not enforce assignment. koin_policy_control and system_control are both unpaused.
+- Payout trigger contract remains 85–95 profit component and 18,500–19,500 total multiplier basis points, consistent with the BOS 19 December correction.
+- Every successful query returned rows_written=0 and changed_db=false. No production DDL/DML or migration was issued.

@@ -897,3 +897,14 @@ Main source `src/index.js` uses server session cookies `biner_session`, `biner_a
 - `admin_user_assignments` is absent but current main provisioning uses Owner-managed `/api/owner/admins` and `users.role`; absence is not independently a blocker. Production Owner bootstrap, active Admin and auth_epoch/session-generation parity remain NO-GO. Account-A/B resource tamper and notification/statistics isolation acceptance remain open.
 
 No production identity, credential, session, role, user or account changed. Evidence: [Run 567](evidence/run567-owner-admin-global50-market-recheck-20261228.md).
+
+
+## Run 571 — production Owner/Auth parity and exact-head candidate status (2026-12-28T05:54:08+07:00 Asia/Jakarta)
+
+- Production Worker v89 settings expose only ADMIN_USERNAME, ADMIN_PASSWORD, DB, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET. OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent; secret values were not accessed.
+- Production D1 has 1 Admin/CLOSED, 4 Member/ACTIVE and 11 Member/CLOSED; Owner=0; owner_guard=0. users.auth_epoch and sessions.auth_epoch are absent. admin_user_assignments is absent. No production Owner or active Admin can complete the candidate's required Owner/Admin acceptance path.
+- Current main src/index.js blob c2cd7b2ba170b2858e347dc96e1bc340ec1b2735 lines 835–864 requires Owner credential configuration or BINER_BOOTSTRAP_KEY for first Owner bootstrap; direct Owner login reads OWNER_USERNAME/OWNER_PASSWORD. The deployed Worker settings lack all three bindings.
+- Current main source uses session-derived user ownership for Koin routes, but production v89 has no auth_epoch generation check. Candidate PR #170 adds 0035 auth_epoch, 0039 Admin–Member assignment and 0040 BATCH_QUOTA write retirement. The absence of admin_user_assignments in production is recorded as a candidate parity difference; it is not independently treated as a product requirement outside the candidate's assignment enforcement.
+- PR #170 exact head a73b425045ae9987c36cdb62842108285da48eb6: Biner CI 52160334450 PASS (494 total, 493 pass, 0 fail, 1 skipped); G0-537 local Owner/Admin/Global-50 52160328770 PASS; production snapshot read-only export plus isolated local restore 52160328769 PASS (494/494). Production deploy was skipped.
+- PR #170 remains Draft/open/unmerged with 0 formal reviews and 0 review threads. Independent security approval is absent. No production credential, session, role, assignment or account changed.
+- Gate 0 Owner/Auth remains NO-GO. Evidence: evidence/run571-production-v89-parity-and-owner-readiness-reconciliation-20261228.md.

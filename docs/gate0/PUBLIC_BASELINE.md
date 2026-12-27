@@ -20,3 +20,13 @@
 - Source maps declare 22 static assets. Across dry queries, 15 paths have explicit HTTP 200; seven have no confirmed 200. The seven unconfirmed paths are `/brand/biner-logo-dark.webp`, `/brand/biner-logo-light.webp`, `/brand/biner-logo-light-wide.webp`, `/coins/sol.svg`, `/hero/03-expert-support.webp`, `/hero/1795070629700.webp`, and `/run-block/assets/list-hover.svg`. Missing status is not treated as 404.
 - Run 557 remains 48/48 captures, 12 routes, two hosts and both required viewports; all capture hashes are present. Numeric visual comparisons remain partial: `/terms` PASS, `/admin/login` REVIEW, 10 routes pending.
 - Direct web-reader probes did not yield HTTP status. No screenshots were generated. Public baseline remains PARTIAL / NO-GO. Full matrix: [Run 569](evidence/run569-public-assets-telemetry-market-source-and-schema-aware-qa-artifact-20261228.md).
+
+
+## Run 570 — public route, asset and numeric visual parity (2026-12-28T05:48:40+07:00 Asia/Jakarta)
+
+- Task: G0-570-PUBLIC-ROUTE-NUMERIC-VISUAL-COMPARISON-AND-UNCONFIRMED-ASSET-STATUS-001.
+- Direct HTTP route/asset workflow run 52182982542 (artifact 18005311579) matched the 28/28 expected status checks. The seven previously unconfirmed static assets all returned HTTP 200: /brand/biner-logo-dark.webp, /brand/biner-logo-light.webp, /brand/biner-logo-light-wide.webp, /coins/sol.svg, /hero/03-expert-support.webp, /hero/1795070629700.webp and /run-block/assets/list-hover.svg.
+- The same workflow attempted 17 fixed-viewport screenshots; all returned HTTP 403 Cloudflare challenge pages. These screenshots are not accepted as a visual baseline. The existing Run 557 manifest remains the valid 48/48 capture baseline across 12 routes, two hosts and fixed mobile/desktop viewports.
+- Cross-host numeric comparison workflow run 52183375452 (artifact 18006060635) evaluated 24 route/viewport pairs: 21 PASS, 3 REVIEW, 0 failed. REVIEW: admin/mobile SSIM 0.946487; admin-login/desktop 0.889355; admin-login/mobile 0.927790. Layout/controls align in overlays, but the numeric thresholds are not met.
+- This is custom-domain versus workers.dev parity, not a before/after source-change comparison. Public baseline remains PARTIAL until the three REVIEW pairs and route-specific same-viewport evidence are resolved.
+- Evidence: evidence/run570-public-visual-parity-v89-source-and-production-d1-recheck-20261228.md.
