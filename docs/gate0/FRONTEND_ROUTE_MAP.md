@@ -491,3 +491,16 @@ This is source-level route ownership evidence; browser authentication/role isola
 ## Run 541 candidate disclosure and non-cash regression coverage (2026-12-27T04:36:24+07:00)
 
 PR #170's QA candidate already contains the exact BOS-required Member confirmation disclosure and formats effective source as `[value]% (GLOBAL/PER USER)`. Existing regression coverage is in `tests/member-koin-ui.test.mjs`; `tests/member-koin-noncash-ui.test.mjs` checks no Rp/IDR/DATA CONTOH and disabled inert Top Up. Current main/production v89 still has the older disclosure copy, so the fix is not live. Candidate CI #52011778494 remains pending.
+
+
+## Run 545 — active Member UI ownership and candidate disclosure parity
+
+## Run 545 — active Member UI ownership and candidate disclosure parity (2026-12-27T08:46+07:00)
+
+- Current main `src/ui.js:5351-5368` maps authenticated `role=user` / `portal=user` routes to the nine v1.1 Member views. `homeView`, `profitView` and `simWalletView` legacy functions still contain Rp/`DATA CONTOH` strings, but the active Member render map overrides them with `memberKoinHomeView`, `memberKoinStatsView` and `memberKoinBagView`. This is source-level route ownership evidence; browser-authenticated DOM proof remains pending.
+- Active Member Home/Arena use the four approved labels BTC/USDT, ETH/USDT, XAU/USD and EUR/USD, but quotes are placeholders. No live Koin market fetch or approved 1m/5m/15m/30m/1H timeframe selector is present.
+- Mainline Member confirmation still lacks the exact required disclosure sentence. PR #170 candidate HEAD `55754515f74b20e40f7a10711cead51986a0aeb4` contains the exact disclosure and `member-koin-ui.test.mjs` regression; `member-koin-noncash-ui.test.mjs` asserts no Rp/IDR/`DATA CONTOH` in active Member output and an inert disabled Top Up placeholder. PR #170 remains Draft/open/unmerged.
+- The active Member Top Up view is a disabled `Segera Hadir` placeholder; no Top Up API or ledger mutation is called. The tab navigates to the placeholder view, while the placeholder action itself is disabled.
+- Existing mainline gaps remain: bottom-nav order is Home → Arena → Log → Profil (approved order is Home → Log → Arena → Profil); a prior direction can persist into a later PRATINJAU; unknown round statuses render as `SELESAI`; and the three Admin Winrate artboards remain one combined Winrate panel plus generic Audit.
+- Candidate exact-head CI and restored-clone integration pass are documented in Run 545; this does not promote the candidate to production.
+- Frontend acceptance remains PARTIAL / NO-GO pending browser-authenticated route tests, approved UI corrections and production v89 parity. No source was changed in this run.
