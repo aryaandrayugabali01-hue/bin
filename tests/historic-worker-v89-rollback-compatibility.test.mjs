@@ -464,9 +464,9 @@ test('PR #161 candidate bridges the 0035, 0039 and 0040 schema states', {
   timeout: 300000
 }, async t => {
   const states = [
-    { label: '0035 auth_epoch present, assignment absent', limit: 35, adminStatus: 503 },
-    { label: '0039 assignment present', limit: 39, adminStatus: 200 },
-    { label: '0040 batch write paths retired', limit: 40, adminStatus: 200, batchRetired: true }
+    { label: '0035 auth_epoch present, assignment absent; Koin contract incomplete', limit: 35, adminStatus: 503, koinStatus: 503 },
+    { label: '0039 assignment present; batch retirement guard missing', limit: 39, adminStatus: 200, koinStatus: 503 },
+    { label: '0040 batch write paths retired; full Koin contract available', limit: 40, adminStatus: 200, koinStatus: 200, batchRetired: true }
   ];
 
   for (const state of states) {
@@ -523,8 +523,13 @@ test('PR #161 candidate bridges the 0035, 0039 and 0040 schema states', {
         const memberAccount = await api(worker.base, '/api/koin/account', {
           cookie: cookie('biner_session', memberToken)
         });
-        assert.equal(memberAccount.status, 200,
-          'Koin account read should be available after the 0031–0033 contract migrations');
+        assert.equal(memberAccount.status, state.koinStatus,
+          'Koin account access must remain closed until migrations 0031, 0032, 0033 and 0040 are all applied');
+        if (state.koinStatus === 503) {
+          const memberAccountError = await memberAccount.json();
+          assert.equal(memberAccountError.error?.code, 'KOIN_SCHEMA_UPGRADE_REQUIRED',
+            'Koin APIs must fail closed while the complete PROBABILITY-only schema contract is unavailable');
+        }
 
         const adminLogin = await api(worker.base, '/api/admin/login', {
           method: 'POST',
