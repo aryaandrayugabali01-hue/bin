@@ -1106,3 +1106,10 @@ Candidate schema capability review also found that the Koin API gate omitted `00
 The existing QA D1 migration history contains 38 records, while the current candidate repository contains 36 migration files ending at 0040. QA-only extra records are `0038_koin_market_master_v3_symbols.sql` and `0041_koin_topup_qris.sql`. The QA database contains an empty `koin_topup_orders` table with IDR/DIPAY/QRIS/payment URL/credit-token columns. It has zero rows, but its schema is outside the approved Top Up-disabled contract.
 
 The current candidate does not contain 0038 or 0041. The QA acceptance script previously exited early on the existing Owner/Admin fixture before checking migration history, so the old QA PASS did not establish schema parity. The script is now changed to compare the exact ordered migration manifest and reject the Top Up table before accepting the fixture. No QA or production D1 writes were performed.
+
+
+## Run 549 — direct production D1 schema correction
+
+Read-only Cloudflare D1 Studio recheck at 2026-12-27T12:28:23+07:00 confirms 28 applied migrations, latest `0028_winrate_multiplier_contract.sql`, and 24 tables. `owner_guard` is a real table but has 0 rows; no active Owner user exists. `users.auth_epoch` and `sessions.auth_epoch` are absent. `admin_user_assignments` and `koin_topup_orders` are absent. `koin_policy_batches` remains in the 0028 schema. Aggregate user state is 1 Admin/CLOSED and 11 user/CLOSED. `koin_accounts`, `koin_ledger`, `koin_rounds`, and `koin_policy_versions` each contain 0 rows. Query metadata for all statements: `rows_written=0`.
+
+This supersedes any shorthand that described the `owner_guard` table itself as absent: the table exists; its singleton row is absent. Production schema and data were not changed.
