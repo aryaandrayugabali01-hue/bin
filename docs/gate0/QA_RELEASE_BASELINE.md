@@ -1367,3 +1367,19 @@ Until #4254 and #762 pass, the new Run 550 rollback and first-Admin acceptance i
 Current Worker settings list Admin and Google secret binding names only; `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent. The candidate release workflow runs `scripts/check-owner-secrets.mjs` before deployment/migrations and therefore must fail closed until the approved Owner authentication mode is configured. No secret values were read or changed.
 
 **Run 550 status:** QA evidence advanced; Gate 0 remains **NO-GO**.
+
+
+## Run 551 exact-head CI, restore and QA result
+
+Candidate: `qa/gate0-owner-auth-clean-main-20261224-run468` @ `df60c3abf188a8b2c44da5e7860452c911e9b695`.
+
+- [Biner CI #4254](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/52068965520): PASS. `npm run source:pack`, full migration application to isolated local D1, `npm run check`, and `npm test` passed; 493 passed, 0 failed, 1 skipped. Worker deployment job was skipped.
+- [Production snapshot restore #762](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/52068962013): PASS. Production export was read-only; snapshot was verified at 0028; restore/migrations/integrity/FK checks ran on isolated local D1; 494/494 tests passed with no skipped tests. Rollback integration retained the schema-aware Worker from before migrations 0035/0039, applied 0035/0039/0040, restarted the same build, and passed Member continuity, Owner login, Owner-created first Admin, Admin login, Global 50.00% PROBABILITY with one Admin-attributed POLICY_ENABLED audit, assignment and auth_epoch revocation.
+- [Remote QA #18](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/52068962046): FAIL-CLOSED before any D1 write. Source/regression tests were 493 pass, 0 fail, 1 skipped; the migration-manifest assertion rejected 38 applied migration names versus 36 candidate names, with extra 0038 and 0041. No remote QA mutation occurred.
+- PR #170 formal review submissions: 0; inline review threads: 0.
+
+### D1 restore policy and retention reference
+
+Cloudflare's [Time Travel documentation](https://developers.cloudflare.com/d1/reference/time-travel/) says retention is 7 days on Workers Free and 30 days on Workers Paid; restoring overwrites the database in place. The [D1 limits page](https://developers.cloudflare.com/d1/platform/limits/) was updated 2026-12-23. The [Export D1 to R2 workflow example](https://developers.cloudflare.com/workflows/examples/backup-d1/) is documented for retention beyond the Time Travel window. An 18-day bookmark was observed in Run 550, but account plan and maximum retention remain BELUM DIKETAHUI. No R2 workflow or production configuration was changed.
+
+**Run 551 status:** rollback rehearsal and first-Admin Global 50 acceptance PASS on isolated local D1; production release remains NO-GO.
