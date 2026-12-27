@@ -574,3 +574,17 @@ The Member confirmation renderer currently displays `SIMULASI KOIN NON-TUNAI. Ha
 ## Run 541 candidate correction — exact disclosure already in PR #170 (2026-12-27T04:36:24+07:00)
 
 The exact disclosure mismatch remains in current main/production v89, but PR #170's existing QA candidate already contains the exact required sentence and `[value]% (GLOBAL/PER USER)` formatting. Regression coverage is present in `tests/member-koin-ui.test.mjs` under “Member confirmation uses the exact approved non-cash winrate disclosure”. `tests/member-koin-noncash-ui.test.mjs` additionally asserts no Rp/IDR/sample-data content and an inert disabled Top Up placeholder. Candidate CI #52011778494 was still running at the last poll; no production fix is claimed.
+
+
+## Run 545 — server outcome separation and production config parity
+
+## Run 545 — server outcome separation and production config parity (2026-12-27T08:46:52+07:00 Asia/Jakarta)
+
+- Current main `src/koin-engine.js:190-213` defines the approved 100.00–50,000.00 Koin stake range and exact symbol allowlist BTC/USDT, ETH/USDT, XAU/USD and EUR/USD. Main `src/index.js:651-656` reports the 50,000.00 Koin maximum.
+- Current main `src/koin-engine.js:240-267` computes the round outcome on the server from the resolved effective Admin Winrate and cryptographic random integer; it stores `planned_outcome` plus a policy snapshot with PROBABILITY mode. The market provider is not imported or called by this outcome path.
+- Winning profit is independently sampled from 85–95 inclusive in 1-point steps; settlement computes the profit amount with integer ceiling arithmetic and total multiplier 1.85x–1.95x including stake. Admin Winrate remains the MENANG/KALAH distribution setting, not a payout factor.
+- Exact QA candidate source contains the same 50,000.00 cap and four canonical symbols. Its Owner/Admin/Global 50 acceptance is covered by the exact-head restore and CI evidence in Run 545.
+- Live production `GET /api/config` returned HTTP 200 with `mode=KOIN_PREVIEW`, `koin.maximumPerRound=100000`, `adminWinrate.global=NOT_CONFIGURED`, and `rounds.enabled=false`. This confirms the deployed v89 / D1 0028 parity gap.
+- Deployed-v89 source mapped in earlier Gate 0 evidence still has the obsolete 100,000.00 maximum and legacy symbol set; current main and candidate fixes are not deployed.
+- The shared `src/ui.js` still contains legacy simulator sample functions with Rp and `DATA CONTOH`, but the active `role=user && portal=user` render mapping overrides those pages with the Koin Member views. Member route DOM proof remains separate from this source-level mapping.
+- Gate 0 remains NO-GO. No production config, policy, round, balance, ledger, Worker or D1 mutation occurred.
