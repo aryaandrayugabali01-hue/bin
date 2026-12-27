@@ -2160,3 +2160,6 @@ The changed-file inventory contains `src/index.js` and `src/ui.js`, so both shar
 The current production D1 SELECT-only recheck reports rows_written=0 and changed_db=false. No production resource or data was modified. The corrected test and restore trigger were committed only to the existing QA candidate branch. Audit evidence is on audit/gate0-v11.
 
 **Next exact task:** G0-548-POLL-CORRECTED-HEAD-CI-RESTORE-OWNER-QA-AND-REVIEW-001.
+
+
+Run 547 QA-only clarification: the separate biner-qa-db preflight matches the expected 2-user Owner/Admin fixture, Owner guard, Global 50.00% PROBABILITY policy and Admin-attributed audit row. Its SELECT-only check is PASS, but workflow #52050668310 remains in progress. QA fixture evidence does not change the production NO-GO decision.
