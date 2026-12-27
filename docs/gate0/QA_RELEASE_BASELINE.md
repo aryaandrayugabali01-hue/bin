@@ -1404,3 +1404,11 @@ Cloudflare's [Time Travel documentation](https://developers.cloudflare.com/d1/re
 - Audit-branch Biner CI runs #4354–#4359 were cancelled as newer audit commits superseded their heads. Current exact audit head 2a153331fb3a8d0bf041cf88d456de0d8b66e45b has Biner CI #4360 in progress and #4361 queued at the time of this update. No pass is claimed for those runs.
 - Production Snapshot Restore workflows #777–#780 were skipped on audit commits. No production restore was attempted; restore capability/retention acceptance remains open.
 - All market QA requests are read-only GETs. No BINER production Worker, D1, secrets, bindings, users, balances, ledger, rounds, settlements or public pages were changed.
+
+## Run 555 exact-head CI and audit-branch CI closeout — 2026-12-27T18:31:03+07:00
+
+PR #166 exact head e8df3ad31e65afe7ef17c8f7fe1d71ddf7e4542d now has completed Push CI #4333 (run 52074401230) and PR CI #4334 (run 52074405339). Both executed npm run check && npm test, applied full migrations to isolated local D1, passed 553/553 tests with 0 failures/skips/TODO, retained schema-aware Worker artifacts and skipped production deployment. Push artifact 17961882652 SHA-256 70533e1bd53b544d36d176746628df3dceec6960085c1a657fb76f90f3cda469; PR artifact 17961702451 SHA-256 7760b1b2c516ff2c713da6855c8ba518de3c39d6fa577d44f3bf6a3b532b1f83.
+
+Audit branch pre-run head 2cacb66e246198f9ed04c18cfe6053b3807db8d0 completed CI #4362/#4363 at 435/435 each; deployment skipped. Snapshot restore #781 was skipped. CI is QA evidence only; PR #166 remains out of product scope because it implements active Top Up/IDR conversion and a 12-symbol catalog. Independent review remains absent: PR #166 and #170 each have 0 formal reviews and 0 inline threads.
+
+Run #14 rollback rehearsal remains PASS on its exact runtime head 035e443928854fb44160854dd60d78d7e2554326; it is not a rollback rehearsal on e8df3ad. Production release remains NO-GO.
