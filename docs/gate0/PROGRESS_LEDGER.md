@@ -2331,3 +2331,12 @@ Production migration 0028, Owner absence, missing assignment/auth_epoch schema, 
 **Safety:** Public pages, production Worker, D1, bindings, secrets, balances, ledger, rounds, settlements and users unchanged. No migration, DML, provisioning, payment or production deployment. All D1 queries SELECT-only, rows_written=0, changed_db=false.
 
 **Next exact task:** G0-555-CANONICAL-DOMAIN-403-ROOT-CAUSE-AND-FOUR-SYMBOL-FRESHNESS-RECHECK-001.
+
+
+## Run 554 CI follow-up — 2026-12-27T18:05+07:00
+
+- Four-symbol Market QA Run #1 completed SUCCESS on audit commit 3be8f585592894ef10238f98b0657ada21f34f25; artifact 17971249018. Runtime result remains NO-GO on freshness (2/4 fresh, 2/4 closed/stale).
+- Biner CI #4354/#4355, #4356/#4357 and #4358/#4359 were cancelled when subsequent audit commits superseded their heads. Latest audit head at this update: 2a153331fb3a8d0bf041cf88d456de0d8b66e45b; Biner CI #4360 in progress and #4361 queued. Do not mark CI acceptance until exact-head runs finish.
+- Production Snapshot Restore workflows #777–#780 were skipped; no restore operation was executed.
+- No production mutations or deployments. D1 queries remain SELECT-only, rows_written=0, changed_db=false.
+- Next exact task remains G0-555-CANONICAL-DOMAIN-403-ROOT-CAUSE-AND-FOUR-SYMBOL-FRESHNESS-RECHECK-001.

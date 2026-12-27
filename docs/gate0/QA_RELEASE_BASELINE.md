@@ -1393,3 +1393,14 @@ Cloudflare's [Time Travel documentation](https://developers.cloudflare.com/d1/re
 - Public Visual Baseline Run #12 (#52074401259): 24/48 captures valid; workers.dev 24/24; canonical biner.my.id 0/24 because all required page captures returned Cloudflare HTTP 403 challenge; HTTP route matrix 82/86, with four canonical route failures. The workflow conclusion is success because probes are continue-on-error; acceptance remains NO-GO.
 - Market Reference Run #10 (#52074391781): 3/12 quote-ready, 5/12 M15-ready, 11/12 mappings match and 3/12 raw runtime pass. It is not acceptance for the four-symbol BOS scope.
 - D1 Time Travel: current bookmark and a historical bookmark for 2026-12-09T06:28:00Z were returned, establishing at least 18 days of available history. Account subscription lookup returned HTTP 403 requiring billing:read, so plan and maximum retention remain BELUM DIKETAHUI. Official Cloudflare docs specify 7 days on Workers Free and 30 days on Workers Paid. No production restore was attempted.
+
+
+## Run 554 — four-symbol Market Reference and audit-branch CI
+
+- Four-symbol Biquote QA workflow Run #1: SUCCESS; exact audit commit 3be8f585592894ef10238f98b0657ada21f34f25; artifact 17971249018. Workflow: https://github.com/aryaandrayugabali01-hue/bin/actions/runs/52098683246.
+- Exact symbol mapping: 4/4 PASS. OHLC endpoints: 20/20 HTTP 200, 21 valid bars each across 1m, 5m, 15m, 30m and 1h.
+- Quote freshness: BTCUSDT and ETHUSDT fresh; XAUUSD and EURUSD closed/stale, with strict allowStale=false HTTP 404. Overall market acceptance NO-GO.
+- PR #166 exact-head CI #4333 and #4334: 553/553 PASS. This is not product acceptance because candidate tests now assert active Top Up and the candidate adds IDR conversion and 12 symbols.
+- Audit-branch Biner CI runs #4354–#4359 were cancelled as newer audit commits superseded their heads. Current exact audit head 2a153331fb3a8d0bf041cf88d456de0d8b66e45b has Biner CI #4360 in progress and #4361 queued at the time of this update. No pass is claimed for those runs.
+- Production Snapshot Restore workflows #777–#780 were skipped on audit commits. No production restore was attempted; restore capability/retention acceptance remains open.
+- All market QA requests are read-only GETs. No BINER production Worker, D1, secrets, bindings, users, balances, ledger, rounds, settlements or public pages were changed.

@@ -19,11 +19,11 @@ Current main / merged PR #127 retains Top Up as an inert disabled placeholder:
 
 Exact candidate evidence:
 - `src/koin-topup.js` lines 3–5: Dipay API/callback and `IDR_PER_KOIN = 100`.
-- `src/config/catalog.js` lines 7–74: 12 symbols; line 83 defines `INTERNAL_NOMINAL_PER_COIN_IDR = 100`.
+- `src/config/catalog.js` lines 7–74: 12 symbols; line 89 defines `INTERNAL_NOMINAL_PER_COIN_IDR = 100`.
 - `migrations/0041_koin_topup_qris.sql` lines 121–123 and 148 onward: IDR amount columns and `koin_topup_orders`; ledger event type includes `TOPUP_CREDIT`.
-- `src/index.js` lines 8, 805, 1003: imports Dipay handlers, routes the callback, and dispatches Top Up API handling.
+- `src/index.js` lines 8, 805, 833 and 1003: imports Dipay handlers, routes the callback, returns topUp.enabled=true from /api/config, and dispatches Top Up API handling.
 - `src/ui.js` lines 5199, 5633–5635, 5647 onward: active QRIS disclosure, invoice form, Rupiah display, and Top Up detail view.
-- `tests/product-contract-reconciliation.test.mjs`: candidate changes the former disabled-placeholder assertion into an assertion that Top Up is active.
+- `tests/product-contract-reconciliation.test.mjs` lines 74–85: candidate changes the former disabled-placeholder assertion into an assertion that Top Up is active and rejects the disabled placeholder.
 
 The candidate catalog contains `BTCUSD` and `ETHUSD`, not the required `BTCUSDT` and `ETHUSDT`, and adds XAGUSD, AUDUSD, GBPUSD, NZDUSD, BCHUSD, BTCEUR, DOGEUSD and LTCUSD. It also introduces IDR nominal conversion metadata. These are explicit scope conflicts, not merely unverified implementation details.
 
