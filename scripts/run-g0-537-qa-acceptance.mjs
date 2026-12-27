@@ -4,6 +4,8 @@ import { execFileSync, spawn } from 'node:child_process';
 import { access, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+// Gate 0 Owner acceptance uses a disposable local D1, never the shared QA or production database.
+
 const root = process.cwd();
 const databaseName = 'biner-g0-537-local';
 const databaseId = '00000000-0000-0000-0000-000000000000';
