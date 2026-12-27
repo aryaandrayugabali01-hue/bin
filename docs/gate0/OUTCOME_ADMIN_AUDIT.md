@@ -626,3 +626,10 @@ This is a candidate-only fail-closed correction. It does not establish that prod
 Active Worker v89 binding names are `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and D1 `DB`. Owner credential names (`OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY`) are absent. The deployed source Owner login handler explicitly returns HTTP 503 `CONTROL_LOGIN_NOT_CONFIGURED` when no Owner credential pair is configured. Production D1 has no active Owner, and `owner_guard` exists with 0 rows; `auth_epoch` columns and `admin_user_assignments` remain absent.
 
 The exact candidate restored-D1 integration test passes Owner credential login and Owner-created Admin/A-B isolation, but this is QA-only. Production Owner bootstrap and assignment enforcement remain NO-GO.
+
+
+## Run 549 — initial Global 50 and payout/rollback evidence
+
+Migration `0031_seed_global_winrate_50.sql` seeds a default Global policy only when an active Admin exists and no Global policy exists. The exact restored-D1 HTTP integration test confirms that creating the first Admin through the Owner-controlled provisioning path creates exactly one Global policy at 5000 bp (50.00%), `PROBABILITY`, with the Admin as actor and an immutable audit record. Production has no active Admin and zero Global policy rows; the QA result is not production acceptance.
+
+The active Worker v89 and D1 0028 both contain profit component bounds 85–95 and total multiplier bounds 18,500–19,500 bp. The 19 December payout correction is therefore present in that part of the production contract. The separate v89 rollback test proves the old Worker must not be restored after `auth_epoch`/Admin-assignment migrations.
