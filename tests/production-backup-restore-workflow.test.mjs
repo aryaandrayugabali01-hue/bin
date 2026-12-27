@@ -80,6 +80,8 @@ test('D1 Time Travel bookmark and account backup-retention evidence are captured
   assert.match(rollbackWorkflow, /node scripts\\/capture-d1-time-travel-retention[.]mjs/);
   assert.match(rollbackWorkflow, /Verify live Owner authentication mode and singleton state \\(read-only\\)/);
   assert.match(rollbackWorkflow, /node scripts\\/check-owner-secrets[.]mjs/);
+  assert.match(rollbackWorkflow, /continue-on-error: true/);
+  assert.match(rollbackWorkflow, /Record Owner authentication release blocker/);
   assert.match(retentionCapture, /time_travel\\/bookmark/);
   assert.match(retentionCapture, /\/subscriptions/);
   assert.match(retentionCapture, /method: 'GET'/);
