@@ -2695,3 +2695,20 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Production snapshot restore `52154097991`: IN_PROGRESS; job is installing candidate dependencies before the read-only production export and isolated restore.
 - Biner CI `52154102503`: IN_PROGRESS; isolated local D1 migration application is running.
 - All three workflows target exact head `3de4d5b252b9f227e703e6895e5e7ec42cadd900`. No result is claimed yet.
+
+
+## Run 568 — public route status, viewport matrix and visual baseline (2026-12-28T03:27:22+07:00 Asia/Jakarta)
+
+- **Task ID:** `G0-568-PUBLIC-ROUTE-STATUS-VIEWPORT-MATRIX-AND-VISUAL-BASELINE-CLOSEOUT-001`
+- **Authority:** `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` PASS; embedded manifest 64/64 file hashes PASS.
+- **Baseline:** main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch start `9b7c41281f169d4a4012dc5ad4dede2bda21d774`; Worker `biner` v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, traffic 100%; D1 `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- **Source inspected:** `src/index.js` blob `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735` lines 1008–1036; `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9` public landing around line 1804; legal renderer and all 3 static asset maps.
+- **Public baseline evidence:** Run 557 manifest 48/48 captures, 12 routes, 2 hosts, 1365×900 DPR1 + 390×844 DPR2, all captured statuses 200 and all SHA-256 fields present. Current 24h Observability dry query `xrs21imrcpb99clm0n03gnfa`: all 10 source page routes observed 200; aliases, manifest and favicon redirect also observed. Unowned `/robots.txt`, `/sitemap.xml`, `/favicon.ico`, `/.well-known/security.txt` returned 404. `/api/market` has 103×200 plus 22 status-0 events. Route-specific numeric visual comparisons remain incomplete; `/admin/login` remains REVIEW.
+- **Production D1 SELECT-only:** 28 migrations, latest `0028_winrate_multiplier_contract.sql`; users aggregate 1 Admin/CLOSED, 4 Member/ACTIVE, 11 Member/CLOSED; `owner_guard` 0; Koin account/ledger/round/policy/audit/batch tables 0 rows; migrations 0030–0033 absent; old 100,000.00 cap, legacy symbols and missing batch INSERT/UPDATE retirement triggers confirmed. Successful SELECT metadata: `rows_written=0`, `changed_db=false`.
+- **Files updated:** `docs/gate0/evidence/run568-public-route-status-viewport-matrix-and-visual-baseline-closeout-20261228.md`, `PUBLIC_BASELINE.md`, `GATE0_BASELINE.md`, `DATABASE_LEDGER_MAP.md`, `GATE0_DECISION.md`.
+- **Commit:** `f3779c32fafa9aa2c9f0d428dddba511d6863409` (evidence and baseline docs). Progress-ledger append is committed immediately after this evidence commit.
+- **Checks:** package SHA and archive integrity PASS; manifest 64/64 PASS; Cloudflare route telemetry dry query completed; D1 SELECT-only recheck completed; existing audit-branch Biner CI #4508 and #4507 SUCCESS on starting HEAD; deployment checks skipped. No new application tests were run in this documentation/source-audit task.
+- **Blockers:** public visual comparisons and full asset matrix incomplete; Browser Rendering cooldown active; live market status-0 events and current payload freshness unresolved; production remains at migration 0028 with Owner/Admin prerequisite and migration parity gaps.
+- **Change boundary:** no public/auth pages, production Worker, production D1, balances, ledger, rounds, settlements, users, secrets or bindings changed. No migration, DDL, DML, provisioning or deployment.
+- **Decision:** Gate 0 remains **NO-GO**.
+- **Next exact task:** `G0-569-STATIC-ASSET-HTTP-MATRIX-AND-PER-ROUTE-VISUAL-COMPARISON-001`; continue using existing screenshot artifacts and source inventory while Browser Rendering remains rate-limited, then capture/compare only after cooldown expiry.
