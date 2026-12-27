@@ -18,3 +18,8 @@ Required proof:
 10. Run source:pack, npm run check, npm test and restored-D1 HTTP integration; remove snapshot SQL and Wrangler local state.
 
 Production boundary: read-only production D1 snapshot export only. No production D1 writes/migrations, Worker deployment, traffic shift, secrets/bindings changes, Owner/Admin provisioning, balances, ledger, rounds, settlements or public/auth source changes. All Owner/Admin fixtures, temporary credentials and HTTP requests target only the isolated local restored clone.
+
+Run 544 — 2026-12-27T07:30:37+07:00 Asia/Jakarta.
+Task: G0-544-POLL-EXACT-RESTORE-OWNER-ADMIN-GLOBAL-HTTP-AND-CI-001.
+Fix: restored-D1 integration fixture and temporary .dev.vars now use actual newline characters instead of literal backslash-n text.
+Rerun exact candidate CI, read-only production snapshot restore into isolated local D1, and Owner/Admin/Global QA acceptance.
