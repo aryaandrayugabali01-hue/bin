@@ -1,15 +1,15 @@
 # Gate 0 Decision — BINER v1.1
 
-**Decision timestamp:** 2026-12-27T09:32:29+07:00 (Asia/Jakarta)  
+**Decision timestamp:** 2026-12-27T12:28:23+07:00 (Asia/Jakarta)  
 **Decision:** **NO-GO**  
 **Authority package SHA-256:** `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`  
 **Main HEAD:** `242fe22363af465aa926dbb27acfd1e89f68d711`  
-**QA candidate branch / HEAD:** `qa/gate0-owner-auth-clean-main-20261224-run468` / `55754515f74b20e40f7a10711cead51986a0aeb4`  
-**Audit branch at Run 546 start:** `5ea1c286652c9b84249b29ec6ed0432fdff06f65`  
+**QA candidate branch / HEAD:** `qa/gate0-owner-auth-clean-main-20261224-run468` / `9834ed4e574cf5ca70811ae8350a51e23ef206ca`  
+**Audit branch at Run 549 start:** `b36d6cc1451f25fe8a03e0d28718eecc7658d80f`  
 **Production Worker:** `biner`, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.  
 **Production D1:** `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028.
 
-## Current decision matrix — Run 545 baseline, updated by Run 546 delta below
+## Current decision matrix — Run 549 re-evaluation
 
 | Area | Current evidence | Status |
 |---|---|---|
@@ -17,16 +17,16 @@
 | Public baseline | 21 route/API/asset/query entries rechecked; primary routes/APIs 200, favicon 301→200, MOU 410, sitemap 404. Seven screenshot artifacts include root mobile/desktop, privacy, terms, Admin/Owner login and higher-quality root desktop. Same-viewport root comparison shows no layout drift; query-state DOM, full asset coverage and numeric pixel/SSIM remain open. | PARTIAL / NO-GO |
 | Frontend route map | Nine Member renderers, fourteen derived states and three Admin Winrate artboards mapped. Active Member mapping excludes legacy Rp/DATA CONTOH functions. Mainline nav, preview direction, technical-state, disclosure and Admin-screen gaps remain; exact disclosure exists only in unmerged PR #170. | PARTIAL / NO-GO |
 | Worker/API inventory | Current source and public API behavior documented. Production `/api/config` reports KOIN_PREVIEW, 100,000.00 Koin maximum, Global NOT_CONFIGURED and rounds disabled. | NO-GO |
-| Database/ledger | Production D1 0028; Owner/guard/assignment/auth_epoch absent; all Koin account/ledger/round/policy/audit counts 0; stake trigger still 100,000.00 Koin; legacy batch table remains. | NO-GO |
+| Database/ledger | Production D1 0028; 24 tables; Owner absent; owner_guard table exists with 0 rows; auth_epoch and Admin assignment absent; Koin accounts/ledger/round/policy rows 0; Top Up table absent; legacy batch table remains. | NO-GO |
 | Outcome/Admin | Main/candidate source uses server-side PROBABILITY, immutable policy snapshot and separate 85–95 profit component. Fresh Owner→Admin→Global 50 QA and exact restored-clone HTTP tests pass; production Global policy is absent. | QA PASS / PRODUCTION NO-GO |
 | Market Reference | Member four symbols remain placeholders; no live feed/timeframe selector or accepted stale/error states. Legacy `/api/market` returns Kraken and PAXG/BTC/ETH/BNB/SOL/XRP/USDT; provider display rights unknown. Outcome engine does not use market data. | NO-GO |
-| Auth/account isolation | Direct Owner/Admin and Admin A/B isolation pass in QA/restored clone. Production Owner/guard/assignment/auth_epoch absent; all 12 production users CLOSED; provenance BELUM DIKETAHUI. | NO-GO |
-| QA/release/rollback | Exact candidate CI and restored-production-snapshot clone pass; restored suite 492/492. PR #170 remains Draft/open/unmerged with zero formal reviews; production rollback acceptance and retention plan remain unproven. | QA PASS / RELEASE NO-GO |
+| Auth/account isolation | Direct Owner/Admin and Admin A/B isolation pass on exact restored clone. Production has no Owner/guard row; owner_guard table exists; auth_epoch and assignment absent; 1 Admin and 11 Members are CLOSED. | NO-GO |
+| QA/release/rollback | Exact-head CI #4190 PASS (493/494, 0 fail, 1 skipped); restored snapshot #739 PASS (494/494); G0-537 remote QA #16 fail-closed on 38-vs-36 migration drift and Top Up schema. PR #170 remains Draft/unmerged with 0 formal reviews. | QA PASS / RELEASE NO-GO |
 | Migration parity | Candidate migrations 0031/0032/0033/0035/0039/0040 are not live; production remains 0028. | NO-GO |
 
 ## Current critical blockers
 
-1. Production D1 remains at 0028. There is no production Owner/owner_guard, auth_epoch or Admin assignment table; all 12 production user rows are CLOSED and the cause is BELUM DIKETAHUI.
+1. Production D1 remains at 0028. No active Owner or owner_guard row exists (the owner_guard table exists); auth_epoch and Admin assignment table are absent. All 12 production users are CLOSED and the cause is BELUM DIKETAHUI.
 2. Production Worker v89 remains at 100% traffic. Live `/api/config` still exposes the obsolete 100,000.00 Koin maximum and Global NOT_CONFIGURED; candidate 50,000 cap and Owner/Admin changes are not deployed.
 3. Candidate PR #170 is Draft/open/unmerged with zero formal independent review submissions.
 4. Member Market Reference has no live canonical feed or five approved timeframe selector; public legacy market API is not an accepted substitute. Provider display/redistribution entitlement is BELUM DIKETAHUI.
@@ -2235,3 +2235,55 @@ Production D1 reads remained SELECT-only with `rows_written=0`; no production ch
 A new critical NO-GO was confirmed: the existing QA D1 is not reproducible from the current candidate migration directory. It has 38 migration records including out-of-scope 0038 market-master v3 and 0041 QRIS Top Up, plus an empty `koin_topup_orders` table containing IDR/DIPAY/QRIS fields. The previous G0-537 script's early fixture exit bypassed the migration check, so the earlier QA PASS is not migration-parity acceptance.
 
 The candidate QA script now performs exact migration-manifest comparison and rejects the Top Up schema before accepting the existing fixture. This is a fail-closed correction; the current QA database remains unchanged and is expected to fail until reconciled through approved QA-only reset/restore. Gate 0 remains NO-GO.
+
+
+## 2. Exact candidate workflow results
+
+| Workflow | Run | Exact head | Result | Evidence |
+|---|---:|---|---|---|
+| Biner CI | #4190 | `9834ed4e574cf5ca70811ae8350a51e23ef206ca` | PASS | `npm run check` PASS; `npm test`: 494 total, 493 passed, 0 failed, 1 skipped; deploy job SKIPPED |
+| Production snapshot restore | #739 | same | PASS | Read-only production export; exact migration 0028 verification; restore and candidate migrations on isolated local D1; restored suite 494/494, 0 failed, 0 skipped; cleanup PASS |
+| G0-537 remote QA acceptance | #16 | same | FAIL-CLOSED | The script rejected the existing remote QA D1 migration history before accepting its fixture |
+
+Links:
+- [Biner CI #4190](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/52057336688)
+- [Snapshot restore #739](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/52057332213)
+- [G0-537 QA #16](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/52057332190)
+- [PR #170](https://github.com/aryaandrayugabali01-hue/bin/pull/170)
+
+The restored-clone integration test `Admin list, claim and status HTTP contracts isolate Admin A/B on restored production D1 clone` passed. Its source verifies direct Owner credential login, Owner-created Admins, role separation, Admin A/B assignment isolation, and initial Global 50.00% / 5000 bp / PROBABILITY with Admin-attributed immutable audit.
+
+## 3. Why the separate remote QA workflow failed
+
+The existing remote `biner-qa-db` (UUID `9e9c1359-db5b-4837-a53e-bc63ef38a07a`) has 38 applied migrations. Candidate repository manifest has 36 and ends at `0040_retire_batch_quota_write_paths.sql`. The QA D1 additionally contains:
+- `0038_koin_market_master_v3_symbols.sql`
+- `0041_koin_topup_qris.sql`
+- `koin_topup_orders` with IDR/DIPAY/QRIS/payment fields; row count 0.
+
+The candidate script compares the full migration list and rejects `koin_topup_orders` before the existing Owner/Admin fixture early exit. This is the intended fail-closed behavior. The remote QA fixture itself currently has 1 active Owner, 1 active Admin, 1 owner_guard row, and 1 enabled Global 50.00% PROBABILITY policy. It is not accepted as exact-candidate schema proof. No QA D1 write was performed.
+
+## 4. Fresh production D1 read-only evidence
+
+Cloudflare D1 Studio queried `biner-db` directly:
+- `d1_migrations`: 28 rows; latest ID 28, `0028_winrate_multiplier_contract.sql`.
+- 24 production tables.
+- `owner_guard` table exists, but contains 0 rows; there is no active Owner user.
+- `users.auth_epoch` and `sessions.auth_epoch` are absent.
+- `admin_user_assignments` is absent.
+- `koin_topup_orders` is absent.
+- `koin_policy_batches` remains in the 0028 schema.
+- User aggregate: 1 Admin/CLOSED and 11 user/CLOSED.
+- `koin_accounts`, `koin_ledger`, `koin_rounds`, and `koin_policy_versions`: 0 rows.
+- Every query returned `rows_written=0`.
+
+This clarifies the earlier wording: the `owner_guard` table is present; the singleton guard row and Owner identity are absent.
+
+## 5. Public/auth source-diff boundary
+
+PR #170 `src/ui.js` hunk headers are limited to Admin view, Owner view, Member back/polling/notification/modal code, the shared delegated click handler, and Admin Koin provisioning. No public landing, public login/register renderer hunk was found. However, the shared click handler changed, and `src/index.js` changes control-auth/session APIs; therefore the public/auth regression baseline remains PARTIAL until route smoke tests and same-viewport visual evidence are complete.
+
+## 6. Decision and change boundary
+
+**Gate 0: NO-GO.** Exact candidate CI and restored-clone QA pass do not establish production parity or release authorization. The remote QA D1 is schema-drifted and correctly rejected. Production Worker, D1, public pages, secrets, users, balances, ledger, rounds, and settlements were not changed. No production migration or deployment was run.
+
+**Next task:** Reconcile the remote QA fixture by treating its 0038/0041 schema as non-authoritative, keep exact acceptance on isolated D1 clones, then close public baseline, market feed/freshness/rights, rollback compatibility, independent review, and production parity evidence.
