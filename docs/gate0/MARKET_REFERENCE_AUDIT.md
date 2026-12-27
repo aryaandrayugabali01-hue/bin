@@ -712,3 +712,10 @@ Current source review of `src/market-data.js` confirms `GOLD` is mapped through 
 Official Kraken API guidance says prior permission is required for certain non-personal commercial uses of publicly accessible data, including market data: https://docs-legacy.kraken.com/api/docs/guides/global-intro/ . The public unauthenticated WebSocket feed described in Kraken's FAQ does not itself establish permission to display/retransmit data to BINER Members: https://support.kraken.com/articles/360022326871-kraken-websocket-api-frequently-asked-questions . No BINER-specific permission or applicable display entitlement is evidenced.
 
 Outcome isolation remains source-confirmed: Koin outcome code does not import or consume market-data prices. Feed mapping, interval/freshness behavior and licensing acceptance remain NO-GO.
+
+
+### Run 548 current official Kraken terms — checked 2026-12-27
+
+Kraken's public REST market-data endpoints are available without an account (support article last updated 2026-12-14): https://support.kraken.com/in/articles/360000919986-public-endpoint-examples-you-can-try-them-directly-in-a-web-browser- . This is technical access, not permission to redistribute or display the data in a third-party Member product.
+
+Kraken API guidance explicitly requires prior permission for certain non-personal commercial uses of public endpoint data, including market data: https://docs-legacy.kraken.com/api/docs/guides/global-intro/ . Kraken's Global Terms of Service were last updated 2026-12-02 and state that use of Kraken content beyond the permitted personal benefit requires prior permission; the terms also restrict making content available to third parties: https://www.kraken.com/legal/global-terms . No BINER-specific permission or applicable external-display entitlement is evidenced. Provider licensing remains NO-GO.
