@@ -719,3 +719,21 @@ Outcome isolation remains source-confirmed: Koin outcome code does not import or
 Kraken's public REST market-data endpoints are available without an account (support article last updated 2026-12-14): https://support.kraken.com/in/articles/360000919986-public-endpoint-examples-you-can-try-them-directly-in-a-web-browser- . This is technical access, not permission to redistribute or display the data in a third-party Member product.
 
 Kraken API guidance explicitly requires prior permission for certain non-personal commercial uses of public endpoint data, including market data: https://docs-legacy.kraken.com/api/docs/guides/global-intro/ . Kraken's Global Terms of Service were last updated 2026-12-02 and state that use of Kraken content beyond the permitted personal benefit requires prior permission; the terms also restrict making content available to third parties: https://www.kraken.com/legal/global-terms . No BINER-specific permission or applicable external-display entitlement is evidenced. Provider licensing remains NO-GO.
+
+
+## Run 549 — current Kraken public-feed, symbol, rate-limit, and licensing evidence
+
+Official Kraken documentation was checked on 2026-12-27:
+
+- Kraken's public WebSocket market-data feed is unauthenticated at `wss://ws.kraken.com/`; subscribed clients receive heartbeat messages at approximately one per second when no market updates arrive. Public access is not itself proof of permission to redisplay the data. Source: https://support.kraken.com/articles/360022326871-kraken-websocket-api-frequently-asked-questions (last updated 2026-10-29).
+- Kraken's public REST market-data rate limits are IP-based; Trades and OHLC also include currency-pair limits. Kraken states that one request per second or less is generally within the limits; exceeding them can cause temporary restrictions. Source: https://support.kraken.com/gb/articles/206548367-what-are-the-api-rate-limits- (last updated 2026-12-14).
+- Kraken API guidance states prior permission is required for certain uses, including non-personal commercial use of publicly accessible endpoint data such as market data; the listed contact is `marketdata@kraken.com`. No applicable permission or commercial display agreement is evidenced in BINER's repository or release records. Source: https://docs-legacy.kraken.com/api/docs/guides/global-intro/.
+- Kraken's supported-market list (last updated 2026-11-23) lists BTC and ETH with USDT markets, and Tether Gold as XAUT/USD. XAUT is not the same instrument as spot XAU/USD. The page lists PAX Gold separately and does not establish it as an XAU/USD feed. Source: https://support.kraken.com/in/articles/kraken-markets.
+- Kraken's API symbol guidance points to the REST `AssetPairs` endpoint for exact market/symbol resolution. The exact `XAU/USD` and `EUR/USD` pair responses were not retrieved in this run; they remain **BELUM DIKETAHUI**. Source: https://support.kraken.com/in/articles/360000920306-api-symbols-and-tickers (last updated 2026-10-29).
+
+Assessment:
+- BTC/USDT and ETH/USDT are represented in Kraken's published supported-market matrix; the exact API pair aliases still require `AssetPairs` verification.
+- XAUT/USD must not be substituted for XAU/USD. The existing PAXG/GOLD proxy is not an approved exact-symbol mapping.
+- EUR/USD exact support/mapping remains BELUM DIKETAHUI.
+- Rate-limit behavior, 429/backoff, event timestamp freshness, stale/disconnect/error UI, and 30m bars still require implementation-level tests for the exact approved symbols.
+- Commercial external-display permission is a release blocker until documented. No provider, code, secret, or runtime configuration was changed.
