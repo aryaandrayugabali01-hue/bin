@@ -660,3 +660,14 @@ The settlement trigger validates the 19 December payout contract: profit compone
 ## Run 558 — active main source and live trigger audit
 
 Main source `src/koin-engine.js` implements server-side GLOBAL/PER_USER probability resolution, GLOBAL pause, per-round policy snapshot, server-side planned MENANG/KALAH, and independent 85–95% profit component. Production D1 migration 0028 already has atomic reservation and settlement ledger triggers plus policy/round probability-only insert guards. It still permits direct writes to legacy `koin_policy_batches` because 0033 retirement triggers are not live. Snapshot immutability and terminal outcome checks are enforced by the live round settlement trigger. See [Run 558 evidence](evidence/run558-source-and-production-parity-audit-20261227.md).
+
+
+## Run 566 — production policy and payout trigger recheck (2026-12-28T01:32:31+07:00 Asia/Jakarta)
+
+- Production has 0 `koin_policy_versions`, 0 `koin_policy_audit`, 0 `koin_rounds` and 0 `koin_policy_batches` rows. `koin_policy_control` is present and unpaused; no active Global policy exists.
+- Live migration 0028 continues to enforce the BOS payout correction: profit component 85–95 inclusive and total multiplier 18,500–19,500 basis points including the stake. This is separate from Admin Winrate.
+- The live 0028 policy/round insert guards reject BATCH_QUOTA policy/round creation. The batch table itself still has only its no-delete trigger; direct INSERT/UPDATE retirement guards from migration 0033 are not live.
+- Migration 0031's 50.00% Global seed is not live, and its active Admin/Owner actor selection has no eligible production actor at this snapshot.
+- Outcome/Admin acceptance remains NO-GO: no live Global/Per User policy, Owner/Admin authority, round snapshot, or live settlement acceptance exists in production.
+- All SQL was SELECT-only; `rows_written=0`; `changed_db=false`.
+- Evidence: [Run 566](evidence/run566-owner-qa-assertion-repair-and-production-d1-recheck-20261228.md).
