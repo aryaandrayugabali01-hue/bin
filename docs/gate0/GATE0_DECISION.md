@@ -2324,3 +2324,28 @@ Reason: production D1 remains at migration 0028 while the active Worker remains 
 **Safety:** all production SQL was read-only (`rows_written=0`, `changed_db=false`). Public pages, Worker, D1, secrets, users, balances, ledger, rounds and settlements were unchanged. No production migration, deployment, provisioning or restore was performed.
 
 **Next task:** `G0-551-VERIFY-RUN550-CI-RESTORE-AND-CLOSE-ROLLBACK-EVIDENCE-001`.
+
+
+## Run 551 decision delta — 2026-12-27T14:26:25+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO.**
+
+| Critical area | Fresh Run 551 evidence | Status |
+|---|---|---|
+| Authority package | Exact Library ZIP SHA-256 reverified; archive integrity PASS; nested package-root README confirmed. | PASS |
+| Candidate CI | Exact head `df60c3abf188a8b2c44da5e7860452c911e9b695`; CI #4254 PASS; 493 pass, 0 fail, 1 skipped; deploy skipped. | PASS |
+| Restore / rollback | Restore #762 PASS; exact production 0028 snapshot restored and migrated only on local D1; 494/494 PASS. Schema-aware retained Worker after 0035/0039/0040 passed rollback integration. | PASS — QA only |
+| First Admin / Global 50 | Owner-created first Admin, exactly one enabled 50.00% PROBABILITY Global policy, one Admin-attributed immutable POLICY_ENABLED audit, Admin assignment and session-generation revocation passed on isolated local D1. | PASS — QA only |
+| Remote QA parity | Run #18 failed closed before mutation: remote QA has 38 migration names vs candidate 36, with extra 0038 and 0041. | NO-GO |
+| Production identity | Worker v89 remains at 100%; D1 0028; existing DB binding/domain confirmed. | PARTIAL |
+| Production DB/auth | Fresh aggregate: 1 Admin/CLOSED, 1 Member/ACTIVE, 11 Members/CLOSED; owner_guard 0; assignment table and auth_epoch columns absent; Koin accounts/ledger/rounds 0. | NO-GO |
+| Public baseline / market | Same-viewport full route comparison, canonical feed/freshness and commercial display rights remain incomplete. | NO-GO |
+| Independent review | PR #170 has zero formal reviews and zero inline review threads. | NO-GO |
+
+Run 551 closes the exact-head rollback rehearsal and first-Admin Global 50 QA acceptance. It does not change production readiness. The production D1 aggregate differs from Run 550 (13 vs 12 users); reason is BELUM DIKETAHUI and no personal data was read.
+
+**Reason:** production still runs Worker v89 against D1 migration 0028; Owner and assignment/auth_epoch production state are absent; production stake/symbol/batch constraints are legacy; remote QA schema drift is not accepted; public baseline, market data rights/freshness, independent review and live acceptance remain incomplete.
+
+**Safety:** production Worker, D1, secrets, bindings, domain, public pages, users, balances, ledger, rounds and settlements were unchanged. Production D1 queries were SELECT-only with `rows_written=0`, `changed_db=false`. No production migration, deployment, provisioning or destructive restore occurred.
+
+**Next exact task:** `G0-552-PRODUCTION-PARITY-OWNER-PREFLIGHT-PUBLIC-MARKET-AND-INDEPENDENT-REVIEW-001`.
