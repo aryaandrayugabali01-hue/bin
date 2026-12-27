@@ -1019,3 +1019,12 @@ Capture method: Cloudflare Browser Rendering `content` endpoint, JavaScript-enab
 | `/api/market` | 200 | `application/json` | Fresh content check |
 
 Root link extraction discovered `/?auth=login` and `/?auth=register`; their separate query-state recheck was rate-limited (HTTP 429 from Browser Rendering), so those two states remain BELUM DIKETAHUI for this run. Individual non-favicon static asset paths beyond the tested favicon remain BELUM DIKETAHUI. The route matrix is substantially refreshed, but pixel/SSIM comparison and asset-by-asset smoke coverage remain open; PUBLIC_BASELINE is PARTIAL / NO-GO.
+
+
+### Run 545 live public API body evidence
+
+### Run 545 live public API body evidence (2026-12-27T08:46:52+07:00 Asia/Jakarta)
+
+- `/api/config` returned HTTP 200 with JSON: `mode=KOIN_PREVIEW`, `koin.engine=READY`, `minimumPerRound=100`, `maximumPerRound=100000`, `initialProvisioning=0`, `provisioning=ADMIN_MANUAL`, `topUp=DISABLED`, `rounds.enabled=false`, `adminWinrate.global=NOT_CONFIGURED`, payout total multiplier 1.85–1.95 including stake.
+- `/api/market` returned HTTP 200 with `source=Kraken`, `isLive=true`, `stale=false`, `marketAvailable=true`, `tradingMode=SANDBOX`, and symbols PAXGUSDT/BTCUSDT/ETHUSDT/BNBUSDT/SOLUSDT/XRPUSDT/USDT.
+- The public market response is the legacy market snapshot and does not satisfy the four-symbol Member Market Reference contract. Current production API status is therefore available, but product parity is not.
