@@ -2166,3 +2166,12 @@ Run 547 QA-only clarification: the separate biner-qa-db preflight matches the ex
 
 
 Run 547 supplementary evidence: current-main source implements cryptographic per-round PROBABILITY outcome, GLOBAL/PER_USER precedence with GLOBAL pause, the independent 85–95 profit component, 1.85x–1.95x total return and 100.00–50,000.00 Koin cap. Current-main legacy wallet/deposit/withdrawal/exchange/Dipay/trading endpoints are short-circuited to HTTP 410 LEGACY_FEATURE_DISABLED. Production D1 still has the old .vxc-only symbol CHECK and legacy financial tables (all three deposit/withdrawal/exchange counts are 0); migrations 0030–0033 are not applied. These current-main source contracts do not prove Worker v89 parity.
+
+
+## Run 547 additional production parity blockers
+
+1. Production koin_rounds still allows only legacy .vxc symbols. Current-main validation accepts BTC/USDT, ETH/USDT, XAU/USD and EUR/USD. Migration 0030 is present in main but unapplied in production.
+2. Migration 0031 seeds Global 50.00% only if an active Admin/Owner exists. Current production has 12 CLOSED users, so the seed actor query would return no row and no Global policy would be created on the current snapshot.
+3. Legacy deposit_requests, withdrawal_requests and exchange_trades tables remain in D1 but each has zero rows. Current-main legacy financial API routes are blocked with HTTP 410 LEGACY_FEATURE_DISABLED; deployed v89 route parity remains subject to the live acceptance evidence already recorded.
+
+These findings reinforce NO-GO. The separate QA D1 fixture passes read-only preflight but does not establish production parity.
