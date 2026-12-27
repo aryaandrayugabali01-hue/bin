@@ -779,3 +779,9 @@ Provider documentation confirms tick timestamp, marketState, stale, quoteAgeSeco
 Biquote terms allow display and caching inside a commercial product but prohibit raw-feed redistribution through a public API or bulk data product. The feed is indicative and can be delayed/interrupted/incomplete/wrong; underlying source terms may also apply. Upstream rights for aggr and ScoreCM.com remain unverified. Reference: https://api.biquote.io/terms.html. Product-level stale/display threshold beyond the provider's documented five-minute strict cutoff remains BELUM DIKETAHUI. Market Reference remains visual only, never outcome, payout or Koin value.
 
 PR #166 candidate remains a 12-symbol catalog and uses BTCUSD/ETHUSD rather than the accepted BTCUSDT/ETHUSDT pairs. It must not be used as four-symbol acceptance evidence. Its current PR #166 scope conflict is documented in Run 554 evidence.
+
+## Run 555 freshness and provider-documentation check — 2026-12-27T18:31:03+07:00
+
+No new live quote acceptance is claimed in this run: direct Biquote JSON endpoints were inaccessible to the web reader. The latest validated runtime remains Run #554: exact four-symbol mapping 4/4, OHLC 20/20, BTCUSDT/ETHUSDT fresh, XAUUSD/EURUSD closed/stale. Official Biquote documentation states that closed markets may return the last quote with marketState=closed and allowStale=false returns 404 once a quote exceeds five minutes; terms permit in-product display/caching but prohibit raw-feed redistribution. Underlying-source rights and a production freshness threshold remain open. Market Reference stays visual-only and cannot determine outcomes, payout or Koin value.
+
+References: https://api.biquote.io/docs/ and https://api.biquote.io/terms.html.
