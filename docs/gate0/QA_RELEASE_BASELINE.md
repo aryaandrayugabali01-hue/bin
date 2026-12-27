@@ -1580,3 +1580,12 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - Snapshot restore run 52160328769: SUCCESS on the same exact head. Production D1 was exported read-only at schema 0028, restored into isolated local D1, migrated through 0040 and passed integrity, foreign-key, Global policy and 494/494 regression checks. Temporary snapshot files were removed.
 - The restore rehearsal does not restore production and does not complete a production Worker rollback. The exact v89 compatibility test documents that v89 is unsafe after auth_epoch/assignment migrations; a schema-aware Worker is the required rollback target.
 - PR #170 remains OPEN/DRAFT/UNMERGED with no formal reviews or review threads. No production migration, deployment, Owner provisioning, secret mutation or Koin data change occurred.
+
+## Run 572 — exact-head QA, snapshot restore and rollback (2026-12-28T06:39:47+07:00 Asia/Jakarta)
+
+- Candidate QA branch head: `da3e5ce300bef63406e313ed6802edcb50d9e52a`; preflight code fix commit: `87845a210f98e58bef6077ac5d3d51439462c71b`.
+- G0-537 run #25 (`52188586375`) **PASS**: 495 tests, 494 passed, 0 failed, 1 skipped. Direct Owner credential login on disposable local D1, Owner singleton, Owner-created Admin, Admin login/role boundary, Global Winrate 50.00% PROBABILITY and Admin policy actor all passed.
+- Snapshot restore run #844 (`52188586420`) **PASS**: production D1 snapshot export read-only, SHA-256 `3ec8abdb29e9202533e0e0ad690211c5e495120ea474a0e2b4484f75558f5457`, 60,767 bytes. Backup verified as migration 0028 with integrity/foreign-key checks; restored only to isolated local D1; eight candidate migrations applied through 0040; restored migration history, integrity and foreign keys passed; 495/495 tests passed with zero skips. Temporary SQL artifacts were removed.
+- Rollback rehearsal confirms active Worker v89 is unsafe after `0035/0039`; the schema-aware candidate retained before migrations is the safe rollback build. No production Worker rollback was performed.
+- Biner CI #4536 (`52188591635`) was still in progress at report time. Production deploy job was not run.
+- Production Owner preflight remains NO-GO because Owner auth secret bindings and Owner identity are absent. PR #170 is Draft/unmerged with no independent review.

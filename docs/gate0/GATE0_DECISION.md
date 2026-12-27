@@ -49,3 +49,21 @@
 ## Run 571 decision delta (2026-12-28T05:54:08+07:00 Asia/Jakarta)
 
 **GATE0_DECISION: NO-GO.** Production parity is directly reverified: Worker v89 still has the 100,000.00 Koin cap and legacy symbols; D1 is at migration 0028; the Owner secret/bootstrap bindings are absent; there is no Owner, no active Admin and owner_guard is empty; auth_epoch is absent; the 50.00% Global seed and 50,000.00 cap are not live; and the batch table has no INSERT/UPDATE retirement guards. PR #170's current exact head passes CI, local Owner/Admin/Global-50 acceptance and isolated snapshot restore, but remains Draft/unmerged with no independent review. The public baseline remains PARTIAL after 21/24 numeric cross-host comparisons pass and three remain REVIEW. No production release or functional-phase transition is supported.
+
+## Run 572 decision delta (2026-12-28T06:39:47+07:00 Asia/Jakarta)
+
+**GATE0_DECISION: NO-GO.** The Owner preflight's read-only metadata check was hardened and its regression tests passed. G0-537 local Owner/Admin/Global-50 acceptance passed, and the production D1 snapshot was exported read-only and restored/migrated only in isolated local D1 through migration 0040 with 495/495 tests passing. Rollback tests establish that production Worker v89 is unsafe after migrations 0035/0039; the schema-aware candidate is the rollback target. These are QA/restore results, not production acceptance. Production remains Worker v89 at 100% and D1 migration 0028; no Owner exists and Owner secret bindings are absent. PR #170 remains Draft/unmerged with zero formal reviews; the legacy `ADMIN_USERNAME/PASSWORD` Admin-account bootstrap path remains `BELUM DIKETAHUI`. Public baseline remains PARTIAL after the 429 screenshot cooldown and three REVIEW comparisons. Market/API/route evidence is not complete. No production migration, deployment, provisioning, or data mutation is authorized.
+
+| Area | Run 572 status | Evidence / blocker |
+|---|---|---|
+| Identity / production snapshot | PASS (read-only) | Worker v89/100%; D1 DB binding and UUID; latest migration 0028 |
+| Public baseline | PARTIAL | 21/24 comparisons accepted; 3 REVIEW; Browser Rendering 429 cooldown |
+| Frontend routes / API | PARTIAL | Existing route/API maps still have unresolved source/deployment ownership and consumer details |
+| DB / ledger | NO-GO | Production is D1 0028; Koin accounts/ledger/rounds are empty; migration parity not live |
+| Outcome / Admin | NO-GO | Local QA passes, but production policy seed and Admin/Owner live acceptance are absent |
+| Market Reference | NO-GO | Provider/freshness/fallback audit incomplete |
+| Auth / isolation | NO-GO | Local Owner/Admin QA passes; production Owner secrets/identity absent; Admin secret bootstrap policy unresolved |
+| QA / restore / rollback | PARTIAL | Isolated snapshot restore PASS; v89 rollback unsafe after 0035/0039; candidate remains Draft and lacks independent review |
+| Production parity / release | NO-GO | No production migration/deploy/live acceptance; explicit release approvals and Gate 0 GO still absent |
+
+Overall Gate 0 remains NO-GO. Functional phases and production release remain blocked.
