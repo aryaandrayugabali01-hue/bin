@@ -1049,3 +1049,10 @@ Root link extraction discovered `/?auth=login` and `/?auth=register`; their sepa
 - Cloudflare Browser Rendering retrieved `https://biner.my.id/api/config` with origin HTTP 200 (CF-Ray `a704e9014ddb94ee-DFW`). The live response advertises maximumPerRound 100000, minimumPerRound 100, Global NOT_CONFIGURED, rounds.enabled false, topUp DISABLED and payout total multiplier 1.85–1.95. This is direct live API evidence, not a browser-origin outage.
 - The first root screenshot request was rate-limited (HTTP 429, Retry-After 10 seconds); after cooldown the retry succeeded. Artifact: `docs/gate0/screenshots/run546-public-root-1440x900.svg`, 1440×900 DPR 1, JPEG quality 55 embedded in SVG. SHA-256: `c52c449c893f780436a418bf44ed8eedcc87bac15b7d68d7d923be1c42034930`; Git blob SHA: `87fe2d894b05386d9fe515367e0566998ab87d9d`. Pixel/SSIM comparison remains open.
 - Direct web retrieval errors are tool-level errors and are not treated as origin HTTP status. Same-viewport pixel/SSIM comparison and full asset coverage remain open.
+
+
+## Run 546 root route verification — 2026-12-27T09:36+07:00
+
+Cloudflare Browser Rendering retrieved `https://biner.my.id/` with origin HTTP 200, title `Biner | BINER`, final URL unchanged. The current HTML meta description is `BINER digital asset wallet and trading platform`. This public copy may be inconsistent with the approved closed-loop non-cash BINER Member contract. The public page is frozen; this is recorded as a content-review risk only, with no public/auth source change.
+
+The 1440×900 DPR 1 screenshot is persisted at `docs/gate0/screenshots/run546-public-root-1440x900.svg`; SHA-256 `c52c449c893f780436a418bf44ed8eedcc87bac15b7d68d7d923be1c42034930`. The live `/api/config` endpoint separately returned HTTP 200 and continues to advertise maximumPerRound=100000 and Global NOT_CONFIGURED.
