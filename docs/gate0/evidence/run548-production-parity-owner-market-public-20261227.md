@@ -139,3 +139,17 @@ Candidate commits:
 - Exact-head QA/restore trigger: `9834ed4e574cf5ca70811ae8350a51e23ef206ca`.
 
 The existing QA database was not modified. The updated acceptance script is expected to fail closed against this drift until the existing QA D1 is reconciled through an approved QA reset/restore process after the relevant Gate 0 release gate. Exact-head CI/QA/restore results for the new head are not yet available. Prior Run 547 QA PASS is therefore limited to its Owner/Admin/Global-policy fixture checks and must not be treated as current migration-parity acceptance.
+
+
+## Run 548 final candidate status refresh — 2026-12-27T11:34:31+07:00
+
+After the QA migration-drift guard was added, the exact candidate head is `9834ed4e574cf5ca70811ae8350a51e23ef206ca`. The latest candidate commits now include the 0030 schema-gate correction, exact migration-manifest QA preflight, Top Up schema rejection, and static regression coverage.
+
+Latest workflows for that exact head:
+- Biner CI #52057336688: in progress.
+- G0-537 QA #52057332190: pending behind the earlier QA job.
+- Production snapshot restore #52057332213: in progress.
+- The earlier exact-head QA run #52056934568 was cancelled when a newer run was queued.
+- Job logs were not yet available while the jobs were running.
+
+No PASS is claimed for the new candidate head. The Cloudflare Browser Rendering screenshot attempt for a new root 1440×900 artifact was rate-limited (HTTP 429); no new screenshot artifact or hash was created. Existing Run 465 screenshot artifacts remain the baseline.
