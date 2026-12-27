@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { spawn } from 'node:child_process';
-import { access, rm, writeFile } from 'node:fs/promises';
+import { access, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const root = process.cwd();
@@ -141,6 +141,22 @@ async function stopWorker() {
   });
 }
 
+// Validate the exact repository migration manifest before accepting an existing
+// Owner/Admin fixture. This prevents stale QA databases from bypassing schema checks.
+const candidateMigrationNames = (await readdir(join(root, 'migrations')))
+  .filter(name => /^\d+_.+\.sql$/.test(name))
+  .sort();
+assert.equal(candidateMigrationNames.at(-1), '0040_retire_batch_quota_write_paths.sql',
+  'Candidate migration head must remain the approved 0040 contract.');
+const appliedMigrationRows = await d1Query('SELECT name FROM d1_migrations ORDER BY id');
+const appliedMigrationNames = appliedMigrationRows.map(row => String(row.name || ''));
+assert.deepEqual(appliedMigrationNames, candidateMigrationNames,
+  'QA D1 migration history must exactly match the current candidate repository; stale or extra migrations are not accepted.');
+const topupSchema = await d1Query(
+  "SELECT COUNT(*) AS table_count FROM sqlite_master WHERE type='table' AND name='koin_topup_orders'"
+);
+assert.equal(Number(topupSchema[0]?.table_count), 0,
+  'QA D1 must not contain the out-of-scope Top Up schema.');
 
 const existingState = await d1Query(
   "SELECT (SELECT COUNT(*) FROM users) AS total_users," +
@@ -241,15 +257,6 @@ try {
   }
   assert.equal(ready, true, 'Wrangler QA Worker did not become ready.');
 
-  const migrationRows = await d1Query(
-    "SELECT COUNT(*) AS migration_count," +
-    " (SELECT name FROM d1_migrations ORDER BY id DESC LIMIT 1) AS latest_migration" +
-    " FROM d1_migrations"
-  );
-  assert.equal(Number(migrationRows[0]?.migration_count), 38, 'QA D1 must have all 38 migrations.');
-  assert.equal(migrationRows[0]?.latest_migration, '0041_koin_topup_qris.sql',
-    'QA D1 migration head must be 0041.');
-
   const before = await d1Query(
     "SELECT (SELECT COUNT(*) FROM users) AS users," +
     " (SELECT COUNT(*) FROM owner_guard) AS owner_guard," +
@@ -343,7 +350,7 @@ try {
 
   console.log('G0-537-OWNER-DIRECT-CREDENTIAL-AND-GLOBAL-50-DEFAULT-QA-ACCEPTANCE: PASS');
   console.log('QA_TARGET: ' + databaseName + ' (' + databaseId + ')');
-  console.log('QA_MIGRATION_HEAD: 0041_koin_topup_qris.sql (38 migrations)');
+  console.log('QA_MIGRATION_HEAD: ' + candidateMigrationNames.at(-1) + ' (' + candidateMigrationNames.length + ' migrations)');
   console.log('DIRECT_OWNER_CREDENTIAL_LOGIN: PASS (bootstrap key not used)');
   console.log('OWNER_GUARD_SINGLETON: PASS (' + ownerId + ')');
   console.log('OWNER_CREATE_ADMIN: PASS (' + adminUsername + ', ' + adminId + ')');
