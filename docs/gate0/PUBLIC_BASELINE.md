@@ -1154,3 +1154,20 @@ Compared canonical-domain and workers.dev root screenshots at 1365×900 DPR 1 an
 
 - The Cloudflare Browser Rendering API returned HTTP 429 with a requested wait of 33,897 seconds. Do not retry within that cooldown. This is a service rate limit, not an HTTP status from the public website.
 - Direct container DNS resolution also failed in this environment. Run 557 remains the last successful public route/screenshot evidence; numeric SSIM, 11-route visual diff and API/asset matrix remain pending.
+
+
+## Run 562 — source parity and route/asset inventory — 2026-12-27T23:26:00+07:00 Asia/Jakarta
+
+Current main was compared with deployed-v89 source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`.
+
+- `src/legal-pages.js`, `src/public-shell.js`, `src/static-assets-core.js`, `src/static-assets-extra.js` and `src/static-assets-brand.js` are byte-identical between deployed v89 and main.
+- `src/ui.js` differs as a whole, but `isPublicLandingRoute`, `publicLandingMarketCard`, `publicLandingView` and `authView` are byte-identical. A comparison of matching CSS rules for the 63 unique classes used by public landing/auth found zero changed rules.
+- `src/index.js` differs as a whole, but the non-API public route handler is byte-identical: favicon redirect, manifest, static asset maps, legal aliases, retired MOU route, app shell paths and 404 fallback.
+- Source-declared static asset inventory is 22 paths: 5 brand, 6 core and 11 extra. Individual current HTTP status for every asset remains BELUM DIKETAHUI.
+- Run557 remains the last successful persisted route screenshot baseline: 48/48 captures for 12 routes, 2 hosts and fixed desktop/mobile viewports. Only root qualitative comparison is complete; 11 route visual comparisons and numeric pixel/SSIM remain pending.
+- Fresh web-reader opens for /, /privacy, /terms and /manifest.webmanifest were inaccessible at tool level; they are not origin HTTP status results. Browser Rendering is on the Run561 HTTP 429 cooldown and was not retried.
+- `/robots.txt` returned 200 in Run557, but no source declaration was found in the Worker non-API route handler or the three static asset maps; source owner remains BELUM DIKETAHUI.
+- Run546 live `GET /api/config` reported maximumPerRound=100000; current main source returns 50000. Production API parity remains unresolved because production D1 is still migration 0028 and Worker v89 is unchanged.
+- Public metadata/legal copy still describes wallet/trading/deposit/withdrawal/exchange concepts. Public/auth pages remain frozen; no source change was made.
+
+Source parity is PASS for the listed public/auth components, but public baseline remains **PARTIAL / NO-GO** until runtime recapture, all-asset HTTP checks, per-route visual comparison and API parity are evidenced. Full evidence: [Run 562](evidence/run562-public-baseline-source-parity-and-route-asset-inventory-20261227.md).
