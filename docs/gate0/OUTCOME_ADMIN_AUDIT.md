@@ -619,3 +619,10 @@ Migration 0031 seeds the initial Global 50.00% policy only when an active Admin 
 The QA candidate's `authSchemaCapabilities()` now includes migration `0030_koin_canonical_market_reference_symbols.sql` in the required Koin contract migration set, alongside 0031, 0032, 0033 and 0040. The gate requires all five migrations before Koin APIs are enabled. Regression coverage checks that the canonical-symbol migration is present in the capability query and that a four-of-five migration state returns HTTP 503 / `KOIN_SCHEMA_UPGRADE_REQUIRED`.
 
 This is a candidate-only fail-closed correction. It does not establish that production D1 has the canonical symbol constraint: production remains at migration 0028. Exact-head CI, Owner QA and restored-production-snapshot verification are pending. No outcome, balance, ledger, round or policy implementation was changed in this run.
+
+
+## Run 549 — deployed Owner secret bindings and direct-login failure path
+
+Active Worker v89 binding names are `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and D1 `DB`. Owner credential names (`OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY`) are absent. The deployed source Owner login handler explicitly returns HTTP 503 `CONTROL_LOGIN_NOT_CONFIGURED` when no Owner credential pair is configured. Production D1 has no active Owner, and `owner_guard` exists with 0 rows; `auth_epoch` columns and `admin_user_assignments` remain absent.
+
+The exact candidate restored-D1 integration test passes Owner credential login and Owner-created Admin/A-B isolation, but this is QA-only. Production Owner bootstrap and assignment enforcement remain NO-GO.
