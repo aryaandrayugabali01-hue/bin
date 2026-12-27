@@ -1287,3 +1287,21 @@ Restore workflow #52050668350 on exact candidate HEAD 54964a0a6d3bd205c8bea6cf21
 - Separate biner-qa-db Owner/Admin/Global 50 acceptance remains PASS; prior fresh direct Owner credential / Owner-created Admin rehearsal is documented in Run 537 workflow #51982902703. Current Run 547 QA workflow #52050668310 verified the existing fixture and did not recreate identities.
 
 This closes the exact-head restore and regression subtask, but not Gate 0. Production still has no active Owner/Admin, no Global policy, D1 0028, the 100,000.00 cap and legacy symbol/batch write guards.
+
+
+## Run 548 exact-head QA/release update — 2026-12-27T11:29:58+07:00
+
+Candidate `qa/gate0-owner-auth-clean-main-20261224-run468` now includes:
+- Koin schema gate requiring migrations 0030, 0031, 0032, 0033 and 0040.
+- Regression test for missing one of the five required Koin contract migrations and unknown schema capability.
+- Exact-candidate restore trigger.
+
+Latest candidate head at capture: `a4a469bad216e668c896330d9ca5352eec2efdcd`. Source commit `0de7d7825a6e6b1532d2e234d4e7fa525c8eec52`; test commit `0717bfe721ae6bad7e256060151fbd82c8d37eb3`.
+
+At capture:
+- Biner CI #52056922336 (source commit) was in progress.
+- G0-537 QA #52056918546 (source commit) was in progress.
+- G0-537 QA #52056934568 (exact candidate head) was pending.
+- Production snapshot restore #52056934573 (exact candidate head) was in progress.
+
+These statuses are not acceptance PASS. The previous exact-head run 547 CI/QA/restore results remain closed for their earlier commit only. PR #170 remains Draft and has no formal independent review. Production deployment is not authorized; v89 is not a safe rollback target after the auth-generation/assignment migrations. No production Worker or D1 change occurred in Run 548.
