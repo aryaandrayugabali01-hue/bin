@@ -23,3 +23,17 @@ RUN 4 STRICT BRANCH HEAD
 CHECKOUT: exact push-event SHA; verify git rev-parse HEAD equals GITHUB_SHA. Read-only fetch active v89 artifact and schema-0028 snapshot; migrate only isolated local clone through 0041; test v89 negative compatibility and schema-aware candidate positive rollback. No production writes or deployment.
 RUN 5 EXACT CANDIDATE HEAD
 Fetch deployed Worker v89 and production schema-0028 snapshot read-only; restore/migrate only isolated local D1 through 0041; verify actual v89 compatibility and exact-candidate regressions. No production writes/deploy.
+
+RUN 6 G0-550 EXACT-HEAD ROLLBACK ACCEPTANCE
+Task: G0-550-ROLLBACK-TARGET-AND-PRODUCTION-RELEASE-SEQUENCE-ACCEPTANCE-001
+Checkout: exact push-event commit; require git rev-parse HEAD == GITHUB_SHA.
+Rehearse on the newest branch head:
+- Read-only export of the current production D1 baseline and verify migration 0028.
+- Read-only fetch of the exact deployed production Worker v89 artifact and verify the pinned immutable module digest.
+- Restore only into isolated local D1; apply exact candidate migrations through 0041.
+- Verify SQLite integrity, foreign keys, legacy ledger preservation, assignment schema and Top Up ledger contract.
+- Verify the actual v89 artifact is rejected as an unsafe rollback target after auth_epoch/assignment migrations.
+- Verify the retained schema-aware candidate Worker remains a usable rollback target across 0035/0039/0041 and preserves Owner/Admin/Member session and assignment boundaries.
+- Run exact-head regressions, including Owner bootstrap, Admin provisioning and Admin-attributed Global Winrate seed.
+- Delete ephemeral production snapshot and raw deployed artifact after the run; retain only non-secret CI evidence.
+No production D1 writes/migrations, Worker deployment, traffic changes, Owner bootstrap, credential/secret writes, Admin provisioning, Koin balance/ledger writes or payment actions.
