@@ -1078,3 +1078,17 @@ Migration 0031's 50.00% Global seed requires an active Admin/Owner actor. The cu
 Current-main src/index.js lines 575–615 place legacy wallet, transaction, deposit, withdrawal, exchange, trading, Dipay invoice/callback and old Admin/Owner financial routes behind isLegacyFinancialApiRoute(); routeApi() returns HTTP 410 LEGACY_FEATURE_DISABLED before normal handlers. The production D1 still retains deposit_requests, withdrawal_requests and exchange_trades tables, but each currently has 0 rows. No dipay_invoices, trades or positions table exists in the current D1 schema. Koin accounts, Koin ledger and Koin rounds also have 0 rows.
 
 This is current-main source plus a production read-only count; the deployed v89 endpoint behavior is separately supported by the Run 546 live config and deployed-source evidence. No production write occurred (rows_written=0, changed_db=false).
+
+
+## Run 547 final restore result (2026-12-27T10:35:03+07:00 Asia/Jakarta)
+
+Restore workflow #52050668350 on exact candidate HEAD 54964a0a6d3bd205c8bea6cf21d930885a6e63cb: SUCCESS.
+
+- Production D1 export was read-only: 55,053 bytes; SHA-256 395271c9399669c477ae8ab02a78bb9bd0a985856666ffbe2ad87afc52d61baa.
+- Snapshot verifier: exact migration 0028, integrity PASS, foreign-key check PASS; auth_epoch ABSENT; Admin assignments ABSENT; Top Up orders ABSENT; Owner count 0; owner_guard count 0; user count 12.
+- Restore and candidate migrations ran only on isolated local D1. Restored local migration history, integrity, foreign keys, canonical Koin symbols, 50,000.00 Koin cap and BATCH_QUOTA retirement all PASS.
+- Important: the Global seed did NOT create a policy on the restored production snapshot. Exact verifier output: GLOBAL_WINRATE_SEED_50=NO_ACTIVE_ADMIN_ACTOR; GLOBAL_POLICY_STATE=NOT_CONFIGURED; GLOBAL_POLICY_ROWS=0; ACTIVE_GLOBAL_POLICY_ROWS=0. This is expected from the snapshot's 12 CLOSED users and zero Owner. The restore workflow completed successfully because it records this missing-actor state; this is not Global 50.00% acceptance.
+- Exact candidate source/regression suite on the restored clone: 493 tests, 493 passed, 0 failed, 0 skipped. Ephemeral production and restored SQL files plus Wrangler state were removed by the workflow cleanup step.
+- Separate biner-qa-db Owner/Admin/Global 50 acceptance remains PASS; prior fresh direct Owner credential / Owner-created Admin rehearsal is documented in Run 537 workflow #51982902703. Current Run 547 QA workflow #52050668310 verified the existing fixture and did not recreate identities.
+
+This closes the exact-head restore and regression subtask, but not Gate 0. Production still has no active Owner/Admin, no Global policy, D1 0028, the 100,000.00 cap and legacy symbol/batch write guards.
