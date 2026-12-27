@@ -2488,3 +2488,25 @@ The full 48 screenshot capture requirement is now satisfied, but visual comparis
 ## Run 557 — visual comparison delta
 
 **GATE0_DECISION: NO-GO.** The 48/48 screenshot capture requirement is PASS. Root desktop and mobile canonical-vs-workers.dev screenshots were qualitatively compared at identical viewports; layout is structurally identical, with only live ticker values differing. Numeric SSIM/pixel scoring and per-route comparisons for the other 11 routes remain pending. Public baseline remains PARTIAL. API route matrix, Owner/auth parity, production D1 parity, Market Reference freshness, restore/rollback and independent review remain open.
+
+
+## Run 558 decision update — main source and live D1 parity
+
+**GATE0_DECISION: NO-GO.**
+
+| Area | Verified evidence | Status |
+|---|---|---|
+| Baseline identity | Main 242fe223; Worker v89/version dbe2fa7d at 100%; D1 UUID and migration 0028 verified. Exact deployed Git commit mapping remains BELUM DIKETAHUI. | PARTIAL |
+| Public screenshot capture | 48/48 screenshots HTTP 200 with SHA-256; root desktop/mobile qualitative comparison shows matching layout. | PASS — CAPTURE |
+| Public baseline | Numeric visual diff/per-route comparison and API/asset route matrix incomplete. Public meta/legal copy still says wallet/trading/deposit/withdrawal, conflicting with non-cash contract; public pages frozen. | NO-GO |
+| API/auth source | Source-level route inventory and session-owned user ID verified. External consumers, full CORS and rate-limit matrix remain unknown. | PARTIAL |
+| Owner | OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY absent from Worker bindings; owner_guard=0; no Owner; only Admin is CLOSED. | NO-GO |
+| DB/ledger | Atomic reserve/settlement/provision triggers exist. Live D1 still legacy symbol CHECK and 100,000 cap; migrations 0030 and 0032 not live. Batch table direct writes lack 0033 retirement triggers. | NO-GO |
+| Global policy | Migration 0031 not live; its seed requires ACTIVE Admin/Owner actor, none exists in production. | NO-GO |
+| Outcome/Admin | Main source implements probability, server-side outcome, independent 85–95 profit, snapshot checks and terminal MENANG/KALAH. Production migration parity incomplete. | PARTIAL |
+| Market Reference | Current Worker source uses Binance/Kraken/CoinGecko and PAXG/BTC/ETH/BNB/SOL/XRP/USDT; XAU/USD, EUR/USD and 30m missing. Biquote probe not integrated. | NO-GO |
+| QA/release | Main CI 422/422; isolated local migration pass. Production release workflow requires Gate0 GO, backup/rollback evidence and explicit migration/deploy approvals. | PARTIAL |
+
+Correction: `admin_user_assignments` is absent but is not referenced by active main source; the active role model uses `users.role` and Owner-managed endpoints. It is not an independent Gate0 blocker. Owner credential/bootstrap configuration, production migration parity, market contract, public content discrepancy and incomplete acceptance remain critical blockers.
+
+No production resource changed.

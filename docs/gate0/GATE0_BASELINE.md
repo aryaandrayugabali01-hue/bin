@@ -928,3 +928,8 @@ Fresh production D1 SELECT-only inspection confirms 25 non-internal sqlite_maste
 ## Run 557 identity recheck (2026-12-27T20:30:01+07:00 Asia/Jakarta)
 
 Exact Library authority ZIP SHA-256 verified: 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; archive integrity PASS. Current main: 242fe22363af465aa926dbb27acfd1e89f68d711. Audit branch parent: 11ce524c51dba3af2d567824daaeb06cdc5dfe5c. Cloudflare Worker biner version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b at 100% traffic, deployment f5623454-2c7c-451e-a0c2-fb59e28edff1. D1 binding DB → biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, latest applied migration 0028. Production reads only; rowsWritten=0; changed_db=false.
+
+
+## Run 558 — source and production parity identity
+
+Main source inspected at `242fe22363af465aa926dbb27acfd1e89f68d711`. Worker version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` is deployed at 100% in deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, created 2026-12-15T04:30:16.168586Z. Exact source Git commit mapping for that deployed Worker version remains BELUM DIKETAHUI. D1 binding DB → biner-db, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, latest migration 0028. Current D1 source/trigger parity is documented in Run 558 evidence.

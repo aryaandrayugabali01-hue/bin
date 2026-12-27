@@ -2482,3 +2482,22 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Only live market ticker values/percentage changes differ between captures, consistent with their separate capture times.
 - This is a qualitative root-page comparison. Numeric pixel/SSIM scoring has not been run, and the other 11 routes have not yet received individual side-by-side visual comparison.
 - Public baseline therefore remains PARTIAL / NO-GO despite the 48/48 capture PASS.
+
+
+## Run 558 — source and production parity audit (27 December 2026, 20:30 WIB)
+
+**Task:** `G0-558-SOURCE-API-DB-MARKET-AND-PUBLIC-CONTRACT-RECONCILIATION-001`
+
+- Reopened and SHA-256 verified the exact authority ZIP.
+- Audited main `242fe223` source: API routes, session ownership, Koin role guards, Owner bootstrap, market provider, public legal/meta copy and deployment workflow.
+- Queried live D1 `sqlite_master` read-only: migration 0028, legacy symbol CHECK, 100,000 Koin stake trigger, probability-only triggers, atomic reserve/settlement triggers, unguarded batch table writes.
+- Confirmed missing Owner secret bindings and no active Owner; current source uses `users.role` and Owner-managed admin endpoints. `admin_user_assignments` is not referenced by active source and is not treated as a blocker.
+- Confirmed migration 0031 seed requires an ACTIVE Admin/Owner; current Admin is CLOSED and no Owner exists.
+- Confirmed current Worker market provider does not supply XAU/USD or EUR/USD and lacks 30m timeframe; Run554 Biquote probe is not integrated.
+- Confirmed public meta/legal text still describes digital-asset wallet/trading and deposit/withdrawal; public pages remain frozen and unchanged.
+- Main CI #51418185764: `npm run check && npm test` PASS, 422/422; local full migration history PASS; production deploy SKIPPED.
+- Evidence: [Run 558](evidence/run558-source-and-production-parity-audit-20261227.md).
+- Files updated: `API_INVENTORY.md`, `DATABASE_LEDGER_MAP.md`, `OUTCOME_ADMIN_AUDIT.md`, `MARKET_REFERENCE_AUDIT.md`, `PUBLIC_BASELINE.md`, Run558 evidence.
+- Production changed: NO. D1 rows_written=0, changed_db=false.
+
+**Next:** `G0-559-PRODUCTION-OWNER-BOOTSTRAP-AND-MIGRATION-PARITY-QA-REHEARSAL-001`.

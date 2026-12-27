@@ -843,3 +843,8 @@ Read-only D1 Studio aggregate/schema checks confirm latest migration 0028; 1 Adm
 ## Run 557 — Owner binding and D1 preflight (2026-12-27T20:30:01+07:00 Asia/Jakarta)
 
 Read-only Worker settings returned only binding names/types: ADMIN_PASSWORD (secret_text), ADMIN_USERNAME (secret_text), DB (d1), GOOGLE_CLIENT_ID (secret_text), GOOGLE_CLIENT_SECRET (secret_text). Owner bootstrap binding names remain absent; secret values were not retrieved. D1 latest migration is 0028; owner_guard=0; admin_user_assignments table absent; Koin accounts/ledger/rounds each 0. User aggregate is 1 Admin/CLOSED, 3 Member/ACTIVE, 11 Member/CLOSED; latest ACTIVE Member delta source is BELUM DIKETAHUI. All SQL/PRAGMA operations were read-only with rowsWritten=0 and changed_db=false.
+
+
+## Run 558 — Owner auth and session ownership source audit
+
+Main source `src/index.js` uses server session cookies `biner_session`, `biner_admin_session`, `biner_owner_session`; Koin routes enforce role-specific access and round owner is derived from session user.id. Owner first-claim bootstrap requires an active Member session plus `BINER_BOOTSTRAP_KEY` when direct credentials are absent; direct Owner login requires `OWNER_USERNAME` and `OWNER_PASSWORD`, and direct credentials remain required after Owner initialization. Live Worker settings expose only ADMIN_USERNAME, ADMIN_PASSWORD, DB, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET. Owner binding names are absent; D1 owner_guard=0 and no Owner exists. The only Admin is CLOSED. `admin_user_assignments` is not used by active main source; current Admin provisioning is via Owner-managed `/api/owner/admins` and `users.role`. Owner/auth remains NO-GO.

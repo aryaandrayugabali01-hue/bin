@@ -1434,3 +1434,8 @@ The latest active Member account delta is explained by a matching password USER_
 ## Run 557 — visual comparison closeout delta
 
 48/48 screenshot captures are present with SHA-256. Root desktop and mobile canonical-vs-workers.dev screenshots were visually compared at identical viewports; no structural drift was observed, only live ticker value changes. Numeric SSIM/pixel scoring and per-route comparison for the remaining 11 routes remain pending. Biner CI exact-head run #52117492446 is the validation run for audit commit 8f6df657; it was pending at the time of this update.
+
+
+## Run 558 — main source CI and production release gate
+
+Main commit `242fe223` CI run `51418185764` completed successfully. The validate job ran `npm run check && npm test`; test output reports 422 tests, 422 pass, 0 fail. The isolated local D1 full migration history applied successfully. Production deploy job was SKIPPED. The deployment workflow requires explicit `approve_d1_migrations=YES` and `approve_worker_deploy=YES`, a `GATE0_DECISION: GO` audit commit, verified backup/restore and Worker rollback evidence, plus Owner authentication preflight. Current Owner bindings are absent, so release remains blocked. Current Worker source/DB migration parity findings are recorded in Run 558 evidence.
