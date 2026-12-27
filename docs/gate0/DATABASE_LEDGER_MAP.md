@@ -1185,3 +1185,20 @@ Production D1 remains at migration 0028. Read-only `sqlite_master` inspection co
 - Production 0028 payout constraints already enforce profit component 85–95 and total multiplier 18,500–19,500 bp, consistent with the 19 December BOS correction.
 - All successful SQL statements: `rows_written=0`, `changed_db=false`. No DDL/DML/migration executed.
 - Evidence: `evidence/run563-api-config-production-parity-and-deployed-v89-route-inventory-20261228.md`.
+
+
+## Run 566 — production D1 schema, trigger and ledger recheck (2026-12-28T01:32:31+07:00 Asia/Jakarta)
+
+- Cloudflare D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`: 24 application tables; 28 applied migrations; latest `0028_winrate_multiplier_contract.sql`.
+- Role/status aggregate: 1 Admin/CLOSED, 4 Member/ACTIVE, 11 Member/CLOSED; active Admin=0; active Owner=0.
+- `owner_guard` rows=0; `admin_user_assignments` absent; `users.auth_epoch` absent; `sessions.auth_epoch` absent.
+- Koin account, Admin operation, Koin ledger, round, policy-version, policy-audit and legacy batch tables each have 0 rows. Legacy `wallets` and legacy `ledger` also have 0 rows. `koin_policy_control` has one row with `is_paused=0`; no Global policy row exists.
+- `admin_user_assignments` and `koin_topup_orders` are absent.
+- Production `koin_rounds.symbol` CHECK still permits only six legacy `.vxc` symbols. The approved four-symbol Market Reference contract is not represented in the live D1 constraint.
+- Production `koin_round_validate_stake_bounds` still permits 10,000–10,000,000 cents (100.00–100,000.00 Koin). Migration 0032's 5,000,000-cent maximum (50,000.00 Koin) is not live.
+- `koin_policy_batches` has only a no-delete trigger. The INSERT/UPDATE retirement guards from migration 0033 are absent. Existing 0028 policy/round triggers reject new BATCH_QUOTA policy/round inserts, but the production batch table itself remains directly writable.
+- Migration 0028 settlement checks enforce profit component 85–95 inclusive and total multiplier 18,500–19,500 basis points including stake, matching the 19 December BOS correction.
+- Migration 0031 is not live. Its seed query requires an ACTIVE Admin/Owner actor; production currently has no active Admin or Owner, so the current actor-selection query returns no seed actor.
+- Main contains migrations 0030–0033, but none is applied to production. This is a schema/source parity blocker, not permission to migrate.
+- Every successful SQL statement was SELECT-only; `rows_written=0`; `changed_db=false`. No DDL, DML or migration ran.
+- Evidence: [Run 566](evidence/run566-owner-qa-assertion-repair-and-production-d1-recheck-20261228.md).
