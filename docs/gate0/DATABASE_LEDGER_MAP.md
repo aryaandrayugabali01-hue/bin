@@ -1099,3 +1099,10 @@ This closes the exact-head restore and regression subtask, but not Gate 0. Produ
 Fresh read-only D1 inspection confirms migration head `0028` and 24 known tables. Counts: users 12; owner_guard 0; koin_accounts 0; koin_admin_operations 0; koin_ledger 0; koin_rounds 0; koin_policy_versions 0; koin_policy_audit 0. User role/status aggregate: one Admin CLOSED and eleven Member/user accounts CLOSED. No Owner exists. Query metadata: rows_written=0; no migration or write statement executed.
 
 Candidate schema capability review also found that the Koin API gate omitted `0030_koin_canonical_market_reference_symbols.sql`. The existing QA candidate now requires 0030, 0031, 0032, 0033 and 0040 before enabling Koin APIs; exact-head CI/QA/restore evidence is pending. Production remains at 0028 and is not changed.
+
+
+## Run 548 QA-only schema drift finding — 2026-12-27
+
+The existing QA D1 migration history contains 38 records, while the current candidate repository contains 36 migration files ending at 0040. QA-only extra records are `0038_koin_market_master_v3_symbols.sql` and `0041_koin_topup_qris.sql`. The QA database contains an empty `koin_topup_orders` table with IDR/DIPAY/QRIS/payment URL/credit-token columns. It has zero rows, but its schema is outside the approved Top Up-disabled contract.
+
+The current candidate does not contain 0038 or 0041. The QA acceptance script previously exited early on the existing Owner/Admin fixture before checking migration history, so the old QA PASS did not establish schema parity. The script is now changed to compare the exact ordered migration manifest and reject the Top Up table before accepting the fixture. No QA or production D1 writes were performed.
