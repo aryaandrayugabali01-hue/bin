@@ -2163,3 +2163,6 @@ The current production D1 SELECT-only recheck reports rows_written=0 and changed
 
 
 Run 547 QA-only clarification: the separate biner-qa-db preflight matches the expected 2-user Owner/Admin fixture, Owner guard, Global 50.00% PROBABILITY policy and Admin-attributed audit row. Its SELECT-only check is PASS, but workflow #52050668310 remains in progress. QA fixture evidence does not change the production NO-GO decision.
+
+
+Run 547 supplementary evidence: current-main source implements cryptographic per-round PROBABILITY outcome, GLOBAL/PER_USER precedence with GLOBAL pause, the independent 85–95 profit component, 1.85x–1.95x total return and 100.00–50,000.00 Koin cap. Current-main legacy wallet/deposit/withdrawal/exchange/Dipay/trading endpoints are short-circuited to HTTP 410 LEGACY_FEATURE_DISABLED. Production D1 still has the old .vxc-only symbol CHECK and legacy financial tables (all three deposit/withdrawal/exchange counts are 0); migrations 0030–0033 are not applied. These current-main source contracts do not prove Worker v89 parity.
