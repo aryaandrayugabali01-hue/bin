@@ -686,3 +686,16 @@ The approved Member feed, canonical XAU/USD and EUR/USD mapping, 30m interval, f
 ## Run 546 live /api/market response (2026-12-27T09:38:09+07:00)
 
 Cloudflare Browser Rendering retrieved `https://biner.my.id/api/market` with HTTP 200. The live response reports source `Kraken`, `isLive=true`, `stale=false`, and `updatedAt=2026-12-27T02:38:09.536Z`. Current symbols are `PAXGUSDT`, `BTCUSDT`, `ETHUSDT`, `BNBUSDT`, `SOLUSDT`, `XRPUSDT`, and `USDT/USD`. This does not match the approved Member set `BTC/USDT`, `ETH/USDT`, `XAU/USD`, `EUR/USD`; PAXGUSDT is not canonical XAU/USD, EUR/USD is absent, and extra symbols are exposed. Timeframe mapping for 1m/5m/15m/30m/1H is not evidenced in this response. The Koin outcome engine source does not fetch market prices; Market Reference remains visual only in the reviewed Koin engine path. Feed/contract/licensing mismatch keeps Market Reference NO-GO.
+
+
+## Run 547 — current provider licensing terms recheck (2026-12-27T10:28:10+07:00 Asia/Jakarta)
+
+Official provider terms were rechecked. Twelve Data's Terms of Use (last updated 28 November 2026) limits default access/use to Internal Use; external display and redistribution require the applicable subscription/add-on or separate written permission. Its business pricing page identifies Venture/Enterprise/Enterprise+ for commercial customer display, subject to exchange licensing; non-US price data requires additional approval, and redistribution requires a separate agreement. Kraken's API documentation requires prior permission for certain non-personal commercial use of public API data, including market data. Binance's API Market Data Terms (last updated 4 December 2026) provide a non-commercial licence and require a separate written enterprise data licence for commercial use.
+
+Sources:
+- Twelve Data Terms of Use: https://twelvedata.com/terms
+- Twelve Data Business Pricing: https://twelvedata.com/pricing-business
+- Kraken API notices: https://docs-legacy.kraken.com/api/docs/guides/global-intro/
+- Binance API Market Data Terms: https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf
+
+No BINER-specific subscription entitlement, exchange licence or redistribution agreement is evidenced. Combined with the Run 546 live /api/market symbol mismatch, Market Reference remains NO-GO. See [Run 547 evidence](evidence/run547-koin-schema-gate-regression-and-production-d1-20261227.md).
