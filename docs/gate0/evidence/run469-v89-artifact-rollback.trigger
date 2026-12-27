@@ -74,3 +74,13 @@ Production preflight findings from Run 10:
 - Production Owner preflight found no OWNER_USERNAME, OWNER_PASSWORD, or BINER_BOOTSTRAP_KEY secret binding while the Owner singleton/guard are uninitialized.
 These are recorded as release blockers. The read-only Owner preflight remains visible but must not prevent the isolated artifact rollback rehearsal from continuing. No production configuration or data is changed.
 Continue: verify schema 0028 snapshot, fetch pinned deployed Worker v89 artifact, restore local D1 through 0041, test v89 negative compatibility and schema-aware Worker positive rollback, verify ledger preservation and cleanup.
+
+RUN 12 G0-550 RETEST AFTER OWNER SEQUENCE AND HARNESS FIXES
+Current branch HEAD before trigger: 62daea22db3134e6bbe6c449454f10277006afaf
+Owner integration now tests the approved sequence:
+1. bootstrap Member-to-Owner while only BINER_BOOTSTRAP_KEY is configured;
+2. restart the isolated Worker with direct OWNER_USERNAME + OWNER_PASSWORD configured;
+3. authenticate the same existing Owner singleton, without creating a second Owner;
+4. Owner provisions Admin; Admin records the audited Global Winrate 50.00%.
+The snapshot/retention workflow test now uses literal string assertions rather than fragile path regex syntax.
+Run exact-head CI and actual v89 artifact rollback rehearsal again, with no production mutations.
