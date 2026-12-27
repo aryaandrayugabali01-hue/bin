@@ -801,3 +801,13 @@ Source-level API inventory from main `242fe223` is recorded in [Run 558 evidence
 - Current main sets maximum stake to 50,000.00 Koin (line 198) and profit component to 85–95 inclusive (lines 187–188).
 - These are current-main source facts, not production acceptance. The deployed Worker remains v89; Run 563 evidence maps v89 to historical source that retains the 100,000.00 ceiling, lacks the atomic pause predicate and still serves a read-only batch listing. Production API/source parity remains NO-GO.
 - Evidence: [Run 566](evidence/run566-owner-qa-assertion-repair-and-production-d1-recheck-20261228.md).
+
+
+## Run 566 — current-main session-owned Koin identity and role routing
+
+- Current-main `src/index.js` `currentUser()` hashes the selected session cookie and resolves `users.id` through `sessions.user_id`; it requires an unexpired session and ACTIVE user. Owner sessions additionally require the singleton `owner_guard` row and exactly one Owner identity (lines 82–99).
+- `requireKoinAdminUser()` resolves the Admin session first, then the Owner session (lines 107–112). The route dispatcher selects the Admin/Owner/Member cookie and passes the server-derived user to `handleKoinRequest` (lines 770–778).
+- Current-main `handleKoinRequest()` enforces Admin/Owner roles for `/api/admin/koin/*` and Member role for `/api/koin/*` (lines 531–542).
+- Current-main `validateRoundInput()` accepts symbol, direction, duration and stake only; `startRound()` binds `user.id` from the server session into the round lookup and INSERT. It does not use a client-supplied `user_id`.
+- This closes the current-main source question about session-derived Member identity. It does not prove deployed-v89 parity or Admin–Member assignment isolation. Production still lacks `auth_epoch` and `admin_user_assignments`; the Owner/Admin QA candidate remains unaccepted.
+- Evidence source blobs: `src/index.js` `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735`; `src/koin-engine.js` `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`.
