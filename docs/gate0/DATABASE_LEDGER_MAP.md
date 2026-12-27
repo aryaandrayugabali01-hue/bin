@@ -1122,3 +1122,19 @@ Production D1 is at migration 0028. Direct schema inspection shows `koin_rounds.
 The `koin_policy_batches` table has only `koin_policy_batches_no_delete`; there are no INSERT or UPDATE retirement triggers in production 0028. The table has 0 rows. Migration 0033 adds INSERT/UPDATE rejection and migration 0040 adds policy/round update retirement plus archive immutability. Both remain unapplied. Existing `koin_policy_config_only_winrate` and `koin_round_probability_only` triggers reject BATCH_QUOTA policy/round inserts, but the batch table itself is not fully archive-only until 0033/0040 are applied.
 
 The production D1 schema already enforces profit component 85–95 and total multiplier 18,500–19,500 bp, consistent with the 19 December correction. No Koin round, account, ledger, or policy records exist. All inspection was read-only (`rows_written=0`).
+
+
+## Run 551 — fresh production D1 snapshot correction
+
+At 2026-12-27T14:26:25+07:00, Cloudflare D1 Studio performed read-only SELECTs against the existing `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+
+- 24 application tables; migration ledger has 28 entries and ends at `0028_winrate_multiplier_contract.sql`.
+- Fresh aggregate: 1 Admin/CLOSED, 1 Member/ACTIVE, 11 Members/CLOSED (13 total). Run 550 recorded 12 total; cause of the difference is BELUM DIKETAHUI. No personal records were selected.
+- `owner_guard` table exists, 0 rows.
+- `admin_user_assignments` table absent.
+- `users.auth_epoch` and `sessions.auth_epoch` columns absent.
+- `koin_accounts`, `koin_ledger`, `koin_rounds` each contain 0 rows.
+- `koin_policy_versions` schema still permits legacy `BATCH_QUOTA`; `koin_rounds` still permits `BATCH_QUOTA` and legacy `.vxc` symbols.
+- Production stake bound remains the legacy 100,000.00 Koin trigger from the Run 550 schema inspection; migration 0032 remains unapplied.
+
+Every D1 Studio query was SELECT-only and returned `rowsWritten=0`; `changed_db=false`. No schema, row or account was changed.
