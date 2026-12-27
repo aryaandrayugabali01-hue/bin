@@ -12,6 +12,43 @@ const deployWorkflow = await readFile(new URL('../.github/workflows/deploy.yml',
 const verifier = await readFile(new URL('../scripts/verify-restored-production-d1.mjs', import.meta.url), 'utf8');
 
 const globalPolicyMigration = await readFile(new URL('../migrations/0029_global_winrate_requires_explicit_admin_configuration.sql', import.meta.url), 'utf8');
+const productionSnapshotVerifierPath = fileURLToPath(new URL('../scripts/verify-production-0028-snapshot.mjs', import.meta.url));
+
+function runProductionSnapshotVerifier(snapshotSql) {
+  const directory = mkdtempSync(join(tmpdir(), 'biner-production-0028-snapshot-'));
+  const snapshotPath = join(directory, 'production-0028.sql');
+  writeFileSync(snapshotPath, snapshotSql);
+  try {
+    return spawnSync(process.execPath, [productionSnapshotVerifierPath], {
+      encoding: 'utf8',
+      env: { ...process.env, BINER_PRODUCTION_D1_SNAPSHOT_SQL: snapshotPath }
+    });
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+test('production 0028 snapshot verifier accepts preserved accounts when all historical actors are CLOSED', () => {
+  const snapshot = [
+    'PRAGMA foreign_keys=ON;',
+    'CREATE TABLE d1_migrations(id INTEGER PRIMARY KEY,name TEXT NOT NULL,applied_at TEXT NOT NULL);',
+    "INSERT INTO d1_migrations(id,name,applied_at) VALUES(28,'0028_winrate_multiplier_contract.sql','2026-12-01T00:00:00.000Z');",
+    'CREATE TABLE users(id TEXT PRIMARY KEY,role TEXT NOT NULL,status TEXT NOT NULL);',
+    "INSERT INTO users(id,role,status) VALUES('closed-admin','admin','CLOSED');",
+    "INSERT INTO users(id,role,status) VALUES('closed-member','user','CLOSED');",
+    'CREATE TABLE sessions(id TEXT PRIMARY KEY,user_id TEXT);',
+    'CREATE TABLE owner_guard(singleton_id INTEGER PRIMARY KEY,owner_user_id TEXT);',
+    'CREATE TABLE koin_accounts(user_id TEXT PRIMARY KEY);',
+    'CREATE TABLE koin_ledger(id TEXT PRIMARY KEY,event_type TEXT);'
+  ].join('\\n');
+  const result = runProductionSnapshotVerifier(snapshot);
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  assert.match(result.stdout, /PRODUCTION_D1_READ_ONLY_SNAPSHOT: PASS/);
+  assert.match(result.stdout, /PRODUCTION_ACTIVE_ADMIN_COUNT: 0/);
+  assert.match(result.stdout, /PRODUCTION_ACTIVE_MEMBER_COUNT: 0/);
+  assert.match(result.stdout, /PRODUCTION_CLOSED_ADMIN_COUNT: 1/);
+  assert.match(result.stdout, /PRODUCTION_CLOSED_MEMBER_COUNT: 1/);
+});
 
 test('migration 0029 does not invent an initial numeric Global Winrate', () => {
   assert.match(globalPolicyMigration, /preserve migration slot 0029/i);
