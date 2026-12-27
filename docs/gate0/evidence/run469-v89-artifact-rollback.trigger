@@ -47,3 +47,8 @@ Changes included:
 - Added regression for a valid production schema-0028 snapshot with only CLOSED historical accounts.
 Re-run read-only production export, actual deployed Worker v89 fetch/digest verification, isolated restore through 0041, legacy ledger preservation, v89 negative compatibility, schema-aware candidate rollback positive compatibility, and cleanup.
 No production writes, migration, traffic/deployment, secret update, Owner bootstrap, Admin provisioning, Koin balance/ledger or payment action.
+
+RUN 8 G0-550 SQL FIXTURE VALIDATION
+Pre-trigger commit: ee6fdce569354741b9e3f88418de3186ac9ce64f
+The closed-account snapshot regression now joins SQL statements using an actual newline separator (String.fromCharCode(10)).
+Re-run full exact-head validation and the v89 artifact rollback rehearsal using the repository's existing Cloudflare secret. Keep production read-only and all fixture activations/migrations inside the isolated restored D1 clone.
