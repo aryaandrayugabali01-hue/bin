@@ -81,3 +81,10 @@ Current-main source file blob: src/koin-engine.js, SHA 07a9fea0b6a4a8b0b222da3af
 - Lines 347–363 reject client-supplied payout/mode/batch fields and force PROBABILITY for GLOBAL policy writes.
 
 This confirms the current-main source contract for the BOS 19 December payout correction and the 15 December PROBABILITY-only amendment. It is not deployed-source proof: the production Worker remains v89 and production D1 remains 0028. Main contains migration files 0031/0032/0033 only; the candidate branch additionally contains 0035_auth_session_generation.sql, 0039_admin_user_assignments.sql and 0040_retire_batch_quota_write_paths.sql. Production parity and live outcome/ledger acceptance remain NO-GO.
+
+
+## Run 547 — QA D1 preflight and exact fixture recheck (2026-12-27T10:30+07:00 Asia/Jakarta)
+
+The existing QA target is distinct from production: biner-qa-db, UUID 9e9c1359-db5b-4837-a53e-bc63ef38a07a (production biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485). Read-only SELECT confirms 38 migrations with head 0041_koin_topup_qris.sql; 2 active QA users (1 Owner, 1 Admin); one owner_guard row linked to the active Owner; one enabled Global policy at 5,000 bp / 50.00% / PROBABILITY; and one matching POLICY_ENABLED audit row attributed to the Admin. Query metadata: rows_written=0, changed_db=false.
+
+The exact G0-537 acceptance script checks this precise existing fixture and exits with QA_ALREADY_VERIFIED rather than recreating identities when the fixture matches. Workflow #52050668310 is still running its source/regression stage; the remote QA acceptance step has not yet completed. The production D1 remains untouched.
