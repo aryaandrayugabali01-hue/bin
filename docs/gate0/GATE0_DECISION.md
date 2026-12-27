@@ -2718,3 +2718,21 @@ The previous exact-head Biner CI on `846fce9` passed 493/494 (one skipped). New 
 | Biner CI | `52154102503` | IN_PROGRESS | Applying full migration history to isolated local D1 |
 
 All target exact head `3de4d5b`. Gate 0 remains NO-GO until all acceptance evidence completes and production parity blockers close.
+
+## Run 567 decision delta — 2026-12-28T02:29:21+07:00 Asia/Jakarta
+
+| Critical area | Run 567 evidence | Status |
+|---|---|---|
+| Authority/identity | ZIP SHA verified; main baseline, Worker v89/100%, D1 binding and current migration rechecked. | PASS |
+| Owner/Admin QA | Direct Owner login, Owner-created Admin, role boundary, Global 50.00% PROBABILITY and immutable audit passed on prior isolated local-D1 candidate head. | PASS — QA ONLY |
+| Production Owner/Admin | No Owner secret bindings; active Owner=0, active Admin=0, owner_guard=0; production auth_epoch columns absent. | NO-GO |
+| Database/ledger parity | Production remains migration 0028; 50,000 cap and later schema/retirement migrations are not live; Koin ledger/round/policy tables empty. | NO-GO |
+| QA/release | Prior exact head 3de4d5: G0-537 PASS, restore 494/494 PASS, Biner CI 493 passed/1 skipped. Latest head a73b4250 has no new workflow run/status after QA-only edits. | PARTIAL |
+| Market Reference | Biquote exact four-symbol catalogue and required OHLC intervals documented; XAUUSD/EURUSD currently closed/stale; exact live tick timestamps, upstream rights, app states and integration remain unverified. | NO-GO |
+| Public baseline | Existing Run 557 capture set remains partial; root-domain web reader is inaccessible and remaining route/viewport/quantitative comparison evidence is incomplete. | PARTIAL / NO-GO |
+| Restore/rollback | Production D1 current and historical Time Travel bookmarks are readable; isolated local restore rehearsal passed. Production restore was not run; plan retention and live Worker rollback acceptance remain open. | PARTIAL / NO-GO |
+| Independent review | PR #170 remains OPEN/DRAFT/unmerged with no formal review submission. | NO-GO |
+
+**GATE0_DECISION remains NO-GO.** No functional round/outcome/ledger/provisioning, production migration, secret mutation or Worker deployment is authorized. No production data or public page was changed.
+
+Evidence: [Run 567](evidence/run567-owner-admin-global50-market-recheck-20261228.md).
