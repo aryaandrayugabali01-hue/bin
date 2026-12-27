@@ -2590,3 +2590,17 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Evidence/documentation commit: `84ec014167a059478569c1057d519afbe41ddd49`.
 - Evidence report: `docs/gate0/evidence/run563-api-config-production-parity-and-deployed-v89-route-inventory-20261228.md`.
 - This commit contains only Gate 0 audit documentation; it does not touch application source, migrations, public/auth components or production resources.
+
+
+## Run 565 — Market Reference source and UI parity (2026-12-28T00:39:00+07:00 Asia/Jakarta)
+
+**Task:** `G0-565-MARKET-REFERENCE-SOURCE-UI-AND-PROVIDER-PARITY-001`
+
+- Compared current-main and deployed-v89 `src/market-data.js`; exact blob SHA is identical.
+- Inspected current-main and deployed-v89 `src/ui.js`: Koin home/Arena display placeholders for four approved symbols; Koin page does not call `/api/market` or expose market chart timeframes.
+- Confirmed legacy feed mappings, provider order, 5s cache TTL, 60s maximum stale cache, request timeouts and unsupported EUR/USD/30m. GOLD uses a PAXG proxy.
+- Files updated: `MARKET_REFERENCE_AUDIT.md`, `API_INVENTORY.md`, `GATE0_DECISION.md`, this ledger, plus Run565 evidence.
+- No code or production data changed.
+- G0-564 Owner/Admin acceptance remains pending on the isolated local-D1 workflow after the prior shared QA D1 was proven to contain out-of-scope migrations 0038 and 0041.
+
+**Next exact task:** finish `G0-564-OWNER-BOOTSTRAP-ACTIVE-ADMIN-AND-GLOBAL-50-SEED-REHEARSAL-001` from the latest PR #170 head and record CI/QA outcome.

@@ -2625,3 +2625,18 @@ All current-run production D1 queries were SELECT-only; `rows_written=0`; `chang
 
 **Next exact task:** `G0-564-OWNER-BOOTSTRAP-ACTIVE-ADMIN-AND-GLOBAL-50-SEED-REHEARSAL-001`.
 
+
+
+## Run 565 decision delta — 2026-12-28T00:39:00+07:00 Asia/Jakarta
+
+| Critical area | Run 565 evidence | Status |
+|---|---|---|
+| Market symbols | Koin UI lists BTC/USDT, ETH/USDT, XAU/USD, EUR/USD but all quote rows are placeholders. | NO-GO |
+| Provider mapping | Legacy module uses PAXG proxy for GOLD/XAU; EUR/USD absent. | NO-GO |
+| Timeframes | Legacy module lacks 30m; Koin Arena has no chart timeframe control. | NO-GO |
+| Freshness/fallback | Legacy TTL 5s, max stale 60s, provider fallback documented; Koin feed has no integrated loading/stale/disconnect/error handling. | PARTIAL |
+| Visual-only boundary | Koin Arena explicitly discloses visual-only market reference; no Koin outcome fetch path uses it. | PASS boundary |
+| Licensing / external consumers | Provider terms and external consumer inventory not verified. | BELUM DIKETAHUI |
+
+**GATE0_DECISION remains NO-GO.** Market Reference is not an acceptance-ready feature.
+

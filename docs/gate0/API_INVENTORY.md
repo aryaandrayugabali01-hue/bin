@@ -783,3 +783,11 @@ Source-level API inventory from main `242fe223` is recorded in [Run 558 evidence
 - Cloudflare confirms v89 at 100% traffic. GitHub Biner CI/deployment run #1232 is SUCCESS on the deployed source commit. Direct web-reader retrieval of current `/api/config` and `/api/health` was inaccessible at the tool layer; live current response status/body remains **BELUM DIKETAHUI**. Prior Run 546 live config evidence reported 100,000.
 - Current API contract and deployed route source therefore have a confirmed source/deployment parity gap. External consumers of the legacy Admin batch GET remain **BELUM DIKETAHUI**.
 - Evidence: `evidence/run563-api-config-production-parity-and-deployed-v89-route-inventory-20261228.md`.
+
+
+## Run 565 — market endpoint ownership
+
+- Current-main `GET /api/market` returns `marketData()`; `GET /api/market?symbol=...&interval=...` is consumed by the legacy trade workspace only (current `src/ui.js` around line 3844).
+- Koin Member home and Arena render four Market Reference placeholders and do not call this endpoint. The Koin page's chart/timeframe/loading/stale/error states are not wired.
+- The legacy module is identical in deployed-v89 and current main, but its supported assets/intervals do not match the approved Koin contract (PAXG proxy instead of direct XAU/USD, no EUR/USD, no 30m).
+- No external consumer inventory for `/api/market` is complete; external consumers remain **BELUM DIKETAHUI**.

@@ -809,3 +809,13 @@ Current main source was re-read at exact blobs: `src/market-data.js` `d6913319fc
 - Fresh D1 SELECT-only recheck: migration 0028; 1 Admin/CLOSED, 4 Member/ACTIVE, 11 Member/CLOSED; verified ACTIVE Members 0; Owner/owner_guard 0; all Koin account/operation/ledger/round/policy/audit/batch counts 0. Latest USER_REGISTERED audit event was 2026-12-27T15:44:20.903Z; no PII selected. Every successful statement had rowsWritten=0 and changed_db=false.
 
 **Market Reference remains NO-GO.** Current source is not integrated, only 2/4 quotes were fresh in the latest accepted probe, and this run could not obtain a newer quote due the Browser Rendering control-plane rate limit. Full evidence: [Run 561](evidence/run561-market-reference-source-provider-freshness-licensing-20261227.md).
+
+
+## Run 565 — approved-symbol and Koin UI source parity (2026-12-28T00:39:00+07:00 Asia/Jakarta)
+
+- `src/market-data.js` is identical between current main and deployed-v89 source (blob `d6913319fcdf4268022f8ef6cee02b157f24fc43`).
+- Legacy module supports PAXG/BTC/ETH/BNB/SOL/XRP and intervals 1m/5m/15m/1H/4H/1D/1W/1M. GOLD maps to PAXG proxy; EUR/USD and 30m are absent.
+- Koin home/Arena UI lists the four approved symbols but renders price/chart placeholders. Koin Arena does not call `/api/market`; that fetch is only used by legacy trade workspace. No Koin market timeframe control exists.
+- Legacy provider fallback is Kraken → Binance → CoinGecko for ticker snapshots and Binance → Kraken for chart data; ticker TTL 5s, max stale 60s; chart cache 5s, stale fallback up to 60s. Koin-specific loading/stale/disconnect/rate-limit/error states remain unimplemented.
+- Market Reference is disclosed as visual-only and is not connected to Koin outcome logic. Provider terms/licensing remain **BELUM DIKETAHUI**.
+- **Decision: NO-GO** for Market Reference acceptance. Full source evidence: `evidence/run565-market-reference-source-and-ui-parity-20261228.md`.
