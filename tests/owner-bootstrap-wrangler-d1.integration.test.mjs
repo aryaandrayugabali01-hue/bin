@@ -261,11 +261,10 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
   try {
     await prepareWorkspace(workspace);
     await mkdir(persistDir, { recursive: true });
-    await writeFile(join(workspace, '.dev.vars'), [
-      'BINER_BOOTSTRAP_KEY=' + bootstrapKey,
-      'OWNER_USERNAME=' + directOwnerUsername,
-      'OWNER_PASSWORD=' + directOwnerPassword
-    ].join(String.fromCharCode(10)) + String.fromCharCode(10));
+    // Bootstrap is a one-time Member claim and is intentionally tested before
+    // direct Owner credentials are configured. The production release requires
+    // direct credentials after the singleton has been initialized.
+    await writeFile(join(workspace, '.dev.vars'), 'BINER_BOOTSTRAP_KEY=' + bootstrapKey + String.fromCharCode(10));
 
     runWrangler([
       'd1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistDir
@@ -300,7 +299,7 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     );
 
     worker = await startWorker(workspace, persistDir);
-    const base = worker.base;
+    let base = worker.base;
     const memberAAuth = { cookieName:'biner_session', token:memberTokenA, origin:base, ip:'203.0.113.10' };
     const memberBIsolationAuth = { cookieName:'biner_session', token:memberTokenB, origin:base, ip:'203.0.113.12' };
 
@@ -366,6 +365,19 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     });
     assert.equal(bootstrapped.status, 200, 'Member must be able to claim the singleton Owner account');
     const firstOwnerToken = ownerCookie(bootstrapped);
+
+    // Restart the isolated Worker with direct credentials only after the
+    // singleton Owner has been bootstrapped successfully.
+    await stopWorker(worker.child);
+    worker = null;
+    await writeFile(join(workspace, '.dev.vars'), [
+      'BINER_BOOTSTRAP_KEY=' + bootstrapKey,
+      'OWNER_USERNAME=' + directOwnerUsername,
+      'OWNER_PASSWORD=' + directOwnerPassword
+    ].join(String.fromCharCode(10)) + String.fromCharCode(10));
+    worker = await startWorker(workspace, persistDir);
+    base = worker.base;
+
     const directOwnerLogin = await api(base, '/api/owner/login', {
       origin:base, method:'POST',
       body:{username:directOwnerUsername,password:directOwnerPassword}
