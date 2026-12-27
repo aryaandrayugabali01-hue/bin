@@ -4,3 +4,8 @@ reason=Koin API schema gate now requires migration 0030 canonical market symbols
 
 run548-schema-drift-guard
 reason=QA acceptance now verifies the exact candidate migration manifest before accepting the existing Owner/Admin fixture and rejects the out-of-scope 0038 market-master and 0041 QRIS Top Up schema
+
+run550-schema-aware-rollback-first-admin-global50
+task=G0-550-ROLLBACK-TARGET-AND-PRODUCTION-RELEASE-SEQUENCE-ACCEPTANCE-001
+candidate=qa/gate0-owner-auth-clean-main-20261224-run468
+reason=Re-run exact production snapshot restore with enhanced retained pre-migration Worker test: apply migrations 0035/0039/0040, restart the same schema-aware build, verify Owner-created first Admin and exactly one 50.00% PROBABILITY Global policy plus immutable Admin-attributed audit; all work remains on isolated local D1.
