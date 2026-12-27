@@ -738,7 +738,7 @@ test('schema-aware Worker retained before migration 0035/0039 is a safe rollback
   assert.equal(adminLogin.status, 200, JSON.stringify(adminBody));
   assert.equal(adminBody.user.id, createdAdminId,
     'managed Admin login must resolve the exact account created by the Owner');
-  const adminCookieValue = String(adminLogin.headers.get('set-cookie') || '').match(/(?:^|,\\s*)biner_admin_session=([^;]+)/)?.[1];
+  const adminCookieValue = String(adminLogin.headers.get('set-cookie') || '').match(/(?:^|,\s*)biner_admin_session=([^;]+)/)?.[1];
   assert.ok(adminCookieValue);
   const adminCookie = cookie('biner_admin_session', decodeURIComponent(adminCookieValue));
 
