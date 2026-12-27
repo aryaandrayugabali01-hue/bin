@@ -153,3 +153,8 @@ Latest workflows for that exact head:
 - Job logs were not yet available while the jobs were running.
 
 No PASS is claimed for the new candidate head. The Cloudflare Browser Rendering screenshot attempt for a new root 1440×900 artifact was rate-limited (HTTP 429); no new screenshot artifact or hash was created. Existing Run 465 screenshot artifacts remain the baseline.
+
+
+## Run 548 official provider terms update — checked 2026-12-27
+
+Kraken's public market-data REST endpoints do not require an account (support article last updated 2026-12-14): https://support.kraken.com/in/articles/360000919986-public-endpoint-examples-you-can-try-them-directly-in-a-web-browser- . Kraken's API guidance nevertheless requires prior permission for certain non-personal commercial uses of public endpoint data, including market data: https://docs-legacy.kraken.com/api/docs/guides/global-intro/ . Kraken's Global Terms of Service were last updated 2026-12-02 and include content-use restrictions and prior-permission requirements for other uses: https://www.kraken.com/legal/global-terms . Public API accessibility therefore does not establish BINER's Member-facing display/redistribution rights.
