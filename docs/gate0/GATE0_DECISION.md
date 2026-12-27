@@ -2670,3 +2670,16 @@ All current-run production D1 queries were SELECT-only; `rows_written=0`; `chang
 **GATE0_DECISION remains NO-GO.** No functional round, outcome, ledger, provisioning, production schema/data migration, secret mutation or Worker deployment is authorized by this decision.
 
 Evidence: [Run 566](evidence/run566-owner-qa-assertion-repair-and-production-d1-recheck-20261228.md).
+
+
+## Run 566 rollback evidence delta — 2026-12-28T01:36:36+07:00 Asia/Jakarta
+
+| Item | Evidence | Status |
+|---|---|---|
+| D1 storage backend | Cloudflare API confirms `biner-db` is `version=production`. | PASS |
+| Current bookmark | Read-only Time Travel bookmark request succeeded. | PASS |
+| Historical bookmark | Read-only bookmark lookup for `2026-12-15T00:00:00Z` succeeded, demonstrating at least 13 days of accessible history. | PASS |
+| Exact retention | Cloudflare docs specify 7 days Free / 30 days Paid; account plan and maximum retention remain BELUM DIKETAHUI. | PARTIAL |
+| Restore/rollback | No production restore was attempted. Exact-head local snapshot restore and compatible Worker rollback still need acceptance. | PENDING / NO-GO |
+
+Gate 0 remains NO-GO. Time Travel bookmark retrieval is capability evidence, not restore acceptance or authorization to restore production.
