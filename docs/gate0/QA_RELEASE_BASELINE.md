@@ -1347,3 +1347,23 @@ The passing CI #4190 test `active production Worker v89 is not rollback-compatib
 The companion passing test confirms the candidate can serve Member-only routes on migration-0028 D1 while Owner/Admin/Koin routes fail closed until required migrations are applied. Therefore Worker v89 is not an acceptable rollback target after migrations 0035 (`auth_epoch`) and 0039 (`admin_user_assignments`). A release rollback must retain a schema-aware compatibility Worker or use a forward-fix path; reverting to v89 after those migrations is unsafe. Production restore on a local clone is verified, but the final rollback target and production restore/retention acceptance remain open.
 
 The test title for the companion case still references historical PR #161; its execution occurred on PR #170 candidate head `9834ed4e574cf5ca70811ae8350a51e23ef206ca`.
+
+## Run 550 — D1 Time Travel and schema-aware rollback acceptance (2026-12-27)
+
+### D1 Time Travel observation
+The existing `biner-db` is on D1 `version=production`. Read-only Cloudflare bookmark queries returned a current bookmark and historical bookmarks at 7, 11, 17 and 18 days before the check. The 18-day bookmark at `2026-12-09T06:28:00Z` was available. This establishes at least 18 days of current history. The account plan and maximum retention window remain **BELUM DIKETAHUI**. Cloudflare's current D1 documentation specifies 7 days on Workers Free and 30 days on Workers Paid; Time Travel restore overwrites the database in place, so no production restore was attempted. See the Cloudflare docs: [Time Travel and backups](https://developers.cloudflare.com/d1/reference/time-travel/) and [D1 limits](https://developers.cloudflare.com/d1/platform/limits/).
+
+### Schema-aware rollback target
+The QA candidate retains a schema-aware Worker build from the D1 0028 stage. The updated rollback regression now applies 0035/0039/0040 to the same isolated production-0028 clone and restarts that unchanged retained build. It additionally provisions the first Admin through the Owner API and asserts one enabled Global 50.00% PROBABILITY policy and one matching Admin-attributed `POLICY_ENABLED` audit event.
+
+Exact-head validation is running:
+- Biner CI #4254 / `52068965520`: IN_PROGRESS.
+- Snapshot restore #762 / `52068962013`: IN_PROGRESS; production export and isolated restore/migrations/verifier completed, regression suite running.
+- Remote QA #18 / `52068962046`: PENDING; previous attempt failed closed on schema drift before mutation.
+
+Until #4254 and #762 pass, the new Run 550 rollback and first-Admin acceptance is **PENDING**. The earlier exact-head restore #739 passed on the prior candidate and is retained as historical evidence, not substituted for the new test result.
+
+### Production Owner preflight
+Current Worker settings list Admin and Google secret binding names only; `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent. The candidate release workflow runs `scripts/check-owner-secrets.mjs` before deployment/migrations and therefore must fail closed until the approved Owner authentication mode is configured. No secret values were read or changed.
+
+**Run 550 status:** QA evidence advanced; Gate 0 remains **NO-GO**.
