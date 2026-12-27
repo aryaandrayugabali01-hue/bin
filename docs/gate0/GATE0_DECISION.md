@@ -2640,3 +2640,15 @@ All current-run production D1 queries were SELECT-only; `rows_written=0`; `chang
 
 **GATE0_DECISION remains NO-GO.** Market Reference is not an acceptance-ready feature.
 
+
+
+## Run 564 decision delta — 2026-12-28T00:40:00+07:00 Asia/Jakarta
+
+| Critical area | Evidence | Status |
+|---|---|---|
+| Shared QA D1 | `biner-qa-db` contains migrations 0038 and 0041 plus Top Up schema, while PR #170 candidate manifest ends at 0040. | BLOCKED / contaminated |
+| QA harness | PR #170 script/workflow changed to disposable local D1 and local Worker; no Cloudflare API token or remote D1. | IMPLEMENTED / TEST PENDING |
+| Owner/Admin acceptance | Exact-head run #21 pending; Biner CI #4439 in progress on `f522616`. | PENDING |
+| Production Owner/Admin | Active Owner=0, active Admin=0; Owner guard/assignment/auth_epoch gaps remain. | NO-GO |
+
+**GATE0_DECISION remains NO-GO** until local Owner/Admin acceptance passes and production Owner/Admin release prerequisites are evidenced.

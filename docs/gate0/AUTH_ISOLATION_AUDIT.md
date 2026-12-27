@@ -858,3 +858,13 @@ Main source `src/index.js` uses server session cookies `biner_session`, `biner_a
 - The active main role model uses `users.role` and Owner-managed Admin endpoints; absence of `admin_user_assignments` is not independently treated as a blocker.
 - SQL metadata: rows_written=0; changed_db=false. No account, credential, session, role, balance or ledger was changed.
 - Evidence: `evidence/run559-production-owner-qa-public-recheck-20261227.md`.
+
+
+## Run 564 — Owner/Admin QA rehearsal isolation
+
+- PR #170 candidate contains direct Owner credential login and Owner-created Admin role-boundary acceptance, but its previous remote QA rehearsal failed closed because shared `biner-qa-db` contained out-of-scope migrations 0038 and 0041 plus `koin_topup_orders`.
+- Read-only Cloudflare verification confirmed that shared QA D1 migration history; no cleanup or mutation was performed.
+- Updated the existing PR #170 acceptance harness to use a disposable local D1 and local Worker, with local migration apply and cleanup. No Cloudflare token or remote D1 is used by the new test path.
+- Exact-head Owner/Admin acceptance is pending (run #21); Biner CI is in progress (run #4439). No PASS claim yet.
+- Production remains blocked: active Owner=0, active Admin=0, owner_guard rows=0, Admin assignment/auth_epoch schema absent.
+- Evidence: `evidence/run564-owner-qa-local-d1-isolation-20261228.md`.

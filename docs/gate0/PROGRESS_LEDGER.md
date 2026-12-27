@@ -2604,3 +2604,18 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - G0-564 Owner/Admin acceptance remains pending on the isolated local-D1 workflow after the prior shared QA D1 was proven to contain out-of-scope migrations 0038 and 0041.
 
 **Next exact task:** finish `G0-564-OWNER-BOOTSTRAP-ACTIVE-ADMIN-AND-GLOBAL-50-SEED-REHEARSAL-001` from the latest PR #170 head and record CI/QA outcome.
+
+
+## Run 564 — Owner/Admin QA isolation correction (2026-12-28T00:40:00+07:00 Asia/Jakarta)
+
+**Task:** `G0-564-OWNER-BOOTSTRAP-ACTIVE-ADMIN-AND-GLOBAL-50-SEED-REHEARSAL-001`
+
+- Reproduced G0-537 run #18 failure and traced it to shared `biner-qa-db` migration contamination: extra 0038/0041 and `koin_topup_orders`.
+- Verified that QA database with SELECT-only Cloudflare calls; rows_written=0; changed_db=false.
+- Patched existing PR #170 test script/workflow to use disposable local D1 + local Worker; removed Cloudflare API token/remote D1 dependency; fixed migration manifest regex.
+- PR #170 candidate commits: `e59df0ab13854933862810b0e97b12d063c8db9d`, `a4c94e3778f40d8c394764bcdfbb852184854f98`, latest observed `f522616b576fc3c6ea7a499354fdae326ac1d9c8`.
+- Exact-head QA run #21 is PENDING; Biner CI #4439 is IN_PROGRESS. Acceptance not yet passed.
+- No application source/migrations or production resources changed.
+- Evidence: `evidence/run564-owner-qa-local-d1-isolation-20261228.md`.
+
+**Next exact task:** finish exact-head QA run #21 and Biner CI #4439; fix failures and record acceptance evidence.

@@ -1478,3 +1478,12 @@ GitHub Actions Biner CI run #4425 (run ID `52137628544`) on audit branch commit 
 - Production deploy job: SKIPPED because this was a push to `audit/gate0-v11`; deploy requires manual dispatch on main and explicit release, D1 and Worker approvals.
 
 Evidence: [Run 562 CI validation](evidence/run562-ci-validation-440-20261227.md). This is audit-branch CI evidence only; it does not close production parity, Owner/bootstrap, public runtime/visual, market freshness/licensing, backup/restore or live acceptance blockers. Production resources were unchanged.
+
+
+## Run 564 — Owner/Admin QA harness isolation
+
+- G0-537 QA run #18 failed at the exact migration-manifest comparison: the candidate ended at 0040, while shared `biner-qa-db` had 0038 and 0041 and a Top Up table. This is a valid fail-closed result, not an application regression.
+- Cloudflare SELECT-only checks confirmed the shared QA D1 migration history; `rows_written=0`, `changed_db=false`.
+- Existing PR #170 test harness now uses a disposable local D1 with `wrangler d1 migrations apply --local --persist-to` and local Worker runtime; no remote D1/token is used.
+- Latest exact-head run #21: PENDING. Biner CI #4439: IN_PROGRESS. Both target `f522616b576fc3c6ea7a499354fdae326ac1d9c8`.
+- Acceptance status remains PENDING until both workflows finish.
