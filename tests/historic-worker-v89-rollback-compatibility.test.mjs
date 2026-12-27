@@ -337,7 +337,7 @@ test('active production Worker v89 is not rollback-compatible after auth_epoch a
       await executeSqlFile(historicWorkspace, persistDir, 'activate-local-rollback-fixtures.sql', [
         "UPDATE users SET status='ACTIVE' WHERE id=" + sqlLiteral(productionMember.id) + " AND role='user';",
         "UPDATE users SET status='ACTIVE' WHERE id=" + sqlLiteral(productionAdmin.id) + " AND role='admin';"
-      ].join('\\n'));
+      ].join(String.fromCharCode(10)))
       const localActors = queryRows(historicWorkspace, persistDir,
         "SELECT (SELECT COUNT(*) FROM users WHERE id=" + sqlLiteral(productionMember.id) + " AND role='user' AND status='ACTIVE') AS member_active," +
         " (SELECT COUNT(*) FROM users WHERE id=" + sqlLiteral(productionAdmin.id) + " AND role='admin' AND status='ACTIVE') AS admin_active"
