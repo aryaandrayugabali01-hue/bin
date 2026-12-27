@@ -923,3 +923,8 @@ Main remains 242fe22363af465aa926dbb27acfd1e89f68d711. Audit branch entered this
 Fresh Cloudflare zone inspection: biner.my.id active; browser_check=on; security_level=medium; waf=off; challenge_ttl=1800; always_use_https=on; min_tls_version=1.2. Custom and managed firewall entrypoint rulesets were not found; one leaked-credential rate-limit rule is present. This is evidence of current edge settings, not proof of which feature caused each 403.
 
 Fresh production D1 SELECT-only inspection confirms 25 non-internal sqlite_master tables including _cf_KV (24 application tables), Owner=0, owner_guard=0, Admin=0, no auth_epoch, no admin_user_assignments, no koin_topup_orders, latest migration 0028. Koin accounts/ledger/rounds/policies/audit/batches are empty; policy_control has one row. All successful SQL metadata: rows_written=0; changed_db=false. See evidence/run555-canonical-domain-edge-config-and-production-schema-recheck-20261227.md.
+
+
+## Run 557 identity recheck (2026-12-27T20:30:01+07:00 Asia/Jakarta)
+
+Exact Library authority ZIP SHA-256 verified: 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; archive integrity PASS. Current main: 242fe22363af465aa926dbb27acfd1e89f68d711. Audit branch parent: 11ce524c51dba3af2d567824daaeb06cdc5dfe5c. Cloudflare Worker biner version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b at 100% traffic, deployment f5623454-2c7c-451e-a0c2-fb59e28edff1. D1 binding DB → biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, latest applied migration 0028. Production reads only; rowsWritten=0; changed_db=false.

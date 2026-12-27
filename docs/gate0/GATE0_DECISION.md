@@ -2446,3 +2446,21 @@ The canonical-domain 403 cause is now proven and closed for the affected automat
 Market Reference remains NO-GO (BTC/USDT and ETH/USDT fresh; XAU/USD and EUR/USD closed/stale; 2/4 fresh). Production Owner/auth remains NO-GO (Owner secret names absent, owner_guard=0, admin_user_assignments absent). D1 remains migration 0028, with no Koin accounts/ledger/rounds and no production Global policy; the stake maximum remains 100,000.00 Koin. Audit Biner CI #4377 passed 440/440 with deployment skipped.
 
 **Gate 0 remains NO-GO.** The exact evidence is in [Run 556](evidence/run556-bot-fight-mode-public-403-correlation-and-market-recheck-20261227.md).
+
+
+## Run 557 decision delta — 2026-12-27T20:30:01+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO.**
+
+| Critical area | Run 557 evidence | Status |
+|---|---|---|
+| Authority package | Exact Library ZIP SHA and archive integrity verified. | PASS |
+| Baseline identity | Main 242fe223; audit branch parent 11ce524c; Worker v89 at 100%; D1 binding/UUID confirmed. | PARTIAL |
+| Public baseline | Cloudflare Browser Run connector captured canonical root at desktop 1365×900 DPR 1 and mobile 390×844 DPR 2; SHA-256 recorded. Full 48 route/host/viewport matrix and visual comparison remain open. | PARTIAL / NO-GO |
+| Browser capture workflow | GitHub Actions runs #2/#3 failed at Cloudflare API with HTTP 401, error 10000, Authentication error; Run #3 artifact records 0/48. Cloudflare connected session can call Browser Run successfully. GitHub secret's exact failure cause (invalid/revoked/wrong account/missing permission) is BELUM DIKETAHUI. | NO-GO |
+| Owner/auth | Worker settings show only ADMIN_PASSWORD, ADMIN_USERNAME, DB, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET; Owner bindings absent. D1 owner_guard=0; admin_user_assignments absent. | NO-GO |
+| Production D1 | Latest migration 0028; Koin accounts/ledger/rounds 0; role aggregate 1 Admin/CLOSED, 3 Member/ACTIVE, 11 Member/CLOSED. New ACTIVE Member delta source is BELUM DIKETAHUI. | NO-GO |
+| QA/release | Exact browser collector contract tests 5/5 passed in Run #3; capture step failed 401. | PARTIAL / NO-GO |
+| Independent review | PR #170 remains OPEN/DRAFT; formal review count 0. | NO-GO |
+
+The 401 from Browser Run is distinct from the earlier origin 403 Bot Fight Mode events. Do not attribute the 401 to Bot Fight Mode. No credential value was inspected or changed. Overall Gate 0 remains NO-GO.

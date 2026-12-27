@@ -1110,3 +1110,8 @@ Normal browser requests were separately observed with HTTP 200 for the canonical
 Added a read-only Cloudflare Browser Rendering collector, tests and audit workflow. It targets both existing hosts, all 12 route probes, and desktop 1365×900 DPR 1 / mobile 390×844 DPR 2; it writes a per-capture SHA-256 manifest and screenshot artifact. Audit Biner CI #4377 passed 440/440 tests with deployment skipped. Browser Rendering run #2 (`52108942889`) was still in progress and run #3 (`52108949323`) pending at report time. **Do not mark the public baseline PASS until the exact 48-capture artifact is uploaded and the same-viewport visual comparison is documented.**
 
 No security setting or public/auth source was changed. Overall public baseline remains **NO-GO** pending the complete artifact and visual comparison.
+
+
+## Run 557 — canonical root screenshot proof (2026-12-27T20:30:01+07:00 Asia/Jakarta)
+
+Cloudflare Browser Run through the connected account session successfully captured the canonical root page at 1365×900 DPR 1 and 390×844 DPR 2. Files and SHA-256 values are recorded in [Run 557 evidence](evidence/run557-browser-run-credential-diagnosis-and-live-d1-recheck-20261227.md). This proves two root screenshots only, not the complete 48-capture route matrix. GitHub Actions Browser Run runs #2/#3 failed at the Cloudflare API authentication layer (HTTP 401, error code 10000); no origin status was returned. The workflow secret's precise cause is BELUM DIKETAHUI; official permission requirement is Browser Run - Edit / Browser Run Write. Public baseline remains PARTIAL / NO-GO.
