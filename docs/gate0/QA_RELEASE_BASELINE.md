@@ -1422,3 +1422,10 @@ Added `scripts/gate0-cloudflare-browser-baseline.mjs` and `tests/gate0-cloudflar
 ## Run 557 — Browser Run workflow credential and production snapshot (2026-12-27T20:30:01+07:00 Asia/Jakarta)
 
 GitHub Actions Browser Run runs #2/#3 failed with Cloudflare API HTTP 401 / error code 10000 / Authentication error before any origin request. The connected Cloudflare account session successfully called Browser Run content and screenshot endpoints, so the workflow's supplied GitHub secret is rejected; whether invalid/revoked, wrong account or missing Browser Run - Edit / Browser Run Write permission is BELUM DIKETAHUI. Secret values were not inspected. Two canonical root screenshots were captured through the connected Cloudflare session and SHA-256 verified; full 48-capture acceptance remains open. Production Worker remains v89 at 100%; D1 remains migration 0028. D1 read-only checks: owner_guard 0; assignment table absent; Koin accounts/ledger/rounds 0; role aggregate 1 Admin/CLOSED, 3 Member/ACTIVE, 11 Member/CLOSED. No deployment, D1 mutation or secret change.
+
+
+## Run 557 — 48 screenshot capture and API credential evidence (2026-12-27T20:30:01+07:00 Asia/Jakarta)
+
+Direct Cloudflare Browser Run custom scripts captured 48/48 screenshots (two hosts × 12 routes × two viewports), all HTTP 200 with SHA-256. The GitHub Actions Browser Run workflow still returns API HTTP 401 / error 10000; the precise cause of its configured secret is BELUM DIKETAHUI. Cloudflare docs require Browser Run - Edit / Browser Run Write for REST API use. Capture acceptance is PASS; same-viewport visual comparison and API route matrix remain pending. Production Worker/D1/secrets unchanged.
+
+The latest active Member account delta is explained by a matching password USER_REGISTERED event at 2026-12-27T12:40:25.637Z. Current D1 migration remains 0028; owner_guard=0; admin_user_assignments absent; Koin accounts/ledger/rounds=0.

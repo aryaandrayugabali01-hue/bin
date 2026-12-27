@@ -60,3 +60,13 @@ Read-only D1 Studio evidence:
 ## Safety
 
 No public/auth source, production Worker, D1 schema/data, binding, secret, domain, DNS, WAF/Bot Fight setting, account, balance, ledger, round or settlement was changed. No migration, DML, provisioning, payment or production deployment occurred.
+
+## Run 557 addendum — completed browser screenshot matrix and account delta
+
+- Canonical domain: 24/24 HTTP 200 captures.
+- workers.dev: 24/24 HTTP 200 captures.
+- 48/48 screenshot files, each SHA-256 verified; consolidated manifest at `docs/gate0/screenshots/run557-browser/manifest-run557-48.json`.
+- Same-viewport visual comparison and API/asset route matrix remain pending.
+- Latest active Member registration matched a password USER_REGISTERED audit event at `2026-12-27T12:40:25.637Z`; three ACTIVE Member rows now each match a registration event.
+- Browser Run GitHub workflow API credential still returns 401; connected Cloudflare session completed the 48 captures.
+- Overall Gate 0 remains NO-GO.

@@ -2464,3 +2464,22 @@ Market Reference remains NO-GO (BTC/USDT and ETH/USDT fresh; XAU/USD and EUR/USD
 | Independent review | PR #170 remains OPEN/DRAFT; formal review count 0. | NO-GO |
 
 The 401 from Browser Run is distinct from the earlier origin 403 Bot Fight Mode events. Do not attribute the 401 to Bot Fight Mode. No credential value was inspected or changed. Overall Gate 0 remains NO-GO.
+
+
+## Run 557 decision delta — full browser baseline completion (2026-12-27T20:30:01+07:00 Asia/Jakarta)
+
+**GATE0_DECISION: NO-GO.**
+
+| Critical area | Latest evidence | Status |
+|---|---|---|
+| Authority / identity | Exact Library ZIP SHA verified; main 242fe223; audit branch 02934ec; Worker v89 at 100%; D1 UUID confirmed. | PARTIAL |
+| Public screenshots | Canonical domain 24/24 and workers.dev 24/24; all 48 captures HTTP 200 with per-image SHA-256; 12 routes × 2 viewports. | PASS — CAPTURE ONLY |
+| Public visual comparison | Same-viewport comparison and pixel/SSIM or documented qualitative diff not yet completed. | PARTIAL |
+| Public API / asset route matrix | Current-run API route recheck unavailable; Run 546 remains latest evidence for /api/health, /api/config and /api/market. | PARTIAL |
+| Browser workflow credential | GitHub Actions Browser Run runs #2/#3 returned HTTP 401 / error 10000. Connected Cloudflare account session captured all 48. Secret cause is BELUM DIKETAHUI; required REST permission is Browser Run - Edit / Browser Run Write. | PARTIAL |
+| Owner / auth | Worker settings have no Owner bootstrap binding names; owner_guard=0; admin_user_assignments absent. | NO-GO |
+| Production D1 | Latest migration 0028; Koin accounts/ledger/rounds=0; 1 Admin/CLOSED, 3 Member/ACTIVE, 11 Member/CLOSED. Latest active Member delta is matched to password USER_REGISTERED event at 12:40:25.637Z. | NO-GO |
+| Market Reference | Latest runtime acceptance remains 2/4 fresh; XAU/USD and EUR/USD stale/closed. | NO-GO |
+| QA / restore / review | QA rollback evidence remains local-only; PR #170 has zero formal reviews; production migration/deployment not authorized. | NO-GO |
+
+The full 48 screenshot capture requirement is now satisfied, but visual comparison and API route coverage remain open. Gate 0 remains NO-GO. No production resources were changed.

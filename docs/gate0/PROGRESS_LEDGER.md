@@ -2451,3 +2451,22 @@ Read-only D1 Studio evidence:
 ## Safety
 
 No public/auth source, production Worker, D1 schema/data, binding, secret, domain, DNS, WAF/Bot Fight setting, account, balance, ledger, round or settlement was changed. No migration, DML, provisioning, payment or production deployment occurred.
+
+
+## Run 557 — full 48-capture baseline completion (2026-12-27T20:30:01+07:00 Asia/Jakarta)
+
+The canonical-domain and workers.dev Browser Run custom-script captures are now complete:
+
+- Canonical `https://biner.my.id`: 24/24 captures PASS (12 routes × desktop/mobile).
+- Existing `https://biner.premiumdigital-id.workers.dev`: 24/24 captures PASS (same 12 routes × desktop/mobile).
+- Total: **48/48 screenshot captures**, all HTTP 200, all with SHA-256.
+- Routes: /, /index.html, /?auth=login, /?auth=register, /admin, /owner, /admin/login, /owner/login, /privacy, /privacy-policy, /terms, /terms-of-service.
+- Viewports: desktop 1365×900 DPR 1; mobile 390×844 DPR 2.
+- Four source manifests are consolidated in `docs/gate0/screenshots/run557-browser/manifest-run557-48.json`. All screenshot files and per-image hashes are committed on the audit branch.
+- The 48/48 capture acceptance is PASS. **Public baseline overall remains PARTIAL / NO-GO** until same-viewport visual comparison, complete public API/asset route matrix and source/deployment ownership evidence are closed.
+- GitHub Actions Browser Rendering runs #2/#3 still show Cloudflare API HTTP 401 / error 10000. This is separate from the earlier origin Bot Fight Mode 403 events. The connected Cloudflare account session used Browser Run custom scripts successfully; official documentation requires Browser Run - Edit / Browser Run Write for REST API use.
+- The latest extra Browser Run script attempt was rate-limited (HTTP 429; wait requested 37,071 seconds). No further retries were made after that response.
+
+Latest production account delta is now explained: the newest ACTIVE Member has a matching `USER_REGISTERED` audit event at `2026-12-27T12:40:25.637Z`, registration method `password`. Three ACTIVE Member rows now each match a USER_REGISTERED event; no PII was selected.
+
+Production D1 remains at migration 0028; owner_guard=0; admin_user_assignments absent; Koin accounts/ledger/rounds=0. Worker biner v89 remains at 100%. Worker binding names only show ADMIN_PASSWORD, ADMIN_USERNAME, DB, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET; no Owner bootstrap binding name is present.

@@ -1115,3 +1115,16 @@ No security setting or public/auth source was changed. Overall public baseline r
 ## Run 557 — canonical root screenshot proof (2026-12-27T20:30:01+07:00 Asia/Jakarta)
 
 Cloudflare Browser Run through the connected account session successfully captured the canonical root page at 1365×900 DPR 1 and 390×844 DPR 2. Files and SHA-256 values are recorded in [Run 557 evidence](evidence/run557-browser-run-credential-diagnosis-and-live-d1-recheck-20261227.md). This proves two root screenshots only, not the complete 48-capture route matrix. GitHub Actions Browser Run runs #2/#3 failed at the Cloudflare API authentication layer (HTTP 401, error code 10000); no origin status was returned. The workflow secret's precise cause is BELUM DIKETAHUI; official permission requirement is Browser Run - Edit / Browser Run Write. Public baseline remains PARTIAL / NO-GO.
+
+
+## Run 557 — 48/48 browser screenshot capture (2026-12-27T20:30:01+07:00 Asia/Jakarta)
+
+Captured all 12 baseline routes on both existing hosts at identical viewport contracts:
+
+- `biner.my.id`: 24/24 HTTP 200 captures.
+- `biner.premiumdigital-id.workers.dev`: 24/24 HTTP 200 captures.
+- Total: 48/48 screenshots, each with SHA-256.
+- Desktop: 1365×900, DPR 1. Mobile: 390×844, DPR 2.
+- Routes: /, /index.html, /?auth=login, /?auth=register, /admin, /owner, /admin/login, /owner/login, /privacy, /privacy-policy, /terms, /terms-of-service.
+- Consolidated per-image manifest: `screenshots/run557-browser/manifest-run557-48.json`.
+- Capture acceptance PASS. Visual comparison and public API/asset route matrix remain pending; public baseline remains PARTIAL / NO-GO.
