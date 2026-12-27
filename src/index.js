@@ -87,6 +87,7 @@ async function authSchemaCapabilities(env) {
       (SELECT COUNT(*) FROM pragma_table_info('sessions') WHERE name='auth_epoch') AS session_auth_epoch,
       (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='admin_user_assignments') AS admin_assignments,
       (SELECT COUNT(*) FROM d1_migrations WHERE name IN (
+        '0030_koin_canonical_market_reference_symbols.sql',
         '0031_seed_global_winrate_50.sql',
         '0032_koin_max_stake_50000.sql',
         '0033_retire_batch_policy_writes.sql',
@@ -97,7 +98,7 @@ async function authSchemaCapabilities(env) {
       known: true,
       authEpoch: Number(row.user_auth_epoch || 0) > 0 && Number(row.session_auth_epoch || 0) > 0,
       adminAssignments: Number(row.admin_assignments || 0) > 0,
-      koinContract: Number(row.koin_contract_migrations || 0) === 4
+      koinContract: Number(row.koin_contract_migrations || 0) === 5
     };
   } catch {
     // Test doubles and transient schema-probe failures must not be mistaken for D1 0028.
