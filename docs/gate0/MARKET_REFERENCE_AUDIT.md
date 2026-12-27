@@ -819,3 +819,16 @@ Current main source was re-read at exact blobs: `src/market-data.js` `d6913319fc
 - Legacy provider fallback is Kraken → Binance → CoinGecko for ticker snapshots and Binance → Kraken for chart data; ticker TTL 5s, max stale 60s; chart cache 5s, stale fallback up to 60s. Koin-specific loading/stale/disconnect/rate-limit/error states remain unimplemented.
 - Market Reference is disclosed as visual-only and is not connected to Koin outcome logic. Provider terms/licensing remain **BELUM DIKETAHUI**.
 - **Decision: NO-GO** for Market Reference acceptance. Full source evidence: `evidence/run565-market-reference-source-and-ui-parity-20261228.md`.
+
+## Run 567 — Biquote exact-symbol, terms and stale-state recheck (2026-12-28T02:29:21+07:00 Asia/Jakarta)
+
+- Current main `src/market-data.js` remains blob `d6913319fcdf4268022f8ef6cee02b157f24fc43`: Binance/Kraken/CoinGecko legacy module, GOLD→PAXG proxy, no direct XAU/USD or EUR/USD and no 30m interval. `src/koin-engine.js` remains blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4` with no market-data reference.
+- Biquote documentation and instrument pages now confirm exact catalogue mappings: BTC/USDT→BTCUSDT (source `aggr`); ETH/USDT→ETHUSDT (source `aggr`); XAU/USD→XAUUSD (source `ScoreCM.com`, OTC commodity); EUR/USD→EURUSD (source `ScoreCM.com`, Forex). This supersedes the earlier assumption that the provider only offered BTCUSD/ETHUSD for the crypto pair mapping.
+- Biquote OHLC supports 1m/5m/15m/30m/1h. REST latest tick, batch `/api/latest`, OHLC and SignalR are documented. Tick data exposes UTC timestamp, source, mid and market state. Strict `allowStale=false` returns 404 when quote age exceeds five minutes; closed-market default responses can return a last quote with `marketState=closed`. 429 uses `Retry-After`; 503 indicates upstream/store unavailability.
+- Current provider pages show BTCUSDT/ETHUSDT quotes; XAUUSD was marked closed with last price 3d ago and EURUSD closed with last price 2d ago. Exact raw JSON tick timestamps could not be retrieved through the web reader, so current API freshness remains BELUM DIKETAHUI. No stale quote is accepted as live.
+- Biquote terms allow product display and caching but prohibit raw-feed redistribution/competing API, provide no SLA, and warn that upstream source terms may apply. Rights for `aggr` and `ScoreCM.com` remain unverified.
+- No integration or UI change was made. Koin loading/stale/closed/missing/rate-limit/disconnect/fallback states remain unimplemented. Market Reference remains visual-only and outcome-isolated.
+
+References: https://api.biquote.io/docs/ ; https://api.biquote.io/terms.html ; https://api.biquote.io/crypto/btcusdt ; https://api.biquote.io/crypto/ethusdt ; https://api.biquote.io/commodities/xauusd ; https://api.biquote.io/forex/eurusd .
+
+**Decision: NO-GO** for Market Reference runtime acceptance. Exact pair catalogue mapping and documented timeframes are now verified, but live tick timestamps/freshness, source rights, app error states and integration are not accepted. Full evidence: [Run 567](evidence/run567-owner-admin-global50-market-recheck-20261228.md).
