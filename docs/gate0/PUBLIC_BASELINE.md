@@ -980,3 +980,11 @@ Evidence: [Run 542](evidence/run542-exact-head-restore-prod-qa-schema-recheck-20
 - Existing Run 539 telemetry remains supplemental route-status evidence. Current synthetic HTTP smoke results, route aliases/assets, and same-viewport visual comparison are still incomplete; PUBLIC_BASELINE remains PARTIAL / NO-GO.
 
 Evidence: [Run 545](evidence/run545-g0-537-direct-owner-admin-global50-exact-restore-20261227.md).
+
+
+### Run 545 current HTTP status recheck
+
+- Fresh Browser Rendering content checks returned HTTP **200** for `/` (title `Biner | BINER`), `/privacy` (`Kebijakan Privasi | BINER`), `/terms` (`Syarat dan Ketentuan | BINER`), `/admin/login` (`Admin Login | Biner`) and `/owner/login` (`Owner Login | Biner`).
+- The root links extractor returned `/`, `/?auth=register`, `/?auth=login`, `/privacy` and `/terms`. A crawl of the root completed with one page only; it did not establish status for the remaining route aliases/assets.
+- Current status for `/index.html`, `/admin`, `/owner`, `/privacy-policy`, `/terms-of-service`, `/favicon.svg`, `/manifest.webmanifest`, `/robots.txt`, `/sitemap.xml`, `/mou/{uuid}` and individual static assets remains supported by earlier Run 465/481 evidence only; fresh Run 545 rechecks are still required for a complete matrix.
+- Same-viewport before/after pixel/SSIM comparison is not yet run.
