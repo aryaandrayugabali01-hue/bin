@@ -1024,3 +1024,17 @@ Live trigger definitions confirm the stake guard remains 10,000–10,000,000 cen
 - `koin_round_validate_stake_bounds` still permits 10,000–10,000,000 cents (100.00–100,000.00 Koin), above the approved 50,000.00 cap. `koin_policy_batches` remains in schema; its trigger inventory contains only no-delete protection, not direct INSERT/UPDATE retirement guards.
 - Each query was SELECT/PRAGMA only and reported `rows_written=0`, `changed_db=false`. No DDL/DML/migration was run.
 - Evidence: [Run 545](evidence/run545-g0-537-direct-owner-admin-global50-exact-restore-20261227.md).
+
+## Run 546 production D1 exact-schema recheck (2026-12-27T09:32:29+07:00)
+
+Cloudflare D1 REST queries against production were SELECT-only. Each query reported `rows_written=0` and `changed_db=false`.
+
+- `d1_migrations` still ends at `0028_winrate_multiplier_contract.sql`.
+- `sqlite_master` query returns 24 application tables; D1 database-list metadata separately reported `num_tables=0`, which conflicts with the actual SQL inventory and is not used as schema evidence.
+- Users: 12 total, 1 Admin CLOSED, 11 Member CLOSED, 0 Owner. `owner_guard` rows 0. `admin_user_assignments` absent. `sessions` has no `auth_epoch` column.
+- Koin accounts 0, Koin ledger 0, Koin rounds 0, policy versions 0, policy audit 0, batch rows 0.
+- `koin_policy_batches` has exactly one trigger, `koin_policy_batches_no_delete`; explicit INSERT/UPDATE retirement triggers are absent in production.
+- Existing `koin_policy_config_only_winrate` and `koin_round_probability_only` triggers reject new BATCH_QUOTA policy/round inserts. Policy versions are immutable. Candidate migration 0040 adds batch INSERT/UPDATE/DELETE archive protection and update-path policy/round retirement guards; its candidate regression tests preserve historic rows while rejecting new batch writes.
+- Production stake trigger still allows 10,000,000 cents = 100,000.00 Koin. Candidate migration 0032 changes the maximum for new rounds to 5,000,000 cents = 50,000.00 Koin.
+
+Production migration, schema and data remain unchanged. Gate 0 migration parity remains NO-GO.
