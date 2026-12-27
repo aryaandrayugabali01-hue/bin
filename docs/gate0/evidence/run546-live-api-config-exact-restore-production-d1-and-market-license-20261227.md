@@ -66,7 +66,7 @@ Cloudflare Browser Rendering content retrieval returned HTTP 200 for https://bin
 
 This is direct live evidence that the deployed Worker still advertises the obsolete 100,000.00 Koin maximum and has no configured Global policy. It is not a production outage.
 
-A fresh root screenshot request was rate-limited by Cloudflare Browser Rendering (HTTP 429, Retry-After 10 seconds); no new screenshot artifact was created. Existing Run 545 screenshot artifacts and route evidence remain the latest persisted public baseline. Web retrieval of the domain returned an internal retrieval error, which is not an origin HTTP status.
+The first root screenshot request was rate-limited by Cloudflare Browser Rendering (HTTP 429, Retry-After 10 seconds). After cooldown, the retry succeeded and the root screenshot was persisted. After the first HTTP 429/Retry-After response, the root screenshot retry succeeded and was persisted at `docs/gate0/screenshots/run546-public-root-1440x900.svg` (1440×900, DPR 1, JPEG quality 55 embedded in SVG). SHA-256 of the exact SVG screenshot artifact: `c52c449c893f780436a418bf44ed8eedcc87bac15b7d68d7d923be1c42034930`; Git blob SHA: `87fe2d894b05386d9fe515367e0566998ab87d9d`. This closes capture for the root desktop viewport; same-viewport pixel/SSIM comparison against the earlier baseline and other public-route screenshots remain open. Web retrieval of the domain returned an internal retrieval error, which is not an origin HTTP status.
 
 ## 6. Market provider rights recheck
 
