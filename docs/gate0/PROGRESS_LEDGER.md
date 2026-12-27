@@ -2753,7 +2753,7 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Production D1 SELECT-only: 1 Admin/CLOSED, 4 Member/ACTIVE, 11 Member/CLOSED; Owner=0, owner_guard=0; auth_epoch and assignment table absent; all Koin account/ledger/round/policy rows 0; batch INSERT/UPDATE guards absent. All successful SQL metadata: rows_written=0, changed_db=false.
 - PR #170 exact head a73b425045ae9987c36cdb62842108285da48eb6: CI run 52160334450 SUCCESS, 494 tests / 493 pass / 0 fail / 1 skipped; G0-537 local Owner/Admin/Global-50 run 52160328770 SUCCESS; read-only production snapshot + isolated restore run 52160328769 SUCCESS, 494/494. Deploy skipped.
 - PR #170 remains Draft/unmerged with zero formal reviews and zero inline review threads. Candidate QA does not create production Owner/Admin or authorize production migration/deployment.
-- Files/evidence to be committed on audit branch: Run 571 evidence, GATE0_BASELINE, AUTH_ISOLATION_AUDIT, QA_RELEASE_BASELINE, DATABASE_LEDGER_MAP, PUBLIC_BASELINE, GATE0_DECISION and this ledger.
+- Files/evidence committed on audit branch in 279b226d38feef378b52078eae379d5285606909: Run 571 evidence, GATE0_BASELINE, AUTH_ISOLATION_AUDIT, QA_RELEASE_BASELINE, DATABASE_LEDGER_MAP, PUBLIC_BASELINE, GATE0_DECISION and this ledger.
 - Change boundary: no public/auth source, production Worker, D1, balances, ledger, rounds, settlements, users, credentials, secrets, bindings, domain or traffic changed. No production migration/DDL/DML/deploy.
 - Decision: Gate 0 remains NO-GO.
 - Next exact task: G0-572-EXACT-HEAD-WORKER-ROLLBACK-COMPATIBILITY-AND-OWNER-SECURITY-REVIEW-PREFLIGHT-001.
@@ -2765,5 +2765,12 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Added a current decision matrix to GATE0_DECISION.md for baseline identity, public baseline, frontend, API, DB/ledger, outcome/Admin, Market Reference, auth/isolation, QA/rollback and production parity.
 - Statuses: identity PASS; public baseline PARTIAL; frontend PARTIAL; API PARTIAL; DB/ledger NO-GO; outcome/Admin NO-GO; Market Reference NO-GO; auth/isolation NO-GO; QA/rollback PARTIAL / NO-GO; production parity NO-GO.
 - Overall Gate 0 remains NO-GO. No functional phase or production release is authorized.
-- Matrix update commit: recorded in the following audit-branch commit.
+- Matrix update commit: 968fb713bb2e4d853a78f14e468adbbab62a85e6.
 
+
+
+### Run 571 — commit and CI boundary (2026-12-28T05:54:08+07:00 Asia/Jakarta)
+
+- Run 571 evidence/report commit: 279b226d38feef378b52078eae379d5285606909.
+- Explicit decision-matrix commit: 968fb713bb2e4d853a78f14e468adbbab62a85e6.
+- Both commits target audit/gate0-v11 only. GitHub reported no push workflow run for the docs-only commits; candidate runtime CI/QA results remain the exact-head runs listed above. No production deployment was triggered.
