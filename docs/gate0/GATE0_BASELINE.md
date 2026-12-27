@@ -979,3 +979,12 @@ Main source inspected at `242fe22363af465aa926dbb27acfd1e89f68d711`. Worker vers
 - Current run mode: Cloudflare D1 SELECT-only and GitHub QA branch only. Successful D1 statements report `rows_written=0`; `changed_db=false`.
 - Gate 0 remains NO-GO. No public route, production Worker, D1 schema/data, secret, binding, balance, ledger, round, settlement or user was changed.
 - Evidence: [Run 566](evidence/run566-owner-qa-assertion-repair-and-production-d1-recheck-20261228.md).
+
+
+### Run 566 follow-up — D1 Time Travel bookmark capability (2026-12-28T01:36:36+07:00 Asia/Jakarta)
+
+- Cloudflare API confirms `biner-db` is on D1 `version=production` (database UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`).
+- Read-only Time Travel bookmark retrieval succeeded for the current database state and for timestamp `2026-12-15T00:00:00Z`; this proves a usable bookmark at least 13 days back from the 28 December observation.
+- The bookmark values are intentionally omitted from repository evidence. No restore request was sent and no production database state was changed.
+- Cloudflare's current documentation specifies 7-day retention on Workers Free and 30-day retention on Workers Paid. The exact account plan and maximum retention remain BELUM DIKETAHUI because billing entitlement is not available to the connected account.
+- Time Travel capability is now verified at the bookmark-read level; destructive restore verification, exact plan retention, and compatible Worker rollback remain open.
