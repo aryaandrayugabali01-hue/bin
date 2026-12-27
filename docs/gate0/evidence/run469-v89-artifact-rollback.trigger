@@ -84,3 +84,13 @@ Owner integration now tests the approved sequence:
 4. Owner provisions Admin; Admin records the audited Global Winrate 50.00%.
 The snapshot/retention workflow test now uses literal string assertions rather than fragile path regex syntax.
 Run exact-head CI and actual v89 artifact rollback rehearsal again, with no production mutations.
+
+RUN 13 G0-550 DIRECT OWNER RECOVERY FIX
+Pre-trigger commit: 3320aa831f8ac3bd36fdacb6e710208cf61e6ceb
+The Owner integration now exercises:
+- Member bootstrap with bootstrap key only;
+- configure direct Owner credentials after singleton creation;
+- direct Owner login and re-login as Owner recovery;
+- bootstrap endpoint closed with OWNER_LOGIN_SEPARATE once direct credentials are configured;
+- existing Owner sessions remain accepted.
+Run exact-head CI and production-v89 rollback rehearsal. Production remains read-only.
