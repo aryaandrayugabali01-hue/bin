@@ -1235,3 +1235,13 @@ Prior exact-head evidence remains: CI #52018519709 = 491 passed / 0 failed / 1 s
 - G0-537 workflow #9 (`52031938444`) also passed but took the existing-fixture readback path; it is not counted as a fresh Owner/Admin creation run.
 - Production remains Worker v89 at 100% and D1 0028. Production Owner/guard/assignment/auth_epoch are absent; required candidate migrations are not applied; all production user rows are CLOSED and their status provenance remains BELUM DIKETAHUI.
 - No production Worker/D1, secret, user, balance, ledger, round, settlement or public/auth change occurred. Formal PR #170 reviews remain 0. Gate 0 remains NO-GO. Full evidence: [Run 545](evidence/run545-g0-537-direct-owner-admin-global50-exact-restore-20261227.md).
+
+## Run 546 — exact candidate CI and restored-production-snapshot acceptance (2026-12-27T09:32:29+07:00)
+
+- Candidate branch/head: `qa/gate0-owner-auth-clean-main-20261224-run468` / `55754515f74b20e40f7a10711cead51986a0aeb4`.
+- Biner CI run `52031940590`: SUCCESS; source packing PASS; `npm run check` PASS; `npm test` 492 total, 491 passed, 0 failed, 1 skipped. The restore-only integration test is skipped in the ordinary CI context.
+- Production-snapshot restore run `52031938441`: SUCCESS; production export read-only; exact D1 0028 snapshot verification PASS; restore and candidate migrations on isolated local D1 PASS; full suite 492/492 PASS, 0 skipped; snapshot cleanup PASS; deployment skipped.
+- Owner/Admin/Global QA run `52031938444`: SUCCESS; G0-537 acceptance PASS; Global 50.00% / 5000 bp / PROBABILITY, active Admin actor, immutable audit PASS. This remote QA DB has schema drift through 0041, so exact-candidate schema proof is the restored production snapshot clone, not the remote QA DB.
+- The candidate workflow now scopes Cloudflare export credentials to the read-only export step only. `tests/production-backup-restore-workflow.test.mjs` includes a regression assertion for job/install-step token isolation.
+- PR #170 remains Draft/open/unmerged with zero formal review submissions. A fresh `@codex review` request failed because Codex code-review usage limits were reached. Automated review is not formal independent approval.
+- Production rollback/live acceptance remains unproven; Worker v89 is not a safe rollback target after auth_epoch/assignment migrations. No production deploy or D1 mutation occurred.
