@@ -2134,7 +2134,7 @@ Latest QA candidate head: `9834ed4e574cf5ca70811ae8350a51e23ef206ca`. Biner CI #
 **Task ID:** `G0-549-PRODUCTION-WORKER-SOURCE-AND-D1-PARITY-RECHECK-001`  
 **Authority package:** `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`  
 **SHA-256:** `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` (verified with `sha256sum`; `unzip -t` passed).  
-**Repository:** `aryaandrayugabali01-hue/bin`; main `242fe22363af465aa926dbb27acfd1e89f68d711`; QA candidate `9834ed4e574cf5ca70811ae8350a51e23ef206ca`; audit branch start `b36d6cc1451f25fe8a03e0d28718eecc7658d80f`; audit branch pre-ledger head `09657a0dff277e55a79006ec52559075e1427623`.  
+**Repository:** `aryaandrayugabali01-hue/bin`; main `242fe22363af465aa926dbb27acfd1e89f68d711`; QA candidate `9834ed4e574cf5ca70811ae8350a51e23ef206ca`; audit branch start `b36d6cc1451f25fe8a03e0d28718eecc7658d80f`; audit branch pre-final-ledger head `3741c2e9b0dcfedc1eb81862528f589170a68307` (includes the deployed-source and rollback evidence updates).  
 **Production:** Worker `biner` v89, 100% traffic; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; domain `https://biner.my.id`.
 
 ### Work completed
