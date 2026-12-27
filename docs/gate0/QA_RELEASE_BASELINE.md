@@ -1525,3 +1525,13 @@ Evidence: [Run 562 CI validation](evidence/run562-ci-validation-440-20261227.md)
 - Test summary: 494 total; 493 passed; 0 failed; 0 cancelled; 1 skipped; 0 TODO.
 - Production deploy job was skipped. This is candidate CI evidence only; it does not close Owner/Admin runtime acceptance or production parity.
 - G0-537 local-D1 Owner/Admin/Global-50 acceptance and the read-only production snapshot restore rehearsal remain pending on the repaired head.
+
+
+### Run 566 follow-up — exact-head acceptance and restore workflows queued
+
+- Updated the existing `docs/gate0/evidence/run468-restore-rehearsal.trigger` sentinel on the existing QA branch; trigger commit `3de4d5b252b9f227e703e6895e5e7ec42cadd900`.
+- New exact head: `3de4d5b252b9f227e703e6895e5e7ec42cadd900`.
+- G0-537 direct Owner/Admin/Global-50 local-D1 acceptance: run `52154097882`, QUEUED.
+- Production snapshot export/read-only + isolated local restore/rollback rehearsal: run `52154097991`, QUEUED.
+- Biner CI for the new PR head: run `52154102503`, QUEUED.
+- These workflows use the existing repository/branch and local D1 for restore/acceptance; no production deployment or D1 mutation is part of the trigger.
