@@ -2683,3 +2683,16 @@ Evidence: [Run 566](evidence/run566-owner-qa-assertion-repair-and-production-d1-
 | Restore/rollback | No production restore was attempted. Exact-head local snapshot restore and compatible Worker rollback still need acceptance. | PENDING / NO-GO |
 
 Gate 0 remains NO-GO. Time Travel bookmark retrieval is capability evidence, not restore acceptance or authorization to restore production.
+
+
+## Run 566 CI completion delta — 2026-12-28T01:40:25+07:00 Asia/Jakarta
+
+| Critical area | Evidence | Status |
+|---|---|---|
+| Candidate source checks | PR #170 exact head `846fce9`; Biner CI `52153011543` SUCCESS. | PASS |
+| Test suite | 494 total; 493 passed; 0 failed; 1 skipped; 0 TODO. | PASS |
+| Local Owner/Admin acceptance | G0-537 workflow has not yet rerun on the repaired head. | PENDING |
+| Production snapshot restore | Exact-head restore workflow has not yet rerun. | PENDING |
+| Production release | Deploy job skipped; no production change. | NO-GO |
+
+The CI regression blocker is closed for head `846fce9`. Gate 0 remains NO-GO pending local Owner/Admin acceptance, exact-head restore/rollback, production parity, public baseline, market and independent review.
