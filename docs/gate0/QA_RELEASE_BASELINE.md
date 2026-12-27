@@ -1535,3 +1535,11 @@ Evidence: [Run 562 CI validation](evidence/run562-ci-validation-440-20261227.md)
 - Production snapshot export/read-only + isolated local restore/rollback rehearsal: run `52154097991`, QUEUED.
 - Biner CI for the new PR head: run `52154102503`, QUEUED.
 - These workflows use the existing repository/branch and local D1 for restore/acceptance; no production deployment or D1 mutation is part of the trigger.
+
+
+### Run 566 workflow progress refresh (2026-12-28T01:42:00+07:00 Asia/Jakarta)
+
+- G0-537 local Owner/Admin/Global-50 acceptance `52154097882`: IN_PROGRESS; job is installing candidate dependencies before source checks and disposable local-D1 rehearsal.
+- Production snapshot restore `52154097991`: IN_PROGRESS; job is installing candidate dependencies before the read-only production export and isolated restore.
+- Biner CI `52154102503`: IN_PROGRESS; isolated local D1 migration application is running.
+- All three workflows target exact head `3de4d5b252b9f227e703e6895e5e7ec42cadd900`. No result is claimed yet.
