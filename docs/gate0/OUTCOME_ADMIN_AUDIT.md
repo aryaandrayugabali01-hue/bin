@@ -671,3 +671,11 @@ Main source `src/koin-engine.js` implements server-side GLOBAL/PER_USER probabil
 - Outcome/Admin acceptance remains NO-GO: no live Global/Per User policy, Owner/Admin authority, round snapshot, or live settlement acceptance exists in production.
 - All SQL was SELECT-only; `rows_written=0`; `changed_db=false`.
 - Evidence: [Run 566](evidence/run566-owner-qa-assertion-repair-and-production-d1-recheck-20261228.md).
+
+
+### Run 566 follow-up — current-main outcome guard versus deployed v89
+
+- Current-main `src/koin-engine.js` lines 262–270 atomically gate the round INSERT on the singleton Global pause state; the route returns a fail-closed error when the INSERT affects zero rows and the policy control is paused or unavailable.
+- Current main returns 410 `LEGACY_FEATURE_DISABLED` for the legacy Admin batch-list endpoint at lines 519–520. The 50,000.00 Koin cap and 85–95 profit range are source constants at lines 198 and 187–188.
+- The atomic GLOBAL pause correction is already in current main. This run did not merge or cherry-pick PR #103.
+- Deployed v89 is not current main and does not inherit these source-level corrections. Production Worker/D1 parity remains NO-GO until the approved schema-aware candidate, migration sequence, Owner prerequisites, restore/rollback and live acceptance are verified.
