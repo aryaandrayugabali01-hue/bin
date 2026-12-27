@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   regression-and-remote-qa:
-    name: Regression and isolated remote D1 QA rehearsal
+    name: Regression and isolated local D1 QA rehearsal
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -44,8 +44,7 @@ jobs:
           npm run check
           npm test
 
-      - name: Run direct Owner credential and Admin/Global 50 acceptance on biner-qa-db
+      - name: Run direct Owner credential and Admin/Global 50 acceptance on disposable local D1
         env:
-          CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}'
           G0_537_VERBOSE_FAILURE: '0'
         run: node scripts/run-g0-537-qa-acceptance.mjs

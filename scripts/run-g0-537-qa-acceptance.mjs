@@ -1,26 +1,23 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { access, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const root = process.cwd();
-const accountId = '67d2069a9ae076d3ce63a9aca629ea8b';
-const databaseId = '9e9c1359-db5b-4837-a53e-bc63ef38a07a';
-const databaseName = 'biner-qa-db';
-const token = process.env.CLOUDFLARE_API_TOKEN;
+const databaseName = 'biner-g0-537-local';
+const databaseId = '00000000-0000-0000-0000-000000000000';
 const port = Number(process.env.BINER_QA_ACCEPTANCE_PORT || 8975);
 const origin = 'http://127.0.0.1:' + port;
 const configPath = join(root, '.wrangler-g0-537-qa.jsonc');
 const varsPath = join(root, '.dev.vars');
-
-assert.ok(token, 'CLOUDFLARE_API_TOKEN is required for the remote D1 QA binding.');
+const persistPath = join(root, '.wrangler-g0-537-state');
 assert.ok(Number.isInteger(port) && port > 1024 && port < 65536, 'Invalid QA test port.');
 await Promise.all([
   access(join(root, 'src/index.js')),
   access(join(root, 'node_modules/.bin/wrangler'))
 ]);
-for (const path of [configPath, varsPath]) {
+for (const path of [configPath, varsPath, persistPath]) {
   try {
     await access(path);
     throw new Error('Refusing to overwrite existing temporary QA file: ' + path);
@@ -48,9 +45,8 @@ const config = {
     database_name: databaseName,
     database_id: databaseId,
     migrations_dir: 'migrations',
-    remote: true
-  }],
-  account_id: accountId
+    remote: false
+  }]
 };
 
 let worker;
@@ -102,27 +98,32 @@ async function request(path, options = {}) {
   return { response, body: await jsonResponse(response) };
 }
 
+function runWrangler(args) {
+  return execFileSync('node_modules/.bin/wrangler', args, {
+    cwd: root,
+    encoding: 'utf8',
+    env: process.env,
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+}
+
 async function d1Query(sql) {
-  const response = await fetch(
-    'https://api.cloudflare.com/client/v4/accounts/' + accountId +
-      '/d1/database/' + databaseId + '/query',
-    {
-      method: 'POST',
-      headers: {
-        Authorization: 'Bearer ' + token,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ sql }),
-      signal: AbortSignal.timeout(15000)
-    }
-  );
-  const body = await jsonResponse(response);
-  assert.equal(response.status, 200, 'D1 QA read query must succeed.');
-  assert.equal(body.success, true, 'D1 QA API must report success.');
-  const result = body.result?.[0];
-  assert.ok(result, 'D1 QA API must return a query result.');
-  assert.equal(Number(result.meta?.rows_written || 0), 0, 'Acceptance verification SQL must remain read-only.');
-  return result.results || [];
+  const output = runWrangler([
+    'd1', 'execute', databaseName,
+    '--local', '--persist-to', persistPath,
+    '--config', configPath, '--json', '--command', sql
+  ]);
+  let decoded;
+  try {
+    decoded = JSON.parse(output);
+  } catch {
+    throw new Error('Wrangler local D1 JSON output could not be parsed: ' + output.slice(-1200));
+  }
+  const result = Array.isArray(decoded) ? decoded[0] : (decoded?.result?.[0] || decoded);
+  assert.equal(result?.success, true, 'Local D1 query must succeed.');
+  assert.equal(Number(result?.meta?.rows_written || 0), 0,
+    'Acceptance verification SQL must remain read-only.');
+  return result?.results || [];
 }
 
 async function stopWorker() {
@@ -141,78 +142,6 @@ async function stopWorker() {
   });
 }
 
-// Validate the exact repository migration manifest before accepting an existing
-// Owner/Admin fixture. This prevents stale QA databases from bypassing schema checks.
-const candidateMigrationNames = (await readdir(join(root, 'migrations')))
-  .filter(name => /^\d+_.+\.sql$/.test(name))
-  .sort();
-assert.equal(candidateMigrationNames.at(-1), '0040_retire_batch_quota_write_paths.sql',
-  'Candidate migration head must remain the approved 0040 contract.');
-const appliedMigrationRows = await d1Query('SELECT name FROM d1_migrations ORDER BY id');
-const appliedMigrationNames = appliedMigrationRows.map(row => String(row.name || ''));
-assert.deepEqual(appliedMigrationNames, candidateMigrationNames,
-  'QA D1 migration history must exactly match the current candidate repository; stale or extra migrations are not accepted.');
-const topupSchema = await d1Query(
-  "SELECT COUNT(*) AS table_count FROM sqlite_master WHERE type='table' AND name='koin_topup_orders'"
-);
-assert.equal(Number(topupSchema[0]?.table_count), 0,
-  'QA D1 must not contain the out-of-scope Top Up schema.');
-
-const existingState = await d1Query(
-  "SELECT (SELECT COUNT(*) FROM users) AS total_users," +
-  " (SELECT COUNT(*) FROM users WHERE role='owner' AND status='ACTIVE') AS active_owners," +
-  " (SELECT COUNT(*) FROM users WHERE role='admin' AND status='ACTIVE') AS active_admins," +
-  " (SELECT COUNT(*) FROM owner_guard) AS owner_guard_rows," +
-  " (SELECT COUNT(*) FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL) AS global_policies," +
-  " (SELECT COUNT(*) FROM koin_policy_audit WHERE scope='GLOBAL' AND target_user_id IS NULL) AS global_audits"
-);
-const prior = existingState[0];
-const priorCounts = prior && [
-  Number(prior.total_users), Number(prior.active_owners), Number(prior.active_admins),
-  Number(prior.owner_guard_rows), Number(prior.global_policies), Number(prior.global_audits)
-];
-if (priorCounts?.some(value => value > 0)) {
-  assert.deepEqual(priorCounts, [2, 1, 1, 1, 1, 1],
-    'QA D1 contains a partial or unexpected fixture; stop for manual review instead of recreating identities.');
-  const guard = await d1Query(
-    "SELECT guard.owner_user_id,user.role,user.status FROM owner_guard AS guard" +
-    " JOIN users AS user ON user.id=guard.owner_user_id WHERE guard.singleton_id=1"
-  );
-  assert.equal(guard.length, 1);
-  assert.equal(guard[0]?.role, 'owner');
-  assert.equal(guard[0]?.status, 'ACTIVE');
-  const policy = await d1Query(
-    "SELECT policy.target_winrate_bp,policy.distribution_mode,policy.actor_user_id,policy.actor_role," +
-    " policy.request_id,policy.is_enabled,actor.role AS actor_current_role,actor.status AS actor_status" +
-    " FROM koin_policy_versions AS policy JOIN users AS actor ON actor.id=policy.actor_user_id" +
-    " WHERE policy.scope='GLOBAL' AND policy.target_user_id IS NULL"
-  );
-  assert.equal(policy.length, 1);
-  assert.equal(Number(policy[0]?.target_winrate_bp), 5000);
-  assert.equal(policy[0]?.distribution_mode, 'PROBABILITY');
-  assert.equal(policy[0]?.actor_role, 'admin');
-  assert.equal(policy[0]?.actor_current_role, 'admin');
-  assert.equal(policy[0]?.actor_status, 'ACTIVE');
-  assert.equal(policy[0]?.is_enabled, 1);
-  assert.equal(policy[0]?.request_id, 'system-default-global-winrate-50-20261218');
-  const audit = await d1Query(
-    "SELECT event_type,actor_user_id,actor_role,request_id FROM koin_policy_audit" +
-    " WHERE scope='GLOBAL' AND target_user_id IS NULL"
-  );
-  assert.equal(audit.length, 1);
-  assert.equal(audit[0]?.event_type, 'POLICY_ENABLED');
-  assert.equal(audit[0]?.actor_user_id, policy[0]?.actor_user_id);
-  assert.equal(audit[0]?.actor_role, 'admin');
-  assert.equal(audit[0]?.request_id, policy[0]?.request_id);
-  console.log('G0-537_QA_ACCEPTANCE_ALREADY_VERIFIED: PASS');
-  console.log('QA_TARGET: ' + databaseName + ' (' + databaseId + ')');
-  console.log('QA_FIXTURE: one active Owner, one active Admin, one owner_guard row.');
-  console.log('GLOBAL_WINRATE: 50.00% / 5000 bp / PROBABILITY / enabled.');
-  console.log('GLOBAL_POLICY_ACTOR: active Admin; Owner is excluded.');
-  console.log('GLOBAL_POLICY_AUDIT: PASS.');
-  process.exit(0);
-}
-
 try {
   await writeFile(varsPath,
     'OWNER_USERNAME=' + ownerUsername + '\n' +
@@ -221,6 +150,28 @@ try {
   );
   await writeFile(configPath, JSON.stringify(config, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
 
+  // All Owner/Admin acceptance runs against a disposable local D1 state.
+  // No Cloudflare API token, remote D1 binding, or deployed Worker is used.
+  runWrangler([
+    'd1', 'migrations', 'apply', databaseName,
+    '--local', '--persist-to', persistPath,
+    '--config', configPath, '--force'
+  ]);
+  const candidateMigrationNames = (await readdir(join(root, 'migrations')))
+    .filter(name => /^\\d+_.+\\.sql$/.test(name))
+    .sort();
+  assert.equal(candidateMigrationNames.at(-1), '0040_retire_batch_quota_write_paths.sql',
+    'Candidate migration head must remain the approved 0040 contract.');
+  const appliedMigrationRows = await d1Query('SELECT name FROM d1_migrations ORDER BY id');
+  const appliedMigrationNames = appliedMigrationRows.map(row => String(row.name || ''));
+  assert.deepEqual(appliedMigrationNames, candidateMigrationNames,
+    'Isolated local D1 migration history must exactly match the candidate repository.');
+  const topupSchema = await d1Query(
+    "SELECT COUNT(*) AS table_count FROM sqlite_master WHERE type='table' AND name='koin_topup_orders'"
+  );
+  assert.equal(Number(topupSchema[0]?.table_count), 0,
+    'Local D1 must not contain the out-of-scope Top Up schema.');
+
   // This runs the branch's Worker locally while only the D1 binding is remote.
   // It does not deploy or mutate the deployed Worker, its secrets, or production D1.
   worker = spawn('node_modules/.bin/wrangler', [
@@ -228,10 +179,11 @@ try {
     '--config', configPath,
     '--ip', '127.0.0.1',
     '--port', String(port),
+    '--persist-to', persistPath,
     '--log-level', 'error'
   ], {
     cwd: root,
-    env: { ...process.env, CLOUDFLARE_API_TOKEN: token },
+    env: { ...process.env },
     stdio: ['ignore', 'pipe', 'pipe']
   });
   worker.stdout.on('data', chunk => { workerLogs += chunk.toString(); });
@@ -349,7 +301,7 @@ try {
   assert.equal(audits[0]?.request_id, 'system-default-global-winrate-50-20261218');
 
   console.log('G0-537-OWNER-DIRECT-CREDENTIAL-AND-GLOBAL-50-DEFAULT-QA-ACCEPTANCE: PASS');
-  console.log('QA_TARGET: ' + databaseName + ' (' + databaseId + ')');
+  console.log('QA_TARGET: isolated local D1 (' + databaseName + ')');
   console.log('QA_MIGRATION_HEAD: ' + candidateMigrationNames.at(-1) + ' (' + candidateMigrationNames.length + ' migrations)');
   console.log('DIRECT_OWNER_CREDENTIAL_LOGIN: PASS (bootstrap key not used)');
   console.log('OWNER_GUARD_SINGLETON: PASS (' + ownerId + ')');
@@ -358,13 +310,14 @@ try {
   console.log('GLOBAL_WINRATE_INITIAL: 50.00% (5000 bp), PROBABILITY, enabled');
   console.log('GLOBAL_POLICY_ACTOR: admin ' + adminId + ' (Owner excluded)');
   console.log('GLOBAL_POLICY_AUDIT: PASS');
-  console.log('DEPLOYMENT_BOUNDARY: no Worker deploy; local Worker code used remote D1 QA binding only.');
+  console.log('DEPLOYMENT_BOUNDARY: local Worker + local D1 only; no Cloudflare API, remote D1, or deployment.');
   console.log('QA_TEST_FIXTURES: one Owner, one Admin, one Global policy retained in QA D1.');
 } finally {
   await stopWorker();
   await Promise.all([
     rm(varsPath, { force: true }),
-    rm(configPath, { force: true })
+    rm(configPath, { force: true }),
+    rm(persistPath, { recursive: true, force: true })
   ]);
   if (process.env.G0_537_VERBOSE_FAILURE === '1' && workerLogs) {
     const safe = workerLogs.split('\n').slice(-25).join('\n');
