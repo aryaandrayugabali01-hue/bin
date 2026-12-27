@@ -114,3 +114,28 @@ A fresh Browser Rendering content retrieval of the frozen root page still contai
 **GATE 0: NO-GO.** Production Owner/auth parity, production schema parity, approved market feed/licensing, full public visual baseline, independent formal PR review, and production restore/rollback/live acceptance remain incomplete.
 
 **Next exact task:** `G0-549-POLL-EXACT-HEAD-CI-QA-RESTORE-AND-CLOSE-0030-GATE-REVIEW-001`.
+
+
+## Run 548 addendum — QA migration drift and acceptance bypass
+
+A fresh read-only inspection of the existing QA D1 (`biner-qa-db`, UUID `9e9c1359-db5b-4837-a53e-bc63ef38a07a`) found 38 applied migration records. The current candidate repository contains 36 migration files and ends at `0040_retire_batch_quota_write_paths.sql`. The QA D1 has two extra migration records:
+- `0038_koin_market_master_v3_symbols.sql`
+- `0041_koin_topup_qris.sql`
+
+The QA D1 also contains `koin_topup_orders`, created with IDR amount fields, DIPAY provider constraints, QRIS payload/image, payment URL, provider status, and credit-token columns. The table currently has zero rows; the schema itself is still out of the approved non-cash/Top Up-disabled scope. The active Owner/Admin fixture and Koin ledger are present separately.
+
+A QA acceptance defect was confirmed: `scripts/run-g0-537-qa-acceptance.mjs` accepted an existing Owner/Admin fixture and exited before the migration-head assertion. Its old assertion expected 38 migrations and 0041, so Run 547's fixture PASS did not prove the QA database matched the current candidate or the approved product scope.
+
+Candidate-only correction:
+- Compare the complete ordered D1 migration history to the exact migration filenames in the candidate repository.
+- Require candidate migration head `0040_retire_batch_quota_write_paths.sql`.
+- Require no `koin_topup_orders` table.
+- Run these checks before the existing-fixture early exit.
+- Add `tests/product-contract-reconciliation.test.mjs` coverage for the preflight ordering and Top Up schema guard.
+
+Candidate commits:
+- QA script correction: `17ae8572acc5ef9dfba63e1ed3640ed1ca7b855a`.
+- Contract regression test: `a41f823e6051f2602e1ab91c58e3ef5fb5865e0b`.
+- Exact-head QA/restore trigger: `9834ed4e574cf5ca70811ae8350a51e23ef206ca`.
+
+The existing QA database was not modified. The updated acceptance script is expected to fail closed against this drift until the existing QA D1 is reconciled through an approved QA reset/restore process after the relevant Gate 0 release gate. Exact-head CI/QA/restore results for the new head are not yet available. Prior Run 547 QA PASS is therefore limited to its Owner/Admin/Global-policy fixture checks and must not be treated as current migration-parity acceptance.
