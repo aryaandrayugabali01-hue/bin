@@ -2069,3 +2069,22 @@ Public root retrieval again returned a tool-level Internal Error; no HTTP status
 ### Run 544 independent-review/public retrieval addendum
 
 PR #170 has zero formal review submissions and zero inline review threads. The public root retrieval failed at the web-tool layer; container HTTP probes for the public route set returned HTTP 000 with no origin response. No screenshot or visual hash is available. These remain Gate 0 blockers; no origin HTTP status is asserted. See [Run 544 evidence](evidence/run544-exact-restore-newline-fix-and-production-readonly-recheck-20261227.md).
+
+
+## Run 545 decision refresh — Gate 0 remains NO-GO
+
+| Area | Run 545 evidence | Status |
+|---|---|---|
+| Authority package | Library ZIP reopened, exact SHA matched, 65-entry archive integrity passed. | PASS |
+| Baseline identity | Main `242fe22363af465aa926dbb27acfd1e89f68d711`; Worker v89/100%; domain and D1 binding/UUID reconfirmed. Deployed source provenance remains unannotated. | PARTIAL |
+| Owner/Admin/Global QA | Fresh G0-537 direct Owner → Admin → Global 50 acceptance passed; exact restored-production-clone HTTP test passed on candidate HEAD `55754515...`. | QA PASS |
+| Production auth/schema | D1 0028; 0 Owner/guard; no assignment or auth_epoch; all 12 production users CLOSED; cause BELUM DIKETAHUI. | NO-GO |
+| Production Koin parity | 0031/0032/0033/0035/0039/0040 absent; Koin records all 0; stake trigger still allows 100,000.00 Koin. | NO-GO |
+| Public baseline | Root/privacy/terms/Admin/Owner web retrieval returned tool-level Internal Error; no origin HTTP status or screenshot evidence. | NO-GO |
+| Market Reference | Provider rights, approved four symbols/five timeframes, provider timestamps/freshness and error-state acceptance remain unverified. | NO-GO |
+| QA/rollback | Exact restored clone, candidate migrations through 0040, integration and regression suite passed; production release/rollback acceptance remains unapproved. | QA PASS; release NO-GO |
+| Independent security review | PR #170 remains Draft/open/unmerged; formal reviews = 0. | NO-GO |
+
+The direct Owner/Admin/Global 50 QA work is complete for the isolated QA and exact candidate restored-clone contexts. It does not establish production parity or close the remaining public, market, independent-review and live acceptance gates.
+
+**Decision: NO-GO.** No production deployment, D1 migration, provisioning, Koin balance/ledger/round/settlement mutation or public/auth page change occurred. Evidence: [Run 545](evidence/run545-g0-537-direct-owner-admin-global50-exact-restore-20261227.md).
