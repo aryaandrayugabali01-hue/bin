@@ -12,3 +12,11 @@
 - Existing public metadata/legal copy still describes wallet/trading/transaction concepts inconsistent with the current non-cash product contract. Recorded as a discrepancy; no public/auth source change was made.
 - Evidence: `evidence/run568-public-route-status-viewport-matrix-and-visual-baseline-closeout-20261228.md`.
 - Status: **PARTIAL / NO-GO**.
+
+
+## Run 569 — 24h route telemetry and 22-asset source matrix (2026-12-28T04:38:33+07:00 Asia/Jakarta)
+
+- Dry Observability query `9ijmbekm8nb0icfxkwod7v8n` confirms 200 telemetry for `/`, `/index.html`, `/admin`, `/admin/login`, `/owner`, `/owner/login`, `/privacy`, `/privacy-policy`, `/terms`, and `/terms-of-service`. `/favicon.svg` returned 301; `/robots.txt` 404×17; `/sitemap.xml` 404×4; `/favicon.ico` 404×40. `/manifest.webmanifest` and `/.well-known/security.txt` have telemetry but no status field.
+- Source maps declare 22 static assets. Across dry queries, 15 paths have explicit HTTP 200; seven have no confirmed 200. The seven unconfirmed paths are `/brand/biner-logo-dark.webp`, `/brand/biner-logo-light.webp`, `/brand/biner-logo-light-wide.webp`, `/coins/sol.svg`, `/hero/03-expert-support.webp`, `/hero/1795070629700.webp`, and `/run-block/assets/list-hover.svg`. Missing status is not treated as 404.
+- Run 557 remains 48/48 captures, 12 routes, two hosts and both required viewports; all capture hashes are present. Numeric visual comparisons remain partial: `/terms` PASS, `/admin/login` REVIEW, 10 routes pending.
+- Direct web-reader probes did not yield HTTP status. No screenshots were generated. Public baseline remains PARTIAL / NO-GO. Full matrix: [Run 569](evidence/run569-public-assets-telemetry-market-source-and-schema-aware-qa-artifact-20261228.md).

@@ -10,3 +10,12 @@
 - Authority ZIP SHA-256 reverified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; embedded manifest 64/64 files verified.
 - Mode: read-only production inspection; Observability queries used `dry=true`; D1 SQL was SELECT-only.
 - Evidence: `evidence/run568-public-route-status-viewport-matrix-and-visual-baseline-closeout-20261228.md`.
+
+
+## Run 569 — identity refresh (2026-12-28T04:38:33+07:00 Asia/Jakarta)
+
+- Authority package SHA verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS; manifest 64/64.
+- Main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-update head `5fa03ff9942523f5bed17ace5b475e59313bfb35`.
+- Worker `biner` v89 at 100%; version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+- Domain `biner.my.id`; D1 binding `DB`; database UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest applied migration 0028.
+- No production mutation. Worker source commit parity and full Gate 0 acceptance remain unverified.

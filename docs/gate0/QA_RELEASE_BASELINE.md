@@ -1559,3 +1559,14 @@ The Owner harness uses disposable local D1 and local Worker (`remote:false`); no
 A test-only wording correction was committed as `f5f78b4d46029a14d729fe0036a49db9b8878ba9`; the existing restore trigger sentinel was updated in `a73b425045ae9987c36cdb62842108285da48eb6`. The latest branch head is `a73b4250`; GitHub reports no workflow runs or commit statuses for that head. The passing workflow results above therefore apply to `3de4d5b`, not the latest head. No runtime source or migration changed in the two later commits.
 
 Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has no formal independent review. Exact evidence: [Run 567](evidence/run567-owner-admin-global50-market-recheck-20261228.md).
+
+
+## Run 569 — CI, Run #14 and exact-head artifact (2026-12-28T04:38:33+07:00 Asia/Jakarta)
+
+- Main `242fe223...`: Biner CI #2714 passed `npm run check && npm test`, 422/422, deploy skipped.
+- Audit branch pre-run head `5fa03ff...`: Biner CI #4512 passed 440/440, deploy skipped.
+- PR #166 Run #14 rollback rehearsal: 553/553 pass, 0 fail; this workflow run had no attached artifact.
+- PR #166 exact current head `44bf7548...`: CI #4408/#4409 passed 553/553; deploy skipped.
+- Downloaded exact-head schema-aware QA artifact ID `17981189380`, SHA-256 `d3b03e9499900438b24a45ed71aa1f38dbf033d440659a2f9fa5cfbc3d38b772`; embedded commit SHA matches `44bf7548...`; internal SHA256SUMS passes.
+- PR #166 remains open/unmerged and includes migration 0041 Dipay/QRIS Top Up. This conflicts with the current Top Up-disabled scope; artifact is QA-only and not release eligible. Owner credential preflight remains unresolved.
+- Full evidence: [Run 569](evidence/run569-public-assets-telemetry-market-source-and-schema-aware-qa-artifact-20261228.md).

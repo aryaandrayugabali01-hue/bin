@@ -13,3 +13,13 @@
 - Migrations 0030–0033 remain unapplied. In particular 0031 Global 50.00% seed, 0032 50,000.00 cap and 0033 batch INSERT/UPDATE retirement are not live.
 - SELECT-only metadata for all successful statements: `rows_written=0`, `changed_db=false`. No migration, DDL, DML, account, balance, ledger, round or policy mutation.
 - Evidence: `evidence/run568-public-route-status-viewport-matrix-and-visual-baseline-closeout-20261228.md`.
+
+
+## Run 569 — production trigger-level read-only recheck (2026-12-28T04:38:33+07:00 Asia/Jakarta)
+
+- D1 remains at migration 0028; latest registry row is `0028_winrate_multiplier_contract.sql` applied 2026-12-15 04:30:11.
+- Production counts: `owner_guard=0`, `koin_accounts=0`, `koin_ledger=0`, `koin_rounds=0`; `koin_policy_control.is_paused=0`.
+- Reservation trigger `koin_round_reserve_stake` debits available and increments reserved, then writes unique `ROUND_RESERVED` ledger event. Settlement trigger `koin_round_apply_settlement` decrements reserved; MENANG credits total payout once; KALAH credits no payout; both append unique settlement event.
+- Validation triggers enforce immutable round/policy snapshot, planned outcome, due time, reserved balance, 85–95 profit component and 1.85–1.95 total return. The PROBABILITY-only insert trigger blocks BATCH_QUOTA for new rounds; policy insert trigger blocks BATCH_QUOTA policies.
+- Gaps: `koin_policy_batches` has only a no-delete trigger, not INSERT/UPDATE retirement guards; table CHECKs still admit BATCH_QUOTA; round symbol CHECK still allows only legacy `.vxc` symbols; stake trigger still caps at 100,000.00 Koin. Migrations 0029–0033 are not live.
+- All statements were SELECT/metadata-only; D1 Studio reported rowsWritten=0. No database change. Full SQL evidence: [Run 569](evidence/run569-public-assets-telemetry-market-source-and-schema-aware-qa-artifact-20261228.md).

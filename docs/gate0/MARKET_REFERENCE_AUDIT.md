@@ -832,3 +832,11 @@ Current main source was re-read at exact blobs: `src/market-data.js` `d6913319fc
 References: https://api.biquote.io/docs/ ; https://api.biquote.io/terms.html ; https://api.biquote.io/crypto/btcusdt ; https://api.biquote.io/crypto/ethusdt ; https://api.biquote.io/commodities/xauusd ; https://api.biquote.io/forex/eurusd .
 
 **Decision: NO-GO** for Market Reference runtime acceptance. Exact pair catalogue mapping and documented timeframes are now verified, but live tick timestamps/freshness, source rights, app error states and integration are not accepted. Full evidence: [Run 567](evidence/run567-owner-admin-global50-market-recheck-20261228.md).
+
+
+## Run 569 — current-main Koin market-reference integration recheck (2026-12-28T04:38:33+07:00 Asia/Jakarta)
+
+- `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9`: `memberKoinArenaView` lists BTC/USDT, ETH/USDT, XAU/USD and EUR/USD, but renders quote/chart placeholders; `memberKoinAllSymbolsView` also uses placeholder values. Koin Arena does not call `/api/market`.
+- `src/market-data.js` blob `d6913319fcdf4268022f8ef6cee02b157f24fc43` remains a legacy PAXG/BTC/ETH/BNB/SOL/XRP module with Kraken/Binance/CoinGecko fallback, 5s ticker TTL and 60s maximum stale age. It does not implement the full Koin catalogue or 30m timeframe.
+- `GET /api/market` returned 200 in production telemetry, but this is the legacy public ticker; it does not prove Koin quote integration. The legacy `/api/market?symbol=...` route is disabled by source guard.
+- Koin Market Reference remains visual-only and outcome-isolated, but runtime quote, freshness, loading/stale/disconnect/rate-limit states and provider rights are not accepted. Decision remains NO-GO. Full evidence: [Run 569](evidence/run569-public-assets-telemetry-market-source-and-schema-aware-qa-artifact-20261228.md).

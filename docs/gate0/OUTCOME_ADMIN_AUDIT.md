@@ -679,3 +679,12 @@ Main source `src/koin-engine.js` implements server-side GLOBAL/PER_USER probabil
 - Current main returns 410 `LEGACY_FEATURE_DISABLED` for the legacy Admin batch-list endpoint at lines 519–520. The 50,000.00 Koin cap and 85–95 profit range are source constants at lines 198 and 187–188.
 - The atomic GLOBAL pause correction is already in current main. This run did not merge or cherry-pick PR #103.
 - Deployed v89 is not current main and does not inherit these source-level corrections. Production Worker/D1 parity remains NO-GO until the approved schema-aware candidate, migration sequence, Owner prerequisites, restore/rollback and live acceptance are verified.
+
+
+## Run 569 — current-main outcome, ownership and disclosure source recheck (2026-12-28T04:38:33+07:00 Asia/Jakarta)
+
+- `src/index.js` blob `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735`: `currentUser` derives the actor from the server session; `requireKoinAdminUser` resolves Admin/Owner session; Koin dispatch passes that authenticated user to `handleKoinRequest`. Member API rejects non-user roles; Admin API rejects non-admin/owner roles.
+- `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`: current-main source resolves GLOBAL pause and PER_USER override, validates approved symbols and 100–50,000 stake, uses PROBABILITY, and chooses the 85–95 profit component server-side. This is source evidence, not proof that Worker v89 runs this exact blob.
+- `src/ui.js` shows effective winrate and source in the confirmation grid, but the adjacent disclosure text is not the exact required full sentence. Copy acceptance remains open.
+- Production Owner guard is empty and Run #14 Owner credential preflight remains unresolved. Server-session ownership is present in source, but production Owner/Admin acceptance and A/B account-isolation tests remain incomplete.
+- Legacy IDR/DATA CONTOH prototype code remains in the bundle but is not in the authenticated Member view map; legacy financial API routes return 410. Full evidence: [Run 569](evidence/run569-public-assets-telemetry-market-source-and-schema-aware-qa-artifact-20261228.md).
