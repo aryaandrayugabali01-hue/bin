@@ -2370,3 +2370,28 @@ Run 551 closes the exact-head rollback rehearsal and first-Admin Global 50 QA ac
 The production user aggregate increased from 13 to 14 since Run 551. A second ACTIVE Member was created at 2026-12-27T07:49:14.818Z; actor/source is BELUM DIKETAHUI. This run performed no user mutation.
 
 Exact candidate QA success does not authorize production migration/deployment. Production parity, Owner bootstrap, public baseline, market feed, rollback/live acceptance and independent security review remain incomplete.
+
+## Run 553 decision delta — 2026-12-27T16:31:14+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO.**
+
+| Critical area | Fresh Run 553 evidence | Status |
+|---|---|---|
+| Authority / product reconciliation | ZIP SHA verified; PR #127 merged and included in current main. PR #166 candidate adds active Top Up and a 12-symbol catalog, conflicting with current BOS authority. | PARTIAL / candidate scope conflict |
+| Baseline identity | main 242fe223; audit branch audit/gate0-v11; Worker v89 / 100%; D1 binding DB → biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485. | PARTIAL |
+| Production D1 parity | Migration 0028; 100,000.00 stake maximum; legacy .vxc symbol CHECK; batch compatibility table lacks INSERT/UPDATE retirement guards. | NO-GO |
+| Owner / account isolation | Owner count 0; owner_guard 0; Owner secret binding names absent; admin_user_assignments and auth_epoch absent. Recent account delta is traced to password registration, not Owner provisioning. | NO-GO |
+| Koin ledger / policy | Koin accounts, ledger, rounds, policy versions and audit rows 0; no active Global policy. | NO-GO |
+| Outcome / BATCH_QUOTA retirement | New policy and round triggers reject non-PROBABILITY writes, but legacy CHECKs still mention BATCH_QUOTA and direct writes to koin_policy_batches remain possible without 0033/0040 guards. | NO-GO |
+| Payout contract | Production settlement trigger validates 85–95 profit and 1.85x–1.95x total return including stake. Admin Winrate remains separate; no live policy row exists. | PARTIAL |
+| Market Reference | Latest candidate Run #10 is 3/12 quote-ready and 5/12 M15-ready; exact BOS BTC/USDT and ETH/USDT mappings remain unverified in current Biquote documentation. | NO-GO |
+| Public baseline | Run #12: 24/48 captures; canonical biner.my.id 0/24 due HTTP 403; route smoke 82/86. | NO-GO |
+| QA / rollback | main CI 422/422; PR #166 exact-head CI 553/553 twice; Run #14 rollback 553/553 on isolated QA. Candidate includes out-of-scope Top Up/12-symbol changes; deploy skipped. | PASS — QA only |
+| Backup / restore | Time Travel current and 18-day bookmark available; exact plan/max retention unknown because billing scope returned HTTP 403. | PARTIAL |
+| Independent review | PR #170 has 0 formal reviews and 0 inline review threads. | NO-GO |
+
+The new production account delta is explained by a USER_REGISTERED audit event with registrationMethod=password at 2026-12-27T07:49:14.818Z; the entity/timestamp join matches exactly one ACTIVE Member row. No PII was selected. This does not create an Owner or close the Owner bootstrap blocker.
+
+**Release boundary:** PR #166 remains OPEN/DRAFT and must not be merged or deployed while its active Top Up and 12-symbol scope conflicts remain. Successful 553/553 CI is candidate QA evidence only. Production Worker, D1, secrets, bindings, traffic, public pages and user balances remain unchanged.
+
+**Next exact task:** G0-554-PR166-SCOPE-RECONCILIATION-AND-FOUR-SYMBOL-MARKET-REFERENCE-ACCEPTANCE-001.

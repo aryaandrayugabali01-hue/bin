@@ -1150,3 +1150,20 @@ The actual `koin_rounds` stake trigger still enforces 10,000–10,000,000 cents 
 The Global policy insert trigger and round insert trigger enforce PROBABILITY only. However, `koin_policy_batches` has no retired INSERT/UPDATE triggers in production; only the no-delete trigger is present. Migration 0033/0040 guards are not live, so direct writes to the retired compatibility table remain a D1-layer gap. Current-main `src/koin-engine.js` contains no batch-table reference and always sets PROBABILITY, but deployed v89/current production D1 parity is not established.
 
 All successful SQL statements were SELECT-only; each returned rows_written=0 and changed_db=false. No production DDL/DML or migration was run.
+
+## Run 553 — production schema, trigger and ledger recheck (2026-12-27T16:31:14+07:00 Asia/Jakarta)
+
+Cloudflare D1 Studio read-only inspection of biner-db (UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485) confirms 24 application tables and migration head 0028_winrate_multiplier_contract.sql. All statements were SELECT-only; rows_written=0 and changed_db=false.
+
+Current production row counts: koin_accounts=0; koin_ledger=0; koin_rounds=0; koin_policy_versions=0; koin_policy_audit=0; koin_policy_batches=0. Active effective GLOBAL policy rows=0. koin_policy_control.is_paused=0. The schema contains Koin structures but no live Member account, ledger, round or Global policy data.
+
+Trigger findings:
+- koin_round_validate_stake_bounds permits 100.00–100,000.00 Koin; the 50,000.00 cap from migration 0032 is not live.
+- koin_rounds retains the legacy .vxc symbol CHECK.
+- koin_round_probability_only rejects new non-PROBABILITY rounds and batch references.
+- koin_policy_config_only_winrate rejects non-PROBABILITY Global policy and Per User batch configuration.
+- koin_policy_batches has only koin_policy_batches_no_delete; the INSERT/UPDATE retirement guards from migrations 0033/0040 are absent. Its current row count is 0, but direct writes are not blocked at the D1 layer.
+- Settlement validation enforces win_profit_percent 85–95 and total_multiplier_bp 18,500–19,500, with total payout including the stake. The 19 December payout correction is live in migration 0028.
+- users and sessions lack auth_epoch; admin_user_assignments is absent; owner_guard exists with 0 rows.
+
+Production remains schema-incompatible with the active BOS contract for the new-round maximum, canonical symbols, retired batch-table writes and Owner/Admin assignment/session-generation requirements. No migration, DDL or DML was run.

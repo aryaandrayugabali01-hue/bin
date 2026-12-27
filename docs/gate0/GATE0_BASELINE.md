@@ -902,3 +902,16 @@ The pinned Library ZIP was reopened and verified: SHA-256 `37c951f565ca5fb11b714
 Worker settings were read by name/type only. Present secret bindings: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; no Owner credential/bootstrap binding names. Secret values were not accessed.
 
 Fresh SELECT-only D1 aggregate is 1 Admin/CLOSED, 2 Members/ACTIVE, 11 Members/CLOSED. One active Member row was created at 2026-12-27T07:49:14.818Z, after the Run 551 snapshot; actor/source remains BELUM DIKETAHUI. Owner guard rows=0; assignment and auth_epoch schema absent. Koin accounts/ledger/rounds/policies remain empty. All successful SQL statements returned rows_written=0 and changed_db=false.
+
+## Run 553 identity and production snapshot refresh — 2026-12-27T16:31:14+07:00 Asia/Jakarta
+
+- Authority package reopened: BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; archive integrity PASS.
+- Repository main: 242fe22363af465aa926dbb27acfd1e89f68d711. Existing audit branch: audit/gate0-v11; pre-run HEAD 04e65e6a17533d287d6de2a6c5b35b3259ef4efe.
+- PR #127 merge commit 5a8f3a8b0f4a66e071bf9d99edd460bf5b9e0efd is an ancestor of current main.
+- PR #166 candidate branch qa/biner-v11-12-symbols-qris-sync-20261224, head e8df3ad31e65afe7ef17c8f7fe1d71ddf7e4542d, remains OPEN/DRAFT. Its Top Up and 12-symbol changes are outside current BOS scope; no merge/deploy.
+- Cloudflare Worker biner: active version 89, version ID dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, deployment f5623454-2c7c-451e-a0c2-fb59e28edff1, traffic 100%.
+- Domain https://biner.my.id. D1 binding DB → biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, backend version production, 24 application tables, latest migration 0028_winrate_multiplier_contract.sql.
+- Worker binding names/types only: ADMIN_USERNAME, ADMIN_PASSWORD, DB, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. No Owner credential/bootstrap binding names. Secret values were not read.
+- Production D1 aggregates: 1 Admin/CLOSED, 2 Member/ACTIVE, 11 Member/CLOSED; Owner 0; owner_guard 0; admin_user_assignments absent; users.auth_epoch absent; Koin accounts/ledger/rounds/policies/audit empty.
+- Mode: production control-plane metadata read-only and D1 SELECT-only; CI/restore validation isolated to GitHub Actions/local D1. All D1 reads reported rows_written=0; changed_db=false.
+- Production public pages, Worker, D1, bindings, secrets, domain, traffic, balances, ledger, rounds, settlements and users were not changed.

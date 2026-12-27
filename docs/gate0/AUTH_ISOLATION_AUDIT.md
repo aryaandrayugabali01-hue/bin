@@ -821,3 +821,13 @@ Read-only Worker settings metadata lists Admin and Google secret binding names o
 Production D1 has no Owner role in the aggregate, owner_guard=0, no admin_user_assignments table, and no auth_epoch column in users or sessions. Role/status aggregate: 1 Admin/CLOSED, 2 Members/ACTIVE, 11 Members/CLOSED. One additional ACTIVE Member was created at 2026-12-27T07:49:14.818Z, after the Run 551 snapshot. This is a new account-state observation, not a change made by this audit run; creation actor/source remains BELUM DIKETAHUI. No user identity or PII was queried.
 
 PR #170 remains Draft/open; GitHub currently reports 0 formal review submissions and 0 inline review comments. Owner/Admin A/B and Global 50.00% acceptance remains QA-only on an isolated restored production snapshot. Production Owner bootstrap and account-isolation acceptance remain NO-GO.
+
+## Run 553 — password-registration provenance and Owner preflight (2026-12-27T16:31:14+07:00 Asia/Jakarta)
+
+Fresh non-PII production aggregates show 1 Admin/CLOSED, 2 Member/ACTIVE and 11 Member/CLOSED; active Owner count is 0 and owner_guard row count is 0. The admin_user_assignments table is absent; users.auth_epoch and sessions.auth_epoch are absent. Worker settings expose only ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET as secret binding names; OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent. Secret values were not accessed.
+
+The account delta previously marked BELUM DIKETAHUI is now traced without selecting identity fields: a USER_REGISTERED audit event at 2026-12-27T07:49:14.818Z has registrationMethod=password; joining its entity_id to users by role/status matched exactly one ACTIVE Member row with the same created_at timestamp. This confirms the registration method, not the human actor's identity. No email, phone, user ID or raw metadata was read.
+
+PR #170 still has zero formal review submissions and zero inline review threads. Candidate Owner/Admin assignment tests remain isolated QA evidence; production Owner authentication and account isolation are not ready.
+
+**Gate 0: NO-GO.** No production user, role, session, secret, binding, assignment or account data was changed.

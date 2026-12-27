@@ -743,3 +743,17 @@ Assessment:
 Current-main `src/ui.js` Member Home/Arena shows the four approved labels (BTC/USDT, ETH/USDT, XAU/USD, EUR/USD) with em-dash values and “Feed visual belum tersedia” / “Market Reference belum tersedia” messaging. The active Arena chart is a placeholder and the visible duration controls are round durations (15s/30s/45s/60s/5m), not the required market timeframe controls (1m/5m/15m/30m/1H).
 
 Current-main `src/market-data.js` still maps PAXG/BTC/ETH/BNB/SOL/XRP plus USDT, with 5-second ticker cache TTL and 60-second maximum stale fallback. PAXG is not canonical XAU/USD; direct EUR/USD is absent. No Member-specific accepted live feed, provider-origin timestamp/freshness contract or explicit commercial display/redistribution entitlement is evidenced. The existing legacy feed is not a compliant substitute. Market Reference remains NO-GO and visual-only.
+
+## Run 553 — provider contract and BOS four-symbol scope (2026-12-27T16:31:14+07:00 Asia/Jakarta)
+
+The active BOS scope remains visual-only Market Reference for BTC/USDT, ETH/USDT, XAU/USD and EUR/USD, with timeframes 1m, 5m, 15m, 30m and 1H. Market data must never determine outcome, payout or Koin value.
+
+Current official Biquote API documentation (https://api.biquote.io/docs/) describes GET tick endpoints /api/{symbol} and /api/latest, OHLC intervals including 1m/5m/15m/30m/1h, and SignalR streaming. It states that a closed market returns HTTP 200 with the last known quote and marketState=closed; allowStale=false returns 404 once a quote is over five minutes old; 404 means unknown symbol or no quote for more than seven days. Anonymous REST rate limit is 15,000 requests/minute/IP; SignalR streaming is not metered. These rules clarify provider error/freshness interpretation but do not establish that BINER has accepted mappings or freshness thresholds.
+
+Biquote's current terms (https://api.biquote.io/terms.html, last updated 30 September 2026) permit using, displaying and storing quotes inside a product, including for authenticated users. They prohibit raw-feed resale/redistribution and misrepresenting the feed as exchange-licensed, official benchmark or guaranteed tradable prices. The provider gives no SLA and notes that third-party source terms may also apply. In-product display rights are partially documented; source-specific licensing and production reliability acceptance remain open.
+
+The documentation examples use BTCUSD and ETHUSD, not exact BTCUSDT and ETHUSDT. Exact provider mappings for BOS-required BTC/USDT and ETH/USDT remain BELUM DIKETAHUI; no USD/USDT equivalence or alternate-pair substitution was assumed. XAU/USD and EUR/USD also remain pending exact mapping/freshness acceptance.
+
+The latest candidate Market Reference Run #10 (#52074391781) remains NO-GO: 12/12 candidate symbols observed, 3/12 quote-ready, 5/12 M15 OHLC-ready, 11/12 mapping matches and 3/12 raw runtime passes. This is a 12-symbol candidate test, not acceptance evidence for the BOS four-symbol scope. PR #166 adds a 12-symbol catalog and is not accepted as the active product scope.
+
+No provider acceptance flag, pip/tick-size metadata, spread threshold, outcome policy or production configuration was changed.
