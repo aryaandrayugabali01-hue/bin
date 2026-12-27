@@ -1516,3 +1516,12 @@ Evidence: [Run 562 CI validation](evidence/run562-ci-validation-440-20261227.md)
 - Cloudflare D1 Time Travel: https://developers.cloudflare.com/d1/reference/time-travel/ (last updated 2026-12-08; Time Travel is always enabled for production-backend D1; retention is 7 days Free / 30 days Paid).
 - Cloudflare D1 Limits: https://developers.cloudflare.com/d1/platform/limits/ (last updated 2026-12-23; confirms 7-day / 30-day retention limits).
 - Cloudflare documents restore as an in-place overwrite. This run only read bookmarks; no restore request was issued.
+
+
+### Run 566 follow-up — exact-head Biner CI completion (2026-12-28T01:40:25+07:00 Asia/Jakarta)
+
+- Exact PR #170 head: `846fce9dbfc100dc08f5a6bbf7f970a5aecc20cc`.
+- Biner CI run `52153011543`: SUCCESS. `npm run source:pack`, dependency install, full isolated local D1 migration history, `npm run check`, and `npm test` completed successfully.
+- Test summary: 494 total; 493 passed; 0 failed; 0 cancelled; 1 skipped; 0 TODO.
+- Production deploy job was skipped. This is candidate CI evidence only; it does not close Owner/Admin runtime acceptance or production parity.
+- G0-537 local-D1 Owner/Admin/Global-50 acceptance and the read-only production snapshot restore rehearsal remain pending on the repaired head.
