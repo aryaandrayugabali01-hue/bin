@@ -26,12 +26,12 @@
 
 ## Current critical blockers
 
-1. Production D1 remains at 0028. No active Owner or owner_guard row exists (the owner_guard table exists); auth_epoch and Admin assignment table are absent. All 12 production users are CLOSED and the cause is BELUM DIKETAHUI.
-2. Production Worker v89 remains at 100% traffic. Live `/api/config` still exposes the obsolete 100,000.00 Koin maximum and Global NOT_CONFIGURED; candidate 50,000 cap and Owner/Admin changes are not deployed.
+1. Production D1 remains at 0028. No active Owner or owner_guard row exists; auth_epoch and Admin assignment are absent. The schema still allows legacy `.vxc` symbols and 100,000.00 Koin, and `koin_policy_batches` lacks INSERT/UPDATE retirement guards. All 12 production users are CLOSED; the cause is BELUM DIKETAHUI.
+2. Active Worker v89 source (created 2026-12-15) is not current-main/candidate v1.1: it uses legacy `.vxc` symbols and 100,000.00 Koin, lacks the candidate migration gate, and has no Owner secret bindings. Source-to-Git commit mapping remains BELUM DIKETAHUI; current main/candidate uses canonical symbols and 50,000.00 Koin.
 3. Candidate PR #170 is Draft/open/unmerged with zero formal independent review submissions.
 4. Member Market Reference has no live canonical feed or five approved timeframe selector. Kraken requires prior permission for certain non-personal commercial use of public market data; no BINER permission is evidenced. XAUT/USD is not an XAU/USD substitute, EUR/USD mapping is BELUM DIKETAHUI, and rate-limit/freshness/error acceptance remains open.
 5. Public route statuses and screenshot hashes are recorded, but client-rendered login/register states, remaining asset coverage and numeric visual comparison remain incomplete.
-6. Full Member UI acceptance still has navigation order, stale preview direction, unknown technical-state rendering and three-screen Admin Winrate gaps.
+6. Full Member UI acceptance still has navigation order, stale preview direction, unknown technical-state rendering and three-screen Admin Winrate gaps. Production v89 also retains a clickable Top Up detail preview; current main/candidate has a disabled placeholder but the Top Up tab remains selectable.
 7. Production backup/restore and rollback acceptance, D1 Time Travel retention and live acceptance remain unproven.
 
 ## Release decision
