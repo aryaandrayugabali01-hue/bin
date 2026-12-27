@@ -200,7 +200,7 @@ try {
       if (response.ok) {
         const health = await jsonResponse(response);
         assert.equal(health.ok, true, 'QA Worker health must be ok.');
-        assert.equal(health.database, true, 'QA Worker must reach the remote QA D1 binding.');
+        assert.equal(health.database, true, 'QA Worker must reach its disposable local D1 binding.');
         ready = true;
         break;
       }
