@@ -1,15 +1,15 @@
 # Gate 0 Decision — BINER v1.1
 
-**Decision timestamp:** 2026-12-27T08:50:29+07:00 (Asia/Jakarta)  
+**Decision timestamp:** 2026-12-27T09:32:29+07:00 (Asia/Jakarta)  
 **Decision:** **NO-GO**  
 **Authority package SHA-256:** `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`  
 **Main HEAD:** `242fe22363af465aa926dbb27acfd1e89f68d711`  
 **QA candidate branch / HEAD:** `qa/gate0-owner-auth-clean-main-20261224-run468` / `55754515f74b20e40f7a10711cead51986a0aeb4`  
-**Audit branch before this summary update:** `1f12f3013ea7a911f0b17c78bf6f9b7ff3508b1d`  
+**Audit branch at Run 546 start:** `5ea1c286652c9b84249b29ec6ed0432fdff06f65`  
 **Production Worker:** `biner`, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.  
 **Production D1:** `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028.
 
-## Current decision matrix — Run 545
+## Current decision matrix — Run 545 baseline, updated by Run 546 delta below
 
 | Area | Current evidence | Status |
 |---|---|---|
@@ -2103,3 +2103,15 @@ The direct Owner/Admin/Global 50 QA work is complete for the isolated QA and exa
 | Outcome/market separation | Koin outcome code uses server Winrate probability and stored planned outcome; no market price dependency. | SOURCE PASS |
 
 Gate 0 remains **NO-GO** because production parity, Member market feed/timeframe/freshness acceptance and public visual comparison are incomplete. No production deployment or data mutation was performed.
+
+## Run 546 decision delta — 2026-12-27T09:32:29+07:00
+
+**Decision remains NO-GO.** The exact candidate CI `52031940590` passed (491 pass, 0 fail, 1 skipped); the isolated production-snapshot restore `52031938441` passed 492/492 with zero skipped; G0-537 QA `52031938444` passed. The prior P1 Cloudflare export-token scope issue is remediated in the candidate workflow and regression test, but PR #170 still has zero formal independent reviews. Codex review failed because the code-review usage limit was reached.
+
+Fresh live API evidence: production `/api/config` returned HTTP 200 and still advertises 100,000.00 Koin maximum and Global NOT_CONFIGURED. Cloudflare Worker remains v89 at 100%; D1 remains migration 0028. Production D1 confirms 12 CLOSED users, no Owner/owner_guard/auth_epoch/assignment table, no Koin account/ledger/round/policy rows, and only a no-delete trigger on the legacy batch table. Candidate migration 0040 adds the missing batch write-path retirement guards.
+
+Market licensing recheck: Twelve Data external display requires Venture/Enterprise and redistribution Enterprise+; Kraken requires prior permission for certain non-personal commercial use; Binance customer-facing commercial display requires an enterprise licence. No applicable project entitlement is evidenced. Public screenshot retry was rate-limited; the prior baseline remains partial.
+
+QA/restore evidence is not production release acceptance. No production resource, public/auth source, Worker, D1, user, balance, ledger, round, settlement, secret, binding or domain was changed. Production D1 SELECT metadata: rows_written=0; changed_db=false.
+
+Next task: `G0-547-PUBLIC-BASELINE-RETRY-AND-PR170-SECURITY-REVIEW-FOLLOWUP-001`.
