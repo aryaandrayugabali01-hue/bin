@@ -98,15 +98,24 @@ test('Global Winrate default documentation points to the actual seed migration',
   assert.match(migration0031, /5000/);
 });
 
-test('Gate 0 Owner/Global QA checks exact candidate migrations and disabled Top Up before fixture early exit', () => {
+test('Gate 0 Owner/Global QA validates exact local migrations and disabled Top Up before Worker startup', () => {
   assert.match(qaAcceptanceScript, /const candidateMigrationNames =/);
   assert.match(qaAcceptanceScript, /0040_retire_batch_quota_write_paths\.sql/);
   assert.match(qaAcceptanceScript, /assert\.deepEqual\(appliedMigrationNames, candidateMigrationNames/);
   assert.match(qaAcceptanceScript, /koin_topup_orders/);
+  assert.match(qaAcceptanceScript, /assert\.equal\(Number\(topupSchema\[0\]\?\.table_count\), 0/);
+
+  const migrationList = qaAcceptanceScript.indexOf('const candidateMigrationNames');
+  const migrationParity = qaAcceptanceScript.indexOf('assert.deepEqual(appliedMigrationNames, candidateMigrationNames');
+  const topupAbsence = qaAcceptanceScript.indexOf('const topupSchema');
+  const workerStart = qaAcceptanceScript.indexOf("worker = spawn('node_modules/.bin/wrangler'");
+
   assert.ok(
-    qaAcceptanceScript.indexOf('const candidateMigrationNames') <
-      qaAcceptanceScript.indexOf('if (priorCounts?.some'),
-    'QA migration and Top Up checks must run before the existing-fixture early exit'
+    migrationList >= 0 &&
+      migrationParity > migrationList &&
+      topupAbsence > migrationParity &&
+      workerStart > topupAbsence,
+    'Local migration parity and disabled Top Up checks must finish before the disposable Worker starts'
   );
 });
 
