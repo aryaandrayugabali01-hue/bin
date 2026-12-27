@@ -2619,3 +2619,21 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Evidence: `evidence/run564-owner-qa-local-d1-isolation-20261228.md`.
 
 **Next exact task:** finish exact-head QA run #21 and Biner CI #4439; fix failures and record acceptance evidence.
+
+
+## Run 566 — Owner QA assertion repair and production D1 parity recheck (2026-12-28T01:32:31+07:00 Asia/Jakarta)
+
+**Task:** `G0-566-OWNER-QA-ASSERTION-REPAIR-AND-PRODUCTION-PARITY-RECHECK-001`
+
+- Reopened the exact authoritative Library ZIP; SHA-256 matched `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity passed.
+- Re-read current remote `main` at `242fe22363af465aa926dbb27acfd1e89f68d711`, existing audit branch pre-run HEAD `1a306d96418106ee18c48fca330d4450b5dbf1c0`, and existing QA branch/PR #170.
+- Reconfirmed Worker `biner` v89 at 100% traffic and D1 `biner-db` migration head 0028.
+- Inspected production `sqlite_master`, full applied migration ledger, Owner/auth columns, policy control, Koin and legacy table aggregates. Confirmed 24 app tables, 28 migrations, no active Admin/Owner, no Owner guard row, no auth_epoch/assignment table, no Koin accounts/ledger/round/policy rows, 100,000.00 live stake ceiling, legacy `.vxc` symbol constraint, and missing batch INSERT/UPDATE retirement guards.
+- Reproduced the exact PR #170 CI failure in logs: one stale assertion in `tests/product-contract-reconciliation.test.mjs` expected a removed `priorCounts` fixture early exit. The disposable local-D1 script already verifies migration parity and Top Up absence before starting the local Worker.
+- Updated only `tests/product-contract-reconciliation.test.mjs` on existing branch `qa/gate0-owner-auth-clean-main-20261224-run468`; commit `846fce9dbfc100dc08f5a6bbf7f970a5aecc20cc`. New assertion verifies migration-list/parity/Top Up checks precede local Worker startup.
+- Exact-head Biner CI `52153011543` is IN_PROGRESS; no test PASS is claimed yet. G0-537 acceptance and restore workflows have not yet rerun on this repaired head.
+- Audit evidence file: `docs/gate0/evidence/run566-owner-qa-assertion-repair-and-production-d1-recheck-20261228.md`, created in audit commit `490526828bbe267ab9a0e468571994e33975234e`.
+- All successful production D1 statements were SELECT-only; `rows_written=0`; `changed_db=false`.
+- Public pages, production Worker, D1 schema/data, balances, ledger, rounds, settlements, users, credentials and sessions were not changed.
+
+**Next exact task:** `G0-567-OWNER-ADMIN-GLOBAL50-EXACT-HEAD-CI-RESTORE-AND-LOCAL-D1-ACCEPTANCE-001` — close Biner CI on `846fce9`; then retrigger the existing G0-537 local-D1 Owner/Admin/Global-50 acceptance and the read-only production-snapshot restore on the same repaired QA head; repair failures and record exact-head results before reassessing Gate 0.
