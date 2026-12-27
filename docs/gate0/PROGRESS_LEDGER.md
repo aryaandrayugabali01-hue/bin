@@ -2128,3 +2128,54 @@ QA D1 was not modified. The exact-head QA run must now fail closed until the exi
 ### Run 548 final candidate status
 
 Latest QA candidate head: `9834ed4e574cf5ca70811ae8350a51e23ef206ca`. Biner CI #52057336688 is in progress; G0-537 QA #52057332190 is pending; production snapshot restore #52057332213 is in progress. The new QA preflight is expected to reject the current remote QA D1 because it contains out-of-candidate 0038/0041 migration records and `koin_topup_orders`. No production or QA database mutation was performed. Next task remains G0-549 exact-head workflow polling and schema-gate review.
+
+## Run 549 — 2026-12-27T12:28:23+07:00
+
+**Task ID:** `G0-549-PRODUCTION-WORKER-SOURCE-AND-D1-PARITY-RECHECK-001`  
+**Authority package:** `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`  
+**SHA-256:** `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` (verified with `sha256sum`; `unzip -t` passed).  
+**Repository:** `aryaandrayugabali01-hue/bin`; main `242fe22363af465aa926dbb27acfd1e89f68d711`; QA candidate `9834ed4e574cf5ca70811ae8350a51e23ef206ca`; audit branch start `b36d6cc1451f25fe8a03e0d28718eecc7658d80f`; audit branch pre-ledger head `09657a0dff277e55a79006ec52559075e1427623`.  
+**Production:** Worker `biner` v89, 100% traffic; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; domain `https://biner.my.id`.
+
+### Work completed
+- Re-opened the exact pinned Library ZIP, verified SHA-256, tested archive integrity, and inspected the active README, Master Plan, product decision, revision notes, Admin Winrate specification, and Gate 0 checklist.
+- Rechecked current GitHub main, QA candidate head, PR #170, formal reviews, exact-head workflows, and audit branch.
+- Rechecked Worker v89 version/deployment metadata and fetched the active Worker script read-only. Recorded ETag, version creation time, 100% traffic, and binding names only. Confirmed Owner credential bindings absent, old `.vxc` symbols, 100,000.00 Koin maximum, no candidate migration gate, 85–95 profit range, legacy Top Up detail preview, and DPay invoice/callback paths blocked with HTTP 410.
+- Rechecked production D1 schema and aggregate counts using SELECT/PRAGMA only. Confirmed migration 0028, 24 tables, empty Owner guard row, absent auth_epoch/assignment/Top Up tables, empty Koin account/ledger/round/policy tables, old symbol/stake constraints, and unguarded batch-table INSERT/UPDATE paths.
+- Rechecked existing remote QA D1 read-only: 38 migrations including out-of-scope 0038/0041 and empty Top Up table. The G0-537 guard correctly fails closed before fixture acceptance.
+- Verified candidate CI #4190 PASS (493/494, 0 fail, 1 skip) and restored-production-snapshot run #739 PASS (494/494, 0 fail, 0 skip). The restored-clone Owner/Admin A/B/Global 50 integration test passed.
+- Updated the existing Gate 0 baseline, API inventory, frontend route map, database/ledger map, outcome/Admin audit, auth isolation audit, QA/release baseline, market reference audit, public baseline, decision matrix, and Run 549 evidence.
+
+### Files updated on audit branch
+- `docs/gate0/GATE0_BASELINE.md`
+- `docs/gate0/API_INVENTORY.md`
+- `docs/gate0/FRONTEND_ROUTE_MAP.md`
+- `docs/gate0/DATABASE_LEDGER_MAP.md`
+- `docs/gate0/OUTCOME_ADMIN_AUDIT.md`
+- `docs/gate0/AUTH_ISOLATION_AUDIT.md`
+- `docs/gate0/QA_RELEASE_BASELINE.md`
+- `docs/gate0/GATE0_DECISION.md`
+- `docs/gate0/MARKET_REFERENCE_AUDIT.md`
+- `docs/gate0/PUBLIC_BASELINE.md`
+- `docs/gate0/evidence/run549-live-d1-ci-qa-drift-20261227.md`
+- `docs/gate0/PROGRESS_LEDGER.md`
+
+### Tests and evidence
+- `sha256sum` — exact authority ZIP SHA matched.
+- `unzip -t` — archive integrity PASS.
+- Biner CI #4190 — PASS; `npm run check` PASS; `npm test` 493 passed, 0 failed, 1 skipped.
+- Production snapshot restore #739 — PASS; restored suite 494/494, 0 failed, 0 skipped; cleanup PASS.
+- G0-537 remote QA #16 — FAIL-CLOSED on 38-versus-36 migration history and extra Top Up schema; expected environment drift, not a code regression.
+- Cloudflare production and QA D1 queries — read-only; `rows_written=0`, `changed_db=false`.
+
+### Blockers
+- Production Worker v89 source is behind current main/candidate; source-to-Git commit mapping is BELUM DIKETAHUI.
+- Owner credential bindings absent; Owner login returns 503; production has no active Owner, no auth_epoch, and no Admin assignment table.
+- Production D1 0028 has legacy symbols and 100,000.00 cap; migrations 0030/0032 are not live. Batch table INSERT/UPDATE retirement guards from 0033/0040 are not live.
+- Production v89 retains interactive Top Up detail UI; DPay invoice/callback routes are disabled with 410.
+- Public visual/smoke baseline, market feed exact-symbol/rights/freshness, rollback compatibility, independent review, and live acceptance remain incomplete.
+- PR #170 remains Draft/unmerged with zero formal reviews.
+
+**Decision:** Gate 0 remains **NO-GO**. No production Worker, D1, secrets, traffic, public pages, users, balances, ledger, rounds, or settlements were changed.
+
+**Next exact task:** `G0-550-WORKER-V89-ROLLBACK-COMPATIBILITY-AND-OWNER-BOOTSTRAP-RELEASE-SEQUENCE-001` — prove the Worker v89 rollback boundary across migrations 0030/0032/0035/0039/0040; verify Owner bootstrap and first-Admin Global 50.00% sequencing on isolated restored D1; map v89 source to a repository commit if possible; then update the Gate 0 release/rollback matrix.
