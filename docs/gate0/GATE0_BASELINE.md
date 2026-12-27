@@ -867,3 +867,8 @@ All production D1 reads were SELECT-only and reported rows_written=0. No product
 - Production D1: biner-db, binding DB, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; latest applied migration 0028.
 - QA D1: biner-qa-db, UUID 9e9c1359-db5b-4837-a53e-bc63ef38a07a; migration head 0041; exact Owner/Admin/Global-50 fixture verified read-only.
 - Mode: production read-only plus isolated QA/local restore workflows. Production D1 queries were SELECT-only; rows_written=0 and changed_db=false. No production Worker, D1, bindings, secrets, domain, traffic, users, balances, ledger, rounds or settlements changed.
+
+
+## Run 547 final identity correction (2026-12-27T10:36:30+07:00 Asia/Jakarta)
+
+Current audit/gate0-v11 HEAD after all Run 547 evidence commits: 51be16238c06592f62b05abeb05187137d242da9. PR #60 remains Draft/open; PR #170 remains Draft/open at candidate HEAD 54964a0a6d3bd205c8bea6cf21d930885a6e63cb. Exact candidate CI, G0-537 QA and production-snapshot restore workflows #52050671529, #52050668310 and #52050668350 all completed SUCCESS. Production remains unchanged.
