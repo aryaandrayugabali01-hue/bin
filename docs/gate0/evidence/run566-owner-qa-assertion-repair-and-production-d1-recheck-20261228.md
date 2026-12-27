@@ -81,3 +81,12 @@ Previous exact head: `f522616b576fc3c6ea7a499354fdae326ac1d9c8`.
 
 - https://developers.cloudflare.com/d1/reference/time-travel/ — Time Travel availability, bookmark behavior and restore semantics.
 - https://developers.cloudflare.com/d1/platform/limits/ — current plan-based retention limits (7 days Free / 30 days Paid).
+
+
+## Run 566 CI completion
+
+- Exact PR #170 head `846fce9dbfc100dc08f5a6bbf7f970a5aecc20cc`.
+- Biner CI `52153011543`: SUCCESS.
+- `npm run check`: PASS. `npm test`: 494 total, 493 passed, 0 failed, 0 cancelled, 1 skipped, 0 TODO.
+- Full candidate migration history applied to isolated local D1 in CI.
+- Production deploy job skipped. G0-537 local Owner/Admin acceptance and exact-head production-snapshot restore remain pending.
