@@ -1057,3 +1057,10 @@ Latest candidate head: `221b91b947af33048e92f203ce20a1500ae6995f`. CI run `52045
 Direct SELECT recheck confirms D1 migration 0028 is still the latest applied migration. Aggregate counts: 12 users (1 Admin CLOSED, 11 Member CLOSED); owner_guard=0; no auth_epoch columns and no admin_user_assignments; legacy wallets=0, ledger=0; koin_accounts=0, koin_admin_operations=0, koin_ledger=0, koin_rounds=0, koin_policy_versions=0, koin_policy_audit=0, koin_policy_batches=0. Both pause controls are unpaused.
 
 The live stake trigger still allows 100.00–100,000.00 Koin. The production trigger inventory lacks migration 0040's batch INSERT/UPDATE retirement guards; the legacy batch table is only protected against DELETE. Production D1 therefore remains out of parity with the approved 50,000.00 cap and PROBABILITY-only contract. Each SELECT returned rows_written=0 and changed_db=false. See [Run 547 evidence](evidence/run547-koin-schema-gate-regression-and-production-d1-20261227.md).
+
+
+## Run 547 — QA D1 preflight and exact fixture recheck (2026-12-27T10:30+07:00 Asia/Jakarta)
+
+The existing QA target is distinct from production: biner-qa-db, UUID 9e9c1359-db5b-4837-a53e-bc63ef38a07a (production biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485). Read-only SELECT confirms 38 migrations with head 0041_koin_topup_qris.sql; 2 active QA users (1 Owner, 1 Admin); one owner_guard row linked to the active Owner; one enabled Global policy at 5,000 bp / 50.00% / PROBABILITY; and one matching POLICY_ENABLED audit row attributed to the Admin. Query metadata: rows_written=0, changed_db=false.
+
+The exact G0-537 acceptance script checks this precise existing fixture and exits with QA_ALREADY_VERIFIED rather than recreating identities when the fixture matches. Workflow #52050668310 is still running its source/regression stage; the remote QA acceptance step has not yet completed. The production D1 remains untouched.
