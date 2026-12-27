@@ -713,16 +713,18 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
       ' (SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(memberB) + ') AS member_b_session_count,' +
       ' (SELECT COUNT(*) FROM sessions WHERE token_hash=' + sqlLiteral(memberHashA) + ') AS old_member_session_count,' +
       " (SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=" + sqlLiteral(memberA) + " AND action='OWNER_BOOTSTRAPPED') AS bootstrap_audit_count," +
-      " (SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=" + sqlLiteral(memberA) + " AND action='OWNER_SESSION_RECOVERED') AS recovery_audit_count"
+      " (SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=" + sqlLiteral(memberA) + " AND action='OWNER_LOGIN') AS owner_login_audit_count"
     )[0];
     assert.equal(Number(state.guard_count), 1);
     assert.equal(state.guard_owner_id, memberA);
     assert.equal(Number(state.owner_count), 2, 'one real test Owner plus one deliberately unguarded rogue fixture');
-    assert.equal(Number(state.owner_session_count), 2);
+    assert.equal(Number(state.owner_session_count), 3,
+      'bootstrap session and two direct-credential logins must remain independently valid');
     assert.equal(Number(state.member_b_session_count), 1);
     assert.equal(Number(state.old_member_session_count), 0);
     assert.equal(Number(state.bootstrap_audit_count), 1);
-    assert.equal(Number(state.recovery_audit_count), 1);
+    assert.equal(Number(state.owner_login_audit_count), 2,
+      'the initial direct-credential login and recovery login must both be audited');
 
     assert.ok(workspace.startsWith(tempDir));
     assert.ok(persistDir.startsWith(tempDir));
