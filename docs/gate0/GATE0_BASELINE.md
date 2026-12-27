@@ -933,3 +933,16 @@ Exact Library authority ZIP SHA-256 verified: 37c951f565ca5fb11b714d2e569db0d520
 ## Run 558 — source and production parity identity
 
 Main source inspected at `242fe22363af465aa926dbb27acfd1e89f68d711`. Worker version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` is deployed at 100% in deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, created 2026-12-15T04:30:16.168586Z. Exact source Git commit mapping for that deployed Worker version remains BELUM DIKETAHUI. D1 binding DB → biner-db, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, latest migration 0028. Current D1 source/trigger parity is documented in Run 558 evidence.
+
+
+## Run 559 — production identity and Owner parity refresh (2026-12-27T21:28:57+07:00 Asia/Jakarta)
+
+- Authority ZIP reopened and verified: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`, SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS, 65 entries.
+- Current main: `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run HEAD: `7614527b9de4c0372ad0aa56da6a4d724603d639`.
+- GitHub reports main unprotected and required status-check enforcement off.
+- Worker `biner` v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic; created `2026-12-15T04:30:16.168586Z`.
+- Domain `https://biner.my.id`; D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest applied migration `0028_winrate_multiplier_contract.sql`.
+- Worker settings contain only Admin and Google secret names plus D1 binding. Owner credential/bootstrap binding names are absent; no secret values were read.
+- Production SELECT-only counts: Owner=0, owner_guard=0, active Admin=0, Koin accounts/ledger/rounds/policy versions/policy audit/batches=0; policy_control=1. Its semantic state remains BELUM DIKETAHUI. Time Travel bookmark exists; retention duration remains BELUM DIKETAHUI.
+- D1 query metadata: rows_written=0; changed_db=false. No production or user data changed.
+- Full evidence: `evidence/run559-production-owner-qa-public-recheck-20261227.md`.

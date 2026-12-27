@@ -2510,3 +2510,21 @@ The full 48 screenshot capture requirement is now satisfied, but visual comparis
 Correction: `admin_user_assignments` is absent but is not referenced by active main source; the active role model uses `users.role` and Owner-managed endpoints. It is not an independent Gate0 blocker. Owner credential/bootstrap configuration, production migration parity, market contract, public content discrepancy and incomplete acceptance remain critical blockers.
 
 No production resource changed.
+
+
+## Run 559 decision delta — 2026-12-27T21:28:57+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO.**
+
+| Critical area | Run 559 evidence | Status |
+|---|---|---|
+| Authority / identity | ZIP SHA verified; main `242fe223`; audit pre-run HEAD `7614527b9de4c0372ad0aa56da6a4d724603d639`; Worker v89 at 100%; D1 UUID and migration 0028 verified. Main branch is unprotected and required status-check enforcement is off. | PARTIAL |
+| Public baseline | Run 557 remains the last successful evidence: 48/48 HTTP 200 screenshots across 12 routes × 2 hosts × 2 viewports; root qualitative comparison only. Current Browser Rendering recheck hit HTTP 429; direct container DNS failed. API/asset matrix and numeric/per-route visual comparison remain open. | PARTIAL / NO-GO |
+| Public contract | Frozen public metadata/legal copy still describes wallet/trading/deposit/withdrawal, conflicting with non-cash Koin. | NO-GO |
+| Owner / auth | Worker Owner credential/bootstrap names absent; Owner=0, owner_guard=0, active Admin=0. | NO-GO |
+| Production D1 | Latest migration 0028; Koin accounts, ledger, rounds, policy versions, audit and batches=0; policy_control=1. | NO-GO |
+| QA / rollback | PR #166 exact-head CI #4333/#4334 553/553 each, artifacts retained, deploy skipped. Run #14 rollback PASS is on `035e443`, not current head `e8df3ad`. | PASS — QA ONLY / PARTIAL |
+| Approval / scope | PR #166 and PR #170 have zero formal review submissions; PR #166 has zero inline threads and still contains active Top Up, IDR conversion and 12-symbol catalog. | NO-GO |
+| Market / backup | Four-symbol live freshness/licensing acceptance and exact backup retention remain incomplete. Time Travel bookmark exists; retention is BELUM DIKETAHUI. | NO-GO / PARTIAL |
+
+The 429 and DNS failures are audit-environment limitations, not proof of public-site outage. No production resource changed. Full evidence: `evidence/run559-production-owner-qa-public-recheck-20261227.md`.

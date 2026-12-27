@@ -1439,3 +1439,15 @@ The latest active Member account delta is explained by a matching password USER_
 ## Run 558 — main source CI and production release gate
 
 Main commit `242fe223` CI run `51418185764` completed successfully. The validate job ran `npm run check && npm test`; test output reports 422 tests, 422 pass, 0 fail. The isolated local D1 full migration history applied successfully. Production deploy job was SKIPPED. The deployment workflow requires explicit `approve_d1_migrations=YES` and `approve_worker_deploy=YES`, a `GATE0_DECISION: GO` audit commit, verified backup/restore and Worker rollback evidence, plus Owner authentication preflight. Current Owner bindings are absent, so release remains blocked. Current Worker source/DB migration parity findings are recorded in Run 558 evidence.
+
+
+## Run 559 — exact-head QA, rollback and approval refresh (2026-12-27T21:28:57+07:00 Asia/Jakarta)
+
+- PR #166 remains OPEN/DRAFT/NOT MERGED at head `e8df3ad31e65afe7ef17c8f7fe1d71ddf7e4542d`.
+- Exact-head Push CI #4333 and PR CI #4334 completed SUCCESS; each reports 553/553 tests, 0 failures, 0 skipped and 0 TODO. Both ran `npm run check && npm test`, migrated isolated local D1 through the candidate history, built schema-aware Worker artifacts and skipped production deployment.
+- Artifact SHA-256: push `70533e1bd53b544d36d176746628df3dceec6960085c1a657fb76f90f3cda469`; PR `7760b1b2c516ff2c713da6855c8ba518de3c39d6fa577d44f3bf6a3b532b1f83`.
+- Run #14 rollback rehearsal passed on `035e443928854fb44160854dd60d78d7e2554326`, not the current PR head. Current-head rollback remains unverified.
+- PR #166 formal reviews=0 and inline review threads=0. PR #170 formal reviews=0.
+- PR #166 candidate still contains active Dipay/QRIS Top Up, IDR conversion constants and a 12-symbol catalog, conflicting with current BOS authority. Keep OPEN/DRAFT; no merge/deploy.
+- Repository main is reported unprotected with required status-check enforcement off. Production change-control remains NO-GO.
+- Evidence: `evidence/run559-production-owner-qa-public-recheck-20261227.md`.

@@ -1138,3 +1138,13 @@ Compared canonical-domain and workers.dev root screenshots at 1365×900 DPR 1 an
 ## Run 558 — public content contract discrepancy
 
 48/48 screenshot captures from Run 557 are stored with SHA-256; representative root desktop/mobile canonical-vs-workers.dev visual comparison found no structural layout drift, only dynamic ticker value changes. Source inspection now identifies a public content discrepancy: `src/ui.js` line 5 metadata describes a digital-asset wallet/trading platform, and `src/legal-pages.js` line 2 still references wallet, simulated trading and transaction/deposit/withdrawal processing. This conflicts with the approved closed-loop non-cash Koin game. Public pages remain frozen and were not modified; the discrepancy is recorded as a release/legal consistency blocker pending owner approval. API route/asset matrix and per-route visual diff remain pending.
+
+
+## Run 559 — current live recheck attempt (2026-12-27T21:28:57+07:00 Asia/Jakarta)
+
+- Cloudflare Browser Rendering content request returned HTTP 429 / rate-limit on the first route; subsequent requests were not sent within the same limit window.
+- Direct container probes could not resolve either existing hostname. The web reader also could not open the canonical URL. These are execution-environment limitations, not evidence that the public site is down.
+- Last valid baseline remains Run 557: 48/48 HTTP 200 screenshots across the 12-route matrix on canonical domain and workers.dev at desktop 1365×900 DPR 1 and mobile 390×844 DPR 2, each with SHA-256. Root same-viewport qualitative comparison found no structural drift.
+- Numeric pixel/SSIM scoring, per-route comparison for the other 11 routes, and the public API/asset matrix remain incomplete. Public metadata/legal copy discrepancy recorded in Run 558 remains unresolved because public pages are frozen.
+- Public baseline remains PARTIAL / NO-GO. No WAF, security, DNS, public route, auth page or source setting was changed.
+- Evidence: `evidence/run559-production-owner-qa-public-recheck-20261227.md`.
