@@ -2707,3 +2707,14 @@ The CI regression blocker is closed for head `846fce9`. Gate 0 remains NO-GO pen
 | Biner CI | `3de4d5b` | `52154102503` | QUEUED |
 
 The previous exact-head Biner CI on `846fce9` passed 493/494 (one skipped). New exact-head workflows are queued after adding the existing trigger sentinel. Gate 0 remains NO-GO until these workflows complete and all production parity, Owner, public, market and independent review gates are closed.
+
+
+## Run 566 workflow progress — 2026-12-28T01:42:00+07:00 Asia/Jakarta
+
+| Workflow | Run | Status | Current step |
+|---|---:|---|---|
+| G0-537 Owner/Admin/Global-50 acceptance | `52154097882` | IN_PROGRESS | Installing dependencies |
+| Production snapshot restore | `52154097991` | IN_PROGRESS | Installing dependencies before read-only export |
+| Biner CI | `52154102503` | IN_PROGRESS | Applying full migration history to isolated local D1 |
+
+All target exact head `3de4d5b`. Gate 0 remains NO-GO until all acceptance evidence completes and production parity blockers close.
