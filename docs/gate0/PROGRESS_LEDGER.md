@@ -2067,3 +2067,12 @@ Run 547 QA preflight: separate biner-qa-db UUID 9e9c1359-db5b-4837-a53e-bc63ef38
 
 
 Run 547 supplementary evidence: current-main source implements cryptographic per-round PROBABILITY outcome, GLOBAL/PER_USER precedence with GLOBAL pause, the independent 85–95 profit component, 1.85x–1.95x total return and 100.00–50,000.00 Koin cap. Current-main legacy wallet/deposit/withdrawal/exchange/Dipay/trading endpoints are short-circuited to HTTP 410 LEGACY_FEATURE_DISABLED. Production D1 still has the old .vxc-only symbol CHECK and legacy financial tables (all three deposit/withdrawal/exchange counts are 0); migrations 0030–0033 are not applied. These current-main source contracts do not prove Worker v89 parity.
+
+
+## Run 547 workflow result update (2026-12-27T10:34:03+07:00 Asia/Jakarta)
+
+- Exact candidate head: 54964a0a6d3bd205c8bea6cf21d930885a6e63cb.
+- Biner CI #52050671529: PASS. The workflow ran npm run check && npm test; 493 tests, 492 passed, 0 failed, 1 skipped. The corrected schema bridge now expects 503 / KOIN_SCHEMA_UPGRADE_REQUIRED at migration states 0035 and 0039, and 200 after 0040.
+- G0-537 QA #52050668310: PASS. Direct QA acceptance verified the existing biner-qa-db fixture: one active Owner, one active Admin, one owner_guard row, Global Winrate 50.00% / 5000 bp / PROBABILITY enabled, Admin actor and matching POLICY_ENABLED audit. The script returned QA_ACCEPTANCE_ALREADY_VERIFIED and did not recreate the fixture.
+- Production-snapshot restore #52050668350: production snapshot export (read-only), exact D1 0028 verification, isolated local restore, candidate migration application, clone integrity and Global-policy checks all completed successfully. The exact-candidate regression suite is still running; final restore PASS and ephemeral snapshot cleanup are pending.
+- Production Worker/D1 and all production user/Koin data remain unchanged.
