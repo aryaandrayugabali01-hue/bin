@@ -20,4 +20,12 @@ export const expectedPublicRouteStatuses = Object.freeze([
   ['/?auth=login', 200],
   ['/?auth=register', 200],
   ['/mou/00000000-0000-0000-0000-000000000000', 410],
+  // Static assets confirmed in the active Worker v89 bundle; verify their live HTTP status.
+  ['/brand/biner-logo-dark.webp', 200],
+  ['/brand/biner-logo-light.webp', 200],
+  ['/brand/biner-logo-light-wide.webp', 200],
+  ['/coins/sol.svg', 200],
+  ['/hero/03-expert-support.webp', 200],
+  ['/hero/1795070629700.webp', 200],
+  ['/run-block/assets/list-hover.svg', 200],
 ]);
