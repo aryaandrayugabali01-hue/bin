@@ -1068,3 +1068,8 @@ Cloudflare Browser Rendering successfully retrieved the root page HTML. Its curr
 
 
 Run 548 capture note: a fresh 1440×900 screenshot request was attempted through Cloudflare Browser Rendering but returned HTTP 429 (rate limit) before a screenshot artifact was produced. No screenshot hash is claimed for this attempt. Existing Run 465 screenshot artifacts remain the current persisted visual baseline; a same-viewport comparison is still outstanding.
+
+
+## Run 549 — candidate source-diff scope check
+
+PR #170 `src/ui.js` changed hunk locations are limited to `adminView`, `ownerView`, `memberBack`, Member Koin polling/notification/modal functions, the shared delegated click handler, and Admin Koin provisioning. No public landing or public login/register renderer hunk was found. `src/index.js` contains control-auth/session API changes. Because the shared delegated click handler changed, public/auth regression remains PARTIAL until the same-viewport route smoke and visual comparison are complete. This source-diff inspection is not a substitute for the missing runtime screenshots or complete public-route acceptance.
