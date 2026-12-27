@@ -641,3 +641,31 @@ Official references: https://www.coingecko.com/en/api/pricing ; https://www.coin
 
 
 **Source reconciliation:** Run 541 searched the full current `src/market-data.js` and found zero Twelve Data references. This current-source finding supersedes earlier Twelve Data assumptions in historical audit notes. Current code is Kraken/Binance/CoinGecko for the legacy market endpoint only; Koin Member does not consume it. The Member UI contains 1m/5m/15m/1H text in legacy contexts but no 30m option (0 occurrences of `30m` in current `src/ui.js`).
+
+
+## Run 545 — live public market response and Member reference source parity
+
+## Run 545 — live public market response and Member reference source parity (2026-12-27T08:46:52+07:00 Asia/Jakarta)
+
+### Current production HTTP evidence
+
+- `GET /api/market`: HTTP 200. Runtime JSON fields: `source=Kraken`, `isLive=true`, `stale=false`, `marketAvailable=true`, `tradingMode=SANDBOX`, `updatedAt=2026-12-27T01:46:52.083Z`.
+- Runtime symbols: `PAXGUSDT`, `BTCUSDT`, `ETHUSDT`, `BNBUSDT`, `SOLUSDT`, `XRPUSDT`, `USDT`. This is the legacy public market snapshot, not the approved Member Market Reference feed.
+- The current public `/api/config` response is separately recorded in PUBLIC_BASELINE: KOIN_PREVIEW, max 100,000.00 Koin, Global not configured and rounds disabled.
+
+### Current main and exact QA candidate source
+
+- Current main `src/ui.js:5060-5114` renders the approved Member symbols BTC/USDT, ETH/USDT, XAU/USD and EUR/USD, but every quote remains an em-dash placeholder. The chart text explicitly says the reference is unavailable and price does not determine the round result.
+- `src/ui.js:5351` maps Member role routes to `memberKoinHomeView`, `memberKoinArenaView`, `memberKoinStatsView` and `memberKoinBagView`. Legacy simulator functions containing `DATA CONTOH`/Rp remain in the shared file but are overridden for the active Member role; this is source mapping evidence, not a full browser route test.
+- No 1m/5m/15m/30m/1H Market Reference timeframe selector or live feed hook is present in the active Member Arena renderer. Round durations (15s/30s/45s/60s/5m) are separate controls and do not satisfy the market timeframe requirement.
+- Current main `src/market-data.js:175-183,219-330` is a legacy adapter: provider order Kraken → Binance → CoinGecko; ticker TTL 5s; max stale cache 60s; per-provider request timeout 5s; required bases PAXG/BTC/ETH/BNB/SOL/XRP plus USDT. It has no direct XAU/USD or EUR/USD mapping; PAXG is not an XAU/USD substitute.
+- `src/index.js:420-437,485-490` serves the legacy base `GET /api/market`, while `/api/market?symbol=...` and `?rates=...` are classified as disabled legacy routes and return 410. The new Member UI does not call the base legacy market endpoint.
+- Provider account entitlement, external display/redistribution rights, and exact exchange coverage remain BELUM DIKETAHUI.
+
+### Outcome independence
+
+- Current main `src/koin-engine.js:240-267` derives `planned_outcome` server-side from `secureRandomInt(10000) < effectiveWinrateBp` and stores an immutable policy snapshot. Settlement uses the stored planned outcome and random 85–95 profit component; it does not read a market price or provider response.
+- The source therefore supports the visual-only boundary, but the Member reference feed/timeframes/freshness/error states are not implemented. Market Reference acceptance remains NO-GO.
+- Production Worker v89 still runs the older source mapped in Run 536; production D1 is migration 0028. Current main/candidate source parity is not production deployment evidence.
+
+No provider credentials, entitlement settings, market feed configuration, production Worker or D1 were changed.
