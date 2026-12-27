@@ -30,3 +30,9 @@
 - Cross-host numeric comparison workflow run 52183375452 (artifact 18006060635) evaluated 24 route/viewport pairs: 21 PASS, 3 REVIEW, 0 failed. REVIEW: admin/mobile SSIM 0.946487; admin-login/desktop 0.889355; admin-login/mobile 0.927790. Layout/controls align in overlays, but the numeric thresholds are not met.
 - This is custom-domain versus workers.dev parity, not a before/after source-change comparison. Public baseline remains PARTIAL until the three REVIEW pairs and route-specific same-viewport evidence are resolved.
 - Evidence: evidence/run570-public-visual-parity-v89-source-and-production-d1-recheck-20261228.md.
+
+## Run 572 — public baseline access recheck (2026-12-28T06:33:03+07:00 Asia/Jakarta)
+
+- A new Cloudflare Browser Rendering screenshot request for `https://biner.my.id/admin` at 390×844, DPR 2, mobile/touch, network-idle wait was rejected with HTTP 429 and a 1,804-second cooldown. No screenshot artifact was produced; this attempt is not counted as a visual comparison or baseline capture.
+- Direct web fetch attempts for `/`, `/admin/login`, and `/owner/login` returned inaccessible/internal-error responses from the fetch service. No HTTP status is inferred from those errors.
+- The prior 21/24 numeric cross-host comparisons and three REVIEW items remain the last accepted comparison set. Public baseline remains PARTIAL. Retry screenshot capture after the cooldown window (approximately 2026-12-28 06:58 Asia/Jakarta) using the same recorded viewport/device parameters.
