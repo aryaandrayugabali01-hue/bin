@@ -2340,3 +2340,25 @@ Production migration 0028, Owner absence, missing assignment/auth_epoch schema, 
 - Production Snapshot Restore workflows #777–#780 were skipped; no restore operation was executed.
 - No production mutations or deployments. D1 queries remain SELECT-only, rows_written=0, changed_db=false.
 - Next exact task remains G0-555-CANONICAL-DOMAIN-403-ROOT-CAUSE-AND-FOUR-SYMBOL-FRESHNESS-RECHECK-001.
+
+## Run 555 — 2026-12-27T18:31:03+07:00 Asia/Jakarta
+
+**Task ID:** G0-555-CANONICAL-DOMAIN-403-ROOT-CAUSE-AND-FOUR-SYMBOL-FRESHNESS-RECHECK-001.
+
+**Deliverable:** docs/gate0/evidence/run555-canonical-domain-edge-config-and-production-schema-recheck-20261227.md. Reopened and SHA-256-verified the exact authoritative ZIP.
+
+**Checks completed:**
+1. Confirmed main SHA 242fe22363af465aa926dbb27acfd1e89f68d711; audit branch entered at 2cacb66e246198f9ed04c18cfe6053b3807db8d0; PR #166 head e8df3ad31e65afe7ef17c8f7fe1d71ddf7e4542d.
+2. Rechecked Worker biner version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b at 100% and D1 binding DB UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+3. Inspected Cloudflare zone settings and rulesets. browser_check=on, security_level=medium; no custom/managed firewall entrypoint rulesets; one leaked-credential rate-limit rule. Cause of each 403 remains unproven; no security setting changed.
+4. Re-ran production D1 SELECT-only schema/count checks. Latest migration 0028; Owner=0, guard=0, Admin=0; no auth_epoch/assignment/top-up tables; Koin accounts/ledger/rounds/policies/audit/batches empty; policy_control=1; stake max remains 100,000.00; batch INSERT/UPDATE guards absent. All successful statements: rows_written=0, changed_db=false.
+5. Confirmed PR #166 push/PR CI #4333/#4334 both 553/553 with schema-aware artifacts retained; deploy skipped. Confirmed audit CI #4362/#4363 both 435/435; deploy skipped; restore #781 skipped.
+6. Confirmed PR #166 and #170 have 0 formal reviews and 0 inline review threads.
+
+**Market/public status:** Latest four-symbol runtime evidence remains Run #554 (mapping 4/4, OHLC 20/20, 2/4 fresh). Run #12 public captures remain 24/48; canonical domain 0/24 automated browser captures. Cloudflare docs make BIC/automation interaction plausible; manual human-browser evidence is still absent.
+
+**Tests:** PR #166 exact-head 553/553 twice; audit branch 435/435 twice. All deployment jobs skipped. No new product code changed.
+
+**Safety:** Public pages, production Worker, D1, bindings, secrets, domain, traffic, users, balances, ledger, rounds, settlements and payments unchanged. No production DDL/DML/migration/deployment/provisioning. SELECT-only queries report rows_written=0 and changed_db=false.
+
+**Next exact task:** G0-556-CLOUDFLARE-BROWSER-CHECK-403-CORRELATION-AND-FOUR-SYMBOL-SESSION-REOPEN-RECHECK-001.
