@@ -761,3 +761,10 @@ The PR #170 route-isolation candidate's prior CI failure was traced to the test 
 Current-main src/index.js lines 575–615 place legacy wallet, transaction, deposit, withdrawal, exchange, trading, Dipay invoice/callback and old Admin/Owner financial routes behind isLegacyFinancialApiRoute(); routeApi() returns HTTP 410 LEGACY_FEATURE_DISABLED before normal handlers. The production D1 still retains deposit_requests, withdrawal_requests and exchange_trades tables, but each currently has 0 rows. No dipay_invoices, trades or positions table exists in the current D1 schema. Koin accounts, Koin ledger and Koin rounds also have 0 rows.
 
 This is current-main source plus a production read-only count; the deployed v89 endpoint behavior is separately supported by the Run 546 live config and deployed-source evidence. No production write occurred (rows_written=0, changed_db=false).
+
+
+## Run 549 — active Worker v89 API route and Owner configuration evidence
+
+The active Worker v89 script was read directly from Cloudflare (version 89, ETag recorded in `GATE0_BASELINE.md`). Its `routeApi()` calls `isLegacyFinancialApiRoute()` before normal handlers. `/api/dipay/callback`, `POST /api/dipay/invoices`, and invoice status GET are explicitly blocked with HTTP 410 `LEGACY_FEATURE_DISABLED`; the DPay base/callback constants remain in source, but no active invoice/payment handler is reachable through those paths.
+
+The deployed script still contains `GET /api/admin/koin/batches`, which reads `koin_policy_batches` (read-only). Owner login code reads `OWNER_USERNAME` and `OWNER_PASSWORD` and returns HTTP 503 `CONTROL_LOGIN_NOT_CONFIGURED` when they are absent. The active version binding inventory has no Owner secret names. The deployed source has no fail-closed Koin schema gate for migrations 0030/0031/0032/0033/0040. This is production-source evidence; no endpoint was mutated or invoked with credentials.
