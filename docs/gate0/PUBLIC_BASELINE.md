@@ -1171,3 +1171,11 @@ Current main was compared with deployed-v89 source commit `2b4168843f69db3d09b39
 - Public metadata/legal copy still describes wallet/trading/deposit/withdrawal/exchange concepts. Public/auth pages remain frozen; no source change was made.
 
 Source parity is PASS for the listed public/auth components, but public baseline remains **PARTIAL / NO-GO** until runtime recapture, all-asset HTTP checks, per-route visual comparison and API parity are evidenced. Full evidence: [Run 562](evidence/run562-public-baseline-source-parity-and-route-asset-inventory-20261227.md).
+
+
+## Run 566 — canonical-domain retrieval retry (2026-12-28T01:32:31+07:00 Asia/Jakarta)
+
+- Fresh web-reader attempts for `https://biner.my.id/`, `/api/health` and `/api/config` returned a tool-layer internal retrieval error stating the URLs were not accessible.
+- These results do not contain an origin HTTP status, response headers, Worker trace or screenshot; they are not evidence of a 403 response or site downtime.
+- Last persisted screenshot set remains Run 557. Canonical-domain route status, same-viewport visual comparison across all public routes and complete static-asset HTTP coverage remain **BELUM DIKETAHUI / PARTIAL**.
+- No WAF, Browser Integrity Check, route, public component or deployment setting was changed.
