@@ -2758,3 +2758,12 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Decision: Gate 0 remains NO-GO.
 - Next exact task: G0-572-EXACT-HEAD-WORKER-ROLLBACK-COMPATIBILITY-AND-OWNER-SECURITY-REVIEW-PREFLIGHT-001.
 
+
+
+### Run 571 — explicit Gate 0 decision matrix (2026-12-28T05:54:08+07:00 Asia/Jakarta)
+
+- Added a current decision matrix to GATE0_DECISION.md for baseline identity, public baseline, frontend, API, DB/ledger, outcome/Admin, Market Reference, auth/isolation, QA/rollback and production parity.
+- Statuses: identity PASS; public baseline PARTIAL; frontend PARTIAL; API PARTIAL; DB/ledger NO-GO; outcome/Admin NO-GO; Market Reference NO-GO; auth/isolation NO-GO; QA/rollback PARTIAL / NO-GO; production parity NO-GO.
+- Overall Gate 0 remains NO-GO. No functional phase or production release is authorized.
+- Matrix update commit: recorded in the following audit-branch commit.
+

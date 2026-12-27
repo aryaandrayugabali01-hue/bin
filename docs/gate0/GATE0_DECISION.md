@@ -1,3 +1,27 @@
+# Gate 0 Decision Matrix — current authority and evidence
+
+**As of:** 2026-12-28T05:54:08+07:00 Asia/Jakarta  
+**Main:** 242fe22363af465aa926dbb27acfd1e89f68d711  
+**Audit branch:** audit/gate0-v11  
+**Production:** Worker biner v89 at 100%; D1 biner-db migration 0028.
+
+| Gate 0 area | Status | Evidence and remaining critical gap |
+|---|---|---|
+| 1. Baseline identity | PASS | Current main SHA, audit branch, Worker version/deployment/traffic, domain, D1 binding/UUID and read-only mode are recorded. |
+| 2. Public baseline | PARTIAL | 28/28 HTTP route/asset checks pass; seven previously unconfirmed assets are HTTP 200; 21/24 numeric cross-host viewport pairs PASS and 3 REVIEW. New screenshot attempt was blocked by 403 challenge; same-viewport route acceptance remains incomplete. |
+| 3. Frontend route map | PARTIAL | Nine primary artboards and three Admin artboards are source-mapped. Fourteen derived-state mapping, full browser route behavior, viewport acceptance and production-v89 parity remain incomplete or BELUM DIKETAHUI. |
+| 4. Worker/API inventory | PARTIAL | Current-main and deployed-v89 routes are source-mapped; server-session ownership is present in current main. Full external consumer registry and exhaustive response/error/retry contracts remain BELUM DIKETAHUI; v89 differs from main. |
+| 5. Actual DB/ledger | NO-GO | Production D1 remains 0028; 100,000.00 Koin cap; Owner/auth-generation schema absent; batch table INSERT/UPDATE retirement absent; all Koin accounts/ledger/round/policy rows are empty. |
+| 6. Outcome/Admin | NO-GO | Current-main source and isolated QA cover PROBABILITY, Global 50.00%, 85–95 profit component and policy snapshot. Production has no Owner/active Admin, no Global seed and no live Koin policy/round/settlement acceptance. |
+| 7. Market Reference | NO-GO | Approved four-symbol/five-timeframe Member feed is not integrated; current legacy source does not provide accepted XAU/USD and EUR/USD mapping/freshness or documented display entitlement. Market remains visual-only and outcome-isolated. |
+| 8. Auth/account isolation | NO-GO | Production has no Owner credentials/bootstrap binding, no Owner, no active Admin, owner_guard=0 and no auth_epoch. Candidate PR #170 passes isolated QA but is unmerged and has no independent formal review. |
+| 9. QA/release/rollback | PARTIAL / NO-GO | Exact candidate CI, local Owner/Admin/Global-50 and isolated production-snapshot restore pass. Production deployment is skipped; production Worker rollback, independent security approval and live acceptance remain open. |
+| 10. Production parity and change control | NO-GO | Worker v89 and D1 0028 do not match current-main/candidate contract. Migrations 0031–0033 and candidate 0035/0039/0040 are not live. No production release approval exists. |
+
+**Overall decision: NO-GO.** Any critical NO-GO or BELUM DIKETAHUI item blocks functional rounds, ledger/schema/data changes and production release. All rows must be evidenced PASS before Gate 0 GO.
+
+---
+
 
 
 ## Run 568 decision delta (2026-12-28T03:27:22+07:00 Asia/Jakarta)
