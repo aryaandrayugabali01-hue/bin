@@ -80,3 +80,10 @@ Public pages, auth pages, production Worker, production D1 schema/data, balances
 Gate 0 remains **NO-GO** because production v89 lacks current-main Owner-session and unsafe-method guards, Owner credentials/Owner singleton and active Admin are absent, production D1 remains at 0028 with the 100,000.00 Koin stake cap, the Admin-before-0031 seed sequence is not proven, and independent PR #170 review plus remaining market/public/live/restore/rollback acceptance are outstanding.
 
 **Next exact task:** `G0-588-OWNER-BOOTSTRAP-ADMIN-PROVISIONING-GLOBAL-SEED-ORDER-AND-RELEASE-REHEARSAL-001` — prove the Owner bootstrap, manual Admin creation, Global 50.00% seed and migration ordering on an isolated D1 0028 restore; verify the schema-aware Worker rollback target and preserve production read-only state.
+
+
+## Exact audit-head CI addendum
+
+- After Run 587 audit documentation was committed at `4d5750eeeed59e16aff628d5a0443ff7592f253e`, Biner CI run `52316796984` / #4695 completed **SUCCESS** on that exact HEAD.
+- `npm run check` PASS; full isolated local D1 migration history PASS; `npm test` 442 PASS / 0 FAIL / 0 SKIP; production deploy SKIPPED.
+- No runtime/test source changed in the documentation commit.

@@ -1732,3 +1732,10 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - Push run `52304833312` attempt 1 was cancelled by branch concurrency. The PR run was rerun as attempt 2 and completed successfully. No production deployment was requested or executed.
 - Audit branch head before this documentation update is three commits ahead of the test-correction commit; those three commits only update Run 586 audit evidence, so no runtime/test source changed after the tested code.
 - This closes the Run 586 test assertion regression only. It does not close production Worker v89 parity, Owner/Admin provisioning, market/public/live acceptance, backup/restore or rollback release gates.
+
+
+### Run 587 exact audit-head CI addendum
+
+- Audit HEAD `4d5750eeeed59e16aff628d5a0443ff7592f253e` completed Biner CI run `52316796984` / run #4695 with **SUCCESS**.
+- Canonical source packing, dependency installation, full isolated local D1 migration history, `npm run check`, and `npm test` all passed. Test summary: **442 passed, 0 failed, 0 skipped**; duration 177,550 ms. Production deployment job SKIPPED.
+- This validates the exact audit HEAD containing Run 587 evidence. No runtime source, test source, public/auth page, Worker or production D1 changed.
