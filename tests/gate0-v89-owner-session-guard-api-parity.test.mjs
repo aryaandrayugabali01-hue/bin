@@ -261,7 +261,7 @@ test('Gate 0: deployed v89 Owner-session and unsafe-method gaps reproduce agains
     });
     assert.equal(mainCrossSiteWrite.status, 403, 'current main rejects cross-origin writes before route dispatch');
     const mainError = await mainCrossSiteWrite.json();
-    assert.equal(mainError.code, 'CROSS_ORIGIN_FORBIDDEN');
+    assert.equal(mainError.error?.code, 'CROSS_ORIGIN_FORBIDDEN');
 
     const auditRows = queryRows(
       mainWorkspace,
