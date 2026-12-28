@@ -32,3 +32,6 @@ reason=Exact-final-head restore rehearsal after adding the defense-in-depth guar
 run579-final-manual-admin-provisioning-regression-suite
 candidate_head=daedb405e03699ea3431ec09fc0aeb2ec58c8b7d
 reason=Re-run the complete CI and read-only D1 restore rehearsal on the final Owner-only Admin provisioning implementation and corrected regression suite. Unit tests seed only Owner-managed Admin identities; schema bridge tests provision Admin through Owner after migration 0039; full local D1 integration rejects legacy Admin secret auto-creation and verifies Global 50.00% seed/audit. Production export is read-only and restore target is isolated local D1. No production writes, secrets changes, migrations or deployment.
+run579-final-owner-admin-test-contract
+candidate_code_test_head=9e7672d72a7941fbfbe2f072bc49e8610ccd7d98
+reason=Run full regression and exact-head restore after updating runtime/auth fixtures to use Owner-provisioned managed Admin identities. The legacy Admin secret pair is deliberately different from the managed Admin login in fake-D1 runtime tests; schema bridge states 0039/0040 provision Admin via Owner before login; migration 0031 no-Admin seed behavior is covered by the local-D1 integration. No production writes or deployment.

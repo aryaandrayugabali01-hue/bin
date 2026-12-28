@@ -459,7 +459,7 @@ test('PR #161 candidate provides a safe Member-only compatibility mode on produc
 });
 
 
-test('PR #161 candidate bridges the 0035, 0039 and 0040 schema states', {
+test('PR #170 candidate bridges the 0035, 0039 and 0040 schema states with Owner-provisioned Admin', {
   skip: !enabled,
   timeout: 300000
 }, async t => {
