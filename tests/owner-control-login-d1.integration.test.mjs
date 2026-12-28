@@ -378,7 +378,7 @@ test('Admin accounts require manual Owner provisioning; legacy Admin secrets can
     'ADMIN_PASSWORD=' + legacyAdminPassword,
     'ADMIN_USERNAME2=qa-legacy-admin-two',
     'ADMIN_PASSWORD2=QA-Legacy-Admin-Two-2026!'
-  ].join('\\n') + '\\n');
+  ].join('\n') + '\n');
   runWrangler(['d1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persist], workspace);
   worker = await startWorker(workspace, persist);
 
