@@ -1686,3 +1686,13 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - Worker v89 remains at 100% traffic; D1 remains at migration 0028. No deployment, migration, production write, secret or binding change occurred. No public/auth page, balance, ledger, round, settlement or user changed.
 - Docs-only update. No application test suite rerun; exact audit-branch CI status must be checked after the resulting commit.
 - Evidence: `docs/gate0/evidence/run581-external-consumer-edge-rate-limit-and-options-preflight-20261228.md`.
+
+
+## Run 583 — frontend source/test coverage recheck (2026-12-28T17:30:20+07:00 Asia/Jakarta)
+
+- Exact authoritative ZIP re-opened and verified: SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS; 64/64 manifest hashes PASS.
+- Current main `242fe22363af465aa926dbb27acfd1e89f68d711`; `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9` is identical on audit branch.
+- Selected current audit-branch tests contain 121 declarations across Member UI, navigation, detail, Admin UI/navigation/owner/slider, user page/runtime, notification runtime and Stage 1 visual tests. Current main has 120 because its Member UI test file has one fewer authenticated-renderer assertion.
+- Main Biner CI #2714 completed SUCCESS on current main on 2026-12-23. This run did not execute local `npm run check` or `npm test`; no current audit-branch CI result is claimed.
+- The selected tests are primarily source-string and runtime-double assertions. No authenticated Member browser screenshot/viewport suite or coverage report was found. CSS breakpoint assertions do not prove rendered acceptance at 360/390/430/desktop.
+- Acceptance gaps and source lines are recorded in the Run 583 evidence file. No source/test code changed; documentation-only.
