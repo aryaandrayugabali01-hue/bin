@@ -413,3 +413,9 @@ Fresh D1 SELECT confirms Owner=0, owner_guard=0, active Admin=0, active Global p
 - Candidate PR #170 source recheck confirms `src/market-data.js` remains unchanged from main, `src/koin-engine.js` has no market-data call, and Koin Arena in `src/ui.js` still renders “Market Reference belum tersedia” placeholders.
 - Candidate `/api/market` usage remains in legacy trade/exchange-rate paths, not authenticated Koin Member Arena. Provider/freshness/reconnect/error-state integration is not accepted.
 - Market Reference remains visual-only and outcome-isolated, but Gate 0 item 7 is still NO-GO. Last successful external quote runtime evidence remains Run 573; underlying source rights remain BELUM DIKETAHUI.
+
+### Run 589 rollback boundary addendum
+
+- Candidate source test pins exact production v89 source and demonstrates it is unsafe after `auth_epoch`/Admin-assignment migrations (stale session acceptance, cross-Admin/unassigned Member exposure, Owner-cookie bootstrap).
+- Candidate test also exercises a schema-aware Worker retained on D1 0028, migration to 0035/0039/0040, then rollback to the exact retained Worker; Member session continuity, Owner/Admin login, Global 50.00% seed, assignment and auth_epoch revocation are asserted.
+- **Critical release rule:** v89 cannot be the post-migration rollback target. The schema-aware candidate must be deployed/validated on 0028 and retained before migration. Exact-head test execution remains pending, so rollback acceptance is not yet PASS.
