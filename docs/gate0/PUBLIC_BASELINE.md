@@ -63,3 +63,12 @@
 - Reviewed all changed paths in PR #170. No public route template, landing page, legal page or auth-page template file is included in the PR diff.
 - The `src/ui.js` hunks are limited to Member Koin modal behavior and Admin/Owner management event handlers; backend auth route changes are in `src/index.js`. These are candidate-only changes on the Draft PR branch.
 - Production public baseline remains the Run 575 accepted baseline (48/48 screenshots, 28/28 HTTP checks, 24/24 visual comparisons). No production page was changed or redeployed.
+
+
+## Run 582 — live canonical retrieval retry (2026-12-28T16:25:36+07:00 Asia/Jakarta)
+
+- `https://biner.my.id/` returned HTTP 200 through Cloudflare Browser Rendering; title `Biner | BINER`.
+- Fresh desktop screenshot: 1440×900, DPR 1, non-mobile. File: `docs/gate0/evidence/run582-public-root-desktop-1440x900.jpg`; SHA-256: `91723e2a51cd29eb8739f127460a1693699f192686587bf112587ab564a62fba`.
+- Mobile screenshot retry at 390×844, DPR 2, mobile/touch returned HTTP 429 / error 2001 with a 10-second retry instruction. No mobile screenshot was accepted. Further route requests were not sent after the rate limit.
+- The accepted Run 575 baseline remains the authoritative full matrix: 48/48 captures, 28/28 HTTP checks, and 24/24 cross-host visual pairs. Run 582 is supplemental and does not claim a new full matrix.
+- Evidence: `docs/gate0/evidence/run582-public-baseline-live-retrieval-20261228.md`. No public/auth source, Worker, D1, data, secret, binding, or traffic changed.

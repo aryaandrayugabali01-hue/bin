@@ -733,3 +733,15 @@ Captured canonical `/privacy` at 1440×900 and canonical `/terms` at 390×844 an
 - Production impact: public pages NO; auth pages NO; Worker NO; D1 NO; balances NO; ledger NO; rounds NO; settlements NO; users NO; secrets/bindings/domain/traffic NO. All successful D1 queries had `rows_written=0`, `changed_db=false`.
 - Decision: API inventory PARTIAL; production API parity NO-GO; overall Gate 0 NO-GO.
 - Next exact task: `G0-578-DATABASE-LEDGER-APPLIED-SCHEMA-TRIGGER-AND-RECOVERY-COMPLETENESS-001`.
+
+
+## Run 582 — public baseline live retrieval retry (2026-12-28T16:25:36+07:00 Asia/Jakarta)
+
+- Task: `G0-582-PUBLIC-BASELINE-ROUTE-VISUAL-COVERAGE-AND-LIVE-RETRIEVAL-RETRY-001`.
+- Reopened exact Library ZIP `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive CRC passed.
+- Rechecked main `242fe22363af465aa926dbb27acfd1e89f68d711`, audit branch head `6adfe15298ad3106a19a9ab11d76c89be759f802`, Worker v89/100%, D1 binding/UUID and domain.
+- Live root retrieval returned HTTP 200; desktop screenshot 1440×900 captured and committed with SHA-256 `91723e2a51cd29eb8739f127460a1693699f192686587bf112587ab564a62fba`. Mobile 390×844 request was rate-limited HTTP 429; no artifact accepted.
+- Existing Run 575 full public baseline remains PASS; Run 582 is supplemental only. No public/auth source, production Worker, D1, balances, ledger, rounds, settlements, users, secrets, bindings or traffic changed.
+- Evidence: `docs/gate0/evidence/run582-public-baseline-live-retrieval-20261228.md`.
+- Status: DONE (supplemental retrieval); public mobile/admin-login refresh remains pending.
+- Next exact task: `G0-583-PUBLIC-MOBILE-AND-ADMIN-LOGIN-CANONICAL-RETRIEVAL-RETRY-001`.

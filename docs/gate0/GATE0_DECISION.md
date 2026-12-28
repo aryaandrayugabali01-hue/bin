@@ -283,3 +283,13 @@ Next exact task: `G0-580-OWNER-KOIN-ROLE-BOUNDARY-AND-EXACT-HEAD-RESTORE-ACCEPTA
 **Overall Gate 0 remains NO-GO.** The Cloudflare edge configuration is now inventoried, but it does not establish Koin API path throttling or an external-consumer contract. Source indicates no CORS preflight handler; production HTTP behavior remains BELUM DIKETAHUI because the live probe did not reach the host. No production state changed.
 
 **Next exact task:** `G0-582-PUBLIC-BASELINE-ROUTE-VISUAL-COVERAGE-AND-LIVE-RETRIEVAL-RETRY-001` — resume the first incomplete checklist item: close remaining public route/viewport/screenshot comparison evidence without changing public pages.
+
+
+## Run 582 decision delta (2026-12-28T16:25:36+07:00 Asia/Jakarta)
+
+- Baseline identity remains PASS: main `242fe22363af465aa926dbb27acfd1e89f68d711`; Worker `biner` v89 at 100%; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; domain `biner.my.id`.
+- Public baseline remains PASS based on accepted Run 575 evidence (48/48 captures, 28/28 HTTP checks, 24/24 exact-byte visual pairs). Run 582 independently retrieved the canonical root at HTTP 200 and captured a 1440×900 desktop screenshot with SHA-256 `91723e2a51cd29eb8739f127460a1693699f192686587bf112587ab564a62fba`.
+- The new 390×844 mobile screenshot request was rate-limited (HTTP 429 / error 2001; 10-second retry). No mobile artifact or status was inferred; the full accepted baseline was not invalidated.
+- Overall Gate 0 remains **NO-GO** because production parity, Owner/auth, market integration/rights, restore/rollback and live acceptance are still unresolved. No functional round, ledger/schema/data change, provisioning or production release is authorized.
+- Evidence: `docs/gate0/evidence/run582-public-baseline-live-retrieval-20261228.md`.
+- Next exact task: `G0-583-PUBLIC-MOBILE-AND-ADMIN-LOGIN-CANONICAL-RETRIEVAL-RETRY-001` — retry mobile root and Admin Login captures after Browser Rendering quota reset, retain identical viewport/device settings, and add only verifiable HTTP/screenshot hashes.
