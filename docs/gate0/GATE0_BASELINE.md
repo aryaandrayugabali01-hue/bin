@@ -90,3 +90,8 @@
 - Production D1 migration 0028 still has a stake trigger ceiling of 10,000,000 cents (100,000.00 Koin); migration 0032 is not live. Production parity remains NO-GO.
 - Active authenticated Member Koin view source contains no Rp/IDR, DATA CONTOH, QRIS, invoice, deposit, withdrawal or cash-out labels. Legacy IDR/demo prototype functions remain in `src/ui.js`, but `render()` selects Koin-specific renderers for authenticated `userArea`; those legacy `homeView` functions are not selected for authenticated Member. `memberKoinBagView()` currently has no Top Up placeholder; record as a post-Gate0 UI acceptance gap.
 - PR #170 changed-path review: no `public/*`, landing-page, legal-page or auth-page template file is changed. The `src/ui.js` diff hunks are Member Koin modal and Admin/Owner event handlers. `src/index.js` changes are backend Owner/Admin auth and management routes. PR remains Draft/unmerged; production public baseline unchanged.
+
+## Run 579 exact candidate workflow reference (2026-12-28 13:50 WIB)
+
+- PR #170 current exact-head QA/restore trigger commit: `26a5e2d794c236d263461ad9bebb7f28ee4c2905`; runtime Owner-only bootstrap guard source commit: `0413b847b5f45d746bed1101bc803552d618d935`.
+- Exact-head restore workflow #52242249464 and G0-537 workflow #52242249337 are running. The read-only production export, 0028 verification, isolated restore, candidate migration application and restored-clone integrity/Global policy checks have passed; source/regression checks remain pending.
