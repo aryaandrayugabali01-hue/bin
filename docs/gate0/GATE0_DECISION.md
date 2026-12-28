@@ -250,3 +250,21 @@ Next exact task: `G0-580-OWNER-KOIN-ROLE-BOUNDARY-AND-EXACT-HEAD-RESTORE-ACCEPTA
 - Authenticated Member Koin renderer does not expose the legacy IDR/demo prototype, and no cash/payment labels were found in the active Koin view section. The disabled Top Up placeholder is absent and remains a post-Gate0 UI acceptance gap.
 - Owner/Admin provisioning fix exists only on Draft PR #170. Production still has no Owner/owner_guard/active Admin and no Owner secret bindings. Final exact-head CI/restore is running; independent review is absent.
 - Overall Gate 0 remains NO-GO.
+
+
+## Run 580 decision delta (2026-12-28T14:27:16+07:00 Asia/Jakarta)
+
+| Gate 0 area | Status | Evidence / remaining blocker |
+|---|---|---|
+| Baseline identity | PASS (read-only recheck) | Main 242fe223; audit branch based on current main; Worker v89/100%; D1 UUID and migration 0028 verified. |
+| Public baseline | PASS (existing accepted evidence) | Runs 568/575 retain route/status and visual parity evidence; no public source or page changed in Run 580. |
+| Frontend/API | PARTIAL | API role candidate test passed; current-main vs deployed-v89 parity and external-consumer/edge/OPTIONS evidence remain open. |
+| Database / ledger | NO-GO | Production D1 remains 0028; Koin tables empty; 50,000 cap and later migration parity not live. |
+| Owner/Admin provisioning | QA PASS / production NO-GO | Exact candidate-head direct Owner/Admin/Global 50.00% QA passed on local D1; production has no Owner/guard/active Admin and Owner secret names are absent. |
+| Owner Koin permission | BELUM DIKETAHUI | Current main allows Owner; candidate PR #170 denies Owner. Final product authority does not explicitly settle this API permission. |
+| QA / restore | CANDIDATE PASS / release NO-GO | Exact-head restore #875 passed 498/498 and restored-D1 Owner/Admin HTTP isolation. Production rollback/deployment and independent security review remain incomplete. |
+| Production parity | NO-GO | Worker v89 and D1 0028 remain active; candidate changes are not deployed. |
+
+**Overall Gate 0 remains NO-GO.** Run 580 closes the exact-head local Owner/Admin/Global QA and isolated production-snapshot restore evidence only. It does not authorize a merge, migration, provisioning or production deployment. Candidate PR #170 remains Draft/unmerged with zero formal reviews. No production state changed.
+
+**Next exact task:** `G0-581-EXTERNAL-CONSUMER-EDGE-RATE-LIMIT-AND-OPTIONS-CONTRACT-RECHECK-001` — inspect external consumer evidence, Cloudflare edge rate-limit/WAF configuration and OPTIONS/preflight behavior without invoking side-effecting production GET endpoints.
