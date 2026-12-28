@@ -718,3 +718,10 @@ Main source `src/koin-engine.js` implements server-side GLOBAL/PER_USER probabil
 - Candidate Owner/Admin flow was proven on both disposable local D1 and a restored production-snapshot clone: Owner direct credentials create/guard the singleton; Owner manually creates the first Admin; the first Admin creation idempotently creates exactly one enabled Global policy at 50.00% (5000 bp), distribution mode PROBABILITY, with actor_role=admin and one immutable POLICY_ENABLED audit event. Owner is not the policy actor.
 - Restored-clone integration also passed Owner/Admin role separation and Admin A/B assignment isolation. Bootstrap integration passed audit-failure rollback and concurrent singleton claim tests.
 - Production remains without Owner, active Admin or Global policy. No outcome, round, ledger or settlement code was deployed or exercised against production.
+
+## Run 593 — Member disclosure source/test acceptance (2026-12-29)
+
+- The exact approved Member disclosure is present in `memberKoinConfirmHtml` in `src/ui.js`, within the same preview/confirm sheet and before the confirm button.
+- `tests/member-koin-ui.test.mjs` test “Member confirmation uses the exact approved non-cash winrate disclosure” asserts the exact text and source composition. Test passed in exact candidate CI #4782 and restored-clone suite #936.
+- The same test suite confirms Market Reference is visual-only and canonical four symbols are displayed; the Koin quote feed itself remains a placeholder and is not used for outcome.
+- Disclosure acceptance is now PASS at source/test level. Server-side outcome, policy snapshot, idempotent settlement, technical recovery and production policy parity remain separate incomplete Gate 0 items.
