@@ -135,3 +135,11 @@ Migration 0031 creates one audited Global 50.00% PROBABILITY policy only when an
 ### Run 584 production control-state count (read-only)
 
 Fresh production D1 SELECT returned zero for Owner users, owner_guard rows, active Admin users, active Global policy, Koin accounts, Koin ledger and Koin rounds. Query metadata: rowsRead=33, rowsWritten=0; changed_db=false. No production provisioning, migration or ledger/round operation was performed.
+
+
+## Run 585 — production D1 0028 Owner/auth schema recheck (2026-12-28T19:31:55+07:00 Asia/Jakarta)
+
+- Read-only SELECT reconfirmed 28 applied migrations; latest `0028_winrate_multiplier_contract.sql`.
+- Control/schema counts: Owner 0; owner_guard 0; active Admin 0; `admin_user_assignments` absent; `users.auth_epoch` and `sessions.auth_epoch` absent; active Global policy 0; Koin accounts 0; Koin ledger 0; Koin rounds 0.
+- Query metadata: rowsRead=203; rowsWritten=0; changed_db=false. No production migration, DDL, DML, provisioning or ledger/round mutation.
+- The audit-only regression test uses a separate Wrangler `--local` D1 0028 clone and synthetic Owner session; its CI result is still pending.
