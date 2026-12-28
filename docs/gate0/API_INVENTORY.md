@@ -985,3 +985,11 @@ API inventory: **PARTIAL**. Source-level current-main routes and request/respons
 - Current-main `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9`: `loadMemberKoinData()` requests only `/api/koin/policy`, `/api/koin/account`, `/api/koin/rounds?status=all`, and optional `/api/koin/ledger?limit=100`. It does not request market quotes.
 - The existing `GET /api/market` route in `src/index.js` is legacy market functionality and is not wired into Koin Member. `src/koin-engine.js` has no market-data dependency; outcome remains independent of Market Reference.
 - Koin Home and Arena still render unavailable-feed placeholders. No Koin market refresh, stale handling, disconnect/reconnect, rate-limit handling or fallback endpoint is implemented.
+
+## Run 593 — Market endpoint separation and disclosure API boundary (2026-12-29)
+
+- Existing `GET /api/market` calls `getLiveMarketSnapshot()` from `src/market-data.js`; this is a legacy market snapshot (Kraken/Binance/CoinGecko) for PAXG/BTC/ETH/BNB/SOL/XRP/USDT, not the Koin Arena's four-symbol feed.
+- Legacy `getLiveTradeMarketData` supports PAXG/BTC/ETH/BNB/SOL/XRP/GOLD only. It does not implement the required Koin XAU/USD + EUR/USD mapping. GOLD uses a PAXG proxy, which is not XAU/USD.
+- No BINER Worker endpoint currently proxies Biquote quotes/OHLC for the Koin Arena. Koin UI explicitly shows the feed as unavailable; no live feed integration is claimed.
+- Biquote public read endpoints are documented as `GET /api/{symbol}`, `GET /api/{symbol}/ohlc`, `GET /api/active`, and SignalR `/hubs/tick`. This is an external provider contract, not an existing BINER API. Upstream display rights and a no-SLA availability policy remain unresolved.
+- The exact Member disclosure is source-rendered inside the single preview/confirm sheet before the confirm action and is asserted by `tests/member-koin-ui.test.mjs`; this is not an API endpoint or server-side authorization control.
