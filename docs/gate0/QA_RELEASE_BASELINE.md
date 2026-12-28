@@ -1619,3 +1619,11 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - Screenshot evidence commits on audit/gate0-v11: 96ace53cc67a5c77a79043cd8f8f9fb47c18bed5 (Admin mobile pair), 8c1d117ea7488f19d5c045f88f5e135cf88ad3da (Admin Login desktop pair), 221177b1b5029584e8b076eef89d98414d22f3e0 (Admin Login mobile pair).
 - Biner CI push #4568 / run 52210866723 and PR validation #4569 / run 52210873852 were queued/in progress at the Run 575 evidence timestamp. Restore workflow #858 / run 52210873860 was skipped. Final CI outcome is pending recheck.
 - These commits contain screenshot evidence only; no application source changed. No production deployment or D1 migration was triggered.
+
+
+## Run 575 CI recheck (2026-12-28T09:37:59+07:00 Asia/Jakarta)
+
+- Main commit `242fe22363af465aa926dbb27acfd1e89f68d711`: Biner CI #2714 / run `51418185764` completed SUCCESS. Validation steps included `npm run source:pack`, `npm install --no-audit --no-fund`, `npm run db:local` (full migration history on isolated local DB), and `npm run check && npm test`. Production deploy job was SKIPPED.
+- Candidate PR #170 head `da3e5ce300bef63406e313ed6802edcb50d9e52a`: Biner CI #4536 / run `52188591635` completed SUCCESS with the same validation path; production deploy job was SKIPPED.
+- Audit branch commit `91ecc6fe49a478de0af57e5975364108fd77ac72`: Biner CI #4574 / run `52211994133` and PR validation #4575 / run `52211999210` were QUEUED at the latest recheck; validate job had not completed. Restore workflow #861 / run `52211999189` was SKIPPED.
+- Deploy workflow guard requires workflow_dispatch on main, release_authorized=YES, approve_d1_migrations=YES, approve_worker_deploy=YES, Gate0 GO, backup/restore evidence, Worker rollback evidence and a change reference. No deploy authorization inputs were supplied and no production deploy ran.
