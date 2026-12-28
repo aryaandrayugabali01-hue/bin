@@ -3019,3 +3019,9 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Evidence commit: `92772805e07a5b0b36c561b280c53c14b01422ce`.
 - Production impact: public/auth pages NO; Worker NO; D1 NO; balances/ledger/rounds/settlements/users NO; secrets/bindings/domain/traffic NO.
 - Gate 0 remains NO-GO. Next exact task: `G0-584-API-EXTERNAL-CONSUMER-OPTIONS-AND-ROUTE-SECURITY-COMPLETENESS-001`.
+
+
+### Run 583 CI checkpoint
+
+- Biner CI #4653 / run `52277480598` on audit HEAD `996c97a7517b0518b4140d435768ff382751bbc0`: source pack PASS, dependency install PASS, full local D1 migration PASS; source/regression test step IN_PROGRESS at last poll.
+- No production deployment was requested. Await the exact-head CI conclusion before marking the run's CI acceptance complete.
