@@ -1780,3 +1780,11 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - Biner CI #4734 / run ID 52348800960 completed SUCCESS on candidate correction commit 8ccf8b4d41fba21bc86197e6fb78c3286d29a887. The validation job succeeded; production deployment job was SKIPPED.
 - PR #170 remains OPEN / DRAFT / UNMERGED; GitHub pull-request review endpoint returned 0 submitted reviews. Candidate CI does not substitute for independent review or production acceptance.
 - No production Worker deployment, D1 migration, account provisioning or data mutation occurred.
+
+## Run 592 — restore trigger and current candidate CI (2026-12-29T02:30:38+07:00 Asia/Jakarta)
+
+- Audit branch trigger commit `09ce527fed6f7df55f9f10486eebd3068c8dddf2` triggered restore workflow #929 / run `52369980986` and Biner CI #4772 / run `52369980811`.
+- At capture, restore #929 had completed read-only production D1 export, isolated local restore/current-main migrations and restored-clone verifier successfully; the current-main source/regression suite and cleanup were still in progress. No production deployment step is present.
+- Biner CI #4772 had completed source packing, dependency installation and isolated full migration history; validation tests were still running at capture.
+- PR #170 exact head `8ccf8b4d41fba21bc86197e6fb78c3286d29a887`: CI #4734 SUCCESS, 498 passed, 0 failed, 1 skipped; deployment job SKIPPED. PR remains OPEN/DRAFT/UNMERGED with 0 formal reviews.
+- Prior audit head CI #4771: 442 passed, 0 failed, 0 skipped; deployment job SKIPPED. CI results do not replace independent review or production live acceptance.

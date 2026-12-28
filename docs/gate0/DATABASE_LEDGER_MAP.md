@@ -190,3 +190,13 @@ Fresh production D1 SELECT returned zero for Owner users, owner_guard rows, acti
 - koin_policy_versions=0; enabled GLOBAL policies=0; koin_policy_audit=0; koin_policy_batches=0; koin_admin_operations=0.
 - koin_policy_control contains one row with is_paused=0; system_control contains one row with is_paused=0. Both are currently unpaused, but no Global policy or Koin account exists.
 - All queries were read-only; rowsWritten=0. No production mutation occurred.
+
+## Run 592 — fresh production schema and ledger snapshot (2026-12-29T02:30:38+07:00 Asia/Jakarta)
+
+- D1 biner-db UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`: 28 applied migrations, latest 0028. Current-main migrations 0029–0033 are not live.
+- Aggregate accounts: Admin/CLOSED=1; user/ACTIVE=4; user/CLOSED=11; Owner=0; active Admin=0. owner_guard=0; admin_user_assignments absent; auth_epoch absent from users and sessions.
+- Koin tables: accounts=0, admin_operations=0, ledger=0, rounds=0, policy_versions=0, policy_audit=0, policy_batches=0. koin_policy_control and system_control are unpaused, but there is no effective Global policy.
+- Production koin_rounds CHECK still permits only historical .vxc symbols; canonical symbols require migration 0030. Live stake trigger remains 100.00–100,000.00 Koin; migration 0032's 50,000.00 cap is not live.
+- Table CHECK still includes BATCH_QUOTA. Probability-only policy/round triggers exist, but batch table INSERT/UPDATE retirement guards from migration 0033 are not live (only no-delete trigger exists).
+- Migration 0031 Global 50.00% seed requires an active Admin/Owner actor; none exists in production, so the seed cannot create a policy yet.
+- Read-only SELECT/schema evidence: rows_written=0; changed_db=false. Restore workflow #929 exported production D1 read-only, restored locally, applied current-main migrations and passed the restored-clone verifier; source/regression tests were still running at capture time.

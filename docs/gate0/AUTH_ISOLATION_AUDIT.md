@@ -1100,3 +1100,11 @@ A fresh D1 SELECT returned: Owner users 0; owner_guard rows 0; active Admin user
 - Active Worker v89 exposes only secret binding names ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET. No Owner credential binding is present. Secret values were not read.
 - No account PII was retrieved. All checks were read-only; rowsWritten=0; changed_db=false.
 - Owner/bootstrap and active Admin prerequisites remain production NO-GO.
+
+## Run 592 — production role and Worker binding refresh (2026-12-29T02:30:38+07:00 Asia/Jakarta)
+
+- Fresh aggregate D1 result: Admin/CLOSED=1; user/ACTIVE=4; user/CLOSED=11; Owner=0; active Admin=0. No account PII was queried.
+- owner_guard=0; admin_user_assignments table absent; auth_epoch absent from users and sessions.
+- Active Worker v89 has D1 binding DB → biner-db and secret names ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET only. No Owner credential binding is present; secret values were not read.
+- PR #170's Owner/auth candidate remains OPEN/DRAFT/UNMERGED with zero formal reviews. Candidate CI #4734 passes 498 tests, but deployment is skipped and this does not establish production Owner bootstrap or account-isolation acceptance.
+- Production Owner/Admin prerequisite remains NO-GO. All D1 checks were read-only; rows_written=0; changed_db=false.

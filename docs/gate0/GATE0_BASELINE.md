@@ -140,3 +140,12 @@
 - Direct D1 Studio inventory: 24 tables. One Admin exists with status CLOSED; 15 role=user accounts; Owner=0; owner_guard=0; Koin accounts/ledger/rounds=0; admin_user_assignments and auth_epoch absent.
 - Inspection mode: read-only Worker/D1 metadata and SELECT/PRAGMA. rowsWritten=0; changed_db=false. No production deployment, migration, provisioning or data mutation.
 - PR #170 remains Draft/unmerged; candidate CI #4734 SUCCESS; production deployment skipped. Overall Gate 0 remains NO-GO.
+
+## Run 592 live control-plane refresh — 2026-12-29T02:30:38+07:00 Asia/Jakarta
+
+- Authority ZIP SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS; manifest 64/64.
+- Current main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run head `467754531bc786e36bd81279c7d9d9f65cbd1e42`; restore-trigger commit `09ce527fed6f7df55f9f10486eebd3068c8dddf2`.
+- Worker `biner` v89 / 100% traffic; version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment ID `f5623454-2c7c-451e-a0c2-fb59e28edff1`. Custom domain `biner.my.id` is attached and enabled.
+- Worker binding `DB` → D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 24 tables; latest production migration 0028.
+- Secret names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. No values read; no Owner credential binding.
+- Production reads were metadata/SELECT only; rows_written=0; changed_db=false. No production resource changed.

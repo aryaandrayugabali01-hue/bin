@@ -461,3 +461,20 @@ Fresh D1 SELECT confirms Owner=0, owner_guard=0, active Admin=0, active Global p
 - koin_policy_versions=0; enabled GLOBAL policies=0; koin_policy_audit=0; koin_policy_batches=0; koin_admin_operations=0.
 - koin_policy_control contains one row with is_paused=0; system_control contains one row with is_paused=0. Both are currently unpaused, but no Global policy or Koin account exists.
 - All queries were read-only; rowsWritten=0. No production mutation occurred.
+
+### Run 592 decision refresh — 2026-12-29T02:30:38+07:00 Asia/Jakarta
+
+| Gate area | Status | Evidence / remaining blocker |
+|---|---|---|
+| 1. Baseline identity | PASS | Main SHA, audit branch, Worker v89/100%, D1 binding/UUID and enabled biner.my.id custom domain rechecked. |
+| 2. Public baseline | PARTIAL | Existing fixed-viewport baseline remains; no new screenshot/pixel comparison captured in this run. |
+| 3. Frontend route map | PARTIAL | Current Koin Market Reference remains placeholder-only; full 9-artboard state/coverage evidence is still incomplete. |
+| 4. API inventory | PARTIAL / NO-GO | Koin UI fetches Koin policy/account/rounds/ledger only; no Koin market feed endpoint or recovery/fallback path is wired. |
+| 5. DB/ledger | NO-GO | Production D1 is 0028, old .vxc symbol constraint, 100,000.00 Koin max, BATCH_QUOTA table check, no Koin rows, and migrations 0030–0033 absent. |
+| 6. Outcome/Admin | NO-GO | Main source payout correction is 85–95% profit and 1.85x–1.95x total return; production has no Global policy, no active Admin/Owner, no Koin accounts/rounds, and exact disclosure text is absent. |
+| 7. Market Reference | NO-GO | BTCUSDT/ETHUSDT catalogue entries and documented intervals/freshness are confirmed; current per-symbol live source and upstream display rights remain BELUM DIKETAHUI; Koin feed is not integrated. |
+| 8. Auth/isolation | NO-GO | Owner=0, active Admin=0, owner_guard=0, assignment table/auth_epoch absent; PR #170 is draft/unmerged and has zero formal reviews. |
+| 9. QA/restore/rollback | PARTIAL | Restore #929 passed export/restore/migration/verifier steps but source/regression tests were still running at capture; PR #170 CI #4734 passed 498 tests with one skipped and deployment skipped. |
+| 10. Production parity/change control | NO-GO | Worker v89/D1 0028 remain behind current-main candidate contract; no production migration/deployment/live acceptance. |
+
+**Overall Gate 0 remains NO-GO.** No functional round/ledger/schema/data changes or production release are authorized by this evidence.

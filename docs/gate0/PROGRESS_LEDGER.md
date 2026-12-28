@@ -3161,3 +3161,17 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - koin_policy_versions=0; enabled GLOBAL policies=0; koin_policy_audit=0; koin_policy_batches=0; koin_admin_operations=0.
 - koin_policy_control contains one row with is_paused=0; system_control contains one row with is_paused=0. Both are currently unpaused, but no Global policy or Koin account exists.
 - All queries were read-only; rowsWritten=0. No production mutation occurred.
+
+## Run 592 — production parity and Biquote rights revalidation (2026-12-29T02:30:38+07:00 Asia/Jakarta)
+
+- Task ID: `G0-592-BIQUOTE-UPSTREAM-DATA-RIGHTS-AND-EXACT-SYMBOL-MAPPING-REVALIDATION-001`.
+- Reopened exact authority ZIP; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS; manifest 64/64.
+- Rechecked main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run head `467754531bc786e36bd81279c7d9d9f65cbd1e42`; trigger commit `09ce527fed6f7df55f9f10486eebd3068c8dddf2`.
+- Cloudflare read-only recheck: Worker v89 / 100%, D1 biner-db UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, 24 tables, migration 0028; biner.my.id custom domain enabled. Production D1 role/Koin aggregates and actual koin_rounds schema recorded in Run 592 evidence. All SQL SELECT-only; rows_written=0; changed_db=false.
+- Current-main source recheck: Koin payout constants 85–95% profit / 1.85x–1.95x total; Koin engine does not read market data; UI still has unavailable-feed placeholders; Top Up is disabled.
+- Public Biquote catalogue confirms BTCUSDT/ETHUSDT labels. API docs document intervals/freshness/reconnect and Biquote terms allow product display only to extent rights can be granted; upstream source rights and live per-symbol source remain BELUM DIKETAHUI. ScoreCM §8.4 is a conditional rights risk, not proof of current source for each symbol.
+- Existing restore workflow #929 was triggered on the audit branch by updating `docs/gate0/evidence/run331-restore-rehearsal.trigger` in commit `09ce527fed6f7df55f9f10486eebd3068c8dddf2`. At capture: production export, isolated local restore/migrations and verifier PASS; source/regression tests in progress. Biner CI #4772 also in progress.
+- PR #170 remains Draft/unmerged, head `8ccf8b4d41fba21bc86197e6fb78c3286d29a887`, 0 formal reviews; CI #4734 SUCCESS (498 passed, 0 failed, 1 skipped; deployment skipped).
+- Files updated in Run 592 report commit: GATE0_BASELINE.md, DATABASE_LEDGER_MAP.md, AUTH_ISOLATION_AUDIT.md, MARKET_REFERENCE_AUDIT.md, QA_RELEASE_BASELINE.md, GATE0_DECISION.md, PROGRESS_LEDGER.md, and evidence/run592-current-production-parity-market-rights-and-restore-20261229.md. Report commit SHA is pinned in the follow-up ledger commit.
+- No production Worker, D1, public/auth page, balance, ledger, round, settlement, user, secret, binding, domain or traffic was changed.
+- Next task: `G0-593-OWNER-BOOTSTRAP-AND-CANDIDATE-RESTORE-ACCEPTANCE-001` — finish Run 592 restore/CI, verify the exact current PR #170 candidate against restored production snapshot, and close the Owner/active Admin bootstrap prerequisite through QA evidence and independent review path.
