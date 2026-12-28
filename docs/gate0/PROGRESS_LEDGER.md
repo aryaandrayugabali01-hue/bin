@@ -3025,3 +3025,14 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 
 - Biner CI #4653 / run `52277480598` on audit HEAD `996c97a7517b0518b4140d435768ff382751bbc0`: source pack PASS, dependency install PASS, full local D1 migration PASS; source/regression test step IN_PROGRESS at last poll.
 - No production deployment was requested. Await the exact-head CI conclusion before marking the run's CI acceptance complete.
+
+## Run 584 — API/external consumer/OPTIONS and deployed-v89 security completeness (2026-12-28T18:26:22+07:00 Asia/Jakarta)
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-584-API-EXTERNAL-CONSUMER-OPTIONS-AND-ROUTE-SECURITY-COMPLETENESS-001 | Reopened and SHA/CRC/manifest-verified exact authority ZIP; refreshed main/audit branch; inspected all current-main Member/Admin Koin routes and auth dispatch; retrieved active Worker v89 content directly from Cloudflare and compared Owner/session/Origin/OPTIONS/CORS markers; rechecked production D1 migration/schema read-only; searched connected GitHub for external API consumers; polled exact audit-head CI #4656 | Library ZIP; GitHub main/audit branch; Cloudflare Worker v89 Script Content v2 and version metadata; D1 sqlite_master/d1_migrations SELECT; GitHub code search; CI #4656 | Evidence file `docs/gate0/evidence/run584-api-external-consumer-options-and-route-security-completeness-20261228.md`; audit CI run `52277756541`; 441/441 tests PASS; production deploy SKIPPED | Current-main API source map and deployed-v89 security parity evidence added; D1 0028/legacy-symbol/100k cap reconfirmed; CI PASS | v89 lacks current-main Owner session guard and same-origin write guard; Owner bindings absent; no Koin route limiter; Owner Koin permission, external consumers outside known resources and live HTTP/OPTIONS remain BELUM DIKETAHUI | G0-585-V89-PRODUCTION-OWNER-SESSION-GUARD-AND-API-PARITY-REGRESSION-001 |
+
+- Production impact: public/auth pages NO; Worker NO; D1 NO; balances NO; ledger NO; rounds NO; settlements NO; users NO; secrets/bindings/domain/traffic NO.
+- Production D1 query metadata: rowsWritten=0; changed_db=false. No side-effecting Koin GET endpoint was invoked.
+- Exact audit-head CI #4656: source pack PASS; dependencies PASS; full local D1 migrations PASS; tests 441 PASS / 0 FAIL / 0 SKIP; deployment SKIPPED.
+- API inventory remains PARTIAL / NO-GO; overall Gate 0 remains NO-GO.
