@@ -1764,3 +1764,12 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
   4. Retains the exact schema-aware Worker source from before migrations, applies migrations to the same isolated 0028 clone, then restarts that exact Worker and verifies Member session continuity, Owner/Admin login, Global 50.00% Admin-attributed seed, Admin assignment and auth_epoch session revocation.
 - The restore workflow uses `fetch-depth: 0` so the pinned v89 commit is available for exact historical-source verification.
 - This is source/test coverage only until exact-head CI completes. The active deployed v89 remains unsafe as a rollback target after 0035/0039; release rollback must use the schema-aware Worker retained before those migrations.
+
+## Run 590 — exact candidate QA and release-safety refresh (2026-12-29 00:35 WIB)
+
+- G0-537 Owner Direct Credential and Global 50 QA run #32 / ID 52338225057: SUCCESS on candidate HEAD e05c3a84540cf71b312714e7f07905d3fc62cfb7; npm run check PASS; npm test 498 passed, 0 failed, 1 skipped.
+- Production snapshot restore run #907 / ID 52338225137: SUCCESS on the same HEAD; exact production D1 0028 snapshot verified, restored to isolated local D1, candidate migrations applied, clone integrity checked, npm test 499 passed, 0 failed, 0 skipped.
+- Biner CI #4702 / ID 52338233041: SUCCESS on the same HEAD; npm run check PASS; npm test 498 passed, 0 failed, 1 skipped. Deployment job skipped.
+- Candidate test-only correction commit 8ccf8b4d41fba21bc86197e6fb78c3286d29a887 aligns the Global default test with migration 0031. Biner CI #4734 / ID 52348800960 was IN_PROGRESS at report time; do not claim acceptance until it completes.
+- Restore workflow token is step-scoped to the export step; tests/production-backup-restore-workflow.test.mjs assert the token is absent from job scope and dependency installation. Actual secret permission scope and independent review remain BELUM DIKETAHUI.
+- PR #170 is Draft/open/unmerged with zero formal reviews. No production deployment occurred.
