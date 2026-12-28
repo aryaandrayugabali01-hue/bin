@@ -502,3 +502,10 @@ Fresh D1 SELECT confirms Owner=0, owner_guard=0, active Admin=0, active Global p
 | 10. Production parity/change control | NO-GO | Worker v89 / D1 0028 remain live; no production migration, Owner/Admin provisioning, secret update or deployment. |
 
 **Overall Gate 0 remains NO-GO.** Run 593 closes the Owner/Admin/Global seed QA proof gap, but it does not authorize production provisioning, migration, ledger/round changes or deployment.
+
+## Run 593 market/disclosure follow-up — 2026-12-29
+
+- Member disclosure: **PASS at source/test level**. The exact approved text is rendered in the single preview/confirm sheet and asserted by `tests/member-koin-ui.test.mjs`.
+- Market Reference: **PARTIAL / NO-GO**. Biquote terms permit display/caching inside a product to the extent it can grant the rights, and its API documents the exact BTCUSDT, ETHUSDT, XAUUSD, EURUSD symbols and required 1m/5m/15m/30m/1h intervals. However upstream rights remain unproven (BTC/ETH source “aggr” unidentified; XAU source arwenprime.com; EUR source varies in provider examples), the service has no SLA, the Koin feed is not integrated, and the Koin Arena timeframe selector/freshness/fallback behavior is missing.
+- Existing `GET /api/market` and `src/market-data.js` belong to the legacy PAXG/BTC/ETH/BNB/SOL/XRP workspace and do not satisfy the Koin symbol contract. Do not treat GOLD/PAXG as XAU/USD.
+- Overall Gate 0 remains **NO-GO**.
