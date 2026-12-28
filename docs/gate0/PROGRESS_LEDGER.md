@@ -3103,3 +3103,17 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - The test asserts stale v89 Admin session acceptance, cross-Admin/unassigned Member exposure and Member-cookie Owner bootstrap; candidate/rollback assertions cover Member session continuity, Owner/Admin provisioning, Global 50.00% seed, Admin assignment, BATCH_QUOTA endpoint retirement and auth_epoch session revocation.
 - The production-snapshot restore workflow has `fetch-depth: 0` to make the exact v89 commit available. Exact-head CI remains IN PROGRESS; no rollback PASS is claimed.
 - Active v89 must not be used as a rollback target after 0035/0039. Retain the schema-aware candidate deployed against 0028 as the rollback build.
+
+## Run 590 — exact-head QA, live D1 parity and market-source rights (2026-12-29 00:35 WIB)
+
+- Task: G0-590-EXACT-HEAD-OWNER-GLOBAL-SEED-RESTORE-AND-PRODUCTION-PARITY-001.
+- Authority ZIP reopened and verified: SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; ZIP integrity PASS; manifest 64/64.
+- Rechecked main 242fe22363af465aa926dbb27acfd1e89f68d711, audit branch pre-run HEAD 867a960cf3b99fe3ff72a2f7bfab2d9ae0078d67, Worker biner v89 at 100%, D1 biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485 at migration 0028.
+- Read-only D1 checks: no Owner/owner_guard/active Admin/assignment/auth_epoch/Global policy/Koin accounts/ledger/rounds; stake trigger still 100,000 Koin; batch table only has no-delete trigger; pause control rows exist and are unpaused. All SELECT-only; rows_written=0; changed_db=false.
+- Exact candidate QA: G0-537 run #32 SUCCESS (498 pass, 0 fail, 1 skipped); production snapshot restore #907 SUCCESS (499/499); Biner CI #4702 SUCCESS (498 pass, 0 fail, 1 skipped). The schema-aware candidate is the tested rollback target in the isolated clone; deployed v89 is not safe after assignment/auth_epoch migrations.
+- PR #170 remains Draft/open/unmerged; 0 formal reviews. Prior P1 job-level Cloudflare token scope is step-scoped and regression-tested, but independent human review and actual GitHub secret permission scope remain outstanding.
+- Candidate test correction commit 8ccf8b4d41fba21bc86197e6fb78c3286d29a887 updates tests/admin-winrate-slider.test.mjs to assert migration 0031 seeds Global 50.00% after first active Admin; Biner CI #4734 was still in progress at report time.
+- Current-main Koin Market Reference is still placeholder-only. Legacy source uses Kraken/Binance/CoinGecko with different symbols/timeframes; official terms require permission/licensing/attribution, and applicability to BINER is not yet established.
+- Evidence: docs/gate0/evidence/run590-exact-head-owner-global-seed-production-parity-market-rights-20261229.md.
+- Files changed on candidate branch: tests/admin-winrate-slider.test.mjs. Audit branch: evidence and Gate 0 report updates only. No production Worker, D1, public page, balance, ledger, round, settlement or user changed.
+- Next task: G0-591-MARKET-REFERENCE-LICENSING-AND-KOIN-INTEGRATION-RECONCILIATION-001; verify provider rights and Koin feed integration/failure modes, then recheck CI #4734.
