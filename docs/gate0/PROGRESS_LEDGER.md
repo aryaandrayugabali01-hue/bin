@@ -3204,3 +3204,12 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - PR #170 remains OPEN/DRAFT/UNMERGED with zero formal reviews. Production Worker/D1/secrets/users/balances/ledger/rounds/settlements/public pages unchanged; production SQL rows_written=0, changed_db=false.
 - Evidence: `docs/gate0/evidence/run593-owner-bootstrap-candidate-restore-acceptance-20261229.md`.
 - Next exact task: `G0-594-PRODUCTION-PARITY-AND-RELEASE-PREFLIGHT-AUDIT-001`.
+
+### Run 593 market-source follow-up — 2026-12-29
+
+- Current Biquote Terms of Use (last updated 2026-09-30) now explicitly permit in-product display/cache to the extent Biquote can grant, but prohibit raw-feed redistribution and official/guaranteed-price claims; upstream terms may apply and the free service has no SLA.
+- Current symbol pages identify BTCUSDT/ETHUSDT source as “aggr” (upstream identity unknown), XAUUSD source as arwenprime.com, and EURUSD source metadata is not stable across public examples (runtime source must be checked).
+- Biquote documents exact symbols and 1m/5m/15m/30m/1h OHLC, tick freshness fields, 5-minute strict stale behavior, 15,000 REST req/min/IP, 429/503 handling and SignalR reconnect/resubscribe/history requirements.
+- BINER candidate source confirms the old `GET /api/market` is a separate Kraken/Binance/CoinGecko legacy snapshot and `getLiveTradeMarketData` uses PAXG/GOLD proxies; neither implements Koin XAU/USD + EUR/USD. Koin Arena remains a placeholder and has no chart timeframe selector.
+- Exact Member non-cash disclosure is rendered in the single preview/confirm sheet and asserted by `tests/member-koin-ui.test.mjs`; source/test disclosure acceptance is PASS.
+- Market feed integration, upstream rights, source stability, Koin freshness/fallback policy and timeframe UI remain NO-GO. Official Biquote terms/docs URLs are recorded in `MARKET_REFERENCE_AUDIT.md`.
