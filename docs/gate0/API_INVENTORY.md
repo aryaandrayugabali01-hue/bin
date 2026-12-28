@@ -931,3 +931,16 @@ API inventory: **PARTIAL**. Source-level current-main routes and request/respons
 - This is candidate QA evidence only. The product authority does not explicitly settle Owner access to Koin policy/provisioning endpoints; status remains **BELUM DIKETAHUI**. No current-main or production API behavior was changed.
 - Exact-head CI #52242249337 passed the dedicated Owner/Admin/Global 50.00% local-D1 acceptance; restore #52242249464 passed the full 498/498 suite. Production remains v89 / D1 0028 and does not contain the candidate behavior.
 - Evidence: `evidence/run580-owner-koin-role-boundary-and-exact-head-restore-acceptance-20261228.md`.
+
+
+## Run 581 — external consumers, edge rate-limit/WAF and OPTIONS/preflight recheck (2026-12-28T15:29:24+07:00 Asia/Jakarta)
+
+- Reopened and SHA-verified the authoritative ZIP; main HEAD `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run HEAD `8d57ad23525a579a28e1c87f2e9208739121df53`; Worker biner v89 / 100%; D1 biner-db migration 0028.
+- Cloudflare account inventory: 15 Worker scripts. Only `biner` and `biner-qa` contained the production domain / Koin API strings; the other 13 had zero matches. `biner-qa` has callback URI constants but zero direct outbound fetch calls to `https://biner.my.id`. No service binding to another Worker is surfaced by the biner architecture diagram.
+- Cloudflare API Gateway discovery: 0 discovered operations; zone Access rules: 0. GitHub global search found only domain-list dataset references, not application clients. External browser/mobile/partner consumers outside this account/repository remain **BELUM DIKETAHUI**.
+- Edge Rulesets: managed Free WAF v95, managed response firewall v2, DDoS L7 v3600, normalization v6, and zone `http_ratelimit` v1. The sole rate-limit rule is a leaked-credential check (5/10s, 10s mitigation, IP + colo); it is not a Koin endpoint quota. No custom request-firewall entrypoint or account-level rate-limit entrypoint was found. Legacy `/rate_limits` API is deprecated (410).
+- Current-main `src/koin-engine.js` has idempotency/deduplication but no Koin per-route limiter. Current-main `src/index.js` has an Origin / `Sec-Fetch-Site` write guard for POST/PUT/PATCH/DELETE but no OPTIONS handler or Access-Control-Allow headers; fallback is 404 when not globally paused. Deployed v89 content scan found no explicit OPTIONS handler, no CORS allow headers and no same-origin write guard.
+- Live OPTIONS probes for four API paths failed before HTTP because this execution environment could not resolve `biner.my.id` (curl exit 6); web retrieval also failed. Live status and response headers remain **BELUM DIKETAHUI**.
+- Production impact: public/auth pages NO; Worker NO; D1 NO; balances NO; ledger NO; rounds NO; settlements NO; users NO; secrets/bindings/domain/traffic NO. No side-effecting Koin GET was called. Docs-only run; no application tests rerun.
+- Evidence: `docs/gate0/evidence/run581-external-consumer-edge-rate-limit-and-options-preflight-20261228.md`.
+- API inventory remains PARTIAL / NO-GO; overall Gate 0 remains NO-GO.
