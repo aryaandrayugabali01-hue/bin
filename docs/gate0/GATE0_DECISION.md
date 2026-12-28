@@ -407,3 +407,9 @@ Fresh D1 SELECT confirms Owner=0, owner_guard=0, active Admin=0, active Global p
 **Evidence:** `docs/gate0/evidence/run589-owner-bootstrap-admin-global-seed-qa-20261228.md`.
 
 **Next exact task:** `G0-590-VERIFY-RUN589-EXACT-HEAD-CI-OWNER-GLOBAL-SEED-ROLLBACK-001` — close both exact-head workflows, inspect failure logs if any, reconcile candidate acceptance and then continue unresolved production parity, market and rollback evidence. Production remains read-only.
+
+### Run 589 Market Reference addendum
+
+- Candidate PR #170 source recheck confirms `src/market-data.js` remains unchanged from main, `src/koin-engine.js` has no market-data call, and Koin Arena in `src/ui.js` still renders “Market Reference belum tersedia” placeholders.
+- Candidate `/api/market` usage remains in legacy trade/exchange-rate paths, not authenticated Koin Member Arena. Provider/freshness/reconnect/error-state integration is not accepted.
+- Market Reference remains visual-only and outcome-isolated, but Gate 0 item 7 is still NO-GO. Last successful external quote runtime evidence remains Run 573; underlying source rights remain BELUM DIKETAHUI.
