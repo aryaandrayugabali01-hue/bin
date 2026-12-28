@@ -95,3 +95,13 @@
 
 - PR #170 current exact-head QA/restore trigger commit: `26a5e2d794c236d263461ad9bebb7f28ee4c2905`; runtime Owner-only bootstrap guard source commit: `0413b847b5f45d746bed1101bc803552d618d935`.
 - Exact-head restore workflow #52242249464 and G0-537 workflow #52242249337 are running. The read-only production export, 0028 verification, isolated restore, candidate migration application and restored-clone integrity/Global policy checks have passed; source/regression checks remain pending.
+
+
+## Run 585 — fresh Worker and D1 identity recheck (2026-12-28T19:31:55+07:00 Asia/Jakarta)
+
+- Authority ZIP SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` PASS; manifest 64/64 hashes PASS.
+- Current main: `242fe22363af465aa926dbb27acfd1e89f68d711`. Audit branch pre-run HEAD: `85180038e95e842592c0a9e122c43ef8f709713d`; regression test commit: `708c9cc3a48535fbd7381e57c422e5a9ca5fe2ab`; evidence commit: `5a24f82795f7eed19d2f9e8ed8c1a6e68c1f61f6`.
+- Worker `biner`: v89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`. Active deployed `index.js` module SHA-256 `da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7`; deployment run #1232 pins source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`.
+- D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest applied migration `0028_winrate_multiplier_contract.sql` (28 migrations).
+- Fresh SELECT counts: Owner 0; owner_guard 0; active Admin 0; Admin–Member assignment table absent; users/sessions auth_epoch absent; active Global policy 0; Koin accounts/ledger/rounds all 0. Query metadata: rowsRead=203, rowsWritten=0, changed_db=false.
+- Mode: Cloudflare production read-only inspection and synthetic local-D1 test definition. Public pages, production Worker, D1, balances, ledger, rounds, settlements and users were not changed.
