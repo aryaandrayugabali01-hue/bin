@@ -1017,3 +1017,13 @@ Result: Owner bootstrap/re-auth preflight cannot pass on current production. Thi
 ### Run 584 production identity/control-state count (read-only)
 
 A fresh D1 SELECT returned: Owner users 0; owner_guard rows 0; active Admin users 0; active Global policy 0; Koin accounts 0; Koin ledger rows 0; Koin rounds 0. Query metadata: rowsRead=33, rowsWritten=0. This confirms the production Owner/Admin/Global baseline is not provisioned; no personal records were selected.
+
+
+## Run 585 — v89 Owner-session guard reproduction prepared (2026-12-28T19:31:55+07:00 Asia/Jakarta)
+
+- Active Worker v89 source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` has no Owner singleton/`owner_guard` condition in `currentUser()`. Current main checks exact guard ownership and exactly one Owner.
+- Production D1 currently has Owner=0 and owner_guard=0; the mismatch is latent in the current data snapshot, but the deployed v89 code does not enforce the singleton guard for any future or drifted Owner session.
+- Current main also rejects cross-origin unsafe methods; v89 has no equivalent guard. The new synthetic integration test is committed on the audit branch and awaits CI.
+- PR #170 exact candidate head `26a5e2d794c236d263461ad9bebb7f28ee4c2905` adds auth_epoch and Admin–Member assignment schema-aware session checks. On D1 0028 it intentionally fails privileged Admin/Owner sessions closed until the required migrations are present. Candidate restore passed; PR remains Draft/unmerged with zero formal reviews.
+- Candidate code denies Owner Koin Admin operations (`OWNER_ADMIN_OPERATIONS_FORBIDDEN`). Owner permission on Koin policy/provisioning APIs is not expressly settled by the final product authority and remains BELUM DIKETAHUI.
+- Production Owner/Admin/assignment provisioning remains NO-GO. No PII or secret values were accessed; no production data was changed.
