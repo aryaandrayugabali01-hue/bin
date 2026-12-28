@@ -55,3 +55,19 @@ No public page, auth page, Worker, D1, balance, ledger, round, settlement, user,
 **Gate 0 remains NO-GO.** Candidate QA improves the Owner/Admin provisioning contract, but production has no Owner credentials, no Owner, no owner_guard, no active Admin, and remains on Worker v89 / D1 0028. Exact final-head CI/restore, independent security review, Owner-vs-Admin Koin permission decision, production parity and live acceptance remain incomplete.
 
 **Next task:** `G0-580-OWNER-KOIN-ROLE-BOUNDARY-AND-EXACT-HEAD-RESTORE-ACCEPTANCE-001`.
+
+## 8. Final regression follow-up (2026-12-28 13:50 WIB)
+
+- Current PR #170 head at exact-head QA/restore trigger: `26a5e2d794c236d263461ad9bebb7f28ee4c2905`. Runtime Owner-only bootstrap guard source commit: `0413b847b5f45d746bed1101bc803552d618d935`.
+- First G0-537 run #52240687204 failed 9 tests. The failures exposed stale Admin-secret expectations, schema-bridge tests that had not manually provisioned Admin through Owner, source assertions using the old variable name, and local integration fixture escaping. All identified causes were corrected in later candidate commits.
+- Corrected tests now:
+  - seed a managed Admin identity in fake D1 with a stored PBKDF2 hash;
+  - use legacy Admin secret bindings that differ from the Owner-managed login;
+  - require Owner provisioning in migration 0039/0040 schema-bridge tests;
+  - assert the generic control bootstrap helper is Owner-only;
+  - reject legacy Admin secret auto-provisioning in a real disposable local-D1 Worker integration test;
+  - verify the Owner-created Admin and Global 50.00% policy/audit sequence after migration 0031 previously ran without an Admin.
+- Final exact-head restore #52242249464: read-only production export, exact 0028 verification, isolated local restore, candidate migrations and restored-clone integrity/Global policy checks PASS; source/regression suite still IN_PROGRESS.
+- Final G0-537 #52242249337: source pack PASS; source/regression suite IN_PROGRESS; direct Owner credential/Admin/Global 50.00% acceptance PENDING.
+- Audit branch CI #52241473829 PASS.
+- No production mutation or deployment. Gate 0 remains NO-GO pending final CI/restore, independent review, production Owner readiness and all remaining parity/acceptance evidence.
