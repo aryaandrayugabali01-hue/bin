@@ -391,3 +391,19 @@ Fresh D1 SELECT confirms Owner=0, owner_guard=0, active Admin=0, active Global p
 **Evidence:** `evidence/run587-run586-ci-owner-admin-release-boundary-20261228.md`.
 
 **Next exact task:** `G0-588-OWNER-BOOTSTRAP-ADMIN-PROVISIONING-GLOBAL-SEED-ORDER-AND-RELEASE-REHEARSAL-001` — verify Owner bootstrap, manual Admin creation, Global 50.00% seed and migration ordering on an isolated D1 0028 restore; prove schema-aware rollback compatibility.
+
+## Run 589 decision delta (2026-12-28T23:29:06+07:00 Asia/Jakarta)
+
+| Gate 0 area | Status | Evidence / remaining blocker |
+|---|---|---|
+| 1. Baseline identity | PASS (fresh read-only) | ZIP SHA/CRC/65-entry integrity verified; main `242fe223`; audit pre-run HEAD `21f3e3bb`; candidate QA head `e05c3a84`; Worker v89/version/deployment at 100%; D1 binding/UUID reconfirmed. |
+| 5. Database/ledger | NO-GO | Production remains migration 0028. Stake trigger is 100,000.00 Koin. Batch table has only no-delete protection; candidate migrations 0032/0033/0040 are not live. Owner=0, owner_guard=0, active Admin=0, Global policy=0, Koin accounts/ledger/rounds=0. SELECT rowsWritten=0. |
+| 8. Auth/account isolation | NO-GO | Production v89 Owner bootstrap/login bindings remain absent and Owner guard is empty. Candidate PR #170 source has guarded/atomic Owner bootstrap, Owner-only manual Admin provisioning and Admin-only Koin operations; PR remains Draft/unmerged with zero formal reviews. |
+| 9. QA/release | PARTIAL / IN PROGRESS | Read-only production export, exact 0028 verification, isolated local restore, candidate migrations and restored-clone integrity/Global-policy verification PASS. Exact-head full regression and G0-537 direct Owner/Admin/Global 50 acceptance are still running. |
+| Owner/Admin/Global seed sequence | PARTIAL / PENDING CI | Added exact local-D1 integration test for migration 0031 skipped without Admin → Owner bootstrap → first manual Admin → one 50.00% PROBABILITY Global policy + Admin-attributed audit; synthetic ADMIN_CREATED audit failure must roll back all four writes. |
+
+**Overall Gate 0 remains NO-GO.** Run 589 adds a concrete regression test for the exact first-Admin/Global-seed ordering and triggers exact-candidate restore plus direct Owner QA. No test PASS is claimed for the newly added regression until both workflows complete.
+
+**Evidence:** `docs/gate0/evidence/run589-owner-bootstrap-admin-global-seed-qa-20261228.md`.
+
+**Next exact task:** `G0-590-VERIFY-RUN589-EXACT-HEAD-CI-OWNER-GLOBAL-SEED-ROLLBACK-001` — close both exact-head workflows, inspect failure logs if any, reconcile candidate acceptance and then continue unresolved production parity, market and rollback evidence. Production remains read-only.
