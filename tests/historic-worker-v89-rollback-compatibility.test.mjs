@@ -531,6 +531,16 @@ test('PR #161 candidate bridges the 0035, 0039 and 0040 schema states', {
             'Koin APIs must fail closed while the complete PROBABILITY-only schema contract is unavailable');
         }
 
+        if (state.adminStatus === 200) {
+          const ownerProvisionedAdmin = await api(worker.base, '/api/owner/admins', {
+            method: 'POST',
+            cookie: cookie('biner_owner_session', ownerToken),
+            body: { username: 'qa-admin', password: adminPassword }
+          });
+          assert.equal(ownerProvisionedAdmin.status, 201,
+            'Owner must manually provision the Admin after migration 0039');
+        }
+
         const adminLogin = await api(worker.base, '/api/admin/login', {
           method: 'POST',
           body: { username: 'qa-admin', password: adminPassword }

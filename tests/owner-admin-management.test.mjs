@@ -61,7 +61,7 @@ test('Password changes must remain bound to the authenticated session generation
 test('Managed Admin passwords use the existing PBKDF2 verifier and have a minimum length', () => {
   assert.match(worker, /password\.length<10\|\|password\.length>128/);
   assert.match(worker, /await hashPassword\(password\)/);
-  assert.match(worker, /await verifyPassword\(password, managed\.password_hash\)/);
+  assert.match(worker, /await verifyPassword\\(password, managedAccount\\.password_hash\\)/);
   assert.match(worker, /managed-admin:/);
 });
 
@@ -80,7 +80,7 @@ test('Owner UI exposes Admin creation and disable controls without displaying pa
 });
 
 test('Managed Admin login is unavailable to frozen or closed accounts', () => {
-  assert.match(worker, /managed\.status === 'ACTIVE'/);
+  assert.match(worker, /managedAccount\\.status === 'ACTIVE'/);
   assert.match(worker, /role='admin' LIMIT 1/);
 });
 
@@ -118,7 +118,7 @@ test('Control login rate-limits before managed Admin password verification and c
   const end = worker.indexOf('async function rateLimitAuth(', start);
   const block = worker.slice(start, end);
   const rateLimitIndex = block.indexOf('admitDualRateLimitAttempt');
-  const passwordVerifyIndex = block.indexOf('verifyPassword(password, managed.password_hash)');
+  const passwordVerifyIndex = block.indexOf('verifyPassword(password, managedAccount.password_hash)');
   assert.ok(start >= 0 && end > start, 'control login handler must be present');
   assert.ok(rateLimitIndex >= 0 && passwordVerifyIndex > rateLimitIndex,
     'blocked managed Admin login must be rejected before PBKDF2 password verification');

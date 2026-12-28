@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHash, webcrypto } from 'node:crypto';
+import { createHash, pbkdf2Sync, randomBytes, webcrypto } from 'node:crypto';
 import test from 'node:test';
 import app from '../src/index.js';
 
@@ -254,6 +254,30 @@ function request(path, body, headers = {}) {
   });
 }
 
+
+async function seedManagedAdmin(DB, username, password) {
+  const fingerprint = createHash('sha256')
+    .update('managed-admin:' + username.toLowerCase())
+    .digest('base64')
+    .replace(/[^a-z0-9]/gi, '')
+    .toLowerCase()
+    .slice(0, 24);
+  const salt = randomBytes(16);
+  const passwordHash = 'pbkdf2$100000$' + salt.toString('base64') + '$' +
+    pbkdf2Sync(password, salt, 100000, 32, 'sha256').toString('base64');
+  DB.users.push({
+    id: 'managed-admin-' + username,
+    email: 'managed-admin-' + fingerprint + '@internal.biner.invalid',
+    display_name: username,
+    role: 'admin',
+    status: 'ACTIVE',
+    password_hash: passwordHash,
+    auth_epoch: 0,
+    phone: null,
+    created_at: new Date().toISOString()
+  });
+}
+
 test('password hashing uses the Cloudflare Workers WebCrypto iteration ceiling', () => {
   const constant = sourceText.match(/const PASSWORD_HASH_ITERATIONS = (\d+);/);
   assert.ok(constant, 'shared password iteration constant must exist');
@@ -332,8 +356,9 @@ test('registration no longer requires invitation codes and ignores legacy invite
   assert.equal(DB.users.length, 2);
 });
  
-test('Admin and Owner credentials establish separate role-validated sessions', async () => {
+test('Owner-provisioned Admin and Owner credentials establish separate role-validated sessions', async () => {
   const DB = new FakeD1();
+  await seedManagedAdmin(DB, 'runtime-admin', 'AdminRuntime!2026');
   const env = {
     DB,
     ADMIN_USERNAME:'runtime-admin',
@@ -370,6 +395,7 @@ test('Admin and Owner credentials establish separate role-validated sessions', a
 
 test('Admin invitation API is locked to the two-code whitelist and cannot issue extra codes', async () => {
   const DB = new FakeD1();
+  await seedManagedAdmin(DB, 'runtime-admin', 'AdminRuntime!2026');
   const env = {
     DB,
     ADMIN_USERNAME:'runtime-admin',
