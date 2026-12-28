@@ -104,3 +104,22 @@ Biquote's terms permit in-product display/cache but warn that original-source te
 - PR #170 remains OPEN/DRAFT/UNMERGED; GitHub review list contains zero submitted reviews.
 - Audit PR #60 remains OPEN/DRAFT/UNMERGED; GitHub review list contains zero submitted reviews.
 - No PR was merged or deployed in this run.
+
+
+## Run 574 decision delta (2026-12-28T08:28:23+07:00 Asia/Jakarta)
+
+**Overall Gate 0 remains NO-GO.** The Market Reference review now documents provider symbol mapping, supported timeframes, API failure/reconnect semantics and the upstream-rights gap. It does not authorize integration or production display.
+
+| Area | Run 574 status | Evidence / remaining blocker |
+|---|---|---|
+| Baseline identity | PASS (read-only) | Main SHA, Worker v89/100%, deployment ID, domain, D1 binding/UUID and migration 0028 rechecked. |
+| Public baseline | PARTIAL | Last accepted 21/24 numeric comparisons remain; three REVIEW pairs remain. No new screenshot artifact in this run. |
+| Frontend/API | PARTIAL | Koin Market Reference remains placeholder-only; legacy public /api/market is not the approved four-symbol/five-timeframe feed. |
+| DB/ledger | NO-GO | Production D1 remains 0028; Owner/guard/Koin account/ledger/round counts 0; BATCH_QUOTA schema and legacy symbol CHECKs remain. |
+| Outcome/Admin | NO-GO | Production Owner/Admin prerequisites and live policy/round acceptance remain absent. Market data is source-isolated from Koin outcome in current main. |
+| Market Reference | NO-GO | API contract is documented; source display rights, Koin integration, deterministic 429/503/timeout/SignalR recovery tests and final runtime acceptance remain open. |
+| Auth/isolation | NO-GO | Production Owner secret/bootstrap bindings and Owner identity remain absent; candidate PR review remains unaccepted. |
+| QA/restore/rollback | PARTIAL / NO-GO | Run 573 CI and isolated runtime QA passed; no production release or current integrated market failure acceptance. |
+| Production parity/release | NO-GO | Worker v89 and D1 0028 remain behind current product contract; no production migration/deployment/live acceptance. |
+
+Evidence: docs/gate0/evidence/run574-market-reference-api-failure-contract-and-upstream-rights-review-20261228.md. No production mutation or deployment occurred.
