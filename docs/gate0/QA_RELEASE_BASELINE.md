@@ -1714,3 +1714,12 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - Live public HTTP/OPTIONS retrieval remains BELUM DIKETAHUI because the retrieval service did not access the host. No live status/header is inferred.
 - PR #170 remains Draft/open/unmerged and has no independent formal approval.
 - No production deployment, D1 migration, provisioning, balance/ledger/round/settlement mutation, secret/binding change, or public/auth page change occurred.
+
+
+## Run 585 — schema-aware rollback candidate and v89 parity test (2026-12-28T19:31:55+07:00 Asia/Jakarta)
+
+- PR #170 exact candidate head `26a5e2d794c236d263461ad9bebb7f28ee4c2905` remains Draft/open/unmerged. Restore workflow #875 / run `52242249464` SUCCESS: read-only production D1 export, exact 0028 verification, isolated restore, candidate migration application, restored-clone integrity/Global policy verification and exact regression suite all completed. Test summary: 498 passed, 0 failed, 0 skipped.
+- Exact-head Biner CI #4610 / run `52242255414` SUCCESS: `npm run check && npm test` completed with 497 passed, 0 failed, 1 skipped; production deployment job SKIPPED.
+- Existing audit PR #60 CI #4675 / run `52285959043` SUCCESS on prior audit HEAD: 441 passed, 0 failed, 0 skipped; deployment job SKIPPED.
+- Added `tests/gate0-v89-owner-session-guard-api-parity.test.mjs` in commit `708c9cc3a48535fbd7381e57c422e5a9ca5fe2ab`. No workflow run is recorded yet for that commit; result remains PENDING CI.
+- No production Worker deployment, D1 migration, secret/binding update, user provisioning, balance/ledger/round/settlement mutation or public/auth page change.
