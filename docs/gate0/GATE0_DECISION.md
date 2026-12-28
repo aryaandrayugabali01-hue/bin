@@ -85,7 +85,7 @@ Overall Gate 0 remains NO-GO. The Biquote external runtime now passes exact-symb
 | Outcome/Admin | NO-GO | Production Global seed and live Owner/Admin acceptance absent |
 | Market Reference | NO-GO | External runtime PASS (4/4 quote, 20/20 OHLC), but Koin integration, upstream-source rights and failure recovery remain unaccepted |
 | Auth/isolation | NO-GO | Owner bindings/identity absent; PR #170 remains Draft/unmerged and without independent review |
-| QA/restore/rollback | PARTIAL / NO-GO | Market QA #2 SUCCESS; Biner CI #4547 still in progress at evidence capture; production deployment remains skipped |
+| QA/restore/rollback | PARTIAL / NO-GO | Market QA #2 SUCCESS; Biner CI #4547 and PR validation #4548 SUCCESS (440/440); production deployment skipped; restore PASS remains isolated-local only |
 | Production parity/release | NO-GO | Worker v89/D1 0028 do not match final candidate; no production migration/deployment/live acceptance |
 
 Next exact task: `G0-574-MARKET-REFERENCE-API-FAILURE-CONTRACT-AND-UPSTREAM-RIGHTS-REVIEW-001`.
@@ -97,3 +97,10 @@ Biner CI #4547 and PR validation #4548 both completed SUCCESS with source pack, 
 ### Run 573 source-rights clarification
 
 Biquote's terms permit in-product display/cache but warn that original-source terms may apply. ScoreCM's official Terms & Conditions §8.4 restricts republishing/distributing/reproducing content from its Electronic Systems without prior written consent. The API response labels XAUUSD/EURUSD as ScoreCM.com, but whether those specific Biquote feed observations are within the ScoreCM Electronic Systems content scope, and whether Biquote has downstream rights, is BELUM DIKETAHUI. BTC/ETH source label aggr is also not identified in the public material. This strengthens the existing Market Reference NO-GO; no legal conclusion of infringement is made.
+
+### Run 573 PR review status
+
+- PR #127 is CLOSED/MERGED.
+- PR #170 remains OPEN/DRAFT/UNMERGED; GitHub review list contains zero submitted reviews.
+- Audit PR #60 remains OPEN/DRAFT/UNMERGED; GitHub review list contains zero submitted reviews.
+- No PR was merged or deployed in this run.
