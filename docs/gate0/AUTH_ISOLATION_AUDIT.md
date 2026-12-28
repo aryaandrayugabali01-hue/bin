@@ -1083,3 +1083,11 @@ A fresh D1 SELECT returned: Owner users 0; owner_guard rows 0; active Admin user
 - The same test verifies the schema-aware candidate fails closed on D1 0028, then works after 0035/0039/0040, and that the exact pre-migration schema-aware Worker remains a safe rollback build after the migrations. It also checks Member session revocation through auth_epoch after freeze.
 - **Release boundary:** active production v89 is not a safe rollback target after the new auth/assignment schema is applied. The schema-aware Worker must be deployed and retained before migrations; rollback after migration must return to that retained schema-aware build, not v89.
 - Exact-head CI execution is still pending; no runtime acceptance PASS is claimed.
+
+## Run 590 — production Owner/Admin and candidate QA evidence (2026-12-29 00:35 WIB)
+
+- Production Worker secret binding names are ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET only; no Owner credential binding exists. Secret values were not read.
+- Production D1 read-only checks: owner users=0, owner_guard rows=0, active Admins=0, admin_user_assignments table absent, auth_epoch absent from users/sessions, enabled Global policies=0.
+- Candidate G0-537 QA run #32 succeeded on isolated D1: direct Owner credential login without bootstrap key, owner_guard singleton, Owner-created Admin, Admin login and Global 50.00% seed/audit passed.
+- This proves candidate QA only, not production readiness. Production Owner/Admin provisioning and A/B account isolation remain NO-GO until candidate approval, production parity and live acceptance.
+- PR #170 remains Draft/open/unmerged; formal reviews=0. The connected author identity cannot supply an independent review.
