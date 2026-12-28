@@ -131,3 +131,7 @@ Migration 0031 creates one audited Global 50.00% PROBABILITY policy only when an
 - `koin_policy_versions` retains a historical CHECK that mentions BATCH_QUOTA, with a BEFORE INSERT trigger that permits only GLOBAL PROBABILITY and PER_USER without a distribution mode. This is compatibility schema, not an active product mode.
 - The inspection used only `d1_migrations` and `sqlite_master` SELECTs. The schema query read 153 rows; `rowsWritten=0`; no DDL/DML ran; `changed_db=false`.
 - Evidence: `docs/gate0/evidence/run584-api-external-consumer-options-and-route-security-completeness-20261228.md`.
+
+### Run 584 production control-state count (read-only)
+
+Fresh production D1 SELECT returned zero for Owner users, owner_guard rows, active Admin users, active Global policy, Koin accounts, Koin ledger and Koin rounds. Query metadata: rowsRead=33, rowsWritten=0; changed_db=false. No production provisioning, migration or ledger/round operation was performed.
