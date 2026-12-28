@@ -751,3 +751,6 @@ Captured canonical `/privacy` at 1440×900 and canonical `/terms` at 390×844 an
 
 
 - Run 582 successful mobile follow-up: root screenshot 390×844 DPR 2 captured and committed; SHA-256 `5eeac6e35274d08860df187f3184cdc3a85c82e502f1a0ac70792587ee304b44`. `/admin/login` live content retrieval HTTP 200. Admin Login screenshot retry remains rate-limited; prior Run 575 visual acceptance is retained. Next task moves to frontend route/state acceptance (Gate 0 item 3).
+
+
+- Run 582 checkpoint correction: the root mobile capture succeeded and `/admin/login` returned HTTP 200; the previous public-retry next task is superseded. Next exact task: `G0-583-FRONTEND-ARTBOARD-STATE-TEST-COVERAGE-AND-NAV-CONTRACT-ACCEPTANCE-001`.

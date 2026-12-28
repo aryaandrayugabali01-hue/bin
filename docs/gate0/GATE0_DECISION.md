@@ -292,7 +292,7 @@ Next exact task: `G0-580-OWNER-KOIN-ROLE-BOUNDARY-AND-EXACT-HEAD-RESTORE-ACCEPTA
 - The new 390×844 mobile screenshot request was rate-limited (HTTP 429 / error 2001; 10-second retry). No mobile artifact or status was inferred; the full accepted baseline was not invalidated.
 - Overall Gate 0 remains **NO-GO** because production parity, Owner/auth, market integration/rights, restore/rollback and live acceptance are still unresolved. No functional round, ledger/schema/data change, provisioning or production release is authorized.
 - Evidence: `docs/gate0/evidence/run582-public-baseline-live-retrieval-20261228.md`.
-- Next exact task: `G0-583-PUBLIC-MOBILE-AND-ADMIN-LOGIN-CANONICAL-RETRIEVAL-RETRY-001` — retry mobile root and Admin Login captures after Browser Rendering quota reset, retain identical viewport/device settings, and add only verifiable HTTP/screenshot hashes.
+- Next exact task: `G0-583-FRONTEND-ARTBOARD-STATE-TEST-COVERAGE-AND-NAV-CONTRACT-ACCEPTANCE-001` — resolve the remaining item-3 route/state/control/viewport acceptance gaps from the existing frontend map before advancing to API item 4.
 
 
 ### Run 582 follow-up
