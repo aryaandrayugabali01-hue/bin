@@ -308,3 +308,14 @@ Next exact task: `G0-580-OWNER-KOIN-ROLE-BOUNDARY-AND-EXACT-HEAD-RESTORE-ACCEPTA
 - Root mobile screenshot subsequently succeeded at 390×844, DPR 2; SHA-256 `5eeac6e35274d08860df187f3184cdc3a85c82e502f1a0ac70792587ee304b44`. The accepted Run 575 full baseline remains PASS.
 - Admin Login content retrieval is HTTP 200; its screenshot retry remains rate-limited, and the prior accepted Run 575 visual pair remains valid.
 - Next exact task: `G0-583-FRONTEND-ARTBOARD-STATE-TEST-COVERAGE-AND-NAV-CONTRACT-ACCEPTANCE-001` — resolve the remaining item-3 route/state/control/viewport acceptance gaps from the existing frontend map before advancing to API item 4.
+
+
+## Run 583 decision delta (2026-12-28T17:30:20+07:00 Asia/Jakarta)
+
+- Gate 0 item 3 is now **PASS for source mapping**: all 9 primary Member screens, 14 derived states and 3 Admin Winrate artboards are mapped to current source functions/routes and relevant tests. Browser-rendered viewport acceptance remains BELUM DIKETAHUI.
+- Frontend implementation acceptance remains **PARTIAL**: nav order is wrong; detail/subpage active-state mapping is wrong for round detail/profile subpages; preview direction is not cleared on Batal; exact Admin-winrate disclosure is absent; market timeframe/quote feed is not wired; Top Up placeholder is placed in Log rather than the Tas Koin artboard; Global default 50.00% conflicts with the current unconfigured-until-save test; Admin policy audit fields are incomplete.
+- This is a mapping/acceptance finding, not authorization to change UI before Gate 0 GO. Keep all fixes in the later approved phase after Gate 0.
+- Production recheck: Worker v89 at 100%; D1 latest applied migration 0028. D1 SELECT/PRAGMA only; rows_written=0; changed_db=false.
+- Overall Gate 0 remains **NO-GO** because item 4 API inventory is still partial and production parity, Owner/auth, market rights/integration, restore/rollback and live acceptance remain unresolved.
+- Evidence: `evidence/run583-frontend-artboard-state-test-coverage-and-nav-contract-acceptance-20261228.md`.
+- Next exact task: `G0-584-API-EXTERNAL-CONSUMER-OPTIONS-AND-ROUTE-SECURITY-COMPLETENESS-001`.
