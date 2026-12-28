@@ -1002,3 +1002,14 @@ Result: Owner bootstrap/re-auth preflight cannot pass on current production. Thi
 - G0-537 exact-head direct Owner credential/Admin creation/Global 50.00% QA passed on disposable local D1. Restore run #875 passed 498/498 with zero skipped. PR #170 remains Draft/unmerged with zero formal reviews.
 - Production Owner=0, owner_guard=0, active Admin=0; Owner credential/bootstrap secret names remain absent. Production v89 and D1 0028 are unchanged. All production SELECT metadata: rowsWritten=0, changed_db=false.
 - Evidence: `evidence/run580-owner-koin-role-boundary-and-exact-head-restore-acceptance-20261228.md`.
+
+## Run 584 — direct deployed-v89 Owner session enforcement recheck (2026-12-28T18:26:22+07:00 Asia/Jakarta)
+
+- Cloudflare active Worker v89 source was retrieved read-only through Script Content v2 (2,571,499-byte response; SHA-256 `f0fb0c319998e65040874e7c47c3a8f2892542c308627129b2585c0f6a651ee4`).
+- Deployed v89 `currentUser()` checks the session token hash, session expiry and `users.status='ACTIVE'`, but does not join/check `owner_guard` or enforce exactly one Owner. The bundle contains Owner bootstrap code and owner_guard references; that does not establish session-time enforcement.
+- Deployed v89 has no `auth_epoch` or `admin_user_assignments` marker. Its current-user helper differs from current main.
+- Active Worker version metadata contains no `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY` binding names. Only binding names were inspected; no secret values were accessed.
+- Current main `currentUser()` checks Owner identity against singleton `owner_guard` and verifies exactly one Owner. Current main also uses a separate Admin/Owner Koin session helper. This current-main behavior is not present in deployed v89.
+- PR #170 remains OPEN/DRAFT/UNMERGED; current PR head `26a5e2d794c236d263461ad9bebb7f28ee4c2905`; review submissions currently empty. Independent security review remains outstanding.
+- Owner production authentication, singleton Owner state and Admin–Member assignment are **NO-GO** until a schema-aware Worker and authorized Owner configuration are validated through the release gate.
+- Evidence: `docs/gate0/evidence/run584-api-external-consumer-options-and-route-security-completeness-20261228.md`.
