@@ -114,3 +114,8 @@
 - Domain `https://biner.my.id`; D1 binding `DB` → `biner-db`; UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest applied migration `0028_winrate_multiplier_contract.sql`.
 - Production inspection mode: read-only Cloudflare Worker/D1 API; SELECT-only D1 Studio queries; rowsWritten=0; changed_db=false.
 - No public/auth page, Worker, D1, balance, ledger, round, settlement, user, secret, binding, domain or traffic mutation occurred.
+
+### Run 589 final audit branch reference
+
+- Audit branch after Run 589 evidence commits: `7a5fbc10880c2147ed94ea7fe587c1d84d3cf4c0`.
+- Candidate PR #170 branch remains at exact QA trigger head `e05c3a84540cf71b312714e7f07905d3fc62cfb7`; PR base main `242fe22363af465aa926dbb27acfd1e89f68d711`.
