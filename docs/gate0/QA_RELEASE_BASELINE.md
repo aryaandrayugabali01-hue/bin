@@ -1627,3 +1627,12 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - Candidate PR #170 head `da3e5ce300bef63406e313ed6802edcb50d9e52a`: Biner CI #4536 / run `52188591635` completed SUCCESS with the same validation path; production deploy job was SKIPPED.
 - Audit branch commit `91ecc6fe49a478de0af57e5975364108fd77ac72`: Biner CI #4574 / run `52211994133` and PR validation #4575 / run `52211999210` were QUEUED at the latest recheck; validate job had not completed. Restore workflow #861 / run `52211999189` was SKIPPED.
 - Deploy workflow guard requires workflow_dispatch on main, release_authorized=YES, approve_d1_migrations=YES, approve_worker_deploy=YES, Gate0 GO, backup/restore evidence, Worker rollback evidence and a change reference. No deploy authorization inputs were supplied and no production deploy ran.
+
+
+## Run 576 — CI status and frontend coverage reconciliation (2026-12-28T10:29:46+07:00 Asia/Jakarta)
+
+- Main CI run `51418185764` on `242fe22363af465aa926dbb27acfd1e89f68d711`: SUCCESS (existing exact-main result; no source changes in Run 576).
+- PR #170 CI run `52188591635` on candidate head `da3e5ce300bef63406e313ed6802edcb50d9e52a`: SUCCESS. PR #170 remains Draft/open with zero formal reviews.
+- Audit branch runs `52211994133` (push) and `52211999210` (PR validation), both for `91ecc6fe49a478de0af57e5975364108fd77ac72`: CANCELLED. Run 575 screenshot-evidence runs `52210866723` and `52210873852` were also CANCELLED. These are not CI PASS evidence.
+- Run 576 changed only audit documentation. `npm run check` and `npm test` were not rerun because application source did not change. Current-main test inventory contains 65 `*.test.mjs` files; the selected Member/Admin/navigation/runtime suites and their declaration counts are listed in `FRONTEND_ROUTE_MAP.md` and the Run 576 evidence file.
+- No production Worker deployment, D1 migration, DDL/DML, account provisioning or ledger/round mutation occurred.
