@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" role="img" aria-label="Ethereum">
+<defs>
+ <linearGradient id="ethA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b6f1ff"/><stop offset=".55" stop-color="#56b4f4"/><stop offset="1" stop-color="#2378d4"/></linearGradient>
+ <linearGradient id="ethB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4c9ee9"/><stop offset="1" stop-color="#174f9b"/></linearGradient>
+</defs>
+<path d="M100 5 17 151 100 190 183 151Z" fill="url(#ethA)"/>
+<path d="M100 5v185l83-39Z" fill="#72c5f5"/>
+<path d="M17 169 100 295l83-126-83 40Z" fill="url(#ethB)"/>
+<path d="M100 209v86l83-126Z" fill="#2464b0"/>
+<path d="m17 151 83 39v19l-83-40Z" fill="#d2f5ff" opacity=".65"/>
+</svg>

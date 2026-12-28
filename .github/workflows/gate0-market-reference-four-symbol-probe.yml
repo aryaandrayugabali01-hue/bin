@@ -1,0 +1,50 @@
+name: BINER Gate 0 Four-Symbol Market Reference Probe
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - audit/gate0-v11
+    paths:
+      - scripts/gate0-market-reference-four-symbol-probe.mjs
+      - .github/workflows/gate0-market-reference-four-symbol-probe.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: biner-gate0-four-symbol-market-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    name: Read-only Biquote four-symbol and timeframe probe
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout exact audit commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check probe syntax
+        run: node --check scripts/gate0-market-reference-four-symbol-probe.mjs
+
+      - name: Probe only the four approved visual symbols
+        id: market-probe
+        run: node scripts/gate0-market-reference-four-symbol-probe.mjs
+
+      - name: Upload read-only probe evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: biner-gate0-four-symbol-market-probe-${{ github.sha }}
+          path: artifacts/market-reference-four-symbol-probe.json
+          if-no-files-found: error
+          retention-days: 14

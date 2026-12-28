@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 560" role="img" aria-labelledby="t d">
+<title id="t">Biner phone and digital assets</title><desc id="d">Premium angled trading phone with candlestick chart, blue energy rings, gold bullion, Bitcoin coin and Ethereum crystal.</desc>
+<defs>
+<linearGradient id="phone" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#42caff"/><stop offset=".18" stop-color="#102d72"/><stop offset=".58" stop-color="#020a24"/><stop offset="1" stop-color="#0d66ed"/></linearGradient>
+<linearGradient id="screen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071632"/><stop offset=".65" stop-color="#020817"/><stop offset="1" stop-color="#073879"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff5a6"/><stop offset=".22" stop-color="#eeb42e"/><stop offset=".55" stop-color="#a85b08"/><stop offset=".82" stop-color="#ffe16a"/><stop offset="1" stop-color="#8c4a06"/></linearGradient>
+<linearGradient id="coin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff4a4"/><stop offset=".3" stop-color="#f9b928"/><stop offset=".68" stop-color="#bd6908"/><stop offset="1" stop-color="#ffe277"/></linearGradient>
+<linearGradient id="eth" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f6ffff"/><stop offset=".45" stop-color="#7db8f6"/><stop offset="1" stop-color="#122d76"/></linearGradient>
+<linearGradient id="orbit" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#00aaff" stop-opacity="0"/><stop offset=".3" stop-color="#00eaff"/><stop offset=".68" stop-color="#087dff"/><stop offset="1" stop-color="#00d7ff" stop-opacity="0"/></linearGradient>
+<filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="shadow" x="-60%" y="-50%" width="220%" height="220%"><feGaussianBlur in="SourceAlpha" stdDeviation="11"/><feOffset dy="10"/><feComponentTransfer><feFuncA type="linear" slope=".5"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<ellipse cx="290" cy="506" rx="254" ry="40" fill="#087dff" opacity=".12" filter="url(#glow)"/>
+<ellipse cx="288" cy="497" rx="245" ry="24" fill="none" stroke="#0878ff" stroke-width="8" opacity=".6" filter="url(#glow)"/>
+<g transform="translate(105 15) rotate(10 180 230)" filter="url(#shadow)">
+<rect x="58" y="25" width="262" height="412" rx="37" fill="url(#phone)" stroke="#55d5ff" stroke-width="4"/>
+<rect x="68" y="36" width="242" height="390" rx="29" fill="url(#screen)" stroke="#2b8df5" stroke-width="1.5"/>
+<path d="M174 44h34" stroke="#9bdfff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+<circle cx="190" cy="418" r="4" fill="#75c9ff"/>
+<g opacity=".25" stroke="#78a9e9" stroke-width="1"><path d="M87 123h205M87 183h205M87 243h205M87 303h205M87 363h205"/><path d="M128 94v278M178 94v278M228 94v278M278 94v278"/></g>
+<g stroke-width="5" stroke-linecap="round">
+<path d="M99 303v-58" stroke="#00e3a9"/><rect x="91" y="269" width="16" height="44" rx="2" fill="#00df9f"/>
+<path d="M130 280v-65" stroke="#ff476b"/><rect x="122" y="229" width="16" height="39" rx="2" fill="#f23d62"/>
+<path d="M160 263v-72" stroke="#00e5aa"/><rect x="152" y="211" width="16" height="44" rx="2" fill="#00dca2"/>
+<path d="M191 226v-88" stroke="#00e5aa"/><rect x="183" y="171" width="16" height="44" rx="2" fill="#00dca2"/>
+<path d="M222 209v-70" stroke="#ff476b"/><rect x="214" y="151" width="16" height="43" rx="2" fill="#f23d62"/>
+<path d="M253 187v-91" stroke="#00e5aa"/><rect x="245" y="121" width="16" height="51" rx="2" fill="#00dca2"/>
+<path d="M282 154v-73" stroke="#00e5aa"/><rect x="274" y="105" width="16" height="39" rx="2" fill="#00dca2"/>
+</g></g>
+<g fill="none" filter="url(#glow)"><ellipse cx="293" cy="275" rx="250" ry="65" transform="rotate(-18 293 275)" stroke="url(#orbit)" stroke-width="7"/><ellipse cx="286" cy="278" rx="218" ry="49" transform="rotate(-18 286 278)" stroke="#00c9ff" stroke-width="2.5" opacity=".85"/></g>
+<g filter="url(#shadow)">
+<path d="M35 413 112 382 202 399 125 436Z" fill="url(#gold)" stroke="#ffdd67" stroke-width="2"/><path d="M35 413v49l90 28v-54Z" fill="#9b5109" stroke="#f9c64d" stroke-width="2"/><path d="M125 436v54l78-28v-63Z" fill="#d78a13" stroke="#ffd65c" stroke-width="2"/>
+<path d="M105 360 177 333 250 354 178 383Z" fill="url(#gold)" stroke="#ffe47d" stroke-width="2"/><path d="M105 360v34l73 25v-36Z" fill="#a85a0b" stroke="#f9c64d" stroke-width="2"/><path d="M178 383v36l72-29v-36Z" fill="#e6a21e" stroke="#ffd65c" stroke-width="2"/>
+<path d="M29 457 103 430 176 450 103 481Z" fill="url(#gold)" stroke="#ffe47d" stroke-width="2"/><path d="M29 457v32l74 28v-36Z" fill="#92500c" stroke="#e3ad3d" stroke-width="2"/><path d="M103 481v36l73-29v-38Z" fill="#d18a18" stroke="#ffda5d" stroke-width="2"/>
+</g>
+<g filter="url(#shadow)"><circle cx="302" cy="421" r="91" fill="#6c3908" stroke="#ffdf67" stroke-width="7"/><circle cx="302" cy="421" r="80" fill="url(#coin)" stroke="#fff0a0" stroke-width="4"/><circle cx="302" cy="421" r="68" fill="none" stroke="#9a5909" stroke-width="2" stroke-dasharray="4 5"/><circle cx="302" cy="421" r="58" fill="none" stroke="#ffef99" stroke-width="2"/><text x="302" y="454" text-anchor="middle" font-family="Arial,sans-serif" font-size="92" font-weight="900" fill="#9b570a">₿</text></g>
+<g filter="url(#shadow)"><path d="M461 295 522 399 461 440 404 399Z" fill="url(#eth)" stroke="#c7e8ff" stroke-width="2"/><path d="M461 295v145l61-41Z" fill="#b9dcff" opacity=".88"/><path d="M461 295 404 399l57-27Z" fill="#f2fbff"/><path d="M404 399 461 440v-68Z" fill="#244e9b"/><path d="M461 440 522 399l-61-27Z" fill="#6ba8ef"/><path d="M461 446 411 411 461 486 512 411Z" fill="#2555a8"/></g>
+</svg>

@@ -1,0 +1,88 @@
+
+
+## Run 568 — current route status and viewport evidence (2026-12-28T03:27:22+07:00 Asia/Jakarta)
+
+- Task: `G0-568-PUBLIC-ROUTE-STATUS-VIEWPORT-MATRIX-AND-VISUAL-BASELINE-CLOSEOUT-001`.
+- Source ownership: `src/index.js` blob `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735`, non-API route handler lines 1008–1036; `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9`, public landing begins around line 1804; `src/legal-pages.js` owns privacy/terms rendering. Asset maps contain 5 brand, 6 core and 11 extra paths.
+- Current 24-hour Cloudflare Workers Observability dry query (run `xrs21imrcpb99clm0n03gnfa`, custom host `biner.my.id`, Worker `biner`, grouped by request URL/method/status): `/` 200×248; `/index.html` 200×11; `/admin` 200×11; `/admin/login` 200×12; `/owner` 200×11; `/owner/login` 200×13; `/privacy` 200×15; `/privacy-policy` 200×11; `/terms` 200×16; `/terms-of-service` 200×11; `/manifest.webmanifest` 200×4; `/favicon.svg` 301×2. The query-auth states were HTTP 200 in the persisted Run 557 capture manifest but had no event in this 24-hour window.
+- Unmapped paths: `/robots.txt` 404×39; `/sitemap.xml` 404×4; `/favicon.ico` 404×40; `/.well-known/security.txt` 404×40. These paths are not declared in the Worker route handler or static asset maps.
+- Public API telemetry: `/api/health` 200×7; `/api/config` 200×7; `/api/market` 200×103 plus 22 status-0 events (not HTTP responses). Live API payload/freshness remains BELUM DIKETAHUI.
+- Run 557 manifest remains 48/48 captures, 12 routes, 2 hosts, desktop 1365×900 DPR 1 and mobile 390×844 DPR 2; all capture HTTP statuses are 200 and all SHA-256 fields are present. Root comparison is qualitative only; `/terms` numeric SSIM PASS; `/admin/login` numeric SSIM REVIEW; other route comparisons remain pending.
+- The complete 22-asset synthetic HTTP matrix and per-route numeric visual comparisons remain pending. Browser Rendering was not retried during the Run 567 cooldown. Public/auth pages remain unchanged.
+- Existing public metadata/legal copy still describes wallet/trading/transaction concepts inconsistent with the current non-cash product contract. Recorded as a discrepancy; no public/auth source change was made.
+- Evidence: `evidence/run568-public-route-status-viewport-matrix-and-visual-baseline-closeout-20261228.md`.
+- Status: **PARTIAL / NO-GO**.
+
+
+## Run 569 — 24h route telemetry and 22-asset source matrix (2026-12-28T04:38:33+07:00 Asia/Jakarta)
+
+- Dry Observability query `9ijmbekm8nb0icfxkwod7v8n` confirms 200 telemetry for `/`, `/index.html`, `/admin`, `/admin/login`, `/owner`, `/owner/login`, `/privacy`, `/privacy-policy`, `/terms`, and `/terms-of-service`. `/favicon.svg` returned 301; `/robots.txt` 404×17; `/sitemap.xml` 404×4; `/favicon.ico` 404×40. `/manifest.webmanifest` and `/.well-known/security.txt` have telemetry but no status field.
+- Source maps declare 22 static assets. Across dry queries, 15 paths have explicit HTTP 200; seven have no confirmed 200. The seven unconfirmed paths are `/brand/biner-logo-dark.webp`, `/brand/biner-logo-light.webp`, `/brand/biner-logo-light-wide.webp`, `/coins/sol.svg`, `/hero/03-expert-support.webp`, `/hero/1795070629700.webp`, and `/run-block/assets/list-hover.svg`. Missing status is not treated as 404.
+- Run 557 remains 48/48 captures, 12 routes, two hosts and both required viewports; all capture hashes are present. Numeric visual comparisons remain partial: `/terms` PASS, `/admin/login` REVIEW, 10 routes pending.
+- Direct web-reader probes did not yield HTTP status. No screenshots were generated. Public baseline remains PARTIAL / NO-GO. Full matrix: [Run 569](evidence/run569-public-assets-telemetry-market-source-and-schema-aware-qa-artifact-20261228.md).
+
+
+## Run 570 — public route, asset and numeric visual parity (2026-12-28T05:48:40+07:00 Asia/Jakarta)
+
+- Task: G0-570-PUBLIC-ROUTE-NUMERIC-VISUAL-COMPARISON-AND-UNCONFIRMED-ASSET-STATUS-001.
+- Direct HTTP route/asset workflow run 52182982542 (artifact 18005311579) matched the 28/28 expected status checks. The seven previously unconfirmed static assets all returned HTTP 200: /brand/biner-logo-dark.webp, /brand/biner-logo-light.webp, /brand/biner-logo-light-wide.webp, /coins/sol.svg, /hero/03-expert-support.webp, /hero/1795070629700.webp and /run-block/assets/list-hover.svg.
+- The same workflow attempted 17 fixed-viewport screenshots; all returned HTTP 403 Cloudflare challenge pages. These screenshots are not accepted as a visual baseline. The existing Run 557 manifest remains the valid 48/48 capture baseline across 12 routes, two hosts and fixed mobile/desktop viewports.
+- Cross-host numeric comparison workflow run 52183375452 (artifact 18006060635) evaluated 24 route/viewport pairs: 21 PASS, 3 REVIEW, 0 failed. REVIEW: admin/mobile SSIM 0.946487; admin-login/desktop 0.889355; admin-login/mobile 0.927790. Layout/controls align in overlays, but the numeric thresholds are not met.
+- This is custom-domain versus workers.dev parity, not a before/after source-change comparison. Public baseline remains PARTIAL until the three REVIEW pairs and route-specific same-viewport evidence are resolved.
+- Evidence: evidence/run570-public-visual-parity-v89-source-and-production-d1-recheck-20261228.md.
+
+## Run 572 — public baseline access recheck (2026-12-28T06:33:03+07:00 Asia/Jakarta)
+
+- A new Cloudflare Browser Rendering screenshot request for `https://biner.my.id/admin` at 390×844, DPR 2, mobile/touch, network-idle wait was rejected with HTTP 429 and a 1,804-second cooldown. No screenshot artifact was produced; this attempt is not counted as a visual comparison or baseline capture.
+- Direct web fetch attempts for `/`, `/admin/login`, and `/owner/login` returned inaccessible/internal-error responses from the fetch service. No HTTP status is inferred from those errors.
+- The prior 21/24 numeric cross-host comparisons and three REVIEW items remain the last accepted comparison set. Public baseline remains PARTIAL. Retry screenshot capture after the cooldown window (approximately 2026-12-28 06:58 Asia/Jakarta) using the same recorded viewport/device parameters.
+
+## Run 573 — screenshot access retry (2026-12-28T07:31:00+07:00 Asia/Jakarta)
+
+- A same-viewport public root mobile screenshot request (390×844, DPR 2, mobile/touch) was attempted through the existing Cloudflare Browser Rendering service after the prior cooldown.
+- The initial screenshot response was obtained but not persisted because the response-processing step failed before a verifiable artifact was created. Subsequent requests were rate-limited with HTTP 429 / code 2001 and a 10-second Retry-After instruction.
+- No new screenshot file or SHA-256 was accepted into the baseline. Existing 48/48 capture manifest and 21/24 numeric cross-host comparisons remain the last accepted visual evidence; the three REVIEW pairs remain open.
+- Public routes and assets were not changed. Public baseline remains PARTIAL / NO-GO.
+
+
+## Run 575 — public baseline visual-parity recapture (2026-12-28T09:37:59+07:00 Asia/Jakarta)
+
+**Status: PASS** for the required public route/status/capture/visual-parity baseline.
+
+- Reopened and verified the exact authority ZIP SHA-256: 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; manifest 64/64 PASS.
+- Rechecked main 242fe22363af465aa926dbb27acfd1e89f68d711 and deployed Worker biner v89 at 100%; no public/auth source or production deployment changed.
+- Run 557 remains 48/48 captures across 12 routes, two hosts and fixed desktop/mobile viewports; Run 570 direct HTTP matrix remains 28/28 expected statuses.
+- Re-captured the three prior Run 570 REVIEW pairs through Cloudflare Browser Rendering with matching custom-domain/workers.dev viewport/device settings. All three pairs are byte-identical by SHA-256: admin/mobile 2fc321071f091105d796a0c96a78d7b438be9f0a996e66bd29e4d8e702248733; admin-login/desktop f6f1395986222b4e73afe568ab764ca7cf6f9a1761a0649bd470e1524d571145; admin-login/mobile 2fc321071f091105d796a0c96a78d7b438be9f0a996e66bd29e4d8e702248733. Each pair is an exact encoded-byte match, not an estimated SSIM result.
+- New screenshots are stored under `docs/gate0/screenshots/run575-*`. The previous 21 PASS pairs plus these 3 exact recaptures give 24/24 cross-host parity pairs accepted.
+- The web reader could not open the domain during this run; no HTTP status was inferred from those failures. Route status relies on the existing direct HTTP matrix and Worker telemetry.
+- Public legal/metadata copy still contains legacy wallet/trading/transaction language. It remains documented and frozen; no copy change was made.
+- Production public/auth pages, Worker, D1, data, secrets, bindings and traffic: unchanged.
+
+## Run 579 candidate-diff freeze check (2026-12-28 13:50 WIB)
+
+- Reviewed all changed paths in PR #170. No public route template, landing page, legal page or auth-page template file is included in the PR diff.
+- The `src/ui.js` hunks are limited to Member Koin modal behavior and Admin/Owner management event handlers; backend auth route changes are in `src/index.js`. These are candidate-only changes on the Draft PR branch.
+- Production public baseline remains the Run 575 accepted baseline (48/48 screenshots, 28/28 HTTP checks, 24/24 visual comparisons). No production page was changed or redeployed.
+
+
+## Run 582 — live canonical retrieval retry (2026-12-28T16:25:36+07:00 Asia/Jakarta)
+
+- `https://biner.my.id/` returned HTTP 200 through Cloudflare Browser Rendering; title `Biner | BINER`.
+- Fresh desktop screenshot: 1440×900, DPR 1, non-mobile. File: `docs/gate0/evidence/run582-public-root-desktop-1440x900.jpg`; SHA-256: `91723e2a51cd29eb8739f127460a1693699f192686587bf112587ab564a62fba`.
+- Mobile screenshot retry at 390×844, DPR 2, mobile/touch returned HTTP 429 / error 2001 with a 10-second retry instruction. No mobile screenshot was accepted. Further route requests were not sent after the rate limit.
+- The accepted Run 575 baseline remains the authoritative full matrix: 48/48 captures, 28/28 HTTP checks, and 24/24 cross-host visual pairs. Run 582 is supplemental and does not claim a new full matrix.
+- Evidence: `docs/gate0/evidence/run582-public-baseline-live-retrieval-20261228.md`. No public/auth source, Worker, D1, data, secret, binding, or traffic changed.
+
+
+### Run 582 follow-up
+
+- Fresh live retrieval of `/admin/login` returned HTTP 200 with the canonical page title; no route or source change occurred.
+- Admin Login screenshot recapture was rate-limited (HTTP 429 / error 2001); no image/hash was accepted.
+- Production D1 migration history was read-only rechecked: latest applied migration 0028; `rows_written=0`, `changed_db=false`.
+- The previously accepted 48/48 capture, 28/28 HTTP, and 24/24 visual-pair baseline remains the accepted full baseline.
+
+
+### Run 582 mobile follow-up
+
+- Fresh supplemental root mobile screenshot captured at 390×844, DPR 2, mobile/touch: `docs/gate0/evidence/run582-public-root-mobile-390x844.jpg`; SHA-256 `5eeac6e35274d08860df187f3184cdc3a85c82e502f1a0ac70792587ee304b44`.
+- The earlier 429 retry was followed by a successful capture after the backoff interval. Existing 48/48 route captures, 28/28 HTTP checks and 24/24 visual pairs remain the accepted full baseline.

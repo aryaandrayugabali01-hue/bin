@@ -467,7 +467,7 @@ Fresh D1 SELECT confirms Owner=0, owner_guard=0, active Admin=0, active Global p
 | Gate area | Status | Evidence / remaining blocker |
 |---|---|---|
 | 1. Baseline identity | PASS | Main SHA, audit branch, Worker v89/100%, D1 binding/UUID and enabled biner.my.id custom domain rechecked. |
-| 2. Public baseline | PARTIAL | Existing fixed-viewport baseline remains; no new screenshot/pixel comparison captured in this run. |
+| 2. Public baseline | PASS | Run 575 accepted 48/48 captures, 28/28 HTTP checks, 24/24 exact visual pairs; Run 582 added a supplemental 390×844 mobile capture. No new capture was required in this run. |
 | 3. Frontend route map | PARTIAL | Current Koin Market Reference remains placeholder-only; full 9-artboard state/coverage evidence is still incomplete. |
 | 4. API inventory | PARTIAL / NO-GO | Koin UI fetches Koin policy/account/rounds/ledger only; no Koin market feed endpoint or recovery/fallback path is wired. |
 | 5. DB/ledger | NO-GO | Production D1 is 0028, old .vxc symbol constraint, 100,000.00 Koin max, BATCH_QUOTA table check, no Koin rows, and migrations 0030–0033 absent. |
