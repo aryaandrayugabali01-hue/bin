@@ -172,3 +172,14 @@ Fresh production D1 SELECT returned zero for Owner users, owner_guard rows, acti
 - Production stake trigger still allows 100.00–100,000.00 Koin. The 50,000 cap migration 0032 is not live.
 - Live policy/round triggers enforce PROBABILITY-only creation and payout snapshot bounds 1.85x–1.95x including stake. The legacy batch table has only a no-delete trigger; INSERT/UPDATE retirement guards are not live.
 - All SQL was SELECT-only; rows_written=0; changed_db=false. No DML/DDL/migration was run.
+
+
+## Run 591 — fresh production D1 inventory and cap/retirement trigger recheck (2026-12-29T01:30:31+07:00 Asia/Jakarta)
+
+- D1 biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485. Direct sqlite_master query lists 24 tables. Cloudflare database-list metadata reported num_tables=0; this conflicts with direct schema inventory and is recorded as metadata inconsistency, not as an empty database.
+- d1_migrations columns are id/name/applied_at; latest applied row is 28, 0028_winrate_multiplier_contract.sql. Migrations 0031/0032/0033 remain unapplied.
+- users aggregate: 15 user-role accounts and one Admin with status=CLOSED; Owner count 0. owner_guard count 0. admin_user_assignments absent. auth_epoch absent from users and sessions.
+- koin_accounts=0; koin_ledger=0; koin_rounds=0. No production Koin balance or round rows were exposed.
+- koin_round_validate_stake_bounds still enforces 10,000–10,000,000 cents (100.00–100,000.00 Koin); approved 50,000.00 cap is not live.
+- koin_policy_batches still has only a no-delete trigger; INSERT/UPDATE retirement guards remain absent. Koin round probability/payout/reservation/settlement triggers remain present, but the account/ledger/round tables have no production rows.
+- Every D1 Studio query was SELECT-only or a read-only schema inspection; rowsWritten=0; changed_db=false. No migration or DML was executed.
