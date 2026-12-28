@@ -1027,3 +1027,21 @@ A fresh D1 SELECT returned: Owner users 0; owner_guard rows 0; active Admin user
 - PR #170 exact candidate head `26a5e2d794c236d263461ad9bebb7f28ee4c2905` adds auth_epoch and Admin–Member assignment schema-aware session checks. On D1 0028 it intentionally fails privileged Admin/Owner sessions closed until the required migrations are present. Candidate restore passed; PR remains Draft/unmerged with zero formal reviews.
 - Candidate code denies Owner Koin Admin operations (`OWNER_ADMIN_OPERATIONS_FORBIDDEN`). Owner permission on Koin policy/provisioning APIs is not expressly settled by the final product authority and remains BELUM DIKETAHUI.
 - Production Owner/Admin/assignment provisioning remains NO-GO. No PII or secret values were accessed; no production data was changed.
+
+
+## Run 586 — v89 Owner-session and Origin-guard regression correction (2026-12-28T20:29:42+07:00 Asia/Jakarta)
+
+**Task:** `G0-586-V89-LOCAL-D1-0028-OWNER-SESSION-AND-CSRF-REGRESSION-EXECUTION-001`.
+
+- Reopened the exact Library authority ZIP. SHA-256 verified as `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` passed with no archive errors.
+- Repository main remains `242fe22363af465aa926dbb27acfd1e89f68d711`. Audit branch `audit/gate0-v11` contains correction commit `a2196411f7b1f09de52bacffe0d2f87842dbbbcd`.
+- First exact-head CI run `52296829604` completed with 441 passed / 1 failed / 0 skipped. The only failure was the new regression's response-shape assertion at test line 264: it read `mainError.code`, while the existing `fail()` helper in `src/index.js` returns `{ok:false,error:{code,message}}`. The test was corrected to assert `mainError.error?.code`; no application source was changed.
+- Rerun Biner CI `52304833312` (push) and `52304840515` (pull request) are both in progress. Source packing, dependency installation and full isolated local D1 migration have passed; the validation/test step is still running. **No PASS is claimed yet.**
+- Fresh Cloudflare D1 Studio SELECT confirms migration count 28, latest `0028_winrate_multiplier_contract.sql`; Owner 0; owner_guard 0; active Admin 0; Koin accounts/ledger/rounds 0; `admin_user_assignments` absent; enabled Global policy 0. Query metadata reports `rowsWritten=0`; no production data was changed.
+- Owner permission boundary: the ZIP's Admin Winrate security section requires Admin authorization for policy updates. The clean-main candidate's `src/index.js` helper accepts only `role='admin'` and rejects an Owner Koin Admin operation with HTTP 403 `OWNER_ADMIN_OPERATIONS_FORBIDDEN` (candidate lines 166–171). This is consistent with Admin-only Koin policy operations. Owner's separate Admin-account lifecycle/provisioning authority is not the same permission and does not grant Koin policy/provisioning access.
+- PR #170 remains OPEN / DRAFT / UNMERGED at head `26a5e2d794c236d263461ad9bebb7f28ee4c2905`; exact-head Biner CI `52242255414` and production-snapshot isolated restore `52242249464` are SUCCESS. Formal review submissions: 0; inline review threads: 0. This remains QA evidence, not production approval.
+- Worker biner remains v89 at 100% traffic. Production D1 remains migration 0028. Public/auth pages, Worker, D1, balances, ledger, rounds, settlements, users and secrets were not changed.
+
+**Gate 0:** NO-GO. Remaining critical items include exact-head regression rerun completion, independent formal review of PR #170, production Owner/bootstrap and Admin-assignment parity, market/public/live acceptance and rollback release evidence.
+
+**Next exact task:** `G0-587-VERIFY-RUN586-EXACT-HEAD-CI-AND-OWNER-ADMIN-RELEASE-BOUNDARY-001` — inspect both Run 586 CI conclusions and the failing/passing test output; then reconcile the final Owner/Admin permission statement into the candidate evidence without merging or deploying.
