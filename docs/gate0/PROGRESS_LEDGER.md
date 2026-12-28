@@ -2960,3 +2960,13 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Production D1 SELECT metadata: `rows_written=0`, `changed_db=false`.
 - Production impact: public pages NO; auth pages NO; Worker NO; D1 NO; balances NO; ledger NO; rounds NO; settlements NO; users NO; secrets/bindings/domain/traffic NO.
 - Evidence: `docs/gate0/evidence/run579-owner-bootstrap-global-seed-manual-admin-provisioning-20261228.md`.
+
+## Run 579 final CI follow-up — 2026-12-28 13:50 WIB
+
+- Final candidate PR #170 QA/restore trigger HEAD: `26a5e2d794c236d263461ad9bebb7f28ee4c2905`; PR remains OPEN/DRAFT/UNMERGED with zero formal reviews.
+- G0-537 #52240687204 failed 9 tests. Corrected stale tests/fixtures: managed Admin rows seeded in fake D1, legacy secret pair deliberately differs from managed credentials, schema bridge provisions Admin through Owner after 0039, source assertions now match `managedAccount`, local `.dev.vars` newline and Admin cookie matcher corrected.
+- Final exact-head restore #52242249464: production export read-only PASS, schema 0028 PASS, isolated restore PASS, candidate migrations PASS, restored-clone integrity/Global policy PASS; exact source regression still IN_PROGRESS.
+- Final G0-537 #52242249337: install and source pack PASS; source/regression IN_PROGRESS; Owner/Admin/Global 50.00% acceptance step PENDING.
+- Audit branch CI #52241473829 PASS.
+- No production Worker/D1/public/auth/account/ledger/round/settlement/secret/binding change.
+- Next: `G0-580-OWNER-KOIN-ROLE-BOUNDARY-AND-EXACT-HEAD-RESTORE-ACCEPTANCE-001`.
