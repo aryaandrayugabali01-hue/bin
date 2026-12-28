@@ -553,3 +553,9 @@ The legacy DPay invoice/callback API paths are separately blocked with HTTP 410 
 - Current-main/audit test inventory: 120/121 relevant test declarations respectively. Full main Biner CI #2714 is SUCCESS on current main; no local npm suite or browser viewport acceptance was run in this documentation-only audit.
 - Source mapping is complete; frontend acceptance remains PARTIAL. No application source changed.
 - Evidence: `docs/gate0/evidence/run583-frontend-artboard-state-test-coverage-and-nav-contract-acceptance-20261228.md`.
+
+## Run 590 — authenticated Member route isolation supplement (2026-12-29 00:35 WIB)
+
+- src/ui.js memberNavigate() maps a Member request for trade to arena. The authenticated userArea render allowlist excludes trade, legacy-trade, transactions, deposit, exchange and withdraw; the active Member view map selects the Koin-specific home/arena/log/statistics/bag/profile/notification/help renderers.
+- Legacy IDR/Rp and DATA CONTOH prototype strings remain in the shared source bundle but are not selected by the authenticated Member route map. This is source-level route evidence, not a browser screenshot or public-route smoke test.
+- Koin Home/Arena currently display “Feed visual belum tersedia” placeholders; no Member feed refresh or timeframe control is integrated.
