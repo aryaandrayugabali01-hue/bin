@@ -154,3 +154,13 @@ Fresh production D1 SELECT returned zero for Owner users, owner_guard rows, acti
 - The production `koin_policy_versions.actor_role` constraint still permits Admin and Owner. Current-main API code also accepts Owner for Koin Admin routes; PR #170 candidate restricts the route to Admin.
 - Current-main migration 0031 can use an active Admin or Owner as seed actor. PR #170 candidate migration 0031 uses an active Admin only; its unit test verifies no seed with Owner-only/frozen-Admin state and 50.00% PROBABILITY seed/audit with an active Admin. Production currently has no active Admin, so the candidate migration would not seed if applied before manual Admin provisioning.
 - Query metadata: `rows_written=0`; `changed_db=false`. No production DDL/DML/migration or data mutation.
+
+## Run 589 — fresh production trigger and Owner/Admin seed-order evidence (2026-12-28T23:29:06+07:00 Asia/Jakarta)
+
+- Fresh production D1 Studio SELECT confirms 28 applied migrations; latest `0028_winrate_multiplier_contract.sql`.
+- Production `koin_round_validate_stake_bounds` remains 10,000–10,000,000 cents (100.00–100,000.00 Koin). Migration 0032 is not live.
+- Production `koin_round_probability_only` rejects non-PROBABILITY new rounds and non-null batch identifiers on INSERT.
+- Production `koin_policy_config_only_winrate` rejects non-PROBABILITY Global policy inserts and PER_USER distribution/batch settings. `koin_policy_versions_no_update/no_delete` preserve policy immutability.
+- Production `koin_policy_batches` has only `koin_policy_batches_no_delete`; there is no INSERT/UPDATE retirement trigger. Candidate migrations 0033/0040 add the required retirement guards; they are not live. This remains a production schema-parity blocker for archive-only batch compatibility.
+- Candidate Owner Admin creation batch includes Admin insert, `ADMIN_CREATED` audit, Global 50.00% PROBABILITY policy insert and `POLICY_ENABLED` audit. The new isolated integration test verifies the one-shot 0031 skip is recovered only after an Owner manually creates the first Admin, and verifies batch rollback under a synthetic audit failure.
+- Production counts remain Owner=0, owner_guard=0, active Admin=0, Global policy=0, Koin accounts=0, Koin ledger=0, Koin rounds=0. D1 Studio metadata rowsWritten=0; no production data was changed.
