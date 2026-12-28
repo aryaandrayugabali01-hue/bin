@@ -319,3 +319,18 @@ Next exact task: `G0-580-OWNER-KOIN-ROLE-BOUNDARY-AND-EXACT-HEAD-RESTORE-ACCEPTA
 - Overall Gate 0 remains **NO-GO** because item 4 API inventory is still partial and production parity, Owner/auth, market rights/integration, restore/rollback and live acceptance remain unresolved.
 - Evidence: `evidence/run583-frontend-artboard-state-test-coverage-and-nav-contract-acceptance-20261228.md`.
 - Next exact task: `G0-584-API-EXTERNAL-CONSUMER-OPTIONS-AND-ROUTE-SECURITY-COMPLETENESS-001`.
+
+## Run 584 decision delta (2026-12-28T18:26:22+07:00 Asia/Jakarta)
+
+| Gate 0 area | Status | Evidence / remaining blocker |
+|---|---|---|
+| 1. Baseline identity | PASS (read-only recheck) | Exact authority ZIP SHA/CRC/64-file manifest verified; main `242fe223`; audit pre-run HEAD `ebc5a5e0`; Worker v89 source captured directly from Cloudflare. |
+| 4. Worker/API inventory | PARTIAL / NO-GO | Current-main endpoint inventory and deployed-v89 source parity are directly compared. Member ownership is session-derived in current main. External clients outside known resources and live HTTP/OPTIONS behavior remain BELUM DIKETAHUI. |
+| 4/8. API security | NO-GO | Deployed v89 lacks current-main Origin/Fetch Metadata write guard and Owner singleton enforcement in `currentUser()`; no auth_epoch or Admin–Member assignment checks. No explicit OPTIONS/CORS allow contract on main or v89. |
+| 4/9. Rate limit/retry | PARTIAL / NO-GO | Auth limiter exists; no Koin-specific route limiter or automatic Koin retry/timeout is evidenced. Existing edge rule is leaked-credential protection, not Koin quota. |
+| 5. Production database | NO-GO | D1 remains migration 0028; production symbols remain legacy .vxc and stake trigger remains 100,000.00 Koin. Batch compatibility schema remains. Read-only query rowsWritten=0. |
+| 9. QA/release | PASS for audit CI only | Biner CI #4656 on exact audit HEAD: 441/441 pass, 0 skipped; production deployment SKIPPED. PR #170 remains Draft/unmerged and independent formal review is outstanding. |
+
+**Overall Gate 0 remains NO-GO.** Run 584 adds direct deployed Worker content evidence and completes a source-level API route/security comparison. It does not authorize production migration, Owner/Admin provisioning, Worker deployment, Koin writes, or any functional phase.
+
+**Next exact task:** `G0-585-V89-PRODUCTION-OWNER-SESSION-GUARD-AND-API-PARITY-REGRESSION-001` — reproduce the v89/current-main Owner session and unsafe-method guard differences on isolated local D1/Worker, verify the retained schema-aware rollback candidate against the 0028 clone and migration chain, and document the exact release blocker/acceptance evidence. Do not change production.
