@@ -74,3 +74,24 @@ Remaining critical items include exact-head CI completion, independent formal re
 - Balances, ledger, rounds, settlements and users: unchanged.
 - Secrets, bindings, domain and traffic: unchanged.
 - No production migration, provisioning, settlement, deployment or data mutation.
+
+## Run 589 additional exact-head evidence (2026-12-28T23:43:52+07:00 Asia/Jakarta)
+
+### PR and workflow confirmation
+
+- GitHub API confirms PR #170 is OPEN, DRAFT, UNMERGED; head branch `qa/gate0-owner-auth-clean-main-20261224-run468` at exact commit `e05c3a84540cf71b312714e7f07905d3fc62cfb7`, base `main` at `242fe22363af465aa926dbb27acfd1e89f68d711`.
+- Biner CI PR run #4702 / ID `52338233041`: source pack, dependency installation and isolated local migration PASS; source/regression step IN PROGRESS. Only the `validate` job exists for this pull_request event; production deployment job is not eligible.
+- G0-537 direct Owner/Global QA run #32 / ID `52338225057`: source pack and dependency installation PASS; source/regression step IN PROGRESS; direct Owner/Admin/Global acceptance pending.
+- Production Snapshot Restore run #907 / ID `52338225137`: read-only production export, exact 0028 verification, isolated local restore, candidate migrations and restored-clone integrity/Global verifier PASS; full exact-candidate regression step IN PROGRESS.
+- Job-log retrieval returned BlobNotFound while jobs remained in progress; no test result was inferred from the missing log blob.
+
+### Rollback and assignment test coverage reviewed
+
+- `tests/historic-worker-v89-rollback-compatibility.test.mjs` pins exact active v89 source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` and contains four end-to-end cases: v89 unsafe after auth/assignment migrations; Member-only compatibility on 0028; PR #170 schema bridge through 0035/0039/0040; and exact schema-aware pre-migration Worker retained as a safe post-migration rollback build.
+- The test specifically asserts v89 accepts stale Admin sessions, exposes Admin B/UNASSIGNED Member records to Admin A, and accepts a Member session in the Owner cookie namespace. Candidate assertions verify Member session continuity, Owner/Admin login, Global 50.00% policy/audit, Admin assignment, BATCH_QUOTA endpoint retirement and auth_epoch revocation.
+- Candidate `src/admin-member-assignment.js` and migration 0039 implement one active Admin per Member, explicit UNASSIGNED claim, Admin actor/session-generation validation, atomic claim+audit, and Owner-only release preserving history. Unit tests cover concurrent claims, cross-Admin policy/provision denial, stale Admin session and assignment-scoped detail. Restored-D1 HTTP integration covers Admin A/B isolation.
+- These tests are present on exact candidate head but remain unaccepted until the three workflows complete successfully.
+
+### Final status at this addendum
+
+Gate 0 remains **NO-GO**. Production v89/0028 is unchanged. Production D1 writes remain 0. The schema-aware Worker is the required candidate rollback target after migration 0035/0039; v89 is not safe for post-migration rollback.
