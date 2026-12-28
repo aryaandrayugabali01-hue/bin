@@ -1091,3 +1091,12 @@ A fresh D1 SELECT returned: Owner users 0; owner_guard rows 0; active Admin user
 - Candidate G0-537 QA run #32 succeeded on isolated D1: direct Owner credential login without bootstrap key, owner_guard singleton, Owner-created Admin, Admin login and Global 50.00% seed/audit passed.
 - This proves candidate QA only, not production readiness. Production Owner/Admin provisioning and A/B account isolation remain NO-GO until candidate approval, production parity and live acceptance.
 - PR #170 remains Draft/open/unmerged; formal reviews=0. The connected author identity cannot supply an independent review.
+
+
+## Run 591 — production role-state clarification (2026-12-29T01:30:31+07:00 Asia/Jakarta)
+
+- Fresh aggregate-only D1 query confirms one Admin account exists but its status is CLOSED; therefore active Admin count is 0. There are 15 role=user accounts and 0 Owner accounts.
+- owner_guard has 0 rows; admin_user_assignments is absent; auth_epoch is absent from users and sessions.
+- Active Worker v89 exposes only secret binding names ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET. No Owner credential binding is present. Secret values were not read.
+- No account PII was retrieved. All checks were read-only; rowsWritten=0; changed_db=false.
+- Owner/bootstrap and active Admin prerequisites remain production NO-GO.
