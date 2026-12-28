@@ -119,3 +119,13 @@
 
 - Audit branch after Run 589 evidence commits: `7a5fbc10880c2147ed94ea7fe587c1d84d3cf4c0`.
 - Candidate PR #170 branch remains at exact QA trigger head `e05c3a84540cf71b312714e7f07905d3fc62cfb7`; PR base main `242fe22363af465aa926dbb27acfd1e89f68d711`.
+
+## Run 590 identity refresh — 2026-12-29 00:35 WIB
+
+- Authority package: /biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; source name BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad verified; ZIP integrity PASS; MANIFEST 64/64.
+- Repository main HEAD: 242fe22363af465aa926dbb27acfd1e89f68d711. Audit branch pre-run HEAD: 867a960cf3b99fe3ff72a2f7bfab2d9ae0078d67.
+- Worker biner v89, active version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, deployment f5623454-2c7c-451e-a0c2-fb59e28edff1, traffic 100%.
+- D1 biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, 24 tables, latest applied migration 0028.
+- Worker secret names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. No Owner credential binding.
+- Mode: production inspection read-only; candidate QA isolated; audit documentation branch. No production D1 writes, migration, deployment or user/account mutation. SQL meta rows_written=0; changed_db=false.
+- Overall Gate 0 remains NO-GO; see Run 590 evidence file for current D1, Worker, QA and market-rights details.
