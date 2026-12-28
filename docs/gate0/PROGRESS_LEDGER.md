@@ -3141,3 +3141,13 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Biquote Terms last updated 30 September 2026 permit in-product display only to the extent Biquote can grant rights; upstream terms may still apply. The free service has no SLA and Biquote may change/remove instruments or sources without notice. A separate written agreement is the documented route for contractual guarantees/support.
 - Twelve Data's current Terms require customers to independently monitor third-party provider/exchange licensing. Business-plan display rights remain subject to those exchange rules; a business tier alone does not prove all requested instrument rights.
 - Official homepage: https://api.biquote.io/ . Biquote terms: https://api.biquote.io/terms.html . Twelve Data terms: https://twelvedata.com/terms .
+
+
+### Run 591 commit and validation ledger
+
+- Candidate PR #170 source commit: 8ccf8b4d41fba21bc86197e6fb78c3286d29a887; Biner CI run 52348800960 / #4734: SUCCESS; production deployment: SKIPPED; PR state: OPEN/DRAFT; formal reviews: 0.
+- Audit evidence file latest commit: 2d1be7d7f0ba5310fbb5c4da1f6babc5ddd48bea.
+- Audit report commits: MARKET_REFERENCE_AUDIT.md ea2f9a8334c99e413b6f1da81396324ad030b6cf (follow-up clarification 564e1ede8b8ff37f7cf7d28c351d12daebf3a329); DATABASE_LEDGER_MAP.md e87aae1121ecaab9796120755a0056247f9982db; AUTH_ISOLATION_AUDIT.md 3c9b06e78e89ceeebd40a8936554f3e6f7f395d5; QA_RELEASE_BASELINE.md e378933821b91abd0c386e61c671bd5294c258cd; GATE0_DECISION.md ba8a8dd056f1e13e8a756e68e42d1bd17c78ec06.
+- Prior PROGRESS_LEDGER append commit: ae26c48855c6ce8f6c3a02386c1a93cc1417d01f; Biquote catalogue/SLA clarification commit: b01af94793e6086a7c169651c44f1cc4c506ecd5.
+- Commands/checks: SHA-256 + unzip integrity + MANIFEST verification (64/64); GitHub PR/run/ref reads; Cloudflare Worker deployment/version reads; D1 Studio SELECT/PRAGMA only. All production SQL reported rowsWritten=0; changed_db=false. No local test was run because this run changed audit documentation only; exact candidate CI #4734 is SUCCESS.
+- Final status: Market Reference NO-GO; overall Gate 0 NO-GO. No production resource or data mutation.
