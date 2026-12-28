@@ -3259,3 +3259,10 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - **Critical blocker:** no OWNER_USERNAME, OWNER_PASSWORD or BINER_BOOTSTRAP_KEY binding; Owner count 0; active Admin 0; auth_epoch and assignment schema absent; PR #170 Draft/unmerged with 0 formal reviews. Candidate preflight resolves `OWNER_AUTH_MODE_NOT_CONFIGURED`.
 - **Production impact:** public pages NO; Worker NO; D1 NO; balances/ledger/rounds/settlements/users NO; secrets/bindings/domain/traffic NO. All D1 queries rows_written=0; changed_db=false.
 - **Next exact task:** `G0-597-MARKET-FEED-SOURCE-RIGHTS-AND-FRESHNESS-ACCEPTANCE-001`.
+
+
+### Run 596 commit record
+
+- Evidence and Gate 0 report commit: `0da78d3dc14671f360c936617094b97f8f3f0b70`.
+- Commit includes the Run 596 evidence file and updates to GATE0_BASELINE, AUTH_ISOLATION_AUDIT, DATABASE_LEDGER_MAP, OUTCOME_ADMIN_AUDIT, QA_RELEASE_BASELINE, GATE0_DECISION and this progress ledger.
+- The report commit was created from verified audit branch parent `e51669690b9783600beef0cef1ba2fa39428fe5e` using the existing tree as base; branch update succeeded with expected-head protection.
