@@ -535,3 +535,10 @@ The legacy DPay invoice/callback API paths are separately blocked with HTTP 410 
 - Test counts were rechecked: `member-koin-ui.test.mjs` 29 declarations / 28 unique titles; detail 5; Admin UI 3; Admin slider 6; user navigation 6; user-page regression 15; user runtime 2; notification runtime 6; Stage 1 visual/prototype 38. The first eight contain 72 declarations; with Stage 1, 110. Main has 65 test files. `member-koin-noncash-ui.test.mjs` is absent from current main/audit tree. Tests are predominantly source-string/runtime-double tests; no authenticated Member browser screenshot/viewport suite or coverage report was found.
 - CSS is co-located in `src/ui.js`; source tests assert 360/390/391–430/desktop breakpoints but do not prove rendered screenshots at those viewports.
 - Result: source inventory for 9+14+3 is complete; frontend acceptance remains PARTIAL / NO-GO. No source code changed in Run 576.
+
+## Run 579 active Member Koin UI contract check (2026-12-28 13:50 WIB)
+
+- Authenticated Member rendering sets the `userArea` view map to Koin-specific renderers: `home` → `memberKoinHomeView`, `contracts` → `memberKoinRoundsView`, `results` → `memberKoinLogView`, `profit` → `memberKoinStatsView`, `sim-wallet` → `memberKoinBagView`, and `help` → `memberKoinHelpView`. Legacy `homeView`/simulator strings remain in source but are not selected for authenticated Member routes.
+- The active Koin-specific view section has no Rp/IDR, DATA CONTOH, QRIS, invoice, deposit, withdrawal or cash-out labels. The exact BOS non-cash disclosure phrases are present in the Koin view source.
+- `memberKoinBagView()` currently renders balance split and ledger history but no disabled `Top Up — Segera Hadir` placeholder. This is a known UI acceptance gap to close only after Gate 0 GO.
+- No public/auth template change was made by Run 579.
