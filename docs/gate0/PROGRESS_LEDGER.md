@@ -3047,3 +3047,16 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 
 - Fresh D1 control-state SELECT: Owner 0; owner_guard 0; active Admin 0; active Global policy 0; Koin accounts 0; Koin ledger 0; Koin rounds 0.
 - Query metadata: rowsRead=33; rowsWritten=0; changed_db=false. This is read-only production evidence and does not provision or mutate any account.
+
+
+## Run 587 — Run 586 exact-head CI and Owner/Admin release boundary (2026-12-28T21:36:06.945+07:00 WIB)
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-587-VERIFY-RUN586-EXACT-HEAD-CI-AND-OWNER-ADMIN-RELEASE-BOUNDARY-001 | Reopened and SHA-verified the exact authority ZIP; rechecked main/audit branch, active Worker v89 and D1 0028; reran the cancelled Run 586 PR validation job; inspected 442-test logs; compared current-main and PR #170 Owner/Admin authorization and Global-seed actor rules; ran fresh read-only D1 count/schema/trigger queries | ZIP; GitHub main/audit/PR #170; CI #52304840515 attempt 2; Cloudflare Worker version/secret metadata; D1 SELECT on sqlite_master and d1_migrations | Test-correction commit `a2196411f7b1f09de52bacffe0d2f87842dbbbcd`; audit pre-run HEAD `5b72d3ba2286025b1ada2f375cce9d9c890ff29a`; CI #52304840515 SUCCESS; 442/442 PASS | Run 586 Owner-session/Origin-guard regression now passes; Admin-only candidate boundary and seed actor difference documented; production D1 0028/100k cap/no Owner/no Admin reconfirmed | PR #170 remains Draft with zero formal reviews; Owner secrets absent; Admin-before-0031 release ordering unproven; v89 parity gap and remaining market/public/restore/rollback acceptance | G0-588: isolated D1 0028 Owner bootstrap → manual Admin → Global 50 seed ordering and schema-aware rollback rehearsal |
+
+- CI #52304833312 push attempt 1 was cancelled by concurrency. PR run #52304840515 attempt 2 completed SUCCESS: `npm run check` PASS; 442 tests PASS, 0 fail, 0 skipped; full local D1 migrations PASS; production deploy SKIPPED.
+- Fresh production D1 counts: users 16; Owner 0; owner_guard 0; active Admin 0; Koin accounts/ledger/rounds 0; enabled Global policy 0; admin_user_assignments absent. `rows_written=0`; `changed_db=false`.
+- Current main permits Owner in `requireKoinAdminUser()`; PR #170 candidate denies Owner Koin Admin operations and retains Owner's separate Admin-account lifecycle. Candidate migration 0031 seeds Global 50.00% only when an active Admin exists.
+- Production Worker/D1/public/auth/account/balance/ledger/round/settlement/secret/binding/domain/traffic changes: NONE.
+- Evidence: `docs/gate0/evidence/run587-run586-ci-owner-admin-release-boundary-20261228.md`.

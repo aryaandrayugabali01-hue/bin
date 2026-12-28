@@ -1045,3 +1045,14 @@ A fresh D1 SELECT returned: Owner users 0; owner_guard rows 0; active Admin user
 **Gate 0:** NO-GO. Remaining critical items include exact-head regression rerun completion, independent formal review of PR #170, production Owner/bootstrap and Admin-assignment parity, market/public/live acceptance and rollback release evidence.
 
 **Next exact task:** `G0-587-VERIFY-RUN586-EXACT-HEAD-CI-AND-OWNER-ADMIN-RELEASE-BOUNDARY-001` — inspect both Run 586 CI conclusions and the failing/passing test output; then reconcile the final Owner/Admin permission statement into the candidate evidence without merging or deploying.
+
+
+## Run 587 — Owner/Admin Koin permission boundary and release preflight (2026-12-28T21:36:06.945+07:00 WIB)
+
+- Current main `src/index.js` blob `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735` still allows either an Admin session or an Owner session through `requireKoinAdminUser()`. This is not aligned with the Admin-only policy-update rule in the active Admin Winrate specification.
+- PR #170 candidate `src/index.js` blob `e584da7f6ae3bac650e90fda47b5b60d29b9c6b4` requires `role='admin'` for Koin Admin operations and returns 403 `OWNER_ADMIN_OPERATIONS_FORBIDDEN` for an Owner session. Owner's separate ability to create/freeze/reactivate/disable managed Admin accounts remains in the candidate and does not grant Koin policy permissions.
+- Candidate PR #170 remains OPEN / DRAFT / UNMERGED at `26a5e2d794c236d263461ad9bebb7f28ee4c2905`; formal review submissions = 0. Candidate exact-head CI and isolated restore evidence remain QA-only.
+- Cloudflare production Worker secret metadata contains Admin and Google secret names only. `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent; no secret values were read. Production Owner count = 0, owner_guard = 0 and active Admin count = 0.
+- Run 586 local-D1 regression CI now passes 442/442 with 0 skipped. It reproduces v89 Owner-session and cross-origin-write gaps against current main without touching production.
+- The production D1 policy schema permits `actor_role IN ('admin','owner')`; therefore Worker authorization remains essential. Candidate migration 0031 now selects only an active Admin as the Global 50.00% seed actor, and its test covers Owner-only/frozen-Admin states. The production release ordering that creates an Admin before applying this one-shot seed remains **BELUM DIKETAHUI**.
+- Auth/account isolation remains NO-GO until Owner credential/bootstrap setup, guarded singleton state, manual Admin provisioning/assignment, deployed Worker parity and independent review are evidenced.

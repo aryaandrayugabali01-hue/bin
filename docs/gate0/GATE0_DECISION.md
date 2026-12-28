@@ -373,3 +373,21 @@ Fresh D1 SELECT confirms Owner=0, owner_guard=0, active Admin=0, active Global p
 **Gate 0:** NO-GO. Remaining critical items include exact-head regression rerun completion, independent formal review of PR #170, production Owner/bootstrap and Admin-assignment parity, market/public/live acceptance and rollback release evidence.
 
 **Next exact task:** `G0-587-VERIFY-RUN586-EXACT-HEAD-CI-AND-OWNER-ADMIN-RELEASE-BOUNDARY-001` — inspect both Run 586 CI conclusions and the failing/passing test output; then reconcile the final Owner/Admin permission statement into the candidate evidence without merging or deploying.
+
+
+## Run 587 decision delta (2026-12-28T21:36:06.945+07:00 WIB)
+
+| Gate 0 area | Status | Evidence / remaining blocker |
+|---|---|---|
+| 1. Baseline identity | PASS (fresh read-only) | ZIP SHA/CRC; main `242fe223`; audit pre-run HEAD `5b72d3ba`; Worker v89/version/deployment at 100%; D1 UUID confirmed. |
+| 4. Worker/API security parity | NO-GO | Run 586 isolated local-D1 regression passed: v89 accepts an unguarded Owner session and reaches route dispatch for a cross-site write; current main rejects Owner without singleton guard and blocks cross-site writes. Production remains v89. |
+| 5. Database/ledger | NO-GO | Production remains migration 0028; D1 trigger cap 100,000.00 Koin versus current-main 50,000.00 Koin; migrations 0031/0032/0033 not applied; Owner/Admin/Global policy and Koin account/ledger/round rows absent. SELECT metadata `rows_written=0`, `changed_db=false`. |
+| 8. Auth/account isolation | NO-GO | Owner=0, owner_guard=0, active Admin=0; Owner secret binding names absent. Current main still accepts Owner for Koin Admin operations; PR #170 candidate enforces Admin-only Koin operations and separate Owner Admin-account management, but remains Draft/unmerged with zero formal reviews. |
+| 9. QA/release | PASS for Run 586 source/regression CI only | CI #52304840515 attempt 2 on test-correction commit: source pack/install/local migration PASS; `npm run check` PASS; 442/442 tests PASS; deploy SKIPPED. This is not production release acceptance. |
+| 9. Owner/Global release order | BELUM DIKETAHUI / NO-GO | Candidate migration 0031 requires an active Admin; production has none. The sequence that performs manual Admin provisioning before the one-shot seed is not yet proven. |
+
+**Overall Gate 0 remains NO-GO.** Run 587 closes the Run 586 CI regression and verifies the Owner/Admin policy boundary against current main, PR #170 candidate and production D1. It does not authorize production migration, Owner/Admin provisioning, Worker deployment, Koin writes or a functional phase.
+
+**Evidence:** `evidence/run587-run586-ci-owner-admin-release-boundary-20261228.md`.
+
+**Next exact task:** `G0-588-OWNER-BOOTSTRAP-ADMIN-PROVISIONING-GLOBAL-SEED-ORDER-AND-RELEASE-REHEARSAL-001` — verify Owner bootstrap, manual Admin creation, Global 50.00% seed and migration ordering on an isolated D1 0028 restore; prove schema-aware rollback compatibility.

@@ -143,3 +143,14 @@ Fresh production D1 SELECT returned zero for Owner users, owner_guard rows, acti
 - Control/schema counts: Owner 0; owner_guard 0; active Admin 0; `admin_user_assignments` absent; `users.auth_epoch` and `sessions.auth_epoch` absent; active Global policy 0; Koin accounts 0; Koin ledger 0; Koin rounds 0.
 - Query metadata: rowsRead=203; rowsWritten=0; changed_db=false. No production migration, DDL, DML, provisioning or ledger/round mutation.
 - The audit-only regression test uses a separate Wrangler `--local` D1 0028 clone and synthetic Owner session; its CI result is still pending.
+
+
+## Run 587 — fresh production schema, stake cap and Global seed actor (2026-12-28T21:36:06.945+07:00 WIB)
+
+- D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest applied migration remains `0028_winrate_multiplier_contract.sql` (28 rows in `d1_migrations`).
+- Fresh SELECT counts: users 16; Owner 0; active Admin 0; owner_guard 0; Koin accounts 0; Koin ledger 0; Koin rounds 0; enabled Global policy 0; `admin_user_assignments` table absent.
+- Production `koin_round_validate_stake_bounds` still caps new stakes at 10,000,000 cents (100,000.00 Koin). Current main source and migration 0032 set the cap to 5,000,000 cents (50,000.00 Koin); migration 0032 is not live.
+- Production `koin_policy_config_only_winrate` and `koin_round_probability_only` reject new non-PROBABILITY policy/round writes and validate the 18,500–19,500 bp total-payout snapshot. Compatibility batch schema remains; the production batch table has only a no-delete trigger. Migration 0033 adds insert/update retirement guards and is not live.
+- The production `koin_policy_versions.actor_role` constraint still permits Admin and Owner. Current-main API code also accepts Owner for Koin Admin routes; PR #170 candidate restricts the route to Admin.
+- Current-main migration 0031 can use an active Admin or Owner as seed actor. PR #170 candidate migration 0031 uses an active Admin only; its unit test verifies no seed with Owner-only/frozen-Admin state and 50.00% PROBABILITY seed/audit with an active Admin. Production currently has no active Admin, so the candidate migration would not seed if applied before manual Admin provisioning.
+- Query metadata: `rows_written=0`; `changed_db=false`. No production DDL/DML/migration or data mutation.

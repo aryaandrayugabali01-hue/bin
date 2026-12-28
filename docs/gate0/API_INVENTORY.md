@@ -971,3 +971,11 @@ API inventory: **PARTIAL**. Source-level current-main routes and request/respons
 - v89 and current main Koin settlement source both write `win_profit_percent` and `total_multiplier_bp` at `src/koin-engine.js:163-181`; payout schema is not the source of this run's Owner/API parity difference.
 - Added audit-only local-D1 integration test `tests/gate0-v89-owner-session-guard-api-parity.test.mjs` (commit `708c9cc3a48535fbd7381e57c422e5a9ca5fe2ab`). It pins v89 and main commits, applies only D1 0028 locally, seeds a synthetic unguarded Owner, and checks the expected v89 200/404 versus main 401/403 results. Test execution is PENDING CI; do not count it as passed.
 - External consumers and live HTTP/OPTIONS evidence remain BELUM DIKETAHUI. API inventory remains PARTIAL / NO-GO.
+
+
+## Run 587 — Owner/Admin route authorization parity (2026-12-28T21:36:06.945+07:00 WIB)
+
+- Current-main `src/index.js` blob `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735`: `requireKoinAdminUser()` accepts Admin and Owner sessions for Koin Admin endpoints. This conflicts with the active Admin Winrate specification's Admin authorization requirement for policy updates.
+- PR #170 candidate `src/index.js` blob `e584da7f6ae3bac650e90fda47b5b60d29b9c6b4`: Admin-only Koin operations; Owner session is explicitly rejected with 403 `OWNER_ADMIN_OPERATIONS_FORBIDDEN`. Owner Admin-account lifecycle endpoints remain separate.
+- Deployed Worker v89 is pinned to source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` and lacks the current-main Owner singleton guard and unsafe-method Origin/Fetch Metadata guard. Run 586 isolated D1 0028 regression CI now passes 442/442, confirming v89 versus current-main behavior.
+- Production Owner/active Admin = 0; Owner credential/bootstrap secret names absent. PR #170 remains Draft/unmerged with zero formal reviews. API authorization/release parity remains NO-GO.

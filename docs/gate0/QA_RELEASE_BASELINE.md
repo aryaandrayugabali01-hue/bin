@@ -1723,3 +1723,12 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - Existing audit PR #60 CI #4675 / run `52285959043` SUCCESS on prior audit HEAD: 441 passed, 0 failed, 0 skipped; deployment job SKIPPED.
 - Added `tests/gate0-v89-owner-session-guard-api-parity.test.mjs` in commit `708c9cc3a48535fbd7381e57c422e5a9ca5fe2ab`. No workflow run is recorded yet for that commit; result remains PENDING CI.
 - No production Worker deployment, D1 migration, secret/binding update, user provisioning, balance/ledger/round/settlement mutation or public/auth page change.
+
+
+## Run 587 — Run 586 exact regression CI completion (2026-12-28T21:36:06.945+07:00 WIB)
+
+- Biner CI run `52304840515`, PR event, attempt 2, test-correction commit `a2196411f7b1f09de52bacffe0d2f87842dbbbcd`: **SUCCESS**.
+- Validation steps: canonical source packing PASS; dependency installation PASS; full migration history on isolated local D1 PASS; `npm run check` PASS; `npm test` **442 passed, 0 failed, 0 skipped**; deployment job SKIPPED.
+- Push run `52304833312` attempt 1 was cancelled by branch concurrency. The PR run was rerun as attempt 2 and completed successfully. No production deployment was requested or executed.
+- Audit branch head before this documentation update is three commits ahead of the test-correction commit; those three commits only update Run 586 audit evidence, so no runtime/test source changed after the tested code.
+- This closes the Run 586 test assertion regression only. It does not close production Worker v89 parity, Owner/Admin provisioning, market/public/live acceptance, backup/restore or rollback release gates.
