@@ -2896,3 +2896,10 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 
 ### Run 576 commit addendum
 
+- Evidence report commit: `5f02aad54a777023f52f85df567b80a494988ed9`.
+- `FRONTEND_ROUTE_MAP.md` commit: `4dcd5ab3da243462dc5dc75e17bf351c92d4f945`.
+- `GATE0_BASELINE.md` commit: `dba6e348ac99aea9823aa9f12c89e2132710420f`.
+- `GATE0_DECISION.md` commit: `7841a9383423fd78bf92b4491aeb5b63fc51cc2b`.
+- `QA_RELEASE_BASELINE.md` commit: `c4aea38fd968eed1a9ca04121ca4fe7982637d7f`.
+- `PROGRESS_LEDGER.md` Run 576 append commit: `26a356a9b7634fc15553360041097f740ae7ea9f`.
+- Branch HEAD immediately before this commit: `26a356a9b7634fc15553360041097f740ae7ea9f`.
