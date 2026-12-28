@@ -767,3 +767,9 @@ Captured canonical `/privacy` at 1440×900 and canonical `/terms` at 390×844 an
 - D1 Time Travel bookmark retrieved; account plan/retention remains BELUM DIKETAHUI. All production reads SELECT-only, rows_written=0, changed_db=false.
 - Overall Gate 0 remains NO-GO. Production resources/data and approved public/auth pages unchanged.
 - Next exact task: `G0-595-FRONTEND-ARTBOARD-STATE-AND-API-RECOVERY-MAP-CLOSEOUT-001`.
+
+
+### Run 594 commit record
+
+- Evidence/report commit: `648f7028a02722f9a5eaba88954b38d0be731c1b` (Run 594 evidence and Gate 0 report updates).
+- The progress/checkpoint record is committed immediately after that report commit; final branch head is returned in the Run 594 execution response.
