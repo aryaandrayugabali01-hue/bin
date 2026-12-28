@@ -3154,3 +3154,10 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 
 
 - GATE0_BASELINE.md Run 591 identity refresh commit: 2e2f47e97483f5a0590116387aa0489156ddabef.
+
+
+### Run 591 final D1 policy-control SELECT addendum (2026-12-29)
+
+- koin_policy_versions=0; enabled GLOBAL policies=0; koin_policy_audit=0; koin_policy_batches=0; koin_admin_operations=0.
+- koin_policy_control contains one row with is_paused=0; system_control contains one row with is_paused=0. Both are currently unpaused, but no Global policy or Koin account exists.
+- All queries were read-only; rowsWritten=0. No production mutation occurred.
