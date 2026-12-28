@@ -35,3 +35,7 @@ reason=Re-run the complete CI and read-only D1 restore rehearsal on the final Ow
 run579-final-owner-admin-test-contract
 candidate_code_test_head=9e7672d72a7941fbfbe2f072bc49e8610ccd7d98
 reason=Run full regression and exact-head restore after updating runtime/auth fixtures to use Owner-provisioned managed Admin identities. The legacy Admin secret pair is deliberately different from the managed Admin login in fake-D1 runtime tests; schema bridge states 0039/0040 provision Admin via Owner before login; migration 0031 no-Admin seed behavior is covered by the local-D1 integration. No production writes or deployment.
+run589-owner-bootstrap-admin-global50-atomicity
+candidate_head=8139dc050e2ce65a31438a4b1352ab8b719e7a39
+task=G0-589-OWNER-BOOTSTRAP-ATOMICITY-AND-ADMIN-GLOBAL-SEED-QA-REHEARSAL-001
+reason=Verify on a disposable local D1 that migration 0031 runs with no active Admin and leaves Global unseeded; a Member can claim the singleton Owner; Owner-only first Admin provisioning creates exactly one enabled 50.00% PROBABILITY Global policy and one immutable Admin-attributed audit; synthetic ADMIN_CREATED audit failure rolls back the Admin and both Global records; duplicate provisioning does not duplicate the seed. In parallel, read-only production D1 export is restored only into isolated local D1 for exact candidate migration and regression acceptance. No production writes, secrets changes, migration or deployment.
