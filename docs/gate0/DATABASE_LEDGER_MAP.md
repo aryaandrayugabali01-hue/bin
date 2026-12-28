@@ -183,3 +183,10 @@ Fresh production D1 SELECT returned zero for Owner users, owner_guard rows, acti
 - koin_round_validate_stake_bounds still enforces 10,000–10,000,000 cents (100.00–100,000.00 Koin); approved 50,000.00 cap is not live.
 - koin_policy_batches still has only a no-delete trigger; INSERT/UPDATE retirement guards remain absent. Koin round probability/payout/reservation/settlement triggers remain present, but the account/ledger/round tables have no production rows.
 - Every D1 Studio query was SELECT-only or a read-only schema inspection; rowsWritten=0; changed_db=false. No migration or DML was executed.
+
+
+### Run 591 final D1 policy-control SELECT addendum (2026-12-29)
+
+- koin_policy_versions=0; enabled GLOBAL policies=0; koin_policy_audit=0; koin_policy_batches=0; koin_admin_operations=0.
+- koin_policy_control contains one row with is_paused=0; system_control contains one row with is_paused=0. Both are currently unpaused, but no Global policy or Koin account exists.
+- All queries were read-only; rowsWritten=0. No production mutation occurred.
