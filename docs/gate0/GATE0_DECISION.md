@@ -268,3 +268,18 @@ Next exact task: `G0-580-OWNER-KOIN-ROLE-BOUNDARY-AND-EXACT-HEAD-RESTORE-ACCEPTA
 **Overall Gate 0 remains NO-GO.** Run 580 closes the exact-head local Owner/Admin/Global QA and isolated production-snapshot restore evidence only. It does not authorize a merge, migration, provisioning or production deployment. Candidate PR #170 remains Draft/unmerged with zero formal reviews. No production state changed.
 
 **Next exact task:** `G0-581-EXTERNAL-CONSUMER-EDGE-RATE-LIMIT-AND-OPTIONS-CONTRACT-RECHECK-001` — inspect external consumer evidence, Cloudflare edge rate-limit/WAF configuration and OPTIONS/preflight behavior without invoking side-effecting production GET endpoints.
+
+
+## Run 581 decision delta (2026-12-28T15:29:24+07:00 Asia/Jakarta)
+
+| Gate 0 area | Status | Evidence / remaining blocker |
+|---|---|---|
+| 1. Baseline identity | PASS (read-only recheck) | Main 242fe223; audit branch pre-run 8d57ad23; Worker v89/100%; biner.my.id and D1 binding/UUID reconfirmed. |
+| 4. Worker/API inventory | PARTIAL / NO-GO | Current-main and deployed-v89 source inspected. External consumer registry outside Cloudflare account/repo remains BELUM DIKETAHUI; no Koin-specific edge rate limit is evidenced; live OPTIONS response could not be obtained. |
+| 8. Auth/security | NO-GO | Current main has an Origin / Fetch Metadata guard for unsafe methods; deployed v89 source lacks it. PR #170 candidate remains unmerged and has no formal review. |
+| 9. QA/release | PARTIAL / NO-GO | Cloudflare managed WAF/DDoS protections and current edge rate-limit rule are inventoried. No Koin-specific edge quota or preflight acceptance is proven; live HTTP probe failed before HTTP due DNS resolution in the execution environment. |
+| 10. Production parity | NO-GO | Worker v89 remains active at 100%; current-main source security behavior is not deployed. |
+
+**Overall Gate 0 remains NO-GO.** The Cloudflare edge configuration is now inventoried, but it does not establish Koin API path throttling or an external-consumer contract. Source indicates no CORS preflight handler; production HTTP behavior remains BELUM DIKETAHUI because the live probe did not reach the host. No production state changed.
+
+**Next exact task:** `G0-582-PUBLIC-BASELINE-ROUTE-VISUAL-COVERAGE-AND-LIVE-RETRIEVAL-RETRY-001` — resume the first incomplete checklist item: close remaining public route/viewport/screenshot comparison evidence without changing public pages.
