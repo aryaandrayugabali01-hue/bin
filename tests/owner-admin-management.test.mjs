@@ -61,7 +61,7 @@ test('Password changes must remain bound to the authenticated session generation
 test('Managed Admin passwords use the existing PBKDF2 verifier and have a minimum length', () => {
   assert.match(worker, /password\.length<10\|\|password\.length>128/);
   assert.match(worker, /await hashPassword\(password\)/);
-  assert.match(worker, /await verifyPassword\\(password, managedAccount\\.password_hash\\)/);
+  assert.match(worker, /await verifyPassword\(password, managedAccount\.password_hash\)/);
   assert.match(worker, /managed-admin:/);
 });
 
@@ -80,7 +80,7 @@ test('Owner UI exposes Admin creation and disable controls without displaying pa
 });
 
 test('Managed Admin login is unavailable to frozen or closed accounts', () => {
-  assert.match(worker, /managedAccount\\.status === 'ACTIVE'/);
+  assert.match(worker, /managedAccount\.status === 'ACTIVE'/);
   assert.match(worker, /role='admin' LIMIT 1/);
 });
 
