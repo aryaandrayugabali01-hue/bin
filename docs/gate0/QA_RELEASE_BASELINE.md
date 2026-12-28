@@ -1739,3 +1739,13 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - Audit HEAD `4d5750eeeed59e16aff628d5a0443ff7592f253e` completed Biner CI run `52316796984` / run #4695 with **SUCCESS**.
 - Canonical source packing, dependency installation, full isolated local D1 migration history, `npm run check`, and `npm test` all passed. Test summary: **442 passed, 0 failed, 0 skipped**; duration 177,550 ms. Production deployment job SKIPPED.
 - This validates the exact audit HEAD containing Run 587 evidence. No runtime source, test source, public/auth page, Worker or production D1 changed.
+
+## Run 589 — exact-head Owner/Admin/Global seed and production-snapshot restore (2026-12-28T23:29:06+07:00 Asia/Jakarta)
+
+- Candidate branch: `qa/gate0-owner-auth-clean-main-20261224-run468`; exact triggering commit `e05c3a84540cf71b312714e7f07905d3fc62cfb7`. PR #170 remains OPEN/DRAFT/UNMERGED; formal review submissions 0.
+- Added local-D1 integration coverage for the exact first-Admin sequence after migration 0031 has already run with no active Admin, including synthetic Admin-audit failure rollback and exactly-once Global 50.00% policy/audit creation.
+- G0-537 Owner Direct Credential and Global 50 QA workflow #32 / ID `52338225057`: source pack and dependency installation PASS; source/regression step IN PROGRESS; direct Owner/Admin/Global acceptance PENDING at capture.
+- Production Snapshot Restore workflow #907 / ID `52338225137`: production D1 export is read-only; exact baseline 0028 verifier PASS; restore to isolated local D1 PASS; candidate migration chain PASS; restored-clone integrity and Global policy verifier PASS; full exact-candidate source/regression suite IN PROGRESS.
+- The restore workflow is not a deployment workflow. Production snapshot files are confined to the ephemeral GitHub runner and removed by its final cleanup step.
+- Worker biner remains v89 / 100% traffic; D1 remains 0028. No production deployment, migration, provisioning, secret/binding change or D1 write occurred.
+- Exact-head test result is PENDING. Do not claim Gate 0 GO.
