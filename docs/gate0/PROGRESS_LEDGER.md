@@ -3232,3 +3232,17 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 
 - Evidence/report commit: `648f7028a02722f9a5eaba88954b38d0be731c1b` (Run 594 evidence and Gate 0 report updates).
 - The progress/checkpoint record is committed immediately after that report commit; final branch head is returned in the Run 594 execution response.
+
+
+## Run 595 — 2026-12-29T05:23:41+07:00 (Asia/Jakarta)
+
+- **Task:** G0-595-FRONTEND-STATE-API-RECOVERY-LIVE-D1-RECHECK-001.
+- **Authority:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; embedded manifest 64/64 verified.
+- **Identity:** main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run `56a931c190acd0cbf246e52d9a83a497e3fec95f`; Worker v89 at 100%; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, latest migration 0028.
+- **Completed:** re-mapped all 9 Member routes and 14 derived states; verified current-main nav/disclosure/search/preview/terminal/Top Up gaps; rechecked Koin Member/Admin API methods and idempotent recovery; queried live D1 schema and triggers using SELECT/PRAGMA only; refreshed Biquote symbols, freshness, reconnect and terms evidence; rechecked CI and PR #170 review state.
+- **Evidence:** `docs/gate0/evidence/run595-frontend-state-api-recovery-and-live-d1-recheck-20261229.md`.
+- **QA:** audit branch CI #4804 ran `npm run check && npm test`: 442/442 PASS, 0 fail, 0 skipped. PR #170 CI #4782: 498 PASS, 0 fail, 1 skipped; restore #936: 499/499 PASS; Owner/Admin QA #33: 498 PASS, 0 fail, 1 skipped. Deploy jobs skipped.
+- **Blockers:** production remains Worker v89 / D1 0028; cap 100,000.00, legacy symbol and BATCH_QUOTA CHECKs remain; no Owner/active Admin; no assignment/auth_epoch; current main Admin Koin guard permits Owner; PR #170 Draft/unmerged with 0 formal reviews; UI and market integration gaps remain.
+- **Production side effects:** none. All D1 queries reported `rows_written=0`, `changed_db=false`; no public pages, Worker, D1, balances, ledger, rounds, settlements or users changed.
+- **Next:** G0-596-OWNER-ADMIN-PRODUCTION-PARITY-AND-REVIEW-ACCEPTANCE-001.
+- **Evidence commit:** `c361f5d66a4b431c02a4cb562a301a47d9a0608b`.
