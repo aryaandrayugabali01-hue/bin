@@ -921,3 +921,15 @@ No production identity, credential, session, role, user or account changed. Evid
 #### Run 572 CI completion (2026-12-28T06:42:00+07:00 Asia/Jakarta)
 
 Biner CI #4536 completed SUCCESS on the exact candidate head: `npm run source:pack`, `npm run check`, and `npm test` passed (495 tests, 494 passed, 0 failed, 1 skipped). Production Worker deployment job was skipped. This is QA evidence only; production Owner bindings remain absent and PR #170 remains Draft/unreviewed.
+
+
+
+## Run 575 Owner bootstrap and Admin control-login source review (2026-12-28T09:37:59+07:00 Asia/Jakarta)
+
+Candidate branch only: PR #170, `qa/gate0-owner-auth-clean-main-20261224-run468`, head da3e5ce300bef63406e313ed6802edcb50d9e52a. This is not production code.
+
+- Candidate `src/index.js` defines a singleton Owner guard. When no Owner/guard exists, `/api/owner/bootstrap` requires an authenticated Member session, a valid 256-bit hexadecimal `BINER_BOOTSTRAP_KEY`, no existing Owner, and a successful atomic Owner + owner_guard + audit sequence. Owner bootstrap fails closed when Owner credentials are partially configured or when the required auth_epoch schema is absent. The integration test also injects an audit failure and verifies that Owner/guard rows are not partially created and the Member session remains intact.
+- Candidate tests: `tests/owner-bootstrap-wrangler-d1.integration.test.mjs`, `tests/owner-control-login-d1.integration.test.mjs`, and `tests/owner-admin-management.test.mjs`. The latter asserts Owner-only Admin list/create/disable controls. Run 572's isolated QA reported 495 tests, 494 passed, 0 failed, 1 skipped; this is not production acceptance.
+- Candidate `controlLogin('admin')` still calls `ensureControlUser` after a successful configured `ADMIN_USERNAME/ADMIN_PASSWORD` secret match when the corresponding internal Admin account does not yet exist. This can create a control Admin through the legacy secret-login path, separate from the Owner-only Admin management API. The authoritative ZIP requires verified existing provisioning and Owner-approved release but does not explicitly state whether this legacy secret bootstrap path is allowed. Record this exact policy as **BELUM DIKETAHUI**; no speculative auth code change was made.
+- Production v89 secret-binding names previously read are `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; Owner credential/bootstrap names are absent. Production D1 still has Owner=0 and owner_guard=0. No secret values or PII were read.
+- Candidate PR #170 remains OPEN/DRAFT/UNMERGED with zero formal reviews. Production Owner readiness remains NO-GO.

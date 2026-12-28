@@ -44,3 +44,16 @@
 - Direct aggregate SELECT returned Owner=0, owner_guard=0, koin_accounts=0, koin_ledger=0 and koin_rounds=0.
 - The three successful SELECT statements returned rows_written=0 and changed_db=false. No DDL, DML, migration, provisioning or restore was run against production.
 - Evidence: docs/gate0/evidence/run574-market-reference-api-failure-contract-and-upstream-rights-review-20261228.md.
+
+
+
+## Run 575 production D1 read-only evidence (2026-12-28T09:37:59+07:00 Asia/Jakarta)
+
+- D1 database biner-db / UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; latest migration row 0028_winrate_multiplier_contract.sql; migration registry contains 28 applied rows.
+- Aggregate users: admin/CLOSED=1; user/ACTIVE=4; user/CLOSED=11. owner_guard rows=0. admin_user_assignments table absent. users.auth_epoch column absent.
+- Row counts: koin_accounts=0; koin_ledger=0; koin_rounds=0; koin_policy_versions=0; koin_policy_audit=0; koin_policy_batches=0.
+- koin_policy_control.is_paused=0; system_control.is_paused=0.
+- Trigger `koin_policy_config_only_winrate` rejects non-PROBABILITY Global policy and non-null batch_size; trigger `koin_round_probability_only` rejects non-PROBABILITY round inserts, batch_id/batch_position, and invalid payout snapshot. Therefore retained BATCH_QUOTA columns/CHECK values are compatibility residue, not accepted active insert policy.
+- Trigger `koin_round_validate_settlement` validates win profit component 85–95, total multiplier 18,500–19,500 bp, includes stake, and uses integer-cent rounding. This matches BOS's 19 December correction; Admin Winrate remains separate from payout component.
+- Critical parity defect: `koin_round_validate_stake_bounds` still enforces 10,000–10,000,000 cents (100.00–100,000.00 Koin), not the approved 100.00–50,000.00 Koin cap. The schema also retains legacy .vxc symbol values and BATCH_QUOTA compatibility CHECK values.
+- Every successful SELECT reported rows_written=0 and changed_db=false. No DDL, DML, migration, restore, or production write was performed.

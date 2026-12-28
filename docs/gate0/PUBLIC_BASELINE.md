@@ -43,3 +43,17 @@
 - The initial screenshot response was obtained but not persisted because the response-processing step failed before a verifiable artifact was created. Subsequent requests were rate-limited with HTTP 429 / code 2001 and a 10-second Retry-After instruction.
 - No new screenshot file or SHA-256 was accepted into the baseline. Existing 48/48 capture manifest and 21/24 numeric cross-host comparisons remain the last accepted visual evidence; the three REVIEW pairs remain open.
 - Public routes and assets were not changed. Public baseline remains PARTIAL / NO-GO.
+
+
+## Run 575 — public baseline visual-parity recapture (2026-12-28T09:37:59+07:00 Asia/Jakarta)
+
+**Status: PASS** for the required public route/status/capture/visual-parity baseline.
+
+- Reopened and verified the exact authority ZIP SHA-256: 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; manifest 64/64 PASS.
+- Rechecked main 242fe22363af465aa926dbb27acfd1e89f68d711 and deployed Worker biner v89 at 100%; no public/auth source or production deployment changed.
+- Run 557 remains 48/48 captures across 12 routes, two hosts and fixed desktop/mobile viewports; Run 570 direct HTTP matrix remains 28/28 expected statuses.
+- Re-captured the three prior Run 570 REVIEW pairs through Cloudflare Browser Rendering with matching custom-domain/workers.dev viewport/device settings. All three pairs are byte-identical by SHA-256: admin/mobile 2fc321071f091105d796a0c96a78d7b438be9f0a996e66bd29e4d8e702248733; admin-login/desktop f6f1395986222b4e73afe568ab764ca7cf6f9a1761a0649bd470e1524d571145; admin-login/mobile 2fc321071f091105d796a0c96a78d7b438be9f0a996e66bd29e4d8e702248733. Each pair is an exact encoded-byte match, not an estimated SSIM result.
+- New screenshots are stored under `docs/gate0/screenshots/run575-*`. The previous 21 PASS pairs plus these 3 exact recaptures give 24/24 cross-host parity pairs accepted.
+- The web reader could not open the domain during this run; no HTTP status was inferred from those failures. Route status relies on the existing direct HTTP matrix and Worker telemetry.
+- Public legal/metadata copy still contains legacy wallet/trading/transaction language. It remains documented and frozen; no copy change was made.
+- Production public/auth pages, Worker, D1, data, secrets, bindings and traffic: unchanged.

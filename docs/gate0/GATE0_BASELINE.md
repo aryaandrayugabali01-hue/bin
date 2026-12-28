@@ -53,3 +53,13 @@
 - Three production D1 SELECT statements rechecked migration history, sqlite_master schema and Owner/Koin counts. Owner=0, owner_guard=0, Koin accounts=0, Koin ledger=0, Koin rounds=0. All successful query metadata: rows_written=0, changed_db=false.
 - Inspection mode: production read-only. No production writes, migrations, provisioning, deployment or traffic change.
 - Evidence: docs/gate0/evidence/run574-market-reference-api-failure-contract-and-upstream-rights-review-20261228.md.
+
+
+
+## Run 575 identity recheck (2026-12-28T09:37:59+07:00 Asia/Jakarta)
+
+- Authority ZIP SHA-256: 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; archive integrity PASS; manifest 64/64.
+- Production repository main: 242fe22363af465aa926dbb27acfd1e89f68d711. Audit branch: audit/gate0-v11; screenshot commits 96ace53cc67a5c77a79043cd8f8f9fb47c18bed5, 8c1d117ea7488f19d5c045f88f5e135cf88ad3da, 221177b1b5029584e8b076eef89d98414d22f3e0.
+- Worker biner v89 active version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, deployment f5623454-2c7c-451e-a0c2-fb59e28edff1, 100% traffic; domain https://biner.my.id.
+- D1 binding DB → biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; latest applied migration 0028.
+- Mode: production read-only plus existing Browser Rendering screenshot capture; no production data or configuration mutation.

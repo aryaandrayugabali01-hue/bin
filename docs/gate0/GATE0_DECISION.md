@@ -123,3 +123,22 @@ Biquote's terms permit in-product display/cache but warn that original-source te
 | Production parity/release | NO-GO | Worker v89 and D1 0028 remain behind current product contract; no production migration/deployment/live acceptance. |
 
 Evidence: docs/gate0/evidence/run574-market-reference-api-failure-contract-and-upstream-rights-review-20261228.md. No production mutation or deployment occurred.
+
+
+
+## Run 575 decision-matrix update (2026-12-28T09:37:59+07:00 Asia/Jakarta)
+
+| Gate 0 area | Current status | Evidence / unresolved critical item |
+|---|---|---|
+| Baseline identity | PASS | main 242fe22363af465aa926dbb27acfd1e89f68d711; Worker biner v89/100%; D1 biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; migration 0028. |
+| Public baseline | PASS | Run 557 48/48 captures; Run 570 28/28 HTTP checks; Run 575 resolves all 3 REVIEW pairs by exact SHA-256 byte equality, 24/24 cross-host pairs accepted. |
+| Frontend route map | PARTIAL | Existing 9-artboard route/source map still has unverified hooks, states, coverage and test ownership. |
+| API inventory | PARTIAL | Owner/role and resource ownership evidence is incomplete across all endpoints and external consumers. |
+| Database / ledger | NO-GO | Production remains at migration 0028; stake trigger still permits 100,000.00 Koin; Owner/assignment/auth_epoch parity absent; no production Koin rows. |
+| Outcome / Admin | NO-GO | Production Global seed/Owner provisioning and complete live acceptance are absent; schema retains compatibility BATCH_QUOTA values even though active triggers reject new non-PROBABILITY policy/round inserts. |
+| Market Reference | NO-GO | Biquote upstream source rights remain BELUM DIKETAHUI; no accepted integrated Koin feed/failure-reconnect tests. |
+| Auth / isolation | NO-GO | Production Owner=0, owner_guard=0, admin_user_assignments absent, auth_epoch absent; Owner bootstrap secret bindings absent. |
+| QA / release / rollback | PARTIAL / NO-GO | Isolated QA/restore evidence exists; candidate PR #170 remains Draft with zero formal reviews; production rollback/live acceptance not complete. |
+| Production parity | NO-GO | Worker v89 and D1 0028 are behind approved candidate migrations and Owner prerequisites. |
+
+**Overall Gate 0 remains NO-GO.** Public baseline item 2 is now accepted; this does not authorize functional round, ledger, schema, account provisioning, migration, or production deployment work. Next exact task: `G0-576-OWNER-BOOTSTRAP-AND-LEGACY-ADMIN-SECRET-PATH-QA-REPRO-001` — use disposable local D1 to reproduce the candidate Owner bootstrap and legacy Admin secret-login provisioning path, compare both with the final ZIP's explicit provisioning scope, add regression evidence only where the contract is clear, and keep any unspecified behavior as BELUM DIKETAHUI.
