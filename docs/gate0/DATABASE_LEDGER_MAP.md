@@ -81,3 +81,43 @@
 - Production `koin_policy_batches` has only `koin_policy_batches_no_delete`; no INSERT/UPDATE retirement triggers. `koin_policy_config_only_winrate` and `koin_round_probability_only` block new non-PROBABILITY policy/round inserts, but they do not make the batch table itself read-only.
 - The winning-settlement trigger requires `payout_factor_bp IS NULL`, `win_profit_percent` 85–95, `total_multiplier_bp` 18,500–19,500, and matching ROUND_UP amounts. This is schema evidence only; production Koin rows are empty.
 - Every successful SELECT in this run returned metadata `rows_written=0`, `changed_db=false`. No DDL/DML/migration ran.
+
+
+## Run 578 — database, ledger, trigger and recovery completeness (2026-12-28T12:24:33+07:00 Asia/Jakarta)
+
+Authority ZIP SHA-256: 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; unzip integrity PASS. Main 242fe22363af465aa926dbb27acfd1e89f68d711; audit base a68cd0bb5b69fa1ded19759cc504bc277b0d592f. Worker biner v89 / 100%, deployment f5623454-2c7c-451e-a0c2-fb59e28edff1, version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b. D1 binding DB → biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; domain biner.my.id; cron every minute.
+
+### Production D1 read-only snapshot
+- d1_migrations: 28 applied; latest 0028_winrate_multiplier_contract.sql. Migrations 0029–0033 unapplied.
+- Roles: admin/CLOSED=1; user/ACTIVE=4; user/CLOSED=11. Owner=0; owner_guard=0; admin_user_assignments absent.
+- koin_accounts, koin_admin_operations, koin_ledger, koin_rounds, koin_policy_versions, koin_policy_audit, koin_policy_batches each contain 0 rows. koin_policy_control and system_control are unpaused; active Global policy count=0.
+- Every successful D1 statement was SELECT-only and returned rows_written=0, changed_db=false.
+
+### Verified balance and ledger model
+- koin_accounts.available_cents and reserved_cents are the materialized balance source. koin_ledger is immutable append-only event history with deltas and post-event balance snapshots.
+- Admin provisioning insert triggers create/upsert the account, credit available cents and append one PROVISION event. Operation idempotency is unique by actor + key.
+- Round reservation triggers require RUNNING initial state and sufficient available cents, move available to reserved, and append one ROUND_RESERVED event. Round idempotency is unique by user + key.
+- Settlement validation requires RUNNING→SETTLED, due time, planned MENANG/KALAH, immutable policy/round snapshot and sufficient reserved balance. Settlement trigger releases reserved, credits total payout only for MENANG, credits zero for KALAH, and appends one settlement event. Ledger uniqueness and no-update/no-delete triggers prevent duplicate or altered entries.
+- Current-main settlement arithmetic uses profit component 85–95 inclusive, total multiplier 18,500–19,500 bp including stake, and keeps Admin Winrate separate from payout.
+
+### Production parity gaps
+- Production stake trigger remains 10,000–10,000,000 cents (100.00–100,000.00 Koin); migration 0032 sets 5,000,000 cents (50,000.00 Koin).
+- Production round symbol CHECK still contains legacy .vxc values; migration 0030 adds canonical visual reference symbols while preserving historical rows.
+- Production koin_policy_batches has only no-delete protection; migration 0033 adds INSERT/UPDATE retirement triggers. Existing policy/round insert triggers already reject new BATCH_QUOTA policies/rounds.
+- Production Koin tables are empty, so live settlement/recovery acceptance remains unexercised.
+
+### Global 50.00% seed ordering finding
+Migration 0031 creates one audited Global 50.00% PROBABILITY policy only when an ACTIVE Admin or Owner exists and no Global policy exists. It does not invent an actor. A local SQLite rehearsal reproduced this one-shot hazard: if 0031 is recorded while no active privileged actor exists, it creates no policy; adding an Owner later does not rerun the migration. Current production has one CLOSED Admin and no Owner. The controlled post-Gate-0 release sequence must establish the approved active Owner/Admin before applying 0031. This is a sequencing dependency, not permission to provision or migrate during Gate 0.
+
+### Recovery and idempotency
+- settleDueRounds selects due RUNNING rounds and conditionally updates only when the row is still RUNNING and due; concurrent callers cannot both settle.
+- Worker scheduled handler invokes settlement recovery every minute. Member GET account, rounds, round detail and ledger routes also settle due rounds before returning server state.
+- Failed settlement writes leave the round RUNNING for later cron/API retry. Same Idempotency-Key and same payload replays the existing round; changed payload returns 409.
+- Existing current-main integration tests cover transient write failure, concurrent settlement exactly once, retry no-op, ledger reconciliation, immutable ledger, A/B isolation and foreign user_id query tampering.
+
+### QA
+- Added audit-only test tests/gate0-global-seed-actor-order.test.mjs.
+- Direct local command: node --test tests/gate0-global-seed-actor-order.test.mjs. Result 1/1 PASS, 0 fail, 0 skip.
+- SQLite rehearsal: migration 0032 accepts 50,000.00 and rejects 50,000.01; migration 0033 blocks batch INSERT/UPDATE and BATCH_QUOTA policy writes, preserves historical batch data, and permits PROBABILITY.
+- Existing source tests inspected: koin-engine-d1.integration.test.mjs, koin-scheduled-recovery.test.mjs, koin-batch-policy-retirement.test.mjs, koin-release-contract-migrations.test.mjs and production-backup-restore-workflow.test.mjs.
+- Full npm test and npm run check were not run in this execution environment; audit-head CI validation remains pending.

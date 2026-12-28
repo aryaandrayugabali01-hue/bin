@@ -1636,3 +1636,11 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - Audit branch runs `52211994133` (push) and `52211999210` (PR validation), both for `91ecc6fe49a478de0af57e5975364108fd77ac72`: CANCELLED. Run 575 screenshot-evidence runs `52210866723` and `52210873852` were also CANCELLED. These are not CI PASS evidence.
 - Run 576 changed only audit documentation. `npm run check` and `npm test` were not rerun because application source did not change. Current-main test inventory contains 65 `*.test.mjs` files; the selected Member/Admin/navigation/runtime suites and their declaration counts are listed in `FRONTEND_ROUTE_MAP.md` and the Run 576 evidence file.
 - No production Worker deployment, D1 migration, DDL/DML, account provisioning or ledger/round mutation occurred.
+
+## Run 578 QA addendum — 2026-12-28 12:24 WIB
+- Added audit-only regression test tests/gate0-global-seed-actor-order.test.mjs. It reproduces the one-shot migration 0031 ordering condition with synthetic SQLite only.
+- Direct local test: 1/1 PASS, 0 failed, 0 skipped.
+- In-memory SQLite contract rehearsal: 0032 50,000.00 Koin boundary PASS / 50,000.01 rejected; 0033 batch INSERT/UPDATE and BATCH_QUOTA policy rejected; historical batch row preserved; PROBABILITY policy accepted.
+- Existing source tests inspected for settlement failure/retry/concurrency, A/B isolation, batch retirement and local-only restore.
+- Full repository npm test / npm run check not run in this execution environment; audit branch CI is pending after commit.
+- Production D1 evidence remains SELECT-only: rows_written=0, changed_db=false.

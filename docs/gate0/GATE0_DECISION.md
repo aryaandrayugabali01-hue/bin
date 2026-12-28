@@ -198,3 +198,22 @@ Overall Gate 0 remains **NO-GO**. Next exact task remains `G0-576-FRONTEND-ARTBO
 **Overall Gate 0 remains NO-GO.** Run 577 improves source/API evidence but does not close deployed parity or production acceptance. No functional round, ledger, schema, account provisioning or production release transition is authorized.
 
 Next exact task: `G0-578-DATABASE-LEDGER-APPLIED-SCHEMA-TRIGGER-AND-RECOVERY-COMPLETENESS-001` — reconcile all production table/trigger definitions and current-main migration/source semantics, verify balance source and reserve/settle idempotency, and map refresh/reconnect recovery without invoking mutating production GET endpoints.
+
+
+## Run 578 decision delta (2026-12-28T12:24:33+07:00 Asia/Jakarta)
+
+| Gate 0 area | Status | Evidence / remaining blocker |
+|---|---|---|
+| Baseline identity | PASS (read-only) | ZIP SHA verified; main 242fe22363af465aa926dbb27acfd1e89f68d711; Worker v89/100%; D1 UUID and migration 0028 rechecked. |
+| Public baseline | PASS | Run 575 accepted 48/48 captures, 28/28 HTTP checks and 24/24 visual pairs. |
+| Frontend/API | PARTIAL | Runs 576/577 source inventories exist; UI acceptance, endpoint edge controls and external consumers remain open. |
+| Database / ledger | SOURCE+SCHEMA MAPPED / PRODUCTION NO-GO | Materialized balances, append-only ledger, reservation/settlement triggers, idempotency and conditional recovery mapped. Production remains 0028, 100,000 Koin cap, legacy symbols and missing batch INSERT/UPDATE guards; Koin tables empty. |
+| Outcome / Admin | NO-GO | No production Global policy, Owner or live Koin acceptance. Migration 0031 requires an active Admin/Owner before first application. |
+| Market Reference | NO-GO | Koin feed integration and upstream rights/failure acceptance remain open. |
+| Auth / isolation | NO-GO | Owner=0, owner_guard=0, admin_user_assignments absent; active privileged actor prerequisite for Global seed not met. |
+| QA / release / rollback | PARTIAL / NO-GO | New local SQLite regression 1/1 PASS; existing source tests cover lifecycle/recovery; full audit-head CI pending; production restore/rollback/live acceptance incomplete. |
+| Production parity | NO-GO | Worker v89 and D1 0028 remain behind current-main migrations 0030–0033. |
+
+Critical sequencing condition: migration 0031 is one-shot. If recorded while no ACTIVE Admin/Owner exists, no Global seed is created and later Owner bootstrap will not replay it. Current production has Admin/CLOSED=1 and Owner=0. After Gate 0 GO, establish the approved active Owner/Admin first, then apply migration 0031 under release change-control. This is not permission for production provisioning or migration during Gate 0.
+
+Overall Gate 0 remains NO-GO. Next exact task: G0-579-OWNER-BOOTSTRAP-GLOBAL-SEED-RELEASE-SEQUENCE-AND-PRIVILEGED-ROLE-QA-001.

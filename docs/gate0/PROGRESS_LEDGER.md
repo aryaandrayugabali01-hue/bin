@@ -2920,3 +2920,14 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Production impact: public pages NO; auth pages NO; Worker NO; D1 NO; balances NO; ledger NO; rounds NO; settlements NO; users NO; secrets/bindings/domain/traffic NO. All successful D1 queries had `rows_written=0`, `changed_db=false`.
 - Decision: API inventory PARTIAL; production API parity NO-GO; overall Gate 0 NO-GO.
 - Next exact task: `G0-578-DATABASE-LEDGER-APPLIED-SCHEMA-TRIGGER-AND-RECOVERY-COMPLETENESS-001`.
+
+
+## Run 578 — 2026-12-28 12:24:33 WIB (Asia/Jakarta)
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-578-DATABASE-LEDGER-APPLIED-SCHEMA-TRIGGER-AND-RECOVERY-COMPLETENESS-001 | Reopened exact authority ZIP; rechecked current main, audit branch, Worker architecture and production D1; inspected actual Koin table/trigger SQL and migration registry; traced reservation/settlement/idempotency/recovery; rehearsed migrations 0031–0033 on isolated SQLite; added a one-shot Global seed ordering regression test | ZIP SHA; Cloudflare D1 SELECT/sqlite_master; migrations 0031–0033; src/koin-engine.js; src/index.js; tests/gate0-global-seed-actor-order.test.mjs | ZIP SHA 37c951...; main 242fe223...; local node --test 1/1 PASS; migration 0032/0033 SQLite rehearsal PASS | DB/ledger semantics and recovery source mapped; migration-order risk reproduced | Production migration 0028, no active Owner/Admin, cap 100k, legacy symbols, batch write guards absent, Koin tables empty | Run 579: Owner bootstrap / active privileged actor / Global 50 seed release-order QA; no production mutation before Gate 0 GO |
+
+- Production SELECT metadata: rows_written=0, changed_db=false.
+- Production Worker, D1, balances, ledger, rounds, settlements, users, secrets, bindings and public/auth pages: unchanged.
+- Evidence: docs/gate0/evidence/run578-database-ledger-applied-schema-trigger-and-recovery-completeness-20261228.md.
