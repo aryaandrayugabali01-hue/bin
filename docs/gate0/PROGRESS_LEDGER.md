@@ -3085,3 +3085,9 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Compared main and exact PR #170 candidate branch source. Candidate `src/market-data.js` is unchanged from main (blob `d6913319fcdf4268022f8ef6cee02b157f24fc43`); candidate `src/koin-engine.js` has no market-data call; candidate `src/ui.js` still renders Koin Arena quote placeholders and only references `/api/market` from legacy trade/exchange-rate paths.
 - Updated `docs/gate0/MARKET_REFERENCE_AUDIT.md` in commit `23d554c0cdadf3c50ed5cce5659466f0b2f3ad86`.
 - Market Reference remains visual-only and outcome-isolated, but integrated feed/freshness/failure states and underlying source rights remain NO-GO / BELUM DIKETAHUI.
+
+### Run 589 Admin-to-Member assignment source/test review
+
+- Candidate migration 0039 creates exclusive Admin→Member assignment records; existing Members remain UNASSIGNED until an Admin claims them. Candidate `claimAdminMember()` checks Admin role/status/auth_epoch and atomically batches claim + audit. Owner-only release preserves history.
+- Candidate tests reviewed: `tests/admin-user-assignment.test.mjs` covers concurrent exclusive claim, stale Admin session, Owner denial, cross-Admin Koin/PER_USER policy rejection, release and detail isolation; `tests/admin-assignment-restored-d1-http.integration.test.mjs` covers the same contract against the restored production D1 clone.
+- Production D1 0028 has no `admin_user_assignments` table. Candidate migration 0039 and restored-clone integration remain unaccepted until exact-head workflow #907 completes.
