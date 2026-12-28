@@ -711,3 +711,10 @@ Main source `src/koin-engine.js` implements server-side GLOBAL/PER_USER probabil
 - Current-main restore rehearsal #929 passed the local migration and integrity suite, but the verifier explicitly reported `GLOBAL_WINRATE_SEED_50: NO_ACTIVE_PRIVILEGED_ACTOR`, `GLOBAL_POLICY_STATE: NOT_CONFIGURED`, and zero Global policy rows.
 - This confirms that the 50.00% seed is actor-dependent and does not exist in a restored production snapshot with no active Admin/Owner. Owner/Admin bootstrap remains a critical prerequisite; no production provisioning was performed.
 - The restore's local test suite passed 422/422. Audit branch CI #4772 passed 442/442. Neither result is live production outcome/settlement acceptance.
+
+## Run 593 — Global seed actor and policy acceptance (2026-12-29T03:45:04+07:00 Asia/Jakarta)
+
+- Candidate migration 0031 intentionally does not seed a Global policy when no active Admin exists. The untouched restored production snapshot therefore correctly reports `NO_ACTIVE_ADMIN_ACTOR` and `GLOBAL_POLICY_STATE=NOT_CONFIGURED`.
+- Candidate Owner/Admin flow was proven on both disposable local D1 and a restored production-snapshot clone: Owner direct credentials create/guard the singleton; Owner manually creates the first Admin; the first Admin creation idempotently creates exactly one enabled Global policy at 50.00% (5000 bp), distribution mode PROBABILITY, with actor_role=admin and one immutable POLICY_ENABLED audit event. Owner is not the policy actor.
+- Restored-clone integration also passed Owner/Admin role separation and Admin A/B assignment isolation. Bootstrap integration passed audit-failure rollback and concurrent singleton claim tests.
+- Production remains without Owner, active Admin or Global policy. No outcome, round, ledger or settlement code was deployed or exercised against production.
