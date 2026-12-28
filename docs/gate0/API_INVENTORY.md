@@ -944,3 +944,21 @@ API inventory: **PARTIAL**. Source-level current-main routes and request/respons
 - Production impact: public/auth pages NO; Worker NO; D1 NO; balances NO; ledger NO; rounds NO; settlements NO; users NO; secrets/bindings/domain/traffic NO. No side-effecting Koin GET was called. Docs-only run; no application tests rerun.
 - Evidence: `docs/gate0/evidence/run581-external-consumer-edge-rate-limit-and-options-preflight-20261228.md`.
 - API inventory remains PARTIAL / NO-GO; overall Gate 0 remains NO-GO.
+
+## Run 584 — current-main and deployed-v89 API/security parity (2026-12-28T18:26:22+07:00 Asia/Jakarta)
+
+- Reopened exact authority ZIP; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS; embedded manifest 64/64 hashes PASS.
+- Main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run HEAD `ebc5a5e008a0360cb705a6268eb851df771270a3`. Current source blobs: `src/index.js` `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735`; `src/koin-engine.js` `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`.
+- Direct Cloudflare Script Content v2 capture of active Worker v89: 2,571,499 bytes; response SHA-256 `f0fb0c319998e65040874e7c47c3a8f2892542c308627129b2585c0f6a651ee4`. This is the raw content/v2 response hash, not a per-module hash.
+- Deployed v89 `currentUser()` does not check `owner_guard` or singleton Owner count. Deployed bundle has no `auth_epoch`, no `admin_user_assignments`, no `CROSS_ORIGIN_FORBIDDEN`, no `Sec-Fetch-Site` guard, no explicit OPTIONS handler and no `Access-Control-Allow-*` header. It contains Owner bootstrap code/owner_guard references, but the session lookup does not enforce the guard.
+- Active version metadata exposes binding names only: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; Owner direct credential/bootstrap binding names are absent. No secret values were read.
+- Current main has the Origin / Fetch Metadata check for unsafe methods, but also has no OPTIONS handler or CORS allowlist. Its `CORS_HEADERS` constant contains security headers only.
+- Full current-main route list is in the Run 584 evidence file. Member identity remains session-derived; no Member Koin request supplies the account owner as a client `user_id`. Current-main Koin Admin accepts Admin/Owner; product authority does not expressly settle Owner Koin permission, so this remains **BELUM DIKETAHUI**.
+- GET routes `/api/koin/account`, `/api/koin/rounds`, `/api/koin/rounds/{uuid}`, `/api/koin/ledger`, and `/api/admin/koin/overview` invoke `settleDueRounds()` and may write settlement/account/ledger state. This side effect is documented for any external consumer.
+- No dedicated Koin route limiter was found in current main. Auth registration/login limiting exists; Cloudflare's existing leaked-credential edge rule is not a Koin route quota. Automatic Koin client retry/timeout is not present.
+- GitHub exact route/domain consumer searches returned no indexed matches. Worker architecture/account inventory did not identify a named external Worker consumer. External browser/mobile/partner clients outside known resources remain **BELUM DIKETAHUI**.
+- Live web retrieval of public health/config/root endpoints failed at the retrieval layer; live HTTP/OPTIONS response status and headers remain **BELUM DIKETAHUI**.
+- Production D1 read-only schema check reconfirmed migration 0028. Legacy `.vxc` symbol CHECK and 100,000.00 stake trigger remain; batch compatibility schema remains, while policy/round triggers reject new non-PROBABILITY use. Query metadata: `rowsWritten=0`, `changed_db=false`.
+- Audit branch CI #4656 / run `52277756541` passed exact audit HEAD: 441 tests passed, 0 failed, 0 skipped; deployment job SKIPPED.
+- Evidence: `docs/gate0/evidence/run584-api-external-consumer-options-and-route-security-completeness-20261228.md`.
+- API inventory remains **PARTIAL / NO-GO** because deployed-v89 parity, rate limit, Owner boundary, external consumers and live OPTIONS/HTTP evidence remain open.
