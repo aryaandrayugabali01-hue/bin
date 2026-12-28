@@ -1469,7 +1469,7 @@ test('first Owner-created Admin seeds Global 50.00% after migration 0031 skipped
   try {
     await prepareWorkspace(workspace);
     await mkdir(persistDir, { recursive: true });
-    await writeFile(join(workspace, '.dev.vars'), 'BINER_BOOTSTRAP_KEY=' + bootstrapKey + '\\n');
+    await writeFile(join(workspace, '.dev.vars'), 'BINER_BOOTSTRAP_KEY=' + bootstrapKey + String.fromCharCode(10));
 
     runWrangler([
       'd1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistDir
