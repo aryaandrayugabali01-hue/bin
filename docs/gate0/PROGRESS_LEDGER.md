@@ -3079,3 +3079,9 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Fresh production D1 trigger evidence: `koin_round_probability_only` rejects non-PROBABILITY new rounds; `koin_policy_config_only_winrate` rejects non-PROBABILITY Global policies; `koin_policy_batches` has only `koin_policy_batches_no_delete`, with no INSERT/UPDATE retirement trigger; `koin_round_validate_stake_bounds` still caps at 10,000,000 cents (100,000.00 Koin).
 - Production D1 SELECT metadata: rowsWritten=0; changed_db=false. Public/auth pages, Worker, D1, balances, ledger, rounds, settlements, users, secrets, bindings, domain and traffic were not changed.
 - Overall Gate 0 remains NO-GO; exact-head CI is not yet complete.
+
+### Run 589 independent Market Reference source check
+
+- Compared main and exact PR #170 candidate branch source. Candidate `src/market-data.js` is unchanged from main (blob `d6913319fcdf4268022f8ef6cee02b157f24fc43`); candidate `src/koin-engine.js` has no market-data call; candidate `src/ui.js` still renders Koin Arena quote placeholders and only references `/api/market` from legacy trade/exchange-rate paths.
+- Updated `docs/gate0/MARKET_REFERENCE_AUDIT.md` in commit `23d554c0cdadf3c50ed5cce5659466f0b2f3ad86`.
+- Market Reference remains visual-only and outcome-isolated, but integrated feed/freshness/failure states and underlying source rights remain NO-GO / BELUM DIKETAHUI.
