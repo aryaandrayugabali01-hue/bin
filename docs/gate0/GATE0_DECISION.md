@@ -334,3 +334,7 @@ Next exact task: `G0-580-OWNER-KOIN-ROLE-BOUNDARY-AND-EXACT-HEAD-RESTORE-ACCEPTA
 **Overall Gate 0 remains NO-GO.** Run 584 adds direct deployed Worker content evidence and completes a source-level API route/security comparison. It does not authorize production migration, Owner/Admin provisioning, Worker deployment, Koin writes, or any functional phase.
 
 **Next exact task:** `G0-585-V89-PRODUCTION-OWNER-SESSION-GUARD-AND-API-PARITY-REGRESSION-001` — reproduce the v89/current-main Owner session and unsafe-method guard differences on isolated local D1/Worker, verify the retained schema-aware rollback candidate against the 0028 clone and migration chain, and document the exact release blocker/acceptance evidence. Do not change production.
+
+### Run 584 production control-state confirmation
+
+Fresh D1 SELECT confirms Owner=0, owner_guard=0, active Admin=0, active Global policy=0, Koin accounts=0, Koin ledger=0 and Koin rounds=0. Production bootstrap and the initial Global 50.00% policy are therefore not established. Query was read-only (rowsRead=33; rowsWritten=0; changed_db=false). Gate 0 remains NO-GO.
