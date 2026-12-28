@@ -754,3 +754,16 @@ Captured canonical `/privacy` at 1440×900 and canonical `/terms` at 390×844 an
 
 
 - Run 582 checkpoint correction: the root mobile capture succeeded and `/admin/login` returned HTTP 200; the previous public-retry next task is superseded. Next exact task: `G0-583-FRONTEND-ARTBOARD-STATE-TEST-COVERAGE-AND-NAV-CONTRACT-ACCEPTANCE-001`.
+
+
+## Run 594 — production parity and release preflight (2026-12-29T04:27:52+07:00 Asia/Jakarta)
+
+- Task ID: `G0-594-PRODUCTION-PARITY-AND-RELEASE-PREFLIGHT-AUDIT-001`.
+- Authority ZIP SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS; manifest 64/64.
+- Main HEAD `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run `9c9ee8a46bb9040cc749c6066700d85847e3fa27`; PR #170 candidate `cff01d05321112c6669fe0df48776d34207cf23a`.
+- Production Worker biner v89/100%; D1 biner-db migration 0028. Owner=0, active Admin=0, owner_guard=0, assignment/auth_epoch absent, Koin account/ledger/round/policy/audit/batch rows=0, stake cap remains 100,000.00 Koin, batch INSERT/UPDATE retirement triggers absent.
+- Candidate PR #170 CI #4782, restore #936 and G0-537 QA #33 all SUCCESS on isolated/local QA; production deploy SKIPPED. PR #170 remains Draft/unmerged with no independent formal review.
+- Main deploy workflow is migration-first; candidate PR #170 is Worker-first. Current v89 is not safe rollback after migrations 0035/0039; schema-aware retained Worker is required.
+- D1 Time Travel bookmark retrieved; account plan/retention remains BELUM DIKETAHUI. All production reads SELECT-only, rows_written=0, changed_db=false.
+- Overall Gate 0 remains NO-GO. Production resources/data and approved public/auth pages unchanged.
+- Next exact task: `G0-595-FRONTEND-ARTBOARD-STATE-AND-API-RECOVERY-MAP-CLOSEOUT-001`.

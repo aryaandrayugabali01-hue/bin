@@ -509,3 +509,21 @@ Fresh D1 SELECT confirms Owner=0, owner_guard=0, active Admin=0, active Global p
 - Market Reference: **PARTIAL / NO-GO**. Biquote terms permit display/caching inside a product to the extent it can grant the rights, and its API documents the exact BTCUSDT, ETHUSDT, XAUUSD, EURUSD symbols and required 1m/5m/15m/30m/1h intervals. However upstream rights remain unproven (BTC/ETH source “aggr” unidentified; XAU source arwenprime.com; EUR source varies in provider examples), the service has no SLA, the Koin feed is not integrated, and the Koin Arena timeframe selector/freshness/fallback behavior is missing.
 - Existing `GET /api/market` and `src/market-data.js` belong to the legacy PAXG/BTC/ETH/BNB/SOL/XRP workspace and do not satisfy the Koin symbol contract. Do not treat GOLD/PAXG as XAU/USD.
 - Overall Gate 0 remains **NO-GO**.
+
+
+## Run 594 decision delta — 2026-12-29T04:27:52+07:00 Asia/Jakarta
+
+| Gate area | Status | Current evidence / blocker |
+|---|---|---|
+| 1. Baseline identity | PASS | Exact authority ZIP verified; main/audit/candidate SHAs, Worker v89/100%, domain, D1 UUID and read-only mode rechecked. |
+| 2. Public baseline | PASS (retained) | Prior accepted 48/48 captures, 28/28 HTTP checks and 24/24 exact visual pairs remain the current baseline. |
+| 3. Frontend route map | PARTIAL | Nine artboards and Admin views are mapped; all 14 derived states and loading/error/empty/test coverage are not fully closed. |
+| 4. API inventory | PARTIAL | Core Koin endpoints and session ownership are mapped; full consumer, retry/recovery and market-feed mapping remains incomplete. |
+| 5. DB/ledger | NO-GO | Production 0028; old symbols; 100,000.00 cap; assignment/auth_epoch absent; batch-table INSERT/UPDATE retirement absent; no Koin rows. |
+| 6. Outcome/Admin | NO-GO | Candidate QA proves Owner/Admin/Global-50 in isolated D1, but production Owner/active Admin/Global policy/Koin records and live settlement acceptance are absent. |
+| 7. Market Reference | NO-GO | Koin feed integration and upstream display-rights/source proof remain incomplete. |
+| 8. Auth/isolation | NO-GO | Owner secrets/identity/guard and active Admin are absent in production; PR #170 has no independent formal review. |
+| 9. QA/release/rollback | PARTIAL / NO-GO | Candidate CI and isolated restore pass; main release order is migration-first; candidate worker-first workflow is unmerged; production rollback/retention evidence is incomplete. |
+| 10. Production parity/change control | NO-GO | Worker v89 and D1 0028 do not match candidate contract; no production migration/deploy/live acceptance. |
+
+**Overall: GATE 0 NO-GO.** No functional round, ledger, schema, provisioning or production release phase is authorized.

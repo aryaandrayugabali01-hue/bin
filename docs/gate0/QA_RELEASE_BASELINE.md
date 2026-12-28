@@ -1808,3 +1808,14 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - Candidate commit `cff01d05321112c6669fe0df48776d34207cf23a` changes only the QA trigger document; no production deploy step ran.
 - Production D1 Time Travel bookmark lookup succeeded read-only; no destructive restore invoked. Account plan/retention remains BELUM DIKETAHUI. Official Cloudflare D1 Time Travel documentation: https://developers.cloudflare.com/d1/reference/time-travel/ (updated 2026-12-08); restore is an in-place destructive operation.
 - PR #170 remains Draft/unmerged with zero formal reviews. Production Worker v89/D1 0028 and all production data/secrets remain unchanged.
+
+
+## Run 594 — release order, rollback and exact-candidate recheck (2026-12-29T04:27:52+07:00 Asia/Jakarta)
+
+- Current main `.github/workflows/deploy.yml:131–134` applies D1 migrations before Worker deployment. PR #170 candidate `.github/workflows/deploy.yml:136–141` deploys the schema-aware Worker first, then applies migrations. The candidate sequence is required because historical Worker v89 is not compatible with the post-0035/0039 auth/assignment schema.
+- Both workflows retain manual release gates: Gate 0 GO, migration approval, Worker approval, exact audit-branch HEAD, backup/restore evidence, rollback evidence and change reference.
+- Exact PR #170 candidate HEAD `cff01d05321112c6669fe0df48776d34207cf23a`: CI #4782 SUCCESS (498 passed, 0 failed, 1 skip); restore #936 SUCCESS (499/499 on isolated local D1); G0-537 QA #33 SUCCESS (Owner/Admin/Global-50 acceptance). All production deployment jobs were SKIPPED.
+- `tests/historic-worker-v89-rollback-compatibility.test.mjs:196–288,580+` demonstrates v89 is unsafe after auth_epoch/assignment migrations and verifies the schema-aware retained build as the rollback target. This is local QA evidence, not a production rollback rehearsal.
+- Current Worker deployment list shows v89 at 100%; historical v88 is present but is not a validated schema-aware rollback target. No rollback or traffic shift was performed.
+- D1 Time Travel current bookmark is available. Account plan and exact retention remain BELUM DIKETAHUI; Cloudflare docs specify 7 days Free / 30 days Paid and describe restore as destructive/in-place. No production restore was run.
+- PR #170 remains OPEN/DRAFT/UNMERGED with no formal review. Production release remains NO-GO.

@@ -1119,3 +1119,13 @@ A fresh D1 SELECT returned: Owner users 0; owner_guard rows 0; active Admin user
 - Exact restored production-clone suite #936 passed the Admin A/B assignment HTTP test, Owner bootstrap/recovery, concurrent singleton bootstrap, and first Owner-created Admin Global-50 seed test after migration 0031 skipped without an active Admin.
 - CI #4782 passed 498/499 tests (one expected integration skip); restored-clone suite passed 499/499. No production secrets, account or role changes occurred.
 - PR #170 remains Draft/unmerged with zero formal reviews. Independent review remains a release blocker.
+
+
+## Run 594 — Owner/Admin production preflight recheck (2026-12-29T04:27:52+07:00 Asia/Jakarta)
+
+- Aggregate-only user status: Admin/CLOSED=1; user/ACTIVE=4; user/CLOSED=11; Owner=0; active Admin=0. No user PII was selected.
+- `owner_guard` rows=0; assignment table absent; auth_epoch columns absent from users/sessions.
+- Active Worker v89 secret binding names remain ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET only. Owner credential/bootstrap names are absent; values were not read.
+- Existing v89 source still uses legacy ADMIN_USERNAME/ADMIN_PASSWORD auto-provisioning; candidate PR #170 removes that path and requires Owner-managed Admin provisioning. Candidate Owner/Admin/Global-50 QA passed on isolated D1, but production has no Owner or active Admin.
+- PR #170 remains Draft/unmerged with 0 formal reviews and 0 inline review comments. Independent security approval remains missing.
+- Production auth/account-isolation acceptance remains NO-GO; all reads were aggregate-only and read-only.

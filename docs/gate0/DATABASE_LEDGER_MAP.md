@@ -217,3 +217,14 @@ Fresh production D1 SELECT returned zero for Owner users, owner_guard rows, acti
 - On that restored clone, the Owner/Admin/Global seed and Admin A/B assignment HTTP integration test passed. The first Owner-created Admin creates exactly one enabled 50.00% PROBABILITY Global policy with one immutable Admin-attributed audit event after migration 0031 correctly skipped because no active Admin existed in the snapshot.
 - D1 Time Travel current bookmark lookup succeeded read-only: `000003bc-00000000-0000514f-3df49538643ee8238eda06e39b5f9c6c`. No Time Travel restore was performed; account plan/retention is BELUM DIKETAHUI.
 - All production D1 reads were SELECT/PRAGMA; rows_written=0; changed_db=false.
+
+
+## Run 594 — direct production schema/ledger parity recheck (2026-12-29T04:27:52+07:00 Asia/Jakarta)
+
+- Direct sqlite_master inventory: 24 application tables; applied migration head remains 0028.
+- Aggregate rows: Koin accounts 0; Admin operations 0; Koin ledger 0; rounds 0; policy versions 0; policy audit 0; policy batches 0.
+- `koin_rounds` retains the historical `.vxc` symbol CHECK and legacy BATCH_QUOTA fields/check. The stake trigger still enforces 100.00–100,000.00 Koin; the approved 50,000.00 maximum is not live.
+- `koin_policy_batches` has only a no-delete trigger. The INSERT/UPDATE retirement triggers are absent. Existing policy/round triggers reject non-PROBABILITY inserts, but this does not close direct batch-table writes.
+- Owner/assignment parity: `owner_guard` exists with 0 rows; `admin_user_assignments` is absent; `users.auth_epoch` and `sessions.auth_epoch` are absent.
+- Production D1 migration history query confirms latest id 28 / `0028_winrate_multiplier_contract.sql`.
+- SELECT/schema-only evidence: all D1 Studio query metadata reported rows_written=0. No DML/DDL/migration occurred.

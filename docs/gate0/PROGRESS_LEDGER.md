@@ -3213,3 +3213,16 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - BINER candidate source confirms the old `GET /api/market` is a separate Kraken/Binance/CoinGecko legacy snapshot and `getLiveTradeMarketData` uses PAXG/GOLD proxies; neither implements Koin XAU/USD + EUR/USD. Koin Arena remains a placeholder and has no chart timeframe selector.
 - Exact Member non-cash disclosure is rendered in the single preview/confirm sheet and asserted by `tests/member-koin-ui.test.mjs`; source/test disclosure acceptance is PASS.
 - Market feed integration, upstream rights, source stability, Koin freshness/fallback policy and timeframe UI remain NO-GO. Official Biquote terms/docs URLs are recorded in `MARKET_REFERENCE_AUDIT.md`.
+
+
+## Run 594 — production parity and release preflight audit (2026-12-29T04:27:52+07:00 Asia/Jakarta)
+
+- **Task ID:** G0-594-PRODUCTION-PARITY-AND-RELEASE-PREFLIGHT-AUDIT-001.
+- **Authority:** exact Library ZIP SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS; manifest 64/64.
+- **Identity:** main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run `9c9ee8a46bb9040cc749c6066700d85847e3fa27`; Worker biner v89/100%; D1 biner-db UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028.
+- **Work:** rechecked Worker settings/secrets names, Worker version/deployment history, D1 migration history, 24-table schema, auth-generation/assignment columns, batch retirement triggers, stake bounds and aggregate account/Koin state. Compared main and PR #170 deployment order and rechecked exact candidate CI/restore/Owner QA runs.
+- **Evidence:** `docs/gate0/evidence/run594-production-parity-and-release-preflight-20261229.md`; GATE0_BASELINE, DATABASE_LEDGER_MAP, AUTH_ISOLATION_AUDIT, QA_RELEASE_BASELINE and GATE0_DECISION updated.
+- **Validation:** PR #170 CI #4782 SUCCESS (498 passed, 0 failed, 1 skip); restore #936 SUCCESS (499/499 isolated D1); G0-537 QA #33 SUCCESS. Production deploy SKIPPED. No new runtime source changed, so no new source test was required.
+- **Blockers:** production Owner/active Admin/assignment/auth_epoch and 50,000 cap/batch retirement parity; current-main migration-first release order; unmerged PR #170 and missing independent review; production Worker rollback/retention acceptance; frontend/API/market acceptance gaps.
+- **Production impact:** public/auth pages NO; Worker NO; D1 NO; balances/ledger/rounds/settlements/users NO; secrets/bindings/domain/traffic NO. D1 rows_written=0; changed_db=false.
+- **Next exact task:** G0-595-FRONTEND-ARTBOARD-STATE-AND-API-RECOVERY-MAP-CLOSEOUT-001.
