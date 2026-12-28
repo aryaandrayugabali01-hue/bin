@@ -1749,3 +1749,8 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - The restore workflow is not a deployment workflow. Production snapshot files are confined to the ephemeral GitHub runner and removed by its final cleanup step.
 - Worker biner remains v89 / 100% traffic; D1 remains 0028. No production deployment, migration, provisioning, secret/binding change or D1 write occurred.
 - Exact-head test result is PENDING. Do not claim Gate 0 GO.
+
+### Run 589 exact candidate PR validation addendum
+
+- Biner CI PR validation run #4702 / ID `52338233041` is also running on exact candidate head `e05c3a84540cf71b312714e7f07905d3fc62cfb7`. Source packing, dependency installation and full isolated local D1 migration PASS; `npm run check && npm test` is IN PROGRESS.
+- Its `deploy-production` job is gated to `workflow_dispatch` on `main` with three explicit YES approvals plus Gate 0/backup/rollback evidence. The PR validation event cannot deploy production.
