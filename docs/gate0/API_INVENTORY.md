@@ -962,3 +962,12 @@ API inventory: **PARTIAL**. Source-level current-main routes and request/respons
 - Audit branch CI #4656 / run `52277756541` passed exact audit HEAD: 441 tests passed, 0 failed, 0 skipped; deployment job SKIPPED.
 - Evidence: `docs/gate0/evidence/run584-api-external-consumer-options-and-route-security-completeness-20261228.md`.
 - API inventory remains **PARTIAL / NO-GO** because deployed-v89 parity, rate limit, Owner boundary, external consumers and live OPTIONS/HTTP evidence remain open.
+
+
+## Run 585 — deployed-v89 Owner session and unsafe-method parity (2026-12-28T19:31:55+07:00 Asia/Jakarta)
+
+- Pinned active v89 source to deployment run #1232 / commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`. Deployed `currentUser()` at `src/index.js:82-92` checks session hash, expiry and ACTIVE user only; it does not enforce `owner_guard` or singleton Owner count. Current main `src/index.js:82-100` enforces both.
+- Deployed v89 has no Origin/Fetch Metadata unsafe-method guard or `CROSS_ORIGIN_FORBIDDEN`. Current main `src/index.js:604-612` rejects mismatched Origin or `Sec-Fetch-Site: cross-site` on POST/PUT/PATCH/DELETE.
+- v89 and current main Koin settlement source both write `win_profit_percent` and `total_multiplier_bp` at `src/koin-engine.js:163-181`; payout schema is not the source of this run's Owner/API parity difference.
+- Added audit-only local-D1 integration test `tests/gate0-v89-owner-session-guard-api-parity.test.mjs` (commit `708c9cc3a48535fbd7381e57c422e5a9ca5fe2ab`). It pins v89 and main commits, applies only D1 0028 locally, seeds a synthetic unguarded Owner, and checks the expected v89 200/404 versus main 401/403 results. Test execution is PENDING CI; do not count it as passed.
+- External consumers and live HTTP/OPTIONS evidence remain BELUM DIKETAHUI. API inventory remains PARTIAL / NO-GO.
