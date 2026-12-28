@@ -1076,3 +1076,10 @@ A fresh D1 SELECT returned: Owner users 0; owner_guard rows 0; active Admin user
 - `tests/admin-user-assignment.test.mjs` covers exclusive/concurrent claim, stale Admin session rejection, Owner claim denial, cross-Admin Koin provisioning and PER_USER policy rejection, Owner-only release, immutable history and assignment-scoped detail reads. `tests/admin-assignment-restored-d1-http.integration.test.mjs` runs against the restored production clone and exercises Admin A/B HTTP isolation.
 - Candidate restore workflow #907 runs the restored-clone integration suite after the exact 0028 snapshot restore. Its full test step remains IN PROGRESS at this evidence capture.
 - Production D1 0028 has no `admin_user_assignments` table; this isolation contract is candidate-only and remains a production parity blocker.
+
+### Run 589 historical Worker rollback security finding
+
+- Candidate test `tests/historic-worker-v89-rollback-compatibility.test.mjs` pins the exact Worker v89 source and demonstrates three concrete rollback regressions after `auth_epoch` and Admin assignment migrations: stale Admin sessions remain accepted, Admin A can read Admin B/UNASSIGNED Member records, and a Member session copied into the Owner cookie namespace can claim Owner.
+- The same test verifies the schema-aware candidate fails closed on D1 0028, then works after 0035/0039/0040, and that the exact pre-migration schema-aware Worker remains a safe rollback build after the migrations. It also checks Member session revocation through auth_epoch after freeze.
+- **Release boundary:** active production v89 is not a safe rollback target after the new auth/assignment schema is applied. The schema-aware Worker must be deployed and retained before migrations; rollback after migration must return to that retained schema-aware build, not v89.
+- Exact-head CI execution is still pending; no runtime acceptance PASS is claimed.
