@@ -2984,3 +2984,24 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Production SELECT-only row counts: users 16; Owner 0; owner_guard 0; active Admin 0; closed Admin 1; Koin accounts/admin operations/ledger/rounds/policies/audit/batches all 0. Metadata `rowsWritten=0`; `changed_db=false`.
 - Production public/auth pages, Worker, D1, balances, ledger, rounds, settlements, users, secrets, bindings, domain and traffic: unchanged.
 - Evidence: `docs/gate0/evidence/run580-owner-koin-role-boundary-and-exact-head-restore-acceptance-20261228.md`.
+
+
+## Run 581 — External consumer, edge rate-limit/WAF and OPTIONS/preflight recheck (2026-12-28T15:29:24+07:00 Asia/Jakarta)
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-581-EXTERNAL-CONSUMER-EDGE-RATE-LIMIT-AND-OPTIONS-CONTRACT-RECHECK-001 | Reopened and SHA-verified authority ZIP; rechecked main/audit branch/PR #170/Worker architecture; enumerated 15 Cloudflare Workers and scanned source content for biner domain/Koin API references; inspected API Gateway discovery, zone/account Rulesets, rate-limit entrypoint and managed WAF/DDoS rules; rechecked current-main and deployed-v89 OPTIONS/CORS/source guard; attempted live OPTIONS probes without invoking side-effecting GET endpoints | Library ZIP; GitHub main `src/index.js`, `src/ui.js`, `src/koin-engine.js`; PR #170; Cloudflare Worker/Rulesets/API Gateway APIs; evidence report | ZIP SHA `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; main `242fe22363af465aa926dbb27acfd1e89f68d711`; pre-run audit HEAD `8d57ad23525a579a28e1c87f2e9208739121df53`; evidence `e842abae83c7da0e60581a9565df1361d60c1ee5`; API inventory `9894d2e1d60ca6c7feb36446df35f74be842b89b`; QA baseline `b5ea30da076d2fc39f20dd8e4545c7c89061fcbf`; decision `36e560b96aa32c3f82ab589a5ddb1112c744f2ec` | Cloudflare edge configuration mapped; no additional same-account Worker consumer identified; current-main and deployed-v89 preflight/source behavior distinguished | External consumers outside the Cloudflare account/repository remain BELUM DIKETAHUI; no Koin-specific edge rate limit; live OPTIONS response blocked by DNS resolution; deployed v89 lacks current-main same-origin write guard | G0-582: close remaining public route/viewport/screenshot comparison evidence; keep Gate 0 NO-GO |
+
+### Run 581 evidence details
+
+- Production Worker: `biner` v89 / `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+- D1: `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; migration 0028 remains the last known applied migration.
+- Cloudflare account has 15 Worker scripts; only `biner` and `biner-qa` include biner domain/Koin path strings. The QA Worker has callback constants but no direct outbound fetch to production. API Gateway discovery count=0; zone Access rules count=0.
+- Edge Rulesets include Managed Free WAF v95, Managed Response Firewall v2, DDoS L7 v3600, Normalization v6 and one zone `http_ratelimit` rule for leaked-credential blocking (5/10s, 10s mitigation, IP+colo). No dedicated Koin route rate-limit rule or custom request-firewall entrypoint was found.
+- Current-main `src/koin-engine.js` uses Idempotency-Key deduplication but has no Koin per-route rate limiter. Current-main `src/index.js` checks Origin / `Sec-Fetch-Site` on unsafe methods but has no OPTIONS branch or Access-Control-Allow headers. Deployed v89 source scan found no OPTIONS handler, no CORS allow headers and no same-origin write guard.
+- Live OPTIONS probes to `/api/health`, `/api/config`, `/api/koin/policy` and `/api/koin/rounds` failed before HTTP with curl exit 6 (DNS resolution). No status/headers are inferred.
+- GitHub commits: evidence `e842abae83c7da0e60581a9565df1361d60c1ee5`; API inventory `9894d2e1d60ca6c7feb36446df35f74be842b89b`; QA baseline `b5ea30da076d2fc39f20dd8e4545c7c89061fcbf`; Gate 0 decision `36e560b96aa32c3f82ab589a5ddb1112c744f2ec`.
+- No source/test files changed; docs-only audit update. No application test suite rerun. Exact audit-branch CI must be polled before claiming a CI result.
+- Production impact: public pages NO; auth pages NO; Worker NO; D1 NO; balances NO; ledger NO; rounds NO; settlements NO; users NO; secrets/bindings/domain/traffic NO. No production mutation or side-effecting Koin GET endpoint was invoked.
+- Overall Gate 0 remains NO-GO.
+
