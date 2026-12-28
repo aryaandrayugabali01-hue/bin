@@ -3096,3 +3096,10 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 
 - Biner CI PR run #4702 / ID `52338233041` is running on candidate head `e05c3a84540cf71b312714e7f07905d3fc62cfb7`; source pack, dependency installation and full local D1 migration PASS; regression validation is IN PROGRESS.
 - Production deploy is not eligible for this PR event: the workflow requires `workflow_dispatch` on `main`, explicit `release_authorized=YES`, migration/deploy approvals and verified Gate 0/backup/rollback evidence.
+
+### Run 589 rollback-compatibility source/test review
+
+- Candidate `tests/historic-worker-v89-rollback-compatibility.test.mjs` pins v89 source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` and has four stages: prove v89 unsafe after auth/assignment migrations; verify Member-only compatibility on D1 0028; verify PR #170 candidate bridges 0035/0039/0040; verify the exact schema-aware pre-migration Worker is a safe rollback build after migrations.
+- The test asserts stale v89 Admin session acceptance, cross-Admin/unassigned Member exposure and Member-cookie Owner bootstrap; candidate/rollback assertions cover Member session continuity, Owner/Admin provisioning, Global 50.00% seed, Admin assignment, BATCH_QUOTA endpoint retirement and auth_epoch session revocation.
+- The production-snapshot restore workflow has `fetch-depth: 0` to make the exact v89 commit available. Exact-head CI remains IN PROGRESS; no rollback PASS is claimed.
+- Active v89 must not be used as a rollback target after 0035/0039. Retain the schema-aware candidate deployed against 0028 as the rollback build.
