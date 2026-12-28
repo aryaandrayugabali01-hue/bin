@@ -35,3 +35,12 @@
 - koin_admin_operation_validate_user validates an ACTIVE Member target but does not enforce assignment. koin_policy_control and system_control are both unpaused.
 - Payout trigger contract remains 85–95 profit component and 18,500–19,500 total multiplier basis points, consistent with the BOS 19 December correction.
 - Every successful query returned rows_written=0 and changed_db=false. No production DDL/DML or migration was issued.
+
+
+## Run 574 — production schema and ledger read-only confirmation (2026-12-28T08:28:23+07:00 Asia/Jakarta)
+
+- D1 biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485 remains at latest applied migration 0028_winrate_multiplier_contract.sql.
+- sqlite_master confirms koin_policy_batches still exists. koin_policy_versions and koin_rounds CHECK definitions still admit BATCH_QUOTA; koin_rounds.symbol CHECK still contains the legacy .vxc symbol set.
+- Direct aggregate SELECT returned Owner=0, owner_guard=0, koin_accounts=0, koin_ledger=0 and koin_rounds=0.
+- The three successful SELECT statements returned rows_written=0 and changed_db=false. No DDL, DML, migration, provisioning or restore was run against production.
+- Evidence: docs/gate0/evidence/run574-market-reference-api-failure-contract-and-upstream-rights-review-20261228.md.
