@@ -160,3 +160,23 @@ Evidence: docs/gate0/evidence/run574-market-reference-api-failure-contract-and-u
 | QA/release/rollback | NO-GO | Audit CI pending; PR #170 Draft/no reviews; production restore/rollback/live acceptance incomplete. |
 
 Overall Gate 0 remains **NO-GO**. Next exact task remains `G0-576-FRONTEND-ARTBOARD-STATE-TEST-COVERAGE-AND-NAV-CONTRACT-RECONCILIATION-001`, the first incomplete checklist item after the accepted public baseline.
+
+
+## Run 576 — frontend source inventory decision (2026-12-28T10:29:46+07:00 Asia/Jakarta)
+
+| Gate 0 area | Current status | Evidence / unresolved item |
+|---|---|---|
+| Baseline identity | PASS | Run 576 rechecked main `242fe22363af465aa926dbb27acfd1e89f68d711`, audit branch `8639992380cda8a10ac25ac4d007885c2b4e1560`, Worker v89 at 100%, D1 binding/UUID and applied migration 0028. |
+| Public baseline | PASS | Run 575 accepted 48/48 capture manifest entries, 28/28 HTTP checks and 24/24 cross-host visual pairs. |
+| Frontend route/state inventory | PASS (source map) / PARTIAL (acceptance) | Run 576 traced all 9 primary artboards, 14 derived states and 3 Admin artboards to current-main source and test suites. Known nav, preview, disclosure, processing, unknown-status, market-feed, Admin screen/control and browser viewport gaps remain. |
+| API inventory | PARTIAL | Next checklist item: every endpoint/method, role/session owner, schema, error/retry/rate/CORS and external consumer still needs a complete source/deployment matrix. |
+| Database / ledger | NO-GO | Production remains at migration 0028; 50,000 cap and Global seed are not live; Owner/assignment/auth_epoch parity absent; production Koin tables remain empty. |
+| Outcome / Admin | NO-GO | Production policy seed/Owner readiness and full live acceptance absent; current Admin UI does not implement all three artboards. |
+| Market Reference | NO-GO | Koin feed/timeframes are not integrated; upstream rights and deterministic failure/reconnect acceptance remain unresolved. |
+| Auth / isolation | NO-GO | Production Owner and Owner guard rows remain 0; Owner credential/bootstrap bindings and independent review remain open. |
+| QA / release / rollback | PARTIAL / NO-GO | Main and candidate CI are PASS, but the latest audit branch push/PR validation runs were CANCELLED; production rollback/live acceptance is incomplete. |
+| Production parity | NO-GO | Worker v89 and D1 0028 remain behind the approved product contract; no production migration/deployment/live acceptance. |
+
+**Overall Gate 0 remains NO-GO.** Run 576 closes the source-inventory portion of checklist item 3, not the UI acceptance or production release gate. The earlier Run 575 Owner-bootstrap next-task pointer is deferred because checklist item 4 (API inventory) is the next incomplete ordered item.
+
+**Next exact task:** `G0-577-API-ENDPOINT-OWNER-ROLE-EXTERNAL-CONSUMER-AND-SCHEMA-COMPLETENESS-001`.
