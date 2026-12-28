@@ -2875,3 +2875,24 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Current main CI #2714 passed `source:pack`, `db:local`, `npm run check`, `npm test`; candidate PR #170 CI #4536 passed same path. Both production deploy jobs skipped. Audit branch CI #4574/#4575 queued; restore #861 skipped.
 - New evidence/updates commit: `91ecc6fe49a478de0af57e5975364108fd77ac72`; files updated: FRONTEND_ROUTE_MAP, API_INVENTORY, DATABASE_LEDGER_MAP, OUTCOME_ADMIN_AUDIT, MARKET_REFERENCE_AUDIT, AUTH_ISOLATION_AUDIT, GATE0_DECISION and source-audit evidence.
 - Overall Gate0 remains NO-GO. Public baseline PASS; first incomplete checklist item is frontend route/state/test coverage. Next exact task: `G0-576-FRONTEND-ARTBOARD-STATE-TEST-COVERAGE-AND-NAV-CONTRACT-RECONCILIATION-001`.
+
+
+## Run 576 — frontend artboard/state/test coverage and navigation contract reconciliation (2026-12-28T10:29:46+07:00 Asia/Jakarta)
+
+- Task ID: `G0-576-FRONTEND-ARTBOARD-STATE-TEST-COVERAGE-AND-NAV-CONTRACT-RECONCILIATION-001`.
+- Reopened `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS; embedded manifest 64/64 file sizes and SHA-256 hashes PASS. The BOS 19 December correction (r=0.85–0.95), step 0.01, remains the active override for the ZIP's obsolete 0.89–0.95 text.
+- Baseline recheck: main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run HEAD `8639992380cda8a10ac25ac4d007885c2b4e1560`; `src/ui.js` blob SHA identical on main/audit `bb73f7d4692acde9a56854ede8ba950310c8e3b9`.
+- Cloudflare read-only Worker diagram confirms `biner` v89 version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at 100%, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, domain `biner.my.id`, D1 binding `DB` → `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- D1 read-only inventory confirms 24 application tables and latest migration 0028. Owner=0, owner_guard=0, Koin accounts=0, ledger=0, rounds=0, policy versions=0. D1 Studio read-only query metadata reports rowsWritten=0; no DDL/DML was issued.
+- Completed source-level map for all nine Member primary artboards, all fourteen derived states, and three Admin Winrate artboards. Detailed routes, renderers, API/state hooks, navigation, CSS, loading/error/empty states, source line references and acceptance gaps are recorded in `FRONTEND_ROUTE_MAP.md` and `evidence/run576-frontend-artboard-state-test-coverage-reconciliation-20261228.md`.
+- Confirmed current source gaps: bottom navigation Home/Arena/Log/Profil conflicts with required Home/Log/Arena/Profil; secondary/detail routes highlight parent tabs; preview Batal does not clear direction; in-flight Batal/direction controls remain active; exact disclosure copy is absent; unknown round status renders `SELESAI`; Koin Market Reference fetch/timeframes absent; primary Arena search handler absent; three Admin artboards are represented by one Winrate panel plus generic audit.
+- Test inventory: main has 65 test files. Selected Member/Admin/navigation/runtime suites total 72 declarations; Stage 1 prototype/visual suite adds 38 declarations. `member-koin-ui.test.mjs` has 29 declarations / 28 unique titles. No authenticated Member browser screenshot/viewport suite or coverage report was found; `member-koin-noncash-ui.test.mjs` is absent from current main/audit tree.
+- CI recheck: main #2714 / run `51418185764` SUCCESS; PR #170 #4536 / run `52188591635` SUCCESS; audit push #4574 / run `52211994133` CANCELLED; audit PR validation #4575 / run `52211999210` CANCELLED. PR #170 remains Draft with zero formal reviews. No new application test run was performed because source code was unchanged.
+- Files created/updated: `docs/gate0/evidence/run576-frontend-artboard-state-test-coverage-reconciliation-20261228.md`, `FRONTEND_ROUTE_MAP.md`, `GATE0_BASELINE.md`, `GATE0_DECISION.md`, `QA_RELEASE_BASELINE.md`, and this ledger. Commit SHAs are recorded in the Run 576 completion addendum below.
+- Production changes: public pages NO; auth pages NO; Worker NO; D1 NO; balances NO; ledger NO; rounds NO; settlements NO; users NO; secrets/bindings/domain/traffic NO. No production migration or deployment.
+- Decision: frontend source inventory PASS; frontend acceptance PARTIAL / NO-GO; overall Gate 0 NO-GO.
+- Resolution of the stale Run 575 next-task pointer: checklist order makes API inventory (item 4) the next incomplete item. The Owner bootstrap/legacy Admin secret-path review remains open for the later auth checklist item.
+- Next exact task: `G0-577-API-ENDPOINT-OWNER-ROLE-EXTERNAL-CONSUMER-AND-SCHEMA-COMPLETENESS-001`.
+
+### Run 576 commit addendum
+
