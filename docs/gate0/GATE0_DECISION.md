@@ -436,3 +436,21 @@ Fresh D1 SELECT confirms Owner=0, owner_guard=0, active Admin=0, active Global p
 | Release | NO-GO | Worker v89 remains live; no production parity or release acceptance |
 
 **Overall decision: NO-GO.** No functional round/ledger/schema/data change or production release is authorized by the current evidence.
+
+
+## Run 591 decision delta — 2026-12-29T01:30:31+07:00 Asia/Jakarta
+
+| Gate 0 area | Current status | Run 591 evidence / remaining critical gap |
+|---|---|---|
+| 1. Baseline identity | PASS (fresh read-only) | Main 242fe223; Worker v89 / 100%; deployment f5623454; D1 UUID 25ca82bc; authority ZIP SHA and 64/64 manifest verified. |
+| 2. Public baseline | PASS (previous accepted evidence retained) | No public route or page changed; Run 575 accepted 48/48 captures, 28/28 HTTP checks and 24/24 visual pairs. |
+| 3. Frontend route map | PARTIAL | Koin Market Reference remains placeholder-only; full state/browser acceptance gaps remain. |
+| 4. Worker/API inventory | PARTIAL | Koin engine has canonical symbol validation but no market-data call; legacy GET /api/market is separate. External consumers and full deployed-v89 parity remain incomplete. |
+| 5. DB/ledger | NO-GO | D1 migration 0028; one Admin is CLOSED, Owner=0, owner_guard=0, assignment table absent, auth_epoch absent; Koin accounts/ledger/rounds=0; stake cap remains 100,000; batch INSERT/UPDATE retirement guards absent. |
+| 6. Outcome/Admin | NO-GO | Candidate CI #4734 now SUCCESS, but PR #170 remains Draft/unmerged/unreviewed and production has no active Admin/Owner/Global seed. |
+| 7. Market Reference | NO-GO | Biquote current docs support five intervals but exact BTC/USDT and ETH/USDT mapping, current per-symbol upstream source and written downstream rights remain unverified; Koin feed/failure recovery is not integrated. |
+| 8. Auth/isolation | NO-GO | Owner=0, owner_guard=0, one Admin CLOSED, no assignment/auth_epoch, no Owner credential binding; independent review and production parity absent. |
+| 9. QA/release/rollback | PARTIAL / NO-GO | CI #4734 SUCCESS and deploy SKIPPED; isolated QA is not production acceptance; independent security review, live restore/rollback and release evidence remain open. |
+| 10. Production parity/change control | NO-GO | Worker v89 / D1 0028 remain behind approved candidate contract; no production migration/deploy/live acceptance. |
+
+**Overall Gate 0 remains NO-GO.** The market provider rights and exact symbol mapping remain critical unknowns. No functional round/ledger/schema/data change or production release is authorized by this evidence.
