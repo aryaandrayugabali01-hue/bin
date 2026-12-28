@@ -454,3 +454,10 @@ Fresh D1 SELECT confirms Owner=0, owner_guard=0, active Admin=0, active Global p
 | 10. Production parity/change control | NO-GO | Worker v89 / D1 0028 remain behind approved candidate contract; no production migration/deploy/live acceptance. |
 
 **Overall Gate 0 remains NO-GO.** The market provider rights and exact symbol mapping remain critical unknowns. No functional round/ledger/schema/data change or production release is authorized by this evidence.
+
+
+### Run 591 final D1 policy-control SELECT addendum (2026-12-29)
+
+- koin_policy_versions=0; enabled GLOBAL policies=0; koin_policy_audit=0; koin_policy_batches=0; koin_admin_operations=0.
+- koin_policy_control contains one row with is_paused=0; system_control contains one row with is_paused=0. Both are currently unpaused, but no Global policy or Koin account exists.
+- All queries were read-only; rowsWritten=0. No production mutation occurred.
