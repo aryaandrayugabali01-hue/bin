@@ -1773,3 +1773,10 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - Candidate test-only correction commit 8ccf8b4d41fba21bc86197e6fb78c3286d29a887 aligns the Global default test with migration 0031. Biner CI #4734 / ID 52348800960 was IN_PROGRESS at report time; do not claim acceptance until it completes.
 - Restore workflow token is step-scoped to the export step; tests/production-backup-restore-workflow.test.mjs assert the token is absent from job scope and dependency installation. Actual secret permission scope and independent review remain BELUM DIKETAHUI.
 - PR #170 is Draft/open/unmerged with zero formal reviews. No production deployment occurred.
+
+
+## Run 591 — exact-head PR #170 CI completion (2026-12-29T01:30:31+07:00 Asia/Jakarta)
+
+- Biner CI #4734 / run ID 52348800960 completed SUCCESS on candidate correction commit 8ccf8b4d41fba21bc86197e6fb78c3286d29a887. The validation job succeeded; production deployment job was SKIPPED.
+- PR #170 remains OPEN / DRAFT / UNMERGED; GitHub pull-request review endpoint returned 0 submitted reviews. Candidate CI does not substitute for independent review or production acceptance.
+- No production Worker deployment, D1 migration, account provisioning or data mutation occurred.
