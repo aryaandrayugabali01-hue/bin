@@ -129,3 +129,14 @@
 - Worker secret names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. No Owner credential binding.
 - Mode: production inspection read-only; candidate QA isolated; audit documentation branch. No production D1 writes, migration, deployment or user/account mutation. SQL meta rows_written=0; changed_db=false.
 - Overall Gate 0 remains NO-GO; see Run 590 evidence file for current D1, Worker, QA and market-rights details.
+
+
+## Run 591 identity refresh — 2026-12-29T01:30:31+07:00 Asia/Jakarta
+
+- Authority ZIP SHA-256 verified: 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; manifest 64/64.
+- Repository main remains 242fe22363af465aa926dbb27acfd1e89f68d711. Audit branch pre-run HEAD 506a08fab1384356ffaee29faab045b4cf609f27; after Run 591 report updates the audit branch advances to the commit recorded in PROGRESS_LEDGER.md.
+- Worker biner version 89 / 100% traffic; version ID dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b; deployment ID f5623454-2c7c-451e-a0c2-fb59e28edff1.
+- Domain https://biner.my.id; D1 binding DB -> biner-db; UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; applied migration 0028.
+- Direct D1 Studio inventory: 24 tables. One Admin exists with status CLOSED; 15 role=user accounts; Owner=0; owner_guard=0; Koin accounts/ledger/rounds=0; admin_user_assignments and auth_epoch absent.
+- Inspection mode: read-only Worker/D1 metadata and SELECT/PRAGMA. rowsWritten=0; changed_db=false. No production deployment, migration, provisioning or data mutation.
+- PR #170 remains Draft/unmerged; candidate CI #4734 SUCCESS; production deployment skipped. Overall Gate 0 remains NO-GO.
