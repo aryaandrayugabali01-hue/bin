@@ -151,3 +151,15 @@ test('Owner mutations are fenced by the current Owner session generation', () =>
     'Owner bootstrap and recovery must bind the captured session generation');
   assert.ok(worker.includes('currentOwnerActorIsActive'));
 });
+
+
+test('Control-account bootstrap helper is Owner-only and cannot create Admin rows', () => {
+  const start = worker.indexOf('async function ensureControlUser(env, role, username) {');
+  const end = worker.indexOf('async function controlLogin(', start);
+  const block = worker.slice(start, end);
+  assert.ok(start >= 0 && end > start, 'control-account bootstrap helper must be present');
+  assert.match(block, /if \(role !== 'owner'\)/);
+  assert.match(block, /ADMIN_PROVISIONING_REQUIRES_OWNER/);
+  assert.match(block, /return ensureOwnerControlUser\(env, username, email\)/);
+  assert.doesNotMatch(block, /INSERT INTO users/);
+});

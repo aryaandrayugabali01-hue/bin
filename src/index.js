@@ -547,22 +547,16 @@ async function ensureOwnerControlUser(env, username, email) {
   return owners[0];
 }
 async function ensureControlUser(env, role, username) {
+  if (role !== 'owner') {
+    throw Object.assign(new Error('Admin accounts must be provisioned by the Owner.'), {
+      status: 403,
+      code: 'ADMIN_PROVISIONING_REQUIRES_OWNER'
+    });
+  }
   const fingerprint = await digest(role + ':' + username.toLowerCase());
   const suffix = fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24);
   const email = role + '-' + suffix + '@internal.biner.invalid';
-  if (role === 'owner') return ensureOwnerControlUser(env, username, email);
-  let account = await env.DB.prepare('SELECT id,email,display_name,role,status,auth_epoch FROM users WHERE email=? LIMIT 1').bind(email).first();
-  if (!account) {
-    const id = uuid();
-    await env.DB.prepare("INSERT OR IGNORE INTO users(id,email,display_name,password_hash,role,status) VALUES(?,?,?,'control-secret-only',?,'ACTIVE')")
-      .bind(id, email, username, role).run();
-    account = await env.DB.prepare('SELECT id,email,display_name,role,status,auth_epoch FROM users WHERE email=? LIMIT 1').bind(email).first();
-  }
-  if (!account) throw new Error('Control account could not be created.');
-  if(account.role!==role)throw Object.assign(new Error('Role akun kontrol tidak sesuai konfigurasi.'),{status:403,code:'CONTROL_ROLE_MISMATCH'});
-  if(account.status!=='ACTIVE')throw Object.assign(new Error('Akun kontrol dinonaktifkan oleh Owner.'),{status:403,code:'CONTROL_ACCOUNT_DISABLED'});
-  if(account.display_name!==username){await env.DB.prepare('UPDATE users SET display_name=?,updated_at=? WHERE id=?').bind(username,new Date().toISOString(),account.id).run();account={...account,display_name:username};}
-  return account;
+  return ensureOwnerControlUser(env, username, email);
 }
 async function controlLogin(request, env, role) {
   // Admin identities are created only through the authenticated Owner
