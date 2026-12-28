@@ -151,3 +151,13 @@ During Run 593:
 `G0-594-PRODUCTION-PARITY-AND-RELEASE-PREFLIGHT-AUDIT-001`
 
 Focus: produce a source-to-production parity matrix for the legacy v89 Admin provisioning path, Owner secret preflight, migrations 0030–0040, canonical symbols, 50,000.00 cap, batch retirement, auth_epoch and Admin–Member assignments; verify the schema-aware retained rollback target; continue Market Reference rights/source verification. Keep production read-only and PR #170 Draft until independent review and release gates are satisfied.
+
+## 10. Run 593 Market Reference public-source follow-up
+
+- Biquote Terms of Use last updated 30 September 2026 permits using/displaying/caching quotes in a product, but only to the extent Biquote can grant the rights; upstream terms may apply. Raw-feed redistribution/sublicensing and claims of official/guaranteed prices are prohibited. The free service has no SLA and may change sources/instruments without notice.
+- Exact public symbols found: BTCUSDT and ETHUSDT (source field shown as `aggr`, upstream identity unknown); XAUUSD (current page source `arwenprime.com`); EURUSD (public API examples show changing source metadata, so current runtime source remains BELUM DIKETAHUI).
+- Biquote documents REST tick/ OHLC, UTC timestamps, `marketState`, `stale`, `quoteAgeSeconds`, `lastQuoteAt`; strict stale returns 404 after five minutes; 429/503 retry headers; 15,000 REST req/min/IP; SignalR reconnect requires resubscribe and history backfill. Required 1m/5m/15m/30m/1h intervals are documented.
+- Existing BINER `GET /api/market` is a separate Kraken/Binance/CoinGecko legacy snapshot. `getLiveTradeMarketData` uses PAXG/GOLD proxies and does not provide the Koin XAU/USD + EUR/USD contract. Koin Arena remains a quote/chart placeholder and has no chart-timeframe selector.
+- Exact Member non-cash disclosure is present in the single preview/confirm sheet and asserted by `tests/member-koin-ui.test.mjs`; disclosure source/test acceptance is PASS.
+- Market remains NO-GO because upstream display rights are not established for every current source, Biquote has no SLA, and Koin integration/freshness/fallback/timeframe UI are incomplete.
+- Public references: https://api.biquote.io/terms.html (last updated 2026-09-30); https://api.biquote.io/docs/; symbol pages https://api.biquote.io/crypto/btcusdt, https://api.biquote.io/crypto/ethusdt, https://api.biquote.io/commodities/xauusd, https://api.biquote.io/forex/eurusd.
