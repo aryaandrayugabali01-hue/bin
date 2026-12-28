@@ -705,3 +705,9 @@ Main source `src/koin-engine.js` implements server-side GLOBAL/PER_USER probabil
 - Production D1 still has zero active Admin, zero Global policy versions/audit rows and no Owner/owner_guard; migration 0031 seed is not live.
 - Candidate test-only commit 8ccf8b4d41fba21bc86197e6fb78c3286d29a887 updates tests/admin-winrate-slider.test.mjs: the old test title/expectation “remains unconfigured until an Admin explicitly saves” is replaced with the approved behavior—seed 50.00% after first active Admin, while keeping the UI fail-closed only when no active policy exists. CI #4734 is pending at report time.
 - No production outcome, round, balance or ledger acceptance exists. Admin Winrate remains separate from the 85–95 profit component; total return remains 1.85x–1.95x including stake.
+
+### Run 592 restore acceptance result — 2026-12-29
+
+- Current-main restore rehearsal #929 passed the local migration and integrity suite, but the verifier explicitly reported `GLOBAL_WINRATE_SEED_50: NO_ACTIVE_PRIVILEGED_ACTOR`, `GLOBAL_POLICY_STATE: NOT_CONFIGURED`, and zero Global policy rows.
+- This confirms that the 50.00% seed is actor-dependent and does not exist in a restored production snapshot with no active Admin/Owner. Owner/Admin bootstrap remains a critical prerequisite; no production provisioning was performed.
+- The restore's local test suite passed 422/422. Audit branch CI #4772 passed 442/442. Neither result is live production outcome/settlement acceptance.

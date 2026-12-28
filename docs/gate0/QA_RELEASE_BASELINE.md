@@ -1788,3 +1788,10 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - Biner CI #4772 had completed source packing, dependency installation and isolated full migration history; validation tests were still running at capture.
 - PR #170 exact head `8ccf8b4d41fba21bc86197e6fb78c3286d29a887`: CI #4734 SUCCESS, 498 passed, 0 failed, 1 skipped; deployment job SKIPPED. PR remains OPEN/DRAFT/UNMERGED with 0 formal reviews.
 - Prior audit head CI #4771: 442 passed, 0 failed, 0 skipped; deployment job SKIPPED. CI results do not replace independent review or production live acceptance.
+
+### Run 592 restore/CI completion — 2026-12-29
+
+- Restore workflow #929 / run `52369980986`: **SUCCESS**. Read-only production export, isolated local restore, current-main migration application through 0033, restored-clone verifier, source/regression suite and ephemeral snapshot cleanup all completed successfully.
+- Restored-clone verifier: migration history PASS; integrity PASS; foreign keys PASS; canonical Koin symbol schema PASS; 50,000.00 Koin cap PASS; BATCH_QUOTA write retirement PASS. Global seed result was `NO_ACTIVE_PRIVILEGED_ACTOR`; Global policy state `NOT_CONFIGURED`; Global policy rows 0. This is the explicit Owner/active Admin blocker, not a restore failure.
+- Restore workflow tests: 422 passed, 0 failed. Audit branch Biner CI #4772 / run `52369980811`: `npm run source:pack`, `npm run check`, `npm test`, local migration suite completed; 442 passed, 0 failed, 0 skipped; deploy job SKIPPED.
+- Production boundary: production D1 export was read-only; restore and all migrations/tests ran only on isolated local D1; no production Worker deployment or D1 mutation.

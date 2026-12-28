@@ -50,3 +50,10 @@
 **Gate 0 remains NO-GO.** Production parity, Owner/active Admin bootstrap, exact per-symbol upstream rights, Koin market integration/failure handling, exact disclosure, public baseline comparison, independent review and final restore/rollback acceptance remain open.
 
 Production public pages, auth pages, Worker, D1, balances, ledger, rounds, settlements, users, secrets, bindings, domain and traffic were not changed.
+
+## Final completion addendum — 2026-12-29
+
+- Restore workflow #929 / run `52369980986` completed SUCCESS. Production export was read-only; snapshot restore and migrations through 0033 ran only on isolated local D1; integrity and foreign-key checks passed; canonical symbols, 50,000.00 Koin cap and BATCH_QUOTA write retirement passed; temporary snapshot files were removed.
+- Restore verifier reported `GLOBAL_WINRATE_SEED_50: NO_ACTIVE_PRIVILEGED_ACTOR`, `GLOBAL_POLICY_STATE: NOT_CONFIGURED`, `GLOBAL_POLICY_ROWS: 0`, `ACTIVE_GLOBAL_POLICY_ROWS: 0`. This is the confirmed Owner/active Admin bootstrap blocker.
+- Restore suite: 422 passed, 0 failed. Audit branch CI #4772 / run `52369980811`: source pack, `npm run check`, `npm test`; 442 passed, 0 failed, 0 skipped; deployment skipped.
+- Production D1, Worker, balances, ledger, rounds, settlements, users, secrets, bindings, domain and public/auth pages remained unchanged.

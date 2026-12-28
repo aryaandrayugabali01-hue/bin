@@ -3175,3 +3175,11 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Files updated in Run 592 report commit: GATE0_BASELINE.md, DATABASE_LEDGER_MAP.md, AUTH_ISOLATION_AUDIT.md, MARKET_REFERENCE_AUDIT.md, QA_RELEASE_BASELINE.md, GATE0_DECISION.md, PROGRESS_LEDGER.md, and evidence/run592-current-production-parity-market-rights-and-restore-20261229.md. Report commit SHA: `23a4b4f18f299c24a8912f326126a9c27dae7cc9`.
 - No production Worker, D1, public/auth page, balance, ledger, round, settlement, user, secret, binding, domain or traffic was changed.
 - Next task: `G0-593-OWNER-BOOTSTRAP-AND-CANDIDATE-RESTORE-ACCEPTANCE-001` — finish Run 592 restore/CI, verify the exact current PR #170 candidate against restored production snapshot, and close the Owner/active Admin bootstrap prerequisite through QA evidence and independent review path.
+
+### Run 592 completion addendum — 2026-12-29
+
+- Restore workflow #929 / `52369980986`: SUCCESS; read-only production export, isolated local restore, migrations through 0033, integrity/FK, canonical symbols, 50,000 cap, batch retirement, source/regression suite and cleanup all PASS. Restore test count 422 passed, 0 failed.
+- Audit branch CI #4772 / `52369980811`: SUCCESS; source pack + `npm run check` + `npm test`; 442 passed, 0 failed, 0 skipped; deploy SKIPPED.
+- Critical result: restored clone reports `NO_ACTIVE_PRIVILEGED_ACTOR`, Global policy NOT_CONFIGURED, 0 Global policy rows. This confirms the Owner/active Admin bootstrap blocker.
+- Run 592 completion addendum is committed after report commit `23a4b4f18f299c24a8912f326126a9c27dae7cc9`; exact completion commit SHA is pinned in the next ledger commit.
+- Next exact task: `G0-593-OWNER-BOOTSTRAP-AND-CANDIDATE-RESTORE-ACCEPTANCE-001` — verify PR #170's exact current candidate against the restored production snapshot, establish Owner bootstrap/active Admin seed preconditions on QA, and obtain independent formal review before any production change.

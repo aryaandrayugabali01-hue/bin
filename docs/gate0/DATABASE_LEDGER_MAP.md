@@ -200,3 +200,9 @@ Fresh production D1 SELECT returned zero for Owner users, owner_guard rows, acti
 - Table CHECK still includes BATCH_QUOTA. Probability-only policy/round triggers exist, but batch table INSERT/UPDATE retirement guards from migration 0033 are not live (only no-delete trigger exists).
 - Migration 0031 Global 50.00% seed requires an active Admin/Owner actor; none exists in production, so the seed cannot create a policy yet.
 - Read-only SELECT/schema evidence: rows_written=0; changed_db=false. Restore workflow #929 exported production D1 read-only, restored locally, applied current-main migrations and passed the restored-clone verifier; source/regression tests were still running at capture time.
+
+### Run 592 restore completion addendum — 2026-12-29
+
+- Restore workflow #929 completed SUCCESS: read-only production snapshot export; isolated local D1 restore; current-main migrations through 0033; integrity and foreign-key checks PASS; canonical symbol schema PASS; 50,000.00 Koin cap PASS; BATCH_QUOTA write retirement PASS.
+- The restored clone has no active Admin/Owner actor. Verifier output: `GLOBAL_WINRATE_SEED_50: NO_ACTIVE_PRIVILEGED_ACTOR`, `GLOBAL_POLICY_STATE: NOT_CONFIGURED`, `GLOBAL_POLICY_ROWS: 0`, `ACTIVE_GLOBAL_POLICY_ROWS: 0`. This confirms the migration/restore path but also proves the initial Global policy is not created until Owner/Admin bootstrap is available.
+- The local restore does not change production D1. Production remains at migration 0028 with the old symbol and 100,000.00 Koin cap constraints recorded above. rows_written=0; changed_db=false.

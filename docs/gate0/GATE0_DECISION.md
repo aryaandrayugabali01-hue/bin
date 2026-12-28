@@ -478,3 +478,10 @@ Fresh D1 SELECT confirms Owner=0, owner_guard=0, active Admin=0, active Global p
 | 10. Production parity/change control | NO-GO | Worker v89/D1 0028 remain behind current-main candidate contract; no production migration/deployment/live acceptance. |
 
 **Overall Gate 0 remains NO-GO.** No functional round/ledger/schema/data changes or production release are authorized by this evidence.
+
+### Run 592 final restore/CI result — 2026-12-29
+
+- Restore rehearsal #929 is now **PASS** for read-only production export, isolated local restore, migrations through 0033, integrity, foreign keys, canonical symbols, 50,000.00 Koin cap, BATCH_QUOTA write retirement, source/regression tests (422/422), and ephemeral snapshot cleanup.
+- Audit branch CI #4772 is **PASS**: source pack, `npm run check`, `npm test`, 442/442 tests, 0 failures, 0 skipped; deployment skipped.
+- Restore is no longer the blocker. Owner/active Admin bootstrap remains NO-GO: the restored clone reported `NO_ACTIVE_PRIVILEGED_ACTOR`, `GLOBAL_POLICY_STATE=NOT_CONFIGURED`, and 0 Global policy rows. PR #170 remains draft/unmerged with zero formal reviews.
+- Overall Gate 0 remains **NO-GO** because production is still Worker v89 / D1 migration 0028; no Owner/active Admin exists; current market-source rights and per-symbol live source are unverified; and the exact member disclosure/public-baseline acceptance is incomplete.
