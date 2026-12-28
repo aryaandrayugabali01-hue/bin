@@ -936,3 +936,47 @@ References: https://api.biquote.io/docs/ ; https://api.biquote.io/terms.html ; h
 - ScoreCM Terms §8.4 requires prior written consent to republish/distribute/reproduce/disclose its Electronic Systems content. The current live source and any BINER-specific upstream permission are not established; ScoreCM applicability and rights remain BELUM DIKETAHUI for each symbol.
 - Current Koin UI has no market feed integration; src/koin-engine.js does not consume market data. Market Reference remains visual-only in the product contract, but provider/rights/integration acceptance is still NO-GO.
 - Official references: https://api.biquote.io/docs/ ; https://api.biquote.io/terms.html ; https://api.biquote.io/crypto ; https://www.scorecm.com/en/company/legal-documents/terms-and-conditions .
+
+## Run 593 market-source and licensing revalidation — 2026-12-29
+
+### Biquote public terms and capability
+
+- Official Terms of Use last updated **30 September 2026**: https://api.biquote.io/terms.html
+- Terms expressly allow using, displaying and caching quotes/OHLC within a product, including for authenticated users, at no cost, but only to the extent Biquote is able to grant those rights.
+- The terms prohibit reselling/redistributing the raw feed, exposing it through a public API, sublicensing it, or presenting prices as exchange-licensed, official benchmarks or guaranteed/tradable prices.
+- Biquote states that its quotes aggregate third-party broker feeds, crypto/derivatives venues and dealer rates; upstream terms may still apply; sources/instruments may change without notice. Free service has no SLA or uptime guarantee.
+- Therefore Biquote is a **candidate visual-display provider**, not yet approved for production. Written upstream display rights for each current source and a continuity/availability agreement remain BELUM DIKETAHUI.
+
+### Exact symbol mapping observed
+
+| BINER display symbol | Biquote symbol | Current public source evidence | Result |
+|---|---|---|---|
+| BTC/USDT | BTCUSDT | Biquote instrument page identifies source as `aggr`; upstream identity not disclosed | Symbol available; upstream rights unknown |
+| ETH/USDT | ETHUSDT | Biquote instrument page identifies source as `aggr`; upstream identity not disclosed | Symbol available; upstream rights unknown |
+| XAU/USD | XAUUSD | Current instrument page identifies `arwenprime.com` | Symbol available; upstream permission unknown |
+| EUR/USD | EURUSD | API examples show `arwenprime.com` in one response and `ScoreCM.com` in the active-symbol example | Runtime source must be read per quote; stable source not established |
+
+The `source` field is dynamic and must not be hardcoded. BTCUSDT/ETHUSDT are USDT-quoted instruments and must not be substituted with BTCUSD/ETHUSD. XAUUSD is the gold/USD reference; PAXGUSDT is not an equivalent substitute.
+
+### API, intervals, freshness and failure behavior documented by Biquote
+
+- REST base: `https://biquote.io/api`; read endpoints are public, no API key/signup; CORS is open.
+- Latest tick: `GET /api/{symbol}`; fields include bid, ask, mid, timestamp (UTC), source, marketState, stale, quoteAgeSeconds and lastQuoteAt.
+- Strict freshness: `allowStale=false` returns 404 once a quote is older than five minutes. Closed markets return 200 with the last quote and `marketState=closed`; unknown/unquoted symbols can return 404.
+- OHLC: `GET /api/{symbol}/ohlc`; documented intervals are 1m, 5m, 15m, 30m and 1h (BINER 1H maps to provider `1h`). `openTime` is UTC; bars expose `isOpen` and may expose `backfilled`.
+- Rate limit: 15,000 REST requests/minute/IP; 429 provides Retry-After (60 seconds); 503 also provides Retry-After. SignalR `/hubs/tick` is currently unmetered.
+- SignalR events: `ReceiveTick` and `ReceiveCandle`; subscriptions do not survive reconnect, there are no sequence numbers, and older updates may be dropped under load. Reconnect requires resubscription and history backfill.
+- Provider freshness is documented; BINER's own display stale threshold, cache policy, closed-market presentation and fallback policy remain unimplemented.
+
+Official API documentation: https://api.biquote.io/docs/ (OHLC, tick freshness, rate limits, error codes and SignalR contract).
+
+### Existing BINER source is not the Koin feed
+
+- Candidate source `src/market-data.js` implements a separate legacy market workspace: Kraken → Binance → CoinGecko for PAXG/BTC/ETH/BNB/SOL/XRP/USDT; 5-second cache and up to 60-second stale fallback.
+- Legacy `getLiveTradeMarketData` supports PAXG/BTC/ETH/BNB/SOL/XRP/GOLD and Binance/Kraken chart data. It does not support the exact Koin pair EURUSD and does not provide XAUUSD as the approved spot/OTC symbol; GOLD is a PAXG proxy.
+- `GET /api/market` is the legacy market snapshot endpoint. It is not a Koin Arena quote endpoint and must not be treated as the Koin feed.
+- Koin Arena UI in `src/ui.js` lists the four canonical symbols but deliberately renders “Market Reference belum tersedia” and a chart placeholder. It has no Koin timeframe selector; the existing 1m/5m/15m/1H intervals belong to the legacy trade workspace.
+- `tests/member-koin-ui.test.mjs` verifies the canonical four symbols, placeholder/no feed, no price-based outcome, and the exact approved confirmation disclosure. The disclosure is present in the single preview/confirm sheet and is tested; live market data is not integrated.
+- No market source is used by the round outcome engine. Market Reference remains visual-only.
+
+**Decision:** public symbol and API capability is now documented, but market audit remains **NO-GO** because upstream display rights are not proven for all four sources, Biquote has no SLA, the Koin feed is not integrated, the Koin timeframe selector is missing, and BINER's own freshness/fallback behavior is not implemented.
