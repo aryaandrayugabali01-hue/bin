@@ -1696,3 +1696,10 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - Main Biner CI #2714 completed SUCCESS on current main on 2026-12-23. This run did not execute local `npm run check` or `npm test`; no current audit-branch CI result is claimed.
 - The selected tests are primarily source-string and runtime-double assertions. No authenticated Member browser screenshot/viewport suite or coverage report was found. CSS breakpoint assertions do not prove rendered acceptance at 360/390/430/desktop.
 - Acceptance gaps and source lines are recorded in the Run 583 evidence file. No source/test code changed; documentation-only.
+
+
+### Run 583 CI addendum — Biner CI #4653
+
+- Audit branch HEAD `996c97a7517b0518b4140d435768ff382751bbc0`; workflow run `52277480598` / Biner CI #4653.
+- At the latest poll, source packing, dependency installation and full local D1 migration completed successfully. The source/regression test step remains IN_PROGRESS; no PASS/FAIL conclusion is claimed.
+- The workflow has no production deployment job requested for this docs-only audit commit.
