@@ -242,3 +242,11 @@ Gate 0 auth remains NO-GO. Owner bootstrap/re-auth preflight and privileged acto
 **Overall Gate 0 remains NO-GO.** Candidate-only Owner/Admin fixes do not establish production readiness. No functional round/ledger/schema/data change or production release is authorized.
 
 Next exact task: `G0-580-OWNER-KOIN-ROLE-BOUNDARY-AND-EXACT-HEAD-RESTORE-ACCEPTANCE-001` — close the unspecified Owner-vs-Admin Koin permission review, obtain exact-final-head restore and CI results, and record independent security review status.
+
+## Run 579 contract and CI addendum (2026-12-28 13:50 WIB)
+
+- BOS profit component correction is satisfied in current main/candidate source: 85–95 inclusive, step 1%, total return 1.85x–1.95x. Admin Winrate remains a separate outcome distribution input.
+- Current source stake maximum is 50,000.00 Koin; production D1 0028 trigger remains 100,000.00 Koin. Migration 0032 parity is still a critical NO-GO.
+- Authenticated Member Koin renderer does not expose the legacy IDR/demo prototype, and no cash/payment labels were found in the active Koin view section. The disabled Top Up placeholder is absent and remains a post-Gate0 UI acceptance gap.
+- Owner/Admin provisioning fix exists only on Draft PR #170. Production still has no Owner/owner_guard/active Admin and no Owner secret bindings. Final exact-head CI/restore is running; independent review is absent.
+- Overall Gate 0 remains NO-GO.
