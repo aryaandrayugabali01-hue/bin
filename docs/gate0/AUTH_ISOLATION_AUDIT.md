@@ -1108,3 +1108,14 @@ A fresh D1 SELECT returned: Owner users 0; owner_guard rows 0; active Admin user
 - Active Worker v89 has D1 binding DB → biner-db and secret names ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET only. No Owner credential binding is present; secret values were not read.
 - PR #170's Owner/auth candidate remains OPEN/DRAFT/UNMERGED with zero formal reviews. Candidate CI #4734 passes 498 tests, but deployment is skipped and this does not establish production Owner bootstrap or account-isolation acceptance.
 - Production Owner/Admin prerequisite remains NO-GO. All D1 checks were read-only; rows_written=0; changed_db=false.
+
+## Run 593 — Owner/Admin QA and deployed v89 provisioning parity (2026-12-29T03:45:04+07:00 Asia/Jakarta)
+
+- Production Worker v89 source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`, `src/index.js` lines 344–377, still accepts legacy `ADMIN_USERNAME`/`ADMIN_PASSWORD` pairs and calls `ensureControlUser` to create Admin accounts during login. This conflicts with the approved manual-Admin-provisioning-only contract.
+- Active Worker secret metadata contains only ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET. No OWNER_USERNAME, OWNER_PASSWORD or BINER_BOOTSTRAP_KEY binding exists. Values were not read.
+- Production D1 aggregate state: Owner=0; owner_guard=0; Admin ACTIVE=0; Admin CLOSED=1; Member ACTIVE=4; Member CLOSED=11; `auth_epoch` and `admin_user_assignments` absent.
+- PR #170 candidate `8ccf8b4d41fba21bc86197e6fb78c3286d29a887` removes legacy Admin secret provisioning: Admin login requires an existing managed Admin; Owner direct credentials are separate; only the Owner endpoint creates Admin accounts. Candidate exact trigger commit `cff01d05321112c6669fe0df48776d34207cf23a` changes only a QA trigger document.
+- Exact candidate G0-537 QA #33 passed on disposable local D1: direct Owner login, singleton owner_guard, Owner-created Admin, Admin login and role boundary, Global 50.00% PROBABILITY, Admin actor and immutable policy audit.
+- Exact restored production-clone suite #936 passed the Admin A/B assignment HTTP test, Owner bootstrap/recovery, concurrent singleton bootstrap, and first Owner-created Admin Global-50 seed test after migration 0031 skipped without an active Admin.
+- CI #4782 passed 498/499 tests (one expected integration skip); restored-clone suite passed 499/499. No production secrets, account or role changes occurred.
+- PR #170 remains Draft/unmerged with zero formal reviews. Independent review remains a release blocker.
