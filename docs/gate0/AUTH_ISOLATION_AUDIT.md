@@ -954,3 +954,14 @@ Candidate branch only: PR #170, `qa/gate0-owner-auth-clean-main-20261224-run468`
 - Owner permission on Koin Admin APIs remains **BELUM DIKETAHUI** under the final ZIP. Current main permits Admin and Owner; the unmerged PR #170 candidate narrows this to Admin-only. No role change was made.
 - Candidate PR #170 remains Draft/unmerged; its formal independent review status remains open. Production Owner bootstrap credentials/bindings and live Owner acceptance remain NO-GO.
 - All production database checks were SELECT-only; successful query metadata reported `rows_written=0`, `changed_db=false`.
+
+
+## Run 578 live Owner authentication preflight (2026-12-28T12:31:28+07:00 Asia/Jakarta)
+
+Cloudflare Worker secret metadata was queried with GET only. No secret values were requested or read. Present secret names: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Required Owner names from current-main scripts/check-owner-secrets.mjs are OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY; all three are absent.
+
+The exact current-main Owner-state SELECT returned owner_count=0, owner_guard_count=0, active_owner_count=0, guard_match_count=0. Metadata: rows_written=0, changed_db=false.
+
+The current-main resolveOwnerAuthMode logic ignores the Admin/Google names for Owner authentication and returns OWNER_AUTH_MODE_NOT_CONFIGURED with all three Owner secret names missing for this state. Existing tests/owner-secret-preflight.test.mjs explicitly cover this fail-closed case and verify secret values are never accessed.
+
+Result: Owner bootstrap/re-auth preflight cannot pass on current production. This is a critical Gate 0 auth blocker and also prevents migration 0031 from selecting an active privileged actor. No secrets were created, modified, deleted or revealed.

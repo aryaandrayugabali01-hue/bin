@@ -2931,3 +2931,10 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Production SELECT metadata: rows_written=0, changed_db=false.
 - Production Worker, D1, balances, ledger, rounds, settlements, users, secrets, bindings and public/auth pages: unchanged.
 - Evidence: docs/gate0/evidence/run578-database-ledger-applied-schema-trigger-and-recovery-completeness-20261228.md.
+
+
+### Run 578 Owner preflight addendum — 12:31 WIB
+- Cloudflare GET Worker secret metadata only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET present; OWNER_USERNAME, OWNER_PASSWORD, BINER_BOOTSTRAP_KEY absent. No secret values read.
+- Exact Owner-state SELECT: owner_count=0, owner_guard_count=0, active_owner_count=0, guard_match_count=0; rows_written=0, changed_db=false.
+- Current-main Owner preflight resolves to OWNER_AUTH_MODE_NOT_CONFIGURED. Existing owner-secret-preflight.test.mjs covers this fail-closed case and confirms values are never accessed.
+- Gate 0 remains NO-GO. Next: G0-579-OWNER-BOOTSTRAP-GLOBAL-SEED-RELEASE-SEQUENCE-AND-PRIVILEGED-ROLE-QA-001.

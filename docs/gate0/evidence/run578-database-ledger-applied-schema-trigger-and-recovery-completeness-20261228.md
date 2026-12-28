@@ -72,3 +72,11 @@ Database/ledger source semantics and recovery are mapped. Production parity and 
 
 Production changes: none. Public/auth pages, Worker, D1, balances, ledger, rounds, settlements, users, secrets and bindings unchanged.  
 Next task: G0-579-OWNER-BOOTSTRAP-GLOBAL-SEED-RELEASE-SEQUENCE-AND-PRIVILEGED-ROLE-QA-001.
+
+
+## 9. Owner secret metadata preflight (read-only)
+- Cloudflare GET /accounts/{account}/workers/scripts/biner/secrets returned metadata names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET.
+- Required current-main Owner names OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent. No secret value was fetched or accessed.
+- Exact Owner-state SELECT returned owner_count=0, owner_guard_count=0, active_owner_count=0, guard_match_count=0; rows_written=0 and changed_db=false.
+- scripts/check-owner-secrets.mjs resolves this combination to OWNER_AUTH_MODE_NOT_CONFIGURED. Existing owner-secret-preflight.test.mjs covers the fail-closed case and verifies secret values are not read.
+- This confirms the current production Owner bootstrap/re-auth blocker and the migration 0031 privileged-actor sequencing dependency.
