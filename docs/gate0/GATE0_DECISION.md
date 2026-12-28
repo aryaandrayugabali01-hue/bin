@@ -293,3 +293,11 @@ Next exact task: `G0-580-OWNER-KOIN-ROLE-BOUNDARY-AND-EXACT-HEAD-RESTORE-ACCEPTA
 - Overall Gate 0 remains **NO-GO** because production parity, Owner/auth, market integration/rights, restore/rollback and live acceptance are still unresolved. No functional round, ledger/schema/data change, provisioning or production release is authorized.
 - Evidence: `docs/gate0/evidence/run582-public-baseline-live-retrieval-20261228.md`.
 - Next exact task: `G0-583-PUBLIC-MOBILE-AND-ADMIN-LOGIN-CANONICAL-RETRIEVAL-RETRY-001` — retry mobile root and Admin Login captures after Browser Rendering quota reset, retain identical viewport/device settings, and add only verifiable HTTP/screenshot hashes.
+
+
+### Run 582 follow-up
+
+- `/admin/login` independently returned HTTP 200 through Cloudflare Browser Rendering.
+- Admin Login screenshot recapture was rate-limited (HTTP 429 / error 2001); no artifact accepted.
+- D1 read-only migration history confirms latest applied migration 0028; `rows_written=0`, `changed_db=false`.
+- Public baseline remains PASS on the accepted Run 575 matrix; overall Gate 0 remains NO-GO for the separate production parity, Owner/auth, market and restore/rollback blockers.

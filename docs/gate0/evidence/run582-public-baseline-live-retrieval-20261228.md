@@ -31,3 +31,13 @@ Run 575 remains the accepted public baseline: 48/48 fixed-viewport captures, 28/
 ## Outcome
 
 Public/auth pages remained unchanged. Production Worker, D1, balances, ledger, rounds, settlements, users, secrets, bindings, and traffic remained unchanged. Public baseline remains **PASS on Run 575 evidence**, with this run's mobile recapture deferred due Browser Rendering rate limiting.
+
+
+## Run 582 follow-up — Admin Login and production D1 read-only snapshot
+
+**Timestamp:** 2026-12-28T16:25:36+07:00 Asia/Jakarta
+
+- Cloudflare Browser Rendering content retrieval for `https://biner.my.id/admin/login`: **HTTP 200**, final URL unchanged, title `Biner | BINER`.
+- Admin Login screenshot retry at 1440×900, DPR 1 returned **HTTP 429 / error 2001** with a 10-second retry instruction. No screenshot artifact was produced.
+- Production D1 read-only query `SELECT * FROM d1_migrations ORDER BY id DESC LIMIT 5` returned five migration-history rows; latest applied migration is `0028_winrate_multiplier_contract.sql` (migration ID 28). Query metadata: `rows_read=5`, `rows_written=0`, `changed_db=false`.
+- This D1 check confirms the previously recorded production snapshot; it does not authorize or perform migration, provisioning, or data mutation.

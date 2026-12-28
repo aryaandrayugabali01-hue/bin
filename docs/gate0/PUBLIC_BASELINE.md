@@ -72,3 +72,11 @@
 - Mobile screenshot retry at 390×844, DPR 2, mobile/touch returned HTTP 429 / error 2001 with a 10-second retry instruction. No mobile screenshot was accepted. Further route requests were not sent after the rate limit.
 - The accepted Run 575 baseline remains the authoritative full matrix: 48/48 captures, 28/28 HTTP checks, and 24/24 cross-host visual pairs. Run 582 is supplemental and does not claim a new full matrix.
 - Evidence: `docs/gate0/evidence/run582-public-baseline-live-retrieval-20261228.md`. No public/auth source, Worker, D1, data, secret, binding, or traffic changed.
+
+
+### Run 582 follow-up
+
+- Fresh live retrieval of `/admin/login` returned HTTP 200 with the canonical page title; no route or source change occurred.
+- Admin Login screenshot recapture was rate-limited (HTTP 429 / error 2001); no image/hash was accepted.
+- Production D1 migration history was read-only rechecked: latest applied migration 0028; `rows_written=0`, `changed_db=false`.
+- The previously accepted 48/48 capture, 28/28 HTTP, and 24/24 visual-pair baseline remains the accepted full baseline.

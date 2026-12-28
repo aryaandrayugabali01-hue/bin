@@ -745,3 +745,6 @@ Captured canonical `/privacy` at 1440×900 and canonical `/terms` at 390×844 an
 - Evidence: `docs/gate0/evidence/run582-public-baseline-live-retrieval-20261228.md`.
 - Status: DONE (supplemental retrieval); public mobile/admin-login refresh remains pending.
 - Next exact task: `G0-583-PUBLIC-MOBILE-AND-ADMIN-LOGIN-CANONICAL-RETRIEVAL-RETRY-001`.
+
+
+- Run 582 follow-up: `/admin/login` live retrieval HTTP 200; screenshot retry HTTP 429/no artifact. D1 read-only migration history latest 0028, `rows_read=5`, `rows_written=0`, `changed_db=false`. Public/auth source and all production data/services remain unchanged.
