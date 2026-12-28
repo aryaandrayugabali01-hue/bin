@@ -3151,3 +3151,6 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Prior PROGRESS_LEDGER append commit: ae26c48855c6ce8f6c3a02386c1a93cc1417d01f; Biquote catalogue/SLA clarification commit: b01af94793e6086a7c169651c44f1cc4c506ecd5.
 - Commands/checks: SHA-256 + unzip integrity + MANIFEST verification (64/64); GitHub PR/run/ref reads; Cloudflare Worker deployment/version reads; D1 Studio SELECT/PRAGMA only. All production SQL reported rowsWritten=0; changed_db=false. No local test was run because this run changed audit documentation only; exact candidate CI #4734 is SUCCESS.
 - Final status: Market Reference NO-GO; overall Gate 0 NO-GO. No production resource or data mutation.
+
+
+- GATE0_BASELINE.md Run 591 identity refresh commit: 2e2f47e97483f5a0590116387aa0489156ddabef.
