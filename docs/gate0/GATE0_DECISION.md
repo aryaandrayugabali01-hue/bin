@@ -527,3 +527,21 @@ Fresh D1 SELECT confirms Owner=0, owner_guard=0, active Admin=0, active Global p
 | 10. Production parity/change control | NO-GO | Worker v89 and D1 0028 do not match candidate contract; no production migration/deploy/live acceptance. |
 
 **Overall: GATE 0 NO-GO.** No functional round, ledger, schema, provisioning or production release phase is authorized.
+
+
+## Run 596 decision delta — 2026-12-29T06:26:26+07:00 Asia/Jakarta
+
+| Gate area | Status | Current evidence / blocker |
+|---|---|---|
+| 1. Baseline identity | PASS | Exact ZIP hash/manifest verified; main/audit/candidate SHAs, Worker v89/100%, domain, D1 UUID and migration 0028 rechecked. |
+| 2. Public baseline | PASS (retained) | Prior accepted Run 575/582 baseline remains 48/48 captures, 28/28 HTTP checks and 24/24 exact visual pairs. |
+| 3. Frontend route map | PARTIAL / NO-GO | Run 595 route/state inventory retained; complete 14-state and loading/error/empty/coverage acceptance remains incomplete. |
+| 4. API inventory | PARTIAL / NO-GO | Core Koin endpoints mapped; full external consumer, recovery and market-feed acceptance remains incomplete. |
+| 5. DB/ledger | NO-GO | Production D1 remains 0028; assignment table/auth_epoch absent; no Koin accounts, ledger, rounds or policy rows. |
+| 6. Outcome/Admin | PARTIAL / NO-GO | Candidate G0-537 QA proves Admin-attributed Global 50.00% seed on isolated D1; production has no Owner, active Admin or Global policy. |
+| 7. Market Reference | NO-GO | Koin feed integration, exact source rights, freshness and fallback acceptance remain incomplete. |
+| 8. Auth/ownership | NO-GO | Production has no Owner; Owner auth bindings absent; active Admin=0; assignment/auth_epoch schema absent; current main retains Owner Koin fallback and legacy Admin auto-provisioning. PR #170 candidate fixes role split but is unmerged/unreviewed. |
+| 9. QA/rollback | PARTIAL / NO-GO | Exact candidate CI #4782, restore #936 and G0-537 #33 pass. Token-scope P1 remediation is covered by regression test; independent formal review, Owner secret readiness and production rollback acceptance remain outstanding. |
+| 10. Production parity/change control | NO-GO | Worker v89 / D1 0028 remain live; candidate migrations, Owner/Admin and role-boundary changes are not deployed. |
+
+**GATE0_DECISION: NO-GO** — candidate Owner/Admin QA success does not establish production readiness. Candidate release preflight currently returns `OWNER_AUTH_MODE_NOT_CONFIGURED` because OWNER_USERNAME/OWNER_PASSWORD/BINER_BOOTSTRAP_KEY are absent. PR #170 has no formal independent review. No production provisioning, migration, ledger/round change or deployment is authorized.

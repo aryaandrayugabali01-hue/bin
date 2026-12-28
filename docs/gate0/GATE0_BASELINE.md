@@ -171,3 +171,14 @@
 - Worker secret names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. No Owner secret names; no secret values read.
 - D1 current bookmark retrieved read-only; account plan/retention remains BELUM DIKETAHUI. All SQL was SELECT/schema-only, rows_written=0, changed_db=false.
 - Mode: production control-plane read-only, D1 read-only, candidate CI/restore evidence only. No production resource or data changed.
+
+
+## Run 596 — fresh identity and production Owner/Admin parity (2026-12-29T06:26:26+07:00 Asia/Jakarta)
+
+- Authority ZIP SHA-256 verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS; manifest 64/64.
+- Main HEAD `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run HEAD `e51669690b9783600beef0cef1ba2fa39428fe5e`; PR #170 candidate HEAD `cff01d05321112c6669fe0df48776d34207cf23a`.
+- Worker `biner` v89 at 100%; active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; domain `https://biner.my.id`.
+- D1 binding DB → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 24 tables; storage version `production`; latest applied migration 0028.
+- Worker binding names/types only: DB (D1), ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET (secret_text). OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent; values were not read.
+- Owner=0; owner_guard rows=0; active Admin=0; one Admin CLOSED; assignment table absent; auth_epoch absent from users/sessions; Koin accounts/ledger/rounds/policies/audit=0.
+- Production inspection used metadata and SELECT/PRAGMA only; rows_written=0; changed_db=false. No production resource changed.

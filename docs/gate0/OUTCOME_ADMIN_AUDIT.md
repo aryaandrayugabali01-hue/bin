@@ -725,3 +725,12 @@ Main source `src/koin-engine.js` implements server-side GLOBAL/PER_USER probabil
 - `tests/member-koin-ui.test.mjs` test “Member confirmation uses the exact approved non-cash winrate disclosure” asserts the exact text and source composition. Test passed in exact candidate CI #4782 and restored-clone suite #936.
 - The same test suite confirms Market Reference is visual-only and canonical four symbols are displayed; the Koin quote feed itself remains a placeholder and is not used for outcome.
 - Disclosure acceptance is now PASS at source/test level. Server-side outcome, policy snapshot, idempotent settlement, technical recovery and production policy parity remain separate incomplete Gate 0 items.
+
+
+## Run 596 — Admin-only Global seed acceptance on candidate QA (2026-12-29T06:26:26+07:00 Asia/Jakarta)
+
+- Candidate migration 0031 seeds Global 50.00% only when an active Admin exists at migration time. If no active Admin exists, it intentionally leaves Global unseeded.
+- Candidate Owner Admin-creation handler re-runs the idempotent Global 50.00% PROBABILITY seed and immutable audit insert in the same D1 batch as Admin creation. This handles the migration-before-first-Admin case.
+- Exact-head G0-537 QA #33 passed on disposable local D1: one enabled Global policy at 5000 bp (50.00%), distribution PROBABILITY, actor role admin, and one immutable POLICY_ENABLED audit row attributed to the created Admin.
+- This proves candidate QA only. Production currently has 0 Owner, 0 active Admin, 0 Global policy rows, and remains on migration 0028. No production provisioning, policy seed or mutation occurred.
+- Candidate role boundary: Owner provisions Admin; Admin operates Koin Winrate. Current main still permits Owner fallback in Koin Admin auth. PR #170 remains unmerged and unreviewed formally.

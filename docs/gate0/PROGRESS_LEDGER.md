@@ -3246,3 +3246,16 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - **Production side effects:** none. All D1 queries reported `rows_written=0`, `changed_db=false`; no public pages, Worker, D1, balances, ledger, rounds, settlements or users changed.
 - **Next:** G0-596-OWNER-ADMIN-PRODUCTION-PARITY-AND-REVIEW-ACCEPTANCE-001.
 - **Evidence commit:** `c361f5d66a4b431c02a4cb562a301a47d9a0608b`.
+
+
+## Run 596 — Owner/Admin production parity and review acceptance (2026-12-29T06:26:26+07:00 Asia/Jakarta)
+
+- **Task ID:** G0-596-OWNER-ADMIN-PRODUCTION-PARITY-AND-REVIEW-ACCEPTANCE-001.
+- **Authority:** exact Library ZIP SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; integrity PASS; manifest 64/64.
+- **Identity:** main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit pre-run `e51669690b9783600beef0cef1ba2fa39428fe5e`; candidate PR #170 `cff01d05321112c6669fe0df48776d34207cf23a`; Worker v89/100%; D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028.
+- **Work:** rechecked live Worker version/deployment/binding names; queried live D1 migration history, users/sessions columns, owner_guard/admin_user_assignments schema and aggregate Owner/Admin/Koin counts; compared current-main and candidate role/auth behavior; verified candidate Owner secret preflight behavior, Global 50 seed timing, exact CI/restore/G0-537 runs and PR formal review state.
+- **Evidence:** `docs/gate0/evidence/run596-owner-admin-production-parity-and-review-acceptance-20261229.md`.
+- **QA:** PR #170 CI #4782 SUCCESS (498 passed, 0 failed, 1 skipped); restore #936 SUCCESS (499/499 isolated D1); G0-537 QA #33 SUCCESS (498 passed, 0 failed, 1 skipped). Deployment skipped. Candidate workflow token-scope regression assertions are present.
+- **Critical blocker:** no OWNER_USERNAME, OWNER_PASSWORD or BINER_BOOTSTRAP_KEY binding; Owner count 0; active Admin 0; auth_epoch and assignment schema absent; PR #170 Draft/unmerged with 0 formal reviews. Candidate preflight resolves `OWNER_AUTH_MODE_NOT_CONFIGURED`.
+- **Production impact:** public pages NO; Worker NO; D1 NO; balances/ledger/rounds/settlements/users NO; secrets/bindings/domain/traffic NO. All D1 queries rows_written=0; changed_db=false.
+- **Next exact task:** `G0-597-MARKET-FEED-SOURCE-RIGHTS-AND-FRESHNESS-ACCEPTANCE-001`.

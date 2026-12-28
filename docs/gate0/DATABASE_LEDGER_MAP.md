@@ -228,3 +228,14 @@ Fresh production D1 SELECT returned zero for Owner users, owner_guard rows, acti
 - Owner/assignment parity: `owner_guard` exists with 0 rows; `admin_user_assignments` is absent; `users.auth_epoch` and `sessions.auth_epoch` are absent.
 - Production D1 migration history query confirms latest id 28 / `0028_winrate_multiplier_contract.sql`.
 - SELECT/schema-only evidence: all D1 Studio query metadata reported rows_written=0. No DML/DDL/migration occurred.
+
+
+## Run 596 — fresh production D1 schema and aggregate recheck (2026-12-29T06:26:26+07:00 Asia/Jakarta)
+
+- Database metadata: `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, storage version `production`, 24 tables, size 446,464 bytes.
+- Applied migration history still ends at id 28: `0028_winrate_multiplier_contract.sql`.
+- `owner_guard` exists but has 0 rows. `admin_user_assignments` table is absent.
+- `users` columns do not include `auth_epoch`; `sessions` columns do not include `auth_epoch`.
+- Aggregate-only counts: Owner=0; active Admin=0; closed Admin=1; Koin accounts=0; Koin ledger=0; Koin rounds=0; policy versions=0; policy audit=0.
+- D1 Time Travel current bookmark retrieval succeeded. No restore or migration was run. Plan-specific retention remains BELUM DIKETAHUI.
+- All queries were SELECT/PRAGMA only; each returned `rows_written=0` and `changed_db=false`.

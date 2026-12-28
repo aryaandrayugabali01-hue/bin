@@ -1129,3 +1129,16 @@ A fresh D1 SELECT returned: Owner users 0; owner_guard rows 0; active Admin user
 - Existing v89 source still uses legacy ADMIN_USERNAME/ADMIN_PASSWORD auto-provisioning; candidate PR #170 removes that path and requires Owner-managed Admin provisioning. Candidate Owner/Admin/Global-50 QA passed on isolated D1, but production has no Owner or active Admin.
 - PR #170 remains Draft/unmerged with 0 formal reviews and 0 inline review comments. Independent security approval remains missing.
 - Production auth/account-isolation acceptance remains NO-GO; all reads were aggregate-only and read-only.
+
+
+## Run 596 — Owner/Admin production parity and secret preflight (2026-12-29T06:26:26+07:00 Asia/Jakarta)
+
+- Current main still lets `requireKoinAdminUser` fall back to an Owner session and retains legacy Admin secret auto-provisioning through ADMIN_USERNAME/ADMIN_PASSWORD.
+- PR #170 candidate separates roles: Owner manages/provisions Admin; only a managed Admin may log into Admin/Koin operations; Owner receives 403 on Koin Admin operations. Candidate session resolution binds cookie namespace to role and requires auth_epoch after migration 0035.
+- Candidate migration 0039 adds exclusive Admin–Member assignments and DB-side actor/target guards. Owner/Admin routes fail closed on D1 0028 until assignment/auth_epoch schema is available.
+- Production Worker binding names show only ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and DB. OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent; no secret values were read.
+- Production D1: Owner=0; owner_guard=0; Admin ACTIVE=0; Admin CLOSED=1; assignment table absent; auth_epoch absent from users/sessions. No user PII was selected.
+- Candidate `resolveOwnerAuthMode` returns `OWNER_AUTH_MODE_NOT_CONFIGURED` for this observed no-Owner/no-Owner-secret state. Test `tests/owner-secret-preflight.test.mjs` explicitly proves ADMIN_USERNAME alone is not an Owner authentication mode.
+- Candidate exact-head G0-537 QA #33 proves Owner direct credential login, singleton guard, manual Owner-created Admin, Admin login and role separation on disposable local D1 only. This is not production acceptance.
+- PR #170 remains Draft/open/unmerged with 0 formal reviews and 0 inline review comments. Independent authorized human review remains outstanding.
+- Auth/ownership production status: **NO-GO**.

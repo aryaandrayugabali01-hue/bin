@@ -1819,3 +1819,18 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - Current Worker deployment list shows v89 at 100%; historical v88 is present but is not a validated schema-aware rollback target. No rollback or traffic shift was performed.
 - D1 Time Travel current bookmark is available. Account plan and exact retention remain BELUM DIKETAHUI; Cloudflare docs specify 7 days Free / 30 days Paid and describe restore as destructive/in-place. No production restore was run.
 - PR #170 remains OPEN/DRAFT/UNMERGED with no formal review. Production release remains NO-GO.
+
+
+## Run 596 — exact-head CI, restore, Owner QA and review acceptance (2026-12-29T06:26:26+07:00 Asia/Jakarta)
+
+| Workflow | Exact run | Result |
+|---|---:|---|
+| Biner CI | #4782 / `52380239333` | SUCCESS; 498 passed, 0 failed, 1 skipped |
+| Production snapshot restore | #936 / `52380228862` | SUCCESS; read-only production export at 0028, isolated local restore/migrations through 0040, verifier PASS, 499/499 tests |
+| G0-537 Owner/Admin/Global 50 QA | #33 / `52380228891` | SUCCESS; Owner direct login, singleton guard, Owner-created Admin, Admin role boundary and Global 50.00% policy/audit PASS on disposable local D1 |
+
+- PR #170 exact head: `cff01d05321112c6669fe0df48776d34207cf23a`; OPEN/DRAFT/UNMERGED; formal review count 0; inline review comment count 0.
+- The prior P1 job-scoped Cloudflare token finding is addressed in the candidate restore workflow: token scope is limited to the read-only export step; regression assertions at `tests/production-backup-restore-workflow.test.mjs:270–286` verify no token at job scope or in dependency installation.
+- Candidate deploy workflow is Worker-first then D1 migration; current main remains migration-first. Candidate deployment was SKIPPED.
+- Candidate production preflight remains blocked because no Owner auth secret binding is present. `resolveOwnerAuthMode` requires OWNER_USERNAME+OWNER_PASSWORD or, for first claim only, BINER_BOOTSTRAP_KEY. Current bindings contain none of these. Account-specific D1 Time Travel retention remains BELUM DIKETAHUI.
+- A separate authorized human review remains required before merge/release. Automated Codex review attempt was unable to complete because review usage limit was reached.
