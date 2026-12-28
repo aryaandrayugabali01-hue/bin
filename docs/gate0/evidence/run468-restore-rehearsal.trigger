@@ -39,3 +39,8 @@ run589-owner-bootstrap-admin-global50-atomicity
 candidate_head=8139dc050e2ce65a31438a4b1352ab8b719e7a39
 task=G0-589-OWNER-BOOTSTRAP-ATOMICITY-AND-ADMIN-GLOBAL-SEED-QA-REHEARSAL-001
 reason=Verify on a disposable local D1 that migration 0031 runs with no active Admin and leaves Global unseeded; a Member can claim the singleton Owner; Owner-only first Admin provisioning creates exactly one enabled 50.00% PROBABILITY Global policy and one immutable Admin-attributed audit; synthetic ADMIN_CREATED audit failure rolls back the Admin and both Global records; duplicate provisioning does not duplicate the seed. In parallel, read-only production D1 export is restored only into isolated local D1 for exact candidate migration and regression acceptance. No production writes, secrets changes, migration or deployment.
+
+run593-exact-candidate-owner-admin-global50-restore
+ task=G0-593-OWNER-BOOTSTRAP-AND-CANDIDATE-RESTORE-ACCEPTANCE-001
+ candidate=qa/gate0-owner-auth-clean-main-20261224-run468
+ reason=Run the existing disposable local-D1 Owner direct-credential and manual Admin provisioning acceptance, then export production D1 read-only, verify exact migration-0028 baseline, restore only to isolated local D1, apply this exact candidate migration history, verify schema/Owner/Admin/Global seed/PROBABILITY/BATCH_QUOTA retirement and retained rollback compatibility. No production D1 writes, secret changes, Worker deployment or production provisioning.
