@@ -338,3 +338,20 @@ Next exact task: `G0-580-OWNER-KOIN-ROLE-BOUNDARY-AND-EXACT-HEAD-RESTORE-ACCEPTA
 ### Run 584 production control-state confirmation
 
 Fresh D1 SELECT confirms Owner=0, owner_guard=0, active Admin=0, active Global policy=0, Koin accounts=0, Koin ledger=0 and Koin rounds=0. Production bootstrap and the initial Global 50.00% policy are therefore not established. Query was read-only (rowsRead=33; rowsWritten=0; changed_db=false). Gate 0 remains NO-GO.
+
+
+## Run 585 decision delta (2026-12-28T19:31:55+07:00 Asia/Jakarta)
+
+| Gate 0 area | Status | Evidence / remaining blocker |
+|---|---|---|
+| 1. Baseline identity | PASS (fresh read-only) | Authority ZIP hash/CRC/64-file manifest verified; main `242fe223`; Worker v89 100%; active module hash and deployment/source commit mapped; D1 binding/UUID confirmed. |
+| 4. Worker/API inventory | PARTIAL / NO-GO | v89 Owner session lookup lacks `owner_guard` enforcement and v89 lacks current-main Origin/Fetch Metadata write guard. New local-D1 regression test committed but PENDING CI. |
+| 5. Database/ledger | NO-GO | Production D1 remains migration 0028; Owner, guard, active Admin, auth_epoch, assignment table and active Global policy absent. Koin account/ledger/round counts are zero. SELECT metadata rowsWritten=0, changed_db=false. |
+| 8. Auth/account isolation | NO-GO | Deployed v89 Owner session gap is confirmed at source level; no Owner is currently provisioned. Schema-aware PR #170 candidate passed isolated restore but is unreviewed and its Owner Koin permission boundary remains BELUM DIKETAHUI. |
+| 9. QA/release | PARTIAL | PR #170 exact 0028 restore and candidate CI passed; PR #60 prior-head CI passed; newly added v89 parity test has no exact-head CI result yet. All production deployment jobs were SKIPPED. |
+
+**Overall Gate 0 remains NO-GO.** Run 585 confirms the active v89 deployment/source identity, refreshes the production D1 0028 control-state snapshot, records the v89/current-main Owner and unsafe-method gaps, and commits a synthetic local-D1 regression test. It does not authorize migration, provisioning, Koin writes, Worker deployment or a functional phase.
+
+**Deliverables:** `tests/gate0-v89-owner-session-guard-api-parity.test.mjs` (commit `708c9cc3`); `docs/gate0/evidence/run585-v89-owner-session-guard-api-parity-20261228.md` (commit `5a24f827`).
+
+**Next exact task:** `G0-586-V89-LOCAL-D1-0028-OWNER-SESSION-AND-CSRF-REGRESSION-EXECUTION-001` — obtain and inspect exact-head CI execution for the new integration test, then close the remaining Owner permission and schema-aware rollback acceptance questions. Production remains read-only.
