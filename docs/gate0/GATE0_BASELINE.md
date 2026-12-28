@@ -43,3 +43,13 @@
 - Worker secret binding names only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; Owner credential/bootstrap names absent. No secret values were read.
 - Direct D1 Query API SELECT metadata: `changed_db=false`, `rows_written=0`.
 - Mode: read-only production API/DB inspection; market QA used public provider endpoints from isolated GitHub Actions; no production Worker/D1 mutation.
+
+## Run 574 — identity and read-only production recheck (2026-12-28T08:28:23+07:00 Asia/Jakarta)
+
+- Authority ZIP SHA-256 verified: 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; archive integrity PASS; manifest 64/64 files verified.
+- Current main: 242fe22363af465aa926dbb27acfd1e89f68d711. Existing audit branch pre-run HEAD: 25612cadcd83a6cd943f7181bc4ef58a2fc3c17b.
+- Worker biner: active version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, deployment f5623454-2c7c-451e-a0c2-fb59e28edff1, traffic 100%.
+- Domain https://biner.my.id; D1 binding DB → biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; latest applied migration 0028_winrate_multiplier_contract.sql.
+- Three production D1 SELECT statements rechecked migration history, sqlite_master schema and Owner/Koin counts. Owner=0, owner_guard=0, Koin accounts=0, Koin ledger=0, Koin rounds=0. All successful query metadata: rows_written=0, changed_db=false.
+- Inspection mode: production read-only. No production writes, migrations, provisioning, deployment or traffic change.
+- Evidence: docs/gate0/evidence/run574-market-reference-api-failure-contract-and-upstream-rights-review-20261228.md.
