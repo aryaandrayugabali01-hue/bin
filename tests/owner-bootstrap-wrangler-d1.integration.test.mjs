@@ -245,7 +245,7 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
   try {
     await prepareWorkspace(workspace);
     await mkdir(persistDir, { recursive: true });
-    await writeFile(join(workspace, '.dev.vars'), 'BINER_BOOTSTRAP_KEY=' + bootstrapKey + '\n');
+    await writeFile(join(workspace, '.dev.vars'), 'BINER_BOOTSTRAP_KEY=' + bootstrapKey + String.fromCharCode(10));
 
     runWrangler([
       'd1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistDir
@@ -1490,11 +1490,13 @@ test('first Owner-created Admin seeds Global 50.00% after migration 0031 skipped
     assert.equal(Number(afterMigration.global_audits), 0);
 
     await executeSqlFile(workspace, persistDir, 'seed-first-owner-member.sql',
-      'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
-      [memberId, 'qa-owner-seed-' + memberId + '@example.test', 'QA Owner Seed Member',
-        'local-only-hash', 'user', 'ACTIVE'].map(sqlLiteral).join(',') + ');\\n' +
-      'INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch) VALUES (' +
-      [memberTokenHash, memberId, expires, 0].map(sqlLiteral).join(',') + ');'
+      [
+        'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
+          [memberId, 'qa-owner-seed-' + memberId + '@example.test', 'QA Owner Seed Member',
+            'local-only-hash', 'user', 'ACTIVE'].map(sqlLiteral).join(',') + ');',
+        'INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch) VALUES (' +
+          [memberTokenHash, memberId, expires, 0].map(sqlLiteral).join(',') + ');'
+      ].join(' ')
     );
 
     await assertAllMigrationsApplied(workspace, persistDir);
@@ -1543,9 +1545,9 @@ test('first Owner-created Admin seeds Global 50.00% after migration 0031 skipped
     assert.equal(failedCreate.status, 500,
       'an Admin audit failure must abort the complete first-Admin provisioning batch');
     const failedState = queryRows(workspace, persistDir,
-      'SELECT ' +
-      '(SELECT COUNT(*) FROM users WHERE role=\\'admin\\' AND display_name=' + sqlLiteral(failedUsername) + ') AS admin_rows,' +
-      "(SELECT COUNT(*) FROM audit_logs WHERE action='ADMIN_CREATED' AND metadata_json LIKE " + sqlLiteral('%' + failedUsername + '%') + ') AS admin_audits,' +
+      "SELECT " +
+      "(SELECT COUNT(*) FROM users WHERE role='admin' AND display_name=" + sqlLiteral(failedUsername) + ") AS admin_rows," +
+      "(SELECT COUNT(*) FROM audit_logs WHERE action='ADMIN_CREATED' AND metadata_json LIKE " + sqlLiteral('%' + failedUsername + '%') + ") AS admin_audits," +
       "(SELECT COUNT(*) FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL) AS global_policies," +
       "(SELECT COUNT(*) FROM koin_policy_audit WHERE scope='GLOBAL' AND request_id='system-default-global-winrate-50-20261218') AS global_audits"
     )[0];
