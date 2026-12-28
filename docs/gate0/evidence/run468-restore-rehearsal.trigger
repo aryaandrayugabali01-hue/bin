@@ -22,3 +22,7 @@ reason=QA-only readiness assertion now explicitly identifies disposable local D1
 run572-owner-preflight-readonly-metadata-and-exact-head-rollback
 candidate_head=87845a210f98e58bef6077ac5d3d51439462c71b
 reason=Require Cloudflare D1 Owner preflight to prove both changed_db=false and rows_written=0; rerun exact-head CI, direct Owner/Admin/Global-50 QA on disposable local D1, and read-only production snapshot restore with 0035/0039/0040 rollback compatibility. No production mutation or deployment.
+run579-owner-manual-admin-provisioning-and-global50
+candidate_head=ec99b5e652aa3364397a41be29bfc9e823ec22be
+task=G0-579-OWNER-BOOTSTRAP-GLOBAL-SEED-RELEASE-SEQUENCE-AND-PRIVILEGED-ROLE-QA-001
+reason=Verify legacy ADMIN_USERNAME/ADMIN_PASSWORD bindings cannot create Admin accounts; only an authenticated Owner may provision Admin; the first Owner-created Admin must seed exactly one enabled 50.00% PROBABILITY Global policy and one immutable Admin-attributed audit event after migration 0031 has already run without an Admin. Re-run full regression on disposable local D1 and export production D1 read-only, verify schema 0028, restore only to isolated local D1, apply exact candidate migrations, verify integrity and retained Worker rollback compatibility. No production writes, secret changes, migration or deployment.
