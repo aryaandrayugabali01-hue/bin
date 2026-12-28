@@ -1655,3 +1655,12 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - `npm install` and `npm run source:pack` completed on G0-537 #52240687204; `npm run check` and `npm test` remained in progress at the last poll.
 - Production deploy job was not requested. No Worker upload, D1 production migration, Owner/Admin provisioning, secret update, balance/ledger/round/settlement mutation occurred.
 - A fresh restore rehearsal on final HEAD `0413b847b5f45d746bed1101bc803552d618d935` is still required after the current restore run completes.
+
+## Run 579 final candidate workflow status (2026-12-28 13:50 WIB)
+
+- Candidate PR #170 head: `26a5e2d794c236d263461ad9bebb7f28ee4c2905` at the exact-head QA/restore trigger; PR OPEN/DRAFT/UNMERGED with zero formal review submissions.
+- Older G0-537 #52240687204 failed 9 tests; `npm run check` passed before the test failure. Stale Admin-secret assumptions and local integration fixture escaping were corrected in subsequent candidate commits.
+- Final exact-head restore workflow #52242249464: production D1 export read-only PASS; schema 0028 verification PASS; isolated local restore PASS; candidate migration application PASS; restored-clone integrity and Global policy verification PASS; source/regression suite IN_PROGRESS at last poll.
+- Final G0-537 acceptance workflow #52242249337: dependency install and canonical source pack PASS; source/regression suite IN_PROGRESS; direct Owner credential/Admin/Global 50.00% acceptance step PENDING.
+- Audit branch CI #52241473829: PASS (source pack, check, full npm test, local migration history).
+- No production deployment, Worker upload, D1 write/migration, account provisioning, secret change or live mutation.
