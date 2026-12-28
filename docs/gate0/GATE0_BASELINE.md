@@ -83,3 +83,10 @@
 - Cloudflare GET secret metadata only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY` are absent. No secret values were read.
 - All production D1 queries were SELECT-only. Metadata: `changed_db=false`, `rows_written=0`; no production writes, DDL, DML, migration or provisioning.
 - Mode: production read-only inspection plus isolated local-D1 QA and GitHub Actions restore rehearsal. No production Worker/D1 mutation or deployment.
+
+## Run 579 addendum — source/production contract parity (2026-12-28 13:50 WIB)
+
+- Current main and PR #170 candidate `src/koin-engine.js` both implement `MIN_WIN_PROFIT_PERCENT=85`, `MAX_WIN_PROFIT_PERCENT=95`, total multiplier bounds 18500–19500 bp, and stake bounds 10,000–5,000,000 cents (100.00–50,000.00 Koin). No active 0.89 lower bound was found.
+- Production D1 migration 0028 still has a stake trigger ceiling of 10,000,000 cents (100,000.00 Koin); migration 0032 is not live. Production parity remains NO-GO.
+- Active authenticated Member Koin view source contains no Rp/IDR, DATA CONTOH, QRIS, invoice, deposit, withdrawal or cash-out labels. Legacy IDR/demo prototype functions remain in `src/ui.js`, but `render()` selects Koin-specific renderers for authenticated `userArea`; those legacy `homeView` functions are not selected for authenticated Member. `memberKoinBagView()` currently has no Top Up placeholder; record as a post-Gate0 UI acceptance gap.
+- PR #170 changed-path review: no `public/*`, landing-page, legal-page or auth-page template file is changed. The `src/ui.js` diff hunks are Member Koin modal and Admin/Owner event handlers. `src/index.js` changes are backend Owner/Admin auth and management routes. PR remains Draft/unmerged; production public baseline unchanged.
