@@ -698,3 +698,10 @@ Main source `src/koin-engine.js` implements server-side GLOBAL/PER_USER probabil
 - Current main has atomic GLOBAL pause in the round INSERT predicate; migration 0028's production triggers enforce PROBABILITY-only new policy/rounds and the payout snapshot. Production has no actual policy or round rows, so the engine/trigger contract is source/schema evidence, not live acceptance.
 - Initial Global 50.00% is seeded by migration 0031, which is not applied in production. Current `admin-winrate-slider.test.mjs` expects an unconfigured Global value until Admin saves, which conflicts with the approved 50.00% default. The UI/test/seed acceptance contract must be reconciled before Gate 0 GO.
 - Admin Winrate UI does not yet expose all backend policy controls (pause, reason editing, effective/expiry time, explicit disable override) or three separate Global/Per User/Audit screens.
+
+## Run 590 — Global default acceptance and production policy parity (2026-12-29 00:35 WIB)
+
+- Candidate G0-537 QA run #32 proves the first active Admin path seeds Global Winrate 50.00% in PROBABILITY mode and writes the policy audit record.
+- Production D1 still has zero active Admin, zero Global policy versions/audit rows and no Owner/owner_guard; migration 0031 seed is not live.
+- Candidate test-only commit 8ccf8b4d41fba21bc86197e6fb78c3286d29a887 updates tests/admin-winrate-slider.test.mjs: the old test title/expectation “remains unconfigured until an Admin explicitly saves” is replaced with the approved behavior—seed 50.00% after first active Admin, while keeping the UI fail-closed only when no active policy exists. CI #4734 is pending at report time.
+- No production outcome, round, balance or ledger acceptance exists. Admin Winrate remains separate from the 85–95 profit component; total return remains 1.85x–1.95x including stake.
