@@ -361,14 +361,14 @@ test('Owner-provisioned Admin and Owner credentials establish separate role-vali
   await seedManagedAdmin(DB, 'runtime-admin', 'AdminRuntime!2026');
   const env = {
     DB,
-    ADMIN_USERNAME:'runtime-admin',
-    ADMIN_PASSWORD:'AdminRuntime!2026',
+    ADMIN_USERNAME:'legacy-secret-admin',
+    ADMIN_PASSWORD:'LegacyAdminSecret!2026',
     OWNER_USERNAME:'runtime-owner',
     OWNER_PASSWORD:'OwnerRuntime!2026'
   };
 
   const adminLogin = await app.fetch(request('/api/admin/login', {
-    username:env.ADMIN_USERNAME, password:env.ADMIN_PASSWORD
+    username:'runtime-admin', password:'AdminRuntime!2026'
   }), env, {});
   assert.equal(adminLogin.status, 200);
   const adminCookie = adminLogin.headers.get('Set-Cookie').split(';')[0];
@@ -398,13 +398,13 @@ test('Admin invitation API is locked to the two-code whitelist and cannot issue 
   await seedManagedAdmin(DB, 'runtime-admin', 'AdminRuntime!2026');
   const env = {
     DB,
-    ADMIN_USERNAME:'runtime-admin',
-    ADMIN_PASSWORD:'AdminRuntime!2026',
+    ADMIN_USERNAME:'legacy-secret-admin',
+    ADMIN_PASSWORD:'LegacyAdminSecret!2026',
     OWNER_USERNAME:'runtime-owner',
     OWNER_PASSWORD:'OwnerRuntime!2026'
   };
   const login = await app.fetch(request('/api/admin/login', {
-    username:env.ADMIN_USERNAME, password:env.ADMIN_PASSWORD
+    username:'runtime-admin', password:'AdminRuntime!2026'
   }), env, {});
   assert.equal(login.status, 200);
   const adminCookie = login.headers.get('Set-Cookie').split(';')[0];
