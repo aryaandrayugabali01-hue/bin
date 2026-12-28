@@ -1067,3 +1067,12 @@ A fresh D1 SELECT returned: Owner users 0; owner_guard rows 0; active Admin user
 - Existing G0-537 workflow independently tests direct Owner credential login, Owner-only Admin creation, new Admin login, Owner/Admin Koin role boundary, one 50.00% Global policy and one immutable Admin-attributed audit.
 - Exact-head G0-537 workflow #32 and production-snapshot restore workflow #907 were IN PROGRESS at capture. No PASS is claimed for this new regression yet.
 - PR #170 remains Draft/unmerged with zero formal review submissions. Production v89 remains deployed; no production Owner/Admin provisioning or secret update occurred.
+
+### Run 589 Admin-to-Member assignment isolation source review
+
+- Candidate migration `0039_admin_user_assignments.sql` creates an exclusive assignment table with a partial unique index allowing only one ACTIVE Admin per Member. Existing Members are not auto-distributed; Admins explicitly claim from the UNASSIGNED queue.
+- `src/admin-member-assignment.js` checks the actor is an active Admin with current `auth_epoch`, claims only ACTIVE/FROZEN user accounts without an existing active assignment, and batches the claim with its audit event. Concurrent claim attempts produce one winner; the other Admin receives the non-disclosing 404 `MEMBER_NOT_FOUND_OR_NOT_ASSIGNED`.
+- Assignment release requires an active singleton Owner, records release reason/actor/time, and preserves immutable history. Admin disable releases its active assignments; a new Admin can claim the released Member afterward.
+- `tests/admin-user-assignment.test.mjs` covers exclusive/concurrent claim, stale Admin session rejection, Owner claim denial, cross-Admin Koin provisioning and PER_USER policy rejection, Owner-only release, immutable history and assignment-scoped detail reads. `tests/admin-assignment-restored-d1-http.integration.test.mjs` runs against the restored production clone and exercises Admin A/B HTTP isolation.
+- Candidate restore workflow #907 runs the restored-clone integration suite after the exact 0028 snapshot restore. Its full test step remains IN PROGRESS at this evidence capture.
+- Production D1 0028 has no `admin_user_assignments` table; this isolation contract is candidate-only and remains a production parity blocker.
