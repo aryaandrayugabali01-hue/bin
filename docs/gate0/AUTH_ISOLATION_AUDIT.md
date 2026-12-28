@@ -992,3 +992,13 @@ Result: Owner bootstrap/re-auth preflight cannot pass on current production. Thi
 - Corrected candidate tests now seed a managed Admin identity in fake D1, use legacy Admin secrets that differ from the managed login, provision Admin through Owner after migration 0039, assert the generic control bootstrap is Owner-only, and correct local `.dev.vars`/cookie handling.
 - Final candidate source/test head at the current exact-head workflow is `26a5e2d794c236d263461ad9bebb7f28ee4c2905`. Final exact-head regression is still running; no PASS claim yet.
 - Current-main/production remain unchanged and retain the legacy Admin secret behavior until a controlled post-Gate0 release.
+
+
+## Run 580 — exact-head Owner/Admin Koin role boundary (2026-12-28T14:27:16+07:00 Asia/Jakarta)
+
+- Candidate PR #170 exact HEAD `26a5e2d794c236d263461ad9bebb7f28ee4c2905` passed the restored-production-D1 HTTP integration in restore run #875 / `52242249464`.
+- On the isolated restored D1 clone, Owner `GET /api/admin/koin/overview` is rejected with HTTP 403 and a managed Admin is accepted with HTTP 200. The same test covers Admin A/B assignment and cross-account isolation.
+- Current main still permits both Admin and Owner through `requireKoinAdminUser()`. The final ZIP says manual Admin Koin provisioning only but does not explicitly settle Owner access to Koin policy/provisioning APIs. Record Owner Koin permission as **BELUM DIKETAHUI**; candidate behavior is not production authority.
+- G0-537 exact-head direct Owner credential/Admin creation/Global 50.00% QA passed on disposable local D1. Restore run #875 passed 498/498 with zero skipped. PR #170 remains Draft/unmerged with zero formal reviews.
+- Production Owner=0, owner_guard=0, active Admin=0; Owner credential/bootstrap secret names remain absent. Production v89 and D1 0028 are unchanged. All production SELECT metadata: rowsWritten=0, changed_db=false.
+- Evidence: `evidence/run580-owner-koin-role-boundary-and-exact-head-restore-acceptance-20261228.md`.
