@@ -122,7 +122,7 @@ test('Control login rate-limits before managed Admin password verification and c
   assert.ok(start >= 0 && end > start, 'control login handler must be present');
   assert.ok(rateLimitIndex >= 0 && passwordVerifyIndex > rateLimitIndex,
     'blocked managed Admin login must be rejected before PBKDF2 password verification');
-  assert.doesNotMatch(block, /env\\.ADMIN_USERNAME|env\\.ADMIN_PASSWORD/,
+  assert.doesNotMatch(block, /env\.ADMIN_USERNAME|env\.ADMIN_PASSWORD/,
     'Admin login must not authenticate from legacy Admin secret bindings');
   assert.ok(block.includes("DELETE FROM auth_attempts WHERE key=?').bind(limiterKeys[1]).run();"),
     'successful control login must clear only the username key and preserve the shared IP quota');
