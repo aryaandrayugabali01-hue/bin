@@ -2828,3 +2828,20 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Biquote Terms of Use (30 September 2026) allow in-product display/cache, prohibit raw-feed redistribution, and say original-source terms may also apply.
 - ScoreCM Terms & Conditions §8.4 prohibits republishing/distributing/reproducing content from its Electronic Systems without prior written consent; §8.7 warns electronic content may not be real-time or fully updated.
 - The Biquote runtime labels XAUUSD/EURUSD as ScoreCM.com, but the specific upstream feed licensing and Biquote's downstream rights remain BELUM DIKETAHUI. The aggr source label for BTC/ETH is unidentified. No infringement conclusion is drawn; rights evidence remains a production display blocker.
+
+### Run 574 — Market Reference API failure contract and upstream-rights review (2026-12-28T08:28:23+07:00 Asia/Jakarta)
+
+- Task ID: G0-574-MARKET-REFERENCE-API-FAILURE-CONTRACT-AND-UPSTREAM-RIGHTS-REVIEW-001.
+- Reopened the exact Library authority ZIP. SHA-256 verified: 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad. ZIP integrity PASS; embedded manifest 64/64 files verified.
+- Baseline rechecked: main 242fe22363af465aa926dbb27acfd1e89f68d711; audit/gate0-v11 pre-run HEAD 25612cadcd83a6cd943f7181bc4ef58a2fc3c17b; Worker biner v89 at 100%; D1 DB binding UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; latest applied migration 0028.
+- Reviewed current Biquote API docs and Terms of Use, four provider instrument pages, and ScoreCM Terms & Conditions §8.4/§8.7. Confirmed exact symbol mapping and five approved timeframes. Documented HTTP 400/404/429/500/503, closed/stale quote semantics, UTC timestamps, rate-limit headers, SignalR reconnect/backfill and candle-gap behavior.
+- Rights result: Biquote permits in-product display/cache but prohibits raw-feed redistribution and warns upstream terms may apply. XAUUSD/EURUSD are labelled ScoreCM.com; BTCUSDT/ETHUSDT are labelled aggr. Written downstream rights and aggr source identity remain BELUM DIKETAHUI. No infringement conclusion made.
+- Source inspection: current Koin UI remains quote/chart placeholders; legacy /api/market is not the approved Koin feed; current koin-engine does not call market data. Outcome isolation remains source-confirmed. No code change was appropriate before Gate 0 GO.
+- Production D1: three SELECT-only statements confirmed migration 0028; BATCH_QUOTA still appears in schema CHECKs; old .vxc round symbols remain; Owner=0, owner_guard=0, Koin accounts/ledger/rounds=0. Every successful query returned rows_written=0 and changed_db=false.
+- Last successful raw provider runtime QA remains Run 573: 4/4 fresh quotes, 20/20 OHLC combinations. This run did not claim a new raw API timestamp; web reader could not fetch JSON and container DNS could not resolve biquote.io. 429/503 and SignalR reconnect were not force-tested.
+- Evidence created: docs/gate0/evidence/run574-market-reference-api-failure-contract-and-upstream-rights-review-20261228.md.
+- Existing docs updated: GATE0_BASELINE.md, DATABASE_LEDGER_MAP.md, MARKET_REFERENCE_AUDIT.md, GATE0_DECISION.md and this progress ledger, all on audit/gate0-v11.
+- Tests: no application code changed, so npm run check/npm test were not rerun in this docs-only audit commit. Last exact QA remains Run 573 Biner CI #4547 and PR validation #4548, 440/440 tests, zero failed, zero skipped; production deploy jobs skipped.
+- Production changes: public pages NO; Worker NO; D1 NO; balances NO; ledger NO; rounds NO; settlements NO; users NO; secrets/bindings NO; domain/traffic NO. No production migration or deployment.
+- Decision: Gate 0 remains NO-GO. Market Reference API semantics are documented, but upstream rights and Koin integration/failure acceptance remain unresolved.
+- Next exact task: G0-575-PUBLIC-BASELINE-HTTP-AND-VISUAL-ACCEPTANCE-RETRY-001. Retry the previously blocked same-viewport public screenshots after the Browser Rendering cooldown; preserve the 21/24 accepted comparisons and resolve the three REVIEW pairs without changing public pages.
