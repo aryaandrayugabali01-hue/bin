@@ -71,3 +71,9 @@ The provider terms page (last updated 30 September 2026) permits use/display/cac
 The external feed is now demonstrated fresh for all approved symbols/timeframes, but the actual Koin UI/API integration, source-rights review, 429/503 recovery and SignalR reconnection remain unaccepted. No functional phase or production release is authorized.
 
 No public page, production Worker, D1, balance, ledger, round, settlement, user, secret or binding was changed.
+## Additional upstream-rights findings
+
+- Biquote official Terms of Use: https://api.biquote.io/terms.html (last updated 30 September 2026). The terms permit in-product use, display and caching, prohibit raw-feed redistribution, state that original-source terms may apply, describe prices as indicative, and provide no SLA.
+- ScoreCM official Terms & Conditions: https://www.scorecm.com/en/company/legal-documents/terms-and-conditions. Section 8.4 restricts republishing/distributing/reproducing content from ScoreCM Electronic Systems without prior written consent; section 8.7 says electronic content may not be real-time or fully updated.
+- The Biquote response labels XAUUSD/EURUSD source as ScoreCM.com, but it is not established whether those exact quote observations are sourced from ScoreCM Electronic Systems or what downstream rights Biquote holds. The aggr source label for BTCUSDT/ETHUSDT is not publicly identified in the reviewed material. Both are BELUM DIKETAHUI. No infringement conclusion is made.
+- Result: Biquote-level in-product display permission is not sufficient by itself to close underlying-source licensing. Written source-rights evidence remains required before production display.

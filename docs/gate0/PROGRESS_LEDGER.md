@@ -2822,3 +2822,9 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - PR validation #4548 (`52195251257`) SUCCESS with 440/440 tests; production deployment job skipped.
 - Market QA #2 (`52195246994`) SUCCESS with 4/4 fresh quotes and 20/20 OHLC combinations.
 - Production Worker deployment remained SKIPPED; no production mutation occurred.
+
+#### Run 573 provider-rights review supplement (2026-12-28)
+
+- Biquote Terms of Use (30 September 2026) allow in-product display/cache, prohibit raw-feed redistribution, and say original-source terms may also apply.
+- ScoreCM Terms & Conditions §8.4 prohibits republishing/distributing/reproducing content from its Electronic Systems without prior written consent; §8.7 warns electronic content may not be real-time or fully updated.
+- The Biquote runtime labels XAUUSD/EURUSD as ScoreCM.com, but the specific upstream feed licensing and Biquote's downstream rights remain BELUM DIKETAHUI. The aggr source label for BTC/ETH is unidentified. No infringement conclusion is drawn; rights evidence remains a production display blocker.

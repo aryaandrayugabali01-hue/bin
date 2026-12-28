@@ -93,3 +93,7 @@ Next exact task: `G0-574-MARKET-REFERENCE-API-FAILURE-CONTRACT-AND-UPSTREAM-RIGH
 ### Run 573 CI final addendum (2026-12-28T07:32:49+07:00 Asia/Jakarta)
 
 Biner CI #4547 and PR validation #4548 both completed SUCCESS with source pack, check, isolated local D1 migration and 440/440 tests passing (zero failed, zero skipped). Both production deployment jobs were SKIPPED. This does not change Gate 0: market runtime passed externally, but Koin UI/API integration, upstream source rights, full failure recovery, public visual baseline, Owner production readiness and production schema parity remain NO-GO.
+
+### Run 573 source-rights clarification
+
+Biquote's terms permit in-product display/cache but warn that original-source terms may apply. ScoreCM's official Terms & Conditions §8.4 restricts republishing/distributing/reproducing content from its Electronic Systems without prior written consent. The API response labels XAUUSD/EURUSD as ScoreCM.com, but whether those specific Biquote feed observations are within the ScoreCM Electronic Systems content scope, and whether Biquote has downstream rights, is BELUM DIKETAHUI. BTC/ETH source label aggr is also not identified in the public material. This strengthens the existing Market Reference NO-GO; no legal conclusion of infringement is made.
