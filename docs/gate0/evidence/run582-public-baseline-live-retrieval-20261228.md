@@ -41,3 +41,11 @@ Public/auth pages remained unchanged. Production Worker, D1, balances, ledger, r
 - Admin Login screenshot retry at 1440×900, DPR 1 returned **HTTP 429 / error 2001** with a 10-second retry instruction. No screenshot artifact was produced.
 - Production D1 read-only query `SELECT * FROM d1_migrations ORDER BY id DESC LIMIT 5` returned five migration-history rows; latest applied migration is `0028_winrate_multiplier_contract.sql` (migration ID 28). Query metadata: `rows_read=5`, `rows_written=0`, `changed_db=false`.
 - This D1 check confirms the previously recorded production snapshot; it does not authorize or perform migration, provisioning, or data mutation.
+
+
+## Run 582 mobile root capture
+
+- Captured `https://biner.my.id/` at 390×844, DPR 2, mobile/touch.
+- File: `docs/gate0/evidence/run582-public-root-mobile-390x844.jpg`.
+- SHA-256: `5eeac6e35274d08860df187f3184cdc3a85c82e502f1a0ac70792587ee304b44`.
+- This is a fresh supplemental mobile capture; it does not replace the accepted Run 557/575 full route matrix.

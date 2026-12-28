@@ -80,3 +80,9 @@
 - Admin Login screenshot recapture was rate-limited (HTTP 429 / error 2001); no image/hash was accepted.
 - Production D1 migration history was read-only rechecked: latest applied migration 0028; `rows_written=0`, `changed_db=false`.
 - The previously accepted 48/48 capture, 28/28 HTTP, and 24/24 visual-pair baseline remains the accepted full baseline.
+
+
+### Run 582 mobile follow-up
+
+- Fresh supplemental root mobile screenshot captured at 390×844, DPR 2, mobile/touch: `docs/gate0/evidence/run582-public-root-mobile-390x844.jpg`; SHA-256 `5eeac6e35274d08860df187f3184cdc3a85c82e502f1a0ac70792587ee304b44`.
+- The earlier 429 retry was followed by a successful capture after the backoff interval. Existing 48/48 route captures, 28/28 HTTP checks and 24/24 visual pairs remain the accepted full baseline.

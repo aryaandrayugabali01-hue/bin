@@ -301,3 +301,10 @@ Next exact task: `G0-580-OWNER-KOIN-ROLE-BOUNDARY-AND-EXACT-HEAD-RESTORE-ACCEPTA
 - Admin Login screenshot recapture was rate-limited (HTTP 429 / error 2001); no artifact accepted.
 - D1 read-only migration history confirms latest applied migration 0028; `rows_written=0`, `changed_db=false`.
 - Public baseline remains PASS on the accepted Run 575 matrix; overall Gate 0 remains NO-GO for the separate production parity, Owner/auth, market and restore/rollback blockers.
+
+
+### Run 582 mobile follow-up
+
+- Root mobile screenshot subsequently succeeded at 390×844, DPR 2; SHA-256 `5eeac6e35274d08860df187f3184cdc3a85c82e502f1a0ac70792587ee304b44`. The accepted Run 575 full baseline remains PASS.
+- Admin Login content retrieval is HTTP 200; its screenshot retry remains rate-limited, and the prior accepted Run 575 visual pair remains valid.
+- Next exact task: `G0-583-FRONTEND-ARTBOARD-STATE-TEST-COVERAGE-AND-NAV-CONTRACT-ACCEPTANCE-001` — resolve the remaining item-3 route/state/control/viewport acceptance gaps from the existing frontend map before advancing to API item 4.
