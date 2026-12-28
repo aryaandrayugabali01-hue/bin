@@ -1013,3 +1013,7 @@ Result: Owner bootstrap/re-auth preflight cannot pass on current production. Thi
 - PR #170 remains OPEN/DRAFT/UNMERGED; current PR head `26a5e2d794c236d263461ad9bebb7f28ee4c2905`; review submissions currently empty. Independent security review remains outstanding.
 - Owner production authentication, singleton Owner state and Admin–Member assignment are **NO-GO** until a schema-aware Worker and authorized Owner configuration are validated through the release gate.
 - Evidence: `docs/gate0/evidence/run584-api-external-consumer-options-and-route-security-completeness-20261228.md`.
+
+### Run 584 production identity/control-state count (read-only)
+
+A fresh D1 SELECT returned: Owner users 0; owner_guard rows 0; active Admin users 0; active Global policy 0; Koin accounts 0; Koin ledger rows 0; Koin rounds 0. Query metadata: rowsRead=33, rowsWritten=0. This confirms the production Owner/Admin/Global baseline is not provisioned; no personal records were selected.
