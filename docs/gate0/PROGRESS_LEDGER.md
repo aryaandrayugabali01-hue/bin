@@ -3133,3 +3133,11 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - No public page, Worker, D1, balance, ledger, round, settlement, user, secret, binding, domain or traffic was changed.
 - Files updated on audit/gate0-v11: docs/gate0/evidence/run591-biquote-upstream-rights-live-d1-and-ci-20261229.md, MARKET_REFERENCE_AUDIT.md, DATABASE_LEDGER_MAP.md, AUTH_ISOLATION_AUDIT.md, QA_RELEASE_BASELINE.md, GATE0_DECISION.md, PROGRESS_LEDGER.md. Candidate PR #170 source was not changed in this run.
 - Next task: G0-592-BIQUOTE-UPSTREAM-DATA-RIGHTS-AND-EXACT-SYMBOL-MAPPING-REVALIDATION-001.
+
+
+### Run 591 public-docs clarification — Biquote catalogue and SLA (2026-12-29)
+
+- Biquote homepage currently lists BTCUSD, ETHUSD, XAUUSD and EURUSD. This confirms USD-quoted showcase symbols, not the approved BTC/USDT and ETH/USDT pairs. The current API docs' sample quote source is arwenprime.com, while the Tick data model uses ScoreCM.com as an example source. Per-symbol live source still needs a current runtime response.
+- Biquote Terms last updated 30 September 2026 permit in-product display only to the extent Biquote can grant rights; upstream terms may still apply. The free service has no SLA and Biquote may change/remove instruments or sources without notice. A separate written agreement is the documented route for contractual guarantees/support.
+- Twelve Data's current Terms require customers to independently monitor third-party provider/exchange licensing. Business-plan display rights remain subject to those exchange rules; a business tier alone does not prove all requested instrument rights.
+- Official homepage: https://api.biquote.io/ . Biquote terms: https://api.biquote.io/terms.html . Twelve Data terms: https://twelvedata.com/terms .
