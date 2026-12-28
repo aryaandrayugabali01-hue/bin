@@ -922,3 +922,12 @@ Repository UI references were found for the Koin Member and Admin endpoints. A c
 ## Gate 0 decision
 
 API inventory: **PARTIAL**. Source-level current-main routes and request/response behavior are mapped; the deployed v89 parity gap, Owner/Admin policy boundary, external-consumer inventory, edge rate limits and OPTIONS/preflight behavior remain unresolved. Production API acceptance is **NO-GO**.
+
+
+## Run 580 — candidate Owner/Admin Koin API role verification (2026-12-28T14:27:16+07:00 Asia/Jakarta)
+
+- Current-main API authorization remains Admin-or-Owner for `/api/admin/koin/*`; Member routes derive identity from the authenticated server session.
+- Candidate PR #170 narrows Koin Admin APIs to Admin-only and returns HTTP 403 `OWNER_ADMIN_OPERATIONS_FORBIDDEN` for Owner. The restored-production-D1 HTTP integration test passed on exact candidate HEAD `26a5e2d794c236d263461ad9bebb7f28ee4c2905`: Owner overview 403, managed Admin overview 200, Admin A/B assignment and resource isolation pass.
+- This is candidate QA evidence only. The product authority does not explicitly settle Owner access to Koin policy/provisioning endpoints; status remains **BELUM DIKETAHUI**. No current-main or production API behavior was changed.
+- Exact-head CI #52242249337 passed the dedicated Owner/Admin/Global 50.00% local-D1 acceptance; restore #52242249464 passed the full 498/498 suite. Production remains v89 / D1 0028 and does not contain the candidate behavior.
+- Evidence: `evidence/run580-owner-koin-role-boundary-and-exact-head-restore-acceptance-20261228.md`.
