@@ -29,3 +29,6 @@ reason=Verify legacy ADMIN_USERNAME/ADMIN_PASSWORD bindings cannot create Admin 
 run579-final-head-owner-only-bootstrap-restore
 candidate_head=0413b847b5f45d746bed1101bc803552d618d935
 reason=Exact-final-head restore rehearsal after adding the defense-in-depth guard that makes ensureControlUser Owner-only. Export production D1 read-only, verify schema 0028, restore only to isolated local D1, apply exact candidate migrations, verify integrity/Global policy and v89 rollback compatibility, then run full source/regression suite including manual Admin provisioning tests. No production write, secret change, migration or deployment.
+run579-final-manual-admin-provisioning-regression-suite
+candidate_head=daedb405e03699ea3431ec09fc0aeb2ec58c8b7d
+reason=Re-run the complete CI and read-only D1 restore rehearsal on the final Owner-only Admin provisioning implementation and corrected regression suite. Unit tests seed only Owner-managed Admin identities; schema bridge tests provision Admin through Owner after migration 0039; full local D1 integration rejects legacy Admin secret auto-creation and verifies Global 50.00% seed/audit. Production export is read-only and restore target is isolated local D1. No production writes, secrets changes, migrations or deployment.
