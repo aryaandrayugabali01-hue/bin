@@ -1664,3 +1664,13 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - Final G0-537 acceptance workflow #52242249337: dependency install and canonical source pack PASS; source/regression suite IN_PROGRESS; direct Owner credential/Admin/Global 50.00% acceptance step PENDING.
 - Audit branch CI #52241473829: PASS (source pack, check, full npm test, local migration history).
 - No production deployment, Worker upload, D1 write/migration, account provisioning, secret change or live mutation.
+
+
+## Run 580 — exact-head QA and production-snapshot restore result (2026-12-28T14:27:16+07:00 Asia/Jakarta)
+
+- Candidate PR #170 exact HEAD: `26a5e2d794c236d263461ad9bebb7f28ee4c2905`.
+- G0-537 workflow #31 / run `52242249337`: SUCCESS. Source/regression suite 497 passed, 0 failed, 1 skipped; the skipped restored-D1 HTTP test is enabled and executed in the separate restore workflow. Dedicated disposable local-D1 Owner credential, singleton owner_guard, Owner-created Admin, managed Admin login, Global 50.00% PROBABILITY policy and audit acceptance: PASS.
+- Production snapshot restore workflow #875 / run `52242249464`: SUCCESS. Read-only export of production D1 at 0028, isolated local restore, candidate migrations, integrity/foreign-key checks, canonical symbols, 50,000 cap, BATCH_QUOTA retirement and restored-D1 HTTP integration all PASS. Full test suite: 498 passed, 0 failed, 0 skipped.
+- Restored-D1 HTTP integration verifies Owner Koin overview 403, managed Admin Koin overview 200 and Admin A/B isolation. It does not authorize production release or settle the product's Owner Koin permission rule.
+- Production rollback/live deployment remains unexecuted. Candidate PR #170 is Draft/unmerged with zero formal security reviews. Production Worker v89 / D1 0028 remain unchanged.
+- Evidence: `evidence/run580-owner-koin-role-boundary-and-exact-head-restore-acceptance-20261228.md`.
