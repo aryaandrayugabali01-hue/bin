@@ -419,3 +419,20 @@ Fresh D1 SELECT confirms Owner=0, owner_guard=0, active Admin=0, active Global p
 - Candidate source test pins exact production v89 source and demonstrates it is unsafe after `auth_epoch`/Admin-assignment migrations (stale session acceptance, cross-Admin/unassigned Member exposure, Owner-cookie bootstrap).
 - Candidate test also exercises a schema-aware Worker retained on D1 0028, migration to 0035/0039/0040, then rollback to the exact retained Worker; Member session continuity, Owner/Admin login, Global 50.00% seed, assignment and auth_epoch revocation are asserted.
 - **Critical release rule:** v89 cannot be the post-migration rollback target. The schema-aware candidate must be deployed/validated on 0028 and retained before migration. Exact-head test execution remains pending, so rollback acceptance is not yet PASS.
+
+## Run 590 decision delta — 2026-12-29 00:35 WIB
+
+| Gate 0 area | Current result | Run 590 evidence |
+|---|---|---|
+| Baseline identity | PARTIAL / refreshed | main 242fe223; Worker v89 at 100%; D1 biner-db 0028; Owner secret names absent |
+| Public baseline | Existing evidence retained | No public route or page changed in this run; prior screenshot/route evidence remains the active baseline |
+| Frontend / 9+14+3 | PARTIAL | Koin Market Reference remains placeholder-only; legacy trade routes are excluded from authenticated Member allowlist |
+| API / market | NO-GO | Koin engine validates symbols but does not call market-data; no integrated quote/timeframe/failure contract |
+| DB / ledger | NO-GO | Production D1 0028; 100,000 cap; no 0031/0032/0033; no Owner/Admin/Global policy/assignment/auth_epoch; batch table has no INSERT/UPDATE retirement guards |
+| Auth / ownership | NO-GO | Production Owner=0, owner_guard=0, active Admin=0, assignment table absent, auth_epoch absent; candidate local Owner/Admin QA passed |
+| Outcome / Admin | PARTIAL / NO-GO | Candidate QA proves 50.00% seed after first Admin; production has no Global policy or round/ledger data |
+| Market data | NO-GO | Koin feed not integrated; Binance/Kraken/CoinGecko/Biquote source rights not established for this product |
+| QA / rollback | PARTIAL | Exact candidate CI and isolated restore tests pass; PR #170 remains Draft with zero formal independent reviews |
+| Release | NO-GO | Worker v89 remains live; no production parity or release acceptance |
+
+**Overall decision: NO-GO.** No functional round/ledger/schema/data change or production release is authorized by the current evidence.
