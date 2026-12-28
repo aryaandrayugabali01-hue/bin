@@ -105,3 +105,12 @@
 - D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest applied migration `0028_winrate_multiplier_contract.sql` (28 migrations).
 - Fresh SELECT counts: Owner 0; owner_guard 0; active Admin 0; Admin–Member assignment table absent; users/sessions auth_epoch absent; active Global policy 0; Koin accounts/ledger/rounds all 0. Query metadata: rowsRead=203, rowsWritten=0, changed_db=false.
 - Mode: Cloudflare production read-only inspection and synthetic local-D1 test definition. Public pages, production Worker, D1, balances, ledger, rounds, settlements and users were not changed.
+
+## Run 589 — baseline identity and deployment/schema recheck (2026-12-28T23:29:06+07:00 Asia/Jakarta)
+
+- Authority ZIP: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS (65 entries).
+- GitHub main: `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run HEAD: `21f3e3bb7bfa0c5b247928aae53a82cdad8f94b7`; candidate QA branch exact trigger commit: `e05c3a84540cf71b312714e7f07905d3fc62cfb7`.
+- Worker `biner`: active version 89 / 100%; version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment ID `f5623454-2c7c-451e-a0c2-fb59e28edff1`; deployment created `2026-12-15T04:30:16.168586Z`.
+- Domain `https://biner.my.id`; D1 binding `DB` → `biner-db`; UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest applied migration `0028_winrate_multiplier_contract.sql`.
+- Production inspection mode: read-only Cloudflare Worker/D1 API; SELECT-only D1 Studio queries; rowsWritten=0; changed_db=false.
+- No public/auth page, Worker, D1, balance, ledger, round, settlement, user, secret, binding, domain or traffic mutation occurred.
