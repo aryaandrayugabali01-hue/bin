@@ -3091,3 +3091,8 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Candidate migration 0039 creates exclusive Admin→Member assignment records; existing Members remain UNASSIGNED until an Admin claims them. Candidate `claimAdminMember()` checks Admin role/status/auth_epoch and atomically batches claim + audit. Owner-only release preserves history.
 - Candidate tests reviewed: `tests/admin-user-assignment.test.mjs` covers concurrent exclusive claim, stale Admin session, Owner denial, cross-Admin Koin/PER_USER policy rejection, release and detail isolation; `tests/admin-assignment-restored-d1-http.integration.test.mjs` covers the same contract against the restored production D1 clone.
 - Production D1 0028 has no `admin_user_assignments` table. Candidate migration 0039 and restored-clone integration remain unaccepted until exact-head workflow #907 completes.
+
+### Run 589 exact-head PR CI addendum
+
+- Biner CI PR run #4702 / ID `52338233041` is running on candidate head `e05c3a84540cf71b312714e7f07905d3fc62cfb7`; source pack, dependency installation and full local D1 migration PASS; regression validation is IN PROGRESS.
+- Production deploy is not eligible for this PR event: the workflow requires `workflow_dispatch` on `main`, explicit `release_authorized=YES`, migration/deploy approvals and verified Gate 0/backup/rollback evidence.
