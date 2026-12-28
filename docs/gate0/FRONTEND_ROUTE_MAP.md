@@ -559,3 +559,10 @@ The legacy DPay invoice/callback API paths are separately blocked with HTTP 410 
 - src/ui.js memberNavigate() maps a Member request for trade to arena. The authenticated userArea render allowlist excludes trade, legacy-trade, transactions, deposit, exchange and withdraw; the active Member view map selects the Koin-specific home/arena/log/statistics/bag/profile/notification/help renderers.
 - Legacy IDR/Rp and DATA CONTOH prototype strings remain in the shared source bundle but are not selected by the authenticated Member route map. This is source-level route evidence, not a browser screenshot or public-route smoke test.
 - Koin Home/Arena currently display “Feed visual belum tersedia” placeholders; no Member feed refresh or timeframe control is integrated.
+
+## Run 593 — Koin Arena market and confirmation source audit (2026-12-29)
+
+- `src/ui.js` renders the four canonical Market Reference symbols on Home, Arena and All Symbols, but all quote values remain placeholders and the chart says the reference feed is unavailable.
+- Koin Arena currently exposes round durations 15s/30s/45s/60s/5m, not the required Market Reference chart timeframes 1m/5m/15m/30m/1H. The timeframe controls in `src/market-data.js` belong to the separate legacy trade workspace.
+- `memberKoinConfirmHtml` builds the exact approved disclosure and places it inside the same preview/confirm sheet before “Konfirmasi & Mulai Ronde”. `tests/member-koin-ui.test.mjs` asserts the exact disclosure string and canonical symbols, and asserts no price-based outcome.
+- The same test asserts “Market Reference belum tersedia”; therefore UI source acceptance for canonical symbols/disclosure is PASS, while live quote/chart integration and timeframe selection remain NO-GO.
