@@ -2970,3 +2970,17 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Audit branch CI #52241473829 PASS.
 - No production Worker/D1/public/auth/account/ledger/round/settlement/secret/binding change.
 - Next: `G0-580-OWNER-KOIN-ROLE-BOUNDARY-AND-EXACT-HEAD-RESTORE-ACCEPTANCE-001`.
+
+
+## Run 580 — Owner/Koin role boundary and exact-head restore acceptance (2026-12-28T14:27:16+07:00 Asia/Jakarta)
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-580-OWNER-KOIN-ROLE-BOUNDARY-AND-EXACT-HEAD-RESTORE-ACCEPTANCE-001 | Reopened exact authority ZIP; rechecked main/audit branch/PR #170/Worker/D1; inspected current-main and candidate Koin Admin role guards; verified candidate restored-D1 Owner 403/Admin 200 and A/B isolation; rechecked direct Owner/Admin/Global 50.00% QA and production-snapshot restore logs | ZIP SHA; GitHub PR #170 and exact-head Actions #31/#875; Cloudflare Worker and D1 SELECT/sqlite_master/migration history; `src/index.js`; `tests/admin-assignment-restored-d1-http.integration.test.mjs` | Candidate HEAD `26a5e2d794c236d263461ad9bebb7f28ee4c2905`; G0-537 `52242249337` PASS (497 pass, 0 fail, 1 skip; dedicated acceptance PASS); restore `52242249464` PASS (498/498, 0 skipped) | Exact-head local Owner/Admin/Global QA and restored production snapshot QA PASS; candidate Owner Koin denial/Admin Koin access and A/B isolation PASS | Product Owner Koin permission remains BELUM DIKETAHUI; PR #170 Draft/no review; production Owner=0/guard=0/active Admin=0; Worker v89/D1 0028 | G0-581 external-consumer, edge rate-limit/WAF and OPTIONS/preflight recheck; no production change |
+
+- Authority ZIP SHA-256: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS.
+- Main SHA: `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run HEAD: `9f3ae1cba9befd9ceac11b5bb85e2d1ba16013a3`.
+- Production Worker: biner v89 / `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. D1: `biner-db` / `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028.
+- Production SELECT-only row counts: users 16; Owner 0; owner_guard 0; active Admin 0; closed Admin 1; Koin accounts/admin operations/ledger/rounds/policies/audit/batches all 0. Metadata `rowsWritten=0`; `changed_db=false`.
+- Production public/auth pages, Worker, D1, balances, ledger, rounds, settlements, users, secrets, bindings, domain and traffic: unchanged.
+- Evidence: `docs/gate0/evidence/run580-owner-koin-role-boundary-and-exact-head-restore-acceptance-20261228.md`.
