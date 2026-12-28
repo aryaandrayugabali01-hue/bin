@@ -2938,3 +2938,11 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Exact Owner-state SELECT: owner_count=0, owner_guard_count=0, active_owner_count=0, guard_match_count=0; rows_written=0, changed_db=false.
 - Current-main Owner preflight resolves to OWNER_AUTH_MODE_NOT_CONFIGURED. Existing owner-secret-preflight.test.mjs covers this fail-closed case and confirms values are never accessed.
 - Gate 0 remains NO-GO. Next: G0-579-OWNER-BOOTSTRAP-GLOBAL-SEED-RELEASE-SEQUENCE-AND-PRIVILEGED-ROLE-QA-001.
+
+
+### Run 578 commit and CI references — 12:34 WIB
+- Primary audit/test commit: 0dba93c65235124a01436ed399bd121912913c5b.
+- Owner secret metadata evidence follow-up: 94196edcb4dd453a41690f7ba3ff35506e319b8c.
+- Current branch head before this ledger-only update: 94196edcb4dd453a41690f7ba3ff35506e319b8c.
+- Biner CI runs 52232404425 and 52232399543 are still in progress at the latest poll; restore workflow 52232404396 was skipped. No deployment job was requested or run.
+- Local regression command: node --test tests/gate0-global-seed-actor-order.test.mjs — 1/1 PASS.
