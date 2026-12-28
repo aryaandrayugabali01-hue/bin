@@ -121,3 +121,13 @@ Migration 0031 creates one audited Global 50.00% PROBABILITY policy only when an
 - SQLite rehearsal: migration 0032 accepts 50,000.00 and rejects 50,000.01; migration 0033 blocks batch INSERT/UPDATE and BATCH_QUOTA policy writes, preserves historical batch data, and permits PROBABILITY.
 - Existing source tests inspected: koin-engine-d1.integration.test.mjs, koin-scheduled-recovery.test.mjs, koin-batch-policy-retirement.test.mjs, koin-release-contract-migrations.test.mjs and production-backup-restore-workflow.test.mjs.
 - Full npm test and npm run check were not run in this execution environment; audit-head CI validation remains pending.
+
+## Run 584 — production D1 schema parity recheck (2026-12-28T18:26:22+07:00 Asia/Jakarta)
+
+- Cloudflare D1 read-only inspection reconfirmed latest applied migration `0028_winrate_multiplier_contract.sql`; D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Production `koin_rounds.symbol` CHECK still permits the legacy `.vxc` symbol set, while current main round validation accepts the four approved visual symbols `BTC/USDT`, `ETH/USDT`, `XAU/USD`, and `EUR/USD`.
+- Production `koin_rounds` stake trigger still enforces 100.00–100,000.00 Koin; the approved current cap is 50,000.00 Koin.
+- `koin_policy_batches` and batch compatibility fields remain in the schema. The current production `koin_policy_config_only_winrate` and `koin_round_probability_only` triggers reject new non-PROBABILITY policy/round use, but the compatibility batch table has no dedicated INSERT/UPDATE retirement trigger. No application write route for batch records is active; direct external/manual DML consumers remain **BELUM DIKETAHUI**.
+- `koin_policy_versions` retains a historical CHECK that mentions BATCH_QUOTA, with a BEFORE INSERT trigger that permits only GLOBAL PROBABILITY and PER_USER without a distribution mode. This is compatibility schema, not an active product mode.
+- The inspection used only `d1_migrations` and `sqlite_master` SELECTs. The schema query read 153 rows; `rowsWritten=0`; no DDL/DML ran; `changed_db=false`.
+- Evidence: `docs/gate0/evidence/run584-api-external-consumer-options-and-route-security-completeness-20261228.md`.
