@@ -3042,3 +3042,8 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Additional files updated after the initial Run 584 ledger entry: `docs/gate0/AUTH_ISOLATION_AUDIT.md` and `docs/gate0/DATABASE_LEDGER_MAP.md`.
 - Exact deployed-v89 source evidence and production D1 schema parity are linked from `docs/gate0/evidence/run584-api-external-consumer-options-and-route-security-completeness-20261228.md`.
 - No application source or migration changed. Production remains untouched.
+
+### Run 584 final production count addendum
+
+- Fresh D1 control-state SELECT: Owner 0; owner_guard 0; active Admin 0; active Global policy 0; Koin accounts 0; Koin ledger 0; Koin rounds 0.
+- Query metadata: rowsRead=33; rowsWritten=0; changed_db=false. This is read-only production evidence and does not provision or mutate any account.
