@@ -57,3 +57,9 @@
 - The web reader could not open the domain during this run; no HTTP status was inferred from those failures. Route status relies on the existing direct HTTP matrix and Worker telemetry.
 - Public legal/metadata copy still contains legacy wallet/trading/transaction language. It remains documented and frozen; no copy change was made.
 - Production public/auth pages, Worker, D1, data, secrets, bindings and traffic: unchanged.
+
+## Run 579 candidate-diff freeze check (2026-12-28 13:50 WIB)
+
+- Reviewed all changed paths in PR #170. No public route template, landing page, legal page or auth-page template file is included in the PR diff.
+- The `src/ui.js` hunks are limited to Member Koin modal behavior and Admin/Owner management event handlers; backend auth route changes are in `src/index.js`. These are candidate-only changes on the Draft PR branch.
+- Production public baseline remains the Run 575 accepted baseline (48/48 screenshots, 28/28 HTTP checks, 24/24 visual comparisons). No production page was changed or redeployed.
