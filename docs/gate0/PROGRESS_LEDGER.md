@@ -3036,3 +3036,9 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Production D1 query metadata: rowsWritten=0; changed_db=false. No side-effecting Koin GET endpoint was invoked.
 - Exact audit-head CI #4656: source pack PASS; dependencies PASS; full local D1 migrations PASS; tests 441 PASS / 0 FAIL / 0 SKIP; deployment SKIPPED.
 - API inventory remains PARTIAL / NO-GO; overall Gate 0 remains NO-GO.
+
+### Run 584 evidence-map addendum
+
+- Additional files updated after the initial Run 584 ledger entry: `docs/gate0/AUTH_ISOLATION_AUDIT.md` and `docs/gate0/DATABASE_LEDGER_MAP.md`.
+- Exact deployed-v89 source evidence and production D1 schema parity are linked from `docs/gate0/evidence/run584-api-external-consumer-options-and-route-security-completeness-20261228.md`.
+- No application source or migration changed. Production remains untouched.
