@@ -872,3 +872,16 @@ References: https://api.biquote.io/docs/ ; https://api.biquote.io/terms.html ; h
 - Run 573 external runtime QA remains the last successful raw API sample: 4/4 fresh quotes and 20/20 OHLC combinations. No fresh raw JSON timestamp or forced 429/503/SignalR reconnect test is claimed in Run 574.
 - **Market Reference remains NO-GO** for integration/release until upstream display rights, Koin integration, deterministic failure/reconnect tests and final integrated runtime acceptance are evidenced.
 - Full evidence: docs/gate0/evidence/run574-market-reference-api-failure-contract-and-upstream-rights-review-20261228.md.
+
+
+
+## Run 575 current-main provider/integration and rights audit (2026-12-28T09:37:59+07:00 Asia/Jakarta)
+
+**Status: NO-GO for Member Market Reference integration.**
+
+- Current-main `src/market-data.js` uses Kraken → Binance → CoinGecko for ticker fallback. The Koin Member UI labels the four required symbols but displays placeholders; authenticated Member refresh does not call `/api/market`.
+- Existing ticker snapshot symbols are PAXG/BTC/ETH/BNB/SOL/XRP/USDT. The chart provider supports PAXG/BTC/ETH/BNB/SOL/XRP/GOLD and intervals 1m/5m/15m/1H/4H/1D/1W/1M. It does not supply exact XAU/USD or EUR/USD, and 30m is missing.
+- Existing 5-second ticker cache / 60-second stale window and Kraken/Binance/CoinGecko fallback tests cover legacy market API resilience only; they do not prove Koin Member feed integration or the approved symbol/timeframe matrix.
+- Current-main Koin outcome code has no market-data import. Market Reference is visual-only at source level.
+- Licensing findings: Kraken requires prior permission for certain non-personal commercial uses of public data; Binance's 4 Dec 2026 Market Data Terms are CC BY-NC-SA 4.0 and require a written enterprise data licence for commercial utilization; CoinGecko paid self-serve plans include customer-facing commercial display with attribution, while free Demo does not. BINER's commercial classification and any executed provider permissions are BELUM DIKETAHUI. No attribution/permission evidence was found.
+- Official sources: Kraken API guide https://docs-legacy.kraken.com/api/docs/guides/global-intro/ ; Binance Market Data Terms https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf ; CoinGecko licensing https://support.coingecko.com/articles/1043089972-what-are-the-differences-between-commercial-and-custom-licenses ; CoinGecko API terms https://www.coingecko.com/uk/api_terms .

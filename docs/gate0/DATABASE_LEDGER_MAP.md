@@ -57,3 +57,14 @@
 - Trigger `koin_round_validate_settlement` validates win profit component 85–95, total multiplier 18,500–19,500 bp, includes stake, and uses integer-cent rounding. This matches BOS's 19 December correction; Admin Winrate remains separate from payout component.
 - Critical parity defect: `koin_round_validate_stake_bounds` still enforces 10,000–10,000,000 cents (100.00–100,000.00 Koin), not the approved 100.00–50,000.00 Koin cap. The schema also retains legacy .vxc symbol values and BATCH_QUOTA compatibility CHECK values.
 - Every successful SELECT reported rows_written=0 and changed_db=false. No DDL, DML, migration, restore, or production write was performed.
+
+
+
+## Run 575 current-main and production trigger cross-check (2026-12-28T09:37:59+07:00 Asia/Jakarta)
+
+- Current-main `accountSummary()` reads materialized `available_cents` and `reserved_cents` from `koin_accounts`; the ledger is append-only event history, not the live balance aggregation source.
+- Production `koin_admin_operations` insert triggers validate active target/actor/amount/reason, then create/upsert the Koin account, credit available cents and append one PROVISION ledger event. Operation idempotency is unique by actor + key.
+- Production `koin_rounds` insert trigger reserves stake atomically from available to reserved and appends ROUND_RESERVED. Settlement validation accepts only due RUNNING → SETTLED with planned MENANG/KALAH and the immutable snapshot; the after-update trigger releases reserved cents, credits the total payout only on MENANG, consumes the stake on KALAH and appends one settlement event.
+- UNIQUE constraints exist for (user_id,idempotency_key) on rounds and ledger, and (actor_user_id,idempotency_key) on Admin operations. The append-only ledger and policy/audit triggers reject update/delete.
+- These triggers make the materialized balance + event ledger design source/schema-verifiable. However production account/ledger/round/policy tables are empty, so the live settlement path remains unexercised. Current main local D1 integration test covers provisioning, reservation, settlement, retry, A/B ownership and ledger reconciliation.
+- Residual production parity: stake trigger still allows 100,000.00 Koin; production batch archive lacks the migration 0033 INSERT/UPDATE retirement triggers; applied migration remains 0028; legacy symbols remain in round CHECK constraints.

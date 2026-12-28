@@ -811,3 +811,13 @@ Source-level API inventory from main `242fe223` is recorded in [Run 558 evidence
 - Current-main `validateRoundInput()` accepts symbol, direction, duration and stake only; `startRound()` binds `user.id` from the server session into the round lookup and INSERT. It does not use a client-supplied `user_id`.
 - This closes the current-main source question about session-derived Member identity. It does not prove deployed-v89 parity or Admin–Member assignment isolation. Production still lacks `auth_epoch` and `admin_user_assignments`; the Owner/Admin QA candidate remains unaccepted.
 - Evidence source blobs: `src/index.js` `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735`; `src/koin-engine.js` `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`.
+
+
+
+## Run 575 current-main Koin route ownership supplement (2026-12-28T09:37:59+07:00 Asia/Jakarta)
+
+- `handleKoinRequest()` obtains the actor through the existing server-side `requireUser()` session resolver. Member Koin routes require role `user`; `memberHandler()` receives the session user and uses its `id` for account, rounds, ledger and create-round operations. The Member create-round request has no user_id field; `tests/member-koin-ui.test.mjs` asserts session-derived identity and no client user ID.
+- `GET /api/koin/account`, `GET/POST /api/koin/rounds`, `GET /api/koin/rounds/:id`, `GET /api/koin/ledger`, and policy/config reads are session-scoped. Local D1 integration tests include A/B member tampering attempts for account, round list and ledger list; the separate Gate0 isolation test uses a mocked DB.
+- Admin Koin endpoints route through `adminHandler()` and current main allows session roles `admin` and `owner`. Manual provision uses `POST /api/admin/koin/accounts/:userId/provision` with amount, reason and idempotency key; policy and pause writes use immutable versions/audit. Candidate PR #170 changes the Koin Admin guard to Admin-only. The final ZIP does not explicitly define whether Owner may use Admin Koin APIs: **BELUM DIKETAHUI**; do not infer or change this boundary without a contract.
+- `GET /api/market` is a separate visual-data endpoint; authenticated Member refresh does not call it. No Top Up endpoint is exposed in current main; Top Up is disabled in Member UI/config. Current-main `GET /api/admin/koin/batches` is decommissioned, but production v89 still has a legacy batch-list read endpoint per the deployed-source audit.
+- External consumers of the Koin endpoints and exact rate-limit/retry behavior for every endpoint remain BELUM DIKETAHUI.

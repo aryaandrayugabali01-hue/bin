@@ -142,3 +142,21 @@ Evidence: docs/gate0/evidence/run574-market-reference-api-failure-contract-and-u
 | Production parity | NO-GO | Worker v89 and D1 0028 are behind approved candidate migrations and Owner prerequisites. |
 
 **Overall Gate 0 remains NO-GO.** Public baseline item 2 is now accepted; this does not authorize functional round, ledger, schema, account provisioning, migration, or production deployment work. Next exact task: `G0-576-OWNER-BOOTSTRAP-AND-LEGACY-ADMIN-SECRET-PATH-QA-REPRO-001` — use disposable local D1 to reproduce the candidate Owner bootstrap and legacy Admin secret-login provisioning path, compare both with the final ZIP's explicit provisioning scope, add regression evidence only where the contract is clear, and keep any unspecified behavior as BELUM DIKETAHUI.
+
+
+
+## Run 575 source/ledger/market decision update (2026-12-28T09:37:59+07:00 Asia/Jakarta)
+
+| Gate 0 area | Status | Current evidence / remaining blocker |
+|---|---|---|
+| Identity | PASS | main 242fe22363af465aa926dbb27acfd1e89f68d711; Worker v89/100%; D1 0028. |
+| Public baseline | PASS | 48/48 captures, 28/28 HTTP checks, and 24/24 cross-host visual pairs accepted after Run 575 exact-byte recaptures. |
+| Frontend route map | PARTIAL | 9 screens/14 states mapped; nav order and secondary highlight, stale direction, disclosure copy, Admin screen/control and viewport coverage gaps remain. |
+| API inventory | PARTIAL | Member session ownership and manual provisioning mapped; Owner/Admin Koin permission and external consumers remain BELUM DIKETAHUI. |
+| DB/ledger map | PARTIAL | Materialized balance, idempotent operation/round/ledger triggers and settlement semantics verified; production cap remains 100k, migration 0028, no live rows. |
+| Outcome/Admin | SOURCE PASS / PRODUCTION NO-GO | Probability-only source, separate Winrate/payout, 85–95 profit, 1.85–1.95 total and atomic pause are verified; Global 50% seed not live, UI/test conflict remains. |
+| Market Reference | NO-GO | Koin feed not integrated; required symbols/timeframes differ from existing providers; Kraken/Binance/CoinGecko permissions/attribution not evidenced. |
+| Auth/isolation | NO-GO | Owner/assignment/auth_epoch absent in production; Owner permission on Admin Koin APIs is not specified; live A/B acceptance missing. |
+| QA/release/rollback | NO-GO | Audit CI pending; PR #170 Draft/no reviews; production restore/rollback/live acceptance incomplete. |
+
+Overall Gate 0 remains **NO-GO**. Next exact task remains `G0-576-FRONTEND-ARTBOARD-STATE-TEST-COVERAGE-AND-NAV-CONTRACT-RECONCILIATION-001`, the first incomplete checklist item after the accepted public baseline.

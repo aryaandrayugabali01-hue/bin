@@ -933,3 +933,12 @@ Candidate branch only: PR #170, `qa/gate0-owner-auth-clean-main-20261224-run468`
 - Candidate `controlLogin('admin')` still calls `ensureControlUser` after a successful configured `ADMIN_USERNAME/ADMIN_PASSWORD` secret match when the corresponding internal Admin account does not yet exist. This can create a control Admin through the legacy secret-login path, separate from the Owner-only Admin management API. The authoritative ZIP requires verified existing provisioning and Owner-approved release but does not explicitly state whether this legacy secret bootstrap path is allowed. Record this exact policy as **BELUM DIKETAHUI**; no speculative auth code change was made.
 - Production v89 secret-binding names previously read are `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; Owner credential/bootstrap names are absent. Production D1 still has Owner=0 and owner_guard=0. No secret values or PII were read.
 - Candidate PR #170 remains OPEN/DRAFT/UNMERGED with zero formal reviews. Production Owner readiness remains NO-GO.
+
+
+
+## Run 575 current-main Admin/Owner Koin role-boundary review (2026-12-28T09:37:59+07:00 Asia/Jakarta)
+
+- Current main obtains the actor from the server session. Member endpoints require role `user`; Admin Koin endpoints currently allow both `admin` and `owner`, and the D1 schema permits both actor roles for Koin Admin operations/policy audit.
+- Candidate PR #170 uses a narrower Admin-only guard for Koin Admin APIs and includes Owner/Admin separation tests. The final ZIP does not expressly define Owner permission on Koin provisioning/Winrate APIs. This boundary remains **BELUM DIKETAHUI** and is a critical review item; no speculative role change was made.
+- Local D1 integration test covers A/B Member account, round, ledger isolation and tampered user_id query parameters; the separate `gate0-koin-account-isolation.test.mjs` uses a mocked DB. Production D1 contains no Koin records, so live A/B isolation and resource-ID tampering remain unaccepted.
+- Production Owner remains absent: no Owner account, owner_guard row, admin_user_assignments table or users.auth_epoch column; Owner credential/bootstrap secret names remain absent from v89 bindings.

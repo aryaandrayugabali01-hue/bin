@@ -688,3 +688,13 @@ Main source `src/koin-engine.js` implements server-side GLOBAL/PER_USER probabil
 - `src/ui.js` shows effective winrate and source in the confirmation grid, but the adjacent disclosure text is not the exact required full sentence. Copy acceptance remains open.
 - Production Owner guard is empty and Run #14 Owner credential preflight remains unresolved. Server-session ownership is present in source, but production Owner/Admin acceptance and A/B account-isolation tests remain incomplete.
 - Legacy IDR/DATA CONTOH prototype code remains in the bundle but is not in the authenticated Member view map; legacy financial API routes return 410. Full evidence: [Run 569](evidence/run569-public-assets-telemetry-market-source-and-schema-aware-qa-artifact-20261228.md).
+
+
+
+## Run 575 current-main outcome/settlement source cross-check (2026-12-28T09:37:59+07:00 Asia/Jakarta)
+
+- Current-main `startRound()` resolves GLOBAL then PER_USER override, checks policy/system pause, validates account and stake, uses a server-generated planned MENANG/KALAH outcome, stores policy version/effective time/scope and an immutable snapshot, and uses an idempotency key. The engine does not import market data.
+- Admin Winrate is sampled only for outcome distribution. The profit component is independently selected server-side from 85–95 inclusive in 1-point steps; integer-cent ceiling computes N=M×r and H=M+N. This matches BOS's 19 December correction and the production settlement validation trigger.
+- Current main has atomic GLOBAL pause in the round INSERT predicate; migration 0028's production triggers enforce PROBABILITY-only new policy/rounds and the payout snapshot. Production has no actual policy or round rows, so the engine/trigger contract is source/schema evidence, not live acceptance.
+- Initial Global 50.00% is seeded by migration 0031, which is not applied in production. Current `admin-winrate-slider.test.mjs` expects an unconfigured Global value until Admin saves, which conflicts with the approved 50.00% default. The UI/test/seed acceptance contract must be reconciled before Gate 0 GO.
+- Admin Winrate UI does not yet expose all backend policy controls (pause, reason editing, effective/expiry time, explicit disable override) or three separate Global/Per User/Audit screens.
