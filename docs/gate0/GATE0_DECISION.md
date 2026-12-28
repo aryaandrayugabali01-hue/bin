@@ -485,3 +485,20 @@ Fresh D1 SELECT confirms Owner=0, owner_guard=0, active Admin=0, active Global p
 - Audit branch CI #4772 is **PASS**: source pack, `npm run check`, `npm test`, 442/442 tests, 0 failures, 0 skipped; deployment skipped.
 - Restore is no longer the blocker. Owner/active Admin bootstrap remains NO-GO: the restored clone reported `NO_ACTIVE_PRIVILEGED_ACTOR`, `GLOBAL_POLICY_STATE=NOT_CONFIGURED`, and 0 Global policy rows. PR #170 remains draft/unmerged with zero formal reviews.
 - Overall Gate 0 remains **NO-GO** because production is still Worker v89 / D1 migration 0028; no Owner/active Admin exists; current market-source rights and per-symbol live source are unverified; and the exact member disclosure/public-baseline acceptance is incomplete.
+
+## Run 593 Gate 0 decision refresh — 2026-12-29T03:45:04+07:00 Asia/Jakarta
+
+| Gate area | Run 593 status | Evidence / remaining blocker |
+|---|---|---|
+| 1. Baseline identity | PASS | Authority ZIP verified; main/audit/candidate SHAs recorded; Worker v89/100%, domain, D1 UUID/migration and Time Travel bookmark rechecked. |
+| 2. Public baseline | PASS | Run 575/582 accepted 48/48 captures, 28/28 HTTP checks, 24/24 exact visual pairs and 390×844 supplemental capture. |
+| 3. Frontend route map | PARTIAL / NO-GO | Full 9-artboard state, hooks, loading/error/empty and coverage map remains incomplete. |
+| 4. API inventory | PARTIAL / NO-GO | Koin market-feed endpoint/recovery/fallback integration and full API consumer mapping remain incomplete. |
+| 5. DB/ledger | NO-GO | Production D1 remains 0028 with old symbols, 100,000.00 cap, legacy BATCH_QUOTA checks, no auth_epoch/assignment schema and no Koin records. |
+| 6. Outcome/Admin | PARTIAL / NO-GO | Owner/Admin/Global 50.00% seed is now proven on isolated QA/restored clone; production has no Owner, active Admin or Global policy; exact Member disclosure remains unverified. |
+| 7. Market Reference | NO-GO | Exact per-symbol live provider, upstream display rights and Koin feed integration remain BELUM DIKETAHUI. |
+| 8. Auth/isolation | PARTIAL / NO-GO | QA Owner/Admin singleton and A/B assignment tests pass; production Owner secrets absent, active Admin=0, v89 still uses legacy Admin secret auto-provisioning, assignment/auth_epoch schema absent. |
+| 9. QA/restore/rollback | PARTIAL | Exact CI #4782, restore #936 and Owner/Admin QA #33 all SUCCESS; safe retained rollback is schema-aware candidate, not v89 after migrations; formal independent review and live acceptance remain outstanding. |
+| 10. Production parity/change control | NO-GO | Worker v89 / D1 0028 remain live; no production migration, Owner/Admin provisioning, secret update or deployment. |
+
+**Overall Gate 0 remains NO-GO.** Run 593 closes the Owner/Admin/Global seed QA proof gap, but it does not authorize production provisioning, migration, ledger/round changes or deployment.
