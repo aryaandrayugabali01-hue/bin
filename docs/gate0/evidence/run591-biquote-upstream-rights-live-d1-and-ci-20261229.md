@@ -85,3 +85,10 @@ Potential provider path, not approved:
 - Biquote Terms last updated 30 September 2026 permit in-product display only to the extent Biquote can grant rights; upstream terms may still apply. The free service has no SLA and Biquote may change/remove instruments or sources without notice. A separate written agreement is the documented route for contractual guarantees/support.
 - Twelve Data's current Terms require customers to independently monitor third-party provider/exchange licensing. Business-plan display rights remain subject to those exchange rules; a business tier alone does not prove all requested instrument rights.
 - Official homepage: https://api.biquote.io/ . Biquote terms: https://api.biquote.io/terms.html . Twelve Data terms: https://twelvedata.com/terms .
+
+
+### Run 591 final D1 policy-control SELECT addendum (2026-12-29)
+
+- koin_policy_versions=0; enabled GLOBAL policies=0; koin_policy_audit=0; koin_policy_batches=0; koin_admin_operations=0.
+- koin_policy_control contains one row with is_paused=0; system_control contains one row with is_paused=0. Both are currently unpaused, but no Global policy or Koin account exists.
+- All queries were read-only; rowsWritten=0. No production mutation occurred.
