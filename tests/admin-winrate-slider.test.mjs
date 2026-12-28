@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { APP_HTML } from '../src/ui.js';
 
 const migration = await readFile(new URL('../migrations/0029_global_winrate_requires_explicit_admin_configuration.sql', import.meta.url), 'utf8');
+const globalSeedMigration = await readFile(new URL('../migrations/0031_seed_global_winrate_50.sql', import.meta.url), 'utf8');
 const adminStart = APP_HTML.indexOf('async function adminView(){');
 const adminEnd = APP_HTML.indexOf('async function ownerView(){', adminStart);
 const admin = APP_HTML.slice(adminStart, adminEnd);
@@ -36,12 +37,20 @@ test('Per User Winrate is a separate slider scoped to an active verified Member'
   assert.match(APP_HTML, /Member ini mengikuti Winrate Global/);
 });
 
-test('Global Winrate remains unconfigured until an Admin explicitly saves a target', () => {
+test('Global Winrate seeds 50.00% after the first active Admin and keeps the missing-policy UI fail-closed', () => {
   assert.match(migration, /Preserve migration slot 0029/i);
   assert.match(migration, /SELECT 1;/);
   assert.doesNotMatch(migration, /INSERT\s+INTO\s+koin_policy_versions/i);
   assert.doesNotMatch(migration, /INSERT\s+INTO\s+koin_policy_audit/i);
-  assert.doesNotMatch(migration, /5000|50(?:\.00)?%/i);
+
+  assert.match(globalSeedMigration, /INSERT\s+INTO\s+koin_policy_versions/i);
+  assert.match(globalSeedMigration, /5000,'PROBABILITY'/);
+  assert.match(globalSeedMigration, /WHERE role='admin' AND status='ACTIVE'/);
+  assert.match(globalSeedMigration, /INSERT\s+INTO\s+koin_policy_audit/i);
+  assert.match(globalSeedMigration, /'POLICY_ENABLED'/);
+
+  assert.match(admin, /globalValue=currentGlobal&&currentGlobal\.targetWinrate/);
+  assert.match(admin, /globalNeedsExplicitSet=\!\(currentGlobal&&currentGlobal\.active\)/);
   assert.match(admin, /Belum dikonfigurasi/);
   assert.doesNotMatch(admin, /default awal 50\.00%|Default Winrate Global adalah 50\.00%/);
 });
