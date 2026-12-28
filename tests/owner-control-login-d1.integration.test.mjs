@@ -154,6 +154,12 @@ function ownerCookie(response) {
   return 'biner_owner_session=' + decodeURIComponent(match[1]);
 }
 
+function adminCookie(response) {
+  const value = response.headers.get('set-cookie') || '';
+  const match = value.match(/(?:^|,\\s*)biner_admin_session=([^;]+)/);
+  assert.ok(match, 'Admin login must issue the role-specific HttpOnly cookie');
+  return 'biner_admin_session=' + decodeURIComponent(match[1]);
+}
 test('configured Owner credentials create one guarded Owner and support logout/re-login on local D1', {
   skip: !enabled,
   timeout: 240000
@@ -341,4 +347,99 @@ test('Owner bootstrap fails closed on D1 0028 before rate-limit or account write
   assert.equal(Number(state.guards), 0);
   assert.equal(Number(state.owner_bootstrap_attempts), 0, 'schema preflight must run before Owner bootstrap rate-limit writes; registration uses a separate limiter key');
   assert.equal(Number(state.member_sessions), 1, 'failed preflight must preserve the Member session');
+});
+
+
+test('Admin accounts require manual Owner provisioning; legacy Admin secrets cannot create an account', {
+  skip: !enabled,
+  timeout: 240000
+}, async t => {
+  const temp = await mkdtemp(join(tmpdir(), 'biner-manual-admin-provisioning-'));
+  const workspace = join(temp, 'workspace');
+  const persist = join(temp, 'd1');
+  const ownerUsername = 'qa-owner-manual-admin';
+  const ownerPassword = 'QA-Owner-Only-2026!';
+  const legacyAdminUsername = 'qa-legacy-admin';
+  const legacyAdminPassword = 'QA-Legacy-Admin-2026!';
+  const managedAdminUsername = 'qa-managed-admin';
+  const managedAdminPassword = 'QA-Managed-Admin-2026!';
+  let worker;
+  t.after(async () => {
+    await stopWorker(worker?.child);
+    await rm(temp, { recursive: true, force: true });
+  });
+
+  await prepareWorkspace(workspace);
+  await mkdir(persist, { recursive: true });
+  await writeFile(join(workspace, '.dev.vars'), [
+    'OWNER_USERNAME=' + ownerUsername,
+    'OWNER_PASSWORD=' + ownerPassword,
+    'ADMIN_USERNAME=' + legacyAdminUsername,
+    'ADMIN_PASSWORD=' + legacyAdminPassword,
+    'ADMIN_USERNAME2=qa-legacy-admin-two',
+    'ADMIN_PASSWORD2=QA-Legacy-Admin-Two-2026!'
+  ].join('\\n') + '\\n');
+  runWrangler(['d1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persist], workspace);
+  worker = await startWorker(workspace, persist);
+
+  const before = queryRows(workspace, persist,
+    "SELECT (SELECT COUNT(*) FROM users WHERE role='admin') AS admins," +
+    " (SELECT COUNT(*) FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL) AS global_policies"
+  )[0];
+  assert.equal(Number(before.admins), 0);
+  assert.equal(Number(before.global_policies), 0,
+    'migration 0031 must leave Global unseeded until an active Admin exists');
+
+  const legacyLogin = await api(worker.base, '/api/admin/login', {
+    method: 'POST',
+    body: { username: legacyAdminUsername, password: legacyAdminPassword }
+  });
+  assert.equal(legacyLogin.status, 401, 'legacy Admin secret credentials must not bootstrap an Admin account');
+  assert.equal((await legacyLogin.json()).error.code, 'INVALID_CREDENTIALS');
+  const afterLegacyLogin = queryRows(workspace, persist,
+    "SELECT COUNT(*) AS admins FROM users WHERE role='admin'"
+  )[0];
+  assert.equal(Number(afterLegacyLogin.admins), 0, 'failed legacy login must not create an Admin row');
+
+  const ownerLogin = await api(worker.base, '/api/owner/login', {
+    method: 'POST',
+    body: { username: ownerUsername, password: ownerPassword }
+  });
+  assert.equal(ownerLogin.status, 200, await ownerLogin.text());
+  const ownerToken = ownerCookie(ownerLogin);
+
+  const createAdmin = await api(worker.base, '/api/owner/admins', {
+    method: 'POST',
+    cookie: ownerToken,
+    body: { username: managedAdminUsername, password: managedAdminPassword }
+  });
+  assert.equal(createAdmin.status, 201, await createAdmin.text());
+
+  const managedLogin = await api(worker.base, '/api/admin/login', {
+    method: 'POST',
+    body: { username: managedAdminUsername, password: managedAdminPassword }
+  });
+  assert.equal(managedLogin.status, 200, await managedLogin.text());
+  const adminToken = adminCookie(managedLogin);
+  const adminUsers = await api(worker.base, '/api/admin/users', { cookie: adminToken });
+  assert.equal(adminUsers.status, 200, 'Owner-provisioned Admin must be able to use the Admin portal');
+
+  const finalState = queryRows(workspace, persist,
+    "SELECT (SELECT COUNT(*) FROM users WHERE role='owner') AS owners," +
+    " (SELECT COUNT(*) FROM owner_guard WHERE singleton_id=1) AS guards," +
+    " (SELECT COUNT(*) FROM users WHERE role='admin') AS admins," +
+    " (SELECT COUNT(*) FROM users WHERE role='admin' AND email LIKE 'managed-admin-%@internal.biner.invalid') AS managed_admins," +
+    " (SELECT COUNT(*) FROM users WHERE role='admin' AND email LIKE 'admin-%@internal.biner.invalid') AS legacy_secret_admins," +
+    " (SELECT COUNT(*) FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL AND target_winrate_bp=5000 AND distribution_mode='PROBABILITY' AND is_enabled=1) AS global_50," +
+    " (SELECT COUNT(*) FROM koin_policy_audit WHERE event_type='POLICY_ENABLED' AND scope='GLOBAL') AS global_audits," +
+    " (SELECT actor_role FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL ORDER BY version ASC LIMIT 1) AS global_actor_role"
+  )[0];
+  assert.equal(Number(finalState.owners), 1);
+  assert.equal(Number(finalState.guards), 1);
+  assert.equal(Number(finalState.admins), 1);
+  assert.equal(Number(finalState.managed_admins), 1);
+  assert.equal(Number(finalState.legacy_secret_admins), 0);
+  assert.equal(Number(finalState.global_50), 1, 'Owner Admin creation must re-seed Global 50.00% after migration 0031 ran without an Admin');
+  assert.equal(Number(finalState.global_audits), 1, 'Global seed must write one immutable audit event');
+  assert.equal(finalState.global_actor_role, 'admin', 'Global default actor must be the active Admin');
 });
