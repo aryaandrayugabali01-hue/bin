@@ -1795,3 +1795,16 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - Restored-clone verifier: migration history PASS; integrity PASS; foreign keys PASS; canonical Koin symbol schema PASS; 50,000.00 Koin cap PASS; BATCH_QUOTA write retirement PASS. Global seed result was `NO_ACTIVE_PRIVILEGED_ACTOR`; Global policy state `NOT_CONFIGURED`; Global policy rows 0. This is the explicit Owner/active Admin blocker, not a restore failure.
 - Restore workflow tests: 422 passed, 0 failed. Audit branch Biner CI #4772 / run `52369980811`: `npm run source:pack`, `npm run check`, `npm test`, local migration suite completed; 442 passed, 0 failed, 0 skipped; deploy job SKIPPED.
 - Production boundary: production D1 export was read-only; restore and all migrations/tests ran only on isolated local D1; no production Worker deployment or D1 mutation.
+
+## Run 593 — exact-head CI, restore and Owner QA (2026-12-29T03:45:04+07:00 Asia/Jakarta)
+
+| Workflow | Exact run | Result |
+|---|---:|---|
+| Biner CI | #4782 / `52380239333` | SUCCESS; 498 passed, 0 failed, 1 skipped; deploy SKIPPED |
+| Production snapshot restore | #936 / `52380228862` | SUCCESS; read-only export, migration-0028 baseline, isolated local restore, migrations through 0040, verifier PASS; 499 passed, 0 failed, 0 skipped |
+| G0-537 Owner/Admin/Global 50 QA | #33 / `52380228891` | SUCCESS; direct Owner login, singleton guard, manual Admin provisioning, Admin role boundary, Global 50.00% PROBABILITY and Admin-attributed audit PASS on disposable local D1 |
+
+- Restored-clone integration passed Owner bootstrap/recovery, concurrent singleton bootstrap, first Owner-created Admin Global-50 seed, Admin A/B assignment isolation and Member initial Koin zero tests.
+- Candidate commit `cff01d05321112c6669fe0df48776d34207cf23a` changes only the QA trigger document; no production deploy step ran.
+- Production D1 Time Travel bookmark lookup succeeded read-only; no destructive restore invoked. Account plan/retention remains BELUM DIKETAHUI. Official Cloudflare D1 Time Travel documentation: https://developers.cloudflare.com/d1/reference/time-travel/ (updated 2026-12-08); restore is an in-place destructive operation.
+- PR #170 remains Draft/unmerged with zero formal reviews. Production Worker v89/D1 0028 and all production data/secrets remain unchanged.
