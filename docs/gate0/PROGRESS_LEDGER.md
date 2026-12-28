@@ -3187,4 +3187,4 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 ### Run 592 audit-tree integrity repair note — 2026-12-29
 
 - A follow-up Git tree update omitted the base tree and temporarily removed unrelated repository paths from the audit branch. This was detected by comparing the branch root and `docs/gate0` directory against the pre-update report commit `23a4b4f18f299c24a8912f326126a9c27dae7cc9`.
-- The repair commit rebuilds from the verified full repository root tree `cc6aa75314b0bee06c3c0acd7f5eb09b17df6143` and reapplies the Run 592 report files. Main and production were not touched. The repair commit SHA is pinned in the follow-up ledger commit.
+- The repair commit rebuilds from the verified full repository root tree `cc6aa75314b0bee06c3c0acd7f5eb09b17df6143` and reapplies the Run 592 report files. Main and production were not touched. Repair commit SHA: `36cc7b4c81e0c174da6b2d526274867d74c7b31f`.
