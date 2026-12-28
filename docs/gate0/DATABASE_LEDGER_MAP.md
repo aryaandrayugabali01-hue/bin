@@ -206,3 +206,14 @@ Fresh production D1 SELECT returned zero for Owner users, owner_guard rows, acti
 - Restore workflow #929 completed SUCCESS: read-only production snapshot export; isolated local D1 restore; current-main migrations through 0033; integrity and foreign-key checks PASS; canonical symbol schema PASS; 50,000.00 Koin cap PASS; BATCH_QUOTA write retirement PASS.
 - The restored clone has no active Admin/Owner actor. Verifier output: `GLOBAL_WINRATE_SEED_50: NO_ACTIVE_PRIVILEGED_ACTOR`, `GLOBAL_POLICY_STATE: NOT_CONFIGURED`, `GLOBAL_POLICY_ROWS: 0`, `ACTIVE_GLOBAL_POLICY_ROWS: 0`. This confirms the migration/restore path but also proves the initial Global policy is not created until Owner/Admin bootstrap is available.
 - The local restore does not change production D1. Production remains at migration 0028 with the old symbol and 100,000.00 Koin cap constraints recorded above. rows_written=0; changed_db=false.
+
+## Run 593 — live D1 parity and restored production-clone QA (2026-12-29T03:45:04+07:00 Asia/Jakarta)
+
+- Live D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, storage version `production`, 24 application tables, latest applied migration 0028.
+- Aggregate-only SELECT confirms Owner=0; owner_guard=0; Admin ACTIVE=0; Admin CLOSED=1; Member ACTIVE=4; Member CLOSED=11; Koin accounts/ledger/rounds/policy versions/policy audit/policy batches all 0.
+- `admin_user_assignments` is absent; `auth_epoch` is absent from users and sessions.
+- Production stake constraint remains 100.00–100,000.00 Koin; historical `.vxc` symbol constraints remain; BATCH_QUOTA remains permitted by legacy table CHECK constraints and production lacks the candidate INSERT/UPDATE batch-retirement guards.
+- Exact candidate restore #936 exported production D1 read-only, verified migration 0028, restored only into isolated local D1, applied migrations through 0040, passed integrity/foreign-key/schema verification and all 499 tests. Restored clone was cleaned up.
+- On that restored clone, the Owner/Admin/Global seed and Admin A/B assignment HTTP integration test passed. The first Owner-created Admin creates exactly one enabled 50.00% PROBABILITY Global policy with one immutable Admin-attributed audit event after migration 0031 correctly skipped because no active Admin existed in the snapshot.
+- D1 Time Travel current bookmark lookup succeeded read-only: `000003bc-00000000-0000514f-3df49538643ee8238eda06e39b5f9c6c`. No Time Travel restore was performed; account plan/retention is BELUM DIKETAHUI.
+- All production D1 reads were SELECT/PRAGMA; rows_written=0; changed_db=false.
