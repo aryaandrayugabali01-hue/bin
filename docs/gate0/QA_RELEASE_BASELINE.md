@@ -1754,3 +1754,13 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 
 - Biner CI PR validation run #4702 / ID `52338233041` is also running on exact candidate head `e05c3a84540cf71b312714e7f07905d3fc62cfb7`. Source packing, dependency installation and full isolated local D1 migration PASS; `npm run check && npm test` is IN PROGRESS.
 - Its `deploy-production` job is gated to `workflow_dispatch` on `main` with three explicit YES approvals plus Gate 0/backup/rollback evidence. The PR validation event cannot deploy production.
+
+### Run 589 Worker rollback compatibility source audit
+
+- Candidate test `tests/historic-worker-v89-rollback-compatibility.test.mjs` contains four end-to-end stages and is enabled in CI:
+  1. Pins exact active v89 historical source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` and verifies its deployed `src/index.js`/`src/koin-engine.js` SHA-256; proves v89 is unsafe after `auth_epoch`/`admin_user_assignments` migrations because stale Admin sessions, cross-Admin/unassigned Member reads and Member-cookie Owner bootstrap are accepted.
+  2. Verifies a schema-aware Member-only compatibility mode on D1 0028 fails closed for Owner/Admin/Koin while preserving Member login/session/password change.
+  3. Verifies PR #170 candidate bridges migrations 0035/0039/0040 with Owner-provisioned Admin, Admin login, explicit Member assignment and BATCH_QUOTA endpoint retirement.
+  4. Retains the exact schema-aware Worker source from before migrations, applies migrations to the same isolated 0028 clone, then restarts that exact Worker and verifies Member session continuity, Owner/Admin login, Global 50.00% Admin-attributed seed, Admin assignment and auth_epoch session revocation.
+- The restore workflow uses `fetch-depth: 0` so the pinned v89 commit is available for exact historical-source verification.
+- This is source/test coverage only until exact-head CI completes. The active deployed v89 remains unsafe as a rollback target after 0035/0039; release rollback must use the schema-aware Worker retained before those migrations.
