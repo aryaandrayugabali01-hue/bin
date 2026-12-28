@@ -180,3 +180,21 @@ Overall Gate 0 remains **NO-GO**. Next exact task remains `G0-576-FRONTEND-ARTBO
 **Overall Gate 0 remains NO-GO.** Run 576 closes the source-inventory portion of checklist item 3, not the UI acceptance or production release gate. The earlier Run 575 Owner-bootstrap next-task pointer is deferred because checklist item 4 (API inventory) is the next incomplete ordered item.
 
 **Next exact task:** `G0-577-API-ENDPOINT-OWNER-ROLE-EXTERNAL-CONSUMER-AND-SCHEMA-COMPLETENESS-001`.
+
+## Run 577 decision delta (2026-12-28T11:22:04+07:00 Asia/Jakarta)
+
+| Gate 0 area | Status | Evidence / blocker |
+|---|---|---|
+| Baseline identity | PASS (read-only) | Main SHA, Worker v89/100%, active version/deployment, domain, D1 binding/UUID and migration 0028 rechecked. |
+| Public baseline | PASS | Run 575 accepted 48/48 captures, 28/28 HTTP checks and 24/24 cross-host visual pairs. |
+| Frontend route map | PASS (source map) / PARTIAL (acceptance) | Run 576 source-mapped all 9 artboards, 14 states and 3 Admin artboards; UI/nav/viewport acceptance gaps remain. |
+| API inventory | PARTIAL / production NO-GO | Current-main endpoint/method, request fields, session ownership, idempotency and legacy 410 surface mapped. Deployed v89 has old Koin max/symbol/pause/batch behavior; Owner policy, external consumers, edge rate limits and preflight remain BELUM DIKETAHUI. |
+| Database / ledger | NO-GO | D1 0028; 100,000 cap, legacy symbols, no batch INSERT/UPDATE retirement guards, no Global seed, no Owner/assignment/auth_epoch; all Koin tables empty. |
+| Outcome / Admin | NO-GO | Source-level probability/payout rules are present in current main, but production v89/schema parity and live Owner/Admin/Global acceptance are absent. |
+| Market Reference | NO-GO | Koin feed is not integrated; upstream rights and failure/reconnect acceptance remain open. |
+| Auth / isolation | NO-GO | Current main has session-derived ownership and Owner guard; production v89 lacks current-main Owner guard parity and production has no Owner/guard/assignment/auth_epoch. Owner Koin permission remains unspecified. |
+| QA / release / rollback | PARTIAL / NO-GO | Audit branch CI #4588 succeeded on the pre-Run-577 head; restore #866 skipped. New docs-only head must be revalidated. Production rollback/live acceptance and independent security approval remain open. |
+
+**Overall Gate 0 remains NO-GO.** Run 577 improves source/API evidence but does not close deployed parity or production acceptance. No functional round, ledger, schema, account provisioning or production release transition is authorized.
+
+Next exact task: `G0-578-DATABASE-LEDGER-APPLIED-SCHEMA-TRIGGER-AND-RECOVERY-COMPLETENESS-001` — reconcile all production table/trigger definitions and current-main migration/source semantics, verify balance source and reserve/settle idempotency, and map refresh/reconnect recovery without invoking mutating production GET endpoints.

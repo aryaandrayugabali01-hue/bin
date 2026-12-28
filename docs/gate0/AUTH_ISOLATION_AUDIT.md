@@ -942,3 +942,15 @@ Candidate branch only: PR #170, `qa/gate0-owner-auth-clean-main-20261224-run468`
 - Candidate PR #170 uses a narrower Admin-only guard for Koin Admin APIs and includes Owner/Admin separation tests. The final ZIP does not expressly define Owner permission on Koin provisioning/Winrate APIs. This boundary remains **BELUM DIKETAHUI** and is a critical review item; no speculative role change was made.
 - Local D1 integration test covers A/B Member account, round, ledger isolation and tampered user_id query parameters; the separate `gate0-koin-account-isolation.test.mjs` uses a mocked DB. Production D1 contains no Koin records, so live A/B isolation and resource-ID tampering remain unaccepted.
 - Production Owner remains absent: no Owner account, owner_guard row, admin_user_assignments table or users.auth_epoch column; Owner credential/bootstrap secret names remain absent from v89 bindings.
+
+
+## Run 577 — current-main and deployed-v89 API/session ownership recheck (2026-12-28T11:22:04+07:00 Asia/Jakarta)
+
+- Re-read current-main `src/index.js` and `src/koin-engine.js`, then compared the active Cloudflare Worker v89 source map against current-main source modules.
+- Current main resolves `/api/admin/koin/*` through `requireKoinAdminUser()` (Admin cookie then Owner cookie); `handleKoinRequest()` accepts `admin|owner`. Member Koin paths require the Member session and role `user`. Member identity is bound from server session `user.id` for account, round and ledger queries.
+- Current main Owner session resolution requires an `owner_guard` singleton row and exactly one Owner. Production D1 has 0 Owner guard rows, no Owner, no `admin_user_assignments`, and no `users.auth_epoch`.
+- Production user aggregate contains 1 Admin/CLOSED, 4 Member/ACTIVE, 11 Member/CLOSED. No PII was read or recorded.
+- The deployed v89 `currentUser()` source does not contain current-main Owner guard enforcement; the deployed Koin dispatcher also uses the older Admin-cookie routing. Current-main and production Owner/Koin role behavior are therefore not at parity.
+- Owner permission on Koin Admin APIs remains **BELUM DIKETAHUI** under the final ZIP. Current main permits Admin and Owner; the unmerged PR #170 candidate narrows this to Admin-only. No role change was made.
+- Candidate PR #170 remains Draft/unmerged; its formal independent review status remains open. Production Owner bootstrap credentials/bindings and live Owner acceptance remain NO-GO.
+- All production database checks were SELECT-only; successful query metadata reported `rows_written=0`, `changed_db=false`.

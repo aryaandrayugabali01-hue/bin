@@ -68,3 +68,16 @@
 - UNIQUE constraints exist for (user_id,idempotency_key) on rounds and ledger, and (actor_user_id,idempotency_key) on Admin operations. The append-only ledger and policy/audit triggers reject update/delete.
 - These triggers make the materialized balance + event ledger design source/schema-verifiable. However production account/ledger/round/policy tables are empty, so the live settlement path remains unexercised. Current main local D1 integration test covers provisioning, reservation, settlement, retry, A/B ownership and ledger reconciliation.
 - Residual production parity: stake trigger still allows 100,000.00 Koin; production batch archive lacks the migration 0033 INSERT/UPDATE retirement triggers; applied migration remains 0028; legacy symbols remain in round CHECK constraints.
+
+
+## Run 577 — direct production schema, trigger and account aggregate recheck (2026-12-28T11:22:04+07:00 Asia/Jakarta)
+
+- D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; `d1_migrations` contains 28 applied rows and ends at `0028_winrate_multiplier_contract.sql`.
+- Aggregate counts: users 16; owner_guard 0; koin_accounts 0; koin_admin_operations 0; koin_ledger 0; koin_rounds 0; koin_policy_versions 0; koin_policy_audit 0; koin_policy_batches 0; admin_user_assignments table absent.
+- Role/status aggregate: 1 Admin/CLOSED, 4 Member/ACTIVE, 11 Member/CLOSED; no Owner. `users.auth_epoch` is absent.
+- `koin_policy_control` and `system_control` each have one row; active Global policy count is 0.
+- `koin_accounts` stores materialized `available_cents` and `reserved_cents`. `koin_ledger` stores immutable append-only deltas and post-event balances; unique `(user_id,idempotency_key)`. `koin_admin_operations` is PROVISION-only and immutable. Round insert/settlement triggers move available↔reserved and create one reservation/settlement ledger event.
+- Production `koin_rounds` schema still permits legacy `BATCH_QUOTA` compatibility fields and `*.vxc` symbol values. Stake-bound trigger is 10,000–10,000,000 cents (100.00–100,000.00 Koin). Current main has 50,000 cap and canonical four-symbol validation.
+- Production `koin_policy_batches` has only `koin_policy_batches_no_delete`; no INSERT/UPDATE retirement triggers. `koin_policy_config_only_winrate` and `koin_round_probability_only` block new non-PROBABILITY policy/round inserts, but they do not make the batch table itself read-only.
+- The winning-settlement trigger requires `payout_factor_bp IS NULL`, `win_profit_percent` 85–95, `total_multiplier_bp` 18,500–19,500, and matching ROUND_UP amounts. This is schema evidence only; production Koin rows are empty.
+- Every successful SELECT in this run returned metadata `rows_written=0`, `changed_db=false`. No DDL/DML/migration ran.

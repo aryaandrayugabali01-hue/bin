@@ -716,3 +716,20 @@ Captured canonical `/privacy` at 1440×900 and canonical `/terms` at 390×844 an
 - **Production impact:** public pages NO; Worker NO; D1 NO; balances NO; ledger NO; rounds NO; settlements NO; users NO; secrets/bindings NO.
 - **Blockers:** production Owner/Admin bootstrap and schema parity; public route/viewport baseline; Market Reference integration/freshness/source rights; exact D1 retention plan; compatible production Worker rollback; independent review; latest QA head revalidation.
 - **Next exact task:** `G0-568-PUBLIC-ROUTE-STATUS-VIEWPORT-MATRIX-AND-VISUAL-BASELINE-CLOSEOUT-001`. Continue source/route inventory and existing screenshot reconciliation while the recorded Browser Rendering cooldown remains active; retry the live four-symbol provider probe only after cooldown expiry.
+
+
+## Run 577 — API endpoint, role, external-consumer and schema completeness (2026-12-28T11:22:04+07:00 Asia/Jakarta)
+
+- Task ID: `G0-577-API-ENDPOINT-OWNER-ROLE-EXTERNAL-CONSUMER-AND-SCHEMA-COMPLETENESS-001`.
+- Authority ZIP reopened: BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; archive integrity `unzip -t` PASS.
+- Main SHA: `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run head: `cbf308651d92bfed590af5e152427b36f5f18766`.
+- Worker: biner v89 at 100%; version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; domain `https://biner.my.id`.
+- D1: binding DB, `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest applied migration 0028.
+- Work performed: compared active Worker source map to current-main modules; mapped public/auth/Admin/Owner/Member Koin/Koin Admin and retired legacy API routes; inspected request fields, response shapes, error codes, session-derived ownership, idempotency, auth rate limiting, cross-origin write guard, and side-effecting GET behavior.
+- Deployed-v89 mismatch confirmed: 100,000 Koin max, legacy `*.vxc` symbols, missing atomic round-create pause predicate, legacy batch-list read still served, and no current-main Owner guard enforcement. Current main is not deployed.
+- Production D1 SELECT-only evidence: 28 migrations through 0028; 16 users (1 Admin/CLOSED, 4 Member/ACTIVE, 11 Member/CLOSED); Owner/owner_guard 0; assignment table/auth_epoch absent; all Koin account/operation/ledger/round/policy/audit/batch rows 0; control singleton rows 1 each; active Global policy 0; batch table has no INSERT/UPDATE retirement guard; stake trigger still max 100,000.
+- Evidence file: `docs/gate0/evidence/run577-api-endpoint-owner-role-external-consumer-and-schema-completeness-20261228.md`; updated API_INVENTORY, AUTH_ISOLATION_AUDIT, DATABASE_LEDGER_MAP, GATE0_DECISION, PROGRESS_LEDGER and BINER_EXECUTION_STATE.
+- Source/test baseline: current-main CI #2714 succeeded on exact main SHA; audit branch CI #4588 succeeded on pre-run head; restore #866 was skipped. No application source changed, so no new local test run was needed; the docs-only commit will trigger fresh CI.
+- Production impact: public pages NO; auth pages NO; Worker NO; D1 NO; balances NO; ledger NO; rounds NO; settlements NO; users NO; secrets/bindings/domain/traffic NO. All successful D1 queries had `rows_written=0`, `changed_db=false`.
+- Decision: API inventory PARTIAL; production API parity NO-GO; overall Gate 0 NO-GO.
+- Next exact task: `G0-578-DATABASE-LEDGER-APPLIED-SCHEMA-TRIGGER-AND-RECOVERY-COMPLETENESS-001`.
