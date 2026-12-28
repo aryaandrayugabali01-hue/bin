@@ -3188,3 +3188,19 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 
 - A follow-up Git tree update omitted the base tree and temporarily removed unrelated repository paths from the audit branch. This was detected by comparing the branch root and `docs/gate0` directory against the pre-update report commit `23a4b4f18f299c24a8912f326126a9c27dae7cc9`.
 - The repair commit rebuilds from the verified full repository root tree `cc6aa75314b0bee06c3c0acd7f5eb09b17df6143` and reapplies the Run 592 report files. Main and production were not touched. Repair commit SHA: `36cc7b4c81e0c174da6b2d526274867d74c7b31f`.
+
+### Run 593 — exact-candidate Owner/Admin/Global 50 QA and production parity (2026-12-29T03:45:04+07:00 Asia/Jakarta)
+
+- Reopened and verified the authoritative ZIP: SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS; 65 entries; manifest 64/64.
+- Candidate branch `qa/gate0-owner-auth-clean-main-20261224-run468` advanced with a trigger-only documentation commit `cff01d05321112c6669fe0df48776d34207cf23a`; no runtime source/migration/public/auth code changed in that commit.
+- Exact candidate Biner CI #4782 / `52380239333`: SUCCESS; source pack, `npm run check`, `npm test`; 498 passed, 0 failed, 1 skipped; deployment SKIPPED.
+- Exact candidate production-snapshot restore #936 / `52380228862`: SUCCESS; read-only production export verified at migration 0028; restore and migrations through 0040 ran only on isolated local D1; restored-clone verifier PASS; 499 passed, 0 failed, 0 skipped; snapshot cleanup PASS.
+- Exact candidate G0-537 Owner/Admin QA #33 / `52380228891`: SUCCESS; direct Owner credential login, singleton owner_guard, manual Owner-created Admin, Admin login/role boundary, exactly one enabled 50.00% PROBABILITY Global policy and immutable Admin-attributed audit all PASS on disposable local D1; cleanup PASS.
+- Restored production-clone tests passed: Admin A/B assignment isolation; Owner bootstrap/recovery; concurrent singleton bootstrap; first Owner-created Admin seeds Global 50.00% after migration 0031 correctly skipped without an active Admin; new Member initial Koin is zero.
+- Fresh production reads: Worker v89/100%; D1 `biner-db` migration 0028; Owner=0; owner_guard=0; active Admin=0; one Admin CLOSED; Koin accounts/ledger/rounds/policies/audit/batches=0; assignment table and auth_epoch absent. Legacy v89 source still auto-provisions Admin from `ADMIN_USERNAME/PASSWORD`; candidate removes this path.
+- Cloudflare Worker secret names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; no Owner credential/bootstrap binding. Secret values were not read.
+- D1 Time Travel bookmark lookup succeeded read-only; no restore invoked. D1 plan/retention remains BELUM DIKETAHUI.
+- Public baseline remains PASS from Run 575/582. Frontend route/state coverage, API recovery mapping, exact Member disclosure and Market Reference rights/source mapping remain incomplete.
+- PR #170 remains OPEN/DRAFT/UNMERGED with zero formal reviews. Production Worker/D1/secrets/users/balances/ledger/rounds/settlements/public pages unchanged; production SQL rows_written=0, changed_db=false.
+- Evidence: `docs/gate0/evidence/run593-owner-bootstrap-candidate-restore-acceptance-20261229.md`.
+- Next exact task: `G0-594-PRODUCTION-PARITY-AND-RELEASE-PREFLIGHT-AUDIT-001`.
