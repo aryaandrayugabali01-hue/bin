@@ -1644,3 +1644,14 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - Existing source tests inspected for settlement failure/retry/concurrency, A/B isolation, batch retirement and local-only restore.
 - Full repository npm test / npm run check not run in this execution environment; audit branch CI is pending after commit.
 - Production D1 evidence remains SELECT-only: rows_written=0, changed_db=false.
+
+## Run 579 — exact-head Owner/Admin QA and restore status (2026-12-28T13:39:31+07:00 Asia/Jakarta)
+
+- Candidate PR #170 latest HEAD: `0413b847b5f45d746bed1101bc803552d618d935`; PR remains OPEN/DRAFT/UNMERGED; formal review list is empty.
+- G0-537 workflow #52240687204 (older source commit `26ca78a7e25c070e0eec7adf6affd6f9e43984aa`) was still IN_PROGRESS at the latest poll. It is not PASS evidence for the final candidate.
+- G0-537 workflow #52241155735 was queued from the restore-trigger commit `44b97b2c77c75c4d035ec6ed4e04b1596aa45c07`.
+- G0-537 workflow #52241272315 was pending for final source commit `0413b847b5f45d746bed1101bc803552d618d935`.
+- Restore workflow #52241155775 checked out trigger commit `44b97b2c77c75c4d035ec6ed4e04b1596aa45c07`. Completed steps: read-only production D1 export, exact schema-0028 verification, isolated local restore, candidate migration application, restored-clone integrity/Global-policy verification. Exact candidate source/regression suite was still IN_PROGRESS; no overall restore PASS is claimed yet.
+- `npm install` and `npm run source:pack` completed on G0-537 #52240687204; `npm run check` and `npm test` remained in progress at the last poll.
+- Production deploy job was not requested. No Worker upload, D1 production migration, Owner/Admin provisioning, secret update, balance/ledger/round/settlement mutation occurred.
+- A fresh restore rehearsal on final HEAD `0413b847b5f45d746bed1101bc803552d618d935` is still required after the current restore run completes.

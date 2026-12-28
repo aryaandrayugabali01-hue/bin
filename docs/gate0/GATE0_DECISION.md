@@ -224,3 +224,21 @@ Overall Gate 0 remains NO-GO. Next exact task: G0-579-OWNER-BOOTSTRAP-GLOBAL-SEE
 Cloudflare GET secret metadata shows ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET only. OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent. Exact Owner-state SELECT returns 0 Owner, 0 owner_guard and 0 matching guard. The current-main preflight therefore resolves to OWNER_AUTH_MODE_NOT_CONFIGURED. Secret values were not accessed.
 
 Gate 0 auth remains NO-GO. Owner bootstrap/re-auth preflight and privileged actor availability must be resolved in the controlled post-Gate-0 release sequence. No production secrets or database rows were changed.
+
+## Run 579 decision delta (2026-12-28T13:39:31+07:00 Asia/Jakarta)
+
+| Gate 0 area | Status | Evidence / remaining blocker |
+|---|---|---|
+| Baseline identity | PASS (read-only) | ZIP SHA/integrity verified; main `242fe223`; Worker v89/100%; D1 UUID and migration 0028 rechecked. |
+| Public baseline | PASS | Run 575 accepted 48/48 captures, 28/28 HTTP checks and 24/24 visual pairs. |
+| Frontend/API | PARTIAL | Runs 576/577 mapped source routes and API surface; browser acceptance, external consumers and production parity remain open. |
+| Database / ledger | NO-GO | Production D1 0028, 100,000 Koin cap, missing batch write guards, no Global seed, no Owner/assignment/auth_epoch; all production Koin account/ledger/round rows empty. |
+| Owner/Admin provisioning | CANDIDATE FIX / PRODUCTION NO-GO | PR #170 now enforces Owner-only Admin provisioning and local-D1 Global-50 reseed path; exact-head CI/restore still pending. Production has no Owner, no active Admin, and all Owner secret names are absent. |
+| Outcome / Admin | NO-GO | Current-main source rules exist but production Worker/schema parity and live Owner/Admin/Global acceptance are absent. |
+| Market Reference | NO-GO | Koin feed integration, upstream rights and stale/reconnect acceptance remain open. |
+| Auth / isolation | NO-GO | Candidate fixes legacy Admin auto-provision path; production v89 remains unchanged and lacks Owner guard, assignment table and auth_epoch. Owner Koin API permission remains BELUM DIKETAHUI. |
+| QA / release / rollback | PARTIAL / NO-GO | G0-537 and exact-head restore are running/queued; restore baseline/export/local migration checks passed, but final source regression and final-head restore are pending. PR #170 has no independent review. |
+
+**Overall Gate 0 remains NO-GO.** Candidate-only Owner/Admin fixes do not establish production readiness. No functional round/ledger/schema/data change or production release is authorized.
+
+Next exact task: `G0-580-OWNER-KOIN-ROLE-BOUNDARY-AND-EXACT-HEAD-RESTORE-ACCEPTANCE-001` — close the unspecified Owner-vs-Admin Koin permission review, obtain exact-final-head restore and CI results, and record independent security review status.

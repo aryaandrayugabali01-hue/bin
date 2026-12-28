@@ -965,3 +965,23 @@ The exact current-main Owner-state SELECT returned owner_count=0, owner_guard_co
 The current-main resolveOwnerAuthMode logic ignores the Admin/Google names for Owner authentication and returns OWNER_AUTH_MODE_NOT_CONFIGURED with all three Owner secret names missing for this state. Existing tests/owner-secret-preflight.test.mjs explicitly cover this fail-closed case and verify secret values are never accessed.
 
 Result: Owner bootstrap/re-auth preflight cannot pass on current production. This is a critical Gate 0 auth blocker and also prevents migration 0031 from selecting an active privileged actor. No secrets were created, modified, deleted or revealed.
+
+## Run 579 — manual Admin provisioning and Owner bootstrap enforcement (2026-12-28T13:39:31+07:00 Asia/Jakarta)
+
+### Verified source defect
+- Candidate PR #170 before Run 579 accepted configured `ADMIN_USERNAME/ADMIN_PASSWORD` secrets in `controlLogin('admin')`. After a matching secret pair, it called generic `ensureControlUser(env, 'admin', username)`, which could insert an internal Admin row without Owner-created provisioning.
+- This behavior conflicts with BOS's locked rule: **manual Admin provisioning only**. Production Worker v89/current main remain unchanged and still require a controlled release to receive the fix.
+
+### Candidate-only correction
+- PR #170 candidate branch: `qa/gate0-owner-auth-clean-main-20261224-run468`; latest head `0413b847b5f45d746bed1101bc803552d618d935`.
+- Runtime patch commit: `26ca78a7e25c070e0eec7adf6affd6f9e43984aa`. Admin login no longer reads legacy Admin secret pairs; it resolves the existing `managed-admin-*` row and verifies its stored PBKDF2 password. Missing/frozen/invalid accounts fail authentication and do not create an Admin row.
+- Defense-in-depth commit: `0413b847b5f45d746bed1101bc803552d618d935`. Generic `ensureControlUser` now rejects every role other than `owner` with `ADMIN_PROVISIONING_REQUIRES_OWNER`; it cannot insert Admin rows.
+- Regression coverage added/updated: four control-login unit tests, one local D1 integration test for legacy Admin secrets vs Owner-created Admin, and one source test proving the bootstrap helper is Owner-only.
+- The local D1 integration scenario applies the full candidate migration chain to an empty disposable database. Migration 0031 initially has no active Admin and therefore no Global row; legacy Admin secret login must return `401 INVALID_CREDENTIALS` without creating an Admin; direct Owner credentials create the singleton Owner/guard; `POST /api/owner/admins` creates the first managed Admin; that Admin logs in; Owner Admin creation must re-seed exactly one enabled 50.00% PROBABILITY Global policy and exactly one immutable `POLICY_ENABLED` audit row attributed to the active Admin.
+- Migration 0031 source is Admin-actor gated. The candidate Owner Admin creation batch includes the idempotent Global 50.00% re-seed and audit sequence, addressing the one-shot case where 0031 was applied before any active Admin. This remains candidate/QA evidence, not production acceptance.
+
+### Production state and unresolved boundaries
+- Production remains Worker v89 / 100% and D1 migration 0028. Owner=0, owner_guard=0, active Admin=0, Admin/CLOSED=1.
+- Owner secret metadata names are absent; existing Admin secret names remain present. No values were accessed or changed.
+- Current-main/production Owner and Admin Koin API role boundary remains **BELUM DIKETAHUI** under the final ZIP: current main permits Owner and Admin for Koin Admin APIs; PR #170 candidate restricts those APIs to Admin. No speculative policy change was made.
+- PR #170 remains Draft/unmerged with zero formal review submissions. Candidate code has not been deployed.

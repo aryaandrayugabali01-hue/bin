@@ -2946,3 +2946,17 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Current branch head before this ledger-only update: 94196edcb4dd453a41690f7ba3ff35506e319b8c.
 - Biner CI runs 52232404425 and 52232399543 are still in progress at the latest poll; restore workflow 52232404396 was skipped. No deployment job was requested or run.
 - Local regression command: node --test tests/gate0-global-seed-actor-order.test.mjs — 1/1 PASS.
+
+## Run 579 — 2026-12-28T13:39:31+07:00 Asia/Jakarta
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-579-OWNER-BOOTSTRAP-GLOBAL-SEED-RELEASE-SEQUENCE-AND-PRIVILEGED-ROLE-QA-001 | Reopened and SHA-verified the authoritative ZIP; rechecked main/PR/Worker/D1; audited Owner/Admin secret metadata and one-shot migration 0031; reproduced the legacy Admin secret auto-provision path in candidate source; patched PR #170 to require Owner-created managed Admin records and made generic control-account bootstrap Owner-only; added unit and disposable local-D1 integration coverage; triggered exact-head QA and read-only production-snapshot restore | `src/index.js`, `tests/control-login-configuration.test.mjs`, `tests/owner-control-login-d1.integration.test.mjs`, `tests/owner-admin-management.test.mjs`; PR #170; Cloudflare Worker/D1 metadata | Runtime patch `26ca78a7e25c070e0eec7adf6affd6f9e43984aa`; final candidate HEAD `0413b847b5f45d746bed1101bc803552d618d935`; G0-537 #52240687204/#52241155735/#52241272315; restore #52241155775 | Owner-only Admin provisioning and Global 50.00% recovery path implemented on QA branch; CI/restore source suites still pending | Production Owner credentials/bootstrap secrets absent; Owner=0, owner_guard=0, active Admin=0; PR Draft/no review; current production remains v89/D1 0028 | G0-580: exact-final-head restore, Owner-vs-Admin Koin role boundary, independent security review |
+
+- Authority ZIP: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS; manifest 64/64.
+- Current main: `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run HEAD: `8a0adc711022dccdda2d63a552ee30673310d94e`; candidate PR #170 HEAD: `0413b847b5f45d746bed1101bc803552d618d935`.
+- Production Worker v89/version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028.
+- Production secret names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner secret names absent; no values read.
+- Production D1 SELECT metadata: `rows_written=0`, `changed_db=false`.
+- Production impact: public pages NO; auth pages NO; Worker NO; D1 NO; balances NO; ledger NO; rounds NO; settlements NO; users NO; secrets/bindings/domain/traffic NO.
+- Evidence: `docs/gate0/evidence/run579-owner-bootstrap-global-seed-manual-admin-provisioning-20261228.md`.

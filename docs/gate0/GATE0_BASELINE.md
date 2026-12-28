@@ -71,3 +71,15 @@
 - Cloudflare Worker architecture read confirms `biner` version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at 100% traffic, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, custom domain `biner.my.id`, D1 binding `DB` to `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
 - D1 Studio read-only inventory: 24 application tables; latest applied migration is ID 28, `0028_winrate_multiplier_contract.sql`. Read-only counts: Owner 0, owner_guard 0, Koin accounts 0, Koin ledger rows 0, Koin rounds 0 and Koin policy versions 0. Queries were SELECT/PRAGMA only; rowsWritten=0.
 - `src/ui.js` blob SHA matches between main and audit branch (`bb73f7d4692acde9a56854ede8ba950310c8e3b9`). No application source or production configuration was changed.
+
+## Run 579 — Owner/Admin release-sequence identity and read-only production snapshot (2026-12-28T13:39:31+07:00 Asia/Jakarta)
+
+- Authority package: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` PASS; manifest 64/64 verified.
+- Current GitHub main: `242fe22363af465aa926dbb27acfd1e89f68d711`. Audit branch pre-run HEAD: `8a0adc711022dccdda2d63a552ee30673310d94e`.
+- Candidate PR #170 remains open/Draft/unmerged; latest candidate HEAD after Run 579 QA changes: `0413b847b5f45d746bed1101bc803552d618d935`; base main `242fe22363af465aa926dbb27acfd1e89f68d711`.
+- Cloudflare Worker `biner`: active version 89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`. Domain `https://biner.my.id`.
+- D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest applied migration `0028_winrate_multiplier_contract.sql`.
+- Production read-only role counts: Owner=0, active Owner=0, owner_guard=0, active Admin=0, Admin/CLOSED=1. Production D1 has no `users.auth_epoch` column and no `admin_user_assignments` table.
+- Cloudflare GET secret metadata only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY` are absent. No secret values were read.
+- All production D1 queries were SELECT-only. Metadata: `changed_db=false`, `rows_written=0`; no production writes, DDL, DML, migration or provisioning.
+- Mode: production read-only inspection plus isolated local-D1 QA and GitHub Actions restore rehearsal. No production Worker/D1 mutation or deployment.
