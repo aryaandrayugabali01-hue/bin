@@ -3181,5 +3181,5 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Restore workflow #929 / `52369980986`: SUCCESS; read-only production export, isolated local restore, migrations through 0033, integrity/FK, canonical symbols, 50,000 cap, batch retirement, source/regression suite and cleanup all PASS. Restore test count 422 passed, 0 failed.
 - Audit branch CI #4772 / `52369980811`: SUCCESS; source pack + `npm run check` + `npm test`; 442 passed, 0 failed, 0 skipped; deploy SKIPPED.
 - Critical result: restored clone reports `NO_ACTIVE_PRIVILEGED_ACTOR`, Global policy NOT_CONFIGURED, 0 Global policy rows. This confirms the Owner/active Admin bootstrap blocker.
-- Run 592 completion addendum is committed after report commit `23a4b4f18f299c24a8912f326126a9c27dae7cc9`; exact completion commit SHA is pinned in the next ledger commit.
+- Run 592 completion addendum is committed after report commit `23a4b4f18f299c24a8912f326126a9c27dae7cc9`; completion addendum commit SHA: `cd8e7b4e128832d2c22f0f26b1ba3df9c4817653`.
 - Next exact task: `G0-593-OWNER-BOOTSTRAP-AND-CANDIDATE-RESTORE-ACCEPTANCE-001` — verify PR #170's exact current candidate against the restored production snapshot, establish Owner bootstrap/active Admin seed preconditions on QA, and obtain independent formal review before any production change.
