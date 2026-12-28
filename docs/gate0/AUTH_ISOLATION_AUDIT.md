@@ -1056,3 +1056,14 @@ A fresh D1 SELECT returned: Owner users 0; owner_guard rows 0; active Admin user
 - Run 586 local-D1 regression CI now passes 442/442 with 0 skipped. It reproduces v89 Owner-session and cross-origin-write gaps against current main without touching production.
 - The production D1 policy schema permits `actor_role IN ('admin','owner')`; therefore Worker authorization remains essential. Candidate migration 0031 now selects only an active Admin as the Global 50.00% seed actor, and its test covers Owner-only/frozen-Admin states. The production release ordering that creates an Admin before applying this one-shot seed remains **BELUM DIKETAHUI**.
 - Auth/account isolation remains NO-GO until Owner credential/bootstrap setup, guarded singleton state, manual Admin provisioning/assignment, deployed Worker parity and independent review are evidenced.
+
+## Run 589 — Owner/Admin candidate source and runtime acceptance coverage (2026-12-28T23:29:06+07:00 Asia/Jakarta)
+
+- Production v89 remains the deployed security baseline: Run 588 source inspection found Owner bootstrap requires `BINER_BOOTSTRAP_KEY` or configured Owner credentials, while the current Worker settings lack `BINER_BOOTSTRAP_KEY`, `OWNER_USERNAME` and `OWNER_PASSWORD`; production `owner_guard` remains empty and no Owner exists. No secret values were read.
+- Candidate PR #170 source now contains a single D1 batch for Owner guard insertion, Member→Owner role transition, Owner session creation, bootstrap audit and old Member-session deletion. The Owner actor is checked against singleton guard and current auth generation.
+- Candidate `ensureControlUser()` rejects non-Owner roles and delegates to `ensureOwnerControlUser()`; Admin accounts are not auto-created from legacy Admin credential bindings.
+- Candidate `POST /api/owner/admins` requires Owner role and batches Admin account insertion, `ADMIN_CREATED` audit, initial Global 50.00% PROBABILITY policy and `POLICY_ENABLED` audit. Koin Admin APIs remain Admin-only; Owner account lifecycle is separate.
+- Added exact local-D1 regression for migration 0031 applied without an active Admin, followed by Owner bootstrap and first manual Admin provisioning. It injects an `ADMIN_CREATED` audit failure and checks rollback of Admin + Global policy + audit, then checks one successful Admin-attributed Global seed and replay protection.
+- Existing G0-537 workflow independently tests direct Owner credential login, Owner-only Admin creation, new Admin login, Owner/Admin Koin role boundary, one 50.00% Global policy and one immutable Admin-attributed audit.
+- Exact-head G0-537 workflow #32 and production-snapshot restore workflow #907 were IN PROGRESS at capture. No PASS is claimed for this new regression yet.
+- PR #170 remains Draft/unmerged with zero formal review submissions. Production v89 remains deployed; no production Owner/Admin provisioning or secret update occurred.
