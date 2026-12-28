@@ -985,3 +985,10 @@ Result: Owner bootstrap/re-auth preflight cannot pass on current production. Thi
 - Owner secret metadata names are absent; existing Admin secret names remain present. No values were accessed or changed.
 - Current-main/production Owner and Admin Koin API role boundary remains **BELUM DIKETAHUI** under the final ZIP: current main permits Owner and Admin for Koin Admin APIs; PR #170 candidate restricts those APIs to Admin. No speculative policy change was made.
 - PR #170 remains Draft/unmerged with zero formal review submissions. Candidate code has not been deployed.
+
+## Run 579 test follow-up (2026-12-28 13:50 WIB)
+
+- First candidate CI attempt #52240687204 reported 9 test failures after the Admin secret path was removed. The failures were stale expectations/fixtures: fake-D1 tests assumed Admin secret auto-login; schema-bridge tests logged in before Owner provisioning; source assertions referred to the old `managed` variable; the new integration fixture had escaped newline/cookie matcher errors.
+- Corrected candidate tests now seed a managed Admin identity in fake D1, use legacy Admin secrets that differ from the managed login, provision Admin through Owner after migration 0039, assert the generic control bootstrap is Owner-only, and correct local `.dev.vars`/cookie handling.
+- Final candidate source/test head at the current exact-head workflow is `26a5e2d794c236d263461ad9bebb7f28ee4c2905`. Final exact-head regression is still running; no PASS claim yet.
+- Current-main/production remain unchanged and retain the legacy Admin secret behavior until a controlled post-Gate0 release.
