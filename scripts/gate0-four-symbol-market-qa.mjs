@@ -1,6 +1,9 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 
 const BASE = 'https://biquote.io';
+const HEALTH_URL = BASE + '/health';
+const INVALID_SYMBOL = 'BINER_GATE0_INVALID_SYMBOL_20261228';
+const STRICT_STALE_SECONDS = 300;
 const SYMBOLS = [
   { canonical: 'BTC/USDT', api: 'BTCUSDT' },
   { canonical: 'ETH/USDT', api: 'ETHUSDT' },
@@ -87,6 +90,8 @@ function inspectQuote(symbol, response, tick, strictResponse) {
     freshness_status: freshness,
     strict_allow_stale_false_http_status: strictResponse.status,
     strict_freshness_pass: strictResponse.status === 200,
+    strict_retry_after: strictResponse.retryAfter || null,
+    strict_response_error: strictResponse.error || (strictResponse.body?.message || strictResponse.body?.error || null),
     retry_after: response.retryAfter || null,
     response_error: response.error || (response.body?.message || response.body?.error || null)
   };
@@ -131,6 +136,10 @@ function inspectCandles(symbol, interval, response) {
 }
 
 async function main() {
+  const health = await getJson(HEALTH_URL);
+  const invalidSymbol = await getJson(BASE + '/api/' + encodeURIComponent(INVALID_SYMBOL) + '?allowStale=false');
+  const healthPass = health.status === 200 && health.body?.status === 'healthy' && health.body?.redis?.connected === true;
+  const invalidSymbolPass = invalidSymbol.status === 404;
   const batchUrl = new URL('/api/latest', BASE);
   for (const symbol of SYMBOLS) batchUrl.searchParams.append('symbols', symbol.api);
   const batch = await getJson(batchUrl.toString());
@@ -162,19 +171,45 @@ async function main() {
   const candlePass = candles.every(item => item.http_status === 200 && item.candle_count >= 2 && item.valid_candle_count >= 2
     && item.returned_symbol === item.provider_symbol && item.returned_interval === item.interval);
   const allFresh = quotes.every(item => item.freshness_status === 'FRESH' && item.strict_freshness_pass);
+  const runtimePass = healthPass && invalidSymbolPass && mappingPass && candlePass && allFresh;
   const report = {
-    task_id: 'G0-554-PR166-SCOPE-RECONCILIATION-AND-FOUR-SYMBOL-MARKET-REFERENCE-ACCEPTANCE-001',
+    task_id: 'G0-573-MARKET-REFERENCE-PROVIDER-FRESHNESS-AND-FAILURE-MODE-AUDIT-001',
     provider: 'Biquote',
     base_url: BASE,
     started_at_utc: startedAt,
     checked_at_utc: new Date().toISOString(),
     canonical_symbols: SYMBOLS,
     intervals: INTERVALS,
+    provider_health: {
+      http_status: health.status,
+      provider_status: health.body?.status || null,
+      redis_connected: health.body?.redis?.connected ?? null,
+      signalr_connection_count: health.body?.signalR?.connectionCount ?? null,
+      provider_timestamp_utc: health.body?.timestamp || null,
+      pass: healthPass,
+      error: health.error || health.body?.message || null
+    },
+    invalid_symbol_probe: {
+      symbol: INVALID_SYMBOL,
+      http_status: invalidSymbol.status,
+      expected_http_status: 404,
+      pass: invalidSymbolPass,
+      error: invalidSymbol.error || invalidSymbol.body?.message || invalidSymbol.body?.error || null
+    },
     batch_http_status: batch.status,
     mapping_pass: mappingPass,
     candle_pass: candlePass,
     all_quotes_fresh: allFresh,
-    overall_status: mappingPass && candlePass && allFresh ? 'PASS' : 'NO_GO',
+    strict_stale_threshold_seconds: STRICT_STALE_SECONDS,
+    runtime_pass: runtimePass,
+    overall_status: runtimePass ? 'RUNTIME_PASS' : 'NO_GO',
+    provider_terms: {
+      in_product_display_and_cache_allowed: true,
+      raw_feed_redistribution_allowed: false,
+      upstream_source_rights_verified: false,
+      service_level_agreement: false,
+      status: 'PARTIAL_RELEASE_BLOCKER'
+    },
     quotes,
     candles,
     constraints: [
@@ -194,11 +229,14 @@ async function main() {
     '- Task: ' + report.task_id,
     '- Provider: Biquote',
     '- Checked: ' + report.checked_at_utc,
+    '- Provider health: HTTP ' + health.status + ' / ' + (healthPass ? 'PASS' : 'FAIL'),
+    '- Invalid-symbol 404 contract: ' + (invalidSymbolPass ? 'PASS' : 'FAIL') + ' (HTTP ' + invalidSymbol.status + ')',
     '- Batch HTTP: ' + report.batch_http_status,
     '- Mapping: ' + (mappingPass ? 'PASS' : 'FAIL'),
     '- OHLC: ' + (candlePass ? 'PASS' : 'FAIL'),
     '- All quotes fresh: ' + (allFresh ? 'PASS' : 'NO-GO'),
-    '- Overall: **' + report.overall_status + '**',
+    '- Provider terms: in-product display/cache allowed; raw-feed redistribution prohibited; upstream source rights unverified.',
+    '- Overall runtime: **' + report.overall_status + '**',
     '',
     '| Canonical | API symbol | HTTP | Mapping | Freshness | Age (s) | Source | Strict fresh HTTP |',
     '|---|---|---:|---|---|---:|---|---:|',
@@ -221,7 +259,7 @@ async function main() {
     await appendFile(process.env.GITHUB_STEP_SUMMARY, lines);
   }
   console.log(lines);
-  if (!mappingPass || !candlePass) process.exitCode = 1;
+  if (!runtimePass) process.exitCode = 1;
 }
 
 await main().catch(error => {
