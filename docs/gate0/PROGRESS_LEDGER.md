@@ -3005,3 +3005,17 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Production impact: public pages NO; auth pages NO; Worker NO; D1 NO; balances NO; ledger NO; rounds NO; settlements NO; users NO; secrets/bindings/domain/traffic NO. No production mutation or side-effecting Koin GET endpoint was invoked.
 - Overall Gate 0 remains NO-GO.
 
+
+
+### Run 583 — G0-583-FRONTEND-ARTBOARD-STATE-TEST-COVERAGE-AND-NAV-CONTRACT-ACCEPTANCE-001
+
+- Timestamp Asia/Jakarta: 2026-12-28T17:30:20+07:00.
+- Authority: Library ZIP `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`, SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive CRC PASS; manifest 64/64 PASS. BOS 15/19 December amendments applied over stale ZIP values.
+- Source baseline: main `242fe22363af465aa926dbb27acfd1e89f68d711`; `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9`; audit branch pre-run HEAD `14ca61bb402b2e95981e4ec1578455b858b5203c`.
+- Production: Worker biner v89 / 100%; D1 biner-db UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028. SELECT/PRAGMA only; rows_written=0; changed_db=false.
+- Deliverable: 9 main routes, 14 derived states, 3 Admin artboards mapped to source and tests. Source-confirmed gaps recorded: wrong bottom-nav order; detail/subpage active highlights; stale preview direction after Batal; exact disclosure missing; no timeframe/approved market quote feed; Top Up placeholder on Log instead of Tas Koin; Global 50% default conflict; incomplete Admin policy audit fields.
+- Test inventory: 121 relevant declarations on audit branch, 120 on main; main Biner CI #2714 SUCCESS on exact main commit. No local npm test or browser viewport run in this documentation-only task.
+- Files updated: `docs/gate0/FRONTEND_ROUTE_MAP.md`, `docs/gate0/GATE0_DECISION.md`, `docs/gate0/QA_RELEASE_BASELINE.md`, `docs/gate0/PROGRESS_LEDGER.md`, plus evidence file.
+- Evidence commit: `92772805e07a5b0b36c561b280c53c14b01422ce`.
+- Production impact: public/auth pages NO; Worker NO; D1 NO; balances/ledger/rounds/settlements/users NO; secrets/bindings/domain/traffic NO.
+- Gate 0 remains NO-GO. Next exact task: `G0-584-API-EXTERNAL-CONSUMER-OPTIONS-AND-ROUTE-SECURITY-COMPLETENESS-001`.
