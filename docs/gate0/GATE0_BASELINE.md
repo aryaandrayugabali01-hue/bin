@@ -63,3 +63,11 @@
 - Worker biner v89 active version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, deployment f5623454-2c7c-451e-a0c2-fb59e28edff1, 100% traffic; domain https://biner.my.id.
 - D1 binding DB → biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; latest applied migration 0028.
 - Mode: production read-only plus existing Browser Rendering screenshot capture; no production data or configuration mutation.
+
+
+## Run 576 — live identity and production schema recheck (2026-12-28T10:29:46+07:00 Asia/Jakarta)
+
+- GitHub `main`: `242fe22363af465aa926dbb27acfd1e89f68d711`; `audit/gate0-v11` pre-run HEAD: `8639992380cda8a10ac25ac4d007885c2b4e1560`.
+- Cloudflare Worker architecture read confirms `biner` version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at 100% traffic, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, custom domain `biner.my.id`, D1 binding `DB` to `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- D1 Studio read-only inventory: 24 application tables; latest applied migration is ID 28, `0028_winrate_multiplier_contract.sql`. Read-only counts: Owner 0, owner_guard 0, Koin accounts 0, Koin ledger rows 0, Koin rounds 0 and Koin policy versions 0. Queries were SELECT/PRAGMA only; rowsWritten=0.
+- `src/ui.js` blob SHA matches between main and audit branch (`bb73f7d4692acde9a56854ede8ba950310c8e3b9`). No application source or production configuration was changed.
