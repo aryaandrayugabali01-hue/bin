@@ -164,3 +164,11 @@ Fresh production D1 SELECT returned zero for Owner users, owner_guard rows, acti
 - Production `koin_policy_batches` has only `koin_policy_batches_no_delete`; there is no INSERT/UPDATE retirement trigger. Candidate migrations 0033/0040 add the required retirement guards; they are not live. This remains a production schema-parity blocker for archive-only batch compatibility.
 - Candidate Owner Admin creation batch includes Admin insert, `ADMIN_CREATED` audit, Global 50.00% PROBABILITY policy insert and `POLICY_ENABLED` audit. The new isolated integration test verifies the one-shot 0031 skip is recovered only after an Owner manually creates the first Admin, and verifies batch rollback under a synthetic audit failure.
 - Production counts remain Owner=0, owner_guard=0, active Admin=0, Global policy=0, Koin accounts=0, Koin ledger=0, Koin rounds=0. D1 Studio metadata rowsWritten=0; no production data was changed.
+
+## Run 590 — production D1 schema and ledger parity refresh (2026-12-29 00:35 WIB)
+
+- D1 UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; 24 tables; applied migration history ends at 0028.
+- Read-only counts: owner_guard=0; active Admin=0; koin_accounts=0; koin_admin_operations=0; koin_ledger=0; koin_rounds=0; koin_policy_versions=0; koin_policy_audit=0; koin_policy_batches=0. admin_user_assignments absent; auth_epoch absent. koin_policy_control and system_control each have one row and is_paused=0.
+- Production stake trigger still allows 100.00–100,000.00 Koin. The 50,000 cap migration 0032 is not live.
+- Live policy/round triggers enforce PROBABILITY-only creation and payout snapshot bounds 1.85x–1.95x including stake. The legacy batch table has only a no-delete trigger; INSERT/UPDATE retirement guards are not live.
+- All SQL was SELECT-only; rows_written=0; changed_db=false. No DML/DDL/migration was run.
