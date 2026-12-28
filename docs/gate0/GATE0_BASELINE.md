@@ -149,3 +149,14 @@
 - Worker binding `DB` → D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 24 tables; latest production migration 0028.
 - Secret names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. No values read; no Owner credential binding.
 - Production reads were metadata/SELECT only; rows_written=0; changed_db=false. No production resource changed.
+
+## Run 593 live identity refresh — 2026-12-29T03:45:04+07:00 Asia/Jakarta
+
+- Authority ZIP SHA-256 verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS; manifest 64/64.
+- Main SHA `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run SHA `05cbea06c21d118c084f4268f86f758fbb0799e2`; candidate PR #170 exact run SHA `cff01d05321112c6669fe0df48776d34207cf23a`.
+- Worker `biner` v89 / 100% traffic; version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment ID `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+- Domain `https://biner.my.id`; D1 binding DB → `biner-db`; UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; D1 production storage version; 24 tables; applied migration 0028.
+- Current D1 Time Travel bookmark lookup succeeded read-only; no restore invoked.
+- Worker secret names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; no Owner credential/bootstrap names. Secret values were not read.
+- Public baseline remains PASS from Run 575/582 evidence. Overall Gate 0 remains NO-GO due production parity, Owner/active Admin, Market Reference rights/source mapping, incomplete frontend/API/disclosure acceptance and missing independent review.
+- Production inspection mode: read-only metadata, SELECT/PRAGMA; rows_written=0; changed_db=false.
