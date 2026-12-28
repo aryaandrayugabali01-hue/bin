@@ -542,3 +542,14 @@ The legacy DPay invoice/callback API paths are separately blocked with HTTP 410 
 - The active Koin-specific view section has no Rp/IDR, DATA CONTOH, QRIS, invoice, deposit, withdrawal or cash-out labels. The exact BOS non-cash disclosure phrases are present in the Koin view source.
 - `memberKoinBagView()` currently renders balance split and ledger history but no disabled `Top Up — Segera Hadir` placeholder. This is a known UI acceptance gap to close only after Gate 0 GO.
 - No public/auth template change was made by Run 579.
+
+
+## Run 583 — exact ZIP and current-main frontend contract recheck (2026-12-28T17:30:20+07:00 Asia/Jakarta)
+
+- Re-opened the exact Library package `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 matches `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`. ZIP CRC and all 64 manifest file hashes pass. The root README, Master Plan, product decision, revision note, Admin Winrate spec, WBS, Gate 0 checklist, data/API invariants, flow, QA acceptance, change control, artboard matrix and mockup register were reviewed. BOS 15/19 December amendments override only the stale batch and payout values in the immutable ZIP.
+- Rechecked current main `242fe22363af465aa926dbb27acfd1e89f68d711` and audit branch pre-run HEAD `14ca61bb402b2e95981e4ec1578455b858b5203c`. `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9` is identical on main and audit branch.
+- Source line map: 9 primary screen renderers are `memberKoinHomeView` 5060, `memberKoinArenaView` 5079, `memberKoinRoundsView` 5158, `memberKoinLogView` 5165, `memberKoinStatsView` 5210, `memberKoinBagView` 5227, `memberKoinProfileView` 5284, `memberKoinNotificationsView` 5330 and `memberKoinHelpView` 5339. Fourteen state renderers/handlers and three Admin artboards are mapped in the evidence file.
+- New source-confirmed gaps: required bottom-nav order is Beranda → Log → Arena → Profil but source and current tests assert Home → Arena → Log → Profil; some detail/profile subroutes highlight parent tabs; preview Batal leaves stale direction; the exact required disclosure is not rendered; Arena has no timeframe selector or approved quote feed; Top Up placeholder appears in Log, not Tas Koin; Global default 50.00% is contradicted by a current test expecting unconfigured until explicit Admin save; Admin audit panel lacks required policy audit fields.
+- Current-main/audit test inventory: 120/121 relevant test declarations respectively. Full main Biner CI #2714 is SUCCESS on current main; no local npm suite or browser viewport acceptance was run in this documentation-only audit.
+- Source mapping is complete; frontend acceptance remains PARTIAL. No application source changed.
+- Evidence: `docs/gate0/evidence/run583-frontend-artboard-state-test-coverage-and-nav-contract-acceptance-20261228.md`.
