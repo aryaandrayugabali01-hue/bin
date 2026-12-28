@@ -3117,3 +3117,19 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Evidence: docs/gate0/evidence/run590-exact-head-owner-global-seed-production-parity-market-rights-20261229.md.
 - Files changed on candidate branch: tests/admin-winrate-slider.test.mjs. Audit branch: evidence and Gate 0 report updates only. No production Worker, D1, public page, balance, ledger, round, settlement or user changed.
 - Next task: G0-591-MARKET-REFERENCE-LICENSING-AND-KOIN-INTEGRATION-RECONCILIATION-001; verify provider rights and Koin feed integration/failure modes, then recheck CI #4734.
+
+
+## Run 591 — market provider rights, source mapping and production snapshot (2026-12-29T01:30:31+07:00 Asia/Jakarta)
+
+- Task: G0-591-MARKET-REFERENCE-LICENSING-AND-KOIN-INTEGRATION-RECONCILIATION-001.
+- Reopened exact authority ZIP; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; ZIP integrity PASS; manifest 64/64.
+- Rechecked current main 242fe22363af465aa926dbb27acfd1e89f68d711; audit branch pre-run HEAD 506a08fab1384356ffaee29faab045b4cf609f27; Worker v89 at 100%; deployment f5623454-2c7c-451e-a0c2-fb59e28edff1; D1 biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485 at migration 0028.
+- PR #170 remains Draft/open/unmerged, head 8ccf8b4d41fba21bc86197e6fb78c3286d29a887, 0 formal reviews. Biner CI #4734 / 52348800960 completed SUCCESS; production deployment SKIPPED.
+- Current-main source audit: Koin UI placeholders at src/ui.js 5068–5108; koin-engine.js validates canonical symbols but does not fetch market data; index.js only wires legacy GET /api/market; market-data.js uses legacy providers and mismatched symbols/timeframes. Existing tests cover legacy market module and assert Koin placeholders; no Koin feed recovery tests.
+- Current Biquote docs support 1m/5m/15m/30m/1h and document UTC timestamps, stale flags/age, 429/503 Retry-After, SignalR re-subscribe and history gap-fill. Current docs source example says arwenprime.com; historical Run 573 source labels included aggr/ScoreCM.com. Current live per-symbol source could not be refreshed. Exact BTC/USDT and ETH/USDT mapping is not proven.
+- Biquote terms permit in-product display subject to rights held but prohibit raw feed resale/redistribution and sublicensing; upstream terms may apply. ScoreCM §8.4 requires prior written consent for republication/distribution of its Electronic Systems content. Arwen Prime legal page does not establish downstream display rights. No written BINER-specific permission was found.
+- Twelve Data business display is a possible licensed path subject to exchange rights and non-US data approval; redistribution requires a separate agreement; Basic free is not commercial. No plan/license or exact symbol coverage is established.
+- Fresh D1 SELECT-only results: 24 tables; latest migration 0028; 15 users, one Admin CLOSED, Owner=0, owner_guard=0, assignment table absent, auth_epoch absent, Koin accounts/ledger/rounds=0, stake cap 100,000, batch only no-delete trigger. rows_written=0; changed_db=false.
+- No public page, Worker, D1, balance, ledger, round, settlement, user, secret, binding, domain or traffic was changed.
+- Files updated on audit/gate0-v11: docs/gate0/evidence/run591-biquote-upstream-rights-live-d1-and-ci-20261229.md, MARKET_REFERENCE_AUDIT.md, DATABASE_LEDGER_MAP.md, AUTH_ISOLATION_AUDIT.md, QA_RELEASE_BASELINE.md, GATE0_DECISION.md, PROGRESS_LEDGER.md. Candidate PR #170 source was not changed in this run.
+- Next task: G0-592-BIQUOTE-UPSTREAM-DATA-RIGHTS-AND-EXACT-SYMBOL-MAPPING-REVALIDATION-001.
