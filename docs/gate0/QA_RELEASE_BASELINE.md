@@ -1703,3 +1703,14 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - Audit branch HEAD `996c97a7517b0518b4140d435768ff382751bbc0`; workflow run `52277480598` / Biner CI #4653.
 - At the latest poll, source packing, dependency installation and full local D1 migration completed successfully. The source/regression test step remains IN_PROGRESS; no PASS/FAIL conclusion is claimed.
 - The workflow has no production deployment job requested for this docs-only audit commit.
+
+## Run 584 — exact audit-head CI and deployed source evidence (2026-12-28T18:26:22+07:00 Asia/Jakarta)
+
+- Audit branch HEAD before this run: `ebc5a5e008a0360cb705a6268eb851df771270a3`.
+- Biner CI #4656 / run `52277756541`: SUCCESS on exact audit HEAD. Source packing, dependency installation, full local D1 migration history and source/regression validation completed. Node test summary: 441 passed, 0 failed, 0 skipped.
+- Production Worker deployment job: SKIPPED.
+- Cloudflare active Worker version 89 source content was retrieved read-only via Script Content v2; 2,571,499-byte response SHA-256 `f0fb0c319998e65040874e7c47c3a8f2892542c308627129b2585c0f6a651ee4`. Owner session guard, auth_epoch, Admin–Member assignment and current-main same-origin write guard are absent from the deployed v89 source.
+- Production D1 latest migration remains 0028. Schema inspection was read-only; `rowsWritten=0`, `changed_db=false`.
+- Live public HTTP/OPTIONS retrieval remains BELUM DIKETAHUI because the retrieval service did not access the host. No live status/header is inferred.
+- PR #170 remains Draft/open/unmerged and has no independent formal approval.
+- No production deployment, D1 migration, provisioning, balance/ledger/round/settlement mutation, secret/binding change, or public/auth page change occurred.
