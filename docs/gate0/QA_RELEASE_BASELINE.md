@@ -1595,3 +1595,11 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - Biner CI #4536 (`52188591635`) **SUCCESS** on candidate head `da3e5ce300bef63406e313ed6802edcb50d9e52a`: source pack, `npm run check`, and `npm test` succeeded; 495 tests, 494 passed, 0 failed, 1 skipped.
 - Production Worker deployment job was skipped. No deployment or production mutation occurred.
 - Combined exact-head evidence: G0-537 #25 PASS (494 pass, 1 skipped); snapshot restore #844 PASS (495/495 pass); Biner CI #4536 PASS (494 pass, 1 skipped).
+
+## Run 573 — market runtime workflow and current CI status (2026-12-28T07:29:46+07:00 Asia/Jakarta)
+
+- Market QA workflow #2 / ID `52195246994` SUCCESS on audit commit `ff9c23aa85eb0a34e7510c1d3af1926e436067fd`. Four exact symbols were fresh; 20/20 OHLC pairs passed; provider health and invalid-symbol 404 probes passed.
+- Artifact ID `18010705727`, artifact ZIP SHA-256 `53d55f02e137c78435da9894d05be84b835ce9b7bfdc9045818d978b27c7fd44`.
+- Biner CI #4547 / ID `52195247000` was still running at the time of this record. Source pack and local D1 migration steps passed; dependency installation passed; validation tests were in progress. No final CI conclusion is claimed.
+- Snapshot restore workflow #850 / ID `52195251261` was SKIPPED for this audit-only push.
+- Production Worker deployment was not run. No production migration, deployment or data mutation occurred.

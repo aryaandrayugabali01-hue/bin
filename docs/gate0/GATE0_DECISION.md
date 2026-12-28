@@ -71,3 +71,21 @@ Overall Gate 0 remains NO-GO. Functional phases and production release remain bl
 ### Run 572 final CI addendum (2026-12-28T06:42:00+07:00 Asia/Jakarta)
 
 Biner CI #4536 is now SUCCESS: source pack, `npm run check`, and `npm test` passed (495 total, 494 pass, 0 fail, 1 skipped). Production Worker deployment was skipped. This improves candidate QA confidence but does not change the overall NO-GO decision: production Owner credentials/identity are absent, PR #170 remains Draft with no independent review, public baseline is partial, and Market Reference/API/route evidence is incomplete.
+
+## Run 573 decision delta (2026-12-28T07:29:46+07:00 Asia/Jakarta)
+
+Overall Gate 0 remains NO-GO. The Biquote external runtime now passes exact-symbol mapping and freshness for all four approved instruments (4/4 fresh quotes, 20/20 OHLC symbol/timeframe combinations, provider health 200, unknown-symbol 404). This closes the provider-catalogue/live-sample gap for this timestamp only. It does not close the BINER product acceptance: current Koin UI still displays placeholders, legacy `/api/market` does not expose the approved Koin feed, upstream `aggr`/`ScoreCM.com` source rights remain unverified, and 429/503/SignalR recovery is not fully tested. Market Reference remains NO-GO for integration and release. Public baseline remains PARTIAL after Browser Rendering rate limits; no new screenshot artifact was accepted. Production Worker remains v89/100%; D1 remains migration 0028. No production mutation or deployment occurred.
+
+| Area | Run 573 status | Evidence / remaining gap |
+|---|---|---|
+| Baseline identity | PASS (read-only) | Main `242fe22363af465aa926dbb27acfd1e89f68d711`; Worker v89/100%; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; D1 DB binding/UUID verified |
+| Public baseline | PARTIAL | Previous 21/24 numeric comparisons remain; new Browser Rendering attempts hit HTTP 429; no persisted new screenshot |
+| Frontend/API | PARTIAL | Current-main source lines show Koin quote/chart placeholders; legacy `/api/market` is not Koin feed integration |
+| DB/ledger | NO-GO | D1 migration 0028; Owner/guard 0; Koin account/ledger/round/policy counts 0; stake cap remains old 100,000.00 |
+| Outcome/Admin | NO-GO | Production Global seed and live Owner/Admin acceptance absent |
+| Market Reference | NO-GO | External runtime PASS (4/4 quote, 20/20 OHLC), but Koin integration, upstream-source rights and failure recovery remain unaccepted |
+| Auth/isolation | NO-GO | Owner bindings/identity absent; PR #170 remains Draft/unmerged and without independent review |
+| QA/restore/rollback | PARTIAL / NO-GO | Market QA #2 SUCCESS; Biner CI #4547 still in progress at evidence capture; production deployment remains skipped |
+| Production parity/release | NO-GO | Worker v89/D1 0028 do not match final candidate; no production migration/deployment/live acceptance |
+
+Next exact task: `G0-574-MARKET-REFERENCE-API-FAILURE-CONTRACT-AND-UPSTREAM-RIGHTS-REVIEW-001`.

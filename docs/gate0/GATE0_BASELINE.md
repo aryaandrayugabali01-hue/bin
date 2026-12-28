@@ -30,3 +30,16 @@
 - D1 aggregate: 1 Admin/CLOSED, 4 Member/ACTIVE, 11 Member/CLOSED; Owner=0; owner_guard=0; auth_epoch absent; admin_user_assignments absent; Koin accounts/operations/ledger/rounds/policy/audit/batches all 0.
 - D1 stake trigger remains 100.00–100,000.00 Koin. Global 50.00% seed and 50,000.00 cap migrations are not applied.
 - Authority ZIP SHA and 64/64 manifest verification PASS. All D1 reads SELECT-only with rows_written=0 and changed_db=false. No production mutation.
+
+## Run 573 — fresh production identity and read-only D1 snapshot (2026-12-28T07:30:45+07:00 Asia/Jakarta)
+
+- Current main SHA: `242fe22363af465aa926dbb27acfd1e89f68d711`.
+- Audit branch candidate head before evidence update: `ff9c23aa85eb0a34e7510c1d3af1926e436067fd`.
+- Worker `biner`: active version 89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment ID `f5623454-2c7c-451e-a0c2-fb59e28edff1`; latest deployment reports 100% traffic.
+- Domain `https://biner.my.id`.
+- D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; Cloudflare metadata reports 24 application tables.
+- D1 latest applied migration: `0028_winrate_multiplier_contract.sql`.
+- SELECT-only counts: Owner=0, owner_guard=0, Koin accounts=0, Koin ledger=0, Koin rounds=0, policy versions=0.
+- Worker secret binding names only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; Owner credential/bootstrap names absent. No secret values were read.
+- Direct D1 Query API SELECT metadata: `changed_db=false`, `rows_written=0`.
+- Mode: read-only production API/DB inspection; market QA used public provider endpoints from isolated GitHub Actions; no production Worker/D1 mutation.

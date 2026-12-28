@@ -2800,3 +2800,18 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - The production Worker deployment job was **SKIPPED**. No production Worker deployment occurred.
 - The separate restore rehearsal #844 remains **PASS** (495/495 tests, zero skipped); G0-537 #25 remains **PASS** (494 passed, zero failed, one skipped).
 - This closes the exact-head code/QA check for Run 572. Gate 0 remains NO-GO because production Owner bindings/identity are absent, PR #170 is Draft with no independent review, public baseline is partial, and other critical market/API/route evidence remains open.
+
+### Run 573 — Biquote live quote and OHLC runtime acceptance (2026-12-28T07:29:46+07:00 Asia/Jakarta)
+
+- Task ID: `G0-573-MARKET-REFERENCE-PROVIDER-FRESHNESS-AND-FAILURE-MODE-AUDIT-001`.
+- Exact authoritative ZIP reopened and SHA-256 verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- Updated `scripts/gate0-four-symbol-market-qa.mjs` on audit branch; commit `ff9c23aa85eb0a34e7510c1d3af1926e436067fd`. Added provider health and invalid-symbol probes, strict quote freshness and terms metadata.
+- Workflow #2 `52195246994` SUCCESS. Artifact `18010705727`; ZIP SHA-256 `53d55f02e137c78435da9894d05be84b835ce9b7bfdc9045818d978b27c7fd44`; report JSON SHA-256 `699503f1789f7c123f5d238b9ff4b49bf262b7be5da62ab5a113eec6903c2610`; report Markdown SHA-256 `3af16400d9a5c2496e29724697a3ac5164f230735bed1ce46726008344bde858`.
+- Provider health HTTP 200/healthy, Redis connected; invalid symbol HTTP 404 PASS; batch HTTP 200; 4/4 exact symbols mapped and fresh with strict `allowStale=false` HTTP 200; 20/20 OHLC combinations PASS, 21 valid bars per pair.
+- Current-main Koin UI still shows quote/chart placeholders; `src/koin-engine.js` has no market-data import/call; legacy `src/market-data.js` lacks accepted XAUUSD/EURUSD and 30m Koin feed. Outcome remains isolated from market.
+- Biquote terms allow in-product display/cache, prohibit raw-feed redistribution, and provide no SLA; underlying source rights remain BELUM DIKETAHUI. 429/503 and SignalR reconnect were not force-tested.
+- Cloudflare read-only production refresh: Worker v89 at 100%, D1 migration 0028, 24 application tables; Owner/owner_guard/Koin accounts/ledger/rounds/policies all 0. Secret names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. D1 direct SELECT meta: changed_db=false, rows_written=0.
+- Public screenshot retry hit Cloudflare Browser Rendering HTTP 429; no new screenshot artifact. Public baseline remains PARTIAL.
+- Production public pages, Worker, D1, balances, ledger, rounds, settlements, users, secrets and bindings: unchanged. No deployment.
+- Gate 0 remains NO-GO.
+- Next exact task: `G0-574-MARKET-REFERENCE-API-FAILURE-CONTRACT-AND-UPSTREAM-RIGHTS-REVIEW-001`.

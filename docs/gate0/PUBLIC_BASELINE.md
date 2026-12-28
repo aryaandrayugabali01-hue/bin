@@ -36,3 +36,10 @@
 - A new Cloudflare Browser Rendering screenshot request for `https://biner.my.id/admin` at 390×844, DPR 2, mobile/touch, network-idle wait was rejected with HTTP 429 and a 1,804-second cooldown. No screenshot artifact was produced; this attempt is not counted as a visual comparison or baseline capture.
 - Direct web fetch attempts for `/`, `/admin/login`, and `/owner/login` returned inaccessible/internal-error responses from the fetch service. No HTTP status is inferred from those errors.
 - The prior 21/24 numeric cross-host comparisons and three REVIEW items remain the last accepted comparison set. Public baseline remains PARTIAL. Retry screenshot capture after the cooldown window (approximately 2026-12-28 06:58 Asia/Jakarta) using the same recorded viewport/device parameters.
+
+## Run 573 — screenshot access retry (2026-12-28T07:31:00+07:00 Asia/Jakarta)
+
+- A same-viewport public root mobile screenshot request (390×844, DPR 2, mobile/touch) was attempted through the existing Cloudflare Browser Rendering service after the prior cooldown.
+- The initial screenshot response was obtained but not persisted because the response-processing step failed before a verifiable artifact was created. Subsequent requests were rate-limited with HTTP 429 / code 2001 and a 10-second Retry-After instruction.
+- No new screenshot file or SHA-256 was accepted into the baseline. Existing 48/48 capture manifest and 21/24 numeric cross-host comparisons remain the last accepted visual evidence; the three REVIEW pairs remain open.
+- Public routes and assets were not changed. Public baseline remains PARTIAL / NO-GO.
