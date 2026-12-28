@@ -1451,3 +1451,188 @@ test('Password-change session cannot adopt a later auth generation', {
     await rm(tempDir, { recursive: true, force: true });
   }
 });
+
+test('first Owner-created Admin seeds Global 50.00% after migration 0031 skipped without an active Admin', {
+  skip: !enabled,
+  timeout: 240000
+}, async () => {
+  const tempDir = await mkdtemp(join(tmpdir(), 'biner-owner-admin-global-seed-'));
+  const workspace = join(tempDir, 'workspace');
+  const persistDir = join(tempDir, 'd1-state');
+  const memberId = randomUUID();
+  const memberToken = 'qa-owner-seed-member-' + randomUUID();
+  const memberTokenHash = createHash('sha256').update(memberToken).digest('base64');
+  const expires = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+  const bootstrapKey = makeBootstrapKey();
+  let worker;
+
+  try {
+    await prepareWorkspace(workspace);
+    await mkdir(persistDir, { recursive: true });
+    await writeFile(join(workspace, '.dev.vars'), 'BINER_BOOTSTRAP_KEY=' + bootstrapKey + '\\n');
+
+    runWrangler([
+      'd1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistDir
+    ], workspace);
+
+    const afterMigration = queryRows(workspace, persistDir,
+      "SELECT " +
+      "(SELECT COUNT(*) FROM d1_migrations WHERE name='0031_seed_global_winrate_50.sql') AS migration_0031_applied," +
+      "(SELECT COUNT(*) FROM users WHERE role='admin' AND status='ACTIVE') AS active_admins," +
+      "(SELECT COUNT(*) FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL) AS global_policies," +
+      "(SELECT COUNT(*) FROM koin_policy_audit WHERE scope='GLOBAL') AS global_audits"
+    )[0];
+    assert.equal(Number(afterMigration.migration_0031_applied), 1,
+      'migration 0031 must be applied even when no active Admin exists');
+    assert.equal(Number(afterMigration.active_admins), 0);
+    assert.equal(Number(afterMigration.global_policies), 0,
+      'migration 0031 must not invent a policy actor before an Admin exists');
+    assert.equal(Number(afterMigration.global_audits), 0);
+
+    await executeSqlFile(workspace, persistDir, 'seed-first-owner-member.sql',
+      'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
+      [memberId, 'qa-owner-seed-' + memberId + '@example.test', 'QA Owner Seed Member',
+        'local-only-hash', 'user', 'ACTIVE'].map(sqlLiteral).join(',') + ');\\n' +
+      'INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch) VALUES (' +
+      [memberTokenHash, memberId, expires, 0].map(sqlLiteral).join(',') + ');'
+    );
+
+    await assertAllMigrationsApplied(workspace, persistDir);
+    worker = await startWorker(workspace, persistDir);
+    const base = worker.base;
+    const bootstrap = await api(base, '/api/owner/bootstrap', {
+      cookieName: 'biner_session',
+      token: memberToken,
+      origin: base,
+      method: 'POST',
+      body: { bootstrapKey },
+      ip: '203.0.113.31'
+    });
+    assert.equal(bootstrap.status, 200, 'the first eligible Member must be able to claim the singleton Owner');
+    const ownerToken = ownerCookie(bootstrap);
+    const ownerHeaders = {
+      cookieName: 'biner_owner_session',
+      token: ownerToken,
+      origin: base,
+      ip: '203.0.113.32'
+    };
+
+    const afterOwner = queryRows(workspace, persistDir,
+      "SELECT " +
+      "(SELECT COUNT(*) FROM owner_guard WHERE singleton_id=1) AS guard_rows," +
+      "(SELECT COUNT(*) FROM users WHERE role='owner' AND status='ACTIVE') AS active_owners," +
+      "(SELECT COUNT(*) FROM users WHERE role='admin' AND status='ACTIVE') AS active_admins," +
+      "(SELECT COUNT(*) FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL) AS global_policies"
+    )[0];
+    assert.equal(Number(afterOwner.guard_rows), 1);
+    assert.equal(Number(afterOwner.active_owners), 1);
+    assert.equal(Number(afterOwner.active_admins), 0);
+    assert.equal(Number(afterOwner.global_policies), 0,
+      'Owner bootstrap must not create an Admin-owned Global policy');
+
+    const failedUsername = 'qa-seed-audit-failure-' + randomUUID().slice(0, 8);
+    await executeSqlFile(workspace, persistDir, 'fail-first-admin-audit.sql',
+      "CREATE TRIGGER qa_fail_first_admin_audit BEFORE INSERT ON audit_logs " +
+      "WHEN NEW.action='ADMIN_CREATED' BEGIN SELECT RAISE(ABORT,'synthetic first Admin audit failure'); END;"
+    );
+    const failedCreate = await api(base, '/api/owner/admins', {
+      ...ownerHeaders,
+      method: 'POST',
+      body: { username: failedUsername, password: 'qa-admin-password-2026' }
+    });
+    assert.equal(failedCreate.status, 500,
+      'an Admin audit failure must abort the complete first-Admin provisioning batch');
+    const failedState = queryRows(workspace, persistDir,
+      'SELECT ' +
+      '(SELECT COUNT(*) FROM users WHERE role=\\'admin\\' AND display_name=' + sqlLiteral(failedUsername) + ') AS admin_rows,' +
+      "(SELECT COUNT(*) FROM audit_logs WHERE action='ADMIN_CREATED' AND metadata_json LIKE " + sqlLiteral('%' + failedUsername + '%') + ') AS admin_audits,' +
+      "(SELECT COUNT(*) FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL) AS global_policies," +
+      "(SELECT COUNT(*) FROM koin_policy_audit WHERE scope='GLOBAL' AND request_id='system-default-global-winrate-50-20261218') AS global_audits"
+    )[0];
+    assert.equal(Number(failedState.admin_rows), 0,
+      'failed Admin creation must not leave an Admin account');
+    assert.equal(Number(failedState.admin_audits), 0,
+      'failed Admin creation must not leave a partial ADMIN_CREATED audit');
+    assert.equal(Number(failedState.global_policies), 0,
+      'failed Admin creation must roll back the initial Global 50.00% policy');
+    assert.equal(Number(failedState.global_audits), 0,
+      'failed Admin creation must roll back the Global policy audit event');
+
+    await executeSqlFile(workspace, persistDir, 'drop-fail-first-admin-audit.sql',
+      'DROP TRIGGER qa_fail_first_admin_audit;'
+    );
+
+    const adminUsername = 'qa-first-admin-' + randomUUID().slice(0, 8);
+    const adminPassword = 'qa-admin-password-2026';
+    const created = await api(base, '/api/owner/admins', {
+      ...ownerHeaders,
+      method: 'POST',
+      body: { username: adminUsername, password: adminPassword }
+    });
+    assert.equal(created.status, 201,
+      'Owner must manually provision the first Admin after migration 0031 has already run');
+    const createdBody = await created.json();
+    assert.equal(createdBody.admin.username, adminUsername);
+    assert.equal(createdBody.admin.status, 'ACTIVE');
+    const adminId = createdBody.admin.id;
+
+    const policy = queryRows(workspace, persistDir,
+      "SELECT p.target_winrate_bp,p.actor_user_id,p.actor_role,p.distribution_mode,p.batch_size,p.is_enabled," +
+      "(SELECT COUNT(*) FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL) AS global_policy_count," +
+      "(SELECT COUNT(*) FROM koin_policy_audit WHERE scope='GLOBAL' AND request_id='system-default-global-winrate-50-20261218') AS global_audit_count " +
+      "FROM koin_policy_versions p WHERE p.id='global-winrate-default-50-20261218'"
+    )[0];
+    assert.ok(policy, 'first successful Admin provisioning must create the default Global policy');
+    assert.equal(Number(policy.target_winrate_bp), 5000);
+    assert.equal(policy.actor_user_id, adminId,
+      'the first provisioned Admin must be the immutable policy actor');
+    assert.equal(policy.actor_role, 'admin');
+    assert.equal(policy.distribution_mode, 'PROBABILITY');
+    assert.equal(policy.batch_size, null);
+    assert.equal(Number(policy.is_enabled), 1);
+    assert.equal(Number(policy.global_policy_count), 1);
+    assert.equal(Number(policy.global_audit_count), 1);
+
+    const policyAudit = queryRows(workspace, persistDir,
+      "SELECT event_type,actor_user_id,actor_role,version_after,json_extract(after_json,'$.targetWinrate') AS target_winrate " +
+      "FROM koin_policy_audit WHERE request_id='system-default-global-winrate-50-20261218'"
+    )[0];
+    assert.equal(policyAudit.event_type, 'POLICY_ENABLED');
+    assert.equal(policyAudit.actor_user_id, adminId);
+    assert.equal(policyAudit.actor_role, 'admin');
+    assert.equal(Number(policyAudit.version_after), 1);
+    assert.equal(Number(policyAudit.target_winrate), 50);
+
+    const duplicate = await api(base, '/api/owner/admins', {
+      ...ownerHeaders,
+      method: 'POST',
+      body: { username: adminUsername, password: adminPassword }
+    });
+    assert.equal(duplicate.status, 409,
+      'replaying the same Admin identity must be rejected without duplicating the Global seed');
+    const secondAdminUsername = 'qa-second-admin-' + randomUUID().slice(0, 8);
+    const secondAdmin = await api(base, '/api/owner/admins', {
+      ...ownerHeaders,
+      method: 'POST',
+      body: { username: secondAdminUsername, password: adminPassword }
+    });
+    assert.equal(secondAdmin.status, 201,
+      'Owner may provision another Admin after the first Admin and Global policy exist');
+    const finalCounts = queryRows(workspace, persistDir,
+      "SELECT " +
+      "(SELECT COUNT(*) FROM users WHERE role='admin' AND status='ACTIVE') AS active_admins," +
+      "(SELECT COUNT(*) FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL) AS global_policies," +
+      "(SELECT COUNT(*) FROM koin_policy_audit WHERE scope='GLOBAL' AND request_id='system-default-global-winrate-50-20261218') AS global_audits"
+    )[0];
+    assert.equal(Number(finalCounts.active_admins), 2);
+    assert.equal(Number(finalCounts.global_policies), 1,
+      'additional Admin provisioning must not duplicate the Global policy');
+    assert.equal(Number(finalCounts.global_audits), 1,
+      'additional Admin provisioning must not duplicate the Global policy audit');
+
+  } finally {
+    await stopWorker(worker?.child);
+    await rm(tempDir, { recursive: true, force: true });
+  }
+});
+
