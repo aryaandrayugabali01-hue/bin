@@ -26,3 +26,6 @@ run579-owner-manual-admin-provisioning-and-global50
 candidate_head=ec99b5e652aa3364397a41be29bfc9e823ec22be
 task=G0-579-OWNER-BOOTSTRAP-GLOBAL-SEED-RELEASE-SEQUENCE-AND-PRIVILEGED-ROLE-QA-001
 reason=Verify legacy ADMIN_USERNAME/ADMIN_PASSWORD bindings cannot create Admin accounts; only an authenticated Owner may provision Admin; the first Owner-created Admin must seed exactly one enabled 50.00% PROBABILITY Global policy and one immutable Admin-attributed audit event after migration 0031 has already run without an Admin. Re-run full regression on disposable local D1 and export production D1 read-only, verify schema 0028, restore only to isolated local D1, apply exact candidate migrations, verify integrity and retained Worker rollback compatibility. No production writes, secret changes, migration or deployment.
+run579-final-head-owner-only-bootstrap-restore
+candidate_head=0413b847b5f45d746bed1101bc803552d618d935
+reason=Exact-final-head restore rehearsal after adding the defense-in-depth guard that makes ensureControlUser Owner-only. Export production D1 read-only, verify schema 0028, restore only to isolated local D1, apply exact candidate migrations, verify integrity/Global policy and v89 rollback compatibility, then run full source/regression suite including manual Admin provisioning tests. No production write, secret change, migration or deployment.
