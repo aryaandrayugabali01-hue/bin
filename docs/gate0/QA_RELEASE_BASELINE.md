@@ -1674,3 +1674,15 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - Restored-D1 HTTP integration verifies Owner Koin overview 403, managed Admin Koin overview 200 and Admin A/B isolation. It does not authorize production release or settle the product's Owner Koin permission rule.
 - Production rollback/live deployment remains unexecuted. Candidate PR #170 is Draft/unmerged with zero formal security reviews. Production Worker v89 / D1 0028 remain unchanged.
 - Evidence: `evidence/run580-owner-koin-role-boundary-and-exact-head-restore-acceptance-20261228.md`.
+
+
+## Run 581 — Cloudflare edge and OPTIONS/preflight verification (2026-12-28T15:29:24+07:00 Asia/Jakarta)
+
+- Cloudflare API read-only checks confirmed the active `biner.my.id` zone has managed Free WAF v95, managed response firewall v2, DDoS L7 v3600, normalization v6 and one zone `http_ratelimit` ruleset v1.
+- The only `http_ratelimit` rule is leaked-credential blocking at 5 requests / 10 seconds, 10-second mitigation, keyed by IP and colo. It does not implement a Koin endpoint rate limit. No custom request-firewall entrypoint or account-level rate-limit entrypoint was found.
+- Account Worker source scan covered 15 scripts; only `biner` and `biner-qa` had production-domain/Koin path references. `biner-qa` had zero direct outbound fetch calls to production. Cloudflare API Gateway discovery had zero operations; external consumers outside this account remain BELUM DIKETAHUI.
+- Current-main API source has no OPTIONS handler or Access-Control-Allow headers. Deployed Worker v89 source scan also found no OPTIONS/preflight handler, CORS allow headers or same-origin write guard. Current-main same-origin guard applies only to unsafe methods; it is not deployed to v89.
+- Live OPTIONS attempts for four API paths failed at DNS resolution (curl exit 6), before an HTTP response. No live HTTP result is claimed.
+- Worker v89 remains at 100% traffic; D1 remains at migration 0028. No deployment, migration, production write, secret or binding change occurred. No public/auth page, balance, ledger, round, settlement or user changed.
+- Docs-only update. No application test suite rerun; exact audit-branch CI status must be checked after the resulting commit.
+- Evidence: `docs/gate0/evidence/run581-external-consumer-edge-rate-limit-and-options-preflight-20261228.md`.
