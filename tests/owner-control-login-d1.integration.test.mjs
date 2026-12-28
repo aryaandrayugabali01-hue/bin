@@ -156,7 +156,7 @@ function ownerCookie(response) {
 
 function adminCookie(response) {
   const value = response.headers.get('set-cookie') || '';
-  const match = value.match(/(?:^|,\\s*)biner_admin_session=([^;]+)/);
+  const match = value.match(/(?:^|,\s*)biner_admin_session=([^;]+)/);
   assert.ok(match, 'Admin login must issue the role-specific HttpOnly cookie');
   return 'biner_admin_session=' + decodeURIComponent(match[1]);
 }
