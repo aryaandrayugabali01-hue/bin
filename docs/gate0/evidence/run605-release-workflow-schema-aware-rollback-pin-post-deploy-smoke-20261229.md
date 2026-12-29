@@ -112,3 +112,12 @@ Gate 0 item 7 remains NO-GO because the required authenticated Member feed, XAU/
 - Source scan found no Rp, IDR or DATA CONTOH labels in the active memberKoin* view functions. Static legacy IDR/DATA CONTOH strings are present in unauthenticated public/legacy views, which remain frozen.
 - This is not a browser-level screenshot or live authenticated smoke acceptance.
 
+
+
+## Additional Top Up inert-state evidence
+
+- src/ui.js lines 5173–5177: Top Up placeholder is present, with a disabled “Segera Hadir” CTA and no action.
+- No click-delegation handler for data-koin-log-tab was found. The category tab itself is not disabled, so it is an inert visual control rather than a working tab.
+- No active Top Up route is present in src/index.js. Existing payment/money-movement retirement tests cover the disabled API boundary.
+- No Top Up modal, bottom-sheet, payment request or ledger mutation was invoked or added.
+

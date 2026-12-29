@@ -718,3 +718,9 @@ The release workflow smoke step now explicitly skips when the Cloudflare token i
 
 Source-level route ownership check confirms authenticated Member rendering uses the memberKoin* view functions, which do not contain Rp, IDR or DATA CONTOH labels. Legacy IDR/demo screens are not selected for userArea; the public landing still contains static legacy demo labels and remains frozen. This is not browser-level acceptance. Gate 0 item 3 remains PARTIAL / NO-GO because all 9 artboards, 14 states, loading/error/empty behavior and responsive screenshots/coverage are not fully evidenced. Item 7 remains NO-GO because Koin Market Reference is still a placeholder.
 
+
+
+## Run 605 Top Up inert-state delta
+
+The active Member Log view renders a disabled “Segera Hadir” CTA and no Top Up API call or ledger mutation. The Top Up category tab itself is not disabled and has no event handler, so it is a minor UI-state mismatch to resolve after Gate 0 GO. The Worker entry has no active Top Up route. Gate 0 item 3 remains PARTIAL / NO-GO; Top Up remains disabled.
+

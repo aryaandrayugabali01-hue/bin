@@ -3470,3 +3470,12 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Source scan found no Rp, IDR or DATA CONTOH labels inside the active memberKoin* view functions. The unauthenticated public landing contains legacy static IDR/DATA CONTOH sample content and remains frozen.
 - This is source-level evidence only; authenticated browser smoke, screenshots and complete artboard/state coverage remain pending.
 
+
+
+### Run 605 — Top Up inert-state source check
+
+- Verified the active Member Log placeholder and disabled CTA at src/ui.js lines 5173–5177.
+- Found no event handler for data-koin-log-tab; the category tab is not disabled and does not switch. The disabled CTA itself has no action or API.
+- src/index.js has no active Top Up route; existing retirement-guard regression covers Dipay/money movement routes.
+- Gate 0 item 3 remains partial; no UI or API code changed.
+

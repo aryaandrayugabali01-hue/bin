@@ -582,3 +582,18 @@ Source links:
 - https://github.com/aryaandrayugabali01-hue/bin/blob/main/src/ui.js#L5351-L5351
 - https://github.com/aryaandrayugabali01-hue/bin/blob/main/src/ui.js#L4249-L4253
 
+
+
+## Run 605 Top Up inert-state verification
+
+- src/ui.js lines 5173–5177 render a Top Up category tab and a placeholder titled “Top Up Segera Hadir”; the only CTA is a button with disabled and aria-disabled=true.
+- The Member click-delegation source contains no handler for data-koin-log-tab; the tab itself is not disabled and does not switch state. This is a small UI interaction mismatch to resolve after Gate 0 GO.
+- The disabled CTA has no action, modal, bottom-sheet, payment request or ledger mutation. The active Member view has no Top Up API call.
+- src/index.js contains no active Top Up route. Existing regression test “Dipay, money movement and MOU routes are rejected by the central retirement guard” passes in the prior candidate suite; exact-head rerun is pending.
+- Top Up remains disabled by product policy. No change was made in this run.
+
+Source links:
+- https://github.com/aryaandrayugabali01-hue/bin/blob/main/src/ui.js#L5173-L5177
+- https://github.com/aryaandrayugabali01-hue/bin/blob/main/src/ui.js#L5372-L5410
+- https://github.com/aryaandrayugabali01-hue/bin/blob/main/src/index.js#L1-L200
+

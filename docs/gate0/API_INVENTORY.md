@@ -1041,3 +1041,12 @@ API inventory: **PARTIAL**. Source-level current-main routes and request/respons
 - Candidate Worker `src/index.js:16–24` names a security-header object `CORS_HEADERS`, but it contains no `Access-Control-Allow-*` headers. The unsafe-method Origin / `Sec-Fetch-Site` guard is at lines 732–740. There is no explicit OPTIONS handler; unmatched API routes return 404 at line 1330.
 - Run 599's live Browser Run tested OPTIONS on 11 endpoints; all returned 404 without Access-Control-Allow-Origin/Methods/Headers. Same-origin UI operation is not disproven because its requests are relative same-origin fetches. Cross-origin preflight is unsupported on the sampled API surface. Whether any external browser/mobile/partner client requires CORS remains **BELUM DIKETAHUI**; no approved external-origin allowlist is documented. Do not infer that CORS should be widened.
 - Cloudflare architecture discovery found no named incoming Worker service binding or Queue consumer. This does not prove the absence of external browser/mobile clients. API inventory remains **PARTIAL / NO-GO** until external consumers and their method/auth contracts are evidenced.
+
+
+## Run 605 Top Up endpoint boundary
+
+- No active Top Up route is present in the current Worker entry source src/index.js.
+- The active Member Log UI only renders a disabled “Segera Hadir” CTA; it does not submit a request or mutate the ledger.
+- Existing regression coverage verifies that Dipay and money-movement routes are rejected by the central retirement guard. Exact-head candidate rerun is pending.
+- A complete route-by-route external consumer inventory remains open; this note is limited to the Top Up boundary.
+
