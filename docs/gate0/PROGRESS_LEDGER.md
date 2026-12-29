@@ -3529,3 +3529,14 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 
 **Run 607 evidence:** evidence/run607-exact-head-qa-closeout-owner-custody-review-20261229.md.  
 **Production change status:** none; D1 SELECT/PRAGMA only, changed_db=false, rows_written=0.  
+
+
+## Run 608 — Frontend 9 + 14 + 3 artboard and responsive reconciliation (2026-12-29T18:25:59+07:00 Asia/Jakarta)
+
+| Task ID | Work performed | Files / evidence | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-608-FRONTEND-14-STATE-AND-RESPONSIVE-ACCEPTANCE-RECONCILIATION-001 | Reopened and SHA/integrity-verified the authoritative ZIP; rechecked main/audit refs, Worker v89 deployment and production D1 schema; source-mapped all 9 Member screens, 14 derived states and 3 Admin Winrate artboards; inspected nav mapping, Top Up tab, responsive CSS and existing tests; recorded source-proven gaps. | `docs/gate0/FRONTEND_ROUTE_MAP.md`; `docs/gate0/GATE0_DECISION.md`; `docs/gate0/evidence/run608-frontend-14-state-responsive-reconciliation-20261229.md`; main `src/ui.js` lines 3797, 3938, 4856, 4957, 5060–5345; tests `member-koin-ui.test.mjs`, `koin-member-detail-ui.test.mjs`, `koin-admin-ui.test.mjs`; Cloudflare D1 Studio read-only queries. | Evidence commit `55a563c708ed11f5e5081c7c45778c26f2bc1abb`; prior audit CI #52502145311 (Biner CI #4917) SUCCESS. No new source/test execution in this run; existing test suite uses Node source assertions. | Source mapping complete for 9+14+3; shared preview/confirm sheet, processing state and result/detail routes source-verified; responsive CSS breakpoints present. | Active ZIP nav order differs from source/test; some secondary routes highlight parent tabs; Top Up tab remains selectable; no browser viewport screenshots at 360/390/430/desktop; actual layout rendering BELUM DIKETAHUI. | G0-609-MEMBER-NAV-CONTRACT-AND-VIEWPORT-EVIDENCE-001: capture/verify actual Member viewport behavior and build an authoritative nav acceptance matrix; keep code changes gated until Gate 0 GO. |
+
+**Run 608 production snapshot:** Worker v89 / 100% traffic; D1 migration 0028; Owner guard 0; 1 CLOSED Admin, 4 ACTIVE Members, 11 CLOSED Members; Koin accounts/ledger/rounds/policy versions all 0. D1 reads were SELECT/PRAGMA-only, `rows_written=0`. No public/auth source, production Worker, D1, secrets, accounts, balances, ledger, rounds, settlements, domain or traffic changed.
+
+**Run 608 authority:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS; manifest 64/64.
