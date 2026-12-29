@@ -812,3 +812,14 @@ Captured canonical `/privacy` at 1440×900 and canonical `/terms` at 390×844 an
 - PR #170 remains Draft/unmerged with no formal reviews. Gate 0 remains NO-GO.
 - All production reads were SELECT/PRAGMA; direct D1 API reports changed_db=false and rows_written=0. No public/auth page, Worker, D1, secret, binding, user, balance, ledger, round, settlement, domain or traffic changed.
 - Next exact task: G0-608-FRONTEND-14-STATE-AND-RESPONSIVE-ACCEPTANCE-RECONCILIATION-001.
+
+## Run 615 — exact-head CI and release blocker recheck (2026-12-29T22:41:00+07:00 Asia/Jakarta)
+
+- Authority ZIP SHA-256 verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS; manifest 64/64 PASS.
+- Main HEAD `242fe22363af465aa926dbb27acfd1e89f68d711`; Worker `biner` v89 at 100%; production D1 remains migration 0028.
+- Fresh D1 read confirms both pause flags are off, no Global policy row exists, Koin account/ledger/round/policy tables are empty, and the BATCH archive table has only a no-delete trigger (no insert/update retirement guards). `rowsWritten=0`; `changed_db=false`.
+- Owner secret names remain absent; owner_guard=0; assignment/auth_epoch schema absent.
+- PR #60 exact-head audit CI: 444/444 PASS. PR #170 candidate CI, restore and G0-537 pass, but no formal review. PR #166 exact-head 30b013 failed 550/551 due a non-async test callback; test-only fix `751a151` committed and new CI is pending. PR #166 still contains forbidden Top Up/IDR conversion and a 12-symbol/six-timeframe catalog.
+- D1 Time Travel bookmark exists; actual retention plan remains BELUM DIKETAHUI because subscription lookup requires `billing:read`. No production restore or deployment performed.
+- Gate 0 remains NO-GO. No production or public/auth changes occurred.
+- Next exact task: `G0-616-POSTFIX-CI-AND-OWNER-RESTORE-MARKET-ACCEPTANCE-RECHECK-001`.
