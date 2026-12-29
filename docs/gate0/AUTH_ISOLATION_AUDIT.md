@@ -1253,3 +1253,13 @@ Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-rec
 
 - The active production Admin/Owner actor count is 0. Migration 0031 selects only ACTIVE Admin/Owner as the actor for the default Global 50.00% policy and audit row; on the current production identity state the migration would be a no-op for those inserts.
 - This confirms Owner/Admin custody must be resolved before the Global seed migration can satisfy its acceptance criteria. No provisioning or migration was executed.
+
+
+## Run 620 — Owner custody and account isolation recheck
+
+- Worker v89 binding metadata contains only `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and D1 `DB`. Owner credential names `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY` are absent; secret values were not read.
+- Production Owner users=0 and `owner_guard=0`; Admin/CLOSED=1, active Admin/Owner actor count=0.
+- `users.auth_epoch` and `sessions.auth_epoch` are absent; `admin_user_assignments` is absent. Production session-generation and exclusive Admin–Member assignment enforcement are not at candidate parity.
+- PR #170 exact HEAD `ba0141482fb8b42e1a501bfb15b8d528480dd940` has Biner CI run `52597953484` SUCCESS (518 passed, 0 failed, 1 skipped), but PR remains Draft/unmerged and formal review count is 0. Candidate QA is not production Owner custody.
+- Required Owner credential provisioning and protected release remain an external owner-controlled prerequisite. No credentials or PII were read or changed.
+- Evidence: `docs/gate0/evidence/run620-exact-head-ci-d1-production-owner-custody-recheck-20261230.md`.
