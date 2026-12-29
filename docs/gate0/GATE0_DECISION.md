@@ -877,3 +877,20 @@ Exact-head CI is a candidate build/test result, not production acceptance. Keep 
 | Release review/rollback | NO-GO | PR #166 and #170 formal reviews remain 0; Environment reviewer settings unknown; backup-retention and v89-after-0041 rollback evidence incomplete. |
 
 No production mutation/deployment was performed. The current CI result is pending; previous successful 553/553 exact-head run applies only to earlier commit `aefc210`, not this candidate.
+
+## Run 615 — exact-head CI and release blocker decision (2026-12-29T22:41:00+07:00 Asia/Jakarta)
+
+**GATE0_DECISION: NO-GO.**
+
+| Area | Status | Run 615 evidence |
+|---|---|---|
+| Authority package and identity | PASS | Exact ZIP SHA matches; ZIP integrity PASS; manifest 64/64; main HEAD and production Worker/D1 identity refreshed. |
+| Production D1 parity | NO-GO | D1 remains at 0028; 0031/0032/0033 absent; stake cap remains 100,000.00; batch archive lacks INSERT/UPDATE retirement guards. |
+| Owner custody / isolation | NO-GO | Owner secrets absent, owner_guard=0, assignments/auth_epoch absent; PR #170 local QA passed but no formal review or production Owner custody. |
+| Market reference | NO-GO | Required four symbols/five timeframes not proven in production; Biquote upstream rights and live per-symbol source/timestamp remain unverified; PR #166 candidate catalog is 12 symbols/six intervals and adds USD/IDR FX. |
+| Restore / rollback | NO-GO | Time Travel bookmark exists, but plan retention unknown due missing billing:read; no production restore or live v89 rollback rehearsal. |
+| QA / candidate release | PARTIAL / NO-GO | PR #60 audit CI 444/444 PASS; PR #170 CI/restore/G0-537 pass but zero formal reviews; PR #166 prior exact-head CI failed 550/551, test-only fix committed and new CI pending. |
+| Product-scope compliance | NO-GO | PR #166 contains active Top Up, IDR_PER_KOIN=100, TOPUP_CREDIT and migration 0041, conflicting with the active no-payment/Top-Up-disabled contract. |
+| Public baseline | PASS (retained) | Previously accepted Run 575/582 baseline remains the current evidence; no public/auth source changed this run. |
+
+No critical production gate is closed by candidate-only CI. No production Worker/D1/secrets/bindings/users/balances/ledger/rounds/settlements changed. Keep PR #166 and #170 OPEN/DRAFT/UNMERGED; keep audit PR #60 as an evidence branch only. Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-recheck-20261229.md`.
