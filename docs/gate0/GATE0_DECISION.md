@@ -648,3 +648,15 @@ New critical evidence:
 
 No production change occurred. All D1 inspection was SELECT-only (rows_written=0; changed_db=false). Public/auth pages, Worker, D1, secrets, bindings, users, balances, ledger, rounds, settlements and traffic are unchanged.
 
+## Run 603 decision addendum — 2026-12-29T14:26:39.498+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO.**
+
+Fresh direct evidence confirms:
+1. Owner auth preflight fails closed: Owner secret names are absent; Owner=0; owner_guard=0. The candidate resolver would return `OWNER_AUTH_MODE_NOT_CONFIGURED`.
+2. Production D1 remains at migration 0028. The active stake cap is still 100,000.00 Koin; auth_epoch and Admin–Member assignment are absent; batch-table INSERT/UPDATE retirement guards are missing. Existing insert-only PROBABILITY triggers do not replace the complete 0040 retirement controls.
+3. Production has no active Admin, no Global policy and no Koin account/ledger/round rows. Migration 0031 therefore has no active Admin actor from which to create the initial Global 50.00% policy.
+4. Worker v89 remains the only active deployed version at 100%. No candidate PR #170 version exists in Cloudflare version inventory. Candidate deploy workflow lacks explicit rollback and post-deploy smoke steps.
+5. Exact-head candidate CI #4835, restore #957 and G0-537 QA #34 pass; audit branch CI #4866 passes. PR #170 remains Draft/unmerged with zero formal review submissions and no requested reviewers.
+
+All production D1 queries were read-only SELECT/PRAGMA; `rowsWritten=0`. No public/auth pages, Worker, D1, secrets, bindings, users, balances, ledger, rounds, settlements, domain or traffic changed.
