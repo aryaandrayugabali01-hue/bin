@@ -25,7 +25,7 @@ test('production D1 export is read-only and all restore and migration writes are
 test('candidate restore verifies schema through Top Up migration 0041 and reruns all regressions', () => {
   assert.match(workflow, /node scripts\/verify-restored-production-d1\.mjs/);
   assert.doesNotMatch(workflow, /npm run source:pack/);
-  assert.match(workflow, /npm run check[\\s\\S]*npm test/);
+  assert.match(workflow, /npm run check[\s\S]*npm test/);
   const packageJson = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
   assert.match(packageJson.scripts.test, /^npm run source:pack && node --test/);
   assert.match(workflow, /Remove production snapshot files from ephemeral runner/);
