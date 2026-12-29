@@ -358,3 +358,14 @@ Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-rec
 - All queries were SELECT-only. D1 metadata consistently returned `rows_written=0`, `changed_db=false`.
 
 **Decision:** production schema parity remains NO-GO. Evidence: `docs/gate0/evidence/run618-market-reference-live-schema-release-guard-20261230.md`.
+
+
+## Run 619 — exact production schema and migration recheck (2026-12-30T02:30:02+07:00 Asia/Jakarta)
+
+- Direct `sqlite_master` SELECT returns 26 table objects; `d1_migrations` contains 28 rows, latest ID 28: `0028_winrate_multiplier_contract.sql` (2026-12-15 04:30:11).
+- Koin table counts: accounts=0, ledger=0, admin operations=0, policy versions=0, policy audit=0, policy batches=0, rounds=0. `koin_policy_control` has singleton row `is_paused=0`.
+- Live `koin_rounds.symbol` CHECK remains legacy `.vxc` only. Stake trigger remains 100.00–100,000.00 Koin. Canonical symbols and 50,000.00 maximum are not live.
+- Schema checks still contain BATCH_QUOTA compatibility branches. Live insert triggers reject non-PROBABILITY Global policy and BATCH_QUOTA round creation; `koin_policy_batches` still has only a no-delete trigger, without INSERT/UPDATE retirement guards.
+- Legacy finance tables `deposit_requests`, `withdrawal_requests`, `exchange_trades`, `wallets`, and `ledger` each have 0 rows but remain present in schema.
+- Owner guard=0 and Owner users=0. `users.auth_epoch`, `sessions.auth_epoch`, and `admin_user_assignments` are absent.
+- All SQL was SELECT-only; rowsWritten=0; changed_db=false. Full evidence: `docs/gate0/evidence/run619-owner-custody-d1-schema-and-pr170-ci-root-cause-20261230.md`.
