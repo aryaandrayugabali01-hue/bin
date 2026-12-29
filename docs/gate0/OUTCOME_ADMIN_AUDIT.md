@@ -757,3 +757,14 @@ Source links:
 - https://github.com/aryaandrayugabali01-hue/bin/blob/2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f/src/koin-engine.js#L240-L275
 - https://github.com/aryaandrayugabali01-hue/bin/blob/2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f/src/koin-engine.js#L345-L360
 
+
+
+## Run 620 — production probability-only and payout-policy parity
+
+- Production D1 contains `koin_round_probability_only`, which blocks non-PROBABILITY round inserts, but still lacks the migration-0033 policy-distribution and batch INSERT/UPDATE retirement triggers.
+- `koin_policy_batches` is present and empty; its only observed protection is no-delete. Existing schema still permits legacy batch policy columns and does not establish full BATCH_QUOTA write retirement.
+- The live stake trigger remains at 100,000.00 Koin; the 50,000.00 limit in migration 0032 is not deployed.
+- Global policy/audit rows are 0. Migration 0031 selects an ACTIVE Admin/Owner actor; production has none (Admin/CLOSED=1, Owner=0), so the default 50.00% seed cannot create its actor-attributed rows in the current state.
+- Current-main CI is 422/422 PASS. PR #170 exact-head CI is 518 PASS / 0 FAIL / 1 SKIP; neither result is production policy or settlement acceptance.
+- Gate 0 item 6 remains PARTIAL / NO-GO pending production parity, Owner/Admin custody, immutable policy/snapshot and live settlement/recovery acceptance.
+- Evidence: `docs/gate0/evidence/run620-exact-head-ci-d1-production-owner-custody-recheck-20261230.md`.
