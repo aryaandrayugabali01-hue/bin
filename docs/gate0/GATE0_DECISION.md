@@ -730,3 +730,25 @@ The active Member Log view renders a disabled “Segera Hadir” CTA and no Top 
 
 Deployed-v89 source provenance confirms active distribution mode PROBABILITY only and no BATCH_QUOTA execution branch. Its profit component is 85–95% inclusive, selected independently of Admin Winrate, with stake-plus-profit total return. This matches the 19 December correction. Production still has a 100,000.00 cap and migration 0032 is not live; Global seed 0031 is not live and Owner/Admin counts remain zero. Gate 0 item 6 stays PARTIAL / NO-GO.
 
+
+
+## Run 606 decision delta (2026-12-29T16:58:29+07:00)
+
+**GATE0_DECISION: NO-GO.**
+
+| Gate area | Status | Run 606 evidence / remaining blocker |
+|---|---|---|
+| 1. Baseline identity | PASS (fresh read-only) | Main/audit/QA refs rechecked; authority ZIP SHA and 64/64 manifest verified; Worker v89/100%, domain and D1 UUID confirmed. |
+| 2. Public baseline | PASS (retained) | No public/auth source or route changed. Existing accepted baseline remains retained; new public-home smoke is code-level and has not run against production. |
+| 3. Frontend route map | PARTIAL / NO-GO | Authenticated Member view separation and Top Up inert CTA source checks remain; all 9 artboards, 14 states, loading/error/empty coverage and responsive browser acceptance remain incomplete. |
+| 4. API inventory | PARTIAL / NO-GO | Main `src/index.js:574–615` confirms legacy money/Dipay/trading endpoints return 410; unsafe cross-origin writes return 403. External browser/mobile/partner consumers remain BELUM DIKETAHUI; OPTIONS/CORS preflight is unsupported on sampled routes. |
+| 5. DB/ledger | NO-GO | Production D1 remains 0028; stake ceiling 100,000.00 Koin; no Owner/active Admin/Koin accounts/ledger/rounds/policy; no auth_epoch or assignment table; BATCH_QUOTA schema/table remains and insert/update retirement guards are absent. |
+| 6. Outcome/Admin | PARTIAL / NO-GO | Candidate QA workflow is rerunning Owner-created Admin and one Global 50.00% PROBABILITY seed; exact-head run is still in progress. Production has no active Admin or Global seed. |
+| 7. Market Reference | NO-GO | Koin-specific symbol mapping, provider rights, provider timestamps/freshness/fallback and live acceptance remain open. |
+| 8. Auth/ownership | NO-GO | Owner secret names absent; Owner=0; owner_guard=0; active Admin=0; auth_epoch and Admin–Member assignment absent; PR #170 has 0 formal reviews. |
+| 9. QA/release/rollback | PARTIAL / NO-GO | Parent candidate CI #52493220799 PASS (515/516, 0 failures, 1 skipped). Exact-head CI #52495459245, isolated restore #52495449413 and G0-537 #52495449377 are still in progress; restore export, 0028 verification, local migration and integrity steps passed. Workflow now contains version capture, 100% schema-aware pin, API rollback re-pin and post-deploy smoke; no production live acceptance. |
+| 10. Production parity/change control | NO-GO | Worker v89 / D1 0028 remain live; Owner custody, production migrations, independent review, candidate publication and live acceptance remain incomplete. |
+
+The exact-head QA runs are not yet complete and no PASS is claimed for them. No functional round, ledger, schema, provisioning or production release is authorized.
+
+Evidence: `evidence/run606-exact-head-owner-admin-global50-schema-aware-rollback-restore-20261229.md`.
