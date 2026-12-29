@@ -3568,3 +3568,19 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 **Run 610 authority:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive PASS; manifest 64/64.
 
 **Run 610 commits:** evidence file commit `be8687f9163d94ac3058297d4662a63177d01201`; Market Reference audit commit `590d6d5d6fa8b4c43a7dbe7c67c07a2acecbe20b`; Gate 0 decision update commit `f25620e7baf1363de110e16ca83854dae886fda1`. Progress ledger update is the final commit returned by this operation.
+
+## Run 611 — Market runtime quote and CI recheck — 2026-12-29T21:25:19+07:00 (Asia/Jakarta)
+
+| Task ID | Work performed | Files / evidence | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-611-MARKET-RUNTIME-QUOTE-AND-UPSTREAM-ENTITLEMENT-RECHECK-001 | Reopened and SHA/manifest-verified exact Library ZIP; refreshed main/audit refs, PR #127/#170/#60, Worker architecture and production D1; inspected current-main market source/UI/engine; rechecked official Biquote API docs and terms; attempted direct quote/OHLC runtime probes; closed CI #4939 logs. | `docs/gate0/evidence/run611-market-runtime-quote-and-upstream-entitlement-recheck-20261229.md`; `MARKET_REFERENCE_AUDIT.md`; `QA_RELEASE_BASELINE.md`; `GATE0_DECISION.md`; main `src/ui.js`, `src/market-data.js`, `src/index.js`, `src/koin-engine.js`; Cloudflare Worker diagram and D1 Studio SELECT/PRAGMA. | Authority SHA PASS; manifest 64/64 PASS; audit CI #4939 SUCCESS on exact HEAD `9a4ff51`; full local migrations through 0033; `npm run check && npm test`: 444 passed, 0 failed, 0 skipped; deploy SKIPPED. | QA source/regression acceptance for audit HEAD PASS; current D1 and Worker snapshot refreshed; market feed remains demonstrably unintegrated and outcome-independent. | Direct runtime probes blocked by DNS; no written upstream display permission; PR #170 still Draft with 0 reviews; production Worker v89 / D1 0028; Owner guard 0. | G0-612-OWNER-CUSTODY-AND-PR170-REVIEW-READINESS-RECHECK-001. |
+
+**Run 611 production boundary:** Worker v89 / 100%; D1 migration 0028; D1 reads SELECT/PRAGMA-only; `rows_written=0`, `changed_db=false`; no public/auth pages, Worker, D1, secrets, bindings, balances, ledger, rounds, settlements, users, domain or traffic changed.
+
+**Run 611 authority:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive PASS; manifest 64/64.
+
+**Run 611 commits:**
+- Evidence: `e7cd5fdac4849741ec1b130795e88edd57bd3dbd`
+- Market audit: `8c78557ab8481ad9a99df3908f2bdb47285b26ae`
+- QA baseline: `48d33d43384fc68d2cb8f8bf7d9ca3ebceb1e023`
+- Gate 0 decision: `001196ab0ba2e21b711fef24f6c28391a86ceaee`
