@@ -50,7 +50,7 @@ test('production deployment uses the protected production environment and keeps 
   const deployStart = workflow.indexOf('  deploy-production:');
   assert.notEqual(deployStart, -1);
   const deployJob = workflow.slice(deployStart);
-  assert.match(deployJob, /^\\s+environment:\\s+production\\s*$/m);
-  const jobEnv = deployJob.match(/^\\s+env:\\n([\\s\\S]*?)^\\s+steps:/m)?.[1] || '';
-  assert.doesNotMatch(jobEnv, /^\\s+(?:CLOUDFLARE_API_TOKEN|CF_API_TOKEN|CLOUDFLARE_TOKEN):/m);
+  assert.match(deployJob, /^\s+environment:\s+production\s*$/m);
+  const jobEnv = deployJob.match(/^\s+env:\n([\s\S]*?)^\s+steps:/m)?.[1] || '';
+  assert.doesNotMatch(jobEnv, /^\s+(?:CLOUDFLARE_API_TOKEN|CF_API_TOKEN|CLOUDFLARE_TOKEN):/m);
 });
