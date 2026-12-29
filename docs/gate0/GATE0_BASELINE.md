@@ -303,3 +303,14 @@ Production resources remained read-only; no deployment or data mutation occurred
 - D1 is `version=production`, 24 application tables, 446,464 bytes; 26 sqlite_master table objects including two system tables. Applied migration head remains 0028.
 - Mode: production metadata + SELECT-only D1 inspection; GitHub candidate validation is non-production. No production write/deployment.
 - Evidence: `docs/gate0/evidence/run620-exact-head-ci-d1-production-owner-custody-recheck-20261230.md`.
+
+## Run 621 identity refresh — 2026-12-30T04:29:27+07:00 Asia/Jakarta
+
+- Authority ZIP reopened: `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; 65 archive entries, embedded 64-file manifest independently verified 64/64 (sizes and hashes).
+- Main HEAD: `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch prior Run 621 HEAD: `459d0040605e37fc39218d79c7b8d07367249d28`.
+- PR #170 QA branch exact candidate after Run 621 trigger: `0acfa1cbdfa98558907480fbee969c6940d5558e`; trigger commit changes only the restore sentinel.
+- Worker `biner`: v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic; domain `https://biner.my.id`.
+- D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, production version, 24 application tables, 446,464 bytes, applied migration head 0028.
+- Current D1 Time Travel bookmark exists. Plan/retention remains BELUM DIKETAHUI; subscription lookup required interactive billing authorization and could not complete in this non-interactive run.
+- Production inspection was metadata + SELECT-only. No public/auth source, Worker, D1, secret, binding, user, balance, ledger, round or settlement changed.
+- Evidence: `docs/gate0/evidence/run621-live-d1-exact-head-restore-and-owner-custody-recheck-20261230.md`.
