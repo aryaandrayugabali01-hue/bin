@@ -926,3 +926,23 @@ No critical production gate is closed by candidate-only CI. No production Worker
 No critical production gate is closed by candidate-only CI. No production Worker/D1/secrets/bindings/domain/traffic/users/balances/ledger/rounds/settlements were changed. All D1 queries were SELECT-only with `rows_written=0`, `changed_db=false`.
 
 Full evidence: `docs/gate0/evidence/run618-market-reference-live-schema-release-guard-20261230.md`.
+
+
+## Run 619 decision delta — 2026-12-30T02:30:02+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO.**
+
+| Area | Status | Run 619 evidence |
+|---|---|---|
+| Authority package | PASS | Exact SHA verified; archive integrity PASS; manifest 64/64, 0 mismatches. |
+| Baseline identity | PASS | Main HEAD, audit branch, active Worker version/traffic, domain, D1 binding/UUID and migration head refreshed. |
+| Production D1 parity | NO-GO | 26 table objects; migration head 0028; canonical symbols and 50,000 cap absent; batch archive lacks INSERT/UPDATE retirement guards. |
+| Owner custody / auth isolation | NO-GO | Owner secret names absent; Owner users=0; owner_guard=0; auth_epoch and Admin–Member assignment schema absent. |
+| Protected release / independent review | NO-GO | PR #170 CI #52587191866 failed at PR-only Environment GET 404; candidate fix committed, CI #52597358456 in progress; formal reviews=0; main branch unprotected. |
+| Market reference | NO-GO | Previous live source/provider/freshness and display-rights blockers remain open; no new market acceptance evidence in this run. |
+| Restore / rollback | NO-GO | Backup retention and live restore/rollback acceptance remain unverified. |
+| Public baseline | PASS (retained) | No public/auth source changed in this run; previously accepted baseline retained. |
+
+Candidate-only workflow/test changes do not close a production gate. No production Worker/D1/secrets/bindings/domain/traffic/users/balances/ledger/rounds/outcomes/settlements/payment state changed. D1 reads were SELECT-only with rowsWritten=0 and changed_db=false.
+
+Full evidence: `docs/gate0/evidence/run619-owner-custody-d1-schema-and-pr170-ci-root-cause-20261230.md`.
