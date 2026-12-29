@@ -1204,3 +1204,14 @@ A fresh D1 SELECT returned: Owner users 0; owner_guard rows 0; active Admin user
 - Production Owner/Admin provisioning, session changes, roles and user records were not changed. Auth/account isolation remains NO-GO.
 
 Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-recheck-20261229.md`.
+
+## Run 616 — Owner custody and PR #170 review-readiness recheck (2026-12-29T23:22:09+07:00 Asia/Jakarta)
+
+- Fresh Worker secret metadata confirms only ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET. OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent; no secret values were retrieved.
+- Production Owner count is 0; `owner_guard` count is 0; `users.auth_epoch` and `sessions.auth_epoch` are absent; `admin_user_assignments` is absent.
+- Production role/status aggregate: 1 CLOSED Admin, 4 ACTIVE Members, 11 CLOSED Members.
+- PR #170 prior exact head `0ea7c5c3082b27946f225871e6c0e9f14ccb34d0` passed G0-537 direct Owner/Admin/Global-50 QA on disposable local D1. This is not production Owner custody.
+- PR #170 remains OPEN/DRAFT/UNMERGED. Formal review submissions=0; requested reviewers=none. Secondary connected GitHub identity permission lookup returned null; independent human review remains unresolved.
+- This run found that PR #170 `.github/workflows/deploy.yml` lacked a GitHub Environment reference. QA-only fix adds `environment: production` and a regression assertion; latest candidate head `0eae9c4ca8c33763fc21c12c23462e5a07d61747`, CI #5005 is IN_PROGRESS. Actual Environment required-reviewer configuration remains BELUM DIKETAHUI.
+- No production secret, user, role, session, Owner guard or assignment mutation occurred.
+- Full evidence: `docs/gate0/evidence/run616-exact-head-ci-owner-custody-and-protected-release-gate-20261229.md`.
