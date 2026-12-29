@@ -83,3 +83,10 @@ Critical blockers: Owner custody, production schema parity, independent reviewer
 - Fresh production SELECT returns `active_admin_or_owner=0`. The live role/status aggregate is Admin/CLOSED=1, user/ACTIVE=4, user/CLOSED=11; Owner=0.
 - Therefore, if migration 0031 were applied to the current production state before an authorized active Admin or Owner exists, its SELECT-driven INSERT would create no Global policy and no audit row. This is a verified migration precondition, not a proposed production action.
 - Gate 0 still forbids provisioning or applying the migration until the required Owner custody, release protection, schema and rollback gates are evidenced.
+
+
+## 8. Current platform-plan constraints (public documentation)
+
+- GitHub's current Actions documentation says environment protection rules and required reviewers are plan-dependent for private repositories; required reviewers are limited to public repositories on Free/Pro/Team, while private repository access to environment features requires an eligible paid plan. The repository is private; the connected GitHub plan is not exposed by the API used in this run and remains BELUM DIKETAHUI.
+- Cloudflare D1 Time Travel documentation, updated 2026-12-08, states point-in-time retention is 7 days on Workers Free and 30 days on Workers Paid. The actual account plan/retention remains BELUM DIKETAHUI because billing:read access is unavailable; the existence of bookmarks alone does not establish the retention window.
+- References: https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments ; https://developers.cloudflare.com/d1/reference/time-travel/ .
