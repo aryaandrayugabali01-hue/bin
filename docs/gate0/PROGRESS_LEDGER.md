@@ -3695,3 +3695,14 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 
 
 **Run 619 Environment safety clarification:** repository visibility is private; the preflight token had Actions: read, the documented GET Environment permission. GitHub documents that a missing environment referenced by a workflow is auto-created without protection. The candidate keeps a fail-closed deploy-job API check before Cloudflare secret steps; actual private-repository plan/reviewer configuration remains BELUM DIKETAHUI.
+
+
+## Run 620 — exact-head CI, production D1 and Owner custody recheck (2026-12-30T03:24:28+07:00 Asia/Jakarta)
+
+| Task ID | Work performed | Files / evidence | Commit / test | Result | Blocker | Next task |
+|---|---|---|---|---|---|---|
+| G0-620-PR170-EXACT-HEAD-CI-CLOSEOUT-AND-GITHUB-ENVIRONMENT-CUSTODY-001 | Reopened and SHA/manifest-verified authority ZIP; refreshed main/branch identity, Worker v89 deployment, D1 migration/schema/triggers/role counts, Owner secret-name metadata, PR #170 exact-head CI/reviews, and current market-provider terms. | `docs/gate0/evidence/run620-exact-head-ci-d1-production-owner-custody-recheck-20261230.md`; Cloudflare read-only Worker/D1 API; GitHub main CI `51418185764`; PR #170 CI `52597953484`; official Biquote/Twelve Data terms. | Main CI: 422/422 PASS. PR #170 exact HEAD `ba0141482fb8b42e1a501bfb15b8d528480dd940`: 518 PASS, 0 FAIL, 1 SKIP; deploy SKIPPED. D1 SELECT-only. | Exact-head candidate CI blocker closed; production parity and custody evidence refreshed. | Owner secrets/guard absent; no active Admin; D1 0028, 100,000 cap and batch write guards absent; exact-head restore, independent review, GitHub Environment protection, market rights/freshness and Time Travel retention remain open. | `G0-621-PR170-EXACT-HEAD-RESTORE-AND-OWNER-CUSTODY-PROTECTED-RELEASE-ACCEPTANCE-001`. |
+
+**Run 620 production boundary:** public/auth pages, production Worker, D1 schema/data, secrets, bindings, domain, traffic, users, balances, ledger, rounds, outcomes, settlements and payment state were unchanged. All D1 SQL was SELECT-only with `rows_written=0` and `changed_db=false`.
+
+**Run 620 candidate boundary:** no PR candidate source or workflow was changed in this run. PR #170 remains Draft/unmerged; CI deploy job was skipped.
