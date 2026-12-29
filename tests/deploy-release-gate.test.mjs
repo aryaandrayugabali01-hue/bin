@@ -45,3 +45,12 @@ test('main validation applies the full migration history only to isolated local 
   assert.match(workflow, /run: npm run db:remote/);
   assert.match(workflow, /github\.event_name == 'workflow_dispatch'/);
 });
+
+test('production deployment uses the protected production environment and keeps the API token step-scoped', () => {
+  const deployStart = workflow.indexOf('  deploy-production:');
+  assert.notEqual(deployStart, -1);
+  const deployJob = workflow.slice(deployStart);
+  assert.match(deployJob, /^\\s+environment:\\s+production\\s*$/m);
+  const jobEnv = deployJob.match(/^\\s+env:\\n([\\s\\S]*?)^\\s+steps:/m)?.[1] || '';
+  assert.doesNotMatch(jobEnv, /^\\s+(?:CLOUDFLARE_API_TOKEN|CF_API_TOKEN|CLOUDFLARE_TOKEN):/m);
+});
