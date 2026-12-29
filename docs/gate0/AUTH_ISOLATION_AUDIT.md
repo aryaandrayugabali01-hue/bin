@@ -1158,3 +1158,12 @@ A fresh D1 SELECT returned: Owner users 0; owner_guard rows 0; active Admin user
 - Fresh production aggregate SELECT still shows Owner=0, active Admin=0, `owner_guard`=0. Production D1 lacks the assignment table and `auth_epoch` columns. Candidate QA does not establish production Owner provisioning or Admin–Member assignment acceptance.
 - PR #170 remains OPEN / DRAFT / UNMERGED at HEAD `53d836b6ba83bbe3d2448acc247f0fab680fc382`; formal review submissions remain zero. Independent human security approval is still outstanding.
 - Auth/ownership production status remains **NO-GO**; no production identity, credential, session or account was changed.
+
+
+## Run 601 — production Owner/Admin state and bootstrap binding recheck (2026-12-29T12:30:24+07:00 Asia/Jakarta)
+
+- Production D1 aggregate shows 1 admin account in CLOSED status, 4 user accounts ACTIVE and 11 user accounts CLOSED. Active Admin=0; no Owner role is present in the aggregate.
+- `owner_guard` table exists with 0 rows. `admin_user_assignments` does not exist. `users.auth_epoch` and `sessions.auth_epoch` are absent.
+- Cloudflare Worker secret-name inventory contains `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; Owner bootstrap names `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY` are absent. Secret values were not retrieved.
+- PR #170 remains OPEN / DRAFT / UNMERGED at `53d836b6ba83bbe3d2448acc247f0fab680fc382`. Formal review submissions=0 and requested reviewers=none. Local Owner/Admin QA does not replace independent human security review or production bootstrap acceptance.
+- Auth/account isolation remains NO-GO; no production identity, credential, session, assignment or user record was changed.
