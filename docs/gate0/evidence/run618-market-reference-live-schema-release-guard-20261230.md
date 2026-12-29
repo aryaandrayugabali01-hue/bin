@@ -71,3 +71,11 @@ No public/auth page, production Worker, D1 schema/data, binding, secret, domain,
 - Venture/Enterprise allow external display; Enterprise+ permits redistribution. Terms require explicit authorization for external display/redistribution and the business pricing page requires additional approval for non-US market data.
 - No qualifying business plan, dataset add-on, exchange approval or written redistribution agreement is evidenced for BINER. No provider key or integration was added.
 - Sources: https://twelvedata.com/pricing ; https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data ; https://twelvedata.com/terms ; https://twelvedata.com/pricing-business
+
+
+## Owner bootstrap source contract recheck — 2026-12-30
+
+- `src/index.js` uses `OWNER_USERNAME` + `OWNER_PASSWORD` for direct Owner login and requires `BINER_BOOTSTRAP_KEY` (64 hex characters / 256-bit) for first claim. Once an Owner exists, direct credentials are required for subsequent login/recovery.
+- `scripts/check-owner-secrets.mjs` confirms the exact three secret names. Current Worker secret metadata has none of them; production Owner users=0 and `owner_guard=0`.
+- Source-level Owner guard and isolated Wrangler/D1 integration tests exist, but do not establish production Owner custody. Production `auth_epoch` and `admin_user_assignments` are absent while PR #170 candidate source references them.
+- No credential value was accessed or written.

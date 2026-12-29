@@ -1225,3 +1225,15 @@ Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-rec
 - No production account, user PII, credential, session or balance record was read or changed.
 
 **Decision:** Owner custody and account isolation remain NO-GO. Evidence: `docs/gate0/evidence/run618-market-reference-live-schema-release-guard-20261230.md`.
+
+
+## Run 618 Owner bootstrap contract recheck — 2026-12-30
+
+- Main `src/index.js` requires the `OWNER_USERNAME` + `OWNER_PASSWORD` pair for direct Owner login. First-claim bootstrap requires `BINER_BOOTSTRAP_KEY` in 64-character hexadecimal format (256-bit); an initialized Owner requires direct credentials for future login/recovery.
+- `ensureOwnerControlUser()` and session lookup enforce one active Owner and exact `owner_guard` match. The Owner session is rejected if the singleton count/guard differs.
+- `scripts/check-owner-secrets.mjs` declares the required secret names exactly: `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY`. It reads metadata only and requires direct credentials after an Owner already exists.
+- Current Worker secret metadata contains none of those three names. Production D1 has Owner users=0 and `owner_guard=0`. Therefore no production Owner auth mode is currently configured; first-claim bootstrap cannot run yet.
+- `tests/gate0-owner-guard-source.test.mjs` covers exact guard binding, bootstrap batch atomicity and Google recovery source constraints. `tests/owner-bootstrap-wrangler-d1.integration.test.mjs` exercises synthetic failure rollback, member A/B isolation and Owner bootstrap/recovery on isolated local D1. These tests are not evidence of production Owner custody.
+- Production `users.auth_epoch` and `admin_user_assignments` are absent, while PR #170 candidate source uses them; production schema parity remains NO-GO.
+
+**Decision:** Owner custody remains NO-GO until required Worker secrets, singleton Owner/guard state, and production schema parity are verified under the protected release process. No credential values were read or written.
