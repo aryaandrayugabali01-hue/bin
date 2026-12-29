@@ -2040,3 +2040,14 @@ Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-rec
 - Repository visibility is private. The preflight job's `GITHUB_TOKEN` had `actions: read`, matching GitHub REST GET Environment's documented permission. HTTP 404 means no Environment record was visible/found; it is not evidence of protection.
 - GitHub docs state that a workflow reference to a nonexistent Environment auto-creates it without protection rules or secrets. The retained deploy-job guard therefore remains mandatory and fails closed unless the required-reviewer rule and `prevent_self_review=true` are present before Cloudflare credential steps.
 - Required-reviewer support is plan-limited for private repositories. Actual GitHub plan and reviewer identity remain BELUM DIKETAHUI; no Environment settings were changed.
+
+
+## Run 620 — exact-head CI and release-control refresh
+
+- Main SHA `242fe22363af465aa926dbb27acfd1e89f68d711`, Biner CI `51418185764`: SUCCESS; source pack, install, full isolated D1 migration history and validation PASS; `npm test` = 422/422 passed, 0 failed, 0 skipped; deploy job SKIPPED.
+- PR #170 exact HEAD `ba0141482fb8b42e1a501bfb15b8d528480dd940`, Biner CI `52597953484`: SUCCESS; source pack, install, full isolated D1 migration history and validation PASS; `npm test` = 518 passed / 519 total, 0 failed, 1 skipped; deploy job SKIPPED.
+- PR #170 remains OPEN / DRAFT / UNMERGED with zero formal review submissions and zero requested reviewers. Exact-head production-snapshot restore was not found for this HEAD; prior restore results do not transfer to a changed HEAD.
+- GitHub production Environment required-reviewer and prevent-self-review configuration remain BELUM DIKETAHUI. The last candidate preflight returned HTTP 404 in Run 617; the current CI deployment job was skipped and did not re-prove protection.
+- D1 current Time Travel bookmark exists. Actual plan/retention remains BELUM DIKETAHUI because subscription metadata access requires `billing:read`; no production restore was attempted.
+- Gate 0 remains NO-GO. No production deployment, D1 migration, secret/binding update, user provisioning or ledger/round mutation occurred.
+- Evidence: `docs/gate0/evidence/run620-exact-head-ci-d1-production-owner-custody-recheck-20261230.md`.
