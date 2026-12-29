@@ -3283,3 +3283,20 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - **Production impact:** no public/auth pages, Worker, D1, balances, ledger, rounds, settlements, users, secrets, bindings, domain or traffic changed. SQL was SELECT-only; rowsWritten=0; changed_db=false.
 - **Gate result:** Market Reference NO-GO; overall Gate 0 NO-GO. Upstream rights, stable source, live API source proof, Koin freshness/recovery integration and timeframe UI remain unresolved.
 - **Next exact task:** `G0-598-API-EXTERNAL-CONSUMER-AND-RECOVERY-INVENTORY-001` — map API consumers, retry/idempotency/error contracts and technical-state recovery on current main.
+
+## Run 598 — API external consumer and recovery inventory (2026-12-29T08:27:36+07:00 Asia/Jakarta)
+
+- **Task ID:** `G0-598-API-EXTERNAL-CONSUMER-AND-RECOVERY-INVENTORY-001`.
+- **Authority:** reopened exact Library ZIP `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; 65 archive entries; manifest 64/64 hashes verified.
+- **Identity:** main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit pre-run HEAD `2c9d942684f15995399d87a49850800948198a3f`; Worker `biner` v89/100%, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, latest migration 0028.
+- **API source audit:** mapped all Member/Admin Koin routes, server-session owner derivation, idempotency key validation/replay/conflict, error envelopes, client sessionStorage pending request, 2s/30s polling, no automatic retry/timeout/backoff, no lookup-by-key endpoint, and GET endpoints that invoke settlement.
+- **External consumers:** Cloudflare architecture discovery completed incoming-service scan and found no named Worker service binding/Queue consumer; GitHub repository searches found no indexed application-client inventory. Browser/mobile/partner clients outside connected resources remain BELUM DIKETAHUI.
+- **Recovery finding:** production v89 and current main use `ctx.waitUntil(settleDueRounds(env).catch(logError))`; catch swallows the rejection and masks Cron failure. The audit branch already contains the await/log/rethrow candidate fix from commit `33423c54b4bf0ca0f0f4f8d308cefba0a92d3e8c` and static test commit `af2b795e77bb8921d6e2046bf5cca7a8f5a98592`.
+- **New regression work:** added runtime tests for scheduled D1 failure propagation and empty due-round success to `tests/koin-scheduled-recovery.test.mjs`; commit `88ba55a7acd193cdd907030af6e97e88414ae54c`. First CI run #52425326775 was cancelled when subsequent audit documentation commits pushed to the same concurrency group; final exact-head CI remains required.
+- **Existing QA:** audit branch CI #52418146011 on pre-run HEAD passed `npm run check` and `npm test`: 442 passed, 0 failed, 0 skipped; deployment job SKIPPED.
+- **Evidence:** `docs/gate0/evidence/run598-api-external-consumer-and-recovery-inventory-20261229.md`; API_INVENTORY, GATE0_BASELINE and GATE0_DECISION updated.
+- **Commits:** evidence `e7837458ca5c8736ffdf81841e2f63ef823ee747`; API inventory `05ab45c40f2a00aca304708afc2eb35640aa7c44`; baseline `a6d61eea04e2571a2fbb4c46276e16ac3add6547`; decision `f60d17e72f720107c6241a20b2f85b813e578008`.
+- **Blockers:** external clients/live HTTP-OPTIONS unknown; side-effecting GETs; no lookup-by-idempotency-key/automatic timeout-backoff; current main and v89 swallow scheduled recovery errors; Owner/Admin Koin permission boundary; production Owner/active Admin/assignment/auth_epoch and migration parity; PR #170 formal review; market feed rights/integration; production rollback/live acceptance.
+- **Production impact:** no public/auth page, Worker, D1 data, balance, ledger, round, settlement, user, secret, binding, domain or traffic change. D1 queries SELECT/PRAGMA only; rowsWritten=0.
+- **Gate result:** API inventory PARTIAL / NO-GO; overall Gate 0 NO-GO.
+- **Next exact task:** `G0-599-DEPLOYED-V89-CRON-RECOVERY-PARITY-AND-EXTERNAL-API-ACCEPTANCE-001`.
