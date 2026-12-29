@@ -1237,3 +1237,13 @@ Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-rec
 - Production `users.auth_epoch` and `admin_user_assignments` are absent, while PR #170 candidate source uses them; production schema parity remains NO-GO.
 
 **Decision:** Owner custody remains NO-GO until required Worker secrets, singleton Owner/guard state, and production schema parity are verified under the protected release process. No credential values were read or written.
+
+
+## Run 619 — Owner custody and schema parity (2026-12-30T02:30:02+07:00 Asia/Jakarta)
+
+- Current Worker secret names only: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Required Owner names `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY` remain absent; secret values were not read.
+- D1 aggregate: Owner users=0; `owner_guard=0`. Role/status aggregate: Admin/CLOSED=1; user/ACTIVE=4; user/CLOSED=11.
+- `users.auth_epoch` and `sessions.auth_epoch` are absent; `admin_user_assignments` is absent. Production auth generation and Admin–Member assignment parity remain NO-GO.
+- PR #170 candidate QA does not establish production Owner custody. PR #170 remains OPEN/DRAFT/UNMERGED with zero formal reviews.
+- No PII or secret values were read; no production account, role, session, credential or assignment was changed.
+- Full evidence: `docs/gate0/evidence/run619-owner-custody-d1-schema-and-pr170-ci-root-cause-20261230.md`.
