@@ -1272,3 +1272,13 @@ Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-rec
 - Exact-head Owner/Admin/Global-50 QA run `52618320765` is IN_PROGRESS; direct Owner/Admin acceptance has not yet completed.
 - PR #170 remains OPEN/DRAFT/UNMERGED with zero formal reviews and zero requested reviewers. No Owner custody or production account state was changed.
 - Evidence: `docs/gate0/evidence/run621-live-d1-exact-head-restore-and-owner-custody-recheck-20261230.md`.
+
+
+## Run 622 Owner custody and candidate QA delta — 2026-12-30
+
+Evidence: `docs/gate0/evidence/run622-exact-head-restore-owner-global50-d1-retention-recheck-20261230.md`.
+
+- Production Worker secret names only: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; Owner credential binding names are absent. No secret values were read.
+- Production D1 has no Owner, no `owner_guard` row, no active Admin, no `users.auth_epoch`, no `sessions.auth_epoch`, and no `admin_user_assignments` table. User aggregate is 16: one CLOSED Admin, four ACTIVE Members, eleven CLOSED Members.
+- PR #170 exact candidate `0acfa1cbdfa98558907480fbee969c6940d5558e` passed direct Owner credential, singleton claim, Admin/Global-50 and isolated local-D1 acceptance (run `52618320765`; script output G0-537 PASS). Restore integration and Admin A/B isolation passed in run `52618320744`.
+- PR #170 remains Draft/unmerged with zero formal reviews and zero requested reviewers. Candidate QA does not prove production Owner custody or release approval. Auth/account-isolation Gate 0 remains NO-GO.
