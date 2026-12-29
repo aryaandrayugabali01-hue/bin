@@ -22,7 +22,7 @@ test('production D1 export is read-only and all restore and migration writes are
   assert.doesNotMatch(workflow, /wrangler d1 execute biner-db --remote|wrangler d1 migrations apply biner-db --remote/);
 });
 
-test('candidate restore verifies schema through Top Up migration 0041 and reruns all regressions', () => {
+test('candidate restore verifies schema through Top Up migration 0041 and reruns all regressions', async () => {
   assert.match(workflow, /node scripts\/verify-restored-production-d1\.mjs/);
   assert.doesNotMatch(workflow, /npm run source:pack/);
   assert.match(workflow, /npm run check[\s\S]*npm test/);
