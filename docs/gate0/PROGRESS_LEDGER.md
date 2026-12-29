@@ -3706,3 +3706,17 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 **Run 620 production boundary:** public/auth pages, production Worker, D1 schema/data, secrets, bindings, domain, traffic, users, balances, ledger, rounds, outcomes, settlements and payment state were unchanged. All D1 SQL was SELECT-only with `rows_written=0` and `changed_db=false`.
 
 **Run 620 candidate boundary:** no PR candidate source or workflow was changed in this run. PR #170 remains Draft/unmerged; CI deploy job was skipped.
+
+## Run 621 — exact-head restore and Owner custody recheck
+
+- **Task:** `G0-621-PR170-EXACT-HEAD-RESTORE-AND-OWNER-CUSTODY-PROTECTED-RELEASE-ACCEPTANCE-001`
+- **Status:** IN PROGRESS (restore and full QA workflows running).
+- **Candidate branch/commit:** `qa/gate0-owner-auth-clean-main-20261224-run468` / `0acfa1cbdfa98558907480fbee969c6940d5558e`.
+- **Audit evidence:** `docs/gate0/evidence/run621-live-d1-exact-head-restore-and-owner-custody-recheck-20261230.md`; evidence commit `af378f83509666cd6535da1c09d4a2a406e2d107`.
+- **Action:** appended Run 621 marker to the existing QA restore trigger; this changed only the sentinel file and triggered exact-head restore, Owner/Admin/Global-50 QA, and Biner CI.
+- **Checks:** prior exact-head CI `52597953484` PASS (518/519, 0 fail, 1 skip). New exact-head CI `52618328309` IN_PROGRESS. Restore `52618320744`: export/0028 verification/local restore/candidate migration/restored-clone verifier PASS; source/regression suite IN_PROGRESS. Owner/Admin/Global-50 QA `52618320765` IN_PROGRESS.
+- **Production D1:** SELECT-only; 16 users aggregate; Owner/guard=0; Koin accounts/admin operations/ledger/rounds/policy/audit/batches=0; auth_epoch and assignment schema absent; stake cap remains 100,000; batch INSERT/UPDATE guards absent. `rows_written=0`, `changed_db=false`.
+- **Blockers:** Owner secret bindings absent; protected Environment and private-repository plan entitlement unverified; full exact-head tests pending; Time Travel retention and market rights/freshness unknown.
+- **Next task:** `G0-622-EXACT-HEAD-RESTORE-OWNER-ADMIN-GLOBAL50-CI-CLOSEOUT-AND-PROTECTED-RELEASE-ENTITLEMENT-001`.
+
+**Run 621 production boundary:** public/auth pages, production Worker, D1 schema/data, secrets, bindings, traffic, users, balances, ledger, rounds and settlements were unchanged. All D1 SQL was SELECT-only with `rows_written=0` and `changed_db=false`.
