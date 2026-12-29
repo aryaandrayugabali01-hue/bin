@@ -293,3 +293,17 @@ This direct snapshot supersedes any earlier wording that implied the `owner_guar
 - `koin_policy_control` contains one row with `is_paused=0`. The live stake trigger maximum remains 10,000,000 cents (100,000.00 Koin).
 - Current batch table has only the no-delete trigger. Existing 0028 policy and round insert triggers already enforce PROBABILITY, but batch-table INSERT/UPDATE and policy/round UPDATE retirement guards are absent. Candidate migration 0040 adds the complete retirement guards and archive immutability.
 - D1 Studio statements were SELECT/PRAGMA only; every query reported `rowsWritten=0`. No production schema/data changed. See `evidence/run603-owner-auth-preflight-and-schema-aware-rollback-acceptance-20261229.md`.
+
+
+## Run 606 — fresh production D1 schema and ledger snapshot (2026-12-29T17:00:27+07:00 Asia/Jakarta)
+
+- Database: `biner-db`; UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest `d1_migrations` row is ID 28, `0028_winrate_multiplier_contract.sql`.
+- Read-only aggregate: Owner=0; `owner_guard`=0; active Admin=0; `koin_accounts`=0; `koin_ledger`=0; `koin_rounds`=0; `koin_policy_versions`=0; `koin_policy_batches`=0. The last count query reports `rowsRead=0`, `rowsWritten=0`.
+- `users` has no `auth_epoch`; `sessions` has no `auth_epoch`; `admin_user_assignments` is absent from `sqlite_master`.
+- Production `koin_round_validate_stake_bounds` still checks 10,000–10,000,000 cents (100.00–100,000.00 Koin). The approved 50,000.00 ceiling from migration 0032 is not live.
+- `koin_policy_batches` still exists with only `koin_policy_batches_no_delete`; no INSERT or UPDATE retirement trigger is present. The table currently contains 0 rows. `koin_rounds` and `koin_policy_versions` schema checks still mention BATCH_QUOTA, while `koin_round_probability_only` and `koin_policy_config_only_winrate` triggers reject BATCH_QUOTA for new rounds/policy inserts. Full 0040 retirement guard is not live.
+- Payout schema keeps `win_profit_percent` within 85–95 and `total_multiplier_bp` within 18500–19500; `target_winrate_bp` is separately constrained to 0–10000. This matches the 19 December separation of Admin Winrate from payout.
+- Legacy tables remain present: `wallets`, `ledger`, `deposit_requests`, `withdrawal_requests`, and `exchange_trades`. Current-main Worker source routes the legacy money/Dipay/trading API family through the 410 retirement guard; deployed-v89 full parity remains unverified.
+- All D1 inspection was SELECT-only. `rows_written=0`; `changed_db=false`. No DDL, DML, migration, provisioning, balance, ledger, round or settlement mutation occurred.
+
+**Database/ledger gate:** NO-GO until migration parity, Owner/Admin setup, Global seed, stake cap, BATCH_QUOTA retirement and deployed Worker/API parity are proven through approved QA and release evidence.
