@@ -3488,3 +3488,19 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Confirmed profit percent 85–95 inclusive, independent of Admin Winrate, and stake-plus-profit settlement. This matches the 19 December correction.
 - Confirmed production v89 still has 100,000.00 stake ceiling; migration 0032 and Global seed 0031 remain unapplied. Gate 0 item 6 remains partial.
 
+
+
+## Run 606 — exact-head QA, restore and Owner/Admin acceptance (2026-12-29T16:58:29+07:00 Asia/Jakarta)
+
+| Task ID | Work performed | Evidence | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-606-EXACT-HEAD-OWNER-ADMIN-GLOBAL50-AND-SCHEMA-AWARE-ROLLBACK-RESTORE-ACCEPTANCE-001 | Reopened and SHA/manifest-verified the exact authority ZIP; refreshed main/audit/PR #170 refs; read live Cloudflare Worker versions/deployments/secrets metadata and production D1 schema/counts; inspected schema-aware rollback and post-deploy smoke code; diagnosed the previous pause-test failure; updated the existing QA restore trigger to launch exact-head CI, isolated production-snapshot restore and Owner/Admin/Global-50 QA; audited the legacy financial API guard. | `evidence/run606-exact-head-owner-admin-global50-schema-aware-rollback-restore-20261229.md`; D1 Studio schema/aggregate SELECT; Cloudflare API; PR #170; source `src/index.js` lines 574–615. | Authority SHA PASS; manifest 64/64 PASS; parent head CI #52493220799 PASS (515 passed, 0 failed, 1 skipped); QA trigger commit `0ea7c5c3082b27946f225871e6c0e9f14ccb34d0`. Exact-head CI #52495459245, restore #52495449413 and G0-537 #52495449377 are IN_PROGRESS. | Workflow and trigger implementation verified; restore export/0028 check/local restore/migrations/integrity passed; exact-head test suites still running. | Owner secret names absent; Owner=0; active Admin=0; D1 0028; 50,000 cap/Global seed and auth/assignment migrations not live; PR #170 formal review count 0; market and live acceptance open. | Close exact-head CI/restore/G0-537 results and fix any failures on the same QA branch. |
+
+### Run 606 production and API evidence
+
+- Main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-update `b1b19e75678dc4449cd61e1d688983b4a23fd3a6`; PR #170 QA trigger commit `0ea7c5c3082b27946f225871e6c0e9f14ccb34d0`.
+- Worker `biner` v89 / 100%; version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+- D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; migration 0028. Owner=0, owner_guard=0, active Admin=0, Koin accounts/ledger/rounds/policies=0. No auth_epoch or Admin–Member assignment table. Production stake ceiling remains 100,000.00 Koin; 0031/0032/0035/0039/0040 are not live.
+- Secret names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; Owner bootstrap names absent.
+- Main `src/index.js` lines 574–615 centrally returns HTTP 410 `LEGACY_FEATURE_DISABLED` for legacy money/Dipay/trading routes. Unsafe cross-origin methods are rejected with 403; OPTIONS remains unsupported (404 in prior live matrix). External consumers remain BELUM DIKETAHUI.
+- Production D1 reads were SELECT-only; `rowsWritten=0`, `changed_db=false`. No public/auth page, Worker, D1, secret, binding, user, balance, ledger, round, settlement, domain or traffic changed.
