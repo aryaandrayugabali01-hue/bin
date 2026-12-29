@@ -3307,3 +3307,19 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Prior exact audit HEAD CI #52418146011 remains PASS (442/442); new runtime recovery tests were added in `88ba55a7acd193cdd907030af6e97e88414ae54c`.
 - CI #52425326775 was cancelled by subsequent audit branch pushes; latest exact-head CI after the final Run 598 documentation commit is pending and must be checked before reporting the new runtime tests as PASS.
 - Production deployment remains SKIPPED by workflow guard; no production resource or data was changed.
+
+
+## Run 599 — deployed v89 Cron recovery parity and external API acceptance (2026-12-29T10:31:08+07:00 Asia/Jakarta)
+
+- **Task ID:** `G0-599-DEPLOYED-V89-CRON-RECOVERY-PARITY-AND-EXTERNAL-API-ACCEPTANCE-001`.
+- **Authority:** exact Library ZIP reopened and verified; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; 65 archive entries; manifest 64/64 PASS.
+- **Identity:** main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit pre-run `d91b7af9f397b9de07d2b971daff17093b1aee11`; Worker v89/100%; D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028.
+- **Deployed source:** Cloudflare read-only script download verified `index.js` 1,204,895 bytes, SHA-256 `da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7`. Scheduled handler swallows due-round scan errors through catch/log-only `waitUntil`.
+- **QA fix:** existing audit branch awaits settlement recovery, logs and rethrows; CI #4834 / run `52433741003` passed 444/444. PR #170 QA branch updated in commit `53d836b6ba83bbe3d2448acc247f0fab680fc382`; CI #4835, restore #957 and G0-537 #34 queued.
+- **Production D1:** fresh SELECT confirms Owner 0, active Admin 0, owner_guard 0, assignment table absent, Koin rows 0; migration 0028; stake cap 100,000 Koin; batch INSERT/UPDATE retirement triggers absent.
+- **External API:** no named Worker service binding/Queue consumer found; external clients and live HTTP/OPTIONS remain BELUM DIKETAHUI because the public web reader and local DNS path could not return live responses.
+- **Evidence:** `docs/gate0/evidence/run599-deployed-v89-cron-recovery-parity-20261229.md`.
+- **Blockers:** production Owner/Admin/assignment/auth_epoch and migration parity; live HTTP/OPTIONS and external client inventory; market source rights/freshness; restore/rollback and independent review.
+- **Production impact:** public/auth pages, Worker, D1, balances, ledger, rounds, settlements, users, secrets, bindings, domain and traffic unchanged. D1 SELECT-only; rows_written=0; changed_db=false.
+- **Gate:** NO-GO.
+- **Next exact task:** `G0-600-VERIFY-PR170-RECOVERY-RESTORE-AND-HTTP-OPTIONS-ACCEPTANCE-001`.

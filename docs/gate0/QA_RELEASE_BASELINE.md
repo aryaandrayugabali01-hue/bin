@@ -1844,3 +1844,12 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - The audit branch's production deploy job is guarded to `workflow_dispatch` on `main` with explicit Gate 0/release/migration/Worker approvals. Push validation on `audit/gate0-v11` runs tests; no production deploy step was invoked.
 - PR #170 remains OPEN/DRAFT/UNMERGED with no formal reviews. PR #127 is MERGED (2026-12-19).
 - Production Worker v89 and D1 0028 remain unchanged. No production migration, provisioning, secret/binding update, Worker deploy, D1 restore or traffic shift occurred.
+
+
+## Run 599 — scheduled recovery regression and exact-head QA queue (2026-12-29T10:31:08+07:00 Asia/Jakarta)
+
+- Audit branch HEAD `d91b7af9f397b9de07d2b971daff17093b1aee11`: Biner CI #4834 / run `52433741003` SUCCESS; `npm run check` PASS; `npm test` 444 passed, 0 failed, 0 skipped; production deployment SKIPPED.
+- Audit-branch regression tests verify scheduled recovery awaits the D1 scan, propagates a synthetic D1 failure to Cron, and resolves when no due rounds exist.
+- PR #170 QA branch was updated in commit `53d836b6ba83bbe3d2448acc247f0fab680fc382` with the same recovery fix and runtime tests. Exact-head Biner CI #4835 / `52442047686`, snapshot restore #957 / `52442043939`, and G0-537 QA #34 / `52442043940` were queued; no PASS is claimed.
+- PR #170 remains OPEN / DRAFT / UNMERGED with 0 formal reviews. Production deployment was not invoked.
+- Production Worker v89, D1 0028, public/auth pages, secrets, bindings, data and traffic remain unchanged.

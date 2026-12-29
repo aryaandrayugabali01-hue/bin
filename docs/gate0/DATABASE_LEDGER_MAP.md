@@ -239,3 +239,12 @@ Fresh production D1 SELECT returned zero for Owner users, owner_guard rows, acti
 - Aggregate-only counts: Owner=0; active Admin=0; closed Admin=1; Koin accounts=0; Koin ledger=0; Koin rounds=0; policy versions=0; policy audit=0.
 - D1 Time Travel current bookmark retrieval succeeded. No restore or migration was run. Plan-specific retention remains BELUM DIKETAHUI.
 - All queries were SELECT/PRAGMA only; each returned `rows_written=0` and `changed_db=false`.
+
+
+## Run 599 — fresh production Koin schema, trigger and aggregate recheck (2026-12-29T10:31:08+07:00 Asia/Jakarta)
+
+- D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 24 application tables; latest applied migration 0028 (`0028_winrate_multiplier_contract.sql`).
+- Fresh aggregate SELECT: Owner guard 0; Owner users 0; active Admins 0; Koin accounts 0; Admin operations 0; ledger 0; rounds 0; policy versions 0; policy audit 0. `admin_user_assignments` and `koin_topup_orders` are absent.
+- Live `koin_policy_versions` and `koin_rounds` CHECK definitions still contain BATCH_QUOTA compatibility values. Insert triggers restrict new policy/round writes to PROBABILITY, but `koin_policy_batches` has only `koin_policy_batches_no_delete`; INSERT/UPDATE retirement guards are absent.
+- `koin_round_validate_stake_bounds` still enforces 10,000–10,000,000 cents (100.00–100,000.00 Koin), not the approved 50,000.00 maximum. The live `koin_rounds.symbol` CHECK still lists legacy `.vxc` symbols.
+- All queries were SELECT-only; metadata `rowsWritten=0`; no DML/DDL/migration occurred. Production parity remains NO-GO.

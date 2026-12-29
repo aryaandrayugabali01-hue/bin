@@ -191,3 +191,14 @@
 - D1 binding `DB` → `biner-db`; UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest applied migration `0028_winrate_multiplier_contract.sql`. D1 Studio returned 24 named tables; migration ledger latest ID 28.
 - Mode: Cloudflare architecture/control-plane read-only, D1 SELECT/PRAGMA only, GitHub audit-branch test work. D1 query metadata `rowsWritten=0`; no production migration, DML/DDL, provisioning or settlement was executed.
 - Production public/auth pages, Worker, D1 data, balances, ledger, rounds, settlements, users, secrets, bindings, domain and traffic were unchanged.
+
+
+## Run 599 — deployed Worker source and live D1 identity refresh (2026-12-29T10:31:08+07:00 Asia/Jakarta)
+
+- Authority ZIP SHA-256 verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive 65 entries; embedded manifest 64/64 PASS.
+- `main` HEAD `242fe22363af465aa926dbb27acfd1e89f68d711`; audit pre-run HEAD `d91b7af9f397b9de07d2b971daff17093b1aee11`; PR #170 QA pre-run HEAD `cff01d05321112c6669fe0df48776d34207cf23a`.
+- Worker `biner` v89 / 100%; active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; domain `https://biner.my.id`.
+- Read-only deployed bundle download verified `index.js` 1,204,895 bytes, SHA-256 `da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7`. Its scheduled handler still catches/logs settlement errors without rethrowing.
+- D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 24 tables; latest migration 0028. Fresh aggregate SELECT confirms Owner=0, active Admin=0, owner_guard=0, no assignment table, and no Koin accounts/ledger/round/policy rows.
+- PR #170 QA recovery fix committed as `53d836b6ba83bbe3d2448acc247f0fab680fc382`; exact-head CI #4835, restore #957 and G0-537 #34 are queued.
+- Production SQL was SELECT-only; rows_written=0; changed_db=false. No production resource changed.

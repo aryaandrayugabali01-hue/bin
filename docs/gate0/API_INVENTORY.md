@@ -1005,3 +1005,14 @@ API inventory: **PARTIAL**. Source-level current-main routes and request/respons
 - Current main has an Origin / `Sec-Fetch-Site` guard for unsafe methods but no explicit OPTIONS handler or Access-Control-Allow headers. No Koin per-route rate limiter is present. Live public HTTP status/header behavior remains BELUM DIKETAHUI.
 - D1 migration ledger rechecked read-only: latest applied migration 0028; no DML/DDL/migration; rowsWritten=0.
 - Evidence: `evidence/run598-api-external-consumer-and-recovery-inventory-20261229.md`. API inventory remains PARTIAL / NO-GO.
+
+
+## Run 599 — deployed v89 scheduled recovery and external HTTP/OPTIONS acceptance
+
+- Direct read-only Cloudflare Worker Script download verified active v89 `index.js` is 1,204,895 bytes with SHA-256 `da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7`, matching the pinned v89 artifact digest.
+- Deployed v89, current main and PR #170 pre-run candidate use `ctx.waitUntil(settleDueRounds(env).catch(logError))`; the catch logs but does not rethrow. A D1 scan rejection is therefore swallowed.
+- Audit branch already has the await/log/rethrow correction and runtime tests. Exact audit-head CI #4834 / run `52433741003` passed 444/444 with deployment skipped.
+- PR #170 QA branch now contains the same correction and runtime regression tests in commit `53d836b6ba83bbe3d2448acc247f0fab680fc382`. Exact-head CI #4835, restore #957 and G0-537 #34 are queued; no PASS is claimed yet.
+- Cloudflare architecture scan found no named incoming service binding/Queue consumer. External browser/mobile/partner consumers remain BELUM DIKETAHUI.
+- Web-reader and local curl attempts could not retrieve live HTTP/OPTIONS responses; the web reader returned an access error and the container DNS resolver could not resolve `biner.my.id` (HTTP 000). No outage is inferred; live HTTP/OPTIONS remains BELUM DIKETAHUI.
+- API inventory remains PARTIAL / NO-GO.

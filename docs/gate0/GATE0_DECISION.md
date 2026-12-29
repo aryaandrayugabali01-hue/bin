@@ -577,3 +577,13 @@ The latest public Biquote page snapshot is not a licence or a stable source cont
 Production v89 and current main use `ctx.waitUntil(settleDueRounds(env).catch(logError))`. Because the catch resolves, the Cron invocation can be recorded as successful even when the D1 settlement scan fails. The audit branch already has an await/log/rethrow candidate fix; two runtime regression tests were added in commit `88ba55a7acd193cdd907030af6e97e88414ae54c`. This is candidate-only and does not change production.
 
 **Overall `GATE0_DECISION: NO-GO`.** API inventory remains partial; external consumers and live HTTP/OPTIONS are not evidenced; Owner/Admin and production schema parity remain open. No functional round, ledger, schema, provisioning or production release phase is authorized.
+
+
+### Run 599 — deployed v89 Cron recovery and current D1 parity addendum
+
+- Direct read-only Worker bundle download proves deployed v89 `index.js` matches the pinned artifact digest and still uses a catch/log-only `ctx.waitUntil` scheduled handler. Current main and PR #170 pre-run candidate share this defect.
+- Audit branch recovery fix passed exact-head CI #4834 (444/444). The same fix and runtime tests were added to the existing PR #170 QA branch; exact-head CI #4835, restore #957 and G0-537 QA #34 are queued, not yet accepted.
+- Fresh production D1 SELECT confirms Owner=0, active Admin=0, owner_guard=0, no assignment table, no Koin rows, migration 0028, 100,000.00 stake ceiling and missing batch INSERT/UPDATE retirement guards.
+- Live HTTP/OPTIONS and external browser/mobile/partner consumers remain BELUM DIKETAHUI.
+- **Item 4 API:** PARTIAL / NO-GO. **Item 5 DB/ledger:** NO-GO. **Item 8 Auth/ownership:** NO-GO. **Item 9 QA/release:** PARTIAL / NO-GO pending exact candidate workflows and independent review.
+- **Overall `GATE0_DECISION: NO-GO`.** No functional round, ledger, schema, provisioning, or production release is authorized.

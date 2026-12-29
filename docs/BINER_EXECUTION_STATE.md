@@ -773,3 +773,16 @@ Captured canonical `/privacy` at 1440×900 and canonical `/terms` at 390×844 an
 
 - Evidence/report commit: `648f7028a02722f9a5eaba88954b38d0be731c1b` (Run 594 evidence and Gate 0 report updates).
 - The progress/checkpoint record is committed immediately after that report commit; final branch head is returned in the Run 594 execution response.
+
+
+## Run 599 — deployed v89 Cron recovery parity and external API acceptance (2026-12-29T10:31:08+07:00 Asia/Jakarta)
+
+- Task ID: `G0-599-DEPLOYED-V89-CRON-RECOVERY-PARITY-AND-EXTERNAL-API-ACCEPTANCE-001`.
+- Reopened and verified exact authority ZIP SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; manifest 64/64 PASS.
+- Rechecked main `242fe22363af465aa926dbb27acfd1e89f68d711`, audit branch `d91b7af9f397b9de07d2b971daff17093b1aee11`, Worker v89/100%, D1 0028.
+- Retrieved deployed v89 script read-only and verified `index.js` SHA-256 `da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7`. Its scheduled catch/log handler still swallows recovery failures.
+- Audit-branch recovery fix passed CI #4834 (444/444). Same fix and runtime tests added to existing PR #170 QA branch in commit `53d836b6ba83bbe3d2448acc247f0fab680fc382`; exact-head CI #4835, restore #957 and G0-537 #34 are queued.
+- Fresh D1 SELECT confirms Owner=0, active Admin=0, owner_guard=0, assignment table absent, Koin rows=0, migration 0028, 100,000.00 stake ceiling, and missing batch INSERT/UPDATE retirement triggers. rows_written=0; changed_db=false.
+- Live HTTP/OPTIONS could not be retrieved by the web reader or local network resolver; external browser/mobile/partner consumers remain BELUM DIKETAHUI. This is not a production outage finding.
+- Gate 0 remains NO-GO; no production resource or data was changed.
+- **Next exact task:** `G0-600-VERIFY-PR170-RECOVERY-RESTORE-AND-HTTP-OPTIONS-ACCEPTANCE-001`.
