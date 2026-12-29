@@ -964,3 +964,25 @@ Full evidence: `docs/gate0/evidence/run619-owner-custody-d1-schema-and-pr170-ci-
 
 
 **Run 619 GitHub Environment interpretation:** the repository is private and the PR preflight token had documented `actions: read` permission, yet GET Environment returned 404. GitHub docs state a missing referenced Environment can be auto-created without protection; therefore the job-level `environment: production` label alone is not proof. Required reviewer + prevent-self-review must be configured in repository Settings and verified by the retained deploy guard. Plan/reviewer configuration remains BELUM DIKETAHUI.
+
+
+## Run 620 decision delta — 2026-12-30T03:24:28+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO.**
+
+| Gate 0 area | Run 620 status | New evidence / remaining gap |
+|---|---|---|
+| Authority / identity | PASS | Exact ZIP SHA and 64/64 manifest verified; main SHA, Worker v89/100%, deployment ID, D1 binding/UUID and migration head rechecked. |
+| Public baseline | PASS (retained) | No public/auth source changed; prior accepted Run 575/582 baseline retained. No new browser capture was available in this run. |
+| Frontend route/state map | PARTIAL / NO-GO | Existing nine-artboard map remains; full fourteen-state interaction, data-hook/error/empty and responsive acceptance remain incomplete. |
+| API inventory | PARTIAL / NO-GO | Existing source mapping remains; complete deployed-v89 parity, external consumers and exhaustive live response/error/retry contracts remain open. |
+| DB / ledger | NO-GO | Production still at 0028; 100,000.00 Koin cap remains; Owner/assignment/auth_epoch and Koin data absent; batch policy write guards absent. |
+| Outcome / Admin | PARTIAL / NO-GO | Current-main and PR #170 CI pass, but production Global seed has no active actor; batch retirement and live policy/round/settlement acceptance remain open. |
+| Market Reference | NO-GO | Current main source still has legacy symbols/providers; Biquote terms permit product display only within rights it can grant and underlying third-party rights remain unverified; no accepted live feed/freshness contract. |
+| Auth / ownership | NO-GO | Owner secrets absent, Owner/guard=0, active Admin=0, auth_epoch and assignment table absent. |
+| QA / rollback / release | PARTIAL / NO-GO | Main CI 422/422 and PR #170 exact-head CI 518/519 pass; deploy skipped; exact-head restore, formal review, protected Environment and retention/rollback acceptance remain unverified. |
+| Production parity / change control | NO-GO | No approved production schema/Worker release; no live Owner custody or post-deploy acceptance. |
+
+Candidate CI does not close production acceptance. Gate 0 remains NO-GO for functional rounds, ledger/schema/data changes and production release.
+
+Evidence: `docs/gate0/evidence/run620-exact-head-ci-d1-production-owner-custody-recheck-20261230.md`.
