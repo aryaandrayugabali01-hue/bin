@@ -844,3 +844,18 @@ No functional round, ledger, provisioning, schema migration or production releas
 ZIP metadata note: archive manifest/changelog identify Revision 8, but the internal status document still labels itself “Revisi paket: 7”; resolve this documentation-only mismatch in a future authority-package hygiene update.
 
 No functional round, ledger, provisioning, schema migration, production deployment, secret change or payment action is authorized by this evidence refresh.
+
+
+## Run 613 decision delta — 2026-12-29T22:13:28+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO.**
+
+| Gate area | Status | Run 613 evidence |
+|---|---|---|
+| 1. Baseline / exact identity | PASS | PR #166 exact HEAD `aefc210d9f29e56f5845172a24639e5d8827d88e`; push and PR CI both ran on this SHA. |
+| 9. QA / schema-aware artifact | PASS (candidate QA only) | Both exact-head runs passed 553/553, 0 failed, 0 skipped. Both generated and independently verified schema-aware artifacts with exact embedded commit SHA and matching index.js digest. Production deployment jobs SKIPPED. |
+| 10. Protected release controls | PARTIAL / NO-GO | Workflow declares `environment: production` and fails closed if Cloudflare deployment credential is unavailable. GitHub pending deployments returned empty; environment required-reviewer/prevent-self-review configuration is BELUM DIKETAHUI because the connected GitHub interface does not expose the Settings endpoint. |
+| 8. Independent review | NO-GO | PR #166 has 0 formal reviews and 0 inline review threads. |
+| 5 / 10. Production parity and release | NO-GO | This run performed no production D1 or Worker mutation. Existing production blockers from Runs 611/612 remain open. |
+
+Exact-head CI is a candidate build/test result, not production acceptance. Keep PR #166 OPEN / DRAFT / NOT MERGED. No production release is authorized.
