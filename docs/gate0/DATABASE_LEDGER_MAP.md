@@ -375,3 +375,10 @@ Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-rec
 
 - Main migration `0031_seed_global_winrate_50.sql` requires an ACTIVE `admin` or `owner` row as the actor for its Global policy and audit inserts.
 - Production SELECT shows `active_admin_or_owner=0` (Admin/CLOSED=1; Owner=0). If 0031 is applied before an authorized active actor exists, its SELECT-driven seed will insert neither Global policy nor audit event. This is a concrete dependency for migration planning and remains NO-GO; no migration was run.
+
+
+### Run 619 D1 metadata reconciliation
+
+- Cloudflare Get D1 Database confirms `version=production`, `num_tables=24`, file size 446,464 bytes, region APAC; current Time Travel bookmark is available.
+- Direct `sqlite_master` reports 26 table rows, which includes the internal `_cf_KV` and `sqlite_sequence` tables. Excluding these two system tables reconciles to the API's 24 application tables. The earlier metadata-count discrepancy is resolved.
+- Subscription/plan lookup remains blocked by HTTP 403 requiring `billing:read`; actual Time Travel retention remains BELUM DIKETAHUI. No restore or database mutation was attempted.
