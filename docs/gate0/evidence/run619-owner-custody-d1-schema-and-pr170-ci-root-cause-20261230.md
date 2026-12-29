@@ -75,3 +75,11 @@ Critical blockers: Owner custody, production schema parity, independent reviewer
 - Production users, balances, ledger, rounds, outcomes, settlements and payment state: unchanged.
 - D1 writes: 0.
 - Changes in this run: two workflow/test commits on PR #170 QA branch and this audit evidence update on `audit/gate0-v11`.
+
+
+## 7. Global 50.00% seed actor precondition
+
+- Main migration `0031_seed_global_winrate_50.sql` selects its audit actor only from `users` where role is `admin` or `owner` and status is `ACTIVE`; the seed policy and audit insert are driven by that selected actor row.
+- Fresh production SELECT returns `active_admin_or_owner=0`. The live role/status aggregate is Admin/CLOSED=1, user/ACTIVE=4, user/CLOSED=11; Owner=0.
+- Therefore, if migration 0031 were applied to the current production state before an authorized active Admin or Owner exists, its SELECT-driven INSERT would create no Global policy and no audit row. This is a verified migration precondition, not a proposed production action.
+- Gate 0 still forbids provisioning or applying the migration until the required Owner custody, release protection, schema and rollback gates are evidenced.
