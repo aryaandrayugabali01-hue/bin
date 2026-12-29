@@ -2016,3 +2016,9 @@ Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-rec
 - Official GitHub Actions documentation confirms environment protection/required-reviewer availability for private repositories is plan-dependent. This repository is private; connected GitHub plan and actual production Environment configuration remain BELUM DIKETAHUI. The workflow's 404 is not a protection PASS.
 - Official Cloudflare D1 Time Travel docs (updated 2026-12-08) specify 7-day retention on Workers Free and 30-day retention on Workers Paid. Actual account plan/retention remains BELUM DIKETAHUI because billing:read is unavailable. Existing bookmarks do not prove the retention window.
 - References: GitHub Deployments and environments; Cloudflare D1 Time Travel and backups.
+
+
+### Run 619 exact-head test correction
+
+- A source inspection found over-escaped regex literals in the new PR validation regression. Corrected in test-only commit `ba0141482fb8b42e1a501bfb15b8d528480dd940`.
+- Latest PR #170 HEAD is `ba0141482fb8b42e1a501bfb15b8d528480dd940`; exact-head CI `52597953484` is QUEUED. Prior run `52597358456` belongs to the preceding head `99f6ad4...` and is not latest-head acceptance.
