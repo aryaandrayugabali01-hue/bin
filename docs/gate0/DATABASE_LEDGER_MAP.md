@@ -395,3 +395,15 @@ Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-rec
 - Legacy `wallets` / `ledger` and deposit/withdrawal/exchange tables remain in schema; no new Koin data is present.
 - Every D1 query was SELECT-only; `rows_written=0`, `changed_db=false`. No migration/DDL/DML or restore was run.
 - Evidence: `docs/gate0/evidence/run620-exact-head-ci-d1-production-owner-custody-recheck-20261230.md`.
+
+## Run 621 — direct D1 schema and row-count recheck
+
+- Applied migration head remains `0028_winrate_multiplier_contract.sql`; 0030 canonical symbols, 0031 Global seed, 0032 50,000 cap, 0033 batch write retirement, 0035 auth_epoch, 0039 assignment and 0040 final batch retirement are not applied in production.
+- D1 metadata: `version=production`, 24 application tables, 446,464 bytes; current Time Travel bookmark exists.
+- Aggregate role/status: users total 16; Admin/CLOSED=1, user/ACTIVE=4, user/CLOSED=11, Owner=0.
+- Row counts: `owner_guard=0`, `koin_accounts=0`, `koin_admin_operations=0`, `koin_ledger=0`, `koin_rounds=0`, `koin_policy_versions=0`, `koin_policy_audit=0`, `koin_policy_batches=0`.
+- Schema probes: `users.auth_epoch` absent; `sessions.auth_epoch` absent; `admin_user_assignments` absent.
+- Production `koin_policy_batches` has only `koin_policy_batches_no_delete`; no INSERT or UPDATE retirement trigger is present.
+- Live `koin_round_validate_stake_bounds` enforces 10,000–10,000,000 cents (100.00–100,000.00 Koin). Migration 0032's 5,000,000-cent maximum is not live.
+- Every D1 request was SELECT-only; the aggregate query reports `rows_written=0`, `changed_db=false`. No migration, DDL, DML, restore or provisioning occurred.
+- Evidence: `docs/gate0/evidence/run621-live-d1-exact-head-restore-and-owner-custody-recheck-20261230.md`.
