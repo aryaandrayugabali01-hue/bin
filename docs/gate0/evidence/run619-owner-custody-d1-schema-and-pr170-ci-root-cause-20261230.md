@@ -114,3 +114,11 @@ Critical blockers: Owner custody, production schema parity, independent reviewer
 - Completed steps: runner setup, checkout, Node setup, runtime-change detection, source packing, dependency installation, and full migration history on isolated local D1.
 - `npm run check && npm test` is still running. No final test count or PASS is claimed.
 - Production deploy job is not part of this PR validation run; no production mutation occurred.
+
+
+## 12. GitHub Environment behavior and permission interpretation
+
+- Repository visibility is private. The PR preflight job had `GITHUB_TOKEN` permissions `actions: read` and `contents: read`; GitHub's REST documentation lists Actions: read for GET Environment. The observed HTTP 404 therefore means the Environment record was not visible/found; it is not explained by a missing Actions: read scope.
+- GitHub's current docs state that referencing a nonexistent environment from a workflow auto-creates it without protection rules or secrets. Therefore `environment: production` alone is not a security control. The retained deploy-job API guard must verify a non-empty required-reviewer rule and `prevent_self_review=true` before any Cloudflare credential step.
+- GitHub docs also state that required reviewers are plan-limited for private repositories. Actual plan and configured reviewer identity remain BELUM DIKETAHUI; no reviewer was selected or settings mutated by this run.
+- References: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments ; https://docs.github.com/en/rest/deployments/environments ; https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens .
