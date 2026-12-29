@@ -58,3 +58,11 @@ test('QA validation builds and retains a schema-aware Worker artifact without de
   assert.match(validation, /CLOUDFLARE_API_TOKEN: ""/);
   assert.doesNotMatch(validation, /wrangler deploy(?! --dry-run)/);
 });
+
+test('missing Cloudflare deployment credential fails the production job closed without an unreachable report step', () => {
+  const deployStart = workflow.indexOf('  deploy-production:');
+  const deployJob = workflow.slice(deployStart);
+  assert.match(deployJob, /Fail closed when Cloudflare deployment credential is unavailable/);
+  assert.match(deployJob, /if: steps\.cloudflare-token\.outputs\.available != 'true'[\s\S]*?exit 1/);
+  assert.doesNotMatch(deployJob, /name: Report missing Cloudflare token/);
+});
