@@ -2033,3 +2033,10 @@ Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-rec
 ### Run 619 final CI poll
 
 - Exact-head Biner CI `52597953484` on PR #170 HEAD `ba0141482fb8b42e1a501bfb15b8d528480dd940` is IN_PROGRESS. Source packing, dependency installation and full migration history on isolated local D1 have passed; `npm run check && npm test` remains in progress. No final PASS or test count claimed.
+
+
+### Run 619 GitHub Environment behavior
+
+- Repository visibility is private. The preflight job's `GITHUB_TOKEN` had `actions: read`, matching GitHub REST GET Environment's documented permission. HTTP 404 means no Environment record was visible/found; it is not evidence of protection.
+- GitHub docs state that a workflow reference to a nonexistent Environment auto-creates it without protection rules or secrets. The retained deploy-job guard therefore remains mandatory and fails closed unless the required-reviewer rule and `prevent_self_review=true` are present before Cloudflare credential steps.
+- Required-reviewer support is plan-limited for private repositories. Actual GitHub plan and reviewer identity remain BELUM DIKETAHUI; no Environment settings were changed.
