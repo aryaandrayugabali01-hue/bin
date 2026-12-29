@@ -90,3 +90,11 @@ Critical blockers: Owner custody, production schema parity, independent reviewer
 - GitHub's current Actions documentation says environment protection rules and required reviewers are plan-dependent for private repositories; required reviewers are limited to public repositories on Free/Pro/Team, while private repository access to environment features requires an eligible paid plan. The repository is private; the connected GitHub plan is not exposed by the API used in this run and remains BELUM DIKETAHUI.
 - Cloudflare D1 Time Travel documentation, updated 2026-12-08, states point-in-time retention is 7 days on Workers Free and 30 days on Workers Paid. The actual account plan/retention remains BELUM DIKETAHUI because billing:read access is unavailable; the existence of bookmarks alone does not establish the retention window.
 - References: https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments ; https://developers.cloudflare.com/d1/reference/time-travel/ .
+
+
+## 9. Exact-head CI follow-up
+
+- The first QA-only workflow/test correction produced candidate head `99f6ad4ccae7f1ecdaf4f81564126ff50aad5ad2` and CI run `52597358456` (still in progress at the next poll).
+- Source review found the new regression test had over-escaped two regular expressions. Corrected the test-only source in commit `ba0141482fb8b42e1a501bfb15b8d528480dd940`; the correction affects only `tests/deploy-release-gate.test.mjs`.
+- Latest PR #170 head is `ba0141482fb8b42e1a501bfb15b8d528480dd940`; exact-head CI run `52597953484` is QUEUED. No PASS is claimed for the latest head.
+- Production deployment remains skipped by the workflow event/input conditions; no Cloudflare or D1 mutation was invoked.
