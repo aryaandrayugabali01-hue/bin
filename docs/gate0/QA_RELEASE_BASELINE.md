@@ -1873,3 +1873,17 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - PR #170 has 0 formal review submissions and no requested reviewer; independent security approval remains a release blocker.
 - D1 Time Travel bookmark GET succeeds. The restore workflow remains isolated-local only; no production restore occurred.
 - Production Worker deployment remains SKIPPED. No production D1 migration, provisioning, secret update, or data mutation occurred.
+
+
+## Run 602 — migration chain, restore and Worker rollback readiness (2026-12-29T13:27:31+07:00 Asia/Jakarta)
+
+- Exact candidate PR #170 head `53d836b6ba83bbe3d2448acc247f0fab680fc382`; PR remains OPEN/DRAFT/UNMERGED; formal review submissions=0 and requested reviewers=none.
+- Exact-head Biner CI #4835, production snapshot restore #957 and Owner/Admin/Global-50 QA #34 all report SUCCESS. Restore exported production D1 read-only, verified migration 0028, restored to isolated local D1, applied candidate migrations and ran verifier/regression; no production restore occurred.
+- Candidate migration chain after production 0028: 0029, 0030, 0031, 0032, 0033, 0035, 0039, 0040. The restored verifier checks the full sorted repository migration set and required Koin/auth/assignment/batch-retirement migrations.
+- Migration 0031 differs between main and PR candidate: main permits Admin or Owner as seed actor; candidate requires active Admin. Candidate Owner→Admin provisioning code retries the idempotent seed after the first Admin is created. G0-537 QA verifies 50.00% PROBABILITY, Admin actor and one audit event.
+- Candidate schema compatibility test covers 0035/0039/0040 staged states. It proves v89 is not a safe application rollback after 0035/0039; candidate schema-aware Worker is the intended rollback target.
+- Cloudflare production currently has Worker v89 / 100% traffic; versions API total=89, deployments total=90; latest version/deployment remain v89 from 15 Dec. Candidate PR #170 version has not been published, so no exact candidate production rollback version ID exists yet.
+- Candidate deploy workflow requires Gate 0 GO, exact audit HEAD, backup/restore evidence and rollback evidence, then Owner preflight, Worker deploy and remote migrations. It does not contain an explicit rollback command or post-deploy smoke-test step. The separate restore workflow only restores to isolated local D1.
+- Cloudflare D1 migration docs state a failed migration rolls back while previous successful migrations remain applied and a backup is captured on migration apply. Worker rollback docs state a rollback creates a new 100%-traffic deployment but does not change connected D1 resources; old code may fail against a changed schema. Links: https://developers.cloudflare.com/d1/cli-commands/ and https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/.
+- D1 Time Travel bookmark GET succeeds; production restore not attempted. Independent formal PR review remains outstanding.
+
