@@ -314,3 +314,13 @@ Production resources remained read-only; no deployment or data mutation occurred
 - Current D1 Time Travel bookmark exists. Plan/retention remains BELUM DIKETAHUI; subscription lookup required interactive billing authorization and could not complete in this non-interactive run.
 - Production inspection was metadata + SELECT-only. No public/auth source, Worker, D1, secret, binding, user, balance, ledger, round or settlement changed.
 - Evidence: `docs/gate0/evidence/run621-live-d1-exact-head-restore-and-owner-custody-recheck-20261230.md`.
+
+
+## Run 623 identity and production snapshot refresh — 2026-12-30T06:28:45+07:00 Asia/Jakarta
+
+- Authority ZIP `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; 65 entries; ZIP CRC verification PASS.
+- Main HEAD `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run HEAD `d506600f063acf9528df22f893b6b42976e30caa`; PR #170 candidate HEAD `0acfa1cbdfa98558907480fbee969c6940d5558e`.
+- Worker `biner` v89 / version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` / deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1` / 100% traffic.
+- D1 `DB → biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, production storage, 24 application tables, 446,464 bytes, applied migration head 0028.
+- Worker Owner secret bindings remain absent; exact names and D1 SELECT metadata are recorded in `docs/gate0/evidence/run623-owner-custody-release-protection-recheck-20261230.md`.
+- No production write, migration, provisioning, restore or deployment occurred.

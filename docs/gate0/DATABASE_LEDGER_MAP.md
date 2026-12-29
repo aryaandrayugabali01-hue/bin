@@ -419,3 +419,14 @@ Evidence: `docs/gate0/evidence/run622-exact-head-restore-owner-global50-d1-reten
 - `koin_round_validate_stake_bounds` remains 100.00–100,000.00 Koin. `koin_policy_batches_no_delete` exists, but no batch-table INSERT/UPDATE retirement trigger is present. Existing policy/round insert guards require PROBABILITY; full migration-0033 table retirement is not applied.
 - `users.auth_epoch`, `sessions.auth_epoch` and `admin_user_assignments` remain absent.
 - All queries were SELECT-only; `rows_written=0`, `changed_db=false`. A prior Run 462 note reported 18 wallet rows; the current direct count is 0 and the intervening cause is BELUM DIKETAHUI.
+
+
+## Run 623 — exact production D1 schema and migration recheck (2026-12-30T06:28:45+07:00)
+
+- D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; production storage; applied migration head remains `0028_winrate_multiplier_contract.sql`.
+- Migrations 0030 canonical market symbols, 0031 Global 50 seed, 0032 max stake 50,000 and 0033 batch write retirement exist on main but are not applied in production.
+- Owner users=0; `owner_guard` rows=0; active Admin=0. `users.auth_epoch`, `sessions.auth_epoch`, and `admin_user_assignments` remain absent.
+- Koin account/admin-operation/ledger/round/policy-version/policy-audit/policy-batch row counts remain zero.
+- Live stake trigger remains 10,000–10,000,000 cents (100.00–100,000.00 Koin). `koin_policy_batches` has only a no-delete trigger; INSERT/UPDATE retirement guards are absent.
+- Production SQL was SELECT-only; every returned query meta showed `rows_written=0`, `changed_db=false`. A 20-day-old Time Travel bookmark lookup returned a bookmark; no restore was attempted.
+- Evidence: `docs/gate0/evidence/run623-owner-custody-release-protection-recheck-20261230.md`.

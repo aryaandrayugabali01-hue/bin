@@ -1282,3 +1282,14 @@ Evidence: `docs/gate0/evidence/run622-exact-head-restore-owner-global50-d1-reten
 - Production D1 has no Owner, no `owner_guard` row, no active Admin, no `users.auth_epoch`, no `sessions.auth_epoch`, and no `admin_user_assignments` table. User aggregate is 16: one CLOSED Admin, four ACTIVE Members, eleven CLOSED Members.
 - PR #170 exact candidate `0acfa1cbdfa98558907480fbee969c6940d5558e` passed direct Owner credential, singleton claim, Admin/Global-50 and isolated local-D1 acceptance (run `52618320765`; script output G0-537 PASS). Restore integration and Admin A/B isolation passed in run `52618320744`.
 - PR #170 remains Draft/unmerged with zero formal reviews and zero requested reviewers. Candidate QA does not prove production Owner custody or release approval. Auth/account-isolation Gate 0 remains NO-GO.
+
+
+## Run 623 — direct Owner custody and release-review recheck (2026-12-30T06:28:45+07:00)
+
+- Active Worker v89 secret metadata contains only `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`; no `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY`. Values were never read.
+- Candidate PR #170 source requires direct Owner credential pair for Owner login; bootstrap key is first-claim only. Candidate preflight fails closed when Owner auth bindings or singleton state are missing.
+- Production Owner=0; `owner_guard` rows=0; active Admin=0; Admin/CLOSED=1; User/ACTIVE=4; User/CLOSED=11.
+- `users.auth_epoch` and `sessions.auth_epoch` absent; `admin_user_assignments` absent. Candidate direct Owner/Admin/Global-50 tests passed only on isolated local D1; they do not create production Owner custody.
+- PR #170 candidate HEAD `0acfa1cbdfa98558907480fbee969c6940d5558e` remains OPEN/DRAFT/UNMERGED, with zero formal reviews and no requested reviewers.
+- Main branch protection read returned 403 through the primary connection and 404 through the secondary connection; rulesets read returned 403. Actual private-repository plan entitlement and production Environment required-reviewer/self-review rules remain BELUM DIKETAHUI.
+- Evidence: `docs/gate0/evidence/run623-owner-custody-release-protection-recheck-20261230.md`.

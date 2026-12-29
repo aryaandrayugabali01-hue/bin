@@ -2076,3 +2076,15 @@ Evidence: `docs/gate0/evidence/run622-exact-head-restore-owner-global50-d1-reten
 - Production deployment jobs were skipped. PR #170 remains Draft/unmerged with no formal reviews. These results do not authorize production migration or deployment.
 - D1 Time Travel bookmark retrieval succeeded for a 20-day-old timestamp (`2026-12-09T22:27:00Z`), proving at least 20 days of available history. No production restore was performed; restore verification used an isolated local D1 clone.
 - GitHub private-repository required-reviewer entitlement and actual production Environment protection remain BELUM DIKETAHUI.
+
+
+## Run 623 — exact-head QA and private release protection (2026-12-30T06:28:45+07:00)
+
+- Current main CI `51418185764`: SUCCESS; production deploy job SKIPPED.
+- PR #170 candidate HEAD `0acfa1cbdfa98558907480fbee969c6940d5558e`: Biner CI `52618328309` SUCCESS (518/519, 0 failed, 1 intentional restore-only skip); deploy job SKIPPED.
+- Production-snapshot restore `52618320744`: SUCCESS, 519/519, isolated local D1 only.
+- Owner/Admin/Global-50 QA `52618320765`: SUCCESS (518/519, 0 failed, 1 intentional restore-only skip); G0-537 PASS on disposable local D1.
+- PR #170 remains Draft/unmerged with 0 formal reviews and no requested reviewers. Branch-protection/rulesets reads are not positively available through the connected GitHub integrations; production Environment protection remains BELUM DIKETAHUI.
+- GitHub's current documentation states required reviewers are available only for public repositories on Free/Pro/Team; private-repository reviewer protection depends on Enterprise entitlement. Actual plan remains BELUM DIKETAHUI. The candidate deploy workflow retains a fail-closed API check before Cloudflare credential steps.
+- D1 returned a bookmark for a timestamp about 20 days old. Cloudflare documentation last updated 2026-12-08 states 7-day Free / 30-day Paid retention; actual plan remains BELUM DIKETAHUI. No production restore was attempted.
+- Evidence: `docs/gate0/evidence/run623-owner-custody-release-protection-recheck-20261230.md`.

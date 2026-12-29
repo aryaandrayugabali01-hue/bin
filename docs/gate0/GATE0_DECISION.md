@@ -1015,3 +1015,18 @@ Evidence: `docs/gate0/evidence/run620-exact-head-ci-d1-production-owner-custody-
 **Overall decision remains NO-GO** for functional rounds, ledger/schema/data changes and production release.
 
 Evidence: `docs/gate0/evidence/run622-exact-head-restore-owner-global50-d1-retention-recheck-20261230.md`.
+
+
+## Run 623 decision update — 2026-12-30T06:28:45+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO**
+
+- Production Owner custody remains unconfigured: Owner secret names absent, Owner=0, `owner_guard=0`, active Admin=0. Candidate direct Owner/Admin/Global-50 acceptance passed on isolated local D1 only.
+- Production D1 remains at migration 0028; 0030–0033 are not live. The 100,000.00 Koin cap remains, `auth_epoch` and Admin–Member assignment schema are absent, and batch INSERT/UPDATE retirement guards are missing.
+- PR #170 exact candidate CI, isolated restore and Owner/Admin/Global-50 QA passed; production deployment was skipped. PR #170 remains Draft/unmerged with zero formal reviews.
+- GitHub private-repository required-reviewer entitlement and actual production Environment protection remain BELUM DIKETAHUI. Current docs limit required reviewers on Free/Pro/Team to public repositories; actual plan is not exposed by current connected access.
+- A 20-day-old D1 Time Travel bookmark was returned, but account plan/retention and production restore/rollback acceptance remain open.
+- All D1 statements were SELECT-only with `rows_written=0` and `changed_db=false`. No production Worker, D1, secret, binding, account, ledger, round, outcome, settlement, public/auth page or payment state changed.
+- Evidence: `docs/gate0/evidence/run623-owner-custody-release-protection-recheck-20261230.md`.
+- Next exact task: `G0-624-MARKET-REFERENCE-PROVIDER-RIGHTS-FRESHNESS-ACCEPTANCE-001`.
+
