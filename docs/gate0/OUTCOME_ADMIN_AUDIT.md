@@ -734,3 +734,10 @@ Main source `src/koin-engine.js` implements server-side GLOBAL/PER_USER probabil
 - Exact-head G0-537 QA #33 passed on disposable local D1: one enabled Global policy at 5000 bp (50.00%), distribution PROBABILITY, actor role admin, and one immutable POLICY_ENABLED audit row attributed to the created Admin.
 - This proves candidate QA only. Production currently has 0 Owner, 0 active Admin, 0 Global policy rows, and remains on migration 0028. No production provisioning, policy seed or mutation occurred.
 - Candidate role boundary: Owner provisions Admin; Admin operates Koin Winrate. Current main still permits Owner fallback in Koin Admin auth. PR #170 remains unmerged and unreviewed formally.
+
+### Run 603 — active policy mode versus legacy schema
+
+- Current main `src/koin-engine.js` contains no active `BATCH_QUOTA` implementation; policy resolution sets `distributionMode: 'PROBABILITY'`, and the Admin batches GET endpoint returns 410 `LEGACY_FEATURE_DISABLED`.
+- Production 0028 already has a policy insert trigger requiring PROBABILITY and a round insert trigger rejecting batch references. The legacy batch table itself still permits INSERT/UPDATE because its only current trigger is no-delete. Policy/round UPDATE retirement guards are also absent.
+- Candidate migration 0040 adds policy and round INSERT/UPDATE PROBABILITY guards, batch INSERT/UPDATE/DELETE retirement, and immutability for historical batch policy rows. It remains unapplied in production.
+- Global pause control row exists and currently has `is_paused=0`; no Global policy version or audit rows exist.
