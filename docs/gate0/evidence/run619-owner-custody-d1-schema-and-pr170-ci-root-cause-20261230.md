@@ -106,3 +106,11 @@ Critical blockers: Owner custody, production schema parity, independent reviewer
 - Direct `sqlite_master` SELECT returns 26 table rows because it includes `_cf_KV` and `sqlite_sequence`; excluding those two system tables yields the same 24 application tables reported by the D1 metadata endpoint. This resolves the earlier 25/0 metadata-count inconsistency.
 - Current Time Travel bookmark is present: `000003c8-00000000-00005150-a5c0f6512ec466aaba99ea65f973e7f9`.
 - Account subscription GET returned HTTP 403 because the connected Cloudflare token lacks `billing:read`; actual Workers plan and 7-day/30-day retention remain BELUM DIKETAHUI. No restore was attempted.
+
+
+## 11. Final Run 619 CI poll
+
+- Exact-head PR #170 CI run `52597953484` on `ba0141482fb8b42e1a501bfb15b8d528480dd940` is IN_PROGRESS.
+- Completed steps: runner setup, checkout, Node setup, runtime-change detection, source packing, dependency installation, and full migration history on isolated local D1.
+- `npm run check && npm test` is still running. No final test count or PASS is claimed.
+- Production deploy job is not part of this PR validation run; no production mutation occurred.
