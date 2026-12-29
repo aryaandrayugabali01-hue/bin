@@ -7,12 +7,12 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
-const workflow = await readFile(new URL('../.github/workflows/biner-gate0-production-restore.yml', import.meta.url), 'utf8');
+const workflow = await readFile(new URL('../.github/workflows/biner-v89-artifact-rollback.yml', import.meta.url), 'utf8');
 const deployWorkflow = await readFile(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
 const verifier = await readFile(new URL('../scripts/verify-restored-production-d1.mjs', import.meta.url), 'utf8');
 
 const globalPolicyMigration = await readFile(new URL('../migrations/0029_global_winrate_requires_explicit_admin_configuration.sql', import.meta.url), 'utf8');
-const rollbackWorkflow = await readFile(new URL('../.github/workflows/biner-v89-artifact-rollback.yml', import.meta.url), 'utf8');
+const rollbackWorkflow = workflow;
 const retentionCapture = await readFile(new URL('../scripts/capture-d1-time-travel-retention.mjs', import.meta.url), 'utf8');
 const { summarizeWorkerPlan } = await import('../scripts/capture-d1-time-travel-retention.mjs');
 const productionSnapshotVerifierPath = fileURLToPath(new URL('../scripts/verify-production-0028-snapshot.mjs', import.meta.url));
