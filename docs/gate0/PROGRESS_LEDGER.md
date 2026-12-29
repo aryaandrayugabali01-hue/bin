@@ -3504,3 +3504,9 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Secret names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; Owner bootstrap names absent.
 - Main `src/index.js` lines 574–615 centrally returns HTTP 410 `LEGACY_FEATURE_DISABLED` for legacy money/Dipay/trading routes. Unsafe cross-origin methods are rejected with 403; OPTIONS remains unsupported (404 in prior live matrix). External consumers remain BELUM DIKETAHUI.
 - Production D1 reads were SELECT-only; `rowsWritten=0`, `changed_db=false`. No public/auth page, Worker, D1, secret, binding, user, balance, ledger, round, settlement, domain or traffic changed.
+
+
+### Run 606 next-task pin
+
+- Next exact task ID: `G0-607-EXACT-HEAD-QA-CLOSEOUT-AND-OWNER-CUSTODY-REVIEW-001`.
+- Entry condition: poll exact-head Biner CI #52495459245, production-snapshot restore #52495449413 and G0-537 QA #52495449377 for commit `0ea7c5c3082b27946f225871e6c0e9f14ccb34d0`; inspect failed job logs if any; repair only on the same QA branch and rerun acceptance. Then record separate-review and Owner credential custody blockers with evidence.
