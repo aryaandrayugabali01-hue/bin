@@ -826,3 +826,21 @@ Current Biquote public pages label BTCUSDT, ETHUSDT, XAUUSD and EURUSD as source
 | 10. Production parity/change control | NO-GO | Worker v89 / 100% and D1 0028 remain live; no production parity, Owner custody, market, live rollback or post-deploy acceptance evidence. |
 
 No functional round, ledger, provisioning, schema migration or production release is authorized by this run. No production or public/auth change occurred.
+
+
+## Run 612 decision delta — 2026-12-29T22:01:32+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO.**
+
+| Gate area | Status | Run 612 evidence |
+|---|---|---|
+| 1. Baseline identity | PASS (fresh ZIP integrity + Cloudflare read-only recheck) | Revisi 8 archive SHA `e1194d621f1ad96e9220086e3949d8652acd198f77aa28d5f2460cfbd7641934`; manifest 84/84 hashes match. Production D1 migration 0028, Worker v89 baseline retained. |
+| 3. Frontend/API | PARTIAL / NO-GO | No source or public/auth changes in this run. |
+| 5. DB/ledger | NO-GO | Production D1 has 28 migrations through 0028; no `auth_epoch`, no `admin_user_assignments`, no `koin_topup_orders`; Owner guard table exists but has 0 rows and Owner count is 0. |
+| 8. Auth/ownership | NO-GO | Worker secret metadata has no Owner credential/bootstrap bindings. PR #170 isolated direct-credential Owner/Admin/Global-50 QA passes, but PR remains Draft with 0 formal reviews and no requested reviewer. |
+| 9. QA/release/rollback | PARTIAL / NO-GO | PR #170 exact-head CI 516 total / 515 pass / 0 fail / 1 skip; isolated snapshot restore 516/516; G0-537 Owner QA PASS. None is production acceptance. PR #166 protected-release workflow change is awaiting exact-head CI. |
+| 10. Production parity/change control | NO-GO | Worker v89 and D1 0028 remain production baseline. No Owner bootstrap, secrets update, production migration, deployment, traffic shift, Koin or payment mutation. |
+
+ZIP metadata note: archive manifest/changelog identify Revision 8, but the internal status document still labels itself “Revisi paket: 7”; resolve this documentation-only mismatch in a future authority-package hygiene update.
+
+No functional round, ledger, provisioning, schema migration, production deployment, secret change or payment action is authorized by this evidence refresh.
