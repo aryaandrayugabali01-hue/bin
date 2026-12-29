@@ -54,3 +54,9 @@ run605-schema-aware-worker-version-pin-and-smoke-acceptance
 task=G0-605-RELEASE-WORKFLOW-SCHEMA-AWARE-ROLLBACK-PIN-AND-POST-DEPLOY-SMOKE-ACCEPTANCE-001
 candidate_head=a936b02e3cfba460333860403bacb2219077d935
 reason=Run the exact candidate source/regression suite and export production D1 read-only; verify the exact migration-0028 snapshot, restore only to isolated local D1, apply the exact candidate migration chain, verify schema integrity and retained schema-aware rollback compatibility. No production Worker deployment, D1 mutation, provisioning or secret change.
+
+run606-exact-head-owner-admin-global50-schema-aware-rollback-restore
+task=G0-606-EXACT-HEAD-OWNER-ADMIN-GLOBAL50-AND-SCHEMA-AWARE-ROLLBACK-RESTORE-ACCEPTANCE-001
+candidate_parent=f4420163d601c0b1ef70f854a9b6f197c9669223
+run_on=exact triggering commit created by this push
+reason=Re-run Biner CI, direct Owner credential and Owner-created Admin plus exactly-one 50.00% PROBABILITY Global policy acceptance on disposable local D1, and read-only production D1 snapshot export restored only to isolated local D1. Verify the exact candidate migration chain, integrity, schema-aware retained Worker rollback compatibility, and all source/regression tests. No production D1 writes, secrets changes, Worker deployment, user provisioning or balance/ledger/round mutation.
