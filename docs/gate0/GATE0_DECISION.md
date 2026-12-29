@@ -952,3 +952,6 @@ Full evidence: `docs/gate0/evidence/run619-owner-custody-d1-schema-and-pr170-ci-
 
 
 **Run 619 platform-plan supplement:** GitHub documents plan-dependent environment protection for private repositories; the repository is private and its connected GitHub plan/Environment protection remain BELUM DIKETAHUI. Cloudflare documents D1 Time Travel retention of 7 days (Workers Free) or 30 days (Workers Paid); actual plan and retention remain BELUM DIKETAHUI because billing:read is unavailable. These unresolved release-control facts keep Gate 0 NO-GO.
+
+
+**Run 619 exact-head CI status:** latest PR #170 candidate HEAD `ba0141482fb8b42e1a501bfb15b8d528480dd940` has CI `52597953484` QUEUED. The prior in-progress run `52597358456` targets the preceding head and cannot satisfy exact-head acceptance. Gate 0 remains NO-GO.
