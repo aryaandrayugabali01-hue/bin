@@ -1892,3 +1892,12 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 
 - Documentation-only audit updates triggered Biner CI #4863 / run ID `52465169824` on audit branch commit `a7f11786075368c6f760167246f18a73baa96cb9`.
 - Latest job lookup: `validate` is `in_progress`; no conclusion is recorded yet. This does not change PR #170 candidate CI #4835, restore #957 or G0-537 QA #34, which remain SUCCESS.
+
+### Run 603 — exact-head CI, review and rollback readiness
+
+- PR #170 exact head `53d836b6ba83bbe3d2448acc247f0fab680fc382`: Biner CI #4835 SUCCESS; production snapshot restore #957 SUCCESS; G0-537 Owner/Admin/Global 50 QA #34 SUCCESS.
+- Audit branch CI #4866 / run `52465222587` SUCCESS on exact audit HEAD `28307b642f6a0eb37c7db161faaa3670f3b4a68d`.
+- PR #170 remains OPEN/DRAFT/UNMERGED with 0 formal reviews and 0 requested reviewers.
+- Cloudflare version inventory: 89 versions, 90 deployments; active v89 remains at 100%; no candidate Worker version exists. D1 Time Travel bookmark GET succeeds; no production restore was performed.
+- Candidate deploy workflow requires Gate 0/evidence and deploys Worker before remote D1 migrations, but has no explicit `wrangler rollback` command and no post-deployment smoke test. Cloudflare docs confirm Worker rollback does not revert D1 and older code may fail against changed schema.
+- Production release remains blocked by Owner auth preflight, missing schema parity, candidate Worker publication/rollback target, formal independent review and live acceptance.
