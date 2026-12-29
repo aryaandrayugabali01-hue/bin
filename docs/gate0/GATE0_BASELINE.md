@@ -220,3 +220,11 @@
 - Worker setting confirms D1 binding `DB` to `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. Secret-name inventory has ADMIN and Google names only; no Owner bootstrap names. Values were not read.
 - Latest production D1 migration remains 0028; full read-only findings are recorded in `DATABASE_LEDGER_MAP.md` and `evidence/run601-production-parity-and-review-readiness-20261229.md`.
 - All D1 statements in this run reported `rows_written=0`, `changed_db=false`. No production resource changed.
+
+### Run 603 — fresh deployed identity refresh
+
+- Authority ZIP reopened from Library and re-hashed: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`, SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS, 65 entries, manifest 64/64.
+- GitHub main HEAD remains `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch HEAD before this run was `28307b642f6a0eb37c7db161faaa3670f3b4a68d`.
+- Direct Cloudflare API and Worker diagram reconfirm Worker `biner` v89 at 100% traffic, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1), domain `biner.my.id`, D1 binding `DB` to `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, and Cron `* * * * *`.
+- Cloudflare version inventory contains 89 versions and 90 deployments; latest version is v89 from 2026-12-15. No PR #170 candidate version is present.
+- D1 latest migration remains 0028. Full schema/identity details are in the Run 603 evidence file.
