@@ -783,3 +783,22 @@ Evidence: evidence/run607-exact-head-qa-closeout-owner-custody-review-20261229.m
 - Remaining critical NO-GO items: production parity (Worker v89/D1 0028), Owner custody and secret bindings, Admin/Member assignment and auth-generation schema, production 50.00% Global seed and 50,000.00 stake cap, batch write-retirement guards, Koin Market Reference live integration/freshness/rights/fallback, independent PR #170 review, live rollback and post-deployment acceptance.
 
 **Overall decision remains NO-GO.** No functional round, ledger, provisioning, schema migration or production deployment is authorized by this audit run.
+
+## Run 609 decision delta — 2026-12-29T19:29:00+07:00 (Asia/Jakarta)
+
+**GATE0_DECISION: NO-GO.**
+
+| Gate area | Status | Run 609 evidence |
+|---|---|---|
+| 1. Baseline identity | PASS (fresh read-only) | Exact ZIP SHA and 64/64 manifest hashes verified; main/audit/PR candidate refs refreshed; Worker v89/100%, domain and D1 UUID confirmed. |
+| 2. Public baseline | PASS (retained) | Accepted Run 575/582 baseline remains 48/48 captures, 28/28 HTTP checks and 24/24 visual pairs. New web-reader/curl probes failed in this execution environment and produced no new accepted status/screenshot. |
+| 3. Frontend route map | PARTIAL / NO-GO | 9+14+3 source mapping retained. Confirmed wrong bottom-tab order, secondary parent-tab highlighting, selectable Top Up category tab, and no actual Member viewport screenshot/measurement. Existing nav test asserts the wrong order. |
+| 4. API inventory | PARTIAL / NO-GO | No new API source change. Full external consumer inventory remains BELUM DIKETAHUI. |
+| 5. DB/ledger | NO-GO | Fresh D1 reads confirm migration 0028, no auth_epoch/revoked_at, Owner guard 0, 1 CLOSED Admin, 4 ACTIVE Members, 11 CLOSED Members, and zero Koin accounts/ledger/rounds. |
+| 6. Outcome/Admin | PARTIAL / NO-GO | Candidate QA remains PASS on isolated D1; production has no active Admin/Global seed or Koin round data. |
+| 7. Market Reference | NO-GO | Provider rights, exact Koin symbol mapping, freshness, stale/fallback and live Member acceptance remain open. |
+| 8. Auth/ownership | NO-GO | Owner guard 0; users/sessions lack auth_epoch; PR #170 remains Draft/unmerged with zero formal reviews and no requested reviewers. |
+| 9. QA/release/rollback | PARTIAL / NO-GO | Audit CI #4920 on pre-Run-609 audit HEAD passed; candidate CI #4898 on exact candidate HEAD passed (516 total, 515 passed, 0 failed, 1 skipped); deployment jobs skipped. No Member browser harness or live acceptance. |
+| 10. Production parity/change control | NO-GO | Worker v89/D1 0028 remain live; Owner custody, production schema parity, market acceptance, independent review and live rollback/smoke acceptance remain incomplete. |
+
+No functional round, ledger, provisioning, schema migration or production release is authorized. No production or public/auth change occurred.
