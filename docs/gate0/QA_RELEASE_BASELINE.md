@@ -1968,3 +1968,13 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - Audit PR #60 remains OPEN/DRAFT/UNMERGED. Documentation changes are not in main and no production deploy was triggered.
 - Fresh production D1 read confirms migration 0028, Owner guard 0, Koin accounts/ledger/rounds/policy versions/policy audit 0; D1 reads were SELECT/PRAGMA-only, rowsWritten=0. Production Worker remains v89 / 100%.
 - **QA source/regression check: PASS for audit HEAD. Release acceptance: PARTIAL / NO-GO** because production parity, Owner custody/guard, independent PR #170 review, market acceptance and live rollback/smoke evidence remain open.
+
+## Run 615 — exact-head CI and D1 restore boundary (2026-12-29T22:41:00+07:00 Asia/Jakarta)
+
+- PR #60 audit branch HEAD `bd4a4664268110c38191847a76f577e1e425bb51`: Biner CI run `52553739884` SUCCESS; `npm run check && npm test`; 444/444 passed, 0 failed, 0 skipped. Restore workflow SKIPPED; deployment not run.
+- PR #170 HEAD `0ea7c5c3082b27946f225871e6c0e9f14ccb34d0`: CI `52495459245` SUCCESS (515 passed, 1 skipped); isolated snapshot restore `52495449413` SUCCESS (516/516); G0-537 `52495449377` SUCCESS. No formal review.
+- PR #166 HEAD `30b013943ef4571da5c0bdf27e60e885161c107c`: CI push/PR runs `52553413828` and `52553428153` FAILED at 550/551 because `tests/unified-candidate-restore-workflow.test.mjs` used `await` in a non-async callback. Test-only fix committed as `751a151698a41249cdaf70857fc587ecd49a476d`; new runs `52554961795` and `52554973184` are IN_PROGRESS. Do not claim PASS until exact new head completes.
+- D1 version is `production` and Time Travel bookmark retrieval succeeds. Account subscription lookup returned HTTP 403 requiring `billing:read`; actual plan/retention is BELUM DIKETAHUI. Cloudflare documents 7-day retention on Workers Free and 30-day on Workers Paid. No production restore was attempted because restore overwrites the database in place.
+- No production deployment, migration, restore or data mutation occurred.
+
+Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-recheck-20261229.md`.
