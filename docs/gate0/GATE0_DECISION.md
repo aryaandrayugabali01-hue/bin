@@ -998,3 +998,20 @@ Evidence: `docs/gate0/evidence/run620-exact-head-ci-d1-production-owner-custody-
 - D1 Time Travel bookmark exists; plan/retention remains unknown. Market rights/freshness and live public/auth regression remain incomplete.
 - No production resource or data changed. Gate 0 remains NO-GO for functional rounds, ledger/schema/data changes and production release.
 - Evidence: `docs/gate0/evidence/run621-live-d1-exact-head-restore-and-owner-custody-recheck-20261230.md`.
+
+
+## Run 622 decision update — 2026-12-30T05:27:19+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO**
+
+- Exact PR #170 candidate HEAD `0acfa1cbdfa98558907480fbee969c6940d5558e` passed Biner CI (518/519, one intentional restore-only test skip), production-snapshot restore to isolated local D1 (519/519), and Owner/Admin/Global-50 acceptance (G0-537 PASS; one intentional restore-only test skip). Deploy jobs were skipped.
+- Current production recheck confirms Worker v89 at 100% and D1 migration 0028. Production has no Owner/owner_guard, no active Admin, no auth_epoch or Admin–Member assignment schema, no Koin accounts/ledger/round/policy rows, and still enforces a 100,000.00 Koin stake ceiling. Batch table INSERT/UPDATE retirement guards remain absent.
+- Current D1 aggregate reports 16 users (Admin/CLOSED 1; user/ACTIVE 4; user/CLOSED 11), zero Owner, zero owner_guard and zero legacy wallet rows. The current zero wallet count differs from an older Run 462 count of 18; the intervening cause is BELUM DIKETAHUI.
+- Owner credential secret names remain absent. PR #170 is Draft/unmerged with no formal review or requested reviewer. Protected production Environment and private-repository plan entitlement remain unverified.
+- D1 Time Travel returned a valid bookmark for a 20-day-old timestamp, proving at least 20 days of available history; no production restore was attempted.
+- Market provider rights/freshness and complete four-symbol/five-timeframe acceptance remain NO-GO. Existing public baseline evidence is retained; no new public screenshot was captured in this run.
+- No production page, Worker, D1 schema/data, secret, binding, traffic, user, balance, ledger, round, outcome or settlement was changed. Production D1 queries were SELECT-only with `rows_written=0` and `changed_db=false`.
+
+**Overall decision remains NO-GO** for functional rounds, ledger/schema/data changes and production release.
+
+Evidence: `docs/gate0/evidence/run622-exact-head-restore-owner-global50-d1-retention-recheck-20261230.md`.
