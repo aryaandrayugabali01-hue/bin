@@ -1,8 +1,8 @@
 # Gate 0 Decision Matrix — current authority and evidence
 
-**As of:** 2026-12-29T17:30:19+07:00 Asia/Jakarta  
+**As of:** 2026-12-29T20:22:46+07:00 Asia/Jakarta  
 **Main:** 242fe22363af465aa926dbb27acfd1e89f68d711  
-**Audit branch before this evidence commit:** 21744bd793e14b48f25f4a8d5f29110596efc4ad  
+**Audit branch before this evidence commit:** 1c942b91372644001e9ca07e5a51e84fdfd3fd67  
 **Production:** Worker biner v89 at 100%; D1 biner-db migration 0028.
 
 | Gate 0 area | Status | Evidence and remaining critical gap |
@@ -13,7 +13,7 @@
 | 4. Worker/API inventory | PARTIAL / NO-GO | Current-main and deployed-v89 source routes are mapped; current-main session ownership and legacy route retirement are evidenced. External consumer inventory, complete deployed-v89 parity and exhaustive live response/error/retry contracts remain BELUM DIKETAHUI. |
 | 5. Actual DB/ledger | NO-GO | Production remains migration 0028; stake ceiling is 100,000.00 Koin; auth_epoch and Admin–Member assignment schema are absent; batch INSERT/UPDATE retirement guards are absent; Owner/active Admin and all Koin account/ledger/round/policy rows are absent. |
 | 6. Outcome/Admin | PARTIAL / NO-GO | Candidate source and isolated QA prove PROBABILITY, Admin-attributed initial Global 50.00%, 85–95 profit component and policy audit/snapshot. Production has no Owner/active Admin, Global seed, Koin policy/round/settlement data or live acceptance; BATCH_QUOTA retirement is incomplete in production schema. |
-| 7. Market Reference | NO-GO | Approved Koin Member feed is not integrated; exact symbol/timeframe mapping, upstream rights, freshness, stale/disconnect/rate-limit fallback and live acceptance remain incomplete. Market remains visual-only and outcome-isolated. |
+| 7. Market Reference | NO-GO | Worker v89 still carries legacy Kraken/Binance/CoinGecko; Koin Member has no feed/timeframe integration. Current Biquote pages label all four symbols arwenprime.com, but written upstream rights and live API source/freshness remain BELUM DIKETAHUI; provider terms/SLA and app fallback acceptance remain open. See Run 610 evidence. |
 | 8. Auth/account isolation | NO-GO | Production Owner secret names are absent; Owner=0, owner_guard=0 and active Admin=0; auth_epoch and assignment schema are absent. PR #170 local QA passes but remains Draft/unmerged with zero formal reviews and no requested reviewers. |
 | 9. QA/release/rollback | PARTIAL / NO-GO | Exact-head CI, isolated production-snapshot restore and G0-537 Owner/Admin/Global-50 QA all pass. Production deploy is skipped; no candidate Worker version is published; live rollback/post-deploy acceptance and independent review remain open. |
 | 10. Production parity and change control | NO-GO | Worker v89 and D1 0028 remain live. Migration 0031/0032 and candidate 0035/0039/0040 are not live; no production release approval or live acceptance exists. |
@@ -802,3 +802,8 @@ Evidence: evidence/run607-exact-head-qa-closeout-owner-custody-review-20261229.m
 | 10. Production parity/change control | NO-GO | Worker v89/D1 0028 remain live; Owner custody, production schema parity, market acceptance, independent review and live rollback/smoke acceptance remain incomplete. |
 
 No functional round, ledger, provisioning, schema migration or production release is authorized. No production or public/auth change occurred.
+
+
+## Run 610 — Market Reference evidence update (2026-12-29T20:22:46+07:00 Asia/Jakarta)
+
+Current Biquote public pages label BTCUSDT, ETHUSDT, XAUUSD and EURUSD as sourced from Arwen Prime. Biquote terms only permit product display to the extent Biquote can grant upstream rights; Arwen Prime's published legal terms do not evidence a downstream BINER display licence. Direct live API response capture remained inaccessible through the current web retrieval path, so runtime `source` and `quoteAgeSeconds` remain BELUM DIKETAHUI. Deployed Worker v89 still contains only the legacy Kraken/Binance/CoinGecko module; Koin Member still has placeholders and no timeframe selector. Market item 7 remains NO-GO; overall Gate 0 remains NO-GO. Evidence: `docs/gate0/evidence/run610-market-reference-provider-rights-and-freshness-verification-20261229.md`. No production changes occurred.
