@@ -958,3 +958,6 @@ Full evidence: `docs/gate0/evidence/run619-owner-custody-d1-schema-and-pr170-ci-
 
 
 **Run 619 D1 recovery supplement:** D1 is on the `production` storage subsystem and a current Time Travel bookmark exists. The actual plan/retention window remains BELUM DIKETAHUI because the account subscription endpoint returns 403 without `billing:read`. Restore/rollback acceptance therefore remains NO-GO.
+
+
+**Run 619 final CI poll:** PR #170 exact-head CI `52597953484` is IN_PROGRESS; source pack, install and isolated local migration steps passed; source/regression tests have not completed. Candidate QA remains non-production and does not change the NO-GO decision.
