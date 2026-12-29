@@ -68,3 +68,10 @@ Test `tests/member-koin-ui.test.mjs` blob `504ba906ad31609dc993dbb60da262a347087
 Frontend Gate 0 item 3 remains PARTIAL / NO-GO. Source mapping for 9 primary screens, 14 derived states and 3 Admin Winrate artboards is retained, but the active navigation contract has three source-proven mismatches and actual Member viewport acceptance is BELUM DIKETAHUI. Overall Gate 0 remains NO-GO. No source code, public/auth page, production Worker, D1, secret, binding, account, balance, ledger, round, settlement, domain or traffic was changed.
 
 **Next task:** `G0-610-MARKET-REFERENCE-PROVIDER-RIGHTS-AND-FRESHNESS-VERIFICATION-001`.
+
+### Run 609 commit closeout
+
+- Evidence file commit: `5a0e2e2e551ba4d69581122ce26fe425979be359`.
+- Gate 0 document updates committed sequentially; final audit branch HEAD at closeout: `3b2c5764749d74287a247f676b62a53c89789c9f`.
+- Exact final audit HEAD has no attached Biner CI workflow run; the workflow did not trigger for this documentation-only update. Last applicable runtime validation remains audit CI #4920 SUCCESS on pre-Run-609 HEAD `762c6740c540e6b57bed7e2de10a307e88fe8bff`. Candidate exact-head CI #4898 remains SUCCESS with 515/516 pass, 0 failures, 1 skip.
+- No runtime source, test, public/auth page, production Worker or D1 was changed.
