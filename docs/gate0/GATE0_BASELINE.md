@@ -292,3 +292,14 @@ Production resources remained read-only; no deployment or data mutation occurred
 - D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; applied migration head 0028; 26 sqlite_master table objects.
 - Mode: production metadata and D1 inspected read-only; all SQL statements SELECT-only, rowsWritten=0, changed_db=false.
 - Full evidence: `docs/gate0/evidence/run619-owner-custody-d1-schema-and-pr170-ci-root-cause-20261230.md`.
+
+
+## Run 620 identity refresh — 2026-12-30T03:24:28+07:00 Asia/Jakarta
+
+- Authority ZIP SHA-256: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS; manifest 64/64 hashes and byte counts PASS.
+- Main HEAD: `242fe22363af465aa926dbb27acfd1e89f68d711`; existing audit branch pre-run HEAD: `1566f03643abc176d7cb8d954e0976d86f56d1e1`.
+- Worker `biner`: v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic; script ETag `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`.
+- Domain: `https://biner.my.id`; D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- D1 is `version=production`, 24 application tables, 446,464 bytes; 26 sqlite_master table objects including two system tables. Applied migration head remains 0028.
+- Mode: production metadata + SELECT-only D1 inspection; GitHub candidate validation is non-production. No production write/deployment.
+- Evidence: `docs/gate0/evidence/run620-exact-head-ci-d1-production-owner-custody-recheck-20261230.md`.
