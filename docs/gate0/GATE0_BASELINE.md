@@ -202,3 +202,11 @@
 - D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 24 tables; latest migration 0028. Fresh aggregate SELECT confirms Owner=0, active Admin=0, owner_guard=0, no assignment table, and no Koin accounts/ledger/round/policy rows.
 - PR #170 QA recovery fix committed as `53d836b6ba83bbe3d2448acc247f0fab680fc382`; exact-head CI #4835, restore #957 and G0-537 #34 are queued.
 - Production SQL was SELECT-only; rows_written=0; changed_db=false. No production resource changed.
+
+## Run 600 — exact-head QA and live baseline recheck (2026-12-29T11:27:18+07:00 Asia/Jakarta)
+
+- Authoritative Library package reopened: `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`. Manifest declares 64 files excluding `MANIFEST.json`; ZIP has 65 entries including the manifest. Root `README.md` remains the package's highest authority. The 19 December BOS amendment supersedes only the obsolete 11 December payout range: (r=0.85)–(0.95), step (0.01); PROBABILITY only; BATCH_QUOTA retired; Koin has no IDR conversion.
+- Repository: `aryaandrayugabali01-hue/bin`; `main` = `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run HEAD = `259df8828a987c0fb1e97ed89472439798ed7d57`; PR #170 candidate HEAD = `53d836b6ba83bbe3d2448acc247f0fab680fc382`.
+- Cloudflare: Worker `biner`, active version 89 (`dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b)) at 100% on deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1); custom domain `biner.my.id`.
+- D1: `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; metadata reports 24 application tables; latest applied migration remains 0028.
+- No production resource or data was changed. All D1 reads in this run were SELECT/schema inspection; `rows_written=0`; `changed_db=false`.

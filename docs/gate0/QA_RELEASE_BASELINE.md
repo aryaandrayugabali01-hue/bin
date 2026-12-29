@@ -1853,3 +1853,13 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - PR #170 QA branch was updated in commit `53d836b6ba83bbe3d2448acc247f0fab680fc382` with the same recovery fix and runtime tests. Exact-head Biner CI #4835 / `52442047686`, snapshot restore #957 / `52442043939`, and G0-537 QA #34 / `52442043940` were queued; no PASS is claimed.
 - PR #170 remains OPEN / DRAFT / UNMERGED with 0 formal reviews. Production deployment was not invoked.
 - Production Worker v89, D1 0028, public/auth pages, secrets, bindings, data and traffic remain unchanged.
+
+## Run 600 — exact-head CI, restore and Owner/Admin acceptance (2026-12-29T11:27:18+07:00 Asia/Jakarta)
+
+- PR #170 exact HEAD: `53d836b6ba83bbe3d2448acc247f0fab680fc382`.
+- Biner CI #4835 / run `52442047686`: **SUCCESS**. Source packing and `npm run check` passed; `npm test` reported 501 tests, 500 passed, 0 failed, 1 skipped. Worker deployment job was SKIPPED.
+- Production snapshot restore #957 / run `52442043939`: **SUCCESS**. The workflow exported production D1 read-only, verified exact migration 0028, restored into isolated local D1, applied the candidate migration history, verified clone integrity/Global policy, ran the exact candidate suite (501 passed, 0 failed, 0 skipped), then removed ephemeral snapshot files. No production D1 write or Worker deployment occurred.
+- G0-537 Owner direct credential and Global-50 QA #34 / run `52442043940`: **SUCCESS** on disposable local D1. Owner direct login, singleton guard, Owner-created Admin, Admin login/role boundary, enabled Global 50.00% PROBABILITY policy and Admin-attributed audit all passed. The QA target was local D1 only.
+- Candidate workflow remediation for the prior P1 Cloudflare-token scope finding is present: the job-level secret was replaced with a non-secret presence boolean; the actual token is scoped to the read-only snapshot export and explicitly authorized preflight/deploy/migration steps. Dependency installation and regression steps do not inherit the production token. Exact-head CI and restore both passed.
+- PR #170 remains OPEN / DRAFT / UNMERGED and has zero formal review submissions. An independent reviewer with review permission is still required. Automated test success is not formal security approval.
+- Production Worker deployment remains SKIPPED; Worker v89, D1 0028, public/auth pages, secrets, bindings, users, balances, ledger and rounds remain unchanged.

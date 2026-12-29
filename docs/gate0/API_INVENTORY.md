@@ -1033,3 +1033,11 @@ API inventory: **PARTIAL**. Source-level current-main routes and request/respons
 - All 11 returned HTTP 404. No `Access-Control-Allow-Origin`, `Access-Control-Allow-Methods`, or `Access-Control-Allow-Headers` headers were returned.
 - The earlier live GET sample returned 200 for public/auth and public API routes, and 401 for unauthenticated Koin/Admin data routes. The 404 results are specific to OPTIONS, not GET availability.
 - External cross-origin browser clients cannot complete these sampled preflights. Same-origin app operation is not disproven; external client inventory remains BELUM DIKETAHUI. API inventory remains PARTIAL / NO-GO.
+
+## Run 600 — same-origin client and OPTIONS boundary (2026-12-29T11:27:18+07:00 Asia/Jakarta)
+
+- PR #170 exact candidate HEAD `53d836b6ba83bbe3d2448acc247f0fab680fc382` passed Biner CI #4835, snapshot restore #957 and G0-537 QA #34; no deployment job ran.
+- Candidate UI helper `src/ui.js:3817` calls `fetch(path, ... credentials:'include')`; sampled Koin calls use relative `/api/koin/...` paths (e.g. lines 4913–5004). This is a same-origin browser-client pattern.
+- Candidate Worker `src/index.js:16–24` names a security-header object `CORS_HEADERS`, but it contains no `Access-Control-Allow-*` headers. The unsafe-method Origin / `Sec-Fetch-Site` guard is at lines 732–740. There is no explicit OPTIONS handler; unmatched API routes return 404 at line 1330.
+- Run 599's live Browser Run tested OPTIONS on 11 endpoints; all returned 404 without Access-Control-Allow-Origin/Methods/Headers. Same-origin UI operation is not disproven because its requests are relative same-origin fetches. Cross-origin preflight is unsupported on the sampled API surface. Whether any external browser/mobile/partner client requires CORS remains **BELUM DIKETAHUI**; no approved external-origin allowlist is documented. Do not infer that CORS should be widened.
+- Cloudflare architecture discovery found no named incoming Worker service binding or Queue consumer. This does not prove the absence of external browser/mobile clients. API inventory remains **PARTIAL / NO-GO** until external consumers and their method/auth contracts are evidenced.

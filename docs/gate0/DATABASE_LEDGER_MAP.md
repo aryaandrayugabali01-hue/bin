@@ -248,3 +248,13 @@ Fresh production D1 SELECT returned zero for Owner users, owner_guard rows, acti
 - Live `koin_policy_versions` and `koin_rounds` CHECK definitions still contain BATCH_QUOTA compatibility values. Insert triggers restrict new policy/round writes to PROBABILITY, but `koin_policy_batches` has only `koin_policy_batches_no_delete`; INSERT/UPDATE retirement guards are absent.
 - `koin_round_validate_stake_bounds` still enforces 10,000–10,000,000 cents (100.00–100,000.00 Koin), not the approved 50,000.00 maximum. The live `koin_rounds.symbol` CHECK still lists legacy `.vxc` symbols.
 - All queries were SELECT-only; metadata `rowsWritten=0`; no DML/DDL/migration occurred. Production parity remains NO-GO.
+
+## Run 600 — live D1 trigger and migration parity (2026-12-29T11:27:18+07:00 Asia/Jakarta)
+
+- Fresh D1 metadata: `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, 24 application tables. Fresh migration ledger SELECT: latest row id 28, `0028_winrate_multiplier_contract.sql`.
+- Aggregate-only SELECT: Owner=0; active Admin=0; `owner_guard`=0; Koin accounts=0; Koin ledger=0; Koin rounds=0; policy versions=0; policy audit=0. No user PII was selected.
+- Live trigger inventory includes `koin_policy_config_only_winrate`, `koin_round_probability_only`, and `koin_policy_batches_no_delete`. It does **not** include `koin_policy_batches_retired_insert`, `koin_policy_batches_retired_update`, `koin_policy_versions_probability_only_update`, `koin_rounds_probability_only_update`, or `koin_policy_versions_legacy_batch_immutable`.
+- Therefore current production insert triggers constrain new policy/round inserts to PROBABILITY, but the legacy `koin_policy_batches` table still lacks direct INSERT/UPDATE retirement guards. Candidate migration `0040_retire_batch_quota_write_paths.sql:38–63` adds those batch-table guards and legacy-policy immutability; migration 0040 is not applied in production.
+- Live `koin_round_validate_stake_bounds` trigger still caps new stakes at 10,000,000 cents (100,000.00 Koin). Candidate `migrations/0032_koin_max_stake_50000.sql` changes the cap to 5,000,000 cents (50,000.00 Koin); migration 0032 is not applied in production.
+- Live `koin_rounds` retains legacy symbol and BATCH_QUOTA compatibility columns/checks. The production schema also lacks the Admin–Member assignment table and `auth_epoch` columns. Production parity remains **NO-GO**.
+- All queries were SELECT-only; D1 Studio metadata reported `rows_written=0`. No DML, DDL, migration, restore or data mutation occurred.

@@ -63,3 +63,12 @@ No reviewer is currently assigned. The connected GitHub tool did not expose a co
 The exact candidate head remains `0734662318b75f47d58800b142b5f516a66e8fc9`. New mandatory review item: the exact candidate test `tests/historic-worker-v89-rollback-compatibility.test.mjs` demonstrates that active production v89 accepts stale Admin sessions, exposes Members outside the current Admin assignment, and accepts a Member token in the Owner cookie namespace to bootstrap Owner after auth_epoch/assignment migrations. The reviewer must assess this as a critical rollback/privilege-boundary finding and determine the permitted rollback target.
 
 Live Owner preflight also fails: no OWNER_USERNAME, OWNER_PASSWORD or BINER_BOOTSTRAP_KEY secret binding exists; production Owner and owner_guard counts are zero. Candidate CI #3124 and restore #434 pass on isolated QA, but neither is independent human security approval. PR #170 and PR #60 still have zero formal reviews and zero inline threads. No reviewer identity is guessed.
+
+## Run 600 exact-head evidence refresh (2026-12-29T11:27:18+07:00 Asia/Jakarta)
+
+- Review target is the current PR #170 head `53d836b6ba83bbe3d2448acc247f0fab680fc382`, not any earlier candidate SHA.
+- Biner CI #4835: SUCCESS; `npm run check` passed; 500 passed / 0 failed / 1 skipped. Snapshot restore #957: SUCCESS; exact 0028 read-only export/verification, isolated restore, candidate migrations, integrity checks and 501/501 regression tests passed. G0-537 QA #34: SUCCESS; direct Owner credential login, singleton guard, Owner-created Admin, Admin role boundary, Global 50.00% PROBABILITY seed and Admin-attributed audit passed on disposable local D1.
+- Candidate restore workflow scopes the production Cloudflare token to the read-only export step and explicitly approved production preflight/deploy/migration steps; install and test steps receive no production token. Exact-head CI and restore passed after this change.
+- PR #170 is still OPEN / DRAFT / UNMERGED. Current GitHub review query returns zero formal reviews. The earlier P1 finding is remediated in candidate source/workflow, but no independent authorized human has formally approved the exact current head.
+- Production remains Worker v89 / D1 migration 0028, with Owner=0, active Admin=0, owner_guard=0, no assignment table and no auth_epoch columns. Candidate QA is not production acceptance.
+- Required reviewer must assess the exact head and submit a formal review with severity-ranked findings. No reviewer identity is inferred or substituted.

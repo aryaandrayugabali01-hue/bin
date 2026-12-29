@@ -602,3 +602,20 @@ Production v89 and current main use `ctx.waitUntil(settleDueRounds(env).catch(lo
 - Browser Run returned HTTP 404 for explicit OPTIONS on 11 public/Koin/Admin endpoints: `/api/health`, `/api/config`, `/api/market`, `/api/koin/policy`, `/api/koin/account`, `/api/koin/rounds`, `/api/koin/ledger`, `/api/admin/koin/overview`, `/api/admin/koin/policies`, `/api/admin/koin/policies/global`, and `/api/admin/koin/pause`.
 - All responses lacked Access-Control-Allow-Origin/Methods/Headers. This confirms the source audit: no OPTIONS handler or CORS preflight support is present for the sampled API surface.
 - Public GET route baseline remains unchanged. This is an API compatibility gap for cross-origin clients; external clients are still BELUM DIKETAHUI.
+
+## Run 600 decision delta (2026-12-29T11:27:18+07:00 Asia/Jakarta)
+
+| Gate area | Status | New evidence / remaining blocker |
+|---|---|---|
+| 1. Baseline identity | PASS (rechecked) | Exact ZIP SHA verified; main/audit/PR candidate SHAs, Worker v89/100%, domain, D1 UUID and migration 0028 rechecked. |
+| 2. Public baseline | PASS (retained) | No public/auth change in this run; accepted Run 575/582 baseline remains the current evidence. |
+| 3. Frontend route map | PARTIAL / NO-GO | This run confirmed the UI API helper uses relative same-origin fetch; full 9-screen/14-state hooks and empty/error/loading coverage remains incomplete. |
+| 4. API inventory | PARTIAL / NO-GO | Same-origin UI pattern and 11 live OPTIONS 404 results documented. External browser/mobile/partner consumers remain BELUM DIKETAHUI; cross-origin preflight is unsupported. |
+| 5. DB/ledger | NO-GO | Production still at migration 0028; 100,000.00 Koin cap; migration 0032 50,000 cap and migration 0040 batch-table retirement guards are not live. Production has no Koin account/ledger/round/policy rows. |
+| 6. Outcome/Admin | PARTIAL / NO-GO | Exact-head local QA proves Owner-created Admin and Global 50.00% PROBABILITY seed/audit; production still has no Owner, active Admin or policy rows. |
+| 7. Market Reference | NO-GO | Upstream rights, symbol mapping, freshness/fallback and Koin-specific market acceptance remain incomplete. |
+| 8. Auth/ownership | NO-GO | Production Owner=0, active Admin=0, owner_guard=0; assignment table and auth_epoch columns absent. PR #170 remains draft and unreviewed. |
+| 9. QA/release/rollback | PARTIAL / NO-GO | Exact-head CI, production-snapshot isolated restore and Owner/Admin/Global-50 QA all PASS; independent formal security review and production rollback/live acceptance remain open. |
+| 10. Production parity/change control | NO-GO | No production migration, provisioning, Worker deployment or live acceptance was performed. |
+
+**Overall `GATE0_DECISION: NO-GO`.** Exact-head candidate QA is materially stronger, but production parity, external consumer inventory, market acceptance, formal independent review and release/rollback evidence remain open. No functional round, ledger, schema, provisioning or production release phase is authorized.

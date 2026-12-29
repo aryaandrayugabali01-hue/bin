@@ -1150,3 +1150,11 @@ A fresh D1 SELECT returned: Owner users 0; owner_guard rows 0; active Admin user
 - `admin_user_assignments` is absent. Live `users` and `sessions` table definitions do not include `auth_epoch`; Owner guard exists but is unclaimed.
 - Production Owner bootstrap, manual Admin provisioning and Admin–Member assignment acceptance therefore remain NO-GO. QA-only PR #170 tests do not prove production readiness.
 - D1 reads were SELECT-only; rows_written=0; changed_db=false. No account, credential, session, balance or ledger changed.
+
+## Run 600 — exact-head Owner/Admin QA versus production readiness (2026-12-29T11:27:18+07:00 Asia/Jakarta)
+
+- G0-537 QA #34 completed successfully on a disposable local D1 clone at candidate migration head 0040 (36 migrations): direct Owner credential login PASS; singleton `owner_guard` PASS; Owner-created first Admin PASS; Admin direct login and role boundary PASS; exactly one enabled Global Winrate 50.00% / PROBABILITY policy PASS; Admin-attributed Global audit PASS. The test confirms the bootstrap key was not used. Disposable QA rows and local D1 were removed.
+- The same workflow explicitly states local Worker + local D1 only; no Cloudflare API, remote D1 or deployment.
+- Fresh production aggregate SELECT still shows Owner=0, active Admin=0, `owner_guard`=0. Production D1 lacks the assignment table and `auth_epoch` columns. Candidate QA does not establish production Owner provisioning or Admin–Member assignment acceptance.
+- PR #170 remains OPEN / DRAFT / UNMERGED at HEAD `53d836b6ba83bbe3d2448acc247f0fab680fc382`; formal review submissions remain zero. Independent human security approval is still outstanding.
+- Auth/ownership production status remains **NO-GO**; no production identity, credential, session or account was changed.
