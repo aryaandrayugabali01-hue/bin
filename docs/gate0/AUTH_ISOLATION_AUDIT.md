@@ -1247,3 +1247,9 @@ Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-rec
 - PR #170 candidate QA does not establish production Owner custody. PR #170 remains OPEN/DRAFT/UNMERGED with zero formal reviews.
 - No PII or secret values were read; no production account, role, session, credential or assignment was changed.
 - Full evidence: `docs/gate0/evidence/run619-owner-custody-d1-schema-and-pr170-ci-root-cause-20261230.md`.
+
+
+### Run 619 Global seed actor dependency
+
+- The active production Admin/Owner actor count is 0. Migration 0031 selects only ACTIVE Admin/Owner as the actor for the default Global 50.00% policy and audit row; on the current production identity state the migration would be a no-op for those inserts.
+- This confirms Owner/Admin custody must be resolved before the Global seed migration can satisfy its acceptance criteria. No provisioning or migration was executed.
