@@ -961,3 +961,6 @@ Full evidence: `docs/gate0/evidence/run619-owner-custody-d1-schema-and-pr170-ci-
 
 
 **Run 619 final CI poll:** PR #170 exact-head CI `52597953484` is IN_PROGRESS; source pack, install and isolated local migration steps passed; source/regression tests have not completed. Candidate QA remains non-production and does not change the NO-GO decision.
+
+
+**Run 619 GitHub Environment interpretation:** the repository is private and the PR preflight token had documented `actions: read` permission, yet GET Environment returned 404. GitHub docs state a missing referenced Environment can be auto-created without protection; therefore the job-level `environment: production` label alone is not proof. Required reviewer + prevent-self-review must be configured in repository Settings and verified by the retained deploy guard. Plan/reviewer configuration remains BELUM DIKETAHUI.
