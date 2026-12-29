@@ -3623,3 +3623,17 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 **Run 614 latest QA HEAD:** `30b013943ef4571da5c0bdf27e60e885161c107c`. Current push/PR CI was queued during evidence capture; do not treat prior commit `aefc210` results as latest-head acceptance.
 
 **Run 614 commit:** evidence `6f2269270e0c7dae4d7d785c743f89b249cf9b2c`; decision `9b52719f68597a007e8f20bb1b4ad16bccfb6295`. Progress ledger update follows.
+
+## Run 615 — exact-head CI closeout and release blocker recheck (2026-12-29T22:41:00+07:00 Asia/Jakarta)
+
+| Task ID | Work performed | Evidence | Result | Blocker | Next task |
+|---|---|---|---|---|---|
+| G0-615-EXACT-HEAD-CI-CLOSEOUT-AND-RELEASE-BLOCKER-RECHECK-001 | Reopened exact authority ZIP; rechecked main, Worker, D1 schema/triggers/pause, Owner secret metadata, Time Travel, exact-head CI, Biquote terms and PR #166 scope. Fixed one candidate test syntax failure without changing runtime source. | `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-recheck-20261229.md`; PR #166 test-only commit `751a151698a41249cdaf70857fc587ecd49a476d`; PR #60 CI `52553739884`. | ZIP 64/64 PASS; D1 read-only evidence captured; PR #60 CI 444/444 PASS; PR #170 CI/restore/G0-537 PASS; PR #166 syntax fix committed and exact-head CI pending. | Gate 0 NO-GO: migration parity, Owner custody, batch archive guards, market rights/runtime evidence, Time Travel retention, live rollback and independent review; PR #166 remains product-scope incompatible. | `G0-616-POSTFIX-CI-AND-OWNER-RESTORE-MARKET-ACCEPTANCE-RECHECK-001`. |
+
+**Run 615 production boundary:** only a test file changed on PR #166's non-production QA branch. Audit evidence changes are confined to `audit/gate0-v11`. No public/auth page, production Worker, D1 schema/data, secret, binding, domain, traffic, user, balance, ledger, round or settlement was changed. D1 inspection was SELECT-only with `rowsWritten=0` and `changed_db=false`.
+
+**Run 615 QA boundary:** PR #166 exact-head fix runs `52554961795` and `52554973184` were still in progress at evidence capture. Previous failure on `30b013...` was 550/551 due the test callback syntax error; do not treat earlier 553/553 or other candidate-head results as current acceptance.
+
+**Run 615 audit CI:** PR #60 exact HEAD `bd4a4664268110c38191847a76f577e1e425bb51` run `52553739884` SUCCESS, 444/444 passed, 0 skipped. Production restore job SKIPPED; no deploy.
+
+**Next exact task:** `G0-616-POSTFIX-CI-AND-OWNER-RESTORE-MARKET-ACCEPTANCE-RECHECK-001`.
