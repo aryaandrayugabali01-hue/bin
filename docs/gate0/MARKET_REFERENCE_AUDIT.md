@@ -1071,3 +1071,16 @@ References: https://api.biquote.io/docs/ ; https://api.biquote.io/terms.html . F
 - The same candidate includes active Dipay Top Up and `IDR_PER_KOIN=100`; this conflicts with the current non-cash/no-conversion/no-Top-Up authority and is not approved for merge.
 - Production Market Reference live feed/source/freshness and upstream usage rights remain NO-GO / BELUM DIKETAHUI. No candidate feed or catalog was deployed.
 - Full exact source paths/line evidence: `docs/gate0/evidence/run616-exact-head-ci-owner-custody-and-protected-release-gate-20261229.md`.
+
+
+## Run 618 current-main and deployed-feed recheck — 2026-12-30T01:30:09+07:00
+
+- Re-read current main at `242fe22363af465aa926dbb27acfd1e89f68d711` and confirmed active production Worker remains v89 at 100%.
+- Koin Home/Arena still list the four approved symbols, but quote values are placeholders and the Koin UI does not call the generic `/api/market` endpoint.
+- The generic market module remains a separate legacy feed: Kraken/Binance/CoinGecko; PAXG/BTC/ETH/BNB/SOL/XRP plus USDT; PAXG proxy for gold; no direct EUR/USD or XAU/USD mapping; no 30m chart interval.
+- Cache behavior: ticker TTL 5s / max stale 60s; chart TTL 5s / max stale 60s; ticker timeout 5s; chart timeout 7s. `updatedAt` is server fetch time, not verified provider event time.
+- `src/koin-engine.js` accepts the four canonical symbols and selects outcome using server-side probability; it does not import market-data code. Source-level outcome isolation remains PASS.
+- Production D1 migration 0028 still constrains `koin_rounds.symbol` to legacy `.vxc` values. Migration 0030 canonical symbol support is not live, so main-source API and production D1 are not in parity.
+- No Koin market feed was integrated. Exact provider entitlement, external display/redistribution rights, direct XAU/USD and EUR/USD live response, timestamp freshness and rate-limit behavior remain BELUM DIKETAHUI.
+
+**Gate 0:** NO-GO. Evidence: `docs/gate0/evidence/run618-market-reference-live-schema-release-guard-20261230.md`.

@@ -1216,3 +1216,12 @@ Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-rec
 - No production secret, user, role, session, Owner guard or assignment mutation occurred.
 - Full evidence: `docs/gate0/evidence/run616-exact-head-ci-owner-custody-and-protected-release-gate-20261229.md`.
 \n\n## Run 617 — production Owner custody recheck (2026-12-30T00:27:20+07:00 Asia/Jakarta)\n\n- Cloudflare Worker settings GET exposed secret binding names only: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. No Owner credential binding name was present; secret values were not read.\n- Production D1 SELECT counts: `owner_guard=0`, `owner_users=0`; Koin accounts, ledger, rounds, policy versions and policy audit all 0 rows.\n- Production D1 migration head remains 0028. No `auth_epoch` or Admin–Member assignment parity was established by this run.\n- PR #170 candidate Owner/Admin/Global-50 QA remains QA-only. PR formal reviews remain 0; connected secondary bot permission is `none`.\n- No Owner credential, user PII or secret value was captured or changed.\n\nEvidence: `docs/gate0/evidence/run617-pr170-environment-protection-and-owner-custody-recheck-20261230.md`.\n
+
+## Run 618 Owner custody / production parity recheck — 2026-12-30T01:30:09+07:00
+
+- Worker secret metadata still exposes only the names `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; no Owner credential binding name is present. Values were not read.
+- Production D1 counts: `owner_guard=0`, Owner users=0. `admin_user_assignments` is absent and `users.auth_epoch` is absent.
+- PR #170 remains Draft with zero formal reviews. Candidate Owner/Admin/Global-50 QA is not production Owner custody or production parity.
+- No production account, user PII, credential, session or balance record was read or changed.
+
+**Decision:** Owner custody and account isolation remain NO-GO. Evidence: `docs/gate0/evidence/run618-market-reference-live-schema-release-guard-20261230.md`.

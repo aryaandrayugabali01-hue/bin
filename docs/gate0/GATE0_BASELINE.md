@@ -271,3 +271,14 @@ Production resources remained read-only; no deployment or data mutation occurred
 - Worker secret names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner names OWNER_USERNAME, OWNER_PASSWORD, BINER_BOOTSTRAP_KEY are absent. Secret values were not read.
 - Inspection mode: Cloudflare GET/metadata plus SELECT/PRAGMA-only D1. No production mutation; `rowsWritten=0`, `changed_db=false`.
 - Full evidence: `docs/gate0/evidence/run616-exact-head-ci-owner-custody-and-protected-release-gate-20261229.md`.
+
+
+## Run 618 identity refresh — 2026-12-30T01:30:09+07:00 Asia/Jakarta
+
+- Repository main HEAD: `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch prior HEAD: `3f5ca406760f1dd929f3a8745316613e8e6d243c`.
+- Worker `biner`: deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; version 89 / `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; traffic 100%.
+- D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; applied migration head 0028.
+- Exact authority ZIP SHA verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; manifest 64/64, 0 mismatches.
+- Mode: production read-only inspection + non-production PR candidate changes. No production writes/deployment.
+
+**Evidence:** `docs/gate0/evidence/run618-market-reference-live-schema-release-guard-20261230.md`.

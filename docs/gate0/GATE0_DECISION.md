@@ -908,3 +908,21 @@ No critical production gate is closed by candidate-only CI. No production Worker
 - No critical item is closed by candidate-only CI. Functional rounds/ledger/schema/data changes and production release remain blocked.
 - Full evidence: `docs/gate0/evidence/run616-exact-head-ci-owner-custody-and-protected-release-gate-20261229.md`.
 \n\n## Run 617 decision delta — 2026-12-30T00:27:20+07:00 Asia/Jakarta\n\n**GATE0_DECISION: NO-GO.**\n\n| Area | Status | Run 617 evidence |\n|---|---|---|\n| Authority package | PASS | Exact ZIP SHA matches; integrity PASS; manifest 64/64, 0 mismatches. BOS amendments remain authoritative for their exact scopes. |\n| PR #170 exact-head QA | PARTIAL / PENDING | Prior HEAD CI #5005 passed 516/517 (1 skipped); new HEAD `060bf8e...` CI #5017 is running. |\n| Protected environment | NO-GO | PR preflight job returned HTTP 404 for `production` environment. Required reviewer/prevent-self-review configuration is not evidenced. |\n| Independent review | NO-GO | PR #170 has 0 formal reviews; connected secondary bot has no repository permission. |\n| Owner custody | NO-GO | Worker secret names contain only Admin/Google bindings; Owner bindings absent. D1 `owner_guard=0`, Owner users=0. |\n| Production parity | NO-GO | Worker v89 at 100%; D1 version production, migration 0028. Koin accounts/ledger/rounds/policy/audit counts remain 0. |\n| Backup / rollback | NO-GO | Plan/retention remains BELUM DIKETAHUI; subscription lookup required interactive input. Live restore and v89 rollback acceptance remain unverified. |\n| Public baseline | PASS (retained) | Previously accepted baseline remains; no public/auth source changed. |\n\nThe new PR-only environment preflight is candidate workflow/test code only. It checks for a required-reviewer rule, at least one reviewer, and `prevent_self_review=true`; the current result is a fail-closed 404, not a protection PASS.\n\nNo production Worker/D1/secrets/bindings/users/balances/ledger/rounds/settlements/domain/traffic/payment state changed. D1 reads report `rows_written=0`, `changed_db=false`.\n\nFull evidence: `docs/gate0/evidence/run617-pr170-environment-protection-and-owner-custody-recheck-20261230.md`.\n
+
+## Run 618 decision delta — 2026-12-30T01:30:09+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO.**
+
+| Area | Status | Run 618 evidence |
+|---|---|---|
+| Authority package / baseline identity | PASS | Exact ZIP SHA and 64/64 manifest verified; main, Worker v89/100%, D1 UUID and migration head refreshed. |
+| Production D1 parity | NO-GO | D1 remains at 0028; canonical symbols, Global 50 seed, 50,000 cap and batch-table write guards from 0030–0033 are not live. Live stake trigger still permits up to 100,000 Koin; round symbol CHECK remains legacy-only. |
+| Owner / account isolation | NO-GO | Owner secret names absent; owner_guard=0; Owner users=0; assignment table and auth_epoch absent. |
+| Market Reference | NO-GO | Koin feed remains placeholder; generic legacy feed lacks direct XAU/USD, EUR/USD and 30m; provider rights/freshness unverified. Outcome source remains isolated. |
+| Protected release / independent review | NO-GO | PR #170 new release guard committed; CI #5024 pending; PR-only environment GET returns 404; formal reviews=0. |
+| Backup / rollback | NO-GO | Time Travel bookmark exists, but actual retention plan remains unknown because subscription API returns 403 (billing:read missing); live restore/rollback not verified. |
+| Public baseline | PASS (retained) | Run 575/582 baseline retained; no public/auth source changed. |
+
+No critical production gate is closed by candidate-only CI. No production Worker/D1/secrets/bindings/domain/traffic/users/balances/ledger/rounds/settlements were changed. All D1 queries were SELECT-only with `rows_written=0`, `changed_db=false`.
+
+Full evidence: `docs/gate0/evidence/run618-market-reference-live-schema-release-guard-20261230.md`.

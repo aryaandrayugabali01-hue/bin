@@ -343,3 +343,18 @@ Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-rec
 - Candidate assignment/auth migrations remain unapplied in production. No production migration/DDL/DML was run.
 - D1 Studio steps were SELECT/PRAGMA only; every step reports `rowsWritten=0`; database change flag `changed_db=false`.
 - Full evidence: `docs/gate0/evidence/run616-exact-head-ci-owner-custody-and-protected-release-gate-20261229.md`.
+
+
+## Run 618 production D1 schema / trigger recheck — 2026-12-30T01:30:09+07:00
+
+- Database `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, storage version `production`, file size 446,464 bytes. Direct `sqlite_master` SELECT counted 25 tables; Cloudflare list metadata returned `num_tables=0`, a metadata discrepancy.
+- Applied migration head remains `0028_winrate_multiplier_contract.sql` (2026-12-15 04:30:11). Migrations 0029, 0030, 0031, 0032 and 0033 are absent.
+- Owner/Koin read-only counts: `owner_guard=0`, Owner users=0, Koin accounts=0, Koin ledger=0, Koin rounds=0, policy versions=0, policy audit=0. `admin_user_assignments` and `users.auth_epoch` are absent.
+- The live `koin_rounds` symbol CHECK still accepts legacy `.vxc` symbols only; the four canonical symbols require unapplied migration 0030.
+- Live trigger `koin_round_validate_stake_bounds` sets maximum 10,000,000 cents (100,000.00 Koin), not the approved 50,000.00 cap. Migration 0032 is absent.
+- Live trigger `koin_round_probability_only` rejects non-PROBABILITY round inserts and any batch ID/position. Live trigger `koin_policy_config_only_winrate` rejects GLOBAL batch mode and PER_USER distribution/batch fields.
+- `koin_policy_batches` remains present with a no-delete trigger only. No no-insert/no-update guard exists in the complete live trigger list; migration 0033 retirement guards are absent. API source is PROBABILITY-only, but direct database write protection is incomplete.
+- Legacy `wallets`, `ledger`, `deposit_requests`, `withdrawal_requests` and `exchange_trades` tables remain present. Their row counts were not queried; no personal rows were read.
+- All queries were SELECT-only. D1 metadata consistently returned `rows_written=0`, `changed_db=false`.
+
+**Decision:** production schema parity remains NO-GO. Evidence: `docs/gate0/evidence/run618-market-reference-live-schema-release-guard-20261230.md`.
