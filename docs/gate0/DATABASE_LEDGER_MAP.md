@@ -258,3 +258,19 @@ Fresh production D1 SELECT returned zero for Owner users, owner_guard rows, acti
 - Live `koin_round_validate_stake_bounds` trigger still caps new stakes at 10,000,000 cents (100,000.00 Koin). Candidate `migrations/0032_koin_max_stake_50000.sql` changes the cap to 5,000,000 cents (50,000.00 Koin); migration 0032 is not applied in production.
 - Live `koin_rounds` retains legacy symbol and BATCH_QUOTA compatibility columns/checks. The production schema also lacks the Admin–Member assignment table and `auth_epoch` columns. Production parity remains **NO-GO**.
 - All queries were SELECT-only; D1 Studio metadata reported `rows_written=0`. No DML, DDL, migration, restore or data mutation occurred.
+
+
+## Run 601 — direct production D1 schema and cap verification (2026-12-29T12:30:24+07:00 Asia/Jakarta)
+
+Fresh Cloudflare D1 SELECT/PRAGMA evidence (all queries: `rows_written=0`, `changed_db=false`):
+
+- Applied migration count is 28; latest is `0028_winrate_multiplier_contract.sql`. No 003x/004x migration is present in `d1_migrations`.
+- Role/status aggregate: 1 admin CLOSED, 4 user ACTIVE, 11 user CLOSED. No active Admin exists; 4 Member accounts are ACTIVE.
+- `owner_guard` exists but contains 0 rows. `admin_user_assignments` is absent. `users.auth_epoch` and `sessions.auth_epoch` are absent.
+- Koin accounts, ledger, rounds, policy versions, policy audit, policy batches and Admin operations all contain 0 rows. `koin_policy_control` has one row with `is_paused=0`; it is not a policy seed.
+- Live stake-bound trigger is `stake_cents <= 10000000` (100,000.00 Koin). Required 50,000.00 cap migration 0032 is not applied.
+- Live `koin_rounds` still permits `BATCH_QUOTA` in its CHECK constraint and retains `batch_id/batch_position`; legacy `.vxc` symbol constraints remain.
+- `koin_policy_batches` has 0 rows. Only `koin_policy_batches_no_delete` exists; INSERT/UPDATE retirement guards from migration 0040 are absent.
+- D1 Time Travel bookmark GET succeeds. No production restore was attempted.
+
+This direct snapshot supersedes any earlier wording that implied the `owner_guard` table itself was absent: the table exists, but it is empty. Production DB parity remains NO-GO.
