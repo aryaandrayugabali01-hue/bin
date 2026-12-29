@@ -321,3 +321,14 @@ This direct snapshot supersedes any earlier wording that implied the `owner_guar
 - koin_policy_control and system_control each contain one row. Their current values were not read in this run.
 - Production user aggregate: Admin/CLOSED=1; user/ACTIVE=4; user/CLOSED=11.
 - D1 Studio used SELECT/PRAGMA only; direct D1 Query API confirms changed_db=false and rows_written=0. No migration, DDL or DML was run.
+
+## Run 615 — production D1 trigger and pause-state recheck (2026-12-29T22:41:00+07:00 Asia/Jakarta)
+
+- Applied migrations remain 1–28; latest `0028_winrate_multiplier_contract.sql`. Migrations 0031 Global 50% seed, 0032 50,000.00 stake cap, and 0033 BATCH archive write guards are not live.
+- `koin_policy_control.is_paused=0` and `system_control.is_paused=0`; no Global policy row exists. Koin account/ledger/round/policy/audit/batch tables remain empty.
+- `koin_policy_batches` has exactly one trigger: `koin_policy_batches_no_delete`. INSERT and UPDATE guards are absent in production. Main migration `0033_retire_batch_policy_writes.sql` adds both guards and preserves historical rows, but remains unapplied.
+- Production stake trigger still permits up to 100,000.00 Koin; 50,000.00 is not live.
+- `owner_guard` exists with zero rows; `admin_user_assignments` and `auth_epoch` are absent.
+- D1 Studio used SELECT-only reads. `rowsWritten=0`; `changed_db=false`; no migration, DDL or DML was executed.
+
+Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-recheck-20261229.md`.
