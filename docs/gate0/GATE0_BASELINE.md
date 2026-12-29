@@ -182,3 +182,12 @@
 - Worker binding names/types only: DB (D1), ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET (secret_text). OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent; values were not read.
 - Owner=0; owner_guard rows=0; active Admin=0; one Admin CLOSED; assignment table absent; auth_epoch absent from users/sessions; Koin accounts/ledger/rounds/policies/audit=0.
 - Production inspection used metadata and SELECT/PRAGMA only; rows_written=0; changed_db=false. No production resource changed.
+
+## Run 598 — fresh identity and production schema snapshot (2026-12-29T08:27:36+07:00 Asia/Jakarta)
+
+- Authority package reopened: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; 65 archive entries; embedded manifest 64/64 hashes PASS.
+- GitHub main HEAD: `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run HEAD: `2c9d942684f15995399d87a49850800948198a3f`; new test commit: `88ba55a7acd193cdd907030af6e97e88414ae54c`.
+- Cloudflare Worker `biner`: active version 89 / 100%; version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment ID `f5623454-2c7c-451e-a0c2-fb59e28edff1`; custom domain `https://biner.my.id`.
+- D1 binding `DB` → `biner-db`; UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest applied migration `0028_winrate_multiplier_contract.sql`. D1 Studio returned 24 named tables; migration ledger latest ID 28.
+- Mode: Cloudflare architecture/control-plane read-only, D1 SELECT/PRAGMA only, GitHub audit-branch test work. D1 query metadata `rowsWritten=0`; no production migration, DML/DDL, provisioning or settlement was executed.
+- Production public/auth pages, Worker, D1 data, balances, ledger, rounds, settlements, users, secrets, bindings, domain and traffic were unchanged.
