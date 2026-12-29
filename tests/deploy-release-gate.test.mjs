@@ -60,9 +60,9 @@ test('pull-request validation does not depend on production environment setup', 
   assert.notEqual(deployStart, -1);
   const validation = workflow.slice(0, deployStart);
   const deployJob = workflow.slice(deployStart);
-  assert.doesNotMatch(validation, /environments\\/production/);
+  assert.doesNotMatch(validation, /environments\/production/);
   assert.doesNotMatch(workflow, /^  verify-production-environment:/m);
-  assert.match(deployJob, /environment:\\s+production/);
+  assert.match(deployJob, /environment:\s+production/);
   assert.match(deployJob, /Verify production environment protection before any production access/);
   assert.match(deployJob, /prevent_self_review == true/);
 });
