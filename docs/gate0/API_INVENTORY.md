@@ -1025,3 +1025,11 @@ API inventory: **PARTIAL**. Source-level current-main routes and request/respons
 - Explicit OPTIONS with `Origin: https://example.test` returned HTTP 404 for `/api/koin/rounds` (requested POST) and `/api/admin/koin/overview` (requested GET). No `Access-Control-Allow-Origin/Methods/Headers` response headers were present.
 - A second Browser Run batch was rate-limited (HTTP 429, Cloudflare code 2001; wait 20 seconds). No retry was sent. `/api/koin/policy`, `/api/koin/ledger`, and additional OPTIONS cases remain BELUM DIKETAHUI.
 - The live route probe closes the sampled GET status gap but confirms no OPTIONS/CORS preflight support for the two tested API routes. API inventory remains PARTIAL / NO-GO.
+
+
+### Run 599 Browser Run expanded OPTIONS matrix (2026-12-29T10:39:23+07:00 Asia/Jakarta)
+
+- A follow-up Browser Run tested explicit `OPTIONS` on 11 live endpoints: `/api/health`, `/api/config`, `/api/market`, `/api/koin/policy`, `/api/koin/account`, `/api/koin/rounds`, `/api/koin/ledger`, `/api/admin/koin/overview`, `/api/admin/koin/policies`, `/api/admin/koin/policies/global`, and `/api/admin/koin/pause`.
+- All 11 returned HTTP 404. No `Access-Control-Allow-Origin`, `Access-Control-Allow-Methods`, or `Access-Control-Allow-Headers` headers were returned.
+- The earlier live GET sample returned 200 for public/auth and public API routes, and 401 for unauthenticated Koin/Admin data routes. The 404 results are specific to OPTIONS, not GET availability.
+- External cross-origin browser clients cannot complete these sampled preflights. Same-origin app operation is not disproven; external client inventory remains BELUM DIKETAHUI. API inventory remains PARTIAL / NO-GO.

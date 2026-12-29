@@ -3331,3 +3331,11 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Explicit OPTIONS: `/api/koin/rounds` (requested POST) and `/api/admin/koin/overview` (requested GET) both HTTP 404, with no Access-Control-Allow headers.
 - A second batch was rate-limited with HTTP 429 / Cloudflare code 2001 and a 20-second wait instruction; it was not retried.
 - No mutation, authentication, or private data access occurred. This closes the sampled GET status gap and confirms the OPTIONS/CORS gap.
+
+
+### Run 599 expanded OPTIONS evidence (2026-12-29T10:39:23+07:00 Asia/Jakarta)
+
+- Live Browser Run explicit OPTIONS probe returned HTTP 404 on all 11 tested endpoints: health, config, market, Koin policy/account/rounds/ledger, Admin overview/policies/global-policy/pause.
+- No Access-Control-Allow-Origin/Methods/Headers were returned. The observed 404s confirm missing OPTIONS/CORS preflight handling.
+- GET checks remain as previously recorded; no API mutation or authenticated request occurred.
+- Item 4 remains PARTIAL / NO-GO because external consumers and complete method contract are unknown and the sampled preflight contract fails.

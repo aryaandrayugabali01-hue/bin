@@ -595,3 +595,10 @@ Production v89 and current main use `ctx.waitUntil(settleDueRounds(env).catch(lo
 - Explicit `OPTIONS` returned 404 for `/api/koin/rounds` (POST) and `/api/admin/koin/overview` (GET), with no Access-Control-Allow headers. This confirms that cross-origin preflight is not supported on the sampled API routes.
 - A second request batch was rate-limited (429 / Cloudflare code 2001; 20-second wait advised). No retry was sent. External client inventory and full route/method matrix remain BELUM DIKETAHUI.
 - **Item 4 remains PARTIAL / NO-GO**; the observed 404 preflight and unknown external consumers prevent external API acceptance.
+
+
+### Run 599 expanded live OPTIONS matrix (2026-12-29T10:39:23+07:00 Asia/Jakarta)
+
+- Browser Run returned HTTP 404 for explicit OPTIONS on 11 public/Koin/Admin endpoints: `/api/health`, `/api/config`, `/api/market`, `/api/koin/policy`, `/api/koin/account`, `/api/koin/rounds`, `/api/koin/ledger`, `/api/admin/koin/overview`, `/api/admin/koin/policies`, `/api/admin/koin/policies/global`, and `/api/admin/koin/pause`.
+- All responses lacked Access-Control-Allow-Origin/Methods/Headers. This confirms the source audit: no OPTIONS handler or CORS preflight support is present for the sampled API surface.
+- Public GET route baseline remains unchanged. This is an API compatibility gap for cross-origin clients; external clients are still BELUM DIKETAHUI.

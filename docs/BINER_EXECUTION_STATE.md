@@ -794,3 +794,10 @@ Captured canonical `/privacy` at 1440×900 and canonical `/terms` at 390×844 an
 - Unauthenticated Koin account/rounds/Admin overview/batches GETs returned HTTP 401.
 - OPTIONS on `/api/koin/rounds` (POST) and `/api/admin/koin/overview` (GET) returned 404 with no Access-Control-Allow headers.
 - A second probe batch was rate-limited with HTTP 429; no retry was sent. External clients remain BELUM DIKETAHUI. Gate 0 remains NO-GO.
+
+
+### Run 599 expanded live OPTIONS matrix (2026-12-29T10:39:23+07:00 Asia/Jakarta)
+
+- Browser Run tested 11 explicit OPTIONS requests: `/api/health`, `/api/config`, `/api/market`, `/api/koin/policy`, `/api/koin/account`, `/api/koin/rounds`, `/api/koin/ledger`, `/api/admin/koin/overview`, `/api/admin/koin/policies`, `/api/admin/koin/policies/global`, and `/api/admin/koin/pause`.
+- All 11 returned HTTP 404 and no Access-Control-Allow-Origin/Methods/Headers. No private data or mutating method was sent.
+- This closes the OPTIONS status uncertainty for the sampled endpoints and confirms the preflight gap. External client inventory remains BELUM DIKETAHUI.

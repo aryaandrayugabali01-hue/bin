@@ -30,3 +30,10 @@ Gate 0 remains **NO-GO**. Production Owner/Admin and schema parity, market feed 
 - `OPTIONS /api/koin/rounds` (requested POST) and `OPTIONS /api/admin/koin/overview` (requested GET): HTTP 404; no Access-Control-Allow-Origin/Methods/Headers were returned.
 - A second probe batch was rate-limited (HTTP 429 / code 2001, 20-second wait advised) and was not retried. No new screenshot was captured.
 - These are live route facts; they do not change the accepted Run 575/582 screenshot baseline. No public/auth page, Worker, D1, or user data was changed.
+
+
+## Browser Run expanded OPTIONS matrix — 2026-12-29T10:39:23+07:00 Asia/Jakarta
+
+- 11 explicit OPTIONS requests (health, config, market, Koin policy/account/rounds/ledger, Admin overview/policies/global-policy/pause) all returned HTTP 404.
+- No Access-Control-Allow-Origin, Access-Control-Allow-Methods, or Access-Control-Allow-Headers were present.
+- No authenticated or mutating request was made. This confirms the sampled preflight gap and leaves external consumer inventory unresolved.
