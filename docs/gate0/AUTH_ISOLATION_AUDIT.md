@@ -1177,3 +1177,10 @@ A fresh D1 SELECT returned: Owner users 0; owner_guard rows 0; active Admin user
 - Local G0-537 QA proves direct Owner credentials, Owner-created Admin, Admin-only Winrate control, and initial Global 50.00% policy/audit on disposable local D1. It does not prove production Owner auth or authorize production secret/provisioning changes.
 - No secret values were read or changed; no production user, role, session or assignment was changed.
 
+### Run 603 — Owner auth preflight rechecked against live Cloudflare metadata
+
+- Current Worker secret metadata names only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Secret values were not retrieved.
+- Candidate preflight requires `OWNER_USERNAME` + `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY` while no Owner exists. All three Owner names are absent; production Owner=0 and owner_guard=0. Exact resolver outcome is `OWNER_AUTH_MODE_NOT_CONFIGURED`.
+- Production `users` and `sessions` schemas do not yet contain `auth_epoch`; the Admin–Member assignment table is absent. Candidate migrations 0035 and 0039 are still pending in production.
+- PR #170 remains Draft/unmerged with zero formal review submissions and no requested reviewers. Local Owner/Admin QA does not establish production Owner custody.
+- No secret values or personal records were read, printed, generated, or changed. No production account/session/role mutation occurred.
