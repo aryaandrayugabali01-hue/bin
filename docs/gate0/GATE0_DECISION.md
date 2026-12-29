@@ -545,3 +545,14 @@ Fresh D1 SELECT confirms Owner=0, owner_guard=0, active Admin=0, active Global p
 | 10. Production parity/change control | NO-GO | Worker v89 / D1 0028 remain live; candidate migrations, Owner/Admin and role-boundary changes are not deployed. |
 
 **GATE0_DECISION: NO-GO** — candidate Owner/Admin QA success does not establish production readiness. Candidate release preflight currently returns `OWNER_AUTH_MODE_NOT_CONFIGURED` because OWNER_USERNAME/OWNER_PASSWORD/BINER_BOOTSTRAP_KEY are absent. PR #170 has no formal independent review. No production provisioning, migration, ledger/round change or deployment is authorized.
+
+
+## Run 597 decision delta — 2026-12-29T07:30:05+07:00 Asia/Jakarta
+
+| Gate area | Status | Current evidence / blocker |
+|---|---|---|
+| 1. Baseline identity | PASS (rechecked) | Exact ZIP SHA/manifest; main and audit SHAs; Worker v89/100%; D1 UUID and migration 0028 confirmed. |
+| 7. Market Reference | NO-GO (revalidated) | Public instrument source labels changed since Run 593; `aggr` upstream unresolved; Biquote upstream display rights/SLA absent; Twelve Data plan/exchange rights absent; Koin feed, timeframe selector and failure recovery not implemented. |
+| 10. Production parity/change control | NO-GO | Worker v89 / D1 0028 remain live; Owner/active Admin and Koin production records absent; no migration/deploy/live acceptance. |
+
+The latest public Biquote page snapshot is not a licence or a stable source contract. Provider docs describe freshness/reconnect semantics, but Koin-specific acceptance is not implemented. **Overall GATE 0 remains NO-GO.** No functional round, ledger, schema, provisioning or production release phase is authorized.

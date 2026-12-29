@@ -980,3 +980,18 @@ Official API documentation: https://api.biquote.io/docs/ (OHLC, tick freshness, 
 - No market source is used by the round outcome engine. Market Reference remains visual-only.
 
 **Decision:** public symbol and API capability is now documented, but market audit remains **NO-GO** because upstream display rights are not proven for all four sources, Biquote has no SLA, the Koin feed is not integrated, the Koin timeframe selector is missing, and BINER's own freshness/fallback behavior is not implemented.
+
+
+## Run 597 — source rights, freshness and Koin integration revalidation (2026-12-29T07:30:05+07:00 Asia/Jakarta)
+
+- Reopened the exact authority ZIP and verified SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS; embedded manifest 64/64.
+- Current public Biquote instrument pages report BTCUSDT source `arwenprime.com`, ETHUSDT source `aggr`, XAUUSD source `arwenprime.com`, and EURUSD source `arwenprime.com`. This differs from Run 593's BTCUSDT `aggr` observation. Public page metadata is not a runtime API response; live source remains BELUM DIKETAHUI until captured from `GET /api/{symbol}`.
+- Biquote Terms (30 September 2026) allow product display/cache only to the extent Biquote can grant; upstream terms may apply; raw-feed redistribution is prohibited; free service has no SLA. Arwen Prime published terms do not establish a downstream display licence; ScoreCM §8.4 requires prior written consent for republication/distribution; `aggr` is unresolved.
+- Twelve Data terms (28 November 2026) require Venture/Enterprise for customer-facing display, Enterprise+ for redistribution, and exchange/non-US approvals; no BINER plan or written rights are evidenced. Binance Spot docs support the five required crypto candle intervals but do not cover XAU/USD or EUR/USD.
+- Biquote docs currently specify UTC tick timestamps, quoteAgeSeconds/stale/marketState, strict >5-minute stale 404, 429 Retry-After=60, 503 Retry-After, 1m/5m/15m/30m/1h OHLC, UTC openTime, backfilled bars, and SignalR reconnect/resubscribe/history gap-fill. BINER Koin-specific stale/fallback/retry/reconnect handling remains absent.
+- Current main code confirms the legacy `src/market-data.js` path is not the Koin feed; Koin UI remains placeholder-only and has no timeframe selector; Koin engine validates canonical labels and keeps outcome probability separate from market data. Existing UI test protects visual-only behavior.
+- Direct REST quote fetch could not be independently verified via the web inspection path; no claim is made about current live API source.
+- Production recheck: Worker v89/100%; D1 migration 0028; active Owner/Admin 0; active Member 4; Koin accounts/ledger/rounds/policies/audit/batch rows 0. D1 SELECT-only; rowsWritten=0.
+- Audit branch CI #4813 on pre-run head `c9486ebacf411520c5df9762d50f2b22ac289081` succeeded; deployment job skipped.
+- Decision: Market Reference NO-GO; overall Gate 0 NO-GO. No production or runtime source change.
+- Evidence: `docs/gate0/evidence/run597-market-feed-source-rights-and-freshness-acceptance-20261229.md`.
