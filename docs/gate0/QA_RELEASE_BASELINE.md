@@ -1863,3 +1863,13 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - Candidate workflow remediation for the prior P1 Cloudflare-token scope finding is present: the job-level secret was replaced with a non-secret presence boolean; the actual token is scoped to the read-only snapshot export and explicitly authorized preflight/deploy/migration steps. Dependency installation and regression steps do not inherit the production token. Exact-head CI and restore both passed.
 - PR #170 remains OPEN / DRAFT / UNMERGED and has zero formal review submissions. An independent reviewer with review permission is still required. Automated test success is not formal security approval.
 - Production Worker deployment remains SKIPPED; Worker v89, D1 0028, public/auth pages, secrets, bindings, users, balances, ledger and rounds remain unchanged.
+
+
+## Run 601 — exact CI, restore, and release-boundary recheck (2026-12-29T12:30:24+07:00 Asia/Jakarta)
+
+- Audit branch Biner CI #4847 / run `52448966071` on `a6de50dc4e7fed52cdb7e81faadd9065aaad2d16`: SUCCESS; validate job PASS; Worker deployment job SKIPPED.
+- PR #170 Biner CI #4835 / run `52442047686`: SUCCESS; validate PASS; Worker deployment SKIPPED. Its exact-head test result remains 500 passed, 0 failed, 1 skipped.
+- PR #170 isolated production-snapshot restore #957 / run `52442043939`: SUCCESS; 501/501 tests PASS on isolated local D1. Owner/Admin/Global-50 QA #34 / run `52442043940`: SUCCESS on disposable local D1.
+- PR #170 has 0 formal review submissions and no requested reviewer; independent security approval remains a release blocker.
+- D1 Time Travel bookmark GET succeeds. The restore workflow remains isolated-local only; no production restore occurred.
+- Production Worker deployment remains SKIPPED. No production D1 migration, provisioning, secret update, or data mutation occurred.
