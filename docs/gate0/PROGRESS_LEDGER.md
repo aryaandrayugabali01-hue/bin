@@ -3404,3 +3404,15 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 
 - Documentation-only audit updates triggered Biner CI #4863 / run ID `52465169824` on audit branch commit `a7f11786075368c6f760167246f18a73baa96cb9`.
 - Latest job lookup: `validate` is `in_progress`; no conclusion is recorded yet. This does not change PR #170 candidate CI #4835, restore #957 or G0-537 QA #34, which remain SUCCESS.
+
+### Run 603 — Owner auth preflight and schema-aware rollback acceptance (2026-12-29T14:26:39.498+07:00 Asia/Jakarta)
+
+| Task ID | Work performed | Evidence | Result | Blocker | Next action |
+|---|---|---|---|---|---|
+| G0-603-OWNER-AUTH-PREFLIGHT-AND-SCHEMA-AWARE-ROLLBACK-ACCEPTANCE-001 | Reopened and SHA-verified exact Library ZIP; rechecked GitHub main/audit refs, PR #170 reviews and exact-head workflows; queried Cloudflare Worker architecture, secret names, version/deployment inventory and D1 Time Travel bookmark; inspected live D1 tables, migration history, auth columns, role aggregates, policy controls and batch/round triggers; compared candidate Owner preflight, migrations 0030–0040 and deploy workflow. | `evidence/run603-owner-auth-preflight-and-schema-aware-rollback-acceptance-20261229.md`; D1 Studio SELECT/PRAGMA; Cloudflare API; PR #170; CI #4835, restore #957, G0-537 #34, audit CI #4866. | ZIP SHA/integrity PASS; candidate CI/restore/Owner QA PASS; audit CI #4866 PASS; D1 rowsWritten=0. | Owner secrets absent; Owner/Admin production state absent; D1 0028; candidate Worker not published; no explicit rollback/post-deploy smoke; PR #170 has no formal review. | Continue read-only production/API parity and QA rollback acceptance; keep Gate 0 NO-GO and do not deploy or mutate production. |
+
+- Main HEAD: `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run HEAD: `28307b642f6a0eb37c7db161faaa3670f3b4a68d`; PR #170 head: `53d836b6ba83bbe3d2448acc247f0fab680fc382`.
+- Worker `biner` v89 / 100%; D1 `biner-db` migration 0028. Owner auth preflight exact result: `OWNER_AUTH_MODE_NOT_CONFIGURED`.
+- All D1 queries were SELECT/PRAGMA only; `rowsWritten=0`. No production changes.
+- **Gate:** NO-GO.
+- **Next exact task:** `G0-604-OWNER-AUTH-CUSTODY-AND-SCHEMA-AWARE-ROLLBACK-DRY-RUN-001`.
