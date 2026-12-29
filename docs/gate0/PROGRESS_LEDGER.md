@@ -3584,3 +3584,16 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Market audit: `8c78557ab8481ad9a99df3908f2bdb47285b26ae`
 - QA baseline: `48d33d43384fc68d2cb8f8bf7d9ca3ebceb1e023`
 - Gate 0 decision: `001196ab0ba2e21b711fef24f6c28391a86ceaee`
+
+
+## Run 612 — Owner custody and PR #170 review-readiness recheck (2026-12-29T22:01:32+07:00 Asia/Jakarta)
+
+| Task ID | Work performed | Files / evidence | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-612-OWNER-CUSTODY-AND-PR170-REVIEW-READINESS-RECHECK-001 | Reverified uploaded Revisi 8 ZIP and all 84 manifest hashes; inspected current production Worker secret-binding names and D1 migration/schema/Owner state read-only; refreshed exact PR #170 head, formal reviews, CI, snapshot restore and G0-537 Owner QA. | `docs/gate0/evidence/run612-owner-custody-and-pr170-review-readiness-recheck-20261229.md`; `GATE0_DECISION.md`; archive SHA `e1194d621f1ad96e9220086e3949d8652acd198f77aa28d5f2460cfbd7641934`; PR #170; Cloudflare Worker secret metadata; D1 SELECT/PRAGMA. | PR #170 CI #52495459245 SUCCESS (515/516 pass, 0 fail, 1 skipped); restore #52495449413 SUCCESS (516/516); G0-537 #52495449377 PASS on disposable local D1. | Archive integrity PASS; production Owner binding absent, Owner=0, owner_guard=0; production schema remains 0028; local Owner direct-credential and Admin/Global-50 QA PASS; PR #170 review readiness remains blocked. | PR #170 is Draft with zero formal reviews and no requested reviewer; Owner secrets and production bootstrap absent; production auth_epoch/assignment/Top Up schema absent. Revisi 8 internal status document incorrectly labels package revision 7. | `G0-613-PR166-ENVIRONMENT-CI-EXACT-HEAD-CLOSEOUT-001`. |
+
+**Run 612 production boundary:** D1 reads and schema metadata only; all statements returned `rows_written=0`, `changed_db=false`. Secret metadata names only were read; secret values were not accessed. No production Worker/D1/secrets/bindings/users/balances/ledger/rounds/settlements/domain/traffic/payment state was changed.
+
+**Run 612 authority:** `BINER_Member_v1.1_ACUAN_FINAL_REVISI_8_2026-12-24.zip`; SHA-256 `e1194d621f1ad96e9220086e3949d8652acd198f77aa28d5f2460cfbd7641934`; manifest 84/84 PASS. Note: status document's internal revision label is 7 while manifest/changelog say 8.
+
+**Run 612 commits:** evidence `b4e6675118cd7a8cd46626a2c0dade38512d54d7`; decision `7b84891ce60e1fb0774213590d70518a6f51b28d`. Progress ledger update follows.
