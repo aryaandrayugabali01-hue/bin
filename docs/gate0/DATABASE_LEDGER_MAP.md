@@ -274,3 +274,14 @@ Fresh Cloudflare D1 SELECT/PRAGMA evidence (all queries: `rows_written=0`, `chan
 - D1 Time Travel bookmark GET succeeds. No production restore was attempted.
 
 This direct snapshot supersedes any earlier wording that implied the `owner_guard` table itself was absent: the table exists, but it is empty. Production DB parity remains NO-GO.
+
+
+## Run 602 migration chain and production schema parity (2026-12-29T13:27:31+07:00 Asia/Jakarta)
+
+- Fresh D1 `d1_migrations` SELECT: 28 applied rows, latest 0028. Pending repository files are 0029, 0030, 0031, 0032, 0033, 0035, 0039 and 0040.
+- Production stake trigger remains 100.00–100,000.00 Koin; candidate 0032 lowers only the new-round maximum to 50,000.00 Koin.
+- Production has no Owner, no owner_guard row, no assignment table, no auth_epoch columns, no Global policy, and no batch retirement INSERT/UPDATE/DELETE guards. Koin accounts, Admin operations, ledger, rounds, policies, policy audit and legacy batch rows each have zero rows.
+- Candidate 0031 is Admin-actor-only, unlike main's Admin-or-Owner actor selector. Candidate Owner Admin provisioning retries the idempotent 50.00% Global seed after the first Admin is created; G0-537 local QA validates the policy and audit actor.
+- 0033 adds initial batch policy/table INSERT/UPDATE guards; 0040 completes batch policy/round INSERT/UPDATE and batch INSERT/UPDATE/DELETE guards and makes historical batch policy rows immutable. 0035 adds auth_epoch; 0039 adds exclusive Admin–Member assignment and enforcement.
+- Candidate migration/restore tests passed on an isolated local clone of production 0028. No production DDL, DML, migration, provisioning, restore or ledger/round mutation occurred.
+
