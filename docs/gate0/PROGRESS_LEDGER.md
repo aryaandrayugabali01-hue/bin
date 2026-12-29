@@ -3354,3 +3354,23 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - **Production impact:** no public/auth page, Worker, D1, balance, ledger, round, settlement, user, secret, binding, domain or traffic change. D1 `rows_written=0`; `changed_db=false`.
 - **Gate:** overall NO-GO.
 - **Next exact task:** `G0-601-PRODUCTION-PARITY-AND-INDEPENDENT-REVIEW-READINESS-001`.
+
+
+## Run 601 — production parity and independent review readiness (2026-12-29T12:30:24+07:00 Asia/Jakarta)
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-601-PRODUCTION-PARITY-AND-INDEPENDENT-REVIEW-READINESS-001 | Reopened and verified exact authority ZIP; re-read main/audit branch and PR #170; rechecked deployed Worker/D1 binding, production migration history, role counts, Owner/auth schema, Koin policy/ledger/round counts, stake cap, batch retirement triggers, secret names, D1 Time Travel bookmark and formal review state | Library ZIP; GitHub main/audit branch; PR #170; Cloudflare Worker/D1 read-only APIs; `evidence/run601-production-parity-and-review-readiness-20261229.md` | ZIP SHA exact; manifest 64/64; audit CI #4847 PASS; PR170 CI #4835 PASS; restore #957 PASS; G0-537 #34 PASS | Fresh production parity gaps confirmed | Worker v89 / D1 0028; cap 100,000; Owner guard empty; no assignment/auth_epoch; no Owner bootstrap secret names; no active Admin; BATCH_QUOTA write guards absent; PR170 has no independent review | Inspect candidate migrations 0031–0040 and rollback workflow against production 0028; keep NO-GO |
+
+### Run 601 production snapshot
+
+- Main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run HEAD `a6de50dc4e7fed52cdb7e81faadd9065aaad2d16`; PR #170 HEAD `53d836b6ba83bbe3d2448acc247f0fab680fc382`.
+- Worker `biner` v89 / 100%; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`. D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest migration 0028.
+- Production roles: 1 admin CLOSED; 4 user ACTIVE; 11 user CLOSED. `owner_guard` exists but has 0 rows; `admin_user_assignments` absent; auth_epoch absent from users/sessions.
+- Koin accounts/ledger/rounds/policy/audit/batches/Admin operations = 0; `koin_policy_control` singleton exists with `is_paused=0`, but no Global policy seed.
+- Live stake cap = 100,000.00 Koin; BATCH_QUOTA CHECK/columns remain; only batch delete guard is present.
+- Owner bootstrap secret names absent; no secret values read. D1 Time Travel bookmark available; no production restore.
+- PR #170 remains Draft/unmerged with 0 formal reviews and no requested reviewer. Audit branch CI #4847 PASS; PR #170 CI #4835, restore #957 and G0-537 #34 PASS; deploy jobs skipped.
+- All production SQL read-only: `rows_written=0`, `changed_db=false`. No public/auth page, Worker, D1, balance, ledger, round, settlement, user, secret, binding, domain or traffic changed.
+- **Gate:** NO-GO.
+- **Next exact task:** `G0-602-CANDIDATE-MIGRATION-CHAIN-AND-ROLLBACK-CHANGE-CONTROL-AUDIT-001`.
