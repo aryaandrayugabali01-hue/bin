@@ -3637,3 +3637,15 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 **Run 615 audit CI:** PR #60 exact HEAD `bd4a4664268110c38191847a76f577e1e425bb51` run `52553739884` SUCCESS, 444/444 passed, 0 skipped. Production restore job SKIPPED; no deploy.
 
 **Next exact task:** `G0-616-POSTFIX-CI-AND-OWNER-RESTORE-MARKET-ACCEPTANCE-RECHECK-001`.
+
+## Run 616 — exact-head CI, Owner custody and protected-release gate (2026-12-29T23:22:09+07:00 Asia/Jakarta)
+
+| Task ID | Work performed | Evidence | Result | Blocker | Next task |
+|---|---|---|---|---|---|
+| G0-616-POSTFIX-CI-AND-OWNER-RESTORE-MARKET-ACCEPTANCE-RECHECK-001 | Reopened exact authority ZIP; verified SHA/manifest; rechecked main, PR #166 exact-head CI, PR #170 Owner/restore QA, Worker secret names, production D1 schema/rows, and release workflow. Fixed missing GitHub Environment binding on PR #170 QA deploy job and added regression test. | `docs/gate0/evidence/run616-exact-head-ci-owner-custody-and-protected-release-gate-20261229.md`; PR #166 runs `52554961795`/`52554973184`; PR #170 workflow commit `93aca3299f8a9b2bb48c4ce9c17c1b6fbb63362e`, test commit `0eae9c4ca8c33763fc21c12c23462e5a07d61747`, CI `52564073903`. | ZIP 64/64 PASS; PR #166 CI 554/554 PASS; PR #170 previous CI/Owner/restore PASS; new protected-environment source assertion PASS; D1 production state refreshed read-only. | Gate 0 NO-GO: production Owner secrets/guard absent; D1 0028; PR #170 exact-head CI pending, no independent formal review, Environment reviewers unknown; PR #166 product-incompatible; backup retention and market/live acceptance open. | `G0-617-PR170-PROTECTED-ENVIRONMENT-CI-CLOSEOUT-AND-OWNER-CUSTODY-RECHECK-001`. |
+
+**Run 616 production boundary:** no public/auth page, production Worker, D1 schema/data, secret, binding, domain, traffic, user, balance, ledger, round or settlement was changed. D1 inspection was SELECT/PRAGMA-only with `rowsWritten=0` and `changed_db=false`.
+
+**Run 616 QA boundary:** PR #170 only received non-production workflow/test changes. Its exact-head CI #5005 was IN_PROGRESS at evidence capture; prior #4898/G0-537 #36/restore #980 results apply only to prior head `0ea7c5c...`. PR #166 exact-head #4989/#4990 completed PASS at 554/554, but product scope remains incompatible.
+
+**Next exact task:** `G0-617-PR170-PROTECTED-ENVIRONMENT-CI-CLOSEOUT-AND-OWNER-CUSTODY-RECHECK-001`.
