@@ -63,3 +63,11 @@ Critical blockers remain: production D1 schema parity (canonical symbols, 50,000
 ## Production boundary
 
 No public/auth page, production Worker, D1 schema/data, binding, secret, domain, traffic, user, balance, ledger, round, outcome, settlement or payment state changed. All production D1 operations were read-only; `rows_written=0`, `changed_db=false`.
+
+
+## Official Twelve Data rights recheck — 2026-12-30
+
+- Individual plans are internal-use only; app/site customer display requires a business plan.
+- Venture/Enterprise allow external display; Enterprise+ permits redistribution. Terms require explicit authorization for external display/redistribution and the business pricing page requires additional approval for non-US market data.
+- No qualifying business plan, dataset add-on, exchange approval or written redistribution agreement is evidenced for BINER. No provider key or integration was added.
+- Sources: https://twelvedata.com/pricing ; https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data ; https://twelvedata.com/terms ; https://twelvedata.com/pricing-business

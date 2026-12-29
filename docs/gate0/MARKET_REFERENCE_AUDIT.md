@@ -1084,3 +1084,14 @@ References: https://api.biquote.io/docs/ ; https://api.biquote.io/terms.html . F
 - No Koin market feed was integrated. Exact provider entitlement, external display/redistribution rights, direct XAU/USD and EUR/USD live response, timestamp freshness and rate-limit behavior remain BELUM DIKETAHUI.
 
 **Gate 0:** NO-GO. Evidence: `docs/gate0/evidence/run618-market-reference-live-schema-release-guard-20261230.md`.
+
+
+## Run 618 official provider licensing recheck — 2026-12-30
+
+Official Twelve Data pages were rechecked on this run:
+- Individual plans (Basic/Grow/Pro/Ultra) are licensed for personal/internal use. Display to customers, app/site users or the public requires a business plan: https://twelvedata.com/pricing
+- Venture and Enterprise permit external display; Enterprise+ permits redistribution. Twelve Data defines external use as serving people outside the company and requires attribution near externally displayed data: https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data
+- Terms restrict display to third parties unless expressly permitted by the subscription tier, add-on or separate written agreement; redistribution requires explicit authorization: https://twelvedata.com/terms
+- Business pricing states non-US market data requires additional commercial approval and redistribution needs a separate agreement: https://twelvedata.com/pricing-business
+
+Assessment: Member-facing BINER quotes are external display. No qualifying Twelve Data business entitlement, exchange approval, add-on, attribution configuration or redistribution agreement is evidenced. Provider rights remain BELUM DIKETAHUI; no API key, provider, source code or Worker configuration was changed. Market acceptance remains NO-GO.

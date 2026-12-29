@@ -3660,3 +3660,6 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 **Run 618 production boundary:** no public/auth page, production Worker, D1 schema/data, secrets, bindings, domain, traffic, users, balances, ledger, rounds, outcomes, settlements or payment state changed. D1 reads were SELECT-only with `rows_written=0`, `changed_db=false`.
 
 **Run 618 candidate boundary:** PR #170 branch only; `.github/workflows/deploy.yml` and `tests/deploy-release-gate.test.mjs` changed in commit `0196b267925fd8f667cf8b420d77ff3f8facb297`. No runtime source/public/auth component changed. PR remains Draft/unmerged.
+
+
+**Run 618 provider-rights supplement:** official Twelve Data pricing/support/terms were rechecked. Member-facing quotes require external-display rights (Venture/Enterprise or other explicit authorization); non-US market data needs additional approval and redistribution needs separate authorization. No qualifying entitlement is evidenced. Provider remains unselected; no API key/source changed.
