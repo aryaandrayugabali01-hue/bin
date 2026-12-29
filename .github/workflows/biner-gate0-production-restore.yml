@@ -105,7 +105,6 @@ jobs:
           CF_API_TOKEN: ''
           CLOUDFLARE_TOKEN: ''
         run: |
-          npm run source:pack
           npm run check
           npm test
 
