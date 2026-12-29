@@ -107,3 +107,11 @@
 - These are execution-environment retrieval failures, not evidence of a production outage; no HTTP status or new screenshot is inferred from them.
 - The accepted Run 575/582 public baseline remains retained: 48/48 route/host/viewport captures, 28/28 expected HTTP checks, and 24/24 cross-host visual pairs. No new public baseline artifact was accepted in Run 609.
 - Public/auth source, Worker deployment, D1 and traffic were unchanged.
+
+## Run 621 — shared-source change impact review
+
+- PR #170 changed-file review shows changes in shared `src/index.js` and `src/ui.js` for session generation, Owner/Admin login and provisioning, Admin–Member assignment, and shared event delegation. No direct public static asset path is in the PR changed-file set.
+- The Run 621 candidate trigger commit `0acfa1cbdfa98558907480fbee969c6940d5558e` changes only `docs/gate0/evidence/run468-restore-rehearsal.trigger`; no public/auth source changed in this run.
+- Retain the accepted Run 575/582 baseline: 48/48 captures, 28/28 HTTP checks, 24/24 visual pairs. No new browser screenshot or live HTTP status was accepted in Run 621; a fresh web-reader open of `https://biner.my.id/` returned a tool access error, not evidence of a production outage.
+- Shared router/UI changes still require public/auth smoke regression and the retained viewport comparison before merge/release.
+- Evidence: `docs/gate0/evidence/run621-live-d1-exact-head-restore-and-owner-custody-recheck-20261230.md`.
