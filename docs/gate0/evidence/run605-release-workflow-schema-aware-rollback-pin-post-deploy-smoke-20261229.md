@@ -121,3 +121,11 @@ Gate 0 item 7 remains NO-GO because the required authenticated Member feed, XAU/
 - No active Top Up route is present in src/index.js. Existing payment/money-movement retirement tests cover the disabled API boundary.
 - No Top Up modal, bottom-sheet, payment request or ledger mutation was invoked or added.
 
+
+
+## Additional outcome/admin source evidence
+
+- Deployed-v89 source provenance commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f uses PROBABILITY as the active distribution mode; no BATCH_QUOTA execution branch is present in that source.
+- The same source uses inclusive profit percent 85–95 and stake-plus-profit settlement. This matches BOS's 19 December amendment.
+- Production D1 remains at migration 0028; Global seed 0031 and stake cap 0032 are not live. Owner and active Admin remain absent, so production policy/admin acceptance is still NO-GO.
+

@@ -741,3 +741,19 @@ Main source `src/koin-engine.js` implements server-side GLOBAL/PER_USER probabil
 - Production 0028 already has a policy insert trigger requiring PROBABILITY and a round insert trigger rejecting batch references. The legacy batch table itself still permits INSERT/UPDATE because its only current trigger is no-delete. Policy/round UPDATE retirement guards are also absent.
 - Candidate migration 0040 adds policy and round INSERT/UPDATE PROBABILITY guards, batch INSERT/UPDATE/DELETE retirement, and immutability for historical batch policy rows. It remains unapplied in production.
 - Global pause control row exists and currently has `is_paused=0`; no Global policy version or audit rows exist.
+
+
+## Run 605 deployed-v89 source provenance and amendment reconciliation
+
+- The deployed-v89 source provenance commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f contains only PROBABILITY as the active distribution mode: distributionMode='PROBABILITY', distribution_mode='PROBABILITY', and policy insert mode='PROBABILITY'. No BATCH_QUOTA execution branch is present in the active source. Old batch tables may remain in D1 as compatibility schema; production D1 is still migration 0028.
+- The same deployed-v89 source uses MIN_WIN_PROFIT_PERCENT=85 and MAX_WIN_PROFIT_PERCENT=95; randomWinProfitPercent selects 85–95 inclusive in integer steps. Settlement rounds the profit component up to cents and adds it to the stake. This matches the BOS 19 December correction and keeps Admin Winrate separate from payout.
+- The deployed-v89 source still enforces a 100,000.00 Koin ceiling; current main and PR #170 candidate enforce 50,000.00. Production D1 has not applied migration 0032.
+- Global seed migration 0031 is not live; production has no Owner or active Admin, so live Global 50.00% policy and actual admin actor/audit acceptance remain unproven.
+- Gate 0 item 6 remains PARTIAL / NO-GO: source-level mode/payout alignment is evidenced, but production policy seed, owner/admin, audit and recovery/settlement live acceptance are not.
+
+Source links:
+- https://github.com/aryaandrayugabali01-hue/bin/blob/2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f/src/koin-engine.js#L130-L140
+- https://github.com/aryaandrayugabali01-hue/bin/blob/2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f/src/koin-engine.js#L187-L200
+- https://github.com/aryaandrayugabali01-hue/bin/blob/2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f/src/koin-engine.js#L240-L275
+- https://github.com/aryaandrayugabali01-hue/bin/blob/2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f/src/koin-engine.js#L345-L360
+

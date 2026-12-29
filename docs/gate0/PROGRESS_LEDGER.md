@@ -3479,3 +3479,12 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - src/index.js has no active Top Up route; existing retirement-guard regression covers Dipay/money movement routes.
 - Gate 0 item 3 remains partial; no UI or API code changed.
 
+
+
+### Run 605 — outcome mode and payout source reconciliation
+
+- Inspected deployed-v89 source provenance commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f.
+- Confirmed active policy mode is PROBABILITY only; no BATCH_QUOTA execution branch is present in the Worker source.
+- Confirmed profit percent 85–95 inclusive, independent of Admin Winrate, and stake-plus-profit settlement. This matches the 19 December correction.
+- Confirmed production v89 still has 100,000.00 stake ceiling; migration 0032 and Global seed 0031 remain unapplied. Gate 0 item 6 remains partial.
+

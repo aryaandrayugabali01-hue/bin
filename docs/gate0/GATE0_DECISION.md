@@ -724,3 +724,9 @@ Source-level route ownership check confirms authenticated Member rendering uses 
 
 The active Member Log view renders a disabled “Segera Hadir” CTA and no Top Up API call or ledger mutation. The Top Up category tab itself is not disabled and has no event handler, so it is a minor UI-state mismatch to resolve after Gate 0 GO. The Worker entry has no active Top Up route. Gate 0 item 3 remains PARTIAL / NO-GO; Top Up remains disabled.
 
+
+
+## Run 605 outcome-mode and payout reconciliation
+
+Deployed-v89 source provenance confirms active distribution mode PROBABILITY only and no BATCH_QUOTA execution branch. Its profit component is 85–95% inclusive, selected independently of Admin Winrate, with stake-plus-profit total return. This matches the 19 December correction. Production still has a 100,000.00 cap and migration 0032 is not live; Global seed 0031 is not live and Owner/Admin counts remain zero. Gate 0 item 6 stays PARTIAL / NO-GO.
+
