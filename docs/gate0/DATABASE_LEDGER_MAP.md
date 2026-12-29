@@ -332,3 +332,14 @@ This direct snapshot supersedes any earlier wording that implied the `owner_guar
 - D1 Studio used SELECT-only reads. `rowsWritten=0`; `changed_db=false`; no migration, DDL or DML was executed.
 
 Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-recheck-20261229.md`.
+
+## Run 616 — exact production schema and data recheck (2026-12-29T23:22:09+07:00 Asia/Jakarta)
+
+- D1 database version is `production`; `d1_migrations` latest record is id 28, `0028_winrate_multiplier_contract.sql`, applied `2026-12-15 04:30:11`.
+- Production `users` has no `auth_epoch`; `sessions` has no `auth_epoch`; `admin_user_assignments` table is absent.
+- `owner_guard` table exists but contains 0 rows.
+- Role/status aggregate: Admin/CLOSED=1; user/ACTIVE=4; user/CLOSED=11; no Owner role row.
+- `koin_accounts`, `koin_ledger`, `koin_rounds`, `koin_policy_versions`, `koin_policy_audit`, and `koin_policy_batches` each contain 0 rows.
+- Candidate assignment/auth migrations remain unapplied in production. No production migration/DDL/DML was run.
+- D1 Studio steps were SELECT/PRAGMA only; every step reports `rowsWritten=0`; database change flag `changed_db=false`.
+- Full evidence: `docs/gate0/evidence/run616-exact-head-ci-owner-custody-and-protected-release-gate-20261229.md`.
