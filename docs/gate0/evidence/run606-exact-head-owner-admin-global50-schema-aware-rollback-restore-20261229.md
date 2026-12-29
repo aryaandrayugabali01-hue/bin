@@ -54,3 +54,12 @@
 - All production D1 queries were SELECT-only; `rowsWritten=0`; `changed_db=false`.
 
 **Next exact action:** close the three exact-head workflows, inspect their test/restore results, repair any failures on the same QA branch, then update the Gate 0 decision matrix with exact-head evidence. Production remains untouched.
+
+
+### Run 606 exact-head CI closeout (2026-12-29T17:01:37+07:00 Asia/Jakarta)
+
+- Exact QA trigger commit `0ea7c5c3082b27946f225871e6c0e9f14ccb34d0` Biner CI #52495459245 / run `52495459245`: **SUCCESS**.
+- Full local D1 migration history passed; `npm run check` and `npm test` passed: 516 tests, 515 passed, 0 failed, 1 skipped. Production deployment job: SKIPPED.
+- Exact-head production-snapshot restore #52495449413 remains IN_PROGRESS. Read-only export, 0028 watermark verification, isolated local restore/migrations, and restored-clone integrity/Global-policy verification passed; exact source/regression suite remains running.
+- Exact-head G0-537 Owner/Admin/Global-50 QA #52495449377 remains IN_PROGRESS at source/regression checks; direct Owner/Admin acceptance has not started.
+- No production deployment or D1 write occurred. Gate 0 remains NO-GO until restore and Owner/Admin QA close and remaining production/review/market/live-acceptance blockers are resolved.
