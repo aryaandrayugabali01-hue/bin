@@ -3683,3 +3683,6 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 
 
 **Run 619 public-documentation supplement:** official GitHub Actions docs confirm private-repository Environment protection is plan-dependent; actual GitHub plan and reviewer configuration remain BELUM DIKETAHUI. Official Cloudflare D1 docs state 7-day Free / 30-day Paid Time Travel retention; actual account plan remains BELUM DIKETAHUI due missing billing:read. Bookmarks alone do not prove retention.
+
+
+**Run 619 exact-head correction:** test regex escaping corrected in PR #170 commit `ba0141482fb8b42e1a501bfb15b8d528480dd940`; exact-head CI `52597953484` is QUEUED. The preceding run `52597358456` targets earlier HEAD `99f6ad4...` and is not acceptance for the current candidate.
