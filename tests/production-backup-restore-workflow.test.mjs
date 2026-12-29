@@ -352,7 +352,10 @@ test('Cloudflare token is scoped only to read-only snapshot, Time Travel, Owner 
   ]);
   assert.match(step('Export production D1 snapshot (read-only)'), /CLOUDFLARE_API_TOKEN/);
   assert.match(step('Fetch exact active production Worker v89 artifact (read-only)'), /CLOUDFLARE_API_TOKEN/);
-  assert.doesNotMatch(step('Install exact candidate dependencies'), /CLOUDFLARE_API_TOKEN|CF_API_TOKEN|CLOUDFLARE_TOKEN/);
+  const installStep = step('Install exact candidate dependencies');
+  assert.match(installStep, /CLOUDFLARE_API_TOKEN:\s*''/);
+  assert.match(installStep, /CF_API_TOKEN:\s*''/);
+  assert.match(installStep, /CLOUDFLARE_TOKEN:\s*''/);
   const regressionStep = step('Run exact-head candidate and deployed-v89 rollback regression suite');
   assert.doesNotMatch(regressionStep, /secrets\./);
   assert.match(regressionStep, /CLOUDFLARE_API_TOKEN:\s*''/);
