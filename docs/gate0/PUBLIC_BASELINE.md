@@ -86,3 +86,10 @@
 
 - Fresh supplemental root mobile screenshot captured at 390×844, DPR 2, mobile/touch: `docs/gate0/evidence/run582-public-root-mobile-390x844.jpg`; SHA-256 `5eeac6e35274d08860df187f3184cdc3a85c82e502f1a0ac70792587ee304b44`.
 - The earlier 429 retry was followed by a successful capture after the backoff interval. Existing 48/48 route captures, 28/28 HTTP checks and 24/24 visual pairs remain the accepted full baseline.
+
+
+## Run 599 — supplemental live HTTP retrieval attempt (2026-12-29T10:31:08+07:00 Asia/Jakarta)
+
+- Fresh web-reader attempts for `/`, `/api/health`, `/api/config`, `/api/market`, `/admin/login` and `/owner/login` returned access/tool errors.
+- Local GET/OPTIONS probes could not resolve `biner.my.id` in the execution container (HTTP 000). This is a test-environment limitation, not evidence of a production outage.
+- No new HTTP status or screenshot was accepted. Retain the accepted Run 575/582 public baseline (48/48 captures, 28/28 HTTP checks, 24/24 visual pairs). No public/auth source or asset changed.

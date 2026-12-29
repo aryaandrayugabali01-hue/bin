@@ -1142,3 +1142,11 @@ A fresh D1 SELECT returned: Owner users 0; owner_guard rows 0; active Admin user
 - Candidate exact-head G0-537 QA #33 proves Owner direct credential login, singleton guard, manual Owner-created Admin, Admin login and role separation on disposable local D1 only. This is not production acceptance.
 - PR #170 remains Draft/open/unmerged with 0 formal reviews and 0 inline review comments. Independent authorized human review remains outstanding.
 - Auth/ownership production status: **NO-GO**.
+
+
+## Run 599 — live Owner/Admin and assignment parity refresh (2026-12-29T10:31:08+07:00 Asia/Jakarta)
+
+- Fresh production aggregate SELECT: `owner_guard` rows 0; users with role Owner 0; active Admins 0; Koin accounts, Admin operations, ledger, rounds, policy versions and policy audit rows all 0.
+- `admin_user_assignments` is absent. Live `users` and `sessions` table definitions do not include `auth_epoch`; Owner guard exists but is unclaimed.
+- Production Owner bootstrap, manual Admin provisioning and Admin–Member assignment acceptance therefore remain NO-GO. QA-only PR #170 tests do not prove production readiness.
+- D1 reads were SELECT-only; rows_written=0; changed_db=false. No account, credential, session, balance or ledger changed.
