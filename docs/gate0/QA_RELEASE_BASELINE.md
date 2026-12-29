@@ -2022,3 +2022,9 @@ Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-rec
 
 - A source inspection found over-escaped regex literals in the new PR validation regression. Corrected in test-only commit `ba0141482fb8b42e1a501bfb15b8d528480dd940`.
 - Latest PR #170 HEAD is `ba0141482fb8b42e1a501bfb15b8d528480dd940`; exact-head CI `52597953484` is QUEUED. Prior run `52597358456` belongs to the preceding head `99f6ad4...` and is not latest-head acceptance.
+
+
+### Run 619 D1 Time Travel refresh
+
+- Cloudflare D1 detail endpoint confirms database storage version `production`; current Time Travel bookmark exists.
+- Account subscription lookup returned HTTP 403 due missing `billing:read`; actual Workers plan and retention window remain BELUM DIKETAHUI. Official docs specify 7 days for Free and 30 days for Paid, but neither can be selected without verified account plan. No production restore was attempted.
