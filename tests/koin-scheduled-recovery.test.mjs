@@ -16,3 +16,34 @@ test('Worker awaits Koin due-round recovery and exposes failures to Cron', () =>
   assert.doesNotMatch(scheduled[1], /waitUntil/);
   assert.match(config, /"crons": \["\* \* \* \* \*"/);
 });
+
+import worker from '../src/index.js';
+
+test('scheduled recovery propagates a D1 read failure to the Cron invocation', async () => {
+  const expected = new Error('Synthetic D1 recovery scan failure');
+  const env = {
+    DB: {
+      prepare() {
+        return {
+          bind() { return this; },
+          async all() { throw expected; }
+        };
+      }
+    }
+  };
+  await assert.rejects(worker.scheduled({}, env), error => error === expected);
+});
+
+test('scheduled recovery completes when no due rounds are returned', async () => {
+  const env = {
+    DB: {
+      prepare() {
+        return {
+          bind() { return this; },
+          async all() { return { results: [] }; }
+        };
+      }
+    }
+  };
+  await assert.doesNotReject(worker.scheduled({}, env));
+});
