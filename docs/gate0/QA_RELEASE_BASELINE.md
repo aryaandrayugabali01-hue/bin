@@ -2051,3 +2051,16 @@ Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-rec
 - D1 current Time Travel bookmark exists. Actual plan/retention remains BELUM DIKETAHUI because subscription metadata access requires `billing:read`; no production restore was attempted.
 - Gate 0 remains NO-GO. No production deployment, D1 migration, secret/binding update, user provisioning or ledger/round mutation occurred.
 - Evidence: `docs/gate0/evidence/run620-exact-head-ci-d1-production-owner-custody-recheck-20261230.md`.
+
+## Run 621 — exact-head CI, isolated restore and release protection
+
+- New PR #170 candidate head: `0acfa1cbdfa98558907480fbee969c6940d5558e`.
+- Biner CI run `52618328309`: IN_PROGRESS. Source pack, dependency installation and full local D1 migration history PASS; `npm run check && npm test` still running.
+- Production snapshot restore run `52618320744`: IN_PROGRESS. Read-only production export PASS; exact D1 0028 snapshot verification PASS; restore and candidate migrations on isolated local D1 PASS; restored-clone integrity/migration/Global-policy verifier PASS; exact candidate regression suite running; ephemeral cleanup pending.
+- Owner/Admin/Global-50 QA run `52618320765`: IN_PROGRESS. Source packing PASS; regression checks running; direct Owner credential and Admin/Global-50 acceptance pending.
+- Prior exact-head run `52597953484` on `ba0141482fb8b42e1a501bfb15b8d528480dd940`: SUCCESS, 518 passed / 519 total, 0 failed, 1 skipped; deploy skipped. It does not replace Run 621 exact-head results.
+- PR #170 remains Draft/unmerged and has zero formal review submissions and zero requested reviewers.
+- The repository is private. Current GitHub documentation states required-reviewer deployment protection is only available for public repositories on Free, Pro and Team plans. Actual plan entitlement is not available from current account metadata; protected Environment remains BELUM DIKETAHUI. See https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments.
+- D1 Time Travel bookmark exists; actual plan and retention remain BELUM DIKETAHUI.
+- Gate 0 remains NO-GO. No production deploy, D1 migration, secret/binding update or account/ledger/round mutation occurred.
+- Evidence: `docs/gate0/evidence/run621-live-d1-exact-head-restore-and-owner-custody-recheck-20261230.md`.
