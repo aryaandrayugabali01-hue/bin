@@ -946,3 +946,6 @@ Full evidence: `docs/gate0/evidence/run618-market-reference-live-schema-release-
 Candidate-only workflow/test changes do not close a production gate. No production Worker/D1/secrets/bindings/domain/traffic/users/balances/ledger/rounds/outcomes/settlements/payment state changed. D1 reads were SELECT-only with rowsWritten=0 and changed_db=false.
 
 Full evidence: `docs/gate0/evidence/run619-owner-custody-d1-schema-and-pr170-ci-root-cause-20261230.md`.
+
+
+**Run 619 additional critical finding:** migration 0031's Global 50.00% seed requires an ACTIVE Admin/Owner actor. Production currently has 0 eligible actors (Admin/CLOSED=1; Owner=0), so the seed would insert no Global policy/audit row if run before authorized provisioning. This dependency is verified from migration source and a read-only production aggregate. Gate 0 remains NO-GO.
