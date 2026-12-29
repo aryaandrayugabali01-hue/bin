@@ -949,3 +949,6 @@ Full evidence: `docs/gate0/evidence/run619-owner-custody-d1-schema-and-pr170-ci-
 
 
 **Run 619 additional critical finding:** migration 0031's Global 50.00% seed requires an ACTIVE Admin/Owner actor. Production currently has 0 eligible actors (Admin/CLOSED=1; Owner=0), so the seed would insert no Global policy/audit row if run before authorized provisioning. This dependency is verified from migration source and a read-only production aggregate. Gate 0 remains NO-GO.
+
+
+**Run 619 platform-plan supplement:** GitHub documents plan-dependent environment protection for private repositories; the repository is private and its connected GitHub plan/Environment protection remain BELUM DIKETAHUI. Cloudflare documents D1 Time Travel retention of 7 days (Workers Free) or 30 days (Workers Paid); actual plan and retention remain BELUM DIKETAHUI because billing:read is unavailable. These unresolved release-control facts keep Gate 0 NO-GO.
