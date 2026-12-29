@@ -1919,3 +1919,14 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - Exact-head CI #4886 and isolated production-snapshot restore #974 are running. Restore has passed the read-only export, 0028 snapshot check, local restore/migrations and clone-integrity/Global-policy checks; exact candidate tests are still running.
 - G0-537 Owner/Admin/Global-50 QA #35 is running. No production mutation or deployment occurred.
 
+
+
+### Run 606 — exact-head restore and schema-aware release acceptance
+
+- QA branch trigger commit: `0ea7c5c3082b27946f225871e6c0e9f14ccb34d0`; parent candidate `f4420163d601c0b1ef70f854a9b6f197c9669223`.
+- Parent exact-head Biner CI #52493220799: SUCCESS, 515 passed, 0 failed, 1 skipped; deployment job skipped.
+- Exact-head Biner CI #52495459245, production-snapshot restore #52495449413 and G0-537 Owner/Admin/Global-50 QA #52495449377 were IN_PROGRESS at evidence capture. The restore had completed read-only production export, exact 0028 watermark verification, isolated local restore/migrations and clone integrity/Global-policy checks; regression suite was still running.
+- The prior exact-head pause smoke failure was a consumed Response-body fixture bug. Commit `f4420163d601c0b1ef70f854a9b6f197c9669223` now creates a fresh Response per request; parent CI passed.
+- Cloudflare version inventory remains 89 versions; v89 is the only active production version at 100%. No schema-aware candidate Worker has been published to production.
+- D1 remains 0028; Owner secrets are absent, Owner=0, active Admin=0. No production deployment, migration, provisioning or data write occurred.
+- PR #170 remains Draft/unmerged with 0 formal reviews and 0 requested reviewers. Gate 0 remains NO-GO pending exact-head results, independent review, production parity and live rollback/smoke acceptance.
