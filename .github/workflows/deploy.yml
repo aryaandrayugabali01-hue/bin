@@ -76,8 +76,6 @@ jobs:
           fi
           echo "runtime_changed=$runtime_changed" >> "$GITHUB_OUTPUT"
           echo "Production runtime changes: $runtime_changed"
-      - name: Pack compressed distribution modules from canonical source
-        run: npm run source:pack
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Apply full D1 migration history to isolated local database
