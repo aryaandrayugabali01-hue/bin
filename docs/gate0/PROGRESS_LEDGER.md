@@ -3720,3 +3720,13 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - **Next task:** `G0-622-EXACT-HEAD-RESTORE-OWNER-ADMIN-GLOBAL50-CI-CLOSEOUT-AND-PROTECTED-RELEASE-ENTITLEMENT-001`.
 
 **Run 621 production boundary:** public/auth pages, production Worker, D1 schema/data, secrets, bindings, traffic, users, balances, ledger, rounds and settlements were unchanged. All D1 SQL was SELECT-only with `rows_written=0` and `changed_db=false`.
+
+
+## Run 622 — exact-head restore, Owner/Admin/Global-50 QA and D1 retention recheck
+
+| Task ID | Work performed | Files / evidence | Commit / test | Result | Blocker | Next task |
+|---|---|---|---|---|---|---|
+| G0-622-EXACT-HEAD-RESTORE-OWNER-ADMIN-GLOBAL50-CI-CLOSEOUT-AND-PROTECTED-RELEASE-ENTITLEMENT-001 | Reopened and SHA/manifest-verified the authoritative ZIP; refreshed main/audit/candidate refs, PR #170 reviews, exact-head CI/restore/Owner QA, Worker version/traffic, D1 migrations/schema/triggers/non-PII counts, Owner secret binding names and D1 Time Travel bookmark retention. | `docs/gate0/evidence/run622-exact-head-restore-owner-global50-d1-retention-recheck-20261230.md`; GitHub main/audit/PR #170; Cloudflare Worker/D1 APIs; Cloudflare Time Travel bookmark GET. | Evidence commit `74d272e0eeb8139a72452ecc18b2814a2b4dc79f`; Biner CI `52618328309` 518/519 PASS (one intentional restore-only test skip); restore `52618320744` 519/519 PASS; Owner/Admin/Global-50 QA `52618320765` 518/519 PASS (same intentional skip); G0-537 acceptance PASS. | Exact-head candidate CI, snapshot restore, Owner/Admin/Global-50 QA and 20-day bookmark probe verified. | Production Owner bindings/Owner/active Admin absent; D1 0028, 100,000 cap and batch write-guard gap remain; PR #170 has zero formal reviews; protected Environment/plan entitlement and market acceptance unresolved. | `G0-623-OWNER-CREDENTIAL-CUSTODY-AND-PRIVATE-REPO-REVIEWER-PROTECTION-RESOLUTION-001`. |
+
+**Run 622 production boundary:** public/auth pages, production Worker, D1 schema/data, secrets, bindings, domain, traffic, users, balances, ledger, rounds, outcomes and settlements were unchanged. All production D1 SQL was SELECT-only with `rows_written=0` and `changed_db=false`; no production restore or deployment occurred.
+
