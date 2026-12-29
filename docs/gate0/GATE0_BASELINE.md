@@ -261,3 +261,13 @@
 - Full run evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-recheck-20261229.md`.
 
 Production resources remained read-only; no deployment or data mutation occurred.
+
+## Run 616 identity refresh — 2026-12-29T23:22:09+07:00 Asia/Jakarta
+
+- Exact authority file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP CRC PASS; 65 entries; embedded manifest 64/64 SHA-256 PASS.
+- Main HEAD rechecked: `242fe22363af465aa926dbb27acfd1e89f68d711`.
+- Worker `biner`: active version 89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; compatibility date `2026-11-16`.
+- D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, database version `production`, migration head 0028.
+- Worker secret names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner names OWNER_USERNAME, OWNER_PASSWORD, BINER_BOOTSTRAP_KEY are absent. Secret values were not read.
+- Inspection mode: Cloudflare GET/metadata plus SELECT/PRAGMA-only D1. No production mutation; `rowsWritten=0`, `changed_db=false`.
+- Full evidence: `docs/gate0/evidence/run616-exact-head-ci-owner-custody-and-protected-release-gate-20261229.md`.
