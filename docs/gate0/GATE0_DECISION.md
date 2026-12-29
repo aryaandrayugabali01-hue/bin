@@ -660,3 +660,23 @@ Fresh direct evidence confirms:
 5. Exact-head candidate CI #4835, restore #957 and G0-537 QA #34 pass; audit branch CI #4866 passes. PR #170 remains Draft/unmerged with zero formal review submissions and no requested reviewers.
 
 All production D1 queries were read-only SELECT/PRAGMA; `rowsWritten=0`. No public/auth pages, Worker, D1, secrets, bindings, users, balances, ledger, rounds, settlements, domain or traffic changed.
+
+
+## Run 604 decision delta — 2026-12-29T15:26:05+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO.**
+
+| Gate area | Status | Run 604 evidence / remaining blocker |
+|---|---|---|
+| 1. Baseline identity | PASS (fresh read-only) | Main `242fe223`; audit pre-run `1b700e76`; Worker v89 / 100%; deployment `f5623454`; domain and D1 UUID rechecked; Time Travel bookmark available. |
+| 2. Public baseline | PASS (retained) | No public/auth source or route changed. Previously accepted 48/48 capture, 28/28 HTTP and 24/24 visual-pair baseline remains unchanged. |
+| 3. Frontend route map | PARTIAL / NO-GO | Prior route map retained; complete 14-state hooks/loading/error/empty/coverage acceptance remains open. |
+| 4. API inventory | PARTIAL / NO-GO | Owner preflight and candidate session boundaries verified; external consumer registry, live OPTIONS contract and full deployed-v89 parity remain open. |
+| 5. DB/ledger | NO-GO | Production migration 0028; stake ceiling 100,000.00 Koin; `auth_epoch` and Admin–Member assignment absent; only batch no-delete trigger exists; Owner/Admin/Koin account/ledger/round/policy rows are zero. SELECT metadata `rows_written=0`, `changed_db=false`. |
+| 6. Outcome/Admin | PARTIAL / NO-GO | Candidate Owner/Admin/Global-50 QA and restored-snapshot migration rehearsal PASS. Production has no active Admin, no Global policy and no Koin account/round data. |
+| 7. Market Reference | NO-GO | Koin-specific feed, upstream source rights, timeframe/freshness/fallback integration remain unaccepted. |
+| 8. Auth/ownership | NO-GO | Owner secret names absent; Owner=0; `owner_guard`=0; active Admin=0; candidate preflight result `OWNER_AUTH_MODE_NOT_CONFIGURED`; PR #170 has zero formal review submissions. |
+| 9. QA/restore/rollback | PARTIAL / NO-GO | Candidate CI, G0-537 and isolated restore PASS; 501/501 tests PASS. Schema-aware retained Worker rollback passes on isolated D1; production candidate version is not retained in Cloudflare and deploy workflow still lacks executable rollback/pin and post-deploy smoke. |
+| 10. Production parity/change control | NO-GO | Worker v89 / D1 0028 remain live; no Owner credentials, production Admin, Global seed, migration, deployment or live acceptance. |
+
+Candidate exact-head QA does not establish production readiness. No functional round, ledger, schema, provisioning or production release is authorized. Evidence: `docs/gate0/evidence/run604-owner-auth-custody-and-schema-aware-rollback-dry-run-20261229.md`.
