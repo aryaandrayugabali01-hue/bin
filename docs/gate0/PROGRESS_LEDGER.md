@@ -3416,3 +3416,13 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - All D1 queries were SELECT/PRAGMA only; `rowsWritten=0`. No production changes.
 - **Gate:** NO-GO.
 - **Next exact task:** `G0-604-OWNER-AUTH-CUSTODY-AND-SCHEMA-AWARE-ROLLBACK-DRY-RUN-001`.
+
+### Run 604 — Owner auth custody and schema-aware rollback dry-run (2026-12-29T15:26:05+07:00 Asia/Jakarta)
+
+| Task ID | Work performed | Evidence | Result | Blocker | Next action |
+|---|---|---|---|---|---|
+| G0-604-OWNER-AUTH-CUSTODY-AND-SCHEMA-AWARE-ROLLBACK-DRY-RUN-001 | Reopened and hash-verified the exact Library ZIP; refreshed Cloudflare Worker/version/secret metadata and production D1 schema; evaluated Owner preflight; inspected PR #170 release workflow and exact-head CI/restore/G0-537 QA; verified local schema-aware rollback test results. | `docs/gate0/evidence/run604-owner-auth-custody-and-schema-aware-rollback-dry-run-20261229.md`; Cloudflare Worker architecture/API; D1 SELECT API; PR #170; CI `52442047686`; restore `52442043939`; G0-537 `52442043940`; audit CI `52473090701`. | ZIP SHA/integrity PASS; Owner/Admin/Global-50 local QA PASS; isolated production-snapshot restore PASS; 501/501 restore regression tests PASS; schema-aware rollback dry-run PASS; production D1 reads `rows_written=0`, `changed_db=false`. | Owner secrets absent; Owner/active Admin absent; D1 remains 0028; candidate version not deployed; release workflow lacks explicit retained-version pin/rollback and post-deploy smoke; PR #170 has zero formal reviews. | Implement and test a guarded schema-aware rollback pin plus post-deploy smoke acceptance on the existing QA candidate branch. |
+
+- Main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run `1b700e76551c99013c24dcfc67f9c99bd8295bed`; PR #170 candidate head `53d836b6ba83bbe3d2448acc247f0fab680fc382`.
+- Worker `biner` v89 / 100%; D1 `biner-db` migration 0028; Owner auth preflight resolves to `OWNER_AUTH_MODE_NOT_CONFIGURED` from live secret-name and Owner singleton state.
+- No public/auth page, production Worker, D1, secret, binding, balance, ledger, round, settlement, user or traffic mutation occurred.
