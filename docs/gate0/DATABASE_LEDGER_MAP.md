@@ -407,3 +407,15 @@ Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-rec
 - Live `koin_round_validate_stake_bounds` enforces 10,000–10,000,000 cents (100.00–100,000.00 Koin). Migration 0032's 5,000,000-cent maximum is not live.
 - Every D1 request was SELECT-only; the aggregate query reports `rows_written=0`, `changed_db=false`. No migration, DDL, DML, restore or provisioning occurred.
 - Evidence: `docs/gate0/evidence/run621-live-d1-exact-head-restore-and-owner-custody-recheck-20261230.md`.
+
+
+## Run 622 live D1 snapshot — 2026-12-30T05:27:19+07:00
+
+Evidence: `docs/gate0/evidence/run622-exact-head-restore-owner-global50-d1-retention-recheck-20261230.md`.
+
+- D1 `biner-db` / binding `DB` / UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 24 application tables; applied migration head 0028.
+- Current aggregate: 16 users; Admin/CLOSED 1; user/ACTIVE 4; user/CLOSED 11; Owner 0; `owner_guard` 0.
+- Koin accounts, Admin operations, Koin ledger, rounds, policy versions, policy audit and policy batches are all 0 rows. Legacy `wallets`, `ledger`, deposits, withdrawals and exchange trades are also 0 rows.
+- `koin_round_validate_stake_bounds` remains 100.00–100,000.00 Koin. `koin_policy_batches_no_delete` exists, but no batch-table INSERT/UPDATE retirement trigger is present. Existing policy/round insert guards require PROBABILITY; full migration-0033 table retirement is not applied.
+- `users.auth_epoch`, `sessions.auth_epoch` and `admin_user_assignments` remain absent.
+- All queries were SELECT-only; `rows_written=0`, `changed_db=false`. A prior Run 462 note reported 18 wallet rows; the current direct count is 0 and the intervening cause is BELUM DIKETAHUI.
