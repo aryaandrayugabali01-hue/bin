@@ -663,3 +663,39 @@ Global and Per User controls currently share the Winrate panel; Audit Log is a s
 4. **Responsive acceptance:** CSS breakpoints are source-proven, actual rendered viewport behavior is **BELUM DIKETAHUI** because no browser-level capture/test ran.
 
 **Run 608 conclusion:** source mapping now identifies all 9 primary screens, all 14 derived states, and all 3 Admin Winrate artboards. Frontend Gate 0 acceptance remains PARTIAL / NO-GO because the active navigation contract is not met, secondary highlighting is inconsistent, the Top Up tab is selectable, and Member browser viewport/visual evidence is absent.
+
+## Run 609 — exact navigation contract and viewport evidence — 2026-12-29T19:29:00+07:00 (Asia/Jakarta)
+
+### Active ZIP contract
+
+The authoritative root `README.md`, section 4.3, lines 208–225, requires bottom navigation order **Beranda → Log → Arena → Profil**. Only the matching primary screen may highlight its tab; screens 03/05/06/08/09 and all detail/subpages must have no active bottom tab. Each secondary screen uses back/title context. The mockup README specifies Member artboards at 780×1688 px, a 2× export of a 390×844 viewport.
+
+Reference-artboard assets re-opened from the authority ZIP:
+- `09_MOCKUP_REFERENSI/01_Layar_Utama/01_Beranda_Gim.png`: 780×1688; SHA-256 `a740fa52361737fa612b5792c1b2ec04d5e874ca999f4a0ded1ee45abfee3c06`.
+- `09_MOCKUP_REFERENSI/01_Layar_Utama/04_Log_Ronde.png`: 780×1688; SHA-256 `12306d9b0644444f7a32463855de008f86bcf117efc1e2379fffe4487201d5ae`.
+These are reference mockup files from the ZIP, not screenshots of the running application.
+
+### Current-main source and tests
+
+- Main source: `src/ui.js`, blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9`.
+- Bottom navigation markup at lines 3797–3801 is `home → arena → results → profile` (Home, Arena, Log, Profil). Required order is `home → results → arena → profile`. This is a confirmed source mismatch.
+- `tests/member-koin-ui.test.mjs`, blob `504ba906ad31609dc993dbb60da262a347087d00`, lines 260–269 explicitly expects `['home','arena','results','profile']`. The existing test therefore passes the obsolete order and is false-green against the active ZIP.
+- `memberNavTarget()` at `src/ui.js` lines 4856–4868 maps `all-symbols → arena`, `koin-round-detail → results`, and `account-settings/koin-password/koin-verification/koin-settings → profile`. These secondary/detail routes consequently highlight a primary tab, contrary to README 4.3. `koin-ledger-detail` maps to `sim-wallet` and `koin-notification-detail` maps to `messages`, neither of which is a primary tab key.
+- Log markup at line 5173 renders an enabled Top Up category tab. The delegated click handler at line 5370+ accepts both `games` and `topup`, updates local state and re-renders. The content CTA is disabled, but the category tab itself remains interactive. No Top Up API is called by this tab.
+- CSS breakpoint strings for 360, 390, 391–430 and 761+ are present at `src/ui.js` lines 3309–3313. Existing `member-koin-ui.test.mjs` lines 185–204 asserts CSS strings only; it does not render or measure layout.
+- Main `package.json` blob `5ce224a3336194fd0bce29eb16096afa3c8deceb` lists Wrangler as the only devDependency. The main repository tree has no Playwright/Puppeteer configuration or browser screenshot harness. No authenticated Member browser screenshot or viewport measurement at 360/390/430/desktop was produced in this run.
+
+### Exact acceptance result
+
+| Check | Result | Evidence |
+|---|---|---|
+| 9 primary renderers | PASS — source mapped | Run 608 route map |
+| 14 derived states | PASS — source mapping present; runtime visual acceptance open | Run 608 state map |
+| 3 Admin Winrate artboards | PASS — source mapping present; one-to-one visual acceptance open | Run 608 Admin mapping |
+| Bottom-tab order | FAIL | `src/ui.js:3797–3801`; test line 260 |
+| Secondary/detail tab neutrality | FAIL | `memberNavTarget():4856–4868` |
+| Top Up inert placeholder | PARTIAL — CTA disabled, category tab interactive | `src/ui.js:5173–5177`, click handler line 5370+ |
+| Responsive CSS rules | PASS — source-only | `src/ui.js:3309–3313` |
+| Actual viewport/rendered visual acceptance | BELUM DIKETAHUI | No browser harness or Member screenshots |
+
+The public baseline is separate and remains PASS/retained from Run 575/582. No UI source/test implementation was changed during Gate 0. These Member UI corrections remain queued for the approved post-Gate-0 UI phase.
