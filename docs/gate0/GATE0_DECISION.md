@@ -894,3 +894,16 @@ No production mutation/deployment was performed. The current CI result is pendin
 | Public baseline | PASS (retained) | Previously accepted Run 575/582 baseline remains the current evidence; no public/auth source changed this run. |
 
 No critical production gate is closed by candidate-only CI. No production Worker/D1/secrets/bindings/users/balances/ledger/rounds/settlements changed. Keep PR #166 and #170 OPEN/DRAFT/UNMERGED; keep audit PR #60 as an evidence branch only. Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-recheck-20261229.md`.
+
+## Run 616 decision delta — 2026-12-29T23:22:09+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO.**
+
+- Authority ZIP exact SHA and manifest 64/64 verified.
+- PR #166 exact-head CI is now PASS at 554/554, but the candidate still contains prohibited Dipay/IDR/Top Up and 12-symbol/USD-IDR market scope. CI success does not satisfy product acceptance.
+- PR #170 Owner/Admin/Global-50 QA and isolated snapshot restore pass on prior head `0ea7c5c...`. A release-workflow defect was fixed on the non-production PR branch by adding `environment: production` and a regression test. Exact-head CI #5005 remains IN_PROGRESS; Environment reviewer configuration is BELUM DIKETAHUI.
+- Production Worker remains v89 / 100%; D1 remains migration 0028. Owner secret names are absent, Owner=0, owner_guard=0, auth_epoch absent, assignment table absent. Koin accounts/ledger/rounds/policies/audit remain empty.
+- D1 plan/retention remains BELUM DIKETAHUI because Cloudflare subscriptions lookup returns HTTP 403 requiring `billing:read`.
+- Independent formal review, production Owner custody, production parity, market acceptance, backup-retention evidence, rollback and live acceptance remain open.
+- No critical item is closed by candidate-only CI. Functional rounds/ledger/schema/data changes and production release remain blocked.
+- Full evidence: `docs/gate0/evidence/run616-exact-head-ci-owner-custody-and-protected-release-gate-20261229.md`.
