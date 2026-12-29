@@ -3680,3 +3680,6 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 
 
 **Run 619 migration-seed dependency:** reviewed main migration `0031_seed_global_winrate_50.sql` and queried production eligible actors. The migration's actor SELECT returns 0 rows because there is no ACTIVE Admin or Owner; its default Global policy/audit inserts would therefore be a no-op until Owner/Admin custody is established. No migration or provisioning was run.
+
+
+**Run 619 public-documentation supplement:** official GitHub Actions docs confirm private-repository Environment protection is plan-dependent; actual GitHub plan and reviewer configuration remain BELUM DIKETAHUI. Official Cloudflare D1 docs state 7-day Free / 30-day Paid Time Travel retention; actual account plan remains BELUM DIKETAHUI due missing billing:read. Bookmarks alone do not prove retention.
