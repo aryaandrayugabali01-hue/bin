@@ -55,11 +55,10 @@ test('post-deploy smoke accepts public, health, approved Koin contract and unaut
 });
 
 test('post-deploy smoke treats an explicit GLOBAL pause as a fail-closed service state', async () => {
-  const paused = jsonResponse({ error: { code: 'SYSTEM_PAUSED' } }, 503);
   const fetchImpl = async input => {
     const path = new URL(input).pathname;
     if (path === '/') return new Response('<!doctype html>', { status: 200 });
-    return paused;
+    return jsonResponse({ error: { code: 'SYSTEM_PAUSED' } }, 503);
   };
   const result = await runPostDeploySmoke({ fetchImpl, timeoutMs: 1000 });
   assert.equal(result.ok, true);
