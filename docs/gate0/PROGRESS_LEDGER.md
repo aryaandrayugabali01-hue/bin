@@ -3610,3 +3610,16 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 **Run 613 artifact integrity:** both artifact ZIPs contain `commit.sha=aefc210d9f29e56f5845172a24639e5d8827d88e`; both `SHA256SUMS` files match independently computed `index.js` SHA-256 `352f69777efd60a1cdfb7a62c2a6f6f182c21985d9026e9c91b7ddfd8f257f6b`. Push ZIP SHA-256 `48ac5602b72bd850bdbb15e2046027e8657b02894ac1ab22769821e9a4d2b6f4`; PR ZIP SHA-256 `14ca049bcfd2e2c10081b1f48d7620fd519957545883a8644bad0b149da4b58c`.
 
 **Run 613 commits:** evidence `32446eb30e1d231b804f751dc85b2a5a51b32966`; decision `461c40909879871bc4d393abf139b57024a7c705`. Progress ledger update follows.
+
+
+## Run 614 — Session audit and duplicate consolidation (2026-12-29T22:34:10+07:00 Asia/Jakarta)
+
+| Task ID | Work performed | Evidence | Result | Blocker | Next task |
+|---|---|---|---|---|---|
+| G0-614-SESSION-AUDIT-AND-DUPLICATE-CONSOLIDATION-001 | Re-audited all session commits/PR/CI, exact duplicate files, asset payloads, source-pack invocations, production restore workflows, Revisi 8 archive, and Cloudflare production state. | `docs/gate0/evidence/run614-session-audit-and-duplicate-consolidation-20261229.md`; PR #166 HEAD `30b013943ef4571da5c0bdf27e60e885161c107c`; corrected ZIP SHA `e7d4545775cae23bfbbcf63802c701eeac1f75711e4a970d8027f326e6052fc1`. | No exact duplicate repo blobs; duplicate pack calls removed; duplicate production restore workflow consolidated; original and corrected ZIP manifest 84/84 PASS; 11 Dec baseline preserved 65/65. | Latest exact-head CI runs #52553413828/#52553428153 pending at capture; Gate 0 NO-GO; Owner custody, independent security review, Environment approval, backup retention and v89 rollback remain incomplete. | `G0-615-EXACT-HEAD-CI-CLOSEOUT-AND-RELEASE-BLOCKER-RECHECK-001`. |
+
+**Run 614 production boundary:** Worker deployment and D1 production migrations were not run. Cloudflare checks were read-only; all D1 query metadata shows `rows_written=0`, `changed_db=false`. No secrets, Owner records, Koin, ledger, rounds, payment, or traffic were changed.
+
+**Run 614 latest QA HEAD:** `30b013943ef4571da5c0bdf27e60e885161c107c`. Current push/PR CI was queued during evidence capture; do not treat prior commit `aefc210` results as latest-head acceptance.
+
+**Run 614 commit:** evidence `6f2269270e0c7dae4d7d785c743f89b249cf9b2c`; decision `9b52719f68597a007e8f20bb1b4ad16bccfb6295`. Progress ledger update follows.
