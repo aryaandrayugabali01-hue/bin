@@ -1999,3 +1999,13 @@ Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-rec
 - No production deployment, D1 migration, Worker version change or secret access occurred.
 
 **Evidence:** `docs/gate0/evidence/run618-market-reference-live-schema-release-guard-20261230.md`.
+
+
+## Run 619 — PR #170 CI root cause and QA remediation (2026-12-30T02:30:02+07:00 Asia/Jakarta)
+
+- PR #170 candidate `0196b267925fd8f667cf8b420d77ff3f8facb297`, CI run `52587191866`: `validate` PASS; PR-only production-environment preflight FAIL with HTTP 404 `Not Found`; production deploy job SKIPPED.
+- Root cause is the PR-only job querying `/environments/production` when the repository has no visible Environment record. The deploy job already contains a separate fail-closed check inside `environment: production`, before Cloudflare credentials or mutations.
+- Candidate commit `a8d1a19d1bb3896000ed1f85728a7f18b3ded03a` removes the PR-only preflight; commit `99f6ad4ccae7f1ecdaf4f81564126ff50aad5ad2` updates regression coverage. The protected deploy-job check remains.
+- New exact-head CI run `52597358456` is IN_PROGRESS; no PASS claimed. PR #170 remains OPEN/DRAFT/UNMERGED with 0 formal reviews.
+- GitHub API reports branch `main` as unprotected and required status-check enforcement off. Repository release protection therefore remains unverified.
+- No production deploy or migration was run. Full evidence: `docs/gate0/evidence/run619-owner-custody-d1-schema-and-pr170-ci-root-cause-20261230.md`.
