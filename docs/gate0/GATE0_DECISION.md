@@ -955,3 +955,6 @@ Full evidence: `docs/gate0/evidence/run619-owner-custody-d1-schema-and-pr170-ci-
 
 
 **Run 619 exact-head CI status:** latest PR #170 candidate HEAD `ba0141482fb8b42e1a501bfb15b8d528480dd940` has CI `52597953484` QUEUED. The prior in-progress run `52597358456` targets the preceding head and cannot satisfy exact-head acceptance. Gate 0 remains NO-GO.
+
+
+**Run 619 D1 recovery supplement:** D1 is on the `production` storage subsystem and a current Time Travel bookmark exists. The actual plan/retention window remains BELUM DIKETAHUI because the account subscription endpoint returns 403 without `billing:read`. Restore/rollback acceptance therefore remains NO-GO.
