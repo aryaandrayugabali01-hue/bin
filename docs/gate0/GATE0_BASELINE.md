@@ -239,3 +239,14 @@
 - Cloudflare secret names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner secret names are absent; values were not read.
 - Production D1 read-only verification: 28 migrations, latest 0028; Owner=0, owner_guard=0, active Admin=0; no auth_epoch or assignment schema. Direct D1 Query API reports changed_db=false and rows_written=0.
 - No public/auth page, production Worker, D1, secret, binding, domain, traffic, user, balance, ledger, round or settlement was changed.
+
+## Run 609 identity refresh — 2026-12-29T19:29:00+07:00 (Asia/Jakarta)
+
+- Authority package: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS; MANIFEST 64/64 file hashes PASS.
+- Main HEAD: `242fe22363af465aa926dbb27acfd1e89f68d711`.
+- Audit branch pre-Run-609 HEAD: `762c6740c540e6b57bed7e2de10a307e88fe8bff`.
+- PR #170 candidate HEAD: `0ea7c5c3082b27946f225871e6c0e9f14ccb34d0`; PR remains OPEN/DRAFT/UNMERGED with zero formal review submissions and no requested reviewers.
+- Cloudflare Worker `biner`: active version 89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; custom domain `biner.my.id`; D1 binding `DB` points to `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Fresh production D1 read: latest `d1_migrations.name` is `0028_winrate_multiplier_contract.sql`, applied `2026-12-15 04:30:11`. `users` has 14 columns and no `auth_epoch`; `sessions` has 4 columns and neither `auth_epoch` nor `revoked_at`.
+- Non-PII role counts: 1 CLOSED Admin, 4 ACTIVE Members, 11 CLOSED Members. `owner_guard`=0; `koin_accounts`=0; `koin_ledger`=0; `koin_rounds`=0.
+- D1 reads were SELECT/PRAGMA-only; every query reported `rowsWritten=0`; `changed_db=false`. No production data or schema changed.
