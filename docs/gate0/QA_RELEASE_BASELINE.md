@@ -2009,3 +2009,10 @@ Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-rec
 - New exact-head CI run `52597358456` is IN_PROGRESS; no PASS claimed. PR #170 remains OPEN/DRAFT/UNMERGED with 0 formal reviews.
 - GitHub API reports branch `main` as unprotected and required status-check enforcement off. Repository release protection therefore remains unverified.
 - No production deploy or migration was run. Full evidence: `docs/gate0/evidence/run619-owner-custody-d1-schema-and-pr170-ci-root-cause-20261230.md`.
+
+
+### Run 619 platform-plan documentation check
+
+- Official GitHub Actions documentation confirms environment protection/required-reviewer availability for private repositories is plan-dependent. This repository is private; connected GitHub plan and actual production Environment configuration remain BELUM DIKETAHUI. The workflow's 404 is not a protection PASS.
+- Official Cloudflare D1 Time Travel docs (updated 2026-12-08) specify 7-day retention on Workers Free and 30-day retention on Workers Paid. Actual account plan/retention remains BELUM DIKETAHUI because billing:read is unavailable. Existing bookmarks do not prove the retention window.
+- References: GitHub Deployments and environments; Cloudflare D1 Time Travel and backups.
