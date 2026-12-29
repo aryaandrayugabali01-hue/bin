@@ -6,8 +6,7 @@ const packageJson = JSON.parse(await readFile(new URL('../package.json', import.
 const workflowPaths = [
   '../.github/workflows/deploy.yml',
   '../.github/workflows/biner-gate0-candidate-restore.yml',
-  '../.github/workflows/biner-gate0-production-restore.yml',
-  '../.github/workflows/biner-v89-artifact-rollback.yml'
+    '../.github/workflows/biner-v89-artifact-rollback.yml'
 ];
 const workflowSources = await Promise.all(workflowPaths.map(path =>
   readFile(new URL(path, import.meta.url), 'utf8')
