@@ -5,9 +5,17 @@ on:
   workflow_dispatch:
   push:
     branches:
+      - audit/gate0-v11
       - qa/biner-v11-12-symbols-qris-sync-20261224
     paths:
+      - docs/gate0/evidence/run331-restore-rehearsal.trigger
+      - docs/gate0/evidence/run166-v89-artifact-rollback.trigger
       - docs/gate0/evidence/run469-v89-artifact-rollback.trigger
+  pull_request:
+    branches:
+      - main
+    paths:
+      - docs/gate0/evidence/run331-restore-rehearsal.trigger
 
 permissions:
   contents: read
@@ -17,23 +25,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deployed-artifact-rollback:
-    name: Verify deployed Worker v89 against restored D1 through 0041
+  restore-and-acceptance:
+    name: Restore production snapshot and test deployed v89 rollback through 0041
+    if: github.event_name != 'pull_request' || github.head_ref == 'audit/restore-trigger-run331'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - name: Checkout exact triggering candidate commit
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
+
+      - name: Verify exact triggering candidate commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="${{ github.event.pull_request.head.sha || github.sha }}"
+          test "$(git rev-parse HEAD)" = "$expected"
+          echo "Candidate HEAD: $expected"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Install candidate dependencies without Cloudflare credentials
+      - name: Install exact candidate dependencies
         env:
           CLOUDFLARE_API_TOKEN: ''
           CF_API_TOKEN: ''
@@ -84,7 +101,7 @@ jobs:
           CLOUDFLARE_TOKEN: ''
         run: node scripts/verify-production-0028-snapshot.mjs
 
-      - name: Fetch exact deployed production Worker v89 artifact (read-only)
+      - name: Fetch exact active production Worker v89 artifact (read-only)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
           CF_API_TOKEN: ''
@@ -119,7 +136,7 @@ jobs:
           CLOUDFLARE_TOKEN: ''
         run: node scripts/verify-restored-production-d1.mjs
 
-      - name: Test actual deployed v89 artifact against migrated local D1
+      - name: Run exact-head candidate and deployed-v89 rollback regression suite
         env:
           CI: 'true'
           BINER_HISTORIC_ROLLBACK_QA: '1'
@@ -137,7 +154,7 @@ jobs:
         if: steps.owner-preflight.outcome == 'failure'
         run: echo "::warning::Owner secret preflight failed. Release remains NO-GO until an approved Owner authentication mode and singleton bootstrap are provided."
 
-      - name: Remove production snapshot and deployed artifact from ephemeral runner
+      - name: Remove production snapshot and deployed-v89 artifact from ephemeral runner
         if: always()
         shell: bash
         run: |
