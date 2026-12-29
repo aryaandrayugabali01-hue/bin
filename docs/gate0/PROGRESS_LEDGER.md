@@ -3689,3 +3689,6 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 
 
 **Run 619 D1 recovery refresh:** D1 detail API confirms `version=production` and a current Time Travel bookmark. The account subscription API returns 403 for missing `billing:read`; actual plan/retention remains BELUM DIKETAHUI. SQL table count reconciles: 26 sqlite_master rows include 2 system tables, matching 24 application tables from Cloudflare metadata. No restore was attempted.
+
+
+**Run 619 final CI poll:** exact-head PR #170 run `52597953484` is IN_PROGRESS on `ba0141482fb8b42e1a501bfb15b8d528480dd940`; source pack, dependency install and isolated full migration history passed; `npm run check && npm test` still running. No test PASS claimed.
