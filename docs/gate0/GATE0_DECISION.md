@@ -556,3 +556,24 @@ Fresh D1 SELECT confirms Owner=0, owner_guard=0, active Admin=0, active Global p
 | 10. Production parity/change control | NO-GO | Worker v89 / D1 0028 remain live; Owner/active Admin and Koin production records absent; no migration/deploy/live acceptance. |
 
 The latest public Biquote page snapshot is not a licence or a stable source contract. Provider docs describe freshness/reconnect semantics, but Koin-specific acceptance is not implemented. **Overall GATE 0 remains NO-GO.** No functional round, ledger, schema, provisioning or production release phase is authorized.
+
+## Run 598 decision delta — 2026-12-29T08:27:36+07:00 Asia/Jakarta
+
+| Gate area | Status | Current evidence / blocker |
+|---|---|---|
+| 1. Baseline identity | PASS (rechecked) | Authority ZIP SHA and manifest 64/64; main/audit SHAs; Worker v89/100%; domain, D1 UUID and migration 0028 rechecked. |
+| 2. Public baseline | PASS (retained) | Accepted Run 575/582 route, HTTP and same-viewport screenshot evidence remains in force; no public page was changed. |
+| 3. Frontend route map | PARTIAL / NO-GO | Existing route/state map is retained; complete 14-state hooks/loading/error/empty/coverage acceptance remains incomplete. |
+| 4. API inventory | PARTIAL / NO-GO | Core Koin routes, session ownership, idempotency and D1 settlement tests are mapped. External browser/mobile/partner consumers and live HTTP/OPTIONS remain unknown; GET endpoints can settle/write; UI has no timeout/backoff or lookup-by-idempotency-key endpoint; current main/v89 scheduled handler swallows Cron recovery failures. |
+| 5. DB/ledger | NO-GO | Production D1 remains migration 0028 with the 100,000.00 Koin trigger, legacy symbols and BATCH_QUOTA compatibility schema; assignment/auth_epoch and approved 50,000 cap/retirement parity remain absent. |
+| 6. Outcome/Admin | PARTIAL / NO-GO | QA integration proves idempotent reservation/settlement and ledger reconciliation; production still has no Owner, active Admin, Global policy or Koin records. |
+| 7. Market Reference | NO-GO | Four-symbol Koin feed, upstream rights/source proof, timeframe UI, freshness and fallback remain incomplete. |
+| 8. Auth/ownership | NO-GO | Production Owner/active Admin and required Owner auth bindings absent; current main still allows Owner on Koin Admin routes; PR #170 remains draft/unmerged/unreviewed. |
+| 9. QA/release/rollback | PARTIAL / NO-GO | Audit branch CI #52418146011 passed 442/442; candidate Cron failure-propagation code/test exists on audit branch. New runtime regression test commit triggered CI #52425326775, which was cancelled by a subsequent audit-branch commit; final exact-head CI must complete. Production deployment remains skipped. |
+| 10. Production parity/change control | NO-GO | Worker v89 / D1 0028 remain live; no production migration, provisioning, release or rollback rehearsal. |
+
+### Run 598 recovery finding
+
+Production v89 and current main use `ctx.waitUntil(settleDueRounds(env).catch(logError))`. Because the catch resolves, the Cron invocation can be recorded as successful even when the D1 settlement scan fails. The audit branch already has an await/log/rethrow candidate fix; two runtime regression tests were added in commit `88ba55a7acd193cdd907030af6e97e88414ae54c`. This is candidate-only and does not change production.
+
+**Overall `GATE0_DECISION: NO-GO`.** API inventory remains partial; external consumers and live HTTP/OPTIONS are not evidenced; Owner/Admin and production schema parity remain open. No functional round, ledger, schema, provisioning or production release phase is authorized.
