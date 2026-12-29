@@ -3426,3 +3426,19 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run `1b700e76551c99013c24dcfc67f9c99bd8295bed`; PR #170 candidate head `53d836b6ba83bbe3d2448acc247f0fab680fc382`.
 - Worker `biner` v89 / 100%; D1 `biner-db` migration 0028; Owner auth preflight resolves to `OWNER_AUTH_MODE_NOT_CONFIGURED` from live secret-name and Owner singleton state.
 - No public/auth page, production Worker, D1, secret, binding, balance, ledger, round, settlement, user or traffic mutation occurred.
+
+## Run 605 — schema-aware Worker rollback pin and post-deploy smoke acceptance (2026-12-29T16:27:29+07:00 Asia/Jakarta)
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-605-RELEASE-WORKFLOW-SCHEMA-AWARE-ROLLBACK-PIN-AND-POST-DEPLOY-SMOKE-ACCEPTANCE-001 | Reopened and SHA-verified the exact authority ZIP; inspected Cloudflare's official Worker version/deployment API and current v89 deployment; rechecked production D1 migration/Owner/auth schema with SELECT; inspected deployed-v89 payout source provenance; implemented guarded version capture, 100% schema-aware version pin, API rollback re-pin, post-migration smoke and regression tests on the existing PR #170 QA branch. | evidence/run605-release-workflow-schema-aware-rollback-pin-post-deploy-smoke-20261229.md; PR #170; Cloudflare Worker/D1 APIs; source commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f; QA candidate commit a936b02e3cfba460333860403bacb2219077d935. | ZIP SHA and 64/64 manifest PASS; Cloudflare API contract verified; PR #170 Biner CI #4883 (run 52491136959) IN_PROGRESS at evidence capture. | Workflow/code and regression tests committed; exact-head CI and restore acceptance still pending. | Production D1 0028; Owner=0; active Admin=0; auth_epoch and assignment absent; stake cap 100,000; PR #170 review count 0; Owner secret custody unresolved. | Finish exact-head CI, trigger isolated production-snapshot restore for the new candidate head, then repair any workflow guard/test failures. |
+
+### Run 605 fresh production facts
+
+- Main 242fe22363af465aa926dbb27acfd1e89f68d711; audit branch pre-run 9cd30ab4cb6740f58ca7424751111af9890369d1; PR #170 candidate a936b02e3cfba460333860403bacb2219077d935.
+- Worker biner v89 / 100%; active version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b; active deployment f5623454-2c7c-451e-a0c2-fb59e28edff1.
+- D1 biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; latest migration 0028. Owner=0; owner_guard=0; active Admin=0; koin_rounds=0; users/sessions auth_epoch absent; admin_user_assignments absent. Role aggregates remain Admin/CLOSED=1, Member/ACTIVE=4, Member/CLOSED=11.
+- Deployed-v89 source uses profit percent 85–95 inclusive, but still has the old 100,000.00 stake ceiling. Current main and QA candidate use 50,000.00; production D1 remains 0028.
+- Production SQL was SELECT-only, changed_db=false, rows_written=0. No production resources or data changed.
+- Gate: NO-GO.
+

@@ -1901,3 +1901,13 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - Cloudflare version inventory: 89 versions, 90 deployments; active v89 remains at 100%; no candidate Worker version exists. D1 Time Travel bookmark GET succeeds; no production restore was performed.
 - Candidate deploy workflow requires Gate 0/evidence and deploys Worker before remote D1 migrations, but has no explicit `wrangler rollback` command and no post-deployment smoke test. Cloudflare docs confirm Worker rollback does not revert D1 and older code may fail against changed schema.
 - Production release remains blocked by Owner auth preflight, missing schema parity, candidate Worker publication/rollback target, formal independent review and live acceptance.
+
+
+### Run 605 — schema-aware Worker pin, rollback and post-deploy smoke implementation
+
+- PR #170 QA candidate commit a936b02e3cfba460333860403bacb2219077d935 adds pre-deploy version inventory capture, exact single-new-version resolution, verification of 100% deployment, a retained schema-aware version re-pin through the Cloudflare Create Worker Deployment API, and read-after-write deployment verification.
+- Release order is Owner preflight → version snapshot → schema-aware Worker deploy → exact version pin → D1 migration → public/API/Koin smoke. A failure after the version pin reasserts the same schema-aware candidate version at 100%; Worker v89 is never selected as rollback target after auth/assignment schema migrations.
+- Added automated tests for version snapshot/capture, ambiguous or stale version rejection, 100% re-pin, post-deploy health/auth/Koin contract, explicit pause handling and workflow ordering.
+- Exact-head Biner CI #4883 / run 52491136959 was still in progress at evidence capture. Exact-head isolated restore is pending. No live production deploy or rollback was attempted.
+- Production D1 remains migration 0028 and production Worker v89 remains at 100%. Gate 0 remains NO-GO.
+

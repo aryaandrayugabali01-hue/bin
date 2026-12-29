@@ -1,0 +1,81 @@
+# Run 605 — schema-aware Worker rollback pin and post-deploy smoke acceptance
+
+Timestamp: 2026-12-29T16:27:29+07:00 Asia/Jakarta
+Task ID: G0-605-RELEASE-WORKFLOW-SCHEMA-AWARE-ROLLBACK-PIN-AND-POST-DEPLOY-SMOKE-ACCEPTANCE-001
+Decision: GATE0_DECISION: NO-GO
+
+## Authority package
+
+- Library path: /biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip
+- Original source name: BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip
+- SHA-256: 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad — PASS.
+- ZIP CRC validation: PASS; 65 archive entries, no CRC errors.
+- Manifest integrity: 64/64 file hashes PASS.
+- Re-read root README, Master Plan and Gate 0 checklist. The 15 December PROBABILITY-only amendment and 19 December payout correction remain scoped overrides to the immutable 11 December package.
+
+## Exact source and deployment identity
+
+- Repository main: 242fe22363af465aa926dbb27acfd1e89f68d711.
+- Audit branch before this run: 9cd30ab4cb6740f58ca7424751111af9890369d1.
+- PR #170 candidate branch: qa/gate0-owner-auth-clean-main-20261224-run468.
+- PR #170 candidate after Run 605 implementation: a936b02e3cfba460333860403bacb2219077d935.
+- PR #170 remains OPEN / DRAFT / UNMERGED; formal review submissions=0.
+- Production Worker biner: version 89, version ID dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, 100% traffic; active deployment f5623454-2c7c-451e-a0c2-fb59e28edff1.
+- Domain: https://biner.my.id.
+- D1 binding DB → biner-db; UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+
+## Production D1 read-only recheck
+
+- Latest applied migration: 0028_winrate_multiplier_contract.sql (migration ID 28).
+- Owner rows=0; owner_guard rows=0; active Admin rows=0.
+- users.auth_epoch column absent; sessions.auth_epoch column absent; admin_user_assignments table absent.
+- koin_rounds rows=0.
+- Role/status aggregates: Admin/CLOSED=1; Member/ACTIVE=4; Member/CLOSED=11.
+- All D1 operations in this run were SELECT-only. Cloudflare D1 metadata: changed_db=false; rows_written=0.
+- No production DDL, DML, migration, provisioning, restore, Worker deployment, secret change or traffic change occurred.
+
+## Payout authority reconciliation
+
+- The deployed v89 source provenance commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f has MIN_WIN_PROFIT_PERCENT=85 and MAX_WIN_PROFIT_PERCENT=95; randomWinProfitPercent selects an inclusive integer 85–95.
+- Its settlement formula computes the profit component with ceiling arithmetic and total return as stake plus profit. This matches BOS's 19 December correction: r=0.85–0.95, N=M×r, H=M+N, total 1.85x–1.95x.
+- The deployed v89 source still has a 100,000.00 Koin stake maximum. Current main source and PR #170 candidate use the 50,000.00 Koin maximum. Production migration 0032 remains unapplied. This is a production parity blocker; no migration was run.
+
+## Run 605 implementation on the existing QA candidate branch
+
+Commit a936b02e3cfba460333860403bacb2219077d935 added:
+
+- scripts/worker-version-control.mjs: read-only pre-deploy Worker version snapshot; exact single-new-version capture; latest deployment must be exactly that version at 100%; pinned version must not exist in the pre-deploy inventory; rollback reasserts only the captured schema-aware version through the documented Cloudflare Create Worker Deployment API and verifies the resulting deployment with a GET.
+- scripts/post-deploy-smoke.mjs: post-migration checks for public home, Worker health, unauthenticated session rejection, closed-loop Koin settings, 50,000 stake cap, Top Up disabled, and 1.85x–1.95x total-return contract. Explicit SYSTEM_PAUSED responses are accepted as fail-closed state.
+- tests/worker-version-control.test.mjs: snapshot/capture, no-new-version, ambiguous-version, wrong-active-deployment, 100% re-pin and old-version rejection coverage.
+- tests/post-deploy-smoke.test.mjs: healthy runtime, pause, obsolete stake cap, authentication leakage and public-route failure coverage.
+- tests/release-workflow-rollback.test.mjs: release ordering, smoke and failure re-pin guard coverage.
+- .github/workflows/deploy.yml: capture the pre-deploy version inventory, deploy the schema-aware Worker, pin the exact new version at 100% before D1 migrations, run post-deploy smoke after migrations, and re-pin the retained schema-aware version if migration or smoke acceptance fails.
+
+The workflow continues to require workflow_dispatch on main, explicit release authorization, explicit D1 migration approval, explicit Worker deploy approval, exact Gate 0 GO commit, backup/restore evidence and rollback evidence. The Cloudflare API token remains step-scoped; no secret value is logged. The rollback path does not target Worker v89 and does not issue a D1 down-migration.
+
+## QA status at evidence capture
+
+- Exact candidate Biner CI run 52491136959 (run #4883) was IN_PROGRESS at the time of this evidence capture; local D1 migration setup had passed and the full source/regression test step was running.
+- New-head production-snapshot restore had not yet been triggered. The existing restore #957 and Owner/Admin/Global-50 QA #34 are for the prior candidate head 53d836b6ba83bbe3d2448acc247f0fab680fc382 and are not claimed as exact-head Run 605 acceptance.
+- No production Worker deployment, production rollback, post-deployment live smoke or D1 mutation was attempted.
+
+## Remaining blockers
+
+1. Production D1 remains at migration 0028; migration 0032 stake cap and migration 0040 batch write-path retirement are not live.
+2. Owner=0, owner_guard=0, active Admin=0, auth_epoch columns absent, Admin–Member assignment absent.
+3. Owner secret custody remains unresolved from Run 604: required Owner secret names were absent; no secret values were read.
+4. PR #170 remains Draft/unmerged with zero formal independent reviews.
+5. Market feed licensing, freshness and live integration acceptance remain open.
+6. Production live smoke, exact-head snapshot restore, production candidate publication and rollback acceptance remain unperformed.
+
+## Change boundary
+
+Public/auth pages: unchanged.
+Production Worker/version/traffic: unchanged.
+Production D1/schema/data: unchanged.
+Balances, ledger, rounds, settlements, users, secrets, bindings and domain: unchanged.
+Production SQL: SELECT-only, changed_db=false, rows_written=0.
+
+## Next exact task
+
+G0-606-EXACT-HEAD-RESTORE-AND-POST-DEPLOY-SMOKE-FAIL-CLOSED-RELEASE-GUARD-001 — complete exact-head CI and isolated production-snapshot restore; verify workflow smoke is skipped when the Cloudflare token is absent, and retain Gate 0 NO-GO until production parity, Owner custody, independent review and live acceptance are complete.

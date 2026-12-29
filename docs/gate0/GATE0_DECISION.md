@@ -680,3 +680,23 @@ All production D1 queries were read-only SELECT/PRAGMA; `rowsWritten=0`. No publ
 | 10. Production parity/change control | NO-GO | Worker v89 / D1 0028 remain live; no Owner credentials, production Admin, Global seed, migration, deployment or live acceptance. |
 
 Candidate exact-head QA does not establish production readiness. No functional round, ledger, schema, provisioning or production release is authorized. Evidence: `docs/gate0/evidence/run604-owner-auth-custody-and-schema-aware-rollback-dry-run-20261229.md`.
+
+## Run 605 decision delta (2026-12-29T16:27:29+07:00 Asia/Jakarta)
+
+GATE0_DECISION: NO-GO.
+
+| Gate area | Status | Run 605 delta |
+|---|---|---|
+| 1. Baseline identity | PASS (fresh read-only) | Exact authority ZIP SHA and 64/64 manifest verified; main, audit and PR #170 candidate SHAs rechecked; Worker v89/100%, domain and D1 UUID confirmed. |
+| 2. Public baseline | PASS (retained) | No public/auth source or route changed. Existing accepted baseline remains retained; post-deploy smoke code now includes public home HTTP 200, but has not been executed against production. |
+| 3. Frontend route map | PARTIAL / NO-GO | No new frontend implementation; complete 14-state data hooks/loading/error/empty/coverage acceptance remains open. |
+| 4. API inventory | PARTIAL / NO-GO | Candidate release smoke now tests health, unauthenticated session and config contracts. External consumer inventory and deployed-v89 full parity remain open. |
+| 5. DB/ledger | NO-GO | Fresh SELECT confirms migration 0028, no Owner guard row, no auth_epoch, no assignment table and zero Koin rounds. Production stake ceiling remains 100,000.00. |
+| 6. Outcome/Admin | PARTIAL / NO-GO | Deployed-v89 source provenance confirms 85–95% inclusive profit sampling and stake-plus-profit settlement, matching the 19 December correction. Production has no active Admin or Global policy seed; no functional changes were made. |
+| 7. Market Reference | NO-GO | Provider rights, freshness, fallback and live integration acceptance remain open. |
+| 8. Auth/ownership | NO-GO | Owner=0, owner_guard=0, active Admin=0; auth_epoch and Admin–Member assignment schema absent; PR #170 still has zero formal reviews. |
+| 9. QA/release/rollback | PARTIAL / NO-GO | Added guarded pre/post version inventory, exact 100% schema-aware version pin, API re-pin rollback, post-migration smoke and unit tests. Exact-head CI #4883 is still in progress; new-head snapshot restore and live smoke have not yet run. |
+| 10. Production parity/change control | NO-GO | Worker v89 / D1 0028 remain live; Owner custody, production migration, independent review and live acceptance remain incomplete. |
+
+The new workflow is QA code only. It does not deploy or mutate production during this run. No functional round, ledger, schema, provisioning or release phase is authorized.
+
