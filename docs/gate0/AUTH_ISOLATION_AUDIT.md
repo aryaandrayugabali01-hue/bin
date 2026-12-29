@@ -1167,3 +1167,13 @@ A fresh D1 SELECT returned: Owner users 0; owner_guard rows 0; active Admin user
 - Cloudflare Worker secret-name inventory contains `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; Owner bootstrap names `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY` are absent. Secret values were not retrieved.
 - PR #170 remains OPEN / DRAFT / UNMERGED at `53d836b6ba83bbe3d2448acc247f0fab680fc382`. Formal review submissions=0 and requested reviewers=none. Local Owner/Admin QA does not replace independent human security review or production bootstrap acceptance.
 - Auth/account isolation remains NO-GO; no production identity, credential, session, assignment or user record was changed.
+
+
+## Run 602 Owner authentication preflight recheck (2026-12-29T13:27:31+07:00 Asia/Jakarta)
+
+- Cloudflare GET Worker secret metadata returned names only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Secret values were not retrieved.
+- Candidate `scripts/check-owner-secrets.mjs` declares `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY` as the Owner auth secret names. All three are absent in the current Worker metadata.
+- Fresh production D1 aggregate: Owner count=0; owner_guard rows=0; Admin/CLOSED=1; Member/ACTIVE=4; Member/CLOSED=11. With no Owner and no bootstrap key, `resolveOwnerAuthMode()` returns `OWNER_AUTH_MODE_NOT_CONFIGURED`; production release preflight fails.
+- Local G0-537 QA proves direct Owner credentials, Owner-created Admin, Admin-only Winrate control, and initial Global 50.00% policy/audit on disposable local D1. It does not prove production Owner auth or authorize production secret/provisioning changes.
+- No secret values were read or changed; no production user, role, session or assignment was changed.
+
