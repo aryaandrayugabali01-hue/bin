@@ -1050,3 +1050,11 @@ API inventory: **PARTIAL**. Source-level current-main routes and request/respons
 - Existing regression coverage verifies that Dipay and money-movement routes are rejected by the central retirement guard. Exact-head candidate rerun is pending.
 - A complete route-by-route external consumer inventory remains open; this note is limited to the Top Up boundary.
 
+
+
+## Run 606 — legacy financial API retirement guard
+
+- Current main source `src/index.js` blob `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735`, lines 574–615, defines `LEGACY_DISABLED_API_ROUTES` and `isLegacyFinancialApiRoute()`.
+- The central guard covers legacy wallet/transactions, deposit/withdrawal, exchange, trading positions/open/close, legacy Admin/Owner money routes, Dipay callback/invoice/status, and related proof/approval endpoints. `routeApi()` returns HTTP 410 with `LEGACY_FEATURE_DISABLED` before route handling.
+- Unsafe cross-origin POST/PUT/PATCH/DELETE requests are rejected with HTTP 403 `CROSS_ORIGIN_FORBIDDEN` at lines 607–612. There is no explicit OPTIONS handler; prior live OPTIONS matrix returned 404 on 11 sampled endpoints.
+- This confirms source-level retirement of the legacy money route family on current main. It does not prove full deployed-v89 parity or identify every external consumer. External browser/mobile/partner consumers remain **BELUM DIKETAHUI**; API inventory remains **PARTIAL / NO-GO**.
