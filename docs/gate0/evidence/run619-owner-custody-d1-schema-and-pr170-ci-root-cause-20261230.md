@@ -98,3 +98,11 @@ Critical blockers: Owner custody, production schema parity, independent reviewer
 - Source review found the new regression test had over-escaped two regular expressions. Corrected the test-only source in commit `ba0141482fb8b42e1a501bfb15b8d528480dd940`; the correction affects only `tests/deploy-release-gate.test.mjs`.
 - Latest PR #170 head is `ba0141482fb8b42e1a501bfb15b8d528480dd940`; exact-head CI run `52597953484` is QUEUED. No PASS is claimed for the latest head.
 - Production deployment remains skipped by the workflow event/input conditions; no Cloudflare or D1 mutation was invoked.
+
+
+## 10. D1 metadata and Time Travel refresh
+
+- Cloudflare Get D1 Database confirms `version=production`, `num_tables=24`, file size 446,464 bytes, region APAC, read replication disabled.
+- Direct `sqlite_master` SELECT returns 26 table rows because it includes `_cf_KV` and `sqlite_sequence`; excluding those two system tables yields the same 24 application tables reported by the D1 metadata endpoint. This resolves the earlier 25/0 metadata-count inconsistency.
+- Current Time Travel bookmark is present: `000003c8-00000000-00005150-a5c0f6512ec466aaba99ea65f973e7f9`.
+- Account subscription GET returned HTTP 403 because the connected Cloudflare token lacks `billing:read`; actual Workers plan and 7-day/30-day retention remain BELUM DIKETAHUI. No restore was attempted.
