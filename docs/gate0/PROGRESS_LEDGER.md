@@ -3339,3 +3339,18 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - No Access-Control-Allow-Origin/Methods/Headers were returned. The observed 404s confirm missing OPTIONS/CORS preflight handling.
 - GET checks remain as previously recorded; no API mutation or authenticated request occurred.
 - Item 4 remains PARTIAL / NO-GO because external consumers and complete method contract are unknown and the sampled preflight contract fails.
+
+## Run 600 — exact-head QA and live parity acceptance (2026-12-29T11:27:18+07:00 Asia/Jakarta)
+
+- **Task ID:** `G0-600-PR170-EXACT-HEAD-CI-RESTORE-OWNER-QA-AND-API-BOUNDARY-001`.
+- **Authority:** exact Library ZIP SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; manifest 64 files excluding MANIFEST; 65 ZIP entries.
+- **Identity:** main `242fe22363af465aa926dbb27acfd1e89f68d711`; PR #170 candidate `53d836b6ba83bbe3d2448acc247f0fab680fc382`; audit pre-run `259df8828a987c0fb1e97ed89472439798ed7d57`.
+- **Files committed:** `GATE0_BASELINE.md`, `API_INVENTORY.md`, `DATABASE_LEDGER_MAP.md`, `AUTH_ISOLATION_AUDIT.md`, `QA_RELEASE_BASELINE.md`, `GATE0_DECISION.md`, `INDEPENDENT_SECURITY_REVIEW_BRIEF.md`, and `evidence/run600-pr170-exact-head-ci-restore-owner-qa-and-api-boundary-20261229.md`.
+- **Audit documentation commit:** `d56a9e0ce005cda38d2acd32e4f7e869543d7aa7`.
+- **Tests/QA:** Biner CI #4835 `52442047686` SUCCESS; `npm run check` PASS; `npm test` 500 passed / 0 failed / 1 skipped. Restore #957 `52442043939` SUCCESS; isolated production snapshot restore, exact 0028 verification, candidate migrations and 501/501 regression tests PASS. G0-537 QA #34 `52442043940` SUCCESS; Owner direct login, Owner-created Admin, Admin role boundary, Global 50.00% PROBABILITY seed and audit PASS on disposable local D1.
+- **Live evidence:** Cloudflare Worker v89 / 100%; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028. SELECT-only counts show Owner=0, active Admin=0, owner_guard=0, Koin accounts/ledger/rounds/policy rows=0. Production cap remains 100,000.00 Koin; migration 0032 and batch retirement migration 0040 are not live.
+- **API:** UI uses relative same-origin `fetch(path)`; live Run 599 OPTIONS probes returned 404 on 11 routes without Access-Control-Allow headers. External consumers remain BELUM DIKETAHUI; no CORS broadening was made.
+- **Review:** PR #170 remains OPEN/DRAFT/UNMERGED at `53d836b6ba83bbe3d2448acc247f0fab680fc382`; formal review submissions=0. Independent human review remains a release blocker.
+- **Production impact:** no public/auth page, Worker, D1, balance, ledger, round, settlement, user, secret, binding, domain or traffic change. D1 `rows_written=0`; `changed_db=false`.
+- **Gate:** overall NO-GO.
+- **Next exact task:** `G0-601-PRODUCTION-PARITY-AND-INDEPENDENT-REVIEW-READINESS-001`.
