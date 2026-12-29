@@ -1978,3 +1978,12 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - No production deployment, migration, restore or data mutation occurred.
 
 Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-recheck-20261229.md`.
+
+## Run 616 — exact-head CI and protected-release workflow recheck (2026-12-29T23:22:09+07:00 Asia/Jakarta)
+
+- Authority ZIP SHA exact match; ZIP integrity PASS; manifest 64/64 PASS.
+- PR #166 exact head `751a151698a41249cdaf70857fc587ecd49a476d`: push CI #4989 / run `52554961795` and PR CI #4990 / run `52554973184` both SUCCESS. `npm run check` PASS; full migration history on isolated local D1 PASS; `npm test` 554/554 PASS, 0 failed, 0 skipped; schema-aware Worker artifact #18158997673 retained; production deploy jobs SKIPPED. Product contract remains incompatible due Dipay/IDR/Top Up and 12-symbol catalog; no merge/release.
+- PR #170 prior head `0ea7c5c3082b27946f225871e6c0e9f14ccb34d0`: Biner CI #4898, G0-537 #36 and production-snapshot restore #980 all SUCCESS; restore was isolated local D1; deployment SKIPPED.
+- PR #170 release-gate fix: commit `93aca3299f8a9b2bb48c4ce9c17c1b6fbb63362e` adds `environment: production`; commit `0eae9c4ca8c33763fc21c12c23462e5a07d61747` adds regression test for environment binding and job-level token scope. Direct source assertion PASS. Exact-head Biner CI #5005 / run `52564073903` is IN_PROGRESS at capture; do not claim PASS until it completes.
+- PR #170 still has zero formal review submissions and no requested reviewers. Actual GitHub Environment reviewer configuration is BELUM DIKETAHUI.
+- Production Worker deploy, D1 migration, restore, traffic change and secrets update were not run.
