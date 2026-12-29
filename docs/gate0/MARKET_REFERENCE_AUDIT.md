@@ -1064,3 +1064,10 @@ The active authenticated Member view is selected in src/ui.js line 5351 and over
 - PR #166 also contains active Dipay Top Up, `IDR_PER_KOIN=100`, `TOPUP_CREDIT` and migration 0041; this is outside the active product authority and must not be merged.
 
 References: https://api.biquote.io/docs/ ; https://api.biquote.io/terms.html . Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-recheck-20261229.md`.
+
+## Run 616 — exact candidate source-contract recheck (2026-12-29T23:22:09+07:00 Asia/Jakarta)
+
+- PR #166 exact head `751a151698a41249cdaf70857fc587ecd49a476d` source confirms `src/config/catalog.js:7-70` still defines a 12-symbol catalog and USD/IDR reference FX fields. This is candidate-only, not production evidence, and does not match the locked four symbols BTC/USDT, ETH/USDT, XAU/USD and EUR/USD with 1m/5m/15m/30m/1H visual references.
+- The same candidate includes active Dipay Top Up and `IDR_PER_KOIN=100`; this conflicts with the current non-cash/no-conversion/no-Top-Up authority and is not approved for merge.
+- Production Market Reference live feed/source/freshness and upstream usage rights remain NO-GO / BELUM DIKETAHUI. No candidate feed or catalog was deployed.
+- Full exact source paths/line evidence: `docs/gate0/evidence/run616-exact-head-ci-owner-custody-and-protected-release-gate-20261229.md`.
