@@ -633,3 +633,18 @@ Production v89 and current main use `ctx.waitUntil(settleDueRounds(env).catch(lo
 - D1 Time Travel bookmark is available; no production restore was attempted. The accepted prior public baseline remains intact; current web-reader refresh failed to return HTTP status.
 
 All fresh production SQL was read-only (`rows_written=0`, `changed_db=false`). No public/auth pages, Worker, D1 data, accounts, secrets, balances, ledger, rounds, settlements or traffic changed. Production parity and independent review are still critical blockers.
+
+
+## Run 602 decision addendum — 2026-12-29T13:27:31+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO**
+
+New critical evidence:
+1. Production Owner preflight cannot pass. Current Worker secret metadata contains ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET only. Required Owner auth names OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent; Owner count=0 and owner_guard rows=0. No values were read.
+2. Production D1 remains at migration 0028. The fresh snapshot confirms stake max 100,000.00 Koin, no Global policy, no assignment table/auth_epoch columns, and no batch retirement INSERT/UPDATE/DELETE guards. Koin accounts, Admin operations, ledger, rounds, policies, policy audit and batch rows are all zero.
+3. PR #170 exact candidate QA and isolated restore pass, but the candidate Worker is not present in Cloudflare's production version history. Worker v89 remains active at 100%. Candidate schema-aware build is the intended rollback target after 0035/0039; its production version ID and production rollback acceptance do not yet exist.
+4. The candidate deploy workflow gates deployment on Gate 0/evidence and deploys Worker before D1 migrations, but it contains no explicit rollback command or post-deployment smoke-test step. Local schema-aware compatibility tests do not constitute production rollback acceptance.
+5. PR #170 remains Draft/unmerged with zero formal review submissions and no requested reviewer.
+
+No production change occurred. All D1 inspection was SELECT-only (rows_written=0; changed_db=false). Public/auth pages, Worker, D1, secrets, bindings, users, balances, ledger, rounds, settlements and traffic are unchanged.
+
