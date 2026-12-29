@@ -3399,3 +3399,8 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - **Gate:** NO-GO.
 - **Next exact task:** `G0-603-OWNER-AUTH-PREFLIGHT-AND-SCHEMA-AWARE-ROLLBACK-ACCEPTANCE-001`.
 
+
+### Run 602 audit-branch CI status addendum
+
+- Documentation-only audit updates triggered Biner CI #4863 / run ID `52465169824` on audit branch commit `a7f11786075368c6f760167246f18a73baa96cb9`.
+- Latest job lookup: `validate` is `in_progress`; no conclusion is recorded yet. This does not change PR #170 candidate CI #4835, restore #957 or G0-537 QA #34, which remain SUCCESS.
