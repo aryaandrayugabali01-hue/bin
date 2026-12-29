@@ -61,10 +61,10 @@ test('PR validation reads production environment protection and requires indepen
   const end = workflow.indexOf('  deploy-production:', start);
   assert.notEqual(end, -1);
   const job = workflow.slice(start, end);
-  assert.match(job, /if: github\\.event_name == 'pull_request'/);
-  assert.match(job, /actions:\\s*read/);
-  assert.match(job, /GH_TOKEN:\\s*\\$\\{\\{\\s*github\\.token\\s*\\}\\}/);
-  assert.match(job, /environments\\/production/);
+  assert.match(job, /if: github\.event_name == 'pull_request'/);
+  assert.match(job, /actions:\s*read/);
+  assert.match(job, /GH_TOKEN:\s*\$\{\{\s*github\.token\s*\}\}/);
+  assert.match(job, /environments\/production/);
   assert.match(job, /type == "required_reviewers"/);
   assert.match(job, /prevent_self_review == true/);
 });
