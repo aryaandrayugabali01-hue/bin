@@ -3730,3 +3730,14 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 
 **Run 622 production boundary:** public/auth pages, production Worker, D1 schema/data, secrets, bindings, domain, traffic, users, balances, ledger, rounds, outcomes and settlements were unchanged. All production D1 SQL was SELECT-only with `rows_written=0` and `changed_db=false`; no production restore or deployment occurred.
 
+
+
+## Run 623 — Owner custody dan protected-release recheck
+
+| Task ID | Work performed | Files / evidence | Commit / test | Result | Blocker | Next task |
+|---|---|---|---|---|---|---|
+| G0-623-OWNER-CREDENTIAL-CUSTODY-AND-PRIVATE-REPO-REVIEWER-PROTECTION-RESOLUTION-001 | Reopened and SHA/CRC-verified the authority ZIP; rechecked current main/audit/candidate refs, Worker v89 secret-name metadata, D1 migration/schema/Owner state, PR #170 formal reviews, exact-head CI/restore/Owner QA, GitHub protection API access, and current official GitHub/Cloudflare documentation. | `docs/gate0/evidence/run623-owner-custody-release-protection-recheck-20261230.md`; Cloudflare Worker/D1 read-only APIs; GitHub PR #170, PR #127 and candidate source/workflow; official GitHub Environment and Cloudflare D1 Time Travel docs. | Evidence/report commit `53528ed0aae46752756d37f9584582ac1b49dc31`; main CI `51418185764` SUCCESS; PR #170 CI `52618328309` 518/519 PASS (1 intentional skip); restore `52618320744` 519/519 PASS; Owner/Admin/Global-50 QA `52618320765` 518/519 PASS (1 intentional skip), G0-537 PASS. D1 SELECT-only. | Current production Owner and release-control blockers precisely reverified; audit evidence updated. | Owner bindings/Owner/active Admin absent; D1 0028 and 100,000 cap remain; batch write guards/auth_epoch/assignment schema absent; independent PR review and private-repo Environment entitlement unresolved. | `G0-624-MARKET-REFERENCE-PROVIDER-RIGHTS-FRESHNESS-ACCEPTANCE-001`. |
+
+**Run 623 production boundary:** no public/auth page, production Worker, D1 schema/data, secrets, bindings, domain, traffic, users, balances, ledger, rounds, outcomes, settlements or payment state changed. All D1 SQL was SELECT-only with `rows_written=0` and `changed_db=false`; no production migration, restore, deployment or provisioning occurred.
+
+**Run 623 audit boundary:** only Gate 0 evidence/report files on `audit/gate0-v11` were updated; no audit-only document was pushed to main or deployed.
