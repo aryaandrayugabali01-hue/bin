@@ -327,7 +327,7 @@ test('production rollback rehearsal uses the exact active v89 module bytes and r
   assert.match(artifactFetcher, /da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7/);
 });
 
-test('Cloudflare token is not job-scoped and is limited to the two read-only export/fetch steps', () => {
+test('Cloudflare token is scoped only to read-only snapshot, Time Travel, Owner preflight and Worker fetch steps', () => {
   const jobStart = workflow.indexOf('  restore-and-acceptance:');
   const stepsStart = workflow.indexOf('    steps:', jobStart);
   assert.ok(jobStart >= 0 && stepsStart > jobStart);
@@ -339,6 +339,17 @@ test('Cloudflare token is not job-scoped and is limited to the two read-only exp
     const next = steps.indexOf('\n      - name:', start + 1);
     return steps.slice(start, next < 0 ? undefined : next);
   }
+  const namedSteps = [...steps.matchAll(/^      - name: (.+)$/gm)];
+  const tokenStepNames = namedSteps.filter((match, index) => {
+    const end = namedSteps[index + 1]?.index ?? steps.length;
+    return /CLOUDFLARE_API_TOKEN:\s*\$\{\{\s*secrets\./.test(steps.slice(match.index, end));
+  }).map(match => match[1]);
+  assert.deepEqual(tokenStepNames, [
+    'Export production D1 snapshot (read-only)',
+    'Capture D1 Time Travel and backup retention evidence (read-only)',
+    'Verify live Owner authentication mode and singleton state (read-only)',
+    'Fetch exact active production Worker v89 artifact (read-only)'
+  ]);
   assert.match(step('Export production D1 snapshot (read-only)'), /CLOUDFLARE_API_TOKEN/);
   assert.match(step('Fetch exact active production Worker v89 artifact (read-only)'), /CLOUDFLARE_API_TOKEN/);
   assert.doesNotMatch(step('Install exact candidate dependencies'), /CLOUDFLARE_API_TOKEN|CF_API_TOKEN|CLOUDFLARE_TOKEN/);
