@@ -1834,3 +1834,13 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - Candidate deploy workflow is Worker-first then D1 migration; current main remains migration-first. Candidate deployment was SKIPPED.
 - Candidate production preflight remains blocked because no Owner auth secret binding is present. `resolveOwnerAuthMode` requires OWNER_USERNAME+OWNER_PASSWORD or, for first claim only, BINER_BOOTSTRAP_KEY. Current bindings contain none of these. Account-specific D1 Time Travel retention remains BELUM DIKETAHUI.
 - A separate authorized human review remains required before merge/release. Automated Codex review attempt was unable to complete because review usage limit was reached.
+
+## Run 598 — API recovery regression and exact-head CI (2026-12-29T08:27:36+07:00 Asia/Jakarta)
+
+- Pre-run audit branch HEAD `2c9d942684f15995399d87a49850800948198a3f`: Biner CI #52418146011 SUCCESS. Source pack, `npm run check`, `npm test`; 442 passed, 0 failed, 0 skipped. Deployment job SKIPPED.
+- Existing audit-branch candidate recovery correction is pinned to source commit `33423c54b4bf0ca0f0f4f8d308cefba0a92d3e8c` and test commit `af2b795e77bb8921d6e2046bf5cca7a8f5a98592`. It awaits the due-round scan and rethrows errors so Cron status can surface failure.
+- Added two runtime regression cases to `tests/koin-scheduled-recovery.test.mjs` in commit `88ba55a7acd193cdd907030af6e97e88414ae54c`: synthetic D1 scan rejection must propagate; empty due-round scan must resolve.
+- First run #52425326775 for the test commit was cancelled by later audit-branch pushes in the same concurrency group; this is not a test failure. The latest exact-head Biner CI after Run 598 documentation updates was queued as #52425455380 at the time of this update. Final completion must be checked before claiming the new runtime tests passed.
+- The audit branch's production deploy job is guarded to `workflow_dispatch` on `main` with explicit Gate 0/release/migration/Worker approvals. Push validation on `audit/gate0-v11` runs tests; no production deploy step was invoked.
+- PR #170 remains OPEN/DRAFT/UNMERGED with no formal reviews. PR #127 is MERGED (2026-12-19).
+- Production Worker v89 and D1 0028 remain unchanged. No production migration, provisioning, secret/binding update, Worker deploy, D1 restore or traffic shift occurred.
