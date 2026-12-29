@@ -712,3 +712,9 @@ Gate 0 item 7 remains NO-GO. The current public ticker service has Kraken/Binanc
 
 The release workflow smoke step now explicitly skips when the Cloudflare token is absent. Exact candidate head 6aea2163d21ff608e6fc5c18d2bacc4813faad31 is undergoing Biner CI #4886 and production-snapshot restore #974. The restore has passed the read-only production export, exact D1 0028 watermark, isolated local restore, candidate migration and clone-integrity/Global-policy checks; its exact source/regression suite remains in progress. G0-537 QA #35 is also in progress. Item 9 remains PARTIAL / NO-GO until these runs finish and the schema-aware release path receives independent review and live acceptance.
 
+
+
+## Run 605 Member UI currency-label boundary
+
+Source-level route ownership check confirms authenticated Member rendering uses the memberKoin* view functions, which do not contain Rp, IDR or DATA CONTOH labels. Legacy IDR/demo screens are not selected for userArea; the public landing still contains static legacy demo labels and remains frozen. This is not browser-level acceptance. Gate 0 item 3 remains PARTIAL / NO-GO because all 9 artboards, 14 states, loading/error/empty behavior and responsive screenshots/coverage are not fully evidenced. Item 7 remains NO-GO because Koin Market Reference is still a placeholder.
+

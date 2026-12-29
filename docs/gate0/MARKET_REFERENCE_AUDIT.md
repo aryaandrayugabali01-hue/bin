@@ -1028,3 +1028,9 @@ Source links:
 - https://github.com/aryaandrayugabali01-hue/bin/blob/main/src/ui.js#L5068-L5108
 - https://github.com/aryaandrayugabali01-hue/bin/blob/main/src/koin-engine.js#L187-L200
 
+
+
+## Run 605 Member/public rendering boundary
+
+The active authenticated Member view is selected in src/ui.js line 5351 and overrides legacy IDR/demo screens with memberKoin* views. The Koin Member home and Arena show Koin-only values and the closed-loop disclosure, but the four Market Reference symbols remain hardcoded unavailable placeholders. Static IDR/DATA CONTOH content is in the unauthenticated public landing/legacy view, not the authenticated Member render path; public pages remain frozen. This is source-level evidence only and does not replace browser smoke/screenshots.
+

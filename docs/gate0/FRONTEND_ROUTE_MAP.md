@@ -566,3 +566,19 @@ The legacy DPay invoice/callback API paths are separately blocked with HTTP 410 
 - Koin Arena currently exposes round durations 15s/30s/45s/60s/5m, not the required Market Reference chart timeframes 1m/5m/15m/30m/1H. The timeframe controls in `src/market-data.js` belong to the separate legacy trade workspace.
 - `memberKoinConfirmHtml` builds the exact approved disclosure and places it inside the same preview/confirm sheet before “Konfirmasi & Mulai Ronde”. `tests/member-koin-ui.test.mjs` asserts the exact disclosure string and canonical symbols, and asserts no price-based outcome.
 - The same test asserts “Market Reference belum tersedia”; therefore UI source acceptance for canonical symbols/disclosure is PASS, while live quote/chart integration and timeframe selection remain NO-GO.
+
+
+## Run 605 authenticated Member rendering and currency-label check
+
+- src/ui.js line 5351 selects the Member-specific view functions when userArea is true: home → memberKoinHomeView, results → memberKoinLogView, arena → memberKoinArenaView, contracts → memberKoinRoundsView, profit → memberKoinStatsView, sim-wallet → memberKoinBagView, help → memberKoinHelpView, profile → memberKoinProfileView, messages → memberKoinNotificationsView, plus the Koin detail/security views.
+- The authenticated Member route therefore does not render the legacy homeView/profitView/simWalletView pages that contain IDR/demo fixtures.
+- Source scan of src/ui.js found no Rp, IDR or DATA CONTOH strings inside the active memberKoin* view functions. The active Koin Member home/arena display Koin-only values and a closed-loop non-cash disclosure.
+- The unauthenticated public landing still contains static legacy IDR/DATA CONTOH sample content in publicLandingView/homeView. That content is outside the authenticated Member view and remains part of the frozen public baseline; no public/auth page was changed.
+- This is a source-level rendering check, not a browser screenshot or authenticated live smoke. Route/state coverage and viewport acceptance remain incomplete.
+
+Source links:
+- https://github.com/aryaandrayugabali01-hue/bin/blob/main/src/ui.js#L5060-L5075
+- https://github.com/aryaandrayugabali01-hue/bin/blob/main/src/ui.js#L5079-L5108
+- https://github.com/aryaandrayugabali01-hue/bin/blob/main/src/ui.js#L5351-L5351
+- https://github.com/aryaandrayugabali01-hue/bin/blob/main/src/ui.js#L4249-L4253
+

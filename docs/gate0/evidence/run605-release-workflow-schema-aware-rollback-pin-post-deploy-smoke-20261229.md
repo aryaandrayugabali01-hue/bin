@@ -103,3 +103,12 @@ Gate 0 item 7 remains NO-GO because the required authenticated Member feed, XAU/
 - G0-537 Owner/Admin/Global-50 QA #35 / run 52491948945: IN_PROGRESS; dependency setup and source-check setup passed.
 - No production Worker deployment, D1 write, provisioning, balance/ledger/round/settlement mutation or secret change occurred.
 
+
+
+## Additional frontend rendering evidence
+
+- src/ui.js bb73f7d4692acde9a56854ede8ba950310c8e3b9, line 5351 maps authenticated Member userArea to memberKoin* views and overrides legacy IDR/demo pages.
+- src/ui.js lines 5060–5075 and 5079–5108 show Koin-only Member home/Arena and closed-loop disclosure; the required four Market Reference symbols are hardcoded as unavailable.
+- Source scan found no Rp, IDR or DATA CONTOH labels in the active memberKoin* view functions. Static legacy IDR/DATA CONTOH strings are present in unauthenticated public/legacy views, which remain frozen.
+- This is not a browser-level screenshot or live authenticated smoke acceptance.
+

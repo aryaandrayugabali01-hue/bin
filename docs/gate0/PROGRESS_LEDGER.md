@@ -3462,3 +3462,11 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - G0-537 Owner/Admin/Global-50 QA #35 (52491948945) is in progress.
 - Gate remains NO-GO; no production resources or data changed.
 
+
+
+### Run 605 — authenticated Member view boundary
+
+- Confirmed render() in src/ui.js line 5351 maps authenticated userArea to the dedicated memberKoin* views; the legacy IDR/demo home, profit and wallet views are not selected for authenticated Member sessions.
+- Source scan found no Rp, IDR or DATA CONTOH labels inside the active memberKoin* view functions. The unauthenticated public landing contains legacy static IDR/DATA CONTOH sample content and remains frozen.
+- This is source-level evidence only; authenticated browser smoke, screenshots and complete artboard/state coverage remain pending.
+
