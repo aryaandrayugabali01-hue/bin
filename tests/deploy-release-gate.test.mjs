@@ -54,3 +54,17 @@ test('production deployment uses the protected production environment and keeps 
   const jobEnv = deployJob.match(/^\s+env:\n([\s\S]*?)^\s+steps:/m)?.[1] || '';
   assert.doesNotMatch(jobEnv, /^\s+(?:CLOUDFLARE_API_TOKEN|CF_API_TOKEN|CLOUDFLARE_TOKEN):/m);
 });
+
+test('PR validation reads production environment protection and requires independent reviewers', () => {
+  const start = workflow.indexOf('  verify-production-environment:');
+  assert.notEqual(start, -1);
+  const end = workflow.indexOf('  deploy-production:', start);
+  assert.notEqual(end, -1);
+  const job = workflow.slice(start, end);
+  assert.match(job, /if: github\\.event_name == 'pull_request'/);
+  assert.match(job, /actions:\\s*read/);
+  assert.match(job, /GH_TOKEN:\\s*\\$\\{\\{\\s*github\\.token\\s*\\}\\}/);
+  assert.match(job, /environments\\/production/);
+  assert.match(job, /type == "required_reviewers"/);
+  assert.match(job, /prevent_self_review == true/);
+});
