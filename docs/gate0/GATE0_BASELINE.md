@@ -282,3 +282,13 @@ Production resources remained read-only; no deployment or data mutation occurred
 - Mode: production read-only inspection + non-production PR candidate changes. No production writes/deployment.
 
 **Evidence:** `docs/gate0/evidence/run618-market-reference-live-schema-release-guard-20261230.md`.
+
+
+## Run 619 identity refresh — 2026-12-30T02:30:02+07:00 Asia/Jakarta
+
+- Authority ZIP SHA-256 verified as `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS; manifest 64/64, 0 mismatches.
+- Repository `main` HEAD: `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-update HEAD: `598726a8e68e149e2aa66a997e01bd9062471797`.
+- Worker `biner`: active version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic; deployment ID `f5623454-2c7c-451e-a0c2-fb59e28edff1`; domain `biner.my.id`.
+- D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; applied migration head 0028; 26 sqlite_master table objects.
+- Mode: production metadata and D1 inspected read-only; all SQL statements SELECT-only, rowsWritten=0, changed_db=false.
+- Full evidence: `docs/gate0/evidence/run619-owner-custody-d1-schema-and-pr170-ci-root-cause-20261230.md`.
