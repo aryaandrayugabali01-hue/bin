@@ -100,3 +100,10 @@
 - Browser Run directly confirmed HTTP 200 for `/`, `/admin/login`, `/owner/login`, `/api/health`, `/api/config`, and `/api/market`.
 - Unauthenticated Koin account, rounds and Admin overview GETs returned 401; no private records were accessed.
 - The accepted Run 575/582 baseline remains the full route/screenshot baseline (48/48 captures, 28/28 HTTP checks, 24/24 visual pairs). No new screenshot was generated in this follow-up; public/auth source and assets remain unchanged.
+
+## Run 609 supplementary public retrieval check — 2026-12-29T19:29:00+07:00 (Asia/Jakarta)
+
+- A fresh web-reader open of `https://biner.my.id/` returned an internal access error. A direct container `curl -I -L` attempt failed DNS resolution (curl exit 6, HTTP 000).
+- These are execution-environment retrieval failures, not evidence of a production outage; no HTTP status or new screenshot is inferred from them.
+- The accepted Run 575/582 public baseline remains retained: 48/48 route/host/viewport captures, 28/28 expected HTTP checks, and 24/24 cross-host visual pairs. No new public baseline artifact was accepted in Run 609.
+- Public/auth source, Worker deployment, D1 and traffic were unchanged.
