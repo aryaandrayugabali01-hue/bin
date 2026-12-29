@@ -1184,3 +1184,14 @@ A fresh D1 SELECT returned: Owner users 0; owner_guard rows 0; active Admin user
 - Production `users` and `sessions` schemas do not yet contain `auth_epoch`; the Admin–Member assignment table is absent. Candidate migrations 0035 and 0039 are still pending in production.
 - PR #170 remains Draft/unmerged with zero formal review submissions and no requested reviewers. Local Owner/Admin QA does not establish production Owner custody.
 - No secret values or personal records were read, printed, generated, or changed. No production account/session/role mutation occurred.
+
+
+## Run 607 — Owner custody and isolated QA closeout (2026-12-29T17:30:19+07:00 Asia/Jakarta)
+
+- Cloudflare secret metadata names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Secret values were not retrieved.
+- Candidate scripts/check-owner-secrets.mjs requires OWNER_USERNAME + OWNER_PASSWORD for direct Owner credentials, or BINER_BOOTSTRAP_KEY for first Owner claim. The live production metadata contains none of these names.
+- Production Owner=0, owner_guard=0 and active Admin=0. The candidate resolver therefore returns OWNER_AUTH_MODE_NOT_CONFIGURED. Production Owner login/bootstrap is not configured.
+- Exact candidate PR #170 HEAD 0ea7c5c3082b27946f225871e6c0e9f14ccb34d0 passed G0-537 on disposable local D1: direct Owner credentials without bootstrap key; singleton guard; Owner-created Admin; Admin direct login and role boundary; initial Global 50.00% PROBABILITY policy and Admin-attributed audit event.
+- Local QA credentials are generated randomly for the disposable test and removed at exit; they are not production credentials or production Owner custody.
+- PR #170 remains OPEN / DRAFT / UNMERGED. Formal review submissions=0; requested reviewers=none. Independent human security review remains open.
+- Auth/account isolation production status remains NO-GO. No production identity, secret, session, assignment, role or user record changed.

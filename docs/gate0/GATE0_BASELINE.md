@@ -228,3 +228,14 @@
 - Direct Cloudflare API and Worker diagram reconfirm Worker `biner` v89 at 100% traffic, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1), domain `biner.my.id`, D1 binding `DB` to `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, and Cron `* * * * *`.
 - Cloudflare version inventory contains 89 versions and 90 deployments; latest version is v89 from 2026-12-15. No PR #170 candidate version is present.
 - D1 latest migration remains 0028. Full schema/identity details are in the Run 603 evidence file.
+
+
+## Run 607 — current identity and production snapshot (2026-12-29T17:30:19+07:00 Asia/Jakarta)
+
+- Authority ZIP SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; ZIP integrity PASS; embedded manifest 64/64 PASS.
+- Main HEAD 242fe22363af465aa926dbb27acfd1e89f68d711; audit branch pre-update HEAD 21744bd793e14b48f25f4a8d5f29110596efc4ad; candidate PR #170 HEAD 0ea7c5c3082b27946f225871e6c0e9f14ccb34d0.
+- Worker biner v89, version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, deployment f5623454-2c7c-451e-a0c2-fb59e28edff1, 100% traffic; domain https://biner.my.id.
+- D1 binding DB → biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; applied migration 0028.
+- Cloudflare secret names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner secret names are absent; values were not read.
+- Production D1 read-only verification: 28 migrations, latest 0028; Owner=0, owner_guard=0, active Admin=0; no auth_epoch or assignment schema. Direct D1 Query API reports changed_db=false and rows_written=0.
+- No public/auth page, production Worker, D1, secret, binding, domain, traffic, user, balance, ledger, round or settlement was changed.

@@ -1939,3 +1939,13 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - Exact-head production-snapshot restore #52495449413 remains IN_PROGRESS. Read-only export, 0028 watermark verification, isolated local restore/migrations, and restored-clone integrity/Global-policy verification passed; exact source/regression suite remains running.
 - Exact-head G0-537 Owner/Admin/Global-50 QA #52495449377 remains IN_PROGRESS at source/regression checks; direct Owner/Admin acceptance has not started.
 - No production deployment or D1 write occurred. Gate 0 remains NO-GO until restore and Owner/Admin QA close and remaining production/review/market/live-acceptance blockers are resolved.
+
+
+### Run 607 — exact-head CI, restore and Owner/Admin QA closeout (2026-12-29T17:30:19+07:00 Asia/Jakarta)
+
+- Candidate branch: qa/gate0-owner-auth-clean-main-20261224-run468; exact HEAD 0ea7c5c3082b27946f225871e6c0e9f14ccb34d0.
+- Biner CI run 52495459245: SUCCESS; source pack, full local D1 migrations and npm run check passed; npm test 516 total, 515 passed, 0 failed, 1 skipped. The skipped Admin A/B restored-D1 HTTP integration test runs in the dedicated restore workflow. Production deploy job SKIPPED.
+- Production snapshot restore run 52495449413: SUCCESS; read-only export verified production migration 0028, restored only to ephemeral local D1, applied candidate migrations through 0040, passed integrity/foreign-key/Global-policy verification and 516/516 regression tests; temporary snapshot files removed.
+- G0-537 run 52495449377: SUCCESS; disposable local D1 and local Wrangler Worker; direct Owner credentials, Owner singleton, Owner-created Admin, Admin login/role boundary, Global 50.00% PROBABILITY policy and Admin-attributed audit all PASS; test suite 515 passed, 0 failed, 1 restore-only integration test skipped.
+- No candidate Worker version was published to Cloudflare. Active production remains v89/100%; D1 remains 0028.
+- PR #170 remains Draft/unmerged with zero formal review submissions and no requested reviewers. Candidate QA/restore success does not constitute production acceptance or Gate 0 GO.

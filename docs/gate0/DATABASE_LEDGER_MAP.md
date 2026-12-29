@@ -307,3 +307,17 @@ This direct snapshot supersedes any earlier wording that implied the `owner_guar
 - All D1 inspection was SELECT-only. `rows_written=0`; `changed_db=false`. No DDL, DML, migration, provisioning, balance, ledger, round or settlement mutation occurred.
 
 **Database/ledger gate:** NO-GO until migration parity, Owner/Admin setup, Global seed, stake cap, BATCH_QUOTA retirement and deployed Worker/API parity are proven through approved QA and release evidence.
+
+
+## Run 607 — production D1 schema, triggers and ledger recheck (2026-12-29T17:30:19+07:00 Asia/Jakarta)
+
+- D1 biner-db / DB binding / UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+- Applied migration ledger: 28 rows; latest 0028_winrate_multiplier_contract.sql. Migrations 0031/0032 and candidate 0035/0039/0040 remain unapplied.
+- Selected Koin schema uses integer cents: koin_accounts stores available_cents/reserved_cents; koin_ledger stores available/reserved deltas, post-event balances and a unique per-user idempotency key. Ledger update/delete triggers are present.
+- koin_rounds has reservation and settlement triggers; its stake validation still permits 10,000–10,000,000 cents (100.00–100,000.00 Koin). The 50,000.00 maximum is not live.
+- Production counts: koin_accounts=0; koin_ledger=0; koin_rounds=0; koin_policy_versions=0; koin_policy_audit=0; koin_policy_batches=0. Owner=0; owner_guard=0; active Admin=0.
+- users and sessions have no auth_epoch columns; admin_user_assignments is absent.
+- koin_policy_batches has only koin_policy_batches_no_delete. INSERT and UPDATE retirement guards are absent. The policy/round table CHECK constraints still mention BATCH_QUOTA; the current round insert trigger rejects batch-mode rounds, but the archive table remains writable through missing guards.
+- koin_policy_control and system_control each contain one row. Their current values were not read in this run.
+- Production user aggregate: Admin/CLOSED=1; user/ACTIVE=4; user/CLOSED=11.
+- D1 Studio used SELECT/PRAGMA only; direct D1 Query API confirms changed_db=false and rows_written=0. No migration, DDL or DML was run.

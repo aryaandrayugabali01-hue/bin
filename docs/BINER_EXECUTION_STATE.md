@@ -801,3 +801,14 @@ Captured canonical `/privacy` at 1440×900 and canonical `/terms` at 390×844 an
 - Browser Run tested 11 explicit OPTIONS requests: `/api/health`, `/api/config`, `/api/market`, `/api/koin/policy`, `/api/koin/account`, `/api/koin/rounds`, `/api/koin/ledger`, `/api/admin/koin/overview`, `/api/admin/koin/policies`, `/api/admin/koin/policies/global`, and `/api/admin/koin/pause`.
 - All 11 returned HTTP 404 and no Access-Control-Allow-Origin/Methods/Headers. No private data or mutating method was sent.
 - This closes the OPTIONS status uncertainty for the sampled endpoints and confirms the preflight gap. External client inventory remains BELUM DIKETAHUI.
+
+
+## Run 607 — exact-head QA closeout and Owner custody review (2026-12-29T17:30:19+07:00 Asia/Jakarta)
+
+- Authority package SHA-256 verified: 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; ZIP integrity PASS; manifest 64/64 PASS.
+- Main HEAD: 242fe22363af465aa926dbb27acfd1e89f68d711. Audit branch pre-update: 21744bd793e14b48f25f4a8d5f29110596efc4ad. Candidate PR #170 HEAD: 0ea7c5c3082b27946f225871e6c0e9f14ccb34d0.
+- Exact-head CI #52495459245 SUCCESS (515 passed, 0 failed, 1 restore-only integration test skipped); production snapshot restore #52495449413 SUCCESS (516/516 passed); G0-537 Owner/Admin/Global-50 QA #52495449377 SUCCESS (515 passed, 0 failed, 1 restore-only integration test skipped).
+- Production Worker remains v89/100%; D1 remains migration 0028. Owner secrets absent, Owner=0, owner_guard=0, active Admin=0, auth_epoch and Admin–Member assignment schema absent, and stake ceiling remains 100,000.00 Koin.
+- PR #170 remains Draft/unmerged with no formal reviews. Gate 0 remains NO-GO.
+- All production reads were SELECT/PRAGMA; direct D1 API reports changed_db=false and rows_written=0. No public/auth page, Worker, D1, secret, binding, user, balance, ledger, round, settlement, domain or traffic changed.
+- Next exact task: G0-608-FRONTEND-14-STATE-AND-RESPONSIVE-ACCEPTANCE-RECONCILIATION-001.

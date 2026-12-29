@@ -3519,3 +3519,13 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Exact-head production-snapshot restore #52495449413 remains IN_PROGRESS. Read-only export, 0028 watermark verification, isolated local restore/migrations, and restored-clone integrity/Global-policy verification passed; exact source/regression suite remains running.
 - Exact-head G0-537 Owner/Admin/Global-50 QA #52495449377 remains IN_PROGRESS at source/regression checks; direct Owner/Admin acceptance has not started.
 - No production deployment or D1 write occurred. Gate 0 remains NO-GO until restore and Owner/Admin QA close and remaining production/review/market/live-acceptance blockers are resolved.
+
+
+## Run 607 — exact-head QA closeout and Owner custody review (2026-12-29T17:30:19+07:00 Asia/Jakarta)
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-607-EXACT-HEAD-QA-CLOSEOUT-AND-OWNER-CUSTODY-REVIEW-001 | Reopened and SHA/manifest-verified the authority ZIP; refreshed main/audit/candidate refs, Worker versions/deployment and secret names; polled exact-head CI, production-snapshot restore and G0-537 Owner/Admin/Global-50 QA; inspected their job logs and Owner auth resolver; queried production D1 migration, schema, triggers and non-PII aggregates with SELECT/PRAGMA only. | evidence/run607-exact-head-qa-closeout-owner-custody-review-20261229.md; GitHub runs 52495459245, 52495449413, 52495449377; PR #170 reviews; Cloudflare Worker secret/deployment/version metadata; D1 Studio and direct D1 Query API. | Candidate HEAD 0ea7c5c3082b27946f225871e6c0e9f14ccb34d0. CI: 515/516 pass, 0 fail, 1 restore-only test skipped; restore: 516/516 pass; G0-537: 515/516 pass, 0 fail, 1 restore-only test skipped. | All three workflows SUCCESS; local Owner/Admin/Global-50 acceptance and isolated restore PASS. Production D1 rows_written=0, changed_db=false. | Production Owner secret names absent; Owner=0; active Admin=0; D1 0028; cap 100,000; auth_epoch/assignment absent; batch INSERT/UPDATE guards absent; PR #170 formal reviews=0. | G0-608-FRONTEND-14-STATE-AND-RESPONSIVE-ACCEPTANCE-RECONCILIATION-001. |
+
+**Run 607 evidence:** evidence/run607-exact-head-qa-closeout-owner-custody-review-20261229.md.  
+**Production change status:** none; D1 SELECT/PRAGMA only, changed_db=false, rows_written=0.  
