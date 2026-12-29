@@ -250,3 +250,14 @@
 - Fresh production D1 read: latest `d1_migrations.name` is `0028_winrate_multiplier_contract.sql`, applied `2026-12-15 04:30:11`. `users` has 14 columns and no `auth_epoch`; `sessions` has 4 columns and neither `auth_epoch` nor `revoked_at`.
 - Non-PII role counts: 1 CLOSED Admin, 4 ACTIVE Members, 11 CLOSED Members. `owner_guard`=0; `koin_accounts`=0; `koin_ledger`=0; `koin_rounds`=0.
 - D1 reads were SELECT/PRAGMA-only; every query reported `rowsWritten=0`; `changed_db=false`. No production data or schema changed.
+
+## Run 615 — production identity refresh (2026-12-29T22:41:00+07:00 Asia/Jakarta)
+
+- Authority ZIP SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS; embedded manifest 64/64 PASS.
+- Main HEAD `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch PR #60 HEAD at run start `bd4a4664268110c38191847a76f577e1e425bb51`.
+- Worker `biner` v89 / version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; domain `biner.my.id`; Cron `* * * * *`.
+- D1 `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, storage version `production`, 24 tables, migration head 0028.
+- Worker secret names only: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; no Owner secret names. No secret values read.
+- Full run evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-recheck-20261229.md`.
+
+Production resources remained read-only; no deployment or data mutation occurred.
