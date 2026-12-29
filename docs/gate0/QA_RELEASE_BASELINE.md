@@ -2028,3 +2028,8 @@ Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-rec
 
 - Cloudflare D1 detail endpoint confirms database storage version `production`; current Time Travel bookmark exists.
 - Account subscription lookup returned HTTP 403 due missing `billing:read`; actual Workers plan and retention window remain BELUM DIKETAHUI. Official docs specify 7 days for Free and 30 days for Paid, but neither can be selected without verified account plan. No production restore was attempted.
+
+
+### Run 619 final CI poll
+
+- Exact-head Biner CI `52597953484` on PR #170 HEAD `ba0141482fb8b42e1a501bfb15b8d528480dd940` is IN_PROGRESS. Source packing, dependency installation and full migration history on isolated local D1 have passed; `npm run check && npm test` remains in progress. No final PASS or test count claimed.
