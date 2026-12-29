@@ -285,3 +285,11 @@ This direct snapshot supersedes any earlier wording that implied the `owner_guar
 - 0033 adds initial batch policy/table INSERT/UPDATE guards; 0040 completes batch policy/round INSERT/UPDATE and batch INSERT/UPDATE/DELETE guards and makes historical batch policy rows immutable. 0035 adds auth_epoch; 0039 adds exclusive Admin–Member assignment and enforcement.
 - Candidate migration/restore tests passed on an isolated local clone of production 0028. No production DDL, DML, migration, provisioning, restore or ledger/round mutation occurred.
 
+### Run 603 — direct production D1 schema and trigger verification
+
+- Applied migration history remains 0028. Production D1 has 24 application tables.
+- `users` has no `auth_epoch`; `sessions` has no `auth_epoch` or `revoked_at`. `admin_user_assignments` is absent. `owner_guard` exists but has 0 rows.
+- Aggregates: Admin/CLOSED=1; Member/ACTIVE=4; Member/CLOSED=11; Owner=0. Koin accounts, Admin operations, ledger, rounds, policy versions, policy audit and policy batches all have 0 rows.
+- `koin_policy_control` contains one row with `is_paused=0`. The live stake trigger maximum remains 10,000,000 cents (100,000.00 Koin).
+- Current batch table has only the no-delete trigger. Existing 0028 policy and round insert triggers already enforce PROBABILITY, but batch-table INSERT/UPDATE and policy/round UPDATE retirement guards are absent. Candidate migration 0040 adds the complete retirement guards and archive immutability.
+- D1 Studio statements were SELECT/PRAGMA only; every query reported `rowsWritten=0`. No production schema/data changed. See `evidence/run603-owner-auth-preflight-and-schema-aware-rollback-acceptance-20261229.md`.
