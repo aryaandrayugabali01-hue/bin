@@ -3442,3 +3442,13 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Production SQL was SELECT-only, changed_db=false, rows_written=0. No production resources or data changed.
 - Gate: NO-GO.
 
+
+
+### Run 605 — additional Gate 0 item 7 evidence
+
+- Inspected main source commits for src/index.js, src/market-data.js, src/ui.js and src/koin-engine.js.
+- Confirmed public ticker provider chain Kraken → Binance → CoinGecko, 5-second TTL, 60-second stale window and fetch-time updatedAt.
+- Confirmed the required Koin symbols are hardcoded as unavailable placeholders in authenticated Member screens; authenticated refresh skips /api/market; XAU/USD and EUR/USD are not mapped by the active ticker provider.
+- Confirmed the server-side outcome engine does not consume market prices. This preserves the locked visual-only rule.
+- Gate 0 item 7 remains NO-GO; no code or production resources changed.
+

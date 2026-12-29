@@ -79,3 +79,16 @@ Production SQL: SELECT-only, changed_db=false, rows_written=0.
 ## Next exact task
 
 G0-606-EXACT-HEAD-RESTORE-AND-POST-DEPLOY-SMOKE-FAIL-CLOSED-RELEASE-GUARD-001 — complete exact-head CI and isolated production-snapshot restore; verify workflow smoke is skipped when the Cloudflare token is absent, and retain Gate 0 NO-GO until production parity, Owner custody, independent review and live acceptance are complete.
+
+
+## Additional Gate 0 item 7 audit
+
+Source inspection on main:
+- src/index.js c2cd7b2ba170b2858e347dc96e1bc340ec1b2735, lines 129 and 653–662: /api/market calls getLiveMarketSnapshot.
+- src/market-data.js d6913319fcdf4268022f8ef6cee02b157f24fc43, lines 175–318: public ticker providers Kraken/Binance/CoinGecko, required bases PAXG/BTC/ETH/BNB/SOL/XRP, 5-second TTL and 60-second stale threshold; updatedAt is fetch time.
+- src/market-data.js lines 334–366: separate trade-market helper supports PAXG/BTC/ETH/BNB/SOL/XRP/GOLD and is not wired through src/index.js.
+- src/ui.js bb73f7d4692acde9a56854ede8ba950310c8e3b9, lines 4060–4069 and 5068–5108: authenticated Member refresh skips market API; Koin home and Arena render unavailable placeholders for the four required symbols.
+- src/koin-engine.js 07a9fea0b6a4a8b0b222da3aff28221cf8c749b4, lines 187–200: server outcome is policy-driven, not price-driven.
+
+Gate 0 item 7 remains NO-GO because the required authenticated Member feed, XAU/USD/EUR/USD mappings, provider timestamp semantics, provider rights, rate-limit retry/backoff and visual loading/stale/disconnected states are not evidenced or implemented. No public page or market source was changed.
+

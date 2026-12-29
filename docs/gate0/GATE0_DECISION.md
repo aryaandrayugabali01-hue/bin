@@ -700,3 +700,9 @@ GATE0_DECISION: NO-GO.
 
 The new workflow is QA code only. It does not deploy or mutate production during this run. No functional round, ledger, schema, provisioning or release phase is authorized.
 
+
+
+## Run 605 Market Reference audit delta (2026-12-29)
+
+Gate 0 item 7 remains NO-GO. The current public ticker service has Kraken/Binance/CoinGecko fallback, 5-second cache TTL and 60-second stale window, but its symbol set does not match the four Koin Member references. The authenticated Member UI skips the market fetch and renders hardcoded unavailable placeholders for BTC/USDT, ETH/USDT, XAU/USD and EUR/USD. Provider timestamps are replaced by fetch-time timestamps; provider rights and 429 backoff are unverified. Market data is not used by the server outcome engine, which remains policy-driven. No market code or public page was changed in this run.
+
