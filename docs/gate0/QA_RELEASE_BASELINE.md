@@ -2064,3 +2064,15 @@ Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-rec
 - D1 Time Travel bookmark exists; actual plan and retention remain BELUM DIKETAHUI.
 - Gate 0 remains NO-GO. No production deploy, D1 migration, secret/binding update or account/ledger/round mutation occurred.
 - Evidence: `docs/gate0/evidence/run621-live-d1-exact-head-restore-and-owner-custody-recheck-20261230.md`.
+
+
+## Run 622 exact-head QA and backup-retention delta — 2026-12-30
+
+Evidence: `docs/gate0/evidence/run622-exact-head-restore-owner-global50-d1-retention-recheck-20261230.md`.
+
+- Exact candidate Biner CI run `52618328309`: SUCCESS, 518/519 passed, 0 failed, 1 skipped. The skip is the restored-D1 Admin A/B HTTP integration test, intentionally executed by the dedicated restore workflow.
+- Exact candidate restore run `52618320744`: SUCCESS, 519/519 passed, 0 skipped. Production snapshot export was read-only; migration-0028 verification, isolated local restore, candidate migrations, integrity/Global-policy verification, regression and snapshot cleanup all passed.
+- Owner/Admin/Global-50 QA run `52618320765`: SUCCESS, 518/519 passed, 0 failed, 1 same intentional skip; G0-537 direct Owner credential and Global-50 acceptance script PASS on isolated local D1.
+- Production deployment jobs were skipped. PR #170 remains Draft/unmerged with no formal reviews. These results do not authorize production migration or deployment.
+- D1 Time Travel bookmark retrieval succeeded for a 20-day-old timestamp (`2026-12-09T22:27:00Z`), proving at least 20 days of available history. No production restore was performed; restore verification used an isolated local D1 clone.
+- GitHub private-repository required-reviewer entitlement and actual production Environment protection remain BELUM DIKETAHUI.
