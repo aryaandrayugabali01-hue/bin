@@ -44,3 +44,8 @@ run593-exact-candidate-owner-admin-global50-restore
  task=G0-593-OWNER-BOOTSTRAP-AND-CANDIDATE-RESTORE-ACCEPTANCE-001
  candidate=qa/gate0-owner-auth-clean-main-20261224-run468
  reason=Run the existing disposable local-D1 Owner direct-credential and manual Admin provisioning acceptance, then export production D1 read-only, verify exact migration-0028 baseline, restore only to isolated local D1, apply this exact candidate migration history, verify schema/Owner/Admin/Global seed/PROBABILITY/BATCH_QUOTA retirement and retained rollback compatibility. No production D1 writes, secret changes, Worker deployment or production provisioning.
+
+run599-cron-recovery-propagation-acceptance
+task=G0-599-DEPLOYED-V89-CRON-RECOVERY-PARITY-AND-EXTERNAL-API-ACCEPTANCE-001
+candidate_head_before=cff01d05321112c6669fe0df48776d34207cf23a
+reason=Apply the already regression-tested audit-branch await/log/rethrow scheduled recovery handler to the current PR #170 QA candidate; add runtime D1 failure propagation and empty-scan success tests; re-run full CI and read-only production snapshot restore into isolated local D1 only. No production Worker or D1 mutation/deployment.
