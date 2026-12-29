@@ -3597,3 +3597,16 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 **Run 612 authority:** `BINER_Member_v1.1_ACUAN_FINAL_REVISI_8_2026-12-24.zip`; SHA-256 `e1194d621f1ad96e9220086e3949d8652acd198f77aa28d5f2460cfbd7641934`; manifest 84/84 PASS. Note: status document's internal revision label is 7 while manifest/changelog say 8.
 
 **Run 612 commits:** evidence `b4e6675118cd7a8cd46626a2c0dade38512d54d7`; decision `7b84891ce60e1fb0774213590d70518a6f51b28d`. Progress ledger update follows.
+
+
+## Run 613 — PR #166 protected-environment and exact-head CI closeout (2026-12-29T22:13:28+07:00 Asia/Jakarta)
+
+| Task ID | Work performed | Files / evidence | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-613-PR166-ENVIRONMENT-CI-EXACT-HEAD-CLOSEOUT-001 | Closed push and PR CI for exact PR #166 HEAD; downloaded both retained artifacts and verified embedded commit SHA and index.js digest; checked workflow production environment declaration, fail-closed credential guard, pending deployment response, and formal review status. | `docs/gate0/evidence/run613-pr166-environment-ci-exact-head-closeout-20261229.md`; PR #166 comment #8190023540; workflow `.github/workflows/deploy.yml`; artifacts #18155493224 / #18155132370. | Push CI #52546556867 PASS 553/553; PR CI #52546567214 PASS 553/553; both deployment jobs SKIPPED; both artifacts independently verified. | Exact-head source/regression/build acceptance PASS; schema-aware Worker artifacts match exact HEAD. | GitHub environment required reviewer/prevent-self-review configuration remains BELUM DIKETAHUI; PR #166 formal reviews 0; production Gate 0 remains NO-GO. | `G0-614-INDEPENDENT-SECURITY-REVIEW-AND-PRODUCTION-ENVIRONMENT-APPROVAL-ACCEPTANCE-001`. |
+
+**Run 613 production boundary:** all candidate migration/test activity used isolated local D1; deployment jobs SKIPPED. No production Worker/D1/secrets/bindings/users/balances/ledger/rounds/settlements/domain/traffic or payment state changed.
+
+**Run 613 artifact integrity:** both artifact ZIPs contain `commit.sha=aefc210d9f29e56f5845172a24639e5d8827d88e`; both `SHA256SUMS` files match independently computed `index.js` SHA-256 `352f69777efd60a1cdfb7a62c2a6f6f182c21985d9026e9c91b7ddfd8f257f6b`. Push ZIP SHA-256 `48ac5602b72bd850bdbb15e2046027e8657b02894ac1ab22769821e9a4d2b6f4`; PR ZIP SHA-256 `14ca049bcfd2e2c10081b1f48d7620fd519957545883a8644bad0b149da4b58c`.
+
+**Run 613 commits:** evidence `32446eb30e1d231b804f751dc85b2a5a51b32966`; decision `461c40909879871bc4d393abf139b57024a7c705`. Progress ledger update follows.
