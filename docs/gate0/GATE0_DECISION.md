@@ -986,3 +986,15 @@ Full evidence: `docs/gate0/evidence/run619-owner-custody-d1-schema-and-pr170-ci-
 Candidate CI does not close production acceptance. Gate 0 remains NO-GO for functional rounds, ledger/schema/data changes and production release.
 
 Evidence: `docs/gate0/evidence/run620-exact-head-ci-d1-production-owner-custody-recheck-20261230.md`.
+
+## Run 621 decision update — 2026-12-30T04:29:27+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO**
+
+- Production D1 is still at migration 0028; 100,000 Koin stake ceiling, legacy symbol constraint and incomplete batch-table write guards remain live.
+- Owner secrets, Owner singleton, owner_guard, auth_epoch and Admin–Member assignment are absent.
+- Exact-head production-snapshot export, 0028 verification, isolated restore, candidate migration application and restored-clone verifier passed, but full source/regression suite and direct Owner/Admin/Global-50 acceptance were still IN_PROGRESS at this checkpoint.
+- PR #170 remains Draft/unmerged with zero formal reviews. Protected production Environment required-reviewer/self-review protection and private-repository plan entitlement remain unverified.
+- D1 Time Travel bookmark exists; plan/retention remains unknown. Market rights/freshness and live public/auth regression remain incomplete.
+- No production resource or data changed. Gate 0 remains NO-GO for functional rounds, ledger/schema/data changes and production release.
+- Evidence: `docs/gate0/evidence/run621-live-d1-exact-head-restore-and-owner-custody-recheck-20261230.md`.
