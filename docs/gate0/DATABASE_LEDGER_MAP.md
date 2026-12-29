@@ -382,3 +382,16 @@ Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-rec
 - Cloudflare Get D1 Database confirms `version=production`, `num_tables=24`, file size 446,464 bytes, region APAC; current Time Travel bookmark is available.
 - Direct `sqlite_master` reports 26 table rows, which includes the internal `_cf_KV` and `sqlite_sequence` tables. Excluding these two system tables reconciles to the API's 24 application tables. The earlier metadata-count discrepancy is resolved.
 - Subscription/plan lookup remains blocked by HTTP 403 requiring `billing:read`; actual Time Travel retention remains BELUM DIKETAHUI. No restore or database mutation was attempted.
+
+
+## Run 620 — fresh production D1 counts, triggers and cap
+
+- Applied migration history: 28 rows, latest `0028_winrate_multiplier_contract.sql`; 0029–0033 are not applied.
+- Role/status aggregate: `admin/CLOSED=1`, `user/ACTIVE=4`, `user/CLOSED=11`, `owner=0`.
+- Current Koin row counts: `koin_accounts=0`, `koin_admin_operations=0`, `koin_ledger=0`, `koin_rounds=0`, `koin_policy_versions=0`, `koin_policy_audit=0`, `koin_policy_batches=0`; `owner_guard=0`.
+- Current production trigger inventory includes `koin_round_probability_only`, `koin_policy_batches_no_delete`, and the round reservation/settlement guards. It does not include `koin_policy_distribution_probability_only` or batch INSERT/UPDATE retirement guards from migration 0033.
+- Live `koin_round_validate_stake_bounds` trigger still allows `stake_cents <= 10000000` (100,000.00 Koin). Migration 0032's approved cap is 5,000,000 cents (50,000.00 Koin) and is not live.
+- The round INSERT trigger's PROBABILITY check does not retire writes to the policy/batch tables. Migration 0033 is required for those guards.
+- Legacy `wallets` / `ledger` and deposit/withdrawal/exchange tables remain in schema; no new Koin data is present.
+- Every D1 query was SELECT-only; `rows_written=0`, `changed_db=false`. No migration/DDL/DML or restore was run.
+- Evidence: `docs/gate0/evidence/run620-exact-head-ci-d1-production-owner-custody-recheck-20261230.md`.
