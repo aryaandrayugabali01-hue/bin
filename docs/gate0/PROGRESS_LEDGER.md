@@ -3555,3 +3555,16 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Gate 0 document updates committed sequentially; final audit branch HEAD at closeout: `3b2c5764749d74287a247f676b62a53c89789c9f`.
 - Exact final audit HEAD has no attached Biner CI workflow run; the workflow did not trigger for this documentation-only update. Last applicable runtime validation remains audit CI #4920 SUCCESS on pre-Run-609 HEAD `762c6740c540e6b57bed7e2de10a307e88fe8bff`. Candidate exact-head CI #4898 remains SUCCESS with 515/516 pass, 0 failures, 1 skip.
 - No runtime source, test, public/auth page, production Worker or D1 was changed.
+
+
+## Run 610 — Market Reference provider rights and freshness verification (2026-12-29T20:22:46+07:00 Asia/Jakarta)
+
+| Task ID | Work performed | Files / evidence | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-610-MARKET-REFERENCE-PROVIDER-RIGHTS-AND-FRESHNESS-VERIFICATION-001 | Reopened and SHA/manifest-verified the exact authority ZIP; refreshed main/audit refs, active Worker deployment and deployed script; read D1 migration and Koin table counts with SELECT-only queries; rechecked current-main market source/UI/engine/tests; reviewed current Biquote instrument pages, terms, API freshness/OHLC/SignalR docs and upstream provider terms. | `docs/gate0/evidence/run610-market-reference-provider-rights-and-freshness-verification-20261229.md`; `MARKET_REFERENCE_AUDIT.md`; `GATE0_DECISION.md`; main `src/market-data.js`, `src/index.js`, `src/ui.js`, `src/koin-engine.js`; Cloudflare Worker script download and D1 SELECT results; Biquote, Arwen Prime, Binance, Kraken, CoinGecko and Twelve Data official public terms/docs. | Authority SHA PASS; ZIP integrity PASS; manifest 64/64 PASS; D1 migration 0028; Worker v89/100%; docs-only commits; no code test run. | Current Biquote public pages all show Arwen Prime source label; current deployed Worker bundle is legacy-only and has no Biquote integration; freshness and provider terms are documented; outcome remains market-independent. | Direct API source/quote-age and 20 OHLC responses not retrieved this run; written upstream display rights absent; Koin feed/timeframe/fallback UI not implemented; app stale threshold not defined. | `G0-611-MARKET-RUNTIME-QUOTE-AND-UPSTREAM-ENTITLEMENT-RECHECK-001`. |
+
+**Run 610 production boundary:** Worker v89 / 100%; D1 migration 0028; D1 SELECT-only, `rows_written=0`, `changed_db=false`; Koin account/ledger/round/policy/audit/batch and owner_guard counts all 0. No public/auth page, production Worker, D1, secret, binding, user, balance, ledger, round, settlement, domain or traffic changed.
+
+**Run 610 authority:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive PASS; manifest 64/64.
+
+**Run 610 commits:** evidence file commit `be8687f9163d94ac3058297d4662a63177d01201`; Market Reference audit commit `updated in this run`; Gate 0 decision update commit `f25620e7baf1363de110e16ca83854dae886fda1`. Progress ledger update is the final commit returned by this operation.
