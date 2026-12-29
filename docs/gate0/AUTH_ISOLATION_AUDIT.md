@@ -1263,3 +1263,12 @@ Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-rec
 - PR #170 exact HEAD `ba0141482fb8b42e1a501bfb15b8d528480dd940` has Biner CI run `52597953484` SUCCESS (518 passed, 0 failed, 1 skipped), but PR remains Draft/unmerged and formal review count is 0. Candidate QA is not production Owner custody.
 - Required Owner credential provisioning and protected release remain an external owner-controlled prerequisite. No credentials or PII were read or changed.
 - Evidence: `docs/gate0/evidence/run620-exact-head-ci-d1-production-owner-custody-recheck-20261230.md`.
+
+## Run 621 — Owner custody and privileged-role parity
+
+- Live Worker settings metadata lists secret bindings `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; Owner names `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY` are absent. Secret values were never read.
+- Production Owner=0, `owner_guard=0`; `users.auth_epoch` and `sessions.auth_epoch` absent; `admin_user_assignments` absent.
+- PR #170 candidate source uses direct Owner credentials only; legacy Admin secret bindings no longer create Admin identities. Admin provisioning is Owner-only; the first active Admin creation inserts the idempotent 50.00% PROBABILITY Global policy and audit event.
+- Exact-head Owner/Admin/Global-50 QA run `52618320765` is IN_PROGRESS; direct Owner/Admin acceptance has not yet completed.
+- PR #170 remains OPEN/DRAFT/UNMERGED with zero formal reviews and zero requested reviewers. No Owner custody or production account state was changed.
+- Evidence: `docs/gate0/evidence/run621-live-d1-exact-head-restore-and-owner-custody-recheck-20261230.md`.
