@@ -369,3 +369,9 @@ Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-rec
 - Legacy finance tables `deposit_requests`, `withdrawal_requests`, `exchange_trades`, `wallets`, and `ledger` each have 0 rows but remain present in schema.
 - Owner guard=0 and Owner users=0. `users.auth_epoch`, `sessions.auth_epoch`, and `admin_user_assignments` are absent.
 - All SQL was SELECT-only; rowsWritten=0; changed_db=false. Full evidence: `docs/gate0/evidence/run619-owner-custody-d1-schema-and-pr170-ci-root-cause-20261230.md`.
+
+
+### Run 619 seed precondition
+
+- Main migration `0031_seed_global_winrate_50.sql` requires an ACTIVE `admin` or `owner` row as the actor for its Global policy and audit inserts.
+- Production SELECT shows `active_admin_or_owner=0` (Admin/CLOSED=1; Owner=0). If 0031 is applied before an authorized active actor exists, its SELECT-driven seed will insert neither Global policy nor audit event. This is a concrete dependency for migration planning and remains NO-GO; no migration was run.
