@@ -130,19 +130,44 @@ jobs:
         run: node scripts/check-owner-secrets.mjs
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Capture Worker version inventory before schema-aware deployment
+        id: worker-version-before
+        if: env.CLOUDFLARE_TOKEN_PRESENT == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
+        run: node scripts/worker-version-control.mjs snapshot
       # Deploy the schema-aware Worker first. On D1 0028 it preserves Member auth
       # and fails closed for Admin/Owner; after 0035/0039 it enforces auth_epoch
       # and Admin–Member assignment. This prevents v89 from serving the new schema.
       - name: Deploy Worker biner to production
+        id: deploy-worker
         if: env.CLOUDFLARE_TOKEN_PRESENT == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
         run: npm run deploy
+      - name: Pin exact schema-aware Worker version at 100 percent
+        id: pin-schema-aware-worker
+        if: always() && env.CLOUDFLARE_TOKEN_PRESENT == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
+          BINER_PRE_DEPLOY_VERSION_IDS: ${{ steps.worker-version-before.outputs.version_ids }}
+          BINER_SNAPSHOT_STEP_OUTCOME: ${{ steps.worker-version-before.outcome }}
+          BINER_DEPLOY_STEP_OUTCOME: ${{ steps.deploy-worker.outcome }}
+        run: node scripts/worker-version-control.mjs capture
       - name: Apply pending D1 production migrations
         if: env.CLOUDFLARE_TOKEN_PRESENT == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
         run: npm run db:remote
+      - name: Verify production public, health, auth and Koin contract after migrations
+        run: node scripts/post-deploy-smoke.mjs
+      - name: Re-pin retained schema-aware Worker after migration or smoke failure
+        if: failure() && env.CLOUDFLARE_TOKEN_PRESENT == 'true' && steps.pin-schema-aware-worker.outputs.version_id != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
+          BINER_SCHEMA_AWARE_VERSION_ID: ${{ steps.pin-schema-aware-worker.outputs.version_id }}
+          BINER_PRE_DEPLOY_VERSION_IDS: ${{ steps.worker-version-before.outputs.version_ids }}
+        run: node scripts/worker-version-control.mjs rollback
       - name: Fail closed when Cloudflare token is missing
         if: env.CLOUDFLARE_TOKEN_PRESENT != 'true'
         run: |
