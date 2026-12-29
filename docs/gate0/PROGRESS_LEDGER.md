@@ -3692,3 +3692,6 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 
 
 **Run 619 final CI poll:** exact-head PR #170 run `52597953484` is IN_PROGRESS on `ba0141482fb8b42e1a501bfb15b8d528480dd940`; source pack, dependency install and isolated full migration history passed; `npm run check && npm test` still running. No test PASS claimed.
+
+
+**Run 619 Environment safety clarification:** repository visibility is private; the preflight token had Actions: read, the documented GET Environment permission. GitHub documents that a missing environment referenced by a workflow is auto-created without protection. The candidate keeps a fail-closed deploy-job API check before Cloudflare secret steps; actual private-repository plan/reviewer configuration remains BELUM DIKETAHUI.
