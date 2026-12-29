@@ -3266,3 +3266,20 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Evidence and Gate 0 report commit: `0da78d3dc14671f360c936617094b97f8f3f0b70`.
 - Commit includes the Run 596 evidence file and updates to GATE0_BASELINE, AUTH_ISOLATION_AUDIT, DATABASE_LEDGER_MAP, OUTCOME_ADMIN_AUDIT, QA_RELEASE_BASELINE, GATE0_DECISION and this progress ledger.
 - The report commit was created from verified audit branch parent `e51669690b9783600beef0cef1ba2fa39428fe5e` using the existing tree as base; branch update succeeded with expected-head protection.
+
+
+## Run 597 — Market feed source rights and freshness acceptance (2026-12-29T07:30:05+07:00 Asia/Jakarta)
+
+- **Task ID:** `G0-597-MARKET-FEED-SOURCE-RIGHTS-AND-FRESHNESS-ACCEPTANCE-001`.
+- **Authority:** reopened `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS; manifest 64/64 verified.
+- **Identity:** main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run `c9486ebacf411520c5df9762d50f2b22ac289081`; Worker `biner` v89/100%; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, latest migration 0028.
+- **Work completed:** revalidated current Biquote public instrument pages and terms; compared current source labels against Run 593; re-read official Biquote tick/OHLC/SignalR/freshness/rate-limit documentation; checked Arwen Prime and ScoreCM upstream terms; checked Twelve Data customer-display/redistribution requirements and Binance candle interval support; traced current-main legacy market source, Koin UI placeholders, Koin engine and regression assertions.
+- **Source delta:** BTCUSDT current page now labels source `arwenprime.com` versus Run 593's `aggr`; ETHUSDT page labels `aggr`; XAUUSD/EURUSD pages label `arwenprime.com`. Direct REST runtime responses and stable upstream identity remain BELUM DIKETAHUI.
+- **Current-main evidence:** `src/market-data.js` blob `d6913319fcdf4268022f8ef6cee02b157f24fc43`; `src/index.js` blob `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735`; `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9`; `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`; `tests/member-koin-ui.test.mjs` blob `504ba906ad31609dc993dbb60da262a347087d00`.
+- **Production D1 SELECT:** migration 0028; active Owner/Admin 0; active Member 4; owner_guard/Koin accounts/ledger/rounds/policy/audit/batch rows 0; rowsWritten=0.
+- **CI:** pre-run audit branch Biner CI #4813 on `c9486ebacf411520c5df9762d50f2b22ac289081` SUCCESS; deploy job SKIPPED. New docs commit will trigger a fresh audit-branch CI; result not claimed yet.
+- **Files changed:** `docs/gate0/evidence/run597-market-feed-source-rights-and-freshness-acceptance-20261229.md`, `docs/gate0/MARKET_REFERENCE_AUDIT.md`, `docs/gate0/GATE0_DECISION.md`, and this ledger.
+- **Evidence/report commit:** `474d8bbc0fb985a4d0a0bb51aeac3058dc00dccd`.
+- **Production impact:** no public/auth pages, Worker, D1, balances, ledger, rounds, settlements, users, secrets, bindings, domain or traffic changed. SQL was SELECT-only; rowsWritten=0; changed_db=false.
+- **Gate result:** Market Reference NO-GO; overall Gate 0 NO-GO. Upstream rights, stable source, live API source proof, Koin freshness/recovery integration and timeframe UI remain unresolved.
+- **Next exact task:** `G0-598-API-EXTERNAL-CONSUMER-AND-RECOVERY-INVENTORY-001` — map API consumers, retry/idempotency/error contracts and technical-state recovery on current main.
