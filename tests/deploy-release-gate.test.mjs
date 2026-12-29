@@ -68,3 +68,21 @@ test('PR validation reads production environment protection and requires indepen
   assert.match(job, /type == "required_reviewers"/);
   assert.match(job, /prevent_self_review == true/);
 });
+
+
+test('production deployment rechecks environment protection inside the protected job before Cloudflare credentials or mutations', () => {
+  const deployStart = workflow.indexOf('  deploy-production:');
+  assert.notEqual(deployStart, -1);
+  const deployJob = workflow.slice(deployStart);
+  assert.match(deployJob, /^    environment:\s+production\s*$/m);
+  assert.match(deployJob, /^    permissions:\n      actions:\s*read\n      contents:\s*read/m);
+  const guardStart = deployJob.indexOf('name: Verify production environment protection before any production access');
+  const firstCloudflareSecret = deployJob.indexOf('CLOUDFLARE_API_TOKEN:');
+  const deployCommand = deployJob.indexOf('run: npm run deploy');
+  const migrationCommand = deployJob.indexOf('run: npm run db:remote');
+  assert.ok(guardStart >= 0, 'production environment guard must exist in deploy job');
+  assert.ok(firstCloudflareSecret > guardStart, 'environment guard must run before Cloudflare credentials are exposed');
+  assert.ok(deployCommand > guardStart, 'environment guard must run before Worker deployment');
+  assert.ok(migrationCommand > guardStart, 'environment guard must run before production D1 migration');
+  assert.match(deployJob.slice(guardStart, firstCloudflareSecret), /prevent_self_review == true/);
+});
