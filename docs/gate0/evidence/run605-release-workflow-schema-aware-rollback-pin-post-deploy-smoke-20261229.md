@@ -55,8 +55,9 @@ The workflow continues to require workflow_dispatch on main, explicit release au
 
 ## QA status at evidence capture
 
-- Exact candidate Biner CI run 52491136959 (run #4883) was IN_PROGRESS at the time of this evidence capture; local D1 migration setup had passed and the full source/regression test step was running.
-- New-head production-snapshot restore had not yet been triggered. The existing restore #957 and Owner/Admin/Global-50 QA #34 are for the prior candidate head 53d836b6ba83bbe3d2448acc247f0fab680fc382 and are not claimed as exact-head Run 605 acceptance.
+- Candidate Biner CI run #4883 (52491136959) was cancelled by the follow-up commit; the latest exact-head Biner CI #4886 (52491956371) is IN_PROGRESS.
+- Exact-head production-snapshot restore #974 (52491948934) is IN_PROGRESS on head 6aea2163d21ff608e6fc5c18d2bacc4813faad31. Exporting production D1 read-only, verifying exact migration 0028, restoring the snapshot into isolated local D1, applying candidate migrations and verifying clone integrity/Global policy all passed; exact candidate source/regression suite remains in progress.
+- G0-537 Owner/Admin/Global-50 QA #35 (52491948945) is IN_PROGRESS on the same exact candidate head; dependency installation and source-check setup passed.
 - No production Worker deployment, production rollback, post-deployment live smoke or D1 mutation was attempted.
 
 ## Remaining blockers
@@ -91,4 +92,14 @@ Source inspection on main:
 - src/koin-engine.js 07a9fea0b6a4a8b0b222da3aff28221cf8c749b4, lines 187–200: server outcome is policy-driven, not price-driven.
 
 Gate 0 item 7 remains NO-GO because the required authenticated Member feed, XAU/USD/EUR/USD mappings, provider timestamp semantics, provider rights, rate-limit retry/backoff and visual loading/stale/disconnected states are not evidenced or implemented. No public page or market source was changed.
+
+
+
+## Run 605 exact-head follow-up (2026-12-29T16:32:54+07:00 Asia/Jakarta)
+
+- QA branch follow-up commit: 6aea2163d21ff608e6fc5c18d2bacc4813faad31. It adds the Cloudflare-token guard to the post-deploy smoke step, asserts that guard in regression tests, and adds the exact-head restore trigger.
+- Exact-head Biner CI #4886 / run 52491956371: IN_PROGRESS; local full migration history passed; source/regression test step running.
+- Exact-head production-snapshot restore #974 / run 52491948934: IN_PROGRESS; production snapshot export is read-only, exact D1 0028 watermark verified, isolated local restore and candidate migration chain passed, restored-clone integrity and Global policy checks passed; source/regression suite running.
+- G0-537 Owner/Admin/Global-50 QA #35 / run 52491948945: IN_PROGRESS; dependency setup and source-check setup passed.
+- No production Worker deployment, D1 write, provisioning, balance/ledger/round/settlement mutation or secret change occurred.
 

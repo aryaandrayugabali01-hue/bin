@@ -3452,3 +3452,13 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Confirmed the server-side outcome engine does not consume market prices. This preserves the locked visual-only rule.
 - Gate 0 item 7 remains NO-GO; no code or production resources changed.
 
+
+
+### Run 605 exact-head follow-up (2026-12-29T16:32:54+07:00 Asia/Jakarta)
+
+- QA branch head advanced to 6aea2163d21ff608e6fc5c18d2bacc4813faad31; the release smoke step is now conditional on the Cloudflare token being present, and the workflow regression test asserts this guard.
+- Biner CI #4886 (52491956371) is in progress; full local migration history passed.
+- Production snapshot restore #974 (52491948934) is in progress. Production export was read-only; exact 0028 watermark verification, isolated local restore, candidate migration chain and restored-clone integrity/Global policy checks passed. Exact candidate source/regression suite is still running.
+- G0-537 Owner/Admin/Global-50 QA #35 (52491948945) is in progress.
+- Gate remains NO-GO; no production resources or data changed.
+

@@ -1004,7 +1004,7 @@ Official API documentation: https://api.biquote.io/docs/ (OHLC, tick freshness, 
 - Public ticker endpoint: src/index.js lines 129 and 653–662 calls getLiveMarketSnapshot() and returns source, isLive, stale, updatedAt and markets; failures return marketAvailable=false and an empty markets array.
 - Public ticker provider order: Kraken → Binance → CoinGecko. Source: src/market-data.js lines 217–298.
 - Required public ticker bases are PAXG, BTC, ETH, BNB, SOL and XRP, plus a synthetic USDT row. Source: src/market-data.js lines 175–184 and 202–298.
-- Public ticker cache TTL is 5,000 ms; maximum stale cache age is 60,000 ms. Provider request timeout is 5,000 ms for ticker calls and 7,000 ms for trade snapshots. Source: src/market-data.js lines 14–20, 175–190 and 299–366.
+- Public ticker cache TTL is 5,000 ms; maximum stale cache age is 60,000 ms. Provider request timeout is 5,000 ms for ticker calls and 7,000 ms for trade snapshots. Source: src/market-data.js line 50 and lines 175–190 and 299–366.
 - Provider quote timestamps are not consumed. updatedAt is generated from local fetch time, not the provider's exchange timestamp.
 - The separate getLiveTradeMarketData export has a 5-second per-symbol/interval cache, Binance → Kraken fallback and a 60-second stale-cache window. It supports PAXG/BTC/ETH/BNB/SOL/XRP/GOLD, not EUR/USD. It is not imported or called by src/index.js.
 - Koin Member requires BTC/USDT, ETH/USDT, XAU/USD and EUR/USD. src/ui.js lines 5068 and 5080–5108 currently render em-dash placeholders and messages that the visual feed is unavailable.

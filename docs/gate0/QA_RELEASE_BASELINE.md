@@ -1911,3 +1911,11 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - Exact-head Biner CI #4883 / run 52491136959 was still in progress at evidence capture. Exact-head isolated restore is pending. No live production deploy or rollback was attempted.
 - Production D1 remains migration 0028 and production Worker v89 remains at 100%. Gate 0 remains NO-GO.
 
+
+
+### Run 605 exact-head follow-up
+
+- QA head 6aea2163d21ff608e6fc5c18d2bacc4813faad31 adds a token-presence condition to the post-deploy smoke step and a regression assertion.
+- Exact-head CI #4886 and isolated production-snapshot restore #974 are running. Restore has passed the read-only export, 0028 snapshot check, local restore/migrations and clone-integrity/Global-policy checks; exact candidate tests are still running.
+- G0-537 Owner/Admin/Global-50 QA #35 is running. No production mutation or deployment occurred.
+

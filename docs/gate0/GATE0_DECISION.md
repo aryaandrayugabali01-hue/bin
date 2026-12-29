@@ -706,3 +706,9 @@ The new workflow is QA code only. It does not deploy or mutate production during
 
 Gate 0 item 7 remains NO-GO. The current public ticker service has Kraken/Binance/CoinGecko fallback, 5-second cache TTL and 60-second stale window, but its symbol set does not match the four Koin Member references. The authenticated Member UI skips the market fetch and renders hardcoded unavailable placeholders for BTC/USDT, ETH/USDT, XAU/USD and EUR/USD. Provider timestamps are replaced by fetch-time timestamps; provider rights and 429 backoff are unverified. Market data is not used by the server outcome engine, which remains policy-driven. No market code or public page was changed in this run.
 
+
+
+## Run 605 exact-head follow-up
+
+The release workflow smoke step now explicitly skips when the Cloudflare token is absent. Exact candidate head 6aea2163d21ff608e6fc5c18d2bacc4813faad31 is undergoing Biner CI #4886 and production-snapshot restore #974. The restore has passed the read-only production export, exact D1 0028 watermark, isolated local restore, candidate migration and clone-integrity/Global-policy checks; its exact source/regression suite remains in progress. G0-537 QA #35 is also in progress. Item 9 remains PARTIAL / NO-GO until these runs finish and the schema-aware release path receives independent review and live acceptance.
+
