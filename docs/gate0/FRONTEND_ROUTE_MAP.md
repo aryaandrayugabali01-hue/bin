@@ -597,3 +597,69 @@ Source links:
 - https://github.com/aryaandrayugabali01-hue/bin/blob/main/src/ui.js#L5372-L5410
 - https://github.com/aryaandrayugabali01-hue/bin/blob/main/src/index.js#L1-L200
 
+
+
+## Run 608 — source-proven 9 + 14 + 3 artboard reconciliation (2026-12-29T18:25:59+07:00 Asia/Jakarta)
+
+**Authority package:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`  
+**SHA-256:** `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`  
+**Source baseline:** main `242fe22363af465aa926dbb27acfd1e89f68d711`; `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9`.
+
+### Nine primary Member screens — source mapping verified
+
+| Artboard | Route key | Renderer / evidence |
+|---|---|---|
+| 01 Beranda Gim | `home` | `memberKoinHomeView()`, `src/ui.js:5060` |
+| 02 Arena Tantangan | `arena` | `memberKoinArenaView()`, `src/ui.js:5079`; all-symbol selector route `all-symbols` |
+| 03 Ronde Berjalan | `contracts` | `memberKoinRoundsView()`, `src/ui.js:5158` |
+| 04 Log Ronde | `results` | `memberKoinLogView()`, `src/ui.js:5165` |
+| 05 Statistik & Performa | `profit` | `memberKoinStatsView()`, `src/ui.js:5210` |
+| 06 Tas Koin | `sim-wallet` | `memberKoinBagView()`, `src/ui.js:5227` |
+| 07 Profil & Keamanan | `profile` | `memberKoinProfileView()`, `src/ui.js:5284` |
+| 08 Notifikasi | `messages` | `memberKoinNotificationsView()`, `src/ui.js:5330` |
+| 09 Pusat Bantuan | `help` | `memberKoinHelpView()`, `src/ui.js:5339` |
+
+All nine renderer functions are present in current main. This is source mapping, not proof of production v89 parity or browser acceptance.
+
+### Fourteen derived Member states — source mapping verified
+
+| State | Required artboard | Current source mapping | Acceptance note |
+|---|---|---|---|
+| 10 | Drawer Navigasi | `globalMenu()`, `src/ui.js:3938`; `data-global-menu-toggle/close` handlers | Source present; touch/keyboard visual behavior not browser-captured in this run. |
+| 11 | Pilih Grafik | `memberKoinModalHtml('stage')`, `src/ui.js:5111`; `memberKoinAllSymbolsView()`, `src/ui.js:5099` | Four canonical symbols and local search exist; live quote feed remains unavailable. |
+| 12 | Pratinjau | `memberKoinModalHtml('preview')` delegates to `memberKoinConfirmHtml('')` | Opens the shared sheet without a selected direction. |
+| 13 | Konfirmasi Mulai Ronde | `memberKoinConfirmHtml(direction)`, `src/ui.js:5117` | NAIK/TURUN fill direction in the same sheet; no second modal is created. |
+| 14 | Pemrosesan Ronde | `submitMemberKoinRound()`, `src/ui.js:4957` | Sets `state.koinBusy`, disables the confirm button and changes its label to “Memproses ronde…”. Dedicated visual/browser acceptance is absent. |
+| 15 | Ronde Berjalan Aktif | `memberKoinRoundsView()`, `src/ui.js:5158` | Renders RUNNING records and an empty state. |
+| 16 | Ronde Selesai | `memberKoinOutcomeModalHtml()`, `src/ui.js:5129` | Source accepts only normalized WIN/LOSS and renders MENANG/KALAH. |
+| 17 | Detail Log Ronde | `memberKoinRoundDetailView()`, `src/ui.js:5181` | Reads the selected server round and policy snapshot. |
+| 18 | Detail Riwayat Koin | `memberKoinLedgerDetailView()`, `src/ui.js:5239` | Reads selected ledger event and balance deltas. |
+| 19 | Detail Notifikasi | `memberKoinNotificationDetailView()`, `src/ui.js:5260` | Reads selected authenticated inbox item. |
+| 20 | Sub-Halaman Profil | `memberKoinAccountView()`, `memberKoinPasswordView()`, `memberKoinVerificationView()`, `memberKoinSettingsView()`, `src/ui.js:5302–5324` | Four route keys exist; verification submission is disabled because its backend is not available. |
+| 21 | Konfirmasi Keluar | `memberKoinLogoutConfirmHtml()`, `src/ui.js:5154` | Explicit confirmation precedes logout request. |
+| 22 | Empty States | `memberKoinEmptyState()`, `src/ui.js:5055`, plus per-view empty branches | Source has empty branches; no complete 14-state visual matrix was captured. |
+| 23 | Top Up Placeholder | `memberKoinLogView()`, `src/ui.js:5165–5177` | CTA is disabled and has no payment/API action; the Top Up category tab itself remains selectable and changes only local view state. |
+
+### Three Admin Winrate artboards — source mapping verified
+
+- **24 Global:** `adminView()` at `src/ui.js:4609`; Global policy form `admin-koin-global-form` at line 4684.
+- **25 Per User:** Per User form `admin-koin-user-form` at line 4686.
+- **26 Audit Log:** `adminTab='audit-log'` navigation at lines 4651–4653 and Audit Log panel at line 4694; tab visibility is controlled by `applyAdminTab()` at line 4815.
+
+Global and Per User controls currently share the Winrate panel; Audit Log is a separate Admin tab. The source map is complete, but screenshot-by-artboard acceptance and a dedicated audit-artboard test were not found in the inspected Koin Admin test file.
+
+### Responsive rules and test coverage
+
+- Koin-scoped CSS in `src/ui.js:3309–3313` contains max-width 760px, 390px and 360px rules, a 391–430px rule, and a 761px+ desktop rule.
+- `tests/member-koin-ui.test.mjs:185–204` asserts those CSS rule strings exist. It does not render or measure the page at 360, 390, 430 or desktop.
+- Inspected test coverage: 28 Member Koin UI tests, 5 Member detail tests, and 3 Koin Admin UI tests. `package.json` uses `node --test tests/*.test.mjs`; only Wrangler is listed as a dev dependency. No Playwright/Puppeteer browser harness is declared.
+- No Member viewport screenshots or quantitative Member visual comparisons were created in Run 608. Public baseline PASS/retained is separate and does not satisfy Member viewport acceptance.
+
+### Confirmed product-contract mismatches
+
+1. **Bottom navigation order:** current markup at `src/ui.js:3797` is `home → arena → results → profile` (Home, Arena, Log, Profil). The active ZIP requires `home → results → arena → profile` (Beranda, Log, Arena, Profil). `tests/member-koin-ui.test.mjs:260–269` currently asserts the obsolete Home/Arena/Log order, so this test is a false-green against the active contract.
+2. **Secondary tab highlight:** `memberNavTarget()` at `src/ui.js:4856–4868` maps `all-symbols` to Arena, `koin-round-detail` to Log, and account/password/verification/settings routes to Profil. `render()` applies this result to the active bottom-nav button at line 5351. This conflicts with the active requirement that secondary/detail pages do not highlight a primary tab.
+3. **Top Up category tab:** the CTA is disabled and has no API action, but the category tab remains selectable. Keep the product behavior inert; record this as a UI acceptance mismatch for the approved post-Gate-0 UI phase.
+4. **Responsive acceptance:** CSS breakpoints are source-proven, actual rendered viewport behavior is **BELUM DIKETAHUI** because no browser-level capture/test ran.
+
+**Run 608 conclusion:** source mapping now identifies all 9 primary screens, all 14 derived states, and all 3 Admin Winrate artboards. Frontend Gate 0 acceptance remains PARTIAL / NO-GO because the active navigation contract is not met, secondary highlighting is inconsistent, the Top Up tab is selectable, and Member browser viewport/visual evidence is absent.

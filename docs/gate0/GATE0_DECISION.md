@@ -767,3 +767,19 @@ Evidence: `evidence/run606-exact-head-owner-admin-global50-schema-aware-rollback
 **GATE0_DECISION: NO-GO.** Exact-head CI, isolated production-snapshot restore and direct Owner/Admin/Global-50 QA are now closed PASS on candidate commit 0ea7c5c3082b27946f225871e6c0e9f14ccb34d0. Production remains Worker v89 / 100% and D1 migration 0028. Fresh D1 reads confirm Owner=0, owner_guard=0, active Admin=0, no auth_epoch or assignment schema, 0 Koin account/ledger/round/policy rows, a 100,000.00 Koin stake ceiling, and missing batch INSERT/UPDATE retirement guards. Owner secret names are absent and the resolver returns OWNER_AUTH_MODE_NOT_CONFIGURED. PR #170 remains Draft/unmerged with no formal review. Public baseline is PASS/retained; frontend 14-state, API consumer, market, production parity, Owner custody and live release acceptance remain open. No production mutation or deployment occurred.
 
 Evidence: evidence/run607-exact-head-qa-closeout-owner-custody-review-20261229.md.
+
+
+## Run 608 decision delta — 2026-12-29T18:25:59+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO.**
+
+- Authority ZIP was reopened and verified: SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS; 64/64 manifest entries verified. Later BOS amendments remain authoritative for r=0.85–0.95, PROBABILITY only, 50,000.00 Koin maximum and non-cash closed-loop behavior.
+- Main remains `242fe22363af465aa926dbb27acfd1e89f68d711`. Audit branch pre-Run-608 is `a03c00eb0d4b6b41759f5a6c2bde73314d952e86`.
+- Worker `biner` remains version 89 at 100% traffic; active version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+- Production D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, remains at migration 0028. Fresh D1 Studio reads: owner_guard=0; users: 1 CLOSED Admin, 4 ACTIVE Members, 11 CLOSED Members; Koin accounts=0; Koin ledger=0; Koin rounds=0; Koin policy versions=0. All D1 reads were SELECT/PRAGMA-only; rows_written=0.
+- **Frontend item 3:** all 9 primary renderer functions, 14 derived-state source mappings and 3 Admin Winrate artboard mappings are now source-proven. Overall status remains PARTIAL / NO-GO: bottom navigation order contradicts the active ZIP; some secondary routes highlight parent tabs; Top Up category tab remains selectable; Member viewport/browser visual acceptance is BELUM DIKETAHUI. Existing responsive tests assert CSS strings only, not actual rendering.
+- **QA evidence:** audit-branch Biner CI #4917 on pre-Run-608 HEAD `a03c00e` succeeded. PR #170 exact-head CI #52495459245, isolated production snapshot restore #52495449413, and G0-537 Owner/Admin/Global-50 QA #52495449377 succeeded on candidate `0ea7c5c3082b27946f225871e6c0e9f14ccb34d0`. PR #170 remains Draft/unmerged with zero formal reviews. PR #127 is merged.
+- Public baseline remains PASS/retained from prior accepted evidence. No public/auth source was modified.
+- Remaining critical NO-GO items: production parity (Worker v89/D1 0028), Owner custody and secret bindings, Admin/Member assignment and auth-generation schema, production 50.00% Global seed and 50,000.00 stake cap, batch write-retirement guards, Koin Market Reference live integration/freshness/rights/fallback, independent PR #170 review, live rollback and post-deployment acceptance.
+
+**Overall decision remains NO-GO.** No functional round, ledger, provisioning, schema migration or production deployment is authorized by this audit run.
