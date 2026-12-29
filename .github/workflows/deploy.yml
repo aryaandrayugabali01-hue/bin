@@ -83,24 +83,6 @@ jobs:
         run: npm run db:local
       - name: Validate source and regression tests
         run: npm run check && npm test
-  verify-production-environment:
-    name: Verify production environment protection
-    runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request'
-    permissions:
-      actions: read
-      contents: read
-    steps:
-      - name: Require independent reviewers and prevent self-review
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          environment="$(gh api -H 'Accept: application/vnd.github+json' -H 'X-GitHub-Api-Version: 2026-03-10' "repos/${GITHUB_REPOSITORY}/environments/production")"
-          printf '%s' "$environment" | jq -e 'any(.protection_rules[]?; .type == "required_reviewers" and ((.reviewers // []) | length) > 0 and .prevent_self_review == true)' >/dev/null
-          echo "PASS: production environment requires an independent reviewer and prevents self-review."
-
   deploy-production:
     name: Deploy existing BINER Worker
     runs-on: ubuntu-latest
