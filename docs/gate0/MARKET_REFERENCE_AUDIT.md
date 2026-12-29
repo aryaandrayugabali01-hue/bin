@@ -1095,3 +1095,13 @@ Official Twelve Data pages were rechecked on this run:
 - Business pricing states non-US market data requires additional commercial approval and redistribution needs a separate agreement: https://twelvedata.com/pricing-business
 
 Assessment: Member-facing BINER quotes are external display. No qualifying Twelve Data business entitlement, exchange approval, add-on, attribution configuration or redistribution agreement is evidenced. Provider rights remain BELUM DIKETAHUI; no API key, provider, source code or Worker configuration was changed. Market acceptance remains NO-GO.
+
+
+## Run 620 — current source and provider-rights recheck
+
+- Current main `src/market-data.js` still maps Kraken/Binance/CoinGecko data for PAXG, BTC, ETH, BNB, SOL, XRP and USDT. The current implementation does not satisfy the approved four-symbol set (BTC/USDT, ETH/USDT, direct XAU/USD, EUR/USD) and complete 1m/5m/15m/30m/1H interval contract.
+- Biquote's published terms, last updated 30 September 2026, permit product display but only to the extent Biquote can grant the rights; underlying third-party source terms may also apply. Raw-feed resale/redistribution is prohibited and no SLA is provided. Terms: https://api.biquote.io/terms.html
+- Biquote API documentation lists direct EURUSD/XAUUSD/BTCUSD/ETHUSD symbols and OHLC intervals 1m, 5m, 15m, 30m and 1h, but describes the prices as indicative and not exchange-official: https://api.biquote.io/docs/
+- Twelve Data individual plans are internal-use only; external user-facing display requires a business plan, with separate redistribution rights and additional approval for non-US data: https://twelvedata.com/pricing and https://twelvedata.com/pricing-business
+- No provider, source entitlement, upstream rights, freshness threshold or live fallback has been accepted. No provider key or production configuration was changed.
+- Gate 0 Market Reference remains NO-GO. Full evidence: `docs/gate0/evidence/run620-exact-head-ci-d1-production-owner-custody-recheck-20261230.md`.
