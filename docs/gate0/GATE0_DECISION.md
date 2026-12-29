@@ -807,3 +807,22 @@ No functional round, ledger, provisioning, schema migration or production releas
 ## Run 610 — Market Reference evidence update (2026-12-29T20:22:46+07:00 Asia/Jakarta)
 
 Current Biquote public pages label BTCUSDT, ETHUSDT, XAUUSD and EURUSD as sourced from Arwen Prime. Biquote terms only permit product display to the extent Biquote can grant upstream rights; Arwen Prime's published legal terms do not evidence a downstream BINER display licence. Direct live API response capture remained inaccessible through the current web retrieval path, so runtime `source` and `quoteAgeSeconds` remain BELUM DIKETAHUI. Deployed Worker v89 still contains only the legacy Kraken/Binance/CoinGecko module; Koin Member still has placeholders and no timeframe selector. Market item 7 remains NO-GO; overall Gate 0 remains NO-GO. Evidence: `docs/gate0/evidence/run610-market-reference-provider-rights-and-freshness-verification-20261229.md`. No production changes occurred.
+
+## Run 611 decision delta — 2026-12-29T21:25:19+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO.**
+
+| Gate area | Status | Run 611 evidence |
+|---|---|---|
+| 1. Baseline identity | PASS (fresh read-only) | Exact ZIP SHA and 64/64 manifest verified; main HEAD `242fe223`; audit HEAD `9a4ff51`; Worker v89/100%, domain and D1 UUID rechecked. |
+| 2. Public baseline | PASS (retained) | Prior accepted public baseline remains retained; no public/auth source or production route was changed in this run. |
+| 3. Frontend route map | PARTIAL / NO-GO | Prior source map retained; Koin Market Reference remains placeholder-only and authenticated Member refresh skips the legacy market endpoint. |
+| 4. API inventory | PARTIAL / NO-GO | Legacy `GET /api/market` is not the Koin feed; external consumer inventory remains BELUM DIKETAHUI. |
+| 5. DB/ledger | NO-GO | Fresh production D1: migration 0028; Owner guard 0; Koin accounts/ledger/rounds/policy versions/audit 0; SELECT/PRAGMA only. |
+| 6. Outcome/Admin | PARTIAL / NO-GO | Current Koin outcome source is market-independent; production has no Koin policy or round records. |
+| 7. Market Reference | NO-GO | Direct quote/OHLC probes blocked by DNS/retrieval path; upstream display rights not evidenced; Koin feed/timeframe/freshness states not implemented. |
+| 8. Auth/ownership | NO-GO | Owner guard 0; PR #170 remains Draft/unmerged with 0 formal reviews despite successful isolated Owner/Admin QA. |
+| 9. QA/release/rollback | PARTIAL / NO-GO | Audit exact-head CI #4939 SUCCESS: local migrations through 0033, `npm run check`, 444/444 tests pass, deploy skipped. Candidate CI/restore/Owner QA pass, but no independent PR review or production acceptance. |
+| 10. Production parity/change control | NO-GO | Worker v89 / 100% and D1 0028 remain live; no production parity, Owner custody, market, live rollback or post-deploy acceptance evidence. |
+
+No functional round, ledger, provisioning, schema migration or production release is authorized by this run. No production or public/auth change occurred.
