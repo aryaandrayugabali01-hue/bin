@@ -3677,3 +3677,6 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 **Run 619 production boundary:** no public/auth page, production Worker, D1 schema/data, secrets, bindings, domain, traffic, user, balance, ledger, round, outcome, settlement or payment state changed. D1 reads were SELECT-only; rowsWritten=0; changed_db=false.
 
 **Run 619 candidate boundary:** only `.github/workflows/deploy.yml` and `tests/deploy-release-gate.test.mjs` changed on PR #170's non-production QA branch. No runtime source or public/auth component changed.
+
+
+**Run 619 migration-seed dependency:** reviewed main migration `0031_seed_global_winrate_50.sql` and queried production eligible actors. The migration's actor SELECT returns 0 rows because there is no ACTIVE Admin or Owner; its default Global policy/audit inserts would therefore be a no-op until Owner/Admin custody is established. No migration or provisioning was run.
