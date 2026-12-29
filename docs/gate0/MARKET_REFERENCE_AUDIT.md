@@ -1053,3 +1053,14 @@ The active authenticated Member view is selected in src/ui.js line 5351 and over
 - Current main source rechecked at HEAD `242fe22363af465aa926dbb27acfd1e89f68d711`: `src/ui.js` still renders the four Koin placeholders and authenticated refresh skips `/api/market`; `src/market-data.js` is the separate legacy Kraken/Binance/CoinGecko path; `src/koin-engine.js` remains market-independent.
 - Biquote docs examples name Arwen Prime, but no current per-symbol live response or written upstream display permission for BINER was captured. Runtime source/quote age and upstream rights remain **BELUM DIKETAHUI**.
 - **Decision remains NO-GO**: direct runtime quote/OHLC evidence, upstream rights, and Koin-specific feed/freshness/failure-state acceptance are unresolved. Evidence: `evidence/run611-market-runtime-quote-and-upstream-entitlement-recheck-20261229.md`.
+
+## Run 615 — Biquote terms and candidate catalog recheck (2026-12-29T22:41:00+07:00 Asia/Jakarta)
+
+- Current-main production feed acceptance remains BELUM DIKETAHUI; `src/config/catalog.js` and `src/member-market.js` are candidate-only files on PR #166, not production-main evidence.
+- PR #166 candidate catalog contains 12 symbols: XAGUSD, XAUUSD, AUDUSD, EURUSD, GBPUSD, NZDUSD, BCHUSD, BTCEUR, BTCUSD, DOGEUSD, ETHUSD, LTCUSD. It defines six intervals (1m, 5m, 15m, 30m, 1h, 4h); 5m is disabled for all 12 symbols. It also configures USD/IDR display FX. This does not match the locked four symbols BTC/USDT, ETH/USDT, XAU/USD, EUR/USD and five timeframes 1m/5m/15m/30m/1H.
+- Candidate market code sets 5s cache, 5s fresh threshold, 60s visual-stale threshold and 7s request timeout. These settings are not deployed.
+- Official Biquote API docs describe public REST/SignalR, timestamp/source fields, batching and a 15,000 requests/minute/IP limit. Its Terms permit product display only to the extent upstream rights can be granted; raw-feed redistribution is prohibited, data is indicative and service has no SLA. Upstream rights for each required symbol remain unproven.
+- Direct live quote JSON was not retrievable through the web reader in this run; per-symbol source/timestamp/freshness remains BELUM DIKETAHUI.
+- PR #166 also contains active Dipay Top Up, `IDR_PER_KOIN=100`, `TOPUP_CREDIT` and migration 0041; this is outside the active product authority and must not be merged.
+
+References: https://api.biquote.io/docs/ ; https://api.biquote.io/terms.html . Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-recheck-20261229.md`.
