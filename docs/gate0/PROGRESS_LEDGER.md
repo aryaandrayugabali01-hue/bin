@@ -3374,3 +3374,28 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - All production SQL read-only: `rows_written=0`, `changed_db=false`. No public/auth page, Worker, D1, balance, ledger, round, settlement, user, secret, binding, domain or traffic changed.
 - **Gate:** NO-GO.
 - **Next exact task:** `G0-602-CANDIDATE-MIGRATION-CHAIN-AND-ROLLBACK-CHANGE-CONTROL-AUDIT-001`.
+
+
+## Run 602 — candidate migration chain and rollback change-control audit (2026-12-29T13:27:31+07:00 Asia/Jakarta)
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-602-CANDIDATE-MIGRATION-CHAIN-AND-ROLLBACK-CHANGE-CONTROL-AUDIT-001 | Reopened and hashed the authoritative ZIP; rechecked main, audit branch and exact PR #170 head; inspected all pending migrations 0029–0040; compared main/candidate 0031; verified Owner seed retry after Admin provisioning; inspected deploy/restore workflows, Cloudflare Worker version/deployment history, D1 bookmark and production secret names; ran fresh D1 SELECT counts | `evidence/run602-candidate-migration-chain-and-rollback-change-control-20261229.md`; PR #170; migrations 0031/0032/0033/0035/0039/0040; `src/index.js` around 1198–1205; restore verifier; deploy workflow; Cloudflare versions/deployments/secrets; D1 Studio | ZIP SHA exact; PR170 CI #4835 PASS; restore #957 PASS; G0-537 #34 PASS; all D1 queries rows_written=0 | Candidate migration chain and local restore QA verified; rollback target gap and Owner preflight failure evidenced | Production D1 0028; no Owner/active Admin; Owner secret names absent; candidate Worker version not published; deploy workflow has no rollback/post-deploy smoke step; PR170 formal review count 0 | Continue with Owner auth preflight and schema-aware rollback acceptance plan; no production mutation |
+
+### Run 602 — production and candidate evidence
+
+- Authority ZIP: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; 65 ZIP entries; manifest 64/64.
+- Current main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run HEAD `8885a290417e85fba9ff8075afa559a709c1e68f`; PR #170 exact head `53d836b6ba83bbe3d2448acc247f0fab680fc382`, OPEN/DRAFT/UNMERGED, 0 formal reviews, no requested reviewer.
+- Worker v89 / 100%; version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`. Cloudflare versions total 89 and deployments total 90; latest version/deployment remain v89 from 15 Dec. No candidate Worker version exists in the production version history.
+- D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 28 migrations, latest 0028. Pending chain: 0029, 0030, 0031, 0032, 0033, 0035, 0039, 0040.
+- Production aggregates: Admin/CLOSED=1; Member/ACTIVE=4; Member/CLOSED=11; Owner=0; owner_guard rows=0; assignment table absent; auth_epoch columns absent; Global policy=0; Koin accounts/admin operations/ledger/rounds/policy/audit/batches=0.
+- Production stake cap remains 100,000.00 Koin; batch retirement INSERT/UPDATE/DELETE guards=0.
+- Main 0031 permits active Admin or Owner as actor; PR #170 candidate 0031 restricts actor to active Admin. Candidate Owner→Admin provisioning path reruns the idempotent Global 50.00% seed and audit; G0-537 QA #34 confirms one Global PROBABILITY policy with Admin actor.
+- Exact-head PR #170 CI #4835 (run ID 52442047686), restore #957 (52442043939), and G0-537 QA #34 (52442043940) all SUCCESS. Snapshot export was read-only and all migration/restore tests used isolated local D1.
+- Cloudflare secret names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Required Owner names OWNER_USERNAME, OWNER_PASSWORD, BINER_BOOTSTRAP_KEY are absent; owner preflight would fail with OWNER_AUTH_MODE_NOT_CONFIGURED.
+- Candidate deploy workflow validates Gate 0/backup/rollback evidence, preflights Owner, deploys Worker before migrations; it has no explicit rollback command or post-deployment smoke step. Worker v89 is unsafe after migrations 0035/0039; candidate schema-aware Worker is intended rollback target but has not yet been published to Cloudflare.
+- D1 Time Travel bookmark GET succeeds. No production restore or mutation.
+- All production SQL SELECT-only: rows_written=0; changed_db=false. No public/auth page, Worker, D1, secret, binding, user, balance, ledger, round, settlement, domain or traffic changed.
+- **Gate:** NO-GO.
+- **Next exact task:** `G0-603-OWNER-AUTH-PREFLIGHT-AND-SCHEMA-AWARE-ROLLBACK-ACCEPTANCE-001`.
+
