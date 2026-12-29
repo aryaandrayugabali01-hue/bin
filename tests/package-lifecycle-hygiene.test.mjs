@@ -16,11 +16,11 @@ const workflow = workflowSources[0];
 
 test('CI delegates source packing to npm test exactly once per job', () => {
   for (const source of workflowSources) {
-    assert.doesNotMatch(source, /^\\s*run: npm run source:pack\\s*$/m,
+    assert.doesNotMatch(source, /^\s*run: npm run source:pack\s*$/m,
       'workflow must not repeat the source pack already performed by npm test');
     assert.doesNotMatch(source, /npm run source:pack/);
   }
-  assert.match(packageJson.scripts.test, /^npm run source:pack && node --test tests\\/\\*\\.test\\.mjs$/);
+  assert.match(packageJson.scripts.test, /^npm run source:pack && node --test tests\/\*\.test\.mjs$/);
   assert.match(workflow, /run: npm run check && npm test/);
   assert.equal(Object.hasOwn(packageJson.scripts, 'precheck'), false);
   assert.equal(Object.hasOwn(packageJson.scripts, 'pretest'), false);
