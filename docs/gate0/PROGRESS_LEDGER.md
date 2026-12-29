@@ -3300,3 +3300,10 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - **Production impact:** no public/auth page, Worker, D1 data, balance, ledger, round, settlement, user, secret, binding, domain or traffic change. D1 queries SELECT/PRAGMA only; rowsWritten=0.
 - **Gate result:** API inventory PARTIAL / NO-GO; overall Gate 0 NO-GO.
 - **Next exact task:** `G0-599-DEPLOYED-V89-CRON-RECOVERY-PARITY-AND-EXTERNAL-API-ACCEPTANCE-001`.
+
+### Run 598 final QA baseline update
+
+- QA release baseline commit: `7feb7df71b857ff07b0c28178e0a3a167c23a435`.
+- Prior exact audit HEAD CI #52418146011 remains PASS (442/442); new runtime recovery tests were added in `88ba55a7acd193cdd907030af6e97e88414ae54c`.
+- CI #52425326775 was cancelled by subsequent audit branch pushes; latest exact-head CI after the final Run 598 documentation commit is pending and must be checked before reporting the new runtime tests as PASS.
+- Production deployment remains SKIPPED by workflow guard; no production resource or data was changed.
