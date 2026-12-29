@@ -3567,4 +3567,4 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 
 **Run 610 authority:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive PASS; manifest 64/64.
 
-**Run 610 commits:** evidence file commit `be8687f9163d94ac3058297d4662a63177d01201`; Market Reference audit commit `updated in this run`; Gate 0 decision update commit `f25620e7baf1363de110e16ca83854dae886fda1`. Progress ledger update is the final commit returned by this operation.
+**Run 610 commits:** evidence file commit `be8687f9163d94ac3058297d4662a63177d01201`; Market Reference audit commit `590d6d5d6fa8b4c43a7dbe7c67c07a2acecbe20b`; Gate 0 decision update commit `f25620e7baf1363de110e16ca83854dae886fda1`. Progress ledger update is the final commit returned by this operation.
