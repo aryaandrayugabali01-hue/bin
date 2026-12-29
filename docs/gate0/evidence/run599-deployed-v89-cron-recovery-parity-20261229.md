@@ -21,3 +21,12 @@
 Gate 0 remains **NO-GO**. Production Owner/Admin and schema parity, market feed rights/freshness, live HTTP/OPTIONS, external client inventory, restore/rollback, and independent review remain open. Public/auth pages, Worker, D1, balances, ledger, rounds, settlements, users, secrets, bindings, domain and traffic were unchanged. No production deployment, migration, provisioning, or data mutation occurred.
 
 **Next exact task:** `G0-600-VERIFY-PR170-RECOVERY-RESTORE-AND-HTTP-OPTIONS-ACCEPTANCE-001`.
+
+
+## Browser Run live HTTP/OPTIONS follow-up — 2026-12-29T10:38:41+07:00 Asia/Jakarta
+
+- `GET /`, `GET /admin/login`, `GET /owner/login`, `GET /api/health`, `GET /api/config`, and `GET /api/market`: HTTP 200.
+- Unauthenticated `GET /api/koin/account`, `GET /api/koin/rounds`, `GET /api/admin/koin/overview`, and `GET /api/admin/koin/batches`: HTTP 401. No private records were accessed.
+- `OPTIONS /api/koin/rounds` (requested POST) and `OPTIONS /api/admin/koin/overview` (requested GET): HTTP 404; no Access-Control-Allow-Origin/Methods/Headers were returned.
+- A second probe batch was rate-limited (HTTP 429 / code 2001, 20-second wait advised) and was not retried. No new screenshot was captured.
+- These are live route facts; they do not change the accepted Run 575/582 screenshot baseline. No public/auth page, Worker, D1, or user data was changed.

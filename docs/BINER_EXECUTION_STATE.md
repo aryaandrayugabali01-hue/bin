@@ -786,3 +786,11 @@ Captured canonical `/privacy` at 1440×900 and canonical `/terms` at 390×844 an
 - Live HTTP/OPTIONS could not be retrieved by the web reader or local network resolver; external browser/mobile/partner consumers remain BELUM DIKETAHUI. This is not a production outage finding.
 - Gate 0 remains NO-GO; no production resource or data was changed.
 - **Next exact task:** `G0-600-VERIFY-PR170-RECOVERY-RESTORE-AND-HTTP-OPTIONS-ACCEPTANCE-001`.
+
+
+### Run 599 Browser Run live status follow-up (2026-12-29T10:38:41+07:00 Asia/Jakarta)
+
+- Browser Run directly confirmed public/auth GETs `/`, `/admin/login`, `/owner/login` and public API GETs `/api/health`, `/api/config`, `/api/market` as HTTP 200.
+- Unauthenticated Koin account/rounds/Admin overview/batches GETs returned HTTP 401.
+- OPTIONS on `/api/koin/rounds` (POST) and `/api/admin/koin/overview` (GET) returned 404 with no Access-Control-Allow headers.
+- A second probe batch was rate-limited with HTTP 429; no retry was sent. External clients remain BELUM DIKETAHUI. Gate 0 remains NO-GO.

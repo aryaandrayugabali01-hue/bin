@@ -93,3 +93,10 @@
 - Fresh web-reader attempts for `/`, `/api/health`, `/api/config`, `/api/market`, `/admin/login` and `/owner/login` returned access/tool errors.
 - Local GET/OPTIONS probes could not resolve `biner.my.id` in the execution container (HTTP 000). This is a test-environment limitation, not evidence of a production outage.
 - No new HTTP status or screenshot was accepted. Retain the accepted Run 575/582 public baseline (48/48 captures, 28/28 HTTP checks, 24/24 visual pairs). No public/auth source or asset changed.
+
+
+### Run 599 Browser Run live route status follow-up (2026-12-29T10:38:41+07:00 Asia/Jakarta)
+
+- Browser Run directly confirmed HTTP 200 for `/`, `/admin/login`, `/owner/login`, `/api/health`, `/api/config`, and `/api/market`.
+- Unauthenticated Koin account, rounds and Admin overview GETs returned 401; no private records were accessed.
+- The accepted Run 575/582 baseline remains the full route/screenshot baseline (48/48 captures, 28/28 HTTP checks, 24/24 visual pairs). No new screenshot was generated in this follow-up; public/auth source and assets remain unchanged.

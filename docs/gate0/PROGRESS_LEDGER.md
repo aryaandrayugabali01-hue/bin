@@ -3323,3 +3323,11 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - **Production impact:** public/auth pages, Worker, D1, balances, ledger, rounds, settlements, users, secrets, bindings, domain and traffic unchanged. D1 SELECT-only; rows_written=0; changed_db=false.
 - **Gate:** NO-GO.
 - **Next exact task:** `G0-600-VERIFY-PR170-RECOVERY-RESTORE-AND-HTTP-OPTIONS-ACCEPTANCE-001`.
+
+
+### Run 599 Browser Run live HTTP/OPTIONS follow-up (2026-12-29T10:38:41+07:00 Asia/Jakarta)
+
+- Browser Run GETs: `/`, `/admin/login`, `/owner/login`, `/api/health`, `/api/config`, `/api/market` all HTTP 200; unauthenticated Koin account/rounds/Admin overview/batches HTTP 401.
+- Explicit OPTIONS: `/api/koin/rounds` (requested POST) and `/api/admin/koin/overview` (requested GET) both HTTP 404, with no Access-Control-Allow headers.
+- A second batch was rate-limited with HTTP 429 / Cloudflare code 2001 and a 20-second wait instruction; it was not retried.
+- No mutation, authentication, or private data access occurred. This closes the sampled GET status gap and confirms the OPTIONS/CORS gap.

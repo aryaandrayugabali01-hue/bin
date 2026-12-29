@@ -1016,3 +1016,12 @@ API inventory: **PARTIAL**. Source-level current-main routes and request/respons
 - Cloudflare architecture scan found no named incoming service binding/Queue consumer. External browser/mobile/partner consumers remain BELUM DIKETAHUI.
 - Web-reader and local curl attempts could not retrieve live HTTP/OPTIONS responses; the web reader returned an access error and the container DNS resolver could not resolve `biner.my.id` (HTTP 000). No outage is inferred; live HTTP/OPTIONS remains BELUM DIKETAHUI.
 - API inventory remains PARTIAL / NO-GO.
+
+
+### Run 599 Browser Run live HTTP/OPTIONS follow-up (2026-12-29T10:38:41+07:00 Asia/Jakarta)
+
+- Direct Browser Run GET smoke results: `/`, `/admin/login`, `/owner/login`, `/api/health`, `/api/config`, and `/api/market` returned HTTP 200.
+- Unauthenticated GETs to `/api/koin/account`, `/api/koin/rounds`, `/api/admin/koin/overview`, and `/api/admin/koin/batches` returned HTTP 401. This confirms the unauthenticated boundary only; no member/admin data was read.
+- Explicit OPTIONS with `Origin: https://example.test` returned HTTP 404 for `/api/koin/rounds` (requested POST) and `/api/admin/koin/overview` (requested GET). No `Access-Control-Allow-Origin/Methods/Headers` response headers were present.
+- A second Browser Run batch was rate-limited (HTTP 429, Cloudflare code 2001; wait 20 seconds). No retry was sent. `/api/koin/policy`, `/api/koin/ledger`, and additional OPTIONS cases remain BELUM DIKETAHUI.
+- The live route probe closes the sampled GET status gap but confirms no OPTIONS/CORS preflight support for the two tested API routes. API inventory remains PARTIAL / NO-GO.

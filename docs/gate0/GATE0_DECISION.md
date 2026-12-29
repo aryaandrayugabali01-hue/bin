@@ -587,3 +587,11 @@ Production v89 and current main use `ctx.waitUntil(settleDueRounds(env).catch(lo
 - Live HTTP/OPTIONS and external browser/mobile/partner consumers remain BELUM DIKETAHUI.
 - **Item 4 API:** PARTIAL / NO-GO. **Item 5 DB/ledger:** NO-GO. **Item 8 Auth/ownership:** NO-GO. **Item 9 QA/release:** PARTIAL / NO-GO pending exact candidate workflows and independent review.
 - **Overall `GATE0_DECISION: NO-GO`.** No functional round, ledger, schema, provisioning, or production release is authorized.
+
+
+### Run 599 Browser Run API preflight follow-up (2026-12-29T10:38:41+07:00 Asia/Jakarta)
+
+- Live Browser Run GET sample: public/auth pages and public health/config/market endpoints returned 200; unauthenticated Koin account/rounds/Admin overview/batches returned 401.
+- Explicit `OPTIONS` returned 404 for `/api/koin/rounds` (POST) and `/api/admin/koin/overview` (GET), with no Access-Control-Allow headers. This confirms that cross-origin preflight is not supported on the sampled API routes.
+- A second request batch was rate-limited (429 / Cloudflare code 2001; 20-second wait advised). No retry was sent. External client inventory and full route/method matrix remain BELUM DIKETAHUI.
+- **Item 4 remains PARTIAL / NO-GO**; the observed 404 preflight and unknown external consumers prevent external API acceptance.
