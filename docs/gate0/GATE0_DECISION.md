@@ -619,3 +619,17 @@ Production v89 and current main use `ctx.waitUntil(settleDueRounds(env).catch(lo
 | 10. Production parity/change control | NO-GO | No production migration, provisioning, Worker deployment or live acceptance was performed. |
 
 **Overall `GATE0_DECISION: NO-GO`.** Exact-head candidate QA is materially stronger, but production parity, external consumer inventory, market acceptance, formal independent review and release/rollback evidence remain open. No functional round, ledger, schema, provisioning or production release phase is authorized.
+
+
+## Run 601 decision delta (2026-12-29T12:30:24+07:00 Asia/Jakarta)
+
+**Overall Gate 0 remains NO-GO.** Fresh direct production evidence confirms:
+
+- Worker `biner` v89 still serves 100% traffic; D1 remains migration 0028.
+- Production D1 has 0 active Admin, 4 active Members, 0 Owner-guard rows, no Admin–Member assignment table and no `auth_epoch` columns. Owner bootstrap secret names are absent.
+- The live stake trigger still permits 100,000.00 Koin; migration 0032's 50,000.00 cap is not live. Legacy BATCH_QUOTA remains in the `koin_rounds` CHECK and batch table; only its delete guard exists, so migration 0040 retirement guards are not live.
+- Koin accounts/ledger/rounds/policy/audit/batch rows are empty; no Global 50.00% policy seed is live.
+- PR #170 exact-head CI, isolated restore and local Owner/Admin/Global-50 QA are green, but PR remains Draft/unmerged with zero formal reviews and no requested reviewer.
+- D1 Time Travel bookmark is available; no production restore was attempted. The accepted prior public baseline remains intact; current web-reader refresh failed to return HTTP status.
+
+All fresh production SQL was read-only (`rows_written=0`, `changed_db=false`). No public/auth pages, Worker, D1 data, accounts, secrets, balances, ledger, rounds, settlements or traffic changed. Production parity and independent review are still critical blockers.
