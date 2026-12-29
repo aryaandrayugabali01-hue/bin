@@ -74,7 +74,6 @@ jobs:
         env:
           BINER_RESTORED_D1_SQL: ${{ runner.temp }}/biner-restored-local.sql
         run: |
-          npm run source:pack
           npm run check
           npm test
 
