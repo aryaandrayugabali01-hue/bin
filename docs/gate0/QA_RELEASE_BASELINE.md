@@ -1949,3 +1949,12 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - G0-537 run 52495449377: SUCCESS; disposable local D1 and local Wrangler Worker; direct Owner credentials, Owner singleton, Owner-created Admin, Admin login/role boundary, Global 50.00% PROBABILITY policy and Admin-attributed audit all PASS; test suite 515 passed, 0 failed, 1 restore-only integration test skipped.
 - No candidate Worker version was published to Cloudflare. Active production remains v89/100%; D1 remains 0028.
 - PR #170 remains Draft/unmerged with zero formal review submissions and no requested reviewers. Candidate QA/restore success does not constitute production acceptance or Gate 0 GO.
+
+## Run 609 — exact CI and Member viewport capability recheck — 2026-12-29T19:29:00+07:00 (Asia/Jakarta)
+
+- Audit branch pre-Run-609 HEAD `762c6740c540e6b57bed7e2de10a307e88fe8bff`: Biner CI #4920 / run `52511286404` SUCCESS. Source packing, dependency install, full local D1 migration history and source/regression validation passed; Worker deployment job SKIPPED.
+- PR #170 exact candidate HEAD `0ea7c5c3082b27946f225871e6c0e9f14ccb34d0`: Biner CI #4898 / run `52495459245` SUCCESS; 516 tests total, 515 passed, 0 failed, 1 skipped; full local D1 migration history and `npm run check` passed; deployment job SKIPPED.
+- Exact candidate production-snapshot restore #`52495449413` and G0-537 Owner/Admin/Global-50 QA #`52495449377` are SUCCESS on isolated local D1. No production restore, migration or deployment occurred.
+- PR #170 remains OPEN/DRAFT/UNMERGED; formal review submissions=0 and requested reviewers=none.
+- Main `package.json` contains `npm run check` and `npm test`; Wrangler is the only devDependency. Repository tree has no Playwright/Puppeteer configuration or browser screenshot harness. Current responsive UI tests assert CSS selectors/media-query strings, not rendered viewport measurements. Actual authenticated Member screenshot acceptance at 360/390/430/desktop remains BELUM DIKETAHUI.
+- The public baseline remains accepted separately under Run 575/582; the Run 609 direct retrieval attempt failed at the tool/container network layer and is not counted as a production HTTP failure.
