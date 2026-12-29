@@ -1930,3 +1930,12 @@ Production deploy remains SKIPPED. PR #170 remains OPEN/DRAFT/unmerged and has n
 - Cloudflare version inventory remains 89 versions; v89 is the only active production version at 100%. No schema-aware candidate Worker has been published to production.
 - D1 remains 0028; Owner secrets are absent, Owner=0, active Admin=0. No production deployment, migration, provisioning or data write occurred.
 - PR #170 remains Draft/unmerged with 0 formal reviews and 0 requested reviewers. Gate 0 remains NO-GO pending exact-head results, independent review, production parity and live rollback/smoke acceptance.
+
+
+### Run 606 exact-head CI closeout (2026-12-29T17:01:37+07:00 Asia/Jakarta)
+
+- Exact QA trigger commit `0ea7c5c3082b27946f225871e6c0e9f14ccb34d0` Biner CI #52495459245 / run `52495459245`: **SUCCESS**.
+- Full local D1 migration history passed; `npm run check` and `npm test` passed: 516 tests, 515 passed, 0 failed, 1 skipped. Production deployment job: SKIPPED.
+- Exact-head production-snapshot restore #52495449413 remains IN_PROGRESS. Read-only export, 0028 watermark verification, isolated local restore/migrations, and restored-clone integrity/Global-policy verification passed; exact source/regression suite remains running.
+- Exact-head G0-537 Owner/Admin/Global-50 QA #52495449377 remains IN_PROGRESS at source/regression checks; direct Owner/Admin acceptance has not started.
+- No production deployment or D1 write occurred. Gate 0 remains NO-GO until restore and Owner/Admin QA close and remaining production/review/market/live-acceptance blockers are resolved.
