@@ -60,3 +60,9 @@ task=G0-606-EXACT-HEAD-OWNER-ADMIN-GLOBAL50-AND-SCHEMA-AWARE-ROLLBACK-RESTORE-AC
 candidate_parent=f4420163d601c0b1ef70f854a9b6f197c9669223
 run_on=exact triggering commit created by this push
 reason=Re-run Biner CI, direct Owner credential and Owner-created Admin plus exactly-one 50.00% PROBABILITY Global policy acceptance on disposable local D1, and read-only production D1 snapshot export restored only to isolated local D1. Verify the exact candidate migration chain, integrity, schema-aware retained Worker rollback compatibility, and all source/regression tests. No production D1 writes, secrets changes, Worker deployment, user provisioning or balance/ledger/round mutation.
+
+
+run621-exact-head-restore-and-gate0-custody-recheck
+candidate_head_before=ba0141482fb8b42e1a501bfb15b8d528480dd940
+task=G0-621-PR170-EXACT-HEAD-RESTORE-AND-OWNER-CUSTODY-PROTECTED-RELEASE-ACCEPTANCE-001
+reason=Re-run the existing read-only production D1 export and isolated local restore on the exact current PR #170 candidate after Run 620 CI passed. Verify migration-0028 snapshot, apply only candidate migrations in ephemeral local D1, run restored-clone verifier and full source/regression suite, and clean local snapshot files. No production D1 writes, Worker deployment, secret changes, provisioning, balance/ledger/round mutation, or public/auth changes.
