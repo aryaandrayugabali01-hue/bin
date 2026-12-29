@@ -859,3 +859,21 @@ No functional round, ledger, provisioning, schema migration, production deployme
 | 5 / 10. Production parity and release | NO-GO | This run performed no production D1 or Worker mutation. Existing production blockers from Runs 611/612 remain open. |
 
 Exact-head CI is a candidate build/test result, not production acceptance. Keep PR #166 OPEN / DRAFT / NOT MERGED. No production release is authorized.
+
+
+## Run 614 session audit delta — 2026-12-29T22:34:10+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO.**
+
+| Area | Status | Run 614 recheck |
+|---|---|---|
+| Repository duplicate cleanup | PASS (structural scope) | Current candidate 211 blobs, 0 identical Git blob groups; 22 embedded asset entries checked, 0 duplicate binary payloads. |
+| CI build duplication | PASS (code change committed, latest test pending) | Removed redundant explicit `source:pack` from 3 workflows; `npm test` owns one source-pack call. |
+| Production restore/rollback workflows | PASS (consolidated, latest test pending) | Retired duplicate `biner-gate0-production-restore.yml`; its triggers/sentinel guard now run through the enhanced v89 rollback workflow. Candidate-only restore remains distinct. |
+| Revisi 8 authority ZIP | PASS | Original manifest 84/84; corrected copy fixes the internal Revisi 7/8 label mismatch; 65/65 baseline files remain byte-identical. |
+| Exact-head QA | PENDING | Push #52553413828 and PR #52553428153 were queued at evidence capture on HEAD `30b013943ef4571da5c0bdf27e60e885161c107c`; no PASS claimed for current HEAD. |
+| Owner/auth production state | NO-GO | Owner=0, owner_guard=0, Owner secrets absent, auth_epoch absent. Weak candidate password not stored. |
+| Production D1 parity | NO-GO | D1 remains at migration 0028; assignments and Top Up order schema absent. |
+| Release review/rollback | NO-GO | PR #166 and #170 formal reviews remain 0; Environment reviewer settings unknown; backup-retention and v89-after-0041 rollback evidence incomplete. |
+
+No production mutation/deployment was performed. The current CI result is pending; previous successful 553/553 exact-head run applies only to earlier commit `aefc210`, not this candidate.
