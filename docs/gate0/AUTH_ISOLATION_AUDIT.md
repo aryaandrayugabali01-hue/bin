@@ -1195,3 +1195,12 @@ A fresh D1 SELECT returned: Owner users 0; owner_guard rows 0; active Admin user
 - Local QA credentials are generated randomly for the disposable test and removed at exit; they are not production credentials or production Owner custody.
 - PR #170 remains OPEN / DRAFT / UNMERGED. Formal review submissions=0; requested reviewers=none. Independent human security review remains open.
 - Auth/account isolation production status remains NO-GO. No production identity, secret, session, assignment, role or user record changed.
+
+## Run 615 — production Owner custody and schema recheck (2026-12-29T22:41:00+07:00 Asia/Jakarta)
+
+- Cloudflare Worker secret metadata exposes names only: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. `OWNER_USERNAME`, `OWNER_PASSWORD` and `BINER_BOOTSTRAP_KEY` are absent; no secret values were read.
+- Production `owner_guard` row count remains zero. `admin_user_assignments` and `auth_epoch` are absent from production schema.
+- PR #170 exact-head CI, isolated restore and G0-537 Owner/Admin/Global-50 QA remain successful, but PR #170 is OPEN/DRAFT/UNMERGED with zero formal reviews and no requested reviewers. Local QA is not production Owner custody.
+- Production Owner/Admin provisioning, session changes, roles and user records were not changed. Auth/account isolation remains NO-GO.
+
+Full evidence: `docs/gate0/evidence/run615-exact-head-ci-and-release-blocker-recheck-20261229.md`.
