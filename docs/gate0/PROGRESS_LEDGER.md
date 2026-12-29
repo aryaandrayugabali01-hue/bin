@@ -3666,3 +3666,14 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 
 
 **Run 618 Owner-source supplement:** verified `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are the exact required Worker secret names; bootstrap key is first-claim only, direct credentials are required after Owner exists. None is present in production Worker metadata; D1 Owner=0 / owner_guard=0. Existing local Owner bootstrap/isolation tests are not production custody evidence.
+
+
+## Run 619 — Owner custody, D1 parity and PR #170 CI root-cause recheck (2026-12-30T02:30:02+07:00 Asia/Jakarta)
+
+| Task ID | Work performed | Files / evidence | Commit / test | Result | Blocker | Next task |
+|---|---|---|---|---|---|---|
+| G0-619-OWNER-CUSTODY-AND-D1-PARITY-ROOT-CAUSE-RECHECK-001 | Reopened and SHA-verified the exact authority ZIP; rechecked current main, audit branch, Cloudflare Worker architecture and secret-name metadata, production D1 tables/migrations/Koin triggers/Owner assignment schema, and PR #170 CI failure. Removed the PR-only environment preflight that made QA fail on a missing Environment record; kept the protected deploy-job check before any production credential or mutation. | `docs/gate0/evidence/run619-owner-custody-d1-schema-and-pr170-ci-root-cause-20261230.md`; PR #170 branch `qa/gate0-owner-auth-clean-main-20261224-run468`. | ZIP SHA `37c951...`, manifest 64/64; workflow commit `a8d1a19d1bb3896000ed1f85728a7f18b3ded03a`; test commit `99f6ad4ccae7f1ecdaf4f81564126ff50aad5ad2`; CI `52597358456` IN_PROGRESS. D1 SELECT-only. | Candidate workflow/test fix committed; production schema and Owner blockers verified. | Owner custody absent; migration 0029–0033 unapplied; market and restore/rollback acceptance open; GitHub production Environment reviewer rule and formal review unverified. | `G0-620-PR170-EXACT-HEAD-CI-CLOSEOUT-AND-GITHUB-ENVIRONMENT-CUSTODY-001`. |
+
+**Run 619 production boundary:** no public/auth page, production Worker, D1 schema/data, secrets, bindings, domain, traffic, user, balance, ledger, round, outcome, settlement or payment state changed. D1 reads were SELECT-only; rowsWritten=0; changed_db=false.
+
+**Run 619 candidate boundary:** only `.github/workflows/deploy.yml` and `tests/deploy-release-gate.test.mjs` changed on PR #170's non-production QA branch. No runtime source or public/auth component changed.
