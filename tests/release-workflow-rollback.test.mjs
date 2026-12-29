@@ -24,6 +24,8 @@ test('release runs public/API contract smoke after migrations and re-pins the re
   const smoke = workflow.indexOf('name: Verify production public, health, auth and Koin contract after migrations');
   const rollback = workflow.indexOf('name: Re-pin retained schema-aware Worker after migration or smoke failure');
   assert.ok(migrations >= 0 && smoke > migrations && rollback > smoke);
+  const smokeBlock = workflow.slice(smoke, rollback);
+  assert.match(smokeBlock, /if: env\.CLOUDFLARE_TOKEN_PRESENT == 'true'/);
   assert.match(workflow, /node scripts\/post-deploy-smoke\.mjs/);
   assert.match(workflow, /if: failure\(\) && env\.CLOUDFLARE_TOKEN_PRESENT == 'true' && steps\.pin-schema-aware-worker\.outputs\.version_id != ''/);
   assert.match(workflow, /BINER_SCHEMA_AWARE_VERSION_ID: \$\{\{ steps\.pin-schema-aware-worker\.outputs\.version_id \}\}/);
