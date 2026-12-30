@@ -2225,3 +2225,7 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - The earlier 6650170a20dcec942aa71a7fb107f7e556dafb33 / run 51897648121 result (484 passed, 1 skipped) is historical candidate evidence, not the current PR #170 HEAD; it is superseded for current-candidate reporting.
 - PR #127 is CLOSED and MERGED to main at merge commit 5a8f3a8b0f4a66e071bf9d99edd460bf5b9e0efd. Its merged contract pins r=0.85–0.95, PROBABILITY-only, BATCH_QUOTA retired, Global default 50%, stake 100–50,000 Koin and closed-loop non-cash.
 - PR #103 is CLOSED but not merged; its atomic GLOBAL pause fix is confirmed present in current main. PR #102 remains OPEN and is auth/security scope only. PR #153 remains OPEN/DRAFT and its body explicitly identifies Top Up/payment/Rupiah changes conflicting with the active 15/19 December authority; it is not an approved implementation source.
+
+## Run 635 - CI and restore evidence
+
+Current main commit 41f0116a1629fdaedbdd035d454d587c6a737f7c: Biner CI #52720740423 completed successfully; npm run check && npm test reported 418/418 pass, 0 fail, 0 skipped; deploy job was skipped. Candidate PR #170 test-only commit cf8afc1521a7763ce283c6dc3777613455f77af4 is under Biner CI #52740848185 (in progress at capture). Prior restore run #52618320744 passed 519/519 on prior candidate head 0acfa1cbdfa98558907480fbee969c6940d5558e; it does not cover the newly added Member Koin A/B assertions. No production deployment or D1 write occurred.
