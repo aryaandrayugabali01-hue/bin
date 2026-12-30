@@ -710,3 +710,42 @@ The public baseline is separate and remains PASS/retained from Run 575/582. No U
 - No UI source, public/auth page, CSS or route was changed during Gate 0.
 
 Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptance-20261230.md.
+
+
+## Run 633 — all 14 Member derived states and Admin Winrate UI reconciliation (2026-12-30T16:29:18+07:00 Asia/Jakarta)
+
+Current source: main HEAD 41f0116a1629fdaedbdd035d454d587c6a737f7c; src/ui.js blob bb73f7d4692acde9a56854ede8ba950310c8e3b9. The existing audit branch contains the same src/ui.js blob.
+
+| ZIP state | Current source ownership | Existing source-test evidence | Finding |
+|---|---|---|---|
+| 10 Drawer Navigasi | globalMenu() lines 3938–3950 | member-koin-ui.test.mjs 146–154; user-navigation.test.mjs 37–54 | Drawer destinations exist. |
+| 11 Pilih Grafik | memberKoinArenaView() 5079–5097; memberKoinAllSymbolsView() 5099–5109; memberKoinModalHtml('stage') 5111–5116 | member-koin-ui.test.mjs 51–103, 278–298 | Four canonical symbols are selectable; all quote fields remain placeholders. |
+| 12 Pratinjau Ronde | memberKoinModalHtml('preview') returns memberKoinConfirmHtml() | member-koin-ui.test.mjs 80–103 | Same bottom sheet is used. |
+| 13 Konfirmasi Mulai | memberKoinConfirmHtml() 5117–5127 and direction handler in click listener 5372 | member-koin-ui.test.mjs 80–103, 216–230 | Same sheet; no second modal. |
+| 14 Pemrosesan | submitMemberKoinRound() 4957–5021 | member-koin-ui.test.mjs 216–230, 327–336 | Confirm button becomes disabled and changes to “Memproses ronde…”. Batal and direction controls remain enabled while request is in flight. |
+| 15 Ronde Berjalan Aktif | memberKoinRoundsView() 5158–5162; updateMemberKoinPolling() 4934–4948 | Round-flow and polling source assertions | Active-round view/polling exists; no dedicated browser acceptance for active-state recovery was found. |
+| 16 Ronde Selesai | memberKoinOutcomeRecord() 4893–4900; memberKoinOutcomeModalHtml() 5129–5153 | member-koin-ui.test.mjs 300–315 | UI maps authoritative MENANG/KALAH records to WIN/LOSS presentation and displays Indonesian terminal labels. |
+| 17 Detail Log Ronde | openMemberKoinRound() 5024–5028; memberKoinRoundDetailView() 5181–5208 | member-koin-ui.test.mjs 171–183 | Detail fields include policy snapshot and ledger-derived before/after balance. |
+| 18 Detail Riwayat Koin | openMemberKoinLedgerItem() 5029–5035; memberKoinLedgerDetailView() 5239–5259 | koin-member-detail-ui.test.mjs 7–23 | Ledger detail is source-tested. |
+| 19 Detail Notifikasi | openMemberKoinNotification() 5037 onward; memberKoinNotificationDetailView() 5260–5277 | koin-member-detail-ui.test.mjs 25–49 | Notification detail is source-tested and uses the authenticated inbox result. |
+| 20 Sub-Halaman Profil | memberKoinAccountView() 5302–5310; memberKoinPasswordView() 5311–5315; memberKoinVerificationView() 5316–5323; memberKoinSettingsView() 5324–5329 | member-koin-ui.test.mjs 105–144 | Views exist; verification submission is explicitly unavailable. |
+| 21 Konfirmasi Keluar | memberKoinLogoutConfirmHtml() 5154–5156; click handler 5374 | member-koin-ui.test.mjs 239–248 | Logout requires explicit confirmation. |
+| 22 Empty States | Shared memberKoinEmptyState() and page-specific empty renderers | Log empty state asserted at member-koin-ui.test.mjs 157–169 | No complete 14-state empty/error/insufficient-Koin browser matrix was found. |
+| 23 Top Up Placeholder | memberKoinLogView() 5165–5177 | member-koin-ui.test.mjs 157–183 | “Segera Hadir” button is disabled; no Top Up detail route in current main UI. |
+
+### Three Admin Winrate mockups
+
+- Global control: adminView() builds the Global form at lines 4682–4684; submit handler posts to /api/admin/koin/policies/global at 5495–5500.
+- Per User control: the Per User form is at 4685–4686; submit handler posts to /api/admin/koin/policies/per-user at 5502–5508.
+- Audit Log: the Admin audit-log panel is at 4694, but the view data source is generic GET /api/admin/audit (4610–4618) and it renders actor/action/entity only (4647–4650). The UI does not directly load the koin_policy_audit detail feed. The three mockups are therefore represented as two policy controls plus a generic audit panel, not three fully verified dedicated policy screens.
+
+### Source-proven acceptance gaps
+
+1. Bottom navigation DOM order at src/ui.js 3798–3801 is Home → Arena → Log → Profil. The approved ZIP requires Beranda → Log → Arena → Profil. member-koin-ui.test.mjs 260–268 and user-navigation.test.mjs 12–24 currently assert the older Home → Arena → Log → Profil order, so CI success does not establish compliance with the final ZIP.
+2. memberNavTarget() at 4856–4868 maps koin-round-detail to results and profile subpages (account-settings, koin-password, koin-verification, koin-settings) to profile, so those detail/secondary routes can retain a primary-tab highlight contrary to the approved no-highlight rule.
+3. The confirmation copy at line 5126 is shorter than the required disclosure. It currently says: “SIMULASI KOIN NON-TUNAI. Hasil ditentukan server melalui snapshot policy. Grafik hanya referensi visual.” It does not render the full required disclosure sentence with the effective percentage and GLOBAL/PER USER source in the same disclosure.
+4. During processing, only the confirm button is disabled; the Batal and direction buttons remain enabled. This does not enforce the locked post-submit state required for State 14.
+5. CSS source tests assert breakpoints at 360, 390, 391–430 and 761+ px (member-koin-ui.test.mjs 185–202), but no new browser screenshot or interactive viewport acceptance at 360/390/430/desktop was captured in this run.
+6. Direct source tests exist for ledger and notification detail (koin-member-detail-ui.test.mjs 7–49), but there is no complete state-by-state browser test matrix for all 14 states, loading/error/reconnect and empty/insufficient-Koin states.
+
+No frontend source was changed during this Gate 0 run. These findings remain release acceptance blockers.
