@@ -505,3 +505,33 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 
 - Existing broad cleanup PR #149 exact recorded head `d1b1abdb0f293f8c6c2ce1ac4a69ad5d3bc4bec1` was rechecked. Validation run `50882093326` failed after packaging and isolated D1 migration passed; regression tests 307 (Member Log history) and 352 (legacy financial/Dipay API guards) failed. Its Worker deploy job was skipped. This confirms PR #149 is not a validated deletion path for the orphaned Trade code yet.
 - File-hygiene PR #172 validation run `52714554017` was observed as: validate=in_progress. No PASS is claimed at this checkpoint update.
+
+
+## 19. Deep file cleanup — 2026-12-30
+
+**Task:** remove verified runtime-orphan files, duplicate test coverage and stale file placement.  
+**Branch:** `chore/deep-file-cleanup-20261230`, based on main `84b2853831928b7988ad82562423b026ee1e8723`.  
+**Status:** IN PROGRESS — narrow source cleanup applied; exact-head CI required before merge.
+
+### Changes in this work unit
+
+- Deleted `src/trade-quote.js` and `tests/trade-quote-regression.test.mjs`: the helper had no importer in any active `src/` module; its only importer was the dedicated unit test. BINER's current active product is the non-cash Koin game and legacy trading is retired.
+- Removed one semantically duplicate test case from `tests/member-koin-ui.test.mjs`. The same test name and the same four assertions were present twice; one equivalent assertion block remains.
+- Removed `public/hero/biner-market-workspace.webp` and its `STATIC_ASSETS_EXTRA` entry. Repository-wide source/test inspection found no consumer; the asset was only exposed through the static-asset map.
+- Moved the 8 December 2026 imported-source status note from `tests/Biner_Execution_Status_2026-11-16.md` to `docs/archive/BINER_EXECUTION_STATUS_2026-11-16.md`. Its text is preserved as historical context; it is not an executable test.
+
+### Preserved intentionally
+
+- All 33 migrations remain as ordered schema history, including superseded legacy migrations.
+- Generated `.gz.b64` distribution files and static asset modules remain because the pack script, Worker imports and deployment lifecycle rely on them.
+- The narrow/light brand images remain for compatibility pending a separate public URL usage review; no deletion is claimed for them.
+- The larger stale UI/Trade cleanup in PR #149 is not copied wholesale: its exact-head CI failed two unrelated regression assertions and its base predates later Owner/Admin/Koin changes. The current cleanup removes only independently verified orphans.
+
+### Validation boundary
+
+- Prior PR #172 CI and post-merge main validation both passed; deploy job was skipped.
+- This work unit's `npm run check && npm test` is pending exact-head GitHub Actions.
+- No Cloudflare Worker, D1 table/data/migration, secret, binding, domain, user, balance, ledger, round, settlement or production traffic was changed.
+- Live production remains Worker v89 / 100% and D1 migration 0028. Gate 0 latest Run 632 remains NO-GO; no production deployment or migration is authorized by current release evidence.
+
+**Next exact action:** run exact-head CI, inspect all failures, then re-inventory the repository tree and source/static asset references before proposing the next deletion batch.
