@@ -2108,3 +2108,10 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - Restore export was read-only; restore and candidate migrations ran only on isolated local D1. No production migration/deploy/provisioning occurred.
 - PR #170 remains Draft with zero formal reviews. Main branch metadata is unprotected; production Environment protection is unverified.
 - Evidence: docs/gate0/evidence/run627-current-main-production-migration-parity-owner-review-market-rights-20261230.md.
+
+### Run 627 CI addendum — documentation-only audit head
+
+- Audit branch head after Run 627 evidence commits: `c03912d5dd85a0acdf7ab1040ad8076f9c7d5217`.
+- Biner CI run `52671616576` was observed `IN_PROGRESS` on that exact head; validation job was running. No PASS or test count is claimed for this newest head yet.
+- The prior runtime-identical audit head `32fb89bfe153f8d2bb1305ccd97671f4364da660` passed run `52663849447` with 444/444 tests, 0 failures, 0 skipped; production deployment was SKIPPED.
+- No runtime source, migration, public/auth file, Worker or production D1 change was included in the Run 627 evidence commits.
