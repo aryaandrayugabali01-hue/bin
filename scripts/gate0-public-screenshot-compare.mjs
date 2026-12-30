@@ -225,6 +225,33 @@ comparisons.push({
   overlayArtifact: path.relative(root, run648OverlayPath),
 });
 
+
+const run648DesktopBaselinePath = 'docs/gate0/screenshots/run493-public-root-1440x900-viewport.png';
+const run648DesktopCurrentPath = 'docs/gate0/screenshots/run648-browser/root-1440x900.png';
+const run648DesktopBaselineBytes = await readFile(path.join(root, run648DesktopBaselinePath));
+const run648DesktopCurrentBytes = await readFile(path.join(root, run648DesktopCurrentPath));
+const run648DesktopBaseline = PNG.sync.read(run648DesktopBaselineBytes);
+const run648DesktopCurrent = PNG.sync.read(run648DesktopCurrentBytes);
+const run648DesktopMetrics = compareImages(
+  run648DesktopBaseline, run648DesktopCurrent,
+  run648DesktopBaselinePath, run648DesktopCurrentPath,
+  sha256(run648DesktopBaselineBytes), sha256(run648DesktopCurrentBytes),
+);
+const run648DesktopArtifacts = createVisualArtifacts(run648DesktopBaseline, run648DesktopCurrent);
+const run648DesktopDiffPath = path.join(outDir, 'run648-root-1440x900-diff-5x.png');
+const run648DesktopOverlayPath = path.join(outDir, 'run648-root-1440x900-overlay.png');
+await writeFile(run648DesktopDiffPath, run648DesktopArtifacts.diff);
+await writeFile(run648DesktopOverlayPath, run648DesktopArtifacts.overlay);
+comparisons.push({
+  route: '/',
+  viewport: '1440x900',
+  baselineHost: 'Run493 approved public baseline',
+  currentHost: 'Run648 Cloudflare Browser Rendering',
+  ...run648DesktopMetrics,
+  diffArtifact: path.relative(root, run648DesktopDiffPath),
+  overlayArtifact: path.relative(root, run648DesktopOverlayPath),
+});
+
 const passed = comparisons.filter((item) => item.status === 'compared' && item.thresholdPass).length;
 const reviewed = comparisons.filter((item) => item.status === 'compared' && !item.thresholdPass).length;
 const failed = comparisons.filter((item) => item.status !== 'compared').length;
@@ -274,4 +301,4 @@ const lines = [
   ]),
 ];
 await writeFile(path.join(outDir, 'public-screenshot-comparison.md'), lines.join('\n') + '\n');
-console.log(JSON.stringify({ summary: report.summary, sourceManifestSha256: report.sourceManifestSha256, output: outDir }, null, 2));
+console.log(JSON.stringify({ summary: report.summary, sourceManifestSha256: report.sourceManifestSha256, run648BaselineComparisons: comparisons.filter((item) => item.baselineHost === 'Run493 approved public baseline'), output: outDir }, null, 2));
