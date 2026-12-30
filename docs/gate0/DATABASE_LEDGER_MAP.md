@@ -514,3 +514,19 @@ Production D1 biner-db (25ca82bc-ff0a-48ef-8a53-71cfa9832485) reports migration 
 - Only one trigger currently references the batch table: `koin_policy_batches_no_delete`. Production has no batch INSERT/UPDATE retirement guards. Candidate migration 0040 adds policy/round INSERT+UPDATE guards and batch INSERT+UPDATE+DELETE guards; it remains unapplied.
 - Migration 0031 seeds the initial 50.00% Global policy only when an active Admin actor exists. The only production Admin is CLOSED, and policy-version count is zero; no production Global policy exists.
 - Read-only D1 evidence: `rows_written=0`, `changed_db=false`. No migration, DDL, DML, provisioning, balance, ledger, round or settlement write occurred.
+
+
+## Run 637 — direct production D1 schema and trigger recheck (2026-12-30T20:24:00+07:00 Asia/Jakarta)
+
+Read-only Cloudflare D1 inspection against `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`:
+
+- 24 tables present; `d1_migrations` latest row is id 28, `0028_winrate_multiplier_contract.sql`, applied 2026-12-15 04:30:11.
+- `users` has no `auth_epoch`; `sessions` has no `auth_epoch`; table `admin_user_assignments` is absent.
+- `owner_guard` exists but contains 0 rows. Role/status counts: admin/CLOSED=1; user/ACTIVE=5; user/CLOSED=11. No personal identifiers were selected.
+- `koin_accounts`=0, `koin_ledger`=0, `koin_rounds`=0, `koin_policy_versions`=0 rows.
+- Existing triggers: `koin_policy_config_only_winrate` rejects non-PROBABILITY Global policy and non-null batch_size; `koin_round_probability_only` rejects non-PROBABILITY and non-null batch_id/batch_position on new rounds; payout snapshot validation enforces win profit 85–95 and total multiplier 18,500–19,500 basis points.
+- Production stake trigger `koin_round_validate_stake_bounds` still allows 10,000–10,000,000 cents = 100.00–100,000.00 Koin. Final ceiling 50,000.00 Koin is not live.
+- `koin_policy_batches` still exists. The only batch-related trigger returned by the read-only trigger inventory is `koin_policy_batches_no_delete`; no INSERT/UPDATE retirement trigger was found. New policy/round triggers reject batch fields, but direct batch-table write retirement is not fully enforced in production.
+- `koin_policy_versions` still has nullable `batch_size`; `koin_rounds` retains batch_id/batch_position compatibility columns. Their presence is not evidence that BATCH_QUOTA is active, but the production write-path retirement guard is incomplete.
+
+All queries were SELECT/PRAGMA only. Rows written: 0; database changed: false.
