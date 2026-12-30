@@ -578,3 +578,15 @@ Database biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, remains at migrati
 - koin_policy_config_only_winrate and koin_round_probability_only triggers reject non-PROBABILITY policy/round inserts and enforce payout snapshot bounds. Historical BATCH_QUOTA columns/table remain, but these triggers reject new batch-mode writes; migration 0040 complete retirement guards are not live.
 
 All D1 statements were SELECT/PRAGMA only. Query metadata: rows_written=0, changed_db=false. No production migration, DDL or DML occurred.
+
+
+## Run 647 — direct production D1 schema and ledger recheck (2026-12-31T01:32:16+07:00 Asia/Jakarta)
+
+- D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; applied migration history ends at `0028_winrate_multiplier_contract.sql`.
+- `sqlite_master` confirms `admin_user_assignments` absent. `PRAGMA table_info(users)` and `PRAGMA table_info(sessions)` show no `auth_epoch` column.
+- Read-only aggregates: Owner=0; active Admin=0; owner_guard=0; Koin accounts=0; Koin ledger=0; Koin rounds=0; policy versions=0; policy audit=0; batch policy rows=0.
+- `koin_rounds` table CHECK still lists `PROBABILITY` and `BATCH_QUOTA`; the `koin_round_probability_only` BEFORE INSERT trigger rejects any mode other than PROBABILITY and rejects batch identifiers/positions. Runtime insert is therefore blocked for batch, but the persisted schema contract still contains the retired mode and the empty legacy batch table remains.
+- `koin_round_validate_stake_bounds` enforces 10,000–10,000,000 cents (100.00–100,000.00 Koin). Approved maximum is 50,000.00 Koin; production parity is not met.
+- `koin_round_reserve_stake` moves available to reserved and appends ROUND_RESERVED; `koin_round_apply_settlement` releases reserved stake and credits total payout only for MENANG. These are trigger definitions, not evidence of live settled rounds; current Koin account/ledger/round counts are zero.
+- Legacy round symbol CHECK contains `XAUUSD.vxc`, `BTCUSD.vxc`, `CADJPY.vxc`, `EURUSD.vxc`, `EURCAD.vxc`, `XAGUSD.vxc`, not the four Market Reference pairs. Market Reference mapping remains a separate UI/provider acceptance item.
+- All SQL was SELECT/PRAGMA only; every D1 query reported rows_written=0 and changed_db=false. No migration/DDL/DML executed. Evidence: `evidence/run647-live-readonly-branch-protection-pr-recheck-20261231.md`.
