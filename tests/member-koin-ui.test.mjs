@@ -314,13 +314,6 @@ test('All Symbols and result presentation remain scoped to authenticated Member 
   assert.ok(ui.includes('data-koin-result-modal'));
 });
 
-test('All Symbols and result presentation remain scoped to authenticated Member UI', () => {
-  assert.ok(ui.includes('body.user-portal-active .biner-all-symbols-page'));
-  assert.ok(ui.includes('body.user-portal-active .biner-koin-result-backdrop'));
-  assert.match(ui,/koinLastResult:null/);
-  assert.match(ui,/data-koin-result-modal/);
-});
-
 
 test('Member Koin backend identity is session-derived and round requests do not send user IDs', () => {
   const start=blockBetween(ui,'async function submitMemberKoinRound(){','async function openMemberKoinRound(roundId){');
