@@ -354,3 +354,11 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - Worker biner active deployment f5623454-2c7c-451e-a0c2-fb59e28edff1, version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b at 100%; domain biner.my.id; D1 binding DB UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
 - Production D1 latest migration 0028. All SQL SELECT-only; rows_written=0; changed_db=false.
 - Evidence: docs/gate0/evidence/run627-current-main-production-migration-parity-owner-review-market-rights-20261230.md.
+
+
+## Run 628 identity refresh — 2026-12-30T11:31:02+07:00 Asia/Jakarta
+
+- Authority ZIP verified: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`, SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; manifest 64/64 file hashes pass.
+- GitHub main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch HEAD before this evidence commit `92da71610dfcda544bf08e4aad18d171df51e239`.
+- Worker `biner` v89 remains at 100% traffic; D1 `biner-db` / binding `DB` / UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, production migration head 0028.
+- Full details and read-only metadata: `docs/gate0/evidence/run628-migration-owner-release-parity-20261230.md`.
