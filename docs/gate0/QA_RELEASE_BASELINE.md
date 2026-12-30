@@ -2299,3 +2299,8 @@ No production Worker/D1 write, migration, secret change, account provisioning, b
 - This confirms the failure is the server-side privileged actor predicate, not the earlier unassigned-list assertion. It does not yet establish whether the missing match is user id, role, status or session auth_epoch.
 - QA diagnostic commit `f08ed88967c59ab9a4c69878c686cb89cbe28400` adds a SELECT-only actor state log immediately before the guarded insert (user-id presence, role, session epoch, DB actor role/status/epoch, match boolean). This change is on the existing QA candidate branch only and must be removed after root cause is fixed.
 - New exact-head restore run `52772336742` and Owner/Admin/Global-50 run `52772336859` were IN_PROGRESS at the last check. No result inferred.
+
+## Run 638G — current-main Member interaction acceptance
+
+- Source-only confirmation: mobile bottom-sheet overlay at `src/ui.js:3270`; preview does not reserve or create a round; NAIK/TURUN changes the visible sheet state; only Confirm sends one idempotent POST; Batal closes the sheet. Top Up is disabled placeholder at `src/ui.js:5102`.
+- Exact required disclosure sentence is absent from current main and active production v89. This remains a UI acceptance gap; no UI source change was made during Gate 0.

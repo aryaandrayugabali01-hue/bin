@@ -197,3 +197,11 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 - Added a QA-only SELECT/log diagnostic before the Admin provisioning INSERT, logging only synthetic actor role/status/epoch and match booleans; commit `f08ed88967c59ab9a4c69878c686cb89cbe28400` on existing PR #170 branch.
 - New exact-head restore run `52772336742` and Owner/Admin/Global-50 run `52772336859` are in progress. Root cause remains unresolved until the debug log identifies which predicate field differs.
 - Next: inspect run `52772336742` logs; fix only the mismatched actor/session generation path; add a regression test; remove diagnostic logging; rerun full restore and CI.
+
+### Run 638G — current-main Member interaction source audit (2026-12-30)
+
+- Verified mobile bottom-sheet CSS at `src/ui.js:3270`; desktop centers the same overlay.
+- Verified `memberKoinModalHtml` preview at line 5037 and click delegation at line 5298: preview does not call the round API or reserve Koin; NAIK/TURUN replaces the existing overlay with confirm state; only `data-koin-round-confirm` calls `submitMemberKoinRound()` at line 4883, which sends one idempotent POST. Batal closes the overlay.
+- Verified Top Up is disabled placeholder at `src/ui.js:5102` (“Top Up Segera Hadir” / “Segera Hadir”), with no top-up API handler.
+- Exact required Member disclosure sentence is not present; current main displays a similar but different message and a separate effective-winrate field. Production v89 also lacks the exact disclosure and Market Reference surface.
+- Evidence: `docs/gate0/evidence/run638-member-flow-audit-20261230.md`.

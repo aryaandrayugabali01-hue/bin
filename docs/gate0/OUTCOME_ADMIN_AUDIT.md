@@ -822,3 +822,9 @@ Cloudflare API version list confirms v89 is the latest version and its ID `dbe2f
 - Active v89 source and D1 0028 enforce PROBABILITY for new rounds and contain no BATCH_QUOTA runtime token; legacy batch columns/table remain in schema for compatibility. Migration 0040 adds further batch table write guards but is not live.
 - Active v89 uses old `.vxc` symbols and 100,000.00 Koin max stake; current main API accepts canonical symbols and 50,000.00 max. The current production deployment is therefore not at current-main product parity.
 - The server-side outcome/payout policy source is present, but production Global seed is absent (migration 0031 not live; no active actor), and Owner/Auth custody remains a separate critical NO-GO.
+
+## Run 638G — Member disclosure contract
+
+- Current main `src/ui.js:5043-5052` shows the effective value and source in a separate field and the general statement “SIMULASI KOIN NON-TUNAI. Hasil ditentukan server melalui snapshot policy. Grafik hanya referensi visual.”
+- It does not render the exact required sentence: “SIMULASI KOIN NON-TUNAI. Hasil ronde mengikuti winrate simulasi yang dikonfigurasi Admin. Winrate efektif untuk akun ini: [nilai]% ([GLOBAL/PER USER]). Market Reference hanya referensi visual, bukan penentu hasil.”
+- The information is partially represented, but exact disclosure acceptance is not met. Active production v89 also lacks the exact phrase. Keep disclosure wording as a UI acceptance gap; no change was made during Gate 0.

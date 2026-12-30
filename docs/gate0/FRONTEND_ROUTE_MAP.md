@@ -749,3 +749,14 @@ Current source: main HEAD 41f0116a1629fdaedbdd035d454d587c6a737f7c; src/ui.js bl
 6. Direct source tests exist for ledger and notification detail (koin-member-detail-ui.test.mjs 7–49), but there is no complete state-by-state browser test matrix for all 14 states, loading/error/reconnect and empty/insufficient-Koin states.
 
 No frontend source was changed during this Gate 0 run. These findings remain release acceptance blockers.
+
+## Run 638G — Arena preview/confirm, disclosure and Top Up UI contract
+
+Current main source inspection:
+
+- `src/ui.js:3270`: `.biner-koin-modal-backdrop` is a fixed overlay with `align-items:flex-end` on mobile; desktop media query centers the same panel. This confirms bottom-sheet-like presentation on mobile.
+- `src/ui.js:4883`: `submitMemberKoinRound()` creates/reuses one idempotency key and sends one `POST /api/koin/rounds`. It is called only by the `data-koin-round-confirm` handler at line 5298.
+- `src/ui.js:5037` `memberKoinModalHtml()` opens the preview state. The `data-koin-preview` handler at line 5298 only inserts the preview overlay; it does not call the round API or reserve Koin. Selecting NAIK/TURUN replaces the existing overlay with `memberKoinConfirmHtml()`; it is not stacked with a second visible overlay. Batal/close removes the current overlay. Only Confirm sends the request.
+- `src/ui.js:5043-5052`: confirmation shows effective winrate and source separately, plus “SIMULASI KOIN NON-TUNAI. Hasil ditentukan server melalui snapshot policy. Grafik hanya referensi visual.” The exact BOS-required disclosure sentence is not present; wording/structure needs adjustment in a later UI phase.
+- `src/ui.js:5102`: Top Up is an inert disabled placeholder “Top Up Segera Hadir” with disabled button “Segera Hadir”; no `data-koin-topup` handler or top-up API path was found.
+- This is current-main source evidence only; active production v89 lacks the Market Reference surface and exact disclosure and is not at current-main parity.

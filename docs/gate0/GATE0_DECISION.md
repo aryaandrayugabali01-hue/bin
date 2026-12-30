@@ -1366,3 +1366,7 @@ Current main source confirms the Member Market Reference is still a static visua
 ### Run 638F — Owner/Admin provisioning acceptance
 
 Restored-D1 Admin A Koin provisioning fails with `SESSION_GENERATION_CHANGED` from the guarded actor INSERT. The actor predicate mismatch is now confirmed, but its specific field is not yet known. Owner/Admin provisioning acceptance remains NO-GO until the new exact-head diagnostic run proves the field and a regression fix passes. No production change occurred.
+
+### Run 638G — Member interaction/disclosure acceptance
+
+Current main source confirms the Arena preview is a single mobile bottom-sheet overlay; preview performs no API call/reservation; NAIK/TURUN replaces the same visible overlay with the confirmation state; only the Confirm handler sends one idempotent POST; Batal closes the overlay. Top Up is an inert disabled “Segera Hadir” placeholder. However the required exact disclosure sentence is not rendered; current text is semantically similar but different. Active production v89 lacks the current Market Reference surface and exact disclosure. UI acceptance remains PARTIAL / NO-GO until exact wording and production parity are verified.
