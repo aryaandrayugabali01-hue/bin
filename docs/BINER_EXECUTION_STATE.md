@@ -574,3 +574,10 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - Live Worker remains v89 / 100%; production D1 remains migration 0028. Gate 0 Run 632 is NO-GO, so no production deployment or remote migration is authorized.
 
 **Next exact action:** pass exact-head CI, inspect any regression failures, then merge this branch to `main`; live deployment remains gated separately.
+
+
+### Final local-variable sweep — 2026-12-30
+
+- Removed the unused `orderRows` local renderer in `legacyTradeView()` and the unused `moneyKoin` formatter local in `adminView()`; neither identifier had a caller/reference beyond its declaration.
+- Added assertions in `tests/legacy-decommission.test.mjs` to prevent either unused local from returning.
+- The legacy Trade page itself is still retained as a separate compatibility surface; this change removes only the unused local helper.
