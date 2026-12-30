@@ -1199,3 +1199,20 @@ Sources:
 - `tests/member-koin-ui.test.mjs:58–102` confirms the four canonical labels but also asserts “Market Reference belum tersedia” and that the modal does not call an API. Generic provider fallback tests do not prove Koin-specific integration or failure-state acceptance.
 - Therefore the required Koin symbols/timeframes are currently UI placeholders, not live Koin Market Reference. Upstream display rights and Koin loading/missing/stale/disconnected/rate-limit/reconnect behavior remain NO-GO.
 - Evidence: `docs/gate0/evidence/run628-migration-owner-release-parity-20261230.md`.
+
+
+## Run 628 public provider/license check — 2026-12-30
+
+### Biquote candidate
+
+- Current API docs: https://api.biquote.io/docs/ (checked 2026-12-30). Read endpoints are unauthenticated with open CORS; batch latest quotes use `/api/latest`; OHLC supports 1m/5m/15m/30m/1h. Tick payload exposes `timestamp`, `marketState`, `stale`, `quoteAgeSeconds`; `allowStale=false` returns 404 when a quote is older than five minutes; 429 and 503 include Retry-After handling. Docs examples name BTCUSD, XAUUSD and EURUSD; exact BTCUSDT/ETHUSDT symbol availability was not verified.
+- Biquote Terms of Use, last updated 30 September 2026: in-product display and caching are permitted subject to rights Biquote can grant; raw-feed resale/redistribution is prohibited; upstream source terms may also apply; no SLA and sources/instruments may change without notice. Visible attribution is appreciated, not mandatory. https://api.biquote.io/terms.html
+- Biquote's example quote payload identifies `arwenprime.com` as the source for EURUSD; the symbol catalogue also identifies XAUUSD as Arwen Prime sourced. Arwen Prime's legal terms (last updated 16 October 2026) describe liquidity-provider quotes but do not provide an explicit downstream market-data display licence in the reviewed text. https://arwenprime.com/en/legal/
+
+### Existing code provider restrictions
+
+- Binance's API Market Data Terms, version 1.0 last updated 4 December 2026, grant CC BY-NC-SA 4.0 non-commercial use only; any commercial use requires a separate written enterprise data licence. https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf
+- Kraken's API guide says prior permission is required for certain uses, including non-personal commercial use of data from public endpoints; contact marketdata@kraken.com. https://docs-legacy.kraken.com/api/docs/guides/global-intro/
+- CoinGecko's current licensing guidance says customer-facing commercial display requires a paid plan and prominent attribution; free Demo/keyless API does not include commercial rights. https://support.coingecko.com/articles/1043089972-what-are-the-differences-between-commercial-and-custom-licenses
+
+**Gate 0 finding:** the product's closed-loop/non-cash decision does not by itself establish whether the service is commercial for upstream licensing purposes. That classification is BELUM DIKETAHUI. Existing code uses Kraken/Binance/CoinGecko without a documented BINER-specific licence/permission record. Biquote is a plausible technical source for XAUUSD/EURUSD/timeframes, but its upstream rights are conditional and BTCUSDT/ETHUSDT mapping remains unverified. Market Reference provider rights are therefore NO-GO pending documented applicable permissions and attribution plan.
