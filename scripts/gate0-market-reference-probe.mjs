@@ -210,6 +210,25 @@ const activeSymbols = listFrom(activeBody)
 const cryptoSymbols = listFrom(cryptoBody)
   .filter((item) => /BTC|ETH/i.test(String(item?.name || item?.symbol || '')))
   .map(symbolMeta);
+const symbolMetadata = REQUIRED_SYMBOLS.map((symbol, index) => {
+  const result = catalogResults[index + 2];
+  const body = result?.body;
+  const item = body?.symbol && typeof body.symbol === 'object' ? body.symbol : body;
+  const responseSymbol = item?.name ?? item?.symbol ?? (typeof body?.symbol === 'string' ? body.symbol : null);
+  return {
+    expectedSymbol: symbol,
+    status: result?.status ?? null,
+    responseSymbol,
+    type: item?.type ?? null,
+    source: item?.source ?? null,
+    accepted: result?.status === 200
+      && String(responseSymbol || '').toUpperCase() === symbol,
+  };
+});
+const cryptoCatalogueNames = new Set(cryptoSymbols
+  .map((item) => String(item.name || '').toUpperCase()));
+const requiredCryptoCataloguePassCount = ['BTCUSDT', 'ETHUSDT']
+  .filter((symbol) => cryptoCatalogueNames.has(symbol)).length;
 
 const ticks = tickRaw.map((result, index) => tickResult(result, tickPaths[index].symbol));
 const ohlc = ohlcRaw.map((result, index) =>
@@ -234,6 +253,9 @@ const report = {
   })),
   activeSymbols,
   cryptoSymbols,
+  symbolMetadata,
+  requiredCataloguePassCount: symbolMetadata.filter((item) => item.accepted).length,
+  requiredCryptoCataloguePassCount,
   ticks,
   diagnosticUsdTicks: ticks.filter((item) => DIAGNOSTIC_SYMBOLS.includes(item.expectedSymbol)),
   requiredTickPassCount: ticks.filter((item) => REQUIRED_SYMBOLS.includes(item.expectedSymbol) && item.accepted).length,
@@ -251,6 +273,8 @@ const summary = [
   `- Checked at: ${report.checkedAt}`,
   `- Base URL: ${BASE_URL}`,
   `- Requests: ${report.requestCount}`,
+  `- Required symbol metadata accepted: ${report.requiredCataloguePassCount}/4`,
+  `- BTCUSDT/ETHUSDT crypto catalogue entries: ${report.requiredCryptoCataloguePassCount}/2`,
   `- Required strict ticks accepted: ${report.requiredTickPassCount}/4`,
   `- Required OHLC accepted: ${report.requiredOhlcPassCount}/20`,
   `- Network errors: ${report.networkErrorCount}`,
@@ -272,4 +296,10 @@ if (process.env.GITHUB_STEP_SUMMARY) {
   await appendFile(process.env.GITHUB_STEP_SUMMARY, `${summary}\n`);
 }
 console.log(JSON.stringify(report, null, 2));
-if (networkErrors.length > 0 || termsHttpFailures > 0) process.exitCode = 1;
+if (networkErrors.length > 0
+  || termsHttpFailures > 0
+  || report.requiredCataloguePassCount !== REQUIRED_SYMBOLS.length
+  || report.requiredTickPassCount !== REQUIRED_SYMBOLS.length
+  || report.requiredOhlcPassCount !== ohlc.length) {
+  process.exitCode = 1;
+}
