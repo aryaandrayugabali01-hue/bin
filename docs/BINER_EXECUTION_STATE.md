@@ -549,7 +549,7 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 
 **Task:** remove code/assets proven unreachable from the active BINER v1.1 runtime.  
 **Branch:** `chore/deep-prune-legacy-orphans-20261230`, based on `main` `41f0116a1629fdaedbdd035d454d587c6a737f7c`.  
-**Status:** IN PROGRESS — narrow source/asset pruning prepared; exact-head CI pending.
+**Status:** COMPLETE IN MAIN — merged by PR #174 as commit `4d38dbf663f786be069184ddbedfee24112c0f80`; exact-head and post-merge CI both PASS.
 
 ### Removed in this work unit
 
@@ -569,11 +569,11 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 
 ### Validation and production boundary
 
-- Full `npm run source:pack`, local D1 migration, `npm run check`, and `npm test` are required on this exact branch.
+- PR CI run `52755039182` and main CI run `52755928274` both PASSED: 419/419 tests, 0 failed, 0 skipped; source packing and full local D1 migration passed.
 - No Worker, D1, migration history, secret, binding, domain or production traffic is changed.
 - Live Worker remains v89 / 100%; production D1 remains migration 0028. Gate 0 Run 632 is NO-GO, so no production deployment or remote migration is authorized.
 
-**Next exact action:** pass exact-head CI, inspect any regression failures, then merge this branch to `main`; live deployment remains gated separately.
+**Live production:** not deployed. Gate 0 Run 633 remains NO-GO; production Worker remains v89/100% and D1 remains migration 0028.
 
 
 ### Final local-variable sweep — 2026-12-30
@@ -610,3 +610,11 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - Corrected the test boundary to `legacyTradeView()`. No production/runtime logic was changed for this test-only failure.
 - The same run confirmed the retired Quote Arena guard, source/static-asset alignment, Admin login extraction, and new hygiene suite pass.
 - Exact-head CI for commit `4c6e4ba8ba503caef66920998956f41f4129bebf` must still be run before merge; no passing result is claimed yet.
+
+## 21. Live Worker Quote Arena source confirmation and closeout — 2026-12-30
+
+- Read-only download of the currently deployed Worker script (version 89, upload/deploy recorded 2026-12-15) confirms its `memberKoinHomeView()` still builds the old `Quote Arena` card and old `.vxc` symbols visible in the supplied screenshot.
+- Current `main/src/ui.js` does not contain `Quote Arena` or the old `.vxc` symbol labels. The PR #174 regression guard asserts those strings cannot return to canonical UI source.
+- This separates repository cleanup from the stale production artifact: the old UI remains in the active Worker version, not in the cleaned `main` source.
+- PR #174 is merged at `4d38dbf663f786be069184ddbedfee24112c0f80`; exact-head PR CI and post-merge main CI both pass 419/419.
+- Production Worker, D1, secrets, bindings, domain and live traffic were not mutated. Gate 0 Run 633 remains NO-GO; D1 migration 0028, owner_guard 0, assignment table absent, and top-up table absent. Production release remains blocked until the release gate is GO.
