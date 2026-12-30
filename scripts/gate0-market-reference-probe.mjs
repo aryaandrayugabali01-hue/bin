@@ -1,4 +1,5 @@
 import { appendFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 
 const BASE_URL = 'https://biquote.io';
 const REQUIRED_SYMBOLS = ['BTCUSDT', 'ETHUSDT', 'XAUUSD', 'EURUSD'];
@@ -36,6 +37,33 @@ async function requestJson(path) {
       status: null,
       networkError: error?.name || 'FetchError',
       message: String(error?.message || error).slice(0, 240),
+    };
+  }
+}
+
+async function requestText(url) {
+  try {
+    const response = await fetch(url, {
+      headers: {
+        accept: 'text/html,application/xhtml+xml',
+        'user-agent': 'BINER-Gate0-Market-Reference-Probe/1.0',
+      },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    const text = await response.text();
+    return {
+      url,
+      status: response.status,
+      retryAfter: response.headers.get('retry-after'),
+      text,
+    };
+  } catch (error) {
+    return {
+      url,
+      status: null,
+      networkError: error?.name || 'FetchError',
+      message: String(error?.message || error).slice(0, 240),
+      text: '',
     };
   }
 }
@@ -135,6 +163,40 @@ const ohlcPaths = REQUIRED_SYMBOLS.flatMap((symbol) =>
   })),
 );
 
+const termsTargets = [
+  { provider: 'biquote', url: 'https://api.biquote.io/terms.html' },
+  { provider: 'arwen-prime', url: 'https://arwenprime.com/en/legal/' },
+];
+const termsResults = await mapLimit(termsTargets, 2, async (target) => {
+  const result = await requestText(target.url);
+  const html = String(result.text || '');
+  const plain = html.replace(/<[^>]*>/g, ' ').replace(/&nbsp;|&#160;/gi, ' ').replace(/&amp;/gi, '&').replace(/\\s+/g, ' ').toLowerCase();
+  const contains = (pattern) => pattern.test(plain);
+  const checks = target.provider === 'biquote'
+    ? {
+        productUse: contains(/use the data in your product/i),
+        authenticatedDisplay: contains(/authenticated users/i),
+        rightsLimitedToWhatBiquoteCanGrant: contains(/only to the extent we are able to grant/i),
+        originalSourceTermsMayApply: contains(/terms of the original sources/i),
+        rawFeedRedistributionProhibited: contains(/resell or redistribute the raw feed/i),
+        noFreeServiceSla: contains(/free service comes with no sla/i),
+      }
+    : {
+        pricesDerivedFromLiquidityProviders: contains(/prices are derived from quotes provided by our liquidity providers/i),
+        explicitExternalMarketDataDisplayGrantFound: contains(/market data (licen[cs]e|redistribution)|redistribut(e|ion).*market data|third.party display rights/i),
+      };
+  return {
+    provider: target.provider,
+    url: target.url,
+    status: result.status,
+    retryAfter: result.retryAfter ?? null,
+    networkError: result.networkError ?? null,
+    sha256: createHash('sha256').update(html).digest('hex'),
+    responseBytes: Buffer.byteLength(html, 'utf8'),
+    checks,
+  };
+});
+
 const catalogResults = await mapLimit(catalogPaths, 3, (path) => requestJson(path));
 const tickRaw = await mapLimit(tickPaths, CONCURRENCY, (item) => requestJson(item.path));
 const ohlcRaw = await mapLimit(ohlcPaths, CONCURRENCY, (item) => requestJson(item.path));
@@ -152,14 +214,16 @@ const ticks = tickRaw.map((result, index) => tickResult(result, tickPaths[index]
 const ohlc = ohlcRaw.map((result, index) =>
   ohlcResult(result, ohlcPaths[index].symbol, ohlcPaths[index].interval));
 
-const networkErrors = [...catalogResults, ...tickRaw, ...ohlcRaw]
+const networkErrors = [...catalogResults, ...tickRaw, ...ohlcRaw, ...termsResults]
   .filter((result) => result.networkError);
+const termsHttpFailures = termsResults.filter((result) => result.status !== 200).length;
 const report = {
   checkedAt: new Date().toISOString(),
   baseUrl: BASE_URL,
   docsUrl: 'https://biquote.io/docs/',
   termsUrl: 'https://biquote.io/terms.html',
-  requestCount: catalogResults.length + tickRaw.length + ohlcRaw.length,
+  requestCount: catalogResults.length + tickRaw.length + ohlcRaw.length + termsResults.length,
+  terms: termsResults,
   catalog: catalogResults.map((result) => ({
     path: result.path,
     status: result.status,
@@ -206,4 +270,4 @@ if (process.env.GITHUB_STEP_SUMMARY) {
   await appendFile(process.env.GITHUB_STEP_SUMMARY, `${summary}\n`);
 }
 console.log(JSON.stringify(report, null, 2));
-if (networkErrors.length > 0) process.exitCode = 1;
+if (networkErrors.length > 0 || termsHttpFailures > 0) process.exitCode = 1;
