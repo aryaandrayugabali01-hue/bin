@@ -608,3 +608,17 @@ Main CI #52756784966: npm run check PASS; npm test 419/419 PASS; deploy skipped.
 - Worker biner: deployment f5623454-2c7c-451e-a0c2-fb59e28edff1; version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b at 100%; custom domain biner.my.id; DB binding DB to biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
 - D1 latest migration 0028_winrate_multiplier_contract.sql. Active Owner/Admin=0; owner_guard=0; assignment table absent; users/sessions auth_epoch absent; Koin account/ledger/round/policy rows=0.
 - All D1 queries were read-only; rows_written=0 and changed_db=false. No production resource changed.
+
+
+## Run 652 — current identity and production read-only snapshot
+
+- Timestamp: 2026-12-31T04:30:46+07:00 (Asia/Jakarta).
+- Authority ZIP SHA-256: 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; CRC passed; manifest 64/64 verified.
+- Main SHA: ebcc6e2c430c268e30fb44556391907f58cd8e6b.
+- PR #170 candidate head: a708f7efb04e7ef4a2412ac6ff7582296ff3ef95; 194 ahead / 0 behind; 62 changed files; Draft; mergeable=true.
+- Worker biner v89: version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b at 100%; deployment f5623454-2c7c-451e-a0c2-fb59e28edff1.
+- D1 DB binding DB -> biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; latest applied migration 0028.
+- D1 role aggregate: Admin 1 CLOSED; User 5 ACTIVE and 11 CLOSED; Owner 0. owner_guard=0; admin_user_assignments absent; auth_epoch absent from users/sessions.
+- Koin accounts/ledger/rounds/policies/legacy batch rows=0. Stake trigger max=10,000,000 cents (100,000 Koin); batch and old symbol compatibility remain in the current schema.
+- D1 queries SELECT/PRAGMA only; rows_written=0, changed_db=false.
+- No production resource or user/account state changed.
