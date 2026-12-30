@@ -346,3 +346,11 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - Current role aggregate: Admin/CLOSED=1; User/ACTIVE=4; User/CLOSED=11. Owner role row=0; `owner_guard`=0.
 - Koin account, ledger, rounds, policy versions, policy audit and policy batches each have zero rows. `users.auth_epoch`, `sessions.auth_epoch`, and `admin_user_assignments` are absent. `koin_policy_batches` has only a no-delete trigger; no INSERT/UPDATE retirement guard found. Global policy control is not paused.
 - Every D1 statement was SELECT-only; each query reports `rows_written=0` and `changed_db=false`. No production data or configuration changed.
+
+## Run 627 — refreshed identity (2026-12-30 10:27 WIB)
+
+- Authority ZIP SHA-256 verified; manifest 64/64 PASS, archive 65 entries.
+- Main HEAD 242fe22363af465aa926dbb27acfd1e89f68d711; audit branch pre-run HEAD 32fb89bfe153f8d2bb1305ccd97671f4364da660.
+- Worker biner active deployment f5623454-2c7c-451e-a0c2-fb59e28edff1, version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b at 100%; domain biner.my.id; D1 binding DB UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+- Production D1 latest migration 0028. All SQL SELECT-only; rows_written=0; changed_db=false.
+- Evidence: docs/gate0/evidence/run627-current-main-production-migration-parity-owner-review-market-rights-20261230.md.
