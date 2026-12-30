@@ -1030,3 +1030,22 @@ Evidence: `docs/gate0/evidence/run622-exact-head-restore-owner-global50-d1-reten
 - Evidence: `docs/gate0/evidence/run623-owner-custody-release-protection-recheck-20261230.md`.
 - Next exact task: `G0-624-MARKET-REFERENCE-PROVIDER-RIGHTS-FRESHNESS-ACCEPTANCE-001`.
 
+
+## Run 624 decision update — 2026-12-30T07:26:49+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO.**
+
+| Gate 0 area | Run 624 status | Evidence / remaining gap |
+|---|---|---|
+| Authority / identity | PASS | Exact authority ZIP filename and SHA reverified; current main, audit branch, Worker v89/100%, deployment ID and D1 UUID/migration history refreshed. |
+| Market symbol catalogue | PARTIAL | Biquote public pages expose BTCUSDT, ETHUSDT, XAUUSD and EURUSD; direct API active-list and latest-tick JSON remain unverified. |
+| Market timeframes | PARTIAL / NO-GO | Biquote docs list 1m/5m/15m/30m/1h; direct 20 symbol/timeframe OHLC acceptance was blocked before HTTP and remains BELUM DIKETAHUI. |
+| Market provider rights | NO-GO | Biquote terms are limited by upstream rights; Arwen Prime is the displayed source and no BINER-specific upstream grant is evidenced. Kraken/Binance/CoinGecko terms also need project-specific clearance/classification. |
+| Market freshness / failure states | NO-GO | Provider docs expose UTC timestamp/state/age and rate-limit/reconnect behavior, but authenticated Koin UI has no feed, accepted stale threshold, closed/stale/disconnected/error/retry/fallback implementation. |
+| Market / outcome separation | PASS (source-level) | Koin engine remains independent of market price; Market Reference is visual only. |
+| Production parity | NO-GO | Worker v89 still contains legacy `.vxc` identifiers; current Koin UI renders placeholders and does not call the generic market endpoint. |
+| Candidate PR #166 | NOT ACCEPTED | Draft/unmerged 12-symbol catalog, disabled 5m rows and USD/IDR conversion are incompatible with the active product authority. |
+
+All direct Biquote REST/OHLC probes failed at the retrieval/network layer; this is not a provider outage and no live quote result is claimed. No production resource or data changed. D1 reads were SELECT-only with `rows_written=0` and `changed_db=false`.
+
+Evidence: `docs/gate0/evidence/run624-market-reference-provider-rights-freshness-acceptance-20261230.md`.
