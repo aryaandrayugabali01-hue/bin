@@ -1,0 +1,23 @@
+# Run 651 — Owner login hardening and CI runner investigation
+
+- Timestamp: 2026-12-31T03:57:36+07:00 (Asia/Jakarta).
+- Authority: /biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; original package BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad.
+- ZIP integrity: CRC test passed; manifest contains 64 files and all 64 SHA-256/byte-length entries verified. The immutable 11 Dec manifest still contains its historical 0.89–0.95 payout range; BOS 19 Dec override remains authoritative at 0.85–0.95, step 0.01.
+- Main: ebcc6e2c430c268e30fb44556391907f58cd8e6b.
+- PR #170 QA branch: qa/gate0-owner-auth-clean-main-20261224-run468, head a708f7efb04e7ef4a2412ac6ff7582296ff3ef95, 194 ahead / 0 behind main, 62 changed files, mergeable=true, Draft=true, no formal review recorded.
+- QA branch commits this run:
+  - 9abc0f922d8db8ecdfbc1f5e53d08319d24e0438: moved control-login rate limiting before managed Admin lookup and PBKDF2 verification.
+  - 9af94452b2fcae91497f092fb7bd4173f0b5ebfd: changed migration hygiene assertion from contiguous numbering to unique, strictly increasing numbering; reserved/retired gaps are allowed without renumbering migrations.
+  - 6e2f85e59968553a198eb23bba7372d6d66a51e0: updated control-login regression test to current helper/managed account variable.
+  - a708f7efb04e7ef4a2412ac6ff7582296ff3ef95: added tests/** to G0-537 workflow path filters so test changes trigger isolated QA.
+- Static source checks: 8/8 passed, including rate limit before managed lookup/PBKDF2, no legacy Admin secret fallback in candidate login, Owner-only control-account bootstrap, updated regression assertions, and migration sequence uniqueness/order.
+- CI: Biner CI #52838147333 and G0-537 QA #52838138988 were rerun (attempt 2) on the latest candidate head. Both ended before a runner was assigned: runner_id=0, zero steps, no job log blob (404). This is an execution-infrastructure blocker; no npm test, local-D1 QA, or full regression result is claimed for the latest head.
+- Previous source-test failures on candidate merge commit 63895459598805640eb760824762b565e6a52e30 were identified: migration test wrongly assumed contiguous numbers despite actual 0001–0033, 0035, 0039, 0040; control-login test used obsolete rateLimitAuth and managedAccount.password_hash markers. The corresponding test corrections are committed above.
+- Cloudflare live snapshot: Worker biner deployment f5623454-2c7c-451e-a0c2-fb59e28edff1, version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b at 100%; custom domain biner.my.id; D1 binding DB -> biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+- Production D1: latest applied migration 0028_winrate_multiplier_contract.sql; active Owner=0, active Admin=0, owner_guard=0, admin_user_assignments absent, auth_epoch absent from users/sessions, Koin accounts/ledger/rounds/policies all 0. Current stake trigger remains 10,000–10,000,000 cents (100.00–100,000.00 Koin); round schema still contains legacy .vxc symbols and BATCH_QUOTA compatibility checks. D1 SQL was SELECT-only; rows_written=0, changed_db=false.
+- Deployed Worker secret names (values not read): ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. OWNER_USERNAME, OWNER_PASSWORD, BINER_BOOTSTRAP_KEY are absent.
+- GitHub release protection: main reports protected=false; branch-protection API returns 403 Resource not accessible by integration. Production environment reviewer configuration remains BELUM DIKETAHUI through this connection. PR #170 has no formal review.
+- Public/market: no public source or screenshot changed in this run. Prior public visual baseline remains 23 PASS / 3 REVIEW / 0 FAIL; Market Reference remains incomplete for required symbols/timeframes and commercial entitlement.
+- Production mutation: none. Worker, D1, secrets, bindings, domain, traffic, users, balances, ledger, rounds, settlements, public pages and auth pages unchanged.
+- Decision: GATE 0 NO-GO.
+- Next exact task: obtain a working GitHub Actions runner for the latest candidate head and complete npm run check, npm test, full local-D1 migration/Owner/Admin A/B/Global-50 QA; then resolve Owner secret custody and independent GitHub production reviewer/branch protection before re-evaluating Gate 0.
