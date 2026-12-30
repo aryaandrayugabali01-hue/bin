@@ -524,25 +524,24 @@ async function controlLogin(request, env, role) {
     ('control-login:' + role + ':ip:' + ip).slice(0, 220),
     ('control-login:' + role + ':user:' + username.toLowerCase()).slice(0, 220)
   ];
-
-  let managedAccount = null;
-  if (role === 'admin' && /^[a-zA-Z0-9_.-]{3,40}$/.test(username)) {
-    const fingerprint = await digest('managed-admin:' + username.toLowerCase());
-    const email = 'managed-admin-' + fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) + '@internal.biner.invalid';
-    managedAccount = await env.DB.prepare("SELECT id,email,display_name,role,status,password_hash,auth_epoch FROM users WHERE email=? AND role='admin' LIMIT 1").bind(email).first();
-  }
-
-  // Apply the dual rate limit before any managed-account PBKDF2 verification.
   if (!(await admitDualRateLimitAttempt(env, limiterKeys))) {
     return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
   }
-
   let matched = credentials.some(item => constantTimeEqual(username, item.username) && constantTimeEqual(password, item.password));
   let account = null;
-  if (role === 'admin' && managedAccount && managedAccount.status === 'ACTIVE' &&
-      await verifyPassword(password, managedAccount.password_hash)) {
-    account = managedAccount;
-    matched = true;
+  let managedAccountFound = false;
+  if (!matched && role === 'admin' && /^[a-zA-Z0-9_.-]{3,40}$/.test(username)) {
+    const fingerprint = await digest('managed-admin:' + username.toLowerCase());
+    const email = 'managed-admin-' + fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) + '@internal.biner.invalid';
+    const managed = await env.DB.prepare("SELECT id,email,display_name,role,status,password_hash FROM users WHERE email=? AND role='admin' LIMIT 1").bind(email).first();
+    managedAccountFound = Boolean(managed);
+    if (managed && managed.status === 'ACTIVE' && await verifyPassword(password, managed.password_hash)) {
+      account = managed;
+      matched = true;
+    }
+  }
+  if (role === 'admin' && credentials.length === 0 && !managedAccountFound) {
+    return fail('Akun Admin belum dikonfigurasi. Tambahkan pasangan ADMIN_USERNAME dan ADMIN_PASSWORD (atau ADMIN_USERNAME2 dan ADMIN_PASSWORD2) pada Cloudflare Worker Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
   }
   if (!matched) return fail('Username atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
 
