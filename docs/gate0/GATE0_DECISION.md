@@ -1103,3 +1103,9 @@ Next exact task: `G0-627-MARKET-REFERENCE-UPSTREAM-RIGHTS-AND-FAILURE-STATE-ACCE
 - Arwen Prime public legal page confirms liquidity-provider quotes and has no explicit downstream market-data display grant clause. Upstream permission remains BELUM DIKETAHUI.
 - The audit probe only captures metadata/hashes and clause flags; no price values or full legal-page content is retained.
 - Exact-head Biner CI `52663483664` was IN_PROGRESS at addendum time. This does not change any Gate 0 PASS/NO-GO decision.
+
+## Run 627 decision delta — 2026-12-30T10:27:08+07:00 Asia/Jakarta
+
+**Overall decision remains NO-GO.** Production D1 remains at 0028, stake cap 100,000.00 Koin, batch INSERT/UPDATE retirement guards absent, Owner/active Admin/auth_epoch/assignment absent, and Global 50.00% policy not seeded. Candidate PR #170 passes exact-head CI, isolated restore and G0-537 local QA but remains Draft with zero formal reviews. Biquote in-product permission is conditional on upstream rights; Arwen Prime public legal terms do not prove downstream rights. Koin UI failure-state acceptance remains open. Main branch metadata is protected=false; production Environment protection is BELUM DIKETAHUI. No production or public/auth changes occurred.
+
+Evidence: docs/gate0/evidence/run627-current-main-production-migration-parity-owner-review-market-rights-20261230.md.
