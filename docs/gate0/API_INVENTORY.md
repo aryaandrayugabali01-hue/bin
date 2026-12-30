@@ -1068,3 +1068,11 @@ API inventory: **PARTIAL**. Source-level current-main routes and request/respons
 - Run 625 verified Biquote's separate public GET API from the correct documented base URL. No Koin market endpoint was added and no current Worker/API behavior changed. External consumer inventory remains BELUM DIKETAHUI.
 
 Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptance-20261230.md.
+
+
+## Run 628 Market endpoint clarification — candidate source
+
+- Candidate `src/index.js:710–717` marks `GET /api/market?symbol=…` and `GET /api/market?rates=…` as legacy financial API routes; `routeApi` returns HTTP 410 `LEGACY_FEATURE_DISABLED` for those query variants.
+- Plain `GET /api/market` is handled at `src/index.js:785–793` and returns the generic `getLiveMarketSnapshot()` result without Koin-specific symbol/timeframe mapping.
+- Candidate `src/ui.js:3844` still contains a legacy trade-page query call, while `loadMemberKoinData()` at `src/ui.js:4908–4915` never calls the market endpoint.
+- Therefore the current public market snapshot endpoint is not an implemented Koin Market Reference API. Koin quote/chart states remain placeholders. No endpoint or code was changed.
