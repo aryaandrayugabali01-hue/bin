@@ -1359,3 +1359,14 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - PR #170 remains Draft/unmerged with zero formal reviews and no requested reviewers. Its candidate deployment workflow checks required reviewers and prevents self-review, but the actual production Environment configuration is BELUM DIKETAHUI and private-repository entitlement is unresolved.
 - No Owner credentials were created, rotated or provisioned. No user or account data was changed.
 - Evidence: `docs/gate0/evidence/run632-private-repo-release-guard-entitlement-and-independent-review-acceptance-20261230.md`.
+
+## Run 634 — Owner session, Admin boundary and Member ownership (2026-12-30T17:28:17+07:00 Asia/Jakarta)
+
+- Current main src/index.js blob c2cd7b2ba170b2858e347dc96e1bc340ec1b2735: currentUser() at lines 82–99 resolves identity from the hashed session cookie and sessions.user_id, checks expiry and ACTIVE status, and requires Owner session identity to match the single owner_guard row.
+- Current main Member Koin API uses the resolved user.id; round detail filters by both resource UUID and session user ID. Account, round list, ledger, profile and notification reads/updates are session-scoped. Source proof: src/koin-engine.js:293–339 and src/index.js:782–832.
+- Current main Koin Admin authentication accepts Admin and Owner sessions (src/index.js:107–112; src/koin-engine.js:525–536). Current main has no admin_user_assignments or auth_epoch references and no assignment-scoped Admin–Member queries. Admin Koin account detail/provisioning and Per User policy target are not constrained by an Admin–Member assignment in current main.
+- Production D1 confirms admin_user_assignments absent; users and sessions definitions have no auth_epoch. Owner users=0, owner_guard=0, active Admin=0.
+- Active Worker secret metadata contains only ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent. No secret values were read. Owner bootstrap/login is therefore not configured in production.
+- Candidate PR #170 exact head 6650170a20dcec942aa71a7fb107f7e556dafb33 contains auth_epoch, assignment checks and denies Owner operational access to Koin Admin with 403 OWNER_ADMIN_OPERATIONS_FORBIDDEN. Candidate CI passed 484/485 with one skip; the PR remains Draft/unmerged with 0 formal reviews and 0 review threads.
+- Member session ownership is source-proven, but production Admin assignment, auth-generation revocation, Owner custody and A/B runtime isolation remain NO-GO. Candidate tests are not production evidence.
+- Evidence: evidence/run634-api-inventory-owner-session-reconciliation-20261230.md.
