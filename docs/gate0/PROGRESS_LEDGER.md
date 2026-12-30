@@ -3865,3 +3865,10 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Binance requires a separate written licence for commercial use; Kraken requires prior permission for non-personal commercial public-data use; CoinGecko requires a paid plan plus attribution for commercial display. BINER's commercial classification and provider permissions are BELUM DIKETAHUI.
 - Source citations and dated URLs are recorded in `docs/gate0/MARKET_REFERENCE_AUDIT.md` and the Run 628 evidence file.
 - Audit branch documentation head at this checkpoint: `f221b55e252bb3fd0e000f5c939e33c243ee4d8a`. The final progress-ledger append will create the next audit-only commit; CI for the resulting exact HEAD must be checked before reporting a pass.
+
+
+### Run 628 public baseline revalidation
+
+- Revalidation attempted for `/`, `/login`, `/register`, `/privacy`, and `/terms`. Web reader returned an internal error; direct HTTP HEAD requests failed DNS resolution for `biner.my.id`. No new HTTP status or screenshot is claimed.
+- `docs/gate0/PUBLIC_BASELINE.md` records this blocker; the earlier baseline remains historical evidence only.
+- Next exact task remains `G0-629-MARKET-REFERENCE-PROVIDER-RIGHTS-AND-FAILURE-STATE-ACCEPTANCE-001`, with public DNS/browser revalidation to resume when a usable path is available.
