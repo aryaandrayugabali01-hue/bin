@@ -296,3 +296,18 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 - Production changes: none.
 - Next task: collect candidate CI/Owner acceptance results; fix any failing tests; then complete protected environment/reviewer and Owner secret custody blockers.
 
+### Run 651 — Owner login hardening and CI runner investigation
+
+- Task IDs: G0-651-AUTH, G0-651-MIGRATION-TEST, G0-651-CI, G0-651-OWNER, G0-651-D1, G0-651-RELEASE.
+- Timestamp: 2026-12-31T03:57:36+07:00 (Asia/Jakarta). Authority ZIP SHA-256 verified; CRC passed; manifest 64/64 file hashes and byte lengths verified.
+- QA branch qa/gate0-owner-auth-clean-main-20261224-run468 head: a708f7efb04e7ef4a2412ac6ff7582296ff3ef95; 194 ahead/0 behind main; PR #170 mergeable=true, Draft, 62 files, no formal review.
+- Source commit 9abc0f922d8db8ecdfbc1f5e53d08319d24e0438 moves dual rate limiting ahead of managed Admin lookup/PBKDF2. Candidate Admin login no longer uses legacy ADMIN_USERNAME/ADMIN_PASSWORD fallback; only Owner-provisioned managed Admin accounts authenticate. Owner remains the only control-account provisioning path.
+- Test commits 9af94452b2fcae91497f092fb7bd4173f0b5ebfd and 6e2f85e59968553a198eb23bba7372d6d66a51e0 correct migration-number and control-login regression assertions. Workflow commit a708f7efb04e7ef4a2412ac6ff7582296ff3ef95 adds tests/** to G0-537 path filters.
+- Candidate source/static assertions: 8/8 PASS. Full Node/CI tests are not claimed.
+- Biner CI #52838147333 and G0-537 #52838138988 rerun attempt 2 failed before runner allocation (runner_id=0, zero steps, logs unavailable/404). Latest npm/test/D1 QA remains blocked by GitHub Actions runner execution.
+- Cloudflare read-only snapshot: Worker deployment f5623454-2c7c-451e-a0c2-fb59e28edff1, version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b at 100%; D1 biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485 remains at migration 0028. Owner/Admin/owner_guard=0; assignment/auth_epoch absent; Koin account/ledger/round/policy rows=0; stake trigger still allows 100,000 Koin. D1 reads only, rows_written=0, changed_db=false.
+- Deployed secret names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; Owner bootstrap bindings absent. Secret values were not read.
+- GitHub: main protected=false; branch-protection endpoint 403; production environment reviewer setting BELUM DIKETAHUI; PR #170 no review.
+- Production Worker/D1/secrets/bindings/domain/traffic/users/balances/ledger/rounds/settlements/public/auth pages unchanged.
+- Result: Gate 0 NO-GO.
+- Next task: restore GitHub Actions runner execution and complete latest-head npm/check/local-D1/Owner/Admin A/B/Global-50 acceptance; then obtain Owner secret custody and independent release reviewer/protection evidence.
