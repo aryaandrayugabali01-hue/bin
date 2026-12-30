@@ -76,3 +76,8 @@ run637-admin-unassigned-contract-after-cross-admin-claim
  task=G0-637-RESTORE-RESULT-AND-CANDIDATE-MAINLINE-SYNC-ACCEPTANCE-001
  candidate_head_after_test_fix=b757dc3e2cea1d29c3b6694385825acae5de0a1e
  reason=Correct the restored-D1 Admin A/B integration assertion: after Admin B claims Member B, that Member must no longer appear in the global unassigned list returned to Admin A. Re-run exact-head production snapshot export read-only, restore only into isolated local D1, verify migration 0028 baseline and candidate migrations, run Admin A/B HTTP acceptance plus full source/regression suite, and clean ephemeral snapshot. No production D1 writes, Worker deployment, secret changes, provisioning, balance/ledger/round mutation, or public/auth changes.
+
+run638-provision-admin-a-auth-epoch-diagnostic
+candidate_head_before=528a42ebee5e7109e3550a45ed92cef979d0a9e5
+task=G0-638-RESTORED-D1-ADMIN-A-KOIN-PROVISION-401-DIAGNOSTIC-001
+reason=Expose only the sanitized JSON error body on the restored-D1 Admin A provisioning assertion, then rerun the existing read-only production export and isolated local restore to identify whether the 401 is session resolution or the privileged actor epoch predicate. No production mutation or deployment.
