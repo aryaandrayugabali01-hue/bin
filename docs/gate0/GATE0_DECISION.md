@@ -1388,3 +1388,10 @@ PR #170 is not mergeable with current main: GitHub reports `mergeable=false` / `
 - Current main's existing public ticker is a 24-hour PAXG/BTC/ETH/BNB/SOL/XRP snapshot with Kraken → Binance → CoinGecko fallback; the Member Arena chart remains a placeholder and has no verified candle/timeframe feed for the four required symbols.
 - Binance API Market Data Terms require a separate written enterprise licence for commercial use; CoinGecko's standard commercial display rights require a paid plan and attribution; Kraken customer-facing commercial display permission for BINER remains unverified.
 - Market Reference is therefore NO-GO independently of outcome logic. The feed must remain visual-only and cannot be used to determine round outcomes or Koin value.
+
+
+### Run 643 — production schema mismatch confirmed
+
+- D1 0028 directly confirms a 100,000.00 Koin maximum stake and a CHECK constraint that still permits BATCH_QUOTA. The approved contract is 50,000.00 Koin maximum and PROBABILITY only. Migration 0032/0040 parity is therefore a confirmed production blocker, regardless of whether the current Worker UI hides these paths.
+- The production reserve trigger moves stake from available to reserved and writes a ROUND_RESERVED ledger event; this is documented, but the full ledger/account recovery and idempotency path remains unverified.
+- Gate 0 remains NO-GO.
