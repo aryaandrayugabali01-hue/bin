@@ -1311,3 +1311,15 @@ Sources:
 - The API Market Data Terms v1.0 (last updated 2026-12-04) directly cover public API datasets and state that commercial utilization is excluded from the non-commercial grant and requires a separate written enterprise data licence (PDF lines 41–42 and 64–70).
 - The FAQ's paper-trading/commercial-simulator examples (lines 209–229) concern Vision dataset use, not a direct legal determination for BINER's API feed. They reinforce that no-real-money simulation is not automatically non-commercial, but BINER's exact classification remains BELUM DIKETAHUI.
 - Correct decision: Binance API data is not cleared for BINER customer-facing use until the applicable licence/permission is evidenced or a non-commercial use determination is documented.
+
+
+## Run 639 — current-main feed and provider-rights recheck (2026-12-30T22:26:05+07:00 Asia/Jakarta)
+
+- Current main `src/market-data.js` at blob `bc918d5466e2a308682e8bd54561ed3f8d0c2357` implements a 24-hour ticker snapshot for PAXG, BTC, ETH, BNB, SOL and XRP. Provider order is Kraken, Binance, then CoinGecko; request timeout is 5 seconds, cache TTL 5 seconds, maximum stale cache age 60 seconds. It does not implement the required Member candle/timeframe feed.
+- The existing Member Arena in current main `src/ui.js` exposes the required four symbol labels but renders a placeholder chart (“Grafik referensi belum tersedia”). The separate legacy ticker/workspace is not the required Member feed: it uses PAXG/BTC/ETH/BNB/SOL/XRP, 24-hour change data and a different timeframe set; it must not be treated as proof of BTC/USDT, ETH/USDT, XAU/USD, EUR/USD candles at 1m/5m/15m/30m/1H.
+- Provider licensing recheck:
+  - Binance API Market Data Terms state a non-commercial licence and require a separate written enterprise data licence for commercial use: https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf (sections 3.1–3.4).
+  - CoinGecko says paid plans include standard commercial rights for customer-facing display with prominent attribution; Demo/free access does not include commercial rights. Current source calls the keyless API; no paid-plan entitlement or attribution evidence is present: https://support.coingecko.com/articles/1043089972-what-are-the-differences-between-commercial-and-custom-licenses and https://www.coingecko.com/en/api_terms.
+  - Kraken documents public market-data endpoints and lists a market-data licensing contact; its Global Terms restrict use of Kraken content to the user's own benefit unless prior permission is obtained for other purposes. Customer-facing commercial display permission for BINER is not evidenced: https://docs.kraken.com/exchange/guides/overview and https://www.kraken.com/legal/global-terms.
+- No written commercial licence, paid CoinGecko plan, or provider-specific customer-display approval is evidenced in the repository/connected account. Provider rights remain BELUM DIKETAHUI / NO-GO. Do not promote the existing legacy ticker as the new Member Market Reference.
+- Market data remains visual only; no market value may influence outcome, payout or Koin value.
