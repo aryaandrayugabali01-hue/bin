@@ -1504,3 +1504,12 @@ QA candidate branch has Owner bootstrap, Owner control login, restored-D1 assign
 
 Production blockers: D1 0028 lacks `auth_epoch` and `admin_user_assignments`; production has no active Owner or Admin; Owner secret bindings are absent. No production user/account provisioning occurred.
 
+## Run 651 — Owner/Admin login boundary recheck
+
+- Candidate src/index.js commit 9abc0f922d8db8ecdfbc1f5e53d08319d24e0438 moves IP+username dual rate limiting before managed Admin account lookup and PBKDF2 password verification.
+- Candidate Admin login no longer reads ADMIN_USERNAME / ADMIN_PASSWORD Worker secret bindings. Admin login requires an already-provisioned active managed Admin account. ensureControlUser explicitly rejects Admin creation; Owner remains the only control-account provisioning path.
+- Static source assertions: 8/8 PASS, including no legacy Admin secret fallback, rate-limit-before-lookup/PBKDF2, and Owner-only bootstrap.
+- Deployed Worker secret binding names (values not read): ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent.
+- Production Worker remains v89; the candidate auth change is not deployed. Production D1 remains 0028 with no auth_epoch, admin_user_assignments, active Owner, active Admin or owner_guard row.
+- Latest candidate CI/Owner QA did not execute because GitHub Actions jobs failed before runner assignment (runner_id=0, zero steps, logs 404). Full account-isolation regression on the latest head remains BELUM DIKETAHUI.
+- No production account, role, session, secret or database mutation.
