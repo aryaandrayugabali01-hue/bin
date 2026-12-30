@@ -71,3 +71,8 @@ run636-exact-head-production-snapshot-restore-and-rollback-parity
  task=G0-636-RESTORE-ROLLBACK-OWNER-PRODUCTION-PARITY-RECHECK-001
 candidate_head_before=cf8afc1521a7763ce283c6dc3777613455f77af4
 reason=Re-run the existing read-only production D1 export and exact candidate restore on isolated local D1. Verify the exported snapshot is exactly migration 0028 with no auth_epoch or Admin assignment schema, apply only the candidate migration chain through 0040, run integrity/foreign-key/Global-50/PROBABILITY/50,000-stake/BATCH_QUOTA-retirement checks, and execute the exact candidate's restored-D1 Owner/Admin/A-B acceptance plus full npm run check and npm test. Record the schema-aware Worker rollback target and confirm v89 incompatibility after migrations 0035/0039/0040. No production D1 writes, Worker deployment, secret changes, provisioning, balance/ledger/round mutation, or public/auth changes.
+
+run637-admin-unassigned-contract-after-cross-admin-claim
+ task=G0-637-RESTORE-RESULT-AND-CANDIDATE-MAINLINE-SYNC-ACCEPTANCE-001
+ candidate_head_after_test_fix=b757dc3e2cea1d29c3b6694385825acae5de0a1e
+ reason=Correct the restored-D1 Admin A/B integration assertion: after Admin B claims Member B, that Member must no longer appear in the global unassigned list returned to Admin A. Re-run exact-head production snapshot export read-only, restore only into isolated local D1, verify migration 0028 baseline and candidate migrations, run Admin A/B HTTP acceptance plus full source/regression suite, and clean ephemeral snapshot. No production D1 writes, Worker deployment, secret changes, provisioning, balance/ledger/round mutation, or public/auth changes.
