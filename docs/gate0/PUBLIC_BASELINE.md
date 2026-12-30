@@ -152,3 +152,11 @@ A new retrieval attempt for https://biner.my.id/, /admin/login and /owner/login 
 - Retain the accepted historical baseline: 48/48 captures, 28/28 expected HTTP checks, 24/24 cross-host visual pairs.
 - Mainline cleanup commit 4d38dbf663f786be069184ddbedfee24112c0f80 removed the `aria-current="page"` attributes from src/legal-pages.js alongside retired unused helpers/assets. This is a public legal-page source change in main and needs baseline/accessibility review before any deployment.
 - Production Worker remains v89, so the mainline source change has not been deployed. No public/auth source or live page was changed in Run 646.
+
+
+## Run 647 — five-route public-origin recheck (2026-12-31T01:32:16+07:00 Asia/Jakarta)
+
+- Re-attempted retrieval for `/`, `/login`, `/register`, `/privacy`, and `/terms`; all five returned tool-level internal access errors. No HTTP status, response body, screenshot, or production outage is inferred.
+- Historical accepted baseline remains 48/48 captures, 28/28 expected HTTP checks, and 24/24 visual pairs. Fresh same-viewport screenshots and pixel comparison remain BELUM DIKETAHUI.
+- Main remains `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; deployed Worker v89 is unchanged. The legal-page `aria-current` source change in `4d38dbf663f786be069184ddbedfee24112c0f80` remains pending accessibility/public regression review and is not evidenced in deployed v89.
+- No public/auth route, asset, Worker or deployment was changed. Public baseline remains PARTIAL. Evidence: `evidence/run647-live-readonly-branch-protection-pr-recheck-20261231.md`.
