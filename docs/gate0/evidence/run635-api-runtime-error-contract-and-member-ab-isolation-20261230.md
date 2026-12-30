@@ -59,7 +59,7 @@ Current main therefore still lacks the candidate's Owner exclusion and Admin-to-
 
 ## 6. Next exact task
 
-G0-636-MARKET-REFERENCE-RIGHTS-AND-FAILURE-STATE-RECHECK-001: verify the current main and deployed Worker market-reference provider, symbols, timestamp/freshness, stale/disconnected/rate-limit/error behavior and fallback, while the new restored-D1 test remains pending. Revisit the new candidate integration result when a restore run for cf8afc1521a7763ce283c6dc3777613455f77af4 is available.
+G0-636-MARKET-PROVIDER-RIGHTS-AND-REQUIRED-SYMBOL-TIMEFRAME-ACCEPTANCE-001: verify the current main and deployed Worker market-reference provider, symbols, timestamp/freshness, stale/disconnected/rate-limit/error behavior and fallback, while the new restored-D1 test remains pending. Revisit the new candidate integration result when a restore run for cf8afc1521a7763ce283c6dc3777613455f77af4 is available.
 
 ## 7. Market Reference source audit (same Gate 0 run)
 
