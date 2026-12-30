@@ -65,3 +65,13 @@ PR #170 remains OPEN / DRAFT / UNMERGED at exact HEAD `0acfa1cbdfa98558907480fbe
 The web reader could not retrieve `https://biner.my.id/` on this run; no new public HTTP status is claimed. The existing public baseline remains retained from prior evidence.
 
 No public/auth page, production Worker, D1 schema/data, secret, binding, domain, traffic, user, balance, ledger, round, outcome, settlement, or payment state was changed. No migration, DDL, DML, provisioning, deployment, or restore was performed.
+
+
+## 7. Koin Market Reference source map
+
+- Candidate `src/ui.js:4908–4915` loads only Koin policy/account/rounds/ledger; it does not call `/api/market`.
+- `src/ui.js:5074–5081` shows the four Home symbols as dashes with “Feed visual belum tersedia”; `src/ui.js:5091–5114` shows Arena/all-symbol chart and quote placeholders. No Koin market timeframe control is present.
+- The `/api/market?symbol=…&interval=…` call at `src/ui.js:3844` belongs to legacy trade pages only.
+- `src/market-data.js:1–4` supports 1m/5m/15m/1H but not 30m. `src/market-data.js:175–183,299–332` shows 5-second cache, 60-second stale fallback, Kraken → Binance → CoinGecko provider order, and bases PAXG/BTC/ETH/BNB/SOL/XRP. `src/market-data.js:334–340` permits PAXG/BTC/ETH/BNB/SOL/XRP/GOLD; GOLD is a PAXG proxy, not a verified XAU/USD quote, and EUR/USD is unsupported.
+- `tests/member-koin-ui.test.mjs:58–102` verifies canonical labels but asserts the placeholder state and no API call from the modal. Generic provider tests do not prove Koin-specific feed or failure-state behavior.
+- Upstream rights, Koin loading/missing/stale/disconnect/429/503/reconnect behavior and four-symbol/timeframe mapping remain BELUM DIKETAHUI / not accepted.
