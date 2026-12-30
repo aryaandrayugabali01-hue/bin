@@ -1155,3 +1155,19 @@ Sources:
 - https://biquote.io/terms.html
 - https://arwenprime.com/en/legal/
 - Main source commit 242fe22363af465aa926dbb27acfd1e89f68d711.
+
+## Run 626 — Biquote upstream rights and Koin Member feed acceptance (2026-12-30T09:27:34+07:00 Asia/Jakarta)
+
+- Rechecked the exact authority ZIP: SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; manifest 64/64 PASS.
+- Refined the Biquote rights finding. Its 30 September 2026 Terms expressly permit commercial/non-commercial in-product use, display to authenticated/paying users and caching within a product. This permission is limited to the rights Biquote can grant; upstream source terms may also apply. Raw-feed redistribution through the consumer's own public API or bulk download is prohibited. The free service has no SLA, no uptime guarantee and no advance source-change notice. Attribution is appreciated but not required. Source: https://api.biquote.io/terms.html.
+- Biquote API docs currently identify Arwen Prime as source in the tick response example and list tick metadata, strict five-minute stale handling, closed-market status, 429 Retry-After, 503 retry guidance, 1m/5m/15m/30m/1h OHLC, UTC openTime, open bars, backfill caveats and SignalR reconnect gap-fill. Source: https://api.biquote.io/docs/.
+- Arwen Prime public legal documents (Terms last updated 16 October 2026) say prices are derived from liquidity-provider quotes and may differ from other venues. No public explicit third-party display/redistribution grant for Biquote or BINER was found. This does not prove a private upstream licence is absent; upstream rights remain **BELUM DIKETAHUI**. Source: https://arwenprime.com/en/legal/.
+- Run 625's successful 32-request probe remains valid: 4/4 strict ticks and 20/20 OHLC; all four required symbols' source metadata was arwenprime.com. Probe run: https://github.com/aryaandrayugabali01-hue/bin/actions/runs/52654721346.
+- Current-main Koin UI still renders four quote placeholders and a chart placeholder. `loadMemberKoinData()` fetches Koin policy/account/rounds/optional ledger only and does not call `/api/market`. The generic route is legacy and not consumed by Koin Member. `member-koin-ui.test.mjs` explicitly expects Koin pages not to call production APIs and the placeholder to remain. Legacy market fallback tests do not prove Koin feed acceptance.
+- Current `src/koin-engine.js` remains independent of `src/market-data.js`; outcome does not consume market prices.
+- **Decision:** Biquote's own product-display permission = PARTIAL (limited by upstream rights); Arwen Prime upstream rights = NO-GO; Koin UI integration and failure-state acceptance = NO-GO. No provider integration or source change was made.
+- Current Cloudflare D1 recheck: production migration 0028; Owner/owner_guard=0; active Admin=0; 4 ACTIVE and 11 CLOSED Members; Koin account/ledger/round/policy/audit/batch rows all 0; auth_epoch and admin_user_assignments absent; only batch no-delete trigger exists, no INSERT/UPDATE retirement guard. All SQL SELECT-only, rows_written=0, changed_db=false.
+- Latest audit-branch Biner CI 52655342905 SUCCESS on HEAD 098c5ac; restore workflow 52655342895 SKIPPED. PR #60 remains OPEN/DRAFT. Worker v89 remains at 100% traffic.
+- Evidence: `docs/gate0/evidence/run626-biquote-upstream-rights-and-koin-market-ui-acceptance-20261230.md`.
+
+**Gate 0 remains NO-GO.** No production or public/auth resources were changed.
