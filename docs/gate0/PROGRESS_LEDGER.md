@@ -341,3 +341,9 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 - **Result:** Gate 0 NO-GO.
 - **Next exact task:** G0-655 — diagnose the GitHub Actions runner-allocation failure on the exact PR #170 head and obtain an executed current-head CI/isolated restore result; continue independent Owner custody, public visual review, market entitlement and schema-aware rollback evidence in parallel.
 
+### Run 654 supplemental — legacy data and audit-branch CI (2026-12-31T06:33:55+07:00 Asia/Jakarta)
+
+- Read-only legacy table counts: wallets=0; legacy ledger=0; deposit_requests=0; withdrawal_requests=0; exchange_trades=0.
+- Audit-branch CI #52862853718 attempt 1 and attempt 2 both failed before runner allocation (runner_id=0, steps=[]); deploy job skipped. This reproduces the CI infrastructure blocker on the audit branch.
+- No production Worker/D1/user/financial mutation; D1 rows_written=0 and changed_db=false.
+- Next: G0-655 — investigate repository Actions runner allocation/account execution capacity; obtain an executed exact-head CI and isolated restore result before accepting PR #170.

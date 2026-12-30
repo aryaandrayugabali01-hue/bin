@@ -58,3 +58,10 @@
 Critical gaps remain: production schema parity (canonical symbols, 50,000 cap, BATCH_QUOTA write retirement, auth generation and Admin assignment); Owner custody and active control-account prerequisites; effective Global 50.00% policy; current market symbols/timeframes and provider rights; exact-head candidate CI/restore execution; public screenshot review items; independent review/branch protection; schema-aware rollback and live acceptance.
 
 **Production changes:** none. No public/auth page, Worker, D1 schema/data, secret, binding, domain, traffic, user, balance, ledger, round or settlement was changed.
+
+## Run 654 supplemental — legacy table and audit-branch CI check (2026-12-31T06:33:55+07:00 Asia/Jakarta)
+
+- Legacy `wallets`, `ledger`, `deposit_requests`, `withdrawal_requests` and `exchange_trades` each contain 0 rows. This is aggregate-only evidence; no transaction or user records were selected.
+- Audit-branch documentation commit `2939f121a45be8240b9268a03945e86c3c8890e1` triggered Biner CI #52862853718. Attempt 1 and the manual job retry (attempt 2) both failed before runner allocation: `runner_id=0`, empty runner name, `steps=[]`; deployment job was skipped. This confirms the runner-allocation blocker also affects the existing audit branch, not only PR #170.
+- The audit branch commit did not change main or trigger a Worker deployment. Latest production deployment remains `f5623454-2c7c-451e-a0c2-fb59e28edff1`, Worker v89 at 100%.
+- All additional D1 statements were SELECT-only; rows_written=0; changed_db=false.

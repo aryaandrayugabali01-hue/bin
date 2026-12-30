@@ -2457,3 +2457,8 @@ Evidence: `evidence/run653-exact-head-restore-retry-auth-contract-live-d1-202612
 - Worker v89 / 100%, D1 0028. No production deployment or migration.
 - Evidence: `evidence/run654-live-d1-schema-owner-market-ci-runner-recheck-20261231.md`.
 
+## Run 654 supplemental — audit-branch CI retry (2026-12-31T06:33:55+07:00 Asia/Jakarta)
+
+- Audit branch commit `2939f121a45be8240b9268a03945e86c3c8890e1` triggered Biner CI #52862853718. Attempt 1 and manual retry attempt 2 both failed before runner allocation (`runner_id=0`, zero steps); Worker deployment job was skipped.
+- Runner-allocation failure is reproducible on the audit branch as well as PR #170. Exact test execution remains blocked; platform cause is BELUM DIKETAHUI from available GitHub connector evidence.
+- Production Worker remains v89 / 100%; no production deployment occurred.

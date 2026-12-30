@@ -1585,3 +1585,8 @@ Production Worker, D1, secrets, bindings, domain, traffic, users, balances, ledg
 
 Evidence: `evidence/run654-live-d1-schema-owner-market-ci-runner-recheck-20261231.md`.
 
+## Run 654 supplemental — audit-branch CI and legacy data (2026-12-31T06:33:55+07:00 Asia/Jakarta)
+
+- Legacy wallet/ledger/deposit/withdrawal/exchange tables each have 0 rows; no legacy financial data exists in these tables at this snapshot.
+- Audit branch CI #52862853718 failed on attempt 1 and attempt 2 before runner allocation (runner_id=0, zero steps); deployment job skipped. Exact candidate and audit-branch tests remain unexecuted.
+- Gate 0 remains NO-GO. All other Run 654 critical gaps remain open.

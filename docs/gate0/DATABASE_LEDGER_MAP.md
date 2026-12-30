@@ -644,3 +644,8 @@ Evidence: `evidence/run653-exact-head-restore-retry-auth-contract-live-d1-202612
 - D1 reads only; rows_written=0; changed_db=false.
 - Evidence: `evidence/run654-live-d1-schema-owner-market-ci-runner-recheck-20261231.md`.
 
+## Run 654 supplemental — legacy table counts (2026-12-31T06:33:55+07:00 Asia/Jakarta)
+
+- Read-only counts: `wallets=0`, legacy `ledger=0`, `deposit_requests=0`, `withdrawal_requests=0`, `exchange_trades=0`.
+- No legacy financial rows were selected or changed. All statements were SELECT-only; rows_written=0; changed_db=false.
+- Evidence: `evidence/run654-live-d1-schema-owner-market-ci-runner-recheck-20261231.md`.
