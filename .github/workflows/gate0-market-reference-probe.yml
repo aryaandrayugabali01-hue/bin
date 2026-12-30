@@ -1,0 +1,35 @@
+name: Gate0 market-reference read-only probe
+
+on:
+  push:
+    branches:
+      - audit/gate0-v11
+    paths:
+      - scripts/gate0-market-reference-probe.mjs
+      - .github/workflows/gate0-market-reference-probe.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout audit branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Probe public market API (GET only)
+        run: node scripts/gate0-market-reference-probe.mjs
+      - name: Upload sanitized probe metadata
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate0-market-reference-probe
+          path: market-reference-probe.json
+          if-no-files-found: ignore
+          retention-days: 7
