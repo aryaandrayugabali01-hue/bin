@@ -2336,3 +2336,10 @@ No production Worker/D1 write, migration, secret change, account provisioning, b
 - The dedicated G0-537 acceptance script passed on disposable local D1 after all 36 migrations through `0040_retire_batch_quota_write_paths.sql`: direct Owner credential login without bootstrap key; singleton Owner guard; Owner-created Admin; direct Admin login and role boundary; Global Winrate 50.00% / 5000 bp / PROBABILITY; Global policy audit.
 - The script explicitly reports local Worker + local D1 only; no Cloudflare API, remote D1 or deployment. QA fixtures were removed at exit.
 - Separate restored-production-D1 workflow `52781022777` was still in progress at the last poll. Its result is not inferred from the G0-537 pass.
+
+## Run 640 — restored-D1 diagnostic result and next exact-head rerun
+
+- Restore run `52781022777` completed with 518 passed / 1 failed. The failure remained Admin A provisioning HTTP 401 `SESSION_GENERATION_CHANGED`.
+- New diagnostic evidence from the failed run: synthetic Admin A is ACTIVE and the persisted user/session epochs both equal 0 immediately before provisioning. WorkerLog was empty because Wrangler log level was `error`; no exact predicate value was available.
+- Test-only log-level change committed as `b510823f7ca0c2bb2cd1313c749032467e050cae`; trigger commit `71149ec448dab62a74c9ab016c010d7c9de7fa1b`. Reruns `52782681194` (restore) and `52782681180` (Owner/Admin/Global-50) are queued.
+- The earlier G0-537 run `52781022781` passed, but the restored-D1 Admin A/B integration remains a failing acceptance and Gate 0 stays NO-GO.
