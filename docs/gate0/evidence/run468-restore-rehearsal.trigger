@@ -86,3 +86,9 @@ run638F-admin-provision-actor-predicate-debug
 candidate_head_before=ed1947e77eb755cfce9fe84cee6e1303470023dd
 task=G0-638F-ADMIN-PROVISION-ACTOR-PREDICATE-DIAGNOSTIC-001
 reason=Add QA-only SELECT/logging of synthetic Admin role/status/session epoch immediately before the guarded provisioning INSERT to identify why the current actor predicate returns zero rows. No production deployment or data mutation.
+
+
+run639-admin-a-provision-state-and-worker-log
+candidate_head=after-run639-diagnostic-commit
+task=G0-639-RESTORED-D1-ADMIN-A-PROVISION-STATE-AND-WORKER-LOG-001
+reason=Capture sanitized pre-provision Admin A DB/session epoch and local Worker log when the guarded Koin provisioning request fails; re-run read-only production D1 export, isolated local restore, exact migration chain and regression suite. No production mutation, secret change or deployment.
