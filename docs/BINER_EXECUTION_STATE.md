@@ -543,3 +543,70 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - Kept `.dev.vars.example` as the single documented local Cloudflare Worker secret template; README instructs developers to copy it to `.dev.vars`, and Wrangler uses that path.
 - Removed the now-unneeded `!.env.example` exception from `.gitignore`.
 - Retained `biner-logo-dark.webp` and `biner-logo-light.webp` for public-URL compatibility: no current UI consumer was found, but historical/external direct requests are **belum diketahui**. They remain candidates pending production request evidence.
+
+
+## 20. Dead-code and retired asset pruning — 2026-12-30
+
+**Task:** remove code/assets proven unreachable from the active BINER v1.1 runtime.  
+**Branch:** `chore/deep-prune-legacy-orphans-20261230`, based on `main` `41f0116a1629fdaedbdd035d454d587c6a737f7c`.  
+**Status:** IN PROGRESS — narrow source/asset pruning prepared; exact-head CI pending.
+
+### Removed in this work unit
+
+- Removed the uncalled `beginIdempotency`, `completeIdempotency`, `releaseIdempotency` and `runIdempotentBatch` helper cluster from `src/index.js`. The old `idempotency_requests` migration history remains untouched.
+- Removed the unused single-key `rateLimitAuth` and `authBlocked` helpers. Active authentication uses the dual-key admission path and its dedicated regression tests.
+- Removed unused `DIPAY_BASE_URL` and `DIPAY_CALLBACK_URL` constants; the old Dipay routes remain centrally retired with HTTP 410.
+- Removed the unimported legacy Trade candle/order-book provider from `src/market-data.js` and its dedicated regression test. The active `getLiveMarketSnapshot` ticker path remains imported by the Worker.
+- Removed unused Member `assetPrice` and `walletValue` helpers, the unrendered pre-Koin `HERO_SLIDES` carousel/controller, its stale state and event hook, and its orphan CSS rules.
+- Removed four legacy carousel WebP files and their Worker static-map entries. The active public landing artwork `biner-landing-hero.svg`, `biner-landing-promo.svg` and `biner-landing-cta.svg` is preserved.
+- Updated the retired-hero, Stage 1 source-boundary, and public-landing test contracts; added regression checks against reintroducing these dead modules/assets.
+
+### Preserved intentionally
+
+- All 33 ordered SQL migrations remain intact, including historical idempotency/legacy schema records.
+- Active ticker providers, Admin/Owner authentication, Koin engine, `publicLandingView`, current artwork, all live routes, `.gz.b64` packaging, and static assets with active runtime references remain.
+- Legacy Trade UI and its source tests remain for a separate dependency-aware cleanup because removing the whole route requires a wider UI/event-handler regression review. This patch only removes the unimported data provider and orphan carousel cluster.
+
+### Validation and production boundary
+
+- Full `npm run source:pack`, local D1 migration, `npm run check`, and `npm test` are required on this exact branch.
+- No Worker, D1, migration history, secret, binding, domain or production traffic is changed.
+- Live Worker remains v89 / 100%; production D1 remains migration 0028. Gate 0 Run 632 is NO-GO, so no production deployment or remote migration is authorized.
+
+**Next exact action:** pass exact-head CI, inspect any regression failures, then merge this branch to `main`; live deployment remains gated separately.
+
+
+### Final local-variable sweep — 2026-12-30
+
+- Removed the unused `orderRows` local renderer in `legacyTradeView()` and the unused `moneyKoin` formatter local in `adminView()`; neither identifier had a caller/reference beyond its declaration.
+- Added assertions in `tests/legacy-decommission.test.mjs` to prevent either unused local from returning.
+- The legacy Trade page itself is still retained as a separate compatibility surface; this change removes only the unused local helper.
+
+
+### Legal-page local-variable sweep — 2026-12-30
+
+- Removed the unused `privacyActive` and `termsActive` locals in `src/legal-pages.js`; neither flag was inserted into the returned HTML.
+- Extended the legacy-decommission regression guard so the unused flags cannot return.
+
+
+### Persistent file-hygiene regression guard — 2026-12-30
+
+- Added `tests/file-hygiene.test.mjs`, automatically included by `npm test`.
+- CI now asserts: zero-byte file count is zero; no byte-identical files exist under multiple paths; numbered SQL migrations remain unique and sequential; every public image/SVG asset has one matching Worker static-map key and no orphan/missing map entries.
+- Local-only secrets and generated folders (`.dev.vars`, `.env`, `.wrangler`, `node_modules`, `coverage`, `dist`) are excluded from the scan.
+
+
+### Live screenshot parity check — 2026-12-30
+
+- Compared the supplied biner.my.id Member Home screenshot with the canonical source. The screenshot contains the retired label `Quote Arena` and five `.vxc` symbols; these labels are absent from `main/src/ui.js`, whose `memberKoinHomeView()` renders the current `Market Reference` section.
+- Added a regression guard so `Quote Arena` and `.vxc` market labels cannot re-enter the canonical Member UI source.
+- Live Cloudflare Worker remains version 89 at 100% traffic, deployed 2026-12-15. Production D1 remains migration 0028, with `owner_guard=0`, no Admin–Member assignment table, and no Koin Top Up table. Read-only queries confirmed no rows written or DB changes.
+- The workflow intentionally does not deploy on push. Production deploy requires manual `workflow_dispatch`, Gate 0 `GO`, backup/restore PASS, Worker rollback PASS, and three explicit YES inputs. Gate 0 Run 633 is `NO-GO`; no Worker/D1/secret/binding/domain change was made. `Market Reference` data integration and failure-state acceptance remain unresolved in current Gate 0 evidence.
+
+
+### CI failure diagnosis and exact correction — 2026-12-30
+
+- PR #174 exact-head CI run `52739732671` executed 419 tests: 418 passed, 1 failed. The only failure was `tests/trade-ui-regression.test.mjs` still slicing `tradeView()` to the deleted `assetPrice()` boundary.
+- Corrected the test boundary to `legacyTradeView()`. No production/runtime logic was changed for this test-only failure.
+- The same run confirmed the retired Quote Arena guard, source/static-asset alignment, Admin login extraction, and new hygiene suite pass.
+- Exact-head CI for commit `4c6e4ba8ba503caef66920998956f41f4129bebf` must still be run before merge; no passing result is claimed yet.

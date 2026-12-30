@@ -5,6 +5,9 @@ import app from '../src/index.js';
 
 const workerSource=readFileSync(new URL('../src/index.js',import.meta.url),'utf8');
 const uiSource=readFileSync(new URL('../src/ui.js',import.meta.url),'utf8');
+const legalSource=readFileSync(new URL('../src/legal-pages.js',import.meta.url),'utf8');
+const marketSource=readFileSync(new URL('../src/market-data.js',import.meta.url),'utf8');
+const staticAssetSource=readFileSync(new URL('../src/static-assets-extra.js',import.meta.url),'utf8');
 
 const id='00000000-0000-4000-8000-000000000001';
 const routes=[
@@ -150,4 +153,27 @@ test('retired MOU and payment integrations are absent from the Member UI bundle'
   assert.match(uiSource,/function adminView\(\)/);
   assert.match(uiSource,/function ownerView\(\)/);
   assert.match(uiSource,/function memberKoinArenaView\(\)/);
+});
+
+
+test('unreferenced legacy trade helpers, retired hero assets and obsolete idempotency code stay removed',()=>{
+  assert.doesNotMatch(uiSource,/Quote Arena|XAUUSD\\.vxc|BTCUSD\\.vxc|EURUSD\\.vxc|XAGUSD\\.vxc|ETHUSD\\.vxc/,'legacy live Quote Arena UI must not return');
+  assert.ok(uiSource.includes('function memberKoinHomeView()'));
+  assert.ok(uiSource.includes('<h2>Market Reference</h2>'));
+
+  assert.equal(uiSource.includes('const orderRows='),false,'unused legacy Trade orderRows variable remains');
+  assert.equal(uiSource.includes('const moneyKoin='),false,'unused Admin moneyKoin variable remains');
+  assert.equal(legalSource.includes('privacyActive'),false,'unused Privacy navigation flag remains');
+  assert.equal(legalSource.includes('termsActive'),false,'unused Terms navigation flag remains');
+
+  for(const symbol of ['beginIdempotency','completeIdempotency','releaseIdempotency','runIdempotentBatch','rateLimitAuth','authBlocked','DIPAY_BASE_URL','DIPAY_CALLBACK_URL']) {
+    assert.equal(workerSource.includes(symbol),false,'unused legacy helper remains: '+symbol);
+  }
+  for(const symbol of ['getLiveTradeMarketData','TRADE_INTERVALS','validCandleRows','validOrderRows','getBinanceSnapshot','getKrakenSnapshot','marketCache']) {
+    assert.equal(marketSource.includes(symbol),false,'unreferenced legacy market helper remains: '+symbol);
+  }
+  for(const symbol of ['HERO_SLIDES','heroCarouselView','heroGoTo','initHeroCarousel','assetPrice','walletValue','/hero/02-alternative-transactions.webp','/hero/03-expert-support.webp','/hero/1795070629700.webp','/hero/1795070738028.webp']) {
+    assert.equal(uiSource.includes(symbol),false,'obsolete UI helper or asset remains: '+symbol);
+    assert.equal(staticAssetSource.includes(symbol),false,'obsolete Worker static asset remains: '+symbol);
+  }
 });
