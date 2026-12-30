@@ -2311,3 +2311,13 @@ No production Worker/D1 write, migration, secret change, account provisioning, b
 - The four main commits since PR base `242fe22363af465aa926dbb27acfd1e89f68d711` are `84b2853` (file hygiene), `41f0116` (orphan/duplicate cleanup), `4d38dbf` (legacy helper/asset pruning), and `ebcc6e2` (live Worker source finding/file hygiene close).
 - Mainline overlap with PR #170: `src/index.js`, `src/ui.js`, `tests/control-login-configuration.test.mjs`, `tests/google-auth.test.mjs`, `tests/member-koin-ui.test.mjs`, `tests/stage1-visual-first.test.mjs`, `tests/trade-ui-regression.test.mjs`. Main also deletes legacy `src/trade-quote.js`, `tests/trade-market-data-regression.test.mjs`, and `tests/trade-quote-regression.test.mjs`; the candidate branch must be checked for stale references before update.
 - No merge or rebase attempted while the candidate restore/Owner QA is still running. Resolve the shared-source/test conflicts on the existing QA branch only after the exact-head diagnostic is complete, then rerun all checks. No production deployment.
+
+
+## Run 639 — exact package, current CI and restored-D1 diagnostic (2026-12-30T22:26:05+07:00 Asia/Jakarta)
+
+- Authoritative archive SHA-256 verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`. Read the archive root README and `00_PANDUAN/00_MASTER_PLAN.md`; product overrides from 15 and 19 December remain applied only to their stated scope.
+- Current main: `ebcc6e2c430c268e30fb44556391907f58cd8e6b`. Audit branch latest commit before this report update: `df9d5c933e1f7ec25c5905770cda2a9f71accb06`. QA candidate latest commit at capture: `b954570ee972ac52f6922efebb68b4c0a1af24d2`.
+- Audit-branch Biner CI run `52773238718` passed; its deployment job was skipped. Owner/Admin/Global-50 QA run `52772336859` passed on the earlier QA candidate head. Restore run `52772336742` completed production export, migration-0028 verification, isolated local restore/migrations and integrity checks, then failed in the full suite: 518 passed / 1 failed. `npm run check` passed before the failing `npm test` step.
+- Exact failing assertion: Admin A provisioning expected HTTP 201 but received HTTP 401 `SESSION_GENERATION_CHANGED`. QA-only diagnostic was added and exact-head restore/Owner QA reruns were queued as `52781022777` and `52781022781`; results are pending.
+- PR #170 remains OPEN/DRAFT, head `b954570ee972ac52f6922efebb68b4c0a1af24d2`, base `242fe22363af465aa926dbb27acfd1e89f68d711`, 173 commits and 60 changed files; GitHub currently reports `mergeable=false` / `dirty`. It was not merged or deployed.
+- No production Worker/D1 write, migration, secret change, provisioning, balance/ledger/round/settlement mutation or public/auth page change occurred.
