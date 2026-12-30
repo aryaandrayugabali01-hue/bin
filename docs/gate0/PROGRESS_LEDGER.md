@@ -51,3 +51,9 @@ No public/auth pages, production Worker, D1 schema/data, secrets, bindings, doma
 - Exact final-head Biner CI run 52731847744 was QUEUED at the final evidence checkpoint; no final-head PASS is claimed.
 - Prior audit pre-run HEAD CI 52722337196 passed 444/444; current main CI 52720740423 passed 418/418; PR #170 candidate CI 51897648121 passed 484/485 with one skip.
 - Pre-existing audit branch divergence from main is 1,730 ahead, 2 behind and 300 changed paths. Run634 modified documentation/evidence only.
+
+### Run 634 terminal branch-head correction
+
+- Final audit branch HEAD after all Run634 documentation updates: 5c8ca0a83c18be6869558ae7ac4e4a7bac2f072d; verified identical to audit/gate0-v11.
+- Compare from pre-run HEAD ae64affe00e53d5833c1a9e77a71b4229e102dfc shows only eight changed docs/gate0 paths, including the new Run634 evidence file. No runtime source, tests, public/auth pages or workflow files changed in this run.
+- No exact-final-head workflow run exists for 5c8ca0a83c18be6869558ae7ac4e4a7bac2f072d. Run 52731847744 is still IN_PROGRESS on the earlier docs checkpoint 547dcd086f841c90f421070bcde6c83166d0ea32.
