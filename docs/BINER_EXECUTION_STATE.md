@@ -535,3 +535,11 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - Live production remains Worker v89 / 100% and D1 migration 0028. Gate 0 latest Run 632 remains NO-GO; no production deployment or migration is authorized by current release evidence.
 
 **Next exact action:** run exact-head CI, inspect all failures, then re-inventory the repository tree and source/static asset references before proposing the next deletion batch.
+
+
+### Follow-up cleanup — obsolete dotenv template
+
+- Deleted root `.env.example`, which contained only `APP_NAME` and `APP_BRAND`; neither variable is referenced by the runtime, build, package scripts or deployment workflow. No dotenv package or loader is present.
+- Kept `.dev.vars.example` as the single documented local Cloudflare Worker secret template; README instructs developers to copy it to `.dev.vars`, and Wrangler uses that path.
+- Removed the now-unneeded `!.env.example` exception from `.gitignore`.
+- Retained `biner-logo-dark.webp` and `biner-logo-light.webp` for public-URL compatibility: no current UI consumer was found, but historical/external direct requests are **belum diketahui**. They remain candidates pending production request evidence.
