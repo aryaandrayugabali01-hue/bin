@@ -93,3 +93,11 @@ Next exact task: G0-636-MARKET-PROVIDER-RIGHTS-AND-REQUIRED-SYMBOL-TIMEFRAME-ACC
 | G0-635B-MARKET-REFERENCE-UI-AND-PROVIDER-AUDIT-001 | Traced current-main market provider, endpoint routing, Member refresh behavior, symbol/timeframe mapping, cache freshness, fallback and external provider rate-limit/licensing guidance. | Evidence in docs/gate0/MARKET_REFERENCE_AUDIT.md and Run635 evidence file. Member Koin feed is not connected; legacy provider lacks XAU/USD, EUR/USD and 30m; provider timestamp age is not checked; Retry-After/backoff absent. | PARTIAL / NO-GO - rights and exact feed contract remain unresolved. |
 
 Next exact task: G0-636-MARKET-PROVIDER-RIGHTS-AND-REQUIRED-SYMBOL-TIMEFRAME-ACCEPTANCE-001. Confirm permitted commercial display rights and a supported source/mapping for BTC/USDT, ETH/USDT, XAU/USD and EUR/USD at 1m/5m/15m/30m/1H, then define freshness and rate-limit acceptance without connecting market prices to outcome logic.
+
+### Run 635C - provider-rights confirmation
+
+| Task ID | Work | Evidence / result | Status |
+|---|---|---|---|
+| G0-635C-MARKET-DATA-RIGHTS-AND-PUBLIC-ATTRIBUTION-RECHECK-001 | Rechecked official Binance, Kraken, CoinGecko and Biquote terms, plus Twelve Data's user-facing display requirements. | Binance commercial use requires a written enterprise data licence; Kraken requires prior permission for non-personal commercial public market data; CoinGecko Demo/keyless has no commercial rights; Biquote rights are conditional on upstream sources/no SLA; Twelve Data external display requires Venture/Enterprise. No BINER entitlement evidence. Legacy public ticker source attribution is not visible in its component. | NO-GO - rights/permission/plan evidence absent. |
+
+Next exact task: G0-636-RESTORE-ROLLBACK-OWNER-PRODUCTION-PARITY-RECHECK-001. Recheck the existing D1 backup/export and restore workflow, validate rollback evidence on an isolated clone, and reconcile the Owner/auth candidate against current main without production writes.
