@@ -1530,3 +1530,21 @@ Production Worker, D1, secrets, bindings, domain, traffic, users, balances, ledg
 | Rollback | NO-GO | Schema-aware rollback after auth/assignment migrations remains unverified. |
 
 **GATE0_DECISION: NO-GO.** No production migration, DML, Owner provisioning, Koin functional rollout or Worker release is authorized by current evidence.
+
+
+## Run 652 — exact-head CI and live D1 decision refresh
+
+| Area | Result | Current evidence |
+|---|---|---|
+| Authority package | PASS | SHA-256 matches; CRC and manifest 64/64 pass; BOS 19 Dec payout override remains 0.85–0.95. |
+| Main CI | PASS | Run #52756784966: npm run check and npm test, 419/419. |
+| Candidate CI | NO-GO | PR #170 run #52838147333 and G0-537 run #52838138988 remain failed with no step summaries/log blobs after retry; latest candidate full regression and restored-D1 QA are BELUM DIKETAHUI. |
+| Candidate branch | PARTIAL | PR #170 head a708f7efb04e7ef4a2412ac6ff7582296ff3ef95, 194 ahead/0 behind, 62 files, mergeable=true, Draft, 0 formal reviews. |
+| Production identity | PASS | Worker v89/version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b at 100%; deployment f5623454-2c7c-451e-a0c2-fb59e28edff1; D1 binding DB -> biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485. |
+| Owner/auth parity | NO-GO | Owner=0; Admin=1 CLOSED; owner_guard=0; auth_epoch absent from users/sessions; admin_user_assignments absent; Owner secret bindings absent. |
+| D1 product parity | NO-GO | Migration 0028; stake trigger allows 100,000 Koin; legacy batch table/columns remain (batch rows=0); approved 50,000 cap migration is not live. |
+| Koin data | PASS (empty) | Koin accounts, ledger, rounds, policy versions, legacy batches=0; non-PROBABILITY policies/rounds=0. |
+| Protected release | NO-GO | PR Draft/no formal review; independent reviewer and production environment protection remain unverified; Owner custody incomplete. |
+| Market/public/rollback | NO-GO | Required market symbols/timeframes and commercial entitlement incomplete; public baseline retains prior review items; schema-aware rollback/live acceptance incomplete. |
+
+**GATE0_DECISION: NO-GO.** No production migration, DML, Owner provisioning, Koin functional rollout or Worker release is authorized by current evidence. Run 652 evidence: `evidence/run652-exact-head-ci-runner-live-d1-recheck-20261231.md`.
