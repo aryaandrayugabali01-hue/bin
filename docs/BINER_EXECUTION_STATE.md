@@ -581,3 +581,9 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - Removed the unused `orderRows` local renderer in `legacyTradeView()` and the unused `moneyKoin` formatter local in `adminView()`; neither identifier had a caller/reference beyond its declaration.
 - Added assertions in `tests/legacy-decommission.test.mjs` to prevent either unused local from returning.
 - The legacy Trade page itself is still retained as a separate compatibility surface; this change removes only the unused local helper.
+
+
+### Legal-page local-variable sweep — 2026-12-30
+
+- Removed the unused `privacyActive` and `termsActive` locals in `src/legal-pages.js`; neither flag was inserted into the returned HTML.
+- Extended the legacy-decommission regression guard so the unused flags cannot return.
