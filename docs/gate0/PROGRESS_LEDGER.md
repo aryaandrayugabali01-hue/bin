@@ -20,3 +20,10 @@ This ledger records concrete execution, evidence, test results, blockers and the
 ## Production change boundary
 
 No public/auth pages, production Worker, D1 schema/data, secrets, bindings, domain, traffic, balances, ledger, rounds, outcomes, settlements or users were changed. No production migration, restore, provisioning or deployment occurred.
+
+
+### Run 630 addendum — read-only meta and release workflow
+
+- Direct D1 Query API SELECT returned `changed_db=false`, `rows_written=0`, `changes=0`; the query confirmed 28 migrations and head 0028.
+- Main deploy workflow source requires manual workflow dispatch plus release/D1/Worker YES inputs, exact Gate 0 GO and backup/rollback evidence, and Owner preflight. It does not declare `environment: production`; main branch is unprotected.
+- Latest Run 630 audit CI #5222 was IN_PROGRESS at this checkpoint; earlier Run 630 documentation-only CI attempts were superseded/cancelled by subsequent commits. Do not claim exact-final-head CI PASS until #5222 or a later exact-head run completes.

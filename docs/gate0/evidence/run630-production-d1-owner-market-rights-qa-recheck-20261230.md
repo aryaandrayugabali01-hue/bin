@@ -55,3 +55,8 @@ Public/auth pages, production Worker, D1, secrets, bindings, traffic, balances, 
 
 **Next task:** `G0-631-OWNER-CREDENTIAL-CUSTODY-AND-PRODUCTION-RELEASE-PROTECTION-ACCEPTANCE-001`. Market-rights acceptance remains an independent blocker.
 
+
+
+## Run 630 D1 Query API metadata confirmation (2026-12-30T13:34:07+07:00 Asia/Jakarta)
+
+A second direct Cloudflare D1 Query API SELECT confirmed the production read-only metadata: `changed_db=false`, `rows_written=0`, `changes=0`, `rows_read=45`, latest migration `0028_winrate_multiplier_contract.sql`, Owner=0, owner_guard=0 and Koin account/ledger/round/batch rows=0. No write statement was submitted.

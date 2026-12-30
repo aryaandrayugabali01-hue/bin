@@ -1172,3 +1172,8 @@ Evidence: `docs/gate0/evidence/run630-production-d1-owner-market-rights-qa-reche
 
 **Next exact task:** `G0-631-OWNER-CREDENTIAL-CUSTODY-AND-PRODUCTION-RELEASE-PROTECTION-ACCEPTANCE-001`, while retaining the independent market-rights blocker for the following parallel audit.
 
+
+
+### Run 630 release-control source finding
+
+The main deployment workflow requires three manual YES inputs and exact Gate 0/backup/rollback evidence, but the deploy job has no `environment: production` declaration. Main branch metadata reports `protected=false`. Environment-level reviewer rules are not verified and are not referenced by the current deploy job. Gate 0 remains NO-GO.

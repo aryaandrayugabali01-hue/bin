@@ -2139,3 +2139,12 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - PR #170 remains Draft/unmerged with no formal review. Successful candidate CI/restore/Owner QA does not replace production Owner custody, production schema parity, formal independent review or release protection.
 - No production Worker deployment, D1 migration, restore, secret change, user provisioning, balance/ledger/round/outcome/settlement mutation occurred.
 
+
+
+## Run 630 — production deployment control source review (2026-12-30T13:34:07+07:00 Asia/Jakarta)
+
+- Main `.github/workflows/deploy.yml` deploy job is gated by manual `workflow_dispatch`, `release_authorized=YES`, `approve_d1_migrations=YES`, and `approve_worker_deploy=YES`.
+- Before production migration/deploy it requires the exact audit branch HEAD, `GATE0_DECISION: GO`, a backup/restore evidence file marked PASS, and a Worker rollback evidence file marked PASS; it then runs the Owner-auth preflight.
+- The workflow does **not** declare `environment: production` on the deploy job. Main branch metadata reports `protected=false`. Therefore a GitHub Environment required-reviewer gate is not evidenced as an enforcement layer for this deploy job; Environment rules remain BELUM DIKETAHUI.
+- This is a source/configuration finding only. No workflow dispatch, migration, deploy, secret change or production operation was performed.
+
