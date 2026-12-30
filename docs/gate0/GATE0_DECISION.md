@@ -1095,3 +1095,11 @@ Production D1 recheck was SELECT-only with rows_written=0 and changed_db=false. 
 Evidence: `docs/gate0/evidence/run626-biquote-upstream-rights-and-koin-market-ui-acceptance-20261230.md`.
 
 Next exact task: `G0-627-MARKET-REFERENCE-UPSTREAM-RIGHTS-AND-FAILURE-STATE-ACCEPTANCE-001`.
+
+### Run 626 provider-terms probe addendum
+
+- Final audit-only terms probe `52663483818` SUCCESS on exact HEAD `7fdd2e8b43e1762d6e0b222b2f16078f134c4ee6`: 34 GET requests, 4/4 strict ticks, 20/20 OHLC, Biquote terms HTTP 200, Arwen Prime legal page HTTP 200, zero network errors.
+- Biquote terms matcher confirms authenticated in-product display permission but also confirms that upstream terms may apply, raw-feed redistribution is prohibited, the free service has no SLA and sources may change without notice.
+- Arwen Prime public legal page confirms liquidity-provider quotes and has no explicit downstream market-data display grant clause. Upstream permission remains BELUM DIKETAHUI.
+- The audit probe only captures metadata/hashes and clause flags; no price values or full legal-page content is retained.
+- Exact-head Biner CI `52663483664` was IN_PROGRESS at addendum time. This does not change any Gate 0 PASS/NO-GO decision.
