@@ -476,3 +476,7 @@ Cloudflare architecture recheck confirms Worker biner's active deployment ID f56
 - Cloudflare Worker `biner`: active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; custom domain `biner.my.id`; D1 binding `DB` -> `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. Read timestamp: 2026-12-30T13:22:49Z / 20:22:49 WIB.
 - D1 read-only snapshot: migration head 0028, 24 application tables. All Run 637 SQL operations were SELECT/PRAGMA only; each returned `rows_written=0`.
 - Execution mode: production metadata/schema read-only plus isolated QA workflow; no production DML, DDL, migration, restore, provisioning or deployment.
+
+### Run 637D — deployed Worker binding-name inventory
+
+Cloudflare Worker settings API read returned only binding names/types (secret values were not requested or read): `ADMIN_PASSWORD` (secret_text), `ADMIN_USERNAME` (secret_text), `DB` (D1), `GOOGLE_CLIENT_ID` (secret_text), `GOOGLE_CLIENT_SECRET` (secret_text). No `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY` binding is present on active Worker v89. Observability is enabled with logs and traces enabled. This confirms the production Owner credential/bootstrap binding gap from live Worker settings, not merely a stale repository assumption.
