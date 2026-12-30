@@ -2121,3 +2121,12 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - The audit Biner CI run `52671616576` on intermediate docs-only HEAD `c03912d5dd85a0acdf7ab1040ad8076f9c7d5217` completed with conclusion `CANCELLED` after subsequent documentation commits.
 - Final Run 627 audit HEAD is `563c27791160bffb0d22f50f49689cc705dd7b63`. No workflow run was returned for that final docs-only HEAD. Therefore no exact-head CI PASS is claimed for the final documentation commit.
 - The preceding runtime-identical audit HEAD `32fb89bfe153f8d2bb1305ccd97671f4364da660` remains covered by successful CI `52663849447` (444/444 PASS; deploy SKIPPED). All Run 627 changes are documentation-only.
+
+
+## Run 628 exact-head QA and release boundary — 2026-12-30
+
+- Audit branch HEAD `92da71610dfcda544bf08e4aad18d171df51e239`: Biner CI `52671730390` SUCCESS; local migration validation and source/regression tests passed; production deploy job SKIPPED.
+- PR #170 candidate HEAD `0acfa1cbdfa98558907480fbee969c6940d5558e`: CI `52618328309` SUCCESS (518/519, 0 failures, 1 intentional restore-only skip); restore `52618320744` SUCCESS (519/519); G0-537 `52618320765` SUCCESS (518/519, 1 intentional restore-only skip).
+- PR #170 remains Draft/unmerged with zero formal reviews and zero requested reviewers. Main branch metadata reports `protected=false`; direct branch-protection read returned 403; production Environment protection remains BELUM DIKETAHUI.
+- Candidate release workflow requires explicit approvals and exact Gate 0/backup/rollback evidence. No production deployment or migration was run.
+- Evidence: `docs/gate0/evidence/run628-migration-owner-release-parity-20261230.md`.
