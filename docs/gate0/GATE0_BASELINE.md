@@ -409,3 +409,14 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - Fresh production aggregate: 23 application tables plus migration metadata; koin_accounts=0, koin_ledger=0, koin_rounds=0, owner_guard=0, active Admin=0, Owner=0. Users aggregate remains 4 active users and 11 closed users.
 - Direct D1 Query API read returned changed_db=false, changes=0, rows_written=0. D1 Studio SELECT-only inventory also returned rows_written=0.
 - Mode: production read-only inspection and GitHub audit-branch documentation only. No production or public mutation.
+
+## Run 634 — API, Owner and production schema baseline (2026-12-30T17:28:17+07:00 Asia/Jakarta)
+
+- Authority ZIP reopened; SHA-256 exact match 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; CRC PASS; embedded manifest 64/64 file presence, byte count and SHA-256 checks PASS.
+- Main HEAD 41f0116a1629fdaedbdd035d454d587c6a737f7c; audit branch pre-run HEAD ae64affe00e53d5833c1a9e77a71b4229e102dfc.
+- Worker biner v89 / 100% traffic; version ID dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b; deployment ID f5623454-2c7c-451e-a0c2-fb59e28edff1; domain https://biner.my.id.
+- D1 binding DB → biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; migration head 0028.
+- Worker secret binding names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner credential/bootstrap names are absent; no values read.
+- Production Owner=0, owner_guard=0, active Admin=0; assignment table absent; users/sessions have no auth_epoch; Koin accounts/ledger/rounds/policy/audit rows=0.
+- Mode: production read-only API/schema/Worker inspection plus existing audit-branch documentation. No production or public mutation.
+- Evidence: evidence/run634-api-inventory-owner-session-reconciliation-20261230.md.
