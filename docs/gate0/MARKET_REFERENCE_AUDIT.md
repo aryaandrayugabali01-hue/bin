@@ -1299,3 +1299,8 @@ Sources:
 
 - Active v89 source has no `Market Reference` string, while current main `src/ui.js:4986-5010` contains the static Member Market Reference placeholder. Therefore the deployed Member surface is not at current-main Market Reference UI parity.
 - v89's separate legacy ticker source does not prove Member feed support; it has only 24-hour ticker providers and no requested XAU/USD or EUR/USD Member feed. Provider rights remain unresolved.
+
+## Run 638E — deployed symbol contract
+
+- Active v89 source uses `BTCUSD.vxc`, `ETHUSD.vxc`, `XAUUSD.vxc`, `EURUSD.vxc`; no canonical `BTC/USDT`, `ETH/USDT`, `XAU/USD` tokens were found. Production D1 0028 has the same old symbol CHECK.
+- Current main Member UI and API use the four canonical visual-reference labels. Migration 0030 expands the round symbol CHECK while preserving old history, but is not live. Current production Worker/D1 therefore cannot be assumed to support the current Member symbol contract.

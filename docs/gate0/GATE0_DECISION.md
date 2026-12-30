@@ -1355,3 +1355,10 @@ Current main source confirms the Member Market Reference is still a static visua
 - **Owner/Auth:** NO-GO. Active v89 reads legacy ADMIN_USERNAME/ADMIN_PASSWORD; Owner secrets are read by code but absent from Worker settings; no auth_epoch or admin_user_assignments in deployed source/D1; owner_guard has zero rows.
 - **Member UI:** NO-GO. Active v89 lacks the required Market Reference surface and exact winrate-effective disclosure. Top Up history/detail placeholder wording differs from the exact disabled “Segera Hadir” contract, although no Top Up API path was found.
 - Overall Gate 0 remains NO-GO. Source-level token evidence does not substitute for restored-D1, browser, ownership, recovery, or production acceptance tests.
+
+### Run 638E — production contract parity delta
+
+- Active v89 source and D1 0028 both use old `.vxc` round symbols and 100,000.00 Koin maximum stake. Current main API accepts `BTC/USDT`, `ETH/USDT`, `XAU/USD`, `EUR/USD` and caps stake at 50,000.00 Koin. Migrations 0030 and 0032 are not applied in production. **Production parity NO-GO.**
+- Migration 0031 seeds Global 50.00% only when an active Admin/Owner exists. Production has no active Admin/Owner and the policy table is empty, so the seed cannot be treated as ready until Owner custody is solved.
+- Positive evidence: active v89 source and D1 0028 enforce PROBABILITY-only, server-side random winrate outcome, immutable policy snapshot and corrected profit component 85–95% / total multiplier 1.85x–1.95x. Market price fields are not present in the round outcome path scan. This does not clear Gate 0 because production stake/symbol, Owner, public, market rights and restore/release acceptance remain blocked.
+- Current main CI run `52756784966` on `ebcc6e2c430c268e30fb44556391907f58cd8e6b` passed: `npm run check` and `npm test` succeeded, 419/419 tests, isolated full D1 migration history applied; deployment job skipped.

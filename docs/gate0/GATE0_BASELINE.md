@@ -487,3 +487,9 @@ Cloudflare Worker settings API read returned only binding names/types (secret va
 - Latest Worker version list ends at v89; v89 ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` matches the active deployment at 100%. The version source was inspected through Cloudflare's read-only Worker content endpoint.
 - Source parity findings and code-contract checks are recorded in `docs/gate0/evidence/run638-worker-v89-source-parity-20261230.md` and the Outcome/Admin, Auth and Market audits.
 - The deployed source already has PROBABILITY-only, GLOBAL/PER_USER, policy snapshot and corrected 85–95% profit-component constants. However it still reads legacy ADMIN_USERNAME/ADMIN_PASSWORD directly and lacks auth_epoch/admin_user_assignments; no OWNER_* binding is configured. The deployed source is not production-parity with the Owner custody/assignment contract.
+
+## Run 638E — deployed code and schema parity evidence
+
+- Active Worker v89 source scan confirms server-side probability outcome and corrected 85–95% profit bounds, but still uses legacy `.vxc` symbols and 100,000.00 Koin max stake. Production D1 0028 has the same old symbol CHECK and 100,000.00 cap.
+- Current main `src/koin-engine.js:197-205` accepts canonical symbols and caps at 50,000.00 Koin. Required migrations 0030 (canonical symbols), 0031 (Global 50.00% seed) and 0032 (50,000 cap) are not live. Migration 0031 also requires an active Admin/Owner actor; production has none.
+- Main CI on current main `ebcc6e2c430c268e30fb44556391907f58cd8e6b` passed run `52756784966`: check + test, 419/419; local full migration history applied; production deploy skipped.

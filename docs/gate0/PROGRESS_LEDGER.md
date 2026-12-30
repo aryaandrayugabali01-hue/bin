@@ -183,3 +183,10 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 - Critical mismatch: active v89 reads legacy ADMIN_USERNAME/ADMIN_PASSWORD; OWNER_USERNAME/OWNER_PASSWORD are read in code but not bound. Deployed source lacks auth_epoch/admin_user_assignments; D1 has no such schema and owner_guard=0. Manual Admin provisioning/assignment is not production-ready.
 - v89 Member UI lacks Market Reference and exact effective-winrate disclosure; Top Up placeholder wording differs from exact “Segera Hadir”. Source-level recovery token exists, but reconciliation semantics remain unproven.
 - Evidence: `docs/gate0/evidence/run638-worker-v89-source-parity-20261230.md`.
+
+### Run 638E — deployed Worker/D1 contract parity and main CI (2026-12-30)
+
+- Read-only active v89 source scan confirms corrected 85–95% profit bounds, 1.85x–1.95x total multiplier, PROBABILITY-only and server-side random outcome. v89 still uses old `.vxc` symbols and 100,000.00 Koin max stake.
+- Production D1 0028 has the same old symbol CHECK and 100,000.00 cap. Current main API `src/koin-engine.js:197-205` uses canonical symbols and 50,000.00 cap; migrations 0030/0032 are not live. Migration 0031 seeds Global 50.00% only with an active Admin/Owner, but production has none.
+- Current main CI `52756784966` passed `npm run check` + `npm test`: 419/419, isolated full migration history applied, deploy skipped.
+- Evidence: `docs/gate0/evidence/run638-production-contract-parity-20261230.md`.

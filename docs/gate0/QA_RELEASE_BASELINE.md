@@ -2286,3 +2286,9 @@ No production Worker/D1 write, migration, secret change, account provisioning, b
 - Worker v89 is the latest version and is active at 100%. Read-only source scan confirms corrected profit bounds 85–95% and total multiplier 1.85x–1.95x, PROBABILITY-only, GLOBAL/PER_USER, policy snapshots and GLOBAL pause.
 - The same deployed source still reads legacy ADMIN_USERNAME/ADMIN_PASSWORD and lacks auth_epoch/admin_user_assignments; Owner secret bindings are absent. This is a production parity blocker even if candidate synthetic QA passes.
 - Active v89 source lacks the Member Market Reference surface and exact effective-winrate disclosure; no Top Up API path was found, but the visible Top Up history/detail placeholder does not use the required “Segera Hadir” text.
+
+## Run 638E — current-main CI and production parity
+
+- Current main commit `ebcc6e2c430c268e30fb44556391907f58cd8e6b`: Biner CI run `52756784966` completed success. Validate job ran `npm run check` and `npm test`; test summary 419/419 pass, 0 fail. Full D1 migration history applied to isolated local DB. Deploy existing Worker job was SKIPPED.
+- Production Worker v89 and D1 0028 remain behind current main: v89/D1 use legacy `.vxc` symbols and 100,000.00 Koin max stake; current main API uses canonical symbols and 50,000.00 max. Migrations 0030/0032 not live; 0031 seed not live and requires an active Admin/Owner.
+- Exact-head restore run `52770145000` and Owner/Admin/Global-50 QA run `52770145100` remained IN_PROGRESS at the last status check. No result inferred.

@@ -539,3 +539,11 @@ All queries were SELECT/PRAGMA only. Rows written: 0; database changed: false.
 - Aggregate role/status counts remain admin/CLOSED=1, user/ACTIVE=5, user/CLOSED=11.
 - Direct count query returned 0 for `koin_accounts`, `koin_admin_operations`, `koin_ledger`, `koin_rounds`, `koin_policy_versions`, `koin_policy_audit`, and legacy `koin_policy_batches`.
 - No production schema or data changed. SELECT-only D1 query metadata reports `rowsWritten=0`; no migration, DDL, DML, provisioning, balance, ledger, round or settlement mutation occurred.
+
+## Run 638E — deployed Worker/D1 versus current-main contract
+
+- Production D1 `koin_rounds.symbol` CHECK still allows historical broker symbols `BTCUSD.vxc`, `ETHUSD.vxc`, `XAUUSD.vxc`, `EURUSD.vxc`, `CADJPY.vxc`, `EURCAD.vxc`, `XAGUSD.vxc`; it does not allow canonical `BTC/USDT`, `ETH/USDT`, `XAU/USD`, `EUR/USD`.
+- Production D1 `koin_round_validate_stake_bounds` still allows 10,000–10,000,000 cents (100.00–100,000.00 Koin). Current main `src/koin-engine.js:197-205` validates the four canonical symbols and caps stake at 5,000,000 cents (50,000.00 Koin).
+- Main migration `0030_koin_canonical_market_reference_symbols.sql` expands the symbol CHECK while preserving historical symbols. Main migration `0032_koin_max_stake_50000.sql` lowers the new-round cap to 5,000,000 cents. Neither is applied in production D1 0028.
+- Main migration `0031_seed_global_winrate_50.sql` seeds 5,000 bp (50.00%) only when an active Admin/Owner actor exists. Production currently has no active Admin or Owner, so the seed's actor SELECT would return no row even if migration 0031 were run before custody is established.
+- Active Worker v89 source uses the old `.vxc` symbol identifiers and `100000 * 100` maximum stake, matching D1 0028 but not the current product contract. Production Worker and D1 are internally aligned to the obsolete 100,000 cap/old symbols, not current main.
