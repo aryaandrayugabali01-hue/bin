@@ -1072,3 +1072,26 @@ Run 625 added a read-only market endpoint probe and refreshed production D1/Work
 
 Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptance-20261230.md.
 Next exact task: G0-626-BIQUOTE-UPSTREAM-RIGHTS-AND-KOIN-MARKET-UI-ACCEPTANCE-001.
+
+## Run 626 decision update — 2026-12-30T09:27:34+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO.**
+
+| Gate 0 area | Run 626 status | Evidence / remaining gap |
+|---|---|---|
+| Authority / identity | PASS | Exact ZIP SHA and 64/64 manifest verified; main/audit branch identity, Worker v89/100%, D1 UUID and migration 0028 refreshed. |
+| Public baseline | PASS / retained | Existing Run 575/582 baseline retained; no public/auth source or screenshot changed this run. |
+| Market provider API | PASS (technical only) | Run 625 32/32 HTTP 200; 4/4 strict ticks and 20/20 OHLC; all four source metadata values arwenprime.com. |
+| Biquote in-product display rights | PARTIAL | Public terms permit product display to authenticated users, but only to the extent Biquote can grant; original-source terms may apply. Raw feed redistribution via a public API is prohibited; free service has no SLA. |
+| Upstream source rights | NO-GO | Arwen Prime public legal docs say prices derive from liquidity-provider quotes but do not provide an explicit third-party display grant. Private upstream/Biquote rights remain BELUM DIKETAHUI. |
+| Koin Market Reference UI | NO-GO | Four quote placeholders and chart placeholder remain. `loadMemberKoinData()` does not call `/api/market`; legacy generic market route is not consumed by Koin UI. |
+| Market failure-state acceptance | NO-GO | No Koin-specific loading, missing, closed, stale, disconnected, 429/503 retry, reconnect/gap-fill or fallback implementation/test. Provider's strict five-minute tick rule is documented; app-level behavior remains BELUM DIKETAHUI. |
+| Market/outcome isolation | PASS (source-level) | `src/koin-engine.js` does not import or consume market data. |
+| DB/auth/Owner parity | NO-GO | D1 remains 0028; Owner/owner_guard=0, active Admin=0, auth_epoch and assignment schema absent, batch INSERT/UPDATE retirement guards absent. |
+| QA/release/restore | PARTIAL / NO-GO | Latest audit Biner CI 52655342905 SUCCESS; restore workflow 52655342895 SKIPPED; PR #60 remains Draft; protected release, independent review and production restore acceptance remain open. |
+
+Production D1 recheck was SELECT-only with rows_written=0 and changed_db=false. No public/auth page, production Worker, D1 schema/data, secrets, bindings, accounts, balances, ledger, rounds, outcomes or settlements changed.
+
+Evidence: `docs/gate0/evidence/run626-biquote-upstream-rights-and-koin-market-ui-acceptance-20261230.md`.
+
+Next exact task: `G0-627-MARKET-REFERENCE-UPSTREAM-RIGHTS-AND-FAILURE-STATE-ACCEPTANCE-001`.
