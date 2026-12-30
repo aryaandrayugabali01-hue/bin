@@ -45,3 +45,4 @@ jobs:
           path: artifacts/gate0-public-baseline-*/
           if-no-files-found: warn
           retention-days: 30
+# Run 648: re-run read-only public route and fixed-viewport baseline after Browser Rendering access recovered.
