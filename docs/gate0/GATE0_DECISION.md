@@ -1276,7 +1276,7 @@ The production snapshot remains at D1 migration 0028 and lacks auth_epoch plus a
 
 Current-main Koin UI shows the four required symbols only as placeholders and has no connected market feed. The legacy market-data module does not provide the full required set (PAXG proxy instead of XAU/USD; no EUR/USD) and lacks the required 30m timeframe. Provider timestamps are replaced with local fetch timestamps; stale cache is capped at 60 seconds; explicit Retry-After/backoff is absent. CoinGecko keyless fallback has no demonstrated commercial license or attribution, while Kraken/Binance display rights remain BELUM DIKETAHUI. Market Reference remains visual-only and is not used by Koin outcome logic. Gate 0 remains NO-GO.
 
-**Current next exact task:** G0-636-MARKET-PROVIDER-RIGHTS-AND-REQUIRED-SYMBOL-TIMEFRAME-ACCEPTANCE-001.
+**Current next exact task:** G0-636-RESTORE-ROLLBACK-OWNER-PRODUCTION-PARITY-RECHECK-001.
 
 ## Run 635C provider-rights decision - NO-GO
 
