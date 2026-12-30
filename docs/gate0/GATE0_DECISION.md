@@ -1177,3 +1177,24 @@ Evidence: `docs/gate0/evidence/run630-production-d1-owner-market-rights-qa-reche
 ### Run 630 release-control source finding
 
 The main deployment workflow requires three manual YES inputs and exact Gate 0/backup/rollback evidence, but the deploy job has no `environment: production` declaration. Main branch metadata reports `protected=false`. Environment-level reviewer rules are not verified and are not referenced by the current deploy job. Gate 0 remains NO-GO.
+
+
+## Run 631 decision delta — 2026-12-30T14:31:05+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO.**
+
+| Gate 0 area | Run 631 result | Evidence / remaining gap |
+|---|---|---|
+| Authority and identity | PASS | Exact ZIP SHA and all 64 manifest file hashes verified; current main, Worker v89/100%, D1 UUID and migration head refreshed. |
+| Owner / account isolation | NO-GO | Owner credential/bootstrap bindings absent; Owner=0, owner_guard=0, active Admin=0; assignment table and auth_epoch absent. |
+| DB / ledger / migration | NO-GO | D1 remains 0028; 50,000 Koin cap not live; Koin operational rows and Global 50.00% seed are 0. |
+| Release protection | NO-GO | Main `protected=false`; rulesets API plan/visibility denied; production Environment reviewer rules BELUM DIKETAHUI; PR #170 Draft with no independent review. |
+| Candidate QA | PASS / isolated only | PR #170 exact-head Biner CI #52618328309 SUCCESS; production job SKIPPED. Audit CI #52695708423 SUCCESS. |
+| Public baseline | Retained / not refreshed | Prior accepted baseline remains; live HTTP/screenshot refresh unavailable in this run. |
+| Market Reference | NO-GO | Upstream rights, Koin UI integration and failure recovery remain unresolved. |
+
+The production Worker, D1, secrets, bindings, accounts, balances, ledger, rounds and settlements were not changed. Candidate QA is not production acceptance. Gate 0 remains NO-GO for functional implementation, migration, provisioning and release.
+
+Evidence: `docs/gate0/evidence/run631-owner-credential-custody-release-protection-acceptance-20261230.md`.
+
+**Next exact task:** `G0-632-PRIVATE-REPO-RELEASE-GUARD-ENTITLEMENT-AND-INDEPENDENT-REVIEW-ACCEPTANCE-001`.
