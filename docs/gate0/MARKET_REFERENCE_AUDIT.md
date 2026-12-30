@@ -1188,3 +1188,14 @@ Sources:
 - Latest probe 52663483818: 34/34 HTTP 200, 4/4 strict ticks, 20/20 OHLC, 2/2 legal pages, 0 network errors; all four sources identify arwenprime.com.
 - Current-main Koin screens remain placeholders and do not call the legacy market endpoint. Koin-specific stale/closed/disconnect/retry/fallback UI acceptance remains NO-GO; outcome isolation remains PASS at source level.
 - Evidence: docs/gate0/evidence/run627-current-main-production-migration-parity-owner-review-market-rights-20261230.md.
+
+
+## Run 628 Koin Market Reference source map — 2026-12-30
+
+- Candidate `src/ui.js:4908–4915` shows `loadMemberKoinData()` requests only `/api/koin/policy`, `/api/koin/account`, `/api/koin/rounds?status=all`, and optionally `/api/koin/ledger?limit=100`. It does not call the market API.
+- `src/ui.js:5074–5081` renders the four required symbols as dashes with “Feed visual belum tersedia”. `src/ui.js:5091–5102` renders Arena quote/chart placeholders; `src/ui.js:5106–5114` renders all-symbol rows with placeholder dashes. No Koin market timeframe control is present.
+- The existing `/api/market?symbol=…&interval=…` call at `src/ui.js:3844` is used by the legacy trade page, not the Koin Member path.
+- Candidate `src/market-data.js:1–4` supports intervals 1m, 5m, 15m, 1H, 4H, 1D, 1W and 1M; 30m is absent. `src/market-data.js:175–183,299–332` shows a 5-second ticker cache, 60-second maximum stale fallback, provider order Kraken → Binance → CoinGecko, and required bases PAXG/BTC/ETH/BNB/SOL/XRP. `src/market-data.js:334–340` limits the trade endpoint to PAXG/BTC/ETH/BNB/SOL/XRP/GOLD; GOLD is a PAXG proxy, not a verified XAU/USD quote. EUR/USD is not supported.
+- `tests/member-koin-ui.test.mjs:58–102` confirms the four canonical labels but also asserts “Market Reference belum tersedia” and that the modal does not call an API. Generic provider fallback tests do not prove Koin-specific integration or failure-state acceptance.
+- Therefore the required Koin symbols/timeframes are currently UI placeholders, not live Koin Market Reference. Upstream display rights and Koin loading/missing/stale/disconnected/rate-limit/reconnect behavior remain NO-GO.
+- Evidence: `docs/gate0/evidence/run628-migration-owner-release-parity-20261230.md`.
