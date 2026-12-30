@@ -3803,3 +3803,12 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Biner CI run `52663700324` is PENDING/QUEUED for exact HEAD `8a2ea847e6dd86fcb1da294d4f03d116437d203d`. No final PASS is claimed for this exact head.
 - Market provider terms/API probe `52663483818` remains SUCCESS on script HEAD `7fdd2e8b43e1762d6e0b222b2f16078f134c4ee6`, with 34 GET requests, 4/4 strict ticks, 20/20 OHLC, both terms pages HTTP 200 and zero network errors.
 - The next scheduled run must recheck the newest exact-head CI and continue the provider-rights/failure-state work. No production change was made.
+
+## Run 626 fresh Worker/D1 identity addendum — 2026-12-30T09:33:30+07:00 Asia/Jakarta
+
+- Cloudflare Worker version endpoint confirms `biner` version 89, ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployed deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1` remains at 100% traffic.
+- Worker settings binding-name inventory (names only; secret values were not read): `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and D1 binding `DB`. `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent.
+- D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 24 application tables; migration head `0028_winrate_multiplier_contract.sql`.
+- Current role aggregate: Admin/CLOSED=1; User/ACTIVE=4; User/CLOSED=11. Owner role row=0; `owner_guard`=0.
+- Koin account, ledger, rounds, policy versions, policy audit and policy batches each have zero rows. `users.auth_epoch`, `sessions.auth_epoch`, and `admin_user_assignments` are absent. `koin_policy_batches` has only a no-delete trigger; no INSERT/UPDATE retirement guard found. Global policy control is not paused.
+- Every D1 statement was SELECT-only; each query reports `rows_written=0` and `changed_db=false`. No production data or configuration changed.
