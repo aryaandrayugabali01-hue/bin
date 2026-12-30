@@ -600,3 +600,11 @@ Main CI #52756784966: npm run check PASS; npm test 419/419 PASS; deploy skipped.
 - Worker `biner` remains v89 at 100%; D1 `biner-db` remains migration 0028; production UUID and binding unchanged from the read-only baseline.
 - Candidate merge is QA-only. No production deployment or database mutation occurred.
 
+## Run 651 — live infrastructure identity refresh
+
+- Timestamp: 2026-12-31T03:57:36+07:00 (Asia/Jakarta).
+- Repository main: ebcc6e2c430c268e30fb44556391907f58cd8e6b.
+- PR #170 QA branch head: a708f7efb04e7ef4a2412ac6ff7582296ff3ef95; 194 ahead / 0 behind main; Draft; mergeable=true; 62 changed files.
+- Worker biner: deployment f5623454-2c7c-451e-a0c2-fb59e28edff1; version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b at 100%; custom domain biner.my.id; DB binding DB to biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+- D1 latest migration 0028_winrate_multiplier_contract.sql. Active Owner/Admin=0; owner_guard=0; assignment table absent; users/sessions auth_epoch absent; Koin account/ledger/round/policy rows=0.
+- All D1 queries were read-only; rows_written=0 and changed_db=false. No production resource changed.
