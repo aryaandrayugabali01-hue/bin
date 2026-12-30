@@ -55,3 +55,7 @@ No public/auth pages, Worker production, D1 production, secrets, bindings, accou
 **Gate 0 remains NO-GO.** The corrected exact-head restore/CI must complete, candidate/mainline divergence must be reconciled, and production Owner, migration parity, public visual, market rights, rollback and release acceptance must still be evidenced.
 
 Next task: `G0-638-EXACT-HEAD-RESTORE-RERUN-AND-MAINLINE-RECONCILIATION-001`.
+
+## 8. Live Worker Owner binding inventory
+
+Cloudflare GET Worker script settings returned binding names/types only; secret values were not requested or read. Active Worker v89 bindings: `ADMIN_PASSWORD` (secret_text), `ADMIN_USERNAME` (secret_text), `DB` (D1), `GOOGLE_CLIENT_ID` (secret_text), `GOOGLE_CLIENT_SECRET` (secret_text). `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent. Observability logs/traces are enabled. No settings were changed.
