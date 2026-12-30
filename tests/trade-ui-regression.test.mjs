@@ -78,7 +78,7 @@ test('final Trade redesign keeps market, leverage, quantity, margin, and modal c
   assert.match(APP_HTML, /data-trade-chart-mode="candles"/);
   assert.match(APP_HTML, /data-trade-chart-mode="line"/);
   assert.match(APP_HTML, /data-trade-fullscreen/);
-  assert.doesNotMatch(APP_HTML.slice(APP_HTML.indexOf('function tradeView(){'),APP_HTML.indexOf('function assetPrice(')), /nx-trade-book-details|nx-trade-positions/);
+  assert.doesNotMatch(APP_HTML.slice(APP_HTML.indexOf('function tradeView(){'),APP_HTML.indexOf('function legacyTradeView()')), /nx-trade-book-details|nx-trade-positions/);
   const tradeStart=APP_HTML.indexOf('function tradeView(){');
   const tradeEnd=APP_HTML.indexOf('function legacyTradeView()',tradeStart);
   const tradeMarkup=APP_HTML.slice(tradeStart,tradeEnd);
