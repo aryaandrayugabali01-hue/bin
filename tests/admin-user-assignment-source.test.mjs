@@ -23,3 +23,16 @@ test('Owner disable releases assignment history and Owner pause blocks new round
   const settleBlock=koin.slice(koin.indexOf('export async function settleDueRounds'),koin.indexOf('async function startRound'));
   assert.doesNotMatch(settleBlock,/system_control/);
 });
+
+test('Admin Koin provisioning verifies its persisted append-only operation row instead of exact D1 change metadata',()=>{
+  const start=koin.indexOf('const provision = path.match');
+  const end=koin.indexOf('const accountMatch=path.match',start);
+  const route=koin.slice(start,end);
+  assert.ok(start>=0&&end>start);
+  assert.match(route,/INSERT INTO koin_admin_operations/);
+  assert.match(route,/currentPrivilegedActorPredicate\('actor'\)/);
+  assert.match(route,/actor\.auth_epoch/);
+  assert.match(route,/SELECT id FROM koin_admin_operations[\s\S]{0,260}actor_user_id=\? AND actor_role='admin'/);
+  assert.match(route,/if \(!persistedOperation\) return stalePrivilegedSessionReply\(\)/);
+  assert.doesNotMatch(route,/meta\?\.changes/);
+});
