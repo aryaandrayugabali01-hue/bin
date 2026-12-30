@@ -1323,3 +1323,10 @@ Sources:
   - Kraken documents public market-data endpoints and lists a market-data licensing contact; its Global Terms restrict use of Kraken content to the user's own benefit unless prior permission is obtained for other purposes. Customer-facing commercial display permission for BINER is not evidenced: https://docs.kraken.com/exchange/guides/overview and https://www.kraken.com/legal/global-terms.
 - No written commercial licence, paid CoinGecko plan, or provider-specific customer-display approval is evidenced in the repository/connected account. Provider rights remain BELUM DIKETAHUI / NO-GO. Do not promote the existing legacy ticker as the new Member Market Reference.
 - Market data remains visual only; no market value may influence outcome, payout or Koin value.
+
+
+### Provider terms dates verified 2026-12-30
+
+- Binance API Market Data Terms v1.0 is last updated 4 December 2026. Sections 3.1–3.4 grant a non-commercial licence and explicitly exclude commercial use absent a separate written enterprise agreement.
+- CoinGecko's licensing guidance is last updated 23 November 2026. Paid plans include standard commercial display rights with prominent attribution; Demo/free access does not grant commercial rights for a commercial product.
+- Kraken Global Terms are last updated 2 December 2026. Section 8 restricts use of Kraken content to the user's own benefit and directs users to obtain prior permission for other purposes. Kraken's developer support directory separately lists market-data licensing at marketdata@kraken.com.
