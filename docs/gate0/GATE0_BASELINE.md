@@ -515,3 +515,9 @@ Cloudflare Worker settings API read returned only binding names/types (secret va
 Production mutation summary: public/auth pages unchanged; Worker unchanged; D1 unchanged; balances, ledger, rounds, settlements and users unchanged. All production D1 queries were SELECT-only (rowsWritten=0, changed_db=false).
 
 Next exact task: inspect completed workflow 52781022777 and read the G0-639 Admin A pre-provision snapshot plus Worker log. Fix only the proven QA actor-predicate defect, add regression coverage, rerun restore and Owner/Admin acceptance on the exact candidate head; keep PR #170 draft and production NO-GO until all release gates are evidenced.
+
+
+### Run 639D — completed QA acceptance checkpoint
+
+- Task G0-639-QA-OWNER: workflow `52781022781` SUCCESS; candidate `b954570ee972ac52f6922efebb68b4c0a1af24d2`; `npm run check` PASS; `npm test` 518 PASS / 0 FAIL / 1 SKIPPED; G0-537 Owner/Admin/Global-50 acceptance PASS on disposable local D1, 36 migrations through 0040. No production access or mutation.
+- Task G0-639-RESTORE-DIAG: workflow `52781022777` still running at the last poll; its test/log outcome remains pending. Next: collect the Admin A pre-provision snapshot and Worker log, then determine whether the previous `SESSION_GENERATION_CHANGED` is reproduced.
