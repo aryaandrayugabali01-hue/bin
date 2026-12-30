@@ -92,3 +92,8 @@ run639-admin-a-provision-state-and-worker-log
 candidate_head=after-run639-diagnostic-commit
 task=G0-639-RESTORED-D1-ADMIN-A-PROVISION-STATE-AND-WORKER-LOG-001
 reason=Capture sanitized pre-provision Admin A DB/session epoch and local Worker log when the guarded Koin provisioning request fails; re-run read-only production D1 export, isolated local restore, exact migration chain and regression suite. No production mutation, secret change or deployment.
+
+
+run640-capture-worker-info-logs-for-admin-a-actor-predicate
+task=G0-640-ADMIN-ACTOR-PREDICATE-DEBUG-LOG-001
+reason=The restored-D1 diagnostic shows Admin A DB/session epochs both 0 and ACTIVE, but WorkerLog was empty because Wrangler was started with --log-level error. Re-run with --log-level info to capture the existing G0-638 actor predicate diagnostics. Local-only; no production mutation.
