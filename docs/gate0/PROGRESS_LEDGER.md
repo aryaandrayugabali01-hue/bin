@@ -3857,3 +3857,11 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Inspected candidate `src/ui.js`, `src/market-data.js`, and `tests/member-koin-ui.test.mjs`. Koin Member does not call the legacy `/api/market` route; the four symbols, quotes, and chart remain placeholders. Existing provider code supports a different asset set and lacks 30m; GOLD is a PAXG proxy rather than a verified XAU/USD quote.
 - Exact source line map and current acceptance gap are recorded in `docs/gate0/MARKET_REFERENCE_AUDIT.md` and `docs/gate0/evidence/run628-migration-owner-release-parity-20261230.md`.
 - Next exact task: `G0-629-MARKET-REFERENCE-PROVIDER-RIGHTS-AND-FAILURE-STATE-ACCEPTANCE-001`.
+
+
+### Run 628 provider licensing and market-feed addendum
+
+- Rechecked current official provider documentation. Biquote supports 1m/5m/15m/30m/1h OHLC and explicit stale/closed/429/503 signals, but its terms preserve upstream-source restrictions and no SLA. Exact BTCUSDT/ETHUSDT symbol availability remains unverified.
+- Binance requires a separate written licence for commercial use; Kraken requires prior permission for non-personal commercial public-data use; CoinGecko requires a paid plan plus attribution for commercial display. BINER's commercial classification and provider permissions are BELUM DIKETAHUI.
+- Source citations and dated URLs are recorded in `docs/gate0/MARKET_REFERENCE_AUDIT.md` and the Run 628 evidence file.
+- Audit branch documentation head at this checkpoint: `f221b55e252bb3fd0e000f5c939e33c243ee4d8a`. The final progress-ledger append will create the next audit-only commit; CI for the resulting exact HEAD must be checked before reporting a pass.
