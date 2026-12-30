@@ -1347,3 +1347,11 @@ The current public home could not be freshly fetched in this execution environme
 ### Run 638C — Member Market Reference implementation status
 
 Current main source confirms the Member Market Reference is still a static visual placeholder. The legacy ticker is a different surface and provides only 24-hour snapshots for PAXG/BTC/ETH/BNB/SOL/XRP; it does not provide the requested XAU/USD, EUR/USD or Member timeframe states. Therefore the Member market-feed acceptance remains BELUM DIKETAHUI / NO-GO. This is independent of the outcome engine and must never become an outcome source.
+
+
+### Run 638D — active Worker v89 source parity
+
+- **Outcome policy:** source evidence supports PROBABILITY-only, GLOBAL/PER_USER, policy snapshots, GLOBAL pause and MENANG/KALAH. Active v89 contains corrected profit constants 85–95% and total multiplier 1.85x–1.95x; Admin Winrate remains a separate policy field and payout-related client fields are rejected. No BATCH_QUOTA, DRAW/SERI/BATAL/EXPIRED/CANCELLED token was found. Recovery/reconciliation acceptance is still not proven.
+- **Owner/Auth:** NO-GO. Active v89 reads legacy ADMIN_USERNAME/ADMIN_PASSWORD; Owner secrets are read by code but absent from Worker settings; no auth_epoch or admin_user_assignments in deployed source/D1; owner_guard has zero rows.
+- **Member UI:** NO-GO. Active v89 lacks the required Market Reference surface and exact winrate-effective disclosure. Top Up history/detail placeholder wording differs from the exact disabled “Segera Hadir” contract, although no Top Up API path was found.
+- Overall Gate 0 remains NO-GO. Source-level token evidence does not substitute for restored-D1, browser, ownership, recovery, or production acceptance tests.

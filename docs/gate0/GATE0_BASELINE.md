@@ -480,3 +480,10 @@ Cloudflare architecture recheck confirms Worker biner's active deployment ID f56
 ### Run 637D — deployed Worker binding-name inventory
 
 Cloudflare Worker settings API read returned only binding names/types (secret values were not requested or read): `ADMIN_PASSWORD` (secret_text), `ADMIN_USERNAME` (secret_text), `DB` (D1), `GOOGLE_CLIENT_ID` (secret_text), `GOOGLE_CLIENT_SECRET` (secret_text). No `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY` binding is present on active Worker v89. Observability is enabled with logs and traces enabled. This confirms the production Owner credential/bootstrap binding gap from live Worker settings, not merely a stale repository assumption.
+
+
+## Run 638D — deployed Worker source/version identity
+
+- Latest Worker version list ends at v89; v89 ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` matches the active deployment at 100%. The version source was inspected through Cloudflare's read-only Worker content endpoint.
+- Source parity findings and code-contract checks are recorded in `docs/gate0/evidence/run638-worker-v89-source-parity-20261230.md` and the Outcome/Admin, Auth and Market audits.
+- The deployed source already has PROBABILITY-only, GLOBAL/PER_USER, policy snapshot and corrected 85–95% profit-component constants. However it still reads legacy ADMIN_USERNAME/ADMIN_PASSWORD directly and lacks auth_epoch/admin_user_assignments; no OWNER_* binding is configured. The deployed source is not production-parity with the Owner custody/assignment contract.

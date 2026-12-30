@@ -1414,3 +1414,10 @@ Direct Cloudflare Worker settings API inventory (binding names/types only; secre
 - Production D1 has no `users.auth_epoch`, no `sessions.auth_epoch`, no `admin_user_assignments`, and 0 `owner_guard` rows. Role/status aggregate remains one CLOSED Admin and no active Admin/Owner.
 - PR #170's Owner/Admin/assignment implementation remains unmerged QA code. Synthetic Owner/Admin acceptance is not production custody evidence.
 - Repository is private. Official GitHub documentation limits required-reviewer deployment environment rules on private repositories to Enterprise; current account plan and environment protection configuration remain BELUM DIKETAHUI. No production release is authorized by this evidence.
+
+
+## Run 638D — deployed v89 source vs Owner custody contract
+
+- Read-only Worker source inspection confirms the active v89 code directly reads `env.ADMIN_USERNAME` and `env.ADMIN_PASSWORD` inside `controlLogin`; Owner login reads `env.OWNER_USERNAME` and `env.OWNER_PASSWORD`. Worker settings have ADMIN_* and Google bindings only; no OWNER_* binding. No secret values were read.
+- v89 source does not contain `auth_epoch` or `admin_user_assignments`; production D1 has no corresponding columns/table. It contains `owner_guard` code, but production `owner_guard` has 0 rows and production has no active Owner/Admin.
+- Result: manual Owner-only Admin provisioning, session-generation enforcement and per-Admin member ownership are not production-proven. The direct ADMIN_* credential path conflicts with the locked manual Admin provisioning rule. Candidate PR #170 contains the new custody path but remains draft/unmerged and its restored-D1 test is failing/pending diagnosis.

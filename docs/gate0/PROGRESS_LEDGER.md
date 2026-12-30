@@ -173,3 +173,13 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 - Member Home `src/ui.js:4986-5010` renders four static symbols with em-dash prices and “Feed visual belum tersedia”; Member Arena starts at line 5005 and does not wire a market fetch. Legacy `GET /api/market` is at `src/index.js:578`; legacy trade polling is at `src/ui.js:3800`.
 - Result: Market Reference is correctly outcome-independent but the Member feed is not implemented; keep Market Reference acceptance NO-GO until provider rights, symbol mapping and all requested UI states are evidenced.
 - Evidence: `docs/gate0/evidence/run638-market-source-audit-20261230.md`.
+
+
+### Run 638D — active Worker v89 source parity inspection (2026-12-30)
+
+- Reconfirmed latest Worker version list ends at v89 and active deployment uses version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at 100%. Read-only Cloudflare content endpoint inspected; no script upload/deploy/settings mutation.
+- Verified active source has GLOBAL/PER_USER, effectiveWinrateBp, policy snapshot, GLOBAL_PAUSED, MENANG/KALAH, PENDING/PROCESSING, idempotency and PROBABILITY; BATCH_QUOTA and draw/series/cancel/expired terminal tokens absent.
+- Verified active source uses `MIN_WIN_PROFIT_PERCENT = 85`, `MAX_WIN_PROFIT_PERCENT = 95`, total multiplier bounds 18500–19500 bp; payout-related client fields are rejected. BOS 19 Dec correction is present in v89 source.
+- Critical mismatch: active v89 reads legacy ADMIN_USERNAME/ADMIN_PASSWORD; OWNER_USERNAME/OWNER_PASSWORD are read in code but not bound. Deployed source lacks auth_epoch/admin_user_assignments; D1 has no such schema and owner_guard=0. Manual Admin provisioning/assignment is not production-ready.
+- v89 Member UI lacks Market Reference and exact effective-winrate disclosure; Top Up placeholder wording differs from exact “Segera Hadir”. Source-level recovery token exists, but reconciliation semantics remain unproven.
+- Evidence: `docs/gate0/evidence/run638-worker-v89-source-parity-20261230.md`.

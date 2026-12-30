@@ -802,3 +802,15 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - Production has zero policy-version rows and no active Admin actor. Migration 0031's conditional seed has not produced the initial 50.00% Global policy.
 - Production has no policy-level PROBABILITY-only trigger and only a batch-table no-delete trigger; INSERT/UPDATE retirement protection is incomplete. Candidate migration 0040 contains the missing INSERT/UPDATE/DELETE retirement guards and remains QA-only.
 - No production policy, outcome, round, ledger, or settlement mutation occurred.
+
+
+## Run 638D — active Worker v89 source inspection (2026-12-30)
+
+Cloudflare API version list confirms v89 is the latest version and its ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` is the active 100% deployment. Read-only `GET .../content/v2` source scan found:
+
+- Outcome/policy code tokens present: GLOBAL, PER_USER, effectiveWinrateBp, globalPolicyVersion, policySnapshot/snapshot_json, GLOBAL_PAUSED, MENANG, KALAH, PENDING, PROCESSING, idempotency_key, PROBABILITY.
+- BATCH_QUOTA token absent. The payout code contains `MIN_WIN_PROFIT_PERCENT = 85`, `MAX_WIN_PROFIT_PERCENT = 95`, `MIN_TOTAL_MULTIPLIER_BP = 18500`, `MAX_TOTAL_MULTIPLIER_BP = 19500`. This confirms the active v89 source uses the BOS 19 December payout correction and keeps the profit component separate from Admin Winrate; `payoutFactor` is present only in the list of unsupported client policy fields.
+- No DRAW, SERI, BATAL, EXPIRED, CANCELLED or CANCELED token found. PENDING/PROCESSING are present as nonterminal technical states. Recovery token exists, but explicit reconciliation semantics were not found in the source scan; server restart/reconciliation acceptance remains BELUM DIKETAHUI.
+- Critical production mismatch: v89 source contains direct `env.ADMIN_USERNAME` and `env.ADMIN_PASSWORD` reads inside `controlLogin`; it also reads `env.OWNER_USERNAME` and `env.OWNER_PASSWORD`. The active Worker settings expose the ADMIN_* and Google secret names, but no OWNER_* binding. v89 has `owner_guard` code but no `auth_epoch` or `admin_user_assignments` source. Production D1 likewise has no auth_epoch columns or assignment table and owner_guard=0. Manual Owner-only Admin provisioning and per-Admin account isolation are therefore not evidenced in production.
+- Member UI parity mismatch: v89 source does not contain the required `Market Reference` section or exact `winrate efektif` disclosure text. It contains generic SIMULASI/NON-TUNAI text, but not the required disclosure phrase. It has no `Segera Hadir` string or Top Up API path; it contains a Top Up history tab/detail preview with “Aktivasi Top Up belum tersedia” and “BELUM TERSEDIA”, not the exact disabled placeholder contract.
+- This source inspection was read-only. No script upload, deployment, settings change, secret read/value disclosure, or D1 write occurred.

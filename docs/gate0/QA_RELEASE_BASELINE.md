@@ -2279,3 +2279,10 @@ Current main commit 41f0116a1629fdaedbdd035d454d587c6a737f7c: Biner CI #52720740
 - PR #170 remains OPEN/DRAFT, 170 commits ahead / 4 behind current main, 60 files, with no merge. Repository is private; current GitHub plan and production environment protection remain BELUM DIKETAHUI. GitHub docs restrict required-reviewer environment protection on private repositories to Enterprise.
 
 No production Worker/D1 write, migration, secret change, account provisioning, balance/ledger/round/settlement mutation or deployment occurred.
+
+
+## Run 638D — deployed source evidence
+
+- Worker v89 is the latest version and is active at 100%. Read-only source scan confirms corrected profit bounds 85–95% and total multiplier 1.85x–1.95x, PROBABILITY-only, GLOBAL/PER_USER, policy snapshots and GLOBAL pause.
+- The same deployed source still reads legacy ADMIN_USERNAME/ADMIN_PASSWORD and lacks auth_epoch/admin_user_assignments; Owner secret bindings are absent. This is a production parity blocker even if candidate synthetic QA passes.
+- Active v89 source lacks the Member Market Reference surface and exact effective-winrate disclosure; no Top Up API path was found, but the visible Top Up history/detail placeholder does not use the required “Segera Hadir” text.

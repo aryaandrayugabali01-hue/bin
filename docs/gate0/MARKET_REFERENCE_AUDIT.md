@@ -1293,3 +1293,9 @@ Sources:
 - `src/index.js:578` exposes the legacy `GET /api/market` path through `getLiveMarketSnapshot()`. `src/ui.js:3800` `loadTradeMarket()` belongs to the legacy trade page and expects price/candles/order-book fields; it is not called by the Member Market Reference surface.
 - Member Home is explicitly static: `src/ui.js:4986-5010` hardcodes BTC/USDT, ETH/USDT, XAU/USD, EUR/USD, displays `—` and `Feed visual belum tersedia`, and states that market data does not determine round results. Member Arena declares the same symbols at `src/ui.js:5005+`; no Member market fetch/cache hook is wired there.
 - Finding: Member Market Reference is currently visual-only placeholder, consistent with the product contract, but the requested visual feed is not implemented. Provider, symbol mapping, timestamp/freshness, loading/missing/stale/disconnect/rate-limit/error/fallback acceptance for the Member feed remains BELUM DIKETAHUI. The legacy ticker is not evidence that the Member feed is complete.
+
+
+## Run 638D — deployed v89 Member UI parity
+
+- Active v89 source has no `Market Reference` string, while current main `src/ui.js:4986-5010` contains the static Member Market Reference placeholder. Therefore the deployed Member surface is not at current-main Market Reference UI parity.
+- v89's separate legacy ticker source does not prove Member feed support; it has only 24-hour ticker providers and no requested XAU/USD or EUR/USD Member feed. Provider rights remain unresolved.
