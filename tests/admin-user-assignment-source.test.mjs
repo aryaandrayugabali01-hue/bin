@@ -31,7 +31,15 @@ test('Admin Koin provisioning verifies its persisted append-only operation row i
   assert.ok(start>=0&&end>start);
   assert.match(route,/INSERT INTO koin_admin_operations/);
   assert.match(route,/currentPrivilegedActorPredicate\('actor'\)/);
-  assert.match(route,/actor\.auth_epoch/);
+  assert.match(route,/currentPrivilegedActorBindings\(user\)/);
+  const predicateStart=koin.indexOf('function currentPrivilegedActorPredicate(');
+  const predicateEnd=koin.indexOf('function currentPrivilegedActorBindings(',predicateStart);
+  const predicate=koin.slice(predicateStart,predicateEnd);
+  assert.ok(predicateStart>=0&&predicateEnd>predicateStart);
+  assert.match(predicate,/\$\{alias\}\.id=\?/);
+  assert.match(predicate,/\$\{alias\}\.role=\?/);
+  assert.match(predicate,/\$\{alias\}\.status='ACTIVE'/);
+  assert.match(predicate,/\$\{alias\}\.auth_epoch=\?/);
   assert.match(route,/SELECT id FROM koin_admin_operations[\s\S]{0,260}actor_user_id=\? AND actor_role='admin'/);
   assert.match(route,/if \(!persistedOperation\) return stalePrivilegedSessionReply\(\)/);
   assert.doesNotMatch(route,/meta\?\.changes/);
