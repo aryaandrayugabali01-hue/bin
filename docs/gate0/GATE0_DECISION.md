@@ -1374,3 +1374,11 @@ Current main source confirms the Arena preview is a single mobile bottom-sheet o
 ### Run 638I — merge/release control
 
 PR #170 is not mergeable with current main: GitHub reports `mergeable=false` / `dirty`, 171 commits ahead and 4 behind. Shared `src/index.js`/`src/ui.js` and five regression-test overlaps with the four mainline cleanup commits must be reconciled before review. Keep PR #170 draft and production release NO-GO.
+
+
+### Run 639 — decision matrix revalidation (2026-12-30T22:26:05+07:00 Asia/Jakarta)
+
+- **Database/auth:** NO-GO. Fresh live D1 reads reconfirm migration 0028 only, no auth_epoch columns, no Admin assignment table, no Owner guard row, no Owner user, no active Admin and no enabled Global policy.
+- **Owner/Admin QA:** NO-GO pending exact-head restore diagnostics. Admin A's guarded provisioning request returned `SESSION_GENERATION_CHANGED`; the specific actor-predicate mismatch remains BELUM DIKETAHUI. New diagnostic restore and Owner/Admin QA runs are queued.
+- **QA/release:** NO-GO. Main and audit CI have successful checks, but the exact restored-D1 suite has one failing test and PR #170 remains draft/non-mergeable. Production release approval/rollback evidence remains incomplete.
+- **Overall Gate 0:** NO-GO. No functional round, outcome, ledger, provisioning, schema/data change or production deployment is authorized by this evidence.
