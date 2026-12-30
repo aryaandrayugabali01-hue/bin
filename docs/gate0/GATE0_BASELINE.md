@@ -420,3 +420,10 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - Production Owner=0, owner_guard=0, active Admin=0; assignment table absent; users/sessions have no auth_epoch; Koin accounts/ledger/rounds/policy/audit rows=0.
 - Mode: production read-only API/schema/Worker inspection plus existing audit-branch documentation. No production or public mutation.
 - Evidence: evidence/run634-api-inventory-owner-session-reconciliation-20261230.md.
+
+### Run 634 — audit branch and runtime-source identity
+
+- Current main HEAD: 41f0116a1629fdaedbdd035d454d587c6a737f7c.
+- Audit branch final Run634 HEAD: 41c3306d6dd51c99b1b434fbfec09684a8ed6fe7; the branch ref was verified identical to this commit.
+- The existing audit branch is pre-existing divergent work: compare against main reports 1,730 commits ahead, 2 behind and 300 changed paths. src/index.js and src/koin-engine.js blob hashes differ from current main. This run updated documentation only; it did not add or modify runtime code. Keep this branch out of main until its complete source diff is separately reconciled.
+- Production Worker v89 is still not proven to match either the current main source or the audit-branch source.
