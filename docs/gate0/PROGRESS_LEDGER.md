@@ -227,3 +227,18 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 - Release protection: main protected=false; PR #170 OPEN/DRAFT, 189 ahead/4 behind, mergeable=false, 0 formal reviews; production environment protection not verified.
 - Public: fresh web retrieval failed internally; main cleanup commit 4d38dbf removes legal-page aria-current attributes, while production v89 remains unchanged.
 - Result: Gate 0 NO-GO; no production mutation. Next exact task: obtain production Owner credential/bootstrap custody and configure the existing GitHub production environment with an independent required reviewer plus prevent-self-review; then reconcile PR #170 with current main and rerun exact-head QA/public regression before re-evaluating the decision matrix.
+
+
+## Run 647 — live D1, Owner, branch-protection and PR recheck (2026-12-31T01:32:16+07:00 Asia/Jakarta)
+
+- **Task IDs:** G0-647-AUTHORITY, G0-647-IDENTITY, G0-647-D1, G0-647-OWNER, G0-647-RELEASE, G0-647-PUBLIC.
+- **Authority:** exact Library ZIP re-materialized; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- **Remote identity:** main `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; audit branch pre-update `585986637b4e9b8a22637c3484517702fc287f99`; audit branch compare 1,831 ahead / 0 behind / 300 changed paths.
+- **Production evidence:** Worker v89 / 100%; D1 migration 0028; Owner/Admin/owner_guard=0; assignment table absent; users/sessions auth_epoch absent; Koin account/ledger/round/policy counts 0; stake maximum 100,000 Koin; Owner secret names absent.
+- **QA:** main CI 419/419; isolated restore workflow 52789285372 SUCCESS; isolated Owner/Admin/Global-50 workflow 52789285067 SUCCESS. No production data write.
+- **Release:** main protected=false; PR #170 Draft, dirty, 189 ahead/4 behind, 61 files, 0 reviews; live schema-aware rollback not accepted.
+- **Public:** five route retrieval attempts returned tool access errors; fresh HTTP status/screenshot remain BELUM DIKETAHUI.
+- **Files:** updated Gate 0 baseline, public baseline, database/ledger, auth/isolation, QA/release, decision matrix and this ledger; added `evidence/run647-live-readonly-branch-protection-pr-recheck-20261231.md`.
+- **Production mutation:** none. D1 SELECT/PRAGMA only; rows_written=0; changed_db=false. Worker, secrets, bindings, domain, traffic, users, balances, ledger, rounds, settlements and public/auth pages unchanged.
+- **Result:** Gate 0 remains NO-GO.
+- **Next task:** G0-648 — reconcile PR #170 candidate to current main in isolated QA, inspect current actor/session predicate against restored D1, and close production Owner custody + independent release protection evidence.
