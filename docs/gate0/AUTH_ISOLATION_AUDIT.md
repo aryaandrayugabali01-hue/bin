@@ -1304,3 +1304,12 @@ Evidence: `docs/gate0/evidence/run622-exact-head-restore-owner-global50-d1-reten
 - No credentials or PII were read, displayed, provisioned or changed. Production D1 was SELECT-only; rows_written=0 and changed_db=false.
 
 Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptance-20261230.md.
+
+## Run 626 fresh Worker/D1 identity addendum — 2026-12-30T09:33:30+07:00 Asia/Jakarta
+
+- Cloudflare Worker version endpoint confirms `biner` version 89, ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployed deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1` remains at 100% traffic.
+- Worker settings binding-name inventory (names only; secret values were not read): `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and D1 binding `DB`. `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent.
+- D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 24 application tables; migration head `0028_winrate_multiplier_contract.sql`.
+- Current role aggregate: Admin/CLOSED=1; User/ACTIVE=4; User/CLOSED=11. Owner role row=0; `owner_guard`=0.
+- Koin account, ledger, rounds, policy versions, policy audit and policy batches each have zero rows. `users.auth_epoch`, `sessions.auth_epoch`, and `admin_user_assignments` are absent. `koin_policy_batches` has only a no-delete trigger; no INSERT/UPDATE retirement guard found. Global policy control is not paused.
+- Every D1 statement was SELECT-only; each query reports `rows_written=0` and `changed_db=false`. No production data or configuration changed.
