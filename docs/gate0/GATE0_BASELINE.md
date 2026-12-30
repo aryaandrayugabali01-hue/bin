@@ -527,3 +527,10 @@ Next exact task: inspect completed workflow 52781022777 and read the G0-639 Admi
 - Task G0-640-RESTORE-DB-STATE: run `52781022777` reproduced Admin A provisioning HTTP 401 `SESSION_GENERATION_CHANGED`; pre-provision SELECT showed ACTIVE / user auth_epoch 0 / session auth_epoch 0. Stored account/session generation mismatch ruled out for this run.
 - Task G0-640-WORKER-LOG: test changed from Wrangler log-level error to info in commit `b510823f7ca0c2bb2cd1313c749032467e050cae`; trigger `71149ec448dab62a74c9ab016c010d7c9de7fa1b`. Reruns `52782681194` and `52782681180` queued.
 - Next exact task: inspect `[G0-638] ADMIN_PROVISION_ACTOR` log on the next restore run. Fix only the proven user/session binding or actor predicate defect, add regression test, and rerun full restore acceptance.
+
+### Run 642 — sanitized Worker actor diagnostic rerun queued
+
+- QA test commit: cd57a8be890e4a3996986a6f1be983f104738738; restore trigger: b75a1a93389a3d4697841257009699a72047a9ac.
+- Wrangler local log level is info, but the failure message now includes only the single G0-638 ADMIN_PROVISION_ACTOR diagnostic line via String.fromCharCode(10) filtering. Full Worker logs and user identifiers are not emitted.
+- Exact-head restore workflow 52782960078 and Owner/Admin/Global-50 QA workflow 52782960092 are queued. Previous run 52781022777 confirmed DB status ACTIVE and both stored epochs 0, but the Worker log was suppressed; no root cause is claimed yet.
+- Next: collect the sanitized actor diagnostic from 52782960078 and use its user id presence, role, sessionEpochSafe, actorFound, actorStatus, actorEpoch and epochMatches fields to isolate the mismatch.
