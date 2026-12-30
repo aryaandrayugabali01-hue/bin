@@ -1271,3 +1271,7 @@ Evidence: docs/gate0/evidence/run634-api-inventory-owner-session-reconciliation-
 ## Run 635 decision delta - NO-GO retained
 
 The production snapshot remains at D1 migration 0028 and lacks auth_epoch plus admin_user_assignments; owner_guard has 0 rows. Current main still accepts Owner sessions on the Koin Admin route. Candidate PR #170 has improved Owner/Admin separation and assignment isolation, but its head is 2 commits behind current main and the new restored-D1 Member A/B Koin API assertions have not yet run. The current-main CI is green, but that does not prove production parity, public baseline, market feed/freshness, restore/rollback or live acceptance. Gate 0 remains NO-GO for functional round/ledger/schema/data changes.
+
+## Run 635B Market Reference decision delta - PARTIAL / NO-GO
+
+Current-main Koin UI shows the four required symbols only as placeholders and has no connected market feed. The legacy market-data module does not provide the full required set (PAXG proxy instead of XAU/USD; no EUR/USD) and lacks the required 30m timeframe. Provider timestamps are replaced with local fetch timestamps; stale cache is capped at 60 seconds; explicit Retry-After/backoff is absent. CoinGecko keyless fallback has no demonstrated commercial license or attribution, while Kraken/Binance display rights remain BELUM DIKETAHUI. Market Reference remains visual-only and is not used by Koin outcome logic. Gate 0 remains NO-GO.
