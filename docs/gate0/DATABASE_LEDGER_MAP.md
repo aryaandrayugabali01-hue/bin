@@ -472,3 +472,17 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - Owner/ledger/round/policy data counts are all zero. The Koin account, ledger and round tables therefore do not yet provide live production acceptance evidence.
 - No account balance, ledger event, round, outcome, settlement, user or schema was changed. SELECT/PRAGMA metadata: `rows_written=0`, `changed_db=false`.
 
+
+
+## Run 633 — production schema parity refresh (2026-12-30T16:29:18+07:00 Asia/Jakarta)
+
+Fresh Cloudflare D1 read-only inspection of biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485 reconfirmed migration head 0028 and these source-level schema facts:
+
+- koin_accounts stores materialized available_cents and reserved_cents; koin_ledger stores immutable events and resulting balances. Production currently has zero rows in both tables and zero koin_rounds.
+- Reservation/settlement triggers exist: koin_round_reserve_stake, koin_round_apply_settlement, and koin_round_validate_settlement; koin_ledger_no_update and koin_ledger_no_delete enforce ledger immutability.
+- koin_round_validate_stake_bounds still accepts 10,000–10,000,000 cents (100.00–100,000.00 Koin). The approved 50,000.00 cap is not present in production; migration 0032 is not applied.
+- koin_rounds.symbol still has the six legacy .vxc symbols. Canonical four-symbol constraint migration 0030 is not applied.
+- koin_policy_versions retains legacy BATCH_QUOTA in its table CHECK constraint, while koin_policy_config_only_winrate rejects non-PROBABILITY Global policy inserts and koin_round_probability_only rejects non-PROBABILITY round inserts and non-null batch identifiers. koin_policy_batches remains present with a no-delete trigger; INSERT/UPDATE retirement guards are not present in this production schema snapshot.
+- Applied migration head is 0028_winrate_multiplier_contract.sql; migrations 0029–0033, including Global seed 0031, canonical symbols 0030, 50,000 cap 0032 and batch retirement 0033, are not live.
+- owner_guard=0, koin_accounts=0, koin_ledger=0, koin_rounds=0; no active Admin or Owner row exists. Aggregate-only queries returned no PII.
+- Direct D1 Query API metadata: changed_db=false, changes=0, rows_written=0. All statements were SELECT-only.
