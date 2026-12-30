@@ -2211,3 +2211,9 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - Final audit branch HEAD 5c8ca0a83c18be6869558ae7ac4e4a7bac2f072d has no workflow run returned for the push event.
 - The earlier documentation checkpoint 547dcd086f841c90f421070bcde6c83166d0ea32 has run 52731847744 IN_PROGRESS; this run does not cover the later final HEAD 5c8ca0a83c18be6869558ae7ac4e4a7bac2f072d.
 - Exact final-head CI PASS is therefore not claimed. Main 418/418 and pre-run audit 444/444 remain the last completed source-test results; all observed deploy jobs were SKIPPED.
+
+### Run 634 CI cancellation correction
+
+- Actions run 52731847744, attached to earlier documentation checkpoint 547dcd086f841c90f421070bcde6c83166d0ea32, has now completed with conclusion CANCELLED.
+- No workflow run was returned for the later final documentation HEAD 55db5fa68d3aade95fa70c7e9588681735c0b0b5.
+- Exact-final-head CI PASS is not available. The last completed tests remain main 418/418 on 41f0116a1629fdaedbdd035d454d587c6a737f7c and audit pre-run 444/444 on ae64affe00e53d5833c1a9e77a71b4229e102dfc. Candidate PR #170 remains 484 passed, 0 failed, 1 skipped. No deployment ran.
