@@ -521,3 +521,9 @@ Next exact task: inspect completed workflow 52781022777 and read the G0-639 Admi
 
 - Task G0-639-QA-OWNER: workflow `52781022781` SUCCESS; candidate `b954570ee972ac52f6922efebb68b4c0a1af24d2`; `npm run check` PASS; `npm test` 518 PASS / 0 FAIL / 1 SKIPPED; G0-537 Owner/Admin/Global-50 acceptance PASS on disposable local D1, 36 migrations through 0040. No production access or mutation.
 - Task G0-639-RESTORE-DIAG: workflow `52781022777` still running at the last poll; its test/log outcome remains pending. Next: collect the Admin A pre-provision snapshot and Worker log, then determine whether the previous `SESSION_GENERATION_CHANGED` is reproduced.
+
+### Run 640 — restore failure narrowed; next rerun queued
+
+- Task G0-640-RESTORE-DB-STATE: run `52781022777` reproduced Admin A provisioning HTTP 401 `SESSION_GENERATION_CHANGED`; pre-provision SELECT showed ACTIVE / user auth_epoch 0 / session auth_epoch 0. Stored account/session generation mismatch ruled out for this run.
+- Task G0-640-WORKER-LOG: test changed from Wrangler log-level error to info in commit `b510823f7ca0c2bb2cd1313c749032467e050cae`; trigger `71149ec448dab62a74c9ab016c010d7c9de7fa1b`. Reruns `52782681194` and `52782681180` queued.
+- Next exact task: inspect `[G0-638] ADMIN_PROVISION_ACTOR` log on the next restore run. Fix only the proven user/session binding or actor predicate defect, add regression test, and rerun full restore acceptance.
