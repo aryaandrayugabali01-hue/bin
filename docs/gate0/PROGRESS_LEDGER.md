@@ -311,3 +311,17 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 - Production Worker/D1/secrets/bindings/domain/traffic/users/balances/ledger/rounds/settlements/public/auth pages unchanged.
 - Result: Gate 0 NO-GO.
 - Next task: restore GitHub Actions runner execution and complete latest-head npm/check/local-D1/Owner/Admin A/B/Global-50 acceptance; then obtain Owner secret custody and independent release reviewer/protection evidence.
+
+
+### Run 652 — exact-head retry and production D1 read-only verification
+
+- Task IDs: G0-652-PACKAGE, G0-652-CI-RETRY, G0-652-MAIN-CI, G0-652-WORKER, G0-652-D1, G0-652-OWNER, G0-652-RELEASE.
+- Timestamp: 2026-12-31T04:30:46+07:00 (Asia/Jakarta). Authority ZIP SHA-256, CRC and manifest 64/64 verified.
+- Main SHA ebcc6e2c430c268e30fb44556391907f58cd8e6b; PR #170 head a708f7efb04e7ef4a2412ac6ff7582296ff3ef95; 194 ahead/0 behind, 62 files, Draft, mergeable=true, 0 formal reviews.
+- Main Biner CI #52756784966 PASS: npm run check + npm test, 419/419.
+- Rerun requests for Biner CI #52838147333 and G0-537 QA #52838138988 were accepted, but both remained failed with no step summaries/log URLs; log downloads returned 404. Latest candidate full regression/local-D1/Owner/Admin A/B QA remains BELUM DIKETAHUI.
+- Cloudflare live Worker v89 at 100%; deployment f5623454-2c7c-451e-a0c2-fb59e28edff1; version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b; D1 biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, migration 0028.
+- D1: Admin 1 CLOSED, User 5 ACTIVE/11 CLOSED, Owner 0, owner_guard 0; auth_epoch and admin_user_assignments absent; Koin account/ledger/round/policy/batch rows=0; stake cap remains 100,000 Koin. D1 reads only; rows_written=0, changed_db=false.
+- Owner secret bindings absent. Main CI passed; candidate runner failure root cause BELUM DIKETAHUI. No production mutation.
+- Result: Gate 0 NO-GO.
+- Next exact task: obtain runner execution for exact PR head and complete npm check/test plus isolated D1 restore/Owner/Admin A/B/Global-50 acceptance; then resolve Owner custody, independent protected reviewer, market entitlement, public baseline and schema-aware rollback evidence.
