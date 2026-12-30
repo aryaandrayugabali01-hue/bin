@@ -1382,3 +1382,9 @@ PR #170 is not mergeable with current main: GitHub reports `mergeable=false` / `
 - **Owner/Admin QA:** NO-GO pending exact-head restore diagnostics. Admin A's guarded provisioning request returned `SESSION_GENERATION_CHANGED`; the specific actor-predicate mismatch remains BELUM DIKETAHUI. New diagnostic restore and Owner/Admin QA runs are queued.
 - **QA/release:** NO-GO. Main and audit CI have successful checks, but the exact restored-D1 suite has one failing test and PR #170 remains draft/non-mergeable. Production release approval/rollback evidence remains incomplete.
 - **Overall Gate 0:** NO-GO. No functional round, outcome, ledger, provisioning, schema/data change or production deployment is authorized by this evidence.
+
+### Run 639B — Market Reference acceptance and licensing
+
+- Current main's existing public ticker is a 24-hour PAXG/BTC/ETH/BNB/SOL/XRP snapshot with Kraken → Binance → CoinGecko fallback; the Member Arena chart remains a placeholder and has no verified candle/timeframe feed for the four required symbols.
+- Binance API Market Data Terms require a separate written enterprise licence for commercial use; CoinGecko's standard commercial display rights require a paid plan and attribution; Kraken customer-facing commercial display permission for BINER remains unverified.
+- Market Reference is therefore NO-GO independently of outcome logic. The feed must remain visual-only and cannot be used to determine round outcomes or Koin value.
