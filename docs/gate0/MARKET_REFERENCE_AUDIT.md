@@ -1121,3 +1121,37 @@ Assessment: Member-facing BINER quotes are external display. No qualifying Twelv
 - PR #166 remains open/Draft/unmerged. Its candidate catalog has 12 symbols, `is5mEnabled=false` across rows, USD/IDR FX reference and `INTERNAL_NOMINAL_PER_COIN_IDR=100`; it is not approved and conflicts with the locked four-symbol/five-timeframe/no-Koin-FX contract.
 - **Run 624 decision: NO-GO.** Public symbol identifiers and documented API schema/intervals are a partial technical fit, but direct live responses, all 20 OHLC combinations, upstream rights, app-level freshness threshold and Member failure/fallback states remain unverified or unimplemented. Outcome source-level isolation remains PASS.
 - Full evidence: `docs/gate0/evidence/run624-market-reference-provider-rights-freshness-acceptance-20261230.md`.
+
+## Run 625 — direct Market Reference endpoint acceptance and source reconciliation (2026-12-30T08:28:13+07:00)
+
+### Provider API probe
+
+- Official Biquote documentation is hosted at https://api.biquote.io/docs/ but declares the REST base URL as https://biquote.io. Run 624's direct attempts used the documentation host as API host; this run corrected the base URL and executed the probe from the existing repository's isolated GitHub Actions runner.
+- Added scripts/gate0-market-reference-probe.mjs and .github/workflows/gate0-market-reference-probe.yml on audit/gate0-v11. The workflow performs GET-only requests, uses no secrets and has no Cloudflare permissions.
+- Workflow run 52654721346 (Gate0 market-reference read-only probe #1), job 162948282426: SUCCESS. Artifact ID 18199808403; artifact ZIP SHA-256 ae19cd7eb75c090d83e726a5d1b4b057641d122bd78d0895ee854484e6013d9e. Probe timestamp 2026-12-30T01:28:13.120Z.
+- 32 GET requests completed with 32 HTTP 200 responses and zero network errors: 6 catalogue/metadata, 6 strict tick (4 required + BTCUSD/ETHUSD diagnostics), and 20 OHLC (4 required symbols × 5 intervals).
+- Exact required symbol metadata is present for BTCUSDT, ETHUSDT, XAUUSD and EURUSD. The live catalogue reports BTC/USDT and ETH/USDT, not a USD substitution.
+- Strict latest-tick acceptance: 4/4. Each response matched the requested symbol, included UTC timestamp/source, marketState=open, stale=false and quoteAgeSeconds 0–1.
+- OHLC acceptance: 20/20. Each required symbol returned non-empty bars for 1m, 5m, 15m, 30m and 1h. Each response matched symbol/interval and included UTC openTime; the first bar was the current open bar. Price values were not retained.
+- The provider reports source arwenprime.com for all four required symbols. This is a technical data-source observation, not evidence of downstream licensing.
+
+### Current-main integration and outcome separation
+
+- src/ui.js lines 5060–5114: Member Koin Home/Arena/All Symbols render the exact four-symbol catalogue but still show feed/chart placeholders. No Koin-page market fetch is present in these renderers.
+- src/ui.js line 5351: the Member user-area route allowlist excludes trade and legacy-trade. The older trade prototype at src/ui.js lines 3996–4014 contains IDR/Rp and DATA CONTOH strings, but those routes are not in the Member allowlist and are reset to Home for a Member user.
+- src/index.js lines 3, 130 and 653: generic GET /api/market calls getLiveMarketSnapshot. src/market-data.js lines 183 and 299–338 implement a separate legacy feed based on PAXG, BTC, ETH, BNB, SOL and XRP through Binance, Kraken and CoinGecko. This is not the required four-symbol Koin reference feed and does not supply the Koin UI placeholders.
+- src/koin-engine.js lines 163–190 and 200–260: settlement uses server-side planned_outcome and random win-profit; allowed symbols are validated separately. No market price is read by the Koin outcome path. Market Reference remains visual-only at source level.
+
+### Freshness, failure states and rights
+
+- Biquote docs specify allowStale=false returns 404 once a quote is more than five minutes old; tick responses expose timestamp, source, marketState, stale and quoteAgeSeconds. HTTP 429 includes Retry-After (documented 60 seconds); HTTP 503 includes Retry-After. SignalR has no sequence numbers; reconnect requires resubscription and history gap-fill.
+- The provider's five-minute strict stale cutoff is documented, but BINER's application-level stale threshold, retry/backoff, reconnect state, loading/missing/stale/closed/disconnected/error/fallback UI and accepted behavior are still BELUM DIKETAHUI / not implemented in Koin Member.
+- Biquote Terms of Use (last updated 30 September 2026) allow use and display inside products, including authenticated and paying users, only to the extent Biquote can grant those rights. They prohibit raw-feed redistribution and state third-party source terms may also apply; data is indicative and there is no SLA.
+- All four live symbol responses identify arwenprime.com as source. Arwen Prime legal terms (last updated 16 October 2026) say prices are derived from liquidity-provider quotes and its CFD offering is OTC. No written downstream display grant covering BINER is evidenced. Upstream rights remain BELUM DIKETAHUI.
+- Market Reference technical endpoint acceptance is PASS, but provider-rights and Koin UI integration/failure-state acceptance remain NO-GO. No provider was integrated into production and no source runtime behavior was changed.
+
+Sources:
+- https://api.biquote.io/docs/
+- https://biquote.io/terms.html
+- https://arwenprime.com/en/legal/
+- Main source commit 242fe22363af465aa926dbb27acfd1e89f68d711.

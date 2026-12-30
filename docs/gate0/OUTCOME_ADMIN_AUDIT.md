@@ -768,3 +768,12 @@ Source links:
 - Current-main CI is 422/422 PASS. PR #170 exact-head CI is 518 PASS / 0 FAIL / 1 SKIP; neither result is production policy or settlement acceptance.
 - Gate 0 item 6 remains PARTIAL / NO-GO pending production parity, Owner/Admin custody, immutable policy/snapshot and live settlement/recovery acceptance.
 - Evidence: `docs/gate0/evidence/run620-exact-head-ci-d1-production-owner-custody-recheck-20261230.md`.
+
+
+## Run 625 — Market Reference outcome isolation confirmation
+
+- Current-main src/koin-engine.js blob 07a9fea0b6a4a8b0b222da3aff28221cf8c749b4: settleDueRounds at lines 163–190 consumes server-side planned_outcome and chooses the separate profit component; validateRoundInput at lines 200–215 validates allowed symbols and round inputs; startRound at line 260 selects MENANG/KALAH from secureRandomInt and resolved server-side Admin Winrate.
+- No market price, quote, candle or provider response is read by the Koin outcome/settlement path. The Run 625 Biquote GET-only probe was isolated to an audit workflow and is not wired into the Worker, UI or outcome engine.
+- Market Reference remains visual-only at source level. Production policy/Owner/schema parity and live round acceptance remain NO-GO.
+
+Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptance-20261230.md.

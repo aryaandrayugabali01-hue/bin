@@ -1049,3 +1049,26 @@ Evidence: `docs/gate0/evidence/run622-exact-head-restore-owner-global50-d1-reten
 All direct Biquote REST/OHLC probes failed at the retrieval/network layer; this is not a provider outage and no live quote result is claimed. No production resource or data changed. D1 reads were SELECT-only with `rows_written=0` and `changed_db=false`.
 
 Evidence: `docs/gate0/evidence/run624-market-reference-provider-rights-freshness-acceptance-20261230.md`.
+
+## Run 625 decision update — 2026-12-30T08:28:13+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO.**
+
+| Gate 0 area | Run 625 status | Evidence / remaining gap |
+|---|---|---|
+| Authority and baseline identity | PASS | Exact ZIP SHA and 64/64 manifest verified; main SHA, audit branch, Worker v89/100%, D1 UUID and migration 0028 refreshed. |
+| Public baseline | PASS / retained | Existing Run 575/582 baseline retained; no new screenshot or public change in this run. |
+| Frontend Member routes | PARTIAL / NO-GO | Source route map exists, but current Koin Market Reference remains a placeholder; bottom-nav order, secondary-tab neutrality and inert Top Up acceptance remain open. |
+| Worker/API inventory | PARTIAL / NO-GO | Generic GET /api/market exists but is a legacy market feed, not consumed by Koin Member. External consumers and complete deployed-v89 API parity remain BELUM DIKETAHUI. |
+| Database / ledger | NO-GO | Production D1 remains 0028, 100,000.00 stake cap; Owner/assignment/auth_epoch schema absent; batch INSERT/UPDATE retirement guards absent. Koin account, ledger, round and policy rows are zero. |
+| Auth / account isolation | NO-GO | Owner credential bindings absent; active Owner=0, active Admin=0, owner_guard=0; admin_user_assignments and auth_epoch columns absent. Candidate-only QA does not establish production custody. |
+| Outcome / Admin policy | PARTIAL / NO-GO | Source-level PROBABILITY and 0.85–0.95 profit component remain separate from Admin Winrate, and market price is not used by Koin outcome code. Production policy seed, actor audit, schema parity and live settlement/recovery acceptance remain open. |
+| Market Reference | PARTIAL / NO-GO | Direct endpoint acceptance PASS (4/4 strict ticks, 20/20 OHLC, all HTTP 200). Upstream display rights and Koin UI integration/failure-state acceptance remain BELUM DIKETAHUI / not implemented. |
+| QA / rollback / release protection | PARTIAL / NO-GO | Candidate exact-head CI, isolated restore and Owner/Admin/Global-50 QA pass; PR #170 remains Draft with zero reviews; private-repo Environment protection and actual plan entitlement remain BELUM DIKETAHUI; no production restore/deploy acceptance. |
+
+Run 625 added a read-only market endpoint probe and refreshed production D1/Worker evidence. The probe does not close provider-rights or application integration gates. No production resource or data changed. All D1 queries were SELECT-only with rows_written=0 and changed_db=false.
+
+**Overall Gate 0 remains NO-GO** for functional round, ledger, schema, data, provisioning or production release.
+
+Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptance-20261230.md.
+Next exact task: G0-626-BIQUOTE-UPSTREAM-RIGHTS-AND-KOIN-MARKET-UI-ACCEPTANCE-001.

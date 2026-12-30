@@ -324,3 +324,16 @@ Production resources remained read-only; no deployment or data mutation occurred
 - D1 `DB → biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, production storage, 24 application tables, 446,464 bytes, applied migration head 0028.
 - Worker Owner secret bindings remain absent; exact names and D1 SELECT metadata are recorded in `docs/gate0/evidence/run623-owner-custody-release-protection-recheck-20261230.md`.
 - No production write, migration, provisioning, restore or deployment occurred.
+
+
+## Run 625 identity refresh — 2026-12-30T08:28:13+07:00 Asia/Jakarta
+
+- Authority ZIP /biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad. Archive integrity PASS; 65 entries; embedded 64-file manifest independently verified 64/64 with zero mismatches.
+- Repository main HEAD 242fe22363af465aa926dbb27acfd1e89f68d711. Existing audit branch audit/gate0-v11 before this evidence update a1cec37a58cbdab37f3193614eeb887d62239719; PR #60 OPEN/DRAFT. Candidate PR #170 remains OPEN/DRAFT/UNMERGED.
+- Worker biner v89, version ID dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, deployment ID f5623454-2c7c-451e-a0c2-fb59e28edff1, 100% traffic. Compatibility date 2026-11-16; script ETag 5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6.
+- Domain https://biner.my.id; Worker D1 binding DB maps to biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+- D1 version production, 24 application tables, 446,464 bytes; applied migration head 0028.
+- Worker secret binding names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner names OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY absent. Secret values not read.
+- Mode: production metadata and SELECT/PRAGMA-only D1 inspection plus public-provider GET-only probe from an isolated GitHub Actions job. No production write/deployment.
+
+Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptance-20261230.md.

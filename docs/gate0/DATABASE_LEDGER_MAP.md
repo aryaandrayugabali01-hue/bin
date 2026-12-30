@@ -430,3 +430,15 @@ Evidence: `docs/gate0/evidence/run622-exact-head-restore-owner-global50-d1-reten
 - Live stake trigger remains 10,000–10,000,000 cents (100.00–100,000.00 Koin). `koin_policy_batches` has only a no-delete trigger; INSERT/UPDATE retirement guards are absent.
 - Production SQL was SELECT-only; every returned query meta showed `rows_written=0`, `changed_db=false`. A 20-day-old Time Travel bookmark lookup returned a bookmark; no restore was attempted.
 - Evidence: `docs/gate0/evidence/run623-owner-custody-release-protection-recheck-20261230.md`.
+
+
+## Run 625 — production D1 schema and aggregate recheck (2026-12-30T08:25:11+07:00)
+
+- Cloudflare D1 GET detail confirms biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, version production, 24 application tables, file size 446,464 bytes.
+- Aggregate SELECT: active Admin 0; active Owner 0; active Member 4; owner_guard rows 0; Koin accounts 0; Koin ledger rows 0; Koin rounds 0; Koin policy versions 0; Koin policy audit rows 0; Koin policy batches 0; legacy wallet rows 0; legacy ledger rows 0.
+- Schema SELECT: admin_user_assignments absent; users.auth_epoch absent; sessions.auth_epoch absent; batch policy INSERT/UPDATE retirement triggers absent; assignment triggers absent. Koin policy pause=0 and system pause=0.
+- Applied migration head remains 0028. Existing Koin round probability-only insert guard remains, but production stake ceiling is still 100,000.00 Koin and the BATCH_QUOTA compatibility schema/write-guard gap remains. Migrations 0031 Global seed and 0032 50,000 cap are not live.
+- Query metadata: rows_read=392, rows_written=0, changed_db=false. All statements were SELECT-only. No DDL, DML, migration, restore or provisioning occurred.
+- Current zero legacy-wallet count is consistent with Run 622/623 and differs from an older Run 462 count of 18; historical cause remains BELUM DIKETAHUI.
+
+Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptance-20261230.md.

@@ -699,3 +699,14 @@ These are reference mockup files from the ZIP, not screenshots of the running ap
 | Actual viewport/rendered visual acceptance | BELUM DIKETAHUI | No browser harness or Member screenshots |
 
 The public baseline is separate and remains PASS/retained from Run 575/582. No UI source/test implementation was changed during Gate 0. These Member UI corrections remain queued for the approved post-Gate-0 UI phase.
+
+
+## Run 625 — Member Market Reference route/source check
+
+- Current-main src/ui.js blob bb73f7d4692acde9a56854ede8ba950310c8e3b9, lines 5060–5114: Koin Home, Arena and All Symbols render only the four required symbols; quote and chart areas remain placeholders and no Koin-page fetch is wired.
+- src/ui.js line 5351 applies a Member-user route allowlist that excludes trade and legacy-trade. The older trade prototype contains IDR/Rp and DATA CONTOH text at lines 3996–4014, but those routes are rejected/reset to Home for the Member user area. This is a route-guard observation, not permission to retain or reintroduce those strings in the Koin Member UI.
+- src/index.js line 653 exposes a generic GET /api/market route, but current Koin Home/Arena renderers do not call it. The legacy trade view calls the generic endpoint separately.
+- The exact four-symbol/five-timeframe provider probe passed technically in Run 625, but no Koin Member loading, fresh, stale, closed, disconnected, retry, error or fallback state is wired. Visual/browser acceptance remains open.
+- No UI source, public/auth page, CSS or route was changed during Gate 0.
+
+Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptance-20261230.md.

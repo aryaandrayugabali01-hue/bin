@@ -1058,3 +1058,13 @@ API inventory: **PARTIAL**. Source-level current-main routes and request/respons
 - The central guard covers legacy wallet/transactions, deposit/withdrawal, exchange, trading positions/open/close, legacy Admin/Owner money routes, Dipay callback/invoice/status, and related proof/approval endpoints. `routeApi()` returns HTTP 410 with `LEGACY_FEATURE_DISABLED` before route handling.
 - Unsafe cross-origin POST/PUT/PATCH/DELETE requests are rejected with HTTP 403 `CROSS_ORIGIN_FORBIDDEN` at lines 607–612. There is no explicit OPTIONS handler; prior live OPTIONS matrix returned 404 on 11 sampled endpoints.
 - This confirms source-level retirement of the legacy money route family on current main. It does not prove full deployed-v89 parity or identify every external consumer. External browser/mobile/partner consumers remain **BELUM DIKETAHUI**; API inventory remains **PARTIAL / NO-GO**.
+
+
+## Run 625 — Market Reference endpoint separation
+
+- Current-main src/index.js imports getLiveMarketSnapshot from src/market-data.js at line 3 and exposes GET /api/market at line 653. The route returns the generic legacy market snapshot; it is not a Koin-specific market endpoint.
+- src/market-data.js current-main blob d6913319fcdf4268022f8ef6cee02b157f24fc43 uses Binance, Kraken and CoinGecko for PAXG, BTC, ETH, BNB, SOL and XRP. Its chart interval map includes 1m, 5m, 15m, 1H, 4H, 1D, 1W and 1M. This does not match the Koin contract of BTC/USDT, ETH/USDT, XAU/USD, EUR/USD and 1m, 5m, 15m, 30m, 1H.
+- Current Koin Member UI renderers at src/ui.js lines 5060–5114 do not call GET /api/market and show a feed-unavailable placeholder. The generic route is used by the legacy trade view, which is excluded from the Member-user route allowlist at src/ui.js line 5351.
+- Run 625 verified Biquote's separate public GET API from the correct documented base URL. No Koin market endpoint was added and no current Worker/API behavior changed. External consumer inventory remains BELUM DIKETAHUI.
+
+Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptance-20261230.md.

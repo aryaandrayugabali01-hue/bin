@@ -2088,3 +2088,15 @@ Evidence: `docs/gate0/evidence/run622-exact-head-restore-owner-global50-d1-reten
 - GitHub's current documentation states required reviewers are available only for public repositories on Free/Pro/Team; private-repository reviewer protection depends on Enterprise entitlement. Actual plan remains BELUM DIKETAHUI. The candidate deploy workflow retains a fail-closed API check before Cloudflare credential steps.
 - D1 returned a bookmark for a timestamp about 20 days old. Cloudflare documentation last updated 2026-12-08 states 7-day Free / 30-day Paid retention; actual plan remains BELUM DIKETAHUI. No production restore was attempted.
 - Evidence: `docs/gate0/evidence/run623-owner-custody-release-protection-recheck-20261230.md`.
+
+
+## Run 625 — isolated market probe and release-control refresh (2026-12-30T08:28:13+07:00)
+
+- New Gate0 market-reference workflow run 52654721346 completed SUCCESS. Its 32 GET-only provider probes returned 32 HTTP 200 responses, with 4/4 strict ticks, 20/20 OHLC and zero network errors. Sanitized artifact 18199808403 is retained for seven days; no secrets or price values were stored.
+- Audit branch Biner CI run 52654721267 / #5125 was IN_PROGRESS at this evidence checkpoint; no final test result is claimed for that run. The market probe workflow itself completed successfully.
+- PR #170 candidate HEAD 0acfa1cbdfa98558907480fbee969c6940d5558e retains Biner CI run 52618328309 SUCCESS (518/519, one intentional restore-only skip), production-snapshot export/restore to isolated local D1 run 52618320744 SUCCESS (519/519), and direct Owner/Admin/Global-50 QA run 52618320765 SUCCESS (518/519, one intentional restore-only skip). Production deploy jobs were skipped. PR #170 remains Draft/unmerged with zero formal reviews.
+- Official Cloudflare D1 Time Travel documentation, last updated 8 December 2026, states 7-day retention on Workers Free and 30-day retention on Workers Paid. D1 version production supports Time Travel. A bookmark about 20 days old was returned in Run 622, proving at least 20 days of available history at that time; actual account plan and full retention remain BELUM DIKETAHUI. No production restore was attempted.
+- Existing public baseline remains retained from Run 575/582; this run captured no new public screenshots. No public/auth page, production Worker, D1 schema/data, secret, binding, traffic, user, balance, ledger, round, outcome, settlement or payment state changed.
+
+Sources: https://developers.cloudflare.com/d1/reference/time-travel/ and https://developers.cloudflare.com/d1/platform/limits/.
+Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptance-20261230.md.

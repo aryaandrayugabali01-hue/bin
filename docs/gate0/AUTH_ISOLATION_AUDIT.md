@@ -1293,3 +1293,14 @@ Evidence: `docs/gate0/evidence/run622-exact-head-restore-owner-global50-d1-reten
 - PR #170 candidate HEAD `0acfa1cbdfa98558907480fbee969c6940d5558e` remains OPEN/DRAFT/UNMERGED, with zero formal reviews and no requested reviewers.
 - Main branch protection read returned 403 through the primary connection and 404 through the secondary connection; rulesets read returned 403. Actual private-repository plan entitlement and production Environment required-reviewer/self-review rules remain BELUM DIKETAHUI.
 - Evidence: `docs/gate0/evidence/run623-owner-custody-release-protection-recheck-20261230.md`.
+
+
+## Run 625 — Owner custody and identity schema recheck (2026-12-30T08:25:11+07:00)
+
+- Active Worker v89 binding metadata exposes only ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and D1 DB. No Owner credential binding names are present; secret values were not read.
+- Production D1 aggregate: active Owner=0, active Admin=0, active Member=4, owner_guard=0. admin_user_assignments is absent; users.auth_epoch and sessions.auth_epoch are absent.
+- Candidate PR #170 exact HEAD 0acfa1cbdfa98558907480fbee969c6940d5558e retains successful isolated local-D1 Owner/Admin/Global-50 acceptance (run 52618320765) and isolated production-snapshot restore (run 52618320744). Candidate-only tests do not prove production Owner custody.
+- PR #170 remains OPEN/DRAFT/UNMERGED with zero formal review submissions and no requested reviewers. Production Owner authentication and exclusive Admin–Member assignment remain NO-GO.
+- No credentials or PII were read, displayed, provisioned or changed. Production D1 was SELECT-only; rows_written=0 and changed_db=false.
+
+Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptance-20261230.md.
