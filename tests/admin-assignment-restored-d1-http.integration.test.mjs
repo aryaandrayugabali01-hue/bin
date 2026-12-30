@@ -428,7 +428,7 @@ test('Admin list, claim and status HTTP contracts isolate Admin A/B on restored 
       idempotencyKey: 'g0-635-provision-member-a-0001',
       body: { amountKoin: '1000.00', reason: 'Gate 0 synthetic Member A provisioning' }
     });
-    assert.equal(provisionAResponse.status, 201, 'Admin A Koin provisioning response: ' + JSON.stringify(await jsonBody(provisionAResponse.clone())) + '; DB=' + JSON.stringify(adminAStateBeforeProvision) + '; ActorDiagnostic=' + worker.logs().split('\\n').filter(line => line.includes('[G0-638] ADMIN_PROVISION_ACTOR')).join('\\n'));
+    assert.equal(provisionAResponse.status, 201, 'Admin A Koin provisioning response: ' + JSON.stringify(await jsonBody(provisionAResponse.clone())) + '; DB=' + JSON.stringify(adminAStateBeforeProvision) + '; ActorDiagnostic=' + worker.logs().split(String.fromCharCode(10)).filter(line => line.includes('[G0-638] ADMIN_PROVISION_ACTOR')).join(String.fromCharCode(10)));
     const provisionA = await jsonBody(provisionAResponse);
     assert.equal(provisionA.account.available, '1000.00');
 
