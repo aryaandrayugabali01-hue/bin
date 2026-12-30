@@ -44,3 +44,8 @@
 - **Gate 0 remains NO-GO.** Critical blockers: no production Owner/active Admin, missing Owner secret bindings, missing assignment/auth-epoch schema, migration 0028 and 100,000 Koin cap, incomplete public-origin recapture, incomplete Market Reference/provider entitlement, unverified protected environment reviewers, and no accepted live schema-aware rollback.
 - Production Worker, D1, secrets, bindings, domain, traffic, users, balances, ledger, rounds, settlements and public/auth pages were not changed.
 - Next exact task: reconcile the candidate PR #170 against current main in a dedicated non-production QA path, prove the current Worker actor/session predicate on restored D1, and obtain Owner custody plus independent release protection before any protected release.
+
+
+## 6. Independent GitHub reviewer access
+
+- The second connected GitHub identity returned repository HTTP 404 on `get_repo`; it has no usable repository access through this connection. The primary identity has admin/push permission and is the PR author. No independent review submission exists on PR #170. An independent reviewer must be granted repository access by the repository owner before the protected-review requirement can be met.
