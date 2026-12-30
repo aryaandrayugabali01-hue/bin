@@ -416,13 +416,19 @@ test('Admin list, claim and status HTTP contracts isolate Admin A/B on restored 
     assert.ok(!assignedListB.unassigned.some(row => row.id === memberB));
     assert.ok(!assignedListB.users.some(row => row.id === memberA));
 
+    const adminAStateBeforeProvision = queryRows(
+      'SELECT u.status,u.auth_epoch,s.auth_epoch AS session_auth_epoch FROM users u ' +
+      'JOIN sessions s ON s.user_id=u.id WHERE u.id=' + sqlLiteral(adminA) +
+      ' AND s.token_hash=' + sqlLiteral(tokenHash(adminAuthA.token)) + ' LIMIT 1'
+    );
+    console.log('[G0-639] ADMIN_A_PRE_PROVISION', JSON.stringify(adminAStateBeforeProvision));
     const provisionAResponse = await api(base, '/api/admin/koin/accounts/' + memberA + '/provision', {
       ...adminAuthA,
       method: 'POST',
       idempotencyKey: 'g0-635-provision-member-a-0001',
       body: { amountKoin: '1000.00', reason: 'Gate 0 synthetic Member A provisioning' }
     });
-    assert.equal(provisionAResponse.status, 201, 'Admin A Koin provisioning response: ' + JSON.stringify(await jsonBody(provisionAResponse.clone())));
+    assert.equal(provisionAResponse.status, 201, 'Admin A Koin provisioning response: ' + JSON.stringify(await jsonBody(provisionAResponse.clone())) + '; DB=' + JSON.stringify(adminAStateBeforeProvision) + '; WorkerLog=' + worker.logs());
     const provisionA = await jsonBody(provisionAResponse);
     assert.equal(provisionA.account.available, '1000.00');
 
