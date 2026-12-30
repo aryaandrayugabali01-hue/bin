@@ -3741,3 +3741,14 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 **Run 623 production boundary:** no public/auth page, production Worker, D1 schema/data, secrets, bindings, domain, traffic, users, balances, ledger, rounds, outcomes, settlements or payment state changed. All D1 SQL was SELECT-only with `rows_written=0` and `changed_db=false`; no production migration, restore, deployment or provisioning occurred.
 
 **Run 623 audit boundary:** only Gate 0 evidence/report files on `audit/gate0-v11` were updated; no audit-only document was pushed to main or deployed.
+
+
+## Run 624 — Market Reference provider rights, freshness and endpoint acceptance
+
+| Task ID | Work performed | Files / evidence | Commit / test | Result | Blocker | Next task |
+|---|---|---|---|---|---|---|
+| G0-624-MARKET-REFERENCE-PROVIDER-RIGHTS-FRESHNESS-ACCEPTANCE-001 | Reopened/hash-verified authority ZIP; refreshed main/branch, Worker v89 deployment and D1 0028; inspected deployed Worker bundle and current main UI/market/outcome sources; checked Biquote public symbol pages/API schema/terms and upstream Arwen Prime terms; checked Kraken/Binance/CoinGecko/Twelve Data usage rights; attempted four latest-tick and 20 OHLC endpoints; inspected PR #166 candidate contract. | `docs/gate0/evidence/run624-market-reference-provider-rights-freshness-acceptance-20261230.md`; `docs/gate0/MARKET_REFERENCE_AUDIT.md`; `docs/gate0/GATE0_DECISION.md`; Cloudflare Worker/D1 read-only APIs; GitHub current-main source and PR #166; official provider pages/terms. | Evidence commit `7bf40bde53d14950ed5d26971181df2c98032c1c`; docs-only audit commits follow; no source tests or deployment triggered. D1 SELECT-only, `rows_written=0`, `changed_db=false`. | Public symbol mapping and provider documentation improved to PARTIAL; exact live endpoint, upstream rights and Koin UI freshness acceptance remain open. | Direct REST/OHLC probes blocked before HTTP by web-reader/container network restrictions; Biquote upstream display rights not evidenced; production Koin feed remains placeholder; 20/20 OHLC and app stale/fallback acceptance incomplete. | `G0-625-MARKET-REFERENCE-DIRECT-API-AND-UPSTREAM-ENTITLEMENT-ACCEPTANCE-001`. |
+
+**Run 624 production boundary:** no public/auth page, production Worker, D1 schema/data, secret, binding, domain, traffic, user, balance, ledger, round, outcome, settlement or payment state changed. D1 reads were SELECT-only with `rows_written=0` and `changed_db=false`; no migration, restore, provisioning or deployment occurred.
+
+**Run 624 audit boundary:** only Gate 0 evidence/report files on `audit/gate0-v11` were updated; `main` and production remain unchanged.
