@@ -594,3 +594,11 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - Added `tests/file-hygiene.test.mjs`, automatically included by `npm test`.
 - CI now asserts: zero-byte file count is zero; no byte-identical files exist under multiple paths; numbered SQL migrations remain unique and sequential; every public image/SVG asset has one matching Worker static-map key and no orphan/missing map entries.
 - Local-only secrets and generated folders (`.dev.vars`, `.env`, `.wrangler`, `node_modules`, `coverage`, `dist`) are excluded from the scan.
+
+
+### Live screenshot parity check — 2026-12-30
+
+- Compared the supplied biner.my.id Member Home screenshot with the canonical source. The screenshot contains the retired label `Quote Arena` and five `.vxc` symbols; these labels are absent from `main/src/ui.js`, whose `memberKoinHomeView()` renders the current `Market Reference` section.
+- Added a regression guard so `Quote Arena` and `.vxc` market labels cannot re-enter the canonical Member UI source.
+- Live Cloudflare Worker remains version 89 at 100% traffic, deployed 2026-12-15. Production D1 remains migration 0028, with `owner_guard=0`, no Admin–Member assignment table, and no Koin Top Up table. Read-only queries confirmed no rows written or DB changes.
+- The workflow intentionally does not deploy on push. Production deploy requires manual `workflow_dispatch`, Gate 0 `GO`, backup/restore PASS, Worker rollback PASS, and three explicit YES inputs. Gate 0 Run 633 is `NO-GO`; no Worker/D1/secret/binding/domain change was made. `Market Reference` data integration and failure-state acceptance remain unresolved in current Gate 0 evidence.
