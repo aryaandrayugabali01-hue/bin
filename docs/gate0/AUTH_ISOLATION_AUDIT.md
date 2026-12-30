@@ -1313,3 +1313,11 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - Current role aggregate: Admin/CLOSED=1; User/ACTIVE=4; User/CLOSED=11. Owner role row=0; `owner_guard`=0.
 - Koin account, ledger, rounds, policy versions, policy audit and policy batches each have zero rows. `users.auth_epoch`, `sessions.auth_epoch`, and `admin_user_assignments` are absent. `koin_policy_batches` has only a no-delete trigger; no INSERT/UPDATE retirement guard found. Global policy control is not paused.
 - Every D1 statement was SELECT-only; each query reports `rows_written=0` and `changed_db=false`. No production data or configuration changed.
+
+## Run 627 — Owner custody and independent review recheck
+
+- Production Admin/CLOSED=1; User/ACTIVE=4; User/CLOSED=11; Owner=0; owner_guard=0. auth_epoch and admin_user_assignments remain absent.
+- PR #170 remains OPEN/DRAFT at HEAD 0acfa1cbdfa98558907480fbee969c6940d5558e, with zero formal reviews and no requested reviewers. Linked secondary GitHub identity indrabli00-bot has collaborator permission none.
+- Candidate Owner/Admin/Global-50 QA passed only on disposable local D1; it is not production acceptance.
+- Main branch metadata reports protected=false; direct branch-protection read returned 403; production Environment reviewer rules remain BELUM DIKETAHUI.
+- Evidence: docs/gate0/evidence/run627-current-main-production-migration-parity-owner-review-market-rights-20261230.md.
