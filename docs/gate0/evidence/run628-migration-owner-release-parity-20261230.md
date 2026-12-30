@@ -75,3 +75,14 @@ No public/auth page, production Worker, D1 schema/data, secret, binding, domain,
 - `src/market-data.js:1–4` supports 1m/5m/15m/1H but not 30m. `src/market-data.js:175–183,299–332` shows 5-second cache, 60-second stale fallback, Kraken → Binance → CoinGecko provider order, and bases PAXG/BTC/ETH/BNB/SOL/XRP. `src/market-data.js:334–340` permits PAXG/BTC/ETH/BNB/SOL/XRP/GOLD; GOLD is a PAXG proxy, not a verified XAU/USD quote, and EUR/USD is unsupported.
 - `tests/member-koin-ui.test.mjs:58–102` verifies canonical labels but asserts the placeholder state and no API call from the modal. Generic provider tests do not prove Koin-specific feed or failure-state behavior.
 - Upstream rights, Koin loading/missing/stale/disconnect/429/503/reconnect behavior and four-symbol/timeframe mapping remain BELUM DIKETAHUI / not accepted.
+
+
+## 8. Public provider and licensing check
+
+- Biquote API docs (checked 2026-12-30): no-key read API, `/api/latest` batch quotes, OHLC intervals 1m/5m/15m/30m/1h, timestamp/marketState/stale/quoteAgeSeconds, 404 for stale quotes with `allowStale=false`, 429/503 Retry-After. Docs examples show BTCUSD/XAUUSD/EURUSD; BTCUSDT and ETHUSDT availability was not verified. https://api.biquote.io/docs/
+- Biquote Terms last updated 30 September 2026 allow in-product display only to the extent of rights Biquote can grant, prohibit raw-feed redistribution, and make use subject to upstream-source terms; no SLA. https://api.biquote.io/terms.html
+- Arwen Prime's reviewed legal terms (last updated 16 October 2026) say its prices derive from liquidity-provider quotes; an explicit downstream display licence was not found. https://arwenprime.com/en/legal/
+- Binance Market Data Terms (4 December 2026) restrict the grant to non-commercial CC BY-NC-SA 4.0; commercial use requires a separate written enterprise data licence. https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf
+- Kraken requires prior permission for non-personal commercial use of public endpoint data. https://docs-legacy.kraken.com/api/docs/guides/global-intro/
+- CoinGecko requires a paid plan and prominent attribution for customer-facing commercial display; free Demo/keyless use has no commercial rights. https://support.coingecko.com/articles/1043089972-what-are-the-differences-between-commercial-and-custom-licenses
+- BINER's commercial/non-commercial classification and written provider permission records are BELUM DIKETAHUI. The closed-loop non-cash decision alone does not prove an upstream licence.
