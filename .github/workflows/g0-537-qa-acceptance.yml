@@ -6,6 +6,7 @@ on:
       - qa/gate0-owner-auth-clean-main-20261224-run468
     paths:
       - src/index.js
+      - tests/**
       - scripts/run-g0-537-qa-acceptance.mjs
       - .github/workflows/g0-537-qa-acceptance.yml
       - docs/gate0/evidence/run468-restore-rehearsal.trigger
