@@ -543,3 +543,34 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - Kept `.dev.vars.example` as the single documented local Cloudflare Worker secret template; README instructs developers to copy it to `.dev.vars`, and Wrangler uses that path.
 - Removed the now-unneeded `!.env.example` exception from `.gitignore`.
 - Retained `biner-logo-dark.webp` and `biner-logo-light.webp` for public-URL compatibility: no current UI consumer was found, but historical/external direct requests are **belum diketahui**. They remain candidates pending production request evidence.
+
+
+## 20. Dead-code and retired asset pruning — 2026-12-30
+
+**Task:** remove code/assets proven unreachable from the active BINER v1.1 runtime.  
+**Branch:** `chore/deep-prune-legacy-orphans-20261230`, based on `main` `41f0116a1629fdaedbdd035d454d587c6a737f7c`.  
+**Status:** IN PROGRESS — narrow source/asset pruning prepared; exact-head CI pending.
+
+### Removed in this work unit
+
+- Removed the uncalled `beginIdempotency`, `completeIdempotency`, `releaseIdempotency` and `runIdempotentBatch` helper cluster from `src/index.js`. The old `idempotency_requests` migration history remains untouched.
+- Removed the unused single-key `rateLimitAuth` and `authBlocked` helpers. Active authentication uses the dual-key admission path and its dedicated regression tests.
+- Removed unused `DIPAY_BASE_URL` and `DIPAY_CALLBACK_URL` constants; the old Dipay routes remain centrally retired with HTTP 410.
+- Removed the unimported legacy Trade candle/order-book provider from `src/market-data.js` and its dedicated regression test. The active `getLiveMarketSnapshot` ticker path remains imported by the Worker.
+- Removed unused Member `assetPrice` and `walletValue` helpers, the unrendered pre-Koin `HERO_SLIDES` carousel/controller, its stale state and event hook, and its orphan CSS rules.
+- Removed four legacy carousel WebP files and their Worker static-map entries. The active public landing artwork `biner-landing-hero.svg`, `biner-landing-promo.svg` and `biner-landing-cta.svg` is preserved.
+- Updated the retired-hero, Stage 1 source-boundary, and public-landing test contracts; added regression checks against reintroducing these dead modules/assets.
+
+### Preserved intentionally
+
+- All 33 ordered SQL migrations remain intact, including historical idempotency/legacy schema records.
+- Active ticker providers, Admin/Owner authentication, Koin engine, `publicLandingView`, current artwork, all live routes, `.gz.b64` packaging, and static assets with active runtime references remain.
+- Legacy Trade UI and its source tests remain for a separate dependency-aware cleanup because removing the whole route requires a wider UI/event-handler regression review. This patch only removes the unimported data provider and orphan carousel cluster.
+
+### Validation and production boundary
+
+- Full `npm run source:pack`, local D1 migration, `npm run check`, and `npm test` are required on this exact branch.
+- No Worker, D1, migration history, secret, binding, domain or production traffic is changed.
+- Live Worker remains v89 / 100%; production D1 remains migration 0028. Gate 0 Run 632 is NO-GO, so no production deployment or remote migration is authorized.
+
+**Next exact action:** pass exact-head CI, inspect any regression failures, then merge this branch to `main`; live deployment remains gated separately.
