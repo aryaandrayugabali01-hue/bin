@@ -1442,3 +1442,10 @@ Direct Cloudflare Worker settings API inventory (binding names/types only; secre
 - Dedicated G0-537 QA acceptance `52781022781` passed on disposable local D1 at migration head 0040: direct Owner credentials, Owner guard singleton, Owner-created Admin, Admin direct login/role boundary, and initial Global 50.00% PROBABILITY policy plus audit all passed.
 - This proves the tested path on an isolated migrated clone only. It does not establish production Owner custody or account isolation because live D1 remains at 0028 with no auth_epoch columns, no admin_user_assignments, no Owner guard row, no Owner user and no active Admin.
 - Restored-production-D1 Admin A/B integration workflow `52781022777` remains in progress; its diagnostic evidence is still pending.
+
+## Run 640 — Admin A actor predicate narrowed; Worker diagnostics enabled
+
+- Restore workflow `52781022777` reproduced the same HTTP 401 `SESSION_GENERATION_CHANGED` at Admin A provisioning. New pre-provision SELECT showed the account row is `status=ACTIVE`, `users.auth_epoch=0`, and the exact session row `sessions.auth_epoch=0`. Therefore the stored user/session epoch pair matches; a frozen account or stale stored epoch is not the cause in this run.
+- The Worker log was empty because the test launched Wrangler with `--log-level error`, suppressing the existing `[G0-638] ADMIN_PROVISION_ACTOR` diagnostic. Changed only the QA integration test to `--log-level info` so the next restore run captures the actual Worker-side user id/role/session epoch and actor-row predicate values.
+- QA test commit: `b510823f7ca0c2bb2cd1313c749032467e050cae`; restore trigger commit: `71149ec448dab62a74c9ab016c010d7c9de7fa1b`. New restore run `52782681194` and Owner/Admin/Global-50 QA run `52782681180` are queued.
+- Exact mismatch remains BELUM DIKETAHUI until Worker-side logs are captured. No runtime code changed.
