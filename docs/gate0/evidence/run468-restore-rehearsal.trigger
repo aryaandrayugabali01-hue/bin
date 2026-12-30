@@ -113,3 +113,7 @@ run643-admin-provision-triggered-d1-meta-changes-false-negative
 task=G0-643-ADMIN-PROVISION-PERSISTED-OPERATION-ACCEPTANCE-001
 candidate_head=source-fix-and-restored-d1-regression-retry
 reason=Fix the restored-clone false SESSION_GENERATION_CHANGED result: exact Admin actor predicate and assignment both match, and the append-only koin_admin_operations row is persisted, so do not infer parent-row insertion from D1 meta.changes exact equality when the insert has account/ledger AFTER triggers. Verify the precise persisted operation row by id, actor, target and idempotency key; rerun read-only production snapshot restore and Admin A/B HTTP isolation on ephemeral local D1. No production write, migration, secret change or Worker deployment.
+run644-exact-head-restore-after-actor-helper-test-contract-correction
+task=G0-644-RESTORED-D1-ADMIN-AB-FINAL-ACCEPTANCE-001
+candidate=qa/gate0-owner-auth-clean-main-20261224-run468
+reason=Re-run read-only production snapshot export and isolated local restore after correcting the QA source test to assert the parameterized currentPrivilegedActorPredicate helper itself. Run 643 restored clone and Admin A/B HTTP integration passed; only the newly-added static guard incorrectly looked for actor.auth_epoch literally inside the route rather than the helper. Re-run exact-head full regression, restored Admin A/B, and Owner/Admin/Global-50 QA. No production writes, migrations, secrets changes, Worker deployment or traffic change.
