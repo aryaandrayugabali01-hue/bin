@@ -179,7 +179,8 @@ const termsResults = await mapLimit(termsTargets, 2, async (target) => {
         rightsLimitedToWhatBiquoteCanGrant: contains(/only to the extent we are able to grant/i),
         originalSourceTermsMayApply: contains(/terms of the original sources/i),
         rawFeedRedistributionProhibited: contains(/resell or redistribute the raw feed/i),
-        noFreeServiceSla: contains(/free service comes with no sla/i),
+        noFreeServiceSla: contains(/no sla/i) && contains(/no uptime guarantee/i),
+        sourceCanChangeWithoutNotice: contains(/without notice/i),
       }
     : {
         pricesDerivedFromLiquidityProviders: contains(/prices are derived from quotes provided by our liquidity providers/i),
