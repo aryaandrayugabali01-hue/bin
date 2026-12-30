@@ -86,3 +86,9 @@ No public/auth page, production Worker, D1 schema/data, secret, binding, domain,
 - Kraken requires prior permission for non-personal commercial use of public endpoint data. https://docs-legacy.kraken.com/api/docs/guides/global-intro/
 - CoinGecko requires a paid plan and prominent attribution for customer-facing commercial display; free Demo/keyless use has no commercial rights. https://support.coingecko.com/articles/1043089972-what-are-the-differences-between-commercial-and-custom-licenses
 - BINER's commercial/non-commercial classification and written provider permission records are BELUM DIKETAHUI. The closed-loop non-cash decision alone does not prove an upstream licence.
+
+
+## 9. Public route revalidation attempt
+
+- Attempted GET/HEAD revalidation for `/`, `/login`, `/register`, `/privacy`, and `/terms`. Web reader failed with an internal access error; direct HTTP attempt failed at DNS resolution (`Could not resolve host: biner.my.id`).
+- No fresh HTTP status or screenshot is claimed. The prior public baseline remains historical evidence; live revalidation is BELUM DIKETAHUI.
