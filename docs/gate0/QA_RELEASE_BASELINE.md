@@ -2361,3 +2361,14 @@ No production Worker/D1 write, migration, secret change, account provisioning, b
 - The restore log's WORKER_ROLLBACK_VERIFIED line is emitted by tests/worker-version-control.test.mjs with sentinel IDs a1b2c3d4-... and c1b2c3d4-...; it is mocked unit-test output, not a live rollback. Actual production rollback remains FAIL because v89 is not compatible after migrations 0035/0039/0040.
 - PR #170 remains OPEN/DRAFT, head 98128360dd1ee4eb9acb31876a3b71f74031f6f8, base 242fe22363af465aa926dbb27acfd1e89f68d711, 189 ahead/4 behind current main, 61 changed files, mergeable=false, zero formal reviews. The tested source head was 7e924972a947b264eba9e95d83c922e8406a3fe8; later PR head adds only documentation.
 - Direct GitHub branch metadata reports main protected=false. Run 617 recorded production Environment lookup HTTP 404; required reviewers and prevent-self-review remain unverified. Protected deploy workflow is not in main.
+
+
+## Run 647 — protected-release and QA evidence recheck (2026-12-31T01:32:16+07:00 Asia/Jakarta)
+
+- Current main CI run 52756784966 validation SUCCESS; `npm run check` and `npm test` completed; accepted result remains 419/419 passed; deployment job SKIPPED.
+- Candidate restore workflow 52789285372 SUCCESS. Candidate Owner/Admin/Global-50 workflow 52789285067 SUCCESS. Both ran against isolated local D1; neither writes production D1 or deploys Worker.
+- PR #170 remains OPEN/DRAFT/UNMERGED, head `98128360dd1ee4eb9acb31876a3b71f74031f6f8`, base `242fe22363af465aa926dbb27acfd1e89f68d711`, 189 ahead / 4 behind current main, 61 files, mergeable=false/dirty, 0 formal review submissions.
+- Main branch API reports `protected=false`. Repository rulesets endpoint returned HTTP 403 due plan/API access limitation; required production environment reviewers and prevent-self-review remain unverified. Earlier production environment lookup recorded HTTP 404. No protection configuration was changed.
+- Audit branch `audit/gate0-v11` compares 1,831 commits ahead / 0 behind with 300 changed paths including runtime and deployment workflows; it is not a safe docs-only merge candidate.
+- Mocked unit-test rollback markers are not live rollback evidence. No actual production Worker rollback was executed; schema-aware rollback acceptance remains FAIL.
+- No production Worker, D1, secret, binding, traffic or data change occurred. Protected production release remains blocked. Evidence: `evidence/run647-live-readonly-branch-protection-pr-recheck-20261231.md`.
