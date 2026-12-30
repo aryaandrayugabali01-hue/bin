@@ -498,3 +498,7 @@ Fresh Cloudflare D1 read-only inspection of biner-db UUID 25ca82bc-ff0a-48ef-8a5
 - koin_accounts, koin_ledger, koin_rounds, policy versions and policy audit have zero production rows. No live balance/ledger/round settlement acceptance can be inferred.
 - D1 Studio executed SELECT-only statements and reported rowsWritten=0. No DML, DDL, migration, provisioning or restore occurred.
 - Evidence: evidence/run634-api-inventory-owner-session-reconciliation-20261230.md.
+
+## Run 635 - actual production schema recheck
+
+Production D1 biner-db (25ca82bc-ff0a-48ef-8a53-71cfa9832485) reports migration head 0028. users.auth_epoch and sessions.auth_epoch are absent; admin_user_assignments is absent. owner_guard exists with 0 rows. Read-only aggregate counts are 0 for koin_accounts, koin_admin_operations, koin_ledger, koin_rounds, koin_policy_versions and koin_policy_audit. system_control and koin_policy_control are both unpaused; no triggers were found on either table. rows_written=0; changed_db=false. Retained batch compatibility table/columns remain present in the live schema and are not evidence of an active BATCH_QUOTA policy.
