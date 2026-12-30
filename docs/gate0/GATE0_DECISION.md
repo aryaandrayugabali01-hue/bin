@@ -1548,3 +1548,19 @@ Production Worker, D1, secrets, bindings, domain, traffic, users, balances, ledg
 | Market/public/rollback | NO-GO | Required market symbols/timeframes and commercial entitlement incomplete; public baseline retains prior review items; schema-aware rollback/live acceptance incomplete. |
 
 **GATE0_DECISION: NO-GO.** No production migration, DML, Owner provisioning, Koin functional rollout or Worker release is authorized by current evidence. Run 652 evidence: `evidence/run652-exact-head-ci-runner-live-d1-recheck-20261231.md`.
+
+
+## Run 653 decision delta (2026-12-31T05:25:30+07:00 Asia/Jakarta)
+
+**Overall decision remains NO-GO.**
+
+- Exact current main remains `ebcc6e2c430c268e30fb44556391907f58cd8e6b`. Production Worker remains v89 / 100%; D1 remains migration 0028.
+- The latest read-only D1 inspection confirms 24 tables; 5 active Members, 11 closed Members, 1 closed Admin and 0 Owner; `owner_guard=0`; `admin_user_assignments` and both auth_epoch columns are absent; Koin accounts, ledger, rounds, policy versions and policy audit are all empty. Successful queries report `rows_written=0`, `changed_db=false`.
+- The previous restored-D1 run's sole failure was a stale assertion expecting 403 for a Member cookie sent to an Admin-only cookie namespace. Current QA test expects 401, matching `currentUser()` role/cookie selection and the Admin route guard. The current corrected assertion has not passed a full restored-D1 run yet.
+- Exact-head Biner CI, G0-537 and production-snapshot restore were retriggered on QA head `433e5d9ca18708732060b943b1210c0ff1e5cda4`. Attempt 2 for all three failed before runner allocation (`runner_id=0`, `steps=[]`); no test steps executed and no PASS is claimed.
+- GitHub branch metadata directly reports `main.protected=false`, required status-check enforcement off and no required contexts. PR #170 remains Draft with no formal review submissions. Production environment required-reviewer settings remain BELUM DIKETAHUI through the available connector.
+- Owner custody, independent review, market rights/freshness, schema parity, schema-aware rollback and live acceptance remain critical blockers.
+
+Evidence: `evidence/run653-exact-head-restore-retry-auth-contract-live-d1-20261231.md`.
+
+No production Worker, D1, secrets, bindings, domain, traffic, users, balances, ledger, rounds, settlements or public/auth pages were changed.
