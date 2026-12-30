@@ -1414,3 +1414,14 @@ PR #170 is not mergeable with current main: GitHub reports `mergeable=false` / `
 GATE0_DECISION: NO-GO
 
 No protected production release is authorized by the evidence state. Gate 0 cannot be marked GO while critical production parity, Owner custody, assignment/session isolation, Market Reference, rollback and independent release-protection items remain unresolved. No production Worker, D1, secret, binding, domain, traffic, user, balance, ledger, round, settlement or public/auth page was changed in this run.
+
+## Run 646 — fresh decision delta (2026-12-31T00:25:31+07:00 Asia/Jakarta)
+
+- Identity: PASS for current read-only identity. Main ebcc6e2; Worker v89 at 100%; D1 0028; exact authority ZIP SHA verified.
+- Public baseline: PARTIAL. Historical 48/48 captures, 28/28 HTTP checks and 24/24 visual pairs remain accepted; fresh retrieval still fails in the available browser path. Mainline commit 4d38dbf removes legal-page aria-current attributes; production v89 is unchanged.
+- Frontend/API: PARTIAL / NO-GO. Nine Member views and API paths are source-mapped, but full 14-state/3-Admin-screen live acceptance and latest-mainline candidate integration are not complete.
+- Database/auth: FAIL. Production D1 0028; 100,000.00 cap; no Owner, active Admin, owner_guard row, assignment table, auth_epoch columns or Global policy.
+- Candidate QA: PASS on isolated local D1 only. Restore 520/520; Owner/Admin/Global-50 519 passed, 0 failed, 1 skipped. These tests do not provision production or prove production Owner custody.
+- Market Reference: FAIL. Required Koin feed/timeframes and provider commercial rights/freshness acceptance remain unverified.
+- Rollback/release protection: FAIL. v89 is not a safe rollback after auth/assignment migrations; main is protected=false; production environment reviewer/self-review protection is unverified; PR #170 is Draft, mergeable=false, 4 commits behind current main, and has zero formal reviews.
+- **Overall Gate 0: NO-GO.** No production release, migration or data mutation is eligible.
