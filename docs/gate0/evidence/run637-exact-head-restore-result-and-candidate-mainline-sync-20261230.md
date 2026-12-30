@@ -59,3 +59,11 @@ Next task: `G0-638-EXACT-HEAD-RESTORE-RERUN-AND-MAINLINE-RECONCILIATION-001`.
 ## 8. Live Worker Owner binding inventory
 
 Cloudflare GET Worker script settings returned binding names/types only; secret values were not requested or read. Active Worker v89 bindings: `ADMIN_PASSWORD` (secret_text), `ADMIN_USERNAME` (secret_text), `DB` (D1), `GOOGLE_CLIENT_ID` (secret_text), `GOOGLE_CLIENT_SECRET` (secret_text). `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent. Observability logs/traces are enabled. No settings were changed.
+
+
+### Run 637E — exact-head rerun status checkpoint (2026-12-30T20:26+07:00)
+
+- The existing restore trigger on candidate head `528a42ebee5e7109e3550a45ed92cef979d0a9e5` started production-snapshot restore workflow `52759171714` and G0-537 Owner/Admin/Global-50 workflow `52759171687`.
+- At this checkpoint both workflows remain IN_PROGRESS. The restore workflow completed read-only export, exact migration-0028 snapshot verification, isolated restore/migrations and restored-clone integrity/foreign-key/policy verification; its full source/regression step is still running. The Owner QA workflow completed setup, dependency install and source packing; its source/regression step is still running.
+- No exact-head PASS is claimed. No current-head Biner CI workflow run was returned for the test-fix commit; the restore workflow includes the full candidate source/regression suite.
+- Next checkpoint must inspect both workflow conclusions and only accept the fixed Admin A/B assertion after the exact-head restored-D1 test passes.
