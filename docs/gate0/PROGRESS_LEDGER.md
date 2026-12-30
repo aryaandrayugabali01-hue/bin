@@ -124,3 +124,10 @@ Next exact task: `G0-637-EXACT-HEAD-RESTORE-RESULT-AND-CANDIDATE-MAINLINE-SYNC-A
 
 
 | 637 / G0-637-EXACT-HEAD-RESTORE-RESULT-AND-CANDIDATE-MAINLINE-SYNC-ACCEPTANCE-001 | Reopened exact authority ZIP and verified SHA/CRC/manifest 64/64; refreshed GitHub main, PR #170, exact CI/Owner QA/restore results, Cloudflare Worker architecture and D1 schema/trigger counts. Traced the single restored-D1 failure to a false test expectation, corrected the Admin A/B unassigned-list assertion and updated the existing restore trigger. Updated baseline, database, auth, QA and decision docs; added Run 637 evidence. | Main `ebcc6e2c430c268e30fb44556391907f58cd8e6b`, CI #52756784966 SUCCESS 419/419, deploy SKIPPED. PR #170 prior head CI #52749523850 SUCCESS 514 passed/0 failed/1 skipped; G0-537 #52749515736 SUCCESS 518 passed/0 failed/1 skipped. Restore #52749515764 FAILED one false assertion; corrected test commit `b757dc3e2cea1d29c3b6694385825acae5de0a1e`; restore trigger commit `528a42ebee5e7109e3550a45ed92cef979d0a9e5`; reruns pending. D1 SELECT/PRAGMA-only, rows_written=0, changed_db=false. | PARTIAL — test defect corrected; candidate exact-head restore not yet reverified. Production parity, Owner, public visual, market rights and release acceptance remain NO-GO. | No public/auth pages, production Worker/D1, secrets, accounts, balances, ledger, rounds, settlements or deployment changed. Next: G0-638-EXACT-HEAD-RESTORE-RERUN-AND-MAINLINE-RECONCILIATION-001. |
+
+
+### Run 637D — direct Worker binding-name verification
+
+- Cloudflare GET Worker script settings for `biner` returned only binding names/types: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, DB (D1). No Owner credential/bootstrap bindings were present. Secret values were not read.
+- Observability settings show logs and traces enabled. No Worker settings were changed.
+- This directly confirms the Owner production binding gap; no production writes or secret changes occurred.
