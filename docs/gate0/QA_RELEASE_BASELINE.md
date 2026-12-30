@@ -2100,3 +2100,11 @@ Evidence: `docs/gate0/evidence/run622-exact-head-restore-owner-global50-d1-reten
 
 Sources: https://developers.cloudflare.com/d1/reference/time-travel/ and https://developers.cloudflare.com/d1/platform/limits/.
 Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptance-20261230.md.
+
+## Run 627 — exact-head QA and release recheck
+
+- Audit branch CI 52663849447: SUCCESS, 444/444 pass, 0 fail, 0 skipped; production deploy SKIPPED.
+- PR #170 exact-head CI 52618328309: SUCCESS; isolated snapshot restore 52618320744: SUCCESS, 519 total / 518 pass / 0 fail / 1 skipped; G0-537 QA 52618320765: SUCCESS, 519 total / 518 pass / 0 fail / 1 skipped, acceptance marker PASS.
+- Restore export was read-only; restore and candidate migrations ran only on isolated local D1. No production migration/deploy/provisioning occurred.
+- PR #170 remains Draft with zero formal reviews. Main branch metadata is unprotected; production Environment protection is unverified.
+- Evidence: docs/gate0/evidence/run627-current-main-production-migration-parity-owner-review-market-rights-20261230.md.
