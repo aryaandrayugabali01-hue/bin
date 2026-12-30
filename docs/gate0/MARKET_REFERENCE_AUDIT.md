@@ -1171,3 +1171,12 @@ Sources:
 - Evidence: `docs/gate0/evidence/run626-biquote-upstream-rights-and-koin-market-ui-acceptance-20261230.md`.
 
 **Gate 0 remains NO-GO.** No production or public/auth resources were changed.
+
+### Run 626 provider-terms snapshot automation addendum
+
+- Audit-only probe now hashes the public Biquote Terms and Arwen Prime Legal Documents pages and records clause flags without retaining the full legal-page body or quote prices.
+- Final terms-probe run `52663483818` SUCCESS on HEAD `7fdd2e8b43e1762d6e0b222b2f16078f134c4ee6`: 34 GET requests, 4/4 strict ticks, 20/20 OHLC, both legal pages HTTP 200, zero network errors.
+- Biquote terms snapshot SHA-256 `f52ca14432d36bd7d201840310203258bcadbac7f56137c2279ebb48fd0784ea`; product use, authenticated display, upstream-rights limitation, original-source terms, raw-feed redistribution prohibition, no-SLA and source-change-without-notice checks all matched.
+- Arwen Prime legal-page snapshot SHA-256 `25dc4eb1bb71e561ca34675ca79d5aa541adee365d86fe2b98ec8c1aee51ee3e`; liquidity-provider quote source matched; no explicit external market-data display grant clause was found in the public legal page. This does not prove a private licence is absent.
+- Artifact `18205260246`, SHA-256 `9a6b6969dd2024da255e4e438ffed8989678eb67fe4f601c3dd1a3dc527355d4`.
+- **Decision unchanged:** provider API technical coverage PASS; Biquote in-product permission PARTIAL; upstream rights NO-GO; Koin UI feed and failure states NO-GO.
