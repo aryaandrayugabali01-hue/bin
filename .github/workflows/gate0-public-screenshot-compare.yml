@@ -8,6 +8,7 @@ on:
       - '.github/workflows/gate0-public-screenshot-compare.yml'
       - 'scripts/gate0-public-screenshot-compare.mjs'
       - 'docs/gate0/screenshots/run557-browser/**'
+      - 'docs/gate0/screenshots/run648-browser/**'
   workflow_dispatch:
 
 permissions:

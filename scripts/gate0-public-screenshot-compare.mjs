@@ -196,13 +196,42 @@ for (const route of routes) {
   }
 }
 
+
+const run648BaselinePath = 'docs/gate0/screenshots/run493-public-root-390x844-viewport.png';
+const run648CurrentPath = 'docs/gate0/screenshots/run648-browser/root-390x844.png';
+const run648BaselineBytes = await readFile(path.join(root, run648BaselinePath));
+const run648CurrentBytes = await readFile(path.join(root, run648CurrentPath));
+const run648Baseline = PNG.sync.read(run648BaselineBytes);
+const run648Current = PNG.sync.read(run648CurrentBytes);
+const run648BaselineSha256 = sha256(run648BaselineBytes);
+const run648CurrentSha256 = sha256(run648CurrentBytes);
+const run648Metrics = compareImages(
+  run648Baseline, run648Current,
+  run648BaselinePath, run648CurrentPath,
+  run648BaselineSha256, run648CurrentSha256,
+);
+const run648Artifacts = createVisualArtifacts(run648Baseline, run648Current);
+const run648DiffPath = path.join(outDir, 'run648-root-390x844-diff-5x.png');
+const run648OverlayPath = path.join(outDir, 'run648-root-390x844-overlay.png');
+await writeFile(run648DiffPath, run648Artifacts.diff);
+await writeFile(run648OverlayPath, run648Artifacts.overlay);
+comparisons.push({
+  route: '/',
+  viewport: '390x844',
+  baselineHost: 'Run493 approved public baseline',
+  currentHost: 'Run648 Cloudflare Browser Rendering',
+  ...run648Metrics,
+  diffArtifact: path.relative(root, run648DiffPath),
+  overlayArtifact: path.relative(root, run648OverlayPath),
+});
+
 const passed = comparisons.filter((item) => item.status === 'compared' && item.thresholdPass).length;
 const reviewed = comparisons.filter((item) => item.status === 'compared' && !item.thresholdPass).length;
 const failed = comparisons.filter((item) => item.status !== 'compared').length;
 const report = {
-  task: 'G0-570-PUBLIC-ROUTE-NUMERIC-VISUAL-COMPARISON-AND-UNCONFIRMED-ASSET-STATUS-001',
+  task: 'G0-648-PUBLIC-ROOT-BASELINE-SSIM-COMPARISON',
   generatedAtUtc: new Date().toISOString(),
-  comparisonType: 'Cross-host parity between the approved custom domain and the same deployed Worker workers.dev host; this is not a before/after change comparison.',
+  comparisonType: 'Run557 cross-host parity plus Run648 current public custom-domain screenshot against the approved Run493 baseline; dynamic ticker differences require human review.',
   sourceManifest: manifestPath,
   sourceManifestSha256: sha256(manifestBytes),
   method: 'JPEG screenshots decoded with jpeg-js; same route and viewport are compared at the same pixel dimensions. Metrics: global luminance SSIM, mean local 8x8 luminance SSIM, normalized RGB mean absolute error, and exact RGB pixel ratio. Diff images amplify per-channel RGB error 5x; overlays blend the two captures 50/50. Dynamic ticker values can produce localized differences and require human review.',
@@ -215,7 +244,7 @@ const report = {
 await writeFile(path.join(outDir, 'public-screenshot-comparison.json'), JSON.stringify(report, null, 2) + '\n');
 
 const lines = [
-  '# Public Screenshot Numeric Comparison — Run557 Cross-Host Matrix',
+  '# Public Screenshot Numeric Comparison — Run557 Cross-Host and Run648 Baseline',
   '',
   `Generated: ${report.generatedAtUtc}`,
   `Manifest SHA-256: ${report.sourceManifestSha256}`,
