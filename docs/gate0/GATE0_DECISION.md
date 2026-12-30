@@ -1253,3 +1253,9 @@ The successful CI runs are source/QA evidence only. Gate 0 remains NO-GO for fun
 Evidence: docs/gate0/evidence/run634-api-inventory-owner-session-reconciliation-20261230.md.
 
 **Next exact task:** G0-635-API-RUNTIME-ERROR-AND-AB-OWNERSHIP-ACCEPTANCE-001.
+
+### Run 634 branch reconciliation risk
+
+- The existing audit branch is not a clean documentation-only branch relative to current main. GitHub compare reports 1,730 commits ahead, 2 behind and 300 changed paths; src/index.js and src/koin-engine.js differ.
+- Run 634 added only docs/gate0 Markdown and evidence. This does not validate or authorize the pre-existing runtime diff.
+- Overall Gate 0 remains NO-GO; audit branch mergeability and runtime source parity are separate unresolved release blockers.
