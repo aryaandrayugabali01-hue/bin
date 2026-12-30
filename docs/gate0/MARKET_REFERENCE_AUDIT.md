@@ -1237,3 +1237,13 @@ Sources:
 - Market technical provider coverage is now PASS for the sampled probe, but provider-rights and Koin UI/failure-state acceptance remain NO-GO. Gate 0 remains NO-GO.
 - Production D1 recheck: migration 0028; stake cap 100,000 Koin; no Owner/owner_guard rows; Koin tables empty; batch INSERT/UPDATE guards absent. All SQL SELECT-only, `rows_written=0`, `changed_db=false`.
 - No production or public/auth resource was changed. Full evidence: [Run 629](https://github.com/aryaandrayugabali01-hue/bin/blob/audit/gate0-v11/docs/gate0/evidence/run629-market-reference-symbols-rights-20261230.md).
+
+## Run 630 — current official market-data rights recheck (2026-12-30T13:30:57+07:00 Asia/Jakarta)
+
+- Biquote Terms of Use (last updated 30 September 2026) allow use/display inside a product only to the extent Biquote can grant the rights; original-source terms may apply. Raw-feed redistribution is prohibited and the free service has no SLA. Source: https://api.biquote.io/terms.html
+- Arwen Prime's Terms & Conditions (last updated 16 October 2026) say prices derive from liquidity-provider quotes. The reviewed public legal text does not grant downstream market-data display rights to BINER; any private permission remains BELUM DIKETAHUI. Source: https://arwenprime.com/en/legal/
+- Twelve Data's current guidance explicitly classifies user-facing app/client-portal charts as external display and requires a Venture or Enterprise business plan. Its free Basic plan is for evaluation/internal non-display use and is not licensed for commercial use; non-US market data requires additional approval. No BINER plan, exchange approval or written entitlement is evidenced. Sources: https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data and https://twelvedata.com/pricing-business
+- Run 629 technical probe remains valid as a sampled endpoint result: 34/34 HTTP 200, metadata 4/4, strict ticks 4/4 and OHLC 20/20. It does not prove upstream rights or long-term availability.
+- Current-main Koin UI still renders quote/chart placeholders and `loadMemberKoinData()` does not call a market endpoint. The generic legacy market module is not a substitute for the exact four-symbol/five-timeframe Koin feed.
+- Provider rights, source alias permission and Koin-specific failure-state recovery remain BELUM DIKETAHUI / NO-GO. Market Reference remains visual-only and isolated from outcome selection.
+

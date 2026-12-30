@@ -462,3 +462,13 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - Existing 0028 triggers enforce PROBABILITY-only policy/round inserts and the corrected 85–95 profit component / 1.85x–1.95x total-return range. The batch table has only a no-delete trigger; final 0033/0040 retirement guards are not live.
 - All SQL was SELECT-only. Each successful query reported `rows_written=0`, `changed_db=false`. No schema/data mutation occurred.
 - Evidence: `docs/gate0/evidence/run628-migration-owner-release-parity-20261230.md`.
+
+## Run 630 — production schema, ledger and policy trigger snapshot (2026-12-30T13:30:57+07:00 Asia/Jakarta)
+
+- Direct `sqlite_master` inspection confirms 24 application tables and the current production trigger set.
+- `koin_round_probability_only` and `koin_round_validate_settlement` are present; migration 0028 therefore already enforces PROBABILITY-only new rounds and the 0.85–0.95 profit component / 1.85x–1.95x total return contract.
+- `koin_round_validate_stake_bounds` still enforces 10,000–10,000,000 cents (100.00–100,000.00 Koin). Main migration `0032_koin_max_stake_50000.sql` is present but not applied.
+- `koin_policy_batches` remains in the compatibility schema and has only `koin_policy_batches_no_delete`; production INSERT/UPDATE retirement guards are absent. Main migration `0033_retire_batch_policy_writes.sql` defines both guards but is not applied.
+- Owner/ledger/round/policy data counts are all zero. The Koin account, ledger and round tables therefore do not yet provide live production acceptance evidence.
+- No account balance, ledger event, round, outcome, settlement, user or schema was changed. SELECT/PRAGMA metadata: `rows_written=0`, `changed_db=false`.
+

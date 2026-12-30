@@ -2130,3 +2130,12 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - PR #170 remains Draft/unmerged with zero formal reviews and zero requested reviewers. Main branch metadata reports `protected=false`; direct branch-protection read returned 403; production Environment protection remains BELUM DIKETAHUI.
 - Candidate release workflow requires explicit approvals and exact Gate 0/backup/rollback evidence. No production deployment or migration was run.
 - Evidence: `docs/gate0/evidence/run628-migration-owner-release-parity-20261230.md`.
+
+## Run 630 — exact-head QA and release recheck (2026-12-30T13:30:57+07:00 Asia/Jakarta)
+
+- Audit branch `audit/gate0-v11` HEAD before this evidence commit: `ce58bda0662a83c15a877dccaafd26ab4987ea27`. Biner CI run [#5219](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/52687303018) completed SUCCESS: 444/444 passed, 0 failed, 0 skipped; production deploy job SKIPPED.
+- Main CI run [#2714](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/51418185764) completed SUCCESS; validation job passed and production deploy job SKIPPED.
+- PR #170 exact candidate HEAD `0acfa1cbdfa98558907480fbee969c6940d5558e`: Biner CI [#5092](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/52618328309) SUCCESS; production-snapshot restore [#1031](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/52618320744) SUCCESS (519/519, 0 failed, 0 skipped); G0-537 [#37](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/52618320765) SUCCESS with acceptance marker PASS (one intentional restore-only test skip). Restore and migrations ran only on disposable local D1; production deployment was not requested.
+- PR #170 remains Draft/unmerged with no formal review. Successful candidate CI/restore/Owner QA does not replace production Owner custody, production schema parity, formal independent review or release protection.
+- No production Worker deployment, D1 migration, restore, secret change, user provisioning, balance/ledger/round/outcome/settlement mutation occurred.
+

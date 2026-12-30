@@ -362,3 +362,17 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - GitHub main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch HEAD before this evidence commit `92da71610dfcda544bf08e4aad18d171df51e239`.
 - Worker `biner` v89 remains at 100% traffic; D1 `biner-db` / binding `DB` / UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, production migration head 0028.
 - Full details and read-only metadata: `docs/gate0/evidence/run628-migration-owner-release-parity-20261230.md`.
+
+
+
+## Run 630 — fresh production identity and read-only Gate 0 recheck (2026-12-30T13:30:57+07:00 Asia/Jakarta)
+
+- Authority ZIP: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` PASS (65 entries).
+- GitHub main: `242fe22363af465aa926dbb27acfd1e89f68d711`; existing audit branch pre-run HEAD: `ce58bda0662a83c15a877dccaafd26ab4987ea27`.
+- Worker `biner`: active version 89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, traffic 100%; custom domain `biner.my.id`; D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Worker settings and deployment architecture were re-read through Cloudflare API. No deployment, setting, binding, route, secret or traffic change occurred.
+- D1 inspection was production read-only: `d1_migrations` contains 28 applied rows; latest is `0028_winrate_multiplier_contract.sql`. Main contains migrations 0029–0033, but none is applied in production.
+- Production D1 has 24 application tables. The `users` table has 14 columns and no `auth_epoch`; `admin_user_assignments` is absent.
+- Aggregate SELECT: users=16; Owner=0; active Owner=0; active Admin=0; `owner_guard`=0; Koin accounts/admin operations/ledger/rounds/policy versions/policy audit/batches=0; legacy wallets=0.
+- All SQL was SELECT/PRAGMA-only; successful query metadata reported `rows_written=0`. No DML, DDL, migration, restore, provisioning or production mutation was performed.
+

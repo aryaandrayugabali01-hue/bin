@@ -1149,3 +1149,26 @@ Biquote's public docs can technically serve 1m/5m/15m/30m/1h candles and exposes
 - Market provider candidate technical probe now passes exact symbol metadata 4/4, BTCUSDT/ETHUSDT catalogue 2/2, strict live ticks 4/4 and OHLC 20/20 across the five required intervals. Evidence: [Run 629](https://github.com/aryaandrayugabali01-hue/bin/blob/audit/gate0-v11/docs/gate0/evidence/run629-market-reference-symbols-rights-20261230.md).
 - This does not close the Market Reference Gate 0 row: upstream source rights and BTCUSDT/ETHUSDT alias permission are BELUM DIKETAHUI; Koin Member UI remains placeholder/unwired; stale/closed/disconnected/rate-limit/reconnect UI recovery is not implemented.
 - **Market Reference decision remains NO-GO. Overall Gate 0 remains NO-GO.**
+
+
+## Run 630 decision delta — 2026-12-30T13:30:57+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO.**
+
+| Gate 0 area | Run 630 result | Evidence / remaining gap |
+|---|---|---|
+| Authority and baseline identity | PASS | Exact ZIP SHA verified; main/audit SHAs, Worker v89/100%, deployment ID, domain and D1 UUID refreshed. |
+| Public baseline | PASS / retained | Run 575/582 capture and 24/24 accepted visual pairs remain; no new screenshot or public/auth change this run. |
+| Frontend / API | PARTIAL / NO-GO | Koin Home/Arena remain feed placeholders; no Koin-specific market fetch, timeframe, stale, disconnected, rate-limit or recovery UI. |
+| DB / ledger / migration | NO-GO | Production remains migration 0028; stake cap 100,000.00; migration 0032 and batch write guards 0033 not live; all Koin operational rows=0. |
+| Owner / account isolation | NO-GO | Owner credential/bootstrap bindings absent; Owner=0, owner_guard=0, active Admin=0; auth_epoch and Admin–Member assignment absent. |
+| Outcome / policy | PARTIAL / NO-GO | Production 0028 already enforces PROBABILITY-only inserts and 0.85–0.95 profit component; no live policy/account/round/ledger data or end-to-end acceptance. |
+| Market data rights | NO-GO | Biquote upstream-source rights and exact crypto alias permission unresolved; Arwen Prime public terms do not establish downstream display permission; Twelve Data requires paid business entitlement for external display. |
+| QA / rollback / release | PARTIAL / NO-GO | Audit CI 444/444 and candidate CI/restore/G0-537 pass on isolated QA; PR #170 remains Draft with zero reviews; main is unprotected and production Environment protection remains BELUM DIKETAHUI. |
+
+The successful isolated QA runs do not authorize production migration, Owner provisioning, ledger/round operations or deployment. Gate 0 remains NO-GO for functional rounds, ledger/schema/data changes, provisioning and production release.
+
+Evidence: `docs/gate0/evidence/run630-production-d1-owner-market-rights-qa-recheck-20261230.md`.
+
+**Next exact task:** `G0-631-OWNER-CREDENTIAL-CUSTODY-AND-PRODUCTION-RELEASE-PROTECTION-ACCEPTANCE-001`, while retaining the independent market-rights blocker for the following parallel audit.
+

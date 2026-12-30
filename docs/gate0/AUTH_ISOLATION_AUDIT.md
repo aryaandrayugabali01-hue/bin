@@ -1330,3 +1330,13 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - Candidate PR #170 has guarded Owner singleton login/creation, Owner-only Admin provisioning, exclusive Admin–Member assignment, and idempotent Global 50.00% seed + audit in the first Admin creation batch. Restored-D1 HTTP tests assert Admin A is the policy actor.
 - Candidate acceptance does not prove production custody. PR #170 remains Draft/unmerged with zero formal reviews and no requested reviewers.
 - Evidence: `docs/gate0/evidence/run628-migration-owner-release-parity-20261230.md`.
+
+## Run 630 — Owner credential custody and schema parity (2026-12-30T13:30:57+07:00 Asia/Jakarta)
+
+- Cloudflare Worker binding names only: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and D1 `DB`. Secret values were not read.
+- `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent from the active Worker settings.
+- Current-main `src/index.js` Owner bootstrap route checks the Owner credential pair and, when that pair is absent, requires a valid `BINER_BOOTSTRAP_KEY`. With all three bindings absent, bootstrap fails closed with configuration error; no production Owner can be initialized through the current deployed configuration.
+- Production D1: Owner=0, `owner_guard`=0, active Admin=0; `users.auth_epoch` absent; `admin_user_assignments` absent.
+- PR #170 remains OPEN/DRAFT/UNMERGED at exact head `0acfa1cbdfa98558907480fbee969c6940d5558e`; review API returned zero submitted reviews and zero requested reviewers. Main branch metadata reports `protected=false`; production Environment required-reviewer rules remain BELUM DIKETAHUI.
+- Candidate QA is isolated-only and does not establish production Owner custody. No secret was created, read or changed; no user was provisioned.
+
