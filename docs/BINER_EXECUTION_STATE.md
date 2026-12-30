@@ -499,3 +499,9 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - No source module, CSS, public route, product contract, migration, D1, Worker, secret, domain, binding, user, Koin balance/ledger/round, or production traffic was changed.
 
 **Next exact action:** reconcile PR #149 with current `main`, confirm its full regression coverage on the exact head, then decide whether the unused Trade helper and its isolated test can be retired together. Re-check the historical Markdown note's inbound references before moving it out of `tests/`.
+
+
+### Follow-up CI evidence — 2026-12-30
+
+- Existing broad cleanup PR #149 exact recorded head `d1b1abdb0f293f8c6c2ce1ac4a69ad5d3bc4bec1` was rechecked. Validation run `50882093326` failed after packaging and isolated D1 migration passed; regression tests 307 (Member Log history) and 352 (legacy financial/Dipay API guards) failed. Its Worker deploy job was skipped. This confirms PR #149 is not a validated deletion path for the orphaned Trade code yet.
+- File-hygiene PR #172 validation run `52714554017` was observed as: validate=in_progress. No PASS is claimed at this checkpoint update.
