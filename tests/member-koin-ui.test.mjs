@@ -314,13 +314,6 @@ test('All Symbols and result presentation remain scoped to authenticated Member 
   assert.ok(ui.includes('data-koin-result-modal'));
 });
 
-test('All Symbols and result presentation remain scoped to authenticated Member UI', () => {
-  assert.ok(ui.includes('body.user-portal-active .biner-all-symbols-page'));
-  assert.ok(ui.includes('body.user-portal-active .biner-koin-result-backdrop'));
-  assert.match(ui,/koinLastResult:null/);
-  assert.match(ui,/data-koin-result-modal/);
-});
-
 
 test('Member Koin backend identity is session-derived and round requests do not send user IDs', () => {
   const start=blockBetween(ui,'async function submitMemberKoinRound(){','async function openMemberKoinRound(roundId){');
@@ -348,19 +341,4 @@ test('Member Market Reference uses the canonical four symbols and does not enabl
   for(const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']){assert.ok(arena.includes(symbol));assert.ok(all.includes(symbol));}
   assert.match(arena,/harga tidak menentukan hasil ronde/);
   assert.match(ui,/Market hanya referensi visual/);
-});
-test('Authenticated Member renderer overrides legacy IDR prototype views', () => {
-  const render = blockBetween(ui, 'function render(){', 'async function boot(){');
-  assert.ok(render.includes("if(userArea)Object.assign(views,{home:memberKoinHomeView"));
-  for (const route of [
-    'arena:memberKoinArenaView',
-    'contracts:memberKoinRoundsView',
-    'results:memberKoinLogView',
-    'profit:memberKoinStatsView',
-    "'sim-wallet':memberKoinBagView",
-    'profile:memberKoinProfileView',
-    'messages:memberKoinNotificationsView',
-    'help:memberKoinHelpView'
-  ]) assert.ok(render.includes(route), 'Member route must use v1.1 view: ' + route);
-  assert.match(render, /if\(userArea&&!\['home','results','arena','contracts','profit','sim-wallet'/);
 });

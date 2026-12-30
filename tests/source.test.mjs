@@ -151,48 +151,16 @@ test('invitation migration history remains retained while registration no longer
  assert.doesNotMatch(worker.slice(start,end),/inviteCode|invite_codes|INVALID_INVITE_CODE/i);
  assert.doesNotMatch(ui,/Arsip Kode Undangan|admin-invite-form/);
 });
-test('Hero carousel uses the four optimized WebP assets with one matching frame', async () => {
-  const files = [
-    '../public/hero/1795070738028.webp',
-    '../public/hero/02-alternative-transactions.webp',
-    '../public/hero/03-expert-support.webp',
-    '../public/hero/1795070629700.webp'
-  ];
-  for (const file of files) {
-    const webp = await readFile(new URL(file, import.meta.url));
-    assert.equal(webp.subarray(0, 4).toString('ascii'), 'RIFF');
-    assert.equal(webp.subarray(8, 12).toString('ascii'), 'WEBP');
-    assert.ok(webp.byteLength < 100_000, 'each optimized Hero image must remain below 100 KB');
+test('public landing keeps its current artwork and excludes the retired secondary hero carousel', () => {
+  const start=APP_HTML.indexOf('function publicLandingView(){');
+  const end=APP_HTML.indexOf('function homeView(){',start);
+  const landing=APP_HTML.slice(start,end);
+  assert.ok(start>=0&&end>start);
+  for(const asset of ['/hero/biner-landing-hero.svg','/hero/biner-landing-promo.svg','/hero/biner-landing-cta.svg']) {
+    assert.ok(landing.includes(asset),'missing current public artwork: '+asset);
   }
-  assert.match(APP_HTML, /HERO_SLIDES=\[/);
-  for (const image of [
-    '/hero/1795070738028.webp',
-    '/hero/02-alternative-transactions.webp',
-    '/hero/03-expert-support.webp',
-    '/hero/1795070629700.webp'
-  ]) assert.ok(APP_HTML.includes("image:'" + image + "'"));
-  const heroStart = APP_HTML.indexOf('function heroCarouselView(){');
-  const heroEnd = APP_HTML.indexOf('\nfunction heroReducedMotion', heroStart);
-  const heroView = APP_HTML.slice(heroStart, heroEnd);
-  assert.ok(heroStart >= 0 && heroEnd > heroStart);
-  assert.doesNotMatch(heroView, /nx-hero-copy|GESER UNTUK MELIHAT/);
-  assert.match(heroView, /class="nx-hero-indicators"/);
-  assert.match(heroView, /data-hero-go=/);
-  assert.match(heroView, /decoding="async"/);
-  assert.match(APP_HTML, /nx-hero-track/);
-  assert.match(APP_HTML, /scroll-snap-type:x mandatory/);
-  assert.match(APP_HTML, /window\.setInterval\(function\(\)\{heroGoTo/);
-  assert.match(APP_HTML, /prefers-reduced-motion: reduce/);
-  assert.match(APP_HTML, /id="nx-hero-carousel"/);
-  assert.match(APP_HTML, /\.nx-hero-slide\{[^}]*aspect-ratio:1200\/896/);
-  assert.match(APP_HTML, /\.nx-hero-art\{position:absolute/);
-  assert.match(APP_HTML, /\.nx-hero-art:after\{display:none/);
-  assert.match(APP_HTML, /\.nx-hero-art img\{[^}]*object-fit:cover;[^}]*opacity:1;[^}]*filter:none/);
-  assert.match(APP_HTML, /\.nx-hero-controls\{position:absolute/);
-  assert.match(APP_HTML, /\.nx-hero-controls>span\{display:none/);
-  assert.match(APP_HTML, /\.nx-hero-controls\{padding:0\}/);
+  assert.doesNotMatch(APP_HTML,/HERO_SLIDES|heroCarouselView|heroReducedMotion|heroGoTo|heroSetActive|initHeroCarousel|nx-hero-carousel|nx-hero-track/);
 });
-
 test('Owner transaction IP lookups have a supporting audit entity index', () => {
   assert.match(auditTraceSchema, /CREATE INDEX IF NOT EXISTS idx_audit_entity_action_created/);
   assert.match(auditTraceSchema, /audit_logs\(entity_id, action, created_at DESC\)/);
@@ -246,8 +214,11 @@ test('Trade audit parity: Home asset selection, pending confirmation and 15-seco
   assert.match(APP_HTML, /TRANSAKSI SEDANG DIPROSES/);
   assert.match(APP_HTML, /tradeMarketRequestId/);
   assert.match(APP_HTML, /15000/);
-  assert.match(marketModule, /asks: validOrderRows\(depth\.asks, 'Binance'\)/);
-  assert.match(marketModule, /asks: validOrderRows\(book\.asks, 'Kraken'\)/);
+  assert.match(marketModule, /export async function getLiveMarketSnapshot\(\)/);
+  assert.match(marketModule, /getBinanceTickerPrices\(\)/);
+  assert.match(marketModule, /getKrakenTickerPrices\(\)/);
+  assert.match(marketModule, /MARKET_TICKER_MAX_STALE_MS/);
+  assert.doesNotMatch(marketModule, /getLiveTradeMarketData|validOrderRows|validCandleRows/);
   assert.match(APP_HTML, /function tradeOrderQtyDigits\(symbol\)/);
 });
 
@@ -362,7 +333,7 @@ test('Cloudflare Worker serves coin and BINER WebP assets from isolated source m
     const stored = await readFile(new URL('../public' + path, import.meta.url));
     assert.deepEqual(stored, Buffer.from(asset.data, 'base64'), path + ' public bytes match Worker bundle');
   }
-  for (const path of ['/hero/biner-landing-hero.svg','/hero/1795070629700.webp','/run-block/assets/list.svg']) {
+  for (const path of ['/hero/biner-landing-hero.svg','/hero/biner-landing-promo.svg','/hero/biner-landing-cta.svg','/run-block/assets/list.svg']) {
     const asset = core.STATIC_ASSETS_CORE[path] || extra.STATIC_ASSETS_EXTRA[path];
     assert.ok(asset, 'missing bundled asset ' + path);
   }

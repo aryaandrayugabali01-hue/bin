@@ -428,7 +428,7 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - Production Worker remains `biner`, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. The slider source change is not deployed.
 - Production D1 `biner-db` has migration 0028 latest; 0029 not applied. Eight Koin tables exist, but Koin accounts, rounds, ledger rows, policy versions and policy audit rows are all zero.
 - Production users: 1 active Admin, 3 active Members, 0 verified active Members, 0 Owner. Therefore Global 50.00% is not yet persisted/active; Per User is unavailable.
-- Winrate controls are the only Admin policy settings: 0.00%–100.00%, step 0.01%, save on release. Total system return is 1.85x–1.95x including stake, equivalent to 85%–95% profit; UP and DOWN share the range. The approved new-round stake is **100.00–50,000.00 Koin**. The 100,000.00-Koin trigger noted in later production snapshots is a live-schema mismatch, not the product limit; migration 0032 is the forward fix and remains pending on production D1.
+- Winrate controls are the only Admin policy settings: 0.00%–100.00%, step 0.01%, save on release. Total system return is random 1.85x–1.95x including stake, equivalent to 85%–95% profit; UP and DOWN share the range. Stake is 100.00–100,000.00 Koin.
 - Production remains gated by Gate 0 GO and release evidence. Production D1 restore/undo and Worker traffic rollback remain untested; owner security, public/auth, external-consumer and market-reference acceptance remain open.
 - Run 203 used only D1 SELECT statements: `rows_written=0`, `changed_db=false`. No production migration, policy seed, Koin provisioning, settlement, secret change or Worker deploy was made.
 
@@ -468,358 +468,153 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 
 **Next exact action:** finish PR #102 exact-head tests and independent security review; then run the manual snapshot workflow against the current production snapshot into local D1, and gather the remaining production/browser/recovery evidence before any controlled release.
 
-## Run 475 — production D1 and clean-main QA recheck — 2026-12-24T15:27:52+07:00
 
-**Task:** G0-475-PROD-D1-QA — revalidate live production schema and close the current clean-main QA/restore evidence loop.
+## 18. File hygiene audit and safe cleanup — 2026-12-30
 
-**Authority:** Reopened Library package `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` verified.
+**Task:** BINER file hygiene — duplicate files, dead files, and accumulated/overlapping files.  
+**Branch:** `chore/file-hygiene-20261230` (based on `main`).  
+**Base commit:** `242fe22363af465aa926dbb27acfd1e89f68d711`.  
+**Status:** PARTIAL — one provably empty file removed; runtime orphan and historical-file candidates remain under dependency review.
 
-**Repository:** `main` baseline `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch `audit/gate0-v11` before this run `eee4fcfdbd4347fd5c23d31e53bb2ffbd9c15168`. QA PR #170 current head `ac0578cf36d11941dfa71f3c0e3b91313ff0016f`.
+### Verified evidence
 
-**Production:** Worker `biner` v89 at 100%; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`, migration 0028. Fresh SELECT-only D1 checks confirm 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner, 0 owner_guard, no auth_epoch, no admin_user_assignments, and zero Koin account/operation/ledger/round/policy/audit/batch rows. The production DDL still contains legacy BATCH_QUOTA table/columns/constraints. All successful D1 reads: rows_written=0; changed_db=false.
+- Supplied authority archive `BINER_Member_v1.1_ACUAN_FINAL_REVISI_8_2026-12-24.zip`: SHA-256 `e1194d621f1ad96e9220086e3949d8652acd198f77aa28d5f2460cfbd7641934`; ZIP integrity check PASS; manifest count 84/84 with no missing or hash/size mismatch; 0 exact duplicate files; 0 broken relative Markdown links.
+- Repository `main` inventory at the base commit: 168 tracked files; no repeated Git blob SHA across different paths.
+- `tests/shar.md` was 0 bytes and the test script only runs `tests/*.test.mjs`; it was deleted from this cleanup branch.
+- Existing CSS regressions `tests/css-cascade-dedup.test.mjs` and `tests/css-empty-rule-hygiene.test.mjs` enforce duplicate-declaration and empty-rule hygiene. The latest recorded cleanup document reports zero identical CSS declarations and zero empty CSS rules. No new CSS rewrite was justified by the current checks.
 
-**QA:** CI #2899 / `51527018719` passed 476/476; current-head CI #2903 / `51530445599` passed 476/476; current-head restore #278 / `51530436078` passed with read-only production export and isolated local restore, migration/integrity/foreign-key verification and Global 50.00% seed verification. Worker deployment skipped. PR #170 remains Draft/unmerged.
+### Kept by dependency or history contract
 
-**Public baseline:** DNS/HTTP retry failed with resolver exit 6 / HTTP 000 for the tested route set. This does not establish site downtime; runtime status and screenshot comparison remain BELUM DIKETAHUI.
+- `src/index.js.gz.b64` and `src/ui.js.gz.b64` are generated by `scripts/pack-source.mjs`; `predev` and `predeploy` regenerate them. They are build/distribution outputs, not dead files.
+- Public image/logo assets and the Worker static-asset maps have linked serving/tests; they were not removed as apparent duplicates.
+- The 33 sequential migration files are schema history. Historical migrations are not removable just because later migrations supersede their behavior.
+- Revision 6 and Revision 8 reference ZIPs, dated amendments, and the `99_ARSIP_NON_AKTIF` package folder are distinct authority/history records, not byte-identical duplicates.
+- `src/trade-quote.js` has no import from active `src/index.js`, but `tests/trade-quote-regression.test.mjs` imports it. Existing PR #149 proposes broader removal/refactor (21 files, 5,328 deletions) and remains open; this cleanup deliberately does not duplicate or bypass that review. Exact-head validation of that PR remains **belum diketahui** from this audit.
+- `tests/Biner_Execution_Status_2026-11-16.md` is a historical Markdown note, not an executable test. It remains until references and archival destination are checked.
 
-**Files:** new evidence file `docs/gate0/evidence/run475-production-d1-ci-recheck-20261224.md`; this checkpoint and Gate 0 reports updated on `audit/gate0-v11`.
+### Validation and boundaries
 
-**Tests:** exact-head CI 476/476 PASS; isolated restore verification PASS; production D1 rows_written=0 / changed_db=false. No local or production source code changed in this work unit.
+- ZIP/hash/manifest/link checks and repository tree/blob checks: PASS.
+- Full `npm run check && npm test`: NOT RUN in this connector-only cleanup; GitHub PR CI is the required source validation.
+- No source module, CSS, public route, product contract, migration, D1, Worker, secret, domain, binding, user, Koin balance/ledger/round, or production traffic was changed.
 
-**Safety:** no public page, production Worker, D1 schema/data, balance, ledger, round, settlement, user, secret, or account was changed. No production migration/deployment/provisioning occurred.
+**Next exact action:** reconcile PR #149 with current `main`, confirm its full regression coverage on the exact head, then decide whether the unused Trade helper and its isolated test can be retired together. Re-check the historical Markdown note's inbound references before moving it out of `tests/`.
 
-**Gate 0:** NO-GO. **Next exact task:** complete Gate 0 item 3 by mapping the current-main frontend routes and source ownership for all 9 Member artboards, 14 derived states and 3 Admin Winrate screens; record unproven states explicitly.
 
+### Follow-up CI evidence — 2026-12-30
 
-## Run 477 — frontend source coverage, production D1 and public baseline — 2026-12-24T17:28:20+07:00
+- Existing broad cleanup PR #149 exact recorded head `d1b1abdb0f293f8c6c2ce1ac4a69ad5d3bc4bec1` was rechecked. Validation run `50882093326` failed after packaging and isolated D1 migration passed; regression tests 307 (Member Log history) and 352 (legacy financial/Dipay API guards) failed. Its Worker deploy job was skipped. This confirms PR #149 is not a validated deletion path for the orphaned Trade code yet.
+- File-hygiene PR #172 validation run `52714554017` was observed as: validate=in_progress. No PASS is claimed at this checkpoint update.
 
-**Task:** G0-477-FRONTEND-SOURCE-COVERAGE-D1-PUBLIC-RECHECK  
-**Authority:** Library ZIP `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS.  
-**Repository:** main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch before this run `1c13023de0cb3c684aae3c745b1e0c0bdbc23578`.  
-**Production snapshot:** Worker `biner` v89 / 100%; version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028.
 
-**Completed this run**
-- Reopened and hashed the exact authority ZIP; `unzip -t` passed.
-- Mapped all nine Member artboards, fourteen derived states and three Admin Winrate mockups to current-main source line ranges; recorded CSS ownership, loader/polling and test declaration inventory.
-- Rechecked production D1 tables, migration head, user/session schema, role aggregate, Owner guard and Koin row counts using SELECT/PRAGMA only.
-- Confirmed active Cloudflare zone and enabled Worker custom domain; retried public DNS/HTTP from this environment and recorded resolver failure without inferring downtime.
-- Rechecked GitHub CI: audit branch CI #2928 SUCCESS; QA PR #170 CI #2903 476/476 SUCCESS; isolated restore #278 SUCCESS; no submitted reviews on PR #60 or #170.
+## 19. Deep file cleanup — 2026-12-30
 
-**Evidence:** `docs/gate0/evidence/run477-frontend-source-coverage-d1-public-recheck-20261224.md` plus updates to Gate 0 route map, baseline, database, auth, public, QA and decision files.
+**Task:** remove verified runtime-orphan files, duplicate test coverage and stale file placement.  
+**Branch:** `chore/deep-file-cleanup-20261230`, based on main `84b2853831928b7988ad82562423b026ee1e8723`.  
+**Status:** IN PROGRESS — narrow source cleanup applied; exact-head CI required before merge.
 
-**Tests/verification:** ZIP SHA/integrity PASS; D1 reads `rows_written=0`, `changed_db=false`; audit CI #2928 PASS; candidate CI #2903 476/476 PASS; restore #278 PASS; restore #297 SKIPPED. No source code test was rerun locally in this documentation-only audit unit.
+### Changes in this work unit
 
-**Safety:** public pages, auth pages, production Worker, D1 schema/data, balances, ledger, rounds, settlements, users, secrets, domain, bindings and traffic were not changed. No production DML/DDL/migration/deployment/provisioning was performed.
+- Deleted `src/trade-quote.js` and `tests/trade-quote-regression.test.mjs`: the helper had no importer in any active `src/` module; its only importer was the dedicated unit test. BINER's current active product is the non-cash Koin game and legacy trading is retired.
+- Removed one semantically duplicate test case from `tests/member-koin-ui.test.mjs`. The same test name and the same four assertions were present twice; one equivalent assertion block remains.
+- Removed `public/hero/biner-market-workspace.webp` and its `STATIC_ASSETS_EXTRA` entry. Repository-wide source/test inspection found no consumer; the asset was only exposed through the static-asset map.
+- Moved the 8 December 2026 imported-source status note from `tests/Biner_Execution_Status_2026-11-16.md` to `docs/archive/BINER_EXECUTION_STATUS_2026-11-16.md`. Its text is preserved as historical context; it is not an executable test.
 
-**Decision:** Gate 0 remains **NO-GO**.
+### Preserved intentionally
 
-**Next exact task:** continue Gate 0 item 2 by completing the public route HTTP/screenshot baseline from an external browser/network vantage; in parallel retain PR #170 as QA-only pending independent security review and positive rollback acceptance.
+- All 33 migrations remain as ordered schema history, including superseded legacy migrations.
+- Generated `.gz.b64` distribution files and static asset modules remain because the pack script, Worker imports and deployment lifecycle rely on them.
+- The narrow/light brand images remain for compatibility pending a separate public URL usage review; no deletion is claimed for them.
+- The larger stale UI/Trade cleanup in PR #149 is not copied wholesale: its exact-head CI failed two unrelated regression assertions and its base predates later Owner/Admin/Koin changes. The current cleanup removes only independently verified orphans.
 
+### Validation boundary
 
-**Post-update CI boundary:** audit branch / PR #60 now points to `dee9e9e505cc85ff7c38a02613370a3fa218adc1`. No CI run is registered for this exact documentation-only head. The preceding audit commit `1c13023de0cb3c684aae3c745b1e0c0bdbc23578` passed CI #2928. The new report commits are not represented as test-passing.
+- Prior PR #172 CI and post-merge main validation both passed; deploy job was skipped.
+- This work unit's `npm run check && npm test` is pending exact-head GitHub Actions.
+- No Cloudflare Worker, D1 table/data/migration, secret, binding, domain, user, balance, ledger, round, settlement or production traffic was changed.
+- Live production remains Worker v89 / 100% and D1 migration 0028. Gate 0 latest Run 632 remains NO-GO; no production deployment or migration is authorized by current release evidence.
 
-## Run 510 — D1, Cron regression and public baseline recheck (2026-12-26T00:31:51+07:00)
+**Next exact action:** run exact-head CI, inspect all failures, then re-inventory the repository tree and source/static asset references before proposing the next deletion batch.
 
-- Authority ZIP BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; archive integrity PASS.
-- Main 242fe22363af465aa926dbb27acfd1e89f68d711; existing audit branch audit/gate0-v11 HEAD af2b795e77bb8921d6e2046bf5cca7a8f5a98592.
-- Production Worker biner v89 remains at 100%; D1 DB binding points to biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, latest migration 0028.
-- Production D1 SELECT-only snapshot: 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner/owner_guard, no admin_user_assignments/auth_epoch, 18 legacy wallets, and zero Koin account/operation/ledger/round/policy/audit/batch rows. Stake trigger remains 100,000.00 Koin; batch archive only has a no-delete guard.
-- Corrected tests/koin-scheduled-recovery.test.mjs in commit af2b795e77bb8921d6e2046bf5cca7a8f5a98592. Exact-head CI #3291 passed 428/428; deployment skipped.
-- Public retrieval remains blocked by web retrieval errors and Cloudflare Browser Rendering API 429; no origin status or screenshot was obtained.
-- Gate 0 remains NO-GO. Next task: complete the public baseline and continue independent restore/rollback evidence.
 
-## Run 510B — restore and outcome recheck (2026-12-26T00:31:51+07:00)
+### Follow-up cleanup — obsolete dotenv template
 
-- Cloudflare v89 metadata verified: version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, 100% traffic, D1 binding biner-db; secret names only recorded.
-- Production sessions schema has no auth_epoch; admin_user_assignments absent.
-- Audit-branch source verifies server-side probability outcome and immutable policy snapshot; settlement uses 85–95% profit component and conditional RUNNING→SETTLED update. Production Koin tables remain empty.
-- PR #170 candidate snapshot restore workflow #434 passed against a read-only export of production migration 0028, restored to isolated local D1; 483/483 tests passed. No production restore or traffic rollback.
-- PR #170 and PR #60 have zero submitted reviews. Independent security approval remains missing.
-- Gate 0 remains NO-GO.
+- Deleted root `.env.example`, which contained only `APP_NAME` and `APP_BRAND`; neither variable is referenced by the runtime, build, package scripts or deployment workflow. No dotenv package or loader is present.
+- Kept `.dev.vars.example` as the single documented local Cloudflare Worker secret template; README instructs developers to copy it to `.dev.vars`, and Wrangler uses that path.
+- Removed the now-unneeded `!.env.example` exception from `.gitignore`.
+- Retained `biner-logo-dark.webp` and `biner-logo-light.webp` for public-URL compatibility: no current UI consumer was found, but historical/external direct requests are **belum diketahui**. They remain candidates pending production request evidence.
 
 
-## Run 511 continuation state — 2026-12-26T01:36+07:00
+## 20. Dead-code and retired asset pruning — 2026-12-30
 
-- Audit branch HEAD: `f8c6a80f79b4a2cfb38de1b69b019079ed318c93`; main: `242fe22363af465aa926dbb27acfd1e89f68d711`.
-- Authority ZIP hash verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
-- New audit-only Playwright script/workflow are committed; syntax check PASS; workflow not yet executed.
-- Fresh 24h route telemetry covers 18 routes. Root/legal/admin/owner/API paths observed 200; favicon.svg 301; favicon.ico, robots.txt and sitemap.xml 404.
-- Independent review remains unavailable: no reviewers requested/submitted; repository review guidance files absent; branch protection read is BELUM DIKETAHUI.
-- Production remains Worker v89 / 100%, D1 0028, no Owner/assignment/auth_epoch, Koin tables empty, 100,000 Koin trigger cap. Read-only only.
-- Gate 0: NO-GO.
+**Task:** remove code/assets proven unreachable from the active BINER v1.1 runtime.  
+**Branch:** `chore/deep-prune-legacy-orphans-20261230`, based on `main` `41f0116a1629fdaedbdd035d454d587c6a737f7c`.  
+**Status:** COMPLETE IN MAIN — merged by PR #174 as commit `4d38dbf663f786be069184ddbedfee24112c0f80`; exact-head and post-merge CI both PASS.
 
-**Next exact task:** `G0-512-PUBLIC-BASELINE-WORKFLOW-EXECUTION-AND-REVIEWER-ACCESS-001` — obtain a permitted workflow_dispatch or external runner to execute the committed public capture workflow; collect screenshot artifact and verify SHA/SSIM; establish a separate human security reviewer through an existing authorized GitHub collaborator path.
+### Removed in this work unit
 
+- Removed the uncalled `beginIdempotency`, `completeIdempotency`, `releaseIdempotency` and `runIdempotentBatch` helper cluster from `src/index.js`. The old `idempotency_requests` migration history remains untouched.
+- Removed the unused single-key `rateLimitAuth` and `authBlocked` helpers. Active authentication uses the dual-key admission path and its dedicated regression tests.
+- Removed unused `DIPAY_BASE_URL` and `DIPAY_CALLBACK_URL` constants; the old Dipay routes remain centrally retired with HTTP 410.
+- Removed the unimported legacy Trade candle/order-book provider from `src/market-data.js` and its dedicated regression test. The active `getLiveMarketSnapshot` ticker path remains imported by the Worker.
+- Removed unused Member `assetPrice` and `walletValue` helpers, the unrendered pre-Koin `HERO_SLIDES` carousel/controller, its stale state and event hook, and its orphan CSS rules.
+- Removed four legacy carousel WebP files and their Worker static-map entries. The active public landing artwork `biner-landing-hero.svg`, `biner-landing-promo.svg` and `biner-landing-cta.svg` is preserved.
+- Updated the retired-hero, Stage 1 source-boundary, and public-landing test contracts; added regression checks against reintroducing these dead modules/assets.
 
-## Run 517 — production Worker/D1 and audit CI recheck (2026-12-26T07:30:42+07:00, Asia/Jakarta)
+### Preserved intentionally
 
-- Reopened the pinned Library ZIP and recomputed SHA-256: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` passed.
-- Main HEAD remains `242fe22363af465aa926dbb27acfd1e89f68d711`; existing audit branch before this run was `audit/gate0-v11` at `67e82e9e9d5f1fbc2e4721431220508bddb6a1b7`.
-- Cloudflare recheck confirms Worker `biner` v89 / 100% traffic, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, domain `biner.my.id`, D1 binding `DB` → `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, and cron `* * * * *`.
-- Worker binding names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner credential/bootstrap binding names remain absent; no secret values were accessed.
-- Production D1 latest applied migration remains `0028_winrate_multiplier_contract.sql`; 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner; owner_guard 0; assignment table absent; auth_epoch absent from users and sessions. Koin accounts/operations/ledger/rounds/policies/audit/batch rows remain 0; 18 legacy wallets remain; control rows are unpaused.
-- Actual SQLite catalog contains 24 application tables. D1 list metadata's `num_tables=0` conflicts with the live catalog result and is recorded as a metadata discrepancy.
-- Production stake trigger still permits 100,000.00 Koin; batch table has only a no-delete trigger and remains INSERT/UPDATE writable. PROBABILITY-only new-round and policy-insert guards are present. Reservation/settlement triggers exist but production Koin tables are empty.
-- D1 reads: `rows_written=0`, `changed_db=false`, `changes=0`.
-- Audit branch exact-head CI #3365 (`51864943980`) passed 429/429; deploy job SKIPPED. PR #170 remains Draft/unmerged, actual head `ec95c22a4cf877d4264618f121f0afe8a5cfc30d`, zero formal reviews; exact-head CI #3340 and isolated restore passed in QA only.
-- Browser Rendering screenshot/content retrieval was rate-limited (HTTP 429); no valid new screenshot/hash. Public baseline remains PARTIAL/NO-GO.
-- **Gate 0 remains NO-GO.** No production or public/auth change occurred.
-- Full evidence: `docs/gate0/evidence/run517-production-d1-worker-recheck-20261226.md`.
-- **Next exact task:** G0-518 — verify retained schema-aware Worker rollback and the current production restore/rollback evidence chain; keep the production v89 incompatibility and independent security review as explicit release gates.
+- All 33 ordered SQL migrations remain intact, including historical idempotency/legacy schema records.
+- Active ticker providers, Admin/Owner authentication, Koin engine, `publicLandingView`, current artwork, all live routes, `.gz.b64` packaging, and static assets with active runtime references remain.
+- Legacy Trade UI and its source tests remain for a separate dependency-aware cleanup because removing the whole route requires a wider UI/event-handler regression review. This patch only removes the unimported data provider and orphan carousel cluster.
 
+### Validation and production boundary
 
+- PR CI run `52755039182` and main CI run `52755928274` both PASSED: 419/419 tests, 0 failed, 0 skipped; source packing and full local D1 migration passed.
+- No Worker, D1, migration history, secret, binding, domain or production traffic is changed.
+- Live Worker remains v89 / 100%; production D1 remains migration 0028. Gate 0 Run 632 is NO-GO, so no production deployment or remote migration is authorized.
 
-## Run 519 continuation state — 2026-12-26T09:40+07:00 Asia/Jakarta
+**Live production:** not deployed. Gate 0 Run 633 remains NO-GO; production Worker remains v89/100% and D1 remains migration 0028.
 
-- Authority ZIP re-opened and SHA-256 verified: 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad.
-- Main remains 242fe22363af465aa926dbb27acfd1e89f68d711. Audit branch code/test head: 909f1d99a3d34b57dcc0fabeb19266c104e883ff.
-- Production Worker biner remains v89 / 100% traffic, version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b; D1 biner-db binding DB UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485 remains migration 0028.
-- Current Worker settings names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, DB. Owner/bootstrap secret names absent; no secret values accessed.
-- Fresh D1 SELECT: 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner; owner_guard 0; assignment table absent; auth_epoch absent on users and sessions; Koin account/operation/ledger/round/policy/audit tables 0 rows. All SELECT metadata rows_written=0, changed_db=false, changes=0.
-- 24-hour OTel dry aggregate: no /api/koin/* requests; observed destination hosts are biner.my.id and biner.premiumdigital-id.workers.dev. Caller identities remain BELUM DIKETAHUI; no incoming service binding consumer named in the Worker topology.
-- Audit-only API fix: malformed JSON in five Koin POST routes now returns 400 INVALID_JSON through readKoinJson(); regression tests cover round create, Global/Per User policy writes, pause and provisioning.
-- Exact code/test head CI #3379 and push CI #3378 completed SUCCESS on 909f1d99a3d34b57dcc0fabeb19266c104e883ff. Logs confirm npm run check PASS, source pack/dependency install/full isolated local D1 migrations PASS, and npm test 434/434 PASS with 0 failures. Deploy job and production restore workflow were SKIPPED.
-- Gate 0 remains NO-GO: production v89 has an unusable first-claim Owner bootstrap; current main lacks Admin–Member assignment enforcement; no Owner secret/row exists; production D1 remains 0028; public screenshot baseline, market acceptance, independent review and production-safe rollback/live acceptance remain open.
-- No public/auth page, production Worker, D1, balances, ledger, rounds, settlements, users, secrets, bindings, domain or traffic changed.
 
-**Next exact task:** G0-520-API-REQUEST-RESPONSE-CONTRACT-AND-ADMIN-ASSIGNMENT-REGRESSION-001 — finish runtime request/response/error coverage and A/B assignment isolation on isolated D1, then recheck exact-head CI.
+### Final local-variable sweep — 2026-12-30
 
-## Run 522 — live D1 contract and Admin HTTP QA correction (2026-12-26T12:28:45+07:00 Asia/Jakarta)
+- Removed the unused `orderRows` local renderer in `legacyTradeView()` and the unused `moneyKoin` formatter local in `adminView()`; neither identifier had a caller/reference beyond its declaration.
+- Added assertions in `tests/legacy-decommission.test.mjs` to prevent either unused local from returning.
+- The legacy Trade page itself is still retained as a separate compatibility surface; this change removes only the unused local helper.
 
-- Reopened the pinned Library ZIP and verified SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
-- Current main: `242fe22363af465aa926dbb27acfd1e89f68d711`. Audit branch at run start: `07373e273ceb940c3fdd28988b95f806371beffd`.
-- Production Worker `biner` v89 remains 100% traffic; D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
-- Fresh read-only D1 checks: migration 0028; no Owner/owner_guard row, no users/sessions auth_epoch, no admin_user_assignments; 1 active Admin, 11 active Members; Koin accounts/operations/ledger/rounds/policy versions/audit/batches all zero. Live stake trigger still caps at 100,000.00 Koin. New-round DB trigger is PROBABILITY-only, but batch-table INSERT/UPDATE retirement guards are absent.
-- All D1 queries were SELECT-only; rows_written=0 and changed_db=false. No production writes.
-- Candidate PR #170 restored-D1 HTTP run #510 failed one stale assertion: Member cookie on Admin-only route returned 401, as required by the separate cookie namespace. Corrected the test only; no authorization source change. Test commit `0eb2108d78db890f4a670e0f981e692dc089d611`; exact restore trigger commit `fc1fbe9a7cf9e47363e4160ae809b07e2fced973`.
-- Exact-head Biner CI #3471 / `51903312911` and snapshot restore #518 / `51903304765` are in progress. Acceptance is not claimed until both pass.
-- Gate 0 remains NO-GO. Next task: inspect the exact-head #3471/#518 results and fix any remaining restored-D1 HTTP assertion or migration/rollback regression on the same QA branch; then refresh the audit decision matrix.
 
-### Run 522 public baseline capture follow-up
+### Legal-page local-variable sweep — 2026-12-30
 
-- Stored `docs/gate0/screenshots/run522-public-root-390x844.jpg` on audit branch; SHA-256 `b0970f5d24adc5ca19a5ef29d110a99ebcc58108149e298047f35a88e991d534`.
-- Browser Rendering reached the actual public landing page at 390×844 (mobile emulation, DPR 1, 5-second post-DOM wait); screenshot was not the Cloudflare challenge.
-- Manual comparison with Run465 390×844 found no structural layout change; quantitative SSIM and remaining viewport/route captures are still open.
-- Public baseline remains PARTIAL / NO-GO.
+- Removed the unused `privacyActive` and `termsActive` locals in `src/legal-pages.js`; neither flag was inserted into the returned HTML.
+- Extended the legacy-decommission regression guard so the unused flags cannot return.
 
-### Run 522 Market Reference source evidence
 
-- Current main source refs: `src/market-data.js` blob `d6913319fcdf4268022f8ef6cee02b157f24fc43`; `src/index.js` blob `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735`; `src/ui.js` blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9`.
-- Koin Home/Arena show the four approved symbols but no live feed; legacy public `GET /api/market` is a separate PAXG/BTC/ETH/BNB/SOL/XRP provider surface. 30m and EUR/USD are absent; XAU/USD is a PAXG proxy only.
-- Legacy market cache: 5-second TTL; stale fallback up to 60 seconds. Exact approved feed, provider licensing, exchange entitlement and deployed-v89 parity remain BELUM DIKETAHUI.
-- Market Reference acceptance remains open; no source change was made.
+### Persistent file-hygiene regression guard — 2026-12-30
 
-### Run 522 — candidate restored-D1 Admin HTTP test completed
+- Added `tests/file-hygiene.test.mjs`, automatically included by `npm test`.
+- CI now asserts: zero-byte file count is zero; no byte-identical files exist under multiple paths; numbered SQL migrations remain unique and sequential; every public image/SVG asset has one matching Worker static-map key and no orphan/missing map entries.
+- Local-only secrets and generated folders (`.dev.vars`, `.env`, `.wrangler`, `node_modules`, `coverage`, `dist`) are excluded from the scan.
 
-Task: `G0-522-ADMIN-HTTP-RESTORE-VERIFY`.
 
-- Candidate test fix commit: `0eb2108d78db890f4a670e0f981e692dc089d611`; restore trigger commit: `fc1fbe9a7cf9e47363e4160ae809b07e2fced973`.
-- Biner CI #3471 / `51903312911`: PASS, `npm run check` PASS, 484 passed, 0 failed, 1 gated integration skip.
-- Restored-D1 workflow #518 / `51903304765`: PASS, exact production snapshot export read-only, baseline 0028 verified, local migrations through 0040, integrity/Global policy checks PASS, full test suite 485/485 PASS including Admin A/B HTTP contract.
-- Worker deployment SKIPPED. Snapshot files and local D1 state cleaned up by workflow.
-- PR #170 remains Draft/unmerged; 0 formal reviews and 0 requested reviewers. Independent security review is still missing.
-- Production Worker v89, D1 0028, users, secrets, bindings, balances, ledger, rounds and settlements remain unchanged.
-- Next exact checklist task: continue PUBLIC_BASELINE route/viewport capture, starting with /terms and /admin/login at 390×844, then fill 360/430/1440 and compare same-viewport images. Gate 0 remains NO-GO.
+### Live screenshot parity check — 2026-12-30
 
-### Run 522 deployed Worker identity completion
+- Compared the supplied biner.my.id Member Home screenshot with the canonical source. The screenshot contains the retired label `Quote Arena` and five `.vxc` symbols; these labels are absent from `main/src/ui.js`, whose `memberKoinHomeView()` renders the current `Market Reference` section.
+- Added a regression guard so `Quote Arena` and `.vxc` market labels cannot re-enter the canonical Member UI source.
+- Live Cloudflare Worker remains version 89 at 100% traffic, deployed 2026-12-15. Production D1 remains migration 0028, with `owner_guard=0`, no Admin–Member assignment table, and no Koin Top Up table. Read-only queries confirmed no rows written or DB changes.
+- The workflow intentionally does not deploy on push. Production deploy requires manual `workflow_dispatch`, Gate 0 `GO`, backup/restore PASS, Worker rollback PASS, and three explicit YES inputs. Gate 0 Run 633 is `NO-GO`; no Worker/D1/secret/binding/domain change was made. `Market Reference` data integration and failure-state acceptance remain unresolved in current Gate 0 evidence.
 
-- Cloudflare API confirms Worker version 89 ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, traffic 100%.
-- Runtime: compatibility date 2026-11-16, nodejs_compat; handlers fetch and scheduled.
-- D1 binding DB → biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; scheduled trigger every minute. Secret names recorded only in GATE0_BASELINE.md.
-- Production state unchanged; Gate 0 remains NO-GO.
 
-### Run 522 public screenshot artifact hashes
+### CI failure diagnosis and exact correction — 2026-12-30
 
-- Root 390×844 mobile/touch/DPR1: `b0970f5d24adc5ca19a5ef29d110a99ebcc58108149e298047f35a88e991d534`.
-- Privacy 390×844 mobile/touch/DPR1: `70c4adc854474cd2e48d3533522da1111a170f9c9dc3498f1a8755b469de47b8`.
-- Both files are committed on `audit/gate0-v11`. Public baseline still lacks complete route/viewport coverage and numeric comparison.
+- PR #174 exact-head CI run `52739732671` executed 419 tests: 418 passed, 1 failed. The only failure was `tests/trade-ui-regression.test.mjs` still slicing `tradeView()` to the deleted `assetPrice()` boundary.
+- Corrected the test boundary to `legacyTradeView()`. No production/runtime logic was changed for this test-only failure.
+- The same run confirmed the retired Quote Arena guard, source/static-asset alignment, Admin login extraction, and new hygiene suite pass.
+- Exact-head CI for commit `4c6e4ba8ba503caef66920998956f41f4129bebf` must still be run before merge; no passing result is claimed yet.
 
-## Run 526 — public baseline and production parity continuation (2026-12-26T16:02:47+07:00 Asia/Jakarta)
+## 21. Live Worker Quote Arena source confirmation and closeout — 2026-12-30
 
-- Authority ZIP reopened and SHA-256 verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS.
-- Main HEAD: `242fe22363af465aa926dbb27acfd1e89f68d711`. Audit branch at run start: `9bf60b3197cfccd7f591c86c8710c9a22e18c9b8`; Run 526 added screenshot artifacts and evidence to `audit/gate0-v11`.
-- Cloudflare Worker `biner` v89 remains 100% traffic; D1 binding `DB` → `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. Fresh D1 migration head remains 0028.
-- Fresh public origin checks: `/index.html` 200 and `/privacy-policy` 200. `/terms-of-service` content probe was rate-limited before origin status; prior Run 478 200 remains historical.
-- New screenshots: `run526-public-index-390x844.svg`, `run526-public-privacy-policy-1440x900.svg`, `run526-public-terms-of-service-1440x900.svg`; SHA-256 values are recorded in `docs/gate0/PUBLIC_BASELINE.md`.
-- Production D1: 1 ACTIVE Admin, 11 ACTIVE Members, 0 Owner; `owner_guard` 0; assignment table absent; Koin accounts/ledger/rounds/policy versions/audit/batches 0; live stake cap 100,000.00 Koin; batch table INSERT/UPDATE retirement guards absent. D1 statements SELECT-only; `rows_written=0`, `changed_db=false`.
-- Exact audit code/test commit `9bf60b3197cfccd7f591c86c8710c9a22e18c9b8` CI #3556 passed 435/435; deploy skipped. PR #170 remains Draft/unmerged with no formal reviews or inline threads.
-- **Gate 0 remains NO-GO.** No public/auth source, production Worker, D1, balances, ledger, rounds, settlements, users, secrets, bindings, domain or traffic were changed.
-
-**Next task:** `G0-527-PUBLIC-ROUTE-STATUS-RETRY-AND-VIEWPORT-COVERAGE-001` — continue the public route/status and same-viewport screenshot matrix after Browser Rendering rate-limit cooldown, then perform quantitative comparison for matched routes/viewports.
-
-### Run 526 task ledger
-
-- **Task ID:** `G0-526-PUBLIC-ALIAS-BASELINE-AND-PRODUCTION-PARITY-001`.
-- **Files added:** `docs/gate0/screenshots/run526-public-index-390x844.svg` (commit `e20eb91075ea532184525f80f6830f87ae573952`); `docs/gate0/screenshots/run526-public-privacy-policy-1440x900.svg` (commit `eb8a78133e1b6cf65fea2acdadf4585f288630e4`); `docs/gate0/screenshots/run526-public-terms-of-service-1440x900.svg` (commit `24e69135fdb663693c79dbe2a453f1ce8fd9f2a6`); `docs/gate0/evidence/run526-public-production-parity-20261226.md` (commit `d1d8394952d711ec30ade912453e6553c015fc7d`).
-- **Files updated:** `docs/gate0/PUBLIC_BASELINE.md` (commit `c88a9cd4e29d7780e37471d5fbbd37163233500b`); `docs/gate0/GATE0_BASELINE.md` (`ae01a794d199c2c894380c5912f838fa702562b5`); `docs/gate0/DATABASE_LEDGER_MAP.md` (`460857b383590107bdca30a4a9178e2178f06311`); `docs/gate0/OUTCOME_ADMIN_AUDIT.md` (`5123a25669e02df1bf6387bc02e7eabd3dd6c79f`); `docs/gate0/QA_RELEASE_BASELINE.md` (`1f78f55812cf37368cdff7a3dc21727328287254`); `docs/gate0/GATE0_DECISION.md` (`5342d39739b1aa246c4ca96df4a23934048d3635`).
-- **Validation:** existing audit code/test head `9bf60b3197cfccd7f591c86c8710c9a22e18c9b8`, Biner CI #3556 / run `51923804468`: PASS; source pack, full isolated local D1 migrations, `npm run check`, `npm test`; 435 passed, 0 failed; Worker deploy SKIPPED. New screenshot/document commits are audit-only; their CI status is tracked separately.
-- **Production read-only evidence:** migration 0028, live cap 100,000.00 Koin, Owner 0, assignment table absent, Koin accounts/ledger/rounds/policy rows 0, batch table INSERT/UPDATE retirement guards absent. D1 SELECT metadata: `rows_written=0`, `changed_db=false`, `changes=0`.
-- **Blockers:** public route/viewport coverage and quantitative SSIM remain incomplete; Browser Rendering rate-limited the `/terms-of-service` content probe; production Owner/assignment and 50,000 cap parity remain absent; persisted Global Winrate is absent; independent security review and production restore/rollback/live acceptance remain open.
-- **Next exact task:** `G0-527-PUBLIC-ROUTE-STATUS-RETRY-AND-VIEWPORT-COVERAGE-001`.
-
-### Run 526 CI follow-up
-
-- Biner CI #3556 on code/test head `9bf60b3197cfccd7f591c86c8710c9a22e18c9b8` is the passing code validation: 435/435, source pack/local migrations/`npm run check`/`npm test` PASS, deploy SKIPPED.
-- Screenshot-only pushes #3558, #3560 and #3562 were CANCELLED by later audit-branch pushes; no test failure is recorded. The latest docs-only checkpoint commit `3165bdbc58a58124f20d7707c924b1c878c135be` has no associated push run. No code/test source changed after #3556.
-
-### Run 526 public-route status follow-up
-
-The later Browser Rendering `/content` probe for `/terms-of-service` succeeded at 2026-12-26T09:05:08Z: HTTP 200, title `Syarat dan Ketentuan | BINER`, 19,794 bytes. This supersedes the temporary API 429 note. Added `docs/gate0/screenshots/run526-public-terms-of-service-390x844.svg` with SHA-256 `077a780de05678f7dcc35358787d27f42ff871d988d7926e80eb36f5406e291e`. Remaining public routes/viewports and numeric SSIM still block Gate 0.
-
-### Run 526 final public capture ledger
-
-- Added `docs/gate0/screenshots/run526-public-terms-of-service-390x844.svg` in commit `76043872d44e895b7bbaf205642dd395b37151e5`; SHA-256 `077a780de05678f7dcc35358787d27f42ff871d988d7926e80eb36f5406e291e`.
-- Fresh `/terms-of-service` origin status: HTTP 200 at 2026-12-26T09:05:08Z, title `Syarat dan Ketentuan | BINER`, 19,794 bytes. The earlier 429 was only a Browser Rendering API rate limit and is superseded.
-- Correction commits: `PUBLIC_BASELINE.md` `5ba48194ea2cdaa5c779e80b3dd52a33a892a62f`; `GATE0_DECISION.md` `9691167e3feabcfb0a31d8a3c51977d0179ebe5b`; `QA_RELEASE_BASELINE.md` `e601141e746ac5c2c3bc815b9d33ca7795c8c0fd`; evidence file `f66bf7733e89fa1fe229c0bdd685b05272309a50`.
-- Public status coverage improved, but remaining public route aliases/static assets, 360/390/430/1440 viewport matrix and quantitative SSIM remain open. Gate 0 remains NO-GO.
-
-### Run 526 root-link discovery
-
-Browser Rendering `/links` on the root page returned HTTP 200 and five internal links: `/`, `/?auth=register`, `/?auth=login`, `/privacy`, `/terms`. The canonical `/privacy` content probe was rate-limited before origin status; the earlier Run 478 status remains historical. This expands the public-route inventory but does not close the route/viewport matrix.
-
-### Run 526 canonical privacy status follow-up
-
-Fresh Browser Rendering content returned `/privacy` HTTP 200 at 2026-12-26T09:06:46Z, title `Kebijakan Privasi | BINER`, 19,368 bytes. This supersedes the temporary API rate-limit note. Run 522 already has the canonical `/privacy` 390×844 screenshot; Run 526 captured the `/privacy-policy` desktop alias.
-
-### Run 526 canonical terms status follow-up
-
-Fresh Browser Rendering content returned `/terms` HTTP 200 at 2026-12-26T09:07:03Z, title `Syarat dan Ketentuan | BINER`, 19,794 bytes. The canonical route linked from the root is now confirmed; `/terms-of-service` alias also returned HTTP 200.
-
-### Run 526 canonical/alias visual parity
-
-Captured canonical `/privacy` at 1440×900 and canonical `/terms` at 390×844 and 1440×900. Their stored screenshot artifact hashes exactly match the same-viewport alias captures (`/privacy-policy`, `/terms-of-service`). The exact SHA-256 values and file paths are in `docs/gate0/PUBLIC_BASELINE.md`. This closes only those alias pairs; remaining public routes/viewports and historical SSIM remain open.
-
-### Run 526 atomic GLOBAL pause task ledger
-
-- **Task ID:** `G0-526-GLOBAL-PAUSE-ATOMICITY-SOURCE-VERIFY-001`.
-- **Current-main evidence:** `src/koin-engine.js:268–271,279` checks `is_paused=0` in the same `INSERT ... SELECT ... WHERE EXISTS` statement and returns `KOIN_POLICY_PAUSED` when the guard blocks insertion.
-- **Regression evidence:** `tests/koin-engine-d1.integration.test.mjs:320–346` simulates a pause after policy resolution and before INSERT; verifies 503, unchanged account reservation values, no round row and no ledger event.
-- **Validation:** audit code/test head CI #3556 passed 435/435; deploy skipped. PR #103 itself is closed/unmerged, but the atomic implementation and test are present in current main; no PR cherry-pick was performed.
-- **Result:** atomic GLOBAL pause sub-item PASS. Overall Gate 0 remains NO-GO for the other production parity, Owner, public baseline, market and rollback blockers.
-
-### Run 526 mainline migration parity task ledger
-
-- **Task ID:** `G0-526-MAINLINE-MIGRATION-VS-PRODUCTION-PARITY-001`.
-- **Mainline source:** migration 0031 `1b90497a6dbceb30b165dcfdbae07f0a4853d75d` (conditional Global 50.00% seed); migration 0032 `af3bfd614b092669232414fd8494529bc5fd0e62` (50,000.00 Koin cap); migration 0033 `097ccc326ecb3ed96bf34c2af5071fc47ea4dac7` (PROBABILITY-only and batch INSERT/UPDATE retirement).
-- **Regression:** `tests/koin-batch-policy-retirement.test.mjs:9–50,52–62` verifies historic records remain readable, new batch writes are blocked, and legacy batch listing returns 410.
-- **Result:** source/test coverage exists in main, but production D1 is still migration 0028; these migrations are not live. Production cap remains 100,000.00 Koin and batch-table write guards are absent. This is a production-parity blocker, not a missing-source blocker.
-
-## Run 567 — execution ledger (2026-12-28T02:29:21+07:00 Asia/Jakarta)
-
-- **Task ID:** `G0-567-OWNER-ADMIN-GLOBAL50-RESTORE-MARKET-RECHECK-001`.
-- **Authority:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`, SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; exact hash and ZIP integrity PASS.
-- **QA branch changes:** `scripts/run-g0-537-qa-acceptance.mjs` assertion wording corrected in commit `f5f78b4d46029a14d729fe0036a49db9b8878ba9`; `docs/gate0/evidence/run468-restore-rehearsal.trigger` updated in commit `a73b425045ae9987c36cdb62842108285da48eb6`. Both are QA-only; no runtime source or migration changed. Latest head has no workflow status, so the new head is not revalidated.
-- **Validated prior head:** `3de4d5b252b9f227e703e6895e5e7ec42cadd900`. G0-537 run `52154097882`: 493/494 pass, 0 fail, 1 skip; dedicated Owner/Admin/Global-50 acceptance PASS. Restore run `52154097991`: 494/494 pass. Biner CI `52154102503`: 493/494 pass, 0 fail, 1 skip; source pack, `npm run check`, `npm test` PASS; deploy SKIPPED.
-- **Production recheck:** Worker biner v89 at 100%; D1 biner-db migration 0028; Owner secrets absent; Owner=0, owner_guard=0, active Admin=0; Koin accounts/ledger/round/policy rows 0. SELECT-only metadata: rows_written=0, changed_db=false.
-- **Market audit:** Biquote exact four-symbol mapping and 1m/5m/15m/30m/1h documented; terms allow display/cache but prohibit raw redistribution and provide no SLA; XAUUSD/EURUSD stale/closed at search time; source rights and exact live tick timestamps remain open. Main Koin market module remains legacy/unintegrated.
-- **Audit branch evidence:** `docs/gate0/evidence/run567-owner-admin-global50-market-recheck-20261228.md` plus updates to GATE0_BASELINE, DATABASE_LEDGER_MAP, AUTH_ISOLATION_AUDIT, QA_RELEASE_BASELINE, MARKET_REFERENCE_AUDIT and GATE0_DECISION.
-- **Production impact:** public pages NO; Worker NO; D1 NO; balances NO; ledger NO; rounds NO; settlements NO; users NO; secrets/bindings NO.
-- **Blockers:** production Owner/Admin bootstrap and schema parity; public route/viewport baseline; Market Reference integration/freshness/source rights; exact D1 retention plan; compatible production Worker rollback; independent review; latest QA head revalidation.
-- **Next exact task:** `G0-568-PUBLIC-ROUTE-STATUS-VIEWPORT-MATRIX-AND-VISUAL-BASELINE-CLOSEOUT-001`. Continue source/route inventory and existing screenshot reconciliation while the recorded Browser Rendering cooldown remains active; retry the live four-symbol provider probe only after cooldown expiry.
-
-
-## Run 577 — API endpoint, role, external-consumer and schema completeness (2026-12-28T11:22:04+07:00 Asia/Jakarta)
-
-- Task ID: `G0-577-API-ENDPOINT-OWNER-ROLE-EXTERNAL-CONSUMER-AND-SCHEMA-COMPLETENESS-001`.
-- Authority ZIP reopened: BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; archive integrity `unzip -t` PASS.
-- Main SHA: `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run head: `cbf308651d92bfed590af5e152427b36f5f18766`.
-- Worker: biner v89 at 100%; version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; domain `https://biner.my.id`.
-- D1: binding DB, `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest applied migration 0028.
-- Work performed: compared active Worker source map to current-main modules; mapped public/auth/Admin/Owner/Member Koin/Koin Admin and retired legacy API routes; inspected request fields, response shapes, error codes, session-derived ownership, idempotency, auth rate limiting, cross-origin write guard, and side-effecting GET behavior.
-- Deployed-v89 mismatch confirmed: 100,000 Koin max, legacy `*.vxc` symbols, missing atomic round-create pause predicate, legacy batch-list read still served, and no current-main Owner guard enforcement. Current main is not deployed.
-- Production D1 SELECT-only evidence: 28 migrations through 0028; 16 users (1 Admin/CLOSED, 4 Member/ACTIVE, 11 Member/CLOSED); Owner/owner_guard 0; assignment table/auth_epoch absent; all Koin account/operation/ledger/round/policy/audit/batch rows 0; control singleton rows 1 each; active Global policy 0; batch table has no INSERT/UPDATE retirement guard; stake trigger still max 100,000.
-- Evidence file: `docs/gate0/evidence/run577-api-endpoint-owner-role-external-consumer-and-schema-completeness-20261228.md`; updated API_INVENTORY, AUTH_ISOLATION_AUDIT, DATABASE_LEDGER_MAP, GATE0_DECISION, PROGRESS_LEDGER and BINER_EXECUTION_STATE.
-- Source/test baseline: current-main CI #2714 succeeded on exact main SHA; audit branch CI #4588 succeeded on pre-run head; restore #866 was skipped. No application source changed, so no new local test run was needed; the docs-only commit will trigger fresh CI.
-- Production impact: public pages NO; auth pages NO; Worker NO; D1 NO; balances NO; ledger NO; rounds NO; settlements NO; users NO; secrets/bindings/domain/traffic NO. All successful D1 queries had `rows_written=0`, `changed_db=false`.
-- Decision: API inventory PARTIAL; production API parity NO-GO; overall Gate 0 NO-GO.
-- Next exact task: `G0-578-DATABASE-LEDGER-APPLIED-SCHEMA-TRIGGER-AND-RECOVERY-COMPLETENESS-001`.
-
-
-## Run 582 — public baseline live retrieval retry (2026-12-28T16:25:36+07:00 Asia/Jakarta)
-
-- Task: `G0-582-PUBLIC-BASELINE-ROUTE-VISUAL-COVERAGE-AND-LIVE-RETRIEVAL-RETRY-001`.
-- Reopened exact Library ZIP `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive CRC passed.
-- Rechecked main `242fe22363af465aa926dbb27acfd1e89f68d711`, audit branch head `6adfe15298ad3106a19a9ab11d76c89be759f802`, Worker v89/100%, D1 binding/UUID and domain.
-- Live root retrieval returned HTTP 200; desktop screenshot 1440×900 captured and committed with SHA-256 `91723e2a51cd29eb8739f127460a1693699f192686587bf112587ab564a62fba`. Mobile 390×844 request was rate-limited HTTP 429; no artifact accepted.
-- Existing Run 575 full public baseline remains PASS; Run 582 is supplemental only. No public/auth source, production Worker, D1, balances, ledger, rounds, settlements, users, secrets, bindings or traffic changed.
-- Evidence: `docs/gate0/evidence/run582-public-baseline-live-retrieval-20261228.md`.
-- Status: DONE (supplemental retrieval); public mobile/admin-login refresh remains pending.
-- Next exact task: `G0-583-PUBLIC-MOBILE-AND-ADMIN-LOGIN-CANONICAL-RETRIEVAL-RETRY-001`.
-
-
-- Run 582 follow-up: `/admin/login` live retrieval HTTP 200; screenshot retry HTTP 429/no artifact. D1 read-only migration history latest 0028, `rows_read=5`, `rows_written=0`, `changed_db=false`. Public/auth source and all production data/services remain unchanged.
-
-
-- Run 582 successful mobile follow-up: root screenshot 390×844 DPR 2 captured and committed; SHA-256 `5eeac6e35274d08860df187f3184cdc3a85c82e502f1a0ac70792587ee304b44`. `/admin/login` live content retrieval HTTP 200. Admin Login screenshot retry remains rate-limited; prior Run 575 visual acceptance is retained. Next task moves to frontend route/state acceptance (Gate 0 item 3).
-
-
-- Run 582 checkpoint correction: the root mobile capture succeeded and `/admin/login` returned HTTP 200; the previous public-retry next task is superseded. Next exact task: `G0-583-FRONTEND-ARTBOARD-STATE-TEST-COVERAGE-AND-NAV-CONTRACT-ACCEPTANCE-001`.
-
-
-## Run 594 — production parity and release preflight (2026-12-29T04:27:52+07:00 Asia/Jakarta)
-
-- Task ID: `G0-594-PRODUCTION-PARITY-AND-RELEASE-PREFLIGHT-AUDIT-001`.
-- Authority ZIP SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS; manifest 64/64.
-- Main HEAD `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run `9c9ee8a46bb9040cc749c6066700d85847e3fa27`; PR #170 candidate `cff01d05321112c6669fe0df48776d34207cf23a`.
-- Production Worker biner v89/100%; D1 biner-db migration 0028. Owner=0, active Admin=0, owner_guard=0, assignment/auth_epoch absent, Koin account/ledger/round/policy/audit/batch rows=0, stake cap remains 100,000.00 Koin, batch INSERT/UPDATE retirement triggers absent.
-- Candidate PR #170 CI #4782, restore #936 and G0-537 QA #33 all SUCCESS on isolated/local QA; production deploy SKIPPED. PR #170 remains Draft/unmerged with no independent formal review.
-- Main deploy workflow is migration-first; candidate PR #170 is Worker-first. Current v89 is not safe rollback after migrations 0035/0039; schema-aware retained Worker is required.
-- D1 Time Travel bookmark retrieved; account plan/retention remains BELUM DIKETAHUI. All production reads SELECT-only, rows_written=0, changed_db=false.
-- Overall Gate 0 remains NO-GO. Production resources/data and approved public/auth pages unchanged.
-- Next exact task: `G0-595-FRONTEND-ARTBOARD-STATE-AND-API-RECOVERY-MAP-CLOSEOUT-001`.
-
-
-### Run 594 commit record
-
-- Evidence/report commit: `648f7028a02722f9a5eaba88954b38d0be731c1b` (Run 594 evidence and Gate 0 report updates).
-- The progress/checkpoint record is committed immediately after that report commit; final branch head is returned in the Run 594 execution response.
-
-
-## Run 599 — deployed v89 Cron recovery parity and external API acceptance (2026-12-29T10:31:08+07:00 Asia/Jakarta)
-
-- Task ID: `G0-599-DEPLOYED-V89-CRON-RECOVERY-PARITY-AND-EXTERNAL-API-ACCEPTANCE-001`.
-- Reopened and verified exact authority ZIP SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; manifest 64/64 PASS.
-- Rechecked main `242fe22363af465aa926dbb27acfd1e89f68d711`, audit branch `d91b7af9f397b9de07d2b971daff17093b1aee11`, Worker v89/100%, D1 0028.
-- Retrieved deployed v89 script read-only and verified `index.js` SHA-256 `da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7`. Its scheduled catch/log handler still swallows recovery failures.
-- Audit-branch recovery fix passed CI #4834 (444/444). Same fix and runtime tests added to existing PR #170 QA branch in commit `53d836b6ba83bbe3d2448acc247f0fab680fc382`; exact-head CI #4835, restore #957 and G0-537 #34 are queued.
-- Fresh D1 SELECT confirms Owner=0, active Admin=0, owner_guard=0, assignment table absent, Koin rows=0, migration 0028, 100,000.00 stake ceiling, and missing batch INSERT/UPDATE retirement triggers. rows_written=0; changed_db=false.
-- Live HTTP/OPTIONS could not be retrieved by the web reader or local network resolver; external browser/mobile/partner consumers remain BELUM DIKETAHUI. This is not a production outage finding.
-- Gate 0 remains NO-GO; no production resource or data was changed.
-- **Next exact task:** `G0-600-VERIFY-PR170-RECOVERY-RESTORE-AND-HTTP-OPTIONS-ACCEPTANCE-001`.
-
-
-### Run 599 Browser Run live status follow-up (2026-12-29T10:38:41+07:00 Asia/Jakarta)
-
-- Browser Run directly confirmed public/auth GETs `/`, `/admin/login`, `/owner/login` and public API GETs `/api/health`, `/api/config`, `/api/market` as HTTP 200.
-- Unauthenticated Koin account/rounds/Admin overview/batches GETs returned HTTP 401.
-- OPTIONS on `/api/koin/rounds` (POST) and `/api/admin/koin/overview` (GET) returned 404 with no Access-Control-Allow headers.
-- A second probe batch was rate-limited with HTTP 429; no retry was sent. External clients remain BELUM DIKETAHUI. Gate 0 remains NO-GO.
-
-
-### Run 599 expanded live OPTIONS matrix (2026-12-29T10:39:23+07:00 Asia/Jakarta)
-
-- Browser Run tested 11 explicit OPTIONS requests: `/api/health`, `/api/config`, `/api/market`, `/api/koin/policy`, `/api/koin/account`, `/api/koin/rounds`, `/api/koin/ledger`, `/api/admin/koin/overview`, `/api/admin/koin/policies`, `/api/admin/koin/policies/global`, and `/api/admin/koin/pause`.
-- All 11 returned HTTP 404 and no Access-Control-Allow-Origin/Methods/Headers. No private data or mutating method was sent.
-- This closes the OPTIONS status uncertainty for the sampled endpoints and confirms the preflight gap. External client inventory remains BELUM DIKETAHUI.
-
-
-## Run 607 — exact-head QA closeout and Owner custody review (2026-12-29T17:30:19+07:00 Asia/Jakarta)
-
-- Authority package SHA-256 verified: 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; ZIP integrity PASS; manifest 64/64 PASS.
-- Main HEAD: 242fe22363af465aa926dbb27acfd1e89f68d711. Audit branch pre-update: 21744bd793e14b48f25f4a8d5f29110596efc4ad. Candidate PR #170 HEAD: 0ea7c5c3082b27946f225871e6c0e9f14ccb34d0.
-- Exact-head CI #52495459245 SUCCESS (515 passed, 0 failed, 1 restore-only integration test skipped); production snapshot restore #52495449413 SUCCESS (516/516 passed); G0-537 Owner/Admin/Global-50 QA #52495449377 SUCCESS (515 passed, 0 failed, 1 restore-only integration test skipped).
-- Production Worker remains v89/100%; D1 remains migration 0028. Owner secrets absent, Owner=0, owner_guard=0, active Admin=0, auth_epoch and Admin–Member assignment schema absent, and stake ceiling remains 100,000.00 Koin.
-- PR #170 remains Draft/unmerged with no formal reviews. Gate 0 remains NO-GO.
-- All production reads were SELECT/PRAGMA; direct D1 API reports changed_db=false and rows_written=0. No public/auth page, Worker, D1, secret, binding, user, balance, ledger, round, settlement, domain or traffic changed.
-- Next exact task: G0-608-FRONTEND-14-STATE-AND-RESPONSIVE-ACCEPTANCE-RECONCILIATION-001.
-
-## Run 615 — exact-head CI and release blocker recheck (2026-12-29T22:41:00+07:00 Asia/Jakarta)
-
-- Authority ZIP SHA-256 verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS; manifest 64/64 PASS.
-- Main HEAD `242fe22363af465aa926dbb27acfd1e89f68d711`; Worker `biner` v89 at 100%; production D1 remains migration 0028.
-- Fresh D1 read confirms both pause flags are off, no Global policy row exists, Koin account/ledger/round/policy tables are empty, and the BATCH archive table has only a no-delete trigger (no insert/update retirement guards). `rowsWritten=0`; `changed_db=false`.
-- Owner secret names remain absent; owner_guard=0; assignment/auth_epoch schema absent.
-- PR #60 exact-head audit CI: 444/444 PASS. PR #170 candidate CI, restore and G0-537 pass, but no formal review. PR #166 exact-head 30b013 failed 550/551 due a non-async test callback; test-only fix `751a151` committed and new CI is pending. PR #166 still contains forbidden Top Up/IDR conversion and a 12-symbol/six-timeframe catalog.
-- D1 Time Travel bookmark exists; actual retention plan remains BELUM DIKETAHUI because subscription lookup requires `billing:read`. No production restore or deployment performed.
-- Gate 0 remains NO-GO. No production or public/auth changes occurred.
-- Next exact task: `G0-616-POSTFIX-CI-AND-OWNER-RESTORE-MARKET-ACCEPTANCE-RECHECK-001`.
+- Read-only download of the currently deployed Worker script (version 89, upload/deploy recorded 2026-12-15) confirms its `memberKoinHomeView()` still builds the old `Quote Arena` card and old `.vxc` symbols visible in the supplied screenshot.
+- Current `main/src/ui.js` does not contain `Quote Arena` or the old `.vxc` symbol labels. The PR #174 regression guard asserts those strings cannot return to canonical UI source.
+- This separates repository cleanup from the stale production artifact: the old UI remains in the active Worker version, not in the cleaned `main` source.
+- PR #174 is merged at `4d38dbf663f786be069184ddbedfee24112c0f80`; exact-head PR CI and post-merge main CI both pass 419/419.
+- Production Worker, D1, secrets, bindings, domain and live traffic were not mutated. Gate 0 Run 633 remains NO-GO; D1 migration 0028, owner_guard 0, assignment table absent, and top-up table absent. Production release remains blocked until the release gate is GO.
