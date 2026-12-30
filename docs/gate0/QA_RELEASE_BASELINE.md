@@ -2183,3 +2183,13 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - Static Member CSS test checks 360px, 390px, 391–430px and 761px+ rules. It does not substitute for browser visual/interaction captures at 360, 390, 430 and desktop. No new screenshots or browser viewport runs were produced in this execution.
 - Current-main CI passes while the source test still asserts the obsolete bottom-nav order Home → Arena → Log → Profil; the approved order is Beranda → Log → Arena → Profil. The test suite therefore has a product-contract coverage gap despite 418/418 passing.
 - No source or workflow code was changed in this execution. The existing audit branch received documentation-only updates.
+
+## Run 634 — exact-head CI and Owner candidate review status (2026-12-30T17:28:17+07:00 Asia/Jakarta)
+
+- Main HEAD 41f0116a1629fdaedbdd035d454d587c6a737f7c: Biner CI run 52720740423 completed SUCCESS. The validate job ran npm run check && npm test; test output was 418 passed, 0 failed, 0 skipped. Deployment job was SKIPPED.
+- Audit branch pre-run HEAD ae64affe00e53d5833c1a9e77a71b4229e102dfc: Biner CI run 52722337196 completed SUCCESS; npm run check && npm test reported 444 passed, 0 failed, 0 skipped. Deployment job was SKIPPED.
+- PR #170 candidate exact head 6650170a20dcec942aa71a7fb107f7e556dafb33: Biner CI run 51897648121 completed SUCCESS; 484 passed, 0 failed, 1 skipped. Deployment job was SKIPPED.
+- PR #170 remains OPEN/DRAFT/UNMERGED; review submissions=0 and inline review threads=0. Candidate Owner/assignment/auth_epoch code remains QA-only.
+- Direct web-reader requests for four live API URLs returned internal access errors and did not provide HTTP status codes. No live origin outage or successful route status is inferred from this attempt.
+- CI success does not close production parity, Owner custody, A/B assignment, public baseline, Market Reference rights or rollback blockers. No production deployment, D1 write, migration, secret mutation or provisioning occurred.
+- Evidence: evidence/run634-api-inventory-owner-session-reconciliation-20261230.md.
