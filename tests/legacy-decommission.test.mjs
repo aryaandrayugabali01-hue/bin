@@ -157,6 +157,10 @@ test('retired MOU and payment integrations are absent from the Member UI bundle'
 
 
 test('unreferenced legacy trade helpers, retired hero assets and obsolete idempotency code stay removed',()=>{
+  assert.doesNotMatch(uiSource,/Quote Arena|XAUUSD\\.vxc|BTCUSD\\.vxc|EURUSD\\.vxc|XAGUSD\\.vxc|ETHUSD\\.vxc/,'legacy live Quote Arena UI must not return');
+  assert.ok(uiSource.includes('function memberKoinHomeView()'));
+  assert.ok(uiSource.includes('<h2>Market Reference</h2>'));
+
   assert.equal(uiSource.includes('const orderRows='),false,'unused legacy Trade orderRows variable remains');
   assert.equal(uiSource.includes('const moneyKoin='),false,'unused Admin moneyKoin variable remains');
   assert.equal(legalSource.includes('privacyActive'),false,'unused Privacy navigation flag remains');
