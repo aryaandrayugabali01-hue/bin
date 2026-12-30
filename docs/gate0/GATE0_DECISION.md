@@ -1109,3 +1109,24 @@ Next exact task: `G0-627-MARKET-REFERENCE-UPSTREAM-RIGHTS-AND-FAILURE-STATE-ACCE
 **Overall decision remains NO-GO.** Production D1 remains at 0028, stake cap 100,000.00 Koin, batch INSERT/UPDATE retirement guards absent, Owner/active Admin/auth_epoch/assignment absent, and Global 50.00% policy not seeded. Candidate PR #170 passes exact-head CI, isolated restore and G0-537 local QA but remains Draft with zero formal reviews. Biquote in-product permission is conditional on upstream rights; Arwen Prime public legal terms do not prove downstream rights. Koin UI failure-state acceptance remains open. Main branch metadata is protected=false; production Environment protection is BELUM DIKETAHUI. No production or public/auth changes occurred.
 
 Evidence: docs/gate0/evidence/run627-current-main-production-migration-parity-owner-review-market-rights-20261230.md.
+
+
+## Run 628 decision delta — 2026-12-30T11:31:02+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO.**
+
+| Area | Run 628 result | Evidence / remaining gap |
+|---|---|---|
+| Authority and identity | PASS | Exact ZIP SHA and all 64 manifest file hashes verified; main/audit/candidate SHAs and active Worker/D1 identity refreshed. |
+| Production database | NO-GO | D1 remains 0028; stake cap 100,000.00; 0032 50,000 cap and final 0033/0040 retirement guards not live. |
+| Owner/auth isolation | NO-GO | Owner credential names absent; Owner=0, active Admin=0, owner_guard=0; auth_epoch and assignment schema absent. |
+| Candidate Owner/Admin/Global seed | PASS (QA only) | PR #170 exact-head CI, isolated restore, G0-537 pass; first Admin creation atomically seeds Global 50.00% and audit as Admin actor. |
+| Release protection | PARTIAL / NO-GO | PR #170 remains Draft with zero formal reviews; main unprotected; production Environment protection unverified. |
+| Public baseline | PASS / retained | Prior screenshots/routes retained; web reader could not retrieve the domain this run, so no fresh HTTP status is claimed. |
+| Market Reference | PARTIAL / NO-GO | Upstream rights, Koin UI integration, and failure-state acceptance remain unresolved. |
+
+The production 0028 triggers already reject new non-PROBABILITY policy/round inserts and support BOS's 0.85–0.95 profit component. They do not replace the missing 50,000 cap, full batch retirement, Owner/auth/assignment migrations, or live acceptance evidence.
+
+Evidence: `docs/gate0/evidence/run628-migration-owner-release-parity-20261230.md`.
+
+No production or public/auth resource changed. Gate 0 remains NO-GO for functional round, ledger, schema, data, provisioning, or release.
