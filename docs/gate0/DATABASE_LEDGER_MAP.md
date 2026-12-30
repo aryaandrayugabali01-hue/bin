@@ -486,3 +486,15 @@ Fresh Cloudflare D1 read-only inspection of biner-db UUID 25ca82bc-ff0a-48ef-8a5
 - Applied migration head is 0028_winrate_multiplier_contract.sql; migrations 0029–0033, including Global seed 0031, canonical symbols 0030, 50,000 cap 0032 and batch retirement 0033, are not live.
 - owner_guard=0, koin_accounts=0, koin_ledger=0, koin_rounds=0; no active Admin or Owner row exists. Aggregate-only queries returned no PII.
 - Direct D1 Query API metadata: changed_db=false, changes=0, rows_written=0. All statements were SELECT-only.
+
+## Run 634 — actual production D1 schema and identity parity (2026-12-30T17:28:17+07:00 Asia/Jakarta)
+
+- Reopened Cloudflare D1 biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, through read-only D1 Studio. The table inventory contains 23 application tables plus d1_migrations; Cloudflare internal _cf_KV is also present in sqlite_master.
+- Applied migration count is 28; latest is 0028_winrate_multiplier_contract.sql.
+- Aggregate SELECT result: Owner users=0, active Admin=0, owner_guard=0, admin_user_assignments absent, and Koin accounts/ledger/rounds/policy versions/policy audit all 0 rows. No account-level PII was selected.
+- Actual users and sessions table definitions have no auth_epoch columns. Assignment/auth-generation candidate schema is not live.
+- Existing koin_policy_batches remains with a no-delete trigger only; INSERT/UPDATE retirement guards are absent. Legacy BATCH fields remain in table CHECK constraints. Current policy/round triggers reject non-PROBABILITY inserts, but the archive table is not fully write-retired at the D1 layer.
+- koin_round_validate_stake_bounds still enforces 10,000–10,000,000 cents (100.00–100,000.00 Koin); migration 0032's 50,000.00 cap is not applied. koin_rounds.symbol retains six legacy .vxc symbols; migration 0030 is not applied.
+- koin_accounts, koin_ledger, koin_rounds, policy versions and policy audit have zero production rows. No live balance/ledger/round settlement acceptance can be inferred.
+- D1 Studio executed SELECT-only statements and reported rowsWritten=0. No DML, DDL, migration, provisioning or restore occurred.
+- Evidence: evidence/run634-api-inventory-owner-session-reconciliation-20261230.md.
