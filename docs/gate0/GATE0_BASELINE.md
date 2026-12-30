@@ -397,3 +397,15 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - Read-only trigger review: stake max 10,000,000 cents (100,000.00 Koin); batch table has only no-delete trigger; round insert requires PROBABILITY and null batch identifiers.
 - D1 statements were SELECT-only; `rows_written=0`. No production change occurred.
 - Evidence: `docs/gate0/evidence/run632-private-repo-release-guard-entitlement-and-independent-review-acceptance-20261230.md`.
+
+
+## Run 633 — fresh repository, Worker and D1 identity (2026-12-30T16:29:18+07:00 Asia/Jakarta)
+
+- Authority package reopened from /biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; SHA-256 exact match 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad. ZIP CRC passed; embedded manifest 64/64 file hashes and byte counts passed.
+- Repository aryaandrayugabali01-hue/bin: current main HEAD 41f0116a1629fdaedbdd035d454d587c6a737f7c. Existing audit branch audit/gate0-v11 pre-run HEAD 0750fef4b7550c888541ac96cefcabed24e52e1c.
+- src/ui.js blob is identical on current main and the existing audit branch: bb73f7d4692acde9a56854ede8ba950310c8e3b9.
+- Worker biner: active version 89, version ID dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b; latest deployment f5623454-2c7c-451e-a0c2-fb59e28edff1; traffic 100%; domain https://biner.my.id.
+- D1 binding DB → biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; applied migration head 0028_winrate_multiplier_contract.sql.
+- Fresh production aggregate: 23 application tables plus migration metadata; koin_accounts=0, koin_ledger=0, koin_rounds=0, owner_guard=0, active Admin=0, Owner=0. Users aggregate remains 4 active users and 11 closed users.
+- Direct D1 Query API read returned changed_db=false, changes=0, rows_written=0. D1 Studio SELECT-only inventory also returned rows_written=0.
+- Mode: production read-only inspection and GitHub audit-branch documentation only. No production or public mutation.
