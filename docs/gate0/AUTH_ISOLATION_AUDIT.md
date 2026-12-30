@@ -1513,3 +1513,12 @@ Production blockers: D1 0028 lacks `auth_epoch` and `admin_user_assignments`; pr
 - Production Worker remains v89; the candidate auth change is not deployed. Production D1 remains 0028 with no auth_epoch, admin_user_assignments, active Owner, active Admin or owner_guard row.
 - Latest candidate CI/Owner QA did not execute because GitHub Actions jobs failed before runner assignment (runner_id=0, zero steps, logs 404). Full account-isolation regression on the latest head remains BELUM DIKETAHUI.
 - No production account, role, session, secret or database mutation.
+
+
+## Run 652 — production role/session schema and binding confirmation
+
+- Production role aggregates: Admin 1 CLOSED; User 5 ACTIVE and 11 CLOSED; Owner 0. owner_guard=0.
+- PR #170 candidate requires auth_epoch and admin_user_assignments; production users/sessions have no auth_epoch column and admin_user_assignments is absent.
+- Worker binding names (values not read): ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, DB. OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent.
+- Candidate CI/Owner/Admin QA did not execute on the latest head because the GitHub jobs returned no step/log metadata after retry. Exact platform cause is BELUM DIKETAHUI.
+- No PII or secret values recorded; no production user, session, role or account mutation.
