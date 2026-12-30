@@ -2193,3 +2193,9 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - Direct web-reader requests for four live API URLs returned internal access errors and did not provide HTTP status codes. No live origin outage or successful route status is inferred from this attempt.
 - CI success does not close production parity, Owner custody, A/B assignment, public baseline, Market Reference rights or rollback blockers. No production deployment, D1 write, migration, secret mutation or provisioning occurred.
 - Evidence: evidence/run634-api-inventory-owner-session-reconciliation-20261230.md.
+
+### Run 634 exact-final-head CI qualification
+
+- The exact final documentation commit 41c3306d6dd51c99b1b434fbfec09684a8ed6fe7 was checked with fetch_commit_workflow_runs for push; no workflow run was returned for that docs-only head.
+- The preceding audit-branch head ae64affe00e53d5833c1a9e77a71b4229e102dfc did pass CI run 52722337196 (444/444), and current main passed run 52720740423 (418/418). These remain valid test evidence for those exact SHAs, not a test claim for the final documentation-only commit.
+- No local source tests were run in this execution. No deploy job was dispatched.
