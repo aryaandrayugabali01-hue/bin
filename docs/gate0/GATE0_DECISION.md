@@ -1130,3 +1130,10 @@ The production 0028 triggers already reject new non-PROBABILITY policy/round ins
 Evidence: `docs/gate0/evidence/run628-migration-owner-release-parity-20261230.md`.
 
 No production or public/auth resource changed. Gate 0 remains NO-GO for functional round, ledger, schema, data, provisioning, or release.
+
+
+### Run 628 Market Reference source clarification
+
+- Koin Member data loading does not call `/api/market`; Home/Arena/all-symbol views still show quote/chart placeholders. The legacy market route is consumed only by legacy trade pages.
+- Current provider source does not establish the required XAU/USD and EUR/USD symbols; GOLD is a PAXG proxy, and the configured intervals omit 30m.
+- Market Reference remains PARTIAL / NO-GO pending explicit upstream rights and Koin-specific live/failure-state acceptance.
