@@ -66,3 +66,8 @@ run621-exact-head-restore-and-gate0-custody-recheck
 candidate_head_before=ba0141482fb8b42e1a501bfb15b8d528480dd940
 task=G0-621-PR170-EXACT-HEAD-RESTORE-AND-OWNER-CUSTODY-PROTECTED-RELEASE-ACCEPTANCE-001
 reason=Re-run the existing read-only production D1 export and isolated local restore on the exact current PR #170 candidate after Run 620 CI passed. Verify migration-0028 snapshot, apply only candidate migrations in ephemeral local D1, run restored-clone verifier and full source/regression suite, and clean local snapshot files. No production D1 writes, Worker deployment, secret changes, provisioning, balance/ledger/round mutation, or public/auth changes.
+
+run636-exact-head-production-snapshot-restore-and-rollback-parity
+ task=G0-636-RESTORE-ROLLBACK-OWNER-PRODUCTION-PARITY-RECHECK-001
+candidate_head_before=cf8afc1521a7763ce283c6dc3777613455f77af4
+reason=Re-run the existing read-only production D1 export and exact candidate restore on isolated local D1. Verify the exported snapshot is exactly migration 0028 with no auth_epoch or Admin assignment schema, apply only the candidate migration chain through 0040, run integrity/foreign-key/Global-50/PROBABILITY/50,000-stake/BATCH_QUOTA-retirement checks, and execute the exact candidate's restored-D1 Owner/Admin/A-B acceptance plus full npm run check and npm test. Record the schema-aware Worker rollback target and confirm v89 incompatibility after migrations 0035/0039/0040. No production D1 writes, Worker deployment, secret changes, provisioning, balance/ledger/round mutation, or public/auth changes.
