@@ -2372,3 +2372,8 @@ No production Worker/D1 write, migration, secret change, account provisioning, b
 - Audit branch `audit/gate0-v11` compares 1,831 commits ahead / 0 behind with 300 changed paths including runtime and deployment workflows; it is not a safe docs-only merge candidate.
 - Mocked unit-test rollback markers are not live rollback evidence. No actual production Worker rollback was executed; schema-aware rollback acceptance remains FAIL.
 - No production Worker, D1, secret, binding, traffic or data change occurred. Protected production release remains blocked. Evidence: `evidence/run647-live-readonly-branch-protection-pr-recheck-20261231.md`.
+
+
+### Run 647A — independent reviewer connection check
+
+- The secondary connected GitHub identity received repository HTTP 404 for `aryaandrayugabali01-hue/bin`; it cannot provide a formal independent review through the current connection. The primary connected identity has admin/push permission and is the PR author. PR #170 has zero formal review submissions. Independent reviewer access remains BELUM TERSEDIA.
