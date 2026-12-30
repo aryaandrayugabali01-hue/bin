@@ -2426,3 +2426,12 @@ No production Worker/D1 write, migration, secret change, account provisioning, b
 - Previous failures on merge commit 63895459598805640eb760824762b565e6a52e30 were test drift: the migration test assumed no numbering gaps, and the control-login test referenced obsolete helper/variable names. Both assertions were corrected in commits 9af94452b2fcae91497f092fb7bd4173f0b5ebfd and 6e2f85e59968553a198eb23bba7372d6d66a51e0.
 - Workflow path filter now includes tests/** so future test-only changes trigger G0-537 acceptance.
 - Production deploy job remains unrun/skipped. No production change.
+
+
+## Run 652 — candidate CI retry and live D1 verification
+
+- Main CI run #52756784966 validation job #163287158460: PASS, 419/419 tests, 0 failed, 0 skipped.
+- PR #170 exact head: a708f7efb04e7ef4a2412ac6ff7582296ff3ef95. Biner CI #52838147333 and G0-537 QA #52838138988 remain failed after retry. Both expose no step summaries/log URLs; log retrieval returns 404. Exact GitHub runner/platform cause remains BELUM DIKETAHUI.
+- Latest candidate full npm check/test, local-D1 restore and Owner/Admin A/B/Global-50 acceptance are NOT EXECUTED / BELUM DIKETAHUI, not failed test assertions.
+- Worker deployment job remains skipped. No production release or migration occurred.
+- PR #170 remains Draft with zero formal reviews. Production environment protection and independent review remain release blockers.
