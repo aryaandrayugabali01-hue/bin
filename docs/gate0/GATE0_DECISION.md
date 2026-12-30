@@ -1464,3 +1464,18 @@ Evidence: `evidence/run647-live-readonly-branch-protection-pr-recheck-20261231.m
 **GATE0_DECISION: NO-GO.** No functional round/ledger/schema/data change or protected production release is authorized by current evidence.
 
 Production Worker, D1, secrets, bindings, domain, traffic, users, balances, ledger, rounds, settlements and public/auth pages unchanged. D1 reads only; rows_written=0; changed_db=false.
+
+## Run 648 — Gate 0 decision update (2026-12-31)
+
+| Area | Result | Evidence |
+|---|---|---|
+| Public route status | PASS | 28/28 route checks matched previous observed HTTP statuses. |
+| Public root visual baseline | PASS | Run648 mobile and desktop screenshots both exceed global/local SSIM thresholds; 23/26 total comparisons PASS, 3 REVIEW, 0 FAIL. |
+| Full public/auth screenshot coverage | PARTIAL | 17/17 Playwright screenshots were Cloudflare Edge 403 challenge pages; only root mobile/desktop were freshly captured through Browser Rendering. |
+| Market Reference source mapping | PARTIAL | Live API is Kraken 24h tickers; main fallback chain Kraken/Binance/CoinGecko; no required XAU/USD/EUR/USD or timeframe feed. |
+| Market data commercial entitlement | NO-GO | Kraken prior permission, Binance commercial enterprise licence, and CoinGecko paid-plan/attribution conditions apply; current entitlements unverified. Twelve Data Venture is a documented candidate, not selected. |
+| Outcome source | PASS (main only) | PROBABILITY only, 85–95% profit component, correct symbols and stake bounds; no market price dependency. Production parity remains NO-GO. |
+| QA on audit head | PARTIAL | Screenshot comparison PASS; isolated full migration PASS; Biner CI regression test step still running. |
+| Protected release | NO-GO | Main protected=false; Owner bindings absent; PR #170 Draft/dirty/4 behind/0 reviews; rollback and live acceptance incomplete. |
+
+**GATE0_DECISION remains NO-GO.** No production release or functional production migration is authorized by current evidence.

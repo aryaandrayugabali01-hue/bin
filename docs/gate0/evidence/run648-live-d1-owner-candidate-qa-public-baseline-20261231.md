@@ -64,3 +64,16 @@ All SQL statements were SELECT/PRAGMA only. Each returned `rows_written=0` and `
 Critical blockers remain: Owner custody and Owner bindings, production auth_epoch/assignment schema, 50,000 Koin cap and full BATCH_QUOTA schema retirement, PR #170 mainline reconciliation and independent review, protected production environment, market provider rights/feed acceptance, accepted schema-aware live rollback, fresh complete public baseline, and full live acceptance.
 
 No production Worker, D1, secrets, bindings, domain, traffic, users, balances, ledger, rounds, settlements or public/auth pages were changed.
+
+
+
+## Run 648 follow-up — public screenshot comparison and Market Reference
+
+- Route status workflow `52824160898`: 28/28 matched prior statuses; 17/17 Playwright screenshots blocked by Cloudflare Edge 403. No origin status inferred from the screenshot 403 responses.
+- Current root PNGs stored in the audit branch: mobile 390x844 SHA-256 `f983c1f72e0ff8a847b59b3375c9dda6cf8164c19f23c8cdbcdc39d886b0d61b`; desktop 1440x900 SHA-256 `fc47ed49f12171b6bbb57e6498338a0658d164d488bf206c48eef5fb22f265a0`.
+- Screenshot comparison run `52825481197`: SUCCESS, 26 compared, 23 pass, 3 review, 0 fail. Run648 mobile global/local SSIM 0.984076/0.962772; desktop 0.987234/0.967855; both meet >=0.98 global and >=0.95 local thresholds. Artifact `18271422555`, SHA-256 `8a61bb929ae35f2cb2be1a90c04743932bcc1743eef6150ceae3b738d86cda17`.
+- Live production `GET /api/market`: HTTP 200, Kraken source, live=true, stale=false; pairs PAXGUSDT/BTCUSDT/ETHUSDT/BNBUSDT/SOLUSDT/XRPUSDT/USDT; 24h ticker only. No XAU/USD, EUR/USD or required timeframe series.
+- Main `src/market-data.js` uses Kraken primary, Binance then CoinGecko fallback; cache TTL 5s, stale ceiling 60s. Main `src/koin-engine.js` has no market-price dependency and validates the four approved symbols.
+- Provider terms: Kraken prior permission for certain non-personal commercial market-data use; Binance market-data licence is non-commercial unless a written enterprise licence is executed; CoinGecko Demo/free is not commercial and paid public display requires attribution. Twelve Data Venture/Enterprise supports external display; pricing starts at $149/month monthly or $124/month annual, and Enterprise+ is required for redistribution. Current project entitlement remains BELUM DIKETAHUI.
+- Main-source outcome validation confirms PROBABILITY only, profit component 85–95%, total multiplier 1.85x–1.95x, stake 100–50,000 Koin and required round symbols/durations. Production D1 parity is still absent.
+- Biner CI runs `52825481271` and `52825490873` had full local migration PASS; source/regression step remained IN_PROGRESS at evidence capture.

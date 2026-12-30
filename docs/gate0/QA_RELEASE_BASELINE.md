@@ -2386,3 +2386,10 @@ No production Worker/D1 write, migration, secret change, account provisioning, b
 - Current main CI `52756784966`: 419/419 PASS; deploy skipped. New audit CI run `52824160835` was in progress after isolated full migration passed.
 - Main branch metadata reports `protected=false`. Production environment required-reviewer/prevent-self-review protection remains unverified. No independent reviewer is connected with repository review permission.
 - Candidate QA success does not prove production Owner custody, D1 schema parity or live rollback. Protected production release remains NO-GO.
+
+## Run 648 — public visual comparison and CI recheck (2026-12-31)
+
+- Screenshot comparison run `52825481197`: SUCCESS, 26 comparisons, 23 pass, 3 review, 0 failed; both live root comparisons pass at 390x844 and 1440x900 with global/local SSIM above thresholds. Artifact ID `18271422555`, SHA-256 `8a61bb929ae35f2cb2be1a90c04743932bcc1743eef6150ceae3b738d86cda17`.
+- Route status workflow `52824160898`: 28/28 matched prior observed statuses; 17/17 fresh Playwright screenshots blocked by Cloudflare Edge 403. Root was separately captured through Cloudflare Browser Rendering and compared successfully.
+- Biner CI runs `52825481271` and `52825490873` on audit head `f0ab670cfa628f777dc3b33907eb2d0fa6fc5797`: full isolated D1 migration PASS; source/regression test step was still in progress at evidence capture. No test result is claimed before completion.
+- Candidate PR #170 remains Draft/mergeable=false, 4 commits behind main, 0 formal reviews. Main branch remains `protected=false`; production environment reviewer protection unverified.

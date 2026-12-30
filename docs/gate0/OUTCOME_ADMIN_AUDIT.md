@@ -842,3 +842,11 @@ Cloudflare API version list confirms v89 is the latest version and its ID `dbe2f
 Current main src/koin-engine.js implements canonical symbols, stake bounds 100.00–50,000.00, GLOBAL/PER_USER policy precedence, server-side probability selection, immutable round policy snapshot and settlement with server-selected winning profit component 85–95% in 0.01 steps; total return 1.85x–1.95x including stake. This is independent of Admin Winrate. Production D1 0028 triggers enforce PROBABILITY-only policy/round inserts and payout snapshot bounds, and reject new batch-mode writes even though historical BATCH_QUOTA schema columns remain.
 
 Production has no policy rows and no active Admin, so the Global 50.00% seed is not live. Migration 0031 is not applied. The 50,000 cap and canonical symbols are also not live; D1 still permits 100,000 and legacy .vxc symbols. Candidate QA migrations through 0040 and tests pass on isolated local D1, but production schema and Worker are not at parity. Gate 0 remains NO-GO.
+
+## Run 648 — current main source contract check
+
+- `src/koin-engine.js` on main sets `distributionMode: 'PROBABILITY'` (lines 136–137 and 248), stores a server-side `planned_outcome`, and settles only the stored server result (lines 163–183).
+- Profit component is server-selected 85–95 inclusive in integer percentage steps; total multiplier 18,500–19,500 basis points (1.85x–1.95x including stake) (lines 173–194).
+- Main accepts exactly BTC/USDT, ETH/USDT, XAU/USD, EUR/USD and round durations 15/30/45/60/300 seconds; stake bounds 100.00–50,000.00 Koin (lines 196–215).
+- No market-price/ticker/quote dependency appears in `src/koin-engine.js`; Market Reference remains visual-only in main source.
+- Production D1 remains 0028 with 100,000 Koin trigger cap and a policy CHECK that permits BATCH_QUOTA; source/main correctness does not establish production parity.

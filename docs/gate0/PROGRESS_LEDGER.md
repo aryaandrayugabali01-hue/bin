@@ -253,3 +253,14 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 - PR #170 remains Draft/dirty/4 behind/0 formal reviews; main protected=false; Owner secret names absent. Gate 0 remains NO-GO.
 - Files updated: this ledger, GATE0_BASELINE, PUBLIC_BASELINE, QA_RELEASE_BASELINE, DATABASE_LEDGER_MAP, AUTH_ISOLATION_AUDIT, GATE0_DECISION, and Run648 evidence.
 - Production mutation: none. Next exact task: G0-649 — inspect completion/artifacts of runs 52824160898 and 52824160835; close public route/screenshot matrix where evidence passes, then reconcile PR #170's four mainline commits in isolated QA without merging the historical audit branch.
+
+### Run 648 follow-up — public visual baseline and Market Reference
+
+- Task IDs: G0-648-PUBLIC-SSIM, G0-648-MARKET-LIVE, G0-648-MARKET-LICENCE, G0-648-OUTCOME-SOURCE.
+- Public route check: 28/28 matched prior status; 17/17 GitHub-runner screenshots blocked by Cloudflare Edge 403.
+- Captured root mobile/desktop through Cloudflare Browser Rendering and stored PNGs in audit branch. Screenshot comparison run 52825481197 passed both Run648 root comparisons; overall 26 comparisons = 23 pass / 3 review / 0 fail.
+- Live `/api/market` returned Kraken 24h tickers PAXG/BTC/ETH/BNB/SOL/XRP/USDT; no XAU/USD, EUR/USD or required timeframe series. Main source has Kraken/Binance/CoinGecko fallback and 5s cache / 60s stale ceiling. `koin-engine.js` does not consume market prices.
+- Official provider terms reviewed. Current commercial entitlement is BELUM DIKETAHUI; Twelve Data Venture/Enterprise is a documented public-display candidate, not selected or purchased.
+- Main-source outcome contract verified: PROBABILITY only, r=85–95%, 1.85x–1.95x, required four symbols, round durations 15/30/45/60/300, stake 100–50,000 Koin.
+- Production Worker/D1/secrets/bindings/users/balances/ledger/rounds/settlements/public/auth pages unchanged.
+- Next exact task: G0-649 — wait for Biner CI runs 52825481271 and 52825490873 to finish; record full test result, then complete remaining public/auth screenshots through Browser Rendering and continue PR #170 clean-main reconciliation / Owner custody release blockers.

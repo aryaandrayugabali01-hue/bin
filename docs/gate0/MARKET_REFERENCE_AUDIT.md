@@ -1336,3 +1336,29 @@ Sources:
 Current main Member home and Arena expose BTC/USDT, ETH/USDT, XAU/USD and EUR/USD as labels only. Quotes remain “—”; the UI says “Feed visual belum tersedia” / “Market Reference belum tersedia”, and the chart is a placeholder. No Koin-specific timeframe selector for 1m, 5m, 15m, 30m or 1H was found. GET /api/market serves the legacy market snapshot path and is not wired into the Koin Arena view. Market prices are not used by the server outcome engine.
 
 Provider entitlement/commercial display rights remain unverified. Market Reference runtime, freshness, stale threshold, reconnect and error-state acceptance remain open. Market Reference is visual-only by authority; it must never determine outcome, payout or Koin value.
+
+## Run 648 Market Reference — live production endpoint, source code and provider rights
+
+### Live production API
+
+- Direct public GET via Cloudflare Browser Rendering: `https://biner.my.id/api/market` returned HTTP 200.
+- Response: `source=Kraken`, `isLive=true`, `stale=false`, `updatedAt=2026-12-30T19:38:05.472Z`.
+- Current pairs: `PAXGUSDT`, `BTCUSDT`, `ETHUSDT`, `BNBUSDT`, `SOLUSDT`, `XRPUSDT`, `USDT`.
+- Response is 24-hour ticker/quote data; no `XAU/USD`, `EUR/USD`, or 1m/5m/15m/30m/1H candle series.
+- Main source `src/market-data.js`: 5-second cache TTL, 60-second max stale fallback; primary Kraken, fallback Binance, third fallback CoinGecko; current implementation fetches 24-hour tickers.
+- Main source `src/index.js` exposes `GET /api/market` as a market snapshot; `src/koin-engine.js` has no market-price import/reference. Its accepted round symbols are BTC/USDT, ETH/USDT, XAU/USD, EUR/USD and round durations 15/30/45/60/300 seconds; outcome is server-side probability and does not consume Market Reference prices.
+- This is source proof on main plus a live API response. The full source module for active Worker v89 has not been exported for byte-for-byte comparison.
+
+### Commercial-use terms reviewed
+
+- Kraken API Center states prior permission is required for certain non-personal commercial use of publicly accessible API data, including market data: https://docs-legacy.kraken.com/api/docs/guides/global-intro/ (section Notices).
+- Binance API Market Data Terms, version 1.0 updated 4 Dec 2026, grant CC BY-NC-SA 4.0 non-commercial use; commercial use requires a separate written enterprise data licence: https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf.
+- CoinGecko standard commercial rights are in paid plans and require attribution; Demo/free keyless use is not commercial, and redistribution/syndication requires custom rights: https://support.coingecko.com/articles/1043089972-what-are-the-differences-between-commercial-and-custom-licenses.
+- Twelve Data documents Venture/Enterprise for public external display; Enterprise+ for redistribution. Its pricing page lists Venture from $149/month (610 API credits/min) or $124/month annual billing. It documents 1min/5min/15min/30min/1h intervals and supports EUR/USD and XAU/USD. Sources: https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data ; https://twelvedata.com/pricing-business ; https://support.twelvedata.com/en/articles/5656039-how-to-get-historical-prices ; https://twelvedata.com/exchanges/commodity ; https://twelvedata.com/forex.
+- No proof of a commercial permission/paid plan for the current Kraken/Binance/CoinGecko fallback chain was found in the project. Current provider entitlement is **BELUM DIKETAHUI**.
+
+### Gate 0 assessment
+
+- Market Reference is visual-only in the main source: no market-price dependency exists in `src/koin-engine.js`.
+- Current live feed does not meet the required pair/timeframe contract.
+- Provider rights for a monetized/public application are not evidenced. Keep Market Reference acceptance **NO-GO** until a licensed provider and entitlement are documented. No provider change or production configuration was made.

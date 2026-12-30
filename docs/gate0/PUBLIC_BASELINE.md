@@ -168,3 +168,17 @@ A new retrieval attempt for https://biner.my.id/, /admin/login and /owner/login 
 - Triggered the existing Playwright route/screenshot baseline workflow by audit-only workflow comment commit `06a279e44979cfa60f2b1d84db80229c1554f8be`; run `52824160898`. Chromium install passed; capture step was still in progress at report time.
 - Historical Run557/Run575/Run570 evidence remains retained. Current full route matrix and same-viewport visual comparison remain PARTIAL until run `52824160898` completes and its artifact is inspected.
 - No public/auth source was modified. Evidence: `evidence/run648-live-d1-owner-candidate-qa-public-baseline-20261231.md`.
+
+## Run 648 — public route and screenshot evidence completion (2026-12-31)
+
+- Public route check workflow `52824160898`: 28/28 routes matched their previously observed HTTP statuses; 0 mismatches.
+- The same Playwright run attempted 17 screenshots; 17/17 were blocked by Cloudflare Edge with HTTP 403 and title `Just a moment...`. These are challenge pages, not accepted website screenshots.
+- Direct Cloudflare Browser Rendering captured current public root screenshots after `networkidle2` plus 3-second visual settle:
+  - Mobile `390x844`: `docs/gate0/screenshots/run648-browser/root-390x844.png`, SHA-256 `f983c1f72e0ff8a847b59b3375c9dda6cf8164c19f23c8cdbcdc39d886b0d61b`.
+  - Desktop `1440x900`: `docs/gate0/screenshots/run648-browser/root-1440x900.png`, SHA-256 `fc47ed49f12171b6bbb57e6498338a0658d164d488bf206c48eef5fb22f265a0`.
+- Screenshot comparison workflow `52825481197` SUCCESS: 26 comparisons, 23 PASS, 3 REVIEW, 0 FAIL. Both Run648 root comparisons pass:
+  - 390x844: global SSIM 0.984076; local SSIM 0.962772; normalized RGB MAE 0.006664; exact pixel ratio 0.975158.
+  - 1440x900: global SSIM 0.987234; local SSIM 0.967855; normalized RGB MAE 0.004552; exact pixel ratio 0.982126.
+  - Thresholds: global SSIM >= 0.98 and local SSIM >= 0.95.
+- Artifact `gate0-public-screenshot-comparison-15`, ID `18271422555`, 41,886,644 bytes, SHA-256 `8a61bb929ae35f2cb2be1a90c04743932bcc1743eef6150ceae3b738d86cda17`.
+- Root visual baseline is PASS at mobile and desktop. Full fresh screenshots for the remaining public/auth routes remain PARTIAL due Cloudflare Edge blocking the GitHub runner.
