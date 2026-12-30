@@ -85,7 +85,7 @@ async function startWorker() {
   const port = await freePort();
   const base = 'http://127.0.0.1:' + port;
   const child = spawn(wrangler, [
-    'dev', '--local', '--ip', '127.0.0.1', '--port', String(port), '--log-level', 'error'
+    'dev', '--local', '--ip', '127.0.0.1', '--port', String(port), '--log-level', 'info'
   ], {
     cwd: root,
     env: {
