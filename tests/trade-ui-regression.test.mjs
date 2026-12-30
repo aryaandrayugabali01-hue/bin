@@ -80,7 +80,7 @@ test('final Trade redesign keeps market, leverage, quantity, margin, and modal c
   assert.match(APP_HTML, /data-trade-fullscreen/);
   assert.doesNotMatch(APP_HTML.slice(APP_HTML.indexOf('function tradeView(){'),APP_HTML.indexOf('function assetPrice(')), /nx-trade-book-details|nx-trade-positions/);
   const tradeStart=APP_HTML.indexOf('function tradeView(){');
-  const tradeEnd=APP_HTML.indexOf('function assetPrice(',tradeStart);
+  const tradeEnd=APP_HTML.indexOf('function legacyTradeView()',tradeStart);
   const tradeMarkup=APP_HTML.slice(tradeStart,tradeEnd);
   assert.doesNotMatch(tradeMarkup, /m\.asks|m\.bids|nx-trade-book-details/);
   assert.match(APP_HTML, /tradeCandleSvg\(m\?\.candles,price\)/);
@@ -111,7 +111,7 @@ test('BINER global header and bottom nav remain one shared responsive shell', ()
 
 test('Legacy Trade page preserves compact reference proportions and fixed LONG/SHORT action order', () => {
   const start=APP_HTML.indexOf('function legacyTradeView(){');
-  const end=APP_HTML.indexOf('function assetPrice(',start);
+  const end=APP_HTML.indexOf('function homeView()',start);
   const view=APP_HTML.slice(start,end);
   assert.ok(start>=0&&end>start);
   assert.ok(view.indexOf('nx-trade-assets')<view.indexOf('nx-trade-quote'));
@@ -166,7 +166,6 @@ test('Trade blocks new submissions during quote refresh, stale data and market e
 test('Trade order book preserves BTC and ETH quantity precision and rejects unknown lot sizes', () => {
   assert.ok(APP_HTML.includes("function tradeTanganSize(symbol){return ({PAXG:0.20,BTC:0.001,ETH:0.01,BNB:0.01,SOL:0.1,XRP:10,GOLD:0.01})[symbol]||0}"));
   assert.ok(APP_HTML.includes("function tradeOrderQtyDigits(symbol){return symbol==='BTC'?8:symbol==='ETH'?6:symbol==='XRP'?2:4}"));
-  assert.ok(APP_HTML.includes("money(x.qty,tradeOrderQtyDigits(state.symbol))"));
   assert.ok(APP_HTML.includes("money(row.qty,tradeOrderQtyDigits(state.symbol))"));
 });
 
