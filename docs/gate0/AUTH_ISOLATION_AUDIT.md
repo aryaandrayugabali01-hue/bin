@@ -1455,3 +1455,10 @@ Direct Cloudflare Worker settings API inventory (binding names/types only; secre
 Production D1 has no Owner, no owner_guard row, one CLOSED Admin and no active Admin. Owner secret binding names OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent from Worker biner; secret values were not read. users.auth_epoch and sessions.auth_epoch are absent, and admin_user_assignments does not exist.
 
 Candidate QA source head 7e924972a947b264eba9e95d83c922e8406a3fe8 passed the isolated production-snapshot restore suite (520/520) and Owner/Admin/Global-50 acceptance (519 passed, 0 failed, 1 skipped). QA proved Owner singleton and Admin A/B role/assignment behavior on disposable local D1 only. This does not close production Owner custody or production account-isolation gaps.
+
+## Run 646 — production Owner custody and candidate QA (2026-12-31T00:25:31+07:00 Asia/Jakarta)
+
+- Cloudflare Worker secrets GET returned names/types only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent; no secret value was read.
+- Fresh D1 SELECT: Owner=0, active Admin=0, owner_guard=0, admin_user_assignments absent, users.auth_epoch absent, sessions.auth_epoch absent.
+- Isolated QA workflow 52789285067 passed 519/520 tests (0 failed, 1 skipped); G0-537 direct Owner login, Owner singleton, Owner-created Admin, Admin role boundary and Global 50.00% PROBABILITY audit passed on disposable local D1 only.
+- This QA success does not establish production Owner custody or live Admin/Member isolation. Production remains NO-GO.
