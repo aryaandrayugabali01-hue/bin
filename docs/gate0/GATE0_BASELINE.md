@@ -438,3 +438,9 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 
 - Final Run634 audit branch HEAD after all documentation commits is 5c8ca0a83c18be6869558ae7ac4e4a7bac2f072d; compare confirms audit/gate0-v11 points to this exact commit.
 - Compare from pre-run HEAD ae64affe00e53d5833c1a9e77a71b4229e102dfc shows 8 changed paths, all under docs/gate0 (7 existing reports plus the new Run634 evidence file); no runtime source, tests, public/auth pages or workflow file changed in Run634.
+
+### Run 634 terminal audit-branch divergence refresh
+
+- Immediately before this addendum, audit/gate0-v11 HEAD was 9d0f1b4a8ccc570a003f64aecb4172340235eb36.
+- Fresh compare against main reports 1,749 commits ahead, 2 behind and 300 changed paths. Current audit-branch src/index.js and src/koin-engine.js blobs differ from main; these are pre-existing branch differences, not Run634 runtime edits.
+- Run634's change set from its pre-run audit HEAD remains confined to docs/gate0 reports and evidence. The branch is not a safe merge candidate without separate runtime-diff reconciliation.
