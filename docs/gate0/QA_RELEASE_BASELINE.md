@@ -2352,3 +2352,12 @@ No production Worker/D1 write, migration, secret change, account provisioning, b
 - Candidate PR #170 remains OPEN/DRAFT with zero formal reviews. Its later head 98128360dd1ee4eb9acb31876a3b71f74031f6f8 contains only an eight-line docs/BINER_EXECUTION_STATE.md addition after the tested source head.
 - Existing rollback audit remains FAIL: no production Worker rollback was executed and v89 is not a safe rollback target after auth/assignment migrations.
 - Protected production workflow with environment: production and Worker snapshot/capture/rollback scripts exists only in the unmerged QA candidate. Current main deploy.yml lacks the environment declaration and those scripts are absent from main. Main branch reports protected=false. Run 617 records production Environment GET 404; required reviewers and prevent-self-review remain unverified. No protected release was attempted.
+
+## Run 646 — exact workflow log and protected-release recheck (2026-12-31T00:25:31+07:00 Asia/Jakarta)
+
+- Current main CI 52756784966: npm run check PASS; npm test 419/419 PASS; deploy skipped.
+- Restore 52789285372 on source head 7e924972a947b264eba9e95d83c922e8406a3fe8: 520/520 PASS; read-only production snapshot export, isolated local restore and candidate migrations through 0040. No production D1 write.
+- Owner/Admin/Global-50 52789285067 on the same source head: 519 passed, 0 failed, 1 skipped; direct Owner/Admin/Global-50 acceptance passed on disposable local D1.
+- The restore log's WORKER_ROLLBACK_VERIFIED line is emitted by tests/worker-version-control.test.mjs with sentinel IDs a1b2c3d4-... and c1b2c3d4-...; it is mocked unit-test output, not a live rollback. Actual production rollback remains FAIL because v89 is not compatible after migrations 0035/0039/0040.
+- PR #170 remains OPEN/DRAFT, head 98128360dd1ee4eb9acb31876a3b71f74031f6f8, base 242fe22363af465aa926dbb27acfd1e89f68d711, 189 ahead/4 behind current main, 61 changed files, mergeable=false, zero formal reviews. The tested source head was 7e924972a947b264eba9e95d83c922e8406a3fe8; later PR head adds only documentation.
+- Direct GitHub branch metadata reports main protected=false. Run 617 recorded production Environment lookup HTTP 404; required reviewers and prevent-self-review remain unverified. Protected deploy workflow is not in main.
