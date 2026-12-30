@@ -607,28 +607,23 @@ async function adminHandler(request, env, user, path, method, url) {
     if(!target)return assignedMemberNotFound();
     const opId = uuid(), now = isoNow();
     try {
-      const debugEpoch = Number(user?.sessionAuthEpoch);
-      const debugActor = await env.DB.prepare('SELECT role,status,auth_epoch FROM users WHERE id=?').bind(user?.id || '').first();
-      console.log('[G0-638] ADMIN_PROVISION_ACTOR', JSON.stringify({
-        userIdPresent: Boolean(user?.id),
-        userRole: user?.role || null,
-        sessionEpochSafe: Number.isSafeInteger(debugEpoch),
-        sessionEpoch: Number.isSafeInteger(debugEpoch) ? debugEpoch : null,
-        actorFound: Boolean(debugActor),
-        actorRole: debugActor?.role || null,
-        actorStatus: debugActor?.status || null,
-        actorEpoch: Number.isSafeInteger(Number(debugActor?.auth_epoch)) ? Number(debugActor.auth_epoch) : null,
-        epochMatches: Boolean(debugActor) && Number(debugActor.auth_epoch) === debugEpoch
-      }));
       const actorPredicate = currentPrivilegedActorPredicate('actor');
       const actorBindings = currentPrivilegedActorBindings(user);
-      const inserted = await env.DB.prepare(`INSERT INTO koin_admin_operations(
+      await env.DB.prepare(`INSERT INTO koin_admin_operations(
         id,operation_type,target_user_id,amount_cents,reason,actor_user_id,actor_role,idempotency_key,created_at
       ) SELECT ?, 'PROVISION', ?, ?, ?, actor.id, actor.role, ?, ?
         FROM users actor WHERE ${actorPredicate}`).bind(
           opId,target.id,amountCents,reason,requestId,now,...actorBindings
         ).run();
-      if (Number(inserted?.meta?.changes || 0) !== 1) return stalePrivilegedSessionReply();
+
+      // D1 meta.changes is not the parent-row acceptance signal for this
+      // trigger-backed insert. Confirm the exact append-only operation row.
+      // Its AFTER INSERT trigger also provisions the Koin account and ledger.
+      const persistedOperation = await env.DB.prepare(`SELECT id FROM koin_admin_operations
+        WHERE id=? AND operation_type='PROVISION' AND target_user_id=?
+          AND actor_user_id=? AND actor_role='admin' AND idempotency_key=?
+        LIMIT 1`).bind(opId,target.id,user.id,requestId).first();
+      if (!persistedOperation) return stalePrivilegedSessionReply();
     } catch (error) {
       if (String(error).toUpperCase().includes('UNIQUE')) {
         const raced = await env.DB.prepare('SELECT * FROM koin_admin_operations WHERE actor_user_id=? AND idempotency_key=? LIMIT 1').bind(user.id,requestId).first();
