@@ -170,7 +170,7 @@ const termsTargets = [
 const termsResults = await mapLimit(termsTargets, 2, async (target) => {
   const result = await requestText(target.url);
   const html = String(result.text || '');
-  const plain = html.replace(/<[^>]*>/g, ' ').replace(/&nbsp;|&#160;/gi, ' ').replace(/&amp;/gi, '&').replace(/\\s+/g, ' ').toLowerCase();
+  const plain = html.replace(/<[^>]*>/g, ' ').replace(/&nbsp;|&#160;/gi, ' ').replace(/&amp;/gi, '&').replace(/\s+/g, ' ').toLowerCase();
   const contains = (pattern) => pattern.test(plain);
   const checks = target.provider === 'biquote'
     ? {
@@ -253,6 +253,7 @@ const summary = [
   `- Required strict ticks accepted: ${report.requiredTickPassCount}/4`,
   `- Required OHLC accepted: ${report.requiredOhlcPassCount}/20`,
   `- Network errors: ${report.networkErrorCount}`,
+  ...termsResults.map((item) => `- Terms ${item.provider}: HTTP ${item.status ?? 'network error'} · SHA-256 ${item.sha256} · ${JSON.stringify(item.checks)}`),
   '',
   '| Symbol | Strict tick | OHLC accepted |',
   '|---|---:|---:|',
