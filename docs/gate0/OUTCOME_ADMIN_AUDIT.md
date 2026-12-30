@@ -793,3 +793,12 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - Existing tests cover Global and Per User sliders and write endpoints (admin-winrate-slider.test.mjs 13–76; koin-admin-ui.test.mjs 16–48). A dedicated policy audit-log UI assertion was not found.
 - Member confirmation currently renders the shorter disclosure at src/ui.js line 5126; the exact approved disclosure is not present as one complete statement. Effective winrate and source are displayed in a separate summary field at line 5122, but this does not satisfy the exact copy requirement.
 - Processing locks only the confirm button; direction and Batal remain enabled after state.koinBusy=true. No source change was made before Gate 0 GO.
+
+
+## Run 636 — production outcome-policy and BATCH_QUOTA parity
+
+- Production round INSERT trigger enforces `PROBABILITY`, null batch identifiers/positions, server-owned payout fields, and total payout snapshot bounds 1.85x–1.95x. This is consistent with the BOS correction that the profit component is 0.85–0.95; Admin Winrate remains a separate MENANG/KALAH distribution target.
+- Production stake trigger still allows up to 100,000.00 Koin; migration 0032's 50,000.00 cap is not live.
+- Production has zero policy-version rows and no active Admin actor. Migration 0031's conditional seed has not produced the initial 50.00% Global policy.
+- Production has no policy-level PROBABILITY-only trigger and only a batch-table no-delete trigger; INSERT/UPDATE retirement protection is incomplete. Candidate migration 0040 contains the missing INSERT/UPDATE/DELETE retirement guards and remains QA-only.
+- No production policy, outcome, round, ledger, or settlement mutation occurred.

@@ -1281,3 +1281,14 @@ Current-main Koin UI shows the four required symbols only as placeholders and ha
 ## Run 635C provider-rights decision - NO-GO
 
 Fresh official documentation confirms that Binance API Market Data Terms exclude commercial licensing and require a separate written enterprise data licence; Kraken requires prior permission for non-personal commercial use of public market data; CoinGecko Demo/keyless has no commercial rights and paid public display requires attribution. Biquote is only conditionally usable to the extent it can grant upstream rights and offers no SLA; Twelve Data user-facing display requires Venture/Enterprise. No relevant BINER licence, permission, plan or attribution evidence is present. The legacy public ticker has no visible source attribution in its component. Market Reference is still visual-only and not connected to Member Koin. This remains a critical NO-GO item.
+
+
+## Run 636 decision delta — 2026-12-30T19:27:10.791+07:00
+
+**GATE0_DECISION: NO-GO.**
+
+Fresh production evidence confirms Worker v89 at 100% and D1 migration 0028. The 100,000.00 Koin stake cap remains live; 50,000.00 cap migration 0032 is not live. The policy-level PROBABILITY trigger and batch INSERT/UPDATE retirement guards are absent. Production has no Owner/owner_guard row, no active Admin, no auth_epoch or Admin–Member assignment schema, no Global policy, and zero Koin accounts/ledger/rounds/policy versions. Current Owner secret names are absent from the active Worker binding metadata.
+
+The exact candidate production-snapshot restore workflow has passed read-only export, 0028 baseline verification, isolated local restore/migration and restored-clone integrity/foreign-key/policy verification; its full candidate regression suite was still running at capture. G0-537 Owner/Admin/Global-50 QA and Biner CI were also still running. The candidate rollback test is an isolated local schema-aware compatibility rehearsal, not live production rollback evidence. PR #170 remains Draft with zero reviews and is 2 commits behind main. Market data rights and complete public baseline remain open. No critical item is closed by a pending workflow.
+
+No production deployment, D1 write/migration, Owner/Admin provisioning, secret change, balance/ledger/round/settlement mutation or public/auth page change occurred. Overall decision remains NO-GO.

@@ -502,3 +502,15 @@ Fresh Cloudflare D1 read-only inspection of biner-db UUID 25ca82bc-ff0a-48ef-8a5
 ## Run 635 - actual production schema recheck
 
 Production D1 biner-db (25ca82bc-ff0a-48ef-8a53-71cfa9832485) reports migration head 0028. users.auth_epoch and sessions.auth_epoch are absent; admin_user_assignments is absent. owner_guard exists with 0 rows. Read-only aggregate counts are 0 for koin_accounts, koin_admin_operations, koin_ledger, koin_rounds, koin_policy_versions and koin_policy_audit. system_control and koin_policy_control are both unpaused; no triggers were found on either table. rows_written=0; changed_db=false. Retained batch compatibility table/columns remain present in the live schema and are not evidence of an active BATCH_QUOTA policy.
+
+
+## Run 636 — production D1 schema, Owner and write-guard recheck
+
+- Fresh Cloudflare D1 inventory: 24 application tables. `d1_migrations` confirms the latest applied migration is `0028_winrate_multiplier_contract.sql` (id 28, applied 2026-12-15 04:30:11). Current main has migrations 0029–0033; candidate PR #170 additionally has 0035, 0039 and 0040. None after 0028 is live in production.
+- `users` has 14 columns and no `auth_epoch`; `sessions` has 4 columns and no `auth_epoch`. `admin_user_assignments` is absent. `owner_guard` exists with 0 rows. Aggregate role/status counts: one Admin/CLOSED, five user/ACTIVE, eleven user/CLOSED; no Owner or active Admin.
+- Production Koin row counts: `koin_accounts=0`, `koin_ledger=0`, `koin_rounds=0`, `koin_policy_versions=0`.
+- Actual `koin_round_validate_stake_bounds` trigger permits up to 10,000,000 cents = 100,000.00 Koin. The final 50,000.00 Koin cap from migration 0032 is not live.
+- `koin_round_probability_only` is present and rejects non-PROBABILITY rounds, non-null batch fields, client-supplied payout fields, and invalid total payout snapshot bounds (18,500–19,500 basis points). `koin_policy_distribution_probability_only` is absent.
+- Only one trigger currently references the batch table: `koin_policy_batches_no_delete`. Production has no batch INSERT/UPDATE retirement guards. Candidate migration 0040 adds policy/round INSERT+UPDATE guards and batch INSERT+UPDATE+DELETE guards; it remains unapplied.
+- Migration 0031 seeds the initial 50.00% Global policy only when an active Admin actor exists. The only production Admin is CLOSED, and policy-version count is zero; no production Global policy exists.
+- Read-only D1 evidence: `rows_written=0`, `changed_db=false`. No migration, DDL, DML, provisioning, balance, ledger, round or settlement write occurred.

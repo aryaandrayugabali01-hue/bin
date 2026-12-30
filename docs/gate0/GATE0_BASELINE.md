@@ -448,3 +448,14 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 ## Run 635 identity recheck - 2026-12-30
 
 Cloudflare architecture recheck confirms Worker biner's active deployment ID f5623454-2c7c-451e-a0c2-fb59e28edff1 and version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b at 100%. Existing domain remains biner.my.id; binding DB points to D1 biner-db (25ca82bc-ff0a-48ef-8a53-71cfa9832485); cron remains * * * * *. Repository main was rechecked at 41f0116a1629fdaedbdd035d454d587c6a737f7c. Production D1 remains migration 0028. All D1 reads in this run were read-only: rows_written=0; changed_db=false.
+
+
+## Run 636 identity and provider recheck — 2026-12-30T19:27:10.791+07:00
+
+- Authority archive: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`. Container verification: ZIP CRC PASS; manifest contains 64 non-manifest files; all 64 internal SHA-256 values match. The archive README remains the highest package authority; the explicit BOS 15/19 December amendments override only their stated fields.
+- GitHub `main`: `41f0116a1629fdaedbdd035d454d587c6a737f7c`.
+- Audit branch before this evidence commit: `840fef072d71b0ae83a58c45b28865202ef5d1f8`; compare against current main: 1,775 commits ahead, 2 behind, 300 changed paths. The audit branch remains an evidence branch, not a merge candidate.
+- Worker `biner`: active version 89, ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; custom domain `biner.my.id`; D1 binding `DB` -> `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; cron `* * * * *`.
+- Cloudflare D1 metadata: 24 tables, 446,464 bytes, APAC. Current Time Travel bookmark lookup succeeded. No production restore was executed.
+- Production D1 applied migration head is 0028. All SQL/PRAGMA inspections were read-only; `rows_written=0`, `changed_db=false`.
+- Exact current PR #170 candidate after the restore trigger commit: `5e086a1a40ec317581d9c83f460f2fb4dbfc4049`; open Draft, 167 commits ahead, 2 behind current main, 60 changed files, 0 formal review submissions.
