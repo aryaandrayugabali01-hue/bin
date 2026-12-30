@@ -1321,3 +1321,12 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - Candidate Owner/Admin/Global-50 QA passed only on disposable local D1; it is not production acceptance.
 - Main branch metadata reports protected=false; direct branch-protection read returned 403; production Environment reviewer rules remain BELUM DIKETAHUI.
 - Evidence: docs/gate0/evidence/run627-current-main-production-migration-parity-owner-review-market-rights-20261230.md.
+
+
+## Run 628 production Owner/auth parity — 2026-12-30
+
+- Worker secret names only: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; Owner credential/bootstrap binding names are absent. No secret values were read.
+- Production D1: Owner=0, active Admin=0, owner_guard=0; `admin_user_assignments`, `users.auth_epoch`, and `sessions.auth_epoch` are absent.
+- Candidate PR #170 has guarded Owner singleton login/creation, Owner-only Admin provisioning, exclusive Admin–Member assignment, and idempotent Global 50.00% seed + audit in the first Admin creation batch. Restored-D1 HTTP tests assert Admin A is the policy actor.
+- Candidate acceptance does not prove production custody. PR #170 remains Draft/unmerged with zero formal reviews and no requested reviewers.
+- Evidence: `docs/gate0/evidence/run628-migration-owner-release-parity-20261230.md`.
