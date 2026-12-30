@@ -547,3 +547,13 @@ All queries were SELECT/PRAGMA only. Rows written: 0; database changed: false.
 - Main migration `0030_koin_canonical_market_reference_symbols.sql` expands the symbol CHECK while preserving historical symbols. Main migration `0032_koin_max_stake_50000.sql` lowers the new-round cap to 5,000,000 cents. Neither is applied in production D1 0028.
 - Main migration `0031_seed_global_winrate_50.sql` seeds 5,000 bp (50.00%) only when an active Admin/Owner actor exists. Production currently has no active Admin or Owner, so the seed's actor SELECT would return no row even if migration 0031 were run before custody is established.
 - Active Worker v89 source uses the old `.vxc` symbol identifiers and `100000 * 100` maximum stake, matching D1 0028 but not the current product contract. Production Worker and D1 are internally aligned to the obsolete 100,000 cap/old symbols, not current main.
+
+
+## Run 639 — fresh production D1 schema/auth snapshot (2026-12-30T22:26:05+07:00 Asia/Jakarta)
+
+- Reopened the exact Library archive `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 verified as `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`. Root README and `00_PANDUAN/00_MASTER_PLAN.md` were read. BOS's 15/19 December overrides remain authoritative for the exact amended fields.
+- Fresh read-only Cloudflare D1 `sqlite_master` inventory returned 124 table/index/trigger rows. The latest applied migration remains `0028_winrate_multiplier_contract.sql` (2026-12-15 04:30:11). No migration after 0028 was observed in `d1_migrations`.
+- Production `users` has no `auth_epoch`; `sessions` has no `auth_epoch`; `admin_user_assignments` is absent. The `owner_guard` table exists but has zero rows.
+- Aggregate custody/policy query returned zero Owner guard rows, zero Owner users, zero active Admin users, and zero enabled Global policy rows. No identifiers or personal records were selected.
+- Legacy schema tables remain present, including `deposit_requests`, `withdrawal_requests`, `exchange_trades`, `wallets`, and legacy `ledger`. Their continued presence is a schema fact, not proof that current UI/API uses them; full legacy data/route retirement remains separately evidenced.
+- All D1 calls were SELECT-only. Query metadata: `rowsWritten=0`; no DDL, DML, migration, provisioning, balance, ledger, round or settlement change occurred.
