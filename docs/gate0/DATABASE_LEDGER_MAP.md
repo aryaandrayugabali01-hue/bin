@@ -442,3 +442,13 @@ Evidence: `docs/gate0/evidence/run622-exact-head-restore-owner-global50-d1-reten
 - Current zero legacy-wallet count is consistent with Run 622/623 and differs from an older Run 462 count of 18; historical cause remains BELUM DIKETAHUI.
 
 Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptance-20261230.md.
+
+## Run 627 — fresh production schema/trigger parity
+
+- D1 has 24 application tables; migration head remains 0028.
+- Aggregate: Admin/CLOSED=1; User/ACTIVE=4; User/CLOSED=11; Owner=0; owner_guard=0. Koin accounts/ledger/rounds/policy versions/policy audit/batches/Admin operations=0; policy_control=1; system_control=1; wallets=0.
+- Production stake trigger permits 10,000,000 cents (100,000.00 Koin); main migration 0032 lowers it to 5,000,000 cents (50,000.00 Koin).
+- Production batch table has only no-delete trigger; INSERT/UPDATE retirement guards absent. Admin operation trigger has no Admin–Member assignment check.
+- Main migrations 0029–0033 and candidate migrations 0035/0039/0040 remain unapplied in production.
+- 0028 production triggers already enforce PROBABILITY-only round inserts and r=85–95 / total multiplier 1.85x–1.95x settlement arithmetic.
+- Evidence: docs/gate0/evidence/run627-current-main-production-migration-parity-owner-review-market-rights-20261230.md.
