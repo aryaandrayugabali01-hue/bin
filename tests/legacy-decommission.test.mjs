@@ -156,6 +156,9 @@ test('retired MOU and payment integrations are absent from the Member UI bundle'
 
 
 test('unreferenced legacy trade helpers, retired hero assets and obsolete idempotency code stay removed',()=>{
+  assert.equal(uiSource.includes('const orderRows='),false,'unused legacy Trade orderRows variable remains');
+  assert.equal(uiSource.includes('const moneyKoin='),false,'unused Admin moneyKoin variable remains');
+
   for(const symbol of ['beginIdempotency','completeIdempotency','releaseIdempotency','runIdempotentBatch','rateLimitAuth','authBlocked','DIPAY_BASE_URL','DIPAY_CALLBACK_URL']) {
     assert.equal(workerSource.includes(symbol),false,'unused legacy helper remains: '+symbol);
   }
