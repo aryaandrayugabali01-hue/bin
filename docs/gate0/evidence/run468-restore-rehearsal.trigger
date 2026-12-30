@@ -107,3 +107,5 @@ reason=Limit the Worker log captured on failure to the existing G0-638 actor dia
 run642-correct-newline-filter-for-sanitized-actor-diagnostic
 task=G0-642-DIAGNOSTIC-FILTER-REGRESSION-001
 reason=Use String.fromCharCode(10) to split captured Worker logs, ensuring only the sanitized G0-638 actor diagnostic is emitted on failure.
+
+Run 52782960078 actor predicate diagnostic retry after read-only probe addition; no production writes.
