@@ -467,3 +467,26 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - Open: independent Owner security review; Owner and verified Member setup; production policy/migration acceptance; manual snapshot restore run; production D1 restore/undo; Worker rollback; branch protection; public/auth browser and live Market Reference acceptance.
 
 **Next exact action:** finish PR #102 exact-head tests and independent security review; then run the manual snapshot workflow against the current production snapshot into local D1, and gather the remaining production/browser/recovery evidence before any controlled release.
+
+## Run 643 — Admin provisioning false actor-predicate failure root cause and correction — 2026-12-30
+
+**Original failure:** workflow #52782960078, exact candidate restore on branch `qa/gate0-owner-auth-clean-main-20261224-run468`. Production snapshot export was read-only; it was verified at migration 0028; restoring that snapshot and applying candidate migrations to isolated local D1 passed; restored-clone integrity, foreign-key, migration and Global policy checks passed.
+
+**Sanitized proof from retry #52785532904 (same pre-fix code, diagnostic-only):**
+- `actorMatchCount=1`: the full active Admin actor predicate matches one row.
+- `assignedMemberMatchCount=1`: Member A is actively assigned to Admin A.
+- `actorStatusActive=true` and `sessionEpochMatches=true`.
+- HTTP provisioning still returned 401 `SESSION_GENERATION_CHANGED`.
+- `operationRows=1`: the exact provisioning operation row was successfully persisted despite the 401 response.
+- The error return was solely the source branch that treated `inserted.meta.changes !== 1` as a failed insert. Thus the failure was a false negative in D1 change-metadata acceptance, not an actor predicate rejection, missing assignment, expired session, or failed INSERT. The diagnostic did not record the numeric `meta.changes` value; it proved only that it was not accepted as exactly one while the row existed.
+
+**QA-only source correction:**
+- Keep `currentPrivilegedActorPredicate()` unchanged: actor id, `role='admin'`, `status='ACTIVE'`, matching session `auth_epoch`, and Owner singleton guard remain enforced.
+- Keep assigned-target query and migration 0039 assignment checks unchanged.
+- Remove the fragile equality check on `meta.changes` for this trigger-backed INSERT. After insert, query the exact `koin_admin_operations` row by operation id, type, target, actor id/role and idempotency key. Return stale-session failure only when that exact row is absent.
+- The INSERT still fires its atomic triggers to create/update the Member Koin account and append the ledger row; idempotency and the unique actor/request key remain unchanged.
+- Upgrade the restored-D1 A/B integration test to assert the actor predicate count, assignment count, Admin A's HTTP 201, and exactly one persisted operation row. Add source regression that prevents reintroducing the `meta.changes` false-negative check.
+
+**Validation state at this checkpoint:** fix prepared on the QA branch; an exact-head restore replay is triggered by this checkpoint. Pending proof: restore workflow #52785532904 was pre-fix and failed one A/B provisioning test; after-fix restore replay will run from the new head and must pass before closure. The parallel Owner/Admin/Global-50 disposable-D1 run #52785532858 is also being re-run.
+
+**Production boundary:** no main merge, no Worker deployment, no remote D1 migration or write, no secrets/bindings/domain/traffic change. Production snapshot is exported read-only and clone work stays within ephemeral local D1.
