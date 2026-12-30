@@ -376,3 +376,12 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - Aggregate SELECT: users=16; Owner=0; active Owner=0; active Admin=0; `owner_guard`=0; Koin accounts/admin operations/ledger/rounds/policy versions/policy audit/batches=0; legacy wallets=0.
 - All SQL was SELECT/PRAGMA-only; successful query metadata reported `rows_written=0`. No DML, DDL, migration, restore, provisioning or production mutation was performed.
 
+
+
+## Run 631 — fresh Cloudflare identity and D1 metadata (2026-12-30T14:31:05+07:00 Asia/Jakarta)
+
+- Worker `biner` v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, traffic 100%; domain `biner.my.id`.
+- D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; applied migration head 0028.
+- D1 has 23 application tables when excluding `d1_migrations` and Cloudflare internal `_cf_KV`; migration history has 28 applied rows.
+- Read-only D1 checks returned `changed_db=false`, `rows_written=0`, `changes=0`.
+- Evidence: `docs/gate0/evidence/run631-owner-credential-custody-release-protection-acceptance-20261230.md`.
