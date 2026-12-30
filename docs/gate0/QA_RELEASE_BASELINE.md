@@ -2321,3 +2321,9 @@ No production Worker/D1 write, migration, secret change, account provisioning, b
 - Exact failing assertion: Admin A provisioning expected HTTP 201 but received HTTP 401 `SESSION_GENERATION_CHANGED`. QA-only diagnostic was added and exact-head restore/Owner QA reruns were queued as `52781022777` and `52781022781`; results are pending.
 - PR #170 remains OPEN/DRAFT, head `b954570ee972ac52f6922efebb68b4c0a1af24d2`, base `242fe22363af465aa926dbb27acfd1e89f68d711`, 173 commits and 60 changed files; GitHub currently reports `mergeable=false` / `dirty`. It was not merged or deployed.
 - No production Worker/D1 write, migration, secret change, provisioning, balance/ledger/round/settlement mutation or public/auth page change occurred.
+
+### Run 639C — PR authority and mainline ancestry
+
+- PR #127 is CLOSED/MERGED at 2026-12-19T06:30:17Z, merge commit `5a8f3a8b0f4a66e071bf9d99edd460bf5b9e0efd`. GitHub compare confirms current main is 10 commits ahead and 0 behind that merge commit; the product reconciliation is therefore in current main.
+- PR #102 remains OPEN/unmerged and is scoped to auth/security; it is not the active product-contract source.
+- PR #170 is a separate Owner/Admin QA candidate, still OPEN/DRAFT and dirty against current main. No merge or deployment was performed.
