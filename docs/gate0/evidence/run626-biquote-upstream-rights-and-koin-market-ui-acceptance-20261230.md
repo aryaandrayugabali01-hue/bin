@@ -142,3 +142,10 @@ Next exact task: `G0-627-MARKET-REFERENCE-UPSTREAM-RIGHTS-AND-FAILURE-STATE-ACCE
 - Exact-HEAD Biner CI run `52663618801` is IN_PROGRESS; dependency installation is the active step. No final PASS is claimed.
 - Market terms/API probe run `52663483818` is complete SUCCESS and remains valid for its script HEAD `7fdd2e8`.
 - Next run must resume by checking exact-HEAD CI `52663618801` and then the market probe's sanitized artifact; no production change is authorized.
+
+### Run 626 final branch/CI snapshot — 2026-12-30T09:33:00+07:00 Asia/Jakarta
+
+- After the prior correction, audit-branch documentation was committed through `8a2ea847e6dd86fcb1da294d4f03d116437d203d`; PR #60 HEAD matches this commit and remains OPEN/DRAFT against `main`.
+- Biner CI run `52663700324` is PENDING/QUEUED for exact HEAD `8a2ea847e6dd86fcb1da294d4f03d116437d203d`. No final PASS is claimed for this exact head.
+- Market provider terms/API probe `52663483818` remains SUCCESS on script HEAD `7fdd2e8b43e1762d6e0b222b2f16078f134c4ee6`, with 34 GET requests, 4/4 strict ticks, 20/20 OHLC, both terms pages HTTP 200 and zero network errors.
+- The next scheduled run must recheck the newest exact-head CI and continue the provider-rights/failure-state work. No production change was made.
