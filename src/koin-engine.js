@@ -607,6 +607,19 @@ async function adminHandler(request, env, user, path, method, url) {
     if(!target)return assignedMemberNotFound();
     const opId = uuid(), now = isoNow();
     try {
+      const debugEpoch = Number(user?.sessionAuthEpoch);
+      const debugActor = await env.DB.prepare('SELECT role,status,auth_epoch FROM users WHERE id=?').bind(user?.id || '').first();
+      console.log('[G0-638] ADMIN_PROVISION_ACTOR', JSON.stringify({
+        userIdPresent: Boolean(user?.id),
+        userRole: user?.role || null,
+        sessionEpochSafe: Number.isSafeInteger(debugEpoch),
+        sessionEpoch: Number.isSafeInteger(debugEpoch) ? debugEpoch : null,
+        actorFound: Boolean(debugActor),
+        actorRole: debugActor?.role || null,
+        actorStatus: debugActor?.status || null,
+        actorEpoch: Number.isSafeInteger(Number(debugActor?.auth_epoch)) ? Number(debugActor.auth_epoch) : null,
+        epochMatches: Boolean(debugActor) && Number(debugActor.auth_epoch) === debugEpoch
+      }));
       const actorPredicate = currentPrivilegedActorPredicate('actor');
       const actorBindings = currentPrivilegedActorBindings(user);
       const inserted = await env.DB.prepare(`INSERT INTO koin_admin_operations(

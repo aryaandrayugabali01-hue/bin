@@ -81,3 +81,8 @@ run638-provision-admin-a-auth-epoch-diagnostic
 candidate_head_before=528a42ebee5e7109e3550a45ed92cef979d0a9e5
 task=G0-638-RESTORED-D1-ADMIN-A-KOIN-PROVISION-401-DIAGNOSTIC-001
 reason=Expose only the sanitized JSON error body on the restored-D1 Admin A provisioning assertion, then rerun the existing read-only production export and isolated local restore to identify whether the 401 is session resolution or the privileged actor epoch predicate. No production mutation or deployment.
+
+run638F-admin-provision-actor-predicate-debug
+candidate_head_before=ed1947e77eb755cfce9fe84cee6e1303470023dd
+task=G0-638F-ADMIN-PROVISION-ACTOR-PREDICATE-DIAGNOSTIC-001
+reason=Add QA-only SELECT/logging of synthetic Admin role/status/session epoch immediately before the guarded provisioning INSERT to identify why the current actor predicate returns zero rows. No production deployment or data mutation.
