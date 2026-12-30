@@ -2174,3 +2174,12 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
   - https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments
 - No workflow dispatch, D1 migration, Worker deploy, secret change, user provisioning or production mutation occurred.
 - Evidence: `docs/gate0/evidence/run632-private-repo-release-guard-entitlement-and-independent-review-acceptance-20261230.md`.
+
+
+## Run 633 — current-main CI and Member viewport acceptance (2026-12-30T16:29:18+07:00 Asia/Jakarta)
+
+- Current main HEAD: 41f0116a1629fdaedbdd035d454d587c6a737f7c.
+- GitHub Actions Biner CI run #5241 (52720740423) ran on that exact SHA. Job validate executed npm run check && npm test; result: 418 tests passed, 0 failed, 0 skipped. Worker deploy job was SKIPPED. This is CI evidence, not a local test execution or production release.
+- Static Member CSS test checks 360px, 390px, 391–430px and 761px+ rules. It does not substitute for browser visual/interaction captures at 360, 390, 430 and desktop. No new screenshots or browser viewport runs were produced in this execution.
+- Current-main CI passes while the source test still asserts the obsolete bottom-nav order Home → Arena → Log → Profil; the approved order is Beranda → Log → Arena → Profil. The test suite therefore has a product-contract coverage gap despite 418/418 passing.
+- No source or workflow code was changed in this execution. The existing audit branch received documentation-only updates.
