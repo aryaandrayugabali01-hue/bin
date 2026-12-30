@@ -1292,3 +1292,8 @@ Fresh production evidence confirms Worker v89 at 100% and D1 migration 0028. The
 The exact candidate production-snapshot restore workflow has passed read-only export, 0028 baseline verification, isolated local restore/migration and restored-clone integrity/foreign-key/policy verification; its full candidate regression suite was still running at capture. G0-537 Owner/Admin/Global-50 QA and Biner CI were also still running. The candidate rollback test is an isolated local schema-aware compatibility rehearsal, not live production rollback evidence. PR #170 remains Draft with zero reviews and is 2 commits behind main. Market data rights and complete public baseline remain open. No critical item is closed by a pending workflow.
 
 No production deployment, D1 write/migration, Owner/Admin provisioning, secret change, balance/ledger/round/settlement mutation or public/auth page change occurred. Overall decision remains NO-GO.
+
+
+### Run 636D — backup and rollback gate (2026-12-30T19:30:38+07:00)
+
+D1 Time Travel is available on the existing production-version database and a current bookmark was retrieved. Cloudflare documents the restore operation as destructive/in-place and requiring D1 Write; it was not invoked. The production snapshot export plus isolated local restore workflow is the current non-destructive rehearsal, while live production restore/undo and live Worker rollback remain unverified. Worker version inventory contains 89 versions with v89 active at 100% and v88 as the previous 100% deployment. Gate 0 remains NO-GO.

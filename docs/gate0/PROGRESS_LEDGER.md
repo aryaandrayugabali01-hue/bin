@@ -115,3 +115,9 @@ Next exact task: G0-636-RESTORE-ROLLBACK-OWNER-PRODUCTION-PARITY-RECHECK-001. Re
 - No public/auth source, production Worker, production D1 data, secrets, balances, ledger, rounds, settlements or user accounts were changed.
 
 Next exact task: `G0-637-EXACT-HEAD-RESTORE-RESULT-AND-CANDIDATE-MAINLINE-SYNC-ACCEPTANCE-001`. Recheck completion of runs 52749515764, 52749515736 and 52749523850; if any fail, inspect exact failing step and repair only the QA branch. Reconcile the two current-main commits against PR #170 (including the overlapping Member UI test) and rerun exact-head CI/restore. Keep Gate 0 NO-GO until production parity, Owner, public baseline, market rights, rollback and live acceptance are all evidenced.
+
+
+### Run 636D follow-up
+
+- Confirmed D1 `version=production`, current Time Travel bookmark availability, and 89 Worker versions (v89 active at 100%, v88 previous 100%). Production Time Travel restore was not invoked because Cloudflare documents it as destructive/in-place and requiring D1 Write. Retention window remains BELUM DIKETAHUI.
+- Exact candidate restore workflow still had the full source/regression step running at last status check; no PASS is claimed for unfinished tests.

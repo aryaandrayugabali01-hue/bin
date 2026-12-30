@@ -2241,3 +2241,10 @@ Current main commit 41f0116a1629fdaedbdd035d454d587c6a737f7c: Biner CI #52720740
 - Candidate `worker-version-control.mjs` snapshots existing version IDs, captures exactly one new version only when the latest deployment is pinned at 100%, and reasserts a pinned schema-aware version through a deployment plus read-after-write verification. No candidate Worker version was deployed and no production rollback was executed.
 - Candidate `.github/workflows/deploy.yml` checks a protected `production` environment for an independent required reviewer and `prevent_self_review=true` before production access; actual environment rules remain BELUM DIKETAHUI. Current main deploy workflow does not have this environment gate and scopes the Cloudflare token at job level; candidate scope is per-step.
 - Current Worker v89 remains active at 100%; no deployment or rollback occurred.
+
+
+### Run 636D — Time Travel and live rollback evidence (2026-12-30T19:30:38+07:00)
+
+- D1 API metadata reports `version=production`; current Time Travel bookmark retrieval succeeds. Cloudflare docs describe Time Travel restore as destructive and in-place, requiring D1 Write permission and cancelling in-flight queries/transactions. Production Time Travel restore was not run. Account-plan retention window remains BELUM DIKETAHUI.
+- Worker version inventory reports 89 versions; v89 is active at 100%, and v88 is the prior 100% deployment. The candidate workflow's rollback test is a local compatibility rehearsal; no actual production Worker rollback has been performed.
+- Read-only production export to an isolated local D1 clone has passed through snapshot verification, migration application and restored-clone verifier. The exact candidate regression suite remains in progress at this checkpoint.

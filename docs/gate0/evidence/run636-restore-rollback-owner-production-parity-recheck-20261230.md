@@ -59,3 +59,11 @@
 Public/auth pages: unchanged. Production Worker: unchanged. Production D1: unchanged. Secrets/bindings: unchanged. Users, balances, ledger, rounds and settlements: unchanged. No production deployment, migration, provisioning or mutation occurred. Snapshot export is read-only; all restore/migration/testing after export occurred on isolated local D1.
 
 **Next task:** G0-637-EXACT-HEAD-RESTORE-RESULT-AND-CANDIDATE-MAINLINE-SYNC-ACCEPTANCE-001.
+
+
+## Run 636D — D1 Time Travel and Worker version inventory
+
+- D1 database version is `production`; current Time Travel bookmark retrieval succeeded. The exact bookmark value is intentionally not copied into reports.
+- Worker version inventory: 89 versions. Active v89 is pinned at 100%; v88 is the immediately preceding 100% deployment.
+- Cloudflare documentation: Time Travel restore is an in-place destructive operation, requires D1 Write permission and cancels in-flight queries/transactions. No production Time Travel restore was performed; retention window is BELUM DIKETAHUI.
+- The candidate production-export/local-restore workflow is a non-destructive backup/restore rehearsal, not a production restore/undo test. Live Worker rollback remains unverified.

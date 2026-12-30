@@ -459,3 +459,10 @@ Cloudflare architecture recheck confirms Worker biner's active deployment ID f56
 - Cloudflare D1 metadata: 24 tables, 446,464 bytes, APAC. Current Time Travel bookmark lookup succeeded. No production restore was executed.
 - Production D1 applied migration head is 0028. All SQL/PRAGMA inspections were read-only; `rows_written=0`, `changed_db=false`.
 - Exact current PR #170 candidate after the restore trigger commit: `5e086a1a40ec317581d9c83f460f2fb4dbfc4049`; open Draft, 167 commits ahead, 2 behind current main, 60 changed files, 0 formal review submissions.
+
+
+### Run 636D — D1 Time Travel and Worker version inventory (2026-12-30T19:30:38+07:00)
+
+- Cloudflare D1 metadata explicitly reports `version=production`, 24 tables, 446,464 bytes, and a current Time Travel bookmark. Worker version inventory contains 89 versions; active v89 is pinned at 100%, and v88 is the immediately preceding 100% deployment.
+- Cloudflare's current D1 documentation confirms Time Travel restore overwrites the database in place and cancels in-flight queries/transactions; the restore API requires D1 Write permission. No production Time Travel restore was attempted. Plan-specific retention (7 vs 30 days) remains BELUM DIKETAHUI.
+- The existing candidate workflow's successful production export and isolated local restore is the non-destructive backup/restore rehearsal. It does not establish a production restore/undo rehearsal or live Worker rollback.
