@@ -1231,3 +1231,25 @@ Evidence: `docs/gate0/evidence/run632-private-repo-release-guard-entitlement-and
 | Market Reference | NO-GO | Current Member UI shows placeholders; production schema still has legacy symbols; provider rights/failure recovery remain unaccepted. |
 
 **Overall: GATE0_DECISION: NO-GO.** No functional round, ledger, schema, provisioning or production deployment phase is authorized by the evidence in this run. The newly verified frontend gaps must be corrected and re-tested after Gate 0 prerequisites permit implementation.
+
+## Run 634 — API and Owner session decision delta (2026-12-30T17:28:17+07:00 Asia/Jakarta)
+
+**GATE0_DECISION: NO-GO.**
+
+| Gate 0 area | Run 634 status | Evidence / remaining gap |
+|---|---|---|
+| Authority / identity | PASS | ZIP SHA/CRC and manifest 64/64 verified; main and audit branch SHAs verified; Worker v89/100%, D1 UUID and migration 0028 refreshed. |
+| API inventory | PARTIAL / NO-GO | Current-main route/method/source map is documented. Full runtime schemas/error contracts, external consumers, Koin per-route rate limits and deployed-v89 live HTTP parity remain BELUM DIKETAHUI. |
+| Member ownership | SOURCE PASS / RUNTIME PARTIAL | Member account, rounds, detail, ledger, profile and notification handlers use session-derived user.id. Synthetic A/B resource-tampering acceptance remains to be closed on exact candidate. |
+| Admin / Owner isolation | NO-GO | Main accepts Owner sessions for Koin Admin and has no Admin–Member assignment or auth_epoch. Production Owner secret names and singleton row are absent. PR #170 candidate remains Draft/unreviewed. |
+| DB / ledger / migration | NO-GO | Production migration 0028; stake cap 100,000.00 Koin; legacy symbols and BATCH archive write gap remain; Koin operational rows=0. |
+| Outcome / policy | PARTIAL / NO-GO | Main source forces PROBABILITY and current DB triggers reject non-PROBABILITY round/policy inserts, but BATCH schema remnants are not fully write-retired and there is no live policy/round acceptance. |
+| Market Reference | NO-GO | Koin-specific feed, exact symbol/timeframe contract, rights and recovery remain unresolved. |
+| Public baseline | Retained / PARTIAL | No new screenshots or HTTP status evidence obtained in this run; prior baseline evidence remains unchanged. |
+| QA / rollback / release | PARTIAL / NO-GO | Main 418/418 and audit 444/444 pass; PR #170 candidate 484/485 with one skip; all deploy jobs skipped. PR #170 has zero reviews. |
+
+The successful CI runs are source/QA evidence only. Gate 0 remains NO-GO for functional round/ledger/schema/data changes, Owner/Admin provisioning, migration and production release.
+
+Evidence: docs/gate0/evidence/run634-api-inventory-owner-session-reconciliation-20261230.md.
+
+**Next exact task:** G0-635-API-RUNTIME-ERROR-AND-AB-OWNERSHIP-ACCEPTANCE-001.
