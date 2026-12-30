@@ -3886,3 +3886,20 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Candidate `src/index.js:710–717` returns 410 `LEGACY_FEATURE_DISABLED` for `GET /api/market?symbol=…` and `?rates=…`; plain `GET /api/market` returns only the generic snapshot at lines 785–793.
 - Koin Member does not call the endpoint. The legacy trade-page query path is disabled. The required Koin symbol/timeframe feed remains unimplemented.
 - Updated `API_INVENTORY.md`, `MARKET_REFERENCE_AUDIT.md`, and the Run 628 evidence file. Next task: `G0-629-MARKET-REFERENCE-PROVIDER-RIGHTS-AND-FAILURE-STATE-ACCEPTANCE-001`.
+
+
+## Run 629 — 2026-12-30 12:27 WIB (Asia/Jakarta)
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-629-MARKET-REFERENCE-PROVIDER-RIGHTS-AND-FAILURE-STATE-ACCEPTANCE-001 | Reopened and re-hashed the exact authority ZIP; rechecked public provider docs/terms; strengthened the audit-only provider probe with exact symbol metadata and BTCUSDT/ETHUSDT crypto-catalogue assertions; re-read current-main Koin UI/market/outcome source; rechecked production D1 using SELECT only | ZIP SHA; `scripts/gate0-market-reference-probe.mjs`; `src/ui.js`; `src/market-data.js`; `src/koin-engine.js`; D1 `biner-db`; [Run 629 evidence](https://github.com/aryaandrayugabali01-hue/bin/blob/audit/gate0-v11/docs/gate0/evidence/run629-market-reference-symbols-rights-20261230.md) | Audit probe commit `143191262afdc5da2dd39f1ea7347a928e834c35`; probe workflow `52686864519` SUCCESS; artifact SHA `7d05d3b46057239cf384d9ff561658878bda5bef547365ccbcd7e2eac1df381a`; Biner CI `52686864533` in progress at latest poll | Technical provider candidate exact-symbol/timeframe probe PASS: 34/34 HTTP 200, 0 network errors, metadata 4/4, crypto catalogue 2/2, strict ticks 4/4, OHLC 20/20 | Upstream display rights and BTCUSDT/ETHUSDT alias permission remain BELUM DIKETAHUI; Koin UI still placeholder/unwired; application stale/closed/disconnected/429/503/reconnect recovery not implemented; production parity remains 0028 | Capture exact-head Biner CI result; obtain written upstream rights/alias clarification through owner-controlled channel; keep Gate 0 NO-GO until market rights and UI failure-state evidence are complete |
+
+### Run 629 verified deltas
+
+- New current public catalogue evidence confirms BTCUSDT and ETHUSDT entries in Biquote's crypto catalogue; the exact API metadata endpoints returned matching symbols.
+- All four required live ticks returned HTTP 200 with `stale=false`, source timestamps and 0–2 second quote age. All 20 OHLC requests returned matching symbol/interval and UTC bar timestamps.
+- Arwen Prime's public Markets page lists BTCUSD/ETHUSD; Biquote's exact required BTCUSDT/ETHUSDT records report `arwenprime.com` as source. This source/instrument alias relationship requires written confirmation; do not silently treat USD and USDT as interchangeable.
+- Biquote in-product display terms remain limited by rights it can grant and upstream source terms; Arwen Prime public legal text contains no explicit downstream market-data display grant. Private grant status remains BELUM DIKETAHUI.
+- Current main still does not connect the Koin Member UI to a market endpoint. Existing legacy market module lacks exact symbol/timeframe coverage. Koin outcome remains separate from market data.
+- Production D1 recheck remained read-only: migration 0028; role aggregate Admin/CLOSED=1, User/ACTIVE=4, User/CLOSED=11; owner_guard=0; Koin account/admin-operation/ledger/round/policy/audit/batch counts=0; stake max remains 100,000.00 Koin; batch INSERT/UPDATE guards absent. All successful statements reported `rows_written=0`, `changed_db=false`.
+- Audit-only probe script changed; production source and resources did not. Biner CI run `52686864533` was in progress at the latest poll, so exact-head CI is not yet PASS.

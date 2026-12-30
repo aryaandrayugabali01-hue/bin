@@ -1224,3 +1224,16 @@ Sources:
 - `src/index.js:785–793`: plain `GET /api/market` returns the generic `getLiveMarketSnapshot()` payload, with no Koin-specific mapping.
 - `src/ui.js:3844` uses the disabled query variant only on legacy trade pages; Koin's `loadMemberKoinData()` does not call the market endpoint.
 - This confirms there is no active Koin Market Reference endpoint integration in the candidate source.
+
+
+## Run 629 — exact symbols, OHLC and provider-rights recheck (2026-12-30, 12:27:49 WIB)
+
+- Audit-only probe script now validates exact symbol metadata and BTCUSDT/ETHUSDT entries in the crypto catalogue, in addition to strict ticks and all 20 OHLC combinations. Commit: `143191262afdc5da2dd39f1ea7347a928e834c35`.
+- [Market probe workflow #5](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/52686864519) SUCCESS: 34/34 HTTP 200, 0 network errors; metadata 4/4; BTCUSDT/ETHUSDT crypto catalogue 2/2; strict ticks 4/4; OHLC 20/20 for 1m, 5m, 15m, 30m and 1h.
+- All four exact symbol metadata/tick sources identify `arwenprime.com`. Tick age at probe time was 0–2 seconds and every strict tick was `stale=false`.
+- New public catalogue evidence: Biquote lists BTCUSDT and ETHUSDT. Arwen Prime's public Markets page lists BTCUSD/ETHUSD, not those USDT aliases, while it lists XAUUSD/EURUSD. The upstream instrument alias relationship remains BELUM DIKETAHUI.
+- Biquote Terms allow in-product display only within rights Biquote can grant; original-source terms may apply; raw-feed redistribution is prohibited; no SLA. Arwen Prime's public legal page says quotes derive from liquidity providers and contains no explicit external market-data display grant in the reviewed text. Private permission remains BELUM DIKETAHUI.
+- Main source re-read at `242fe22363af465aa926dbb27acfd1e89f68d711`: Koin Member still does not call a market API; UI placeholders and no timeframe/failure-state wiring remain. Legacy `src/market-data.js` is not a valid direct implementation of the four-symbol/five-timeframe contract. `src/koin-engine.js` remains market-independent.
+- Market technical provider coverage is now PASS for the sampled probe, but provider-rights and Koin UI/failure-state acceptance remain NO-GO. Gate 0 remains NO-GO.
+- Production D1 recheck: migration 0028; stake cap 100,000 Koin; no Owner/owner_guard rows; Koin tables empty; batch INSERT/UPDATE guards absent. All SQL SELECT-only, `rows_written=0`, `changed_db=false`.
+- No production or public/auth resource was changed. Full evidence: [Run 629](https://github.com/aryaandrayugabali01-hue/bin/blob/audit/gate0-v11/docs/gate0/evidence/run629-market-reference-symbols-rights-20261230.md).

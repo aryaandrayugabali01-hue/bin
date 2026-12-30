@@ -1142,3 +1142,10 @@ No production or public/auth resource changed. Gate 0 remains NO-GO for function
 ### Run 628 provider-rights finding
 
 Biquote's public docs can technically serve 1m/5m/15m/30m/1h candles and exposes freshness/closed-market/rate-limit fields, but its terms expressly preserve upstream-source restrictions. Binance, Kraken and CoinGecko impose distinct commercial-use conditions. BINER's commercial classification and licence/permission records are BELUM DIKETAHUI; exact Biquote BTCUSDT/ETHUSDT mapping is also unverified. Market Reference remains NO-GO.
+
+
+## Run 629 market evidence update — 2026-12-30
+
+- Market provider candidate technical probe now passes exact symbol metadata 4/4, BTCUSDT/ETHUSDT catalogue 2/2, strict live ticks 4/4 and OHLC 20/20 across the five required intervals. Evidence: [Run 629](https://github.com/aryaandrayugabali01-hue/bin/blob/audit/gate0-v11/docs/gate0/evidence/run629-market-reference-symbols-rights-20261230.md).
+- This does not close the Market Reference Gate 0 row: upstream source rights and BTCUSDT/ETHUSDT alias permission are BELUM DIKETAHUI; Koin Member UI remains placeholder/unwired; stale/closed/disconnected/rate-limit/reconnect UI recovery is not implemented.
+- **Market Reference decision remains NO-GO. Overall Gate 0 remains NO-GO.**
