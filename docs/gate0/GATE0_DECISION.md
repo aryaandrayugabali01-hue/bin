@@ -1297,3 +1297,23 @@ No production deployment, D1 write/migration, Owner/Admin provisioning, secret c
 ### Run 636D — backup and rollback gate (2026-12-30T19:30:38+07:00)
 
 D1 Time Travel is available on the existing production-version database and a current bookmark was retrieved. Cloudflare documents the restore operation as destructive/in-place and requiring D1 Write; it was not invoked. The production snapshot export plus isolated local restore workflow is the current non-destructive rehearsal, while live production restore/undo and live Worker rollback remain unverified. Worker version inventory contains 89 versions with v89 active at 100% and v88 as the previous 100% deployment. Gate 0 remains NO-GO.
+
+
+## Run 637 decision delta (2026-12-30T20:24:00+07:00 Asia/Jakarta)
+
+**Overall decision remains NO-GO.**
+
+| Gate 0 area | Run 637 result | Evidence / remaining gap |
+|---|---|---|
+| Baseline identity | PASS (fresh) | Exact authority ZIP hash/CRC/manifest verified; main SHA `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; Worker v89 at 100%; D1 binding UUID and migration head 0028 directly rechecked. |
+| Public baseline | PARTIAL / NO-GO | Prior screenshot/HTTP evidence retained; full numeric visual acceptance and remaining public route comparison not closed in this run. |
+| Frontend 9 + 14 states + 3 Admin | PARTIAL / NO-GO | Existing source map retained; responsive browser acceptance and all interaction states not fully proven. |
+| API/runtime | PARTIAL / NO-GO | Current candidate Admin A/B restored-D1 test had one incorrect assertion; corrected in candidate branch, rerun pending. |
+| Database/ledger | NO-GO | Production 0028; missing auth_epoch and assignment table; Owner guard empty; no Koin account/ledger/round/policy rows; stake cap remains 100,000; batch table has no INSERT/UPDATE retirement guard. |
+| Outcome/Admin | PARTIAL / NO-GO | Production trigger enforces PROBABILITY and payout snapshot 1.85x–1.95x; no live Global policy or accounts; Owner/Admin production custody not established. |
+| Market Reference | NO-GO | Provider rights, exact feed freshness and Member integration remain unverified. |
+| Auth/account isolation | NO-GO | Production Owner=0 and assignment schema absent; candidate QA still not merged or independently reviewed. |
+| QA/release/rollback | PARTIAL / NO-GO | Main CI 419/419 PASS; Owner/Admin/Global-50 QA 518 pass, 0 fail, 1 skip; candidate restore failed one false test assertion, corrected and rerun pending. Main unprotected; private-repo plan entitlement unknown. |
+| Production parity/change control | NO-GO | Worker v89 and D1 0028 remain live; migration 0031/0032 and auth/assignment/batch retirement migrations not live; no production acceptance or release approval. |
+
+Critical unknowns and NO-GO items remain. Functional round/ledger/schema/data changes and production release are still blocked.
