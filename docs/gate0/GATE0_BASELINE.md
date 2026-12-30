@@ -444,3 +444,7 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - Immediately before this addendum, audit/gate0-v11 HEAD was 9d0f1b4a8ccc570a003f64aecb4172340235eb36.
 - Fresh compare against main reports 1,749 commits ahead, 2 behind and 300 changed paths. Current audit-branch src/index.js and src/koin-engine.js blobs differ from main; these are pre-existing branch differences, not Run634 runtime edits.
 - Run634's change set from its pre-run audit HEAD remains confined to docs/gate0 reports and evidence. The branch is not a safe merge candidate without separate runtime-diff reconciliation.
+
+## Run 635 identity recheck - 2026-12-30
+
+Cloudflare architecture recheck confirms Worker biner's active deployment ID f5623454-2c7c-451e-a0c2-fb59e28edff1 and version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b at 100%. Existing domain remains biner.my.id; binding DB points to D1 biner-db (25ca82bc-ff0a-48ef-8a53-71cfa9832485); cron remains * * * * *. Repository main was rechecked at 41f0116a1629fdaedbdd035d454d587c6a737f7c. Production D1 remains migration 0028. All D1 reads in this run were read-only: rows_written=0; changed_db=false.
