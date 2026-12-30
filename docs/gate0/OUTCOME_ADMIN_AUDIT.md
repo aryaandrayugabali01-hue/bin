@@ -784,3 +784,12 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - Production stake ceiling remains 100,000.00 Koin. Batch INSERT/UPDATE retirement protections and Admin assignment enforcement are absent.
 - Production has no Koin account, ledger, round, policy version, policy audit or batch rows; Owner=0 and active Admin=0. Global 50.00% seed is absent.
 - Evidence: docs/gate0/evidence/run627-current-main-production-migration-parity-owner-review-market-rights-20261230.md.
+
+
+## Run 633 — Admin Winrate UI and Member disclosure reconciliation (2026-12-30T16:29:18+07:00 Asia/Jakarta)
+
+- Current Admin Global and Per User controls are rendered together inside the winrate panel: Global form src/ui.js 4682–4684; Per User form 4685–4686. Their POST endpoints are /api/admin/koin/policies/global and /api/admin/koin/policies/per-user (lines 5495–5508).
+- The Admin Audit Log panel is a generic audit view. adminView() reads /api/admin/audit (4610–4618), then renders actor/action/entity fields (4647–4650). The Member UI does not directly read koin_policy_audit for the dedicated Admin Winrate Audit Log mockup. Whether the generic API includes all required policy before/after, scope, target user, reason, effective time and version fields remains BELUM DIKETAHUI from the frontend source.
+- Existing tests cover Global and Per User sliders and write endpoints (admin-winrate-slider.test.mjs 13–76; koin-admin-ui.test.mjs 16–48). A dedicated policy audit-log UI assertion was not found.
+- Member confirmation currently renders the shorter disclosure at src/ui.js line 5126; the exact approved disclosure is not present as one complete statement. Effective winrate and source are displayed in a separate summary field at line 5122, but this does not satisfy the exact copy requirement.
+- Processing locks only the confirm button; direction and Batal remain enabled after state.koinBusy=true. No source change was made before Gate 0 GO.
