@@ -92,7 +92,7 @@ Next exact task: G0-636-RESTORE-ROLLBACK-OWNER-PRODUCTION-PARITY-RECHECK-001. Re
 |---|---|---|---|
 | G0-635B-MARKET-REFERENCE-UI-AND-PROVIDER-AUDIT-001 | Traced current-main market provider, endpoint routing, Member refresh behavior, symbol/timeframe mapping, cache freshness, fallback and external provider rate-limit/licensing guidance. | Evidence in docs/gate0/MARKET_REFERENCE_AUDIT.md and Run635 evidence file. Member Koin feed is not connected; legacy provider lacks XAU/USD, EUR/USD and 30m; provider timestamp age is not checked; Retry-After/backoff absent. | PARTIAL / NO-GO - rights and exact feed contract remain unresolved. |
 
-Next exact task: G0-636-RESTORE-ROLLBACK-OWNER-PRODUCTION-PARITY-RECHECK-001. Confirm permitted commercial display rights and a supported source/mapping for BTC/USDT, ETH/USDT, XAU/USD and EUR/USD at 1m/5m/15m/30m/1H, then define freshness and rate-limit acceptance without connecting market prices to outcome logic.
+Superseded by Run 635C provider-rights confirmation. Current next exact task: G0-636-RESTORE-ROLLBACK-OWNER-PRODUCTION-PARITY-RECHECK-001.
 
 ### Run 635C - provider-rights confirmation
 
