@@ -1514,3 +1514,19 @@ Production Worker, D1, secrets, bindings, domain, traffic, users, balances, ledg
 - Market Reference lacks the required symbol/timeframe feed and commercial entitlement evidence. Public baseline retains 3 visual-review items.
 - **Gate 0 decision: NO-GO.** No production Worker/D1/secret/binding/domain/user/balance/ledger/round/settlement changes.
 
+## Run 651 — decision matrix refresh
+
+| Area | Result | Current evidence |
+|---|---|---|
+| Authority package | PASS | SHA-256 matches; CRC passes; manifest 64/64 entries verified. BOS 19 Dec payout override remains 0.85–0.95. |
+| Source auth hardening | PARTIAL | Candidate rate-limits before managed Admin lookup/PBKDF2; removes legacy Admin secret login fallback; Owner-only Admin provisioning. Static assertions 8/8 PASS. Full regression is pending. |
+| Migration chain | PARTIAL | Candidate migration files are 0001–0033, 0035, 0039, 0040. Test now enforces unique increasing IDs and permits reserved gaps. Local full migration execution on latest head is not yet verified. |
+| QA | NO-GO | Biner CI #52838147333 and G0-537 #52838138988 attempt 2 failed before runner allocation; runner_id=0, zero steps, no logs. |
+| Production D1 | NO-GO | Migration 0028; no auth_epoch or admin_user_assignments; Owner/Admin/owner_guard=0; Koin accounts/ledger/rounds/policies=0; max stake trigger 100,000 Koin; legacy symbol and BATCH_QUOTA table checks remain. |
+| Owner custody | NO-GO | Deployed Worker has no OWNER_USERNAME, OWNER_PASSWORD or BINER_BOOTSTRAP_KEY bindings. |
+| Protected release | NO-GO | main protected=false; branch-protection API 403; production environment reviewer setting BELUM DIKETAHUI; PR #170 Draft/no formal review. |
+| Public baseline | PARTIAL | Prior baseline 23 PASS / 3 REVIEW / 0 FAIL; no new capture in Run651. |
+| Market Reference | NO-GO | Required symbols/timeframes and commercial entitlement remain incomplete. |
+| Rollback | NO-GO | Schema-aware rollback after auth/assignment migrations remains unverified. |
+
+**GATE0_DECISION: NO-GO.** No production migration, DML, Owner provisioning, Koin functional rollout or Worker release is authorized by current evidence.
