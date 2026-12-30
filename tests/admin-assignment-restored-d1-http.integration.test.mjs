@@ -405,7 +405,7 @@ test('Admin list, claim and status HTTP contracts isolate Admin A/B on restored 
     const assignedListA = await jsonBody(assignedListAResponse);
     assert.deepEqual(assignedListA.users.map(row => row.id), [memberA],
       'Admin A list must be derived from the session and ignore a foreign user_id query');
-    assert.ok(assignedListA.unassigned.some(row => row.id === memberB));
+    assert.ok(!assignedListA.unassigned.some(row => row.id === memberB), 'a Member assigned to Admin B must not remain globally unassigned');
     assert.ok(!assignedListA.unassigned.some(row => row.id === memberA));
 
     const assignedListBResponse = await api(base, '/api/admin/users', adminAuthB);
