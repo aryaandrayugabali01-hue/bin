@@ -530,3 +530,12 @@ Read-only Cloudflare D1 inspection against `biner-db` UUID `25ca82bc-ff0a-48ef-8
 - `koin_policy_versions` still has nullable `batch_size`; `koin_rounds` retains batch_id/batch_position compatibility columns. Their presence is not evidence that BATCH_QUOTA is active, but the production write-path retirement guard is incomplete.
 
 All queries were SELECT/PRAGMA only. Rows written: 0; database changed: false.
+
+
+## Run 638 — live production D1 recheck (2026-12-30T21:29:45+07:00 Asia/Jakarta)
+
+- `d1_migrations` latest row remains id 28, `0028_winrate_multiplier_contract.sql`, applied 2026-12-15 04:30:11.
+- Direct read-only schema query reconfirmed `users` and `sessions` lack `auth_epoch`; `admin_user_assignments` is absent. `owner_guard` row count is 0.
+- Aggregate role/status counts remain admin/CLOSED=1, user/ACTIVE=5, user/CLOSED=11.
+- Direct count query returned 0 for `koin_accounts`, `koin_admin_operations`, `koin_ledger`, `koin_rounds`, `koin_policy_versions`, `koin_policy_audit`, and legacy `koin_policy_batches`.
+- No production schema or data changed. SELECT-only D1 query metadata reports `rowsWritten=0`; no migration, DDL, DML, provisioning, balance, ledger, round or settlement mutation occurred.

@@ -1317,3 +1317,23 @@ D1 Time Travel is available on the existing production-version database and a cu
 | Production parity/change control | NO-GO | Worker v89 and D1 0028 remain live; migration 0031/0032 and auth/assignment/batch retirement migrations not live; no production acceptance or release approval. |
 
 Critical unknowns and NO-GO items remain. Functional round/ledger/schema/data changes and production release are still blocked.
+
+
+## Run 638 decision delta (2026-12-30T21:29:45+07:00 Asia/Jakarta)
+
+**Overall Gate 0 decision remains NO-GO.**
+
+| Gate 0 area | Run 638 result | Evidence / remaining gap |
+|---|---|---|
+| Authority/baseline identity | PASS (fresh) | ZIP SHA exact; CRC passed; manifest 64/64; main SHA `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; Worker v89 at 100%; D1 UUID and migration 0028 directly rechecked. |
+| Public baseline | PARTIAL / NO-GO | Accepted historical 48/48 capture, 28/28 HTTP and 24/24 visual pairs remain; no fresh screenshot/HTTP revalidation in this run. |
+| Frontend 9 + 14 + 3 | PARTIAL / NO-GO | Existing route map retained; full responsive browser and all interaction-state acceptance remain unproven. |
+| API/runtime | NO-GO | Restored-D1 exact-head test fails Admin A Koin provisioning with HTTP 401 (expected 201); diagnostic response body and root cause pending. |
+| Database/ledger | NO-GO | Production migration 0028 only; missing auth_epoch and Admin assignment schema; Owner guard=0; all Koin account/operation/ledger/round/policy/audit/batch row counts=0; stake max remains 100,000; migration 0040 batch write guards absent. |
+| Outcome/Admin | PARTIAL / NO-GO | Production has no Global policy or account rows; candidate has Owner/Admin/Global-50 synthetic QA but restored-D1 full suite not yet passing. Later BOS payout override r=0.85–0.95 remains separate from 0–100% Admin Winrate. |
+| Market Reference | NO-GO | Current official Binance terms require a written enterprise licence for commercial use/customer display; no BINER licence evidence; provider and freshness requirements remain open. |
+| Auth/ownership | NO-GO | No production Owner, Owner guard row, auth_epoch, or Admin assignment table; v89 lacks Owner secret bindings. PR #170 remains draft/unmerged. |
+| QA/release/rollback | NO-GO | New exact-head restore and Owner QA runs pending; PR #170 is 4 commits behind main with 0 formal reviews; private-repo environment protection and plan remain unknown. |
+| Production parity/change control | NO-GO | v89 and D1 0028 remain live; migrations 0031/0032/0035/0039/0040 not live; no live Owner custody, backup/restore verification or release acceptance. |
+
+No production deployment, D1 write/migration, secret change, user provisioning, balance/ledger/round/settlement mutation or public/auth page change occurred. Functional round/ledger/schema/data changes remain blocked.

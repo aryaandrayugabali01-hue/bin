@@ -2267,3 +2267,15 @@ Current main commit 41f0116a1629fdaedbdd035d454d587c6a737f7c: Biner CI #52720740
 - At this checkpoint both workflows remain IN_PROGRESS. The restore workflow completed read-only export, exact migration-0028 snapshot verification, isolated restore/migrations and restored-clone integrity/foreign-key/policy verification; its full source/regression step is still running. The Owner QA workflow completed setup, dependency install and source packing; its source/regression step is still running.
 - No exact-head PASS is claimed. No current-head Biner CI workflow run was returned for the test-fix commit; the restore workflow includes the full candidate source/regression suite.
 - Next checkpoint must inspect both workflow conclusions and only accept the fixed Admin A/B assertion after the exact-head restored-D1 test passes.
+
+
+## Run 638 — exact-head restored-D1 provisioning diagnostic (2026-12-30T21:29:45+07:00 Asia/Jakarta)
+
+- Restore run `52759171714` on candidate head `528a42ebee5e7109e3550a45ed92cef979d0a9e5` completed read-only production export, exact migration-0028 verification, isolated local restore/migrations and restored-clone integrity checks. `npm run check` passed. `npm test` failed 1 of 519 tests (518 passed).
+- Exact failing test: `Admin list, claim and status HTTP contracts isolate Admin A/B on restored production D1 clone`, file `tests/admin-assignment-restored-d1-http.integration.test.mjs:425`; Admin A Koin provisioning expected 201 but received 401. The prior unassigned-list expectation was already corrected in the earlier candidate commit; this is a separate failure.
+- Candidate source `src/koin-engine.js` guards the provisioning INSERT with current actor id/role/status/auth_epoch and returns `SESSION_GENERATION_CHANGED` when no row is inserted. This is the leading code path, not yet a proven root cause because the failed run did not capture the response body.
+- QA diagnostic commit `ed1947e77eb755cfce9fe84cee6e1303470023dd` adds sanitized JSON response detail to the assertion and reuses the existing restore trigger. No runtime code changed in that commit.
+- Exact-head restore `52770145000` and Owner/Admin/Global-50 QA `52770145100` were IN_PROGRESS at the last check. Restore snapshot export, migration-0028 verification, isolated restore/migrations and integrity verification had passed; full regression pending. No PASS is claimed.
+- PR #170 remains OPEN/DRAFT, 170 commits ahead / 4 behind current main, 60 files, with no merge. Repository is private; current GitHub plan and production environment protection remain BELUM DIKETAHUI. GitHub docs restrict required-reviewer environment protection on private repositories to Enterprise.
+
+No production Worker/D1 write, migration, secret change, account provisioning, balance/ledger/round/settlement mutation or deployment occurred.

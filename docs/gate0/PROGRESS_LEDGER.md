@@ -139,3 +139,21 @@ Next exact task: `G0-637-EXACT-HEAD-RESTORE-RESULT-AND-CANDIDATE-MAINLINE-SYNC-A
 - At this checkpoint both workflows remain IN_PROGRESS. The restore workflow completed read-only export, exact migration-0028 snapshot verification, isolated restore/migrations and restored-clone integrity/foreign-key/policy verification; its full source/regression step is still running. The Owner QA workflow completed setup, dependency install and source packing; its source/regression step is still running.
 - No exact-head PASS is claimed. No current-head Biner CI workflow run was returned for the test-fix commit; the restore workflow includes the full candidate source/regression suite.
 - Next checkpoint must inspect both workflow conclusions and only accept the fixed Admin A/B assertion after the exact-head restored-D1 test passes.
+
+
+### Run 638 — exact-head restore failure diagnostic and live production refresh (2026-12-30T21:29:45+07:00 Asia/Jakarta)
+
+Task: `G0-638-RESTORED-D1-PROVISION-401-DIAGNOSTIC-001`.
+
+- Reopened the exact authority ZIP; SHA-256 verified, ZIP CRC passed, internal manifest verified 64/64. Read root README and Master Plan; applied the later BOS override r=0.85–0.95 separately from Admin Winrate.
+- Refreshed main `ebcc6e2c430c268e30fb44556391907f58cd8e6b`, PR #127 merged, PR #170 still OPEN/DRAFT at 170 commits ahead / 4 behind main / 60 files. No merge performed.
+- Cloudflare confirms Worker `biner` v89 at 100%, D1 binding UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; Owner secret bindings absent. D1 remains at migration 0028; no auth_epoch or assignment table; Owner guard=0; one CLOSED Admin; all Koin account/operation/ledger/round/policy/audit/batch row counts are 0. Read-only query metadata rowsWritten=0.
+- Inspected restore workflow `52759171714`: `npm run check` passed; `npm test` finished 518 pass / 1 fail. The failing assertion is `tests/admin-assignment-restored-d1-http.integration.test.mjs:425`, Admin A Koin provisioning expected 201 but received 401. This is not the previously corrected unassigned-list assertion. Candidate source's guarded Admin provisioning returns 401 when its actor id/role/status/auth_epoch predicate inserts zero rows; exact JSON error remains to be captured.
+- Added a sanitized response-body diagnostic to the existing test and updated the existing restore trigger. QA-only candidate commit: `ed1947e77eb755cfce9fe84cee6e1303470023dd`. Exact-head restore `52770145000` and Owner/Admin/Global-50 QA `52770145100` are running; restore export, 0028 verification, isolated restore/migration and integrity steps passed; full regression pending.
+- Fresh official market rights check: Binance API Market Data Terms v1.0 (2026-12-04) require a written enterprise licence for commercial use; official FAQ (2026-12-21) says customer-facing commercial display requires enterprise licensing. No licence evidence; Market Reference remains NO-GO.
+- GitHub repository is private. Required-reviewer environment protection is only available for private repositories on Enterprise; actual plan/environment protection remains BELUM DIKETAHUI. Official docs checked.
+- No public/auth changes, production Worker/D1 writes, secret changes, user provisioning, balance/ledger/round/settlement mutations or deployment.
+
+Files/commits: PR #170 test + restore trigger at `ed1947e77eb755cfce9fe84cee6e1303470023dd`; audit report files and Run 638 evidence added in this audit-branch commit. Test status: full exact-head restore pending; no acceptance PASS claimed.
+
+Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCILIATION-001` — inspect the sanitized 401 JSON from `52770145000`; reproduce against the isolated restored D1; correct the smallest candidate source/test defect with a regression test; rerun full CI and restore; then reconcile PR #170's four missing main commits before review. Keep production release NO-GO.

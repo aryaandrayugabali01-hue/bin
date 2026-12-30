@@ -1277,3 +1277,10 @@ Sources:
 - Commercial status of a closed-loop, non-cash product is not established by the Koin product rule alone. Treat upstream licensing as required until the intended service use is legally classified. No provider is cleared for the Member feed.
 
 **Updated decision:** provider rights are not cleared. Binance commercial use requires a written enterprise data licence; Kraken requires prior permission for non-personal commercial public-data use; CoinGecko Demo/keyless is not commercial; Biquote and Twelve Data require upstream/plan rights checks. The Member feed remains disconnected and visual-only. Gate 0 remains NO-GO.
+
+
+## Run 638 — current official market-data rights recheck (2026-12-30)
+
+- Binance API Market Data Terms v1.0, last updated 2026-12-04, state that commercial utilization requires a separate written enterprise data licence: https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf
+- Binance's official FAQ, dated 2026-12-21, clarifies that free public access does not grant unrestricted display or redistribution and commercial customer display requires an enterprise licence: https://github.com/binance/binance-public-data/blob/master/FAQ.md
+- No BINER licence/permission record is evidenced. Because the commercial classification of this exact closed-loop customer-facing use is not established, Binance is not cleared for the Member feed. Market Reference remains visual-only and cannot affect outcome, payout or Koin value.
