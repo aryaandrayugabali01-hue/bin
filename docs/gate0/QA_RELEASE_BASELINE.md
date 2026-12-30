@@ -2259,3 +2259,11 @@ Current main commit 41f0116a1629fdaedbdd035d454d587c6a737f7c: Biner CI #52720740
 - Main branch API reports `protected=false`. PR #170 remains OPEN/DRAFT/UNMERGED, 169 commits, 60 changed files, 0 formal reviews and no requested reviewers; base SHA remains `242fe22363af465aa926dbb27acfd1e89f68d711`, while current main is `ebcc6e2c430c268e30fb44556391907f58cd8e6b`.
 - GitHub's current official documentation says required reviewers for deployment environments are only available on public repositories for Free/Pro/Team; private repositories require Enterprise for this protection rule. Repository plan is BELUM DIKETAHUI. This does not remove the need for an independent PR review and an explicit release gate. See https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/review-deployments and https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments.
 - Production deployment, Worker, D1, secrets, users, balances, ledger, rounds and settlements were not changed.
+
+
+### Run 637E — exact-head rerun status checkpoint (2026-12-30T20:26+07:00)
+
+- The existing restore trigger on candidate head `528a42ebee5e7109e3550a45ed92cef979d0a9e5` started production-snapshot restore workflow `52759171714` and G0-537 Owner/Admin/Global-50 workflow `52759171687`.
+- At this checkpoint both workflows remain IN_PROGRESS. The restore workflow completed read-only export, exact migration-0028 snapshot verification, isolated restore/migrations and restored-clone integrity/foreign-key/policy verification; its full source/regression step is still running. The Owner QA workflow completed setup, dependency install and source packing; its source/regression step is still running.
+- No exact-head PASS is claimed. No current-head Biner CI workflow run was returned for the test-fix commit; the restore workflow includes the full candidate source/regression suite.
+- Next checkpoint must inspect both workflow conclusions and only accept the fixed Admin A/B assertion after the exact-head restored-D1 test passes.
