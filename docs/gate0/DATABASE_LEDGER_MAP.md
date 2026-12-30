@@ -618,3 +618,16 @@ All D1 statements were SELECT/PRAGMA only. Query metadata: rows_written=0, chang
 - QA workflow #52835778030 has completed the full migration-history application to isolated local D1 successfully. Source regression portion is still running.
 - Production D1 remains at 0028 with zero Koin policy/account/ledger/round rows at the last read-only snapshot. No production migration or DML was executed; `rows_written=0`, `changed_db=false`.
 
+
+
+## Run 653 live D1 read-only recheck
+
+- Database: `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, Worker binding `DB`; Cloudflare metadata reports 24 tables.
+- Applied migration head is 0028 (`0028_winrate_multiplier_contract.sql`, 2026-12-15 04:30:11). Migration 0031 Global seed, 0032 50,000 cap, auth generation and Admin assignment schema are not applied.
+- `admin_user_assignments` is absent; `users.auth_epoch` and `sessions.auth_epoch` are absent. `owner_guard` has 0 rows.
+- Counts: Koin accounts 0; Koin ledger 0; Koin rounds 0; policy versions 0; policy audit 0.
+- User role/status aggregate: 5 ACTIVE users, 11 CLOSED users, 1 CLOSED Admin, 0 Owner.
+- Successful D1 metadata queries: `rows_written=0`, `changed_db=false`. All statements were SELECT/metadata inspection. No production data or schema changed.
+- Gate 0 remains NO-GO; candidate migration tests remain isolated to local D1.
+
+Evidence: `evidence/run653-exact-head-restore-retry-auth-contract-live-d1-20261231.md`.
