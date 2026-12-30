@@ -117,3 +117,7 @@ run644-exact-head-restore-after-actor-helper-test-contract-correction
 task=G0-644-RESTORED-D1-ADMIN-AB-FINAL-ACCEPTANCE-001
 candidate=qa/gate0-owner-auth-clean-main-20261224-run468
 reason=Re-run read-only production snapshot export and isolated local restore after correcting the QA source test to assert the parameterized currentPrivilegedActorPredicate helper itself. Run 643 restored clone and Admin A/B HTTP integration passed; only the newly-added static guard incorrectly looked for actor.auth_epoch literally inside the route rather than the helper. Re-run exact-head full regression, restored Admin A/B, and Owner/Admin/Global-50 QA. No production writes, migrations, secrets changes, Worker deployment or traffic change.
+run653-exact-head-restore-after-member-cookie-namespace-contract-correction
+candidate_head_before=a708f7efb04e7ef4a2412ac6ff7582296ff3ef95
+task=G0-653-EXACT-HEAD-RESTORE-ADMIN-AB-AND-OWNER-ACCEPTANCE-001
+reason=Run the existing read-only production D1 snapshot export and isolated local restore against the current PR #170 head after the restored-D1 HTTP test corrected the Member-cookie namespace expectation from 403 to 401. Verify migration-0028 baseline, exact candidate migration chain through 0040, restored Worker Admin A/B ownership and session isolation, Owner-created Admin and Global 50.00% policy/audit, then run npm run check and npm test. No production D1 writes, Worker deployment, secrets changes, provisioning, balance/ledger/round mutation, or public/auth source changes.
