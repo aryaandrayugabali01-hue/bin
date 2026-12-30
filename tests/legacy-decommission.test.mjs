@@ -5,6 +5,7 @@ import app from '../src/index.js';
 
 const workerSource=readFileSync(new URL('../src/index.js',import.meta.url),'utf8');
 const uiSource=readFileSync(new URL('../src/ui.js',import.meta.url),'utf8');
+const legalSource=readFileSync(new URL('../src/legal-pages.js',import.meta.url),'utf8');
 const marketSource=readFileSync(new URL('../src/market-data.js',import.meta.url),'utf8');
 const staticAssetSource=readFileSync(new URL('../src/static-assets-extra.js',import.meta.url),'utf8');
 
@@ -158,6 +159,8 @@ test('retired MOU and payment integrations are absent from the Member UI bundle'
 test('unreferenced legacy trade helpers, retired hero assets and obsolete idempotency code stay removed',()=>{
   assert.equal(uiSource.includes('const orderRows='),false,'unused legacy Trade orderRows variable remains');
   assert.equal(uiSource.includes('const moneyKoin='),false,'unused Admin moneyKoin variable remains');
+  assert.equal(legalSource.includes('privacyActive'),false,'unused Privacy navigation flag remains');
+  assert.equal(legalSource.includes('termsActive'),false,'unused Terms navigation flag remains');
 
   for(const symbol of ['beginIdempotency','completeIdempotency','releaseIdempotency','runIdempotentBatch','rateLimitAuth','authBlocked','DIPAY_BASE_URL','DIPAY_CALLBACK_URL']) {
     assert.equal(workerSource.includes(symbol),false,'unused legacy helper remains: '+symbol);
