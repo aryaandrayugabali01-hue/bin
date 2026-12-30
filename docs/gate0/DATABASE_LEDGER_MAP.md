@@ -557,3 +557,12 @@ All queries were SELECT/PRAGMA only. Rows written: 0; database changed: false.
 - Aggregate custody/policy query returned zero Owner guard rows, zero Owner users, zero active Admin users, and zero enabled Global policy rows. No identifiers or personal records were selected.
 - Legacy schema tables remain present, including `deposit_requests`, `withdrawal_requests`, `exchange_trades`, `wallets`, and legacy `ledger`. Their continued presence is a schema fact, not proof that current UI/API uses them; full legacy data/route retirement remains separately evidenced.
 - All D1 calls were SELECT-only. Query metadata: `rowsWritten=0`; no DDL, DML, migration, provisioning, balance, ledger, round or settlement change occurred.
+
+## Run 643 — production round constraint and reserve-trigger evidence
+
+- Fresh read-only query of production `sqlite_master` returned the exact `koin_rounds` definition and two triggers. `koin_round_validate_stake_bounds` enforces 10,000–10,000,000 cents, equivalent to 100.00–100,000.00 Koin. The approved maximum is 50,000.00 Koin; migration 0032 is not live.
+- Production `koin_rounds` still permits `distribution_mode='BATCH_QUOTA'`, `batch_id` and `batch_position` under its CHECK constraint. This proves the old schema still accepts the retired mode; it does not prove the current Worker actively writes it. Runtime retirement and migration 0040 still require separate evidence.
+- The same table's symbol CHECK still lists legacy `.vxc` symbols. Current-main canonical symbol mapping is not reflected in this production schema snapshot.
+- `koin_round_reserve_stake` is an AFTER INSERT trigger that subtracts stake from available, adds it to reserved, and inserts a `ROUND_RESERVED` Koin ledger event. This confirms the production reservation semantics at migration 0028.
+- Schema constraints include `payout_factor_bp` 85–95, `win_profit_percent` 85–95 and `total_multiplier_bp` 18,500–19,500. These numeric bounds are consistent with BOS's 0.85–0.95 profit component and 1.85x–1.95x total return; the column label `payout_factor_bp` remains semantically ambiguous and needs source-level mapping before functional changes.
+- Query metadata: rowsRead=127, rowsWritten=0; changed_db=false.
