@@ -217,3 +217,13 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 - Rechecked PR #170: OPEN/DRAFT, head `f08ed88967c59ab9a4c69878c686cb89cbe28400`, 171 ahead / 4 behind, 60 files, `mergeable=false`, `mergeable_state=dirty`.
 - Identified overlap with current-main file-hygiene commits in `src/index.js`, `src/ui.js` and five auth/member/visual/trade regression test files. Main also deleted three legacy trade helper/test files; stale candidate references need review.
 - No merge/rebase attempted while restore and Owner QA runs are pending. Next: finish exact-head 401 diagnosis, then resolve conflicts on QA branch and rerun full tests.
+
+### Run 646 / G0-646-LIVE-OWNER-RELEASE-RECHECK
+
+- Deliverable: `docs/gate0/evidence/run646-live-worker-d1-pr-protection-public-recheck-20261231.md`; refreshed GATE0_BASELINE, PUBLIC_BASELINE, AUTH_ISOLATION_AUDIT, QA_RELEASE_BASELINE and GATE0_DECISION.
+- Authority: exact 11 Dec ZIP SHA-256 verified as 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad.
+- Evidence: Worker v89/100%; D1 0028; Owner/Admin/owner_guard=0; no Owner secret bindings; production stake max 100,000.00; all D1 queries rows_written=0 and changed_db=false.
+- QA: restore #52789285372 520/520 PASS; Owner/Admin/Global-50 #52789285067 519 PASS / 1 skipped; main CI #52756784966 419/419 PASS. QA used isolated local D1.
+- Release protection: main protected=false; PR #170 OPEN/DRAFT, 189 ahead/4 behind, mergeable=false, 0 formal reviews; production environment protection not verified.
+- Public: fresh web retrieval failed internally; main cleanup commit 4d38dbf removes legal-page aria-current attributes, while production v89 remains unchanged.
+- Result: Gate 0 NO-GO; no production mutation. Next exact task: obtain production Owner credential/bootstrap custody and configure the existing GitHub production environment with an independent required reviewer plus prevent-self-review; then reconcile PR #170 with current main and rerun exact-head QA/public regression before re-evaluating the decision matrix.
