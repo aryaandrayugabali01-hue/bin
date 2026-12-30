@@ -3762,3 +3762,10 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 **Run 625 production boundary:** no public/auth page, production Worker, D1 schema/data, secret, binding, domain, traffic, user, balance, ledger, round, outcome, settlement or payment state changed. All production D1 queries were SELECT-only with rows_written=0 and changed_db=false. No production migration, restore, provisioning or deployment occurred.
 
 **Run 625 audit boundary:** changes were confined to scripts/gate0-market-reference-probe.mjs, .github/workflows/gate0-market-reference-probe.yml and Gate 0 evidence/report files on audit/gate0-v11. No audit-only document or workflow was pushed to main or deployed.
+
+
+## Run 625 CI follow-up
+
+- Biner CI run 52654721267 / #5125 was cancelled when the audit branch was advanced from the script/workflow commit to the consolidated Run 625 evidence commit. It is not a passing test result and is not counted as acceptance.
+- The isolated market probe run 52654721346 / #1 completed SUCCESS with 32/32 HTTP 200, 4/4 strict tick and 20/20 OHLC.
+- A fresh Biner CI run is triggered by this documentation-only progress commit so the final audit branch head can be checked. The dedicated market probe remains GET-only and does not deploy or access production credentials.
