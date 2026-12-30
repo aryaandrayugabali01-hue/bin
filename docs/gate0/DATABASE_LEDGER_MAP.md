@@ -631,3 +631,16 @@ All D1 statements were SELECT/PRAGMA only. Query metadata: rows_written=0, chang
 - Gate 0 remains NO-GO; candidate migration tests remain isolated to local D1.
 
 Evidence: `evidence/run653-exact-head-restore-retry-auth-contract-live-d1-20261231.md`.
+
+## Run 654 — production trigger and schema parity recheck (2026-12-31T06:30:48+07:00 Asia/Jakarta)
+
+- Applied migration head remains 0028; migration 0030 canonical symbol schema, 0031 Global 50 seed, 0032 50,000 cap and 0033 batch-write retirement are not applied.
+- Actual production round symbol CHECK still permits legacy .vxc symbols; current main validation accepts BTC/USDT, ETH/USDT, XAU/USD and EUR/USD. New canonical-symbol rounds cannot pass the production 0028 table CHECK.
+- Actual stake trigger remains 10,000–10,000,000 cents (100.00–100,000.00 Koin), while approved main migration 0032 caps at 5,000,000 cents (50,000.00 Koin).
+- Existing policy and round INSERT triggers reject new BATCH_QUOTA modes. The batch table has only a no-delete trigger; INSERT/UPDATE retirement triggers from migration 0033 are not present. Legacy table/column CHECKs still admit BATCH_QUOTA.
+- 19 Koin triggers were inspected. Reservation and settlement triggers atomically update materialized `koin_accounts` and append `koin_ledger` events; settlement validates RUNNING→SETTLED, immutable round snapshot, planned outcome, due time, reserved balance and payout range.
+- Current counts: Koin accounts=0, ledger=0, rounds=0, policy versions=0, policy audit=0. `koin_policy_control` and `system_control` each have one unpaused singleton row.
+- Role aggregate: Admin/CLOSED=1, User/ACTIVE=5, User/CLOSED=11, Owner=0; owner_guard=0. Assignment/auth-generation schema is absent.
+- D1 reads only; rows_written=0; changed_db=false.
+- Evidence: `evidence/run654-live-d1-schema-owner-market-ci-runner-recheck-20261231.md`.
+

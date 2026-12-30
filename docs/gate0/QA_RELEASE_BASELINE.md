@@ -2448,3 +2448,12 @@ No production Worker/D1 write, migration, secret change, account provisioning, b
 - Production snapshot export is read-only; local restore remains the only migration target. No production migration or deployment occurred.
 
 Evidence: `evidence/run653-exact-head-restore-retry-auth-contract-live-d1-20261231.md`.
+
+## Run 654 — exact-head runner retry and release protection (2026-12-31T06:30:48+07:00 Asia/Jakarta)
+
+- Main CI #52756784966 on main `ebcc6e2c430c268e30fb44556391907f58cd8e6b`: PASS, `npm run check` and `npm test`, 419/419.
+- PR #170 exact head `433e5d9ca18708732060b943b1210c0ff1e5cda4`: Biner CI #52852378012, G0-537 #52852371347 and production snapshot restore #52852371387 were retried (attempt 3); all failed before runner allocation, `runner_id=0`, zero steps. No current-head test or restore PASS is claimed.
+- Main branch protection is disabled; required status checks are off. PR #170 is Draft and has 0 formal reviews. Production environment reviewer setting remains BELUM DIKETAHUI.
+- Worker v89 / 100%, D1 0028. No production deployment or migration.
+- Evidence: `evidence/run654-live-d1-schema-owner-market-ci-runner-recheck-20261231.md`.
+

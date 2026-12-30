@@ -325,3 +325,19 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 - Owner secret bindings absent. Main CI passed; candidate runner failure root cause BELUM DIKETAHUI. No production mutation.
 - Result: Gate 0 NO-GO.
 - Next exact task: obtain runner execution for exact PR head and complete npm check/test plus isolated D1 restore/Owner/Admin A/B/Global-50 acceptance; then resolve Owner custody, independent protected reviewer, market entitlement, public baseline and schema-aware rollback evidence.
+
+## Run 654 — live D1, Owner, market and CI runner recheck (2026-12-31T06:30:48+07:00 Asia/Jakarta)
+
+- **Task IDs:** G0-654-PACKAGE, G0-654-IDENTITY, G0-654-D1, G0-654-OWNER, G0-654-MARKET, G0-654-CI, G0-654-RELEASE.
+- Reopened exact Library authority ZIP; SHA-256 matched; ZIP CRC passed; manifest 64/64 file hashes and byte lengths verified.
+- Rechecked main SHA `ebcc6e2c430c268e30fb44556391907f58cd8e6b`, audit branch pre-run HEAD `c8f984dec467dc1412d4ab8782fa1aae3a27523a`, PR #170 exact head `433e5d9ca18708732060b943b1210c0ff1e5cda4`.
+- Cloudflare recheck: Worker v89 at 100%; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; D1 binding DB → biner-db UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028.
+- D1 schema and trigger inspection confirms canonical symbols, 50,000 stake cap and batch write-retirement migrations are not live. Koin tables remain empty; 19 trigger definitions were inspected. All D1 operations were SELECT-only; rows_written=0; changed_db=false.
+- Owner/Auth: Owner=0, owner_guard=0, assignment table and auth_epoch columns absent; Owner binding names absent. Main branch protected=false; PR #170 Draft with 0 formal reviews.
+- Market: current main feed still lacks required XAU/USD, EUR/USD and timeframe series; commercial entitlement remains BELUM DIKETAHUI.
+- Main CI #52756784966 PASS 419/419. Exact PR #170 Biner CI/G0-537/restore retries at attempt 3 failed before runner allocation (runner_id=0, steps=[]); no current-head test result is claimed.
+- **Files updated:** Gate 0 baseline, database/ledger, auth/isolation, market, QA/release, decision matrix, progress ledger, and Run654 evidence.
+- **Production mutation:** none. Public/auth pages, Worker, D1, secrets, bindings, domain, traffic, users, balances, ledger, rounds and settlements unchanged.
+- **Result:** Gate 0 NO-GO.
+- **Next exact task:** G0-655 — diagnose the GitHub Actions runner-allocation failure on the exact PR #170 head and obtain an executed current-head CI/isolated restore result; continue independent Owner custody, public visual review, market entitlement and schema-aware rollback evidence in parallel.
+

@@ -1564,3 +1564,24 @@ Production Worker, D1, secrets, bindings, domain, traffic, users, balances, ledg
 Evidence: `evidence/run653-exact-head-restore-retry-auth-contract-live-d1-20261231.md`.
 
 No production Worker, D1, secrets, bindings, domain, traffic, users, balances, ledger, rounds, settlements or public/auth pages were changed.
+
+## Run 654 — Gate 0 decision delta (2026-12-31T06:30:48+07:00 Asia/Jakarta)
+
+| Area | Result | Evidence / remaining gap |
+|---|---|---|
+| Authority and identity | PASS | Exact ZIP SHA/CRC/manifest 64/64; main ebcc6e2; Worker v89/100%; D1 binding/UUID recorded. |
+| Public baseline | PARTIAL | 28/28 prior route checks matched; 17/17 runner screenshots were Edge 403; root comparisons passed but 3 of 26 comparisons remain REVIEW. No new screenshots this run. |
+| Frontend | PARTIAL | Main source maps all Member routes/states, but current exact-head candidate regression did not execute because no GitHub runner was allocated. |
+| API and ownership | NO-GO | Production Owner=0, owner_guard=0; Admin assignment table and auth_epoch columns absent; Owner secret bindings absent. |
+| Database/ledger | NO-GO | D1 0028; canonical symbol migration 0030, Global 50 seed 0031, 50,000 cap 0032 and batch retirement 0033 are not live. Koin tables are empty. |
+| Outcome/policy | PARTIAL | Main source and existing triggers implement PROBABILITY, 85–95% profit component and atomic reservation/settlement; production Global policy row is absent and policy version count=0. |
+| Market Reference | NO-GO | Main feed has 24-hour PAXG/BTC/ETH/BNB/SOL/XRP/USDT tickers, not the required four instruments and five timeframes; commercial entitlement is BELUM DIKETAHUI. |
+| QA/restore | NO-GO | Main CI 419/419 PASS; exact PR #170 CI, G0-537 and restore retries all failed with runner_id=0 and no steps. |
+| Rollback/release protection | NO-GO | Main protected=false, required checks off, PR #170 Draft/0 reviews; schema-aware rollback and live acceptance incomplete. |
+
+**GATE0_DECISION: NO-GO.** No functional round/ledger/schema/data change, production migration or Worker deployment is authorized.
+
+Production Worker, D1, secrets, bindings, domain, traffic, users, balances, ledger, rounds, settlements and public/auth pages were unchanged. D1 rows_written=0; changed_db=false.
+
+Evidence: `evidence/run654-live-d1-schema-owner-market-ci-runner-recheck-20261231.md`.
+

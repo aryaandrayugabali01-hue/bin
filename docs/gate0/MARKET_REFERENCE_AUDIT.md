@@ -1387,3 +1387,12 @@ Provider entitlement/commercial display rights remain unverified. Market Referen
 - No 1m/5m/15m/30m/1H candle endpoint or XAU/USD/EUR/USD market pair exists in this module. Current candidate has not changed this source.
 - The live v89 Worker source has not been exported for byte-for-byte comparison in this run. Prior Run 648 live `/api/market` evidence remains the production response baseline.
 - Market Reference remains visual-only by Koin source dependency; provider rights for the current fallback chain and the required data contract remain **BELUM DIKETAHUI / NO-GO**. No provider or production setting changed.
+
+## Run 654 — current main market-source recheck (2026-12-31T06:30:48+07:00 Asia/Jakarta)
+
+- Current main `src/market-data.js` uses 24-hour ticker APIs from Kraken, Binance and CoinGecko. Its mapped bases are PAXG, BTC, ETH, BNB, SOL and XRP, plus USDT.
+- The feed does not provide the required XAU/USD and EUR/USD instruments or 1m, 5m, 15m, 30m and 1H time-series candles. Freshness behavior is a 5-second cache TTL and 60-second maximum stale fallback; provider request timeout is 5 seconds.
+- `src/koin-engine.js` validates the four canonical visual references but does not import market data or use market prices for outcome selection.
+- Commercial entitlement/permission for production display remains BELUM DIKETAHUI. Market Reference acceptance remains NO-GO.
+- Evidence: `evidence/run654-live-d1-schema-owner-market-ci-runner-recheck-20261231.md`.
+

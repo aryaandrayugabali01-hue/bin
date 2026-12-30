@@ -622,3 +622,16 @@ Main CI #52756784966: npm run check PASS; npm test 419/419 PASS; deploy skipped.
 - Koin accounts/ledger/rounds/policies/legacy batch rows=0. Stake trigger max=10,000,000 cents (100,000 Koin); batch and old symbol compatibility remain in the current schema.
 - D1 queries SELECT/PRAGMA only; rows_written=0, changed_db=false.
 - No production resource or user/account state changed.
+
+## Run 654 — current identity refresh (2026-12-31T06:30:48+07:00 Asia/Jakarta)
+
+- Main SHA: `ebcc6e2c430c268e30fb44556391907f58cd8e6b`.
+- Existing audit branch pre-run HEAD: `c8f984dec467dc1412d4ab8782fa1aae3a27523a`.
+- PR #170 candidate head: `433e5d9ca18708732060b943b1210c0ff1e5cda4`, Draft, 195 commits, 62 changed files, 0 formal reviews.
+- Worker `biner` v89 / 100%; version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+- Domain `https://biner.my.id`; D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; production migration head 0028.
+- Worker binding names only: ADMIN_PASSWORD, ADMIN_USERNAME, DB, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner bootstrap/login binding names remain absent; no secret values were read.
+- Exact authority ZIP SHA-256, CRC and manifest 64/64 verification PASS.
+- Mode: read-only production inspection and isolated QA workflow retries. No production mutation.
+- Evidence: `evidence/run654-live-d1-schema-owner-market-ci-runner-recheck-20261231.md`.
+

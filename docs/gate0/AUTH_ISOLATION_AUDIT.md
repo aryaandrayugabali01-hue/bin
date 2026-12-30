@@ -1533,3 +1533,14 @@ The latest QA source maps the Member/Admin session namespaces explicitly: `curre
 PR #170 remains Draft with no formal review submissions. GitHub branch metadata reports `main.protected=false`; required status checks are off. Production environment reviewer settings remain BELUM DIKETAHUI via the available connector. Owner secret values were not read or recorded.
 
 Evidence: `evidence/run653-exact-head-restore-retry-auth-contract-live-d1-20261231.md`.
+
+## Run 654 — production Owner and session-schema recheck (2026-12-31T06:30:48+07:00 Asia/Jakarta)
+
+- Production aggregate: Admin/CLOSED=1; User/ACTIVE=5; User/CLOSED=11; Owner=0.
+- `owner_guard`=0; `admin_user_assignments` is absent; `users.auth_epoch` and `sessions.auth_epoch` are absent.
+- Worker settings expose only binding names ADMIN_PASSWORD, ADMIN_USERNAME, DB, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET. Owner login/bootstrap bindings OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent; values were not requested.
+- Main branch is unprotected (`protected=false`); required status checks are off. PR #170 remains Draft with 0 formal reviews.
+- Candidate auth/assignment migrations 0035, 0039 and 0040 are QA-branch-only and have not been applied to production. Candidate exact-head CI/restore still did not execute (runner_id=0, steps=[]).
+- D1 operations were read-only; no account/session/role mutation.
+- Evidence: `evidence/run654-live-d1-schema-owner-market-ci-runner-recheck-20261231.md`.
+
