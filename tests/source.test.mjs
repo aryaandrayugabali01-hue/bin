@@ -214,8 +214,11 @@ test('Trade audit parity: Home asset selection, pending confirmation and 15-seco
   assert.match(APP_HTML, /TRANSAKSI SEDANG DIPROSES/);
   assert.match(APP_HTML, /tradeMarketRequestId/);
   assert.match(APP_HTML, /15000/);
-  assert.match(marketModule, /asks: validOrderRows\(depth\.asks, 'Binance'\)/);
-  assert.match(marketModule, /asks: validOrderRows\(book\.asks, 'Kraken'\)/);
+  assert.match(marketModule, /export async function getLiveMarketSnapshot\(\)/);
+  assert.match(marketModule, /getBinanceTickerPrices\(\)/);
+  assert.match(marketModule, /getKrakenTickerPrices\(\)/);
+  assert.match(marketModule, /MARKET_TICKER_MAX_STALE_MS/);
+  assert.doesNotMatch(marketModule, /getLiveTradeMarketData|validOrderRows|validCandleRows/);
   assert.match(APP_HTML, /function tradeOrderQtyDigits\(symbol\)/);
 });
 
@@ -330,7 +333,7 @@ test('Cloudflare Worker serves coin and BINER WebP assets from isolated source m
     const stored = await readFile(new URL('../public' + path, import.meta.url));
     assert.deepEqual(stored, Buffer.from(asset.data, 'base64'), path + ' public bytes match Worker bundle');
   }
-  for (const path of ['/hero/biner-landing-hero.svg','/hero/1795070629700.webp','/run-block/assets/list.svg']) {
+  for (const path of ['/hero/biner-landing-hero.svg','/hero/biner-landing-promo.svg','/hero/biner-landing-cta.svg','/run-block/assets/list.svg']) {
     const asset = core.STATIC_ASSETS_CORE[path] || extra.STATIC_ASSETS_EXTRA[path];
     assert.ok(asset, 'missing bundled asset ' + path);
   }
