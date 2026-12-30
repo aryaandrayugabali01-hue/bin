@@ -1462,3 +1462,13 @@ Candidate QA source head 7e924972a947b264eba9e95d83c922e8406a3fe8 passed the iso
 - Fresh D1 SELECT: Owner=0, active Admin=0, owner_guard=0, admin_user_assignments absent, users.auth_epoch absent, sessions.auth_epoch absent.
 - Isolated QA workflow 52789285067 passed 519/520 tests (0 failed, 1 skipped); G0-537 direct Owner login, Owner singleton, Owner-created Admin, Admin role boundary and Global 50.00% PROBABILITY audit passed on disposable local D1 only.
 - This QA success does not establish production Owner custody or live Admin/Member isolation. Production remains NO-GO.
+
+
+## Run 647 — production Owner custody and schema recheck (2026-12-31T01:32:16+07:00 Asia/Jakarta)
+
+- Cloudflare secret listing was reduced to name/type only. Existing names: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Owner binding names `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent. No secret value was read or logged.
+- D1 SELECT confirms no active Owner, no active Admin and zero `owner_guard` rows.
+- `admin_user_assignments` is absent; `users.auth_epoch` and `sessions.auth_epoch` are absent. Production account isolation cannot be proven under the required assignment/session-generation model.
+- Koin accounts, ledger, rounds and policy rows are zero; no real production Admin provisioning or Member isolation can be exercised.
+- Isolated QA workflows passed on local D1 only; they do not establish production Owner custody or production A/B account isolation.
+- Gate 0 Auth/Owner/Isolation remains FAIL. No PII or secret values were emitted. Evidence: `evidence/run647-live-readonly-branch-protection-pr-recheck-20261231.md`.
