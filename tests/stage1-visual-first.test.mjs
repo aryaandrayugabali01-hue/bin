@@ -335,7 +335,7 @@ test('Member dashboard is focused on non-cash IDR simulation and keeps legacy wa
 
 test('Primary Trading page is the Rise/Fall simulator workspace; legacy LONG/SHORT remains isolated', () => {
   const sim = blockBetween(ui, 'function tradeView(){', 'function legacyTradeView(){');
-  const legacy = blockBetween(ui, 'function legacyTradeView(){', 'function assetPrice(');
+  const legacy = blockBetween(ui, 'function legacyTradeView(){', 'function applyWalletMarketPrices(');
   assert.match(sim, /Trading Rise \/ Fall/);
   assert.match(sim, /MARKET REFERENCE/);
   assert.match(sim, /riseFallPrototypePanel\(currentPrice,quoteCurrency\)/);

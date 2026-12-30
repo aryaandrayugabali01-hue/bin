@@ -38,7 +38,8 @@ test('Signed-in dashboard prioritizes account actions without public promo carou
  assert.ok(home.length>0);
  assert.ok(!home.includes('heroCarouselView()'));
  assert.ok(ui.includes('function publicLandingView()'));
- assert.ok(ui.includes('heroCarouselView()'));
+ assert.ok(ui.includes('function memberKoinHomeView()'));
+ assert.ok(!ui.includes('heroCarouselView()'));
 });
 test('User account controls have safe space above the fixed mobile navigation',()=>{
  assert.ok(ui.includes('body.user-portal-active .main{padding-bottom:calc(124px + env(safe-area-inset-bottom))!important}'));

@@ -8,7 +8,7 @@ import { renderLegalPage } from '../src/legal-pages.js';
 const source = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
 const legalSource = await readFile(new URL('../src/legal-pages.js', import.meta.url), 'utf8');
 const indexSource = await readFile(new URL('../src/index.js', import.meta.url), 'utf8');
-const landing = source.slice(source.indexOf('function publicLandingMarketCard('), source.indexOf('function heroCarouselView()'));
+const landing = source.slice(source.indexOf('function publicLandingMarketCard('), source.indexOf('function homeView()'));
 
 test('public landing follows the mobile reference structure from header through footer', () => {
   for (const marker of [

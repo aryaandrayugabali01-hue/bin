@@ -212,57 +212,6 @@ async function audit(env,actor,action,entityType,entityId,metadata={},request=nu
 async function marketData() {
   return getLiveMarketSnapshot();
 }
-async function beginIdempotency(env, userId, operation, request, payload) {
-  const key = String(request.headers.get('Idempotency-Key') || '').trim();
-  if (!key) {
-    throw Object.assign(new Error('Idempotency-Key wajib disertakan untuk transaksi yang mengubah saldo.'), { status: 400, code: 'MISSING_IDEMPOTENCY_KEY' });
-  }
-  if (!/^[A-Za-z0-9._:-]{16,128}$/.test(key)) {
-    throw Object.assign(new Error('Idempotency-Key harus 16 sampai 128 karakter yang valid.'), { status: 400, code: 'INVALID_IDEMPOTENCY_KEY' });
-  }
-  const requestHash = await digest(JSON.stringify(payload));
-  try {
-    await env.DB.prepare(`INSERT INTO idempotency_requests(user_id,operation,idempotency_key,request_hash,status)
-      VALUES(?,?,?,?,'PROCESSING')`).bind(userId, operation, key, requestHash).run();
-  } catch (error) {
-    const existing = await env.DB.prepare(`SELECT request_hash,status,response_json FROM idempotency_requests
-      WHERE user_id=? AND operation=? AND idempotency_key=? LIMIT 1`).bind(userId, operation, key).first();
-    if (!existing) throw error;
-    if (existing.request_hash !== requestHash) {
-      throw Object.assign(new Error('Idempotency-Key sudah digunakan untuk data transaksi yang berbeda.'), { status: 409, code: 'IDEMPOTENCY_KEY_REUSED' });
-    }
-    if (existing.status === 'COMPLETED' && existing.response_json) {
-      return { response: json({ ...JSON.parse(existing.response_json), replayed: true }) };
-    }
-    throw Object.assign(new Error('Permintaan dengan kunci yang sama sedang diproses atau perlu pemeriksaan.'), { status: 409, code: 'IDEMPOTENCY_IN_PROGRESS' });
-  }
-  return { key, operation };
-}
-async function completeIdempotency(env, userId, ticket, payload) {
-  if (!ticket?.key) return;
-  await env.DB.prepare(`UPDATE idempotency_requests SET status='COMPLETED',response_json=?,completed_at=?
-    WHERE user_id=? AND operation=? AND idempotency_key=? AND status='PROCESSING'`)
-    .bind(JSON.stringify(payload), new Date().toISOString(), userId, ticket.operation, ticket.key).run();
-}
-async function releaseIdempotency(env, userId, ticket) {
-  if (!ticket?.key) return;
-  await env.DB.prepare(`DELETE FROM idempotency_requests WHERE user_id=? AND operation=? AND idempotency_key=? AND status='PROCESSING'`)
-    .bind(userId, ticket.operation, ticket.key).run();
-}
-async function runIdempotentBatch(env, userId, ticket, statements) {
-  try {
-    return await env.DB.batch(statements);
-  } catch (error) {
-    try {
-      await releaseIdempotency(env, userId, ticket);
-    } catch (cleanupError) {
-      console.error('Biner could not release an idempotency ticket after a D1 batch failure', cleanupError?.stack || cleanupError);
-    }
-    throw error;
-  }
-}
-
-
 async function sessionForUser(env, userId, maxAgeSeconds = SESSION_SECONDS, authEpoch = 0) {
   const tokenBytes = crypto.getRandomValues(new Uint8Array(32));
   const token = Array.from(tokenBytes, b => b.toString(16).padStart(2, '0')).join('');
@@ -614,20 +563,6 @@ async function controlLogin(request, env, role) {
   };
   return json({ ok: true, authenticated: true, user: user }, 200, { 'Set-Cookie': sessionCookie(token, maxAge, cookieName, role === 'owner' ? 'Strict' : 'Lax') });
 }
-async function rateLimitAuth(env, key, success) {
-  const now = Math.floor(Date.now() / 1000);
-  if (success) {
-    await env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(key).run();
-    return;
-  }
-  await env.DB.prepare(`INSERT INTO auth_attempts(key,attempts,window_started_at,blocked_until)
-    VALUES(?,1,?,0)
-    ON CONFLICT(key) DO UPDATE SET
-      attempts=CASE WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN 1 ELSE auth_attempts.attempts+1 END,
-      window_started_at=CASE WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN excluded.window_started_at ELSE auth_attempts.window_started_at END,
-      blocked_until=CASE WHEN (CASE WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN 1 ELSE auth_attempts.attempts+1 END) >= 8 THEN excluded.window_started_at+900 ELSE auth_attempts.blocked_until END`)
-    .bind(key, now).run();
-}
 async function admitDualRateLimitAttempt(env, keys) {
   if (!Array.isArray(keys) || keys.length < 1 ||
       keys.some(key => typeof key !== 'string' || !key) ||
@@ -670,16 +605,6 @@ async function admitDualRateLimitAttempt(env, keys) {
   `).bind(now, ...keys, ...keys, now, now).run();
   return Number(result.meta?.changes || 0) === keys.length;
 }
-
-
-
-async function authBlocked(env, key) {
-  const row = await env.DB.prepare('SELECT blocked_until FROM auth_attempts WHERE key=?').bind(key).first();
-  return Number(row?.blocked_until || 0) > Math.floor(Date.now() / 1000);
-}
-
-const DIPAY_BASE_URL = 'https://www.dipayuk.com/api';
-const DIPAY_CALLBACK_URL = 'https://biner.my.id/api/dipay/callback';
 
 
 
