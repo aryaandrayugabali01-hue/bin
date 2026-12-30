@@ -3872,3 +3872,10 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Revalidation attempted for `/`, `/login`, `/register`, `/privacy`, and `/terms`. Web reader returned an internal error; direct HTTP HEAD requests failed DNS resolution for `biner.my.id`. No new HTTP status or screenshot is claimed.
 - `docs/gate0/PUBLIC_BASELINE.md` records this blocker; the earlier baseline remains historical evidence only.
 - Next exact task remains `G0-629-MARKET-REFERENCE-PROVIDER-RIGHTS-AND-FAILURE-STATE-ACCEPTANCE-001`, with public DNS/browser revalidation to resume when a usable path is available.
+
+
+### Run 628 final CI status
+
+- Audit-doc-only CI run on evidence commit `67bc3efe9e73297afc331af3729c1ee78dc71aea` was cancelled by subsequent documentation commits; the final progress-ledger-only commit did not trigger a new source CI run. No code changed on the audit branch.
+- Candidate PR #170 exact source HEAD `0acfa1cbdfa98558907480fbee969c6940d5558e` remains independently green: Biner CI 518/519 (0 failures, 1 intentional skip), restore 519/519, G0-537 518/519 (0 failures, 1 intentional skip).
+- Current audit branch HEAD before this ledger-only append: `a11c01d6154e6836bee6d5dcb34d15b988693b66`. This append is documentation-only; it does not alter source or production.
