@@ -115,3 +115,11 @@
 - Retain the accepted Run 575/582 baseline: 48/48 captures, 28/28 HTTP checks, 24/24 visual pairs. No new browser screenshot or live HTTP status was accepted in Run 621; a fresh web-reader open of `https://biner.my.id/` returned a tool access error, not evidence of a production outage.
 - Shared router/UI changes still require public/auth smoke regression and the retained viewport comparison before merge/release.
 - Evidence: `docs/gate0/evidence/run621-live-d1-exact-head-restore-and-owner-custody-recheck-20261230.md`.
+
+
+## Run 628 live revalidation attempt — 2026-12-30
+
+- Revalidation attempted for `/`, `/login`, `/register`, `/privacy`, and `/terms` using the public web reader and a direct HTTP HEAD request.
+- The web reader returned an internal access error; container DNS failed with `Could not resolve host: biner.my.id`. No HTTP status, response body, screenshot, or current deployment version can be asserted from this attempt.
+- The previously captured public baseline remains retained as historical evidence; it is not refreshed by Run 628. No public/auth route was modified.
+- Current live public-route revalidation remains BELUM DIKETAHUI pending a working DNS/browser path.
