@@ -452,3 +452,13 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - Main migrations 0029–0033 and candidate migrations 0035/0039/0040 remain unapplied in production.
 - 0028 production triggers already enforce PROBABILITY-only round inserts and r=85–95 / total multiplier 1.85x–1.95x settlement arithmetic.
 - Evidence: docs/gate0/evidence/run627-current-main-production-migration-parity-owner-review-market-rights-20261230.md.
+
+
+## Run 628 live D1 verification — 2026-12-30
+
+- D1 detail: production, 24 application tables, 446,464 bytes; applied migration head remains `0028_winrate_multiplier_contract.sql`.
+- Read-only aggregate: Koin accounts, Admin operations, ledger, rounds, policy versions, policy audit and policy batches all 0 rows.
+- Current stake trigger remains 100.00–100,000.00 Koin; migration 0032's 50,000.00 cap is not applied.
+- Existing 0028 triggers enforce PROBABILITY-only policy/round inserts and the corrected 85–95 profit component / 1.85x–1.95x total-return range. The batch table has only a no-delete trigger; final 0033/0040 retirement guards are not live.
+- All SQL was SELECT-only. Each successful query reported `rows_written=0`, `changed_db=false`. No schema/data mutation occurred.
+- Evidence: `docs/gate0/evidence/run628-migration-owner-release-parity-20261230.md`.
