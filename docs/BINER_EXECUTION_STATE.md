@@ -587,3 +587,10 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 
 - Removed the unused `privacyActive` and `termsActive` locals in `src/legal-pages.js`; neither flag was inserted into the returned HTML.
 - Extended the legacy-decommission regression guard so the unused flags cannot return.
+
+
+### Persistent file-hygiene regression guard — 2026-12-30
+
+- Added `tests/file-hygiene.test.mjs`, automatically included by `npm test`.
+- CI now asserts: zero-byte file count is zero; no byte-identical files exist under multiple paths; numbered SQL migrations remain unique and sequential; every public image/SVG asset has one matching Worker static-map key and no orphan/missing map entries.
+- Local-only secrets and generated folders (`.dev.vars`, `.env`, `.wrangler`, `node_modules`, `coverage`, `dist`) are excluded from the scan.
