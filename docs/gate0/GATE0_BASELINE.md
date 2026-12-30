@@ -534,3 +534,11 @@ Next exact task: inspect completed workflow 52781022777 and read the G0-639 Admi
 - Wrangler local log level is info, but the failure message now includes only the single G0-638 ADMIN_PROVISION_ACTOR diagnostic line via String.fromCharCode(10) filtering. Full Worker logs and user identifiers are not emitted.
 - Exact-head restore workflow 52782960078 and Owner/Admin/Global-50 QA workflow 52782960092 are queued. Previous run 52781022777 confirmed DB status ACTIVE and both stored epochs 0, but the Worker log was suppressed; no root cause is claimed yet.
 - Next: collect the sanitized actor diagnostic from 52782960078 and use its user id presence, role, sessionEpochSafe, actorFound, actorStatus, actorEpoch and epochMatches fields to isolate the mismatch.
+
+
+### Run 643 — live stake/BATCH schema verified
+
+- Task G0-643-D1-STAKE: queried production sqlite_master for koin_rounds and stake triggers. Confirmed min 100.00 / max 100,000.00 Koin, BATCH_QUOTA still accepted by the production CHECK constraint, legacy .vxc symbol set, and ROUND_RESERVED trigger moving available to reserved plus ledger event. Numeric profit bounds 85–95 and total multiplier 18,500–19,500 match the BOS 19 December amendment.
+- Evidence updated: DATABASE_LEDGER_MAP.md commit 895263d6b679e37d10681a63f36b654ff1929a06; OUTCOME_ADMIN_AUDIT.md commit 5cde905ce29bbbaed2e50a83257d43214148d285; GATE0_DECISION.md commit aafd5cc35c215ba6fb8fa9c48f265957d41df14a.
+- Command/check: Cloudflare D1 SELECT against sqlite_master only; rowsRead=127, rowsWritten=0, changed_db=false.
+- Blocker: production schema is still migration 0028 and permits the retired batch mode and 100,000 Koin cap. Next: complete Admin actor predicate diagnostics and then reconcile production parity only after Gate 0 GO and release authorization.
