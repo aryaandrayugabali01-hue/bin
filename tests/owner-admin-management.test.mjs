@@ -113,15 +113,16 @@ test('Owner Admin creation and its audit record commit atomically', () => {
   assert.ok(block.includes('ADMIN_ID_EXISTS'));
 });
 
-test('Control login rate-limits before managed Admin password verification and clears only the username limiter after success', () => {
+test('Control login rate-limits before managed Admin lookup and PBKDF2 verification, then clears only the username limiter', () => {
   const start = worker.indexOf('async function controlLogin(');
-  const end = worker.indexOf('async function rateLimitAuth(', start);
+  const end = worker.indexOf('async function admitDualRateLimitAttempt(', start);
   const block = worker.slice(start, end);
-  const rateLimitIndex = block.indexOf('admitDualRateLimitAttempt');
-  const passwordVerifyIndex = block.indexOf('verifyPassword(password, managedAccount.password_hash)');
+  const rateLimitIndex = block.indexOf('admitDualRateLimitAttempt(env, limiterKeys)');
+  const managedLookupIndex = block.indexOf("SELECT id,email,display_name,role,status,password_hash FROM users WHERE email=? AND role='admin'");
+  const passwordVerifyIndex = block.indexOf('verifyPassword(password, managed.password_hash)');
   assert.ok(start >= 0 && end > start, 'control login handler must be present');
-  assert.ok(rateLimitIndex >= 0 && passwordVerifyIndex > rateLimitIndex,
-    'blocked managed Admin login must be rejected before PBKDF2 password verification');
+  assert.ok(rateLimitIndex >= 0 && managedLookupIndex > rateLimitIndex && passwordVerifyIndex > rateLimitIndex,
+    'blocked managed Admin login must be rejected before account lookup and PBKDF2 password verification');
   assert.doesNotMatch(block, /env\.ADMIN_USERNAME|env\.ADMIN_PASSWORD/,
     'Admin login must not authenticate from legacy Admin secret bindings');
   assert.ok(block.includes("DELETE FROM auth_attempts WHERE key=?').bind(limiterKeys[1]).run();"),
