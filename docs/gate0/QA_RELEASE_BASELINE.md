@@ -2399,3 +2399,11 @@ No production Worker/D1 write, migration, secret change, account provisioning, b
 - Audit branch run `52826128948` failed 9 tests: duplicate screenshot aliases, stale market test assumptions, scheduled handler context/rejection handling, and three stale Trade UI assertions.
 - This commit removes 19 exact duplicate screenshot files, updates manifest/document references, aligns the Trade UI test with current main, updates the market source assertion, and fixes the QA scheduled recovery error path to rethrow after logging. Tests now provide the Worker execution context and await the registered promise.
 - New exact-head CI is pending. Main CI remains the previously observed 419/419 pass. Production release remains NO-GO pending Owner custody, D1 parity, protected environment, independent review, market entitlement, complete public baseline and accepted rollback.
+
+## Run 649 exact-head CI result
+
+- Commit: `4e9a4454893a85827a6883e4040a3c471bcf7dfa`.
+- Workflow #52834404563 / validation job #163551970575: SUCCESS.
+- `npm run check && npm test`: PASS, 440/440 tests, 0 failures, 0 skipped.
+- Full D1 migration history on isolated local D1: PASS.
+- Existing Worker deployment job: SKIPPED. This is QA evidence only; production Worker/D1 remain unchanged.

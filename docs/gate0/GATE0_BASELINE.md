@@ -585,3 +585,8 @@ Main CI #52756784966: npm run check PASS; npm test 419/419 PASS; deploy skipped.
 - Worker biner v89 (`dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`) at 100%; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
 - D1 binding DB -> `biner-db` (`25ca82bc-ff0a-48ef-8a53-71cfa9832485`); applied migrations 0001–0028.
 - Current mode: read-only production inspection plus audit-branch QA. Production rows_written=0; changed_db=false.
+
+## Run 649 exact-head verification
+
+- Audit branch head: `4e9a4454893a85827a6883e4040a3c471bcf7dfa`.
+- Workflow #52834404563 passed; `npm run check` and `npm test` passed with 440/440 tests. Full migration history passed in isolated local D1. Existing Worker deployment job was skipped.

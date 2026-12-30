@@ -35,7 +35,7 @@
   - market contract test inspects the actual 24-hour ticker source and absence of XAU/USD, EUR/USD and required timeframe feed;
   - Trade UI regression test is synchronized to the current main test contract;
   - 19 duplicate screenshot files are removed; the Run557 manifest retains 48 capture entries and 36 unique canonical screenshot artifacts; run526/run557/run575 references are updated.
-- Exact-head CI for this commit is pending; no test pass is claimed before the workflow completes.
+- Exact-head CI #52834404563 completed SUCCESS: npm run check and npm test passed 440/440, full migration history passed on isolated local D1, and the existing Worker deploy job was SKIPPED. No production deployment occurred.
 
 ## Market Reference
 
@@ -46,3 +46,12 @@
 ## Production mutation statement
 
 No production Worker, D1, secret, binding, domain, traffic, user, balance, ledger, round, settlement, public page or auth page was changed. No production migration or DML was executed. Gate 0 remains NO-GO.
+
+
+## Exact-head CI result
+
+- Audit commit: `4e9a4454893a85827a6883e4040a3c471bcf7dfa`.
+- Workflow: [#52834404563](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/52834404563), validation job `163551970575` — SUCCESS.
+- `npm run check && npm test`: 440/440 PASS, 0 failures, 0 skipped.
+- Full migration history on isolated local D1: PASS.
+- Existing Worker deploy job: SKIPPED.

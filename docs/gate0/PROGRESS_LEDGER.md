@@ -275,3 +275,12 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 - New exact-head CI on this commit is pending; no pass is claimed yet. Main CI last observed 419/419 PASS.
 - No production Worker, D1, secrets, bindings, domain, traffic, users, balances, ledger, rounds, settlements or public/auth source changed.
 - Next exact task: G0-650 — inspect the new exact-head audit CI; if green, continue PR #170 conflict-aware reconciliation against the four mainline commits and recheck Owner/release protection access.
+
+### Run 649 verification closure — commit `4e9a4454893a85827a6883e4040a3c471bcf7dfa`
+
+- Exact audit-head workflow: [Biner CI #52834404563](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/52834404563), validation job `163551970575`: SUCCESS.
+- `npm run check && npm test`: PASS; Node test summary 440/440 passed, 0 failed, 0 skipped.
+- Full migration history applied to isolated local D1: PASS.
+- Existing Worker deploy job: SKIPPED. No production deployment occurred.
+- Screenshot duplicate cleanup: 19 byte-identical files removed; manifest has 48 capture entries and 36 unique canonical screenshot artifacts.
+- Audit branch exact head is now `4e9a4454893a85827a6883e4040a3c471bcf7dfa`. This closes the Run649 audit CI failure, not Gate 0 itself.

@@ -188,3 +188,7 @@ A new retrieval attempt for https://biner.my.id/, /admin/login and /owner/login 
 - 19 byte-identical screenshot copies were consolidated into canonical artifacts. The Run557 manifest retains 48 route/viewport capture records and references 36 unique screenshot files.
 - Run648 route check remains 28/28 matching prior observed statuses. Fresh full-route screenshots remain PARTIAL because 17/17 GitHub-runner captures received Cloudflare Edge 403; root 390x844 and 1440x900 Browser Rendering captures passed the recorded SSIM thresholds.
 - No public or auth source was changed.
+
+## Run 649 cleanup verification
+
+- The file-hygiene test passed in workflow #52834404563 after removal of 19 exact duplicate screenshot copies. The 48 capture records remain mapped to 36 unique canonical screenshot artifacts. No public/auth source changed.

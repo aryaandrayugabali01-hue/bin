@@ -1490,7 +1490,16 @@ Production Worker, D1, secrets, bindings, domain, traffic, users, balances, ledg
 | Koin data baseline | PASS (empty) | Koin accounts/ledger/rounds/policies/admin operations all 0; legacy wallet/ledger/payment tables also 0 rows. |
 | Market Reference | NO-GO | Live feed is 24-hour tickers, missing required symbols/timeframes; commercial entitlement BELUM DIKETAHUI. |
 | Public baseline | PARTIAL | 28/28 status matches; root visual passes; 17/17 runner screenshots challenged with Edge 403. |
-| QA | PENDING | Audit CI 9 failures diagnosed and repaired in this commit; exact-head rerun pending. |
+| QA | PASS (audit branch) | Workflow #52834404563: npm run check + npm test, 440/440; full migration history on isolated local D1 passed; deploy job skipped. |
 | Protected release | NO-GO | PR #170 Draft/dirty, 189 ahead/4 behind, 61 files, 0 reviews; branch-protection API 403 in current connection; rollback/live acceptance incomplete. |
 
 **GATE0_DECISION remains NO-GO.** No production migration, DML, Owner provisioning, functional release or protected production deployment is authorized by current evidence.
+
+
+### Run 649 review/merge authority recheck
+
+- PR #127 is CLOSED/MERGED into main (product-contract reconciliation is already in main history).
+- PR #102 remains OPEN and non-mergeable; 82 commits, 21 files, no APPROVED review. Its older comments contain superseded product-contract statements; do not merge wholesale.
+- PR #133 remains OPEN and non-mergeable; 79 commits, 17 files, no approval. Treat as historical security candidate pending selective review.
+- PR #170 remains DRAFT/non-mergeable, head `98128360dd1ee4eb9acb31876a3b71f74031f6f8`, 189 ahead/4 behind main, 61 changed files, no formal reviews. Eight changed paths overlap the four mainline commits; `src/ui.js` has a substantive shared event-handler hunk. Main's 0031 seed allows Owner as actor while PR #170 narrows it to active Admin, matching the Admin-controlled Winrate contract. Resolve this before merge.
+- Current branch-protection API check returned 403; required reviewer/branch rules remain BELUM DIKETAHUI in this connection.
