@@ -1472,3 +1472,11 @@ Candidate QA source head 7e924972a947b264eba9e95d83c922e8406a3fe8 passed the iso
 - Koin accounts, ledger, rounds and policy rows are zero; no real production Admin provisioning or Member isolation can be exercised.
 - Isolated QA workflows passed on local D1 only; they do not establish production Owner custody or production A/B account isolation.
 - Gate 0 Auth/Owner/Isolation remains FAIL. No PII or secret values were emitted. Evidence: `evidence/run647-live-readonly-branch-protection-pr-recheck-20261231.md`.
+
+## Run 648 — Owner bindings, role counts and candidate regression closure (2026-12-31T02:31+07:00 Asia/Jakarta)
+
+- Worker settings names/types only: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `DB`; Owner binding names `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY` absent. Secret values were not read.
+- D1 aggregate: Owner=0, active Admin=0, one CLOSED Admin, five active Members and eleven closed Members. `owner_guard`=0; assignment table and auth_epoch columns absent.
+- Candidate PR #170 restore run `52789285372` passed 520/520, including Admin A/B restored-D1 HTTP isolation. Owner/Admin/Global-50 run `52789285067` passed 519/520 with that same integration intentionally skipped because the separate restore workflow executes it.
+- The earlier candidate `SESSION_GENERATION_CHANGED` regression is closed on isolated QA. Production Owner custody and production account isolation remain FAIL until the required schema and Owner bindings are present and verified.
+- No PII or secret values emitted. No production mutation.

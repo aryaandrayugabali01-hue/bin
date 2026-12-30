@@ -1445,3 +1445,22 @@ No protected production release is authorized by the evidence state. Gate 0 cann
 **GATE0_DECISION: NO-GO.** The evidence does not authorize functional round/ledger/schema changes or protected production release. Audit branch has 1,831 commits ahead, 0 behind and 300 changed paths; it is not a clean docs-only merge candidate. Production Worker, D1, secrets, bindings, domain, traffic, users, balances, ledger, rounds, settlements and public/auth pages remain unchanged.
 
 Evidence: `evidence/run647-live-readonly-branch-protection-pr-recheck-20261231.md`.
+
+## Run 648 — Gate 0 decision delta (2026-12-31T02:31:15+07:00 Asia/Jakarta)
+
+| Area | Result | Evidence / remaining gap |
+|---|---|---|
+| Authority and identity | PASS | Exact ZIP SHA/CRC/manifest 64/64; main ebcc6e2; Worker v89/100%; D1 0028. |
+| Public baseline | PARTIAL | Root and privacy freshly returned 200; remaining route/screenshot capture workflow 52824160898 still running. |
+| Frontend 9 + 14 + 3 | PARTIAL | Existing source map retained; full responsive live acceptance and every interaction state not yet proven. |
+| API and ownership | NO-GO | Production assignment table/auth_epoch absent; active Admin=0; candidate isolation tests pass only on restored local D1. |
+| Database/ledger | NO-GO | D1 0028; stake cap 100,000 Koin; policy schema CHECK still permits BATCH_QUOTA; no Koin accounts/ledger/round/policy rows. |
+| Outcome/policy | PARTIAL | Production triggers/source support PROBABILITY and corrected 0.85–0.95 profit component, but production Global policy and Koin account/round data are absent. |
+| Market Reference | NO-GO | Member feed/timeframes and commercial provider rights/freshness acceptance remain unverified. |
+| Auth/Owner | NO-GO | Owner=0; owner_guard=0; Owner secret bindings absent; assignment/auth_epoch schema absent. |
+| QA and restore | PARTIAL | Main CI 419/419; candidate restore 520/520; Owner/Admin/Global-50 519 pass/0 fail/1 expected skip; audit CI 52824160835 pending. |
+| Rollback and release protection | NO-GO | Main protected=false; PR #170 Draft/dirty/4 behind/0 reviews; independent reviewer and schema-aware live rollback not proven. |
+
+**GATE0_DECISION: NO-GO.** No functional round/ledger/schema/data change or protected production release is authorized by current evidence.
+
+Production Worker, D1, secrets, bindings, domain, traffic, users, balances, ledger, rounds, settlements and public/auth pages unchanged. D1 reads only; rows_written=0; changed_db=false.

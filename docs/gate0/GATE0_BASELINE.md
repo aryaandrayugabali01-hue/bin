@@ -571,3 +571,10 @@ Main CI #52756784966: npm run check PASS; npm test 419/419 PASS; deploy skipped.
 - D1 SELECT/PRAGMA: assignment table absent; `users.auth_epoch` and `sessions.auth_epoch` absent; Owner/Admin/owner_guard=0; Koin account/ledger/round/policy counts=0; stake max=100,000 Koin; batch mode remains in table CHECK but is rejected by insert trigger.
 - Main CI 419/419, candidate restore 52789285372 SUCCESS and Owner/Admin QA 52789285067 SUCCESS on isolated local D1 only. Five public route fetches failed at tool access layer; no HTTP status inferred.
 - D1 rows_written=0, changed_db=false; no production mutation. Evidence: `evidence/run647-live-readonly-branch-protection-pr-recheck-20261231.md`.
+
+## Run 648 identity delta — 2026-12-31T02:31:15+07:00 Asia/Jakarta
+
+- Authority ZIP SHA-256 verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC and manifest 64/64 pass.
+- Main `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; audit branch pre-update `06a279e44979cfa60f2b1d84db80229c1554f8be`.
+- Worker `biner` active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at 100%; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028.
+- Production read-only mode; all D1 statements SELECT/PRAGMA, rows_written=0, changed_db=false. Full evidence: `evidence/run648-live-d1-owner-candidate-qa-public-baseline-20261231.md`.

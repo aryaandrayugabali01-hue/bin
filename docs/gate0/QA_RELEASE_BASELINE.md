@@ -2377,3 +2377,12 @@ No production Worker/D1 write, migration, secret change, account provisioning, b
 ### Run 647A — independent reviewer connection check
 
 - The secondary connected GitHub identity received repository HTTP 404 for `aryaandrayugabali01-hue/bin`; it cannot provide a formal independent review through the current connection. The primary connected identity has admin/push permission and is the PR author. PR #170 has zero formal review submissions. Independent reviewer access remains BELUM TERSEDIA.
+
+## Run 648 — exact candidate QA and release protection (2026-12-31T02:31+07:00 Asia/Jakarta)
+
+- Candidate restore workflow `52789285372`: SUCCESS, 520/520 tests on isolated local D1.
+- Candidate Owner/Admin/Global-50 workflow `52789285067`: SUCCESS, 519 passed, 0 failed, 1 skipped. The skipped Admin A/B restored-D1 HTTP test is exercised by the separate restore workflow and passed there.
+- PR #170 tested source head `7e924972a947b264eba9e95d83c922e8406a3fe8`; current head `98128360dd1ee4eb9acb31876a3b71f74031f6f8` adds only 8 documentation lines. PR remains Draft, 189 commits, 61 files, 4 behind main, mergeable=false, zero formal reviews/threads.
+- Current main CI `52756784966`: 419/419 PASS; deploy skipped. New audit CI run `52824160835` was in progress after isolated full migration passed.
+- Main branch metadata reports `protected=false`. Production environment required-reviewer/prevent-self-review protection remains unverified. No independent reviewer is connected with repository review permission.
+- Candidate QA success does not prove production Owner custody, D1 schema parity or live rollback. Protected production release remains NO-GO.

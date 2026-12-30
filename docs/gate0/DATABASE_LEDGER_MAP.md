@@ -590,3 +590,13 @@ All D1 statements were SELECT/PRAGMA only. Query metadata: rows_written=0, chang
 - `koin_round_reserve_stake` moves available to reserved and appends ROUND_RESERVED; `koin_round_apply_settlement` releases reserved stake and credits total payout only for MENANG. These are trigger definitions, not evidence of live settled rounds; current Koin account/ledger/round counts are zero.
 - Legacy round symbol CHECK contains `XAUUSD.vxc`, `BTCUSD.vxc`, `CADJPY.vxc`, `EURUSD.vxc`, `EURCAD.vxc`, `XAGUSD.vxc`, not the four Market Reference pairs. Market Reference mapping remains a separate UI/provider acceptance item.
 - All SQL was SELECT/PRAGMA only; every D1 query reported rows_written=0 and changed_db=false. No migration/DDL/DML executed. Evidence: `evidence/run647-live-readonly-branch-protection-pr-recheck-20261231.md`.
+
+## Run 648 — direct production D1 schema and ledger snapshot (2026-12-31T02:31+07:00 Asia/Jakarta)
+
+- D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; migration history ends at 0028.
+- Aggregate users: admin/CLOSED=1, user/ACTIVE=5, user/CLOSED=11; Owner=0, active Admin=0. `owner_guard` rows=0.
+- `admin_user_assignments` absent; `users.auth_epoch` and `sessions.auth_epoch` absent.
+- Koin accounts/operations/ledger/rounds/policy versions/policy audit/batch rows all 0. Legacy wallet/ledger/deposit/withdrawal/exchange rows all 0.
+- Stake trigger enforces 10,000–10,000,000 cents (100.00–100,000.00 Koin); approved cap is 5,000,000 cents. Production `koin_policy_versions` CHECK still permits BATCH_QUOTA.
+- Reserve trigger semantics: available decreases, reserved increases, and `ROUND_RESERVED` is inserted. There are no production Koin rows to reconcile.
+- SELECT/PRAGMA only; rows_written=0; changed_db=false. Evidence: `evidence/run648-live-d1-owner-candidate-qa-public-baseline-20261231.md`.

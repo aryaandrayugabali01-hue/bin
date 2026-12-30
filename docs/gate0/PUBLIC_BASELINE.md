@@ -160,3 +160,11 @@ A new retrieval attempt for https://biner.my.id/, /admin/login and /owner/login 
 - Historical accepted baseline remains 48/48 captures, 28/28 expected HTTP checks, and 24/24 visual pairs. Fresh same-viewport screenshots and pixel comparison remain BELUM DIKETAHUI.
 - Main remains `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; deployed Worker v89 is unchanged. The legal-page `aria-current` source change in `4d38dbf663f786be069184ddbedfee24112c0f80` remains pending accessibility/public regression review and is not evidenced in deployed v89.
 - No public/auth route, asset, Worker or deployment was changed. Public baseline remains PARTIAL. Evidence: `evidence/run647-live-readonly-branch-protection-pr-recheck-20261231.md`.
+
+## Run 648 — live public retrieval and recapture workflow (2026-12-31T02:31+07:00 Asia/Jakarta)
+
+- Cloudflare Browser Rendering `/content` returned HTTP 200 for `/` (title `Biner | BINER`) and `/privacy` (title `Kebijakan Privasi | BINER`).
+- Subsequent requests for `/terms`, `/admin/login`, `/owner/login`, `/manifest.webmanifest`, and `/favicon.svg` were rejected by the Browser Rendering API with HTTP 429 rate limit. These are API errors, not origin HTTP statuses; no status is inferred.
+- Triggered the existing Playwright route/screenshot baseline workflow by audit-only workflow comment commit `06a279e44979cfa60f2b1d84db80229c1554f8be`; run `52824160898`. Chromium install passed; capture step was still in progress at report time.
+- Historical Run557/Run575/Run570 evidence remains retained. Current full route matrix and same-viewport visual comparison remain PARTIAL until run `52824160898` completes and its artifact is inspected.
+- No public/auth source was modified. Evidence: `evidence/run648-live-d1-owner-candidate-qa-public-baseline-20261231.md`.

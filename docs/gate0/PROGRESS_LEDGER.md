@@ -242,3 +242,14 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 - **Production mutation:** none. D1 SELECT/PRAGMA only; rows_written=0; changed_db=false. Worker, secrets, bindings, domain, traffic, users, balances, ledger, rounds, settlements and public/auth pages unchanged.
 - **Result:** Gate 0 remains NO-GO.
 - **Next task:** G0-648 — reconcile PR #170 candidate to current main in isolated QA, inspect current actor/session predicate against restored D1, and close production Owner custody + independent release protection evidence.
+
+### Run 648 — live D1, Owner custody, candidate QA and public baseline
+
+- Task IDs: G0-648-AUTHORITY, G0-648-D1, G0-648-OWNER, G0-648-QA, G0-648-PUBLIC, G0-648-RELEASE.
+- Reopened and SHA/CRC/manifest-verified exact authority ZIP; 64/64 file hashes pass.
+- Rechecked Worker v89/100%, D1 0028, production user-role aggregates, Owner bindings, auth_epoch/assignment absence, stake cap and BATCH_QUOTA schema constraint. All SQL read-only, rows_written=0, changed_db=false.
+- Verified candidate restore 520/520 and Owner/Admin/Global-50 519 pass / 1 skip; skip is the Admin A/B restored-D1 HTTP test covered by the separate 520/520 restore workflow.
+- Fresh public Browser Rendering content: root 200 and privacy 200; later route probes rate-limited at API layer. Triggered public baseline workflow 52824160898 and audit Biner CI 52824160835; both were in progress at report capture.
+- PR #170 remains Draft/dirty/4 behind/0 formal reviews; main protected=false; Owner secret names absent. Gate 0 remains NO-GO.
+- Files updated: this ledger, GATE0_BASELINE, PUBLIC_BASELINE, QA_RELEASE_BASELINE, DATABASE_LEDGER_MAP, AUTH_ISOLATION_AUDIT, GATE0_DECISION, and Run648 evidence.
+- Production mutation: none. Next exact task: G0-649 — inspect completion/artifacts of runs 52824160898 and 52824160835; close public route/screenshot matrix where evidence passes, then reconcile PR #170's four mainline commits in isolated QA without merging the historical audit branch.
