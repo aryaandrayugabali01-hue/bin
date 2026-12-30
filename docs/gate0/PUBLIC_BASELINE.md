@@ -132,3 +132,10 @@
 - The previously accepted Run 575/582 baseline remains retained: 48/48 route/host/viewport captures, 28/28 expected HTTP checks and 24/24 cross-host visual pairs. No new screenshot was captured in Run 638.
 - PR #170's current changed-file inventory contains shared `src/index.js` and `src/ui.js` modifications, plus auth/runtime changes; no direct public static asset is in the 60-file list. Shared router/UI changes still require public/auth smoke regression and same-viewport visual comparison before merge/release.
 - No public/auth source or asset was changed in Run 638.
+
+
+## Run 639 — fresh public-origin access attempt (2026-12-30T22:26:05+07:00 Asia/Jakarta)
+
+- Attempted to open `https://biner.my.id/` through the web reader; it returned an internal access error.
+- Repeated a direct DNS/HTTP check from the execution container: `getent ahosts biner.my.id` returned no address; `curl -I https://biner.my.id/` failed with exit 6, `Could not resolve host`, HTTP 000.
+- This is an execution-environment name-resolution failure, not evidence that the production site is down. Current public route HTTP status, fresh screenshot capture and visual comparison remain BELUM DIKETAHUI. No public route was modified.
