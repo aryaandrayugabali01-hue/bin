@@ -2292,3 +2292,10 @@ No production Worker/D1 write, migration, secret change, account provisioning, b
 - Current main commit `ebcc6e2c430c268e30fb44556391907f58cd8e6b`: Biner CI run `52756784966` completed success. Validate job ran `npm run check` and `npm test`; test summary 419/419 pass, 0 fail. Full D1 migration history applied to isolated local DB. Deploy existing Worker job was SKIPPED.
 - Production Worker v89 and D1 0028 remain behind current main: v89/D1 use legacy `.vxc` symbols and 100,000.00 Koin max stake; current main API uses canonical symbols and 50,000.00 max. Migrations 0030/0032 not live; 0031 seed not live and requires an active Admin/Owner.
 - Exact-head restore run `52770145000` and Owner/Admin/Global-50 QA run `52770145100` remained IN_PROGRESS at the last status check. No result inferred.
+
+## Run 638F — confirmed restored-D1 session-generation failure
+
+- The exact-head restore run `52770145000` returned the sanitized response body `SESSION_GENERATION_CHANGED` for Admin A Koin provisioning. This maps to `stalePrivilegedSessionReply()` in `src/koin-engine.js`, reached when the guarded `INSERT INTO koin_admin_operations ... SELECT ... FROM users actor WHERE id/role/status/auth_epoch` affects zero rows.
+- This confirms the failure is the server-side privileged actor predicate, not the earlier unassigned-list assertion. It does not yet establish whether the missing match is user id, role, status or session auth_epoch.
+- QA diagnostic commit `f08ed88967c59ab9a4c69878c686cb89cbe28400` adds a SELECT-only actor state log immediately before the guarded insert (user-id presence, role, session epoch, DB actor role/status/epoch, match boolean). This change is on the existing QA candidate branch only and must be removed after root cause is fixed.
+- New exact-head restore run `52772336742` and Owner/Admin/Global-50 run `52772336859` were IN_PROGRESS at the last check. No result inferred.

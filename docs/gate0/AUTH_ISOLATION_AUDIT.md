@@ -1421,3 +1421,9 @@ Direct Cloudflare Worker settings API inventory (binding names/types only; secre
 - Read-only Worker source inspection confirms the active v89 code directly reads `env.ADMIN_USERNAME` and `env.ADMIN_PASSWORD` inside `controlLogin`; Owner login reads `env.OWNER_USERNAME` and `env.OWNER_PASSWORD`. Worker settings have ADMIN_* and Google bindings only; no OWNER_* binding. No secret values were read.
 - v89 source does not contain `auth_epoch` or `admin_user_assignments`; production D1 has no corresponding columns/table. It contains `owner_guard` code, but production `owner_guard` has 0 rows and production has no active Owner/Admin.
 - Result: manual Owner-only Admin provisioning, session-generation enforcement and per-Admin member ownership are not production-proven. The direct ADMIN_* credential path conflicts with the locked manual Admin provisioning rule. Candidate PR #170 contains the new custody path but remains draft/unmerged and its restored-D1 test is failing/pending diagnosis.
+
+## Run 638F — Admin provisioning session-generation failure
+
+- Restored-D1 QA returned `SESSION_GENERATION_CHANGED` from the Admin Koin provisioning actor guard. The guarded INSERT requires matching actor id, role, ACTIVE status and current `auth_epoch`.
+- Exact mismatched field remains BELUM DIKETAHUI. QA-only diagnostic logging is in candidate commit `f08ed88967c59ab9a4c69878c686cb89cbe28400`; new restore run `52772336742` is pending.
+- Production remains unaffected; deployed v89 lacks auth_epoch and Admin assignment schema.

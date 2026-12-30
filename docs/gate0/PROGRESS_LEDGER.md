@@ -190,3 +190,10 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 - Production D1 0028 has the same old symbol CHECK and 100,000.00 cap. Current main API `src/koin-engine.js:197-205` uses canonical symbols and 50,000.00 cap; migrations 0030/0032 are not live. Migration 0031 seeds Global 50.00% only with an active Admin/Owner, but production has none.
 - Current main CI `52756784966` passed `npm run check` + `npm test`: 419/419, isolated full migration history applied, deploy skipped.
 - Evidence: `docs/gate0/evidence/run638-production-contract-parity-20261230.md`.
+
+### Run 638F — restored-D1 Admin provisioning actor predicate (2026-12-30)
+
+- Retrieved the exact error body from restore run `52770145000`: `SESSION_GENERATION_CHANGED`. This is emitted by `stalePrivilegedSessionReply()` when the actor-guarded Koin operation INSERT affects zero rows.
+- Added a QA-only SELECT/log diagnostic before the Admin provisioning INSERT, logging only synthetic actor role/status/epoch and match booleans; commit `f08ed88967c59ab9a4c69878c686cb89cbe28400` on existing PR #170 branch.
+- New exact-head restore run `52772336742` and Owner/Admin/Global-50 run `52772336859` are in progress. Root cause remains unresolved until the debug log identifies which predicate field differs.
+- Next: inspect run `52772336742` logs; fix only the mismatched actor/session generation path; add a regression test; remove diagnostic logging; rerun full restore and CI.

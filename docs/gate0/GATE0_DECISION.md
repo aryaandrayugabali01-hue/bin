@@ -1362,3 +1362,7 @@ Current main source confirms the Member Market Reference is still a static visua
 - Migration 0031 seeds Global 50.00% only when an active Admin/Owner exists. Production has no active Admin/Owner and the policy table is empty, so the seed cannot be treated as ready until Owner custody is solved.
 - Positive evidence: active v89 source and D1 0028 enforce PROBABILITY-only, server-side random winrate outcome, immutable policy snapshot and corrected profit component 85–95% / total multiplier 1.85x–1.95x. Market price fields are not present in the round outcome path scan. This does not clear Gate 0 because production stake/symbol, Owner, public, market rights and restore/release acceptance remain blocked.
 - Current main CI run `52756784966` on `ebcc6e2c430c268e30fb44556391907f58cd8e6b` passed: `npm run check` and `npm test` succeeded, 419/419 tests, isolated full D1 migration history applied; deployment job skipped.
+
+### Run 638F — Owner/Admin provisioning acceptance
+
+Restored-D1 Admin A Koin provisioning fails with `SESSION_GENERATION_CHANGED` from the guarded actor INSERT. The actor predicate mismatch is now confirmed, but its specific field is not yet known. Owner/Admin provisioning acceptance remains NO-GO until the new exact-head diagnostic run proves the field and a regression fix passes. No production change occurred.
