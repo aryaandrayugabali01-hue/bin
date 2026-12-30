@@ -84,7 +84,7 @@ No public/auth pages, production Worker, D1 schema/data, secrets, bindings, doma
 |---|---|---|---|---|
 | G0-635-API-RUNTIME-ERROR-AND-AB-OWNERSHIP-ACCEPTANCE-001 | Rechecked current-main API error/role contract and production D1 schema; extended the restored-D1 HTTP test for Member A/B Koin account, round, ledger and foreign-ID isolation plus error responses. | Evidence: docs/gate0/evidence/run635-api-runtime-error-contract-and-member-ab-isolation-20261230.md. Production D1 read-only: migration 0028, no auth_epoch/admin_user_assignments, zero Koin/Owner rows, rows_written=0. | Candidate PR #170 test-only commit cf8afc1521a7763ce283c6dc3777613455f77af4. Current-main CI #52720740423: 418/418 pass. Candidate CI #52740848185: in progress. | PARTIAL - new restored-D1 test awaits restore workflow execution. |
 
-Next exact task: G0-636-MARKET-REFERENCE-RIGHTS-AND-FAILURE-STATE-RECHECK-001. Recheck provider, symbol mapping, timestamps/freshness, stale/disconnect/rate-limit/error states and fallback from current main and deployed Worker; revisit the new candidate test only when a restore run for cf8afc1521a7763ce283c6dc3777613455f77af4 is available.
+Next exact task: G0-636-MARKET-PROVIDER-RIGHTS-AND-REQUIRED-SYMBOL-TIMEFRAME-ACCEPTANCE-001. Recheck provider, symbol mapping, timestamps/freshness, stale/disconnect/rate-limit/error states and fallback from current main and deployed Worker; revisit the new candidate test only when a restore run for cf8afc1521a7763ce283c6dc3777613455f77af4 is available.
 
 ### Run 635B - Market Reference audit continuation
 
