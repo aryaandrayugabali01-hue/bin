@@ -499,3 +499,19 @@ Cloudflare Worker settings API read returned only binding names/types (secret va
 - Current main: `ebcc6e2c430c268e30fb44556391907f58cd8e6b`.
 - PR #170 candidate: `f08ed88967c59ab9a4c69878c686cb89cbe28400`, OPEN/DRAFT, 171 commits ahead / 4 behind, 60 files, GitHub mergeable=false/dirty.
 - Mainline overlapping files and cleanup commits are recorded in `docs/gate0/QA_RELEASE_BASELINE.md` and `docs/gate0/evidence/run638-mainline-conflict-inventory-20261230.md`.
+
+## Run 639 — progress ledger (2026-12-30T22:26:05+07:00 Asia/Jakarta)
+
+| Task ID | Files / evidence | Commit / run | Command or check | Result | Blocker / next task |
+|---|---|---|---|---|---|
+| G0-639-AUTHORITY | Exact Library ZIP; root README; 00_PANDUAN/00_MASTER_PLAN.md | SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad | sha256sum, unzip -Z1, unzip -p | PASS; package hash and required docs verified | Apply later BOS overrides only to amended fields |
+| G0-639-D1 | docs/gate0/DATABASE_LEDGER_MAP.md | b3e1559d97470c54993f8c96cc8597211c8778ac | Cloudflare D1 sqlite_master, d1_migrations, pragma_table_info, aggregate SELECTs | PASS read-only; migration 0028; auth_epoch/assignment schema absent; no Owner/active Admin/Global policy | Production custody/schema parity NO-GO |
+| G0-639-AUTH-DIAG | tests/admin-assignment-restored-d1-http.integration.test.mjs | daf6ea20e7e18d8c71f2623c53c111192feb918f; trigger b954570ee972ac52f6922efebb68b4c0a1af24d2 | Exact-head restored-D1 workflow 52781022777; Owner/Admin/Global-50 QA 52781022781 | Diagnostic test-only change; both runs pending | Read captured Admin A DB/session epoch and Worker log; identify exact predicate mismatch |
+| G0-639-MARKET | docs/gate0/MARKET_REFERENCE_AUDIT.md | cfcbb91bc83192ae1fa802ea90b5a966471039fb | Current-main source scan; official provider terms lookup | PASS source/terms inventory; required Member feed absent; commercial rights unproven | Obtain provider rights and implement/verify only after Gate 0 GO |
+| G0-639-PUBLIC | docs/gate0/PUBLIC_BASELINE.md | 7e5b2893ba3a486f19f782f55659dfb8ef03337f | Web open + getent ahosts + curl -I | Execution DNS unresolved; HTTP 000; not proof of site outage | Retry from a networked browser and capture same-viewport screenshots |
+| G0-639-DECISION | docs/gate0/GATE0_DECISION.md | e15291e2188579333e3aeeafed9214deceb3d8ad | Reconcile D1, auth, market, release evidence | NO-GO retained | Wait for exact-head restore/Owner QA, then re-evaluate matrix |
+| G0-639-PR-ANCESTRY | docs/gate0/QA_RELEASE_BASELINE.md | 18bc025749b608a746af47b72779a60b7c2023b9 | GitHub PR metadata and compare commits | PR #127 merged; main 10 ahead/0 behind; PR #102 open/auth-only; PR #170 draft/dirty | Do not merge PR #170 before QA and mainline conflict reconciliation |
+
+Production mutation summary: public/auth pages unchanged; Worker unchanged; D1 unchanged; balances, ledger, rounds, settlements and users unchanged. All production D1 queries were SELECT-only (rowsWritten=0, changed_db=false).
+
+Next exact task: inspect completed workflow 52781022777 and read the G0-639 Admin A pre-provision snapshot plus Worker log. Fix only the proven QA actor-predicate defect, add regression coverage, rerun restore and Owner/Admin acceptance on the exact candidate head; keep PR #170 draft and production NO-GO until all release gates are evidenced.
