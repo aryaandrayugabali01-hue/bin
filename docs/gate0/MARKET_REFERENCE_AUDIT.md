@@ -1180,3 +1180,11 @@ Sources:
 - Arwen Prime legal-page snapshot SHA-256 `25dc4eb1bb71e561ca34675ca79d5aa541adee365d86fe2b98ec8c1aee51ee3e`; liquidity-provider quote source matched; no explicit external market-data display grant clause was found in the public legal page. This does not prove a private licence is absent.
 - Artifact `18205260246`, SHA-256 `9a6b6969dd2024da255e4e438ffed8989678eb67fe4f601c3dd1a3dc527355d4`.
 - **Decision unchanged:** provider API technical coverage PASS; Biquote in-product permission PARTIAL; upstream rights NO-GO; Koin UI feed and failure states NO-GO.
+
+## Run 627 — official terms and Koin UI recheck
+
+- Biquote Terms (2026-09-30) permit in-product display to authenticated users and caching only within rights Biquote can grant; upstream terms may apply. Raw-feed redistribution/public API exposure is prohibited; free service has no SLA.
+- Arwen Prime Terms (2026-10-16) say prices derive from liquidity-provider quotes. No explicit downstream display/redistribution grant for BINER/Biquote was found in public legal documents; private licence remains BELUM DIKETAHUI.
+- Latest probe 52663483818: 34/34 HTTP 200, 4/4 strict ticks, 20/20 OHLC, 2/2 legal pages, 0 network errors; all four sources identify arwenprime.com.
+- Current-main Koin screens remain placeholders and do not call the legacy market endpoint. Koin-specific stale/closed/disconnect/retry/fallback UI acceptance remains NO-GO; outcome isolation remains PASS at source level.
+- Evidence: docs/gate0/evidence/run627-current-main-production-migration-parity-owner-review-market-rights-20261230.md.
