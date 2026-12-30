@@ -431,12 +431,12 @@ test('Admin list, claim and status HTTP contracts isolate Admin A/B on restored 
       "SELECT COUNT(*) AS match_count FROM admin_user_assignments WHERE admin_id=" + sqlLiteral(adminA) +
       " AND user_id=" + sqlLiteral(memberA) + " AND status='ACTIVE'"
     );
-    console.log('[G0-640] ACTOR_PREDICATE_PROBE', JSON.stringify({
-      actorMatchCount: Number(actorPredicateProbe[0]?.match_count || 0),
-      assignedMemberMatchCount: Number(assignedMemberProbe[0]?.match_count || 0),
-      actorStatusActive: adminAStateBeforeProvision[0]?.status === 'ACTIVE',
-      sessionEpochMatches: Number(adminAStateBeforeProvision[0]?.auth_epoch) === Number(adminAStateBeforeProvision[0]?.session_auth_epoch)
-    }));
+    assert.equal(Number(actorPredicateProbe[0]?.match_count || 0), 1,
+      'restored Admin A must satisfy its complete active role/status/session actor predicate');
+    assert.equal(Number(assignedMemberProbe[0]?.match_count || 0), 1,
+      'restored Member A must be actively assigned to Admin A');
+    assert.equal(adminAStateBeforeProvision[0]?.status, 'ACTIVE');
+    assert.equal(Number(adminAStateBeforeProvision[0]?.auth_epoch), Number(adminAStateBeforeProvision[0]?.session_auth_epoch));
     const provisionAResponse = await api(base, '/api/admin/koin/accounts/' + memberA + '/provision', {
       ...adminAuthA,
       method: 'POST',
@@ -447,15 +447,9 @@ test('Admin list, claim and status HTTP contracts isolate Admin A/B on restored 
       "SELECT COUNT(*) AS count FROM koin_admin_operations WHERE actor_user_id=" + sqlLiteral(adminA) +
       " AND idempotency_key='g0-635-provision-member-a-0001'"
     );
-    console.log('[G0-641] PROVISION_RESULT_PROBE', JSON.stringify({
-      httpStatus: provisionAResponse.status,
-      operationRows: Number(operationAfterProvision[0]?.count || 0),
-      actorPredicateMatchCount: Number(actorPredicateProbe[0]?.match_count || 0)
-    }));
-    assert.equal(provisionAResponse.status, 201, 'Admin A Koin provisioning response: ' + JSON.stringify(await jsonBody(provisionAResponse.clone())) +
-      '; actorPredicateMatchCount=' + Number(actorPredicateProbe[0]?.match_count || 0) +
-      '; assignedMemberMatchCount=' + Number(assignedMemberProbe[0]?.match_count || 0) +
-      '; operationRows=' + Number(operationAfterProvision[0]?.count || 0));
+    assert.equal(provisionAResponse.status, 201, 'Admin A must provision its assigned Member on restored D1 clone.');
+    assert.equal(Number(operationAfterProvision[0]?.count || 0), 1,
+      'successful Admin A provisioning must persist exactly one append-only operation row');
     const provisionA = await jsonBody(provisionAResponse);
     assert.equal(provisionA.account.available, '1000.00');
 
