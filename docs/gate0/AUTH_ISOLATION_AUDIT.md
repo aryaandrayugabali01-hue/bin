@@ -1427,3 +1427,12 @@ Direct Cloudflare Worker settings API inventory (binding names/types only; secre
 - Restored-D1 QA returned `SESSION_GENERATION_CHANGED` from the Admin Koin provisioning actor guard. The guarded INSERT requires matching actor id, role, ACTIVE status and current `auth_epoch`.
 - Exact mismatched field remains BELUM DIKETAHUI. QA-only diagnostic logging is in candidate commit `f08ed88967c59ab9a4c69878c686cb89cbe28400`; new restore run `52772336742` is pending.
 - Production remains unaffected; deployed v89 lacks auth_epoch and Admin assignment schema.
+
+
+## Run 639 — restored Admin provisioning failure narrowed (2026-12-30T22:26:05+07:00 Asia/Jakarta)
+
+- Candidate PR #170 head before this diagnostic was `f08ed88967c59ab9a4c69878c686cb89cbe28400`. Its restored-D1 integration test returned HTTP 401 `SESSION_GENERATION_CHANGED` at `tests/admin-assignment-restored-d1-http.integration.test.mjs:425` when Admin A attempted synthetic Koin provisioning. The restore workflow had 518 passed and 1 failed test.
+- Source trace: `src/index.js` resolves Admin sessions by matching `sessions.auth_epoch=users.auth_epoch`; `src/koin-engine.js` then guards the provisioning INSERT by actor id, role, ACTIVE status and the session's auth epoch. A zero-row guarded INSERT returns `SESSION_GENERATION_CHANGED`. The failing request therefore reached the privileged actor predicate; the exact mismatching field is still BELUM DIKETAHUI.
+- Added QA-only diagnostic evidence in commit `daf6ea20e7e18d8c71f2623c53c111192feb918f`: a SELECT-only pre-provision snapshot of synthetic Admin A's status, account epoch and session epoch, plus the local Worker log in the assertion failure. This changes test diagnostics only; no runtime source or production resource was changed.
+- Triggered exact-head rechecks through commit `b954570ee972ac52f6922efebb68b4c0a1af24d2`. Restore run `52781022777` and Owner/Admin/Global-50 QA run `52781022781` were queued at capture. Their results are pending; no PASS is inferred.
+- Live production D1 still has no `users.auth_epoch`, no `sessions.auth_epoch`, no Admin assignment table, zero Owner guard rows, zero Owner users and zero active Admin users. Synthetic QA does not satisfy production custody.
