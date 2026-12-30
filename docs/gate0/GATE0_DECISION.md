@@ -1337,3 +1337,8 @@ Critical unknowns and NO-GO items remain. Functional round/ledger/schema/data ch
 | Production parity/change control | NO-GO | v89 and D1 0028 remain live; migrations 0031/0032/0035/0039/0040 not live; no live Owner custody, backup/restore verification or release acceptance. |
 
 No production deployment, D1 write/migration, secret change, user provisioning, balance/ledger/round/settlement mutation or public/auth page change occurred. Functional round/ledger/schema/data changes remain blocked.
+
+
+### Run 638B — public baseline revalidation note
+
+The current public home could not be freshly fetched in this execution environment: the web reader returned an internal access error and direct curl failed DNS resolution (exit 6 / HTTP 000). This is not evidence of a production outage. Historical accepted Run 575/582 captures and HTTP/visual checks remain retained, but current public-route status and fresh screenshots are still BELUM DIKETAHUI. PR #170 touches shared router/UI source and therefore still needs a complete public/auth regression and same-viewport visual comparison. Gate 0 remains NO-GO.

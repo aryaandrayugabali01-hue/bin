@@ -123,3 +123,12 @@
 - The web reader returned an internal access error; container DNS failed with `Could not resolve host: biner.my.id`. No HTTP status, response body, screenshot, or current deployment version can be asserted from this attempt.
 - The previously captured public baseline remains retained as historical evidence; it is not refreshed by Run 628. No public/auth route was modified.
 - Current live public-route revalidation remains BELUM DIKETAHUI pending a working DNS/browser path.
+
+
+## Run 638 — live public-route revalidation attempt (2026-12-30T21:35+07:00 Asia/Jakarta)
+
+- A fresh web-reader open of `https://biner.my.id/` returned an internal access error. A direct container `curl -I -L --max-time 12 https://biner.my.id/` failed DNS resolution (curl exit 6, HTTP 000).
+- These are tool/network retrieval failures, not evidence of a production outage. No HTTP status, response body, current screenshot or new deployment version is inferred from this attempt.
+- The previously accepted Run 575/582 baseline remains retained: 48/48 route/host/viewport captures, 28/28 expected HTTP checks and 24/24 cross-host visual pairs. No new screenshot was captured in Run 638.
+- PR #170's current changed-file inventory contains shared `src/index.js` and `src/ui.js` modifications, plus auth/runtime changes; no direct public static asset is in the 60-file list. Shared router/UI changes still require public/auth smoke regression and same-viewport visual comparison before merge/release.
+- No public/auth source or asset was changed in Run 638.

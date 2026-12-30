@@ -157,3 +157,11 @@ Task: `G0-638-RESTORED-D1-PROVISION-401-DIAGNOSTIC-001`.
 Files/commits: PR #170 test + restore trigger at `ed1947e77eb755cfce9fe84cee6e1303470023dd`; audit report files and Run 638 evidence added in this audit-branch commit. Test status: full exact-head restore pending; no acceptance PASS claimed.
 
 Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCILIATION-001` — inspect the sanitized 401 JSON from `52770145000`; reproduce against the isolated restored D1; correct the smallest candidate source/test defect with a regression test; rerun full CI and restore; then reconcile PR #170's four missing main commits before review. Keep production release NO-GO.
+
+
+### Run 638B — public baseline revalidation limitation (2026-12-30T21:35+07:00 Asia/Jakarta)
+
+- Fresh public home revalidation attempted with the web reader and direct HTTP HEAD. Web reader returned internal access error; container curl failed DNS resolution (exit 6, HTTP 000). No outage conclusion or HTTP status inferred.
+- Historical accepted baseline remains 48/48 captures, 28/28 expected HTTP checks and 24/24 visual pairs. No new screenshot; public/auth source unchanged.
+- PR #170 changes shared `src/index.js` and `src/ui.js`, so public/auth regression and same-viewport visual comparison remain mandatory before merge/release.
+- Evidence: `docs/gate0/evidence/run638-public-revalidation-20261230.md`.
