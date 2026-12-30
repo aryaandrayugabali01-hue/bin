@@ -1378,3 +1378,9 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - The earlier 6650170a20dcec942aa71a7fb107f7e556dafb33 / run 51897648121 result (484 passed, 1 skipped) is historical candidate evidence, not the current PR #170 HEAD; it is superseded for current-candidate reporting.
 - PR #127 is CLOSED and MERGED to main at merge commit 5a8f3a8b0f4a66e071bf9d99edd460bf5b9e0efd. Its merged contract pins r=0.85–0.95, PROBABILITY-only, BATCH_QUOTA retired, Global default 50%, stake 100–50,000 Koin and closed-loop non-cash.
 - PR #103 is CLOSED but not merged; its atomic GLOBAL pause fix is confirmed present in current main. PR #102 remains OPEN and is auth/security scope only. PR #153 remains OPEN/DRAFT and its body explicitly identifies Top Up/payment/Rupiah changes conflicting with the active 15/19 December authority; it is not an approved implementation source.
+
+## Run 635 - A/B ownership recheck
+
+Production D1 still has no users.auth_epoch, sessions.auth_epoch or admin_user_assignments; owner_guard has 0 rows. Current main still allows an Owner session into /api/admin/koin/* (src/index.js:107-114; src/koin-engine.js:525-556), so Owner/Koin Admin separation is not production-proven.
+
+Candidate PR #170 (head cf8afc1521a7763ce283c6dc3777613455f77af4) contains the assignment-scoped implementation and existing unit tests. The prior restored-D1 run #52618320744 passed the Admin A/B claim/list/status integration on earlier head 0acfa1cbdfa98558907480fbee969c6940d5558e. Run 635 extended tests/admin-assignment-restored-d1-http.integration.test.mjs:171-591 to exercise synthetic Member A/B sessions and Admin A/B assignments against the disposable restored-D1 clone, including provision, round, account, ledger, foreign-ID rejection and error-code assertions. New assertions are not yet proven; candidate CI #52740848185 is in progress and the restore-specific workflow has not run on cf8afc1521a7763ce283c6dc3777613455f77af4.
