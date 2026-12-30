@@ -777,3 +777,10 @@ Source links:
 - Market Reference remains visual-only at source level. Production policy/Owner/schema parity and live round acceptance remain NO-GO.
 
 Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptance-20261230.md.
+
+## Run 627 — production outcome/Admin trigger recheck
+
+- Production round insert rejects non-PROBABILITY and non-null batch fields. Settlement validates stored planned outcome and winning profit component 85–95 with total multiplier 18,500–19,500 bp; this matches BOS's 19 December payout correction. Admin Winrate remains a separate outcome-distribution setting.
+- Production stake ceiling remains 100,000.00 Koin. Batch INSERT/UPDATE retirement protections and Admin assignment enforcement are absent.
+- Production has no Koin account, ledger, round, policy version, policy audit or batch rows; Owner=0 and active Admin=0. Global 50.00% seed is absent.
+- Evidence: docs/gate0/evidence/run627-current-main-production-migration-parity-owner-review-market-rights-20261230.md.
