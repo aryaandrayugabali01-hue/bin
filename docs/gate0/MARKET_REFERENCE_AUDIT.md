@@ -1216,3 +1216,11 @@ Sources:
 - CoinGecko's current licensing guidance says customer-facing commercial display requires a paid plan and prominent attribution; free Demo/keyless API does not include commercial rights. https://support.coingecko.com/articles/1043089972-what-are-the-differences-between-commercial-and-custom-licenses
 
 **Gate 0 finding:** the product's closed-loop/non-cash decision does not by itself establish whether the service is commercial for upstream licensing purposes. That classification is BELUM DIKETAHUI. Existing code uses Kraken/Binance/CoinGecko without a documented BINER-specific licence/permission record. Biquote is a plausible technical source for XAUUSD/EURUSD/timeframes, but its upstream rights are conditional and BTCUSDT/ETHUSDT mapping remains unverified. Market Reference provider rights are therefore NO-GO pending documented applicable permissions and attribution plan.
+
+
+### Run 628 API route behavior
+
+- `src/index.js:710–717`: query variants `GET /api/market?symbol=…` and `?rates=…` are classified as legacy financial routes and return 410 `LEGACY_FEATURE_DISABLED`.
+- `src/index.js:785–793`: plain `GET /api/market` returns the generic `getLiveMarketSnapshot()` payload, with no Koin-specific mapping.
+- `src/ui.js:3844` uses the disabled query variant only on legacy trade pages; Koin's `loadMemberKoinData()` does not call the market endpoint.
+- This confirms there is no active Koin Market Reference endpoint integration in the candidate source.
