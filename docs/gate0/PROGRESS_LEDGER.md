@@ -3812,3 +3812,15 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Current role aggregate: Admin/CLOSED=1; User/ACTIVE=4; User/CLOSED=11. Owner role row=0; `owner_guard`=0.
 - Koin account, ledger, rounds, policy versions, policy audit and policy batches each have zero rows. `users.auth_epoch`, `sessions.auth_epoch`, and `admin_user_assignments` are absent. `koin_policy_batches` has only a no-delete trigger; no INSERT/UPDATE retirement guard found. Global policy control is not paused.
 - Every D1 statement was SELECT-only; each query reports `rows_written=0` and `changed_db=false`. No production data or configuration changed.
+
+## Run 627 — 2026-12-30 10:27 WIB (Asia/Jakarta)
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-627-CURRENT-PRODUCTION-PARITY-OWNER-REVIEW-AND-MARKET-RIGHTS-RECHECK-001 | Reopened/hash-verified authority ZIP; refreshed GitHub main/audit/PR state; refreshed Cloudflare Worker; ran D1 read-only migration/role/policy/trigger checks; inspected migrations 0029–0040; rechecked official Biquote/Arwen terms and exact-head CI/restore/Owner QA | docs/gate0/evidence/run627-current-main-production-migration-parity-owner-review-market-rights-20261230.md; main 242fe223...; audit 32fb89bfe153f8d2bb1305ccd97671f4364da660; PR #170 0acfa1cb...; D1 25ca82bc-ff0a-48ef-8a53-71cfa9832485 | Audit CI 52663849447: 444/444 PASS; restore 52618320744: 518 pass/0 fail/1 skipped; G0-537 52618320765: 518 pass/0 fail/1 skipped | Verified | D1 0028; 100,000 cap; batch write guards; Owner/Admin/assignment/auth_epoch; independent review; upstream market rights | G0-628-MIGRATION-CHAIN-OWNER-BOOTSTRAP-ORDER-AND-RELEASE-PROTECTION-ACCEPTANCE-001 |
+
+### Run 627 boundaries
+
+- All D1 queries SELECT-only; rows_written=0; changed_db=false.
+- No public/auth page, Worker, D1 schema/data, secret, binding, domain, traffic, user, balance, ledger, round, outcome or settlement changed.
+- No audit-only document was pushed to main or deployed.
