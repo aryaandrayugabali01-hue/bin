@@ -123,3 +123,14 @@ Findings:
 No public/auth page, production Worker, D1 schema/data, secret, binding, domain, traffic, user, balance, ledger, round, outcome, settlement or payment state changed. All production SQL was SELECT-only with `rows_written=0` and `changed_db=false`. This run updated only Gate 0 evidence on `audit/gate0-v11`; nothing was pushed to main or deployed.
 
 Next exact task: `G0-627-MARKET-REFERENCE-UPSTREAM-RIGHTS-AND-FAILURE-STATE-ACCEPTANCE-001`.
+
+## 10. Run 626 provider-terms snapshot automation addendum
+
+- Enhanced the audit-only `scripts/gate0-market-reference-probe.mjs` to GET and SHA-256 hash the public Biquote Terms and Arwen Prime Legal Documents pages. The artifact stores only response status, byte length, content hash and boolean clause checks; it does not store quote prices or full legal-page text.
+- Audit script commits: `47da77127711f7d83ae33586aa50bcbbbe990f4a`, `32e97398076a79fe1d5cbab82040e63725a660df`, and final matcher correction `7fdd2e8b43e1762d6e0b222b2f16078f134c4ee6`.
+- Final terms-probe workflow run `52663483818`: SUCCESS on exact HEAD `7fdd2e8b43e1762d6e0b222b2f16078f134c4ee6`; 34 GET requests (32 market API + 2 public legal pages), 4/4 strict ticks, 20/20 OHLC, 2/2 legal pages HTTP 200, zero network errors.
+- Biquote terms snapshot SHA-256: `f52ca14432d36bd7d201840310203258bcadbac7f56137c2279ebb48fd0784ea`. Automated checks: product use=true; authenticated display=true; limited by rights Biquote can grant=true; original source terms may apply=true; raw feed redistribution prohibited=true; no free-service SLA=true; source/instrument may change without notice=true.
+- Arwen Prime legal-page snapshot SHA-256: `25dc4eb1bb71e561ca34675ca79d5aa541adee365d86fe2b98ec8c1aee51ee3e`. Automated checks: prices derived from liquidity-provider quotes=true; explicit external market-data display grant found=false. This false flag means no such clause was found in the public page; it does not prove no private licence exists.
+- Sanitized artifact ID `18205260246`, SHA-256 `9a6b6969dd2024da255e4e438ffed8989678eb67fe4f601c3dd1a3dc527355d4`, expiry 2027-01-06T02:31:37Z.
+- Exact-head Biner CI run `52663483664` was IN_PROGRESS when this addendum was prepared; no final CI PASS is claimed for that run.
+- The provider rights conclusion remains unchanged: Biquote's product-display permission is partial because upstream rights are expressly carved out; Arwen Prime public legal docs do not provide an explicit downstream grant; upstream rights remain BELUM DIKETAHUI.
