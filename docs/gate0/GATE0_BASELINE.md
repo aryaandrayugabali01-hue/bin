@@ -550,3 +550,13 @@ Authority ZIP reopened; SHA-256 verified: 37c951f565ca5fb11b714d2e569db0d52049ac
 Production: Worker biner v89 at 100%, version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, deployment f5623454-2c7c-451e-a0c2-fb59e28edff1. D1 binding DB -> biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, applied migration 0028. Latest read-only D1 snapshot captured 2026-12-30T23:32:56+07:00; rows_written=0, changed_db=false.
 
 Main CI #52756784966: npm run check PASS; npm test 419/419 PASS; deploy skipped. Candidate QA source head 7e924972a947b264eba9e95d83c922e8406a3fe8: restore #52789285372 PASS 520/520; Owner/Admin/Global-50 #52789285067 PASS 519 passed, 0 failed, 1 skipped. Both used isolated local D1 only. PR #170 remains OPEN/DRAFT with 0 formal reviews; its later head 98128360dd1ee4eb9acb31876a3b71f74031f6f8 changes only docs/BINER_EXECUTION_STATE.md after the tested source head.
+
+## Run 646 — current identity and production snapshot (2026-12-31T00:25:31+07:00 Asia/Jakarta)
+
+- Exact authority ZIP SHA-256 reverified: 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad.
+- Current main: ebcc6e2c430c268e30fb44556391907f58cd8e6b. Audit branch audit/gate0-v11 was current with main before this update.
+- Worker biner v89 at 100%; version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b; deployment f5623454-2c7c-451e-a0c2-fb59e28edff1; domain https://biner.my.id.
+- D1 DB → biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; latest migration 0028.
+- Read-only D1: Owner=0; active Admin=0; owner_guard=0; assignment table absent; users/sessions auth_epoch absent; policy/accounts/ledger rows=0; live stake cap=100,000.00 Koin.
+- Worker secret names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner credential/bootstrap binding names absent. No secret values were read.
+- All production SQL was SELECT-only; rows_written=0, changed_db=false.
