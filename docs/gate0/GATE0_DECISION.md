@@ -1267,3 +1267,7 @@ Evidence: docs/gate0/evidence/run634-api-inventory-owner-session-reconciliation-
 - The earlier 6650170a20dcec942aa71a7fb107f7e556dafb33 / run 51897648121 result (484 passed, 1 skipped) is historical candidate evidence, not the current PR #170 HEAD; it is superseded for current-candidate reporting.
 - PR #127 is CLOSED and MERGED to main at merge commit 5a8f3a8b0f4a66e071bf9d99edd460bf5b9e0efd. Its merged contract pins r=0.85–0.95, PROBABILITY-only, BATCH_QUOTA retired, Global default 50%, stake 100–50,000 Koin and closed-loop non-cash.
 - PR #103 is CLOSED but not merged; its atomic GLOBAL pause fix is confirmed present in current main. PR #102 remains OPEN and is auth/security scope only. PR #153 remains OPEN/DRAFT and its body explicitly identifies Top Up/payment/Rupiah changes conflicting with the active 15/19 December authority; it is not an approved implementation source.
+
+## Run 635 decision delta - NO-GO retained
+
+The production snapshot remains at D1 migration 0028 and lacks auth_epoch plus admin_user_assignments; owner_guard has 0 rows. Current main still accepts Owner sessions on the Koin Admin route. Candidate PR #170 has improved Owner/Admin separation and assignment isolation, but its head is 2 commits behind current main and the new restored-D1 Member A/B Koin API assertions have not yet run. The current-main CI is green, but that does not prove production parity, public baseline, market feed/freshness, restore/rollback or live acceptance. Gate 0 remains NO-GO for functional round/ledger/schema/data changes.
