@@ -8,11 +8,11 @@ const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
 
 function controlLoginSource() {
   const start = worker.indexOf('async function controlLogin(');
-  const end = worker.indexOf('\nasync function rateLimitAuth(', start);
+  const end = worker.indexOf('\nasync function admitDualRateLimitAttempt(', start);
   assert.ok(start >= 0 && end > start, 'controlLogin source must be present');
   const login = worker.slice(start, end);
   const helperStart = worker.indexOf('async function admitDualRateLimitAttempt(');
-  const helperEnd = worker.indexOf('\nasync function authBlocked(', helperStart);
+  const helperEnd = worker.indexOf('\nconst LEGACY_DISABLED_API_ROUTES', helperStart);
   assert.ok(helperStart >= 0 && helperEnd > helperStart, 'atomic dual rate limiter source must be present');
   return login + '\n' + worker.slice(helperStart, helperEnd);
 }
