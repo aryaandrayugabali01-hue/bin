@@ -1377,3 +1377,13 @@ Provider entitlement/commercial display rights remain unverified. Market Referen
 - Provider/commercial redistribution entitlement for the required XAU/USD and EUR/USD timeframes remains **BELUM DIKETAHUI**. No compliant provider contract is evidenced.
 - The market source is not an outcome dependency; live visual market acceptance remains NO-GO.
 
+
+
+## Run 652 — exact main/candidate market source parity
+
+- `src/market-data.js` has identical blob SHA on main and PR #170 candidate: `bc918d5466e2a308682e8bd54561ed3f8d0c2357`.
+- Source lines 1–2 define 5-second cache TTL and 60-second maximum stale fallback. Lines 5–9 define PAXG/BTC/ETH/BNB/SOL/XRP/USDT, not the required four reference symbols.
+- Lines 43–72 query Kraken 24-hour tickers; lines 74–103 query Binance `ticker/24hr`; lines 105–122 query CoinGecko simple price with 24-hour change. Lines 125–158 implement the three-provider fallback and cached stale response.
+- No 1m/5m/15m/30m/1H candle endpoint or XAU/USD/EUR/USD market pair exists in this module. Current candidate has not changed this source.
+- The live v89 Worker source has not been exported for byte-for-byte comparison in this run. Prior Run 648 live `/api/market` evidence remains the production response baseline.
+- Market Reference remains visual-only by Koin source dependency; provider rights for the current fallback chain and the required data contract remain **BELUM DIKETAHUI / NO-GO**. No provider or production setting changed.
