@@ -1,6 +1,6 @@
 # Run 638F — restored-D1 Admin provisioning actor mismatch
 
-Timestamp: 2026-12-30T21:58+07:00 Asia/Jakarta
+Timestamp: 2026-12-30T21:43:57+07:00 Asia/Jakarta
 
 - Restore workflow: `52770145000`, candidate head `ed1947e77eb755cfce9fe84cee6e1303470023dd`.
 - Test: `tests/admin-assignment-restored-d1-http.integration.test.mjs:425`.
