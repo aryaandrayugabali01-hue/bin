@@ -466,3 +466,13 @@ Cloudflare architecture recheck confirms Worker biner's active deployment ID f56
 - Cloudflare D1 metadata explicitly reports `version=production`, 24 tables, 446,464 bytes, and a current Time Travel bookmark. Worker version inventory contains 89 versions; active v89 is pinned at 100%, and v88 is the immediately preceding 100% deployment.
 - Cloudflare's current D1 documentation confirms Time Travel restore overwrites the database in place and cancels in-flight queries/transactions; the restore API requires D1 Write permission. No production Time Travel restore was attempted. Plan-specific retention (7 vs 30 days) remains BELUM DIKETAHUI.
 - The existing candidate workflow's successful production export and isolated local restore is the non-destructive backup/restore rehearsal. It does not establish a production restore/undo rehearsal or live Worker rollback.
+
+
+## Run 637 — current identity and live snapshot (2026-12-30T20:24:00+07:00 Asia/Jakarta)
+
+- Authority archive: `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP CRC PASS; manifest 64/64 files match declared byte sizes and SHA-256 values.
+- Repository `aryaandrayugabali01-hue/bin`, default branch `main`, latest SHA `ebcc6e2c430c268e30fb44556391907f58cd8e6b` (2026-12-30T13:10:05Z). Repository remains private; main branch API reports `protected=false`.
+- PR #170 candidate branch `qa/gate0-owner-auth-clean-main-20261224-run468`, latest head after Run 637 test correction `528a42ebee5e7109e3550a45ed92cef979d0a9e5`; PR remains OPEN/DRAFT/UNMERGED.
+- Cloudflare Worker `biner`: active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; custom domain `biner.my.id`; D1 binding `DB` -> `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. Read timestamp: 2026-12-30T13:22:49Z / 20:22:49 WIB.
+- D1 read-only snapshot: migration head 0028, 24 application tables. All Run 637 SQL operations were SELECT/PRAGMA only; each returned `rows_written=0`.
+- Execution mode: production metadata/schema read-only plus isolated QA workflow; no production DML, DDL, migration, restore, provisioning or deployment.
