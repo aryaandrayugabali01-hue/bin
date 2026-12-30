@@ -1089,3 +1089,10 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - Owner bootstrap requires the Owner credential pair or the first-claim bootstrap key; all three Owner secret binding names are absent in the active Worker. Production Owner cannot currently be initialized from the deployed configuration.
 - Full request/response schemas, per-route Koin rate limits, external consumers, deployed-v89 live HTTP behavior and all error-code contracts remain PARTIAL / BELUM DIKETAHUI.
 - Evidence: evidence/run634-api-inventory-owner-session-reconciliation-20261230.md. API inventory remains PARTIAL / NO-GO.
+
+### Run 634 branch-source distinction
+
+- The API inventory above is explicitly based on current main HEAD 41f0116a1629fdaedbdd035d454d587c6a737f7c.
+- The existing audit branch is not source-identical to main: src/index.js blob bfa683e7c1df6d84d3a23326d5abe7db7075e443 and src/koin-engine.js blob baadb442ca58541fe839d7954b871e136a6c65ec differ from main blobs c2cd7b2ba170b2858e347dc96e1bc340ec1b2735 and 07a9fea0b6a4a8b0b222da3aff28221cf8c749b4.
+- GitHub compare reports the audit branch diverged from main, 1,730 commits ahead and 2 behind, with 300 changed paths. This pre-existing branch state is not a clean documentation-only delta and must not be treated as a merge candidate.
+- Run 634 changed documentation only; no runtime source file was changed during this run. All route/security conclusions in this addendum refer to current main or the live production metadata as explicitly labelled.
