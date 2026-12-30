@@ -3779,3 +3779,12 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 **Run 626 production boundary:** no public/auth page, production Worker, D1 schema/data, secret, binding, domain, traffic, user, balance, ledger, round, outcome, settlement or payment state changed. All D1 SQL was SELECT-only with `rows_written=0` and `changed_db=false`.
 
 **Run 626 audit boundary:** only evidence and Gate 0 audit documents on `audit/gate0-v11` were updated; nothing was pushed to main or deployed.
+
+### Run 626 provider-terms probe automation addendum
+
+- Enhanced audit-only `scripts/gate0-market-reference-probe.mjs` to GET and SHA-256 hash Biquote Terms and Arwen Prime Legal Documents; only sanitized metadata/boolean clause flags are written to the artifact.
+- Script commits: `47da77127711f7d83ae33586b50bcbbbe990f4a` (terms probe), `32e97398076a79fe1d5cbab82040e63725a660df` (matcher/summary correction), `7fdd2e8b43e1762d6e0b222b2f16078f134c4ee6` (SLA/source-change matcher).
+- Run `52663483818` SUCCESS: 34 GET requests, 4/4 strict ticks, 20/20 OHLC, both legal pages HTTP 200, zero network errors. Biquote terms SHA `f52ca14432d36bd7d201840310203258bcadbac7f56137c2279ebb48fd0784ea`; Arwen legal SHA `25dc4eb1bb71e561ca34675ca79d5aa541adee365d86fe2b98ec8c1aee51ee3e`.
+- Artifact `18205260246`, SHA `9a6b6969dd2024da255e4e438ffed8989678eb67fe4f601c3dd1a3dc527355d4`.
+- Exact-head Biner CI `52663483664` remained IN_PROGRESS at the time of the addendum; no final pass claimed.
+- No product runtime source or production resource changed. Next task remains `G0-627-MARKET-REFERENCE-UPSTREAM-RIGHTS-AND-FAILURE-STATE-ACCEPTANCE-001`.
