@@ -1487,3 +1487,20 @@ Candidate QA source head 7e924972a947b264eba9e95d83c922e8406a3fe8 passed the iso
 - Deployed Worker binding list contains ADMIN_USERNAME/ADMIN_PASSWORD and Google client secrets, but no OWNER_USERNAME, OWNER_PASSWORD or BINER_BOOTSTRAP_KEY.
 - `admin_user_assignments` is absent. `auth_epoch` is absent from both users and sessions. Production Owner bootstrap and session-generation/assignment parity remain NO-GO.
 - No user PII or secret values were read or recorded.
+
+## Run 650 — session and assignment source evidence
+
+Candidate source `63895459598805640eb760824762b565e6a52e30`:
+
+- `src/index.js:831–868`: server resolves session identity before dispatching Member/Admin Koin handlers.
+- `src/koin-engine.js:394–442`: Member account/round/ledger operations use the session-derived `user.id`; round detail is filtered by round ID + owner ID.
+- `src/koin-engine.js:523–655`: Admin APIs are Admin-only; policy/account/audit queries filter through active Admin-to-Member assignment.
+- `src/admin-member-assignment.js:3–28`: Admin claim requires active Admin and current session auth epoch; a Member can have only one active assignment.
+- `migrations/0039_admin_user_assignments.sql`: unique active assignment per Member; triggers validate Admin role/status, Member role/status, immutable history, Admin-only Koin operations and assignment-scoped Per User policy/audit.
+- `src/koin-engine.js:56–69`: privileged actor SQL predicate fences writes by role/status/auth_epoch; Owner additionally requires the singleton owner_guard and exactly one Owner.
+- `src/index.js:1096–1125`: Owner-only Admin list/create; Admin creation is audited and seeds Global 50.00% idempotently.
+
+QA candidate branch has Owner bootstrap, Owner control login, restored-D1 assignment and Admin A/B isolation tests. Current candidate workflow is still running; results are pending.
+
+Production blockers: D1 0028 lacks `auth_epoch` and `admin_user_assignments`; production has no active Owner or Admin; Owner secret bindings are absent. No production user/account provisioning occurred.
+

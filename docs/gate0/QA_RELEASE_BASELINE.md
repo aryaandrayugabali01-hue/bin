@@ -2407,3 +2407,12 @@ No production Worker/D1 write, migration, secret change, account provisioning, b
 - `npm run check && npm test`: PASS, 440/440 tests, 0 failures, 0 skipped.
 - Full D1 migration history on isolated local D1: PASS.
 - Existing Worker deployment job: SKIPPED. This is QA evidence only; production Worker/D1 remain unchanged.
+
+## Run 650 — candidate branch CI in progress
+
+- PR #170 merge commit: `63895459598805640eb760824762b565e6a52e30`.
+- QA run #52835778030: full migration history applied to isolated local D1 — PASS; source regression/Owner acceptance step still in progress.
+- Biner CI run #52835785067: validation/source test job still in progress.
+- Audit branch exact-head CI #52834404563 remains PASS: `npm run check && npm test`, 440/440, full local D1 migration history PASS.
+- No production deployment job was dispatched. Production Worker v89 and D1 0028 unchanged.
+

@@ -777,3 +777,58 @@ Current main src/ui.js maps the nine Member destinations to existing view functi
 Primary navigation route keys are home, results, arena and profile; secondary routes use the Member back-stack/fallback mapping. This source inventory does not prove all 14 derived states and three Admin Winrate screens have passed live responsive acceptance.
 
 Market Reference remains a visible placeholder: quote values are “—”, the UI says the feed is unavailable, and the chart is a placeholder. No Koin-specific timeframe controls were found. Current confirmation text is shorter than the exact approved disclosure. These remain UI acceptance gaps.
+
+## Run 650 — authoritative 26-artboard source map
+
+Authority checked against `09_MOCKUP_REFERENSI/README_MOCKUP.md`, `00_REGISTER_REVISI_ARTBOARD.md`, and `02_MATRIKS/03_MATRIKS_23_ARTBOARD.md`: 9 primary Member artboards + 14 derived states + 3 Admin Winrate artboards. The ZIP is unchanged. Source evidence below is the QA candidate after mainline reconciliation, commit `63895459598805640eb760824762b565e6a52e30`; production remains Worker v89.
+
+### Nine primary Member artboards
+
+| # | Artboard | SPA route key | Renderer/source |
+|---|---|---|---|
+| 01 | Beranda Gim | `home` | `memberKoinHomeView()`, `src/ui.js:4992` |
+| 02 | Arena Tantangan | `arena` | `memberKoinArenaView()`, `src/ui.js:5011` |
+| 03 | Ronde Berjalan | `contracts` | `memberKoinRoundsView()`, `src/ui.js:5098` |
+| 04 | Log Ronde | `results` | `memberKoinLogView()`, `src/ui.js:5105` |
+| 05 | Statistik & Performa | `profit` | `memberKoinStatsView()`, `src/ui.js:5150` |
+| 06 | Tas Koin | `sim-wallet` | `memberKoinBagView()`, `src/ui.js:5167` |
+| 07 | Profil & Keamanan | `profile` | `memberKoinProfileView()`, `src/ui.js:5224` |
+| 08 | Notifikasi | `messages` | `memberKoinNotificationsView()`, `src/ui.js:5270` |
+| 09 | Pusat Bantuan | `help` | `memberKoinHelpView()`, `src/ui.js:5279` |
+
+### Fourteen derived states
+
+| # | State | Route/component/state owner | Verified behavior |
+|---|---|---|---|
+| 10 | Drawer Navigasi | `globalMenu()` at `src/ui.js:3912`; drawer state and `memberNavTarget()` at 4786 | Drawer destinations are separate from the four bottom-nav destinations. |
+| 11 | Pilih Grafik | `all-symbols`; `memberKoinAllSymbolsView()` at 5031 | Selects BTC/USDT, ETH/USDT, XAU/USD, EUR/USD. This is a route state, not a market outcome source. |
+| 12 | Pratinjau | `memberKoinModalHtml('preview')` at 5043 | Opens the single preview/confirm bottom sheet. |
+| 13 | Konfirmasi | `memberKoinConfirmHtml()` at 5054 | Direction, stake, duration, effective winrate and non-cash disclosure are shown in the same sheet; no second modal. |
+| 14 | Pemrosesan | `submitMemberKoinRound()` at 4889; `state.koinBusy` | Submit button is busy/disabled; one POST with an Idempotency-Key. |
+| 15 | Ronde Aktif | `contracts`; `memberKoinRoundsView()` at 5098 | Shows server records with RUNNING status. |
+| 16 | Ronde Selesai | `memberKoinOutcomeModalHtml()` at 5069 | Terminal database outcomes are MENANG/KALAH; the UI renders Indonesian labels. |
+| 17 | Detail Log Ronde | `koin-round-detail`; `memberKoinRoundDetailView()` at 5121 | Detail is keyed by the selected server round record. |
+| 18 | Detail Riwayat Koin | `koin-ledger-detail`; `memberKoinLedgerDetailView()` at 5188 | Detail is keyed by the selected ledger record. |
+| 19 | Detail Notifikasi | `koin-notification-detail`; `memberKoinNotificationDetailView()` at 5200 | Detail is keyed by the selected notification. |
+| 20 | Sub-Halaman Profil | `account-settings`, `koin-password`, `koin-verification`, `koin-settings`; renderers at 5242–5264 | Secondary profile pages use back context; profile subpages map to the Profile tab. |
+| 21 | Konfirmasi Keluar | `memberKoinLogoutConfirmHtml()` at 5094 | Separate confirmation state before logout. |
+| 22 | Empty States | `memberKoinEmptyState()` at 4987 | Shared empty-state renderer reused by home, rounds, log, bag and notifications. |
+| 23 | Top Up Placeholder | `results` route, `memberKoinLogView()` at 5105; `topup` subtab at 5113–5117 | Displays “Segera Hadir”; action button is disabled. No Koin top-up API is called by this view. |
+
+### Three Admin Winrate artboards
+
+- Global Winrate: Admin route, `adminTab='winrate'`, `adminView()` at `src/ui.js:4536`, form `admin-koin-global-form` at 4598.
+- Per User Winrate: same Admin Winrate tab, form `admin-koin-user-form` at 4604.
+- Policy history/audit: `globalHistory` and `userPolicyRows` at 4618 and the Admin Koin audit data.
+
+**Gap:** source currently composes the three Admin Winrate artboards as sections within one Winrate tab; separate route-level screen transitions for all three artboards are not present. This is recorded as a Phase 1 UI acceptance gap, not falsely marked complete.
+
+### Shared ownership, fetch/cache, states and navigation
+
+- Drawer/bottom navigation: `globalMenu()`, `memberNavTarget()`, and `render()` in `src/ui.js`. The bottom nav has four destinations: home, arena, results, profile. Secondary routes contracts/profit/sim-wallet/messages/help/details do not highlight a tab; profile subpages map to Profile.
+- Data fetch/cache: `loadMemberKoinData()` at 4834 loads policy/account/rounds and optional ledger; `loadMemberKoinNotifications()` at 4860 loads notifications; `submitMemberKoinRound()` at 4889 sends the round request. Client data is held in UI state; server remains authoritative.
+- Loading/error/empty: `state.koinRefreshing`, `state.koinBusy`, `state.koinError`, and `memberKoinEmptyState()`.
+- CSS: Member Koin screen styles and markup are embedded in the large `src/ui.js` module; no separate Koin CSS module was found. Shared/legacy CSS is still co-located.
+- Member route allowlist excludes legacy `deposit`, `withdraw`, `exchange`, `trade` and `transactions` page keys. Legacy application endpoints/pages still exist outside the Koin Member route and are separately inventoried.
+- Existing relevant tests include `tests/member-koin-ui.test.mjs`, `tests/koin-engine.test.mjs`, `tests/koin-engine-d1.integration.test.mjs`, `tests/koin-scheduled-recovery.test.mjs`, and `tests/trade-ui-regression.test.mjs`. Candidate CI after merge is still running; no candidate test pass is claimed yet.
+

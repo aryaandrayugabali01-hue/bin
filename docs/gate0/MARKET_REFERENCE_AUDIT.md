@@ -1367,3 +1367,13 @@ Provider entitlement/commercial display rights remain unverified. Market Referen
 
 - Active Worker v89 is bound to the existing D1 and serves the legacy market snapshot. Current source `src/market-data.js` exposes 24-hour ticker fallback paths only; required XAU/USD and EUR/USD pairs and 1m/5m/15m/30m/1H series are absent.
 - Koin outcome source has no market-price dependency. Commercial entitlement for the current Kraken/Binance/CoinGecko chain remains BELUM DIKETAHUI. Market acceptance remains NO-GO.
+
+## Run 650 — UI/source reconciliation
+
+- Candidate UI `src/ui.js:5011` and `5031` displays the four allowed symbols (BTC/USDT, ETH/USDT, XAU/USD, EUR/USD).
+- No Koin timeframe selector for 1m/5m/15m/30m/1H was found in the candidate Member UI. The chart remains a reference placeholder.
+- Koin API validates the four symbols, but `src/koin-engine.js` does not import or query market data for outcome, payout or Koin balance. Market data is visual-only by source dependency.
+- Current `src/market-data.js` is the legacy 24-hour ticker feed for a different symbol set; it does not satisfy the requested four symbols/timeframes and is not wired to the Koin Arena UI.
+- Provider/commercial redistribution entitlement for the required XAU/USD and EUR/USD timeframes remains **BELUM DIKETAHUI**. No compliant provider contract is evidenced.
+- The market source is not an outcome dependency; live visual market acceptance remains NO-GO.
+

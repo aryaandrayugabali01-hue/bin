@@ -284,3 +284,15 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 - Existing Worker deploy job: SKIPPED. No production deployment occurred.
 - Screenshot duplicate cleanup: 19 byte-identical files removed; manifest has 48 capture entries and 36 unique canonical screenshot artifacts.
 - Audit branch exact head is now `4e9a4454893a85827a6883e4040a3c471bcf7dfa`. This closes the Run649 audit CI failure, not Gate 0 itself.
+
+### Run 650 — PR #170 mainline reconciliation and 26-artboard mapping
+
+- Task: `G0-650-PR170-RECONCILE`.
+- QA branch `qa/gate0-owner-auth-clean-main-20261224-run468`: merged current main into candidate using a two-parent commit `63895459598805640eb760824762b565e6a52e30`. Eight overlapping paths were merged with three-way hunks; the shared `src/ui.js` handler was character-merged so mainline hero removal is preserved while Owner/Admin controls remain. Branch is 190 ahead/0 behind; PR #170 mergeable=true, still Draft.
+- Mainline cleanup applied to candidate: removed legacy hero assets/routes where main removed them, current market-data module and tests/docs carried forward. Candidate 0031 seed remains Admin-only; 0035 auth epoch, 0039 assignments and 0040 batch-write retirement remain in candidate.
+- Source map completed for 9 primary Member artboards, 14 derived states and 3 Admin Winrate artboards. Discrepancy recorded: three Admin artboards are currently sections of one Winrate tab, not three separate routes.
+- API/session ownership inventory added: Member Koin endpoints use session user ID; Admin queries are assignment-scoped; Owner custody endpoints are Owner-only.
+- QA: #52835778030 local D1 full migration history PASS; Owner/source regression still running. #52835785067 Biner CI still running. Audit branch #52834404563 PASS 440/440.
+- Production changes: none.
+- Next task: collect candidate CI/Owner acceptance results; fix any failing tests; then complete protected environment/reviewer and Owner secret custody blockers.
+

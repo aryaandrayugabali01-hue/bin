@@ -856,3 +856,28 @@ Production has no policy rows and no active Admin, so the Global 50.00% seed is 
 - Production `koin_rounds` table CHECK still includes BATCH_QUOTA and legacy .vxc symbols; the insert trigger rejects BATCH_QUOTA. Policy insert trigger also rejects BATCH_QUOTA.
 - Production stake trigger remains 100.00–100,000.00 Koin, not the approved 100.00–50,000.00 range. No policy rows exist, so the initial Global 50.00% policy is not live.
 - No production Koin accounts, ledger events, rounds, admin operations or policy rows exist. Main-source correctness does not establish production parity.
+
+## Run 650 — source-level outcome/policy verification and BOS override
+
+**Active product authority:** BOS's 19 December 2026 correction supersedes the ZIP's older 0.89–0.95 winning-profit component. Active rule is `r=0.85–0.95` inclusive, step `0.01`; `N=M×r`; `H=M+N`; total return 1.85x–1.95x including stake. Admin Winrate 0–100% is only the server-side MENANG/KALAH distribution setting and is never the payout factor. ZIP remains unchanged.
+
+Candidate source `63895459598805640eb760824762b565e6a52e30`:
+
+- `src/koin-engine.js:281–299`: min/max stake 100.00–50,000.00 Koin and allowed duration/symbol/direction validation.
+- `src/koin-engine.js:301–355`: round creation; session user ID, Idempotency-Key, effective policy resolution, immutable policy snapshot, server-side planned outcome.
+- `src/koin-engine.js:247–270`: due-round recovery and settlement of RUNNING records; server selects the 85–95% profit component for a MENANG record and persists total multiplier/amount.
+- `src/koin-engine.js:523–655`: Admin overview, Global/Per User policy history, Global pause, manual provisioning, assigned-account detail and policy audit; batch endpoint returns 410.
+- `src/index.js:1101–1125`: Owner creates Admin; default Global 50.00% is ensured after an active Admin exists.
+- `migrations/0031_seed_global_winrate_50.sql` in the QA candidate attributes seed to an active Admin only. Current main's version also permits Owner as actor; candidate reconciliation narrows it to Admin, matching the Admin-controlled policy contract.
+
+Verified source semantics:
+- Per User override resolves ahead of Global while enabled/effective; otherwise Global applies.
+- New rounds store policy scope/version/effective time/target and payout rule snapshot. Existing round snapshots are not rewritten by later policy changes.
+- Outcome is selected server-side at round creation using the effective Winrate; market price is not used.
+- Profit component is independently randomized 85–95 inclusive in 1% steps. Integer-cent arithmetic rounds positive profit upward; total multiplier includes stake.
+- Terminal stored outcomes are MENANG/KALAH. Technical recovery runs against existing server records; no automatic refund outcome is introduced.
+- Global pause is checked in round creation, including Per User cases.
+- BATCH_QUOTA is retired; the legacy endpoint returns 410 and migration 0040 blocks batch writes.
+
+**Production status remains unverified/not live:** D1 is still at 0028; 0031 seed and 0032 cap are unapplied; Worker remains v89. Source-level behavior above is QA-candidate evidence, not production acceptance.
+

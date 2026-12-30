@@ -1503,3 +1503,14 @@ Production Worker, D1, secrets, bindings, domain, traffic, users, balances, ledg
 - PR #133 remains OPEN and non-mergeable; 79 commits, 17 files, no approval. Treat as historical security candidate pending selective review.
 - PR #170 remains DRAFT/non-mergeable, head `98128360dd1ee4eb9acb31876a3b71f74031f6f8`, 189 ahead/4 behind main, 61 changed files, no formal reviews. Eight changed paths overlap the four mainline commits; `src/ui.js` has a substantive shared event-handler hunk. Main's 0031 seed allows Owner as actor while PR #170 narrows it to active Admin, matching the Admin-controlled Winrate contract. Resolve this before merge.
 - Current branch-protection API check returned 403; required reviewer/branch rules remain BELUM DIKETAHUI in this connection.
+
+## Run 650 — updated decision matrix
+
+- PR #170 has been reconciled with latest main using a two-parent merge commit `63895459598805640eb760824762b565e6a52e30`; branch is 190 ahead/0 behind and GitHub now reports mergeable=true. PR remains Draft with no formal review.
+- Candidate CI runs #52835778030 (isolated D1/Owner acceptance) and #52835785067 (Biner CI) are still in progress. The isolated D1 full migration history step has passed; source regression/Owner acceptance not yet complete.
+- PR #127 is merged. PR #102 and #133 remain open/non-mergeable, with no approval; do not merge them wholesale. PR #170 is the active candidate.
+- GitHub rulesets API returned 403 with a GitHub Pro/private-repository plan restriction. Main branch protection and production environment required-reviewer settings cannot be established/verified through the current connected access. Protected release remains blocked.
+- Owner secret bindings are absent; production has no active Owner or Admin. Production D1 is 0028; production parity, backup/restore and schema-aware rollback are not complete.
+- Market Reference lacks the required symbol/timeframe feed and commercial entitlement evidence. Public baseline retains 3 visual-review items.
+- **Gate 0 decision: NO-GO.** No production Worker/D1/secret/binding/domain/user/balance/ledger/round/settlement changes.
+

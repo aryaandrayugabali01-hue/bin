@@ -608,3 +608,13 @@ All D1 statements were SELECT/PRAGMA only. Query metadata: rows_written=0, chang
 - Legacy `wallets`, `ledger`, `deposit_requests`, `withdrawal_requests`, `exchange_trades`, `idempotency_requests`, and `user_notifications` each contain 0 rows but their tables remain present.
 - `koin_rounds` still checks legacy .vxc symbols and permits 100,000.00 Koin in trigger `koin_round_validate_stake_bounds`; expected cap is 50,000.00. Its table CHECK still lists BATCH_QUOTA, while `koin_round_probability_only` rejects new batch-mode inserts. The policy trigger `koin_policy_config_only_winrate` also rejects BATCH_QUOTA.
 - Balance source is materialized `koin_accounts.available_cents/reserved_cents`, with immutable deltas and after-balances in `koin_ledger`. No production account or ledger row exists. All queries were read-only; rows_written=0; changed_db=false.
+
+## Run 650 — migration/ledger candidate evidence
+
+- Candidate merge commit `63895459598805640eb760824762b565e6a52e30` now contains the latest mainline migrations plus PR #170 auth/assignment migrations 0035, 0039 and 0040.
+- `migrations/0039_admin_user_assignments.sql` creates one active Admin assignment per Member, immutable release history, Admin-only Koin operation/policy/audit triggers. Existing Members are not auto-distributed.
+- Koin account creation and ledger provisioning are triggered by an append-only `koin_admin_operations` PROVISION record; initial account state is zero before Admin provisioning.
+- `koin_accounts` is the materialized available/reserved balance; `koin_ledger` is the append-only event history; round triggers reserve stake and apply one settlement. Internal unit is integer cents (100 subunits per Koin), not Rupiah.
+- QA workflow #52835778030 has completed the full migration-history application to isolated local D1 successfully. Source regression portion is still running.
+- Production D1 remains at 0028 with zero Koin policy/account/ledger/round rows at the last read-only snapshot. No production migration or DML was executed; `rows_written=0`, `changed_db=false`.
+

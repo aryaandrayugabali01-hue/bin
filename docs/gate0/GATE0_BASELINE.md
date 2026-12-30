@@ -590,3 +590,13 @@ Main CI #52756784966: npm run check PASS; npm test 419/419 PASS; deploy skipped.
 
 - Audit branch head: `4e9a4454893a85827a6883e4040a3c471bcf7dfa`.
 - Workflow #52834404563 passed; `npm run check` and `npm test` passed with 440/440 tests. Full migration history passed in isolated local D1. Existing Worker deployment job was skipped.
+
+## Run 650 — branch reconciliation baseline
+
+- Timestamp: `2026-12-31T03:46:07+07:00` (Asia/Jakarta).
+- Main remains `ebcc6e2c430c268e30fb44556391907f58cd8e6b`.
+- PR #170 QA branch `qa/gate0-owner-auth-clean-main-20261224-run468` now points to merge commit `63895459598805640eb760824762b565e6a52e30`, with parents candidate `98128360dd1ee4eb9acb31876a3b71f74031f6f8` and main `ebcc6e2c430c268e30fb44556391907f58cd8e6b`. Compare: 190 ahead / 0 behind; PR mergeable=true, still Draft.
+- Audit branch latest recorded head before this update: `66274ba6949bf40d2d26ff1b3b0948568019fec2`.
+- Worker `biner` remains v89 at 100%; D1 `biner-db` remains migration 0028; production UUID and binding unchanged from the read-only baseline.
+- Candidate merge is QA-only. No production deployment or database mutation occurred.
+

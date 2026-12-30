@@ -1127,3 +1127,57 @@ Current main source inventory includes:
 - Admin Koin: GET /api/admin/koin/overview, /api/admin/koin/policies, /api/admin/koin/accounts/:id, /api/admin/koin/audit, /api/admin/koin/batches; POST /api/admin/koin/policies/global, /api/admin/koin/policies/per-user, /api/admin/koin/pause, /api/admin/koin/accounts/:id/provision. Batches GET returns retired/410 behavior.
 
 Member Koin account and round routes use the authenticated session user as owner. Current main Admin Member listing is not scoped by admin_user_assignments; the assignment table and session auth_epoch columns are absent from production D1 0028. The QA candidate adds assignment-scoped checks and passes restored-D1 isolation QA, but remains unmerged/unreviewed. External consumers remain as previously inventoried; no new external consumer evidence was found.
+
+## Run 650 — Koin, Owner and session-bound API evidence
+
+Source candidate: `63895459598805640eb760824762b565e6a52e30`. Production Worker v89 has not been proven to contain this source.
+
+### Session boundary and identity
+
+- `src/index.js:831–868` resolves the authenticated user from the server session and dispatches the Koin handler with that resolved user.
+- `src/koin-engine.js:394–442` uses `user.id` from the session for Member account, round and ledger queries. The Member API does not take an authoritative Member ID from the request body.
+- Admin routes are dispatched through `requireKoinAdminUser`; Owner routes use Owner session predicates. Candidate session-generation checks use `auth_epoch`; production D1 0028 does not yet contain it.
+
+### Member Koin endpoints
+
+| Method | Endpoint | Role | Request/response and ownership |
+|---|---|---|---|
+| GET | `/api/koin/policy` | Active Member | Effective policy is resolved for session `user.id`; Global fallback and Per User override are server-side. |
+| GET | `/api/koin/account` | Active Member | Account summary for session user; invokes due-round recovery before returning account data. |
+| POST | `/api/koin/rounds` | Active Member | JSON: `symbol,direction,stake,durationSeconds`; requires `Idempotency-Key`. User ID comes from session. |
+| GET | `/api/koin/rounds` | Active Member | Returns only rounds for session user; due-round recovery runs first. |
+| GET | `/api/koin/rounds/:id` | Active Member | Round lookup is scoped by both round ID and session user ID. |
+| GET | `/api/koin/ledger` | Active Member | Ledger query is scoped by session user ID; due-round recovery runs first. |
+
+Round validation in `src/koin-engine.js:281–299`: symbols BTC/USDT, ETH/USDT, XAU/USD, EUR/USD; directions NAIK/TURUN (UP/DOWN normalized); durations 15/30/45/60/300 seconds; stake 100.00–50,000.00 Koin.
+
+### Admin Koin endpoints
+
+| Method | Endpoint | Role | Request/response and ownership |
+|---|---|---|---|
+| GET | `/api/admin/koin/overview` | Active Admin | Counts/amounts are filtered through active `admin_user_assignments`. |
+| GET | `/api/admin/koin/policies` | Active Admin | Global history plus only assigned Members’ Per User policies. |
+| POST | `/api/admin/koin/policies/global` | Active Admin | Target Winrate/effective time/expiry/reason; Idempotency-Key; actor session checked in SQL. |
+| POST | `/api/admin/koin/policies/per-user` | Active Admin | Same policy contract plus one assigned `userId`; assignment enforced in query/trigger. |
+| POST | `/api/admin/koin/pause` | Active Admin | `paused,reason`; Idempotency-Key; audit record is written atomically with pause update. |
+| GET | `/api/admin/koin/accounts/:userId` | Active Admin | Detail is returned only for an actively assigned Member. |
+| POST | `/api/admin/koin/accounts/:userId/provision` | Active Admin | `amountKoin,reason`; Idempotency-Key; append-only operation triggers account/ledger provisioning. |
+| GET | `/api/admin/koin/audit` | Active Admin | Global audit plus only assigned Members’ Per User audit. |
+| GET | `/api/admin/koin/batches` | Active Admin | Returns 410 `BATCH_QUOTA_RETIRED`; no active batch policy path. |
+
+### Owner custody endpoints
+
+- `GET /api/owner/login`, `POST /api/owner/login`, `POST /api/owner/logout`.
+- `POST /api/owner/bootstrap`: one-time bootstrap path guarded by Owner bootstrap secrets and Owner guard.
+- `GET /api/owner/admins`, `POST /api/owner/admins`: Owner-only Admin account list/create. Admin creation path also idempotently ensures Global 50.00% policy after the first active Admin exists.
+- `GET /api/owner/system`, `POST /api/owner/system`: Owner-only global application pause/resume.
+- `GET /api/owner/audit`: Owner-only audit access.
+
+### Security, retry and unknowns
+
+- Koin writes use `Idempotency-Key` (16–128 allowed characters); same key/same payload replays, same key/different payload returns conflict.
+- Sensitive-write origin/CSRF and global CORS middleware are in `src/index.js`; a dedicated per-Koin endpoint rate-limit policy is **BELUM DIKETAHUI**.
+- External consumers of Koin endpoints are **BELUM DIKETAHUI**; source references found are the same Worker SPA and internal scheduled recovery.
+- `GET /api/koin/account`, `GET /api/koin/rounds` and `GET /api/koin/ledger` can trigger due-round settlement/reconciliation. This is a deliberate recovery side effect in the candidate source and must remain covered by QA.
+- No Koin Top Up endpoint exists in the Koin handler. Legacy payment/deposit/withdraw/trade endpoints elsewhere in the app are out-of-scope and not called by the Koin Member route.
+
