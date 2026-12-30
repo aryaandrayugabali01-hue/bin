@@ -2327,3 +2327,12 @@ No production Worker/D1 write, migration, secret change, account provisioning, b
 - PR #127 is CLOSED/MERGED at 2026-12-19T06:30:17Z, merge commit `5a8f3a8b0f4a66e071bf9d99edd460bf5b9e0efd`. GitHub compare confirms current main is 10 commits ahead and 0 behind that merge commit; the product reconciliation is therefore in current main.
 - PR #102 remains OPEN/unmerged and is scoped to auth/security; it is not the active product-contract source.
 - PR #170 is a separate Owner/Admin QA candidate, still OPEN/DRAFT and dirty against current main. No merge or deployment was performed.
+
+
+## Run 639D — Owner/Admin/Global-50 QA acceptance completed
+
+- Workflow `52781022781` completed SUCCESS on QA candidate commit `b954570ee972ac52f6922efebb68b4c0a1af24d2`.
+- `npm run check` passed. `npm test`: 519 tests, 518 passed, 0 failed, 1 skipped (the restored-production-D1 integration is run by the separate restore workflow).
+- The dedicated G0-537 acceptance script passed on disposable local D1 after all 36 migrations through `0040_retire_batch_quota_write_paths.sql`: direct Owner credential login without bootstrap key; singleton Owner guard; Owner-created Admin; direct Admin login and role boundary; Global Winrate 50.00% / 5000 bp / PROBABILITY; Global policy audit.
+- The script explicitly reports local Worker + local D1 only; no Cloudflare API, remote D1 or deployment. QA fixtures were removed at exit.
+- Separate restored-production-D1 workflow `52781022777` was still in progress at the last poll. Its result is not inferred from the G0-537 pass.
