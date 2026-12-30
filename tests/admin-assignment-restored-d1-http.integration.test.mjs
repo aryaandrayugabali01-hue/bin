@@ -421,14 +421,41 @@ test('Admin list, claim and status HTTP contracts isolate Admin A/B on restored 
       'JOIN sessions s ON s.user_id=u.id WHERE u.id=' + sqlLiteral(adminA) +
       ' AND s.token_hash=' + sqlLiteral(tokenHash(adminAuthA.token)) + ' LIMIT 1'
     );
-    console.log('[G0-639] ADMIN_A_PRE_PROVISION', JSON.stringify(adminAStateBeforeProvision));
+    const actorPredicateProbe = queryRows(
+      'SELECT COUNT(*) AS match_count FROM users actor WHERE actor.id=' + sqlLiteral(adminA) +
+      " AND actor.role='admin' AND actor.status='ACTIVE' AND actor.auth_epoch=0" +
+      " AND (actor.role<>'owner' OR (EXISTS(SELECT 1 FROM owner_guard g WHERE g.singleton_id=1 AND g.owner_user_id=actor.id)" +
+      " AND (SELECT COUNT(*) FROM users owner_identity WHERE owner_identity.role='owner')=1))"
+    );
+    const assignedMemberProbe = queryRows(
+      "SELECT COUNT(*) AS match_count FROM admin_user_assignments WHERE admin_id=" + sqlLiteral(adminA) +
+      " AND user_id=" + sqlLiteral(memberA) + " AND status='ACTIVE'"
+    );
+    console.log('[G0-640] ACTOR_PREDICATE_PROBE', JSON.stringify({
+      actorMatchCount: Number(actorPredicateProbe[0]?.match_count || 0),
+      assignedMemberMatchCount: Number(assignedMemberProbe[0]?.match_count || 0),
+      actorStatusActive: adminAStateBeforeProvision[0]?.status === 'ACTIVE',
+      sessionEpochMatches: Number(adminAStateBeforeProvision[0]?.auth_epoch) === Number(adminAStateBeforeProvision[0]?.session_auth_epoch)
+    }));
     const provisionAResponse = await api(base, '/api/admin/koin/accounts/' + memberA + '/provision', {
       ...adminAuthA,
       method: 'POST',
       idempotencyKey: 'g0-635-provision-member-a-0001',
       body: { amountKoin: '1000.00', reason: 'Gate 0 synthetic Member A provisioning' }
     });
-    assert.equal(provisionAResponse.status, 201, 'Admin A Koin provisioning response: ' + JSON.stringify(await jsonBody(provisionAResponse.clone())) + '; DB=' + JSON.stringify(adminAStateBeforeProvision) + '; ActorDiagnostic=' + worker.logs().split(String.fromCharCode(10)).filter(line => line.includes('[G0-638] ADMIN_PROVISION_ACTOR')).join(String.fromCharCode(10)));
+    const operationAfterProvision = queryRows(
+      "SELECT COUNT(*) AS count FROM koin_admin_operations WHERE actor_user_id=" + sqlLiteral(adminA) +
+      " AND idempotency_key='g0-635-provision-member-a-0001'"
+    );
+    console.log('[G0-641] PROVISION_RESULT_PROBE', JSON.stringify({
+      httpStatus: provisionAResponse.status,
+      operationRows: Number(operationAfterProvision[0]?.count || 0),
+      actorPredicateMatchCount: Number(actorPredicateProbe[0]?.match_count || 0)
+    }));
+    assert.equal(provisionAResponse.status, 201, 'Admin A Koin provisioning response: ' + JSON.stringify(await jsonBody(provisionAResponse.clone())) +
+      '; actorPredicateMatchCount=' + Number(actorPredicateProbe[0]?.match_count || 0) +
+      '; assignedMemberMatchCount=' + Number(assignedMemberProbe[0]?.match_count || 0) +
+      '; operationRows=' + Number(operationAfterProvision[0]?.count || 0));
     const provisionA = await jsonBody(provisionAResponse);
     assert.equal(provisionA.account.available, '1000.00');
 
