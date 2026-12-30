@@ -1076,3 +1076,16 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - Plain `GET /api/market` is handled at `src/index.js:785–793` and returns the generic `getLiveMarketSnapshot()` result without Koin-specific symbol/timeframe mapping.
 - Candidate `src/ui.js:3844` still contains a legacy trade-page query call, while `loadMemberKoinData()` at `src/ui.js:4908–4915` never calls the market endpoint.
 - Therefore the current public market snapshot endpoint is not an implemented Koin Market Reference API. Koin quote/chart states remain placeholders. No endpoint or code was changed.
+
+## Run 634 — current-main route and session ownership reconciliation (2026-12-30T17:28:17+07:00 Asia/Jakarta)
+
+- Reopened current main at 41f0116a1629fdaedbdd035d454d587c6a737f7c; source blobs: src/index.js c2cd7b2ba170b2858e347dc96e1bc340ec1b2735 and src/koin-engine.js 07a9fea0b6a4a8b0b222da3aff28221cf8c749b4.
+- Full active method/path map is recorded in evidence/run634-api-inventory-owner-session-reconciliation-20261230.md, including public, auth, Member, Admin, Owner, Koin and legacy-410 route families.
+- Session ownership is source-proven: currentUser() hashes the cookie token and derives the user from sessions.user_id (src/index.js:82–99); Member Koin endpoints scope account, rounds, round detail and ledger by that session-derived user.id (src/koin-engine.js:293–339). Notifications also bind every query/update to user.id (src/index.js:803–832).
+- Current-main Koin Admin boundary is broader than the PR #170 candidate: requireKoinAdminUser() accepts both Admin and Owner sessions (src/index.js:107–112), and handleKoinRequest() allows both roles (src/koin-engine.js:525–536). No Admin–Member assignment check is present in current main.
+- Current-main Admin Koin routes include Global/Per User policy, pause, provisioning, account detail and audit; GET /api/admin/koin/batches returns 410. Production D1 still contains the legacy batch table and does not yet have INSERT/UPDATE retirement guards.
+- GET /api/koin/account and GET /api/admin/koin/overview invoke due-round settlement from a GET request. This is a state-changing read path that requires exact recovery/idempotency acceptance evidence.
+- Current main has no explicit OPTIONS handler; prior Run 599 live preflight evidence recorded 11/11 sampled OPTIONS requests as 404 without Access-Control-Allow-* headers. External client/CORS requirements remain BELUM DIKETAHUI.
+- Owner bootstrap requires the Owner credential pair or the first-claim bootstrap key; all three Owner secret binding names are absent in the active Worker. Production Owner cannot currently be initialized from the deployed configuration.
+- Full request/response schemas, per-route Koin rate limits, external consumers, deployed-v89 live HTTP behavior and all error-code contracts remain PARTIAL / BELUM DIKETAHUI.
+- Evidence: evidence/run634-api-inventory-owner-session-reconciliation-20261230.md. API inventory remains PARTIAL / NO-GO.
