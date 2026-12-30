@@ -1425,3 +1425,23 @@ No protected production release is authorized by the evidence state. Gate 0 cann
 - Market Reference: FAIL. Required Koin feed/timeframes and provider commercial rights/freshness acceptance remain unverified.
 - Rollback/release protection: FAIL. v89 is not a safe rollback after auth/assignment migrations; main is protected=false; production environment reviewer/self-review protection is unverified; PR #170 is Draft, mergeable=false, 4 commits behind current main, and has zero formal reviews.
 - **Overall Gate 0: NO-GO.** No production release, migration or data mutation is eligible.
+
+
+## Run 647 — refreshed Gate 0 decision matrix (2026-12-31T01:32:16+07:00 Asia/Jakarta)
+
+| Gate 0 area | Current result | Fresh evidence / unresolved item |
+|---|---|---|
+| Identity baseline | PASS | Exact authority ZIP hash, main SHA, audit branch SHA, Worker v89/100%, D1 UUID and migration 0028 reverified. |
+| Public baseline | PARTIAL | Five fresh route retrievals failed at tool access layer; no HTTP status inferred. Historical 48/48 captures, 28/28 HTTP checks and 24/24 visual pairs retained; fresh capture outstanding. |
+| Frontend routes/states | PARTIAL | Existing source map remains; 14 derived states and 3 Admin Winrate screens lack complete live responsive acceptance. |
+| API and ownership | FAIL | Production assignment table and auth_epoch fields absent; no active Owner/Admin. Full production A/B isolation cannot be exercised. |
+| DB/ledger parity | FAIL | D1 0028; 100,000 Koin maximum; legacy schema CHECK still includes BATCH_QUOTA although insert trigger rejects it; legacy .vxc symbol set; no live Koin account/ledger/round/policy rows. |
+| Outcome/policy | PARTIAL | Trigger definitions enforce PROBABILITY and 85–95 profit component, but no active Admin/Global policy or production round data exists; production contract still needs migration parity. |
+| Market Reference | FAIL | Four required pairs, five timeframes, freshness/reconnect/error behavior and provider rights are not proven. |
+| Auth/Owner | FAIL | Owner/Admin/owner_guard=0; Owner secret names absent; assignment table and auth_epoch columns absent. |
+| QA/restore | PARTIAL | Main 419/419; candidate restore and Owner/Admin QA successful on isolated local D1 only. |
+| Rollback/release protection | FAIL | Main protected=false; PR #170 Draft/dirty with zero formal reviews; production environment reviewers unverified; no accepted live schema-aware rollback. |
+
+**GATE0_DECISION: NO-GO.** The evidence does not authorize functional round/ledger/schema changes or protected production release. Audit branch has 1,831 commits ahead, 0 behind and 300 changed paths; it is not a clean docs-only merge candidate. Production Worker, D1, secrets, bindings, domain, traffic, users, balances, ledger, rounds, settlements and public/auth pages remain unchanged.
+
+Evidence: `evidence/run647-live-readonly-branch-protection-pr-recheck-20261231.md`.
