@@ -262,8 +262,8 @@ const lines = [
   ...comparisons.flatMap((item) => [
     `## ${item.route} — ${item.viewport}`,
     '',
-    `- Custom domain: \`${item.baselinePath}\` (${item.baselineSha256})`,
-    `- workers.dev: \`${item.currentPath}\` (${item.currentSha256})`,
+    `- ${item.baselineHost}: \`${item.baselinePath}\` (${item.baselineSha256})`,
+    `- ${item.currentHost}: \`${item.currentPath}\` (${item.currentSha256})`,
     `- Global SSIM: ${item.globalSsim ?? 'n/a'}`,
     `- Local SSIM 8×8: ${item.localSsim8x8 ?? 'n/a'}`,
     `- Normalized RGB MAE: ${item.maeNormalizedRgb ?? 'n/a'}`,
