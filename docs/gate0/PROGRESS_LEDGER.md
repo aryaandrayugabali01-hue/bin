@@ -211,3 +211,9 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 - Opened official Binance API Market Data Terms PDF and official Binance Vision FAQ. The FAQ explicitly distinguishes Vision archive datasets from public REST/WebSocket API data; API feeds are governed by the API Market Data Terms.
 - The API terms directly require a separate written enterprise licence for commercial utilization. The FAQ's paid-simulator examples apply to Vision dataset terms and are not treated as a direct API-specific legal conclusion.
 - BINER's exact commercial classification remains BELUM DIKETAHUI; no provider licence evidence exists. Binance feed remains uncleared pending documented permission.
+
+### Run 638I — PR #170 mainline conflict inventory
+
+- Rechecked PR #170: OPEN/DRAFT, head `f08ed88967c59ab9a4c69878c686cb89cbe28400`, 171 ahead / 4 behind, 60 files, `mergeable=false`, `mergeable_state=dirty`.
+- Identified overlap with current-main file-hygiene commits in `src/index.js`, `src/ui.js` and five auth/member/visual/trade regression test files. Main also deleted three legacy trade helper/test files; stale candidate references need review.
+- No merge/rebase attempted while restore and Owner QA runs are pending. Next: finish exact-head 401 diagnosis, then resolve conflicts on QA branch and rerun full tests.

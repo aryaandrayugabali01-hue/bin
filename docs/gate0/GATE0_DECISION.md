@@ -1370,3 +1370,7 @@ Restored-D1 Admin A Koin provisioning fails with `SESSION_GENERATION_CHANGED` fr
 ### Run 638G — Member interaction/disclosure acceptance
 
 Current main source confirms the Arena preview is a single mobile bottom-sheet overlay; preview performs no API call/reservation; NAIK/TURUN replaces the same visible overlay with the confirmation state; only the Confirm handler sends one idempotent POST; Batal closes the overlay. Top Up is an inert disabled “Segera Hadir” placeholder. However the required exact disclosure sentence is not rendered; current text is semantically similar but different. Active production v89 lacks the current Market Reference surface and exact disclosure. UI acceptance remains PARTIAL / NO-GO until exact wording and production parity are verified.
+
+### Run 638I — merge/release control
+
+PR #170 is not mergeable with current main: GitHub reports `mergeable=false` / `dirty`, 171 commits ahead and 4 behind. Shared `src/index.js`/`src/ui.js` and five regression-test overlaps with the four mainline cleanup commits must be reconciled before review. Keep PR #170 draft and production release NO-GO.

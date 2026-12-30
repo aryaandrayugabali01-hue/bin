@@ -493,3 +493,9 @@ Cloudflare Worker settings API read returned only binding names/types (secret va
 - Active Worker v89 source scan confirms server-side probability outcome and corrected 85–95% profit bounds, but still uses legacy `.vxc` symbols and 100,000.00 Koin max stake. Production D1 0028 has the same old symbol CHECK and 100,000.00 cap.
 - Current main `src/koin-engine.js:197-205` accepts canonical symbols and caps at 50,000.00 Koin. Required migrations 0030 (canonical symbols), 0031 (Global 50.00% seed) and 0032 (50,000 cap) are not live. Migration 0031 also requires an active Admin/Owner actor; production has none.
 - Main CI on current main `ebcc6e2c430c268e30fb44556391907f58cd8e6b` passed run `52756784966`: check + test, 419/419; local full migration history applied; production deploy skipped.
+
+## Run 638I — candidate/mainline identity
+
+- Current main: `ebcc6e2c430c268e30fb44556391907f58cd8e6b`.
+- PR #170 candidate: `f08ed88967c59ab9a4c69878c686cb89cbe28400`, OPEN/DRAFT, 171 commits ahead / 4 behind, 60 files, GitHub mergeable=false/dirty.
+- Mainline overlapping files and cleanup commits are recorded in `docs/gate0/QA_RELEASE_BASELINE.md` and `docs/gate0/evidence/run638-mainline-conflict-inventory-20261230.md`.

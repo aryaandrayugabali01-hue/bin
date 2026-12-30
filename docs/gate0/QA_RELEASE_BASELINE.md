@@ -2304,3 +2304,10 @@ No production Worker/D1 write, migration, secret change, account provisioning, b
 
 - Source-only confirmation: mobile bottom-sheet overlay at `src/ui.js:3270`; preview does not reserve or create a round; NAIK/TURUN changes the visible sheet state; only Confirm sends one idempotent POST; Batal closes the sheet. Top Up is disabled placeholder at `src/ui.js:5102`.
 - Exact required disclosure sentence is absent from current main and active production v89. This remains a UI acceptance gap; no UI source change was made during Gate 0.
+
+## Run 638I — PR #170 mainline mergeability check
+
+- PR #170 remains OPEN/DRAFT at candidate head `f08ed88967c59ab9a4c69878c686cb89cbe28400`, 171 commits ahead / 4 behind current main, 60 changed files, 0 merge. GitHub reports `mergeable=false`, `mergeable_state=dirty`.
+- The four main commits since PR base `242fe22363af465aa926dbb27acfd1e89f68d711` are `84b2853` (file hygiene), `41f0116` (orphan/duplicate cleanup), `4d38dbf` (legacy helper/asset pruning), and `ebcc6e2` (live Worker source finding/file hygiene close).
+- Mainline overlap with PR #170: `src/index.js`, `src/ui.js`, `tests/control-login-configuration.test.mjs`, `tests/google-auth.test.mjs`, `tests/member-koin-ui.test.mjs`, `tests/stage1-visual-first.test.mjs`, `tests/trade-ui-regression.test.mjs`. Main also deletes legacy `src/trade-quote.js`, `tests/trade-market-data-regression.test.mjs`, and `tests/trade-quote-regression.test.mjs`; the candidate branch must be checked for stale references before update.
+- No merge or rebase attempted while the candidate restore/Owner QA is still running. Resolve the shared-source/test conflicts on the existing QA branch only after the exact-head diagnostic is complete, then rerun all checks. No production deployment.
