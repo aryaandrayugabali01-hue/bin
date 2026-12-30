@@ -97,3 +97,8 @@ reason=Capture sanitized pre-provision Admin A DB/session epoch and local Worker
 run640-capture-worker-info-logs-for-admin-a-actor-predicate
 task=G0-640-ADMIN-ACTOR-PREDICATE-DEBUG-LOG-001
 reason=The restored-D1 diagnostic shows Admin A DB/session epochs both 0 and ACTIVE, but WorkerLog was empty because Wrangler was started with --log-level error. Re-run with --log-level info to capture the existing G0-638 actor predicate diagnostics. Local-only; no production mutation.
+
+
+run641-sanitize-actor-diagnostic-output
+task=G0-641-SANITIZED-ACTOR-LOG-001
+reason=Limit the Worker log captured on failure to the existing G0-638 actor diagnostic, which contains only presence/role/status/epoch booleans and no user identifiers. Keep production snapshot data out of test output.
