@@ -1393,3 +1393,12 @@ Candidate PR #170 (head cf8afc1521a7763ce283c6dc3777613455f77af4) contains the a
 - PR #170 exact candidate moved to `5e086a1a40ec317581d9c83f460f2fb4dbfc4049` after the Run 636 restore trigger. It remains OPEN/DRAFT, 167 commits ahead and 2 behind current main, with 60 changed files and zero formal reviews.
 - Candidate G0-537 QA script confirms all Owner/Admin work uses disposable local D1; it creates a synthetic Owner and one Admin, verifies Owner-only Admin provisioning, denies Owner access to Admin Koin API, denies Admin access to Owner management, and verifies exactly one Admin-attributed 50.00% PROBABILITY Global policy and audit event. Run 52749515736 was still running at capture.
 - Candidate release workflow adds `environment: production`, an independent required-reviewer / no-self-review preflight, and step-scoped Cloudflare token use. The actual GitHub production-environment protection configuration remains BELUM DIKETAHUI because the environment endpoint was not available through the connected GitHub reader. Current main branch protection is disabled.
+
+
+## Run 637 — Owner custody and Admin assignment recheck (2026-12-30T20:24:00+07:00 Asia/Jakarta)
+
+- Production D1 still has no `auth_epoch` in users or sessions and no `admin_user_assignments` table. `owner_guard` row count is 0; one legacy Admin account is CLOSED; no active Admin was found in the aggregate role/status result.
+- PR #170 candidate contains the schema-aware Owner/Admin and Admin–Member assignment implementation, but it remains a Draft/unmerged QA branch. No formal review submissions or requested reviewers are present.
+- The restored-D1 A/B test failure was traced to an incorrect test expectation, not a runtime authorization defect: after Admin B claims Member B, the endpoint's global `unassigned` list correctly excludes Member B. The test incorrectly expected Member B to remain globally unassigned.
+- Corrected assertion committed as `b757dc3e2cea1d29c3b6694385825acae5de0a1e`; restore trigger commit `528a42ebee5e7109e3550a45ed92cef979d0a9e5`. Exact-head CI and restore reruns are pending at the evidence checkpoint.
+- Production Owner custody, direct credential/binding parity and assignment enforcement remain NO-GO; synthetic Owner/Admin QA does not provision production identities.
