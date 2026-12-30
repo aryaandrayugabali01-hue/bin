@@ -602,3 +602,11 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - Added a regression guard so `Quote Arena` and `.vxc` market labels cannot re-enter the canonical Member UI source.
 - Live Cloudflare Worker remains version 89 at 100% traffic, deployed 2026-12-15. Production D1 remains migration 0028, with `owner_guard=0`, no Admin–Member assignment table, and no Koin Top Up table. Read-only queries confirmed no rows written or DB changes.
 - The workflow intentionally does not deploy on push. Production deploy requires manual `workflow_dispatch`, Gate 0 `GO`, backup/restore PASS, Worker rollback PASS, and three explicit YES inputs. Gate 0 Run 633 is `NO-GO`; no Worker/D1/secret/binding/domain change was made. `Market Reference` data integration and failure-state acceptance remain unresolved in current Gate 0 evidence.
+
+
+### CI failure diagnosis and exact correction — 2026-12-30
+
+- PR #174 exact-head CI run `52739732671` executed 419 tests: 418 passed, 1 failed. The only failure was `tests/trade-ui-regression.test.mjs` still slicing `tradeView()` to the deleted `assetPrice()` boundary.
+- Corrected the test boundary to `legacyTradeView()`. No production/runtime logic was changed for this test-only failure.
+- The same run confirmed the retired Quote Arena guard, source/static-asset alignment, Admin login extraction, and new hygiene suite pass.
+- Exact-head CI for commit `4c6e4ba8ba503caef66920998956f41f4129bebf` must still be run before merge; no passing result is claimed yet.
