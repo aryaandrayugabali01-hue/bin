@@ -1342,3 +1342,8 @@ No production deployment, D1 write/migration, secret change, user provisioning, 
 ### Run 638B — public baseline revalidation note
 
 The current public home could not be freshly fetched in this execution environment: the web reader returned an internal access error and direct curl failed DNS resolution (exit 6 / HTTP 000). This is not evidence of a production outage. Historical accepted Run 575/582 captures and HTTP/visual checks remain retained, but current public-route status and fresh screenshots are still BELUM DIKETAHUI. PR #170 touches shared router/UI source and therefore still needs a complete public/auth regression and same-viewport visual comparison. Gate 0 remains NO-GO.
+
+
+### Run 638C — Member Market Reference implementation status
+
+Current main source confirms the Member Market Reference is still a static visual placeholder. The legacy ticker is a different surface and provides only 24-hour snapshots for PAXG/BTC/ETH/BNB/SOL/XRP; it does not provide the requested XAU/USD, EUR/USD or Member timeframe states. Therefore the Member market-feed acceptance remains BELUM DIKETAHUI / NO-GO. This is independent of the outcome engine and must never become an outcome source.

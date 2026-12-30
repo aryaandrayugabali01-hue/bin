@@ -165,3 +165,11 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 - Historical accepted baseline remains 48/48 captures, 28/28 expected HTTP checks and 24/24 visual pairs. No new screenshot; public/auth source unchanged.
 - PR #170 changes shared `src/index.js` and `src/ui.js`, so public/auth regression and same-viewport visual comparison remain mandatory before merge/release.
 - Evidence: `docs/gate0/evidence/run638-public-revalidation-20261230.md`.
+
+
+### Run 638C — Member Market Reference source audit (2026-12-30)
+
+- Inspected current-main `src/market-data.js`, `src/index.js`, and `src/ui.js` with exact line mapping. Legacy public ticker uses Kraken → Binance → CoinGecko, 5s cache, 60s stale ceiling, and PAXG/BTC/ETH/BNB/SOL/XRP 24h snapshots; no XAU/USD or EUR/USD and no requested candle timeframes.
+- Member Home `src/ui.js:4986-5010` renders four static symbols with em-dash prices and “Feed visual belum tersedia”; Member Arena starts at line 5005 and does not wire a market fetch. Legacy `GET /api/market` is at `src/index.js:578`; legacy trade polling is at `src/ui.js:3800`.
+- Result: Market Reference is correctly outcome-independent but the Member feed is not implemented; keep Market Reference acceptance NO-GO until provider rights, symbol mapping and all requested UI states are evidenced.
+- Evidence: `docs/gate0/evidence/run638-market-source-audit-20261230.md`.

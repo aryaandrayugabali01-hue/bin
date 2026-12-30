@@ -1284,3 +1284,12 @@ Sources:
 - Binance API Market Data Terms v1.0, last updated 2026-12-04, state that commercial utilization requires a separate written enterprise data licence: https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf
 - Binance's official FAQ, dated 2026-12-21, clarifies that free public access does not grant unrestricted display or redistribution and commercial customer display requires an enterprise licence: https://github.com/binance/binance-public-data/blob/master/FAQ.md
 - No BINER licence/permission record is evidenced. Because the commercial classification of this exact closed-loop customer-facing use is not established, Binance is not cleared for the Member feed. Market Reference remains visual-only and cannot affect outcome, payout or Koin value.
+
+
+## Run 638C — current main source mapping (2026-12-30)
+
+- `src/market-data.js:1-145` implements a separate legacy/public ticker snapshot: 5-second cache TTL, 60-second maximum stale fallback, 5-second per-provider request timeout, sequential providers Kraken → Binance → CoinGecko, and 24-hour ticker fields only.
+- Current base-symbol mapping is PAXG, BTC, ETH, BNB, SOL, XRP (plus USDT/USD placeholder). It does not supply the required XAU/USD or EUR/USD symbols and has no requested 1m/5m/15m/30m/1H candle feed.
+- `src/index.js:578` exposes the legacy `GET /api/market` path through `getLiveMarketSnapshot()`. `src/ui.js:3800` `loadTradeMarket()` belongs to the legacy trade page and expects price/candles/order-book fields; it is not called by the Member Market Reference surface.
+- Member Home is explicitly static: `src/ui.js:4986-5010` hardcodes BTC/USDT, ETH/USDT, XAU/USD, EUR/USD, displays `—` and `Feed visual belum tersedia`, and states that market data does not determine round results. Member Arena declares the same symbols at `src/ui.js:5005+`; no Member market fetch/cache hook is wired there.
+- Finding: Member Market Reference is currently visual-only placeholder, consistent with the product contract, but the requested visual feed is not implemented. Provider, symbol mapping, timestamp/freshness, loading/missing/stale/disconnect/rate-limit/error/fallback acceptance for the Member feed remains BELUM DIKETAHUI. The legacy ticker is not evidence that the Member feed is complete.
