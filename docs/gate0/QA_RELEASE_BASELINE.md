@@ -2205,3 +2205,9 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - Final audit branch HEAD 547dcd086f841c90f421070bcde6c83166d0ea32 has GitHub Actions run 52731847744 in QUEUED state at the final check.
 - The preceding audit pre-run HEAD ae64affe00e53d5833c1a9e77a71b4229e102dfc passed run 52722337196 with 444/444; main HEAD 41f0116a1629fdaedbdd035d454d587c6a737f7c passed run 52720740423 with 418/418. Do not claim PASS for the final audit HEAD until run 52731847744 completes.
 - All production deploy jobs observed in this run were SKIPPED. No deployment was initiated.
+
+### Run 634 terminal exact-head CI status
+
+- Final audit branch HEAD 5c8ca0a83c18be6869558ae7ac4e4a7bac2f072d has no workflow run returned for the push event.
+- The earlier documentation checkpoint 547dcd086f841c90f421070bcde6c83166d0ea32 has run 52731847744 IN_PROGRESS; this run does not cover the later final HEAD 5c8ca0a83c18be6869558ae7ac4e4a7bac2f072d.
+- Exact final-head CI PASS is therefore not claimed. Main 418/418 and pre-run audit 444/444 remain the last completed source-test results; all observed deploy jobs were SKIPPED.
