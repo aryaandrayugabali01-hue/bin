@@ -1137,3 +1137,8 @@ No production or public/auth resource changed. Gate 0 remains NO-GO for function
 - Koin Member data loading does not call `/api/market`; Home/Arena/all-symbol views still show quote/chart placeholders. The legacy market route is consumed only by legacy trade pages.
 - Current provider source does not establish the required XAU/USD and EUR/USD symbols; GOLD is a PAXG proxy, and the configured intervals omit 30m.
 - Market Reference remains PARTIAL / NO-GO pending explicit upstream rights and Koin-specific live/failure-state acceptance.
+
+
+### Run 628 provider-rights finding
+
+Biquote's public docs can technically serve 1m/5m/15m/30m/1h candles and exposes freshness/closed-market/rate-limit fields, but its terms expressly preserve upstream-source restrictions. Binance, Kraken and CoinGecko impose distinct commercial-use conditions. BINER's commercial classification and licence/permission records are BELUM DIKETAHUI; exact Biquote BTCUSDT/ETHUSDT mapping is also unverified. Market Reference remains NO-GO.
