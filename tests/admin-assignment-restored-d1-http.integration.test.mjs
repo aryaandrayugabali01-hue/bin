@@ -153,6 +153,7 @@ async function api(base, path, options = {}) {
     headers.Cookie = cookieHeader(options.cookieName, options.token);
   }
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+  if (options.idempotencyKey) headers['Idempotency-Key'] = options.idempotencyKey;
   return fetch(base + path, {
     method: options.method || 'GET',
     headers,
@@ -200,7 +201,8 @@ test('Admin list, claim and status HTTP contracts isolate Admin A/B on restored 
 
   const memberA = randomUUID();
   const memberB = randomUUID();
-  const memberToken = 'qa-restored-member-' + randomUUID();
+  const memberToken = 'qa-restored-member-a-' + randomUUID();
+  const memberBToken = 'qa-restored-member-b-' + randomUUID();
   const ownerUsername = 'qa-restored-owner-' + randomUUID().slice(0, 8);
   const ownerPassword = randomUUID() + randomUUID();
   const adminAUsername = 'qa-restored-admin-a-' + randomUUID().slice(0, 8);
@@ -218,7 +220,11 @@ test('Admin list, claim and status HTTP contracts isolate Admin A/B on restored 
       'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
       [id, email, name, 'qa-only-invalid-password-hash', role, 'ACTIVE'].map(sqlLiteral).join(',') + ');'),
     'INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch) VALUES (' +
-      [tokenHash(memberToken), memberA, expiresAt].map(sqlLiteral).join(',') + ',0);'
+      [tokenHash(memberToken), memberA, expiresAt].map(sqlLiteral).join(',') + ',0);',
+    'INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch) VALUES (' +
+      [tokenHash(memberBToken), memberB, expiresAt].map(sqlLiteral).join(',') + ',0);',
+    "UPDATE system_control SET is_paused=0,reason='' WHERE singleton_id=1;",
+    "UPDATE koin_policy_control SET is_paused=0,reason='' WHERE singleton_id=1;"
   ].join('\n');
 
   const tempDir = await mkdtemp(join(tmpdir(), 'biner-admin-assignment-restored-d1-'));
@@ -384,6 +390,16 @@ test('Admin list, claim and status HTTP contracts isolate Admin A/B on restored 
     assert.equal(crossClaim.status, 404);
     assert.equal((await jsonBody(crossClaim)).error.code, 'MEMBER_NOT_FOUND_OR_NOT_ASSIGNED');
 
+    const claimBResponse = await api(base, '/api/admin/users/' + memberB + '/claim', {
+      ...adminAuthB,
+      method: 'POST',
+      body: {}
+    });
+    assert.equal(claimBResponse.status, 201);
+    const claimB = await jsonBody(claimBResponse);
+    assert.equal(claimB.assignment.userId, memberB);
+    assert.equal(claimB.assignment.adminId, adminB);
+
     const assignedListAResponse = await api(base, '/api/admin/users?user_id=' + memberB, adminAuthA);
     assert.equal(assignedListAResponse.status, 200);
     const assignedListA = await jsonBody(assignedListAResponse);
@@ -395,9 +411,115 @@ test('Admin list, claim and status HTTP contracts isolate Admin A/B on restored 
     const assignedListBResponse = await api(base, '/api/admin/users', adminAuthB);
     assert.equal(assignedListBResponse.status, 200);
     const assignedListB = await jsonBody(assignedListBResponse);
-    assert.deepEqual(assignedListB.users, [], 'Admin B must not see Admin A assigned Members');
-    assert.ok(assignedListB.unassigned.some(row => row.id === memberB));
-    assert.ok(!assignedListB.unassigned.some(row => row.id === memberA));
+    assert.deepEqual(assignedListB.users.map(row => row.id), [memberB],
+      'Admin B must see only the Member assigned to its own session.');
+    assert.ok(!assignedListB.unassigned.some(row => row.id === memberB));
+    assert.ok(!assignedListB.users.some(row => row.id === memberA));
+
+    const provisionAResponse = await api(base, '/api/admin/koin/accounts/' + memberA + '/provision', {
+      ...adminAuthA,
+      method: 'POST',
+      idempotencyKey: 'g0-635-provision-member-a-0001',
+      body: { amountKoin: '1000.00', reason: 'Gate 0 synthetic Member A provisioning' }
+    });
+    assert.equal(provisionAResponse.status, 201);
+    const provisionA = await jsonBody(provisionAResponse);
+    assert.equal(provisionA.account.available, '1000.00');
+
+    const provisionBResponse = await api(base, '/api/admin/koin/accounts/' + memberB + '/provision', {
+      ...adminAuthB,
+      method: 'POST',
+      idempotencyKey: 'g0-635-provision-member-b-0001',
+      body: { amountKoin: '1000.00', reason: 'Gate 0 synthetic Member B provisioning' }
+    });
+    assert.equal(provisionBResponse.status, 201);
+    const provisionB = await jsonBody(provisionBResponse);
+    assert.equal(provisionB.account.available, '1000.00');
+
+    const crossAdminDetail = await api(base, '/api/admin/koin/accounts/' + memberB, adminAuthA);
+    assert.equal(crossAdminDetail.status, 404);
+    assert.equal((await jsonBody(crossAdminDetail)).error.code, 'MEMBER_NOT_FOUND_OR_NOT_ASSIGNED');
+
+    const memberAuthA = { cookieName: 'biner_session', token: memberToken };
+    const memberAuthB = { cookieName: 'biner_session', token: memberBToken };
+    const roundAResponse = await api(base, '/api/koin/rounds', {
+      ...memberAuthA,
+      method: 'POST',
+      idempotencyKey: 'g0-635-round-member-a-0001',
+      body: { symbol: 'BTC/USDT', direction: 'NAIK', stake: '100.00', durationSeconds: 300 }
+    });
+    assert.equal(roundAResponse.status, 201);
+    const roundA = await jsonBody(roundAResponse);
+    assert.equal(roundA.round.status, 'RUNNING');
+    assert.equal(roundA.account.available, '900.00');
+    assert.equal(roundA.account.inUse, '100.00');
+
+    const roundBResponse = await api(base, '/api/koin/rounds', {
+      ...memberAuthB,
+      method: 'POST',
+      idempotencyKey: 'g0-635-round-member-b-0001',
+      body: { symbol: 'ETH/USDT', direction: 'TURUN', stake: '100.00', durationSeconds: 300 }
+    });
+    assert.equal(roundBResponse.status, 201);
+    const roundB = await jsonBody(roundBResponse);
+    assert.equal(roundB.round.status, 'RUNNING');
+    assert.equal(roundB.account.available, '900.00');
+    assert.equal(roundB.account.inUse, '100.00');
+
+    const accountAResponse = await api(base, '/api/koin/account?user_id=' + memberB, memberAuthA);
+    assert.equal(accountAResponse.status, 200);
+    const accountA = await jsonBody(accountAResponse);
+    assert.equal(accountA.account.available, '900.00');
+    assert.equal(accountA.rounds.total, 1);
+    assert.equal(accountA.rounds.active, 1);
+
+    const accountBResponse = await api(base, '/api/koin/account?user_id=' + memberA, memberAuthB);
+    assert.equal(accountBResponse.status, 200);
+    const accountB = await jsonBody(accountBResponse);
+    assert.equal(accountB.account.available, '900.00');
+    assert.equal(accountB.rounds.total, 1);
+    assert.equal(accountB.rounds.active, 1);
+
+    const roundsAResponse = await api(base, '/api/koin/rounds?user_id=' + memberB, memberAuthA);
+    assert.equal(roundsAResponse.status, 200);
+    assert.deepEqual((await jsonBody(roundsAResponse)).rounds.map(row => row.id), [roundA.round.id]);
+
+    const roundsBResponse = await api(base, '/api/koin/rounds?user_id=' + memberA, memberAuthB);
+    assert.equal(roundsBResponse.status, 200);
+    assert.deepEqual((await jsonBody(roundsBResponse)).rounds.map(row => row.id), [roundB.round.id]);
+
+    const ledgerAResponse = await api(base, '/api/koin/ledger?user_id=' + memberB, memberAuthA);
+    assert.equal(ledgerAResponse.status, 200);
+    const ledgerA = await jsonBody(ledgerAResponse);
+    assert.ok(ledgerA.ledger.some(row => row.reference_id === roundA.round.id));
+    assert.ok(!ledgerA.ledger.some(row => row.reference_id === roundB.round.id));
+
+    const ledgerBResponse = await api(base, '/api/koin/ledger?user_id=' + memberA, memberAuthB);
+    assert.equal(ledgerBResponse.status, 200);
+    const ledgerB = await jsonBody(ledgerBResponse);
+    assert.ok(ledgerB.ledger.some(row => row.reference_id === roundB.round.id));
+    assert.ok(!ledgerB.ledger.some(row => row.reference_id === roundA.round.id));
+
+    const foreignRoundA = await api(base, '/api/koin/rounds/' + roundB.round.id, memberAuthA);
+    assert.equal(foreignRoundA.status, 404);
+    assert.equal((await jsonBody(foreignRoundA)).error.code, 'ROUND_NOT_FOUND');
+    const foreignRoundB = await api(base, '/api/koin/rounds/' + roundA.round.id, memberAuthB);
+    assert.equal(foreignRoundB.status, 404);
+    assert.equal((await jsonBody(foreignRoundB)).error.code, 'ROUND_NOT_FOUND');
+
+    const invalidFilter = await api(base, '/api/koin/rounds?status=invalid', memberAuthA);
+    assert.equal(invalidFilter.status, 400);
+    assert.equal((await jsonBody(invalidFilter)).error.code, 'INVALID_ROUND_FILTER');
+    const invalidLimit = await api(base, '/api/koin/ledger?limit=101', memberAuthB);
+    assert.equal(invalidLimit.status, 400);
+    assert.equal((await jsonBody(invalidLimit)).error.code, 'INVALID_LIMIT');
+    const missingIdempotency = await api(base, '/api/koin/rounds', {
+      ...memberAuthA,
+      method: 'POST',
+      body: { symbol: 'BTC/USDT', direction: 'NAIK', stake: '100.00', durationSeconds: 300 }
+    });
+    assert.equal(missingIdempotency.status, 400);
+    assert.equal((await jsonBody(missingIdempotency)).error.code, 'INVALID_IDEMPOTENCY_KEY');
 
     const crossStatus = await api(base, '/api/admin/users/' + memberA + '/status', {
       ...adminAuthB,
