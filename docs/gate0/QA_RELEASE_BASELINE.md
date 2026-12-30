@@ -2148,3 +2148,15 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - The workflow does **not** declare `environment: production` on the deploy job. Main branch metadata reports `protected=false`. Therefore a GitHub Environment required-reviewer gate is not evidenced as an enforcement layer for this deploy job; Environment rules remain BELUM DIKETAHUI.
 - This is a source/configuration finding only. No workflow dispatch, migration, deploy, secret change or production operation was performed.
 
+
+
+## Run 631 — exact candidate CI and release protection recheck (2026-12-30T14:31:05+07:00 Asia/Jakarta)
+
+- Current PR #170 head `0acfa1cbdfa98558907480fbee969c6940d5558e`, base `242fe22363af465aa926dbb27acfd1e89f68d711`; PR remains OPEN/DRAFT/UNMERGED, with zero submitted reviews and no requested reviewers.
+- Exact-head Biner CI run [#52618328309](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/52618328309) completed SUCCESS; validation job SUCCESS; production deploy job SKIPPED.
+- Audit pre-run commit `b2684fcc55883653550f411d383a6e6eac80f6ee` Biner CI run [#52695708423](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/52695708423) completed SUCCESS.
+- Candidate deploy workflow adds `environment: production` and checks for required reviewers plus `prevent_self_review=true` before any production access. This check was not executed by the CI-only run because the production job was SKIPPED.
+- Main branch metadata reports `protected=false`. Rulesets API returned HTTP 403 with a plan/visibility restriction message; exact GitHub plan is BELUM DIKETAHUI. The production Environment configuration endpoint was not accessible through the connected GitHub fetch allowlist; reviewer rules remain BELUM DIKETAHUI.
+- The current main deploy workflow has manual release/D1/Worker YES inputs and exact Gate 0/backup/rollback checks but no `environment: production` declaration. PR #170 has not merged.
+- No workflow dispatch, D1 migration, Worker deployment, secret change, provisioning, or production mutation occurred.
+- Evidence: `docs/gate0/evidence/run631-owner-credential-custody-release-protection-acceptance-20261230.md`.
