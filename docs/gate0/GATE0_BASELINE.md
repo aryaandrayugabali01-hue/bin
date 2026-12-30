@@ -433,3 +433,8 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - The documentation checkpoint 41c3306d6dd51c99b1b434fbfec09684a8ed6fe7 was followed by the branch reconciliation addenda.
 - Final Run634 audit branch HEAD is 547dcd086f841c90f421070bcde6c83166d0ea32; GitHub compare confirms the branch ref is identical to this commit.
 - The branch remains pre-existing divergent work relative to main (1,730 ahead, 2 behind, 300 changed paths). Run634 changed only Gate0 Markdown and evidence.
+
+### Run 634 terminal branch-head correction
+
+- Final Run634 audit branch HEAD after all documentation commits is 5c8ca0a83c18be6869558ae7ac4e4a7bac2f072d; compare confirms audit/gate0-v11 points to this exact commit.
+- Compare from pre-run HEAD ae64affe00e53d5833c1a9e77a71b4229e102dfc shows 8 changed paths, all under docs/gate0 (7 existing reports plus the new Run634 evidence file); no runtime source, tests, public/auth pages or workflow file changed in Run634.
