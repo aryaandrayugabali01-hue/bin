@@ -145,3 +145,10 @@
 Historical accepted production baseline remains Run 575/582: 48/48 route/viewport captures, 28/28 expected HTTP checks, and 24/24 cross-host visual pairs. Worker v89 and its 100% deployment have not changed since the captured baseline.
 
 A new retrieval attempt for https://biner.my.id/, /admin/login and /owner/login returned internal access errors from the web reader. No HTTP status or production outage is inferred. Fresh screenshots were not obtained in this run. Public baseline remains PARTIAL pending a fresh same-viewport capture once the production origin is reachable from the authorized browser path. Public/auth source and production Worker were not changed.
+
+## Run 646 — public source and live retrieval recheck (2026-12-31T00:25:31+07:00 Asia/Jakarta)
+
+- Fresh web-reader retrieval of https://biner.my.id/ returned an internal access error. No HTTP status or production outage is inferred; fresh screenshot recapture remains BELUM DIKETAHUI.
+- Retain the accepted historical baseline: 48/48 captures, 28/28 expected HTTP checks, 24/24 cross-host visual pairs.
+- Mainline cleanup commit 4d38dbf663f786be069184ddbedfee24112c0f80 removed the `aria-current="page"` attributes from src/legal-pages.js alongside retired unused helpers/assets. This is a public legal-page source change in main and needs baseline/accessibility review before any deployment.
+- Production Worker remains v89, so the mainline source change has not been deployed. No public/auth source or live page was changed in Run 646.
