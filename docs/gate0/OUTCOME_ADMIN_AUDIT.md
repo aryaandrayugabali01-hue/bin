@@ -828,3 +828,11 @@ Cloudflare API version list confirms v89 is the latest version and its ID `dbe2f
 - Current main `src/ui.js:5043-5052` shows the effective value and source in a separate field and the general statement “SIMULASI KOIN NON-TUNAI. Hasil ditentukan server melalui snapshot policy. Grafik hanya referensi visual.”
 - It does not render the exact required sentence: “SIMULASI KOIN NON-TUNAI. Hasil ronde mengikuti winrate simulasi yang dikonfigurasi Admin. Winrate efektif untuk akun ini: [nilai]% ([GLOBAL/PER USER]). Market Reference hanya referensi visual, bukan penentu hasil.”
 - The information is partially represented, but exact disclosure acceptance is not met. Active production v89 also lacks the exact phrase. Keep disclosure wording as a UI acceptance gap; no change was made during Gate 0.
+
+
+## Run 643 — production D1 policy/outcome schema parity
+
+- Production `koin_rounds` CHECK still permits BATCH_QUOTA with batch_id and batch_position. This is a schema-level compatibility gap against the 15 December retirement amendment. Current Worker runtime may reject the path, but the live D1 schema itself does not enforce PROBABILITY-only; that runtime fact must be proven independently.
+- Production stake trigger remains 100.00–100,000.00 Koin, not the approved 100.00–50,000.00 Koin. Migration 0032 is absent from the applied migration ledger.
+- Production table schema retains legacy payout-factor naming and the 85–95 profit/18,500–19,500 total-multiplier bounds. The numbers match BOS's 19 December correction, but exact runtime field semantics remain subject to source/deployment proof.
+- Outcome/admin acceptance remains NO-GO until runtime PROBABILITY-only enforcement, policy snapshot, terminal states, recovery and idempotent settlement are verified against the deployed Worker and current live schema.
