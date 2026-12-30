@@ -1370,3 +1370,11 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - Candidate PR #170 exact head 6650170a20dcec942aa71a7fb107f7e556dafb33 contains auth_epoch, assignment checks and denies Owner operational access to Koin Admin with 403 OWNER_ADMIN_OPERATIONS_FORBIDDEN. Candidate CI passed 484/485 with one skip; the PR remains Draft/unmerged with 0 formal reviews and 0 review threads.
 - Member session ownership is source-proven, but production Admin assignment, auth-generation revocation, Owner custody and A/B runtime isolation remain NO-GO. Candidate tests are not production evidence.
 - Evidence: evidence/run634-api-inventory-owner-session-reconciliation-20261230.md.
+
+## Run 634 source-control correction — current PR heads and exact candidate QA
+
+- PR #170 current head is 0acfa1cbdfa98558907480fbee969c6940d5558e (not the earlier historical candidate commit 6650170a20dcec942aa71a7fb107f7e556dafb33). The current head source blob src/index.js is 0fa2a6145c617aaeea2e1c4622b07f5766cd2a6e and contains auth_epoch session checks, Admin–Member assignment enforcement, and explicit 403 OWNER_ADMIN_OPERATIONS_FORBIDDEN for Owner sessions on Koin Admin endpoints.
+- Current PR #170 exact-head CI run 52618328309 completed SUCCESS: 519 tests, 518 passed, 0 failed, 1 skipped; deployment job SKIPPED. PR #170 remains OPEN/DRAFT/UNMERGED with 0 formal review submissions and 0 requested reviewers. Candidate QA does not establish production custody or release approval.
+- The earlier 6650170a20dcec942aa71a7fb107f7e556dafb33 / run 51897648121 result (484 passed, 1 skipped) is historical candidate evidence, not the current PR #170 HEAD; it is superseded for current-candidate reporting.
+- PR #127 is CLOSED and MERGED to main at merge commit 5a8f3a8b0f4a66e071bf9d99edd460bf5b9e0efd. Its merged contract pins r=0.85–0.95, PROBABILITY-only, BATCH_QUOTA retired, Global default 50%, stake 100–50,000 Koin and closed-loop non-cash.
+- PR #103 is CLOSED but not merged; its atomic GLOBAL pause fix is confirmed present in current main. PR #102 remains OPEN and is auth/security scope only. PR #153 remains OPEN/DRAFT and its body explicitly identifies Top Up/payment/Rupiah changes conflicting with the active 15/19 December authority; it is not an approved implementation source.
