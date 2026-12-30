@@ -102,3 +102,8 @@ reason=The restored-D1 diagnostic shows Admin A DB/session epochs both 0 and ACT
 run641-sanitize-actor-diagnostic-output
 task=G0-641-SANITIZED-ACTOR-LOG-001
 reason=Limit the Worker log captured on failure to the existing G0-638 actor diagnostic, which contains only presence/role/status/epoch booleans and no user identifiers. Keep production snapshot data out of test output.
+
+
+run642-correct-newline-filter-for-sanitized-actor-diagnostic
+task=G0-642-DIAGNOSTIC-FILTER-REGRESSION-001
+reason=Use String.fromCharCode(10) to split captured Worker logs, ensuring only the sanitized G0-638 actor diagnostic is emitted on failure.
