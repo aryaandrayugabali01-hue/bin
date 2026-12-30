@@ -490,3 +490,11 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 **Validation state at this checkpoint:** fix prepared on the QA branch; an exact-head restore replay is triggered by this checkpoint. Pending proof: restore workflow #52785532904 was pre-fix and failed one A/B provisioning test; after-fix restore replay will run from the new head and must pass before closure. The parallel Owner/Admin/Global-50 disposable-D1 run #52785532858 is also being re-run.
 
 **Production boundary:** no main merge, no Worker deployment, no remote D1 migration or write, no secrets/bindings/domain/traffic change. Production snapshot is exported read-only and clone work stays within ephemeral local D1.
+
+### Run 643 post-fix restore result — 2026-12-30
+
+- Restore #52787253240 exported production D1 read-only, verified exact migration 0028, restored the snapshot into isolated local D1, applied candidate migrations, and passed restored-clone integrity/foreign-key/Global policy checks.
+- The restored-D1 Admin A/B HTTP integration test passed, including Admin A provisioning and the subsequent A/B isolation contract. The previous `SESSION_GENERATION_CHANGED` false 401 is fixed by confirming the exact persisted operation row rather than comparing `meta.changes` with exactly one.
+- Full suite result was 519 passed / 1 failed / 0 skipped. The single failure was the newly added source-contract test asserting a literal `actor.auth_epoch` inside the route; the active implementation correctly uses `currentPrivilegedActorPredicate(alias)` and `currentPrivilegedActorBindings(user)` helpers.
+- Corrected the source guard to inspect the actual helper contract for `id`, `role`, `status='ACTIVE'`, `auth_epoch`, and the route binding call. This is test-only; runtime actor/assignment predicate is unchanged.
+- Run 644 is triggered on the corrected exact head. Pending proof: full restored-D1 suite and Owner/Admin/Global-50 QA need to pass before final acceptance. No production mutation/deployment.
