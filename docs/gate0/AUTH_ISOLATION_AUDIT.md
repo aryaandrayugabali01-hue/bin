@@ -1340,3 +1340,13 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - PR #170 remains OPEN/DRAFT/UNMERGED at exact head `0acfa1cbdfa98558907480fbee969c6940d5558e`; review API returned zero submitted reviews and zero requested reviewers. Main branch metadata reports `protected=false`; production Environment required-reviewer rules remain BELUM DIKETAHUI.
 - Candidate QA is isolated-only and does not establish production Owner custody. No secret was created, read or changed; no user was provisioned.
 
+
+
+## Run 631 — fresh Owner credential custody and schema verification (2026-12-30T14:31:05+07:00 Asia/Jakarta)
+
+- Active Worker secret binding names only: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; Owner names `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY` are absent. Secret values were not read.
+- Current deployed Worker v89 source uses the direct Owner credential pair or first-claim bootstrap key. With all three names absent, Owner login/bootstrap is not configured.
+- D1 migration head 0028: `owner_guard` table exists but contains 0 rows; Owner=0; active Admin=0. User aggregate: one CLOSED Admin, four ACTIVE Members, eleven CLOSED Members.
+- `admin_user_assignments` and `users.auth_epoch` are absent. Koin accounts/ledger/rounds/policy versions and Global 50.00% seed rows are 0.
+- No production credentials or users were provisioned. No secret values were read or changed.
+- Evidence: `docs/gate0/evidence/run631-owner-credential-custody-release-protection-acceptance-20261230.md`.
