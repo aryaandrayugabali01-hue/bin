@@ -1522,3 +1522,14 @@ Production blockers: D1 0028 lacks `auth_epoch` and `admin_user_assignments`; pr
 - Worker binding names (values not read): ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, DB. OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent.
 - Candidate CI/Owner/Admin QA did not execute on the latest head because the GitHub jobs returned no step/log metadata after retry. Exact platform cause is BELUM DIKETAHUI.
 - No PII or secret values recorded; no production user, session, role or account mutation.
+
+
+## Run 653 production role and session snapshot
+
+Read-only aggregate of production `users`: 5 ACTIVE users, 11 CLOSED users, 1 CLOSED Admin, 0 Owner. `owner_guard` contains 0 rows. The `admin_user_assignments` table is absent. `users.auth_epoch` and `sessions.auth_epoch` are absent. No personal identifiers were queried or recorded.
+
+The latest QA source maps the Member/Admin session namespaces explicitly: `currentUser()` chooses the expected role from the requested cookie name (`biner_session`, `biner_admin_session`, or `biner_owner_session`). The Admin users route requires an Admin session. A Member cookie presented to the Admin namespace is unauthenticated (401), not an authenticated wrong-role session (403). Current restored-D1 test expectation is 401.
+
+PR #170 remains Draft with no formal review submissions. GitHub branch metadata reports `main.protected=false`; required status checks are off. Production environment reviewer settings remain BELUM DIKETAHUI via the available connector. Owner secret values were not read or recorded.
+
+Evidence: `evidence/run653-exact-head-restore-retry-auth-contract-live-d1-20261231.md`.
