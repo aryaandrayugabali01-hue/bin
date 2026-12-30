@@ -109,3 +109,7 @@ task=G0-642-DIAGNOSTIC-FILTER-REGRESSION-001
 reason=Use String.fromCharCode(10) to split captured Worker logs, ensuring only the sanitized G0-638 actor diagnostic is emitted on failure.
 
 Run 52782960078 actor predicate diagnostic retry after read-only probe addition; no production writes.
+run643-admin-provision-triggered-d1-meta-changes-false-negative
+task=G0-643-ADMIN-PROVISION-PERSISTED-OPERATION-ACCEPTANCE-001
+candidate_head=source-fix-and-restored-d1-regression-retry
+reason=Fix the restored-clone false SESSION_GENERATION_CHANGED result: exact Admin actor predicate and assignment both match, and the append-only koin_admin_operations row is persisted, so do not infer parent-row insertion from D1 meta.changes exact equality when the insert has account/ledger AFTER triggers. Verify the precise persisted operation row by id, actor, target and idempotency key; rerun read-only production snapshot restore and Admin A/B HTTP isolation on ephemeral local D1. No production write, migration, secret change or Worker deployment.
