@@ -560,3 +560,14 @@ Main CI #52756784966: npm run check PASS; npm test 419/419 PASS; deploy skipped.
 - Read-only D1: Owner=0; active Admin=0; owner_guard=0; assignment table absent; users/sessions auth_epoch absent; policy/accounts/ledger rows=0; live stake cap=100,000.00 Koin.
 - Worker secret names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner credential/bootstrap binding names absent. No secret values were read.
 - All production SQL was SELECT-only; rows_written=0, changed_db=false.
+
+
+### Run 647 — source and production recheck
+
+- Timestamp: 2026-12-31T01:32:16+07:00 Asia/Jakarta. Authority ZIP SHA-256 reverified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- Main `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; audit branch pre-update `585986637b4e9b8a22637c3484517702fc287f99`. Compare: 1,831 ahead, 0 behind, 300 changed paths, including runtime/deployment/workflow files; branch is not a clean docs-only merge candidate.
+- Worker `biner` v89 at 100%; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, latest migration 0028.
+- PR #170 is OPEN/DRAFT/UNMERGED, 189 ahead / 4 behind, 61 changed files, dirty, 0 formal reviews. `main.protected=false`.
+- D1 SELECT/PRAGMA: assignment table absent; `users.auth_epoch` and `sessions.auth_epoch` absent; Owner/Admin/owner_guard=0; Koin account/ledger/round/policy counts=0; stake max=100,000 Koin; batch mode remains in table CHECK but is rejected by insert trigger.
+- Main CI 419/419, candidate restore 52789285372 SUCCESS and Owner/Admin QA 52789285067 SUCCESS on isolated local D1 only. Five public route fetches failed at tool access layer; no HTTP status inferred.
+- D1 rows_written=0, changed_db=false; no production mutation. Evidence: `evidence/run647-live-readonly-branch-protection-pr-recheck-20261231.md`.
