@@ -1436,3 +1436,9 @@ Direct Cloudflare Worker settings API inventory (binding names/types only; secre
 - Added QA-only diagnostic evidence in commit `daf6ea20e7e18d8c71f2623c53c111192feb918f`: a SELECT-only pre-provision snapshot of synthetic Admin A's status, account epoch and session epoch, plus the local Worker log in the assertion failure. This changes test diagnostics only; no runtime source or production resource was changed.
 - Triggered exact-head rechecks through commit `b954570ee972ac52f6922efebb68b4c0a1af24d2`. Restore run `52781022777` and Owner/Admin/Global-50 QA run `52781022781` were queued at capture. Their results are pending; no PASS is inferred.
 - Live production D1 still has no `users.auth_epoch`, no `sessions.auth_epoch`, no Admin assignment table, zero Owner guard rows, zero Owner users and zero active Admin users. Synthetic QA does not satisfy production custody.
+
+## Run 639D — Owner/Admin/Global-50 isolated acceptance
+
+- Dedicated G0-537 QA acceptance `52781022781` passed on disposable local D1 at migration head 0040: direct Owner credentials, Owner guard singleton, Owner-created Admin, Admin direct login/role boundary, and initial Global 50.00% PROBABILITY policy plus audit all passed.
+- This proves the tested path on an isolated migrated clone only. It does not establish production Owner custody or account isolation because live D1 remains at 0028 with no auth_epoch columns, no admin_user_assignments, no Owner guard row, no Owner user and no active Admin.
+- Restored-production-D1 Admin A/B integration workflow `52781022777` remains in progress; its diagnostic evidence is still pending.
