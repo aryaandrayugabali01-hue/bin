@@ -5,8 +5,6 @@ export function renderLegalPage(kind) {
   const page = DATA[kind];
   if (!page) return '<!doctype html><html lang=\"id\"><meta charset=\"utf-8\"><title>404</title><h1>Halaman tidak ditemukan</h1></html>';
   const sections = page.sections.map(section => '<section class=\"section\"><h2>' + esc(section[0]) + '</h2>' + section[1].map(p => '<p>' + esc(p) + '</p>').join('') + '</section>').join('');
-  const privacyActive = kind === 'privacy' ? 'aria-current=\"page\"' : '';
-  const termsActive = kind === 'terms' ? 'aria-current=\"page\"' : '';
   return [
     '<!doctype html><html lang=\"id\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">',
     '<meta name=\"robots\" content=\"index,follow\"><meta name=\"theme-color\" content=\"#07111d\"><link rel=\"icon\" type=\"image/webp\" href=\"/brand/biner-favicon.webp\"><link rel=\"manifest\" href=\"/manifest.webmanifest\"><meta name=\"description\" content=\"', esc(page.intro), '\">',
