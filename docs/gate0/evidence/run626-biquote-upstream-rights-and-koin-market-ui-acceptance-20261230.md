@@ -134,3 +134,11 @@ Next exact task: `G0-627-MARKET-REFERENCE-UPSTREAM-RIGHTS-AND-FAILURE-STATE-ACCE
 - Sanitized artifact ID `18205260246`, SHA-256 `9a6b6969dd2024da255e4e438ffed8989678eb67fe4f601c3dd1a3dc527355d4`, expiry 2027-01-06T02:31:37Z.
 - Exact-head Biner CI run `52663483664` was IN_PROGRESS when this addendum was prepared; no final CI PASS is claimed for that run.
 - The provider rights conclusion remains unchanged: Biquote's product-display permission is partial because upstream rights are expressly carved out; Arwen Prime public legal docs do not provide an explicit downstream grant; upstream rights remain BELUM DIKETAHUI.
+
+### Run 626 final CI status correction — 2026-12-30T09:32:40+07:00 Asia/Jakarta
+
+- The intermediate Biner CI run `52663483664` on `7fdd2e8` was cancelled when later documentation commits advanced the audit branch.
+- Current PR #60 HEAD is `83bd952f9a0523a27d0737e9399e8eaccef59bb9`, still OPEN/DRAFT.
+- Exact-HEAD Biner CI run `52663618801` is IN_PROGRESS; dependency installation is the active step. No final PASS is claimed.
+- Market terms/API probe run `52663483818` is complete SUCCESS and remains valid for its script HEAD `7fdd2e8`.
+- Next run must resume by checking exact-HEAD CI `52663618801` and then the market probe's sanitized artifact; no production change is authorized.
