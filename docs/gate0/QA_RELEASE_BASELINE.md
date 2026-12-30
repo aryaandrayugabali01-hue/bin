@@ -2416,3 +2416,13 @@ No production Worker/D1 write, migration, secret change, account provisioning, b
 - Audit branch exact-head CI #52834404563 remains PASS: `npm run check && npm test`, 440/440, full local D1 migration history PASS.
 - No production deployment job was dispatched. Production Worker v89 and D1 0028 unchanged.
 
+## Run 651 — latest candidate QA and runner execution
+
+- QA candidate branch: qa/gate0-owner-auth-clean-main-20261224-run468, head a708f7efb04e7ef4a2412ac6ff7582296ff3ef95.
+- Candidate source assertions executed against fetched source/test files: 8/8 PASS. Verified rate-limit ordering, Owner-only Admin provisioning, removal of legacy Admin secret fallback, updated test markers, and unique/strictly increasing migration numbering with reserved gaps.
+- Biner CI #52838147333 attempt 2: failed before runner assignment; job 163565497427, runner_id=0, zero steps, logs unavailable (404).
+- G0-537 Owner/Admin/Global-50 QA #52838138988 attempt 2: failed before runner assignment; job 163565482823, runner_id=0, zero steps, logs unavailable (404).
+- The rerun API accepted both retries, but GitHub did not allocate a runner. Latest npm run check, npm test, full local D1 migration and restored-D1 Owner/Admin A/B/Global-50 acceptance are therefore NOT EXECUTED / BELUM DIKETAHUI, not failed assertions.
+- Previous failures on merge commit 63895459598805640eb760824762b565e6a52e30 were test drift: the migration test assumed no numbering gaps, and the control-login test referenced obsolete helper/variable names. Both assertions were corrected in commits 9af94452b2fcae91497f092fb7bd4173f0b5ebfd and 6e2f85e59968553a198eb23bba7372d6d66a51e0.
+- Workflow path filter now includes tests/** so future test-only changes trigger G0-537 acceptance.
+- Production deploy job remains unrun/skipped. No production change.
