@@ -3996,10 +3996,6 @@ function legacyTradeView(){
  const enough=validTradeInputs&&size>0&&balance>=5&&required>0&&required<=balance&&Boolean(m&&!m.stale)&&!state.tradeMarketLoading&&!state.tradeMarketError;
  const periods=['1m','5m','15m','1H','4H','1D'],multipliers=LEVERAGE_OPTIONS;
  const assets=[['PAXG','Paxos Gold'],['BTC','Bitcoin'],['ETH','Ethereum'],['BNB','BNB'],['SOL','Solana'],['XRP','XRP'],['GOLD','Gold · PAXG proxy']];
- const orderRows=(rows,side)=>(rows||[]).slice(0,4).map(function(x){
-  const pct=Math.max(4,Math.min(100,Number(x.pct)||0));
-  return '<div class="nx-book-row '+(side==='ask'?'is-ask':'is-bid')+'"><i style="width:'+pct+'%"></i><span>'+money(x.price,4)+'</span><span>'+money(x.qty,tradeOrderQtyDigits(state.symbol))+'</span></div>';
- }).join('');
  const positionPage=pagedList(state.positions||[],'user-positions','posisi'),positionRows=positionPage.items.map(function(p){
   const pending=p.status==='OPEN',margin=Number(p.margin||0),profitLoss=Number(p.pnl||0);
   return '<div class="nx-trade-position"><div class="nx-trade-position-main"><b>'+esc(p.side)+' · '+esc(p.symbol)+'</b><span class="nx-trade-position-state '+(pending?'pending':'settled')+'">'+(pending?'MENUNGGU SETTLEMENT ADMIN':'TRADE SETTLED')+'</span></div><div class="nx-trade-position-meta">'+money(p.hands||0,4)+' Tgn <span>·</span> '+money(p.multiplier||p.leverage,2)+'X <span>·</span> Margin '+money(margin,4)+' USDT</div><div class="nx-trade-position-meta">Harga masuk '+money(p.entry_price,4)+' USDT</div>'+(pending?'':'<div class="nx-trade-position-pnl '+(profitLoss>=0?'up':'down')+'">Profit/Loss Admin '+(profitLoss>0?'+':'')+money(profitLoss,4)+' USDT · Saldo kembali '+money(margin+profitLoss,4)+' USDT</div>')+'</div>';
@@ -4548,7 +4544,6 @@ async function adminView(){
   const logs=(auditResponse.logs||[]).slice(0,30);
   const activeUsers=users.filter(function(user){return user.status==='ACTIVE';}).length;
   const verifiedMembers=users.filter(function(user){return user.status==='ACTIVE'&&Number(user.is_verified)===1;});
-  const moneyKoin=function(value){return Number(value||0).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2});};
   const globalRows=koinPolicies.global||[];
   const userPolicies=koinPolicies.perUser||[];
   const currentGlobal=koinOverview.globalPolicy||null;
