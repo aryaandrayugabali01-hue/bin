@@ -1402,3 +1402,7 @@ Candidate PR #170 (head cf8afc1521a7763ce283c6dc3777613455f77af4) contains the a
 - The restored-D1 A/B test failure was traced to an incorrect test expectation, not a runtime authorization defect: after Admin B claims Member B, the endpoint's global `unassigned` list correctly excludes Member B. The test incorrectly expected Member B to remain globally unassigned.
 - Corrected assertion committed as `b757dc3e2cea1d29c3b6694385825acae5de0a1e`; restore trigger commit `528a42ebee5e7109e3550a45ed92cef979d0a9e5`. Exact-head CI and restore reruns are pending at the evidence checkpoint.
 - Production Owner custody, direct credential/binding parity and assignment enforcement remain NO-GO; synthetic Owner/Admin QA does not provision production identities.
+
+### Run 637D — live Owner binding custody confirmation
+
+Direct Cloudflare Worker settings API inventory (binding names/types only; secret values were never read) confirms active v89 has `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and D1 binding `DB`. `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent. Production Owner credential custody/bootstrap therefore remains NO-GO.
