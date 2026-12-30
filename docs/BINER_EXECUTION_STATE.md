@@ -618,3 +618,14 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - This separates repository cleanup from the stale production artifact: the old UI remains in the active Worker version, not in the cleaned `main` source.
 - PR #174 is merged at `4d38dbf663f786be069184ddbedfee24112c0f80`; exact-head PR CI and post-merge main CI both pass 419/419.
 - Production Worker, D1, secrets, bindings, domain and live traffic were not mutated. Gate 0 Run 633 remains NO-GO; D1 migration 0028, owner_guard 0, assignment table absent, and top-up table absent. Production release remains blocked until the release gate is GO.
+
+## Run 645 — 2026-12-30T23:38:14+07:00 Asia/Jakarta
+
+- Authority ZIP SHA-256 verified: 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad.
+- Audit branch synchronized to current main through merge commit 7b1daced745225d5489f7a7a2bbba8d2b27ff3d2; main unchanged.
+- Main CI #52756784966: 419/419 PASS; deploy skipped.
+- QA candidate source head 7e924972a947b264eba9e95d83c922e8406a3fe8: restore #52789285372 520/520 PASS; Owner/Admin/Global-50 #52789285067 519 passed, 0 failed, 1 skipped. Local D1 only.
+- Production D1 read-only recheck: migration 0028; Owner 0; owner_guard 0; Admin 1 CLOSED/0 active; members 16 with 5 ACTIVE; auth_epoch and admin_user_assignments absent; Koin account/ledger/round/policy rows all 0; stake cap 100,000.00; rows_written=0; changed_db=false.
+- Worker biner v89 at 100%. Owner secret names absent. Main deploy workflow lacks protected environment and schema-aware rollback scripts; protected workflow remains in Draft PR #170 with 0 reviews.
+- Gate 0 remains NO-GO. No production changes.
+- Next exact task: close Owner custody and protected GitHub environment prerequisites, then secure independent review of PR #170; continue Market Reference runtime/rights and rollback verification before any release.

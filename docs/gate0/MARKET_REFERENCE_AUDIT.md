@@ -1330,3 +1330,9 @@ Sources:
 - Binance API Market Data Terms v1.0 is last updated 4 December 2026. Sections 3.1–3.4 grant a non-commercial licence and explicitly exclude commercial use absent a separate written enterprise agreement.
 - CoinGecko's licensing guidance is last updated 23 November 2026. Paid plans include standard commercial display rights with prominent attribution; Demo/free access does not grant commercial rights for a commercial product.
 - Kraken Global Terms are last updated 2 December 2026. Section 8 restricts use of Kraken content to the user's own benefit and directs users to obtain prior permission for other purposes. Kraken's developer support directory separately lists market-data licensing at marketdata@kraken.com.
+
+## Run 645 Koin market runtime recheck — 2026-12-30T23:38:14+07:00
+
+Current main Member home and Arena expose BTC/USDT, ETH/USDT, XAU/USD and EUR/USD as labels only. Quotes remain “—”; the UI says “Feed visual belum tersedia” / “Market Reference belum tersedia”, and the chart is a placeholder. No Koin-specific timeframe selector for 1m, 5m, 15m, 30m or 1H was found. GET /api/market serves the legacy market snapshot path and is not wired into the Koin Arena view. Market prices are not used by the server outcome engine.
+
+Provider entitlement/commercial display rights remain unverified. Market Reference runtime, freshness, stale threshold, reconnect and error-state acceptance remain open. Market Reference is visual-only by authority; it must never determine outcome, payout or Koin value.

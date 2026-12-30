@@ -542,3 +542,11 @@ Next exact task: inspect completed workflow 52781022777 and read the G0-639 Admi
 - Evidence updated: DATABASE_LEDGER_MAP.md commit 895263d6b679e37d10681a63f36b654ff1929a06; OUTCOME_ADMIN_AUDIT.md commit 5cde905ce29bbbaed2e50a83257d43214148d285; GATE0_DECISION.md commit aafd5cc35c215ba6fb8fa9c48f265957d41df14a.
 - Command/check: Cloudflare D1 SELECT against sqlite_master only; rowsRead=127, rowsWritten=0, changed_db=false.
 - Blocker: production schema is still migration 0028 and permits the retired batch mode and 100,000 Koin cap. Next: complete Admin actor predicate diagnostics and then reconcile production parity only after Gate 0 GO and release authorization.
+
+## Run 645 baseline refresh — 2026-12-30T23:38:14+07:00
+
+Authority ZIP reopened; SHA-256 verified: 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad. Current main: ebcc6e2c430c268e30fb44556391907f58cd8e6b. Existing audit branch synced with current main by audit-only merge commit 7b1daced745225d5489f7a7a2bbba8d2b27ff3d2; compare: 1823 ahead, 0 behind. Main ref unchanged.
+
+Production: Worker biner v89 at 100%, version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, deployment f5623454-2c7c-451e-a0c2-fb59e28edff1. D1 binding DB -> biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, applied migration 0028. Latest read-only D1 snapshot captured 2026-12-30T23:32:56+07:00; rows_written=0, changed_db=false.
+
+Main CI #52756784966: npm run check PASS; npm test 419/419 PASS; deploy skipped. Candidate QA source head 7e924972a947b264eba9e95d83c922e8406a3fe8: restore #52789285372 PASS 520/520; Owner/Admin/Global-50 #52789285067 PASS 519 passed, 0 failed, 1 skipped. Both used isolated local D1 only. PR #170 remains OPEN/DRAFT with 0 formal reviews; its later head 98128360dd1ee4eb9acb31876a3b71f74031f6f8 changes only docs/BINER_EXECUTION_STATE.md after the tested source head.

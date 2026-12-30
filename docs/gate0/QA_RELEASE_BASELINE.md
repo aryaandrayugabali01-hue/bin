@@ -2343,3 +2343,12 @@ No production Worker/D1 write, migration, secret change, account provisioning, b
 - New diagnostic evidence from the failed run: synthetic Admin A is ACTIVE and the persisted user/session epochs both equal 0 immediately before provisioning. WorkerLog was empty because Wrangler log level was `error`; no exact predicate value was available.
 - Test-only log-level change committed as `b510823f7ca0c2bb2cd1313c749032467e050cae`; trigger commit `71149ec448dab62a74c9ab016c010d7c9de7fa1b`. Reruns `52782681194` (restore) and `52782681180` (Owner/Admin/Global-50) are queued.
 - The earlier G0-537 run `52781022781` passed, but the restored-D1 Admin A/B integration remains a failing acceptance and Gate 0 stays NO-GO.
+
+## Run 645 QA and release recheck — 2026-12-30T23:38:14+07:00
+
+- Main CI #52756784966 at ebcc6e2c430c268e30fb44556391907f58cd8e6b: npm run check PASS; npm test 419/419 PASS; production deploy skipped.
+- Candidate restore #52789285372 at QA source head 7e924972a947b264eba9e95d83c922e8406a3fe8: PASS; 520/520 tests; read-only production snapshot exported and restored only into isolated local D1; candidate migration head 0040.
+- Candidate Owner/Admin/Global-50 #52789285067 at the same QA source head: PASS; 519 passed, 0 failed, 1 skipped. Direct Owner login, Owner singleton, Admin A/B creation and role boundary, Global 50.00% PROBABILITY and policy audit passed on isolated local D1.
+- Candidate PR #170 remains OPEN/DRAFT with zero formal reviews. Its later head 98128360dd1ee4eb9acb31876a3b71f74031f6f8 contains only an eight-line docs/BINER_EXECUTION_STATE.md addition after the tested source head.
+- Existing rollback audit remains FAIL: no production Worker rollback was executed and v89 is not a safe rollback target after auth/assignment migrations.
+- Protected production workflow with environment: production and Worker snapshot/capture/rollback scripts exists only in the unmerged QA candidate. Current main deploy.yml lacks the environment declaration and those scripts are absent from main. Main branch reports protected=false. Run 617 records production Environment GET 404; required reviewers and prevent-self-review remain unverified. No protected release was attempted.

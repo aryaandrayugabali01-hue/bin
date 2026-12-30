@@ -139,3 +139,9 @@
 - Attempted to open `https://biner.my.id/` through the web reader; it returned an internal access error.
 - Repeated a direct DNS/HTTP check from the execution container: `getent ahosts biner.my.id` returned no address; `curl -I https://biner.my.id/` failed with exit 6, `Could not resolve host`, HTTP 000.
 - This is an execution-environment name-resolution failure, not evidence that the production site is down. Current public route HTTP status, fresh screenshot capture and visual comparison remain BELUM DIKETAHUI. No public route was modified.
+
+## Run 645 public baseline refresh — 2026-12-30T23:38:14+07:00
+
+Historical accepted production baseline remains Run 575/582: 48/48 route/viewport captures, 28/28 expected HTTP checks, and 24/24 cross-host visual pairs. Worker v89 and its 100% deployment have not changed since the captured baseline.
+
+A new retrieval attempt for https://biner.my.id/, /admin/login and /owner/login returned internal access errors from the web reader. No HTTP status or production outage is inferred. Fresh screenshots were not obtained in this run. Public baseline remains PARTIAL pending a fresh same-viewport capture once the production origin is reachable from the authorized browser path. Public/auth source and production Worker were not changed.

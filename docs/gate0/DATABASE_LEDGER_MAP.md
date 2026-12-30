@@ -566,3 +566,15 @@ All queries were SELECT/PRAGMA only. Rows written: 0; database changed: false.
 - `koin_round_reserve_stake` is an AFTER INSERT trigger that subtracts stake from available, adds it to reserved, and inserts a `ROUND_RESERVED` Koin ledger event. This confirms the production reservation semantics at migration 0028.
 - Schema constraints include `payout_factor_bp` 85–95, `win_profit_percent` 85–95 and `total_multiplier_bp` 18,500–19,500. These numeric bounds are consistent with BOS's 0.85–0.95 profit component and 1.85x–1.95x total return; the column label `payout_factor_bp` remains semantically ambiguous and needs source-level mapping before functional changes.
 - Query metadata: rowsRead=127, rowsWritten=0; changed_db=false.
+
+## Run 645 production D1 snapshot — 2026-12-30T23:32:56+07:00
+
+Database biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, remains at migration 0028. SELECT-only aggregate:
+- users total 17: admin/CLOSED 1; user/ACTIVE 5; user/CLOSED 11; Owner 0.
+- owner_guard exists with 0 rows; admin_user_assignments absent; users.auth_epoch absent; sessions.auth_epoch absent.
+- koin_accounts 0; koin_admin_operations 0; koin_ledger 0; koin_rounds 0; koin_policy_versions 0; koin_policy_audit 0; koin_policy_batches 0.
+- Live stake trigger permits 10,000,000 cents (100,000.00 Koin), not the approved 5,000,000 cents (50,000.00 Koin).
+- koin_rounds symbol CHECK still uses legacy .vxc symbols; canonical symbol migration 0030 is not applied.
+- koin_policy_config_only_winrate and koin_round_probability_only triggers reject non-PROBABILITY policy/round inserts and enforce payout snapshot bounds. Historical BATCH_QUOTA columns/table remain, but these triggers reject new batch-mode writes; migration 0040 complete retirement guards are not live.
+
+All D1 statements were SELECT/PRAGMA only. Query metadata: rows_written=0, changed_db=false. No production migration, DDL or DML occurred.

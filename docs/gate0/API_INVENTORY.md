@@ -1114,3 +1114,16 @@ Candidate PR #170 adds Owner exclusion, session generation and assignment-scoped
 ## Run 635B - Market endpoint ownership and Koin separation
 
 Current main src/index.js:581-615 disables /api/market requests containing symbol or rates query parameters with 410 LEGACY_FEATURE_DISABLED. GET /api/market without those parameters calls getLiveMarketSnapshot (src/index.js:653-661). This is the legacy public snapshot endpoint, not a Koin Member endpoint. The Member UI's refresh function (src/ui.js:4063-4077) does not fetch it for authenticated users; Koin Home/Arena show placeholders at src/ui.js:5060-5115. No Koin-specific market endpoint or data hook is present. The Koin engine is separate and does not consume market prices for outcomes. Live response behavior for the deployed Worker remains BELUM DIKETAHUI until a safe endpoint smoke test is captured.
+
+## Run 645 current-main API reconciliation — 2026-12-30T23:38:14+07:00
+
+Current main source inventory includes:
+- Health/config/market: GET /api/health, /api/config, /api/market.
+- Authentication: GET /api/auth/google/start, /api/auth/google/callback, /api/auth/me; POST /api/auth/register, /api/auth/login, /api/auth/logout.
+- Control sessions: GET/POST /api/admin/login; POST /api/admin/logout; GET/POST /api/owner/login; POST /api/owner/logout; POST /api/owner/bootstrap.
+- Member account: PATCH /api/profile; POST /api/profile/password; GET/POST /api/notifications.
+- Admin/Owner: GET /api/admin/users; POST /api/admin/users/:id/status; GET/POST /api/admin/invites; DELETE /api/owner/admins/:id; GET /api/owner/audit.
+- Member Koin: GET /api/koin/policy, /api/koin/account, /api/koin/rounds, /api/koin/rounds/:id, /api/koin/ledger; POST /api/koin/rounds.
+- Admin Koin: GET /api/admin/koin/overview, /api/admin/koin/policies, /api/admin/koin/accounts/:id, /api/admin/koin/audit, /api/admin/koin/batches; POST /api/admin/koin/policies/global, /api/admin/koin/policies/per-user, /api/admin/koin/pause, /api/admin/koin/accounts/:id/provision. Batches GET returns retired/410 behavior.
+
+Member Koin account and round routes use the authenticated session user as owner. Current main Admin Member listing is not scoped by admin_user_assignments; the assignment table and session auth_epoch columns are absent from production D1 0028. The QA candidate adds assignment-scoped checks and passes restored-D1 isolation QA, but remains unmerged/unreviewed. External consumers remain as previously inventoried; no new external consumer evidence was found.

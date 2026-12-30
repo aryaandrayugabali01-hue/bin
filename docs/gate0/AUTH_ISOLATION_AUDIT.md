@@ -1449,3 +1449,9 @@ Direct Cloudflare Worker settings API inventory (binding names/types only; secre
 - The Worker log was empty because the test launched Wrangler with `--log-level error`, suppressing the existing `[G0-638] ADMIN_PROVISION_ACTOR` diagnostic. Changed only the QA integration test to `--log-level info` so the next restore run captures the actual Worker-side user id/role/session epoch and actor-row predicate values.
 - QA test commit: `b510823f7ca0c2bb2cd1313c749032467e050cae`; restore trigger commit: `71149ec448dab62a74c9ab016c010d7c9de7fa1b`. New restore run `52782681194` and Owner/Admin/Global-50 QA run `52782681180` are queued.
 - Exact mismatch remains BELUM DIKETAHUI until Worker-side logs are captured. No runtime code changed.
+
+## Run 645 production and candidate auth recheck — 2026-12-30T23:38:14+07:00
+
+Production D1 has no Owner, no owner_guard row, one CLOSED Admin and no active Admin. Owner secret binding names OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent from Worker biner; secret values were not read. users.auth_epoch and sessions.auth_epoch are absent, and admin_user_assignments does not exist.
+
+Candidate QA source head 7e924972a947b264eba9e95d83c922e8406a3fe8 passed the isolated production-snapshot restore suite (520/520) and Owner/Admin/Global-50 acceptance (519 passed, 0 failed, 1 skipped). QA proved Owner singleton and Admin A/B role/assignment behavior on disposable local D1 only. This does not close production Owner custody or production account-isolation gaps.

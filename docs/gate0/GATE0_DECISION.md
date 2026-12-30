@@ -1395,3 +1395,22 @@ PR #170 is not mergeable with current main: GitHub reports `mergeable=false` / `
 - D1 0028 directly confirms a 100,000.00 Koin maximum stake and a CHECK constraint that still permits BATCH_QUOTA. The approved contract is 50,000.00 Koin maximum and PROBABILITY only. Migration 0032/0040 parity is therefore a confirmed production blocker, regardless of whether the current Worker UI hides these paths.
 - The production reserve trigger moves stake from available to reserved and writes a ROUND_RESERVED ledger event; this is documented, but the full ledger/account recovery and idempotency path remains unverified.
 - Gate 0 remains NO-GO.
+
+## Run 645 decision matrix refresh — 2026-12-30T23:38:14+07:00
+
+| Gate 0 area | Current result | Evidence |
+|---|---|---|
+| Identity baseline | PASS | Current main ebcc6e2; Worker v89 at 100%; D1 UUID and migration 0028 confirmed. |
+| Public baseline | PARTIAL | Prior accepted 48/48 captures, 28/28 HTTP checks, 24/24 visual pairs; fresh web retrieval failed internally, no new status inferred. |
+| Frontend routes/states | PARTIAL | Nine current-main Member view functions mapped; Market Reference and exact disclosure UI gaps remain; full 14-state/3-admin live acceptance not proven. |
+| API and ownership | FAIL | Current main Admin Member access is not assignment-scoped; production assignment table and auth_epoch columns are absent. |
+| DB/ledger parity | FAIL | Production D1 0028, 100,000 cap, legacy symbols, no Koin account/ledger/round/policy rows; migrations 0030–0033/0035/0039/0040 not live. |
+| Outcome/policy | PARTIAL | Source and D1 triggers enforce PROBABILITY and payout range; no active Admin or Global policy in production. |
+| Market Reference | FAIL | Koin feed/chart/timeframes are placeholders; provider rights and freshness acceptance unverified. |
+| Auth/Owner | FAIL | No Owner, no owner_guard row, no Owner secrets, no active Admin, no auth_epoch/assignment schema. |
+| QA/restore | PARTIAL | Main 419/419; candidate restore 520/520; Owner/Admin/Global-50 519 passed, 1 skipped, all isolated QA. |
+| Rollback/release protection | FAIL | v89 rollback audit FAIL; main branch unprotected; protected workflow only in unmerged Draft PR #170; Environment GET 404; no independent review. |
+
+GATE0_DECISION: NO-GO
+
+No protected production release is authorized by the evidence state. Gate 0 cannot be marked GO while critical production parity, Owner custody, assignment/session isolation, Market Reference, rollback and independent release-protection items remain unresolved. No production Worker, D1, secret, binding, domain, traffic, user, balance, ledger, round, settlement or public/auth page was changed in this run.

@@ -760,3 +760,20 @@ Current main source inspection:
 - `src/ui.js:5043-5052`: confirmation shows effective winrate and source separately, plus “SIMULASI KOIN NON-TUNAI. Hasil ditentukan server melalui snapshot policy. Grafik hanya referensi visual.” The exact BOS-required disclosure sentence is not present; wording/structure needs adjustment in a later UI phase.
 - `src/ui.js:5102`: Top Up is an inert disabled placeholder “Top Up Segera Hadir” with disabled button “Segera Hadir”; no `data-koin-topup` handler or top-up API path was found.
 - This is current-main source evidence only; active production v89 lacks the Market Reference surface and exact disclosure and is not at current-main parity.
+
+## Run 645 current-main source reconciliation — 2026-12-30T23:38:14+07:00
+
+Current main src/ui.js maps the nine Member destinations to existing view functions:
+- Beranda Gim: memberKoinHomeView, line 4986.
+- Arena Tantangan: memberKoinArenaView, line 5005.
+- Ronde Berjalan: memberKoinRoundsView, line 5084.
+- Log Ronde: memberKoinLogView, line 5091.
+- Statistik & Performa: memberKoinStatsView, line 5136.
+- Tas Koin: memberKoinBagView, line 5153.
+- Profil & Keamanan: memberKoinProfileView, line 5210.
+- Notifikasi: memberKoinNotificationsView, line 5256.
+- Pusat Bantuan: memberKoinHelpView, line 5265.
+
+Primary navigation route keys are home, results, arena and profile; secondary routes use the Member back-stack/fallback mapping. This source inventory does not prove all 14 derived states and three Admin Winrate screens have passed live responsive acceptance.
+
+Market Reference remains a visible placeholder: quote values are “—”, the UI says the feed is unavailable, and the chart is a placeholder. No Koin-specific timeframe controls were found. Current confirmation text is shorter than the exact approved disclosure. These remain UI acceptance gaps.
