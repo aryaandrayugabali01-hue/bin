@@ -205,3 +205,9 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 - Verified Top Up is disabled placeholder at `src/ui.js:5102` (“Top Up Segera Hadir” / “Segera Hadir”), with no top-up API handler.
 - Exact required Member disclosure sentence is not present; current main displays a similar but different message and a separate effective-winrate field. Production v89 also lacks the exact disclosure and Market Reference surface.
 - Evidence: `docs/gate0/evidence/run638-member-flow-audit-20261230.md`.
+
+### Run 638H — market data terms scope clarification
+
+- Opened official Binance API Market Data Terms PDF and official Binance Vision FAQ. The FAQ explicitly distinguishes Vision archive datasets from public REST/WebSocket API data; API feeds are governed by the API Market Data Terms.
+- The API terms directly require a separate written enterprise licence for commercial utilization. The FAQ's paid-simulator examples apply to Vision dataset terms and are not treated as a direct API-specific legal conclusion.
+- BINER's exact commercial classification remains BELUM DIKETAHUI; no provider licence evidence exists. Binance feed remains uncleared pending documented permission.

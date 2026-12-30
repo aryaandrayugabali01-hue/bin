@@ -1304,3 +1304,10 @@ Sources:
 
 - Active v89 source uses `BTCUSD.vxc`, `ETHUSD.vxc`, `XAUUSD.vxc`, `EURUSD.vxc`; no canonical `BTC/USDT`, `ETH/USDT`, `XAU/USD` tokens were found. Production D1 0028 has the same old symbol CHECK.
 - Current main Member UI and API use the four canonical visual-reference labels. Migration 0030 expands the round symbol CHECK while preserving old history, but is not live. Current production Worker/D1 therefore cannot be assumed to support the current Member symbol contract.
+
+## Run 638H — Binance source-scope clarification
+
+- Binance's 2026-12-21 FAQ is specifically for Binance Vision archive datasets. It explicitly says public REST/WebSocket API market data is governed by the separate Binance API Market Data Terms (FAQ lines 176–180).
+- The API Market Data Terms v1.0 (last updated 2026-12-04) directly cover public API datasets and state that commercial utilization is excluded from the non-commercial grant and requires a separate written enterprise data licence (PDF lines 41–42 and 64–70).
+- The FAQ's paper-trading/commercial-simulator examples (lines 209–229) concern Vision dataset use, not a direct legal determination for BINER's API feed. They reinforce that no-real-money simulation is not automatically non-commercial, but BINER's exact classification remains BELUM DIKETAHUI.
+- Correct decision: Binance API data is not cleared for BINER customer-facing use until the applicable licence/permission is evidenced or a non-commercial use determination is documented.
