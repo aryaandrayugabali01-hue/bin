@@ -3788,3 +3788,11 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Artifact `18205260246`, SHA `9a6b6969dd2024da255e4e438ffed8989678eb67fe4f601c3dd1a3dc527355d4`.
 - Exact-head Biner CI `52663483664` remained IN_PROGRESS at the time of the addendum; no final pass claimed.
 - No product runtime source or production resource changed. Next task remains `G0-627-MARKET-REFERENCE-UPSTREAM-RIGHTS-AND-FAILURE-STATE-ACCEPTANCE-001`.
+
+### Run 626 final CI status correction — 2026-12-30T09:32:40+07:00 Asia/Jakarta
+
+- The intermediate Biner CI run `52663483664` on `7fdd2e8` was cancelled when later documentation commits advanced the audit branch.
+- Current PR #60 HEAD is `83bd952f9a0523a27d0737e9399e8eaccef59bb9`, still OPEN/DRAFT.
+- Exact-HEAD Biner CI run `52663618801` is IN_PROGRESS; dependency installation is the active step. No final PASS is claimed.
+- Market terms/API probe run `52663483818` is complete SUCCESS and remains valid for its script HEAD `7fdd2e8`.
+- Next run must resume by checking exact-HEAD CI `52663618801` and then the market probe's sanitized artifact; no production change is authorized.
