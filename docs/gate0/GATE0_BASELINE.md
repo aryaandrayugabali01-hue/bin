@@ -385,3 +385,15 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - D1 has 23 application tables when excluding `d1_migrations` and Cloudflare internal `_cf_KV`; migration history has 28 applied rows.
 - Read-only D1 checks returned `changed_db=false`, `rows_written=0`, `changes=0`.
 - Evidence: `docs/gate0/evidence/run631-owner-credential-custody-release-protection-acceptance-20261230.md`.
+
+
+## Run 632 — fresh identity and production parity refresh (2026-12-30T15:31:36.212+07:00 Asia/Jakarta)
+
+- Authority ZIP SHA-256 exact match: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive CRC PASS (65 entries); manifest 64/64 hashes and byte counts PASS.
+- GitHub main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit branch pre-run HEAD `78f7fd452581cadc1d064f08ab0458e05d221e06`.
+- Worker `biner` version 89 / version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, traffic 100%; domain `biner.my.id`.
+- D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; migration head 0028.
+- Read-only D1 aggregate: admin/CLOSED=1; user/ACTIVE=4; user/CLOSED=11; Owner role=0; owner_guard=0; active Admin=0; Koin accounts/ledger/rounds=0.
+- Read-only trigger review: stake max 10,000,000 cents (100,000.00 Koin); batch table has only no-delete trigger; round insert requires PROBABILITY and null batch identifiers.
+- D1 statements were SELECT-only; `rows_written=0`. No production change occurred.
+- Evidence: `docs/gate0/evidence/run632-private-repo-release-guard-entitlement-and-independent-review-acceptance-20261230.md`.

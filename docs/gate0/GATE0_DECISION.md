@@ -1198,3 +1198,20 @@ The production Worker, D1, secrets, bindings, accounts, balances, ledger, rounds
 Evidence: `docs/gate0/evidence/run631-owner-credential-custody-release-protection-acceptance-20261230.md`.
 
 **Next exact task:** `G0-632-PRIVATE-REPO-RELEASE-GUARD-ENTITLEMENT-AND-INDEPENDENT-REVIEW-ACCEPTANCE-001`.
+
+
+## Run 632 — private-repository release guard and independent review (2026-12-30T15:31:36.212+07:00 Asia/Jakarta)
+
+| Area | Status | Fresh evidence / remaining blocker |
+|---|---|---|
+| Baseline identity | PASS (read-only) | Main `242fe22363af465aa926dbb27acfd1e89f68d711`; audit pre-run HEAD `78f7fd452581cadc1d064f08ab0458e05d221e06`; Worker v89/100%; D1 binding/UUID and migration 0028 rechecked. |
+| Production DB parity | NO-GO | Owner=0, owner_guard=0, active Admin=0; Koin accounts/ledger/rounds=0; stake ceiling 100,000.00; batch table has only no-delete trigger. |
+| Release protection | NO-GO | Main `protected=false`; rulesets API 403; private-repository required-reviewer entitlement requires Enterprise per current GitHub docs; actual Environment configuration BELUM DIKETAHUI. |
+| Independent review | NO-GO | PR #170 remains OPEN/DRAFT/UNMERGED, 0 submitted reviews, no requested reviewers. |
+| Candidate QA | PASS / isolated only | PR #170 exact-head CI #52618328309 SUCCESS; audit exact-head CI #52704102496 SUCCESS. No production job dispatched. |
+| Public baseline | Retained | Prior accepted 48/48 capture, 28/28 HTTP and 24/24 visual-pair evidence retained; no new screenshot/live HTTP result in this run. |
+| Market Reference | NO-GO | Upstream display rights, Koin integration and failure recovery remain unresolved. |
+
+**Overall: GATE0_DECISION: NO-GO.** Candidate workflow's reviewer preflight is fail-closed, but actual production Environment reviewer settings are not proven and the private repository's plan entitlement is not established. No production release is authorized.
+
+Evidence: `docs/gate0/evidence/run632-private-repo-release-guard-entitlement-and-independent-review-acceptance-20261230.md`.

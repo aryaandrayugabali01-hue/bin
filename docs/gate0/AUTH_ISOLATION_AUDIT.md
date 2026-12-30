@@ -1350,3 +1350,12 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - `admin_user_assignments` and `users.auth_epoch` are absent. Koin accounts/ledger/rounds/policy versions and Global 50.00% seed rows are 0.
 - No production credentials or users were provisioned. No secret values were read or changed.
 - Evidence: `docs/gate0/evidence/run631-owner-credential-custody-release-protection-acceptance-20261230.md`.
+
+
+## Run 632 — Owner and account-isolation metadata recheck (2026-12-30T15:31:36.212+07:00 Asia/Jakarta)
+
+- Worker secret binding names (metadata only): `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; D1 binding `DB`. Owner binding names `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent. No secret values were read.
+- D1 role aggregate: one `admin/CLOSED`, four `user/ACTIVE`, eleven `user/CLOSED`; no Owner role row. `owner_guard`=0; active Admin=0.
+- PR #170 remains Draft/unmerged with zero formal reviews and no requested reviewers. Its candidate deployment workflow checks required reviewers and prevents self-review, but the actual production Environment configuration is BELUM DIKETAHUI and private-repository entitlement is unresolved.
+- No Owner credentials were created, rotated or provisioned. No user or account data was changed.
+- Evidence: `docs/gate0/evidence/run632-private-repo-release-guard-entitlement-and-independent-review-acceptance-20261230.md`.

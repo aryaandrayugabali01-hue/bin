@@ -2160,3 +2160,17 @@ Evidence: docs/gate0/evidence/run625-live-production-d1-and-market-api-acceptanc
 - The current main deploy workflow has manual release/D1/Worker YES inputs and exact Gate 0/backup/rollback checks but no `environment: production` declaration. PR #170 has not merged.
 - No workflow dispatch, D1 migration, Worker deployment, secret change, provisioning, or production mutation occurred.
 - Evidence: `docs/gate0/evidence/run631-owner-credential-custody-release-protection-acceptance-20261230.md`.
+
+
+## Run 632 — release-protection entitlement and reviewer recheck (2026-12-30T15:31:36.212+07:00 Asia/Jakarta)
+
+- Main branch metadata: `protected=false`. Branch-protection API read returned 403 `Resource not accessible by integration`; repository rulesets API returned 403 with the GitHub Pro/public-repository entitlement message.
+- Repository visibility is private; exact account plan is **BELUM DIKETAHUI**. Official GitHub documentation states required reviewers are only available on public repositories for Free/Pro/Team; private repositories require Enterprise for this deployment-protection rule.
+- The candidate PR #170 workflow includes `environment: production` and a pre-production API check for a required reviewer plus `prevent_self_review=true`. The actual Environment configuration could not be read through the connected integration and remains **BELUM DIKETAHUI**. Candidate deployment job was not dispatched.
+- PR #170 remains OPEN/DRAFT/UNMERGED at head `0acfa1cbdfa98558907480fbee969c6940d5558e`; formal reviews=0; requested reviewers=0. Candidate CI #52618328309 SUCCESS; audit-head CI #52704102496 SUCCESS.
+- Current main workflow lacks `environment: production` and exposes the Cloudflare token at job scope. PR #170 contains the narrower step-scoped token change and environment guard, but it is unmerged.
+- GitHub plan references:
+  - https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments
+  - https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments
+- No workflow dispatch, D1 migration, Worker deploy, secret change, user provisioning or production mutation occurred.
+- Evidence: `docs/gate0/evidence/run632-private-repo-release-guard-entitlement-and-independent-review-acceptance-20261230.md`.
