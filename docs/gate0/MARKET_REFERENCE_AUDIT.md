@@ -1362,3 +1362,8 @@ Provider entitlement/commercial display rights remain unverified. Market Referen
 - Market Reference is visual-only in the main source: no market-price dependency exists in `src/koin-engine.js`.
 - Current live feed does not meet the required pair/timeframe contract.
 - Provider rights for a monetized/public application are not evidenced. Keep Market Reference acceptance **NO-GO** until a licensed provider and entitlement are documented. No provider change or production configuration was made.
+
+## Run 649 — current source and live feed parity
+
+- Active Worker v89 is bound to the existing D1 and serves the legacy market snapshot. Current source `src/market-data.js` exposes 24-hour ticker fallback paths only; required XAU/USD and EUR/USD pairs and 1m/5m/15m/30m/1H series are absent.
+- Koin outcome source has no market-price dependency. Commercial entitlement for the current Kraken/Binance/CoinGecko chain remains BELUM DIKETAHUI. Market acceptance remains NO-GO.

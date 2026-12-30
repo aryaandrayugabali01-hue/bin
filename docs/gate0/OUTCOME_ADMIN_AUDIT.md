@@ -850,3 +850,9 @@ Production has no policy rows and no active Admin, so the Global 50.00% seed is 
 - Main accepts exactly BTC/USDT, ETH/USDT, XAU/USD, EUR/USD and round durations 15/30/45/60/300 seconds; stake bounds 100.00–50,000.00 Koin (lines 196–215).
 - No market-price/ticker/quote dependency appears in `src/koin-engine.js`; Market Reference remains visual-only in main source.
 - Production D1 remains 0028 with 100,000 Koin trigger cap and a policy CHECK that permits BATCH_QUOTA; source/main correctness does not establish production parity.
+
+## Run 649 — production D1 contract boundary
+
+- Production `koin_rounds` table CHECK still includes BATCH_QUOTA and legacy .vxc symbols; the insert trigger rejects BATCH_QUOTA. Policy insert trigger also rejects BATCH_QUOTA.
+- Production stake trigger remains 100.00–100,000.00 Koin, not the approved 100.00–50,000.00 range. No policy rows exist, so the initial Global 50.00% policy is not live.
+- No production Koin accounts, ledger events, rounds, admin operations or policy rows exist. Main-source correctness does not establish production parity.

@@ -35,8 +35,8 @@ Screenshots were captured through Browser Rendering with JavaScript enabled. The
 | Artifact | Route | Viewport | Device settings | SHA-256 of stored SVG artifact |
 |---|---|---:|---|---|
 | `docs/gate0/screenshots/run526-public-index-390x844.svg` | `/index.html` | 390×844 | Mobile, touch, DPR 1 | `21e842c5b25aa30a49e1530cf3b11a2627bf4d0001747b9a496e1671882c971e` |
-| `docs/gate0/screenshots/run526-public-privacy-policy-1440x900.svg` | `/privacy-policy` | 1440×900 | Desktop, DPR 1 | `af28ba320e8bc26810c3dac7b71430b126c9e3b49e061c5597258f79c0d78f27` |
-| `docs/gate0/screenshots/run526-public-terms-of-service-1440x900.svg` | `/terms-of-service` | 1440×900 | Desktop, DPR 1 | `6010cdb66872e03f9b8efe1e25a59d70154da4ece2ac5d5d9217aa5e6b3f1891` |
+| `docs/gate0/screenshots/run526-public-privacy-1440x900.svg` | `/privacy-policy` | 1440×900 | Desktop, DPR 1 | `af28ba320e8bc26810c3dac7b71430b126c9e3b49e061c5597258f79c0d78f27` |
+| `docs/gate0/screenshots/run526-public-terms-1440x900.svg` | `/terms-of-service` | 1440×900 | Desktop, DPR 1 | `6010cdb66872e03f9b8efe1e25a59d70154da4ece2ac5d5d9217aa5e6b3f1891` |
 
 The screenshot endpoint does not expose an origin status or exact capture timestamp in its response. The associated content-status observations above are recorded separately. Numeric SSIM/pixel comparison for these new artifacts has not been run.
 
@@ -85,7 +85,7 @@ No public page source, auth source, production Worker, D1 schema/data, balances,
 
 At 2026-12-26T09:05:08Z, a later Browser Rendering `/content` request succeeded for `/terms-of-service`: origin HTTP 200, title `Syarat dan Ketentuan | BINER`, content type `text/html; charset=utf-8`, 19,794 HTML bytes. This supersedes the temporary 429 note in the first Run 526 capture batch; the 429 was a Browser Rendering API rate-limit response, not an origin response.
 
-Additional mobile screenshot: `docs/gate0/screenshots/run526-public-terms-of-service-390x844.svg`, 390×844, mobile/touch, DPR 1; SHA-256 of stored SVG artifact `077a780de05678f7dcc35358787d27f42ff871d988d7926e80eb36f5406e291e`.
+Additional mobile screenshot: `docs/gate0/screenshots/run526-public-terms-390x844.svg`, 390×844, mobile/touch, DPR 1; SHA-256 of stored SVG artifact `077a780de05678f7dcc35358787d27f42ff871d988d7926e80eb36f5406e291e`.
 
 Public baseline remains PARTIAL / NO-GO because remaining routes, viewport pairs and quantitative comparison are incomplete.
 

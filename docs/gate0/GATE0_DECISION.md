@@ -1479,3 +1479,18 @@ Production Worker, D1, secrets, bindings, domain, traffic, users, balances, ledg
 | Protected release | NO-GO | Main protected=false; Owner bindings absent; PR #170 Draft/dirty/4 behind/0 reviews; rollback and live acceptance incomplete. |
 
 **GATE0_DECISION remains NO-GO.** No production release or functional production migration is authorized by current evidence.
+
+## Run 649 — Gate 0 decision refresh
+
+| Area | Current result | Evidence |
+|---|---|---|
+| Identity/deployment | PASS | Worker v89 at 100%, D1 binding/UUID and main SHA recorded in Run649 evidence. |
+| D1 production parity | NO-GO | Migration 0028; stake cap 100,000; legacy .vxc symbol CHECK; auth_epoch and admin_user_assignments absent. |
+| Owner custody | NO-GO | Owner rows 0, owner_guard 0, Owner secret bindings absent; Admin row is CLOSED. |
+| Koin data baseline | PASS (empty) | Koin accounts/ledger/rounds/policies/admin operations all 0; legacy wallet/ledger/payment tables also 0 rows. |
+| Market Reference | NO-GO | Live feed is 24-hour tickers, missing required symbols/timeframes; commercial entitlement BELUM DIKETAHUI. |
+| Public baseline | PARTIAL | 28/28 status matches; root visual passes; 17/17 runner screenshots challenged with Edge 403. |
+| QA | PENDING | Audit CI 9 failures diagnosed and repaired in this commit; exact-head rerun pending. |
+| Protected release | NO-GO | PR #170 Draft/dirty, 189 ahead/4 behind, 61 files, 0 reviews; branch-protection API 403 in current connection; rollback/live acceptance incomplete. |
+
+**GATE0_DECISION remains NO-GO.** No production migration, DML, Owner provisioning, functional release or protected production deployment is authorized by current evidence.

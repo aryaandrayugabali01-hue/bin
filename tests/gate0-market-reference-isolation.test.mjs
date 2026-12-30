@@ -47,9 +47,9 @@ test('Gate 0: all four Member symbols remain explicitly visual-only placeholders
 });
 
 test('Gate 0: legacy market provider does not satisfy the canonical four-symbol and five-timeframe contract', () => {
-  const intervals = blockBetween(market, 'const TRADE_INTERVALS = Object.freeze({', '});');
-  assert.doesNotMatch(intervals, /30m/);
-  assert.match(market, /symbol === 'GOLD' \|\| symbol === 'PAXG' \? 'PAXGUSDT'/);
-  assert.match(market, /GOLD: 'PAXGUSD'/);
-  assert.match(market, /!\['PAXG', 'BTC', 'ETH', 'BNB', 'SOL', 'XRP', 'GOLD'\]/);
+  assert.match(market, /REQUIRED_MARKET_BASES = \['PAXG', 'BTC', 'ETH', 'BNB', 'SOL', 'XRP'\]/);
+  assert.match(market, /ticker\/24hr/);
+  assert.doesNotMatch(market, /XAU\/USD|EUR\/USD/);
+  assert.doesNotMatch(market, /TRADE_INTERVALS|\/api\/v3\/klines/);
+  assert.doesNotMatch(market, /['"](?:1m|5m|15m|30m|1H)['"]/);
 });

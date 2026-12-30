@@ -1480,3 +1480,10 @@ Candidate QA source head 7e924972a947b264eba9e95d83c922e8406a3fe8 passed the iso
 - Candidate PR #170 restore run `52789285372` passed 520/520, including Admin A/B restored-D1 HTTP isolation. Owner/Admin/Global-50 run `52789285067` passed 519/520 with that same integration intentionally skipped because the separate restore workflow executes it.
 - The earlier candidate `SESSION_GENERATION_CHANGED` regression is closed on isolated QA. Production Owner custody and production account isolation remain FAIL until the required schema and Owner bindings are present and verified.
 - No PII or secret values emitted. No production mutation.
+
+## Run 649 — production role and session schema recheck
+
+- Role aggregates: Owner 0; Admin 1 CLOSED; User 5 ACTIVE and 11 CLOSED. `owner_guard` has 0 rows.
+- Deployed Worker binding list contains ADMIN_USERNAME/ADMIN_PASSWORD and Google client secrets, but no OWNER_USERNAME, OWNER_PASSWORD or BINER_BOOTSTRAP_KEY.
+- `admin_user_assignments` is absent. `auth_epoch` is absent from both users and sessions. Production Owner bootstrap and session-generation/assignment parity remain NO-GO.
+- No user PII or secret values were read or recorded.

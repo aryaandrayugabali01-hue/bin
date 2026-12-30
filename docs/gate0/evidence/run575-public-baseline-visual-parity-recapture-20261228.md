@@ -65,3 +65,8 @@ Every successful read-only D1 query reported rows_written=0 and changed_db=false
 ## 6. Change boundary
 
 Public pages: unchanged. Auth pages: unchanged. Production Worker: unchanged. Production D1: unchanged. Balances, ledger, rounds, settlements, users, secrets, bindings, domain, and traffic: unchanged. All screenshots and audit documentation are confined to audit/gate0-v11.
+
+
+### Run 649 exact-content deduplication
+
+The Admin/custom-domain and workers.dev captures with identical SHA-256 content now share one canonical screenshot artifact per viewport. HTTP route checks remain separate in the capture manifest; the duplicated binary copies were removed. This preserves the capture records without retaining byte-identical files.

@@ -2393,3 +2393,9 @@ No production Worker/D1 write, migration, secret change, account provisioning, b
 - Route status workflow `52824160898`: 28/28 matched prior observed statuses; 17/17 fresh Playwright screenshots blocked by Cloudflare Edge 403. Root was separately captured through Cloudflare Browser Rendering and compared successfully.
 - Biner CI runs `52825481271` and `52825490873` on audit head `f0ab670cfa628f777dc3b33907eb2d0fa6fc5797`: full isolated D1 migration PASS; source/regression test step was still in progress at evidence capture. No test result is claimed before completion.
 - Candidate PR #170 remains Draft/mergeable=false, 4 commits behind main, 0 formal reviews. Main branch remains `protected=false`; production environment reviewer protection unverified.
+
+## Run 649 — audit CI repair and release evidence
+
+- Audit branch run `52826128948` failed 9 tests: duplicate screenshot aliases, stale market test assumptions, scheduled handler context/rejection handling, and three stale Trade UI assertions.
+- This commit removes 19 exact duplicate screenshot files, updates manifest/document references, aligns the Trade UI test with current main, updates the market source assertion, and fixes the QA scheduled recovery error path to rethrow after logging. Tests now provide the Worker execution context and await the registered promise.
+- New exact-head CI is pending. Main CI remains the previously observed 419/419 pass. Production release remains NO-GO pending Owner custody, D1 parity, protected environment, independent review, market entitlement, complete public baseline and accepted rollback.

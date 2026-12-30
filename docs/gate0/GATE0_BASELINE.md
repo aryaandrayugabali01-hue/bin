@@ -578,3 +578,10 @@ Main CI #52756784966: npm run check PASS; npm test 419/419 PASS; deploy skipped.
 - Main `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; audit branch pre-update `06a279e44979cfa60f2b1d84db80229c1554f8be`.
 - Worker `biner` active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at 100%; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028.
 - Production read-only mode; all D1 statements SELECT/PRAGMA, rows_written=0, changed_db=false. Full evidence: `evidence/run648-live-d1-owner-candidate-qa-public-baseline-20261231.md`.
+
+## Run 649 — current identity and deployment snapshot
+
+- Timestamp 2026-12-31T03:28:39+07:00; main SHA `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; audit parent `c1bf642919f61f5b8cc535cdef46e6486dbd6e62`.
+- Worker biner v89 (`dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`) at 100%; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+- D1 binding DB -> `biner-db` (`25ca82bc-ff0a-48ef-8a53-71cfa9832485`); applied migrations 0001–0028.
+- Current mode: read-only production inspection plus audit-branch QA. Production rows_written=0; changed_db=false.

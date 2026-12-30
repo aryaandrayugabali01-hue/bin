@@ -182,3 +182,9 @@ A new retrieval attempt for https://biner.my.id/, /admin/login and /owner/login 
   - Thresholds: global SSIM >= 0.98 and local SSIM >= 0.95.
 - Artifact `gate0-public-screenshot-comparison-15`, ID `18271422555`, 41,886,644 bytes, SHA-256 `8a61bb929ae35f2cb2be1a90c04743932bcc1743eef6150ceae3b738d86cda17`.
 - Root visual baseline is PASS at mobile and desktop. Full fresh screenshots for the remaining public/auth routes remain PARTIAL due Cloudflare Edge blocking the GitHub runner.
+
+## Run 649 — screenshot artifact deduplication and route baseline
+
+- 19 byte-identical screenshot copies were consolidated into canonical artifacts. The Run557 manifest retains 48 route/viewport capture records and references 36 unique screenshot files.
+- Run648 route check remains 28/28 matching prior observed statuses. Fresh full-route screenshots remain PARTIAL because 17/17 GitHub-runner captures received Cloudflare Edge 403; root 390x844 and 1440x900 Browser Rendering captures passed the recorded SSIM thresholds.
+- No public or auth source was changed.

@@ -388,7 +388,12 @@ test('Koin recovery survives a fresh D1 adapter after restart; scheduled and GET
   const adminId=randomUUID(),memberId=randomUUID();
   const admin={id:adminId,role:'admin'};
   const member={id:memberId,role:'user'};
-  const scheduledPass=()=>worker.scheduled({},env,{});
+  const scheduledPass=async()=>{
+      let pending;
+      await worker.scheduled({},env,{waitUntil(promise){pending=promise;}});
+      assert.ok(pending,'scheduled recovery must register a waitUntil promise');
+      await pending;
+    };
   const roundState=id=>database.prepare('SELECT status,outcome,win_profit_percent,total_multiplier_bp,total_payout_cents FROM koin_rounds WHERE id=?').get(id);
   const ledgerCount=id=>Number(database.prepare('SELECT COUNT(*) AS count FROM koin_ledger WHERE reference_id=?').get(id).count);
   try {

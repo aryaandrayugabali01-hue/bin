@@ -264,3 +264,14 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 - Main-source outcome contract verified: PROBABILITY only, r=85–95%, 1.85x–1.95x, required four symbols, round durations 15/30/45/60/300, stake 100–50,000 Koin.
 - Production Worker/D1/secrets/bindings/users/balances/ledger/rounds/settlements/public/auth pages unchanged.
 - Next exact task: G0-649 — wait for Biner CI runs 52825481271 and 52825490873 to finish; record full test result, then complete remaining public/auth screenshots through Browser Rendering and continue PR #170 clean-main reconciliation / Owner custody release blockers.
+
+### Run 649 — production D1 recheck, CI root-cause repair and screenshot deduplication
+
+- Task IDs: G0-649-D1, G0-649-OWNER, G0-649-CI, G0-649-PUBLIC, G0-649-MARKET, G0-649-PR170.
+- Reopened exact authority ZIP; SHA-256 matches. Rechecked main SHA `ebcc6e2c430c268e30fb44556391907f58cd8e6b`, audit branch parent `c1bf642919f61f5b8cc535cdef46e6486dbd6e62`, PR #170 head `98128360dd1ee4eb9acb31876a3b71f74031f6f8` (189 ahead/4 behind, 61 files, Draft, 0 reviews).
+- Rechecked Worker v89/100%, deployment ID, custom domain, workers.dev, DB binding, cron, and secret binding names. Owner bindings are absent.
+- Read-only D1 recheck: migrations 0001–0028; Owner 0; Admin 1 CLOSED; users 5 ACTIVE/11 CLOSED; owner_guard 0; auth_epoch and admin_user_assignments absent; Koin accounts/ledger/rounds/policy/admin operations all 0; legacy wallet/ledger/payment tables all 0. Production stake cap remains 100,000.00 and old .vxc symbol CHECK remains. All SQL rows_written=0, changed_db=false.
+- Audit CI run `52826128948` had 9 failures. This commit repairs the scheduled Cron promise propagation, updates its context-aware tests, updates the market-source test, syncs Trade UI regression tests to main, and removes 19 byte-identical screenshot copies while preserving 48 capture records and 36 unique canonical screenshot artifacts.
+- New exact-head CI on this commit is pending; no pass is claimed yet. Main CI last observed 419/419 PASS.
+- No production Worker, D1, secrets, bindings, domain, traffic, users, balances, ledger, rounds, settlements or public/auth source changed.
+- Next exact task: G0-650 — inspect the new exact-head audit CI; if green, continue PR #170 conflict-aware reconciliation against the four mainline commits and recheck Owner/release protection access.

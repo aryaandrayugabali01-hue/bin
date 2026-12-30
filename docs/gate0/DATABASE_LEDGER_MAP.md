@@ -600,3 +600,11 @@ All D1 statements were SELECT/PRAGMA only. Query metadata: rows_written=0, chang
 - Stake trigger enforces 10,000–10,000,000 cents (100.00–100,000.00 Koin); approved cap is 5,000,000 cents. Production `koin_policy_versions` CHECK still permits BATCH_QUOTA.
 - Reserve trigger semantics: available decreases, reserved increases, and `ROUND_RESERVED` is inserted. There are no production Koin rows to reconcile.
 - SELECT/PRAGMA only; rows_written=0; changed_db=false. Evidence: `evidence/run648-live-d1-owner-candidate-qa-public-baseline-20261231.md`.
+
+## Run 649 — production D1 schema and row-count recheck
+
+- Applied migration history is exactly 0001–0028; latest `0028_winrate_multiplier_contract.sql`.
+- `koin_accounts`, `koin_ledger`, `koin_rounds`, `koin_policy_versions`, and `koin_admin_operations` each contain 0 rows. Available/reserved totals are 0.
+- Legacy `wallets`, `ledger`, `deposit_requests`, `withdrawal_requests`, `exchange_trades`, `idempotency_requests`, and `user_notifications` each contain 0 rows but their tables remain present.
+- `koin_rounds` still checks legacy .vxc symbols and permits 100,000.00 Koin in trigger `koin_round_validate_stake_bounds`; expected cap is 50,000.00. Its table CHECK still lists BATCH_QUOTA, while `koin_round_probability_only` rejects new batch-mode inserts. The policy trigger `koin_policy_config_only_winrate` also rejects BATCH_QUOTA.
+- Balance source is materialized `koin_accounts.available_cents/reserved_cents`, with immutable deltas and after-balances in `koin_ledger`. No production account or ledger row exists. All queries were read-only; rows_written=0; changed_db=false.

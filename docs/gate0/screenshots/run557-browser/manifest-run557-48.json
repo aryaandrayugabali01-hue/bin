@@ -297,7 +297,7 @@
       "bytes": 283840,
       "sha256": "d9fdbb8c13b8b7552f7cc7595da184a79dbff4e0beb4e8a326f13b60d3def2e1",
       "error": null,
-      "screenshot_file": "docs/gate0/screenshots/run557-browser/privacy-alias-desktop.jpg"
+      "screenshot_file": "docs/gate0/screenshots/run557-browser/privacy-desktop.jpg"
     },
     {
       "host": "custom-domain",
@@ -329,7 +329,7 @@
       "bytes": 307310,
       "sha256": "fbf7aa42ed6fa4c06cde97302e16e2cc80b6a3d5fc193b2c18045884c5d3956c",
       "error": null,
-      "screenshot_file": "docs/gate0/screenshots/run557-browser/terms-alias-desktop.jpg"
+      "screenshot_file": "docs/gate0/screenshots/run557-browser/terms-desktop.jpg"
     },
     {
       "host": "custom-domain",
@@ -393,7 +393,7 @@
       "bytes": 603206,
       "sha256": "bf623e343f820f74ea99f9a0bd67378660b55c9f0a43d0f24a36851aa4603642",
       "error": null,
-      "screenshot_file": "docs/gate0/screenshots/run557-browser/privacy-alias-mobile.jpg"
+      "screenshot_file": "docs/gate0/screenshots/run557-browser/privacy-mobile.jpg"
     },
     {
       "host": "custom-domain",
@@ -425,7 +425,7 @@
       "bytes": 650166,
       "sha256": "90a2a26cc0692c092b3f47486a179891361bc38cedb8e1399c61e733e67fc21f",
       "error": null,
-      "screenshot_file": "docs/gate0/screenshots/run557-browser/terms-alias-mobile.jpg"
+      "screenshot_file": "docs/gate0/screenshots/run557-browser/terms-mobile.jpg"
     },
     {
       "host": "workers-dev",
@@ -665,7 +665,7 @@
       "bytes": 283840,
       "sha256": "d9fdbb8c13b8b7552f7cc7595da184a79dbff4e0beb4e8a326f13b60d3def2e1",
       "error": null,
-      "screenshot_file": "docs/gate0/screenshots/run557-browser/workers-dev-privacy-desktop.jpg"
+      "screenshot_file": "docs/gate0/screenshots/run557-browser/privacy-desktop.jpg"
     },
     {
       "host": "workers-dev",
@@ -681,7 +681,7 @@
       "bytes": 283840,
       "sha256": "d9fdbb8c13b8b7552f7cc7595da184a79dbff4e0beb4e8a326f13b60d3def2e1",
       "error": null,
-      "screenshot_file": "docs/gate0/screenshots/run557-browser/workers-dev-privacy-alias-desktop.jpg"
+      "screenshot_file": "docs/gate0/screenshots/run557-browser/privacy-desktop.jpg"
     },
     {
       "host": "workers-dev",
@@ -697,7 +697,7 @@
       "bytes": 307310,
       "sha256": "fbf7aa42ed6fa4c06cde97302e16e2cc80b6a3d5fc193b2c18045884c5d3956c",
       "error": null,
-      "screenshot_file": "docs/gate0/screenshots/run557-browser/workers-dev-terms-desktop.jpg"
+      "screenshot_file": "docs/gate0/screenshots/run557-browser/terms-desktop.jpg"
     },
     {
       "host": "workers-dev",
@@ -713,7 +713,7 @@
       "bytes": 307310,
       "sha256": "fbf7aa42ed6fa4c06cde97302e16e2cc80b6a3d5fc193b2c18045884c5d3956c",
       "error": null,
-      "screenshot_file": "docs/gate0/screenshots/run557-browser/workers-dev-terms-alias-desktop.jpg"
+      "screenshot_file": "docs/gate0/screenshots/run557-browser/terms-desktop.jpg"
     },
     {
       "host": "workers-dev",
@@ -761,7 +761,7 @@
       "bytes": 603206,
       "sha256": "bf623e343f820f74ea99f9a0bd67378660b55c9f0a43d0f24a36851aa4603642",
       "error": null,
-      "screenshot_file": "docs/gate0/screenshots/run557-browser/workers-dev-privacy-mobile.jpg"
+      "screenshot_file": "docs/gate0/screenshots/run557-browser/privacy-mobile.jpg"
     },
     {
       "host": "workers-dev",
@@ -777,7 +777,7 @@
       "bytes": 603206,
       "sha256": "bf623e343f820f74ea99f9a0bd67378660b55c9f0a43d0f24a36851aa4603642",
       "error": null,
-      "screenshot_file": "docs/gate0/screenshots/run557-browser/workers-dev-privacy-alias-mobile.jpg"
+      "screenshot_file": "docs/gate0/screenshots/run557-browser/privacy-mobile.jpg"
     },
     {
       "host": "workers-dev",
@@ -793,7 +793,7 @@
       "bytes": 650166,
       "sha256": "90a2a26cc0692c092b3f47486a179891361bc38cedb8e1399c61e733e67fc21f",
       "error": null,
-      "screenshot_file": "docs/gate0/screenshots/run557-browser/workers-dev-terms-mobile.jpg"
+      "screenshot_file": "docs/gate0/screenshots/run557-browser/terms-mobile.jpg"
     },
     {
       "host": "workers-dev",
@@ -809,8 +809,10 @@
       "bytes": 650166,
       "sha256": "90a2a26cc0692c092b3f47486a179891361bc38cedb8e1399c61e733e67fc21f",
       "error": null,
-      "screenshot_file": "docs/gate0/screenshots/run557-browser/workers-dev-terms-alias-mobile.jpg"
+      "screenshot_file": "docs/gate0/screenshots/run557-browser/terms-mobile.jpg"
     }
   ],
-  "visual_comparison_details": "Root desktop 1365x900 DPR1 and mobile 390x844 DPR2 compared canonical domain vs workers.dev; structure matches, only dynamic ticker values differ. Numeric SSIM and other 11 route comparisons pending."
+  "visual_comparison_details": "Root desktop 1365x900 DPR1 and mobile 390x844 DPR2 compared canonical domain vs workers.dev; structure matches, only dynamic ticker values differ. Numeric SSIM and other 11 route comparisons pending.",
+  "unique_screenshot_files": 36,
+  "deduplicated_alias_files": 12
 }
