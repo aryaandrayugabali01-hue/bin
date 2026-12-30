@@ -92,3 +92,10 @@ No public/auth page, production Worker, D1 schema/data, secret, binding, domain,
 
 - Attempted GET/HEAD revalidation for `/`, `/login`, `/register`, `/privacy`, and `/terms`. Web reader failed with an internal access error; direct HTTP attempt failed at DNS resolution (`Could not resolve host: biner.my.id`).
 - No fresh HTTP status or screenshot is claimed. The prior public baseline remains historical evidence; live revalidation is BELUM DIKETAHUI.
+
+
+## 10. Market API route behavior
+
+- Candidate `src/index.js:710–717` classifies `GET /api/market?symbol=…` and `?rates=…` as legacy financial routes, returning 410 `LEGACY_FEATURE_DISABLED`.
+- Plain `GET /api/market` at `src/index.js:785–793` returns the generic market snapshot only; it does not map the required Koin symbols/timeframes.
+- The legacy trade UI still calls the query variant at `src/ui.js:3844`; Koin `loadMemberKoinData()` does not call it.
