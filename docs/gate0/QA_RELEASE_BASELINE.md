@@ -2435,3 +2435,16 @@ No production Worker/D1 write, migration, secret change, account provisioning, b
 - Latest candidate full npm check/test, local-D1 restore and Owner/Admin A/B/Global-50 acceptance are NOT EXECUTED / BELUM DIKETAHUI, not failed test assertions.
 - Worker deployment job remains skipped. No production release or migration occurred.
 - PR #170 remains Draft with zero formal reviews. Production environment protection and independent review remain release blockers.
+
+
+## Run 653 exact-head QA and runner allocation
+
+- Latest QA head: `433e5d9ca18708732060b943b1210c0ff1e5cda4` on PR #170; source/test head before the trigger-only commit was `a708f7efb04e7ef4a2412ac6ff7582296ff3ef95`.
+- Restore run `51897644405` on older head `6650170a...` completed snapshot export, 0028 verification, local restore, candidate migrations and restored-clone verifier. Its test suite had 484 pass / 1 fail: Member cookie sent to the Admin session namespace returned 401 while the old assertion expected 403.
+- The current candidate test now expects 401 at `tests/admin-assignment-restored-d1-http.integration.test.mjs` lines 343–347, matching the role-specific cookie resolution in `src/index.js` lines 111–123 and Admin route guard lines 1037–1041.
+- Latest current-head Biner CI attempt and the retriggered Biner CI, G0-537, and production-snapshot restore attempts all failed before runner allocation. Jobs API reports `runner_id=0`, empty runner name and empty step list. No test or migration step ran in these attempts. Their status is infrastructure-blocked, not a code-test failure.
+- Rerun requests were accepted, but attempt 2 again failed before runner allocation. Exact-head QA remains **NOT VERIFIED**.
+- Main branch metadata reports protection disabled. Required status checks are off and no contexts are configured. PR #170 has no formal review submissions; production environment reviewer configuration is BELUM DIKETAHUI.
+- Production snapshot export is read-only; local restore remains the only migration target. No production migration or deployment occurred.
+
+Evidence: `evidence/run653-exact-head-restore-retry-auth-contract-live-d1-20261231.md`.
