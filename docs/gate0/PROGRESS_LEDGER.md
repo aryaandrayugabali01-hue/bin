@@ -3879,3 +3879,10 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - Audit-doc-only CI run on evidence commit `67bc3efe9e73297afc331af3729c1ee78dc71aea` was cancelled by subsequent documentation commits; the final progress-ledger-only commit did not trigger a new source CI run. No code changed on the audit branch.
 - Candidate PR #170 exact source HEAD `0acfa1cbdfa98558907480fbee969c6940d5558e` remains independently green: Biner CI 518/519 (0 failures, 1 intentional skip), restore 519/519, G0-537 518/519 (0 failures, 1 intentional skip).
 - Current audit branch HEAD before this ledger-only append: `a11c01d6154e6836bee6d5dcb34d15b988693b66`. This append is documentation-only; it does not alter source or production.
+
+
+### Run 628 market endpoint route verification
+
+- Candidate `src/index.js:710–717` returns 410 `LEGACY_FEATURE_DISABLED` for `GET /api/market?symbol=…` and `?rates=…`; plain `GET /api/market` returns only the generic snapshot at lines 785–793.
+- Koin Member does not call the endpoint. The legacy trade-page query path is disabled. The required Koin symbol/timeframe feed remains unimplemented.
+- Updated `API_INVENTORY.md`, `MARKET_REFERENCE_AUDIT.md`, and the Run 628 evidence file. Next task: `G0-629-MARKET-REFERENCE-PROVIDER-RIGHTS-AND-FAILURE-STATE-ACCEPTANCE-001`.
