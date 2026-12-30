@@ -3837,3 +3837,16 @@ Manual side-by-side review of the saved canonical-domain and workers.dev root sc
 - The audit Biner CI run `52671616576` on intermediate docs-only HEAD `c03912d5dd85a0acdf7ab1040ad8076f9c7d5217` completed with conclusion `CANCELLED` after subsequent documentation commits.
 - Final Run 627 audit HEAD is `563c27791160bffb0d22f50f49689cc705dd7b63`. No workflow run was returned for that final docs-only HEAD. Therefore no exact-head CI PASS is claimed for the final documentation commit.
 - The preceding runtime-identical audit HEAD `32fb89bfe153f8d2bb1305ccd97671f4364da660` remains covered by successful CI `52663849447` (444/444 PASS; deploy SKIPPED). All Run 627 changes are documentation-only.
+
+
+## Run 628 — 2026-12-30 11:31 WIB (Asia/Jakarta)
+
+| Task ID | Work performed | Files/refs | Commit / test | Result | Blocker | Next action |
+|---|---|---|---|---|---|---|
+| G0-628-MIGRATION-CHAIN-OWNER-BOOTSTRAP-ORDER-AND-RELEASE-PROTECTION-ACCEPTANCE-001 | Reopened and hash-verified exact authority ZIP plus 64/64 manifest; refreshed main/audit/candidate branch SHAs; rechecked active Worker deployment, production D1 migration/schema/trigger/aggregate state, secret names only, Owner/Admin candidate flow, exact-head CI/restore and PR review state. | `docs/gate0/evidence/run628-migration-owner-release-parity-20261230.md`; PR #170; candidate `src/index.js:504,561,1176–1205`; `migrations/0035,0039,0040`; candidate workflow lines 139–174. | Audit CI `52671730390` SUCCESS; candidate CI `52618328309` SUCCESS; restore `52618320744` SUCCESS; G0-537 `52618320765` SUCCESS. | Candidate Owner/Admin/Global-50 QA and release-gate source path verified. | Production Owner secrets/custody and migrations absent; PR #170 has no independent review; public live HTTP and market-rights/UI acceptance remain open. | G0-629-MARKET-REFERENCE-KOIN-UI-AND-FAILURE-STATE-ACCEPTANCE-001. |
+
+### Run 628 boundaries
+
+- All production D1 queries were SELECT-only; successful metadata showed `rows_written=0` and `changed_db=false`.
+- No public/auth page, production Worker, D1 schema/data, secrets, bindings, domain, traffic, users, balances, ledger, rounds, outcomes, settlements, or payment state changed.
+- No migration, DDL, DML, provisioning, restore, deployment, or audit-only commit to `main` occurred.
