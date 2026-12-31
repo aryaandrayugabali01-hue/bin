@@ -67,3 +67,16 @@ No production Worker/D1/binding/secret/user/balance/ledger/round/settlement/publ
 - Current Koin engine source has no market/price/ticker/quote references, supporting Market Reference separation from outcome in source.
 - Provider terms were rechecked: Twelve Data requires appropriate external-display tier/add-on or written agreement; Binance Public Data terms require written enterprise licence for commercial dataset use; CoinGecko prohibits API use for or to promote gambling and the BINER classification is unresolved; Kraken requires prior permission for certain non-personal commercial market-data uses. Actual BINER entitlements and endpoint-specific grants remain BELUM DIKETAHUI.
 - Market Reference acceptance remains FAIL / BELUM DIKETAHUI. Gate 0 remains NO-GO.
+
+
+### Run 668 decision update (2026-12-31T20:30:14+07:00)
+
+**GATE0_DECISION: NO-GO**
+
+1. Owner custody is absent: Owner=0, owner_guard=0, active Admin=0, and active Worker v89 binding metadata has no Owner credential/bootstrap names.
+2. Production D1 remains at migration 0028. Auth-generation and Admin assignment schema are absent; the stake trigger still permits 100,000.00 Koin; the batch table lacks INSERT/UPDATE retirement guards. Koin account, ledger, round and policy tables contain no rows.
+3. Candidate migration tests for Admin-only Global 50.00% seed and BATCH_QUOTA retirement pass in isolated synthetic SQLite (1/1 each), but full Owner-first-Admin Worker acceptance and exact-head CI/restore did not execute because jobs failed before runner allocation.
+4. Main CI remains 419/419 PASS with deployment skipped; this does not establish candidate exact-head acceptance. GitHub Status currently shows all systems operational; the specific cause of repeated runner failures remains BELUM DIKETAHUI.
+5. Public root content was retrieved, but four other Browser Rendering requests were rate-limited at the API layer and no fresh full-route screenshot comparison was captured. Market-provider rights/coverage and restore/rollback acceptance remain open.
+
+No production Worker, D1, binding, secret, user, balance, ledger, round, settlement, public or auth mutation occurred. All production D1 reads were SELECT-only with `rows_written=0`, `changed_db=false`. Evidence: `evidence/run668-live-d1-owner-seed-batch-runner-recheck-20261231-2030.md`.
