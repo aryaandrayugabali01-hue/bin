@@ -70,3 +70,12 @@
 
 ## Run 671 — deployed Worker source fingerprint (2026-12-31T23:39:19+07:00)
 Cloudflare version API confirms active Worker version 89 (version ID dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b), deployment f5623454-2c7c-451e-a0c2-fb59e28edff1 at 100% traffic. Deployed module index.js is 1,204,895 bytes with SHA-256 da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7. Cloudflare metadata does not expose the source Git commit SHA; exact deployed source-to-commit mapping remains BELUM DIKETAHUI. D1 binding DB points to biner-db (UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485), latest applied migration 0028. Live secret metadata names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; no Owner credential/bootstrap names. No secret values were read.
+
+
+### Run 673 — live identity refresh (2027-01-01T01:31:17+07:00 Asia/Jakarta)
+
+- Authority ZIP reopened: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; extraction PASS; embedded manifest 64/64 byte-length and SHA-256 checks PASS.
+- Current `main` HEAD: `ebcc6e2c430c268e30fb44556391907f58cd8e6b`. Existing audit branch `audit/gate0-v11` pre-run HEAD: `927d17cf9a46af642b8552f00ec5d9297676b4f7`; compare is 2,069 ahead / 0 behind. Branch remains audit-only and not merge-ready as a whole.
+- Worker `biner` version 89 / 100%; version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment ID `f5623454-2c7c-451e-a0c2-fb59e28edff1`; domain `biner.my.id`; D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Current D1 `d1_migrations` head remains ID 28 / `0028_winrate_multiplier_contract.sql`; 24 application tables plus two internal SQLite/Cloudflare table entries. All queries SELECT/PRAGMA only with `rows_written=0`, `changed_db=false`.
+- Evidence: `evidence/run673-live-d1-market-pr175-recheck-20270101.md`.
