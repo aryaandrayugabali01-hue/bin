@@ -442,7 +442,7 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 
 - **Task IDs:** G0-658-AUTHORITY, G0-658-WORKER-SOURCE, G0-658-D1-PARITY, G0-658-OWNER, G0-658-API-OWNERSHIP, G0-658-MARKET, G0-658-CI-RESTORE, G0-658-UI-ACCEPTANCE.
 - Reopened and verified the exact authoritative ZIP SHA-256; CRC PASS and manifest 64/64.
-- Verified deployed Worker v89 exact version ID, ETag, source SHA-256 and binding names. Production v89 has 100,000 stake cap and legacy .vxc symbols; current main has 50,000 cap and four approved symbol labels. Production source parity is NO-GO.
+- Verified deployed Worker v89 exact version ID, ETag, source markers and binding names. Production v89 has 100,000 stake cap and legacy .vxc symbols; current main has 50,000 cap and four approved symbol labels. Production source parity is NO-GO.
 - Re-read production D1 using SELECT/PRAGMA only: migration 0028; Owner guard 0; Koin accounts/admin operations/ledger/rounds/policy versions/audit 0; global control row 1 and unpaused; legacy wallet/payment/notification tables empty; stake trigger 100,000; batch retirement guards incomplete. All query rowsWritten=0.
 - Confirmed current main server-session ownership: Koin account/round/ledger queries use authenticated `user.id`; Owner session requires owner_guard and exactly one Owner. Production Owner secrets and Owner/guard row are absent.
 - Inspected market provider sources and current licensing: PR #124 remains unmerged and 15 commits behind; Twelve Data external display requires Venture/Enterprise and exchange licensing; Biquote upstream source rights and exact pair mapping remain unverified.
