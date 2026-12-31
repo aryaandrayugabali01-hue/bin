@@ -1195,3 +1195,12 @@ Reviewed PR #170 QA candidate head `236ea6a7f18f19ed316f0f9bf9fb518754398a20`; t
 - Member GET account/rounds/ledger call `settleDueRounds(env,user.id)`; this is a recovery side effect and must be covered by restored-D1 QA.
 - Production D1 is still migration 0028 with no auth_epoch columns or assignment table; production Owner=0 and active Admin=0. Production trigger `koin_admin_operation_validate_user` checks target role/status only and does not enforce Admin assignment. Therefore the candidate route-level isolation is not live.
 - Owner/bootstrap, session-generation and Admin A/B test gates and exact-head execution status are recorded in [Run 659](evidence/run659-owner-bootstrap-session-isolation-release-guard-20261231.md).
+
+
+## Run 667 — Market endpoint source mapping (2026-12-31)
+
+- Current main `src/index.js` blob `d44b03c4647336718de6e3e606899743bdec4a81` imports `getLiveMarketSnapshot` and handles GET `/api/market` around line 578, returning the legacy ticker snapshot with `tradingMode: SANDBOX`.
+- The current handler is sourced from `src/market-data.js` blob `bc918d5466e2a308682e8bd54561ed3f8d0c2357`, which only supports the legacy base list PAXG/BTC/ETH/BNB/SOL/XRP and 24-hour ticker payloads.
+- The authenticated Member home does not consume this feed: `src/ui.js` around line 4034 skips the guest market fetch whenever `state.user` exists, and the Member home around line 4994 renders the four required symbols as placeholders. Full request/auth semantics for each query variant remain part of the wider API inventory; no endpoint contract is inferred beyond the inspected handler.
+- Market API output is not used by current `src/koin-engine.js`; no market/price/ticker/quote reference exists in that source file.
+- Evidence: `evidence/run667-live-d1-owner-runner-recheck-20261231-1926.md` plus current-main source blob IDs recorded in `MARKET_REFERENCE_AUDIT.md`.
