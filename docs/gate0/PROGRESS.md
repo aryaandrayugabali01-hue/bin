@@ -1,0 +1,84 @@
+# Gate 0 Progress Ledger — BINER v1.1
+
+## Run G0-R678 — 1 Januari 2027
+
+**Timestamp Asia/Jakarta:** 2027-01-01 06:23:47 WIB (awal eksekusi)  
+**Status Gate 0:** NO-GO  
+**Authority package:** `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`  
+**Original package name:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`  
+**SHA-256:** `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`  
+**Archive verification:** SHA-256 match; `unzip -t` PASS.
+
+### Authority reconciliation
+
+The 11 December ZIP remains immutable. Later explicit BOS amendments govern their exact scope:
+
+- PROBABILITY only; BATCH_QUOTA retired.
+- Initial Global Winrate 50.00%; stake 100.00–50,000.00 Koin.
+- Profit component (r) = 0.85–0.95 inclusive, step 0.01; (N=M×r); (H=M+N); total return 1.85x–1.95x including stake.
+- Admin Winrate is a separate 0.00%–100.00% server-side MENANG/KALAH distribution setting.
+- Koin has no IDR/Rupiah value or exchange rate. No cash conversion, deposit, withdrawal, transfer, payment, QRIS, or active Top Up.
+- Manual Admin provisioning only; initial Member Koin 0; Market Reference is visual only.
+
+### Identity and production snapshot
+
+- Repository: `aryaandrayugabali01-hue/bin`.
+- Production main SHA: `ebcc6e2c430c268e30fb44556391907f58cd8e6b`.
+- Audit branch at start: `audit/gate0-v11` @ `805631abc63edb31ad915ea9df7b39f652eeee3a`.
+- Active production Worker: `biner`, version 89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic.
+- Active deployment ID: `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+- D1: `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Latest applied production migration: `0028_winrate_multiplier_contract.sql`.
+
+### Concrete checks completed
+
+1. Reopened and verified the exact authority ZIP and read root README plus the named master/product/Admin Winrate documents. The ZIP's older 0.89–0.95 payout range and BATCH_QUOTA option are superseded by the later BOS amendments above.
+2. Re-read active Worker version metadata and binding names. Current production bindings include the legacy Admin and Google OAuth names; Owner credential bindings are absent. Secret values were not read.
+3. Re-ran aggregate D1 SELECT-only checks:
+   - Owner users: 0; `owner_guard`: 0.
+   - Admin users: 1, status CLOSED; active Admin: 0.
+   - Members: 5 ACTIVE, 11 CLOSED.
+   - Koin accounts, ledger, rounds, policy versions, policy audit and legacy batch rows: 0.
+   - `admin_user_assignments` table: absent.
+   - Production stake trigger still permits up to 100,000.00 Koin.
+   - Batch table has only the existing archive no-delete guard; candidate migration 0040 adds the missing insert/update retirement guards.
+   - Query metadata: `rows_written=0`, `changed_db=false`, `changes=0`.
+4. Rechecked Member source routing. The Koin Member view section (current main `src/ui.js`, lines 4795–5276) contains no `Rp`, `IDR`, or `DATA CONTOH`. Legacy finance UI code remains in the file, but the Member role route allowlist and view overrides prevent those legacy views from rendering for a normal Member. Legacy finance API paths return 410 `LEGACY_FEATURE_DISABLED`. Top Up remains a disabled placeholder.
+5. Rechecked Market Reference. Current Koin Member Arena renders “Feed visual belum tersedia” and does not call `/api/market`. The existing `src/market-data.js` is a ticker-only legacy module for PAXG/BTC/ETH/BNB/SOL/XRP through Kraken/Binance/CoinGecko; it does not provide the required XAU/USD and EUR/USD series or the required 1m/5m/15m/30m/1H chart data. This is an unresolved Gate 0 market-reference gap.
+6. Rechecked the policy resolver on candidate branches. PR #170 rejects a legacy Global BATCH_QUOTA row, but its current Per User resolver still accepts legacy non-null distribution/batch fields. PR #175 contains the missing Per User fail-closed predicate and regression test. Consolidate that small fix into the comprehensive PR #170 candidate after its current runs finish.
+
+### QA runs started / current state
+
+All retries target existing QA branches and workflows. No production deploy job was started.
+
+| Candidate | Exact head | Run | Current status at last poll |
+|---|---|---:|---|
+| PR #175 batch-policy resolver | `a526db219f01af65a8c194a62d22367175da9498` | 53048722504 | Validate step in progress; full local migration completed |
+| PR #170 Owner/auth/assignment | `f27ce70fe7a79b5126e4912f65871a9e920fff62` | 53025600238 | Validate step in progress; full local migration completed |
+| PR #170 G0-537 Owner + Global 50 QA | same | 53025596966 | Source/regression step in progress |
+| PR #170 production snapshot restore | same | 53025596904 | Read-only export and 0028 verification PASS; isolated local restore/migrations and restored-clone verifier PASS; exact regression suite in progress |
+
+The restore workflow was inspected before retry: production D1 is exported read-only; snapshot restore, candidate migrations, integrity checks and regression tests operate on isolated local D1; temporary snapshot files are removed from the ephemeral runner. No production D1 mutation occurs.
+
+### Release and review blockers
+
+- Production remains Worker v89 / D1 0028; migrations 0031, 0032, 0033, 0035, 0039 and 0040 are not live.
+- Owner is absent; Owner secrets are absent; no active Admin exists.
+- Main branch is reported `protected=false`; repository rulesets list is empty. Formal PR reviews on #170 and #175 are both empty. Branch-protection write controls are not exposed by the connected GitHub tool.
+- PR #170 and #175 remain Draft/unmerged.
+- Gate 0 cannot be GO while Owner/auth, production migration parity, market reference, public baseline, restore/rollback, independent review and live acceptance remain incomplete.
+
+### Files changed and test results
+
+- Created: `docs/gate0/PROGRESS.md` on existing audit branch only.
+- No application source, production Worker, production D1, public/auth page, account, secret, balance, ledger, round or settlement was changed.
+- Archive integrity: PASS.
+- D1 audit: read-only; 0 rows written.
+- PR #170/#175 exact-head QA reruns: in progress; no final CI PASS claimed in this entry.
+- PR #170 restored-clone migration and integrity verifier: PASS; exact regression suite still in progress.
+
+### Next exact work
+
+1. Collect the four running exact-head CI/QA/restore results.
+2. Apply the PR #175 Per User legacy-policy fail-closed predicate and its regression test to PR #170's comprehensive candidate branch, then rerun CI and isolated restore.
+3. Continue remaining Gate 0 evidence. Keep production release NO-GO until every critical decision-matrix row has current source/deployment evidence and independent release review.
