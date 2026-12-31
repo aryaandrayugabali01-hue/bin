@@ -44,3 +44,13 @@
 - GitHub Status records the Actions runner-start incident as resolved at 2026-12-31 00:19 UTC, but the subsequent BINER retries still failed before steps. Repository/account-level cause remains BELUM DIKETAHUI. https://www.githubstatus.com/?today=
 - D1 Time Travel current and historical bookmark (2026-12-08T17:00:00Z) are available. No production restore was called. Cloudflare restore is destructive/in-place; only read-only export plus isolated local restore is acceptable for rehearsal. https://developers.cloudflare.com/d1/reference/time-travel/ and https://developers.cloudflare.com/api/d1/time-travel/methods/restore/.
 - Evidence: `evidence/run667-live-d1-owner-runner-recheck-20261231-1926.md`.
+
+
+## Run 668 — exact-head runner retry and local contract tests (2026-12-31T20:30:14+07:00)
+
+- PR #170 exact candidate HEAD `ebaf7fb4d078e53f1c57db07f95012ecf30ebfb2`: Biner CI #52916636429 attempt 10, G0-537 #52916630320 attempt 10, and isolated production-snapshot restore #52916630321 attempt 10 all failed before steps. Job steps were null and log downloads returned 404 `BlobNotFound`; no exact-head test or restore executed.
+- Audit-branch Biner CI #52965159499 attempt 2 also failed before steps; no logs were available. Main CI #52756784966 remains 419/419 PASS with deployment skipped, but does not validate PR #170.
+- Two exact candidate unit files/migrations were fetched and Git blob hashes verified locally. Node v22.16.0: `global-winrate-seed-admin-only.test.mjs` PASS 1/1; `batch-quota-retirement.test.mjs` PASS 1/1. These are synthetic SQLite unit tests, not full D1/Worker acceptance.
+- GitHub Status currently reports All Systems Operational; the 31 December runner-start incident was resolved at 00:19 UTC. The specific cause of subsequent job failures remains BELUM DIKETAHUI. https://www.githubstatus.com/
+- Current D1 and historical Time Travel bookmarks are available; no restore was invoked. Restore/rollback acceptance remains NOT VERIFIED.
+- Evidence: `evidence/run668-live-d1-owner-seed-batch-runner-recheck-20261231-2030.md`.
