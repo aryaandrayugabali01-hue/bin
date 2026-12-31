@@ -914,3 +914,11 @@ Current main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4
 
 The minimal fail-closed fix is staged in PR #175, branch `fix/g0-reject-legacy-batch-global-policy-20270101`, head `b09962dce1d34280b48cc515e50d8fed7310fb2a`. It rejects GLOBAL rows unless `distribution_mode='PROBABILITY'` and `batch_size IS NULL`, returning `GLOBAL_POLICY_MODE_RETIRED`; regression coverage includes BATCH_QUOTA and non-null batch_size. PR #170 has the same guard/test in its broader Draft candidate, but neither candidate has exact-head CI evidence. Gate 0 remains NO-GO.
 
+
+
+### Run 673 — Global policy mode fail-closed (2027-01-01T01:31:17+07:00)
+
+- Current main `resolvePolicy()` still reads an enabled Global policy row without validating `distribution_mode`/`batch_size`, then emits `distributionMode: 'PROBABILITY'`. The current-main fixture used `BATCH_QUOTA`, demonstrating a source-level contract defect despite new-write triggers rejecting BATCH_QUOTA inserts.
+- PR #175 candidate `b09962dce1d34280b48cc515e50d8fed7310fb2a` rejects any Global row unless mode is `PROBABILITY` and `batch_size` is null, returning `GLOBAL_POLICY_MODE_RETIRED`. Regression cases cover BATCH_QUOTA and PROBABILITY with non-null batch_size.
+- Focused local Node v22.16.0 harness: 5/5 PASS for retired-mode rejection, batch-size rejection, valid Global fallback, valid Per User override and GLOBAL pause precedence. Full repository CI is not proven.
+- Production has zero policy-version rows, so the defect is not currently exercised by live data; it remains a critical source-level fail-closed requirement before any round path is enabled. PR #175 is Draft; exact-head CI failed before steps and no formal review exists.
