@@ -137,3 +137,9 @@ PR #175 failed-job rerun was accepted but validate job ID `164135047037` again f
 - PR #175 run #53009304401 / validate job #164163254107 likewise has runner_id=0 and steps=[]; deploy skipped. No rerun requested because no runner was assigned.
 - GitHub Status marks the 30–31 December Actions start-delay incident resolved at 00:19 UTC on 31 December; these new jobs failed later, so repository-level cause remains BELUM DIKETAHUI. https://www.githubstatus.com/
 - New workflow regression was added but not executed. Full `npm run check`, `npm test`, Owner/Admin QA and restore acceptance remain unverified on this exact head.
+
+### Run 674 addendum — PR #170 Biner CI and protection API
+
+- PR #170 exact-head Biner CI run #53025600238, validate job #164189242926, also failed before runner allocation (`runner_id=0`, empty runner name, `steps=[]`); log retrieval returned 404 `BlobNotFound` at 2026-12-31T19:32:50Z. Deploy job #164189263372 was skipped.
+- Thus all three PR #170 exact-head checks (Biner CI, G0-537 Owner/Admin QA, production snapshot restore) failed before a runner/step; no full suite or restore PASS exists for `f27ce70...`.
+- GitHub branch metadata reports `protected=false`, but direct branch-protection API returned 403 and repository-rulesets API returned 403 (integration access/plan restriction). Actual protection/ruleset configuration is **BELUM DIKETAHUI**; production protection acceptance remains open.
