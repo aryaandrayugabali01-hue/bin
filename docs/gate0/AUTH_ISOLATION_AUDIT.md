@@ -103,3 +103,13 @@ Production D1 has 0 Owner rows, 0 owner_guard rows, 0 ACTIVE Admins and 1 CLOSED
 - Member Koin policy/account/round/history/ledger paths are dispatched only after server session resolution. The round detail query filters both resource id and authenticated user id, so foreign round IDs return 404 at source level.
 - Koin Admin routes resolve Admin or Owner sessions, then `handleKoinRequest()` checks role. Current production has no Owner, no active Admin, and no bootstrap key/Owner credential bindings; source capability is not live Owner acceptance.
 - Production migration 0031's default 50.00% seed chooses an ACTIVE Admin/Owner as its immutable audit actor. With zero ACTIVE Admin/Owner, the seed SELECT returns no row and the migration does not create a Global policy. Owner/Admin custody must be established before this seed is applied.
+
+
+### Run 676 — deployed v89 versus main Owner/Admin custody (2027-01-01T04:27:00+07:00)
+
+- Active Worker settings contain ADMIN_USERNAME and ADMIN_PASSWORD names but no OWNER_USERNAME, OWNER_PASSWORD or BINER_BOOTSTRAP_KEY. No secret values were read.
+- Deployed v89 `src/index.js` blob `10ba2752bc426e1678fba64361c849df13e9471e`: currentUser() checks session hash, expiry and active status but does not require the Owner singleton owner_guard predicate.
+- Current main `src/index.js` blob `d44b03c4647336718de6e3e606899743bdec4a81` adds the Owner singleton guard. However current main still supports ADMIN_USERNAME/ADMIN_PASSWORD control login and can create a managed Admin after matching those credentials.
+- PR #170 candidate `f27ce70fe7a79b5126e4912f65871a9e920fff62` changes direct control login to Owner-only and makes Admin creation Owner-authenticated/manual; it also adds auth_epoch and Admin–Member assignment. The required schema and Owner secrets are absent in production and exact-head CI did not execute.
+- Production role aggregates: 5 ACTIVE Members, 11 CLOSED Members, 1 CLOSED Admin, 0 Owner; owner_guard=0; admin_user_assignments absent; auth_epoch absent.
+- Gate 0 auth/ownership remains NO-GO. Evidence: `evidence/run676-live-primary-d1-v89-source-runner-recheck-20270101-0427.md`.
