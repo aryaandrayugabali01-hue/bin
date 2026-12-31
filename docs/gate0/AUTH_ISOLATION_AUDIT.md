@@ -1582,3 +1582,12 @@ PR #170 QA candidate source was inspected at final head `236ea6a7f18f19ed316f0f9
 - PR #170 formal review submissions remain 0. The connected secondary GitHub identity `indrabli00-bot` has repository permission `none`; it is not an eligible independent reviewer. The primary account is the PR author, so self-approval is not a valid substitute.
 - GitHub production branch protection endpoint returned 403 through the current connector; current environment reviewer settings are BELUM DIKETAHUI. Candidate workflow contains a required-reviewer and prevent-self-review preflight, but no live environment protection proof was obtained.
 - No Owner/Admin provisioning, role/session change, secret change, D1 write, Worker deploy or user mutation occurred.
+
+
+## Run 662 Owner secret-binding metadata addendum (2026-12-31T14:24:30+07:00 Asia/Jakarta)
+
+Cloudflare's read-only Worker secret-binding metadata endpoint returned four names/types only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET` (all `secret_text`). No `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY` binding is present. No secret value was requested, read, or recorded.
+
+Candidate PR #170 `scripts/check-owner-secrets.mjs` accepts either the direct Owner credential pair or, while the Owner singleton is uninitialized, `BINER_BOOTSTRAP_KEY`. Given the live Owner=0 / owner_guard=0 state and the observed secret names, the candidate release preflight resolves to `OWNER_AUTH_MODE_NOT_CONFIGURED`. The candidate test `tests/owner-secret-preflight.test.mjs` explicitly covers the same observed production binding set and expects fail-closed behavior.
+
+This is a verified production Owner-custody blocker, not a missing test assertion. No secret was changed and no Owner was provisioned.
