@@ -2556,3 +2556,14 @@ Evidence: `evidence/run653-exact-head-restore-retry-auth-contract-live-d1-202612
 ### Run661 GitHub Status interpretation correction (2026-12-31T13:36+07:00 Asia/Jakarta)
 
 The official GitHub Status page currently shows All Systems Operational and marks the Actions runner start-delay incident resolved at 00:19 UTC. Its 00:11 UTC update explicitly said the backlog had cleared on all but one partition and some jobs could still have delayed starts. The BINER run-to-partition mapping is not exposed by the available connector. Therefore the repeated zero-step failures cannot be attributed specifically to repository/account configuration; the exact cause and partition remain **BELUM DIKETAHUI**. This corrects any earlier shorthand that implied a repository/account-level cause. Source: https://www.githubstatus.com/.
+
+
+## Run 662 — exact-head runner retry and source migration QA (2026-12-31T14:23:13+07:00 Asia/Jakarta)
+
+- Current main `ebcc6e2c430c268e30fb44556391907f58cd8e6b`, CI #52756784966: 419/419 PASS; deployment SKIPPED.
+- PR #170 exact head `ebaf7fb4d078e53f1c57db07f95012ecf30ebfb2` remains OPEN/DRAFT. Formal review submissions=0; requested reviewers=null.
+- Rerun requests for Biner CI #52916636429, G0-537 #52916630320 and production snapshot restore #52916630321 were accepted. Latest attempt 3 still failed before steps. Jobs 163847496648, 163847501806 and 163847507434 each have runner_id=0, empty runner_name and steps=[]; job log fetch returned 404 `BlobNotFound`.
+- GitHub Status lists the Actions run-start-delay incident as resolved 2026-12-31 00:19 UTC, but these exact-head jobs still had no runner at 07:23 UTC. Repository-specific cause is BELUM DIKETAHUI.
+- Branch-protection read returned 403 `Resource not accessible by integration`; production Environment settings read was unavailable through the connected GitHub endpoint. Independent-review and environment-protection state remains BELUM DIKETAHUI.
+- Local isolated SQLite regression for main migration 0033 passed; it does not replace the blocked exact-head CI or production-snapshot restore.
+- Evidence: `evidence/run662-authority-zip-d1-batch-retirement-runner-retry-20261231.md`.
