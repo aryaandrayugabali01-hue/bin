@@ -203,3 +203,16 @@ Production stake trigger still allows 100.00–100,000.00 Koin (10,000–10,000,
 ### Run 675 Cloudflare account identity blocker
 
 - The existing production Worker/D1 were found through the Cloudflare Primary connector, while the Zaindodi connector returned Worker not found. Resource-owning account identity/mapping remains BELUM DIKETAHUI. This is an additional Gate 0 baseline blocker; no production operation is authorized from the unresolved mapping.
+
+
+### Run 676 — decision matrix update (2027-01-01T04:27:00+07:00)
+
+- Baseline account mapping is now resolved to the Primary Cloudflare connection for existing Worker/D1; Zaindodi connection does not expose those resources. This closes only the connector/account-identification question, not production release acceptance.
+- D1 remains at migration 0028. Owner=0, owner_guard=0, active Admin=0, no auth_epoch or Admin assignment schema, no Koin account/ledger/round/policy data. Legacy financial tables remain but have zero rows; legacy APIs are disabled at source.
+- Deployed v89 lacks the current-main Owner singleton guard and retains Admin credential-based control login. Worker settings have no Owner/bootstrap secret names. Manual Admin provisioning and Owner custody are not live-accepted.
+- Current main has a fail-open legacy BATCH_QUOTA policy-resolution path; PR #175 has the correct fail-closed candidate guard but exact-head CI remains unexecuted.
+- Production 0028 has partial BATCH_QUOTA protection; migration 0040's explicit batch-table and policy/round UPDATE retirement guards are not live.
+- Three fresh exact-head retries (audit branch, PR #170, PR #175) failed before runner allocation with runner_id=0, steps=[] and BlobNotFound logs. GitHub Status is operational; repository/account-specific cause remains BELUM DIKETAHUI.
+- Restore/rollback, market provider/timeframe/rights and live acceptance remain incomplete.
+- Decision: **NO-GO**. No functional round/ledger/schema/provisioning or production release authorization.
+- Evidence: `evidence/run676-live-primary-d1-v89-source-runner-recheck-20270101-0427.md`.
