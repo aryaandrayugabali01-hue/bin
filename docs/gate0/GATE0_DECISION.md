@@ -1655,3 +1655,23 @@ The final audit head f7af848af07738cd51de8f3d277bc87fd1d1a36d produced another B
 
 **GATE0_DECISION: NO-GO.** Report completeness is not a substitute for execution evidence.
 \n\n## Run 658 decision delta (2026-12-31T10:34:07+07:00 Asia/Jakarta)\n\n| Gate 0 area | Result | Evidence / gap |\n|---|---|---|\n| Authority package | PASS | Exact SHA-256 and 64/64 manifest files verified. |\n| Baseline identity | PASS | Main, Worker v89/version 89/100%, deployment, D1 binding and exact deployed version ID, ETag and source markers verified. |\n| Public baseline | PASS | Run 655 accepted public capture remains unchanged. |\n| Frontend/production parity | NO-GO | Deployed v89 uses legacy .vxc symbols, six Arena instruments, UP/DOWN, and 100,000 cap; current main uses four approved symbols, NAIK/TURUN and 50,000 cap. |\n| API/session ownership | PASS at source level | Member data queries bind to server session `user.id`; Owner singleton guard exists in code. |\n| Owner production control | NO-GO | Owner secret bindings absent; Owner=0 and owner_guard=0. |\n| D1/ledger | NO-GO | Migration 0028 only; no Koin accounts/ledger/round/policy/audit rows; Global policy version absent; stake cap 100,000; batch INSERT/UPDATE retirement guards absent. |\n| Outcome/UI acceptance | NO-GO | Server emits MENANG/KALAH but UI result modal accepts WIN/LOSS only. |\n| Market | NO-GO | No Koin feed integration; exact pair mapping and external data rights not proven. |\n| QA/restore/release | NO-GO | Main CI passes 419/419, but audit-head CI did not execute; restore skipped; export object not locally restored; branch protection/review remains insufficient. |\n\n**GATE0_DECISION: NO-GO.** No functional phase or production release is accepted. Full evidence: [Run 658](evidence/run658-live-d1-worker-market-ci-20261231.md).
+
+## Run 659 decision delta (2026-12-31T11:29:39+07:00 Asia/Jakarta)
+
+| Gate 0 area | Result | Evidence / gap |
+|---|---|---|
+| Authority package | PASS | Exact SHA-256, ZIP CRC and 64-file manifest verified. |
+| Baseline identity | PASS | Main, Worker v89/100%, deployment, domain and D1 binding refreshed. |
+| Public baseline | PASS | Run 655 accepted capture remains the current unchanged baseline; no public page changed. |
+| Source-level Member session ownership | PASS (candidate source only) | Member Koin queries bind to server-resolved `user.id`; resource detail binds resource ID plus owner ID. |
+| Owner bootstrap / role session | PARTIAL / NO-GO | Candidate code has role-bound cookies, auth epoch, singleton guard and atomic first-claim batch; production has no Owner, no Owner secret names, no auth_epoch and no owner_guard row. |
+| Admin–Member assignment | NO-GO | Candidate migration 0039 enforces exclusive assignment and assignment-scoped Koin operations; production table and trigger are absent. |
+| Production D1 parity | NO-GO | Migration 0028 only; no active Admin/Owner; Koin data tables empty; 100,000 stake cap and legacy batch guards remain from prior evidence. |
+| Exact-head QA | NO-GO | New candidate CI is queued; prior exact-head CI, G0-537 and restore attempts failed before runner allocation. |
+| Backup/restore | NO-GO | No production snapshot export and isolated local restore completed in this run. |
+| Release protection | NO-GO | Candidate workflow guard fixed; main not updated; live required-reviewer environment and entitlement unverified. |
+| Market/public/rollback | NO-GO | Market entitlement/freshness and schema-aware rollback remain open; public baseline itself remains PASS. |
+
+A release workflow defect was found and fixed on PR #170 QA branch: three evidence-marker `printf` formats now emit actual newline characters, and a regression test was added. This QA fix does not change main or production.
+
+**GATE0_DECISION: NO-GO.** No functional round/ledger/schema/data phase or production release is accepted. Full evidence: [Run 659](evidence/run659-owner-bootstrap-session-isolation-release-guard-20261231.md).
