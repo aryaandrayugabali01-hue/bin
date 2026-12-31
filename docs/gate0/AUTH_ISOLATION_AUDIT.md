@@ -1574,3 +1574,11 @@ PR #170 QA candidate source was inspected at final head `236ea6a7f18f19ed316f0f9
 - Candidate tests exist for Owner bootstrap, direct Owner login, session-generation races, role isolation and restored-D1 Admin A/B HTTP isolation. The restored-D1 Admin A/B test requires `BINER_RESTORED_D1_INTEGRATION=1`; it has not run on this head.
 - Production still has no Owner, no Owner secret names, no auth_epoch, no Admin assignment table and no active Admin. Candidate source controls are not production evidence.
 - Exact source references, test gating and live counts: [Run 659](evidence/run659-owner-bootstrap-session-isolation-release-guard-20261231.md).
+
+## Run 661 — Owner custody and independent reviewer recheck (2026-12-31T13:34:31+07:00 Asia/Jakarta)
+
+- Active production Worker binding inventory contains `ADMIN_USERNAME`, `ADMIN_PASSWORD`, Google OAuth secret names and D1 binding `DB`; Owner secret names `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent. Secret values were not read.
+- Production D1 read-only counts: Owner=0, owner_guard=0, active Admin=0. Candidate Owner bootstrap/first-Admin flow remains QA-only until exact-head restore and G0-537 acceptance actually execute.
+- PR #170 formal review submissions remain 0. The connected secondary GitHub identity `indrabli00-bot` has repository permission `none`; it is not an eligible independent reviewer. The primary account is the PR author, so self-approval is not a valid substitute.
+- GitHub production branch protection endpoint returned 403 through the current connector; current environment reviewer settings are BELUM DIKETAHUI. Candidate workflow contains a required-reviewer and prevent-self-review preflight, but no live environment protection proof was obtained.
+- No Owner/Admin provisioning, role/session change, secret change, D1 write, Worker deploy or user mutation occurred.
