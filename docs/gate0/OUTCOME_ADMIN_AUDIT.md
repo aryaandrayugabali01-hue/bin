@@ -922,3 +922,10 @@ The minimal fail-closed fix is staged in PR #175, branch `fix/g0-reject-legacy-b
 - PR #175 candidate `b09962dce1d34280b48cc515e50d8fed7310fb2a` rejects any Global row unless mode is `PROBABILITY` and `batch_size` is null, returning `GLOBAL_POLICY_MODE_RETIRED`. Regression cases cover BATCH_QUOTA and PROBABILITY with non-null batch_size.
 - Focused local Node v22.16.0 harness: 5/5 PASS for retired-mode rejection, batch-size rejection, valid Global fallback, valid Per User override and GLOBAL pause precedence. Full repository CI is not proven.
 - Production has zero policy-version rows, so the defect is not currently exercised by live data; it remains a critical source-level fail-closed requirement before any round path is enabled. PR #175 is Draft; exact-head CI failed before steps and no formal review exists.
+
+### Run 675 retired-policy resolver finding — 2027-01-01T03:31:13+07:00
+
+- Current main `resolvePolicy()` does not reject a historical GLOBAL `BATCH_QUOTA` row before emitting `distributionMode: 'PROBABILITY'`; this is a fail-open reinterpretation of a retired mode.
+- PR #175 adds a GLOBAL mode/batch-size guard and regression tests for legacy BATCH_QUOTA and PROBABILITY-with-batch-size rows. PR remains Draft/unmerged with no independent review; exact-head CI has not executed any step.
+- Local isolated logic harness passed 5/5 focused cases; this is not full Worker/D1 or repository-suite acceptance.
+- Production has zero policy-version and round rows, but the source defect remains relevant to historical rows and future policy resolution. Evidence: `evidence/run675-live-d1-policy-market-recheck-20270101-0331.md`.
