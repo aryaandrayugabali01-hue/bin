@@ -15,3 +15,11 @@
 - Production roles remain Owner 0, active Admin 0, closed Admin 1, active Member 5, closed Member 11; `owner_guard`=0.
 - Production schema still lacks `admin_user_assignments`, `users.auth_epoch`, and `sessions.auth_epoch`. PR #170 remains Draft/unmerged with no formal or requested independent review.
 - Owner custody, Admin assignment and session-generation parity remain NO-GO. Evidence: `evidence/run665-restore-market-public-recheck-20261231.md`.
+
+### Run 666 — live Owner credential custody recheck (2026-12-31T18:33:44+07:00)
+
+- Cloudflare Worker secret metadata lists `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET` only. `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent. Secret values were never read.
+- Production D1 Owner=0, `owner_guard`=0, active Admin=0. D1 is still migration 0028.
+- Candidate `scripts/check-owner-secrets.mjs` declares the required Owner names and validates only binding name/type metadata. It fails closed with `OWNER_AUTH_MODE_NOT_CONFIGURED` for the current live state. Candidate tests cover direct credential mode, first-claim bootstrap-only mode, missing/partial secret pair, disabled Owner, invalid singleton state, and non-access to secret values.
+- No Owner credential or bootstrap secret was provisioned or changed. Owner custody and first claim remain unresolved.
+- PR #170 remains Draft/unmerged with zero formal reviews and zero requested reviewers. Evidence: `evidence/run666-live-cloudflare-d1-runner-market-recheck-20261231.md`.
