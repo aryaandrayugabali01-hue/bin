@@ -54,3 +54,9 @@ G0-662: obtain independent human review and verified production-environment prot
 ### Run661 GitHub Status interpretation correction (2026-12-31T13:36+07:00 Asia/Jakarta)
 
 The official GitHub Status page currently shows All Systems Operational and marks the Actions runner start-delay incident resolved at 00:19 UTC. Its 00:11 UTC update explicitly said the backlog had cleared on all but one partition and some jobs could still have delayed starts. The BINER run-to-partition mapping is not exposed by the available connector. Therefore the repeated zero-step failures cannot be attributed specifically to repository/account configuration; the exact cause and partition remain **BELUM DIKETAHUI**. This corrects any earlier shorthand that implied a repository/account-level cause. Source: https://www.githubstatus.com/.
+
+## Atomic GLOBAL pause provenance check
+
+- PR #103 is CLOSED / unmerged. The atomic fix is already in current main via commit `ab4c068338c2aa26f6c3dc43237b832b1d53afc3`; comparing this commit to current main returns main ahead by 14, behind by 0, so the fix is an ancestor of main.
+- Current main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4` uses D1 `batch([update,audit])` for `POST /api/admin/koin/pause` (lines 444–451) and includes `koin_policy_control.is_paused=0` in the round INSERT predicate (lines 269–279). This is the required atomic Global pause and race guard.
+- No PR #103 cherry-pick or merge is needed; this item is source-verified PASS.
