@@ -96,3 +96,17 @@
 - New audit-branch Biner CI #52973532681 on HEAD `11ad9085b03c00be95f350bf7f0dd9f6318d9c03` also failed before steps; deployment job was skipped. Another run #52973508778 on an earlier Run 668 documentation commit failed the same way. Their job-log retrieval also returned 404 `BlobNotFound`.
 - Current GitHub Status remains All Systems Operational; the public incident does not explain these subsequent failures. Repository/account-specific runner dispatch cause remains BELUM DIKETAHUI.
 - Production boundary unchanged: no deploy, migration, D1 write, secret change, provisioning, balance/ledger/round/settlement or public/auth page change.
+
+
+## Run 669 — 2026-12-31T21:29:59+07:00
+
+- **Task ID:** `G0-669-OWNER-BOOTSTRAP-AND-FIRST-ADMIN-END-TO-END-QA-RUNNER-RECOVERY-001`.
+- **Authority:** reopened `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 exact match `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- **Identity:** main `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; audit branch starting HEAD `1872a9ad9b820210580362ba0448d1f952e31e42`; Worker v89/100%; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; migration 0028.
+- **Source review:** inspected PR #170 Owner bootstrap/direct credential path, first Admin creation batch, Global 50.00% seed/audit, G0-537 local QA workflow and Owner-first Admin integration test.
+- **Production proof:** active Worker settings do not contain Owner credential/bootstrap names. D1 has Owner=0, guard=0, active Admin=0; Koin data tables are empty; stake cap 100,000.00; batch INSERT/UPDATE retirement guards absent. All reads SELECT-only, rows_written=0.
+- **Tests:** Node v22.16.0 scratch SQLite reproductions 3/3 PASS. Not full Worker/Wrangler acceptance.
+- **CI:** current main `52756784966` PASS 419/419, deploy skipped. PR #170 Biner CI `52916636429`, G0-537 `52916630320`, restore `52916630321` attempt 12 and audit PR #60 `52973659531` attempt 2 failed before runner assignment. No candidate test/restore step executed. Official Actions incident is resolved; specific repo/account dispatch cause remains BELUM DIKETAHUI.
+- **Files:** added `evidence/run669-live-owner-first-admin-runner-retry-20261231-2129.md`; updated baseline, database/ledger, auth isolation, QA/release, progress and decision reports.
+- **Result:** measurable evidence added; GATE 0 remains NO-GO. No production Worker, D1, binding, secret, public/auth page, user, balance, ledger, round, settlement or traffic changed.
+- **Next exact task:** `G0-670-EXACT-HEAD-CI-RUNNER-DISPATCH-AND-OWNER-RESTORE-REHEARSAL-001` — inspect the latest GitHub run attempts/log availability; execute candidate G0-537 and isolated restore when a runner is assigned; retain Owner custody as a production blocker until an authorized Owner secret/bootstrap path exists.
