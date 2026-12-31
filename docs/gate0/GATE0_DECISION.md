@@ -184,3 +184,11 @@ Production stake trigger still allows 100.00–100,000.00 Koin (10,000–10,000,
 - Production symbol CHECK is still historical `.vxc` only; main migration 0030 is not live. The 50,000 cap (0032), 50.00% seed (0031) and batch retirement write guards (0033) are not live. Migration 0031 also has no actor to seed until an ACTIVE Admin/Owner exists.
 - Current-main API session scoping is source-evidenced; deployed Owner bootstrap is blocked by absent Owner/bootstrap bindings and empty Owner guard. A/B isolation remains untested.
 - Gate 0 remains NO-GO.
+
+
+### Run 675 final parity addendum
+
+- Production `koin_rounds.symbol` still has only legacy `.vxc` values; canonical four-symbol support in main depends on unapplied migration 0030.
+- Migration 0031's 50.00% seed requires an ACTIVE Admin/Owner actor; production has none, so the seed would no-op before Owner/Admin custody.
+- The Koin ledger path is source/schema atomic and idempotent, but production Koin tables are empty; no live ledger reconciliation has been exercised.
+- Active Worker lacks Owner/bootstrap bindings; no first Owner or active Admin exists. Gate 0 remains NO-GO.
