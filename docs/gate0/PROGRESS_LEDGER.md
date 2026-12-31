@@ -567,3 +567,12 @@ Two additional exact-source migration rehearsals passed in isolated in-memory SQ
 - Migration 0032: preserves a historical round above the new cap, accepts a new 50,000.00 Koin stake and rejects 50,000.01 Koin.
 
 These are local SQLite migration rehearsals, not D1 production writes or restores. Current production remains at migration 0028; `rows_written=0`, `changed_db=false`.
+
+
+### Run 662 final audit-head CI checkpoint — 2026-12-31T14:27:36+07:00 Asia/Jakarta
+
+- Final audit branch HEAD before this checkpoint: `e3e18e8c0d7b330dcb424c2eca7cc867cc18eb6e`.
+- Exact-head Biner CI #52923542992 completed failure; validation job 163849138126 had `runner_id=0`, empty runner name, `steps=[]`, and a 3-second lifetime. Deploy job was SKIPPED. Duplicate exact-head Biner CI #52923536591 also failed before steps.
+- The workflow did not execute tests. This is not a code/test failure; the exact-head job was not assigned a runner. No log blob was available.
+- This follows the same runner-allocation symptom on PR #170 exact-head attempts 3. Repository-specific cause remains BELUM DIKETAHUI.
+- No production Worker/D1 or public/auth source changed. Next: G0-663 — preserve the evidence checkpoint and continue Owner custody, market entitlement/freshness, independent review and isolated restore acceptance.
