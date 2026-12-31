@@ -223,3 +223,16 @@
 - **Static source QA:** 12/12 assertions PASS against exact PR #170 head; covered exact-head workflows, local-only D1 setup/cleanup, session-bound Admin assignment, A/B test presence, actual market provider chain, required-symbol mismatch, Member placeholder and market/outcome separation. This is not full `npm run check`/`npm test` or runtime acceptance.
 
 - **Final D1 trigger check:** `koin_round_validate_stake_bounds` still permits 100.00–100,000.00 Koin; `koin_policy_batches` has only no-delete protection, with INSERT/UPDATE guards absent. Read-only query metadata: `rows_written=0`, `changed_db=false`.
+
+
+## Run 675 — 2027-01-01T03:31:13+07:00
+
+- **Task ID:** `G0-675-EXACT-HEAD-RUNNER-RECOVERY-OWNER-CUSTODY-AND-RESTORE-RECHECK-001`.
+- **Authority:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive CRC PASS, 65 entries.
+- **Identity:** main `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; audit branch `audit/gate0-v11` final evidence commit `89b6545fc6af82f69215ed6778b6ff19fef97ca3`; Worker v89/100%; D1 `biner-db` migration 0028.
+- **Files updated on audit branch:** `GATE0_BASELINE.md`, `PUBLIC_BASELINE.md`, `DATABASE_LEDGER_MAP.md`, `API_INVENTORY.md`, `OUTCOME_ADMIN_AUDIT.md`, `MARKET_REFERENCE_AUDIT.md`, `AUTH_ISOLATION_AUDIT.md`, `QA_RELEASE_BASELINE.md`, `GATE0_DECISION.md`, `evidence/run675-live-d1-policy-market-recheck-20270101-0331.md`, plus this ledger. Latest evidence commit before this ledger entry: `89b6545fc6af82f69215ed6778b6ff19fef97ca3`.
+- **Commands/tests:** SHA-256 + ZIP CRC PASS; read-only D1 SELECT/PRAGMA only (`rows_written=0`, `changed_db=false)); local isolated policy resolver harness `node --test` = 5/5 PASS; current-main GitHub CI `npm run check && npm test` = 419/419 PASS, full migrations applied to isolated local DB.
+- **Candidate QA:** PR #175 attempt 5, PR #170 CI attempt 2, G0-537 attempt 2 and restore attempt 2 all failed before runner assignment (`runner_id=0`, `steps=[]`); no candidate test or restore step executed. GitHub Status reports Actions operational; the exact repository-specific cause remains BELUM DIKETAHUI.
+- **Source/schema findings:** production has Owner=0, owner_guard=0, active Admin=0; no Owner/bootstrap binding; Koin tables empty; 0029–0033 unapplied; current live stake trigger still allows 100,000.00 Koin; current main policy resolver can reinterpret a legacy GLOBAL BATCH_QUOTA row; Member Market Reference is not wired and provider rights are not evidenced.
+- **Result:** Gate 0 remains NO-GO. No production Worker, D1, binding, secret, public/auth page, user, balance, ledger, round, settlement or traffic change.
+- **Next exact task:** `G0-676-PUBLIC-BASELINE-ROUTE-SMOKE-AND-RESTORE-REHEARSAL-001` — enumerate the retained public routes, re-run HTTP smoke checks against the unchanged v89 deployment, and inspect the isolated restore workflow for a runner-independent local rehearsal path.
