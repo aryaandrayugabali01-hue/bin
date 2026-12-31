@@ -7,3 +7,11 @@
 - Candidate migrations `0035_auth_session_generation.sql` and `0039_admin_user_assignments.sql` are present only on PR #170's QA branch, not in production D1. Candidate Owner preflight script `scripts/check-owner-secrets.mjs` fails closed for the observed live binding set with `OWNER_AUTH_MODE_NOT_CONFIGURED`.
 - Candidate Owner bootstrap accepts either direct Owner credential pair or a one-time bootstrap key for first claim; current production has neither. No Owner/Admin provisioning or secret mutation was performed.
 - PR #170 remains Draft/open/unmerged at `ebaf7fb4d078e53f1c57db07f95012ecf30ebfb2`; formal reviews=0 and requested reviewers=0. The primary connected identity is the PR author; the secondary connected identity has repository permission `none`. Independent review remains unproven.
+
+
+### Run 665 — live Owner custody recheck
+
+- Worker v89 active bindings contain only `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and D1 `DB`; Owner credential/bootstrap binding names are absent. Secret values were not read.
+- Production roles remain Owner 0, active Admin 0, closed Admin 1, active Member 5, closed Member 11; `owner_guard`=0.
+- Production schema still lacks `admin_user_assignments`, `users.auth_epoch`, and `sessions.auth_epoch`. PR #170 remains Draft/unmerged with no formal or requested independent review.
+- Owner custody, Admin assignment and session-generation parity remain NO-GO. Evidence: `evidence/run665-restore-market-public-recheck-20261231.md`.
