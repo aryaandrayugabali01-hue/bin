@@ -1695,3 +1695,8 @@ A release workflow defect was found and fixed on PR #170 QA branch: three eviden
 **GATE0_DECISION: NO-GO.** Evidence: `docs/gate0/evidence/run660-current-d1-market-owner-ci-20261231.md`.
 
 No public/auth source, production Worker, deployment, D1 schema/data, bindings, secrets, domain, traffic, users, balances, ledger, rounds or settlements changed. D1 SQL was SELECT-only; rows_written=0; changed_db=false.
+
+
+### Run 660 post-commit CI addendum (2026-12-31T12:29:57.206+07:00 Asia/Jakarta)
+
+Audit branch head `065b322a3a73d28bc6ae1c5b60e4e9d1b10e4622` triggered Biner CI #5511. Validation job `163801262423` failed with zero steps and no log blob; deploy was skipped. No test or migration executed. This does not alter the NO-GO decision. Exact runner/account root cause remains BELUM DIKETAHUI.
