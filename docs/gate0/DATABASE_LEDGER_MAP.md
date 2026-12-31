@@ -136,3 +136,13 @@ Direct read-only trigger inspection confirms `koin_round_validate_stake_bounds` 
 - The initial 0023 schema allows GLOBAL BATCH_QUOTA and stores quota fields in `koin_policy_batches`. Migration 0028 adds new-insert probability/payout guards, but the production batch table still has no INSERT/UPDATE retirement guards; migration 0033 adds them.
 - Legacy financial tables (`wallets`, `ledger`, `deposit_requests`, `withdrawal_requests`, `exchange_trades`) remain present and separate from Koin. No Koin conversion to IDR/Rupiah exists in the Koin account schema or engine.
 - Source-level atomicity: `koin_admin_operation_apply`, `koin_round_reserve_stake`, and `koin_round_apply_settlement` triggers update the materialized account and append immutable ledger events inside the originating D1 statement.
+
+
+### Run 676 — live D1 aggregate and trigger precision (2027-01-01T04:27:00+07:00)
+
+- SELECT-only aggregates: 17 users total (5 ACTIVE Member, 11 CLOSED Member, 1 CLOSED Admin); Owner=0; owner_guard=0; Admin assignment table absent; users/sessions auth_epoch absent.
+- Koin accounts=0; Koin ledger=0; Koin rounds=0; Koin policy versions=0; Koin policy audit=0; Koin admin operations=0; Koin policy control singleton=1; Koin policy batches=0.
+- Legacy deposit_requests, withdrawal_requests, exchange_trades, wallets and ledger tables remain present but each has 0 rows.
+- Trigger correction: production 0028 already has koin_policy_config_only_winrate (INSERT-only policy validation), koin_policy_versions_no_update, koin_round_probability_only (round INSERT guard), and koin_policy_batches_no_delete. It does not have the later explicit koin_policy_batches retired INSERT/UPDATE/DELETE guards or policy/round UPDATE retirement guards from migration 0040. The batch table remains writable as a legacy table; it is currently empty.
+- Migration head remains 0028. Migrations 0030–0033, 0035, 0039 and 0040 remain unapplied.
+- All SQL was SELECT-only; rows_written=0, changed_db=false. Evidence: `evidence/run676-live-primary-d1-v89-source-runner-recheck-20270101-0427.md`.
