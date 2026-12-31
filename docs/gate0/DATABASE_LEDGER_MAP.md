@@ -91,3 +91,14 @@ D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` contains 24 tables and
 
 The production `koin_round_validate_stake_bounds` trigger still allows 10,000–10,000,000 cents (100.00–100,000.00 Koin), not the approved 100.00–50,000.00 cap. `koin_round_probability_only` rejects new BATCH_QUOTA rounds and payout fields; settlement trigger enforces profit 85–95 and total multiplier 18,500–19,500 bp. `koin_policy_config_only_winrate` rejects new non-PROBABILITY GLOBAL policy rows; policy version update/delete are blocked. The legacy batch table has only `koin_policy_batches_no_delete`; INSERT/UPDATE protections are not present in this production snapshot. All statements were read-only; `rows_written=0`, `changed_db=false`.
 
+
+
+### Run 673 — direct production D1 recheck (2027-01-01T01:31:17+07:00)
+
+- `d1_migrations` latest: ID 28, `0028_winrate_multiplier_contract.sql`, applied `2026-12-15 04:30:11`; migrations 0031/0032 and later candidates are not applied.
+- `sqlite_master` lists 26 tables including internal `_cf_KV` and `sqlite_sequence` (24 application tables). User role/status aggregate: admin/CLOSED=1; user/ACTIVE=5; user/CLOSED=11; Owner=0; `owner_guard`=0.
+- Koin counts: `koin_accounts`=0; `koin_ledger`=0; `koin_rounds`=0; `koin_policy_versions`=0; `koin_policy_audit`=0; `koin_policy_batches`=0; `koin_admin_operations`=0.
+- `admin_user_assignments` is absent; prior unchanged schema inspection confirms no `auth_epoch` in `users` or `sessions`. No production Koin balance or ledger exists to reconcile.
+- Policy INSERT trigger rejects non-PROBABILITY Global rows and Per User batch fields; round INSERT trigger rejects BATCH_QUOTA and client payout fields. `koin_policy_batches` still has only its no-delete trigger; INSERT/UPDATE retirement guards are absent.
+- Stake trigger still permits 10,000–10,000,000 cents (100.00–100,000.00 Koin), not the approved 50,000.00 cap. Settlement trigger enforces profit 85–95 and total multiplier 18,500–19,500 bp.
+- Every SELECT/PRAGMA query reports `rows_written=0`, `changes=0`, `changed_db=false`. No DDL/DML/migration was executed.
