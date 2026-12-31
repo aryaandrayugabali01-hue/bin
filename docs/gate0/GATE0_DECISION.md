@@ -1647,3 +1647,10 @@ A fresh push-triggered restore and Biner CI run on exact audit commit bae4207961
 A current D1 Time Travel bookmark is available for biner-db. No restore was invoked and no isolated restore completed; bookmark availability alone does not satisfy backup/restore or schema-aware rollback acceptance.
 
 **GATE0_DECISION: NO-GO.**
+
+
+### Run 657 final audit-head decision update
+
+The final audit head f7af848af07738cd51de8f3d277bc87fd1d1a36d produced another Biner CI failure before runner allocation on both push and pull_request events (runner_id=0, steps=0, no logs). The restore pull_request event was skipped by its explicit guard; the push-triggered restore run also failed before runner allocation. All ten required Gate 0 output files are present, but candidate tests and restore remain unexecuted.
+
+**GATE0_DECISION: NO-GO.** Report completeness is not a substitute for execution evidence.

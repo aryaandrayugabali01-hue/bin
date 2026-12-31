@@ -2512,3 +2512,11 @@ Evidence: `evidence/run653-exact-head-restore-retry-auth-contract-live-d1-202612
 
 - Biner CI #52887278938 on audit head a5cf7578aeb951dd3fa845f383a4c534ba68f2f0 failed before runner allocation. Validation job 163730445512: runner_id=0, steps=0; deploy job skipped. No source pack, local migration, npm check or tests executed on this exact audit head.
 - PR #60 remains Draft/unmerged, 1,881 commits, 317 changed files, mergeable=false. No merge or deployment was attempted.
+
+
+### Run 657 final audit-head recheck
+
+- Biner CI #52887329483 (pull_request) and #52887322581 (push) on head f7af848af07738cd51de8f3d277bc87fd1d1a36d both failed before runner allocation. Validation jobs 163730621505 and 163730597105: runner_id=0, steps=0, no logs. No source packing, migration, npm check or tests executed.
+- Restore run #52887329488 was skipped by the pull_request guard. The push-triggered restore run #52887140369 had already failed before runner allocation.
+- PR #60 remains Draft/unmerged with 1,881 commits and 317 changed files. Latest metadata reports mergeable=true; no merge was attempted.
+- All ten required Gate 0 report files exist on the audit branch. Existence of reports does not change the Gate 0 NO-GO decision.

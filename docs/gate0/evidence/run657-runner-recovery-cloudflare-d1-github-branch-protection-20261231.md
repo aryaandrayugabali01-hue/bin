@@ -89,3 +89,12 @@ A read-only GET of the current Time Travel bookmark for biner-db succeeded. The 
 
 - Biner CI #52887278938 on audit head a5cf7578aeb951dd3fa845f383a4c534ba68f2f0 failed before runner allocation. Validation job 163730445512 had runner_id=0 and zero steps; deploy job skipped. No test or migration ran.
 - PR #60 is Draft/unmerged with 1,881 commits, 317 changed files and mergeable=false. The audit PR remains unmerged.
+
+
+## Run 657 final audit-head result
+
+- All ten required Gate 0 output files were verified present on audit/gate0-v11.
+- Biner CI #52887329483 (pull_request) and #52887322581 (push) on head f7af848af07738cd51de8f3d277bc87fd1d1a36d failed before runner allocation. Jobs 163730621505 and 163730597105: runner_id=0, steps=0, no logs. No test executed.
+- Restore PR run #52887329488 was skipped by the pull_request guard. The push-triggered restore run #52887140369 also failed before runner allocation.
+- Latest PR #60 metadata: Draft/unmerged, 1,881 commits, 317 changed files, mergeable=true. No merge or production release was attempted.
+- Gate 0 remains NO-GO.

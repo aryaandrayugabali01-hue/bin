@@ -427,3 +427,12 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 - Latest audit branch head a5cf7578aeb951dd3fa845f383a4c534ba68f2f0 triggered Biner CI #52887278938.
 - Validation job 163730445512 completed failure with runner_id=0, empty runner name and steps=0; deploy job skipped. No check/test executed on the latest audit head.
 - PR #60 remains Draft and unmerged; latest metadata reports 1,881 commits, 317 changed files and mergeable=false. It is not a production release path.
+
+
+### Run 657 final head verification (2026-12-31T09:35:00+07:00 Asia/Jakarta)
+
+- Final evidence commit before this addendum: f7af848af07738cd51de8f3d277bc87fd1d1a36d.
+- All ten required Gate 0 output files exist on audit/gate0-v11.
+- Biner CI #52887329483 (pull_request) and #52887322581 (push) on head f7af848 both failed before runner allocation; validation jobs 163730621505 and 163730597105 returned runner_id=0, steps=0, no logs. Restore PR event #52887329488 was skipped by the pull_request guard. No tests or restore ran.
+- PR #60 latest metadata recheck: Draft, head f7af848af07738cd51de8f3d277bc87fd1d1a36d, 1,881 commits, 317 changed files, mergeable=true. The prior mergeable=false snapshot was transient; no merge occurred.
+- Final Run657 task evidence commit recorded in Git history; next exact task G0-658 remains runner/account-policy and independent Gate 0 blockers.
