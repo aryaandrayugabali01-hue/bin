@@ -283,5 +283,5 @@
 
 - Deployed v89 market source includes candle charts for 1m/5m/15m/1H plus unsupported extra intervals, but lacks EUR/USD and 30m and uses PAXG as GOLD proxy. Current main removes candle functions entirely and only returns 24h tickers. Exact symbol/timeframe contract remains incomplete and main is less capable than v89.
 - Full production D1 export was not started because Cloudflare documents that export may make the database unavailable during the operation. Time Travel bookmarks are available; restore acceptance remains unverified.
-- Latest audit branch HEAD after Run 676 evidence updates: `7053a5eda2f4e5fa1d640f1971464a842b4aaeec`. PR #60 remains open/Draft; no merge or production deploy.
+- Intermediate evidence commit before the final ledger update: `7053a5eda2f4e5fa1d640f1971464a842b4aaeec`; this entry is committed separately on the same audit branch. PR #60 remains open/Draft; no merge or production deploy.
 - Next task: `G0-677-GITHUB-ACTIONS-ANNOTATION-BILLING-PERMISSION-DIAGNOSIS-AND-PR170-RESTORE-ACCEPTANCE-001`.
