@@ -22,3 +22,14 @@
 - D1 Time Travel current bookmark and bookmarks at 2026-12-23, 2026-12-16 and 2026-12-08 17:00 UTC are available. The oldest successful lookup is over 23 days old. Cloudflare docs state 7-day retention on Workers Free and 30-day retention on Workers Paid; exact plan remains BELUM DIKETAHUI: https://developers.cloudflare.com/d1/reference/time-travel/
 - Cloudflare restore is destructive/in-place. No production restore was invoked. Current exact-head backup/restore and Worker rollback acceptance remain NOT VERIFIED.
 - GitHub Status reports Actions degraded performance and a 31 December run-start-delay incident marked resolved at 00:19 UTC; exact candidate runner allocation still fails. Evidence: `evidence/run665-restore-market-public-recheck-20261231.md`.
+
+### Run 666 — exact-head attempt 8, D1 bookmark and release protection recheck (2026-12-31T18:33:44+07:00)
+
+- PR #170 candidate remains `ebaf7fb4d078e53f1c57db07f95012ecf30ebfb2`, Draft/open/unmerged, formal reviews=0 and requested reviewers=0.
+- Re-ran failed jobs for Biner CI #52916636429, G0-537 #52916630320 and isolated production-snapshot restore #52916630321. Attempt 8 job IDs `163960476352`, `163960482358`, and `163960491951` all have `steps=[]`; all three job-log requests return HTTP 404 `BlobNotFound`. No test, production snapshot export, local restore, migration or rollback rehearsal ran on attempt 8.
+- GitHub Status marks the 31 December Actions runner-start incident resolved at 00:19 UTC. Exact PR #170 jobs still failed before steps at 11:33 UTC. The repository/account-specific dispatch cause remains BELUM DIKETAHUI.
+- Main Biner CI #52756784966 remains the last green main run: 419/419 PASS; deploy skipped. This does not validate the PR #170 exact head.
+- Active Worker v89 remains at 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`.
+- D1 Time Travel returned the current bookmark and a bookmark for `2026-12-08T17:00:00Z`. This proves bookmark availability, not successful restore. Cloudflare documents 7-day retention on Workers Free and 30-day retention on Workers Paid; exact account plan remains BELUM DIKETAHUI. Restore is destructive/in-place and was not invoked.
+- `BACKUP_RESTORE_VERIFIED: NOT_VERIFIED`; `WORKER_ROLLBACK_VERIFIED: NOT_VERIFIED`.
+- Production deployment, D1 migration/write, secret change and provisioning did not occur. Evidence: `evidence/run666-live-cloudflare-d1-runner-market-recheck-20261231.md`.
