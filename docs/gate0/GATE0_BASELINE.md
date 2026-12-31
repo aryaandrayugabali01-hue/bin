@@ -79,3 +79,10 @@ Cloudflare version API confirms active Worker version 89 (version ID dbe2fa7d-8d
 - Worker `biner` version 89 / 100%; version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment ID `f5623454-2c7c-451e-a0c2-fb59e28edff1`; domain `biner.my.id`; D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
 - Current D1 `d1_migrations` head remains ID 28 / `0028_winrate_multiplier_contract.sql`; 24 application tables plus two internal SQLite/Cloudflare table entries. All queries SELECT/PRAGMA only with `rows_written=0`, `changed_db=false`.
 - Evidence: `evidence/run673-live-d1-market-pr175-recheck-20270101.md`.
+
+### Run 675 identity recheck — 2027-01-01T03:31:13+07:00
+
+- Authority ZIP SHA-256 reverified and archive CRC PASS (65 entries).
+- Current main: `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; existing audit branch at run start: `6ec771d7ec8a8e112f986e86b067275b8770c05a`.
+- Worker `biner` v89 remains at 100% traffic; D1 binding `DB` points to `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. Production D1 applied migrations end at 0028.
+- Full read-only details: `docs/gate0/evidence/run675-live-d1-policy-market-recheck-20270101-0331.md`.
