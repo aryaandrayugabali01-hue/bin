@@ -672,3 +672,16 @@ Evidence: `evidence/run653-exact-head-restore-retry-auth-contract-live-d1-202612
 - koin_admin_operation_validate_user checks that the target is an ACTIVE user; the assignment table is absent and this trigger does not enforce an Admin–Member assignment.
 - All D1 operations were read-only SELECT/metadata reads. Every query reported rowsWritten=0; changed_db=false. No DDL/DML/migration was executed.
 \n\n## Run 658 production D1 parity delta\n\n- Read-only production snapshot confirms latest migration 0028 (`0028_winrate_multiplier_contract.sql`, applied 2026-12-15 04:30:11). `koin_policy_control` has one unpaused row; policy versions and batches are zero. Owner guard, Koin accounts, admin operations, Koin ledger, rounds and policy audit are all zero.\n- Legacy `wallets`, `ledger`, deposit/withdrawal requests, exchange trades, idempotency requests and user notifications are present but empty.\n- Stake trigger still caps at 100,000.00 Koin. Batch table remains; only no-delete trigger found, with no INSERT/UPDATE retirement triggers.\n- All SELECT/PRAGMA queries report rowsWritten=0. Full counts and trigger details: [Run 658 evidence](evidence/run658-live-d1-worker-market-ci-20261231.md).
+
+## Run 659 — live Owner/auth/assignment and trigger parity
+
+Cloudflare D1 `biner-db` was queried using SELECT/metadata only. Latest applied migration remains 0028 (28 rows in migration history, max ID 28).
+
+- Owner users=0; active Admin users=0; owner_guard rows=0.
+- `users.auth_epoch` absent; `sessions.auth_epoch` absent; `admin_user_assignments` table absent.
+- Koin accounts=0; Koin ledger=0; Koin rounds=0; Koin policy versions=0; Global control row=1 and unpaused; legacy policy batch rows=0.
+- Trigger inventory: `koin_admin_operation_apply`, `koin_admin_operation_validate_user`, `koin_admin_operations_no_delete`, `koin_admin_operations_no_update`, `koin_policy_batches_no_delete`.
+- Production `koin_admin_operation_validate_user` only validates target user role='user' and status='ACTIVE'; no assignment predicate exists because migration 0039 is not live.
+- `koin_policy_batches_no_delete` exists; the INSERT/UPDATE retirement triggers from migration 0040 are absent.
+- Candidate migrations 0035, 0039 and 0040 remain QA-only. All SELECT query metadata: rows_written=0, changed_db=false. No migration or DML was executed.
+- Evidence: [Run 659](evidence/run659-owner-bootstrap-session-isolation-release-guard-20261231.md).
