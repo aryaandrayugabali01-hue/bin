@@ -49,3 +49,14 @@
 - `koin_policy_config_only_winrate` and `koin_round_probability_only` enforce PROBABILITY-only policy/round inserts. `koin_policy_batches_no_delete` only blocks DELETE; batch-table INSERT/UPDATE retirement guards remain absent. Candidate migration 0040 is not live.
 - `koin_round_validate_settlement` enforces winning profit 85–95 and total multiplier 18,500–19,500 basis points, consistent with the BOS 19 December correction. Full live outcome/settlement lifecycle remains unverified.
 - Every D1 operation was SELECT-only; per-query metadata `rows_written=0`, `changed_db=false`. Evidence: `evidence/run667-live-d1-owner-runner-recheck-20261231-1926.md`.
+
+
+## Run 668 — production D1 schema and ledger recheck (2026-12-31T20:30:14+07:00)
+
+- Latest applied migration remains ID 28, `0028_winrate_multiplier_contract.sql`; production D1 has 24 tables.
+- User role/status aggregates: Admin/CLOSED=1; Member/ACTIVE=5; Member/CLOSED=11; Owner=0. `owner_guard`=0; active Admin=0.
+- Koin table counts: accounts=0, admin operations=0, ledger=0, rounds=0, policy versions=0, policy audit=0, batch rows=0.
+- `admin_user_assignments` and `koin_topup_orders` are absent; `users.auth_epoch` and `sessions.auth_epoch` are absent.
+- Trigger evidence: Global policy insert is restricted to PROBABILITY/no batch fields; new rounds are restricted to PROBABILITY/no batch linkage; policy rows are immutable. The legacy batch table has only a no-delete trigger, with no INSERT/UPDATE retirement guards in production. Candidate migration 0040 adds those guards but is not live.
+- Stake trigger remains 10,000–10,000,000 cents (100.00–100,000.00 Koin), not the approved 50,000.00 cap. Settlement trigger bounds remain 85–95 profit and 18,500–19,500 total multiplier basis points.
+- All SQL/PRAGMA reads were read-only; every result reported `rows_written=0`, `changed_db=false`. Evidence: `evidence/run668-live-d1-owner-seed-batch-runner-recheck-20261231-2030.md`.
