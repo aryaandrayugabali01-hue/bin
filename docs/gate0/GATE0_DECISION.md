@@ -44,3 +44,18 @@ No production resource or data changed. Gate 0 remains NO-GO for round, ledger, 
 6. Public baseline remains PASS per Run 655; no new public screenshot/HTTP result is inferred in Run 666.
 
 No production Worker, D1, binding, secret, public/auth page, account, balance, ledger, round or settlement changed. All D1 queries were SELECT-only with `rows_written=0`, `changed_db=false`. Gate 0 remains NO-GO for round, ledger, provisioning, schema, migration, deployment or live acceptance work. Evidence: `evidence/run666-live-cloudflare-d1-runner-market-recheck-20261231.md`.
+
+
+### Run 667 decision update (2026-12-31T19:26:17+07:00)
+
+**GATE0_DECISION: NO-GO**
+
+1. Live Worker remains v89/100%; D1 remains migration 0028 with 24 tables. Owner=0, owner_guard=0, active Admin=0; live Worker secret names contain no Owner credential/bootstrap binding.
+2. Production stake trigger still permits 100,000.00 Koin; approved 50,000.00 cap is not live. BATCH_QUOTA policy/round inserts are rejected, but the legacy batch table only has a no-delete trigger; candidate migration 0040 is not live.
+3. D1 Koin accounts, ledger, rounds, policy versions, policy audit and batch rows are all zero. Admin assignment, auth_epoch and Top Up order tables are absent.
+4. PR #170 candidate source contains first-Owner/first-Admin and Global 50.00% seed logic plus regression tests, but the current exact-head Biner CI, G0-537 and restore reruns failed before steps; no new test or restore PASS is established. Formal review submissions remain zero.
+5. Current and historical D1 Time Travel bookmarks are available; restore/rollback acceptance remains NOT VERIFIED. No production restore was attempted.
+6. Main CI #52756784966 is SUCCESS with 419/419 tests and deployment skipped. This is not candidate exact-head evidence.
+7. Public baseline remains the prior Run 655 PASS; no new screenshot/HTTP capture was performed in Run 667. Market rights and exact four-symbol/five-timeframe coverage remain BELUM DIKETAHUI.
+
+No production Worker/D1/binding/secret/user/balance/ledger/round/settlement/public/auth mutation occurred. All D1 queries were SELECT-only with `rows_written=0`, `changed_db=false`. Gate 0 remains NO-GO. Evidence: `evidence/run667-live-d1-owner-runner-recheck-20261231-1926.md`.
