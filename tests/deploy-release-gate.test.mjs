@@ -84,3 +84,15 @@ test('production deployment rechecks environment protection inside the protected
   assert.ok(migrationCommand > guardStart, 'environment guard must run before production D1 migration');
   assert.match(deployJob.slice(guardStart, firstCloudflareSecret), /prevent_self_review == true/);
 });
+
+test('production release evidence markers are checked as exact newline-terminated lines', () => {
+  const deployStart = workflow.indexOf('  deploy-production:');
+  assert.notEqual(deployStart, -1);
+  const deployJob = workflow.slice(deployStart);
+  for (const name of ['decision', 'backup', 'rollback']) {
+    const correct = `printf '%s\\n' "$${name}"`;
+    const broken = `printf '%s\\\\n' "$${name}"`;
+    assert.ok(deployJob.includes(correct), name + ' evidence must be emitted as a real newline-terminated line');
+    assert.ok(!deployJob.includes(broken), name + ' evidence must not append a literal backslash-n');
+  }
+});
