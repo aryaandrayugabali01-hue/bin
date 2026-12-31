@@ -1,0 +1,18 @@
+name: G0 hosted runner probe
+on:
+  push:
+    branches:
+      - audit/gate0-v11
+    paths:
+      - .github/workflows/g0-hosted-runner-probe.yml
+permissions:
+  contents: read
+jobs:
+  runner-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Confirm hosted runner allocation
+        run: |
+          echo "G0-672 runner probe"
+          echo "No checkout, secrets, database, artifacts, or deployment."
