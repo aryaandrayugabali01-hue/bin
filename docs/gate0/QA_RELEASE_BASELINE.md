@@ -2468,3 +2468,9 @@ Evidence: `evidence/run653-exact-head-restore-retry-auth-contract-live-d1-202612
 - GitHub Status marked “Run start delays for Actions runners” resolved at 2026-12-31 00:19 UTC; 00:11 update still noted one backlog partition. Our 01:33 UTC retries still failed, so the incident is context, not a proven complete cause.
 - Repository Actions billing/usage and runner-policy settings are unavailable through this connector. GitHub Docs says private-repo hosted-runner usage can be blocked after included compute is consumed without a valid payment method; this remains an unverified possibility, not a diagnosis.
 - main.protected=false; PR #170 Draft, 0 formal reviews; production environment reviewer settings remain BELUM DIKETAHUI. Latest known main CI #52756784966: 419/419 PASS; exact PR #170 head has no executed current-head CI/restore PASS.
+
+### Run 656 addendum — D1 Time Travel bookmark availability (2026-12-31T08:36+07:00 Asia/Jakarta)
+
+- Cloudflare D1 `GET /time_travel/bookmark` returned a current bookmark for the existing `biner-db` database.
+- This confirms a Time Travel bookmark is available; no restore operation was invoked.
+- Isolated restore verification remains NO-GO because the exact PR #170 restore workflow failed before runner allocation and no restore steps executed.

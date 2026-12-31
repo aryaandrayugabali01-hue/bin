@@ -37,3 +37,7 @@
 - Public baseline PASS from Run655.
 - Gate 0 NO-GO: production parity, Owner custody, market contract/entitlement, exact-head QA/restore, schema-aware rollback and independent release protection incomplete.
 - No public/auth page, Worker, D1, secret, binding, domain, traffic, user, balance, ledger, round or settlement changed.
+
+## D1 Time Travel check
+- Read-only Cloudflare D1 Time Travel bookmark lookup returned a current bookmark for existing `biner-db`.
+- No restore was invoked. Bookmark availability is not equivalent to verified backup/restore or schema-aware rollback; isolated restore acceptance remains NO-GO.
