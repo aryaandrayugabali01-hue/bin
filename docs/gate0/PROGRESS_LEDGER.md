@@ -143,3 +143,16 @@
 - **Result:** PARTIAL / NO-GO. Owner custody, production parity, 50,000 cap, batch write-retirement, exact-head QA, isolated restore/rollback, market rights/coverage and live acceptance remain open.
 - **Production boundary:** public/auth pages, Worker, D1, bindings, secrets, balances, ledger, rounds, settlements, users and traffic unchanged.
 - **Next exact task:** `G0-671-LOCAL-OWNER-FIRST-ADMIN-WRANGLER-QA-AND-RESTORE-REHEARSAL-001` — execute candidate migrations and Owner-first/Admin/Global-50 integration in isolated local D1; retry exact-head Actions after runner assignment; continue independent public/market/rollback evidence.
+
+## Run 671 — 2026-12-31T23:39:19+07:00
+- Task: G0-671-LOCAL-OWNER-FIRST-ADMIN-WRANGLER-QA-AND-RESTORE-REHEARSAL-001.
+- Reopened and verified exact authority ZIP; SHA-256 matched, CRC PASS, manifest 64/64.
+- Queried active Cloudflare Worker v89 version content read-only and fingerprinted the deployed bundle: 1,204,895 bytes; SHA-256 da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7.
+- Confirmed deployed Worker v89 still has 100,000 Koin max, legacy *.vxc symbol contract, no auth_epoch, no admin_user_assignments, no assigned-member scoping, and swallowed scheduled recovery errors.
+- Rechecked production D1 by SELECT only: migration 0028, 24 tables, Owner 0, Owner guard 0, active Admin 0, closed Admin 1, active Member 5, closed Member 11, Koin accounts/ledger/rounds/policies/audit/batches all 0. changed_db=false, rows_written=0.
+- Inspected production triggers: policy insert and round insert reject BATCH_QUOTA; batch table only has no-delete guard; round reserve/settlement triggers are present and enforce immutable settlement and 85–95 profit / 1.85x–1.95x total return.
+- Updated existing PR #170 candidate branch with trigger-only commit 6e71ff09bbf31cba2a3dacb3bb543d03a45d0573. Source/test/migration blobs unchanged. PR remains Draft; 0 reviews and 0 review threads.
+- Candidate Biner CI #5652, G0-537 #56, and restore #1187 all failed before steps with missing runner/log BlobNotFound. No tests, export, restore, migration replay or rollback ran.
+- Evidence: docs/gate0/evidence/run671-live-worker-v89-d1-and-qa-20261231.md; commit recorded in this run.
+- Production changes: none (Worker/D1/secrets/public/auth/users/balances/ledger/rounds/settlements unchanged).
+- Next exact task: G0-672-EXACT-HEAD-CI-ROOT-CAUSE-AND-OWNER-CUSTODY-001.
