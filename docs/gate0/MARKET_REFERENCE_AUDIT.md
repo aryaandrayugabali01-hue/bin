@@ -1517,3 +1517,12 @@ Provider terms checked this run:
 - Kraken requires prior permission for certain non-personal commercial uses of public endpoints, including market data. https://docs-legacy.kraken.com/api/docs/guides/global-intro/
 
 No provider entitlement or written permission was found in connected evidence. Symbol/timeframe coverage and provider rights remain critical FAIL/BELUM DIKETAHUI; the feed remains visual-only and must never determine outcome, payout or Koin value.
+
+
+### Run 675 source and provider-rights recheck — 2027-01-01T03:31:13+07:00
+
+- Current provider fallback is Kraken/Binance/CoinGecko 24-hour ticker data for PAXG/BTC/ETH/BNB/SOL/XRP, not the required four symbols and five timeframes.
+- Authenticated Member refresh skips the legacy `/api/market` fetch. Member Koin Home/Arena show feed/chart placeholders; no required timeframe, freshness or stale/disconnect state is wired into Member.
+- Twelve Data external display requires qualifying business rights and exchange licensing; Binance public datasets require a written enterprise licence for commercial use; CoinGecko terms prohibit API use for or to promote gambling (product classification remains unresolved); Kraken requires prior permission for certain non-personal commercial market-data uses.
+- No project evidence of provider entitlement, exchange permission or executed licence. Market acceptance remains FAIL / BELUM DIKETAHUI.
+- Evidence and official source URLs: `evidence/run675-live-d1-policy-market-recheck-20270101-0331.md`.
