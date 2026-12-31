@@ -347,3 +347,14 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 - Audit-branch CI #52862853718 attempt 1 and attempt 2 both failed before runner allocation (runner_id=0, steps=[]); deploy job skipped. This reproduces the CI infrastructure blocker on the audit branch.
 - No production Worker/D1/user/financial mutation; D1 rows_written=0 and changed_db=false.
 - Next: G0-655 — investigate repository Actions runner allocation/account execution capacity; obtain an executed exact-head CI and isolated restore result before accepting PR #170.
+
+
+## Run 655 — exact-head CI retry and live Worker/D1 verification (2026-12-31T07:34:25+07:00 Asia/Jakarta)
+
+- Reopened the exact authority ZIP. SHA-256 matched; ZIP CRC PASS; embedded manifest 64/64 file hashes and byte lengths PASS.
+- Reran failed jobs for PR #170 Biner CI #52852378012, G0-537 #52852371347, production snapshot restore #52852371387, and audit-branch Biner CI #52863026490. Attempt 4 for the three candidate runs and attempt 2 for the audit run all failed before runner allocation. Jobs API returned null runner IDs/names, empty labels and `steps=[]`; audit deploy job skipped. No test or restore step executed. Exact GitHub platform cause remains BELUM DIKETAHUI; connector cannot access Actions runner/permissions administration endpoints.
+- Live Cloudflare recheck: Worker biner v89 at 100%; deployment f5623454-2c7c-451e-a0c2-fb59e28edff1; D1 binding DB → biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; domain biner.my.id. Worker settings contain Admin/Google secrets and DB binding only; Owner bootstrap bindings absent. BINER resources are under the Primary Cloudflare account; the same D1 UUID is not present in the separate Zaindodi9 account connection.
+- Production D1 read-only verification: 24 tables, latest migration 0028; Admin/CLOSED=1, User/ACTIVE=5, User/CLOSED=11, Owner=0, active Admin=0, owner_guard=0; assignment table and auth_epoch columns absent; Koin accounts/ledger/rounds/policy versions/audit all 0. Stake trigger remains 100–100,000 Koin; canonical symbols, 50,000 cap and batch INSERT/UPDATE retirement are not live. Each query reported rowsWritten=0.
+- Evidence: `docs/gate0/evidence/run655-runner-retry-live-worker-d1-recheck-20261231.md`.
+- No production/public/auth/runtime mutation. Gate 0 remains NO-GO.
+- Next exact task: `G0-656-GITHUB-ACTIONS-RUNNER-CAPACITY-AND-EXACT-HEAD-RESTORE-ACCEPTANCE-001`; obtain runner administration/billing evidence outside the connector allowlist or a successfully allocated existing GitHub-hosted runner, then rerun exact PR #170 CI, G0-537 and isolated restore. Continue independent public 360/430 visual baseline, market entitlement/freshness and rollback acceptance in parallel.
