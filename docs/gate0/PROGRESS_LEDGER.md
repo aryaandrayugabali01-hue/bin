@@ -278,3 +278,10 @@
 - **Production boundary:** public pages/auth pages unchanged; Worker not deployed; D1 not written/migrated; balances, ledger, rounds, settlements and users unchanged.
 - **Result:** PARTIAL / NO-GO. Account mapping resolved; Owner/manual Admin production parity, schema migrations, PR #175 resolver fix, exact-head CI, restore/rollback and market acceptance remain open.
 - **Next exact task:** `G0-677-GITHUB-ACTIONS-ANNOTATION-BILLING-PERMISSION-DIAGNOSIS-AND-PR170-RESTORE-ACCEPTANCE-001` — inspect job annotations and repository Actions permissions/billing state through the owner settings path; once runner allocation works, rerun PR #170 Biner CI, G0-537 and isolated restore, plus PR #175 exact-head CI. Continue independent non-destructive Gate 0 checks while that access is unavailable.
+
+### Run 676 addendum — market parity and restore safety
+
+- Deployed v89 market source includes candle charts for 1m/5m/15m/1H plus unsupported extra intervals, but lacks EUR/USD and 30m and uses PAXG as GOLD proxy. Current main removes candle functions entirely and only returns 24h tickers. Exact symbol/timeframe contract remains incomplete and main is less capable than v89.
+- Full production D1 export was not started because Cloudflare documents that export may make the database unavailable during the operation. Time Travel bookmarks are available; restore acceptance remains unverified.
+- Latest audit branch HEAD after Run 676 evidence updates: `7053a5eda2f4e5fa1d640f1971464a842b4aaeec`. PR #60 remains open/Draft; no merge or production deploy.
+- Next task: `G0-677-GITHUB-ACTIONS-ANNOTATION-BILLING-PERMISSION-DIAGNOSIS-AND-PR170-RESTORE-ACCEPTANCE-001`.
