@@ -104,3 +104,13 @@ PR #170's QA workflow now declares `environment: production` and checks for a no
 - No production D1 rows were written.
 
 Next exact task: **G0-660** — check the queued candidate CI #5492 and exact-head restore/QA runs; verify the production environment reviewer rule and account entitlement; then continue the independent market/public/rollback evidence work while any runner-allocation blocker persists.
+
+
+## Post-trigger rerun result (2026-12-31T11:31:42+07:00 Asia/Jakarta)
+
+- Candidate Biner CI #5492, run `52901574570`, latest validation job `163778276818`: completed failure with no steps and no log URL.
+- Production snapshot restore #1139, run `52901571784`, job `163778285695`: completed failure with no steps and no log URL; no export or local restore occurred.
+- G0-537 QA #54, run `52901571836`, job `163778292394`: completed failure with no steps and no log URL; no QA test ran.
+- Audit-head CI #5502, run `52901835608`, job `163778220171`: completed failure with no steps and no log URL.
+- Failed jobs were retried through GitHub Actions; the latest attempts still ended before any job step or log was created. Exact runner/account cause remains BELUM DIKETAHUI.
+- The corrected release guard and regression test remain committed on PR #170 QA branch. The local Bash and Node predicate checks remain PASS; full GitHub CI acceptance is still NOT EXECUTED.
