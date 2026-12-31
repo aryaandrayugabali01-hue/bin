@@ -179,3 +179,9 @@
 - Blockers: Owner/bootstrap and assignment/auth_epoch parity; D1 migrations 0031/0032/0033/0035/0039/0040 not live; 100,000 cap; batch-table INSERT/UPDATE protection absent; legacy policy resolver bug; exact-head CI/restore runner unavailable; formal independent review absent.
 - Next task: `G0-673-PR175-EXACT-HEAD-CI-AND-LOCAL-OWNER-RESTORE-REHEARSAL-001`.
 
+### G0-672 follow-up
+
+- Local Node policy-guard regression matrix: `PASS 3/3` (BATCH_QUOTA rejected; PROBABILITY with batch_size rejected; valid PROBABILITY accepted).
+- PR #175 validate retry job `164135047037` failed before steps; log retrieval 404 `BlobNotFound` at 17:35:22Z. No candidate CI steps ran.
+- Next: `G0-673-PR175-EXACT-HEAD-CI-AND-LOCAL-OWNER-RESTORE-REHEARSAL-001`.
+
