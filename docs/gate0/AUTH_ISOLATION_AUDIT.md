@@ -1591,3 +1591,14 @@ Cloudflare's read-only Worker secret-binding metadata endpoint returned four nam
 Candidate PR #170 `scripts/check-owner-secrets.mjs` accepts either the direct Owner credential pair or, while the Owner singleton is uninitialized, `BINER_BOOTSTRAP_KEY`. Given the live Owner=0 / owner_guard=0 state and the observed secret names, the candidate release preflight resolves to `OWNER_AUTH_MODE_NOT_CONFIGURED`. The candidate test `tests/owner-secret-preflight.test.mjs` explicitly covers the same observed production binding set and expects fail-closed behavior.
 
 This is a verified production Owner-custody blocker, not a missing test assertion. No secret was changed and no Owner was provisioned.
+
+
+## Run 663 — Owner custody and independent reviewer recheck (2026-12-31T15:33:00+07:00 Asia/Jakarta)
+
+- Fresh deployed Worker binding metadata lists `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and D1 `DB`; Owner credential pair and `BINER_BOOTSTRAP_KEY` are absent. Secret values were not read.
+- Production aggregate counts remain Owner=0, active Admin=0, owner_guard=0. Migration 0031 cannot create Global 50.00% policy/audit in the current no-actor state; no provisioning or migration was attempted.
+- PR #170 remains Draft/open/unmerged at head `ebaf7fb4d078e53f1c57db07f95012ecf30ebfb2`; formal review submissions=0; requested reviewers empty.
+- Secondary connected GitHub identity `indrabli00-bot` has repository permission `none`; primary connected identity is the PR author. Independent reviewer acceptance is not established.
+- GitHub branch metadata explicitly reports main `protected=false`. Candidate PR workflow adds a required-reviewer and prevent-self-review preflight under `environment: production`, but this code is not live. Production Environment reviewer settings remain BELUM DIKETAHUI.
+- No Owner/Admin provisioning, secret change, session/role change, production D1 write, Worker deploy or user mutation occurred.
+- Evidence: `evidence/run663-release-guard-market-d1-recheck-20261231.md`.
