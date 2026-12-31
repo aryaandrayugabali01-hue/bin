@@ -652,3 +652,7 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - Evidence: `docs/gate0/evidence/run674-owner-assignment-restore-workflow-review-20270101.md`. Gate 0 remains NO-GO. Production public/auth pages, Worker, D1, bindings, secrets, users, balances, ledger, rounds, settlements and traffic unchanged.
 
 - **Next exact task:** `G0-675-EXACT-HEAD-RUNNER-RECOVERY-OWNER-CUSTODY-AND-RESTORE-RECHECK-001` — recheck runner allocation for PR #170 workflows and PR #175; if runners are assigned, execute exact-head CI/Owner QA/restore and collect full logs. If still unassigned, continue source-level A/B/rollback audit and close independent Gate 0 evidence.
+
+### Run 674 addendum — CI/protection
+
+PR #170 exact-head Biner CI #53025600238 / job #164189242926 failed before runner allocation (`runner_id=0`, `steps=[]`, 404 `BlobNotFound`); deploy skipped. The G0-537 and restore jobs also failed pre-runner. Branch metadata shows `protected=false`, but branch-protection/rulesets APIs returned 403, so actual protection state is BELUM DIKETAHUI.
