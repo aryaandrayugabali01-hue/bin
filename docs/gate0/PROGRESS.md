@@ -95,3 +95,11 @@ The restore workflow was inspected before retry: production D1 is exported read-
 - New exact-head Biner CI #53055694845 is running; G0-537 #53055689832 is pending. The previous Biner CI run on old head f27ce was cancelled by the new candidate push.
 - The prior-head restore run #53025596904 has passed read-only production snapshot export, 0028 baseline verification, isolated restore, candidate migration application and restored-clone integrity checks; its old-head regression suite is still running. This is useful migration/restore evidence, but it is not a test of the new source commit.
 - No production Worker, D1, secrets, users, balances, ledger, rounds, settlements, public pages or auth pages were changed.
+
+
+### Run 678 final poll
+
+- PR #127 is closed/merged (2026-12-19). PR #102 remains open and is the separate auth/security PR. PR #103 is closed/unmerged, while the atomic Global-pause guard is present in current main source. No historical PR was merged or cherry-picked during this run.
+- New PR #170 exact-head Biner CI #53055694845 is running at source/regression validation after successful checkout, dependency installation and full local D1 migration. G0-537 #53055689832 remains queued/pending.
+- Old-head PR #170 G0-537 #53025596966 and snapshot restore #53025596904 remain in progress. The restore run has already passed read-only snapshot export, 0028 verification, isolated migration and clone integrity verification; its exact-head test suite is not yet complete.
+- Current production main, Worker v89 and D1 0028 remain unchanged. No Gate 0 GO claim is made.
