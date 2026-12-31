@@ -17,3 +17,17 @@ No production resource or data was changed. Gate 0 remains NO-GO for round, ledg
 
 - Cloudflare D1 Time Travel exposes a current bookmark and a bookmark for `2026-12-24T00:00:00Z` on the existing `biner-db` created 2026-12-08. This establishes bookmark availability at that point, not successful restore.
 - No restore or rollback was executed. Retention duration and restored-clone integrity remain BELUM DIKETAHUI; Gate 0 stays NO-GO.
+
+
+### Run 665 decision update (2026-12-31T17:25:30+07:00)
+
+**GATE0_DECISION: NO-GO**
+
+1. Owner custody remains absent: Owner=0, owner_guard=0, active Admin=0, and the deployed v89 binding set has no Owner credential/bootstrap names.
+2. Production D1 remains migration 0028. The database has no Koin accounts/ledger/rounds/policies; assignment and auth-generation schema are absent; stake guard remains 100,000.00 Koin; BATCH_QUOTA compatibility schema remains.
+3. Main CI is green (419/419), but the exact PR #170 head and isolated restore retries again failed before runner allocation; no current-head restore/rollback acceptance exists.
+4. Public baseline remains PASS and the three shared/public source files compared with the Run 655 baseline commit are byte-identical.
+5. Market provider coverage is incomplete and current commercial display rights/plan approvals remain BELUM DIKETAHUI.
+6. Time Travel bookmark availability is evidenced for more than 23 days, but no restore was executed and the exact plan/retention and rollback rehearsal are not verified.
+
+No production resource or data changed. Gate 0 remains NO-GO for round, ledger, provisioning, schema, migration, deployment, or live acceptance work. Evidence: `evidence/run665-restore-market-public-recheck-20261231.md`.
