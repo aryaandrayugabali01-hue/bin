@@ -956,3 +956,14 @@ The minimal fail-closed fix is staged in PR #175, branch `fix/g0-reject-legacy-b
 - PR #175 exact-head CI attempt 6 failed before runner assignment; candidate source/test has not received runner-executed acceptance. The separate uploaded 5-test harness is synthetic and does not import the repository module.
 - Production Koin policy versions=0, so no active production row currently exercises this bug. It remains a current-main correctness defect and a restore/historical compatibility blocker until PR #175 passes exact-head CI.
 - Gate 0 remains NO-GO. Evidence: `evidence/run676-live-primary-d1-v89-source-runner-recheck-20270101-0427.md`.
+
+
+## Run 677 candidate policy resolver review — 2027-01-01 05:28 WIB
+
+A second retired-mode edge case was found in PR #175: a historical PER_USER row with non-null `distribution_mode` or `batch_size` could still be selected as a winrate override while the resolver emitted synthetic PROBABILITY. The QA candidate now accepts a PER_USER override only when both fields are NULL; invalid historical rows fall back to valid GLOBAL.
+
+- Source commit: `a6e91da8416ab228fc3305e8eff7e5ed25767482`.
+- Test commit / PR #175 head: `a526db219f01af65a8c194a62d22367175da9498`.
+- Regression covers legacy BATCH_QUOTA, non-null PROBABILITY mode, and non-null batch_size.
+- Static source/workflow assertions: 8/8 PASS.
+- Runtime test is NOT RUN because exact-head CI #53048722504 failed before runner allocation. This candidate is not merged or live.
