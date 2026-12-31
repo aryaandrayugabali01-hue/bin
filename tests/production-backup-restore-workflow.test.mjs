@@ -284,3 +284,11 @@ test('production Cloudflare export credential is scoped only to the read-only ex
   const exportStep = step('Export production D1 snapshot (read-only)');
   assert.ok(exportStep.includes('CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}'));
 });
+
+
+
+test('Owner/Admin QA workflow checks out the exact triggering commit rather than a moving branch tip', async () => {
+  const ownerQaWorkflow = await readFile(new URL('../.github/workflows/g0-537-qa-acceptance.yml', import.meta.url), 'utf8');
+  assert.match(ownerQaWorkflow, /ref:\\s*\\$\\{\\{\\s*github\\.event\\.pull_request\\.head\\.sha\\s*\\|\\|\\s*github\\.sha\\s*\\}\\}/);
+  assert.doesNotMatch(ownerQaWorkflow, /ref:\\s*qa\\/gate0-owner-auth-clean-main-20261224-run468/);
+});
