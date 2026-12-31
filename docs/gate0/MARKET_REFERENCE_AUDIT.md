@@ -1464,3 +1464,20 @@ Official provider terms were rechecked on 31 December 2026:
 BINER's account-specific provider entitlements, written permissions, required attribution layout and contractual classification remain BELUM DIKETAHUI. Existing source coverage remains incomplete for exact BTC/USDT, ETH/USDT, XAU/USD and EUR/USD instruments and 1m/5m/15m/30m/1H timeframes. Outcome isolation remains separate from Market Reference. No provider integration or runtime source was changed in this run.
 
 Evidence: `evidence/run666-live-cloudflare-d1-runner-market-recheck-20261231.md`.
+
+
+## Run 667 — current-main Market Reference source and provider-rights recheck (2026-12-31)
+
+### Source wiring
+- Current main `src/market-data.js` blob `bc918d5466e2a308682e8bd54561ed3f8d0c2357`: cache TTL 5,000 ms; maximum stale cache 60,000 ms; required bases are PAXG, BTC, ETH, BNB, SOL, XRP. Providers are Kraken, Binance and CoinGecko. Provider calls return 24-hour ticker fields, not the four required instruments with five required chart intervals.
+- Current main `src/ui.js` blob `42ff35cb316b221f7deb80b0598f4f821d11be34`: Member home around line 4994 renders BTC/USDT, ETH/USDT, XAU/USD and EUR/USD as static `—` placeholders with “Feed visual belum tersedia”. In `refresh()` around line 4034, market fetch is skipped whenever `state.user` exists. The authenticated Member page allowlist around line 5277 excludes legacy `trade`/ `legacy-trade` pages. The legacy trade view still has older symbols and intervals (including 4H/1D), not the required Member contract.
+- Current main `src/index.js` blob `d44b03c4647336718de6e3e606899743bdec4a81` exposes a GET `/api/market` handler around line 578 that returns the legacy ticker snapshot. It does not provide proof that the authenticated Member home is wired to the feed.
+- Current main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4` has no market/price/ticker/quote references in the 556-line source file. This supports the required separation: market data is not an outcome input in the current Koin engine source.
+
+### Current official provider terms
+- Twelve Data Terms of Use (checked 2026-12-31): default platform/data rights are Internal Use; external display or redistribution requires explicit tier/add-on or separate written agreement. Its business pricing page states Venture/Enterprise allow external display subject to exchange licensing; Enterprise+ is required for redistribution. Actual BINER entitlement and exchange add-ons remain BELUM DIKETAHUI. https://twelvedata.com/terms ; https://twelvedata.com/pricing-business
+- Binance Public Data terms state datasets are CC BY-NC-SA 4.0 and commercial utilization requires a separate written enterprise data licence. This source is specific to Binance Public Data datasets; whether the exact live endpoint used by BINER has a separate grant remains BELUM DIKETAHUI. https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf
+- CoinGecko API Terms prohibit using the API for or to promote gambling; public display/redistribution also depends on plan and attribution/rights. Whether BINER's closed-loop non-cash simulator falls within the contractual gambling restriction is BELUM DIKETAHUI and requires provider clarification before use. https://www.coingecko.com/en/api_terms
+- Kraken API Center states prior permission is required for certain non-personal commercial uses of publicly accessible endpoints, including market data. BINER's permission/entitlement remains BELUM DIKETAHUI. https://docs-legacy.kraken.com/api/docs/guides/global-intro/
+
+**Acceptance:** FAIL / BELUM DIKETAHUI. Current Member feed is not connected; required symbol/timeframe coverage is absent; freshness/error handling for the required set is not implemented; provider-specific rights are not proven. Market Reference remains visual-only and must not determine outcome, payout or Koin value.
