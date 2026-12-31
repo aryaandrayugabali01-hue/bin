@@ -1562,3 +1562,15 @@ Evidence: `evidence/run653-exact-head-restore-retry-auth-contract-live-d1-202612
 - PR #170 remains Draft at head 433e5d9ca18708732060b943b1210c0ff1e5cda4 with zero submitted reviews. Full candidate account-isolation tests remain NOT EXECUTED on this head because GitHub Actions did not allocate a runner.
 - No PII was queried or recorded. No account, role, session, secret, balance, ledger, round or settlement was changed.
 \n\n## Run 658 Owner binding and session ownership delta\n\n- Worker v89 version bindings contain Admin username/password, Google client ID/secret and D1 DB only. Owner username/password secret bindings are absent. No secret values were read or recorded.\n- Production Owner count and owner_guard rows remain zero; user role/status counts are Admin/CLOSED 1, User/ACTIVE 5, User/CLOSED 11.\n- Main source session ownership is correctly derived server-side and Koin account/round/ledger reads bind to authenticated `user.id`. Production Owner bootstrap remains NO-GO until the required Owner credentials and guarded singleton record exist under approved release control. [Run 658 evidence](evidence/run658-live-d1-worker-market-ci-20261231.md).
+
+## Run 659 — Owner bootstrap and role/session isolation
+
+PR #170 QA candidate source was inspected at final head `236ea6a7f18f19ed316f0f9bf9fb518754398a20`.
+
+- Member, Admin and Owner cookies map to distinct expected roles. Session acceptance checks token hash, expiry, ACTIVE account status and matching auth epoch. Owner requires the singleton owner_guard and exactly one Owner row.
+- D1 0028 compatibility is fail-closed: Member legacy sessions can continue; Admin/Owner sessions are rejected until migrations 0035/0039 provide auth_epoch and assignment schema.
+- First Owner claim supports direct Owner credentials or a 64-hex one-time bootstrap key. The bootstrap path checks role/session, rate-limits attempts, compares the key in constant time, batches guard/role/session/audit changes, and removes the Member session. Direct credentials are required for later Owner login/recovery after a singleton Owner exists.
+- Admin–Member assignment is exclusive and session-epoch-bound. Admin can claim an unassigned Member; assignment plus audit is batched. Per User policy/provisioning/detail and audit views are assignment-scoped. Owner-only release is enforced by migration 0039 triggers.
+- Candidate tests exist for Owner bootstrap, direct Owner login, session-generation races, role isolation and restored-D1 Admin A/B HTTP isolation. The restored-D1 Admin A/B test requires `BINER_RESTORED_D1_INTEGRATION=1`; it has not run on this head.
+- Production still has no Owner, no Owner secret names, no auth_epoch, no Admin assignment table and no active Admin. Candidate source controls are not production evidence.
+- Exact source references, test gating and live counts: [Run 659](evidence/run659-owner-bootstrap-session-isolation-release-guard-20261231.md).
