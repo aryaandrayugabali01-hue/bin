@@ -25,3 +25,13 @@
 - Domain `biner.my.id`; D1 binding `DB` -> `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; D1 storage version `production`; latest applied migration 0028.
 - Mode: production metadata/read-only SQL and isolated QA workflow retries. D1 writes=0; `rows_written=0`; `changed_db=false`.
 - Owner secret binding names and Owner singleton remain unresolved; see `AUTH_ISOLATION_AUDIT.md` and Run 666 evidence.
+
+
+## Run 667 — live identity recheck (2026-12-31T19:26:17+07:00)
+
+- Authority ZIP SHA-256 reverified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS.
+- Main commit: `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; PR #170 candidate: `ebaf7fb4d078e53f1c57db07f95012ecf30ebfb2`.
+- Audit branch `audit/gate0-v11`; GitHub compare reports 1,986 commits ahead / 0 behind main. Keep audit-only; do not merge.
+- Cloudflare API confirms Worker `biner` v89 at 100%, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, domain `biner.my.id`, D1 binding `DB` to `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- D1 database version `production`, 24 tables, latest migration 0028. Mode: deployed metadata/read-only SQL and isolated GitHub QA reruns.
+- Evidence: `evidence/run667-live-d1-owner-runner-recheck-20261231-1926.md`.
