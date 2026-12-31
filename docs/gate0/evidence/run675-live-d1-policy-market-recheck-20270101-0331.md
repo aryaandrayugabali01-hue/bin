@@ -76,3 +76,41 @@ Trigger inspection:
 - Gate 0 remains **NO-GO**. Critical blockers: Owner custody/first-Admin and Admin assignment; production migration parity; the 50,000 cap and full batch retirement guards; exact-head candidate CI and isolated restore/rollback; independent security review; public same-viewport visual comparison; Market Reference feed/provider rights; full Member/Admin acceptance.
 - No production Worker, D1, binding, secret, user, balance, ledger, round, settlement, public page or auth page was changed. No production migration or deployment occurred.
 - Next exact item: continue Gate 0 evidence work by resolving the pre-runner CI dispatch failure and verifying candidate restore/rollback on an isolated D1 snapshot; keep the decision NO-GO until exact-head evidence exists.
+
+
+## Run 675 addendum — complete Koin schema and ledger mechanics
+
+### Live schema inventory
+
+The D1 catalogue contains 24 application tables plus Cloudflare's `_cf_KV` system table:
+`audit_logs`, `auth_attempts`, `auth_identities`, `d1_migrations`, `deposit_requests`, `exchange_trades`, `idempotency_requests`, `invite_codes`, `koin_accounts`, `koin_admin_operations`, `koin_ledger`, `koin_policy_audit`, `koin_policy_batches`, `koin_policy_control`, `koin_policy_versions`, `koin_rounds`, `ledger`, `owner_guard`, `sessions`, `system_control`, `user_notifications`, `users`, `wallets`, `withdrawal_requests`.
+
+The full applied migration history is 0001–0028. The active Koin schema was introduced in 0023; 0024/0025 remove older trading/MOU contracts; 0026 sets the original stake limits; 0027 records the legacy payout range; 0028 separates win-profit percent from Admin Winrate and adds the probability/payout-snapshot guards. 0029–0033 are present in main but not applied to production.
+
+### Actual Koin schema and ledger mechanics
+
+- `koin_accounts`: one row per user, integer `available_cents` and `reserved_cents`; `accountSummary()` reads these materialized fields directly. One Koin is represented internally as 100 cents; this is an internal decimal scale, not an IDR or cash exchange rate.
+- `koin_ledger`: append-only event journal with available/reserved deltas and after-balance snapshots, reference type/id, actor and unique per-user idempotency key. UPDATE and DELETE are blocked by triggers.
+- `koin_admin_operations`: append-only PROVISION operation, unique per actor/idempotency key. Its AFTER INSERT trigger creates/increments the Koin account and writes the PROVISION ledger event in the same D1 statement.
+- `koin_rounds`: one record per round, unique per user/idempotency key; status is RUNNING or SETTLED; planned and terminal outcome are constrained to MENANG/KALAH; policy snapshot and effective policy versions are stored on the row. There is no separate Koin position or reservation table; `reserved_cents` is the account reservation.
+- `koin_policy_versions` and `koin_policy_audit` store policy versions and audit events; versions/audit are immutable by triggers. `koin_policy_batches` is a legacy compatibility table with quota fields, currently empty.
+- Legacy `wallets`, `ledger`, `deposit_requests`, `withdrawal_requests` and `exchange_trades` remain in the database but are separate legacy systems; the Koin engine reads/writes its dedicated `koin_accounts` and `koin_ledger` tables.
+
+### Transaction and recovery source evidence
+
+- Round creation is a single `INSERT INTO koin_rounds` guarded by account availability and the global pause row. The AFTER INSERT trigger moves stake from available to reserved and appends `ROUND_RESERVED`; both changes are atomic with the round insert.
+- Settlement uses a conditional `UPDATE ... WHERE status='RUNNING' AND ends_at<=?`. The BEFORE UPDATE trigger checks the immutable round snapshot, due time, reserved balance, MENANG/KALAH-only result and payout arithmetic. The AFTER UPDATE trigger releases the reservation, credits total payout only on MENANG, and appends one settlement ledger event. The state transition is the concurrency guard.
+- The server applies the approved 85–95% profit component with integer-cent ceiling arithmetic. On MENANG the total payout includes stake plus profit; on KALAH the entire reserved stake is consumed.
+- GET account/round/history/ledger paths call `settleDueRounds()` and then read persisted server records. The Worker scheduled handler also invokes settlement and logs caught errors. This is source-level recovery evidence; end-to-end disconnect/restart/reconciliation and rollback acceptance remain unverified.
+- No Koin account, ledger, round, policy or batch rows exist in production, so no live transaction or balance reconciliation has yet been exercised.
+
+### Migration parity details
+
+- 0029 is a no-op placeholder and expects an authorized Admin to create the first Global policy.
+- 0030 adds the four canonical visual-reference symbols while retaining historical `.vxc` symbols.
+- 0031 seeds Global Winrate 50.00% only when an ACTIVE Admin/Owner exists to be recorded as actor. Current production has zero ACTIVE Admin/Owner, so applying 0031 before Owner/Admin custody is established would create no seed row.
+- 0032 changes the new-round cap from 100,000.00 to 50,000.00 Koin.
+- 0033 adds INSERT and UPDATE guards for retired batch policy writes.
+- Production remains at 0028, so the live symbol CHECK still contains only the historical `.vxc` set, the live stake trigger still permits 100,000.00 Koin, and batch INSERT/UPDATE retirement guards are absent.
+
+Source references: `migrations/0023_koin_engine.sql` blob `8ace4e53db8fc6f2f80215a4523d75e0e5935fe6`; `migrations/0029_global_winrate_requires_explicit_admin_configuration.sql` blob `0e2e27e6b2286e9a8144681a4f19d60351d77468`; `migrations/0030_koin_canonical_market_reference_symbols.sql` blob `51fbf26192e2f14c321256c55307ba8fad6dff40`; `migrations/0031_seed_global_winrate_50.sql` blob `1b90497a6dbceb30b165dcfdbae07f0a4853d75d`; `migrations/0032_koin_max_stake_50000.sql` blob `af3bfd614b092669232414fd8494529bc5fd0e62`; `migrations/0033_retire_batch_policy_writes.sql` blob `097ccc326ecb3ed96bf34c2af5071fc47ea4dac7`. The live D1 reads remained SELECT/PRAGMA only (`rows_written=0`, `changed_db=false`).
