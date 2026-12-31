@@ -1727,3 +1727,24 @@ Market Reference remains **NO-GO**. Current main source is ticker-only and does 
 ### Run 661 — PR #103 / atomic GLOBAL pause provenance
 
 PR #103 is closed unmerged, but the atomic GLOBAL pause fix is already present in current main via ancestor commit `ab4c068338c2aa26f6c3dc43237b832b1d53afc3`. Current main `src/koin-engine.js` uses `env.DB.batch([update,audit])` for pause/resume and includes the `is_paused=0` condition in round INSERT. Compare confirms current main is 14 commits ahead of that commit and 0 behind. This item is source-verified PASS; no PR #103 merge/cherry-pick is needed. Overall Gate 0 remains NO-GO for the other blockers.
+
+
+## Run 662 decision delta (2026-12-31T14:23:13+07:00 Asia/Jakarta)
+
+| Gate 0 area | Result | Current evidence / critical gap |
+|---|---|---|
+| Authority package | PASS | Exact ZIP SHA matched; CRC PASS; 64/64 manifest file hashes verified. |
+| Baseline identity | PASS | Main `ebcc6e2c...`; Worker v89/version ID at 100%; D1 binding/UUID refreshed. |
+| Public baseline | PASS | Run 655 accepted baseline remains unchanged; no public/auth source changed. |
+| BATCH_QUOTA source retirement | PASS (main source/local QA) | Main migration 0033 and test exist; isolated SQLite test confirms historical rows preserved and new batch policy/table writes rejected. |
+| BATCH_QUOTA production retirement | NO-GO | Production D1 still 0028; batch table has no INSERT/UPDATE retirement triggers; migration 0033 not applied. |
+| Global 50 / stake cap parity | NO-GO | Production has no active Admin/Owner; 0031 cannot seed without an actor; 0032 50,000.00 cap is not live. |
+| Owner / assignment | NO-GO | Owner=0, active Admin=0, owner_guard=0; auth_epoch and Admin assignment migrations not live. |
+| Candidate exact-head QA / restore | NO-GO | PR #170 head `ebaf7fb4...`; attempt 3 CI, G0-537 and restore jobs all runner_id=0, steps=0, no log blobs. |
+| Independent review / release protection | NO-GO | PR #170 remains Draft with zero formal reviews; branch-protection read 403 and production Environment settings are not verifiable through current GitHub connection. |
+| Main CI | PASS | #52756784966: 419/419 PASS; deploy SKIPPED. |
+| Market / rollback / live acceptance | NO-GO | Required market entitlements/freshness, exact-head restore, schema-aware rollback and live acceptance remain incomplete. |
+
+**GATE0_DECISION: NO-GO.** No functional round/ledger/provisioning phase, production migration, Owner/Admin provisioning or production Worker release is accepted.
+
+No production Worker, D1, secrets, bindings, domain, traffic, public/auth pages, users, balances, ledger, rounds or settlements changed. All production SQL was SELECT/metadata-only; `rows_written=0`, `changed_db=false`. Evidence: `evidence/run662-authority-zip-d1-batch-retirement-runner-retry-20261231.md`.
