@@ -23,3 +23,13 @@
 - Candidate `scripts/check-owner-secrets.mjs` declares the required Owner names and validates only binding name/type metadata. It fails closed with `OWNER_AUTH_MODE_NOT_CONFIGURED` for the current live state. Candidate tests cover direct credential mode, first-claim bootstrap-only mode, missing/partial secret pair, disabled Owner, invalid singleton state, and non-access to secret values.
 - No Owner credential or bootstrap secret was provisioned or changed. Owner custody and first claim remain unresolved.
 - PR #170 remains Draft/unmerged with zero formal reviews and zero requested reviewers. Evidence: `evidence/run666-live-cloudflare-d1-runner-market-recheck-20261231.md`.
+
+
+## Run 667 — Owner custody and account aggregate recheck (2026-12-31T19:26:17+07:00)
+
+- Live user aggregate: one Admin account is CLOSED; five Member accounts ACTIVE and eleven Member accounts CLOSED. No Owner row; `owner_guard`=0; active Admin=0.
+- Live Worker secret binding names only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Owner names `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY` remain absent. Secret values were not read or changed.
+- Candidate PR #170 source `scripts/check-owner-secrets.mjs` checks secret name/type metadata and Owner singleton state, failing closed when no Owner auth mode is configured.
+- Candidate `src/index.js` around lines 1115–1130 places Admin creation, Admin audit, idempotent Global 50.00% PROBABILITY seed and policy audit in one `DB.batch`. Candidate integration test `tests/owner-bootstrap-wrangler-d1.integration.test.mjs` around lines 1450–1641 covers first Owner claim, skipped Global seed with no Admin, failed Admin-audit rollback, successful first Admin seed and duplicate protection. Current exact-head CI rerun did not execute these tests; no new PASS is claimed.
+- PR #170 remains open/Draft; formal review list returned zero submissions. Owner custody and independent review remain unresolved.
+- Evidence: `evidence/run667-live-d1-owner-runner-recheck-20261231-1926.md`.
