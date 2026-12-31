@@ -159,3 +159,7 @@ No public/auth page, production Worker, D1, binding, secret, user, balance, ledg
 ### Run 674 CI/protection addendum
 
 PR #170 Biner CI #53025600238 / validate job #164189242926 also failed before runner assignment (`runner_id=0`, `steps=[]`, log 404 `BlobNotFound`); deploy skipped. Together with G0-537 #53025596966 and restore #53025596904, no PR #170 exact-head workflow executed. GitHub branch metadata says `protected=false`, while branch-protection and rulesets endpoints are inaccessible (403), so actual protection/ruleset state remains **BELUM DIKETAHUI**.
+
+### Run 674 final D1 trigger check
+
+Production stake trigger still allows 100.00–100,000.00 Koin (10,000–10,000,000 cents). The legacy batch table has only a no-delete trigger; no INSERT/UPDATE guard exists. This confirms the 50,000.00 cap and full batch retirement parity remain NO-GO.
