@@ -1787,3 +1787,11 @@ These are local SQLite migration rehearsals, not D1 production writes or restore
 **GATE0_DECISION: NO-GO.** No functional phase, production migration, Owner/Admin provisioning, Koin ledger/round mutation or production Worker release is accepted. Full evidence: `evidence/run663-release-guard-market-d1-recheck-20261231.md`.
 
 Production change boundary: none. D1 statements were SELECT/PRAGMA-only; `rows_written=0`, `changed_db=false`.
+
+
+### Run 663 D1 contract clarification (2026-12-31T15:34:00+07:00 Asia/Jakarta)
+
+- **PASS:** deployed round/policy triggers enforce PROBABILITY-only, reject batch identifiers and client-supplied payout fields, require immutable total multiplier 1.85x–1.95x, and validate winning profit component 0.85–0.95 with integer-ceiling payout arithmetic. This is consistent with BOS's 19 December correction.
+- **NO-GO:** production stake trigger still permits 100,000.00 Koin; policy control singleton is unpaused but has no actor and `koin_policy_versions` is empty; batch table lacks INSERT/UPDATE retirement guards. Migration 0031/0032/0033 parity remains outstanding.
+- **NO-GO:** audit branch Biner CI #5577 failed before steps (empty step list, 404 `BlobNotFound` logs); no test executed.
+- Overall Gate 0 remains **NO-GO**. Evidence: `evidence/run663-release-guard-market-d1-recheck-20261231.md`.
