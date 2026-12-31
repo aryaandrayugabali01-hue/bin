@@ -82,3 +82,16 @@ The restore workflow was inspected before retry: production D1 is exported read-
 1. Collect the four running exact-head CI/QA/restore results.
 2. Apply the PR #175 Per User legacy-policy fail-closed predicate and its regression test to PR #170's comprehensive candidate branch, then rerun CI and isolated restore.
 3. Continue remaining Gate 0 evidence. Keep production release NO-GO until every critical decision-matrix row has current source/deployment evidence and independent release review.
+
+
+## Run 678 update — CI diagnosis and candidate patch
+
+- PR #175 exact-head rerun #53048722504 completed **FAIL**: 418/421 tests passed. All three failures were test false positives: source assertions rejected the literal `BATCH_QUOTA` inside an explanatory line comment, not executable batch logic. The failed assertions were in `tests/koin-engine.test.mjs` and `tests/product-contract-reconciliation.test.mjs`.
+- Applied the resolver hardening directly to the comprehensive PR #170 QA branch, without merging/cherry-picking PR #175:
+  - `src/koin-engine.js`: a PER_USER override is now eligible only when both `distribution_mode` and `batch_size` are NULL. Invalid legacy rows fall back to the active Global policy.
+  - `tests/koin-engine.test.mjs`: added regression cases for legacy BATCH_QUOTA, PROBABILITY-with-batch-size, and NULL-mode-with-batch-size rows; all must fall back to Global.
+  - `tests/koin-engine.test.mjs` and `tests/product-contract-reconciliation.test.mjs`: source assertions now strip comments before checking for active batch implementation, so an explanatory comment cannot cause a false failure.
+- PR #170 current candidate head is now `0d8e1fa6ee1a5c754fd44a56ff14ce471cf96847`. PR description updated to identify that exact head.
+- New exact-head Biner CI #53055694845 is running; G0-537 #53055689832 is pending. The previous Biner CI run on old head f27ce was cancelled by the new candidate push.
+- The prior-head restore run #53025596904 has passed read-only production snapshot export, 0028 baseline verification, isolated restore, candidate migration application and restored-clone integrity checks; its old-head regression suite is still running. This is useful migration/restore evidence, but it is not a test of the new source commit.
+- No production Worker, D1, secrets, users, balances, ledger, rounds, settlements, public pages or auth pages were changed.
