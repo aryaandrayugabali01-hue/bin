@@ -414,3 +414,9 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 - Both jobs completed failure within 8 seconds before runner allocation. Restore job 163729985894 and validation job 163729985788 each had runner_id=0, runner_name empty, steps=0, no logs. No snapshot export, local restore, migration, check or test executed.
 - This confirms the runner blocker persists on a fresh push-triggered run after the public incident was resolved. Exact repository/account-level cause remains BELUM DIKETAHUI.
 - Next: G0-658 — continue independent Gate 0 evidence; obtain account billing/usage or runner-policy visibility through an authorized account owner path; do not treat these no-run attempts as test failures or passes.
+
+
+### Run 657 D1 Time Travel bookmark check (2026-12-31T09:34:00+07:00 Asia/Jakarta)
+
+- Cloudflare D1 GET current Time Travel bookmark succeeded for existing biner-db. Bookmark availability is confirmed; the bookmark value is not copied into the audit report.
+- No restore request was sent. Production snapshot restore remains unverified because the fresh push-triggered restore workflow #52887140369 failed before runner allocation (runner_id=0, steps=0).

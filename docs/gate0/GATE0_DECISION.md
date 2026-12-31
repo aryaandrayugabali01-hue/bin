@@ -1640,3 +1640,10 @@ No production Worker, D1, secret, binding, domain, traffic, user, balance, ledge
 A fresh push-triggered restore and Biner CI run on exact audit commit bae42079615cf2c8b235befc19750228a6432638 again failed before runner allocation (runner_id=0, steps=0, no logs). This does not count as a test or restore failure inside the project; execution never began. It also does not close QA/restore acceptance.
 
 **GATE0_DECISION: NO-GO.** Exact-head candidate CI/restore, Owner custody, production D1 parity, market rights/freshness, independent review, branch protection and schema-aware rollback remain critical blockers.
+
+
+### Run 657 Time Travel evidence delta
+
+A current D1 Time Travel bookmark is available for biner-db. No restore was invoked and no isolated restore completed; bookmark availability alone does not satisfy backup/restore or schema-aware rollback acceptance.
+
+**GATE0_DECISION: NO-GO.**

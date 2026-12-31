@@ -2500,3 +2500,9 @@ Evidence: `evidence/run653-exact-head-restore-retry-auth-contract-live-d1-202612
 - New restore workflow #52887140369 and Biner CI #52887140377 were queued on the exact commit, then both failed before runner allocation at 2026-12-31T02:33:13Z–02:33:21Z.
 - Restore job 163729985894 and Biner validation job 163729985788 each returned runner_id=0, runner_name empty, steps=0 and no logs_url. No production snapshot export or local D1 restore occurred; no tests executed.
 - The failure remains repository/account-specific or otherwise outside the available job logs; exact cause BELUM DIKETAHUI. GitHub public status remains All Systems Operational.
+
+
+### Run 657 D1 Time Travel bookmark check
+
+- Current Cloudflare D1 Time Travel bookmark lookup succeeded for biner-db. This confirms a current bookmark is available, not that restore works.
+- No Time Travel restore request was sent. The existing isolated production-snapshot restore workflow #52887140369 failed before runner allocation; no production snapshot export or local restore step ran.

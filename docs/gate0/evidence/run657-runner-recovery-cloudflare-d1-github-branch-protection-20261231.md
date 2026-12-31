@@ -78,3 +78,8 @@ Both jobs completed failure before runner allocation. Raw GitHub Jobs API report
 Official GitHub Status remains All Systems Operational; the Dec 31 runner-delay incident was resolved at 00:19 UTC. Repository/account billing and runner-policy settings are not exposed by the connected GitHub tool. GitHub's current billing documentation states that standard hosted-runner usage for private repositories draws from included compute and is blocked after the allowance is consumed if no valid payment method is configured; this is a diagnostic possibility only, not a proven cause: https://docs.github.com/en/billing/concepts/product-billing/github-actions.
 
 GitHub's current documentation says branch protection/rulesets for private repositories require GitHub Pro, Team or Enterprise; Free supports them on public repositories. The repository is private and the Rulesets API returned 403 requiring Pro or public visibility. No visibility or protection setting was changed: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches and https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets.
+
+
+## Run 657 — D1 Time Travel bookmark availability
+
+A read-only GET of the current Time Travel bookmark for biner-db succeeded. The bookmark value is intentionally not recorded. No restore call was made. This confirms bookmark availability only; it is not restore verification. The new isolated restore workflow #52887140369 failed before runner allocation, so production snapshot export, local restore, candidate migrations and integrity checks did not execute.
