@@ -33,3 +33,18 @@
 - **Result:** PARTIAL / NO-GO. Public source parity PASS; D1 bookmark availability PASS; current market rights/coverage, Owner custody, production parity, exact-head restore/rollback and live acceptance remain open.
 - **Production boundary:** public/auth pages, Worker, D1, bindings, secrets, balances, ledger, rounds, settlements and users unchanged; `rows_written=0`, `changed_db=false`.
 - **Next exact task:** `G0-666-EXACT-HEAD-RESTORE-RUNNER-RECOVERY-AND-OWNER-CUSTODY-RECHECK-001`.
+
+## Run 666 — live Cloudflare, D1, batch-retirement, runner and market-rights recheck (2026-12-31T18:33:44+07:00)
+
+- **Task ID:** `G0-666-EXACT-HEAD-RESTORE-RUNNER-RECOVERY-AND-OWNER-CUSTODY-RECHECK-001`.
+- **Authority:** reopened exact ZIP; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; integrity PASS; manifest 64/64 PASS. BOS 19 Dec payout correction and 15 Dec PROBABILITY-only amendment applied.
+- **GitHub:** main `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; audit pre-run HEAD `56a138950d3669a527838345f409dfd6a8f39a5e`; PR #170 candidate `ebaf7fb4d078e53f1c57db07f95012ecf30ebfb2`, Draft/unmerged, reviews=0, requested reviewers=0.
+- **Cloudflare:** Worker v89/version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at 100%; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, version production.
+- **Owner:** live secret names only are `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; Owner credential/bootstrap names absent. Owner=0, owner_guard=0, active Admin=0. No secret values read or changed.
+- **D1:** latest migration 0028. Koin accounts/ledger/policy rows=0. Current policy and round triggers reject BATCH_QUOTA inserts; `koin_policy_batches` has no-delete only, with no INSERT/UPDATE retirement guard. Candidate migration 0040 adds those guards but is not live. Stake trigger remains 100,000.00 Koin, not 50,000.00. Settlement bounds remain 85–95 profit and 1.85x–1.95x total return.
+- **Backup:** current bookmark and bookmark for 2026-12-08T17:00:00Z are available. No restore was invoked; restore/rollback acceptance remains NOT VERIFIED.
+- **QA:** attempt 8 of Biner CI #52916636429, G0-537 #52916630320 and restore #52916630321 ended before steps; all jobs have `steps=[]`, and all log requests return 404 `BlobNotFound`. No candidate tests, snapshot export or restore ran. Main CI #52756784966 remains 419/419 PASS.
+- **Market:** official terms rechecked. Twelve Data external display requires explicit tier/add-on/written rights; Binance commercial datasets require a commercial license; CoinGecko public display needs attribution and redistribution needs separate rights, while its terms prohibit use for or to promote gambling (BINER classification under that clause BELUM DIKETAHUI); Kraken requires prior permission for certain non-personal commercial market-data uses. Current provider entitlements and exact symbol/timeframe coverage remain unproven.
+- **Files:** added `evidence/run666-live-cloudflare-d1-runner-market-recheck-20261231.md`; updated Gate 0 baseline, decision, QA/release, DB/ledger, auth and market reports.
+- **Result:** PARTIAL / NO-GO. Public baseline remains PASS per Run 655. Production Worker, D1, secrets, bindings, public/auth pages, users, balances, ledger, rounds and settlements unchanged. SELECT metadata: `rows_written=0`, `changed_db=false`.
+- **Next exact task:** `G0-667-OWNER-CUSTODY-AND-MARKET-RIGHTS-DISPOSITION-WITH-EXACT-HEAD-QA-RETRY-001`.
