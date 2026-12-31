@@ -452,3 +452,22 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 - Production mutation: NONE. No Worker, D1 schema/data, secrets, bindings, domain, traffic, users, balances, ledger, rounds, settlements, public/auth pages or production deployment changed.
 - **Result:** Gate 0 NO-GO.
 - **Next exact task:** G0-659 - inspect the Owner bootstrap and role/session isolation path on the current PR #170 head against current main, map every Koin route to its server-session guard, and continue exact-head QA/restore execution through available non-production paths.
+
+
+## Run 659 — Owner bootstrap, role isolation and release guard (2026-12-31T11:29:39+07:00 Asia/Jakarta)
+
+- **Task IDs:** G0-659-AUTHORITY, G0-659-OWNER-BOOTSTRAP, G0-659-SESSION-ISOLATION, G0-659-ADMIN-ASSIGNMENT, G0-659-KOIN-ROUTE-OWNERSHIP, G0-659-RELEASE-GUARD, G0-659-EXACT-HEAD-QA.
+- Reopened exact authoritative ZIP; SHA-256 matched, CRC PASS, manifest 64 files.
+- Refreshed main/Worker/D1 identity. Worker biner v89 remains 100%; D1 biner-db remains migration 0028. Owner=0, active Admin=0, owner_guard=0, auth_epoch columns absent, assignment table absent; Koin accounts/ledger/rounds/policy versions=0; Global control row unpaused. SELECT metadata rows_written=0, changed_db=false.
+- Inspected PR #170 candidate Owner bootstrap, direct credential login, session-generation guards, Admin assignment module, migration 0039 triggers, Koin Member/Admin route ownership and test gating. Candidate source binds Member reads to session `user.id`, and assignment-scopes Admin Koin data; this is not production evidence until exact-head tests and review pass.
+- Found a release-blocking workflow defect: three `printf` formats emitted literal `\n`, so exact-line grep rejected valid Gate 0/backup/rollback markers. Reproduced with Bash (double-backslash FAIL; single-backslash PASS).
+- Fixed on QA branch only:
+  - `23fcb796164e1b804f28051dc156eced3656e732` — correct all three release marker formats.
+  - `ff4ecd7c534bb632a3493c1f4b2aab4eea4f7631` — add regression test.
+  - `236ea6a7f18f19ed316f0f9bf9fb518754398a20` — trigger exact-head QA/restore rehearsal.
+- Local Bash check and Node regression-predicate check PASS. Candidate Biner CI #5492 queued; G0-537 run #54 and restore #1139 failed before runner allocation; audit-head #5490 also failed before runner allocation. No candidate integration or restore result yet.
+- Main CI baseline #5320 passed 419/419, with deploy skipped. This does not validate the new candidate head.
+- **Production mutation:** NONE. No Worker, D1, secret, binding, domain, traffic, public/auth page, user, balance, ledger, round or settlement changed.
+- **Result:** Gate 0 NO-GO.
+- **Next exact task:** G0-660 — check candidate CI #5492 and the exact-head restore/QA jobs; verify production environment reviewer protection and entitlement; continue independent market/public/rollback evidence if runner allocation remains blocked.
+- Full evidence: `evidence/run659-owner-bootstrap-session-isolation-release-guard-20261231.md`.
