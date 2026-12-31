@@ -35,3 +35,13 @@
 - Cloudflare API confirms Worker `biner` v89 at 100%, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, domain `biner.my.id`, D1 binding `DB` to `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
 - D1 database version `production`, 24 tables, latest migration 0028. Mode: deployed metadata/read-only SQL and isolated GitHub QA reruns.
 - Evidence: `evidence/run667-live-d1-owner-runner-recheck-20261231-1926.md`.
+
+
+## Run 668 — live identity refresh (2026-12-31T20:30:14+07:00 Asia/Jakarta)
+
+- Authority ZIP SHA-256 reverified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS; manifest 64/64 PASS.
+- Main HEAD `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; audit branch pre-run HEAD `ed1d2bc7dab19ef4ecf941cf33dac988adf18126`; PR #170 QA candidate `ebaf7fb4d078e53f1c57db07f95012ecf30ebfb2`.
+- Worker `biner` v89 at 100%; version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1); domain `biner.my.id`; D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- D1 production: 24 tables, latest applied migration 0028. Owner=0, owner_guard=0, active Admin=0. Binding metadata still has no Owner credential/bootstrap names; secret values were not read.
+- Mode: production metadata and SELECT-only SQL; isolated local synthetic SQLite tests. Every D1 read had `rows_written=0`, `changed_db=false`.
+- Evidence: `evidence/run668-live-d1-owner-seed-batch-runner-recheck-20261231-2030.md`.
