@@ -143,3 +143,21 @@ PR #175 failed-job rerun was accepted but validate job ID `164135047037` again f
 - PR #170 exact-head Biner CI run #53025600238, validate job #164189242926, also failed before runner allocation (`runner_id=0`, empty runner name, `steps=[]`); log retrieval returned 404 `BlobNotFound` at 2026-12-31T19:32:50Z. Deploy job #164189263372 was skipped.
 - Thus all three PR #170 exact-head checks (Biner CI, G0-537 Owner/Admin QA, production snapshot restore) failed before a runner/step; no full suite or restore PASS exists for `f27ce70...`.
 - GitHub branch metadata reports `protected=false`, but direct branch-protection API returned 403 and repository-rulesets API returned 403 (integration access/plan restriction). Actual protection/ruleset configuration is **BELUM DIKETAHUI**; production protection acceptance remains open.
+
+### Run 674 static source assertion result
+
+A focused static source assertion suite against exact PR #170 head `f27ce70fe7a79b5126e4912f65871a9e920fff62` passed **12/12**:
+1. G0-537 workflow exact triggering SHA.
+2. Restore workflow exact triggering SHA.
+3. Exact-head regression test present.
+4. G0-537 D1 explicitly local (`remote:false`, `--local`).
+5. QA Worker bound to disposable local D1.
+6. Temporary vars/config/persistence cleanup.
+7. Admin assignment validates session role and generation.
+8. Admin A/B and foreign-ID test coverage present.
+9. Actual Kraken→Binance→CoinGecko fallback order.
+10. Required XAU/USD and EUR/USD provider mismatch.
+11. Member Koin Arena static placeholder.
+12. Koin outcome engine has no market-provider dependency.
+
+This is source-level assertion only, not `npm run check`, `npm test`, browser, Worker integration or restore acceptance. GitHub jobs still failed before runner assignment.
