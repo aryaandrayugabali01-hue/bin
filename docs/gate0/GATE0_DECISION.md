@@ -1723,3 +1723,7 @@ No production Worker, D1, secret, binding, domain, traffic, public/auth page, us
 ### Run 661 market licensing addendum
 
 Market Reference remains **NO-GO**. Current main source is ticker-only and does not implement the required four symbols/five timeframes. Official provider terms now confirm external-display constraints: Twelve Data Venture/Enterprise for customer-facing display and Enterprise+ or separate rights for redistribution; Binance requires a separate written enterprise licence for commercial use; CoinGecko paid plans require attribution for public display and custom rights for redistribution/white-label; Kraken requires prior permission for certain non-personal commercial public-data uses. BINER's plan, exchange permissions, written licences, and exact BTC/USDT + ETH/USDT entitlement remain BELUM DIKETAHUI. Evidence: [Run 661](evidence/run661-exact-head-runner-d1-batch-retirement-20261231.md).
+
+### Run 661 — PR #103 / atomic GLOBAL pause provenance
+
+PR #103 is closed unmerged, but the atomic GLOBAL pause fix is already present in current main via ancestor commit `ab4c068338c2aa26f6c3dc43237b832b1d53afc3`. Current main `src/koin-engine.js` uses `env.DB.batch([update,audit])` for pause/resume and includes the `is_paused=0` condition in round INSERT. Compare confirms current main is 14 commits ahead of that commit and 0 behind. This item is source-verified PASS; no PR #103 merge/cherry-pick is needed. Overall Gate 0 remains NO-GO for the other blockers.
