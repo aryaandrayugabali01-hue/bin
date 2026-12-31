@@ -2533,3 +2533,11 @@ Evidence: `evidence/run653-exact-head-restore-retry-auth-contract-live-d1-202612
 - GitHub Status reported the runner start-delay incident resolved at 2026-12-31 00:19 UTC; repository runs still fail/queue before execution. Root cause remains BELUM DIKETAHUI.
 - No production snapshot export or local restore completed in this run. No production mutation.
 - Evidence: [Run 659](evidence/run659-owner-bootstrap-session-isolation-release-guard-20261231.md).
+
+
+### Run 659 post-trigger exact-head rerun
+
+- Candidate Biner CI #5492, restore #1139, G0-537 QA #54 and audit-head CI #5502 were retried. All latest attempts completed failure before any step/log URL was created.
+- No exact-head candidate tests, production snapshot export or isolated restore ran. The local Bash/Node regression-predicate checks for the release evidence newline fix passed.
+- Exact cause of GitHub job startup failure remains BELUM DIKETAHUI. GitHub Status reports the global runner start-delay incident resolved; this remains a repository/account-level execution blocker until a job actually starts.
+- [Run 659 evidence](docs/gate0/evidence/run659-owner-bootstrap-session-isolation-release-guard-20261231.md).
