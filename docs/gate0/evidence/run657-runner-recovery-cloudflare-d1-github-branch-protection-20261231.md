@@ -83,3 +83,9 @@ GitHub's current documentation says branch protection/rulesets for private repos
 ## Run 657 — D1 Time Travel bookmark availability
 
 A read-only GET of the current Time Travel bookmark for biner-db succeeded. The bookmark value is intentionally not recorded. No restore call was made. This confirms bookmark availability only; it is not restore verification. The new isolated restore workflow #52887140369 failed before runner allocation, so production snapshot export, local restore, candidate migrations and integrity checks did not execute.
+
+
+## Run 657 final audit-head CI check
+
+- Biner CI #52887278938 on audit head a5cf7578aeb951dd3fa845f383a4c534ba68f2f0 failed before runner allocation. Validation job 163730445512 had runner_id=0 and zero steps; deploy job skipped. No test or migration ran.
+- PR #60 is Draft/unmerged with 1,881 commits, 317 changed files and mergeable=false. The audit PR remains unmerged.

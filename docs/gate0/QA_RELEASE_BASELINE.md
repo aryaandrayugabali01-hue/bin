@@ -2506,3 +2506,9 @@ Evidence: `evidence/run653-exact-head-restore-retry-auth-contract-live-d1-202612
 
 - Current Cloudflare D1 Time Travel bookmark lookup succeeded for biner-db. This confirms a current bookmark is available, not that restore works.
 - No Time Travel restore request was sent. The existing isolated production-snapshot restore workflow #52887140369 failed before runner allocation; no production snapshot export or local restore step ran.
+
+
+### Run 657 final audit-head CI check
+
+- Biner CI #52887278938 on audit head a5cf7578aeb951dd3fa845f383a4c534ba68f2f0 failed before runner allocation. Validation job 163730445512: runner_id=0, steps=0; deploy job skipped. No source pack, local migration, npm check or tests executed on this exact audit head.
+- PR #60 remains Draft/unmerged, 1,881 commits, 317 changed files, mergeable=false. No merge or deployment was attempted.
