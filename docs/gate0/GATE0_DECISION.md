@@ -176,3 +176,11 @@ Production stake trigger still allows 100.00–100,000.00 Koin (10,000–10,000,
 - Exact-head PR #170 CI, G0-537 and restore reruns failed before runner assignment. No restore/rollback PASS is claimed. Public baseline retains Run 655 evidence; no new screenshots were captured this run.
 - No production Worker, D1, binding, secret, user, Koin state, public or auth mutation occurred. Live D1 queries report `rows_written=0`, `changed_db=false`.
 - Evidence: `evidence/run675-live-d1-policy-market-recheck-20270101-0331.md`.
+
+
+### Run 675 schema/API detail addendum
+
+- The live Koin account is materialized in `koin_accounts`; ledger snapshots are append-only in `koin_ledger`; round reserve/settlement triggers are atomic and idempotent at the row transition. No Koin data exists yet, so these are source/schema facts, not live transaction acceptance.
+- Production symbol CHECK is still historical `.vxc` only; main migration 0030 is not live. The 50,000 cap (0032), 50.00% seed (0031) and batch retirement write guards (0033) are not live. Migration 0031 also has no actor to seed until an ACTIVE Admin/Owner exists.
+- Current-main API session scoping is source-evidenced; deployed Owner bootstrap is blocked by absent Owner/bootstrap bindings and empty Owner guard. A/B isolation remains untested.
+- Gate 0 remains NO-GO.
