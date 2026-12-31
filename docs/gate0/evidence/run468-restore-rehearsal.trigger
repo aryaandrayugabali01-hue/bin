@@ -138,3 +138,8 @@ task=G0-671-LOCAL-OWNER-FIRST-ADMIN-WRANGLER-QA-AND-RESTORE-REHEARSAL-001
 candidate=qa/gate0-owner-auth-clean-main-20261224-run468
 candidate_head_before=ebaf7fb4d078e53f1c57db07f95012ecf30ebfb2
 reason=After the 31 December GitHub Actions runner incident was marked resolved, retrigger the existing disposable-local-D1 Owner direct-credential, Owner-created first Admin, exactly-one Global 50.00% PROBABILITY policy and immutable Admin-attributed audit acceptance; concurrently export production D1 read-only, verify migration 0028, restore only into isolated local D1, apply exact candidate migrations through 0040, verify integrity/foreign keys, Admin A/B assignment isolation and schema-aware rollback compatibility, then run npm run check and npm test. No production D1 writes, Worker deployment, secret changes, user provisioning, balance/ledger/round mutation, or public/auth changes.
+
+run674-exact-head-owner-admin-global50-restore
+task=G0-674-OWNER-ASSIGNMENT-AND-RESTORE-WORKFLOW-SOURCE-REVIEW-001
+candidate_head_before=7c8948c6b4ab061c65a7abe939649f364c2b071e
+reason=After pinning the G0-537 Owner/Admin QA workflow to the exact triggering commit, rerun disposable-local-D1 Owner direct-credential, Owner-created first Admin, exactly-one Global 50.00% PROBABILITY policy and immutable Admin-attributed audit acceptance. Export production D1 read-only, verify migration 0028, restore only into isolated local D1, apply exact candidate migrations, verify integrity and Admin A/B assignment isolation, and run full source/regression checks. No production D1 writes, Worker deployment, secret changes, provisioning, balance/ledger/round mutations, or public/auth changes.
