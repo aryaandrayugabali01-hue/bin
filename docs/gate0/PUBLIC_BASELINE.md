@@ -200,3 +200,12 @@ A new retrieval attempt for https://biner.my.id/, /admin/login and /owner/login 
 - Those exact route/viewport/device pairs were freshly recaptured and byte-compared in Run575. Both hosts have identical SHA-256 for each pair: admin/mobile `2fc321071f091105d796a0c96a78d7b438be9f0a996e66bd29e4d8e702248733`; admin-login/desktop `f6f1395986222b4e73afe568ab764ca7cf6f9a1761a0649bd470e1524d571145`; admin-login/mobile `2fc321071f091105d796a0c96a78d7b438be9f0a996e66bd29e4d8e702248733`.
 - Run575 supersedes the three stale Run648 REVIEW rows. Its 24/24 cross-host pairs are accepted; Run648 root 390×844 and 1440×900 comparisons both PASS. Reconciled total: 26/26 accepted pairs. Existing route-wide manifest remains 48/48 captures and 28/28 expected HTTP checks.
 - **PUBLIC_BASELINE: PASS.** The Run654 PARTIAL summary is superseded for the visual-review item only. Overall Gate 0 remains NO-GO due other critical blockers. Evidence: `evidence/run655-public-baseline-review-reconciliation-20261231.md`.
+
+
+### Run 665 — current-main source parity
+
+- Baseline commit `993d4e9d877b01773c94932e39e01a2a0a191d4c` was compared with current main `ebcc6e2c430c268e30fb44556391907f58cd8e6b`.
+- `src/public-shell.js`, `src/legal-pages.js`, and `src/ui.js` are byte-identical at the two commits. This confirms the accepted Run 655 public source baseline remains unchanged in these shared/public entry files.
+- Run 655 acceptance remains 48/48 route/viewport captures, 28/28 expected HTTP checks, 26/26 accepted visual pairs.
+- Current web-reader and curl probes could not resolve/retrieve `biner.my.id` from this runtime; HTTP status is therefore BELUM DIKETAHUI for this run. This is not recorded as an origin failure. No fresh screenshot was captured.
+- No public/auth source, route, Worker or deployment was changed. Evidence: `evidence/run665-restore-market-public-recheck-20261231.md`.
