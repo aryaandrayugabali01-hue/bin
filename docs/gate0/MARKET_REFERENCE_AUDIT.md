@@ -1535,3 +1535,12 @@ No provider entitlement or written permission was found in connected evidence. S
 - CoinGecko API Terms (2025-09-05) prohibit API use for or to promote gambling. Whether this closed-loop non-cash game is covered remains BELUM DIKETAHUI. https://www.coingecko.com/en/api_terms
 - Kraken API documentation requires prior permission for certain non-personal commercial use of public market data. https://docs-legacy.kraken.com/api/docs/guides/global-intro/
 - No project proof of the required provider entitlement, exchange permission or written determination exists. The Member feed remains unwired, so market-data acceptance remains FAIL / BELUM DIKETAHUI.
+
+
+### Run 676 — deployed-v89 versus main market source parity (2027-01-01T04:27:00+07:00)
+
+- Deployed v89 `src/market-data.js` blob `d6913319fcdf4268022f8ef6cee02b157f24fc43` includes candle/order-book/ticker paths and intervals 1m, 5m, 15m, 1H, 4H, 1D, 1W and 1M. Symbols include BTC, ETH, BNB, SOL, XRP and PAXG/GOLD; GOLD is explicitly a PAXG proxy.
+- Current main `src/market-data.js` blob `bc918d5466e2a308682e8bd54561ed3f8d0c2357` only provides 24-hour ticker snapshots for PAXG, BTC, ETH, BNB, SOL and XRP plus USDT. Candle/timeframe chart functions are absent. This is a source-parity regression relative to deployed v89.
+- Neither implementation satisfies the locked set BTC/USDT, ETH/USDT, XAU/USD, EUR/USD and 1m, 5m, 15m, 30m, 1H. v89 lacks EUR/USD and 30m and uses PAXG as a GOLD proxy; current main lacks candle intervals entirely.
+- Koin engine has no market-data import; market data is exposed through a separate route. This supports visual-only separation at source level, but member UI and end-to-end acceptance remain unverified.
+- Provider usage/display rights remain BELUM DIKETAHUI. Evidence: `evidence/run676-live-primary-d1-v89-source-runner-recheck-20270101-0427.md`.
