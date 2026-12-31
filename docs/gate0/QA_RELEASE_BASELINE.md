@@ -72,3 +72,13 @@
 - Node v22.16.0 scratch SQLite checks based on fetched candidate migration/test logic: Global 50.00% active-Admin seed, BATCH_QUOTA retirement, and first-Admin-after-migration seed retry/idempotency: 3/3 PASS. This is not full Worker/Wrangler end-to-end acceptance or exact-head CI.
 - Specific repository/account runner-dispatch cause remains BELUM DIKETAHUI. Restore/rollback remains NOT VERIFIED.
 - Evidence: `evidence/run669-live-owner-first-admin-runner-retry-20261231-2129.md`.
+
+## Run 669 addendum — exact source test verification
+
+- Re-fetched PR #170 candidate migration/test files and verified local Git blob hashes exactly match GitHub:
+  - migration 0031 `a0ed1a0f79921de10ca0b5b094ad61b9aa278f9b`;
+  - migration 0040 `a19fc872eaea4a78093f18413eae0505c1d8e10b`;
+  - Admin-only Global seed test `c41430afee6cbea199a47a59d089499793d8fbfb`;
+  - BATCH_QUOTA retirement test `d9f6fa72af9a6ba717c9fa0b085741ce840ba04f`.
+- Executed both exact candidate test files against the exact migration files in local in-memory SQLite: 2/2 PASS. Additional scratch seed retry/idempotency test: 1/1 PASS. Total 3/3 PASS.
+- These are unit-level SQLite results only. The full Worker/Wrangler G0-537 first-Owner/first-Admin flow remains unexecuted because the corresponding exact-head Actions run failed before runner assignment.
