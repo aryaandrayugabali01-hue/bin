@@ -643,3 +643,14 @@ Main CI #52756784966: npm run check PASS; npm test 419/419 PASS; deploy skipped.
 - Worker `biner` v89 / 100%; version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; domain `https://biner.my.id`.
 - D1 binding DB → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest migration 0028. Worker secret names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; Owner names absent.
 - Mode: production read-only; no production resource mutation.
+
+
+## Run 657 — Cloudflare resource identity refresh (2026-12-31T09:29:37+07:00 Asia/Jakarta)
+
+- The existing BINER Worker and D1 were located in the connected Primary Cloudflare account (account ID 67d2069a9ae076d3ce63a9aca629ea8b). The separate Zaindodi account connection returned 404 for Worker script biner; no resource was created or changed.
+- Worker biner version 89 (dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b) remains the 100% production deployment (f5623454-2c7c-451e-a0c2-fb59e28edff1).
+- Cloudflare Worker Domain API confirms biner.my.id is attached to service biner in production, enabled=true, previews_enabled=false.
+- Worker script settings confirm binding DB -> D1 UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485. Secret names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. No Owner bootstrap secret names are present.
+- Repository main remains ebcc6e2c430c268e30fb44556391907f58cd8e6b. Audit branch pre-update head d97a367824fb63865d3e14f1a93c4c63b75a0cb5. PR #170 head 433e5d9ca18708732060b943b1210c0ff1e5cda4; Draft, 195 commits, 62 files, zero formal reviews.
+- Authority package SHA-256 reverified; CRC passed; manifest declares 64 files excluding MANIFEST.json (65 ZIP entries total).
+- Mode: Cloudflare/GitHub read-only inspection plus isolated QA workflow reruns. No production mutation.

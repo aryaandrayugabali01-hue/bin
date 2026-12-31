@@ -1613,3 +1613,23 @@ Evidence: `docs/gate0/evidence/run655-public-baseline-review-reconciliation-2026
 | Release protection/rollback | NO-GO | main.protected=false; PR #170 Draft/0 reviews; environment reviewer and schema-aware rollback unverified. |
 
 **GATE0_DECISION: NO-GO.** Public baseline and source-level payout correction are closed; production parity, Owner custody, market acceptance, exact-head executed QA/restore, rollback and independent release protection remain critical.
+
+
+## Run 657 decision delta (2026-12-31T09:29:37+07:00 Asia/Jakarta)
+
+| Gate 0 area | Result | Current evidence / critical gap |
+|---|---|---|
+| Authority package | PASS | Exact SHA-256 matches; ZIP CRC PASS; manifest 64/64 files excluding manifest. BOS 15/19 Dec amendments remain controlling for PROBABILITY-only, 50.00% Global, 100–50,000 stake and 0.85–0.95 profit. |
+| Baseline identity | PASS | Main ebcc6e2; Worker v89/100%; production deployment f5623454; biner.my.id attached to Worker biner; D1 DB binding and UUID confirmed in Cloudflare Primary account. |
+| Public baseline | PASS | Prior accepted 48/48 capture manifest, 28/28 HTTP checks and 24/24 cross-host pairs plus 2/2 root comparisons remain accepted. No public/auth source changed. |
+| Main source/CI | PASS at source level | src/koin-engine.js has PROBABILITY, no active batch mode, 85–95 profit component and 100–50,000 Koin bounds. Main CI 52756784966: 419/419 PASS. |
+| Candidate CI/restore | NO-GO | Attempt 7 for PR #170 Biner CI, G0-537 and restore failed before runner allocation; runner_id=0, steps=0, logs absent. No current-head test or restore PASS. |
+| Production DB/ledger | NO-GO | D1 0028; stake trigger remains 100,000 Koin; assignment/auth_epoch schema absent; batch INSERT/UPDATE retirement guards absent; Koin accounts/ledger/round/policy rows empty. |
+| Owner/auth | NO-GO | Owner=0, owner_guard=0, active Admin=0; Owner secret bindings absent; Admin–Member assignment not enforced at D1 level. |
+| Market Reference | NO-GO | Existing feed integration, provider entitlement, exact symbol/timeframe freshness and failure recovery remain unaccepted. |
+| Release protection/review | NO-GO | main.protected=false; rulesets API 403 requires GitHub Pro or public repository; PR #170 has zero formal reviews; production environment reviewer settings BELUM DIKETAHUI. |
+| Rollback/live acceptance | NO-GO | Existing D1 Time Travel bookmark is not restore proof. Exact current candidate isolated restore and schema-aware Worker rollback remain unverified. |
+
+**GATE0_DECISION: NO-GO.** No functional phase, production D1 migration, Owner/Admin provisioning, Koin ledger/round mutation or Worker release is authorized by current evidence.
+
+No production Worker, D1, secret, binding, domain, traffic, user, balance, ledger, round, settlement or public/auth source changed. D1 rowsWritten=0; changed_db=false.

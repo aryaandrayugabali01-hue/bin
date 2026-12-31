@@ -16,3 +16,8 @@ Audit branch HEAD before trigger: 467754531bc786e36bd81279c7d9d9f65cbd1e42.
 Current main: 242fe22363af465aa926dbb27acfd1e89f68d711.
 Production D1 preflight: biner-db / 25ca82bc-ff0a-48ef-8a53-71cfa9832485, latest applied migration 0028. The existing workflow must export production D1 read-only, restore only into isolated local D1, apply current main migrations, verify integrity/foreign keys/Global 50.00%/50,000.00 Koin/PROBABILITY-only/canonical symbols, run source packing, npm run check and npm test, and delete ephemeral snapshot files.
 No production Worker deployment, D1 writes or migrations, secrets changes, Owner/Admin provisioning, balance/ledger/round/settlement mutations, or public/auth changes are authorized.
+
+## Run 657 restore rehearsal trigger — 2026-12-31T09:29:37+07:00 Asia/Jakarta
+
+Audit branch pre-trigger HEAD: d97a367824fb63865d3e14f1a93c4c63b75a0cb5.
+This update intentionally triggers the existing BINER Gate 0 Production Snapshot Restore workflow through its configured push path on audit/gate0-v11. Required execution: read-only export of production biner-db; verify migration 0028 snapshot; restore and apply current candidate migrations only in isolated local D1; verify integrity, foreign keys, Global 50.00%, 50,000.00 Koin cap, PROBABILITY-only and canonical symbols; run source packing, npm run check and npm test; remove ephemeral snapshot files. No production D1 writes/migrations, Worker deployment, secret changes, provisioning, balance/ledger/round/settlement mutation or public/auth source change is authorized by this trigger.

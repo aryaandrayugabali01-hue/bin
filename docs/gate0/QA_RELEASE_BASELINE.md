@@ -2480,3 +2480,15 @@ Evidence: `evidence/run653-exact-head-restore-retry-auth-contract-live-d1-202612
 - Attempt 6 rerun of Biner CI #52852378012, G0-537 #52852371347 and restore #52852371387 again failed within 7–11 seconds, at 2026-12-31T01:39:44Z–01:39:48Z.
 - Latest Biner CI job `163707032863`: zero steps; job logs endpoint returned 404/BlobNotFound. G0-537 and restore jobs also failed with no steps.
 - These retries occurred approximately 81 minutes after GitHub Status marked the runner-delay incident resolved. The exact repo/account-level cause remains BELUM DIKETAHUI; Actions billing/usage and runner-policy settings are not available through this connector.
+
+
+## Run 657 — post-incident exact-head rerun and release-protection check (2026-12-31T09:29:37+07:00 Asia/Jakarta)
+
+- Official GitHub Status currently reports All Systems Operational and Actions Operational. The Dec 31 incident “Run start delays for Actions runners” is marked Resolved at 00:19 UTC; its 00:11 UTC update still noted one backlog partition.
+- After the incident resolution, rerun attempt 7 was requested for PR #170 Biner CI run 52852378012, G0-537 run 52852371347, and production snapshot restore run 52852371387. All reruns were accepted by the API but again failed before runner allocation at 02:29:26Z–02:29:36Z. Jobs: 163707032863, 163707049390, 163707054541. Each had runner_id=0, empty runner name, steps=0 and no logs_url. Log download returned 404/BlobNotFound. No test, migration or restore step executed.
+- Audit PR #60 Biner CI run 52880379749 attempt 2 also failed before runner allocation (job 163707357822, runner_id=0, steps=0). Its restore run 52880379693 was skipped by the workflow condition for pull_request events; the existing push trigger file is being refreshed to invoke the existing isolated restore workflow through its configured push path.
+- Latest main CI remains run 52756784966 on main SHA ebcc6e2c430c268e30fb44556391907f58cd8e6b: source packing, dependency install, full local D1 migration and npm run check passed; npm test passed 419/419, zero failed/skipped. Deploy job skipped.
+- Main branch API reports protected=false and required status checks enforcement off. Repository is private. GitHub Rulesets API returned HTTP 403: “Upgrade to GitHub Pro or make this repository public to enable this feature.” No branch protection setting was changed. Production environment required-reviewer settings remain BELUM DIKETAHUI.
+- PR #170 remains Draft with zero formal reviews. Audit PR #60 remains Draft/unmerged; it reports 1,878 commits and 316 changed files and is not a production release path.
+- Root cause of runner_id=0 after the public incident was resolved remains BELUM DIKETAHUI. Actions billing/usage and runner-policy settings are not available through the current connector.
+- No production Worker deployment, D1 migration, secret change, user provisioning, balance/ledger/round/settlement mutation or public/auth source change occurred.

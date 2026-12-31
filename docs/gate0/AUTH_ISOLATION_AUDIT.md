@@ -1551,3 +1551,13 @@ Evidence: `evidence/run653-exact-head-restore-retry-auth-contract-live-d1-202612
 - Candidate PR #170 Owner login requires direct Owner credentials after bootstrap; Admin provisioning is Owner-only. Candidate secret preflight checks names/types and Owner singleton state without reading secret values.
 - Candidate first-Admin creation seeds Global 50.00% and audit event with Admin actor. Restored-D1 tests cover Owner/Admin A/B assignment and Member-cookie rejection (401), but exact candidate tests did not execute in this run.
 - main.protected=false; PR #170 has 0 formal reviews. Branch-protection detail API returned 403; production environment reviewer settings remain BELUM DIKETAHUI.
+
+
+## Run 657 — live Worker bindings and production role snapshot (2026-12-31T09:29:37+07:00 Asia/Jakarta)
+
+- Actual BINER Worker biner is in Cloudflare Primary account ID 67d2069a9ae076d3ce63a9aca629ea8b. The separate Zaindodi account connection returned 404 for this Worker; no resource was created or modified.
+- Worker v89 settings expose D1 binding DB -> 25ca82bc-ff0a-48ef-8a53-71cfa9832485 and secret binding names ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET only. No Owner bootstrap binding names were found; no secret values were read.
+- Production role aggregate: 1 CLOSED Admin, 5 ACTIVE Members, 11 CLOSED Members, 0 Owner; owner_guard=0. admin_user_assignments is absent. users.auth_epoch and sessions.auth_epoch are absent.
+- D1-level Admin operation validation only confirms target user role=user and status=ACTIVE; no Admin–Member assignment table/check exists in production.
+- PR #170 remains Draft at head 433e5d9ca18708732060b943b1210c0ff1e5cda4 with zero submitted reviews. Full candidate account-isolation tests remain NOT EXECUTED on this head because GitHub Actions did not allocate a runner.
+- No PII was queried or recorded. No account, role, session, secret, balance, ledger, round or settlement was changed.

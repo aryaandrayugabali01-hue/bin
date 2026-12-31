@@ -387,3 +387,21 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 ### Run 656 second retry addendum (2026-12-31T08:39:55+07:00 Asia/Jakarta)
 - Attempt 6 reran PR #170 Biner CI #52852378012, G0-537 #52852371347 and restore #52852371387; all failed before runner assignment at 01:39:44Z–01:39:48Z. Latest Biner job 163707032863 had zero steps and log retrieval 404/BlobNotFound.
 - No candidate test or restore executed. GitHub Status incident was resolved at 00:19 UTC; the later retry still failed. Exact cause remains BELUM DIKETAHUI.
+
+
+## Run 657 — post-incident runner retry, Cloudflare account/resource and D1 trigger audit (2026-12-31T09:29:37+07:00 Asia/Jakarta)
+
+- **Task IDs:** G0-657-AUTHORITY, G0-657-GITHUB-RETRY, G0-657-CLOUDFLARE-IDENTITY, G0-657-D1, G0-657-OWNER, G0-657-RELEASE-PROTECTION, G0-657-RESTORE-TRIGGER.
+- Reopened the exact Library ZIP. SHA-256 matched 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; unzip integrity PASS; manifest file_count_excluding_manifest=64 (65 total ZIP entries).
+- Main SHA ebcc6e2c430c268e30fb44556391907f58cd8e6b. PR #170 head 433e5d9ca18708732060b943b1210c0ff1e5cda4, Draft, 195 commits, 62 files, zero formal reviews. Audit PR #60 head d97a367824fb63865d3e14f1a93c4c63b75a0cb5, Draft, 1,878 commits, 316 files, zero formal reviews. PR #127 is merged.
+- GitHub Actions rerun attempt 7 for PR #170 Biner CI #52852378012, G0-537 #52852371347 and restore #52852371387: API accepted all reruns; all failed before runner allocation. Jobs 163707032863, 163707049390, 163707054541 each runner_id=0, steps=0, no log URL; logs returned 404/BlobNotFound. Audit PR #60 CI #52880379749 attempt 2 failed the same way. No test or restore step ran.
+- Official GitHub Status: All Systems Operational / Actions Operational; Dec 31 runner-delay incident Resolved 00:19 UTC. Repo-level runner root cause remains BELUM DIKETAHUI.
+- Latest main CI #52756784966: 419/419 tests PASS; full isolated local D1 migration PASS; deployment skipped.
+- Cloudflare Primary account contains Worker biner v89 at 100%, deployment f5623454-2c7c-451e-a0c2-fb59e28edff1; domain biner.my.id enabled for service biner; DB binding DB points to biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485. Separate Zaindodi account returned 404 for Worker biner. Owner secret names absent; only Admin and Google secret names exist.
+- D1 migration max 28; 25 tables including internal _cf_KV; Owner=0, owner_guard=0, Admin/CLOSED=1, User/ACTIVE=5, User/CLOSED=11; assignment/auth_epoch absent; Koin accounts/ledger/rounds/policy/audit/batch rows all 0. Nineteen relevant triggers inspected; stake maximum remains 100,000 Koin; batch table write-retirement incomplete; Admin assignment guard absent.
+- GitHub main protected=false; rulesets API 403 requires GitHub Pro or public repo. Repository is private; no protection change was made. PR #170 has zero formal reviews.
+- Refreshed existing run331 restore trigger file to invoke the existing push-triggered isolated restore workflow on this audit branch. It requests read-only production snapshot export and isolated local D1 restore only.
+- Files updated: GATE0_BASELINE.md, DATABASE_LEDGER_MAP.md, AUTH_ISOLATION_AUDIT.md, QA_RELEASE_BASELINE.md, GATE0_DECISION.md, PROGRESS_LEDGER.md, existing restore trigger, and new Run657 evidence.
+- Production mutation: NONE. All D1 queries SELECT-only; rowsWritten=0; changed_db=false. No Worker/D1/secret/binding/domain/traffic/user/balance/ledger/round/settlement/public/auth changes.
+- Result: Gate 0 NO-GO.
+- Next exact task: G0-658 — inspect new restore workflow run triggered by this commit; if runner allocates, verify snapshot export, isolated restore, exact migrations, integrity and tests; if it does not, record the current runner evidence and continue independent market entitlement/freshness, Owner custody, branch protection and schema-aware rollback work.

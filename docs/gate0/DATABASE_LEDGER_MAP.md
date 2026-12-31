@@ -658,3 +658,16 @@ Evidence: `evidence/run653-exact-head-restore-retry-auth-contract-live-d1-202612
 - 0028 rejects BATCH_QUOTA round inserts, but 0033/0040 batch-table and update-retirement protections are not live. Historical batch schema remains; batch table count=0.
 - Migration 0031 seeds Global 50.00% only when an ACTIVE Admin exists. Current production has none, so the migration alone would not seed now. Candidate first Owner-created Admin path also performs an idempotent Global-50 seed attributed to the first Admin; candidate test asserts this.
 - All successful D1 queries SELECT-only; rows_written=0, changed_db=false.
+
+
+## Run 657 — direct D1 schema, trigger and row-count refresh (2026-12-31T09:29:37+07:00 Asia/Jakarta)
+
+- Cloudflare account: Primary account ID 67d2069a9ae076d3ce63a9aca629ea8b. Existing D1 biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; Worker binding DB points to this UUID.
+- D1 migration table reports 28 applied migrations, maximum ID 28. sqlite_master lists 25 tables including internal _cf_KV (24 application tables).
+- Production role aggregate: admin/CLOSED=1; user/ACTIVE=5; user/CLOSED=11; Owner=0. owner_guard=0. admin_user_assignments absent; users.auth_epoch and sessions.auth_epoch absent.
+- Koin counts: koin_accounts=0; koin_ledger=0; koin_rounds=0; koin_policy_versions=0; koin_policy_audit=0; koin_policy_batches=0.
+- Nineteen relevant Koin/Admin/round/policy triggers were inspected. koin_round_probability_only rejects non-PROBABILITY and non-null batch fields. koin_policy_config_only_winrate enforces the current Global/Per User policy shape. koin_round_validate_settlement checks planned outcome and the 85–95 profit component / 1.85x–1.95x total payout contract.
+- Critical production mismatch: koin_round_validate_stake_bounds still allows 10,000–10,000,000 cents (100.00–100,000.00 Koin), while the approved maximum is 5,000,000 cents (50,000.00 Koin). The 0032 cap is not applied.
+- koin_policy_batches has a no-delete trigger but no INSERT/UPDATE retirement guard in the inspected trigger set. The legacy table remains present (zero rows).
+- koin_admin_operation_validate_user checks that the target is an ACTIVE user; the assignment table is absent and this trigger does not enforce an Admin–Member assignment.
+- All D1 operations were read-only SELECT/metadata reads. Every query reported rowsWritten=0; changed_db=false. No DDL/DML/migration was executed.
