@@ -523,3 +523,11 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 - **Production mutation:** NONE. No Worker deploy, D1 migration/DML, Owner/Admin provisioning, balance, ledger, round, settlement, secret, binding, domain, traffic, public/auth page or user change. D1 was SELECT-only.
 - **Result:** Gate 0 NO-GO.
 - **Next exact task:** G0-662 — obtain an independent human reviewer with repository review permission and verified production-environment protection; resolve the GitHub runner dispatch/account blocker; then rerun the exact candidate CI, G0-537 and isolated restore until real steps execute and all acceptance passes. Continue Owner first-Admin/Global-50 and production schema parity review.
+
+### Run 661 market-provider documentation addendum (2026-12-31T13:34:31+07:00 Asia/Jakarta)
+
+- Re-inspected current main `src/market-data.js` (blob `bc918d5466e2a308682e8bd54561ed3f8d0c2357`): Kraken/Binance/CoinGecko 24-hour ticker only, PAXG/BTC/ETH/BNB/SOL/XRP/USDT, 5-second cache, 60-second stale fallback. It is not the required Member four-symbol/five-timeframe feed.
+- Rechecked official Twelve Data, Binance, CoinGecko and Kraken provider terms. Twelve Data documents XAU/EUR coverage and 1m/5m/15m/30m/1H intervals but requires Venture/Enterprise for external display and Enterprise+ or separate rights for redistribution; non-US and exchange permissions may be additional. Binance market-data terms require a written enterprise licence for commercial use. CoinGecko paid plans allow customer-facing display with attribution; redistribution/white-label needs custom rights. Kraken requires prior permission for certain non-personal commercial public-data uses.
+- BINER account entitlements, executed licences, attribution acceptance, and exact BTC/USDT + ETH/USDT Twelve Data symbol availability remain BELUM DIKETAHUI. No provider selection or data integration was made.
+- Market Reference remains visual-only; outcome source is independent.
+- Official-source links and detailed result: [Run 661 evidence](evidence/run661-exact-head-runner-d1-batch-retirement-20261231.md).
