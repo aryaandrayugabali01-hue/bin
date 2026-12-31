@@ -42,3 +42,12 @@
 - Candidate PR #170 source `src/index.js` blob `461a31dd3958583c60d337c687b30e8943085800` contains Owner-session enforcement and first Admin creation with Admin audit plus Global 50.00% policy/audit seed. Candidate migration 0031 seeds only with an active Admin actor.
 - Exact candidate unit checks for active-Admin-only Global seed passed locally (1/1). The full local Wrangler Worker / Owner-first-Admin workflow was inspected but not run; exact-head GitHub runner attempts failed before steps. Owner provisioning remains blocked by missing production Owner binding names and missing auth/assignment schema.
 - PR #170 remains Draft/unmerged with no formal independent review recorded. Evidence: `evidence/run668-live-d1-owner-seed-batch-runner-recheck-20261231-2030.md`.
+
+
+## Run 669 — active Worker Owner binding and candidate path review (2026-12-31T21:29:59+07:00)
+
+- Cloudflare GET of active Worker settings and version metadata confirmed only `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and D1 binding `DB`. Owner credential/bootstrap names are absent; values were not read.
+- Candidate PR #170 has two explicit Owner paths: direct credentials using `OWNER_USERNAME` + `OWNER_PASSWORD`, or Member-session bootstrap using `BINER_BOOTSTRAP_KEY`. Neither path is configured in active production Worker metadata.
+- Candidate Admin provisioning source batches Admin row, Admin audit, Global 50.00% PROBABILITY policy seed and policy audit; candidate G0-537 workflow uses disposable local D1 and verifies Owner login, first Admin creation, Admin login and role boundary. This code is not deployed.
+- Live D1 still has Owner=0, owner_guard=0, active Admin=0, and no `auth_epoch` or `admin_user_assignments`.
+- Owner custody remains a critical NO-GO. No secret was read, created, changed or deployed. Evidence: `evidence/run669-live-owner-first-admin-runner-retry-20261231-2129.md`.
