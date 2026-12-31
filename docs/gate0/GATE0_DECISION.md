@@ -121,3 +121,12 @@ Official provider terms reviewed on 31 Dec 2026: Twelve Data external display re
 
 ## Run 671 retry attempt 16
 The latest exact-head rerun was accepted but all three candidate workflows again failed before steps with BlobNotFound (16:43:59Z). GitHub Status is currently All Systems Operational, with the Dec 31 runner-delay incident marked resolved but residual backlog noted. This does not establish a repository-level cause or provide test/restore acceptance. Gate 0 remains NO-GO.
+
+## Run 672 decision update — 2027-01-01 00:34 WIB
+
+**GATE0_DECISION: NO-GO**
+
+New critical source finding: current main `resolvePolicy()` reinterprets an enabled historical GLOBAL `BATCH_QUOTA` row as PROBABILITY. A synthetic source-level reproduction confirms the behavior; the current-main test fixture also expects it. Minimal fix and regression are staged in Draft PR #175, but exact-head CI failed before runner allocation and no formal review exists.
+
+Production parity remains NO-GO: Worker v89 at 100%; D1 migration 0028; stake trigger still permits 100,000.00 Koin; Owner and Owner guard rows are 0; Admin assignment table and `auth_epoch` are absent; retired batch table lacks INSERT/UPDATE protection. Restore/rollback and live acceptance are not proven. Public baseline retains the accepted Run 575 evidence; this run's supplemental screenshot was not persisted or counted.
+
