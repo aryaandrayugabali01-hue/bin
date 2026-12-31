@@ -132,3 +132,9 @@ run661-exact-head-owner-admin-global50-restore
 task=G0-661-EXACT-HEAD-OWNER-ADMIN-GLOBAL50-RESTORE-AND-RELEASE-GUARD-ACCEPTANCE-001
 candidate_head_before=236ea6a7f18f19ed316f0f9bf9fb518754398a20
 reason=Re-run Biner CI, G0-537 direct Owner/Admin/Global-50 QA and read-only production D1 snapshot export with isolated local restore on the exact current candidate. Verify migration 0028 baseline, exact candidate migrations, Owner-only first Admin provisioning, exactly one enabled 50.00% PROBABILITY Global policy and immutable audit, restored Admin A/B ownership, release evidence marker regression and schema-aware rollback compatibility. Production export remains read-only; all migrations, fixtures and restore operations remain isolated local QA. No production D1 writes, Worker deployment, secret changes, provisioning, balances, ledger, rounds, settlements, or public/auth changes.
+
+run671-exact-candidate-owner-admin-global50-restore
+task=G0-671-LOCAL-OWNER-FIRST-ADMIN-WRANGLER-QA-AND-RESTORE-REHEARSAL-001
+candidate=qa/gate0-owner-auth-clean-main-20261224-run468
+candidate_head_before=ebaf7fb4d078e53f1c57db07f95012ecf30ebfb2
+reason=After the 31 December GitHub Actions runner incident was marked resolved, retrigger the existing disposable-local-D1 Owner direct-credential, Owner-created first Admin, exactly-one Global 50.00% PROBABILITY policy and immutable Admin-attributed audit acceptance; concurrently export production D1 read-only, verify migration 0028, restore only into isolated local D1, apply exact candidate migrations through 0040, verify integrity/foreign keys, Admin A/B assignment isolation and schema-aware rollback compatibility, then run npm run check and npm test. No production D1 writes, Worker deployment, secret changes, user provisioning, balance/ledger/round mutation, or public/auth changes.
