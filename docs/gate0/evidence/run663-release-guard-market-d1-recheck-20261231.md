@@ -61,3 +61,13 @@
 **GATE0_DECISION: NO-GO.** Critical blockers remain: Owner custody/bootstrap, production schema parity (0031/0032/0033 and later auth/assignment migrations), independent review and release protection, exact-head candidate CI/restore execution, market rights and required symbol/timeframe coverage, and verified schema-aware rollback/live acceptance.
 
 No public/auth pages, production Worker, D1 schema/data, secrets, bindings, domain, traffic, users, balances, ledger, rounds, settlements or outcomes were changed. No production deployment, migration, provisioning or restore was performed.
+
+
+## 7. Post-documentation CI and D1 contract detail (2026-12-31T15:34:00+07:00 Asia/Jakarta)
+
+- The evidence/documentation commit `aac8c14ba94a15c9367d5b0c323e174a7d725796` triggered audit-branch Biner CI #5577. Validation job 163877631805 completed FAILURE with an empty step list; log download returned 404 `BlobNotFound`; deployment job was SKIPPED. No test step executed.
+- Live `koin_policy_control` contains one row with `is_paused=0`, `updated_by IS NULL`; `koin_policy_versions` contains zero rows. The control singleton is unpaused, but no effective Global/Per User policy has been seeded.
+- Production `koin_round_probability_only` trigger enforces `PROBABILITY`, null batch identifiers and zero client-supplied payout fields; its immutable payout snapshot requires total multiplier 18,500–19,500 basis points.
+- Production settlement trigger enforces winning profit component 85–95 percent, total multiplier 18,500–19,500 basis points, and integer-ceiling calculation of win amount and total payout. This matches BOS's 19 December correction `r=0.85–0.95`; Admin Winrate remains a separate policy distribution value.
+- The same production trigger inventory confirms the new-round stake maximum remains 10,000,000 cents (100,000.00 Koin), not 5,000,000 cents (50,000.00 Koin). Batch table still has only a no-delete trigger.
+- All D1 statements remained SELECT/PRAGMA-only: `rows_written=0`, `changed_db=false`, `changes=0`.
