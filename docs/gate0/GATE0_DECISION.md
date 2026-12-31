@@ -163,3 +163,16 @@ PR #170 Biner CI #53025600238 / validate job #164189242926 also failed before ru
 ### Run 674 final D1 trigger check
 
 Production stake trigger still allows 100.00–100,000.00 Koin (10,000–10,000,000 cents). The legacy batch table has only a no-delete trigger; no INSERT/UPDATE guard exists. This confirms the 50,000.00 cap and full batch retirement parity remain NO-GO.
+
+
+## Run 675 decision update — 2027-01-01T03:31:13+07:00
+
+**GATE0_DECISION: NO-GO**
+
+- Production D1 is still migration 0028. Owner=0, owner_guard=0, active Admin=0, assignment/auth_epoch schema absent; Koin accounts/ledger/rounds/policies are empty.
+- The 100,000.00 live stake trigger and missing batch INSERT/UPDATE retirement guards prove production parity is incomplete.
+- Current main has a reproduced retired-BATCH_QUOTA resolver fail-open; PR #175 is a non-production candidate and exact-head CI still cannot obtain a runner.
+- Market Reference remains placeholder/unwired for Member; required symbols/timeframes and provider rights are not evidenced.
+- Exact-head PR #170 CI, G0-537 and restore reruns failed before runner assignment. No restore/rollback PASS is claimed. Public baseline retains Run 655 evidence; no new screenshots were captured this run.
+- No production Worker, D1, binding, secret, user, Koin state, public or auth mutation occurred. Live D1 queries report `rows_written=0`, `changed_db=false`.
+- Evidence: `evidence/run675-live-d1-policy-market-recheck-20270101-0331.md`.
