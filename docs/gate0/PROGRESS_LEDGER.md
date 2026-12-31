@@ -535,3 +535,9 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 ### Run661 GitHub Status interpretation correction (2026-12-31T13:36+07:00 Asia/Jakarta)
 
 The official GitHub Status page currently shows All Systems Operational and marks the Actions runner start-delay incident resolved at 00:19 UTC. Its 00:11 UTC update explicitly said the backlog had cleared on all but one partition and some jobs could still have delayed starts. The BINER run-to-partition mapping is not exposed by the available connector. Therefore the repeated zero-step failures cannot be attributed specifically to repository/account configuration; the exact cause and partition remain **BELUM DIKETAHUI**. This corrects any earlier shorthand that implied a repository/account-level cause. Source: https://www.githubstatus.com/.
+
+### Run 661 atomic GLOBAL pause provenance check
+
+- PR #103 status is CLOSED / unmerged. Its atomic pause implementation is already in current main via ancestor commit `ab4c068338c2aa26f6c3dc43237b832b1d53afc3`; compare reports main 14 ahead, 0 behind.
+- Current main `src/koin-engine.js` uses D1 `batch([update,audit])` for GLOBAL pause/resume and conditionally inserts a new round only when `koin_policy_control.is_paused=0`. Source evidence: blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`, lines 269–279 and 444–451.
+- This confirms the BOS note; no cherry-pick or merge of PR #103 is needed.
