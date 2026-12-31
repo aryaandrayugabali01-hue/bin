@@ -212,3 +212,10 @@
 - **Audit branch files updated:** `GATE0_DECISION.md`, `QA_RELEASE_BASELINE.md`, `AUTH_ISOLATION_AUDIT.md`, `DATABASE_LEDGER_MAP.md`, `MARKET_REFERENCE_AUDIT.md`, `docs/BINER_EXECUTION_STATE.md`, this ledger, and the Run674 evidence file.
 - **Production changes:** none. Public/auth pages, Worker, D1, binding, secrets, users, balances, ledger, rounds, settlements and traffic unchanged.
 - **Next task:** `G0-675-EXACT-HEAD-RUNNER-RECOVERY-OWNER-CUSTODY-AND-RESTORE-RECHECK-001`.
+
+### Run 674 addendum — exact-head CI and release protection
+
+- PR #170 Biner CI #53025600238 / job #164189242926: failure before runner assignment (`runner_id=0`, `steps=[]`); log 404 `BlobNotFound`; deploy skipped.
+- Branch metadata `protected=false`; direct branch-protection and rulesets APIs returned 403. Actual protected-branch/environment rules remain **BELUM DIKETAHUI**.
+- No exact-head PR #170 test/restore execution occurred; no production mutation.
+- Next task remains `G0-675-EXACT-HEAD-RUNNER-RECOVERY-OWNER-CUSTODY-AND-RESTORE-RECHECK-001`.
