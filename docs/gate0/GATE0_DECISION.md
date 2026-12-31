@@ -155,3 +155,7 @@ All production D1 statements were SELECT/PRAGMA only (`rows_written=0`, `changed
 - GitHub Status resolved its runner-start-delay incident at 2026-12-31 00:19 UTC, but the later repository jobs still failed before runner allocation; root cause remains BELUM DIKETAHUI.
 
 No public/auth page, production Worker, D1, binding, secret, user, balance, ledger, round, settlement or traffic was changed. Gate 0 remains NO-GO for functional implementation, provisioning, migration or production release. Evidence: `evidence/run674-owner-assignment-restore-workflow-review-20270101.md`.
+
+### Run 674 CI/protection addendum
+
+PR #170 Biner CI #53025600238 / validate job #164189242926 also failed before runner assignment (`runner_id=0`, `steps=[]`, log 404 `BlobNotFound`); deploy skipped. Together with G0-537 #53025596966 and restore #53025596904, no PR #170 exact-head workflow executed. GitHub branch metadata says `protected=false`, while branch-protection and rulesets endpoints are inaccessible (403), so actual protection/ruleset state remains **BELUM DIKETAHUI**.
