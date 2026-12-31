@@ -219,3 +219,5 @@
 - Branch metadata `protected=false`; direct branch-protection and rulesets APIs returned 403. Actual protected-branch/environment rules remain **BELUM DIKETAHUI**.
 - No exact-head PR #170 test/restore execution occurred; no production mutation.
 - Next task remains `G0-675-EXACT-HEAD-RUNNER-RECOVERY-OWNER-CUSTODY-AND-RESTORE-RECHECK-001`.
+
+- **Static source QA:** 12/12 assertions PASS against exact PR #170 head; covered exact-head workflows, local-only D1 setup/cleanup, session-bound Admin assignment, A/B test presence, actual market provider chain, required-symbol mismatch, Member placeholder and market/outcome separation. This is not full `npm run check`/`npm test` or runtime acceptance.
