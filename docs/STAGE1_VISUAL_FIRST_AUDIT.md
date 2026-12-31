@@ -1,3 +1,5 @@
+> **HISTORICAL STAGE 1 SNAPSHOT — 9–10 December 2026.** The Rise/Fall prototype, IDR simulation and earlier five-/four-tab mockups below are not current product instructions. Revision 6 (20 December 2026) supersedes these historical UI/product statements on the exact changed scope: closed-loop Koin, four Member primary tabs, strict three-role RBAC, exclusive Admin-to-User assignment, 12-symbol Market Master and gated Hybrid 5m. See [Revision 6 audit](REV6_REFERENCE_AUDIT_2026-12-21.md) and [current checkpoint](BINER_EXECUTION_STATE.md). This file is retained as historical design/QA evidence, not current acceptance.
+
 # BINER Stage 1 Visual-First: Audit Sumber dan Peta Halaman
 
 Tanggal audit: 9 Desember 2026  

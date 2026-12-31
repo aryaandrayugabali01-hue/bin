@@ -1,3 +1,5 @@
+> **HISTORICAL DIPAY INTEGRATION SNAPSHOT — 9 December 2026.** This describes an earlier payment integration experiment and is not an active BINER v1.1 Member payment contract. Revision 6 keeps Koin closed-loop, Top Up/payment/invoice/QRIS disabled, and current main retires legacy money-movement routes. Do not use the old sandbox/live deposit instructions as a current release procedure. Live Dipay configuration and payment capability are not asserted by this historical document.
+
 # Biner — Dipay QRIS Integration
 
 Tanggal pembaruan: 9 Desember 2026

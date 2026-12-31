@@ -1,3 +1,5 @@
+> **HISTORICAL LEGACY RETIREMENT SNAPSHOT — 13 December 2026.** Worker deployment/version and production claims below are point-in-time evidence and require fresh Cloudflare/D1 verification. The source has since evolved: current main contains the Koin engine, Koin migrations and local-D1 regression tests. Production parity and current live Worker/D1 state remain BELUM DIKETAHUI until reverified. Revision 6 is the active product authority; see [current checkpoint](BINER_EXECUTION_STATE.md) and [Revision 6 audit](REV6_REFERENCE_AUDIT_2026-12-21.md).
+
 # Legacy Feature Retirement
 
 **Decision date:** 2026-12-13  

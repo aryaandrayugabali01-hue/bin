@@ -1,3 +1,5 @@
+> **HISTORICAL CSS CLEANUP REPORT — 10 December 2026.** The counts, source branch and QA snapshot below describe that specific cleanup pass, not the current CSS/source state. Re-run current source tests and authenticated browser acceptance before relying on these figures. Revision 6 product authority is tracked in [the current baseline manifest](BASELINE_MANIFEST.md).
+
 # BINER v1.1 — CSS dan System Cleanup Audit
 
 Tanggal: 10 Desember 2026  

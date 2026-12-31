@@ -1,3 +1,5 @@
+> **HISTORICAL SNAPSHOT — 9 December 2026.** This report describes an earlier wallet/trading baseline. It is not the current BINER v1.1 Koin product authority. The current product and source reconciliation is Revision 6 (20 December 2026); see [the current baseline manifest](BASELINE_MANIFEST.md), [Revision 6 audit](REV6_REFERENCE_AUDIT_2026-12-21.md), and [execution checkpoint](BINER_EXECUTION_STATE.md). Legacy money-movement/trading routes are retired in current main; do not execute the old deposit/withdraw/exchange steps from this historical report.
+
 # BINER — Audit Source, Infrastruktur, Transaksi, dan Trading
 
 Tanggal pemeriksaan: 9 Desember 2026  

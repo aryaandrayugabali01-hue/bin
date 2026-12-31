@@ -1,3 +1,5 @@
+> **HISTORICAL DOMAIN SNAPSHOT — 9 December 2026.** Cloudflare zone/Worker/DNS/TLS facts below are point-in-time observations only and must be re-read before any domain or production operation. Current live Worker/D1 status was not independently reverified in the Revision 6 audit; treat it as BELUM DIKETAHUI until refreshed. See [current checkpoint](BINER_EXECUTION_STATE.md).
+
 # Biner — Domain Readiness
 
 Last checked: 9 December 2026

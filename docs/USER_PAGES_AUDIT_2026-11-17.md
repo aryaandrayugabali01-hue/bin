@@ -1,3 +1,5 @@
+> **HISTORICAL BASELINE — 17 November / migrated 8 December 2026.** This records the inherited user-page baseline before the current Koin v1.1 and Revision 6 architecture. Its deposit/trading descriptions are not current operational instructions. See [Revision 6 audit](REV6_REFERENCE_AUDIT_2026-12-21.md) for current source gaps and active acceptance status.
+
 # Biner — User Pages Baseline
 
 Tanggal migrasi: 8 Desember 2026

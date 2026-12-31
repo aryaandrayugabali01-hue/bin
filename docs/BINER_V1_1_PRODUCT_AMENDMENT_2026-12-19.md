@@ -34,7 +34,8 @@ Current main source mapping (not a production guarantee until Worker parity is v
 - The documented new-round stake limit remains 100.00–50,000.00 Koin, subject to the release/migration gate.
 - Global Winrate default is 50.00% under the 15 December amendment; Admin can change Global and active, verified Member overrides from 0.00% to 100.00% in 0.01% steps.
 - Initial Member Koin provisioning is 0; Koin credit is manual Admin provisioning only.
-- Koin remains closed-loop, non-cash and non-transferable. It has no IDR/Rupiah valuation or exchange rate. Market Reference symbols are visual references only and never determine outcomes or Koin value.
+- Koin remains closed-loop, non-cash and non-transferable. It has no purchase/sale/transfer/withdraw/redeem right or economic exchange value. The Revision 6 backend-only nominal constant 100 is used only for reference-price normalization and must never be disclosed to Members as Rp/IDR or cash equivalent.
+- Market Reference does not determine outcome for 15s/30s/45s/60s. Exactly 5m is the later Revision 6 Hybrid exception: same-source valid P0/P1 can determine direction only at PIP_COUNT >= 2.00; below threshold Probability is permitted only if all gates pass. Feed failure/staleness/source change becomes RECONCILIATION_PENDING, not an outcome fallback. See 12_MARKET_SYMBOL_MASTER_SPECIFICATION.md inside Revision 6.
 - Member Top Up remains a disabled “Segera Hadir” placeholder, without payment, invoice, API or ledger mutation.
 
 ## 3. Implementation evidence and release boundary
@@ -44,3 +45,17 @@ The current main-branch Koin engine already implements the 85–95 profit compon
 **Source-level implementation note, not a new product rule:** current main code calls randomWinProfitPercent() through secureRandomInt(), backed by crypto.getRandomValues() with rejection sampling, to select an integer from 85 through 95. This describes the current main source only. Whether deployed Worker v89 contains identical code remains **BELUM DIKETAHUI** until production parity is verified. The approved product decision locks the allowed value set, not a sampling distribution.
 
 This clarification does **not** authorize production deployment, D1 migration, Koin provisioning, live rounds, or settlement. Those remain subject to Gate 0 and the existing release-control requirements.
+
+
+## 4. Revision 6 product/role/market amendment — 20 December 2026
+
+The 20 December Revision 6 package is the current consolidated reference for role boundaries, exclusive Admin-to-User assignment, the exact Owner permission allowlist, immutable 12-symbol Market Master, reference-price normalization and the 5m Hybrid exception.
+
+- No role inheritance: Admin-only Winrate and provisioning; Owner-only Global Pause/Resume; Owner is denied all /api/admin/*.
+- Owner has exactly four menus: HOME, TRANSAKSI, KELOLA ADMIN, KONTROL SISTEM.
+- A User may have one active Admin; claim is atomic and all Admin reads/writes/aggregates/search/export are assignment scoped. Cross-Admin access is denied; Admin disable/delete releases to UNASSIGNED.
+- The exact 12-symbol catalog is immutable from Member/Admin/Owner controls.
+- INTERNAL_NOMINAL_PER_COIN_IDR=100 is backend-only reference-price normalization. It creates no cash value or redemption right and must not be shown to Members.
+- 15s/30s/45s/60s remain Probability-only; exactly 5m uses the gated Hybrid 2.00-pip resolution in the Revision 6 Market Master.
+
+This amendment changes product authority only. It is not runtime acceptance or deployment authorization. Current main source mismatches are recorded in docs/REV6_REFERENCE_AUDIT_2026-12-21.md; Gate 0 remains NO-GO until all required evidence passes.
