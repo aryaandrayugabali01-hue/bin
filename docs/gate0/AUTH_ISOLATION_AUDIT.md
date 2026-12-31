@@ -79,3 +79,11 @@ Production D1 has 0 Owner rows, 0 owner_guard rows, 0 ACTIVE Admins and 1 CLOSED
 - Production D1: Owner=0; owner_guard table exists with 0 rows; active Admin=0; `admin_user_assignments` absent; auth-generation migrations not live.
 - Candidate `claimAdminMember()` derives Admin identity from the session object, checks role/status/`sessionAuthEpoch`, inserts assignment plus audit atomically, and confirms the active assignment belongs to that Admin. Admin API ownership filters use the session Admin ID. Candidate A/B HTTP tests cover cross-Admin 404, foreign-ID tampering, idempotent claim, role boundaries and session revocation.
 - G0-537 QA is disposable local D1 only. Latest run #53025596966 failed before runner allocation (`runner_id=0`, `steps=[]`); no Owner/Admin test executed. Owner custody and production isolation remain critical NO-GO.
+
+
+### Run 675 live Owner/Admin custody recheck — 2027-01-01T03:31:13+07:00
+
+- Production D1 has no Owner row, zero owner_guard rows, one CLOSED Admin, and five ACTIVE Members. `admin_user_assignments` and `auth_epoch` are absent.
+- Active Worker secret metadata exposes only the names `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; no Owner credential/bootstrap name is present. Secret values were not read.
+- PR #170 remains Draft/unmerged. Its exact-head Biner CI, G0-537 and restore reruns all failed before runner assignment; no Owner/Admin integration or restore acceptance ran.
+- Gate 0 auth/ownership remains NO-GO. Evidence: `evidence/run675-live-d1-policy-market-recheck-20270101-0331.md`.
