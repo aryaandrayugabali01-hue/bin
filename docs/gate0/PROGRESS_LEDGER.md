@@ -471,3 +471,11 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 - **Result:** Gate 0 NO-GO.
 - **Next exact task:** G0-660 — check candidate CI #5492 and the exact-head restore/QA jobs; verify production environment reviewer protection and entitlement; continue independent market/public/rollback evidence if runner allocation remains blocked.
 - Full evidence: `evidence/run659-owner-bootstrap-session-isolation-release-guard-20261231.md`.
+
+
+### Run 659 post-trigger retry result (2026-12-31T11:31:42+07:00 Asia/Jakarta)
+
+- Latest rerun attempts for candidate Biner CI #5492, restore #1139, G0-537 QA #54 and audit-head CI #5502 all completed failure before job steps/logs; no candidate test or restore step executed.
+- Local release-marker Bash reproduction and Node regression predicate PASS. Exact-head GitHub CI/restore remains NOT EXECUTED.
+- No production mutation.
+- Evidence: `docs/gate0/evidence/run659-owner-bootstrap-session-isolation-release-guard-20261231.md`.
