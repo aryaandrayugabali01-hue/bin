@@ -41,3 +41,8 @@
 ## D1 Time Travel check
 - Read-only Cloudflare D1 Time Travel bookmark lookup returned a current bookmark for existing `biner-db`.
 - No restore was invoked. Bookmark availability is not equivalent to verified backup/restore or schema-aware rollback; isolated restore acceptance remains NO-GO.
+
+## Second post-incident retry
+- Attempt 6 reran Biner CI #52852378012, G0-537 #52852371347 and restore #52852371387; all failed before runner assignment at 2026-12-31T01:39:44Z–01:39:48Z.
+- Biner job `163707032863` had zero steps; logs returned 404/BlobNotFound. No test or restore step executed.
+- The failure occurred approximately 81 minutes after the official incident was marked resolved; exact repository/account-level cause remains BELUM DIKETAHUI.

@@ -383,3 +383,7 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 - Attempt-5 retries: Biner CI #52852378012, G0-537 #52852371347, restore #52852371387 failed before runner allocation; no steps/logs. GitHub Status incident resolved 00:19 UTC; 01:33 UTC retries still failed. Root cause and billing/runner settings BELUM DIKETAHUI.
 - No production/public/auth/runtime/data mutation. Gate 0 remains NO-GO.
 - Next: G0-657 — obtain authorized Actions billing/runner-policy evidence or a successfully allocated existing hosted runner; rerun exact PR #170 CI/G0-537/restore; continue Owner custody, independent reviewer and rollback acceptance.
+
+### Run 656 second retry addendum (2026-12-31T08:39:55+07:00 Asia/Jakarta)
+- Attempt 6 reran PR #170 Biner CI #52852378012, G0-537 #52852371347 and restore #52852371387; all failed before runner assignment at 01:39:44Z–01:39:48Z. Latest Biner job 163707032863 had zero steps and log retrieval 404/BlobNotFound.
+- No candidate test or restore executed. GitHub Status incident was resolved at 00:19 UTC; the later retry still failed. Exact cause remains BELUM DIKETAHUI.

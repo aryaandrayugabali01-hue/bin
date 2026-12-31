@@ -2474,3 +2474,9 @@ Evidence: `evidence/run653-exact-head-restore-retry-auth-contract-live-d1-202612
 - Cloudflare D1 `GET /time_travel/bookmark` returned a current bookmark for the existing `biner-db` database.
 - This confirms a Time Travel bookmark is available; no restore operation was invoked.
 - Isolated restore verification remains NO-GO because the exact PR #170 restore workflow failed before runner allocation and no restore steps executed.
+
+### Run 656 addendum — second post-incident retry (2026-12-31T08:39:55+07:00 Asia/Jakarta)
+
+- Attempt 6 rerun of Biner CI #52852378012, G0-537 #52852371347 and restore #52852371387 again failed within 7–11 seconds, at 2026-12-31T01:39:44Z–01:39:48Z.
+- Latest Biner CI job `163707032863`: zero steps; job logs endpoint returned 404/BlobNotFound. G0-537 and restore jobs also failed with no steps.
+- These retries occurred approximately 81 minutes after GitHub Status marked the runner-delay incident resolved. The exact repo/account-level cause remains BELUM DIKETAHUI; Actions billing/usage and runner-policy settings are not available through this connector.
