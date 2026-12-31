@@ -209,3 +209,12 @@ A new retrieval attempt for https://biner.my.id/, /admin/login and /owner/login 
 - Run 655 acceptance remains 48/48 route/viewport captures, 28/28 expected HTTP checks, 26/26 accepted visual pairs.
 - Current web-reader and curl probes could not resolve/retrieve `biner.my.id` from this runtime; HTTP status is therefore BELUM DIKETAHUI for this run. This is not recorded as an origin failure. No fresh screenshot was captured.
 - No public/auth source, route, Worker or deployment was changed. Evidence: `evidence/run665-restore-market-public-recheck-20261231.md`.
+
+
+## Run 668 — current public retrieval recheck (2026-12-31T20:30:14+07:00)
+
+- Cloudflare Browser Rendering returned the public root content successfully; title `Biner | BINER`, 580,918 HTML bytes. This response did not expose an origin HTTP status.
+- Browser Rendering requests for `/privacy`, `/terms`, `/login`, and `/register` returned API-level HTTP 429 rate limits. These are Browser Rendering tool/API errors, not origin route statuses; no public outage is inferred.
+- Direct web retrieval of the same routes returned tool-level internal access errors. No HTTP status, body, screenshot, or origin outage is inferred from those errors.
+- Historical Run 655 route/capture and visual-comparison evidence remains the accepted baseline. No fresh same-viewport screenshots or pixel comparison were captured in Run 668; full fresh route recapture remains PARTIAL.
+- No public/auth source, asset, Worker or deployment was changed. Evidence: `evidence/run668-live-d1-owner-seed-batch-runner-recheck-20261231-2030.md`.
