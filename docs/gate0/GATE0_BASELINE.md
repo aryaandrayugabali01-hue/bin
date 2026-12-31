@@ -92,3 +92,14 @@ Cloudflare version API confirms active Worker version 89 (version ID dbe2fa7d-8d
 
 - Existing Worker `biner` and D1 `biner-db` were visible through the Cloudflare `Primary` connector. The `Zaindodi` connector did not find Worker `biner`.
 - The resource-owning Cloudflare account and connector mapping are **BELUM DIKETAHUI**. All current Cloudflare inspection was read-only; no account/resource changes were made.
+
+
+### Run 676 — account mapping and live identity correction (2027-01-01T04:27:00+07:00 Asia/Jakarta)
+
+- Reopened exact authority ZIP; archive SHA-256 MATCH, CRC PASS, embedded manifest 64/64 PASS; root README re-read.
+- Main HEAD: `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; audit branch pre-run HEAD: `1f7866b333076484587116d63da5933e9b0ee4f2`.
+- Cloudflare account mapping is now resolved: Worker `biner` and D1 `biner-db` are visible in the Primary account connection; the separate Zaindodi connection does not expose these resources. No resource was created, moved or modified.
+- Worker v89 / 100%; version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; D1 binding DB → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; migration head 0028.
+- Active Worker settings expose names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; no OWNER_USERNAME, OWNER_PASSWORD or BINER_BOOTSTRAP_KEY. Values were not read.
+- D1 Time Travel bookmark lookup succeeded for current state and 2026-12-24 / 2026-12-08 historical timestamps. Bookmark availability is not restore acceptance.
+- Evidence: `evidence/run676-live-primary-d1-v89-source-runner-recheck-20270101-0427.md`.
