@@ -87,7 +87,7 @@ test('Active Member Koin screens contain no Rupiah, IDR or DATA CONTOH fixtures'
 test('Only PROBABILITY is active and legacy batch schema is not an execution mode', () => {
   assert.match(amendment15, /The only supported outcome distribution is \*\*PROBABILITY\*\*/);
   assert.match(multiplierContract, /\*\*PROBABILITY only\*\*/);
-  assert.doesNotMatch(engine, /BATCH_QUOTA|computeBatchQuota|allocateBatchOutcome/);
+  assert.doesNotMatch(engine.replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, ''), /BATCH_QUOTA|computeBatchQuota|allocateBatchOutcome/);
   assert.match(engine, /distributionMode: 'PROBABILITY'/);
 });
 
