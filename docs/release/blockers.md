@@ -13,7 +13,7 @@ Urutan prioritas: **P0** = menghalangi rilis/berisiko data atau uang; **P1** = w
 | ID | Blocker | Bukti/Detail | Gate | Status | Pemilik tindakan |
 |---|---|---|---|---|---|
 | B-01 | Konflik authority produk belum diputuskan pemilik | `docs/authority-conflicts.md`: AC-1 Top Up/Dipay/QRIS (`IDR_PER_KOIN`, `TOPUP_CREDIT`, `0041`), AC-2 katalog 12 simbol vs 4 simbol, AC-3 konversi Rupiah. Revisi 8 vs instruksi BOS 29 Des 2026. | G0-1 | **BLOCKED** | Pemilik produk (keputusan tertulis + tanggal efektif) |
-| B-02 | Exact-head CI PR #170/#175, G0-537 QA, restore workflow gagal sebelum runner dialokasikan | GitHub Actions: `runner_id=0`, `steps=[]`, log `BlobNotFound` (mis. Biner CI `53049023063` @ `805631ab`; G0-537 `53025596966`; restore `53025596904`). Tidak ada test yang berjalan → bukan PASS. Akar masalah **BELUM DIKETAHUI** (GitHub Status operational). | G0-2 | **BLOCKED** | Pemilik repo GitHub (cek billing/actions; jalankan ulang) |
+| B-02 | Exact-head CI PR #170/#175/G0-537/restore gagal sebelum runner; sebagian sudah teratasi | Sekarang terbukti runner tersedia lagi: **Biner CI run `53053206835` @ `11c5019eb2bb7c7a0d8503d15864e167a622f23f` (push ke branch ini, `pull_request` ke PR #176) = SUCCESS**, job `validate` sukses penuh (checkout exact SHA, pack, install, migrasi D1 lokal 0001–0040, test), job deploy = SKIPPED. Sebelumnya (G0-537 `53025596966`, restore `53025596904`, PR #170 `53025600238`) gagal pra-runner (`runner_id=0`, `step=[]`). Yang masih terbuka: G0-537 QA acceptance dan restore/rollback rehearsal pada SHA final, serta CI exact-head untuk PR #170 (digantikan oleh PR #176). | G0-2 | **PARTIAL** — CI validate exact-head PASS; G0-537/restore belum | Engineering/Release (jalankan G0-537 & restore pada SHA final) |
 | B-03 | Produksi belum selaras dengan kandidat | D1 `biner-db` masih di migrasi `0028`; tidak ada `0035 auth_epoch`, `0039 admin_user_assignments`, `0040` trigger batch, `0031` seed 50%, `0032` cap 50.000; trigger stake live masih 100.000 Koin; Worker live v89 tanpa guard Owner singleton. | G0-4 | **BLOCKED** (menunggu G0-2, G0-10, G0-11) | Release manager setelah gate GO |
 | B-04 | Owner custody belum ada di produksi | `users.role='owner'`=0, `owner_guard`=0, Admin aktif=0; nama secret Worker tidak memuat `OWNER_USERNAME`/`OWNER_PASSWORD`/`BINER_BOOTSTRAP_KEY`. Bootstrap Owner tidak boleh dilakukan tanpa prosedur yang disetujui. | G0-8 | **BLOCKED** | Pemilik infrastruktur (menetapkan secret via kanal aman) + runbook yang disetujui |
 | B-05 | ~~Rilis assignment Admin bisa lolos dengan `released_by_role=NULL`~~ | Ditemukan di merge: `0039` memakai `='owner'`/`<>'owner'`; di SQLite CHECK NULL lulus dan `NULL<>'owner'` NULL, sehingga UPDATE rilis dengan role NULL lolos. **Diperbaiki** ke `IS 'owner'`/`IS NOT 'owner'` + regresi `tests/admin-user-assignment.test.mjs` (6/6). | G0-3 | **CLOSED** | — |
@@ -39,7 +39,7 @@ Urutan prioritas: **P0** = menghalangi rilis/berisiko data atau uang; **P1** = w
 | B-15 | Istilah timeframe UI | Durasi ronde `15s/30s/45s/60s/5m` vs timeframe chart legacy `1m/5m/15m/1H/4H/1D` vs kontrak visual `1m/5m/15m/30m/1H` (AC-8). | **OPEN**, menunggu feed Market Reference |
 | B-16 | Sisa file legacy UI/CSS | `legacyTradeView`, CSS `.nx-dipay-*`, state `exchangeFrom`/`dipayInvoice` masih ada; sudah ditandai agar tidak menyesatkan. | **OPEN** (kebersihan) |
 | B-17 | `.dev.vars.example` masih mencantumkan `ADMIN_USERNAME` | Contoh env lokal legacy; bukan secret. Perlu diselaraskan ke model Owner-provisioned Admin. | **OPEN** |
-| B-18 | Akar kegagalan runner GitHub Actions belum diketahui | Perlu pemeriksaan billing/annotation oleh pemilik repo; bukan kesalahan source test. | **BELUM DIKETAHUI** |
+| B-18 | ~~Akar kegagalan runner GitHub Actions belum diketahui~~ | Runner kembali pulih pada run `53053206835` (SUCCESS); penyebab sebelumnya tidak pernah diumumkan — dicatat sebagai **BELUM DIKETAHUI**, tidak diulang lagi. | **CLOSED (gejala hilang)** |
 
 ---
 
@@ -48,7 +48,7 @@ Urutan prioritas: **P0** = menghalangi rilis/berisiko data atau uang; **P1** = w
 | Gate | Status | Catatan |
 |---|---|---|
 | G0-1 Product Authority | **BLOCKED** | Register & konflik ditulis; keputusan pemilik belum ada (B-01) |
-| G0-2 Exact SHA CI | **BLOCKED** | Lokal PASS (523/0/1 @ `2bb3d858`), tetapi CI exact-head tidak pernah berjalan (B-02) |
+| G0-2 Exact SHA CI | **PASS untuk validate** | CI run `53053206835` SUCCESS @ `11c5019eb2bb7c7a0d8503d15864e167a622f23f` (PR #176), lokal `CI=true npm test` 524/0/1 @ `11c5019e`; G0-537 dan restore sedang dikerjakan (B-02) |
 | G0-3 Security | **BLOCKED** | Kode + test lokal ada (termasuk perbaikan B-05); reviewer independen belum ada (B-10) |
 | G0-4 Database | **BLOCKED** | Migrasi lokal 0001–0040 PASS; produksi masih 0028 (B-03) |
 | G0-5 Ledger | **NOT VERIFIED** | Test D1 lokal ada/reconciliation; tidak ada data/ronde live |

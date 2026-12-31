@@ -143,3 +143,7 @@ run674-exact-head-owner-admin-global50-restore
 task=G0-674-OWNER-ASSIGNMENT-AND-RESTORE-WORKFLOW-SOURCE-REVIEW-001
 candidate_head_before=7c8948c6b4ab061c65a7abe939649f364c2b071e
 reason=After pinning the G0-537 Owner/Admin QA workflow to the exact triggering commit, rerun disposable-local-D1 Owner direct-credential, Owner-created first Admin, exactly-one Global 50.00% PROBABILITY policy and immutable Admin-attributed audit acceptance. Export production D1 read-only, verify migration 0028, restore only into isolated local D1, apply exact candidate migrations, verify integrity and Admin A/B assignment isolation, and run full source/regression checks. No production D1 writes, Worker deployment, secret changes, provisioning, balance/ledger/round mutations, or public/auth changes.
+
+run550-exact-candidate-restore-and-g0537-20270101
+candidate=11c5019eb2bb7c7a0d8503d15864e167a622f23f
+reason=Candidate consolidation PR #170 + Gate 0 fixes; run isolated local D1 restore rehearsal and G0-537 Owner QA on this exact commit.
