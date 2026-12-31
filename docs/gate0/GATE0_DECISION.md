@@ -93,3 +93,16 @@ No production Worker, D1, binding, secret, user, balance, ledger, round, settlem
 - Public route screenshots/comparison, market provider rights/coverage, independent security review and full Member/Admin live acceptance remain open.
 
 No production/public/auth resources or user/Koin state changed. Full Run 669 evidence: `evidence/run669-live-owner-first-admin-runner-retry-20261231-2129.md`.
+
+
+## Run 670 decision update (2026-12-31T22:31:45+07:00)
+
+**GATE0_DECISION: NO-GO**
+
+1. Owner custody remains absent: active Worker secret metadata has no Owner credential/bootstrap names; Owner=0, owner_guard=0, active Admin=0.
+2. Production D1 remains at migration 0028. Admin assignment/auth_epoch schema is absent; the stake trigger still permits 100,000.00 Koin; the legacy batch table lacks INSERT/UPDATE retirement guards. Koin accounts/ledger/rounds/policies are empty.
+3. PR #170 candidate includes Owner-first Admin provisioning and Global 50.00% seed logic, but attempt 13 of Biner CI, G0-537 and isolated restore again failed before runner allocation; no exact-head end-to-end or restore PASS exists. Main CI 419/419 PASS is not candidate proof.
+4. GitHub Status currently shows Actions Operational and the 31 December runner incident resolved, but the repository-specific runner dispatch failure remains BELUM DIKETAHUI.
+5. Public baseline remains PASS per Run 655; no fresh full-route capture was performed in this run. Market provider rights/coverage and full live acceptance remain open.
+
+No production Worker/D1/binding/secret/user/balance/ledger/round/settlement/public/auth mutation occurred. D1 SELECT metadata: `rows_written=0`, `changed_db=false`. Gate 0 remains NO-GO for functional round/ledger/schema/data changes or production release. Evidence: `evidence/run670-exact-head-runner-owner-d1-recheck-20261231-2231.md`.
