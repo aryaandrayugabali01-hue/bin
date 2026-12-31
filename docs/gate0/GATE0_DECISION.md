@@ -118,3 +118,6 @@ The existing audit/restore-trigger-run331 branch is not a safe restore source: i
 
 ## Run 671 provider-rights update
 Official provider terms reviewed on 31 Dec 2026: Twelve Data external display requires an eligible business plan and exchange licensing; Kraken requires prior permission for non-personal commercial market-data use; CoinGecko public commercial display requires a paid plan and attribution, with 1m/5m historical granularity Enterprise-only; Binance external-display rights for this use case remain BELUM DIKETAHUI. No project proof of provider plan, exchange permission or executed license was found. Market rights remain a critical NO-GO.
+
+## Run 671 retry attempt 16
+The latest exact-head rerun was accepted but all three candidate workflows again failed before steps with BlobNotFound (16:43:59Z). GitHub Status is currently All Systems Operational, with the Dec 31 runner-delay incident marked resolved but residual backlog noted. This does not establish a repository-level cause or provide test/restore acceptance. Gate 0 remains NO-GO.
