@@ -198,3 +198,8 @@ Production stake trigger still allows 100.00–100,000.00 Koin (10,000–10,000,
 
 - `PUBLIC_BASELINE: PASS` remains accepted from Run 655: 48/48 route/viewport captures, 28/28 expected HTTP checks, 26/26 accepted visual pairs. No public source regression was found in Run 675.
 - Overall Gate 0 remains NO-GO for the independent Owner/Admin, schema parity, candidate CI, restore/rollback, and Market Reference blockers listed above.
+
+
+### Run 675 Cloudflare account identity blocker
+
+- The existing production Worker/D1 were found through the Cloudflare Primary connector, while the Zaindodi connector returned Worker not found. Resource-owning account identity/mapping remains BELUM DIKETAHUI. This is an additional Gate 0 baseline blocker; no production operation is authorized from the unresolved mapping.
