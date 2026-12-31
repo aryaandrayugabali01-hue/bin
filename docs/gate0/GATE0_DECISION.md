@@ -1675,3 +1675,23 @@ The final audit head f7af848af07738cd51de8f3d277bc87fd1d1a36d produced another B
 A release workflow defect was found and fixed on PR #170 QA branch: three evidence-marker `printf` formats now emit actual newline characters, and a regression test was added. This QA fix does not change main or production.
 
 **GATE0_DECISION: NO-GO.** No functional round/ledger/schema/data phase or production release is accepted. Full evidence: [Run 659](evidence/run659-owner-bootstrap-session-isolation-release-guard-20261231.md).
+
+
+## Run 660 decision delta (2026-12-31T12:29:27.912+07:00 Asia/Jakarta)
+
+| Gate 0 area | Result | Current evidence / critical gap |
+|---|---|---|
+| Authority package | PASS | Exact Library ZIP SHA-256 and CRC verified; manifest 64 files. |
+| Baseline identity | PASS | Main, Worker v89/100%, deployment ID, domain and D1 binding/UUID refreshed. |
+| Public baseline | PASS | Run 655 accepted baseline remains unchanged. |
+| Production source/schema parity | NO-GO | Worker v89 and D1 0028 retain 100,000.00 Koin maximum; current main migration 0032 sets 50,000.00. Production lacks migration 0033 batch INSERT/UPDATE retirement guards. |
+| Owner/auth custody | NO-GO | Owner=0, active Admin=0, owner_guard=0. Worker v89 has no OWNER_USERNAME, OWNER_PASSWORD or BINER_BOOTSTRAP_KEY binding. |
+| Global policy | NO-GO | Production policy versions=0; migration 0031 requires an active Admin/Owner actor, but neither exists. |
+| Market | NO-GO | Current main source uses 24h ticker-only providers and old seven-market mapping; required XAU/USD, EUR/USD and 1m/5m/15m/30m/1H are not implemented. External commercial data entitlement is not evidenced. |
+| Candidate CI/restore | NO-GO | PR #170 exact head 236ea6a; Biner CI #5492, G0-537 #54 and restore #1139 have no steps/logs; acceptance not executed. |
+| Main CI | PASS | Current main CI #5320: 419/419 tests passed; isolated local D1 migrations passed; deploy skipped. |
+| Release protection | NO-GO | Main branch reports protected=false; PR #170 remains Draft with zero formal reviews; live production-environment reviewer state remains BELUM DIKETAHUI. |
+
+**GATE0_DECISION: NO-GO.** Evidence: `docs/gate0/evidence/run660-current-d1-market-owner-ci-20261231.md`.
+
+No public/auth source, production Worker, deployment, D1 schema/data, bindings, secrets, domain, traffic, users, balances, ledger, rounds or settlements changed. D1 SQL was SELECT-only; rows_written=0; changed_db=false.
