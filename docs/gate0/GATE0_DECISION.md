@@ -80,3 +80,16 @@ No production Worker/D1/binding/secret/user/balance/ledger/round/settlement/publ
 5. Public root content was retrieved, but four other Browser Rendering requests were rate-limited at the API layer and no fresh full-route screenshot comparison was captured. Market-provider rights/coverage and restore/rollback acceptance remain open.
 
 No production Worker, D1, binding, secret, user, balance, ledger, round, settlement, public or auth mutation occurred. All production D1 reads were SELECT-only with `rows_written=0`, `changed_db=false`. Evidence: `evidence/run668-live-d1-owner-seed-batch-runner-recheck-20261231-2030.md`.
+
+
+## Run 669 decision update (2026-12-31T21:29:59+07:00)
+
+**GATE0_DECISION: NO-GO**
+
+- Live Worker v89/100% has no Owner credential/bootstrap binding names. Candidate PR #170 Owner-first Admin implementation is not deployed.
+- Production D1 remains migration 0028; Owner=0, owner_guard=0, active Admin=0; auth_epoch and Admin assignment schema are absent; Koin accounts/ledger/round/policy/audit rows are empty.
+- Stake trigger still allows 100,000.00 Koin. Batch table has no INSERT/UPDATE retirement guards.
+- Candidate exact-head Biner CI, G0-537 Owner-first Admin QA and isolated restore attempts remain unable to start a runner; no exact-head acceptance or restore PASS is established. Main CI 419/419 PASS is not candidate proof.
+- Public route screenshots/comparison, market provider rights/coverage, independent security review and full Member/Admin live acceptance remain open.
+
+No production/public/auth resources or user/Koin state changed. Full Run 669 evidence: `evidence/run669-live-owner-first-admin-runner-retry-20261231-2129.md`.
