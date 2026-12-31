@@ -2541,3 +2541,14 @@ Evidence: `evidence/run653-exact-head-restore-retry-auth-contract-live-d1-202612
 - No exact-head candidate tests, production snapshot export or isolated restore ran. The local Bash/Node regression-predicate checks for the release evidence newline fix passed.
 - Exact cause of GitHub job startup failure remains BELUM DIKETAHUI. GitHub Status reports the global runner start-delay incident resolved; this remains a repository/account-level execution blocker until a job actually starts.
 - [Run 659 evidence](docs/gate0/evidence/run659-owner-bootstrap-session-isolation-release-guard-20261231.md).
+
+## Run 661 — exact-head CI/restore and independent review recheck (2026-12-31T13:34:31+07:00 Asia/Jakarta)
+
+- PR #170 remains Draft/open on candidate head `ebaf7fb4d078e53f1c57db07f95012ecf30ebfb2`; formal review submissions: **0**. The secondary connected identity has repository permission `none`; the PR author cannot provide an independent approval.
+- The candidate restore workflow keeps the production Cloudflare token scoped to the single read-only snapshot-export step. `npm install`, snapshot verification, local restore, migration and tests run without the production token. The production deploy workflow is gated by `environment: production`, explicit dispatch inputs, and a required-reviewer / prevent-self-review preflight before Cloudflare credentials are exposed.
+- Current live production-environment protection state is **BELUM DIKETAHUI**: the available GitHub connector's branch-protection GET returned 403 `Resource not accessible by integration`; no protection change was made.
+- Exact-head push runs on the Run661 QA commit: G0-537 #55 (`52916630320`), production snapshot restore #1147 (`52916630321`), and Biner CI #5517 (`52916636429`). First attempts failed before steps. Rerun API accepted all three; subsequent jobs again failed with zero steps and no downloadable logs (`BlobNotFound`). Deploy job skipped. **No test or restore is claimed as executed.**
+- Official GitHub Status records the Actions runner start-delay incident resolved at 2026-12-31 00:19 UTC. These later exact-head runs still did not allocate a job step; account/repository-level root cause remains BELUM DIKETAHUI. https://www.githubstatus.com/.
+- Current main CI #5320 / `52756784966`: 419/419 PASS; deployment skipped. It does not validate the PR #170 candidate head.
+- No production snapshot was exported by these failed runs; no isolated restore/migration executed; no production Worker/D1 mutation occurred.
+- Evidence: [Run 661](evidence/run661-exact-head-runner-d1-batch-retirement-20261231.md).
