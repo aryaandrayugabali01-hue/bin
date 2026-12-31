@@ -120,8 +120,20 @@ async function resolvePolicy(env, userId, now = isoNow()) {
   if (!global || Number(global.is_enabled) !== 1 || (global.expires_at && global.expires_at <= now)) {
     return { configured: false, paused: false, reason: 'GLOBAL_POLICY_NOT_ACTIVE', policy: null };
   }
+  // Retired BATCH_QUOTA rows may remain for historical compatibility, but they must
+  // never be reinterpreted as active PROBABILITY policy for new rounds.
+  if (global.distribution_mode !== 'PROBABILITY' || global.batch_size != null) {
+    return { configured: false, paused: false, reason: 'GLOBAL_POLICY_MODE_RETIRED', policy: null };
+  }
   const userPolicy = await currentPolicyRow(env, 'PER_USER', userId, now);
-  const useUser = Boolean(userPolicy && Number(userPolicy.is_enabled) === 1 && (!userPolicy.expires_at || userPolicy.expires_at > now));
+  // Per User is a winrate-only override. Historical distribution/batch fields are invalid.
+  const useUser = Boolean(
+    userPolicy &&
+    Number(userPolicy.is_enabled) === 1 &&
+    (!userPolicy.expires_at || userPolicy.expires_at > now) &&
+    userPolicy.distribution_mode == null &&
+    userPolicy.batch_size == null
+  );
   const selected = useUser ? userPolicy : global;
   return {
     configured: true,
