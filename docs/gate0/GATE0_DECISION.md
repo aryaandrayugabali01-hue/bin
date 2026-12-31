@@ -115,3 +115,6 @@ The owner_guard table exists in production D1 but contains zero rows. The Owner 
 
 ## Run 671 historical-branch isolation
 The existing audit/restore-trigger-run331 branch is not a safe restore source: it is 251 commits ahead and 5 behind main, with withdrawn Top Up/QRIS docs, src/koin-topup.js and migration 0041_koin_topup_qris.sql. It was excluded from all execution and no PR was opened. Audit branch runner-probe workflow was removed after it failed to schedule. This reinforces NO-GO; no withdrawn Top Up scope is restored.
+
+## Run 671 provider-rights update
+Official provider terms reviewed on 31 Dec 2026: Twelve Data external display requires an eligible business plan and exchange licensing; Kraken requires prior permission for non-personal commercial market-data use; CoinGecko public commercial display requires a paid plan and attribution, with 1m/5m historical granularity Enterprise-only; Binance external-display rights for this use case remain BELUM DIKETAHUI. No project proof of provider plan, exchange permission or executed license was found. Market rights remain a critical NO-GO.
