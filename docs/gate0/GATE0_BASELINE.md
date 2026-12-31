@@ -676,3 +676,15 @@ Main CI #52756784966: npm run check PASS; npm test 419/419 PASS; deploy skipped.
 - Cloudflare Worker `biner`: active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`. Domain `https://biner.my.id` remains attached to existing Worker.
 - Cloudflare D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest applied migration 0028.
 - Mode: production inspection read-only; candidate workflows use isolated local D1 after read-only export.
+
+
+## Run 662 identity refresh (2026-12-31T14:23:13+07:00 Asia/Jakarta)
+
+- Authority ZIP `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 exact match `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; 65 archive entries; all 64 manifest file hashes verified.
+- Current main SHA: `ebcc6e2c430c268e30fb44556391907f58cd8e6b`.
+- Audit branch pre-run SHA: `162fcf1f2eac83953a6134297cfa088b71b08502`.
+- PR #170 exact candidate head: `ebaf7fb4d078e53f1c57db07f95012ecf30ebfb2` (OPEN/DRAFT).
+- Worker `biner`: version 89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic; deployment ID `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+- Domain `biner.my.id`; Worker binding `DB` points to D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Production D1 latest applied migration remains 0028. Read-only query metadata: rows_written=0; changed_db=false.
+- Evidence: `evidence/run662-authority-zip-d1-batch-retirement-runner-retry-20261231.md`.
