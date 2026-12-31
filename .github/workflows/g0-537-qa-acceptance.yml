@@ -27,7 +27,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: qa/gate0-owner-auth-clean-main-20261224-run468
+          # Pin the workflow to the commit that triggered this run, not a moving branch tip.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
 
       - uses: actions/setup-node@v4
