@@ -20,3 +20,16 @@
 - **Evidence:** current D1 bookmark available; historical bookmark at 2026-12-24T00:00:00Z available; database created 2026-12-08T16:39:40.339Z.
 - **Result:** bookmark availability PASS; restore/rollback acceptance NOT RUN. No production D1 write or restore occurred.
 - **Next exact task remains:** `G0-665-RESTORE-ROLLBACK-AND-MARKET-REFERENCE-ACCEPTANCE-001`.
+
+
+## Run 665 — restore, market and public parity (2026-12-31T17:25:30+07:00)
+
+- **Task ID:** `G0-665-RESTORE-ROLLBACK-AND-MARKET-REFERENCE-ACCEPTANCE-001`.
+- **Authority:** exact ZIP SHA-256 verified; ZIP integrity PASS; root README and priority docs re-read; BOS 19 December and 15 December overrides applied.
+- **Identity:** main `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; audit branch pre-run HEAD `ae802c6ec7b08eb360bbf9606fbeba1f4de26659`; Worker v89 at 100%; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028.
+- **Evidence:** current D1 aggregates/schema/triggers SELECT-only; public source files identical to Run655 baseline; market provider rights and API source rechecked; D1 Time Travel bookmarks available through 2026-12-08 17:00 UTC; main CI 419/419 PASS.
+- **QA:** exact PR #170 CI, G0-537 and isolated restore retries again failed before runner allocation; `steps=null`, log 404 `BlobNotFound`; no candidate tests or restore ran.
+- **Files:** updated Gate0 baseline, public baseline, database/ledger, auth isolation, market, QA/release and decision reports; added `evidence/run665-restore-market-public-recheck-20261231.md`.
+- **Result:** PARTIAL / NO-GO. Public source parity PASS; D1 bookmark availability PASS; current market rights/coverage, Owner custody, production parity, exact-head restore/rollback and live acceptance remain open.
+- **Production boundary:** public/auth pages, Worker, D1, bindings, secrets, balances, ledger, rounds, settlements and users unchanged; `rows_written=0`, `changed_db=false`.
+- **Next exact task:** `G0-666-EXACT-HEAD-RESTORE-RUNNER-RECOVERY-AND-OWNER-CUSTODY-RECHECK-001`.
