@@ -114,3 +114,20 @@ The full applied migration history is 0001–0028. The active Koin schema was in
 - Production remains at 0028, so the live symbol CHECK still contains only the historical `.vxc` set, the live stake trigger still permits 100,000.00 Koin, and batch INSERT/UPDATE retirement guards are absent.
 
 Source references: `migrations/0023_koin_engine.sql` blob `8ace4e53db8fc6f2f80215a4523d75e0e5935fe6`; `migrations/0029_global_winrate_requires_explicit_admin_configuration.sql` blob `0e2e27e6b2286e9a8144681a4f19d60351d77468`; `migrations/0030_koin_canonical_market_reference_symbols.sql` blob `51fbf26192e2f14c321256c55307ba8fad6dff40`; `migrations/0031_seed_global_winrate_50.sql` blob `1b90497a6dbceb30b165dcfdbae07f0a4853d75d`; `migrations/0032_koin_max_stake_50000.sql` blob `af3bfd614b092669232414fd8494529bc5fd0e62`; `migrations/0033_retire_batch_policy_writes.sql` blob `097ccc326ecb3ed96bf34c2af5071fc47ea4dac7`. The live D1 reads remained SELECT/PRAGMA only (`rows_written=0`, `changed_db=false`).
+
+
+## Run 675 addendum — provider terms and session/API verification
+
+### Provider terms (official pages checked 2027-01-01)
+
+- Twelve Data Terms of Use, clauses 2.2–2.4: external display/redistribution is allowed only when the subscription tier, Redistribution Rights Add-On or separate written agreement expressly permits it; third-party exchange agreements/fees may also apply. The Business Pricing page says business tiers are licensed for commercial display, subject to exchange licensing, and non-US price data needs additional approval. Sources: https://twelvedata.com/terms and https://twelvedata.com/pricing-business.
+- Binance API Market Data Terms, last updated 4 December 2026: CC BY-NC-SA 4.0 applies to the datasets; commercial licensing is excluded and requires a separate written enterprise data licence. Source: https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf.
+- CoinGecko API Terms, latest version 5 September 2025, clause 2.2(2): prohibits use of the API for or to promote gambling. Whether the closed-loop non-cash BINER game is within that clause is BELUM DIKETAHUI; no written provider determination is in project evidence. Source: https://www.coingecko.com/en/api_terms.
+- Kraken API documentation states prior permission is required for certain non-personal commercial uses of publicly accessible endpoint data, including market data; it gives marketdata@kraken.com as the contact. Source: https://docs-legacy.kraken.com/api/docs/guides/global-intro/.
+
+### Session and API source verification
+
+- `src/index.js` blob `d44b03c4647336718de6e3e606899743bdec4a81`: `currentUser()` hashes the cookie token and joins `sessions` to `users`; Owner sessions additionally require the singleton `owner_guard` match and exactly one Owner role. `requireKoinAdminUser()` checks the Admin session and then the Owner session.
+- Active Worker settings show only ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and D1 binding DB; no OWNER_USERNAME, OWNER_PASSWORD or BINER_BOOTSTRAP_KEY secret/variable. The Owner bootstrap endpoint in current main requires BINER_BOOTSTRAP_KEY, so the deployed Worker cannot complete first-Owner bootstrap with its current binding set.
+- `handleKoinRequest()` allows Admin/Owner for `/api/admin/koin/*` and only role user for `/api/koin/*`. Member round detail uses `WHERE id=? AND user_id=?`; client-supplied user_id is not used to select the account owner.
+- Koin API route inventory is appended to `docs/gate0/API_INVENTORY.md`. Explicit per-Koin endpoint rate limits and external consumers remain BELUM DIKETAHUI.
