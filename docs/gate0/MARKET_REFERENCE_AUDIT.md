@@ -1430,3 +1430,13 @@ Official references checked 2026-12-31:
 - Binance API Market Data Terms: https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf
 - CoinGecko licensing: https://support.coingecko.com/articles/1043089972-what-are-the-differences-between-commercial-and-custom-licenses
 - Kraken API terms guidance: https://docs-legacy.kraken.com/api/docs/guides/global-intro/
+
+
+## Run 663 — current-main source and external display rights recheck (2026-12-31T15:33:00+07:00 Asia/Jakarta)
+
+- Re-fetched current main `src/market-data.js`, blob SHA `bc918d5466e2a308682e8bd54561ed3f8d0c2357`.
+- The active module remains Kraken/Binance/CoinGecko 24-hour ticker-only, with PAXG/BTC/ETH/BNB/SOL/XRP plus USDT, 5-second cache and 60-second stale fallback. It has no 1m/5m/15m/30m/1H OHLC feed and does not provide exact XAU/USD or EUR/USD; PAXG is not a substitute for XAU/USD.
+- Twelve Data's current pricing and usage-rights pages specify Venture/Enterprise for customer-facing display, additional approval for non-US price data, Enterprise+ or a separate agreement for redistribution, and attribution for external display. BINER's actual plan, exchange approvals and written rights remain BELUM DIKETAHUI.
+- Exact current official references: https://twelvedata.com/pricing-business ; https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data ; https://support.twelvedata.com/en/articles/12647398-attribution-rules ; https://support.twelvedata.com/en/articles/12520817-forex-api-v2 .
+- Market Reference remains visual-only. No provider, licence, API or UI integration was changed.
+- Evidence: `evidence/run663-release-guard-market-d1-recheck-20261231.md`.
