@@ -225,3 +225,9 @@ A new retrieval attempt for https://biner.my.id/, /admin/login and /owner/login 
 - The accepted Run 655 route/screenshot evidence remains the latest accepted public baseline. No new screenshot set or HTTP smoke matrix was captured in this run.
 - Direct web-reader access to `https://biner.my.id` was unavailable; a separate read-only container probe failed at DNS resolution. Neither failure is treated as an origin HTTP failure, and no new status is inferred.
 - Public/auth pages and shared render sources were not changed.
+
+### Run 675 public baseline custody — 2027-01-01T03:31:13+07:00
+
+- Main and deployed Worker identity remain unchanged from the accepted Run 655 public baseline; no public/auth route or source was modified in this run.
+- No new screenshots were captured in this run. The existing Run 655 route/status/screenshot evidence remains the retained baseline; same-viewport pixel/SSIM comparison and any still-open viewport captures remain open.
+- Production Worker remains v89 at 100% traffic. No production deployment occurred.
