@@ -121,3 +121,9 @@ run653-exact-head-restore-after-member-cookie-namespace-contract-correction
 candidate_head_before=a708f7efb04e7ef4a2412ac6ff7582296ff3ef95
 task=G0-653-EXACT-HEAD-RESTORE-ADMIN-AB-AND-OWNER-ACCEPTANCE-001
 reason=Run the existing read-only production D1 snapshot export and isolated local restore against the current PR #170 head after the restored-D1 HTTP test corrected the Member-cookie namespace expectation from 403 to 401. Verify migration-0028 baseline, exact candidate migration chain through 0040, restored Worker Admin A/B ownership and session isolation, Owner-created Admin and Global 50.00% policy/audit, then run npm run check and npm test. No production D1 writes, Worker deployment, secrets changes, provisioning, balance/ledger/round mutation, or public/auth source changes.
+
+
+run659-release-evidence-newline-guard-and-owner-auth-rehearsal
+task=G0-659-OWNER-BOOTSTRAP-SESSION-ISOLATION-AND-RELEASE-GUARD-001
+candidate_head_before=433e5d9ca18708732060b943b1210c0ff1e5cda4
+reason=Fix the production release workflow's three Gate 0 evidence checks: printf '%s\\n' emitted a literal backslash-n, so exact-line grep failed even for valid GO/backup/rollback evidence. Add a regression test, then rerun exact-head CI, read-only production D1 export, isolated local restore, and Owner/Admin A-B acceptance. Production resources remain read-only.
