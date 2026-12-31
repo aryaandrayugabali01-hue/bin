@@ -103,3 +103,12 @@ Cloudflare version API confirms active Worker version 89 (version ID dbe2fa7d-8d
 - Active Worker settings expose names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; no OWNER_USERNAME, OWNER_PASSWORD or BINER_BOOTSTRAP_KEY. Values were not read.
 - D1 Time Travel bookmark lookup succeeded for current state and 2026-12-24 / 2026-12-08 historical timestamps. Bookmark availability is not restore acceptance.
 - Evidence: `evidence/run676-live-primary-d1-v89-source-runner-recheck-20270101-0427.md`.
+
+
+## Run 677 identity recheck — 2027-01-01 05:28 WIB
+
+- Main: `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; audit branch pre-update: `f7187840e85abc2277ccb9742c00d73682056cc7`.
+- Worker `biner`: v89 / `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, traffic 100%.
+- D1 `biner-db`: `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; applied migration 0028.
+- Worker bindings confirmed: `DB` plus secret names `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. No Owner binding name is present. Values were not retrieved.
+- Mode: production read-only inspection and non-production QA branch. Full evidence: `evidence/run677-github-actions-rerun-and-live-d1-recheck-20270101-0528.md`.
