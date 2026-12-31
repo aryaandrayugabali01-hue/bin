@@ -127,3 +127,8 @@ run659-release-evidence-newline-guard-and-owner-auth-rehearsal
 task=G0-659-OWNER-BOOTSTRAP-SESSION-ISOLATION-AND-RELEASE-GUARD-001
 candidate_head_before=433e5d9ca18708732060b943b1210c0ff1e5cda4
 reason=Fix the production release workflow's three Gate 0 evidence checks: printf '%s\\n' emitted a literal backslash-n, so exact-line grep failed even for valid GO/backup/rollback evidence. Add a regression test, then rerun exact-head CI, read-only production D1 export, isolated local restore, and Owner/Admin A-B acceptance. Production resources remain read-only.
+
+run661-exact-head-owner-admin-global50-restore
+task=G0-661-EXACT-HEAD-OWNER-ADMIN-GLOBAL50-RESTORE-AND-RELEASE-GUARD-ACCEPTANCE-001
+candidate_head_before=236ea6a7f18f19ed316f0f9bf9fb518754398a20
+reason=Re-run Biner CI, G0-537 direct Owner/Admin/Global-50 QA and read-only production D1 snapshot export with isolated local restore on the exact current candidate. Verify migration 0028 baseline, exact candidate migrations, Owner-only first Admin provisioning, exactly one enabled 50.00% PROBABILITY Global policy and immutable audit, restored Admin A/B ownership, release evidence marker regression and schema-aware rollback compatibility. Production export remains read-only; all migrations, fixtures and restore operations remain isolated local QA. No production D1 writes, Worker deployment, secret changes, provisioning, balances, ledger, rounds, settlements, or public/auth changes.
