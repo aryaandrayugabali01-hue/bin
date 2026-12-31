@@ -1440,3 +1440,14 @@ Official references checked 2026-12-31:
 - Exact current official references: https://twelvedata.com/pricing-business ; https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data ; https://support.twelvedata.com/en/articles/12647398-attribution-rules ; https://support.twelvedata.com/en/articles/12520817-forex-api-v2 .
 - Market Reference remains visual-only. No provider, licence, API or UI integration was changed.
 - Evidence: `evidence/run663-release-guard-market-d1-recheck-20261231.md`.
+
+
+## Run 665 — provider contract and source parity recheck
+
+- Re-fetched current main `src/market-data.js` blob `bc918d5466e2a308682e8bd54561ed3f8d0c2357`. Providers remain Kraken → Binance → CoinGecko, using 24-hour tickers for PAXG/BTC/ETH/BNB/SOL/XRP plus USDT. Cache TTL 5s, maximum stale age 60s, request timeout 5s; no required 1m/5m/15m/30m/1H OHLC series.
+- The source does not implement exact XAU/USD or EUR/USD. PAXG is not XAU/USD. Current `src/koin-engine.js` does not consume market prices for outcome; Market Reference remains visual-only.
+- Twelve Data business pricing: external customer-facing display requires an eligible business plan and exchange licensing; non-US price data needs additional approval; redistribution requires a separate agreement: https://twelvedata.com/pricing-business
+- Binance API Market Data Terms: non-commercial CC BY-NC-SA 4.0 licence; commercial use requires a separate written enterprise data licence: https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf
+- CoinGecko licensing page (updated 23 November 2026): paid plans include standard customer-facing commercial display with attribution; Demo/free does not; redistribution/white-label require custom rights: https://support.coingecko.com/articles/1043089972-what-are-the-differences-between-commercial-and-custom-licenses
+- Kraken API guide requires prior permission for certain non-personal commercial use of public market data: https://docs-legacy.kraken.com/api/docs/guides/global-intro/
+- BINER plan, exchange permissions, attribution and executed data agreements remain BELUM DIKETAHUI. No provider, licence, API, symbol or UI integration was changed. Evidence: `evidence/run665-restore-market-public-recheck-20261231.md`.
