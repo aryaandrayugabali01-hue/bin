@@ -17,3 +17,11 @@
 - D1 latest applied migration remains `0028_winrate_multiplier_contract.sql` (28 rows). Read-only aggregates: 17 users; Owner 0; owner_guard 0; active Admin 0; Koin accounts/ledger/rounds/policies 0.
 - Worker binding metadata contains no `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY`; no secret values read.
 - Evidence: `evidence/run665-restore-market-public-recheck-20261231.md`.
+
+## Run 666 — live identity recheck (2026-12-31T18:33:44+07:00)
+
+- Repository main: `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; audit branch pre-run HEAD: `56a138950d3669a527838345f409dfd6a8f39a5e`; PR #170 candidate HEAD: `ebaf7fb4d078e53f1c57db07f95012ecf30ebfb2`.
+- Worker `biner`: active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at 100%; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; fetched at `2026-12-31T11:33:29.315Z`.
+- Domain `biner.my.id`; D1 binding `DB` -> `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; D1 storage version `production`; latest applied migration 0028.
+- Mode: production metadata/read-only SQL and isolated QA workflow retries. D1 writes=0; `rows_written=0`; `changed_db=false`.
+- Owner secret binding names and Owner singleton remain unresolved; see `AUTH_ISOLATION_AUDIT.md` and Run 666 evidence.
