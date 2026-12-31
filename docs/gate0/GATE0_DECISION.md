@@ -112,3 +112,6 @@ Gate 0 remains NO-GO. New critical evidence: deployed Worker v89 is active at 10
 
 ## Run 671 wording correction
 The owner_guard table exists in production D1 but contains zero rows. The Owner row/guard record is absent; admin_user_assignments table and auth_epoch columns are absent. Migration 0035/0039 are not applied. This correction does not change the NO-GO decision.
+
+## Run 671 historical-branch isolation
+The existing audit/restore-trigger-run331 branch is not a safe restore source: it is 251 commits ahead and 5 behind main, with withdrawn Top Up/QRIS docs, src/koin-topup.js and migration 0041_koin_topup_qris.sql. It was excluded from all execution and no PR was opened. Audit branch runner-probe workflow was removed after it failed to schedule. This reinforces NO-GO; no withdrawn Top Up scope is restored.
