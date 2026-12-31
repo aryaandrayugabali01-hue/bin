@@ -1503,3 +1503,17 @@ The authenticated Member render path is explicitly allowlisted at src/ui.js:5277
 - Current provider terms: Twelve Data requires an eligible Business tier/add-on or separate agreement for external display and exchange licensing; Kraken requires prior permission for certain non-personal commercial public-market-data uses; Binance Public Data commercial use requires a separate written enterprise licence; CoinGecko API terms prohibit use for or to promote gambling. BINER's classification under the CoinGecko clause and all actual provider entitlements remain BELUM DIKETAHUI.
 - Official sources: https://twelvedata.com/terms ; https://twelvedata.com/pricing-business ; https://docs-legacy.kraken.com/api/docs/guides/global-intro/ ; https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md ; https://www.coingecko.com/en/api_terms .
 - Market Reference remains FAIL / BELUM DIKETAHUI and a critical Gate 0 NO-GO item.
+
+## Run 674 — active market provider, Member integration and rights recheck (2027-01-01T02:32:06.452+07:00 Asia/Jakarta)
+
+Current main `src/market-data.js` blob `bc918d5466e2a308682e8bd54561ed3f8d0c2357` is identical to PR #170. Its actual provider order is Kraken → Binance → CoinGecko, using PAXG/BTC/ETH/BNB/SOL/XRP 24-hour tickers, 5-second cache TTL, 60-second maximum stale cache and 5-second request timeout. It does not provide OHLC/timeframes or provider-origin timestamps. The required set BTC/USDT, ETH/USDT, XAU/USD and EUR/USD is not implemented; PAXG is not XAU/USD and EUR/USD is absent.
+
+Current Member Koin Arena in `src/ui.js` blob `42ff35cb316b221f7deb80b0598f4f821d11be34` renders four placeholder symbols and a placeholder chart; the timeframe CSS has no Member Arena markup. Authenticated refresh skips `/api/market` when `state.user` exists. `src/koin-engine.js` does not call the provider or consume market prices for outcome, so Market Reference is not currently an outcome input.
+
+Provider terms checked this run:
+- Twelve Data is not in the active source chain; external/customer display requires the appropriate business tier/add-on or separate agreement and exchange licensing; non-US market data may need additional approval. https://twelvedata.com/terms and https://twelvedata.com/pricing-business
+- CoinGecko API Terms section 4.1.7 prohibits use for or to promote gambling; BINER's classification under that clause is BELUM DIKETAHUI. https://www.coingecko.com/en/api_terms
+- Binance API Market Data Terms last updated 4 December 2026; commercial utilization requires a separate written enterprise data licence. https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf
+- Kraken requires prior permission for certain non-personal commercial uses of public endpoints, including market data. https://docs-legacy.kraken.com/api/docs/guides/global-intro/
+
+No provider entitlement or written permission was found in connected evidence. Symbol/timeframe coverage and provider rights remain critical FAIL/BELUM DIKETAHUI; the feed remains visual-only and must never determine outcome, payout or Koin value.
