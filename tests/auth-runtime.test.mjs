@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHash, webcrypto } from 'node:crypto';
+import { createHash, pbkdf2Sync, randomBytes, webcrypto } from 'node:crypto';
 import test from 'node:test';
 import app from '../src/index.js';
 
@@ -23,6 +23,8 @@ class FakeD1 {
     this.audit = [];
     this.ownerGuard = [];
     this.authAttempts = new Map();
+    this.schemaCapabilities = null;
+    this.schemaCapabilitySql = null;
   }
 
   prepare(sql) {
@@ -51,6 +53,11 @@ class FakeD1 {
   }
 
   async first(sql, args) {
+    if (sql.includes("pragma_table_info('users')") && sql.includes('koin_contract_migrations')) {
+      this.schemaCapabilitySql = sql;
+      if (!this.schemaCapabilities) throw new Error('Synthetic schema capability probe unavailable.');
+      return this.schemaCapabilities;
+    }
     if (sql.includes('SELECT is_paused FROM system_control')) return { is_paused: 0 };
     if (sql.includes('SELECT blocked_until FROM auth_attempts')) {
       return { blocked_until: this.authAttempts.get(args[0])?.blocked_until || 0 };
@@ -68,11 +75,20 @@ class FakeD1 {
       const user = this.users.find(row => row.phone === args[0]);
       return user ? { id: user.id } : null;
     }
-    if (sql.includes('SELECT id,email,phone,display_name,password_hash,role,status FROM users WHERE phone=?')) {
-      return this.users.find(row => row.phone === args[0]) || null;
+    if (sql.includes("SELECT auth_epoch FROM users WHERE id=? AND status='ACTIVE'")) {
+      const user = this.users.find(row => row.id === args[0] && row.status === 'ACTIVE');
+      return user ? { auth_epoch: Number(user.auth_epoch || 0) } : null;
     }
-    if (sql.includes('SELECT id,email,display_name,role,status FROM users WHERE email=?')) {
+    if (sql.includes('FROM users WHERE lower(email)=?')) {
+      const user = this.users.find(row => String(row.email || '').toLowerCase() === String(args[0]).toLowerCase()) || null;
+      return user && (!sql.includes("AND role='user'") || user.role === 'user') ? user : null;
+    }
+    if (sql.includes('FROM users WHERE email=?')) {
       return this.users.find(row => row.email === args[0]) || null;
+    }
+    if (sql.includes('FROM users WHERE phone=?')) {
+      const user = this.users.find(row => row.phone === args[0]) || null;
+      return user && (!sql.includes("AND role='user'") || user.role === 'user') ? user : null;
     }
     if (sql.includes('FROM sessions s JOIN users u')) {
       const [tokenHash, now] = args;
@@ -80,12 +96,14 @@ class FakeD1 {
       if (!session) return null;
       const user = this.users.find(row => row.id === session.user_id);
       if (!user || user.status !== 'ACTIVE') return null;
+      if (Number(session.auth_epoch || 0) !== Number(user.auth_epoch || 0)) return null;
       if (user.role === 'owner' && !this.ownerGuard.some(row => row.singleton_id === 1 && row.owner_user_id === user.id)) return null;
       return {
         id: user.id, email: user.phone || user.display_name, phone: user.phone,
         display_name: user.display_name, role: user.role, status: user.status,
         created_at: user.created_at, bank: null, account_number: null,
-        account_name: null, is_verified: 0
+        account_name: null, is_verified: 0,
+        session_auth_epoch: Number(session.auth_epoch || 0)
       };
     }
     throw new Error('Unexpected fake D1 first() query: ' + sql);
@@ -119,7 +137,7 @@ class FakeD1 {
     }
     if (sql.includes("INSERT INTO users(id,email,display_name,password_hash,role,status) SELECT ?,?,?,'control-secret-only','owner','ACTIVE'")) {
       const [id,email,displayName] = args;
-      if (!this.users.some(row => row.role === 'owner')) this.users.push({id,email,display_name:displayName,role:'owner',status:'ACTIVE',phone:null,password_hash:'control-secret-only',created_at:new Date().toISOString()});
+      if (!this.users.some(row => row.role === 'owner')) this.users.push({id,email,display_name:displayName,role:'owner',status:'ACTIVE',auth_epoch:0,phone:null,password_hash:'control-secret-only',created_at:new Date().toISOString()});
       return {meta:{changes:this.users.some(row=>row.id===id)?1:0}};
     }
     if (sql.includes('INSERT INTO owner_guard')) {
@@ -130,15 +148,16 @@ class FakeD1 {
       if (changes) this.ownerGuard.push({ singleton_id: 1, owner_user_id: ownerId });
       return { meta: { changes: changes ? 1 : 0 } };
     }
-    if (sql.includes('INSERT INTO sessions')) {
-      const [token_hash, user_id, expires_at] = args;
-      this.sessions.push({ token_hash, user_id, expires_at });
-      return { meta: { changes: 1 } };
+    if (sql.includes('INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch)')) {
+      const [token_hash, expires_at, user_id, auth_epoch] = args;
+      const user = this.users.find(row => row.id === user_id && row.status === 'ACTIVE' && Number(row.auth_epoch || 0) === Number(auth_epoch));
+      if (user) this.sessions.push({ token_hash, user_id, expires_at, auth_epoch: Number(auth_epoch) });
+      return { meta: { changes: user ? 1 : 0 } };
     }
     if (sql.includes('INSERT OR IGNORE INTO users')) {
       const [id,email,display_name,role] = args;
       if (!this.users.some(row => row.email === email)) {
-        this.users.push({ id,email,display_name,role,status:'ACTIVE',phone:null,password_hash:'control-secret-only',created_at:new Date().toISOString() });
+        this.users.push({ id,email,display_name,role,status:'ACTIVE',auth_epoch:0,phone:null,password_hash:'control-secret-only',created_at:new Date().toISOString() });
       }
       return { meta: { changes: 1 } };
     }
@@ -176,7 +195,7 @@ class FakeD1 {
       } else if (sql.includes("INSERT INTO users(id,email,display_name,password_hash,role,status) SELECT ?,?,?,'control-secret-only','owner','ACTIVE'")) {
         const [id,email,displayName] = args;
         if (!this.users.some(row => row.role === 'owner') && !this.users.some(row => row.email === email)) {
-          this.users.push({ id,email,display_name:displayName,role:'owner',status:'ACTIVE',phone:null,password_hash:'control-secret-only',created_at:new Date().toISOString() });
+          this.users.push({ id,email,display_name:displayName,role:'owner',status:'ACTIVE',auth_epoch:0,phone:null,password_hash:'control-secret-only',created_at:new Date().toISOString() });
           lastChanges = 1;
         } else lastChanges = 0;
       } else if (sql.startsWith('INSERT INTO owner_guard')) {
@@ -190,14 +209,14 @@ class FakeD1 {
       } else if (sql.startsWith('UPDATE users SET role=\'owner\'')) {
         const [userId] = args;
         const owner=this.users.find(row=>row.id===userId&&row.role==='user'&&row.status==='ACTIVE');
-        if(owner&&this.users.filter(row=>row.role==='owner').length===0){owner.role='owner';lastChanges=1;}else lastChanges=0;
+        if(owner&&this.users.filter(row=>row.role==='owner').length===0){owner.role='owner';owner.auth_epoch=Number(owner.auth_epoch||0)+1;lastChanges=1;}else lastChanges=0;
       } else if (sql.startsWith('INSERT INTO users(id,email,phone,invite_code_used,display_name,password_hash) VALUES')) {
         const [id,email,phone,invite_code_used,display_name,password_hash] = args;
         const exists = this.users.some(row => row.phone === phone || row.email === email);
         if (!exists) {
           this.users.push({
             id,email,phone,invite_code_used,display_name,password_hash,
-            role:'user',status:'ACTIVE',created_at:new Date().toISOString()
+            role:'user',status:'ACTIVE',auth_epoch:0,created_at:new Date().toISOString()
           });
           lastChanges = 1;
         } else lastChanges = 0;
@@ -232,6 +251,30 @@ function request(path, body, headers = {}) {
     method: body === undefined ? 'GET' : 'POST',
     headers: { 'Content-Type':'application/json', 'CF-Connecting-IP':'203.0.113.10', ...headers },
     body: body === undefined ? undefined : JSON.stringify(body)
+  });
+}
+
+
+async function seedManagedAdmin(DB, username, password) {
+  const fingerprint = createHash('sha256')
+    .update('managed-admin:' + username.toLowerCase())
+    .digest('base64')
+    .replace(/[^a-z0-9]/gi, '')
+    .toLowerCase()
+    .slice(0, 24);
+  const salt = randomBytes(16);
+  const passwordHash = 'pbkdf2$100000$' + salt.toString('base64') + '$' +
+    pbkdf2Sync(password, salt, 100000, 32, 'sha256').toString('base64');
+  DB.users.push({
+    id: 'managed-admin-' + username,
+    email: 'managed-admin-' + fingerprint + '@internal.biner.invalid',
+    display_name: username,
+    role: 'admin',
+    status: 'ACTIVE',
+    password_hash: passwordHash,
+    auth_epoch: 0,
+    phone: null,
+    created_at: new Date().toISOString()
   });
 }
 
@@ -271,6 +314,25 @@ test('registration creates a Member account, session and reusable login path wit
   assert.equal(DB.sessions.length, 2);
 });
 
+test('Member login refuses a privileged account after Owner promotion', async () => {
+  const DB = new FakeD1();
+  const env = { DB };
+  const registration = await app.fetch(request('/api/auth/register', {
+    phone:'081234567892', password:'BinerTest!2026', displayName:'QA Promoted Owner'
+  }), env, {});
+  assert.equal(registration.status, 201);
+  const ownerId = DB.users[0].id;
+  DB.users[0].role = 'owner';
+  DB.ownerGuard.push({ singleton_id:1, owner_user_id:ownerId });
+  const sessionsBeforeLogin = DB.sessions.length;
+  const login = await app.fetch(request('/api/auth/login', {
+    phone:'081234567892', password:'BinerTest!2026'
+  }), env, {});
+  assert.equal(login.status, 401);
+  assert.equal((await login.json()).error.code, 'INVALID_CREDENTIALS');
+  assert.equal(DB.sessions.length, sessionsBeforeLogin, 'Member login must not issue a session for an Owner');
+});
+
 test('registration no longer requires invitation codes and ignores legacy invite fields', async () => {
   const DB = new FakeD1();
   const env = { DB };
@@ -294,18 +356,19 @@ test('registration no longer requires invitation codes and ignores legacy invite
   assert.equal(DB.users.length, 2);
 });
  
-test('Admin and Owner credentials establish separate role-validated sessions', async () => {
+test('Owner-provisioned Admin and Owner credentials establish separate role-validated sessions', async () => {
   const DB = new FakeD1();
+  await seedManagedAdmin(DB, 'runtime-admin', 'AdminRuntime!2026');
   const env = {
     DB,
-    ADMIN_USERNAME:'runtime-admin',
-    ADMIN_PASSWORD:'AdminRuntime!2026',
+    ADMIN_USERNAME:'legacy-secret-admin',
+    ADMIN_PASSWORD:'LegacyAdminSecret!2026',
     OWNER_USERNAME:'runtime-owner',
     OWNER_PASSWORD:'OwnerRuntime!2026'
   };
 
   const adminLogin = await app.fetch(request('/api/admin/login', {
-    username:env.ADMIN_USERNAME, password:env.ADMIN_PASSWORD
+    username:'runtime-admin', password:'AdminRuntime!2026'
   }), env, {});
   assert.equal(adminLogin.status, 200);
   const adminCookie = adminLogin.headers.get('Set-Cookie').split(';')[0];
@@ -332,20 +395,21 @@ test('Admin and Owner credentials establish separate role-validated sessions', a
 
 test('Admin invitation API is locked to the two-code whitelist and cannot issue extra codes', async () => {
   const DB = new FakeD1();
+  await seedManagedAdmin(DB, 'runtime-admin', 'AdminRuntime!2026');
   const env = {
     DB,
-    ADMIN_USERNAME:'runtime-admin',
-    ADMIN_PASSWORD:'AdminRuntime!2026',
+    ADMIN_USERNAME:'legacy-secret-admin',
+    ADMIN_PASSWORD:'LegacyAdminSecret!2026',
     OWNER_USERNAME:'runtime-owner',
     OWNER_PASSWORD:'OwnerRuntime!2026'
   };
   const login = await app.fetch(request('/api/admin/login', {
-    username:env.ADMIN_USERNAME, password:env.ADMIN_PASSWORD
+    username:'runtime-admin', password:'AdminRuntime!2026'
   }), env, {});
   assert.equal(login.status, 200);
   const adminCookie = login.headers.get('Set-Cookie').split(';')[0];
 
-  const created = await app.fetch(request('/api/admin/invites', {}, { Cookie:adminCookie }), env, {});
+  const created = await app.fetch(request('/api/admin/invites', {}, { Cookie:adminCookie, Origin:'https://biner.web.id', 'Sec-Fetch-Site':'same-origin' }), env, {});
   assert.equal(created.status, 403);
   assert.equal((await created.json()).error.code, 'INVITATION_WHITELIST_LOCKED');
   assert.equal(DB.invites.length, 0);
@@ -448,4 +512,48 @@ test('successful Owner control login preserves the shared IP rate limit', async 
     username:'another-owner-id', password:'any-password'
   }), env, {});
   assert.equal(blocked.status, 429);
+});
+
+
+test('Koin APIs fail closed when schema capability is unknown or any required Koin contract migration is missing', async () => {
+  async function requestKoinWithCapabilities(schemaCapabilities) {
+    const DB = new FakeD1();
+    const token = 'qa-koin-schema-gate-fixed-token';
+    const userId = '00000000-0000-4000-8000-000000000541';
+    DB.schemaCapabilities = schemaCapabilities;
+    DB.users.push({
+      id:userId,
+      email:'qa-koin-schema-gate@example.test',
+      display_name:'QA Schema Gate Member',
+      phone:'081234567891',
+      role:'user',
+      status:'ACTIVE',
+      auth_epoch:0,
+      created_at:new Date().toISOString()
+    });
+    DB.sessions.push({
+      token_hash:createHash('sha256').update(token).digest('base64'),
+      user_id:userId,
+      expires_at:new Date(Date.now()+60*60*1000).toISOString(),
+      auth_epoch:0
+    });
+    const response = await app.fetch(request('/api/koin/account', undefined, {
+      Cookie:'biner_session='+token
+    }), {DB}, {});
+    return { response, DB };
+  }
+
+  const missingContractMigration = await requestKoinWithCapabilities({
+    user_auth_epoch:1,
+    session_auth_epoch:1,
+    admin_assignments:1,
+    koin_contract_migrations:4
+  });
+  assert.equal(missingContractMigration.response.status,503);
+  assert.equal((await missingContractMigration.response.json()).error.code,'KOIN_SCHEMA_UPGRADE_REQUIRED');
+  assert.match(missingContractMigration.DB.schemaCapabilitySql,/0030_koin_canonical_market_reference_symbols\.sql/);
+
+  const unknownSchema = await requestKoinWithCapabilities(null);
+  assert.equal(unknownSchema.response.status,503);
+  assert.equal((await unknownSchema.response.json()).error.code,'KOIN_SCHEMA_UPGRADE_REQUIRED');
 });

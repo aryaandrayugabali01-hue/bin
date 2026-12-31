@@ -9,12 +9,18 @@ test('Owner sessions require an exact owner_guard binding', () => {
 });
 
 test('unsafe API requests reject mismatched Origin and cross-site Fetch Metadata', () => {
-  assert.match(source, /\['POST', 'PUT', 'PATCH', 'DELETE'\]\.includes\(method\)[\s\S]{0,260}origin !== url\.origin[\s\S]{0,140}fetchSite === 'cross-site'[\s\S]{0,140}CROSS_ORIGIN_FORBIDDEN/);
+  assert.ok(source.includes("const originMatches = origin === url.origin;"));
+  assert.ok(source.includes("const fetchMetadataMatches = fetchSite === 'same-origin';"));
+  assert.ok(source.includes("const invalidOrigin = origin !== null && !originMatches;"));
+  assert.ok(source.includes("const invalidFetchSite = fetchSite !== null && !fetchMetadataMatches;"));
+  assert.ok(source.includes("const missingCookieContext = sessionCookiePresent && !originMatches && !fetchMetadataMatches;"));
+  assert.ok(source.includes("'CROSS_ORIGIN_FORBIDDEN'"));
 });
 
 test('first-time Owner bootstrap selects Member session unless an Owner session is explicitly present', () => {
   assert.ok(source.includes("const isOwnerBootstrap = path === '/api/owner/bootstrap' && method === 'POST';"));
-  assert.ok(source.includes("const ownerBootstrapUsesOwnerSession = isOwnerBootstrap && Boolean(parseCookie(request, 'biner_owner_session'));"));
+  assert.match(source, /const ownerBootstrapSession = isOwnerBootstrap\s*\? await currentUser\(request, env, 'biner_owner_session'\)\s*: null;/);
+  assert.ok(source.includes("const ownerBootstrapUsesOwnerSession = Boolean(ownerBootstrapSession);"));
   assert.ok(source.includes(": 'biner_session';"));
 });test('Owner bootstrap batches guard, role, session and audit writes', () => {
   assert.match(source, /INSERT INTO owner_guard\(singleton_id,owner_user_id\)[\s\S]{0,500}UPDATE users SET role='owner'[\s\S]{0,600}INSERT INTO sessions[\s\S]{0,500}auditStatement\([\s\S]{0,300}await env\.DB\.batch\(statements\)/);

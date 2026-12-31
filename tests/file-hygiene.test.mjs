@@ -56,14 +56,17 @@ test('project has no byte-identical files under different paths', () => {
   assert.deepEqual(duplicates, [], 'identical file contents must have one canonical copy');
 });
 
-test('SQL migration numbers are unique and sequential', () => {
+test('SQL migration numbers are unique and strictly increasing', () => {
   const migrations = fileRecords
     .map(file => file.path.match(/^migrations\/(\d{4})_[^/]+\.sql$/))
     .filter(Boolean)
-    .map(match => Number(match[1]))
-    .sort((a, b) => a - b);
+    .map(match => Number(match[1]));
   assert.ok(migrations.length > 0, 'migration history must exist');
-  assert.deepEqual(migrations, Array.from({ length: migrations.length }, (_, index) => index + 1));
+  assert.equal(migrations[0], 1, 'migration history must begin at 0001');
+  for (let index = 1; index < migrations.length; index += 1) {
+    assert.ok(migrations[index] > migrations[index - 1],
+      'migration numbers must be unique and ordered; reserved/retired gaps are allowed');
+  }
 });
 
 test('every public image asset has exactly one Worker static-map entry', async () => {
