@@ -198,3 +198,17 @@
 - **Result:** measurable source/schema/market/QA evidence added; Gate 0 remains NO-GO. Production Worker, D1, binding, secrets, public/auth pages, users, balances, ledger, rounds, settlements and traffic unchanged.
 - **Blockers:** Owner custody/assignment and auth-generation parity; 50,000 cap and canonical symbols not live; batch-table INSERT/UPDATE guards absent; exact-head CI runner/log service unavailable; market feed and provider rights incomplete; restore/rollback and live acceptance not proven.
 - **Next exact task:** `G0-674-OWNER-ASSIGNMENT-AND-RESTORE-WORKFLOW-SOURCE-REVIEW-001` — inspect PR #170 Owner/auth-generation/Admin-assignment and restore workflow against main, run independent local QA where possible, and retry PR #175 only when a runner is assigned.
+
+## Run 674 — Owner/Admin assignment and exact-head restore workflow
+
+- **Task ID:** `G0-674-OWNER-ASSIGNMENT-AND-RESTORE-WORKFLOW-SOURCE-REVIEW-001`.
+- **Authority:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`, SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- **Identity:** main `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; PR #170 candidate `f27ce70fe7a79b5126e4912f65871a9e920fff62`; Worker v89/100%; D1 `biner-db` migration 0028.
+- **Files changed in PR #170 QA branch:** `.github/workflows/g0-537-qa-acceptance.yml` (exact SHA checkout); `tests/production-backup-restore-workflow.test.mjs` (regression assertion); `docs/gate0/evidence/run468-restore-rehearsal.trigger` (Run674 trigger). Commits: `9ad92c65ab20c7d6d020ea47dbaee9065d742272`, `7c8948c6b4ab061c65a7abe939649f364c2b071e`, `f27ce70fe7a79b5126e4912f65871a9e920fff62`.
+- **Source review:** PR #170 Owner singleton, auth_epoch session generation, direct Owner credentials/bootstrap, Owner-created first Admin/Global 50 seed, Admin assignment guard and A/B tests inspected. G0-537 script is local D1 only and cleans disposable files.
+- **Production D1:** Owner=0; owner_guard rows=0; active Admin=0; assignment table absent; Koin account/ledger/round/policy/batch rows=0; batch table has only no-delete trigger. Query meta `rows_written=0`, `changed_db=false`.
+- **Workflow result:** G0-537 run #53025596966 job #164189231115 and restore run #53025596904 job #164189230943 failed before runner assignment (`runner_id=0`, `steps=[]`); job logs returned 404 `BlobNotFound`. PR #175 run #53009304401 validate job #164163254107 also has runner_id=0; not retried. New regression test was added but not executed; no exact-head CI/restore PASS claimed.
+- **Market:** active source fallback Kraken→Binance→CoinGecko for PAXG/BTC/ETH/BNB/SOL/XRP 24h tickers; Member Koin Arena required four symbols remain placeholders; timeframe data absent; provider rights/BINER classification unresolved.
+- **Audit branch files updated:** `GATE0_DECISION.md`, `QA_RELEASE_BASELINE.md`, `AUTH_ISOLATION_AUDIT.md`, `DATABASE_LEDGER_MAP.md`, `MARKET_REFERENCE_AUDIT.md`, `docs/BINER_EXECUTION_STATE.md`, this ledger, and the Run674 evidence file.
+- **Production changes:** none. Public/auth pages, Worker, D1, binding, secrets, users, balances, ledger, rounds, settlements and traffic unchanged.
+- **Next task:** `G0-675-EXACT-HEAD-RUNNER-RECOVERY-OWNER-CUSTODY-AND-RESTORE-RECHECK-001`.
