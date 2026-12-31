@@ -42,3 +42,11 @@ No public/auth pages, Worker deployment, D1 schema/data, secrets, bindings, doma
 ## Next exact task
 
 G0-662: obtain independent human review and verified production-environment protection; resolve runner dispatch/account access; rerun exact-head Biner CI, G0-537 and isolated restore until the test steps execute and pass; continue Owner/Global-50 and production schema parity acceptance.
+
+## Market provider and licensing addendum
+
+- Current main `src/market-data.js` blob `bc918d5466e2a308682e8bd54561ed3f8d0c2357` uses Kraken/Binance/CoinGecko 24-hour tickers only, with PAXG/BTC/ETH/BNB/SOL/XRP/USDT, 5-second TTL and 60-second maximum stale fallback. It does not implement the four required Member instruments and five timeframes.
+- Twelve Data docs support XAU/USD, EUR/USD, and 1min/5min/15min/30min/1h intervals. Customer-facing external display requires Venture/Enterprise; redistribution requires Enterprise+ or separate rights; non-US and exchange permissions may be additional. Exact BTC/USDT and ETH/USDT pair availability and BINER account entitlement remain BELUM DIKETAHUI.
+- Binance market-data terms limit the default licence to non-commercial use and require a separate written enterprise licence for commercial use. CoinGecko paid plans permit customer-facing display with attribution; redistribution/white-label requires custom rights. Kraken requires prior permission for certain non-personal commercial uses of public market data. BINER's executed licences/plan entitlements remain BELUM DIKETAHUI.
+- Market Reference is visual-only and does not feed round outcome.
+- Sources: https://twelvedata.com/pricing-business ; https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data ; https://support.twelvedata.com/en/articles/12520817-forex-api-v2 ; https://support.twelvedata.com/en/articles/5656039-how-to-get-historical-prices ; https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf ; https://support.coingecko.com/articles/1043089972-what-are-the-differences-between-commercial-and-custom-licenses ; https://docs-legacy.kraken.com/api/docs/guides/global-intro/ .
