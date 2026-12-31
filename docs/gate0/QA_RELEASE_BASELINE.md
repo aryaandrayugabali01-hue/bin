@@ -2521,3 +2521,15 @@ Evidence: `evidence/run653-exact-head-restore-retry-auth-contract-live-d1-202612
 - PR #60 remains Draft/unmerged with 1,881 commits and 317 changed files. Latest metadata reports mergeable=true; no merge was attempted.
 - All ten required Gate 0 report files exist on the audit branch. Existence of reports does not change the Gate 0 NO-GO decision.
 \n\n## Run 658 exact-head CI and restore delta\n\n- Current main CI #52756784966 passed full isolated D1 migration history and 419/419 tests; deploy job was skipped.\n- Audit-head CI rerun #52887392318 failed before runner allocation (no steps and no log blob); restore run #52887392997 was skipped by the pull_request guard. Neither is a test or restore result.\n- D1 export API completed a read-only export, but the runtime could not retrieve the signed export object, so no local restore/integrity result exists. Time Travel bookmark availability alone is not restore proof.\n- [Run 658 evidence](evidence/run658-live-d1-worker-market-ci-20261231.md).
+
+## Run 659 — exact-head QA, restore and release-guard delta
+
+- Current main CI #5320 / run 52756784966: local D1 migration history, `npm run check` and `npm test` passed; final test log reports 419/419 pass, 0 fail; production deploy job skipped.
+- PR #170 QA branch was advanced to `236ea6a7f18f19ed316f0f9bf9fb518754398a20`. New Biner CI #5492 / run 52901574570 was queued at last check.
+- G0-537 QA run #54 / 52901571836 and production snapshot restore run #1139 / 52901571784 failed before runner allocation (no steps/log URL). Audit-head CI #5490 / 52895365238 likewise failed before runner allocation. These are not test or restore results.
+- Found a release-gate defect in candidate `.github/workflows/deploy.yml`: three `printf` formats contained two backslashes, causing a literal backslash-n and making exact-line grep fail. Reproduced with Bash; corrected all three markers to one backslash on PR #170 QA branch.
+- Added regression test `tests/deploy-release-gate.test.mjs:88-99`; local Node predicate check and Bash marker check passed. Current main still has the old marker form at lines 120, 123 and 124; main was not changed.
+- Candidate deployment workflow adds `environment: production` and a required-reviewer / prevent-self-review check. Current main workflow does not yet contain this environment guard. Live environment reviewer configuration and plan entitlement remain BELUM DIKETAHUI; private-repository required-reviewer protection depends on GitHub Enterprise entitlement.
+- GitHub Status reported the runner start-delay incident resolved at 2026-12-31 00:19 UTC; repository runs still fail/queue before execution. Root cause remains BELUM DIKETAHUI.
+- No production snapshot export or local restore completed in this run. No production mutation.
+- Evidence: [Run 659](evidence/run659-owner-bootstrap-session-isolation-release-guard-20261231.md).
