@@ -128,3 +128,11 @@ Direct read-only trigger inspection confirms `koin_round_validate_stake_bounds` 
 - Round creation, reservation and `ROUND_RESERVED` ledger entry are atomic through the `koin_rounds` AFTER INSERT trigger. Settlement, reserved release, optional MENANG credit and one settlement ledger entry are atomic through the AFTER UPDATE trigger. The RUNNING→SETTLED conditional transition is the concurrency guard; round and ledger idempotency keys are unique.
 - No separate reservation/lock or Koin positions table exists. `koin_rounds` uses RUNNING/SETTLED and MENANG/KALAH. Production Koin tables are all empty, so live balance/ledger reconciliation is not yet evidenced.
 - Migrations 0029–0033 exist in main but are not live. Migration 0031 requires an ACTIVE Admin/Owner actor; current production has none, so its 50.00% seed would no-op until Owner/Admin custody is established. Migration 0030 canonical symbols, 0032 50,000.00 cap and 0033 batch INSERT/UPDATE retirement guards remain unapplied.
+
+
+### Run 675 source/schema addendum — symbol and legacy compatibility
+
+- Production `koin_rounds.symbol` CHECK still contains only the historical `.vxc` symbols because migration 0030 is not applied. Main `validateRoundInput()` accepts the four canonical visual references; this source/schema mismatch is a production parity blocker.
+- The initial 0023 schema allows GLOBAL BATCH_QUOTA and stores quota fields in `koin_policy_batches`. Migration 0028 adds new-insert probability/payout guards, but the production batch table still has no INSERT/UPDATE retirement guards; migration 0033 adds them.
+- Legacy financial tables (`wallets`, `ledger`, `deposit_requests`, `withdrawal_requests`, `exchange_trades`) remain present and separate from Koin. No Koin conversion to IDR/Rupiah exists in the Koin account schema or engine.
+- Source-level atomicity: `koin_admin_operation_apply`, `koin_round_reserve_stake`, and `koin_round_apply_settlement` triggers update the materialized account and append immutable ledger events inside the originating D1 statement.
