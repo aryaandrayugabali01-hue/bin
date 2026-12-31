@@ -70,3 +70,12 @@ Production D1 has 0 Owner rows, 0 owner_guard rows, 0 ACTIVE Admins and 1 CLOSED
 - Active Worker settings expose binding names/types only: `ADMIN_PASSWORD` (secret_text), `ADMIN_USERNAME` (secret_text), `GOOGLE_CLIENT_ID` (secret_text), `GOOGLE_CLIENT_SECRET` (secret_text), and `DB` (D1). No `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY` binding is present; secret values were not read.
 - Production D1 role/status aggregate: admin/CLOSED=1; user/ACTIVE=5; user/CLOSED=11; Owner=0; `owner_guard`=0. `admin_user_assignments` is absent; `users.auth_epoch` and `sessions.auth_epoch` remain absent.
 - PR #170 remains Draft at `6e71ff09bbf31cba2a3dacb3bb543d03a45d0573`, with no independent formal review recorded. Owner custody and Admin A/B isolation remain critical NO-GO items. No account or secret was provisioned or changed.
+
+## Run 674 — PR #170 Owner/auth-generation/Admin assignment source review (2027-01-01T02:32:06.452+07:00 Asia/Jakarta)
+
+- PR #170 exact head: `f27ce70fe7a79b5126e4912f65871a9e920fff62`; source files and candidate integration tests inspected.
+- Owner direct credential path requires `OWNER_USERNAME` + `OWNER_PASSWORD`; alternative first-claim path requires a 256-bit `BINER_BOOTSTRAP_KEY`. Owner singleton and `owner_guard` are checked in session lookup and privileged SQL predicates.
+- Active production Worker exposes only `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and D1 `DB` binding names. No Owner credential or bootstrap-key binding is present; values were not read.
+- Production D1: Owner=0; owner_guard table exists with 0 rows; active Admin=0; `admin_user_assignments` absent; auth-generation migrations not live.
+- Candidate `claimAdminMember()` derives Admin identity from the session object, checks role/status/`sessionAuthEpoch`, inserts assignment plus audit atomically, and confirms the active assignment belongs to that Admin. Admin API ownership filters use the session Admin ID. Candidate A/B HTTP tests cover cross-Admin 404, foreign-ID tampering, idempotent claim, role boundaries and session revocation.
+- G0-537 QA is disposable local D1 only. Latest run #53025596966 failed before runner allocation (`runner_id=0`, `steps=[]`); no Owner/Admin test executed. Owner custody and production isolation remain critical NO-GO.
