@@ -185,3 +185,16 @@
 - PR #175 validate retry job `164135047037` failed before steps; log retrieval 404 `BlobNotFound` at 17:35:22Z. No candidate CI steps ran.
 - Next: `G0-673-PR175-EXACT-HEAD-CI-AND-LOCAL-OWNER-RESTORE-REHEARSAL-001`.
 
+
+
+## Run 673 — live D1, Market Reference and PR #175 recheck (2027-01-01T01:31:17+07:00)
+
+- **Task ID:** `G0-673-LIVE-D1-MARKET-PR175-RECHECK-001`.
+- **Authority:** exact ZIP SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; extraction PASS; embedded manifest 64/64 PASS.
+- **Identity:** main `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; audit branch pre-run HEAD `927d17cf9a46af642b8552f00ec5d9297676b4f7`; Worker v89/100%; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028.
+- **Work completed:** read-only Worker version/deployment/settings and D1 schema/trigger/aggregate inspection; current source review of `src/koin-engine.js`, `src/market-data.js`, `src/ui.js`, `src/index.js`; PR #175 patch and exact-head status review; official provider terms recheck; local Node v22.16.0 resolver harness.
+- **Test:** focused local resolver matrix **5/5 PASS**. PR #175 exact-head Actions run `53009304401` remains failed before steps after rerun; latest validate job `164163254107`, no steps/log URL, log retrieval 404 `BlobNotFound`; deploy skipped. Full `npm run check` / `npm test` not run in this connector-only environment.
+- **Evidence commit:** `aad752c5b666afe4ae14b876b0352a93d8477271`. Audit-branch docs updated: `GATE0_BASELINE.md`, `DATABASE_LEDGER_MAP.md`, `OUTCOME_ADMIN_AUDIT.md`, `MARKET_REFERENCE_AUDIT.md`, `AUTH_ISOLATION_AUDIT.md`, `QA_RELEASE_BASELINE.md`, `PUBLIC_BASELINE.md`, `GATE0_DECISION.md`, `docs/BINER_EXECUTION_STATE.md`, plus this evidence file.
+- **Result:** measurable source/schema/market/QA evidence added; Gate 0 remains NO-GO. Production Worker, D1, binding, secrets, public/auth pages, users, balances, ledger, rounds, settlements and traffic unchanged.
+- **Blockers:** Owner custody/assignment and auth-generation parity; 50,000 cap and canonical symbols not live; batch-table INSERT/UPDATE guards absent; exact-head CI runner/log service unavailable; market feed and provider rights incomplete; restore/rollback and live acceptance not proven.
+- **Next exact task:** `G0-674-OWNER-ASSIGNMENT-AND-RESTORE-WORKFLOW-SOURCE-REVIEW-001` — inspect PR #170 Owner/auth-generation/Admin-assignment and restore workflow against main, run independent local QA where possible, and retry PR #175 only when a runner is assigned.
