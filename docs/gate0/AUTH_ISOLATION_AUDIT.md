@@ -87,3 +87,12 @@ Production D1 has 0 Owner rows, 0 owner_guard rows, 0 ACTIVE Admins and 1 CLOSED
 - Active Worker secret metadata exposes only the names `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; no Owner credential/bootstrap name is present. Secret values were not read.
 - PR #170 remains Draft/unmerged. Its exact-head Biner CI, G0-537 and restore reruns all failed before runner assignment; no Owner/Admin integration or restore acceptance ran.
 - Gate 0 auth/ownership remains NO-GO. Evidence: `evidence/run675-live-d1-policy-market-recheck-20270101-0331.md`.
+
+
+### Run 675 addendum — session and Owner bootstrap source
+
+- `currentUser()` resolves identity from the server-side `sessions` row and rejects inactive users. Owner sessions additionally require exactly one Owner user and a matching singleton `owner_guard` row.
+- `requireKoinAdminUser()` checks the Admin session, then the Owner session; Koin Admin handlers allow only Admin/Owner roles. Member handlers allow only role `user`.
+- Member Koin endpoints use the authenticated `user.id` from the session; round detail explicitly filters by both round id and user id. Client-supplied `user_id` is not used as the account owner.
+- Active Worker binding inventory contains ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and D1 binding DB. No OWNER_USERNAME, OWNER_PASSWORD or BINER_BOOTSTRAP_KEY binding/variable is configured. Owner bootstrap therefore cannot be completed against the current deployed Worker configuration.
+- Current production D1 has Owner=0, owner_guard=0, active Admin=0, one CLOSED Admin, and no `admin_user_assignments` or `auth_epoch`. Source-level session ownership is present; live Owner/Admin A/B and resource-tampering tests remain unexecuted.
