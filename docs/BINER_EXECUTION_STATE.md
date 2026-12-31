@@ -629,3 +629,13 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - Worker biner v89 at 100%. Owner secret names absent. Main deploy workflow lacks protected environment and schema-aware rollback scripts; protected workflow remains in Draft PR #170 with 0 reviews.
 - Gate 0 remains NO-GO. No production changes.
 - Next exact task: close Owner custody and protected GitHub environment prerequisites, then secure independent review of PR #170; continue Market Reference runtime/rights and rollback verification before any release.
+
+
+## Run 673 — 2027-01-01T01:31:17+07:00 Asia/Jakarta
+
+- Reopened the exact authoritative Gate 0 ZIP; SHA-256 matched and embedded manifest verified 64/64. BOS 15/19 December amendments applied over the immutable package where explicitly scoped.
+- Main `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; audit branch pre-run HEAD `927d17cf9a46af642b8552f00ec5d9297676b4f7`; Worker v89/100%; D1 `biner-db` migration 0028.
+- Direct D1 SELECT/PRAGMA recheck: Owner/owner_guard=0; admin/CLOSED=1; Member ACTIVE=5/CLOSED=11; Koin accounts/ledger/rounds/policies/audit/batches/Admin operations=0; 50,000 cap and batch-table write guards are not live. `rows_written=0`, `changed_db=false`.
+- PR #175 exact-head candidate guard inspected; local synthetic Node matrix 5/5 PASS. GitHub Actions exact-head rerun still failed before steps with `BlobNotFound`; no CI PASS claimed.
+- Market source/Member UI and current official provider terms rechecked; required symbols/timeframes and licensing proof remain incomplete.
+- Evidence: `docs/gate0/evidence/run673-live-d1-market-pr175-recheck-20270101.md`. Gate 0 remains NO-GO; production resources unchanged.
