@@ -71,3 +71,13 @@
 - Live stake-bound trigger remains 100.00–100,000.00 Koin. `koin_policy_batches` has only an explicit no-delete trigger; INSERT/UPDATE retirement guards remain absent. Policy and round insert triggers enforce PROBABILITY, but legacy BATCH_QUOTA columns/table remain in schema.
 - Settlement trigger still validates 85–95 profit component and 1.85x–1.95x total return.
 - All production queries were SELECT-only; every D1 query reports `rows_written=0`; no D1 mutation was sent. Evidence: `evidence/run669-live-owner-first-admin-runner-retry-20261231-2129.md`.
+
+
+## Run 670 — production D1 parity and trigger recheck (2026-12-31T22:31:45+07:00)
+
+- Direct read-only D1 query confirms 28 migrations, latest ID 28 `0028_winrate_multiplier_contract.sql`; 24 tables are enumerated by D1 Studio.
+- Owner=0, `owner_guard`=0, active Admin=0. Koin accounts, ledger, rounds and policy versions each have 0 rows. `admin_user_assignments` absent; `users.auth_epoch` and `sessions.auth_epoch` absent.
+- `koin_round_validate_stake_bounds` still enforces 10,000–10,000,000 cents (100.00–100,000.00 Koin), not the approved 50,000.00 maximum.
+- `koin_policy_batches_no_delete` is the only batch-table guard; INSERT/UPDATE retirement guards are absent. Candidate migration 0040 remains unapplied.
+- Global policy and round INSERT triggers enforce PROBABILITY/no batch linkage. Settlement trigger enforces profit 85–95 and total multiplier 18,500–19,500 bp, consistent with BOS's 19 December correction.
+- Direct D1 API metadata for all queries: `changed_db=false`, `rows_written=0`, `changes=0`. Evidence: `evidence/run670-exact-head-runner-owner-d1-recheck-20261231-2231.md`.
