@@ -127,3 +127,13 @@ PR #175 failed-job rerun was accepted but validate job ID `164135047037` again f
 - PR #170 remains Draft; independent review is absent. Production snapshot restore and Worker rollback remain unverified. Main branch protection status remains as previously recorded; no protection setting changed.
 - Accepted public baseline remains Run 655. No new screenshot or HTTP status was accepted this run; web reader could not access `biner.my.id` and the container DNS probe failed. No public/auth source changed.
 - No production deployment, D1 migration, Owner/Admin provisioning, Koin mutation, traffic change or rollback was performed.
+
+## Run 674 — exact-head Owner QA and restore workflow (2027-01-01T02:32:06.452+07:00 Asia/Jakarta)
+
+- PR #170 candidate head: `f27ce70fe7a79b5126e4912f65871a9e920fff62`.
+- Corrected `.github/workflows/g0-537-qa-acceptance.yml` to checkout `${{ github.event.pull_request.head.sha || github.sha }}`, not a moving QA branch. Added a regression assertion in `tests/production-backup-restore-workflow.test.mjs`. Commits: workflow `9ad92c65ab20c7d6d020ea47dbaee9065d742272`; regression `7c8948c6b4ab061c65a7abe939649f364c2b071e`; restore trigger/current head `f27ce70fe7a79b5126e4912f65871a9e920fff62`.
+- Restore workflow already pins the exact triggering commit and confines restore/migrations to local D1 after a read-only production snapshot export.
+- New exact-head G0-537 run #53025596966 / job #164189231115 and restore run #53025596904 / job #164189230943 both failed before runner allocation: `runner_id=0`, empty runner name, `steps=[]`. Job-log fetch returned 404 `BlobNotFound` at 19:31:39Z. No tests, snapshot export, restore or migration replay ran.
+- PR #175 run #53009304401 / validate job #164163254107 likewise has runner_id=0 and steps=[]; deploy skipped. No rerun requested because no runner was assigned.
+- GitHub Status marks the 30–31 December Actions start-delay incident resolved at 00:19 UTC on 31 December; these new jobs failed later, so repository-level cause remains BELUM DIKETAHUI. https://www.githubstatus.com/
+- New workflow regression was added but not executed. Full `npm run check`, `npm test`, Owner/Admin QA and restore acceptance remain unverified on this exact head.
