@@ -1494,3 +1494,12 @@ The authenticated Member render path is explicitly allowlisted at src/ui.js:5277
 - CoinGecko's current licensing support page says paid plans include standard commercial public display with prominent attribution; Demo/free does not grant commercial rights. It also says 1-minute and 5-minute historical granularity are Enterprise-only. Sources: https://support.coingecko.com/articles/1043089972-what-are-the-differences-between-commercial-and-custom-licenses and https://www.coingecko.com/en/api/pricing.
 - Binance's official API product page documents public market-data endpoints but the reviewed page does not establish external-display commercial rights for BINER's use case. Source: https://www.binance.com/en/binance-api. Rights remain BELUM DIKETAHUI; merchant/service terms were not treated as API market-data licensing evidence.
 - No provider agreement, paid plan, exchange permission, attribution approval or custom license was found in the available project/connected-account evidence. Provider rights remain a critical NO-GO.
+
+
+### Run 673 — provider/source recheck (2027-01-01)
+
+- Main `src/market-data.js` blob `bc918d5466e2a308682e8bd54561ed3f8d0c2357` falls back across Kraken, Binance and CoinGecko for PAXG/BTC/ETH/BNB/SOL/XRP 24-hour ticker data. Cache TTL is 5 seconds; maximum stale cache is 60 seconds. It does not implement the required four symbols and five timeframes.
+- Main `src/ui.js` blob `42ff35cb316b221f7deb80b0598f4f821d11be34` renders BTC/USDT, ETH/USDT, XAU/USD and EUR/USD as static placeholders. Authenticated Member refresh skips `/api/market`; the required Member live/stale/loading/disconnect feed is not implemented.
+- Current provider terms: Twelve Data requires an eligible Business tier/add-on or separate agreement for external display and exchange licensing; Kraken requires prior permission for certain non-personal commercial public-market-data uses; Binance Public Data commercial use requires a separate written enterprise licence; CoinGecko API terms prohibit use for or to promote gambling. BINER's classification under the CoinGecko clause and all actual provider entitlements remain BELUM DIKETAHUI.
+- Official sources: https://twelvedata.com/terms ; https://twelvedata.com/pricing-business ; https://docs-legacy.kraken.com/api/docs/guides/global-intro/ ; https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md ; https://www.coingecko.com/en/api_terms .
+- Market Reference remains FAIL / BELUM DIKETAHUI and a critical Gate 0 NO-GO item.
