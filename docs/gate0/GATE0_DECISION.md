@@ -223,3 +223,9 @@ Production stake trigger still allows 100.00–100,000.00 Koin (10,000–10,000,
 - Deployed v89 has more chart functionality than current main, but neither meets the locked four-symbol/five-timeframe contract. Current main removes candle/timeframe chart functions that exist in v89; this is a source-parity regression risk.
 - Market provider/display rights and full Member visual-only acceptance remain BELUM DIKETAHUI.
 - Gate 0 remains NO-GO.
+
+
+### Run 676 restore acceptance boundary
+
+- D1 Time Travel bookmarks are visible, but restore/rollback remains unverified. Full production D1 export was not started because Cloudflare documents that the database may be unavailable during export. Existing isolated restore workflow remains blocked before runner allocation.
+- No production export, restore, migration or DML was performed.
