@@ -63,3 +63,13 @@
 - **Result:** PARTIAL / NO-GO. Production Worker, D1, bindings, secrets, public/auth pages, users, balances, ledger, rounds and settlements unchanged. Public baseline remains prior Run 655 PASS; no new screenshot/HTTP capture this run.
 - **Evidence:** `evidence/run667-live-d1-owner-runner-recheck-20261231-1926.md`.
 - **Next exact task:** `G0-668-OWNER-FIRST-ADMIN-SEED-LOCAL-ACCEPTANCE-AND-EXACT-HEAD-RUNNER-RETRY-001`. Re-run exact-head QA after runner recovery; meanwhile inspect and close remaining source-level Owner/bootstrap and migration 0040 retirement acceptance using isolated evidence only.
+
+
+### Run 667 addendum — Member market wiring and provider rights (2026-12-31)
+
+- **Source inspected:** main `src/market-data.js` (blob `bc918d5466e2a308682e8bd54561ed3f8d0c2357`), `src/ui.js` (blob `42ff35cb316b221f7deb80b0598f4f821d11be34`), `src/index.js` (blob `d44b03c4647336718de6e3e606899743bdec4a81`), `src/koin-engine.js` (blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`).
+- **Finding:** Member home shows four required symbols as placeholders; authenticated Member refresh skips market fetch; legacy feed is old PAXG/BTC/ETH/BNB/SOL/XRP 24-hour ticker data. Koin engine has no market-price/ticker dependency in source.
+- **Provider terms:** Twelve Data external display requires a qualifying business tier/add-on or agreement; Binance Public Data datasets are non-commercial CC BY-NC-SA unless separately enterprise-licensed; CoinGecko terms prohibit API use for or to promote gambling (BINER classification unresolved); Kraken requires prior permission for certain non-personal commercial market-data use. BINER entitlements remain BELUM DIKETAHUI.
+- **Files:** updated `MARKET_REFERENCE_AUDIT.md`, `API_INVENTORY.md`, `FRONTEND_ROUTE_MAP.md`, `OUTCOME_ADMIN_AUDIT.md`, `GATE0_DECISION.md`.
+- **Result:** Market Reference FAIL / BELUM DIKETAHUI; no source code or production resource changed.
+- **Next exact task:** `G0-668-OWNER-FIRST-ADMIN-SEED-LOCAL-ACCEPTANCE-AND-EXACT-HEAD-RUNNER-RETRY-001`.
