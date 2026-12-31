@@ -236,3 +236,9 @@
 - **Source/schema findings:** production has Owner=0, owner_guard=0, active Admin=0; no Owner/bootstrap binding; Koin tables empty; 0029–0033 unapplied; current live stake trigger still allows 100,000.00 Koin; current main policy resolver can reinterpret a legacy GLOBAL BATCH_QUOTA row; Member Market Reference is not wired and provider rights are not evidenced.
 - **Result:** Gate 0 remains NO-GO. No production Worker, D1, binding, secret, public/auth page, user, balance, ledger, round, settlement or traffic change.
 - **Next exact task:** `G0-676-PUBLIC-BASELINE-ROUTE-SMOKE-AND-RESTORE-REHEARSAL-001` — enumerate the retained public routes, re-run HTTP smoke checks against the unchanged v89 deployment, and inspect the isolated restore workflow for a runner-independent local rehearsal path.
+
+
+### Run 675 next-task correction
+
+- Accepted Run 655 public baseline remains PASS (48/48 captures, 28/28 HTTP checks, 26/26 visual pairs); no public-source regression was found. Public baseline is not the next blocker.
+- **Next exact task:** `G0-676-EXACT-HEAD-RUNNER-RECOVERY-AND-RESTORE-REHEARSAL-001` — investigate the repository-specific pre-runner failure, then complete exact-head PR #170/#175 QA and isolated D1 restore/rollback evidence when a runner can execute.
