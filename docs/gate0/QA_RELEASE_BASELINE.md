@@ -170,3 +170,11 @@ This is source-level assertion only, not `npm run check`, `npm test`, browser, W
 - GitHub Status marks the 31 December runner-start incident resolved at 2026-12-31 00:19 UTC; later exact-head failures persist, with repository-specific cause BELUM DIKETAHUI.
 - Supplemental isolated policy-resolution harness: 5/5 PASS. This does not replace full `npm run check`, `npm test`, Worker HTTP, restore or rollback acceptance on the exact candidate.
 - Full run evidence: `evidence/run675-live-d1-policy-market-recheck-20270101-0331.md`.
+
+
+### Run 675 main CI log verification
+
+- Re-read the current-main CI log for commit `ebcc6e2c430c268e30fb44556391907f58cd8e6b`, run `52756784966`, validate job `163287158460`.
+- Exact command: `npm run check && npm test` — SUCCESS; test summary: 419 total, 419 passed, 0 failed, 0 skipped.
+- The same job applied the full D1 migration history to an isolated local database before source/regression validation. The production deploy job was skipped.
+- This verifies current main only; PR #170/#175 exact-head CI and production snapshot restore still lack runner-executed evidence.
