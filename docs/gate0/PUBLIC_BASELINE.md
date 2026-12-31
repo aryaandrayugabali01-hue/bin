@@ -218,3 +218,10 @@ A new retrieval attempt for https://biner.my.id/, /admin/login and /owner/login 
 - Direct web retrieval of the same routes returned tool-level internal access errors. No HTTP status, body, screenshot, or origin outage is inferred from those errors.
 - Historical Run 655 route/capture and visual-comparison evidence remains the accepted baseline. No fresh same-viewport screenshots or pixel comparison were captured in Run 668; full fresh route recapture remains PARTIAL.
 - No public/auth source, asset, Worker or deployment was changed. Evidence: `evidence/run668-live-d1-owner-seed-batch-runner-recheck-20261231-2030.md`.
+
+
+### Run 673 — public baseline freshness note (2027-01-01)
+
+- The accepted Run 655 route/screenshot evidence remains the latest accepted public baseline. No new screenshot set or HTTP smoke matrix was captured in this run.
+- Direct web-reader access to `https://biner.my.id` was unavailable; a separate read-only container probe failed at DNS resolution. Neither failure is treated as an origin HTTP failure, and no new status is inferred.
+- Public/auth pages and shared render sources were not changed.
