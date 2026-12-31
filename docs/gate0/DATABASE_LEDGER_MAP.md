@@ -102,3 +102,7 @@ The production `koin_round_validate_stake_bounds` trigger still allows 10,000–
 - Policy INSERT trigger rejects non-PROBABILITY Global rows and Per User batch fields; round INSERT trigger rejects BATCH_QUOTA and client payout fields. `koin_policy_batches` still has only its no-delete trigger; INSERT/UPDATE retirement guards are absent.
 - Stake trigger still permits 10,000–10,000,000 cents (100.00–100,000.00 Koin), not the approved 50,000.00 cap. Settlement trigger enforces profit 85–95 and total multiplier 18,500–19,500 bp.
 - Every SELECT/PRAGMA query reports `rows_written=0`, `changes=0`, `changed_db=false`. No DDL/DML/migration was executed.
+
+## Run 674 — direct production D1 recheck (2027-01-01T02:32:06.452+07:00 Asia/Jakarta)
+
+D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` remains at migration 0028. The aggregate read returned 26 total SQLite tables; Owner=0, active Admin=0, active Member=5; `owner_guard` exists with 0 rows; `admin_user_assignments` is absent. `koin_accounts`, `koin_ledger`, `koin_rounds`, `koin_policy_versions`, `koin_policy_audit` and `koin_policy_batches` each have 0 rows. `koin_policy_batches` has only the existing no-delete trigger; INSERT/UPDATE retirement guards remain absent. Latest query metadata: `rows_written=0`, `changes=0`, `changed_db=false`. No DDL/DML/migration was executed.
