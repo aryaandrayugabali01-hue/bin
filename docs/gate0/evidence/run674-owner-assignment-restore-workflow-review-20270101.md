@@ -98,3 +98,7 @@ No public/auth page, production Worker, D1 schema/data, binding, secret, user, b
 ## Late Run674 CI and protection recheck
 
 PR #170 Biner CI run #53025600238 / validate job #164189242926 failed before runner assignment (`runner_id=0`, `steps=[]`); deploy job skipped. Job log returned 404 `BlobNotFound` at 2026-12-31T19:32:50Z. The G0-537 and restore runs also failed pre-runner. GitHub branch metadata reported `protected=false`; branch-protection and repository-rulesets endpoints returned 403, so actual protection/ruleset configuration is **BELUM DIKETAHUI**. No production changes.
+
+## Run674 static source assertions
+
+A focused exact-head static source suite passed **12/12** assertions covering exact SHA checkout in both workflows, regression presence, disposable local D1 isolation/cleanup, Admin session-bound assignment and A/B tests, active market provider chain, required-symbol mismatch, Member placeholder and no market-provider dependency in the outcome engine. This is not full npm check/test or runtime acceptance; GitHub jobs did not reach a runner.
