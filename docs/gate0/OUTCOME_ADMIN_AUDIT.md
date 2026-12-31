@@ -938,3 +938,12 @@ The minimal fail-closed fix is staged in PR #175, branch `fix/g0-reject-legacy-b
 - The current main code invokes settlement from Member account/round/ledger reads and the scheduled Worker handler. The scheduled handler catches/logs failures; end-to-end restart/disconnect recovery is not verified.
 - The schema still permits legacy BATCH_QUOTA in the table CHECK and the batch table has only a no-delete trigger in production. Main migrations 0033 adds INSERT/UPDATE guards, but is not applied. The current main resolver fail-open described above remains separately unfixed until PR #175 is reviewed and accepted.
 - Migration 0031's 50.00% seed selects an ACTIVE Admin/Owner actor. Because production has no ACTIVE Admin or Owner, the migration would no-op if run now. Owner/Admin custody must precede that seed.
+
+
+### Run 675 source/schema addendum — server outcome and settlement
+
+- `startRound()` computes MENANG/KALAH server-side using `secureRandomInt(10000) < effectiveWinrateBp`; client data supplies symbol/direction/stake/duration only. The policy snapshot is written on the round and protected by the settlement trigger.
+- Profit component is selected server-side from 85–95 inclusive. Integer cents use ceiling division; total payout is stake plus profit. D1 settlement trigger verifies 85–95, 1.85x–1.95x and the exact payout before applying the balance/ledger event.
+- `settleDueRounds()` uses conditional RUNNING→SETTLED update. The AFTER UPDATE trigger releases reserved stake and writes one settlement ledger event; no second update can pass the RUNNING condition.
+- The scheduled Worker handler calls `settleDueRounds()` and logs caught failures. GET account/round/ledger paths also invoke it. Persisted RUNNING/SETTLED records can be re-read, but full process-restart/disconnect/reconciliation and restore acceptance remain BELUM DIKETAHUI.
+- Main migration 0023's table CHECK still permits BATCH_QUOTA; migration 0028's new-round trigger rejects it; migration 0033 adds policy/batch INSERT/UPDATE retirement guards but is not live. The separate current-main resolver fail-open still requires PR #175's reviewed/tested fix.
