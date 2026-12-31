@@ -96,3 +96,10 @@ Production D1 has 0 Owner rows, 0 owner_guard rows, 0 ACTIVE Admins and 1 CLOSED
 - Member Koin endpoints use the authenticated `user.id` from the session; round detail explicitly filters by both round id and user id. Client-supplied `user_id` is not used as the account owner.
 - Active Worker binding inventory contains ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and D1 binding DB. No OWNER_USERNAME, OWNER_PASSWORD or BINER_BOOTSTRAP_KEY binding/variable is configured. Owner bootstrap therefore cannot be completed against the current deployed Worker configuration.
 - Current production D1 has Owner=0, owner_guard=0, active Admin=0, one CLOSED Admin, and no `admin_user_assignments` or `auth_epoch`. Source-level session ownership is present; live Owner/Admin A/B and resource-tampering tests remain unexecuted.
+
+
+### Run 675 source-level ownership check
+
+- Member Koin policy/account/round/history/ledger paths are dispatched only after server session resolution. The round detail query filters both resource id and authenticated user id, so foreign round IDs return 404 at source level.
+- Koin Admin routes resolve Admin or Owner sessions, then `handleKoinRequest()` checks role. Current production has no Owner, no active Admin, and no bootstrap key/Owner credential bindings; source capability is not live Owner acceptance.
+- Production migration 0031's default 50.00% seed chooses an ACTIVE Admin/Owner as its immutable audit actor. With zero ACTIVE Admin/Owner, the seed SELECT returns no row and the migration does not create a Global policy. Owner/Admin custody must be established before this seed is applied.
