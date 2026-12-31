@@ -216,3 +216,10 @@ Production stake trigger still allows 100.00–100,000.00 Koin (10,000–10,000,
 - Restore/rollback, market provider/timeframe/rights and live acceptance remain incomplete.
 - Decision: **NO-GO**. No functional round/ledger/schema/provisioning or production release authorization.
 - Evidence: `evidence/run676-live-primary-d1-v89-source-runner-recheck-20270101-0427.md`.
+
+
+### Run 676 market parity addition
+
+- Deployed v89 has more chart functionality than current main, but neither meets the locked four-symbol/five-timeframe contract. Current main removes candle/timeframe chart functions that exist in v89; this is a source-parity regression risk.
+- Market provider/display rights and full Member visual-only acceptance remain BELUM DIKETAHUI.
+- Gate 0 remains NO-GO.
