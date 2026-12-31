@@ -548,3 +548,12 @@ A further read-only count pass found zero rows in legacy `wallets`, legacy `ledg
 
 
 | 662 / G0-662-AUTHORITY-ZIP-D1-BATCH-RETIREMENT-AND-EXACT-HEAD-RUNNER-RETRY-001 | Reopened exact Library authority ZIP; verified package SHA, CRC and all 64 manifest file hashes; refreshed deployed Worker/D1; inspected production batch triggers and current-main migration 0033; independently ran migration 0033 in isolated in-memory SQLite; retried exact-head PR #170 CI, G0-537 and restore. Added `evidence/run662-authority-zip-d1-batch-retirement-runner-retry-20261231.md`. | Audit evidence commit a2c62fa755eefc35209d46759b73853ab64775db. Main CI #52756784966 on `ebcc6e2c...`: 419/419 PASS, deploy SKIPPED. Local Node v22.16.0 `node:sqlite` migration 0033 regression: PASS. Candidate PR #170 head `ebaf7fb4...`; rerun attempt 3: Biner CI #52916636429 job 163847496648, G0-537 #52916630320 job 163847501806, restore #52916630321 job 163847507434; all runner_id=0, steps=0, failure; job logs 404 BlobNotFound. | PARTIAL — source batch retirement and local regression verified; production migration 0033 still not applied. Candidate QA and restore remain unexecuted because no runner was assigned. | Production unchanged; D1 SELECT-only, rows_written=0, changed_db=false. Next: G0-663 — continue Owner/assignment and market acceptance; resolve repository-specific Actions runner dispatch with exact-head execution; obtain independent reviewer and verified production Environment protection. |
+
+
+## Run 662 Owner secret-binding metadata addendum (2026-12-31T14:24:30+07:00 Asia/Jakarta)
+
+Cloudflare's read-only Worker secret-binding metadata endpoint returned four names/types only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET` (all `secret_text`). No `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY` binding is present. No secret value was requested, read, or recorded.
+
+Candidate PR #170 `scripts/check-owner-secrets.mjs` accepts either the direct Owner credential pair or, while the Owner singleton is uninitialized, `BINER_BOOTSTRAP_KEY`. Given the live Owner=0 / owner_guard=0 state and the observed secret names, the candidate release preflight resolves to `OWNER_AUTH_MODE_NOT_CONFIGURED`. The candidate test `tests/owner-secret-preflight.test.mjs` explicitly covers the same observed production binding set and expects fail-closed behavior.
+
+This is a verified production Owner-custody blocker, not a missing test assertion. No secret was changed and no Owner was provisioned.
