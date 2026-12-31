@@ -66,3 +66,14 @@ D1 Time Travel returned a current bookmark and a bookmark for `2026-12-08T17:00:
 **GATE 0: NO-GO.** Owner custody, active Admin, production migration parity, 50,000 Koin stake cap, complete BATCH_QUOTA retirement, exact-head QA, restore/rollback, market entitlement/coverage, and live acceptance remain unresolved.
 
 No production Worker deployment, D1 migration/write, secret/binding change, user provisioning, balance/ledger/round/settlement mutation, or public/auth page change occurred. No restore was invoked.
+
+
+## Run 667 addendum — Market Reference source and provider terms (2026-12-31)
+
+- Main `src/market-data.js` blob `bc918d5466e2a308682e8bd54561ed3f8d0c2357`: 5-second cache, 60-second max stale, legacy PAXG/BTC/ETH/BNB/SOL/XRP base list and 24-hour ticker values from Kraken/Binance/CoinGecko.
+- Main `src/ui.js` blob `42ff35cb316b221f7deb80b0598f4f821d11be34`: Member home around line 4994 displays BTC/USDT, ETH/USDT, XAU/USD and EUR/USD as static placeholders; authenticated Member refresh around line 4034 skips market fetch when `state.user` exists; Member page allowlist around line 5277 excludes legacy trade pages.
+- Main `src/index.js` blob `d44b03c4647336718de6e3e606899743bdec4a81`: GET `/api/market` around line 578 returns the legacy ticker snapshot.
+- Main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`: no market/price/ticker/quote references in the 556-line source file.
+- Provider rights rechecked against official terms: Twelve Data requires an eligible business tier/add-on or written agreement for external display; Binance Public Data datasets are CC BY-NC-SA 4.0 and commercial dataset use requires written enterprise licensing; CoinGecko prohibits API use for or to promote gambling and BINER's contractual classification is unresolved; Kraken requires prior permission for certain non-personal commercial market-data use. Actual BINER entitlements remain BELUM DIKETAHUI.
+- Sources: https://twelvedata.com/terms ; https://twelvedata.com/pricing-business ; https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf ; https://www.coingecko.com/en/api_terms ; https://docs-legacy.kraken.com/api/docs/guides/global-intro/.
+- Result: Market Reference FAIL / BELUM DIKETAHUI. The feed is not wired into authenticated Member UI; no market data source code or production resources were changed.
