@@ -699,3 +699,7 @@ Cloudflare D1 `biner-db` was queried read-only through the Cloudflare D1 API and
 - Existing production settlement trigger validates profit component 85–95 and total multiplier 18,500–19,500 basis points; this is consistent with BOS's 19 December correction and remains separate from Admin Winrate.
 
 Evidence: [Run 661](evidence/run661-exact-head-runner-d1-batch-retirement-20261231.md).
+
+### Run 661 — legacy wallet/payment footprint counts
+
+A further read-only count pass found zero rows in legacy `wallets`, legacy `ledger`, `deposit_requests`, `withdrawal_requests`, `exchange_trades`, `koin_admin_operations`, and `user_notifications`. All seven queries were SELECT-only; D1 Studio reported rowsWritten=0. The separate Koin account, Koin ledger, round and policy counts also remain zero. This proves no stored legacy payment/trading activity in those tables at this snapshot; it does not remove the legacy schema. Production schema/migrations remain unchanged.
