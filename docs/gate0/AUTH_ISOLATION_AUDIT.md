@@ -33,3 +33,12 @@
 - Candidate `src/index.js` around lines 1115–1130 places Admin creation, Admin audit, idempotent Global 50.00% PROBABILITY seed and policy audit in one `DB.batch`. Candidate integration test `tests/owner-bootstrap-wrangler-d1.integration.test.mjs` around lines 1450–1641 covers first Owner claim, skipped Global seed with no Admin, failed Admin-audit rollback, successful first Admin seed and duplicate protection. Current exact-head CI rerun did not execute these tests; no new PASS is claimed.
 - PR #170 remains open/Draft; formal review list returned zero submissions. Owner custody and independent review remain unresolved.
 - Evidence: `evidence/run667-live-d1-owner-runner-recheck-20261231-1926.md`.
+
+
+## Run 668 — Owner-first Admin source and live custody recheck (2026-12-31T20:30:14+07:00)
+
+- Live D1 role aggregate: Owner=0; `owner_guard`=0; active Admin=0; one Admin is CLOSED. The `users` and `sessions` tables have no `auth_epoch`; `admin_user_assignments` is absent.
+- Active Worker v89 binding names/types remain `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and D1 `DB`. `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent; no secret values were read.
+- Candidate PR #170 source `src/index.js` blob `461a31dd3958583c60d337c687b30e8943085800` contains Owner-session enforcement and first Admin creation with Admin audit plus Global 50.00% policy/audit seed. Candidate migration 0031 seeds only with an active Admin actor.
+- Exact candidate unit checks for active-Admin-only Global seed passed locally (1/1). The full local Wrangler Worker / Owner-first-Admin workflow was inspected but not run; exact-head GitHub runner attempts failed before steps. Owner provisioning remains blocked by missing production Owner binding names and missing auth/assignment schema.
+- PR #170 remains Draft/unmerged with no formal independent review recorded. Evidence: `evidence/run668-live-d1-owner-seed-batch-runner-recheck-20261231-2030.md`.
