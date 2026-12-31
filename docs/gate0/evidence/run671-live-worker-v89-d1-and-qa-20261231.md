@@ -79,3 +79,9 @@ Task: G0-671-LOCAL-OWNER-FIRST-ADMIN-WRANGLER-QA-AND-RESTORE-REHEARSAL-001
 - No production migration, provisioning, deployment, restore-overwrite or payment operation.
 - Gate 0: NO-GO.
 - Next: G0-672-EXACT-HEAD-CI-ROOT-CAUSE-AND-OWNER-CUSTODY-001.
+
+## Source line pointers (current main)
+- src/index.js:107 requireKoinAdminUser; :527 routeApi; :926 scheduled handler.
+- src/koin-engine.js:69 publicRound; :114 resolvePolicy; :163 settleDueRounds; :192 randomWinProfitPercent; :200 validateRoundInput; :217 startRound; :409 adminHandler; :462 provision route; :525 handleKoinRequest.
+- src/ui.js:4986 Member Home; :5005 Member Arena; :5210 Member Profile; :5277 authenticated Member route allowlist/render map.
+- src/market-data.js:1–2 ticker TTL/stale thresholds; :125 getLiveMarketSnapshot.
