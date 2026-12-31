@@ -55,3 +55,15 @@
 - Active Worker secret binding names only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; Owner names `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY` absent. Secret values were not read.
 - Production D1: 24 tables; latest migration 0028; Owner=0, owner_guard=0, active Admin=0; Koin accounts/ledger/rounds/policies/audits/batches/Admin operations all 0 rows. SELECT-only, `rows_written=0`, `changed_db=false`.
 - Evidence: `evidence/run669-live-owner-first-admin-runner-retry-20261231-2129.md`.
+
+
+## Run 670 — live identity and production parity (2026-12-31T22:31:45+07:00 Asia/Jakarta)
+
+- Main HEAD: `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; audit branch pre-run HEAD: `e689e7cbf525989e086cf6dd6d73c88cf582e462`; PR #170 candidate HEAD: `ebaf7fb4d078e53f1c57db07f95012ecf30ebfb2` (Draft/open/unmerged).
+- Exact authority ZIP SHA-256 verified; CRC PASS; manifest 64/64 file hashes and byte lengths PASS.
+- Worker `biner` v89/version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at 100%; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; domain `biner.my.id`; D1 binding `DB` -> `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- D1 has 24 enumerated tables and 28 applied migrations; latest is `0028_winrate_multiplier_contract.sql`. Owner=0, owner_guard=0, active Admin=0; Koin accounts/ledger/rounds/policy versions=0; Admin assignment table and both auth_epoch columns absent.
+- Active Worker binding names only: Admin username/password, Google client ID/secret and D1 DB. Owner credential/bootstrap binding names absent; values not read.
+- Cloudflare D1 direct SELECT metadata: `changed_db=false`, `rows_written=0`, `changes=0`. No production mutation.
+- Cloudflare database-list metadata reported `num_tables=0` while D1 Studio schema enumeration returned 24 tables; direct sqlite_master/migration queries were used for the actual schema snapshot.
+- Evidence: `evidence/run670-exact-head-runner-owner-d1-recheck-20261231-2231.md`.
