@@ -178,3 +178,15 @@ This is source-level assertion only, not `npm run check`, `npm test`, browser, W
 - Exact command: `npm run check && npm test` — SUCCESS; test summary: 419 total, 419 passed, 0 failed, 0 skipped.
 - The same job applied the full D1 migration history to an isolated local database before source/regression validation. The production deploy job was skipped.
 - This verifies current main only; PR #170/#175 exact-head CI and production snapshot restore still lack runner-executed evidence.
+
+
+### Run 676 — exact-head CI retries and runner root-cause boundary (2027-01-01T04:27:00+07:00)
+
+- Repository is private. GitHub Status currently reports All Systems Operational and Actions Operational. The Dec 31 runner-start incident was marked resolved at 00:19 UTC; the three retries below occurred at 21:27–21:30 UTC, well after that resolution.
+- Audit branch run 53035066113 attempt 2 / job 164240536594: runner_id=0, empty runner name, steps=[], failed in ~2 seconds.
+- PR #170 run 53025600238 attempt 3 / job 164241277339: exact candidate HEAD f27ce70fe7a79b5126e4912f65871a9e920fff62; runner_id=0, empty runner name, steps=[], failed before checkout.
+- PR #175 run 53009304401 attempt 6 / job 164241405985: exact candidate HEAD b09962dce1d34280b48cc515e50d8fed7310fb2a; runner_id=0, empty runner name, steps=[], failed before checkout.
+- All three log fetches returned 404 BlobNotFound. No source tests, Owner QA, snapshot export, restore or rollback steps ran. Current main's last green CI remains 419/419 PASS; this does not validate PR #170 or #175.
+- Root cause remains BELUM DIKETAHUI. Connected GitHub actions do not expose repository Actions settings, job annotations or account billing/spending/payment state. Official GitHub billing documentation states private-repository hosted-runner compute draws from included usage and can be blocked after exhaustion without a valid payment method: https://docs.github.com/en/billing/concepts/product-billing/github-actions
+- The standalone uploaded 5-test harness passed but reimplements the resolver and does not import the actual repository source; it is not CI or source integration acceptance.
+- No production deploy, migration, D1 write, secret change or user mutation occurred. Evidence: `evidence/run676-live-primary-d1-v89-source-runner-recheck-20270101-0427.md`.
