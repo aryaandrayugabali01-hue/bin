@@ -1,0 +1,44 @@
+# BINER Gate 0 — Run 661 evidence
+
+**Timestamp:** 2026-12-31T13:34:31+07:00 Asia/Jakarta
+
+## Authority package
+
+- File: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`
+- SHA-256: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`
+- ZIP CRC: PASS; 65 archive entries; 64 manifest files.
+- README root is the highest authority inside the immutable package. BOS amendments of 15 and 19 December supersede only the exact conflicting decisions: PROBABILITY only, BATCH_QUOTA retired, Global 50.00%, stake 100.00–50,000.00 Koin, profit component 0.85–0.95, total return 1.85x–1.95x. No Koin/Rupiah conversion.
+
+## Identity
+
+- Repository: `aryaandrayugabali01-hue/bin`, private; main `ebcc6e2c430c268e30fb44556391907f58cd8e6b`.
+- Audit branch: `audit/gate0-v11`; pre-update head `1f2ae0036f0df58628fe237aa72361bc4a2a65fa`.
+- PR #170 candidate branch: `qa/gate0-owner-auth-clean-main-20261224-run468`; exact Run661 trigger commit/head `ebaf7fb4d078e53f1c57db07f95012ecf30ebfb2`.
+- Worker `biner`: version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; domain `https://biner.my.id`.
+- D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; migration 0028.
+
+## Work performed
+
+1. Rechecked PR #170 head and candidate workflow files. Candidate remains Draft/open, 199 commits and 62 files. PR #127 is merged.
+2. Confirmed candidate snapshot workflow exposes Cloudflare credentials only in the read-only export step; install and local restore/test steps are token-free.
+3. Appended Run661 trigger to existing `docs/gate0/evidence/run468-restore-rehearsal.trigger` on the existing QA branch. Commit: `ebaf7fb4d078e53f1c57db07f95012ecf30ebfb2`.
+4. The trigger started G0-537 #55 / run `52916630320`, snapshot restore #1147 / run `52916630321`, and Biner CI #5517 / run `52916636429` on the exact new head.
+5. GitHub rerun API accepted all three retries. Subsequent jobs again failed before any step: `163826840623`, `163826847370`, `163826855687`. Step lists were empty and log retrieval returned 404 `BlobNotFound`; Biner deploy job skipped. No test, production export, migration or restore ran.
+6. Official GitHub Status records the runner start-delay incident resolved at 2026-12-31 00:19 UTC. Later exact-head runs still failed before steps. Repository/account-level cause is BELUM DIKETAHUI. https://www.githubstatus.com/.
+7. PR #170 formal review count is 0. Secondary GitHub identity `indrabli00-bot` has repository permission `none`. Branch-protection API read returned 403 `Resource not accessible by integration`; live environment reviewer settings remain BELUM DIKETAHUI.
+8. Cloudflare Worker bindings contain Admin/Google secret names and D1 only; Owner secret names are absent. No secret values were read.
+9. D1 read-only inventory found 24 application tables, migration 0028, Owner=0, owner_guard=0, active Admin=0, Koin accounts/ledger/rounds/policy versions/batches all 0. Direct query metadata: `changed_db=false`, `rows_written=0`.
+10. Production INSERT triggers enforce PROBABILITY-only for policy versions and rounds, but the batch table has only a no-delete trigger; INSERT/UPDATE retirement guards from migration 0033 are absent. Stake cap trigger still allows 100,000.00 Koin; main migration 0032 sets 50,000.00. Migration 0031 requires an active Admin/Owner actor; current production has neither.
+11. Current main CI #5320 / run `52756784966` remains PASS at 419/419. This is not exact-candidate acceptance.
+
+## Gate 0 decision
+
+**GATE0_DECISION: NO-GO.** Critical gaps remain: exact candidate CI/restore never executed, Owner custody/first Admin/Global seed not accepted, production stake cap and batch-table retirement guards not in schema, independent reviewer and live environment protection unverified, market provider/entitlement/freshness and rollback/live acceptance incomplete.
+
+## Production boundary
+
+No public/auth pages, Worker deployment, D1 schema/data, secrets, bindings, domain, traffic, users, balances, ledger, rounds or settlements were changed. All D1 operations were SELECT-only; `changed_db=false`, `rows_written=0`.
+
+## Next exact task
+
+G0-662: obtain independent human review and verified production-environment protection; resolve runner dispatch/account access; rerun exact-head Biner CI, G0-537 and isolated restore until the test steps execute and pass; continue Owner/Global-50 and production schema parity acceptance.
