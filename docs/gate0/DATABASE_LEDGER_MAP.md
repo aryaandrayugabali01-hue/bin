@@ -8,3 +8,14 @@
 - Production stake trigger still enforces 10,000,000 cents = 100,000.00 Koin, not the approved 50,000.00 cap. Migration 0032 cap is not live.
 - Production settlement triggers enforce winning profit 85–95 and total multiplier 18,500–19,500 basis points, matching the 19 December correction. Admin Winrate remains separate from payout.
 - Candidate migration 0031 seeds Global 50.00% only when an ACTIVE Admin actor exists. Production ACTIVE Admin count is 0, so that migration would not seed Global until the authorized Owner/Admin path is established.
+
+
+### Run 665 — production schema and aggregate recheck
+
+- D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 28 migrations, latest `0028_winrate_multiplier_contract.sql`.
+- SELECT-only aggregates: users 17 (admin/CLOSED 1, user/ACTIVE 5, user/CLOSED 11); owner_guard 0; auth_identities 1; Koin accounts/admin operations/ledger/rounds/policies/audit/batches/notifications all 0.
+- `admin_user_assignments` is absent; `users.auth_epoch` and `sessions.auth_epoch` are absent. Legacy `wallets` and `ledger` remain.
+- `koin_accounts` holds materialized available/reserved integer hundredths; immutable `koin_ledger` records events. No production Koin rows exist to reconcile.
+- Probability-only triggers reject BATCH_QUOTA inserts, but schema fields and `koin_policy_batches` remain. No batch insert/update retirement guard is present in production.
+- Stake trigger remains 10,000–10,000,000 internal hundredths (100.00–100,000.00 Koin), above the approved 50,000.00 cap. Settlement trigger bounds remain 85–95 profit and 18,500–19,500 total multiplier basis points.
+- Every query reported `rows_written=0`, `changed_db=false`. Evidence: `evidence/run665-restore-market-public-recheck-20261231.md`.
