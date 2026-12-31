@@ -197,3 +197,14 @@ This is source-level assertion only, not `npm run check`, `npm test`, browser, W
 - D1 Time Travel bookmark metadata is available, but no restore was executed.
 - Cloudflare's D1 export API documentation warns that a full export may make the production database unavailable while the export runs. The production export endpoint was not invoked in this run; the existing isolated restore workflow remains the safe acceptance path.
 - The latest restore workflow could not run because GitHub Actions failed before runner assignment. Restore/rollback acceptance remains BELUM DIKETAHUI.
+
+
+## Run 677 CI, billing and restore recheck — 2027-01-01 05:28 WIB
+
+- Main CI run #52756784966 is SUCCESS; exact log: 419 tests, 419 passed, 0 failed.
+- Re-ran PR #170 Biner CI, G0-537 Owner QA, snapshot restore and PR #175 Biner CI. All latest jobs have `runner_id=0`, empty runner name, zero steps and failure before execution. PR #175 new head run #53048722504 also failed before runner assignment; log request returned `BlobNotFound`.
+- GitHub Status currently reports Actions Operational. Public runner-delay incident resolved 2026-12-31 00:19 UTC; BINER retries were created around 22:28–22:30 UTC, after resolution.
+- GitHub private-repository billing docs: standard hosted-runner compute is charged to repository owner; usage is blocked if included compute is consumed and no valid payment method is on file; budgets can cap spend. Actual owner usage/payment/budget is BELUM DIKETAHUI; the connector does not expose billing usage or check-run annotations. Billing is a possible, not confirmed, cause.
+- Private-repo rulesets API returns 403 with upgrade-to-Pro-or-public message. GitHub docs confirm branch protection/rulesets for private repos require Pro/Team/Enterprise. Main remains unprotected in repo metadata. Environment protection is unverified.
+- PR #170 workflow token scope and exact-head checkout assertions passed static review. D1 restore remains unexecuted; no production export or restore was started.
+- Cloudflare Time Travel restore is destructive in-place and cancels in-flight queries. No production restore was attempted. Current docs do not establish export-caused downtime; prior claim remains unverified.
