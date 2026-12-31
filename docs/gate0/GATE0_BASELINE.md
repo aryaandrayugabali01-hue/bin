@@ -86,3 +86,9 @@ Cloudflare version API confirms active Worker version 89 (version ID dbe2fa7d-8d
 - Current main: `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; existing audit branch at run start: `6ec771d7ec8a8e112f986e86b067275b8770c05a`.
 - Worker `biner` v89 remains at 100% traffic; D1 binding `DB` points to `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. Production D1 applied migrations end at 0028.
 - Full read-only details: `docs/gate0/evidence/run675-live-d1-policy-market-recheck-20270101-0331.md`.
+
+
+### Run 675 Cloudflare account identity clarification
+
+- Existing Worker `biner` and D1 `biner-db` were visible through the Cloudflare `Primary` connector. The `Zaindodi` connector did not find Worker `biner`.
+- The resource-owning Cloudflare account and connector mapping are **BELUM DIKETAHUI**. All current Cloudflare inspection was read-only; no account/resource changes were made.
