@@ -1403,3 +1403,30 @@ Provider entitlement/commercial display rights remain unverified. Market Referen
 - Main Koin engine accepts canonical visual symbols but does not consume market prices for outcome; settlement uses server-side Winrate and secure randomness. Market remains visual-only in source.
 - Production D1 still has .vxc symbol CHECK values because migration 0030 is not live. Commercial display/redistribution entitlement remains BELUM DIKETAHUI.
 \n\n## Run 658 provider and licensing delta\n\n- Current main legacy ticker code uses Kraken/Binance/CoinGecko 24-hour data and is not connected to the Koin Member API. Koin Member UI remains a visual placeholder; deployed v89 still displays legacy `.vxc` symbols rather than the approved four labels.\n- PR #124 is unmerged and 15 commits behind current main. Its Twelve Data implementation cannot be accepted as production-ready without Venture/Enterprise external-display entitlement, applicable exchange licensing and non-US approval where required; current Worker has no Twelve Data key binding.\n- Biquote permits in-product display but prohibits raw feed redistribution, makes upstream source terms applicable and offers no SLA. Its documented symbols and intervals do not prove the exact BTC/USDT and ETH/USDT pair mapping or upstream source rights.\n- Current official sources and evidence: [Run 658](evidence/run658-live-d1-worker-market-ci-20261231.md), [Twelve Data business pricing](https://twelvedata.com/pricing-business), [Twelve Data data-use guide](https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data), [Biquote Terms](https://api.biquote.io/terms.html), [Biquote API docs](https://api.biquote.io/docs/).
+
+## Run 661 — current source and provider licensing recheck (2026-12-31T13:34:31+07:00 Asia/Jakarta)
+
+### Source facts
+
+- Current main `src/market-data.js` blob `bc918d5466e2a308682e8bd54561ed3f8d0c2357` implements only 24-hour tickers through Kraken, Binance and CoinGecko; cache TTL is 5 seconds and maximum stale fallback is 60 seconds. Its seven displayed values are PAXG, BTC, ETH, BNB, SOL, XRP and USDT. It does not provide the required four instrument series with 1m/5m/15m/30m/1H timeframes.
+- Current main `src/koin-engine.js` accepts the canonical UI symbols BTC/USDT, ETH/USDT, XAU/USD and EUR/USD. Outcome selection remains server-side probability; Market Reference is not read by the outcome engine.
+
+### Current official provider documentation
+
+- **Twelve Data:** its Forex API v2 documentation lists more than 1,300 fiat pairs and precious metals including XAU; its WebSocket docs show XAU/USD, and its symbol reference documents EUR/USD. Supported OHLC intervals include 1min, 5min, 15min, 30min and 1h. Exact BTC/USDT and ETH/USDT pair availability still must be checked against the live cryptocurrency symbol list and the BINER account entitlement. External customer-facing display requires Venture or Enterprise; redistribution requires Enterprise+ or a separate agreement. Non-US price data and exchange add-ons may require additional approval. Current BINER plan, exchange approvals and written terms are **BELUM DIKETAHUI**.
+- **Binance:** current API Market Data Terms grant non-commercial use under CC BY-NC-SA 4.0 and state commercial use requires a separate written enterprise data licence. BINER's executed licence and permitted commercial classification are **BELUM DIKETAHUI**.
+- **CoinGecko:** current support documentation states paid plans include standard commercial customer-facing display with prominent attribution; free/demo access is not licensed for commercial use. Redistribution, resale and white-label display require separately agreed custom rights. BINER's current plan and visible attribution implementation are **BELUM DIKETAHUI**.
+- **Kraken:** public market data endpoints do not require authentication, but Kraken's API terms require prior permission for certain uses, including non-personal commercial use of public market data. BINER's written permission is **BELUM DIKETAHUI**.
+
+### Gate 0 result
+
+No current provider has fully evidenced BINER's exact pair coverage, customer-facing display rights, exchange permissions, freshness guarantees, and failure/recovery contract. Do not treat a public unauthenticated endpoint as proof of commercial display permission. Market Reference remains visual-only and must never influence round outcome, payout or Koin value.
+
+Official references checked 2026-12-31:
+- Twelve Data business pricing and external display: https://twelvedata.com/pricing-business
+- Twelve Data usage rights: https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data
+- Twelve Data Forex/precious metals coverage: https://support.twelvedata.com/en/articles/12520817-forex-api-v2
+- Twelve Data intervals: https://support.twelvedata.com/en/articles/5656039-how-to-get-historical-prices
+- Binance API Market Data Terms: https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf
+- CoinGecko licensing: https://support.coingecko.com/articles/1043089972-what-are-the-differences-between-commercial-and-custom-licenses
+- Kraken API terms guidance: https://docs-legacy.kraken.com/api/docs/guides/global-intro/
