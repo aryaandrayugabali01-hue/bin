@@ -51,3 +51,12 @@
 - Candidate Admin provisioning source batches Admin row, Admin audit, Global 50.00% PROBABILITY policy seed and policy audit; candidate G0-537 workflow uses disposable local D1 and verifies Owner login, first Admin creation, Admin login and role boundary. This code is not deployed.
 - Live D1 still has Owner=0, owner_guard=0, active Admin=0, and no `auth_epoch` or `admin_user_assignments`.
 - Owner custody remains a critical NO-GO. No secret was read, created, changed or deployed. Evidence: `evidence/run669-live-owner-first-admin-runner-retry-20261231-2129.md`.
+
+
+## Run 670 — Owner custody and production/candidate parity (2026-12-31T22:31:45+07:00)
+
+- Active Worker v89 binding metadata contains `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and D1 `DB`; `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent. Secret values were not read.
+- Production D1 still has Owner=0, owner_guard=0, active Admin=0, no `admin_user_assignments`, and no `auth_epoch` columns in `users` or `sessions`.
+- Current main `src/index.js` blob `d44b03c4647336718de6e3e606899743bdec4a81` has Owner route references but no auth-generation or assignment references. PR #170 candidate blob `461a31dd3958583c60d337c687b30e8943085800` includes those paths and first-Admin/Global seed logic.
+- Candidate source review confirms first-Admin insert, conditional Admin audit, Global 50.00% PROBABILITY seed and policy audit are batched. The Owner bootstrap integration test contains first-claim, audit-failure rollback, successful first-Admin seed and duplicate protection cases; exact-head end-to-end execution remains blocked before runner allocation.
+- PR #170 remains Draft/open/unmerged and no independent reviewer is requested. Owner custody and production parity remain critical NO-GO items.
