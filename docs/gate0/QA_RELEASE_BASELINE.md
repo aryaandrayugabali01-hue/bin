@@ -33,3 +33,14 @@
 - D1 Time Travel returned the current bookmark and a bookmark for `2026-12-08T17:00:00Z`. This proves bookmark availability, not successful restore. Cloudflare documents 7-day retention on Workers Free and 30-day retention on Workers Paid; exact account plan remains BELUM DIKETAHUI. Restore is destructive/in-place and was not invoked.
 - `BACKUP_RESTORE_VERIFIED: NOT_VERIFIED`; `WORKER_ROLLBACK_VERIFIED: NOT_VERIFIED`.
 - Production deployment, D1 migration/write, secret change and provisioning did not occur. Evidence: `evidence/run666-live-cloudflare-d1-runner-market-recheck-20261231.md`.
+
+
+## Run 667 — exact-head CI and restore retry (2026-12-31T19:26:17+07:00)
+
+- PR #170 remains open/Draft at candidate HEAD `ebaf7fb4d078e53f1c57db07f95012ecf30ebfb2`; formal review submissions=0. Exact comparison: 199 commits ahead / 0 behind main.
+- Rerun requests were accepted for Biner CI #52916636429, G0-537 #52916630320 and production-snapshot restore #52916630321.
+- New job IDs: Biner CI `163985570355`; G0-537 `163985583560`; restore `163985581018`. All completed failure before steps; step arrays were empty and log retrieval returned no content. No candidate tests, Owner acceptance, snapshot export, isolated restore or rollback rehearsal ran. Biner CI deployment job was SKIPPED.
+- Main push CI #52756784966 was rechecked and is SUCCESS: full local D1 migration and source/regression tests completed; log summary shows 419 passed, 0 failed, 0 skipped; deployment job SKIPPED. Main CI does not validate PR #170 exact head.
+- GitHub Status records the Actions runner-start incident as resolved at 2026-12-31 00:19 UTC, but the subsequent BINER retries still failed before steps. Repository/account-level cause remains BELUM DIKETAHUI. https://www.githubstatus.com/?today=
+- D1 Time Travel current and historical bookmark (2026-12-08T17:00:00Z) are available. No production restore was called. Cloudflare restore is destructive/in-place; only read-only export plus isolated local restore is acceptable for rehearsal. https://developers.cloudflare.com/d1/reference/time-travel/ and https://developers.cloudflare.com/api/d1/time-travel/methods/restore/.
+- Evidence: `evidence/run667-live-d1-owner-runner-recheck-20261231-1926.md`.
