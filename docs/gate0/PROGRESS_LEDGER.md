@@ -73,3 +73,17 @@
 - **Files:** updated `MARKET_REFERENCE_AUDIT.md`, `API_INVENTORY.md`, `FRONTEND_ROUTE_MAP.md`, `OUTCOME_ADMIN_AUDIT.md`, `GATE0_DECISION.md`.
 - **Result:** Market Reference FAIL / BELUM DIKETAHUI; no source code or production resource changed.
 - **Next exact task:** `G0-668-OWNER-FIRST-ADMIN-SEED-LOCAL-ACCEPTANCE-AND-EXACT-HEAD-RUNNER-RETRY-001`.
+
+
+## Run 668 — Owner-first Admin seed and exact-head runner retry (2026-12-31T20:30:14+07:00)
+
+- **Task ID:** `G0-668-OWNER-FIRST-ADMIN-SEED-LOCAL-ACCEPTANCE-AND-EXACT-HEAD-RUNNER-RETRY-001`.
+- **Authority:** reopened exact ZIP; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS; manifest 64/64 PASS. BOS 15 December and 19 December amendments applied.
+- **Identity:** main `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; audit branch pre-run HEAD `ed1d2bc7dab19ef4ecf941cf33dac988adf18126`; Worker v89/100%; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028.
+- **Production evidence:** 24 tables; Owner=0, owner_guard=0, active Admin=0; Koin account/ledger/round/policy rows=0; auth_epoch and Admin assignment schema absent; stake max remains 100,000 Koin; batch-table INSERT/UPDATE guards absent. Every SQL read had `rows_written=0`, `changed_db=false`.
+- **Candidate source:** Owner/first-Admin creation and Global 50.00% seed inspected in PR #170. Exact candidate unit tests for active-Admin-only seed and BATCH_QUOTA retirement passed locally 1/1 each on Node v22.16.0; local file Git blob hashes match the candidate commit.
+- **QA:** PR #170 Biner CI, G0-537 and restore attempt 10 failed before steps; log retrieval 404 `BlobNotFound`. Audit branch CI attempt 2 also failed before steps. Main CI remains 419/419 PASS, deployment skipped; it is not candidate exact-head proof.
+- **Public:** root Browser Rendering content succeeded; /privacy, /terms, /login and /register were rate-limited by the Browser Rendering API; no origin status inferred and no fresh screenshots captured.
+- **Files:** added `evidence/run668-live-d1-owner-seed-batch-runner-recheck-20261231-2030.md`; updated baseline, public baseline, database/ledger, auth isolation, QA/release and decision reports.
+- **Result:** PARTIAL / NO-GO. Production Worker, D1, bindings, secrets, balances, ledger, rounds, settlements, users, public pages and auth pages unchanged.
+- **Next exact task:** `G0-669-OWNER-BOOTSTRAP-AND-FIRST-ADMIN-END-TO-END-QA-RUNNER-RECOVERY-001` — retry exact candidate workflow after runner recovery; continue independent source/QA checks without production mutation.
