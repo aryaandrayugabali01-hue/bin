@@ -894,3 +894,10 @@ Verified source semantics:
 - Current main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4` implements `POST /api/admin/koin/pause` by preparing the control-row UPDATE and audit INSERT, then executing `await env.DB.batch([update,audit])` (source lines 444–451). This is the atomic pause/audit implementation.
 - The current main code also makes round creation conditional on `koin_policy_control.is_paused=0` inside the INSERT statement, closing the pause/create race at the database boundary (lines 269–279).
 - This satisfies the BOS direction that the atomic GLOBAL pause fix is already in main. Do not cherry-pick or merge PR #103; the PR itself is closed unmerged, and the current-main ancestor commit is the implementation evidence.
+
+
+## Run 667 — Market Reference separation check (2026-12-31)
+
+- Current main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4` (556 lines) contains no references to market, price, ticker or quote data. The engine accepts a symbol field but does not consume Market Reference price data in the inspected source.
+- Current main `src/index.js` exposes a separate GET `/api/market` handler; this does not establish an outcome dependency.
+- Source separation is supported for current main. Complete end-to-end runtime proof remains subject to exact-head QA and Gate 0 acceptance.
