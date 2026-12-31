@@ -11,7 +11,7 @@
 - Existing audit branch `audit/gate0-v11`: `c8c96cf52a4392cdae6776559541c205fe5eac1a` before this run's evidence commits. Compare reports 1,883 commits ahead and 0 behind; PR #60 remains Draft. No merge or production deployment was attempted.
 - Cloudflare Worker `biner`, version 89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, created `2026-12-15T04:30:15.055542Z`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, traffic 100%.
 - Deployed Worker script ETag: `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`.
-- SHA-256 of the exact deployed Worker script content retrieved read-only from Cloudflare: `e166d98cdbd6f391fc3398b3c58030f2a842c260ade1b89ca5eaf4aff1513c15` (2,570,868 bytes).
+- Cloudflare script ETag above is the stable deployed-version fingerprint. The read-only `content/v2` response is multipart and includes source/source-map parts, so no raw multipart SHA is recorded as a stable Worker source hash.
 - Worker bindings: `DB` -> existing D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; secret names only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. No Owner secret bindings and no `TWELVE_DATA_API_KEY` binding.
 - Existing domain: `https://biner.my.id` attached to Worker `biner`.
 
