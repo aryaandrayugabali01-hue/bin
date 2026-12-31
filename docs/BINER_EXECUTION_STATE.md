@@ -639,3 +639,16 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - PR #175 exact-head candidate guard inspected; local synthetic Node matrix 5/5 PASS. GitHub Actions exact-head rerun still failed before steps with `BlobNotFound`; no CI PASS claimed.
 - Market source/Member UI and current official provider terms rechecked; required symbols/timeframes and licensing proof remain incomplete.
 - Evidence: `docs/gate0/evidence/run673-live-d1-market-pr175-recheck-20270101.md`. Gate 0 remains NO-GO; production resources unchanged.
+
+## Run 674 — 2027-01-01 (2027-01-01T02:32:06.452+07:00 Asia/Jakarta)
+
+- Authority ZIP reopened and SHA-256 verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- Main `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; PR #170 QA head `f27ce70fe7a79b5126e4912f65871a9e920fff62`; PR #175 head `b09962dce1d34280b48cc515e50d8fed7310fb2a`.
+- Worker biner v89 / 100%; D1 biner-db migration 0028. Owner=0, owner_guard=0, active Admin=0, assignment table absent; Koin accounts/ledger/round/policy rows=0; rows_written=0; changed_db=false.
+- Inspected PR #170 Owner singleton, auth_epoch, direct Owner credential/bootstrap, Owner-created Admin, Admin–Member assignment and local D1 acceptance source. No production Owner custody exists; Owner secrets/bootstrap names are absent.
+- Fixed G0-537 QA workflow checkout to exact triggering SHA and added a regression test. Commits: `9ad92c65ab20c7d6d020ea47dbaee9065d742272`, `7c8948c6b4ab061c65a7abe939649f364c2b071e`, current PR #170 head `f27ce70fe7a79b5126e4912f65871a9e920fff62`.
+- G0-537 run #53025596966 and restore #53025596904 failed before runner allocation; no test or restore ran. PR #175 validate job also has runner_id=0; no rerun performed.
+- Rechecked actual market provider chain, Member Arena placeholder, timeframe mismatch and current provider terms. Market rights and BINER classification remain BELUM DIKETAHUI.
+- Evidence: `docs/gate0/evidence/run674-owner-assignment-restore-workflow-review-20270101.md`. Gate 0 remains NO-GO. Production public/auth pages, Worker, D1, bindings, secrets, users, balances, ledger, rounds, settlements and traffic unchanged.
+
+- **Next exact task:** `G0-675-EXACT-HEAD-RUNNER-RECOVERY-OWNER-CUSTODY-AND-RESTORE-RECHECK-001` — recheck runner allocation for PR #170 workflows and PR #175; if runners are assigned, execute exact-head CI/Owner QA/restore and collect full logs. If still unassigned, continue source-level A/B/rollback audit and close independent Gate 0 evidence.
