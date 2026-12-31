@@ -192,3 +192,11 @@ A new retrieval attempt for https://biner.my.id/, /admin/login and /owner/login 
 ## Run 649 cleanup verification
 
 - The file-hygiene test passed in workflow #52834404563 after removal of 19 exact duplicate screenshot copies. The 48 capture records remain mapped to 36 unique canonical screenshot artifacts. No public/auth source changed.
+
+
+## Run 655B — visual-review reconciliation (2026-12-31T07:37:17+07:00 Asia/Jakarta)
+
+- Reopened Run648 comparison artifact #18271422555 (SHA-256 `8a61bb929ae35f2cb2be1a90c04743932bcc1743eef6150ceae3b738d86cda17`). Its three REVIEW rows are the older Run557 pairs: admin/mobile, admin-login/desktop and admin-login/mobile.
+- Those exact route/viewport/device pairs were freshly recaptured and byte-compared in Run575. Both hosts have identical SHA-256 for each pair: admin/mobile `2fc321071f091105d796a0c96a78d7b438be9f0a996e66bd29e4d8e702248733`; admin-login/desktop `f6f1395986222b4e73afe568ab764ca7cf6f9a1761a0649bd470e1524d571145`; admin-login/mobile `2fc321071f091105d796a0c96a78d7b438be9f0a996e66bd29e4d8e702248733`.
+- Run575 supersedes the three stale Run648 REVIEW rows. Its 24/24 cross-host pairs are accepted; Run648 root 390×844 and 1440×900 comparisons both PASS. Reconciled total: 26/26 accepted pairs. Existing route-wide manifest remains 48/48 captures and 28/28 expected HTTP checks.
+- **PUBLIC_BASELINE: PASS.** The Run654 PARTIAL summary is superseded for the visual-review item only. Overall Gate 0 remains NO-GO due other critical blockers. Evidence: `evidence/run655-public-baseline-review-reconciliation-20261231.md`.

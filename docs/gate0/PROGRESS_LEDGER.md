@@ -364,3 +364,12 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 
 - New audit evidence commit `af54b8fe32a25dd5b9eb3cc021eceb162df550f4` triggered Biner CI #52871599767 on push. Attempt 1 and manual retry attempt 2 both failed before runner allocation; validation job `163678247122` has null runner ID/name and zero steps; deploy job skipped.
 - Exact Run655 audit commit has no executed test result. This is an infrastructure-blocked workflow, not a failing test assertion. Platform root cause remains BELUM DIKETAHUI.
+
+
+## Run 655B — public baseline review reconciliation (2026-12-31T07:37:17+07:00 Asia/Jakarta)
+
+- Inspected Run648 comparison artifact #18271422555 and Run575 recapture evidence. The three Run648 REVIEW rows (admin/mobile, admin-login/desktop, admin-login/mobile) are older Run557 pairs and are superseded by Run575 fresh same-viewport captures with exact byte/SHA-256 equality across custom-domain and workers.dev.
+- Reconciled visual acceptance: 24/24 cross-host pairs accepted plus 2/2 Run648 root comparisons PASS = 26/26 accepted. Route capture manifest 48/48; expected HTTP status matrix 28/28. **PUBLIC_BASELINE: PASS.**
+- Latest audit-head Biner CI #52871828994 attempt 2 failed before runner allocation; validation job #163679086165 had null runner ID/name and zero steps; deploy job skipped. No test executed on the exact audit head.
+- Overall Gate 0 remains NO-GO due Owner, production schema/auth parity, market entitlement/freshness, exact-head executed QA/restore, rollback and release-protection blockers.
+- Evidence: `docs/gate0/evidence/run655-public-baseline-review-reconciliation-20261231.md`.

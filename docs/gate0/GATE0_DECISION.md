@@ -1590,3 +1590,12 @@ Evidence: `evidence/run654-live-d1-schema-owner-market-ci-runner-recheck-2026123
 - Legacy wallet/ledger/deposit/withdrawal/exchange tables each have 0 rows; no legacy financial data exists in these tables at this snapshot.
 - Audit branch CI #52862853718 failed on attempt 1 and attempt 2 before runner allocation (runner_id=0, zero steps); deployment job skipped. Exact candidate and audit-branch tests remain unexecuted.
 - Gate 0 remains NO-GO. All other Run 654 critical gaps remain open.
+
+
+## Run 655B — public baseline decision correction (2026-12-31T07:37:17+07:00 Asia/Jakarta)
+
+**Public baseline: PASS.** Run648's 3 REVIEW rows refer to older Run557 images. Run575 subsequently recaptured those exact three route/viewport/device pairs and verified identical SHA-256/encoded bytes between the custom domain and workers.dev. The 24/24 cross-host parity pairs are accepted; both Run648 root comparisons pass. Together with the 48/48 route capture manifest and 28/28 expected HTTP status checks, the public baseline acceptance is closed. This supersedes the Run654 Public baseline PARTIAL row only.
+
+**Overall Gate 0 remains NO-GO.** Owner custody, production auth/assignment and product schema parity, 50,000 Koin cap, BATCH_QUOTA write retirement, market data entitlement/freshness, exact-head executed CI/restore, rollback and protected release/live acceptance remain critical blockers.
+
+Evidence: `docs/gate0/evidence/run655-public-baseline-review-reconciliation-20261231.md`.
