@@ -947,3 +947,12 @@ The minimal fail-closed fix is staged in PR #175, branch `fix/g0-reject-legacy-b
 - `settleDueRounds()` uses conditional RUNNING→SETTLED update. The AFTER UPDATE trigger releases reserved stake and writes one settlement ledger event; no second update can pass the RUNNING condition.
 - The scheduled Worker handler calls `settleDueRounds()` and logs caught failures. GET account/round/ledger paths also invoke it. Persisted RUNNING/SETTLED records can be re-read, but full process-restart/disconnect/reconciliation and restore acceptance remain BELUM DIKETAHUI.
 - Main migration 0023's table CHECK still permits BATCH_QUOTA; migration 0028's new-round trigger rejects it; migration 0033 adds policy/batch INSERT/UPDATE retirement guards but is not live. The separate current-main resolver fail-open still requires PR #175's reviewed/tested fix.
+
+
+### Run 676 — current-main legacy policy resolver guard (2027-01-01T04:27:00+07:00)
+
+- Current main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4` resolves a GLOBAL row, then returns `distributionMode: 'PROBABILITY'` without validating the stored `distribution_mode` or `batch_size`. This is a fail-open reinterpretation risk for historical BATCH_QUOTA rows.
+- PR #175 candidate adds a fail-closed guard: reject a GLOBAL row unless `distribution_mode='PROBABILITY'` and `batch_size IS NULL`, returning `GLOBAL_POLICY_MODE_RETIRED`; its repository regression test covers both legacy BATCH_QUOTA and PROBABILITY-with-batch-size.
+- PR #175 exact-head CI attempt 6 failed before runner assignment; candidate source/test has not received runner-executed acceptance. The separate uploaded 5-test harness is synthetic and does not import the repository module.
+- Production Koin policy versions=0, so no active production row currently exercises this bug. It remains a current-main correctness defect and a restore/historical compatibility blocker until PR #175 passes exact-head CI.
+- Gate 0 remains NO-GO. Evidence: `evidence/run676-live-primary-d1-v89-source-runner-recheck-20270101-0427.md`.
