@@ -97,8 +97,9 @@ Perbaikan pada merge ini (semua beralasan benar/keamanan, bukan untuk membuat hi
 | Secret Worker (nama saja) | tidak ada `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY`; hanya nama Admin legacy + Google | Run 676/677 | Tidak |
 | Domain `https://biner.my.id` | baseline publik Run 655 PASS (48/48 capture, 28/28 HTTP, 26/26 visual pair); Run 676 mencatat v89 punya teks/Quote Arena lama | Run 655/676 | Tidak (`SSL_ERROR_SYSCALL`) |
 | Environment GitHub `production` | `protected` tidak terverifikasi; API rulesets 403 (butuh Pro/publik); tidak ada reviewer formal | Run 674/677 | Tidak |
-| CI exact-head PR #170/#175 & restore | gagal sebelum runner (`runner_id=0`, `steps=[]`, `BlobNotFound`) | GitHub Actions | Ya (status), akar masalah **BELUM DIKETAHUI** |
-| Backup/restore | Time Travel bookmark tersedia; restore belum pernah dieksekusi | Run 664A/676 | Tidak |
+| CI exact-head kandidat | Biner CI run `53054179976` @ `5483d0e8` SUCCESS (deploy SKIPPED); run `53053206835` @ `11c5019e` SUCCESS. Riwayat PR #170/G0-537/restore sebelumnya gagal pra-runner (`runner_id=0`, `steps=[]`) | GitHub Actions | Ya (status via `gh`) |
+| Backup/restore | **Restore rehearsal kandidat LULUS**: workflow run `53054185785` @ `5483d0e8` SUCCESS (export snapshot 0028 read-only → restore D1 lokal → migrasi kandidat → verifikasi → suite). Retensi/plan **BELUM DIKETAHUI** | `gh run view 53054185785` | Status via `gh`; eksekusi hanya di CI |
+| G0-537 Owner/Admin QA | Lokal pada exact HEAD `5483d0e8`: `node scripts/run-g0-537-qa-acceptance.mjs` → PASS (Owner singleton, Owner-created Admin, Admin login boundary, Admin-attributed Global 50.00% PROBABILITY + audit; D1 lokal sekali pakai) | stdout run ini | Ya (lokal) |
 
 ---
 
