@@ -116,3 +116,8 @@
 - Re-fetched PR #170 candidate migrations 0031/0040 and test files; all four local Git blob hashes match the exact GitHub blob SHAs recorded in the Run669 evidence.
 - Re-ran exact candidate unit tests on Node v22.16.0: Admin-only Global 50.00% seed 1/1 PASS; BATCH_QUOTA retirement 1/1 PASS. Additional scratch first-Admin-after-migration seed retry/idempotency 1/1 PASS. Total 3/3 PASS.
 - Full Worker/Wrangler end-to-end remains blocked; no claim of G0-537 acceptance or restore PASS.
+
+### Run 669 final branch check
+
+- Biner CI run `52982223737` on evidence commit `7b50e6345ca924ca788481ef50f7e9ac27e0f24b` failed before runner assignment; validate job had no runner, no steps and no logs; deploy skipped.
+- Final audit branch HEAD after evidence/report updates: `49e4d2ffe4ef62b28eba1500072864fe3818dc82`. No CI PASS is claimed for this final docs-only HEAD.
