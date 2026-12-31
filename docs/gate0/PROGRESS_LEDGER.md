@@ -242,3 +242,11 @@
 
 - Accepted Run 655 public baseline remains PASS (48/48 captures, 28/28 HTTP checks, 26/26 visual pairs); no public-source regression was found. Public baseline is not the next blocker.
 - **Next exact task:** `G0-676-EXACT-HEAD-RUNNER-RECOVERY-AND-RESTORE-REHEARSAL-001` — investigate the repository-specific pre-runner failure, then complete exact-head PR #170/#175 QA and isolated D1 restore/rollback evidence when a runner can execute.
+
+
+### Run 675 final commit reconciliation
+
+- Final audit branch head after all Run 675 evidence corrections: `70ff610d1cfa0db2aaffd66e3bd7e91989aea4eb` (PR #60 remains Draft, base main unchanged at `ebcc6e2c430c268e30fb44556391907f58cd8e6b`).
+- The complete Run 675 update also covered the Koin table/trigger schema, atomic reserve/settlement ledger path, session-owned API routes, absent Owner bootstrap bindings, migration 0029–0033 prerequisites, and official market-provider terms.
+- Public baseline is retained as **PASS** from Run 655 (48/48 captures, 28/28 HTTP checks, 26/26 visual pairs); no public source changed in Run 675.
+- Final decision remains **NO-GO** because Owner/Admin custody, production migration parity, exact-head candidate CI, isolated restore/rollback, and Market Reference provider/feed acceptance remain unverified or failed.
