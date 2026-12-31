@@ -146,3 +146,15 @@ Direct read-only trigger inspection confirms `koin_round_validate_stake_bounds` 
 - Trigger correction: production 0028 already has koin_policy_config_only_winrate (INSERT-only policy validation), koin_policy_versions_no_update, koin_round_probability_only (round INSERT guard), and koin_policy_batches_no_delete. It does not have the later explicit koin_policy_batches retired INSERT/UPDATE/DELETE guards or policy/round UPDATE retirement guards from migration 0040. The batch table remains writable as a legacy table; it is currently empty.
 - Migration head remains 0028. Migrations 0030–0033, 0035, 0039 and 0040 remain unapplied.
 - All SQL was SELECT-only; rows_written=0, changed_db=false. Evidence: `evidence/run676-live-primary-d1-v89-source-runner-recheck-20270101-0427.md`.
+
+
+## Run 677 live read-only recheck — 2027-01-01 05:28 WIB
+
+- D1 `biner-db` still ends at migration 0028; 24 application tables.
+- `owner_guard`: 0; `koin_accounts`: 0; `koin_ledger`: 0; `koin_rounds`: 0; `koin_policy_versions`: 0; `koin_policy_audit`: 0; `koin_policy_batches`: 0; `koin_admin_operations`: 0.
+- `koin_policy_control` has one singleton row with `is_paused=0`; this is not a Global policy seed.
+- `koin_policy_batches` currently has no live INSERT/UPDATE retirement trigger. Only no-delete protection is present. Migration 0033 remains unapplied.
+- Live stake trigger still permits up to 100,000.00 Koin. Migration 0032 is not live.
+- User aggregate only: admin/CLOSED 1; user/ACTIVE 5; user/CLOSED 11.
+- Every query was read-only; `rows_written=0`, `changed_db=false`.
+- Evidence: `evidence/run677-github-actions-rerun-and-live-d1-recheck-20270101-0528.md`.
