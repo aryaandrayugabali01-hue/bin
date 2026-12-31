@@ -87,3 +87,12 @@
 - **Files:** added `evidence/run668-live-d1-owner-seed-batch-runner-recheck-20261231-2030.md`; updated baseline, public baseline, database/ledger, auth isolation, QA/release and decision reports.
 - **Result:** PARTIAL / NO-GO. Production Worker, D1, bindings, secrets, balances, ledger, rounds, settlements, users, public pages and auth pages unchanged.
 - **Next exact task:** `G0-669-OWNER-BOOTSTRAP-AND-FIRST-ADMIN-END-TO-END-QA-RUNNER-RECOVERY-001` — retry exact candidate workflow after runner recovery; continue independent source/QA checks without production mutation.
+
+
+## Run 668A — post-incident exact-head retry (2026-12-31T20:31:44+07:00)
+
+- After GitHub Status showed All Systems Operational and the 31 December runner-start incident resolved, reran PR #170 exact-head Biner CI #52916636429, G0-537 #52916630320 and isolated restore #52916630321 (attempt 11).
+- All three completed failure within seconds before runner assignment. Job step arrays and `logs_url` are null; log retrieval for jobs `164015099567`, `164015114446`, and `164015114660` returned HTTP 404 `BlobNotFound`. No test, export, restore or rollback step executed.
+- New audit-branch Biner CI #52973532681 on HEAD `11ad9085b03c00be95f350bf7f0dd9f6318d9c03` also failed before steps; deployment job was skipped. Another run #52973508778 on an earlier Run 668 documentation commit failed the same way. Their job-log retrieval also returned 404 `BlobNotFound`.
+- Current GitHub Status remains All Systems Operational; the public incident does not explain these subsequent failures. Repository/account-specific runner dispatch cause remains BELUM DIKETAHUI.
+- Production boundary unchanged: no deploy, migration, D1 write, secret change, provisioning, balance/ledger/round/settlement or public/auth page change.
