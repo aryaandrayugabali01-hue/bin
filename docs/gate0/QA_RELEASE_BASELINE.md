@@ -2586,3 +2586,14 @@ Two additional exact-source migration rehearsals passed in isolated in-memory SQ
 - Migration 0032: preserves a historical round above the new cap, accepts a new 50,000.00 Koin stake and rejects 50,000.01 Koin.
 
 These are local SQLite migration rehearsals, not D1 production writes or restores. Current production remains at migration 0028; `rows_written=0`, `changed_db=false`.
+
+
+## Run 663 — exact-head QA and release protection (2026-12-31T15:33:00+07:00 Asia/Jakarta)
+
+- Main CI #52756784966 / run 5320: validation SUCCESS; test log confirms 419 passed, 0 failed, 0 skipped; local D1 migration step SUCCESS; production deploy SKIPPED.
+- PR #170 exact-head rerun attempt 4: Biner CI #52916636429 job 163876442648, G0-537 #52916630320 job 163876450021, and restore #52916630321 job 163876463635 all failed before steps. Step lists are empty and log downloads return 404 `BlobNotFound`. Candidate tests and restore did not execute.
+- Audit branch run #52923606887 rerun was accepted, but validation job 163876888712 again has no steps and log download returns 404 `BlobNotFound`. Deploy remained SKIPPED.
+- Current GitHub Status reports All Systems Operational; the 31 Dec runner-start-delay incident was marked resolved at 00:19 UTC. BINER-specific no-step failures continue; root cause remains BELUM DIKETAHUI.
+- Main branch metadata is `protected=false`. Main deploy workflow lacks `environment: production`; PR #170 candidate adds a production environment and fail-closed required-reviewer/prevent-self-review preflight, but remains Draft/unmerged. Live Environment reviewer configuration is BELUM DIKETAHUI.
+- Exact candidate CI/restore acceptance remains NO-GO. Main CI PASS is not candidate-head acceptance.
+- Evidence: `evidence/run663-release-guard-market-d1-recheck-20261231.md`.
