@@ -65,3 +65,16 @@ Latest main CI #52756784966 on ebcc6e2 is SUCCESS: source packing, dependency in
 **GATE0_DECISION: NO-GO.** Public baseline and main source/CI checks remain accepted, but exact candidate CI/restore, Owner custody, production schema/auth parity, Market Reference entitlement/freshness, independent review, protected release and schema-aware rollback remain unresolved.
 
 No production Worker, D1 schema/data, secret, binding, domain, traffic, user, balance, ledger, round, settlement or public/auth source was changed.
+
+
+## Run 657 post-trigger workflow result (2026-12-31T09:33:21+07:00 Asia/Jakarta)
+
+The trigger update in commit bae42079615cf2c8b235befc19750228a6432638 queued:
+- Restore workflow #52887140369, job 163729985894.
+- Biner CI #52887140377, validation job 163729985788.
+
+Both jobs completed failure before runner allocation. Raw GitHub Jobs API reports runner_id=0, empty runner_name, zero steps and no log URL. No snapshot export, isolated D1 restore, migration, source check or test ran. This is an infrastructure execution failure, not a test assertion failure. Exact cause remains BELUM DIKETAHUI.
+
+Official GitHub Status remains All Systems Operational; the Dec 31 runner-delay incident was resolved at 00:19 UTC. Repository/account billing and runner-policy settings are not exposed by the connected GitHub tool. GitHub's current billing documentation states that standard hosted-runner usage for private repositories draws from included compute and is blocked after the allowance is consumed if no valid payment method is configured; this is a diagnostic possibility only, not a proven cause: https://docs.github.com/en/billing/concepts/product-billing/github-actions.
+
+GitHub's current documentation says branch protection/rulesets for private repositories require GitHub Pro, Team or Enterprise; Free supports them on public repositories. The repository is private and the Rulesets API returned 403 requiring Pro or public visibility. No visibility or protection setting was changed: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches and https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets.

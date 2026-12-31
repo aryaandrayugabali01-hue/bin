@@ -2492,3 +2492,11 @@ Evidence: `evidence/run653-exact-head-restore-retry-auth-contract-live-d1-202612
 - PR #170 remains Draft with zero formal reviews. Audit PR #60 remains Draft/unmerged; it reports 1,878 commits and 316 changed files and is not a production release path.
 - Root cause of runner_id=0 after the public incident was resolved remains BELUM DIKETAHUI. Actions billing/usage and runner-policy settings are not available through the current connector.
 - No production Worker deployment, D1 migration, secret change, user provisioning, balance/ledger/round/settlement mutation or public/auth source change occurred.
+
+
+### Run 657 addendum — fresh push-triggered CI and restore attempt
+
+- Evidence commit bae42079615cf2c8b235befc19750228a6432638 updated the existing run331 restore trigger on audit/gate0-v11.
+- New restore workflow #52887140369 and Biner CI #52887140377 were queued on the exact commit, then both failed before runner allocation at 2026-12-31T02:33:13Z–02:33:21Z.
+- Restore job 163729985894 and Biner validation job 163729985788 each returned runner_id=0, runner_name empty, steps=0 and no logs_url. No production snapshot export or local D1 restore occurred; no tests executed.
+- The failure remains repository/account-specific or otherwise outside the available job logs; exact cause BELUM DIKETAHUI. GitHub public status remains All Systems Operational.

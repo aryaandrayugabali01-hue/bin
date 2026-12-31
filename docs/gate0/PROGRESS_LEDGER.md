@@ -405,3 +405,12 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 - Production mutation: NONE. All D1 queries SELECT-only; rowsWritten=0; changed_db=false. No Worker/D1/secret/binding/domain/traffic/user/balance/ledger/round/settlement/public/auth changes.
 - Result: Gate 0 NO-GO.
 - Next exact task: G0-658 — inspect new restore workflow run triggered by this commit; if runner allocates, verify snapshot export, isolated restore, exact migrations, integrity and tests; if it does not, record the current runner evidence and continue independent market entitlement/freshness, Owner custody, branch protection and schema-aware rollback work.
+
+
+### Run 657 post-trigger result and commit reference (2026-12-31T09:33:21+07:00 Asia/Jakarta)
+
+- Evidence/docs/trigger commit: bae42079615cf2c8b235befc19750228a6432638.
+- The updated existing run331 trigger produced restore workflow #52887140369 and Biner CI #52887140377 on exact audit head bae42079615cf2c8b235befc19750228a6432638.
+- Both jobs completed failure within 8 seconds before runner allocation. Restore job 163729985894 and validation job 163729985788 each had runner_id=0, runner_name empty, steps=0, no logs. No snapshot export, local restore, migration, check or test executed.
+- This confirms the runner blocker persists on a fresh push-triggered run after the public incident was resolved. Exact repository/account-level cause remains BELUM DIKETAHUI.
+- Next: G0-658 — continue independent Gate 0 evidence; obtain account billing/usage or runner-policy visibility through an authorized account owner path; do not treat these no-run attempts as test failures or passes.

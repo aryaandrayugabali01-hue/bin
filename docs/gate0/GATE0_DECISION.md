@@ -1633,3 +1633,10 @@ Evidence: `docs/gate0/evidence/run655-public-baseline-review-reconciliation-2026
 **GATE0_DECISION: NO-GO.** No functional phase, production D1 migration, Owner/Admin provisioning, Koin ledger/round mutation or Worker release is authorized by current evidence.
 
 No production Worker, D1, secret, binding, domain, traffic, user, balance, ledger, round, settlement or public/auth source changed. D1 rowsWritten=0; changed_db=false.
+
+
+### Run 657 post-trigger decision delta
+
+A fresh push-triggered restore and Biner CI run on exact audit commit bae42079615cf2c8b235befc19750228a6432638 again failed before runner allocation (runner_id=0, steps=0, no logs). This does not count as a test or restore failure inside the project; execution never began. It also does not close QA/restore acceptance.
+
+**GATE0_DECISION: NO-GO.** Exact-head candidate CI/restore, Owner custody, production D1 parity, market rights/freshness, independent review, branch protection and schema-aware rollback remain critical blockers.
