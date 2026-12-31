@@ -1233,3 +1233,12 @@ Identity and limits:
 - `src/index.js` resolves session token hash through `sessions` and `users`; Koin API receives that server-resolved identity. Owner session additionally requires the singleton owner_guard check.
 - `handleKoinRequest` enforces Admin/Owner for `/api/admin/koin/*` and Member-only for `/api/koin/*`. Explicit per-Koin endpoint rate limits and external consumers remain BELUM DIKETAHUI.
 - Legacy public `GET /api/market` exists but authenticated Member refresh skips it; it is not a working Koin Market Reference feed.
+
+
+### Run 676 — deployed v89 API/auth parity note (2027-01-01T04:27:00+07:00)
+
+- Deployed v89 `currentUser()` lacks the current-main Owner singleton guard. v89 control login still accepts ADMIN_USERNAME/ADMIN_PASSWORD and its legacy ensureControlUser path can provision an Admin on successful direct-credential login. This conflicts with the locked manual Admin provisioning model.
+- Current main adds the Owner singleton guard but retains credential-driven Admin creation; PR #170 candidate changes direct control login to Owner-only and requires Owner-authenticated Admin creation. PR #170 remains Draft and exact-head CI has not executed.
+- Existing legacy wallet/deposit/withdrawal/exchange/Dipay/trading routes are intercepted by `isLegacyFinancialApiRoute()` and return HTTP 410 `LEGACY_FEATURE_DISABLED` in the inspected source. Corresponding legacy D1 tables remain present but contain zero rows.
+- The market endpoint is separate from the Koin engine; source inspection finds no market-data import in `src/koin-engine.js`. Market data is visual-only at source level, pending UI acceptance.
+- Evidence: `evidence/run676-live-primary-d1-v89-source-runner-recheck-20270101-0427.md`.
