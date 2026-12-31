@@ -139,3 +139,11 @@ Source references: `migrations/0023_koin_engine.sql` blob `8ace4e53db8fc6f2f8021
 - Exact command: `npm run check && npm test` — SUCCESS; test summary: 419 total, 419 passed, 0 failed, 0 skipped.
 - The same job applied the full D1 migration history to an isolated local database before source/regression validation. The production deploy job was skipped.
 - This verifies current main only; PR #170/#175 exact-head CI and production snapshot restore still lack runner-executed evidence.
+
+
+## Run 675 Cloudflare account connector reconciliation
+
+- The Worker/D1 inventory request through the Cloudflare `Primary` connection returned Worker `biner`, version v89 and the `biner-db` binding.
+- The same Worker lookup through the Cloudflare `Zaindodi` connection returned `worker not found`.
+- This is a connector/account mapping discrepancy. The owning Cloudflare account identity for the existing production Worker/D1 is BELUM DIKETAHUI; the Primary connection was used only for read-only inspection. No resource was created, moved, changed or deployed.
+- Account identity/mapping is a Gate 0 baseline blocker until the existing resource is confirmed under the intended authorized account connection.
