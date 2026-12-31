@@ -715,3 +715,13 @@ A further read-only count pass found zero rows in legacy `wallets`, legacy `ledg
 - Production stake trigger remains 100.00–100,000.00 Koin; migration 0032 is not live. Migration 0031 requires an ACTIVE Admin/Owner actor; current production has none, so the seed cannot create Global 50 in the current live state by itself.
 - Every successful production query was SELECT/metadata-only: `rows_written=0`, `changed_db=false`, `changes=0`.
 - Evidence: `evidence/run662-authority-zip-d1-batch-retirement-runner-retry-20261231.md`.
+
+
+## Run 662 migration rehearsal addendum (2026-12-31T14:25:10+07:00 Asia/Jakarta)
+
+Two additional exact-source migration rehearsals passed in isolated in-memory SQLite using Node v22.16.0:
+
+- Migration 0031: with no active Admin/Owner, it creates neither Global policy nor audit row; with one active Admin, it creates the audited 50.00% PROBABILITY Global policy. This confirms the live zero-Admin/zero-Owner state cannot produce the initial Global seed through migration 0031 alone.
+- Migration 0032: preserves a historical round above the new cap, accepts a new 50,000.00 Koin stake and rejects 50,000.01 Koin.
+
+These are local SQLite migration rehearsals, not D1 production writes or restores. Current production remains at migration 0028; `rows_written=0`, `changed_db=false`.
