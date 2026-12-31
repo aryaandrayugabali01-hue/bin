@@ -725,3 +725,13 @@ Two additional exact-source migration rehearsals passed in isolated in-memory SQ
 - Migration 0032: preserves a historical round above the new cap, accepts a new 50,000.00 Koin stake and rejects 50,000.01 Koin.
 
 These are local SQLite migration rehearsals, not D1 production writes or restores. Current production remains at migration 0028; `rows_written=0`, `changed_db=false`.
+
+
+## Run 663 — production Koin policy and settlement trigger parity (2026-12-31T15:34:00+07:00 Asia/Jakarta)
+
+- Read-only `koin_policy_control` query: one singleton row, `is_paused=0`, `updated_by IS NULL`; `koin_policy_versions` count=0. The control row is unpaused, but no effective Global or Per User policy exists.
+- The deployed `koin_round_probability_only` trigger rejects non-PROBABILITY mode, batch identifiers, client-provided payout fields and snapshots outside 18,500–19,500 total multiplier basis points.
+- The deployed `koin_round_validate_settlement` trigger requires winning profit component 85–95 percent and total multiplier 18,500–19,500 basis points. It verifies integer-ceiling win amount and total payout formulas. This matches BOS's 19 December `r=0.85–0.95` correction; Admin Winrate is not a payout factor.
+- The deployed stake trigger still accepts up to 10,000,000 cents = 100,000.00 Koin. The approved 50,000.00 Koin cap is not live.
+- The batch table has only a no-delete trigger; current production does not yet have the INSERT/UPDATE retirement guards in migration 0033.
+- All queries were SELECT/PRAGMA only; `rows_written=0`, `changed_db=false`, `changes=0`. Evidence: `evidence/run663-release-guard-market-d1-recheck-20261231.md`.
