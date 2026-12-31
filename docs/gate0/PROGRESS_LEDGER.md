@@ -257,3 +257,9 @@
 - After the initial evidence commit, the accepted public baseline wording was corrected and the decision matrix explicitly reaffirmed `PUBLIC_BASELINE: PASS`. These final corrections are in commits `cff139807175bfdc4b908dbc0518640a8e2c9248` and `d498ba23129a233becd06981a4938d782e5ef3b2`.
 - Public baseline remains 48/48 captures, 28/28 HTTP checks and 26/26 visual pairs; no new public screenshot or source change was required.
 - All Run 675 evidence remains on `audit/gate0-v11`; no PR merge or production operation was performed.
+
+
+### Run 675 Cloudflare connector discrepancy
+
+- Read-only lookup found `biner`/D1 only through the Cloudflare Primary connection; the Zaindodi connection returned Worker not found. Owning account mapping is BELUM DIKETAHUI.
+- **Next exact task:** `G0-676-EXACT-HEAD-RUNNER-RECOVERY-CLOUDFLARE-ACCOUNT-MAPPING-AND-RESTORE-REHEARSAL-001` — resolve the existing Worker/D1 account mapping and continue isolated restore/rollback QA; no production writes/deploys.
