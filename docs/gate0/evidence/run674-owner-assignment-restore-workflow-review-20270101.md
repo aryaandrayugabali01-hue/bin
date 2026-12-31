@@ -94,3 +94,7 @@ Provider-rights recheck:
 **GATE0_DECISION: NO-GO.** Critical blockers remain Owner custody and Admin assignment/auth-generation production parity; D1 migration 0028 versus candidate 0031/0032/0035/0039/0040; 100,000.00 production stake cap; missing batch INSERT/UPDATE guards; market-symbol/timeframe/provider-rights mismatch; exact-head CI/restore jobs not actually executed; independent review and rollback/live acceptance evidence absent.
 
 No public/auth page, production Worker, D1 schema/data, binding, secret, user, balance, ledger, round, settlement, or traffic was changed in this run.
+
+## Late Run674 CI and protection recheck
+
+PR #170 Biner CI run #53025600238 / validate job #164189242926 failed before runner assignment (`runner_id=0`, `steps=[]`); deploy job skipped. Job log returned 404 `BlobNotFound` at 2026-12-31T19:32:50Z. The G0-537 and restore runs also failed pre-runner. GitHub branch metadata reported `protected=false`; branch-protection and repository-rulesets endpoints returned 403, so actual protection/ruleset configuration is **BELUM DIKETAHUI**. No production changes.
