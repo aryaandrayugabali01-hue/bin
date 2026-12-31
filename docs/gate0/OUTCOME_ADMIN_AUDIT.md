@@ -929,3 +929,12 @@ The minimal fail-closed fix is staged in PR #175, branch `fix/g0-reject-legacy-b
 - PR #175 adds a GLOBAL mode/batch-size guard and regression tests for legacy BATCH_QUOTA and PROBABILITY-with-batch-size rows. PR remains Draft/unmerged with no independent review; exact-head CI has not executed any step.
 - Local isolated logic harness passed 5/5 focused cases; this is not full Worker/D1 or repository-suite acceptance.
 - Production has zero policy-version and round rows, but the source defect remains relevant to historical rows and future policy resolution. Evidence: `evidence/run675-live-d1-policy-market-recheck-20270101-0331.md`.
+
+
+### Run 675 addendum — settlement atomicity and policy schema
+
+- The live schema's round state is RUNNING→SETTLED; planned/terminal outcomes are MENANG/KALAH only. Round creation uses a unique per-user idempotency key and an atomic INSERT trigger to reserve stake and append the ledger event.
+- Settlement is conditional on RUNNING and due time. The database trigger validates the immutable policy snapshot, outcome, reserved balance and payout arithmetic, then atomically releases reserved stake, credits total payout only for MENANG, and appends one immutable settlement ledger event.
+- The current main code invokes settlement from Member account/round/ledger reads and the scheduled Worker handler. The scheduled handler catches/logs failures; end-to-end restart/disconnect recovery is not verified.
+- The schema still permits legacy BATCH_QUOTA in the table CHECK and the batch table has only a no-delete trigger in production. Main migrations 0033 adds INSERT/UPDATE guards, but is not applied. The current main resolver fail-open described above remains separately unfixed until PR #175 is reviewed and accepted.
+- Migration 0031's 50.00% seed selects an ACTIVE Admin/Owner actor. Because production has no ACTIVE Admin or Owner, the migration would no-op if run now. Owner/Admin custody must precede that seed.
