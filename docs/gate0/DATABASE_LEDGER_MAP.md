@@ -36,3 +36,16 @@
 - Candidate `migrations/0032_koin_max_stake_50000.sql` (blob `af3bfd614b092669232414fd8494529bc5fd0e62`) replaces the stake trigger maximum with 5,000,000 cents = 50,000.00 Koin while preserving historical rounds.
 - Candidate `migrations/0040_retire_batch_quota_write_paths.sql` (blob `a19fc872eaea4a78093f18413eae0505c1d8e10b`) blocks batch-table INSERT/UPDATE/DELETE and legacy batch-policy updates while retaining historical rows for read-only compatibility.
 - These are source inspections only. No migration was executed; production remains at 0028.
+
+
+## Run 667 — actual production D1 recheck (2026-12-31T19:26:17+07:00)
+
+- D1 metadata: `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, version `production`, 24 tables; `d1_migrations` latest row is ID 28 / `0028_winrate_multiplier_contract.sql`.
+- Aggregate users: Admin/CLOSED=1; user/ACTIVE=5; user/CLOSED=11. Active Admin=0; Owner=0; `owner_guard` rows=0.
+- `koin_accounts`, `koin_ledger`, `koin_rounds`, `koin_policy_versions`, `koin_policy_audit`, `koin_policy_batches` each have 0 rows.
+- `admin_user_assignments`, `auth_epoch`, `koin_topup_orders` are absent.
+- Both `system_control` and `koin_policy_control` report `is_paused=0`.
+- Actual trigger `koin_round_validate_stake_bounds` still allows up to 10,000,000 cents = 100,000.00 Koin. The 50,000.00 Koin cap is not live.
+- `koin_policy_config_only_winrate` and `koin_round_probability_only` enforce PROBABILITY-only policy/round inserts. `koin_policy_batches_no_delete` only blocks DELETE; batch-table INSERT/UPDATE retirement guards remain absent. Candidate migration 0040 is not live.
+- `koin_round_validate_settlement` enforces winning profit 85–95 and total multiplier 18,500–19,500 basis points, consistent with the BOS 19 December correction. Full live outcome/settlement lifecycle remains unverified.
+- Every D1 operation was SELECT-only; per-query metadata `rows_written=0`, `changed_db=false`. Evidence: `evidence/run667-live-d1-owner-runner-recheck-20261231-1926.md`.
