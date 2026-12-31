@@ -92,3 +92,13 @@ Cloudflare's read-only Worker secret-binding metadata endpoint returned four nam
 Candidate PR #170 `scripts/check-owner-secrets.mjs` accepts either the direct Owner credential pair or, while the Owner singleton is uninitialized, `BINER_BOOTSTRAP_KEY`. Given the live Owner=0 / owner_guard=0 state and the observed secret names, the candidate release preflight resolves to `OWNER_AUTH_MODE_NOT_CONFIGURED`. The candidate test `tests/owner-secret-preflight.test.mjs` explicitly covers the same observed production binding set and expects fail-closed behavior.
 
 This is a verified production Owner-custody blocker, not a missing test assertion. No secret was changed and no Owner was provisioned.
+
+
+## Run 662 migration rehearsal addendum (2026-12-31T14:25:10+07:00 Asia/Jakarta)
+
+Two additional exact-source migration rehearsals passed in isolated in-memory SQLite using Node v22.16.0:
+
+- Migration 0031: with no active Admin/Owner, it creates neither Global policy nor audit row; with one active Admin, it creates the audited 50.00% PROBABILITY Global policy. This confirms the live zero-Admin/zero-Owner state cannot produce the initial Global seed through migration 0031 alone.
+- Migration 0032: preserves a historical round above the new cap, accepts a new 50,000.00 Koin stake and rejects 50,000.01 Koin.
+
+These are local SQLite migration rehearsals, not D1 production writes or restores. Current production remains at migration 0028; `rows_written=0`, `changed_db=false`.
