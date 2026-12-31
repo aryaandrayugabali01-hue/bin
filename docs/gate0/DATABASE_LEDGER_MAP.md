@@ -29,3 +29,10 @@
 - `koin_round_validate_stake_bounds` still permits 10,000–10,000,000 cents (100.00–100,000.00 Koin); approved max is 5,000,000 cents (50,000.00 Koin). Migration 0032 is not live.
 - Existing settlement triggers enforce profit 85–95 and total multiplier 18,500–19,500 bp, consistent with BOS 19 December correction.
 - All D1 reads reported `rows_written=0`, `changed_db=false`. No DDL/DML or migration ran. Evidence: `evidence/run666-live-cloudflare-d1-runner-market-recheck-20261231.md`.
+
+### Run 666A — candidate migration source inspection
+
+- Candidate `migrations/0031_seed_global_winrate_50.sql` (blob `a0ed1a0f79921de10ca0b5b094ad61b9aa278f9b`) seeds the initial 50.00% Global policy only by selecting an ACTIVE Admin actor; when no active Admin exists, the SELECT returns no row and no Global seed is created. The migration also writes the corresponding policy audit row only when the seed row exists. Production active Admin count is 0, so this prerequisite is currently unmet.
+- Candidate `migrations/0032_koin_max_stake_50000.sql` (blob `af3bfd614b092669232414fd8494529bc5fd0e62`) replaces the stake trigger maximum with 5,000,000 cents = 50,000.00 Koin while preserving historical rounds.
+- Candidate `migrations/0040_retire_batch_quota_write_paths.sql` (blob `a19fc872eaea4a78093f18413eae0505c1d8e10b`) blocks batch-table INSERT/UPDATE/DELETE and legacy batch-policy updates while retaining historical rows for read-only compatibility.
+- These are source inspections only. No migration was executed; production remains at 0028.
