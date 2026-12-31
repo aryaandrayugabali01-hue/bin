@@ -1451,3 +1451,16 @@ Official references checked 2026-12-31:
 - CoinGecko licensing page (updated 23 November 2026): paid plans include standard customer-facing commercial display with attribution; Demo/free does not; redistribution/white-label require custom rights: https://support.coingecko.com/articles/1043089972-what-are-the-differences-between-commercial-and-custom-licenses
 - Kraken API guide requires prior permission for certain non-personal commercial use of public market data: https://docs-legacy.kraken.com/api/docs/guides/global-intro/
 - BINER plan, exchange permissions, attribution and executed data agreements remain BELUM DIKETAHUI. No provider, licence, API, symbol or UI integration was changed. Evidence: `evidence/run665-restore-market-public-recheck-20261231.md`.
+
+## Run 666 — current provider terms and external-display rights (2026-12-31T18:33:44+07:00)
+
+Official provider terms were rechecked on 31 December 2026:
+
+- **Twelve Data:** customer-facing display is subject to the subscription tier and applicable data add-ons; external display/redistribution requires express authorization through a tier, add-on or separate written agreement. Free Tier data is not permitted for commercial purposes. Terms: https://twelvedata.com/terms
+- **Binance:** the Market Data Terms of Use state that commercial use of datasets requires a commercial license. Terms: https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf
+- **CoinGecko:** standard paid commercial plans permit public/customer-facing display with prominent attribution; redistribution/resale requires separate custom rights. Its API Terms prohibit use of the API for or to promote gambling. Whether BINER's closed-loop non-cash Koin game is within that contractual prohibition is **BELUM DIKETAHUI**; obtain written provider classification before using CoinGecko data. Commercial license: https://www.coingecko.com/en/api ; API Terms: https://www.coingecko.com/en/api_terms
+- **Kraken:** public market-data endpoints are accessible without authentication, but Kraken documentation says certain non-personal commercial uses of publicly accessible market data require prior permission. Documentation: https://docs-legacy.kraken.com/api/docs/guides/global-intro/
+
+BINER's account-specific provider entitlements, written permissions, required attribution layout and contractual classification remain BELUM DIKETAHUI. Existing source coverage remains incomplete for exact BTC/USDT, ETH/USDT, XAU/USD and EUR/USD instruments and 1m/5m/15m/30m/1H timeframes. Outcome isolation remains separate from Market Reference. No provider integration or runtime source was changed in this run.
+
+Evidence: `evidence/run666-live-cloudflare-d1-runner-market-recheck-20261231.md`.
