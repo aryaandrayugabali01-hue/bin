@@ -64,3 +64,10 @@ The runner retry did not execute tests. Production Owner/assignment/auth-generat
 ## 6. Production change boundary
 
 No public/auth page, Worker deployment/version/traffic, D1 schema/data, secret, binding, domain, user, balance, ledger, round, outcome, settlement or production configuration was changed. No production migration, restore, provisioning or deployment occurred.
+
+
+## Run 655 supplemental — exact audit-commit CI result (2026-12-31T07:35+07:00 Asia/Jakarta)
+
+- Push-triggered Biner CI #52871599767 ran against this evidence commit `af54b8fe32a25dd5b9eb3cc021eceb162df550f4`. Attempt 1 failed before runner allocation; manual retry attempt 2 also failed before runner allocation.
+- Latest Jobs API result: validation job `163678247122` completed FAILURE with null runner ID/name and zero steps; deployment job `163678313218` was SKIPPED. No test step executed on the exact Run655 audit commit.
+- This confirms the runner-allocation blocker remains present on the exact updated audit head. Platform cause remains BELUM DIKETAHUI.

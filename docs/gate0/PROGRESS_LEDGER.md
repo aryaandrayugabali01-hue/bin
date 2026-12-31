@@ -358,3 +358,9 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 - Evidence: `docs/gate0/evidence/run655-runner-retry-live-worker-d1-recheck-20261231.md`.
 - No production/public/auth/runtime mutation. Gate 0 remains NO-GO.
 - Next exact task: `G0-656-GITHUB-ACTIONS-RUNNER-CAPACITY-AND-EXACT-HEAD-RESTORE-ACCEPTANCE-001`; obtain runner administration/billing evidence outside the connector allowlist or a successfully allocated existing GitHub-hosted runner, then rerun exact PR #170 CI, G0-537 and isolated restore. Continue independent public 360/430 visual baseline, market entitlement/freshness and rollback acceptance in parallel.
+
+
+### Run 655 supplemental — exact audit-head CI (2026-12-31T07:35+07:00 Asia/Jakarta)
+
+- New audit evidence commit `af54b8fe32a25dd5b9eb3cc021eceb162df550f4` triggered Biner CI #52871599767 on push. Attempt 1 and manual retry attempt 2 both failed before runner allocation; validation job `163678247122` has null runner ID/name and zero steps; deploy job skipped.
+- Exact Run655 audit commit has no executed test result. This is an infrastructure-blocked workflow, not a failing test assertion. Platform root cause remains BELUM DIKETAHUI.
