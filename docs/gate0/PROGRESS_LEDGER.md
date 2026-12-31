@@ -48,3 +48,18 @@
 - **Files:** added `evidence/run666-live-cloudflare-d1-runner-market-recheck-20261231.md`; updated Gate 0 baseline, decision, QA/release, DB/ledger, auth and market reports.
 - **Result:** PARTIAL / NO-GO. Public baseline remains PASS per Run 655. Production Worker, D1, secrets, bindings, public/auth pages, users, balances, ledger, rounds and settlements unchanged. SELECT metadata: `rows_written=0`, `changed_db=false`.
 - **Next exact task:** `G0-667-OWNER-CUSTODY-AND-MARKET-RIGHTS-DISPOSITION-WITH-EXACT-HEAD-QA-RETRY-001`.
+
+
+## Run 667 — live D1, Owner custody and exact-head runner retry (2026-12-31T19:26:17+07:00)
+
+- **Task ID:** `G0-667-OWNER-CUSTODY-AND-MARKET-RIGHTS-DISPOSITION-WITH-EXACT-HEAD-QA-RETRY-001`.
+- **Authority:** reopened exact Library ZIP; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS. BOS 15 December PROBABILITY-only amendment and 19 December r=0.85–0.95 correction remain authoritative.
+- **GitHub:** main `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; PR #170 candidate `ebaf7fb4d078e53f1c57db07f95012ecf30ebfb2`, open/Draft, 199 ahead / 0 behind, formal reviews=0. Audit branch `audit/gate0-v11` compare currently reports 1,986 ahead / 0 behind main; keep audit-only.
+- **Cloudflare:** Worker v89 at 100%; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, 24 tables, latest migration 0028.
+- **D1 read-only:** Admin/CLOSED=1; Member ACTIVE=5, CLOSED=11; Owner=0; owner_guard=0; active Admin=0. Koin accounts/ledger/rounds/policy versions/policy audit/batches=0. Assignment/auth_epoch/topup-order schema absent. Stake trigger max remains 100,000 Koin; batch table only has no-delete guard. Both pause controls are 0. All SQL SELECT-only; `rows_written=0`, `changed_db=false`.
+- **Owner candidate:** source uses atomic `DB.batch` for first Admin create/audit and Global 50% seed/audit; dedicated integration test covers skipped migration seed, failed Admin audit rollback and first successful Admin seed. Current live secret metadata still lacks all three Owner secret names; values not read/changed.
+- **QA:** rerun requests accepted for Biner CI #52916636429, G0-537 #52916630320 and restore #52916630321. New jobs `163985570355`, `163985583560`, `163985581018` all failed before steps; step arrays empty and logs unavailable. No candidate tests or restore ran. Main CI #52756784966 SUCCESS with 419/419, deploy skipped.
+- **Backup:** current and historical bookmark at 2026-12-08T17:00:00Z available; no production restore. Restore endpoint is destructive/in-place; local isolated restore remains required.
+- **Result:** PARTIAL / NO-GO. Production Worker, D1, bindings, secrets, public/auth pages, users, balances, ledger, rounds and settlements unchanged. Public baseline remains prior Run 655 PASS; no new screenshot/HTTP capture this run.
+- **Evidence:** `evidence/run667-live-d1-owner-runner-recheck-20261231-1926.md`.
+- **Next exact task:** `G0-668-OWNER-FIRST-ADMIN-SEED-LOCAL-ACCEPTANCE-AND-EXACT-HEAD-RUNNER-RETRY-001`. Re-run exact-head QA after runner recovery; meanwhile inspect and close remaining source-level Owner/bootstrap and migration 0040 retirement acceptance using isolated evidence only.
