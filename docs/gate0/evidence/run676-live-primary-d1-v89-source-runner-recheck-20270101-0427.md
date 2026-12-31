@@ -81,3 +81,9 @@ Production boundary: public pages/auth pages unchanged; Worker not deployed; D1 
 - Current main `src/market-data.js` blob `bc918d5466e2a308682e8bd54561ed3f8d0c2357` has only 24-hour ticker snapshots for PAXG, BTC, ETH, BNB, SOL and XRP plus USDT; it no longer contains candle/timeframe chart functions. This is a source-parity regression relative to deployed v89.
 - Neither deployed v89 nor current main satisfies the approved reference set BTC/USDT, ETH/USDT, XAU/USD, EUR/USD and exact intervals 1m, 5m, 15m, 30m, 1H. v89 lacks EUR/USD and 30m and uses PAXG as a GOLD proxy; main lacks all candle intervals.
 - `src/koin-engine.js` has no market-data import; market data is served through the separate market route. Source inspection supports visual-reference separation, but full UI acceptance is still pending.
+
+## Restore rehearsal boundary
+
+- Cloudflare D1 export API documentation explicitly warns that a full export may make the database unavailable to serve queries while the export is in progress; it requires continuous polling or the export cancels. The production export endpoint was therefore not invoked in this run.
+- Current and historical Time Travel bookmark lookups were read-only and successful, but they do not prove that an isolated restore, migration replay, or rollback succeeds.
+- Existing GitHub restore workflow remains the approved path; its latest candidate job did not obtain a runner and executed no export/restore step.
