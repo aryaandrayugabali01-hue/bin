@@ -7,3 +7,13 @@
 - Active Worker v89 / version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. D1 binding `DB` resolves to existing `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
 - D1 read-only snapshot: latest applied migration `0028_winrate_multiplier_contract.sql`, 28 migrations. No production writes; direct SELECT metadata reported `changed_db=false`, `rows_written=0`.
 - Authority ZIP SHA-256 verified; ZIP CRC PASS; embedded manifest hashes 64/64 PASS. Root README was re-read. Its 0.89–0.95 payout range is superseded only for that parameter by BOS's 19 December correction (r=0.85–0.95).
+
+
+### Run 665 baseline identity
+
+- Timestamp: 2026-12-31T17:25:30+07:00 Asia/Jakarta; mode production read-only / isolated QA retry.
+- Current main HEAD `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; audit branch `audit/gate0-v11` pre-run HEAD `ae802c6ec7b08eb360bbf9606fbeba1f4de26659`.
+- Worker `biner` v89 at 100%; version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; active binding `DB` → `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- D1 latest applied migration remains `0028_winrate_multiplier_contract.sql` (28 rows). Read-only aggregates: 17 users; Owner 0; owner_guard 0; active Admin 0; Koin accounts/ledger/rounds/policies 0.
+- Worker binding metadata contains no `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY`; no secret values read.
+- Evidence: `evidence/run665-restore-market-public-recheck-20261231.md`.
