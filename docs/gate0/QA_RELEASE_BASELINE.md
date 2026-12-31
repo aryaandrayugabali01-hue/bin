@@ -63,3 +63,12 @@
 - New audit-branch Biner CI #52973532681 on HEAD `11ad9085b03c00be95f350bf7f0dd9f6318d9c03` also failed before steps; deployment job was skipped. Another run #52973508778 on an earlier Run 668 documentation commit failed the same way. Their job-log retrieval also returned 404 `BlobNotFound`.
 - Current GitHub Status remains All Systems Operational; the public incident does not explain these subsequent failures. Repository/account-specific runner dispatch cause remains BELUM DIKETAHUI.
 - Production boundary unchanged: no deploy, migration, D1 write, secret change, provisioning, balance/ledger/round/settlement or public/auth page change.
+
+
+## Run 669 — exact-head CI retries and isolated checks (2026-12-31T21:29:59+07:00)
+
+- Official GitHub Status marks the 31 December Actions runner-start incident resolved at 00:19 UTC. Current main CI `52756784966` passed: full local D1 migration, `npm run check`, and `npm test` 419/419; deployment SKIPPED.
+- After incident resolution, PR #170 Biner CI `52916636429` attempt 12, G0-537 Owner-first Admin QA `52916630320` attempt 12, and isolated restore `52916630321` attempt 12 all failed before runner assignment (no runner, no steps, no logs). Audit PR #60 exact-head run `52973659531` attempt 2 also failed before runner assignment; deploy skipped. No candidate test or restore step executed.
+- Node v22.16.0 scratch SQLite checks based on fetched candidate migration/test logic: Global 50.00% active-Admin seed, BATCH_QUOTA retirement, and first-Admin-after-migration seed retry/idempotency: 3/3 PASS. This is not full Worker/Wrangler end-to-end acceptance or exact-head CI.
+- Specific repository/account runner-dispatch cause remains BELUM DIKETAHUI. Restore/rollback remains NOT VERIFIED.
+- Evidence: `evidence/run669-live-owner-first-admin-runner-retry-20261231-2129.md`.
