@@ -1700,3 +1700,22 @@ No public/auth source, production Worker, deployment, D1 schema/data, bindings, 
 ### Run 660 post-commit CI addendum (2026-12-31T12:29:57.206+07:00 Asia/Jakarta)
 
 Audit branch head `065b322a3a73d28bc6ae1c5b60e4e9d1b10e4622` triggered Biner CI #5511. Validation job `163801262423` failed with zero steps and no log blob; deploy was skipped. No test or migration executed. This does not alter the NO-GO decision. Exact runner/account root cause remains BELUM DIKETAHUI.
+
+## Run 661 decision delta (2026-12-31T13:34:31+07:00 Asia/Jakarta)
+
+| Gate 0 area | Result | Current evidence / critical gap |
+|---|---|---|
+| Authority package | PASS | Exact ZIP SHA-256 matched; CRC PASS; 65 archive entries and 64 manifest files. |
+| Baseline identity | PASS | Main `ebcc6e2c`; Worker v89/100%; D1 binding/UUID refreshed. |
+| Public baseline | PASS | Run655 accepted public baseline remains unchanged; no public/auth source changed. |
+| Candidate exact-head QA | NO-GO | Run661 exact head `ebaf7fb4`; G0-537 #55, restore #1147 and Biner CI #5517 all failed before steps; retries accepted but again returned zero steps and no log blobs. |
+| Production D1 parity | NO-GO | Migration 0028; Owner=0, owner_guard=0, active Admin=0; Koin accounts/ledger/rounds/policies/batches all empty; stake cap still 100,000 Koin; batch table INSERT/UPDATE retirement guards absent. |
+| BATCH_QUOTA retirement | PARTIAL / NO-GO | Policy-version and round INSERT triggers enforce PROBABILITY-only, but direct batch-table INSERT/UPDATE remains unguarded until migration 0033. |
+| Owner / Global 50 | NO-GO | No Owner/active Admin or Owner bindings in production. Migration 0031 requires an active Admin/Owner actor and cannot seed Global 50 in the current live state by itself. |
+| Reviewer / release protection | NO-GO | PR #170 Draft with 0 formal reviews; secondary connected identity has permission none; branch-protection API read 403; live environment reviewer state BELUM DIKETAHUI. |
+| Main CI | PASS | Main CI #5320 / `52756784966`: 419/419; candidate head not validated. |
+| Market / rollback / live acceptance | NO-GO | Exact market entitlement/freshness, schema-aware restore/rollback and live acceptance remain incomplete. |
+
+**GATE0_DECISION: NO-GO.** No functional phase, production migration, Owner/Admin provisioning, Koin ledger/round mutation or Worker release is accepted.
+
+No production Worker, D1, secret, binding, domain, traffic, public/auth page, user, balance, ledger, round or settlement was changed. D1 SELECT metadata confirmed `changed_db=false`, `rows_written=0`. Evidence: [Run 661](evidence/run661-exact-head-runner-d1-batch-retirement-20261231.md).
