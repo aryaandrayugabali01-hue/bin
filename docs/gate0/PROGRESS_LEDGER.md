@@ -541,3 +541,7 @@ The official GitHub Status page currently shows All Systems Operational and mark
 - PR #103 status is CLOSED / unmerged. Its atomic pause implementation is already in current main via ancestor commit `ab4c068338c2aa26f6c3dc43237b832b1d53afc3`; compare reports main 14 ahead, 0 behind.
 - Current main `src/koin-engine.js` uses D1 `batch([update,audit])` for GLOBAL pause/resume and conditionally inserts a new round only when `koin_policy_control.is_paused=0`. Source evidence: blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`, lines 269–279 and 444–451.
 - This confirms the BOS note; no cherry-pick or merge of PR #103 is needed.
+
+### Run 661 — legacy wallet/payment footprint counts
+
+A further read-only count pass found zero rows in legacy `wallets`, legacy `ledger`, `deposit_requests`, `withdrawal_requests`, `exchange_trades`, `koin_admin_operations`, and `user_notifications`. All seven queries were SELECT-only; D1 Studio reported rowsWritten=0. The separate Koin account, Koin ledger, round and policy counts also remain zero. This proves no stored legacy payment/trading activity in those tables at this snapshot; it does not remove the legacy schema. Production schema/migrations remain unchanged.
