@@ -58,3 +58,14 @@
 **GATE 0: NO-GO.** Critical blockers remain: Owner credentials/bootstrap custody, Owner singleton/guard, active Admin, auth-generation and Admin-assignment schema, production migration parity (0031/0032/0040), 50,000 Koin cap, exact-head CI, restore/rollback acceptance, independent security review, public route screenshots/comparison, market provider rights/coverage, and Member/Admin live acceptance.
 
 No public/auth page, production Worker, D1, binding, secret, balance, ledger, round, settlement, user or traffic was changed. Next exact task: obtain an executable exact-head QA/restore run on an allocated runner, then close Owner bootstrap + first-Admin acceptance in disposable local D1 and record the complete run output.
+
+## Run 669 addendum — exact candidate test inputs verified
+
+- Re-fetched candidate files from PR #170 and compared local Git blob hashes:
+  - `migrations/0031_seed_global_winrate_50.sql`: `a0ed1a0f79921de10ca0b5b094ad61b9aa278f9b` — exact match.
+  - `migrations/0040_retire_batch_quota_write_paths.sql`: `a19fc872eaea4a78093f18413eae0505c1d8e10b` — exact match.
+  - `tests/global-winrate-seed-admin-only.test.mjs`: `c41430afee6cbea199a47a59d089499793d8fbfb` — exact match.
+  - `tests/batch-quota-retirement.test.mjs`: `d9f6fa72af9a6ba717c9fa0b085741ce840ba04f` — exact match.
+- Re-ran the two exact candidate test files against the exact candidate migrations with Node v22.16.0: 2/2 PASS.
+- Added one scratch-only regression test for first-Admin-after-0031 seed retry/idempotency: 1/1 PASS. Total: 3/3 PASS.
+- Scratch tests used local in-memory SQLite; no Worker/Wrangler process or Cloudflare resource was used. This does not replace the blocked G0-537 end-to-end Worker acceptance.
