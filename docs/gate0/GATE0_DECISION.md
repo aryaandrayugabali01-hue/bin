@@ -143,3 +143,15 @@ Production parity remains NO-GO: Worker v89 at 100%; D1 migration 0028; stake tr
 5. Production snapshot restore and Worker rollback are not verified. Accepted Run 655 public baseline remains valid; no new screenshot/status matrix was captured this run.
 
 All production D1 statements were SELECT/PRAGMA only (`rows_written=0`, `changed_db=false`). No public/auth page, Worker, D1, binding, secret, user, balance, ledger, round, settlement or traffic was changed. Gate 0 remains NO-GO for functional rounds, ledger, provisioning, schema/migration or production release. Evidence: `evidence/run673-live-d1-market-pr175-recheck-20270101.md`.
+
+## Run 674 decision update — 2027-01-01T02:32:06.452+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO**
+
+- PR #170 Owner/auth-generation/Admin assignment source is present in QA branch and has been reviewed. Production remains without Owner credentials/bootstrap binding, Owner=0, owner_guard rows=0, active Admin=0, assignment table absent, and auth_epoch migrations unapplied.
+- D1 remains migration 0028; approved 50,000.00 stake cap and batch INSERT/UPDATE retirement guards are not live. Koin account/ledger/round/policy tables remain empty.
+- The G0-537 workflow was corrected to exact triggering SHA and a regression test was added. Exact-head G0-537 and restore jobs failed before runner allocation with runner_id=0, steps=0, and BlobNotFound logs; no test or restore PASS is claimed. PR #175 also remains blocked before runner allocation and was not retried.
+- Current Market Reference implementation is a Kraken/Binance/CoinGecko 24-hour ticker fallback for a different symbol set; Member Koin Arena is still a placeholder and does not fetch the feed. Required symbols/timeframes and provider licensing remain unverified.
+- GitHub Status resolved its runner-start-delay incident at 2026-12-31 00:19 UTC, but the later repository jobs still failed before runner allocation; root cause remains BELUM DIKETAHUI.
+
+No public/auth page, production Worker, D1, binding, secret, user, balance, ledger, round, settlement or traffic was changed. Gate 0 remains NO-GO for functional implementation, provisioning, migration or production release. Evidence: `evidence/run674-owner-assignment-restore-workflow-review-20270101.md`.
