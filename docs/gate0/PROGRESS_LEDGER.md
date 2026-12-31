@@ -250,3 +250,10 @@
 - The complete Run 675 update also covered the Koin table/trigger schema, atomic reserve/settlement ledger path, session-owned API routes, absent Owner bootstrap bindings, migration 0029–0033 prerequisites, and official market-provider terms.
 - Public baseline is retained as **PASS** from Run 655 (48/48 captures, 28/28 HTTP checks, 26/26 visual pairs); no public source changed in Run 675.
 - Final decision remains **NO-GO** because Owner/Admin custody, production migration parity, exact-head candidate CI, isolated restore/rollback, and Market Reference provider/feed acceptance remain unverified or failed.
+
+
+### Run 675 final documentation reconciliation
+
+- After the initial evidence commit, the accepted public baseline wording was corrected and the decision matrix explicitly reaffirmed `PUBLIC_BASELINE: PASS`. These final corrections are in commits `cff139807175bfdc4b908dbc0518640a8e2c9248` and `d498ba23129a233becd06981a4938d782e5ef3b2`.
+- Public baseline remains 48/48 captures, 28/28 HTTP checks and 26/26 visual pairs; no new public screenshot or source change was required.
+- All Run 675 evidence remains on `audit/gate0-v11`; no PR merge or production operation was performed.
