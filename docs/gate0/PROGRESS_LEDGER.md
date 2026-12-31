@@ -263,3 +263,18 @@
 
 - Read-only lookup found `biner`/D1 only through the Cloudflare Primary connection; the Zaindodi connection returned Worker not found. Owning account mapping is BELUM DIKETAHUI.
 - **Next exact task:** `G0-676-EXACT-HEAD-RUNNER-RECOVERY-CLOUDFLARE-ACCOUNT-MAPPING-AND-RESTORE-REHEARSAL-001` — resolve the existing Worker/D1 account mapping and continue isolated restore/rollback QA; no production writes/deploys.
+
+
+## Run 676 — live Primary/D1 schema, v89 auth parity and Actions runner recheck (2027-01-01T04:27:00+07:00 Asia/Jakarta)
+
+- **Task ID:** `G0-676-LIVE-PRIMARY-D1-V89-SOURCE-RUNNER-RECHECK-001`.
+- **Authority:** exact ZIP SHA-256 matched; CRC PASS; manifest 64/64 PASS; root README and priority docs re-read; BOS 15/19 December amendments applied.
+- **GitHub:** private repository; main `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; audit pre-run HEAD `1f7866b333076484587116d63da5933e9b0ee4f2`; PR #170 Draft/open at `f27ce70fe7a79b5126e4912f65871a9e920fff62`; PR #175 Draft/open at `b09962dce1d34280b48cc515e50d8fed7310fb2a`.
+- **Cloudflare/D1:** existing Worker/D1 found under Primary connection, not Zaindodi. Worker v89 at 100%; D1 biner-db UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028. Owner secret names absent; no secret values read.
+- **D1 SELECT-only:** 5 ACTIVE Members, 11 CLOSED Members, 1 CLOSED Admin, Owner=0; owner_guard=0; assignment/auth_epoch schema absent; Koin accounts/ledger/round/policy rows=0; legacy deposit/withdrawal/trade/wallet/ledger rows=0. Production 0028 has partial batch guards but not migration 0040's batch-table and UPDATE retirement triggers. `rows_written=0`, `changed_db=false`.
+- **Source:** deployed v89 lacks Owner singleton guard; current main adds the guard but still allows Admin credential-based creation. PR #170 candidate changes to Owner-only/manual Admin provisioning but lacks live prerequisites. Current main `resolvePolicy()` still has a legacy BATCH_QUOTA fail-open path; PR #175 candidate adds the guard.
+- **QA:** fresh reruns of audit branch #53035066113 attempt 2, PR #170 #53025600238 attempt 3, and PR #175 #53009304401 attempt 6 all failed before runner allocation; `runner_id=0`, `steps=[]`, empty runner name, 404 BlobNotFound. No candidate test or restore ran. Official GitHub Status is operational; exact root cause remains BELUM DIKETAHUI. Account billing and job annotations are not accessible through current connector.
+- **Files:** added `evidence/run676-live-primary-d1-v89-source-runner-recheck-20270101-0427.md`; updated baseline, database/ledger, auth isolation, outcome/admin, QA/release and decision reports. No runtime source, workflow, public or auth file changed.
+- **Production boundary:** public pages/auth pages unchanged; Worker not deployed; D1 not written/migrated; balances, ledger, rounds, settlements and users unchanged.
+- **Result:** PARTIAL / NO-GO. Account mapping resolved; Owner/manual Admin production parity, schema migrations, PR #175 resolver fix, exact-head CI, restore/rollback and market acceptance remain open.
+- **Next exact task:** `G0-677-GITHUB-ACTIONS-ANNOTATION-BILLING-PERMISSION-DIAGNOSIS-AND-PR170-RESTORE-ACCEPTANCE-001` — inspect job annotations and repository Actions permissions/billing state through the owner settings path; once runner allocation works, rerun PR #170 Biner CI, G0-537 and isolated restore, plus PR #175 exact-head CI. Continue independent non-destructive Gate 0 checks while that access is unavailable.
