@@ -130,3 +130,16 @@ New critical source finding: current main `resolvePolicy()` reinterprets an enab
 
 Production parity remains NO-GO: Worker v89 at 100%; D1 migration 0028; stake trigger still permits 100,000.00 Koin; Owner and Owner guard rows are 0; Admin assignment table and `auth_epoch` are absent; retired batch table lacks INSERT/UPDATE protection. Restore/rollback and live acceptance are not proven. Public baseline retains the accepted Run 575 evidence; this run's supplemental screenshot was not persisted or counted.
 
+
+
+### Run 673 decision update — 2027-01-01T01:31:17+07:00 Asia/Jakarta
+
+**GATE0_DECISION: NO-GO**
+
+1. Owner custody remains absent: active Worker has no Owner credential/bootstrap binding names; D1 has Owner=0, `owner_guard`=0, and only one CLOSED Admin. `admin_user_assignments` and `auth_epoch` remain absent.
+2. Production parity remains incomplete: D1 is at migration 0028; the stake trigger still permits 100,000.00 Koin; canonical symbols and 50,000.00 cap are not live; legacy batch table INSERT/UPDATE retirement guards are absent; Koin accounts/ledger/rounds/policies remain empty.
+3. Current main has a reproduced resolver defect that can reinterpret a historical GLOBAL BATCH_QUOTA row as PROBABILITY. PR #175 contains the fail-closed guard and focused regression tests, but exact-head CI still fails before runner assignment (`BlobNotFound`), and independent review is absent.
+4. Market Reference does not meet the four-symbol/five-timeframe contract; Member UI uses placeholders and authenticated refresh skips the market fetch. Provider licensing/entitlement and CoinGecko product classification remain BELUM DIKETAHUI.
+5. Production snapshot restore and Worker rollback are not verified. Accepted Run 655 public baseline remains valid; no new screenshot/status matrix was captured this run.
+
+All production D1 statements were SELECT/PRAGMA only (`rows_written=0`, `changed_db=false`). No public/auth page, Worker, D1, binding, secret, user, balance, ledger, round, settlement or traffic was changed. Gate 0 remains NO-GO for functional rounds, ledger, provisioning, schema/migration or production release. Evidence: `evidence/run673-live-d1-market-pr175-recheck-20270101.md`.
