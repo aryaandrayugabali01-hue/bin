@@ -56,7 +56,7 @@ npm run db:local
 npm run dev
 ```
 
-Set unique local-only credentials in `.dev.vars`. Production Admin and Owner credentials belong in Worker Secrets: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `OWNER_USERNAME`, and `OWNER_PASSWORD`. The separate control portals are `/admin/login` and `/owner/login`. `BINER_BOOTSTRAP_KEY` is a legacy bootstrap secret, not a Member login credential; keep it server-side.
+Set unique local-only credentials in `.dev.vars`. The Owner credentials belong in Worker Secrets: `OWNER_USERNAME` and `OWNER_PASSWORD`. Admin accounts are NOT configured through secrets: the Owner provisions each Admin through `/api/owner/admins` (PBKDF2 hash stored in D1) and the Admin logs in at `/admin/login` with that managed username and password. Legacy `ADMIN_USERNAME`/`ADMIN_PASSWORD` bindings are unsupported and must never be configured. The Owner control portal is `/owner/login`. `BINER_BOOTSTRAP_KEY` is a one-time legacy bootstrap secret for the first Owner claim, not a Member or Admin login credential; keep it server-side.
 
 Validate code and tests:
 

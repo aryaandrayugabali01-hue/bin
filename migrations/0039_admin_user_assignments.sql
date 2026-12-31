@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS admin_user_assignments(
   released_by_role TEXT CHECK(released_by_role IS NULL OR released_by_role='owner'),
   released_by_id TEXT REFERENCES users(id) ON DELETE RESTRICT,
   CHECK((status='ACTIVE' AND released_at IS NULL AND release_reason IS NULL AND released_by_role IS NULL AND released_by_id IS NULL)
-    OR (status='RELEASED' AND released_at IS NOT NULL AND length(trim(COALESCE(release_reason,'')))>=5 AND released_by_role='owner' AND released_by_id IS NOT NULL))
+    OR (status='RELEASED' AND released_at IS NOT NULL AND length(trim(COALESCE(release_reason,'')))>=5 AND released_by_role IS 'owner' AND released_by_id IS NOT NULL))
 );
 CREATE UNIQUE INDEX IF NOT EXISTS ux_admin_user_one_active_assignment ON admin_user_assignments(user_id) WHERE status='ACTIVE';
 CREATE INDEX IF NOT EXISTS ix_admin_user_assignment_admin_status ON admin_user_assignments(admin_id,status,user_id);
@@ -21,7 +21,7 @@ CREATE TRIGGER admin_user_assignment_validate_insert BEFORE INSERT ON admin_user
 END;
 DROP TRIGGER IF EXISTS admin_user_assignment_validate_release;
 CREATE TRIGGER admin_user_assignment_validate_release BEFORE UPDATE ON admin_user_assignments BEGIN
-  SELECT CASE WHEN OLD.status<>'ACTIVE' OR NEW.status<>'RELEASED' OR NEW.id IS NOT OLD.id OR NEW.user_id IS NOT OLD.user_id OR NEW.admin_id IS NOT OLD.admin_id OR NEW.assigned_at IS NOT OLD.assigned_at OR NEW.assigned_by_id IS NOT OLD.assigned_by_id OR NEW.released_at IS NULL OR length(trim(COALESCE(NEW.release_reason,'')))<5 OR NEW.released_by_role<>'owner'
+  SELECT CASE WHEN OLD.status<>'ACTIVE' OR NEW.status<>'RELEASED' OR NEW.id IS NOT OLD.id OR NEW.user_id IS NOT OLD.user_id OR NEW.admin_id IS NOT OLD.admin_id OR NEW.assigned_at IS NOT OLD.assigned_at OR NEW.assigned_by_id IS NOT OLD.assigned_by_id OR NEW.released_at IS NULL OR length(trim(COALESCE(NEW.release_reason,'')))<5 OR NEW.released_by_role IS NOT 'owner'
     OR NOT EXISTS(SELECT 1 FROM users o JOIN owner_guard g ON g.singleton_id=1 AND g.owner_user_id=o.id WHERE o.id=NEW.released_by_id AND o.role='owner' AND o.status='ACTIVE')
     OR (SELECT COUNT(*) FROM users WHERE role='owner')<>1 THEN RAISE(ABORT,'ADMIN_ASSIGNMENT_RELEASE_FORBIDDEN') END;
 END;
