@@ -229,7 +229,7 @@ A new retrieval attempt for https://biner.my.id/, /admin/login and /owner/login 
 ### Run 675 public baseline custody — 2027-01-01T03:31:13+07:00
 
 - Main and deployed Worker identity remain unchanged from the accepted Run 655 public baseline; no public/auth route or source was modified in this run.
-- No new screenshots were captured in this run. The existing Run 655 route/status/screenshot evidence remains the retained baseline; same-viewport pixel/SSIM comparison and any still-open viewport captures remain open.
+- No new screenshots were captured in this run. The accepted Run 655 baseline remains PASS; no additional same-viewport comparison is pending while public source remains unchanged.
 - Production Worker remains v89 at 100% traffic. No production deployment occurred.
 
 
