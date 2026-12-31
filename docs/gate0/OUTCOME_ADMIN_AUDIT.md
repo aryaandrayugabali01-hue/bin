@@ -967,3 +967,14 @@ A second retired-mode edge case was found in PR #175: a historical PER_USER row 
 - Regression covers legacy BATCH_QUOTA, non-null PROBABILITY mode, and non-null batch_size.
 - Static source/workflow assertions: 8/8 PASS.
 - Runtime test is NOT RUN because exact-head CI #53048722504 failed before runner allocation. This candidate is not merged or live.
+
+
+## Run 678 — Per User legacy policy fail-closed and exact-head QA (2027-01-01 06:23 WIB)
+
+- Current production main still has a second retired-mode resolver gap: a historical PER_USER row with non-NULL `distribution_mode` or `batch_size` can be selected as an override while the response is normalized to PROBABILITY. The production D1 insert trigger blocks new invalid Per User rows, but it does not prove historical rows cannot be selected.
+- The comprehensive PR #170 QA candidate now rejects a PER_USER override unless both fields are NULL. Invalid legacy rows fall back to the effective Global policy. The regression test covers BATCH_QUOTA with batch size, PROBABILITY with a batch size, and NULL mode with a batch size.
+- PR #175 exact-head CI #53048722504 ran the full 421-test suite: 418 passed, 3 failed. All three failures were false-positive source assertions because an explanatory line comment contained the literal BATCH_QUOTA token. The assertions now strip line/block comments before checking for executable batch implementation.
+- PR #170 candidate head is now `0d8e1fa6ee1a5c754fd44a56ff14ce471cf96847`. New exact-head Biner CI #53055694845 has completed dependency installation and full local migration setup; the source/regression step is running. G0-537 #53055689832 is pending. No PASS is claimed yet.
+- Production Worker remains v89 and D1 remains 0028. Owner=0, owner_guard=0, active Admin=0, admin_user_assignments absent, and no Koin account/ledger/round/policy rows exist. No production writes or deployments were performed.
+- Market Reference remains a separate critical gap: Koin Member Arena does not call the legacy `/api/market` endpoint and displays no feed; the existing ticker module does not provide the required XAU/USD, EUR/USD or 1m/5m/15m/30m/1H series.
+- Gate 0 remains NO-GO pending production parity, Owner/auth and assignment evidence, full market-reference evidence, public baseline/rollback acceptance, independent review and release protection.
