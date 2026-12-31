@@ -126,7 +126,14 @@ async function resolvePolicy(env, userId, now = isoNow()) {
     return { configured: false, paused: false, reason: 'GLOBAL_POLICY_MODE_RETIRED', policy: null };
   }
   const userPolicy = await currentPolicyRow(env, 'PER_USER', userId, now);
-  const useUser = Boolean(userPolicy && Number(userPolicy.is_enabled) === 1 && (!userPolicy.expires_at || userPolicy.expires_at > now));
+  // Per User is a winrate-only override. Historical distribution/batch fields are invalid.
+  const useUser = Boolean(
+    userPolicy &&
+    Number(userPolicy.is_enabled) === 1 &&
+    (!userPolicy.expires_at || userPolicy.expires_at > now) &&
+    userPolicy.distribution_mode == null &&
+    userPolicy.batch_size == null
+  );
   const selected = useUser ? userPolicy : global;
   return {
     configured: true,
