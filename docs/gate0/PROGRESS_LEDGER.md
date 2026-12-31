@@ -285,3 +285,18 @@
 - Full production D1 export was not started because Cloudflare documents that export may make the database unavailable during the operation. Time Travel bookmarks are available; restore acceptance remains unverified.
 - Intermediate evidence commit before the final ledger update: `7053a5eda2f4e5fa1d640f1971464a842b4aaeec`; this entry is committed separately on the same audit branch. PR #60 remains open/Draft; no merge or production deploy.
 - Next task: `G0-677-GITHUB-ACTIONS-ANNOTATION-BILLING-PERMISSION-DIAGNOSIS-AND-PR170-RESTORE-ACCEPTANCE-001`.
+
+
+## G0-677 — 2027-01-01 05:28 WIB
+
+- Authority ZIP: SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS; manifest 64/64 PASS.
+- Current main: `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; audit branch before evidence: `f7187840e85abc2277ccb9742c00d73682056cc7`.
+- Worker: v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100%; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028.
+- Inspected GitHub Actions jobs and logs; reran four failed workflows. All failed before runner allocation; `runner_id=0`, `steps=[]`, PR #175 new head CI #53048722504 also failed before runner.
+- Reviewed PR #170 restore token scope and exact-head checkout. Static checks: 8/8 PASS. Main CI #52756784966: 419/419 PASS.
+- PR #175 source commit `a6e91da8416ab228fc3305e8eff7e5ed25767482`; test commit/head `a526db219f01af65a8c194a62d22367175da9498`. Added invalid PER_USER legacy-mode fallback regression. Runtime CI not run.
+- Cloudflare read-only checks: v89 settings, binding names, version/deployment history, D1 migration, trigger inventory and row counts. `rows_written=0`, `changed_db=false`.
+- GitHub rulesets API 403 explicitly requires Pro or public repo; formal reviews 0; secondary connected account permission none. Billing cause remains unverified.
+- Files updated: this progress ledger, baseline, database map, outcome/admin audit, auth isolation audit, QA/release baseline, decision matrix, and Run 677 evidence.
+- Production changes: NONE (public/auth, Worker, D1, bindings, secrets, users, balances, ledger, rounds, settlements unchanged).
+- Next task: `G0-678-MARKET-REFERENCE-RUNTIME-AND-PROVIDER-RIGHTS-REVIEW-001`; independently inspect live market routes/provider mapping/freshness and rights, then recheck CI queue and Owner candidate.
