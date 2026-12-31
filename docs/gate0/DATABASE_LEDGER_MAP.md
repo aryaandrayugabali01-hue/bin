@@ -110,3 +110,12 @@ D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` remains at migration 0
 ### Run 674 final D1 trigger detail
 
 Direct read-only trigger inspection confirms `koin_round_validate_stake_bounds` still rejects only stakes below 10,000 cents or above 10,000,000 cents (100.00–100,000.00 Koin). The only trigger on `koin_policy_batches` remains `koin_policy_batches_no_delete`; no `no_insert` or `no_update` trigger exists. Query metadata: `rows_written=0`, `changes=0`, `changed_db=false`.
+
+
+### Run 675 live D1 read-only recheck — 2027-01-01T03:31:13+07:00
+
+- Production D1 remains at migration 0028, with 24 tables and 446,464 bytes. Koin account, ledger, round, policy-version, policy-audit and policy-batch tables each contain 0 rows.
+- Aggregate user status: one Admin CLOSED, five Users ACTIVE, eleven Users CLOSED; Owner=0 and owner_guard=0. `admin_user_assignments` is absent.
+- The live stake trigger still permits 100,000.00 Koin; the 50,000.00 cap migration is not live. The batch table has a no-delete trigger but no INSERT/UPDATE retirement guards.
+- Every live SQL statement was SELECT/PRAGMA only; API metadata reports `rows_written=0`, `changed_db=false`.
+- Full schema/trigger/query evidence: `evidence/run675-live-d1-policy-market-recheck-20270101-0331.md`.
