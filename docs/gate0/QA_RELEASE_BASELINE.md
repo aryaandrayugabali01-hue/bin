@@ -161,3 +161,12 @@ A focused static source assertion suite against exact PR #170 head `f27ce70fe7a7
 12. Koin outcome engine has no market-provider dependency.
 
 This is source-level assertion only, not `npm run check`, `npm test`, browser, Worker integration or restore acceptance. GitHub jobs still failed before runner assignment.
+
+
+## Run 675 — candidate reruns after GitHub incident resolution (2027-01-01T03:31:13+07:00)
+
+- Main CI `52756784966` remains 419/419 PASS with production deployment skipped.
+- PR #175 Biner CI attempt 5, PR #170 Biner CI attempt 2, G0-537 attempt 2 and production-snapshot restore attempt 2 all failed before runner allocation (`runner_id=0`, empty runner name, `steps=[]`); job-log retrieval returned 404 BlobNotFound. No candidate tests, Owner/Admin integration or restore step ran.
+- GitHub Status marks the 31 December runner-start incident resolved at 2026-12-31 00:19 UTC; later exact-head failures persist, with repository-specific cause BELUM DIKETAHUI.
+- Supplemental isolated policy-resolution harness: 5/5 PASS. This does not replace full `npm run check`, `npm test`, Worker HTTP, restore or rollback acceptance on the exact candidate.
+- Full run evidence: `evidence/run675-live-d1-policy-market-recheck-20270101-0331.md`.
