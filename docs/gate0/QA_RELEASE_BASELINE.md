@@ -6,3 +6,10 @@
 - GitHub Status recorded a Dec 31 run-start-delay incident as resolved at 00:19 UTC. The Run 664 attempt-6 failures occurred at 09:25 UTC; the public incident does not establish the cause of these later failures. Exact platform cause remains BELUM DIKETAHUI. Reference: https://www.githubstatus.com/history.
 - Main branch metadata is `protected=false`. Candidate `deploy.yml` contains `environment: production` and a pre-deploy check requiring a non-empty `required_reviewers` list with `prevent_self_review=true`; actual production Environment protection settings remain BELUM DIKETAHUI because the current connector cannot read the private Environment endpoint.
 - Candidate deployment job is not production evidence. No deploy, migration, secret change, Owner/Admin provisioning, or production D1 mutation occurred.
+
+### Run 664A — D1 Time Travel read-only availability check (2026-12-31T16:28:44.883+07:00)
+
+- D1 database metadata: `biner-db` created `2026-12-08T16:39:40.339Z`; API-reported size 446,464 bytes and 24 tables (the SQL catalog query enumerates 26 total table objects including SQLite internal objects).
+- Cloudflare Time Travel GET returned a current bookmark and a bookmark at `2026-12-24T00:00:00Z`. This proves a point-in-time bookmark is available for at least that 7-day-old timestamp. No restore was invoked.
+- A request for `2026-12-01T00:00:00Z` returned `Requested time is before this database existed`; it does not establish the retention limit.
+- Restore integrity, retention duration, and rollback rehearsal remain BELUM DIKETAHUI. Production D1 remains unchanged.

@@ -54,3 +54,11 @@ No public/auth page, Worker, D1 schema/data, binding, secret, domain, traffic, b
 ## Next exact task
 
 `G0-665-RESTORE-ROLLBACK-AND-MARKET-REFERENCE-ACCEPTANCE-001` — preserve the accepted Run 655 public baseline; verify current D1 Time Travel/backup evidence and rollback compatibility; continue market provider-rights evidence; retry exact-head restore only when runner allocation is confirmed healthy.
+
+
+## D1 Time Travel read-only check (2026-12-31T16:28:44.883+07:00)
+
+- Database `biner-db` was created `2026-12-08T16:39:40.339Z`.
+- Current Time Travel bookmark exists. A bookmark lookup at `2026-12-24T00:00:00Z` also succeeded. This confirms a 7-day historical bookmark is available.
+- A lookup at `2026-12-01T00:00:00Z` failed with `Requested time is before this database existed`; this is not evidence of the retention boundary.
+- No restore was invoked. Restore integrity and rollback remain unverified.

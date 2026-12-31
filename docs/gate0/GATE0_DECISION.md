@@ -11,3 +11,9 @@ Current evidence still fails critical gates:
 4. Public baseline is PASS per Run 655 (48/48 captures, 28/28 expected HTTP checks, 26/26 accepted visual pairs). Market data rights, restore/rollback and live acceptance remain open.
 
 No production resource or data was changed. Gate 0 remains NO-GO for round, ledger, provisioning, schema, migration, or deployment work.
+
+
+### Run 664A restore evidence update (2026-12-31T16:28:44.883+07:00)
+
+- Cloudflare D1 Time Travel exposes a current bookmark and a bookmark for `2026-12-24T00:00:00Z` on the existing `biner-db` created 2026-12-08. This establishes bookmark availability at that point, not successful restore.
+- No restore or rollback was executed. Retention duration and restored-clone integrity remain BELUM DIKETAHUI; Gate 0 stays NO-GO.
