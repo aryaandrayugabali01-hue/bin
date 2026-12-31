@@ -1767,3 +1767,23 @@ Two additional exact-source migration rehearsals passed in isolated in-memory SQ
 - Migration 0032: preserves a historical round above the new cap, accepts a new 50,000.00 Koin stake and rejects 50,000.01 Koin.
 
 These are local SQLite migration rehearsals, not D1 production writes or restores. Current production remains at migration 0028; `rows_written=0`, `changed_db=false`.
+
+
+## Run 663 decision delta (2026-12-31T15:33:00+07:00 Asia/Jakarta)
+
+| Gate 0 area | Result | Current evidence / critical gap |
+|---|---|---|
+| Authority ZIP | PASS | Exact SHA `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS; 64/64 manifest files verified. |
+| Baseline identity | PASS | Main `ebcc6e2c...`; audit branch pre-run `f4c1dd3e...`; Worker v89 / 100%; deployment, domain and D1 binding/UUID refreshed. |
+| Production D1 parity | NO-GO | Migration 0028; Owner/Admin/owner_guard=0; Koin accounts/ledger/round/policy/batch rows=0; batch INSERT/UPDATE guards absent; stake trigger still 100,000 Koin. |
+| Owner custody | NO-GO | Live Worker has Admin and Google secret names only; no Owner credential pair or bootstrap-key binding. |
+| Release protection | NO-GO | Main branch metadata says `protected=false`; PR #170 remains Draft with zero reviews and no requested reviewers; production Environment reviewer state BELUM DIKETAHUI. Candidate-only workflow guard is not live. |
+| Candidate CI/restore | NO-GO | PR #170 attempt 4 and audit branch rerun again have empty step lists and 404 `BlobNotFound` logs; no exact-head tests or restore executed. |
+| Main CI | PASS | Run #52756784966: 419/419 tests passed; local migration step passed; deploy skipped. |
+| Market Reference | NO-GO | Current main source is 24h ticker-only with PAXG/BTC/ETH/BNB/SOL/XRP/USDT; required exact pairs and five timeframes absent. Twelve Data external display rights and BINER entitlement not evidenced. |
+| Public baseline | PASS (prior evidence) | Run 655 baseline remains the accepted evidence; no public/auth source changed in this run. |
+| Rollback/live acceptance | NO-GO | Exact-head restored-D1 acceptance, schema-aware production rollback and live release acceptance remain incomplete. |
+
+**GATE0_DECISION: NO-GO.** No functional phase, production migration, Owner/Admin provisioning, Koin ledger/round mutation or production Worker release is accepted. Full evidence: `evidence/run663-release-guard-market-d1-recheck-20261231.md`.
+
+Production change boundary: none. D1 statements were SELECT/PRAGMA-only; `rows_written=0`, `changed_db=false`.
