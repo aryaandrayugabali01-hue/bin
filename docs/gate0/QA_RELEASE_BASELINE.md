@@ -114,3 +114,7 @@ Rerun requests were accepted for Biner CI 53000570023 (#5652), G0-537 Owner QA 5
 - GitHub Status currently reports All Systems Operational; the Dec 31 runner-start-delay incident was marked resolved at 00:19 UTC. Repository-specific runner failure remains BELUM DIKETAHUI.
 - PR #175 remains Draft. PR #170 remains Draft with 0 review submissions and 0 review threads. Neither candidate is merge-ready. No production deploy or D1 mutation occurred.
 
+### Run 672 latest retry addendum
+
+PR #175 failed-job rerun was accepted but validate job ID `164135047037` again failed before steps; log retrieval returned HTTP 404 `BlobNotFound` at 2026-12-31T17:35:22Z. Local source-level regression matrix passed 3/3; this is not a substitute for the full repository CI suite.
+
