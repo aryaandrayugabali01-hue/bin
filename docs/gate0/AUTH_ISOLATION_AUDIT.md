@@ -63,3 +63,10 @@
 
 ## Run 671 — live Owner custody and Admin isolation (2026-12-31T23:39:19+07:00)
 Production D1 has 0 Owner rows, 0 owner_guard rows, 0 ACTIVE Admins and 1 CLOSED Admin. admin_user_assignments is absent; users.auth_epoch and sessions.auth_epoch are absent. Live Worker secret metadata contains no OWNER_USERNAME, OWNER_PASSWORD or BINER_BOOTSTRAP_KEY names (values were not read). Deployed Worker v89 bundle contains Owner login/bootstrap code but has no auth_epoch or admin_user_assignments logic. Candidate PR #170 adds Owner auth generation, Admin–Member assignment guards and assignment-scoped Admin Koin queries; candidate Owner/Admin integration tests exist, including fail-closed D1-0028 coverage. PR #170 remains Draft with 0 reviews and 0 review threads. Production Admin A/B isolation is not evidenced and remains a critical NO-GO.
+
+
+### Run 673 — Owner and Admin custody recheck (2027-01-01T01:31:17+07:00)
+
+- Active Worker settings expose binding names/types only: `ADMIN_PASSWORD` (secret_text), `ADMIN_USERNAME` (secret_text), `GOOGLE_CLIENT_ID` (secret_text), `GOOGLE_CLIENT_SECRET` (secret_text), and `DB` (D1). No `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY` binding is present; secret values were not read.
+- Production D1 role/status aggregate: admin/CLOSED=1; user/ACTIVE=5; user/CLOSED=11; Owner=0; `owner_guard`=0. `admin_user_assignments` is absent; `users.auth_epoch` and `sessions.auth_epoch` remain absent.
+- PR #170 remains Draft at `6e71ff09bbf31cba2a3dacb3bb543d03a45d0573`, with no independent formal review recorded. Owner custody and Admin A/B isolation remain critical NO-GO items. No account or secret was provisioned or changed.
