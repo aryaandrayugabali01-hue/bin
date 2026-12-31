@@ -31,3 +31,16 @@ No production resource or data was changed. Gate 0 remains NO-GO for round, ledg
 6. Time Travel bookmark availability is evidenced for more than 23 days, but no restore was executed and the exact plan/retention and rollback rehearsal are not verified.
 
 No production resource or data changed. Gate 0 remains NO-GO for round, ledger, provisioning, schema, migration, deployment, or live acceptance work. Evidence: `evidence/run665-restore-market-public-recheck-20261231.md`.
+
+### Run 666 decision update (2026-12-31T18:33:44+07:00)
+
+**GATE0_DECISION: NO-GO**
+
+1. Owner custody remains absent: active Worker v89 secret metadata contains only Admin and Google names; `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent. Owner=0, owner_guard=0, active Admin=0. No secret values were read or changed.
+2. Production D1 remains at migration 0028. The 50,000.00 Koin stake cap is not live; current stake trigger still permits 100,000.00 Koin. Current policy/round triggers reject new BATCH_QUOTA writes, but the legacy batch table has no INSERT/UPDATE retirement guard. Candidate migration 0040 is not live.
+3. Exact PR #170 head attempt 8: Biner CI, G0-537 and restore jobs all failed before steps; `steps=[]`, logs 404 `BlobNotFound`. No candidate tests, snapshot export, restore or rollback ran. Main CI remains 419/419 PASS, which does not establish candidate acceptance.
+4. Current D1 bookmark and a 2026-12-08T17:00:00Z bookmark are available; this is backup bookmark evidence only. Restore and Worker rollback remain NOT VERIFIED.
+5. Market Reference rights are not established. Current source provider coverage still misses the approved symbols/timeframes. Official provider terms add conditions for Twelve Data external display, Binance commercial datasets, CoinGecko attribution/redistribution and gambling use, and Kraken non-personal commercial use. BINER's classification under CoinGecko's gambling clause and all account-specific entitlements remain BELUM DIKETAHUI.
+6. Public baseline remains PASS per Run 655; no new public screenshot/HTTP result is inferred in Run 666.
+
+No production Worker, D1, binding, secret, public/auth page, account, balance, ledger, round or settlement changed. All D1 queries were SELECT-only with `rows_written=0`, `changed_db=false`. Gate 0 remains NO-GO for round, ledger, provisioning, schema, migration, deployment or live acceptance work. Evidence: `evidence/run666-live-cloudflare-d1-runner-market-recheck-20261231.md`.
