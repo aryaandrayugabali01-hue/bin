@@ -19,3 +19,13 @@
 - Probability-only triggers reject BATCH_QUOTA inserts, but schema fields and `koin_policy_batches` remain. No batch insert/update retirement guard is present in production.
 - Stake trigger remains 10,000–10,000,000 internal hundredths (100.00–100,000.00 Koin), above the approved 50,000.00 cap. Settlement trigger bounds remain 85–95 profit and 18,500–19,500 total multiplier basis points.
 - Every query reported `rows_written=0`, `changed_db=false`. Evidence: `evidence/run665-restore-market-public-recheck-20261231.md`.
+
+### Run 666 — production D1 trigger and stake-bound recheck (2026-12-31T18:33:44+07:00)
+
+- Read-only D1 query confirmed latest applied migration row is id 28, `0028_winrate_multiplier_contract.sql`, applied 2026-12-15 04:30:11. Database metadata reports storage version `production`.
+- Current Koin aggregates: `koin_accounts`=0, `koin_ledger`=0, `koin_policy_versions`=0; `owner_guard`=0. User aggregate=17. No personal rows selected.
+- Current triggers include `koin_policy_config_only_winrate` (blocks non-PROBABILITY Global policy inserts and Per User batch fields) and `koin_round_probability_only` (blocks new non-PROBABILITY or batch-linked rounds).
+- The legacy `koin_policy_batches` table has `koin_policy_batches_no_delete` only. No INSERT/UPDATE retirement guard is present. Candidate migration `0040_retire_batch_quota_write_paths.sql` adds batch INSERT/UPDATE rejection plus immutable legacy policy guards; candidate blob SHA `a19fc872eaea4a78093f18413eae0505c1d8e10b`. It is not applied in production.
+- `koin_round_validate_stake_bounds` still permits 10,000–10,000,000 cents (100.00–100,000.00 Koin); approved max is 5,000,000 cents (50,000.00 Koin). Migration 0032 is not live.
+- Existing settlement triggers enforce profit 85–95 and total multiplier 18,500–19,500 bp, consistent with BOS 19 December correction.
+- All D1 reads reported `rows_written=0`, `changed_db=false`. No DDL/DML or migration ran. Evidence: `evidence/run666-live-cloudflare-d1-runner-market-recheck-20261231.md`.
