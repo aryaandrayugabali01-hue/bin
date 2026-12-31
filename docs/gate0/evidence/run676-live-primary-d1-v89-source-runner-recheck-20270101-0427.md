@@ -74,3 +74,10 @@ All D1 calls were SELECT/metadata only. Cloudflare query metadata: `changed_db=f
 NO-GO. Critical blockers: production v89 Owner guard/auth parity; absent Owner/bootstrap secret bindings; no active Owner/Admin; missing auth_epoch and Admin assignment migrations; 50,000 cap and Global 50 seed not live; batch table INSERT/UPDATE retirement guards not live; current-main fail-open legacy policy resolver awaiting PR #175 CI; exact-head PR #170/#175 CI and D1 restore/rollback unexecuted; market provider/timeframe/license acceptance incomplete.
 
 Production boundary: public pages/auth pages unchanged; Worker not deployed; D1 not written/migrated; balances, ledger, rounds, settlements and users unchanged.
+
+## Market source parity recheck
+
+- Deployed v89 `src/market-data.js` blob `d6913319fcdf4268022f8ef6cee02b157f24fc43` contains candle/order-book/ticker paths, with intervals `1m, 5m, 15m, 1H, 4H, 1D, 1W, 1M`. It maps BTC, ETH, BNB, SOL, XRP and PAXG/GOLD; GOLD is explicitly a PAXG proxy.
+- Current main `src/market-data.js` blob `bc918d5466e2a308682e8bd54561ed3f8d0c2357` has only 24-hour ticker snapshots for PAXG, BTC, ETH, BNB, SOL and XRP plus USDT; it no longer contains candle/timeframe chart functions. This is a source-parity regression relative to deployed v89.
+- Neither deployed v89 nor current main satisfies the approved reference set BTC/USDT, ETH/USDT, XAU/USD, EUR/USD and exact intervals 1m, 5m, 15m, 30m, 1H. v89 lacks EUR/USD and 30m and uses PAXG as a GOLD proxy; main lacks all candle intervals.
+- `src/koin-engine.js` has no market-data import; market data is served through the separate market route. Source inspection supports visual-reference separation, but full UI acceptance is still pending.
