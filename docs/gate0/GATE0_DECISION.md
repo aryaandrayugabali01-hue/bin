@@ -192,3 +192,9 @@ Production stake trigger still allows 100.00–100,000.00 Koin (10,000–10,000,
 - Migration 0031's 50.00% seed requires an ACTIVE Admin/Owner actor; production has none, so the seed would no-op before Owner/Admin custody.
 - The Koin ledger path is source/schema atomic and idempotent, but production Koin tables are empty; no live ledger reconciliation has been exercised.
 - Active Worker lacks Owner/bootstrap bindings; no first Owner or active Admin exists. Gate 0 remains NO-GO.
+
+
+### Public baseline status clarification — Run 675
+
+- `PUBLIC_BASELINE: PASS` remains accepted from Run 655: 48/48 route/viewport captures, 28/28 expected HTTP checks, 26/26 accepted visual pairs. No public source regression was found in Run 675.
+- Overall Gate 0 remains NO-GO for the independent Owner/Admin, schema parity, candidate CI, restore/rollback, and Market Reference blockers listed above.
