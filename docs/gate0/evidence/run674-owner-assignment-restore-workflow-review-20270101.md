@@ -102,3 +102,7 @@ PR #170 Biner CI run #53025600238 / validate job #164189242926 failed before run
 ## Run674 static source assertions
 
 A focused exact-head static source suite passed **12/12** assertions covering exact SHA checkout in both workflows, regression presence, disposable local D1 isolation/cleanup, Admin session-bound assignment and A/B tests, active market provider chain, required-symbol mismatch, Member placeholder and no market-provider dependency in the outcome engine. This is not full npm check/test or runtime acceptance; GitHub jobs did not reach a runner.
+
+### Run 674 final D1 trigger detail
+
+Direct read-only trigger inspection confirms `koin_round_validate_stake_bounds` still rejects only stakes below 10,000 cents or above 10,000,000 cents (100.00–100,000.00 Koin). The only trigger on `koin_policy_batches` remains `koin_policy_batches_no_delete`; no `no_insert` or `no_update` trigger exists. Query metadata: `rows_written=0`, `changes=0`, `changed_db=false`.
