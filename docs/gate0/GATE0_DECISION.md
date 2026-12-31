@@ -59,3 +59,11 @@ No production Worker, D1, binding, secret, public/auth page, account, balance, l
 7. Public baseline remains the prior Run 655 PASS; no new screenshot/HTTP capture was performed in Run 667. Market rights and exact four-symbol/five-timeframe coverage remain BELUM DIKETAHUI.
 
 No production Worker/D1/binding/secret/user/balance/ledger/round/settlement/public/auth mutation occurred. All D1 queries were SELECT-only with `rows_written=0`, `changed_db=false`. Gate 0 remains NO-GO. Evidence: `evidence/run667-live-d1-owner-runner-recheck-20261231-1926.md`.
+
+
+### Run 667 — Market Reference acceptance addendum (2026-12-31)
+
+- Current main Member home renders the four required symbols as static placeholders; authenticated Member refresh skips `/api/market`. Legacy ticker source supports PAXG/BTC/ETH/BNB/SOL/XRP, 24-hour values, 5-second cache and 60-second maximum stale window, not the required four-symbol/five-timeframe Member feed.
+- Current Koin engine source has no market/price/ticker/quote references, supporting Market Reference separation from outcome in source.
+- Provider terms were rechecked: Twelve Data requires appropriate external-display tier/add-on or written agreement; Binance Public Data terms require written enterprise licence for commercial dataset use; CoinGecko prohibits API use for or to promote gambling and the BINER classification is unresolved; Kraken requires prior permission for certain non-personal commercial market-data uses. Actual BINER entitlements and endpoint-specific grants remain BELUM DIKETAHUI.
+- Market Reference acceptance remains FAIL / BELUM DIKETAHUI. Gate 0 remains NO-GO.
