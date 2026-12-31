@@ -229,3 +229,17 @@ Production stake trigger still allows 100.00–100,000.00 Koin (10,000–10,000,
 
 - D1 Time Travel bookmarks are visible, but restore/rollback remains unverified. Full production D1 export was not started because Cloudflare documents that the database may be unavailable during export. Existing isolated restore workflow remains blocked before runner allocation.
 - No production export, restore, migration or DML was performed.
+
+
+## Run 677 decision update — 2027-01-01 05:28 WIB
+
+**Decision remains NO-GO.** New critical evidence:
+
+1. Main CI remains green at 419/419, but exact-head PR #170/#175, Owner QA and isolated restore reruns again failed before runner allocation (`runner_id=0`, no steps, `BlobNotFound`).
+2. GitHub Actions is publicly Operational; BINER failures occurred after the public incident resolution. Account billing/annotations are unavailable through the connected integration, so the root cause is BELUM DIKETAHUI.
+3. Private repository rulesets API explicitly requires GitHub Pro or public visibility. Main is unprotected. No visibility change was made.
+4. No independent formal review exists for PR #170; connected secondary identity has permission `none`.
+5. Production Worker v89 has no Owner binding name. D1 remains migration 0028; no Owner guard rows, no Global policy versions, no Admin operations, no Koin accounts/ledger/rounds; stake cap remains 100,000 and batch INSERT/UPDATE retirement triggers are absent.
+6. PR #175 now also rejects legacy PER_USER distribution/batch fields, but the new exact-head test has not run.
+
+Public baseline remains the accepted Run 655 evidence; no public/auth source changed. Market, Owner, restore/rollback, release protection and live acceptance remain incomplete. No production resource was modified.
