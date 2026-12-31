@@ -436,3 +436,19 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 - Biner CI #52887329483 (pull_request) and #52887322581 (push) on head f7af848 both failed before runner allocation; validation jobs 163730621505 and 163730597105 returned runner_id=0, steps=0, no logs. Restore PR event #52887329488 was skipped by the pull_request guard. No tests or restore ran.
 - PR #60 latest metadata recheck: Draft, head f7af848af07738cd51de8f3d277bc87fd1d1a36d, 1,881 commits, 317 changed files, mergeable=true. The prior mergeable=false snapshot was transient; no merge occurred.
 - Final Run657 task evidence commit recorded in Git history; next exact task G0-658 remains runner/account-policy and independent Gate 0 blockers.
+
+
+## Run 658 - production Worker source parity, read-only D1, Owner and market entitlement (2026-12-31T10:34:07+07:00 Asia/Jakarta)
+
+- **Task IDs:** G0-658-AUTHORITY, G0-658-WORKER-SOURCE, G0-658-D1-PARITY, G0-658-OWNER, G0-658-API-OWNERSHIP, G0-658-MARKET, G0-658-CI-RESTORE, G0-658-UI-ACCEPTANCE.
+- Reopened and verified the exact authoritative ZIP SHA-256; CRC PASS and manifest 64/64.
+- Verified deployed Worker v89 exact version ID, ETag, source SHA-256 and binding names. Production v89 has 100,000 stake cap and legacy .vxc symbols; current main has 50,000 cap and four approved symbol labels. Production source parity is NO-GO.
+- Re-read production D1 using SELECT/PRAGMA only: migration 0028; Owner guard 0; Koin accounts/admin operations/ledger/rounds/policy versions/audit 0; global control row 1 and unpaused; legacy wallet/payment/notification tables empty; stake trigger 100,000; batch retirement guards incomplete. All query rowsWritten=0.
+- Confirmed current main server-session ownership: Koin account/round/ledger queries use authenticated `user.id`; Owner session requires owner_guard and exactly one Owner. Production Owner secrets and Owner/guard row are absent.
+- Inspected market provider sources and current licensing: PR #124 remains unmerged and 15 commits behind; Twelve Data external display requires Venture/Enterprise and exchange licensing; Biquote upstream source rights and exact pair mapping remain unverified.
+- Current main CI #52756784966 passed 419/419 and isolated D1 migrations. Audit-head CI #52887392318 failed before runner allocation; restore run #52887392997 was skipped. D1 export completed but signed object could not be retrieved in runtime, so no local restore was verified.
+- Identified a Member result UI defect: server emits MENANG/KALAH, but UI modal guard accepts WIN/LOSS. Exact required disclosure text is absent from current main and deployed v89.
+- Evidence file: `docs/gate0/evidence/run658-live-d1-worker-market-ci-20261231.md`.
+- Production mutation: NONE. No Worker, D1 schema/data, secrets, bindings, domain, traffic, users, balances, ledger, rounds, settlements, public/auth pages or production deployment changed.
+- **Result:** Gate 0 NO-GO.
+- **Next exact task:** G0-659 - inspect the Owner bootstrap and role/session isolation path on the current PR #170 head against current main, map every Koin route to its server-session guard, and continue exact-head QA/restore execution through available non-production paths.
