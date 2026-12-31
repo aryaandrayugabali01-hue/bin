@@ -1210,3 +1210,26 @@ Verified main-source Member endpoints: GET /api/koin/policy; GET /api/koin/accou
 
 ## Run 671 route correction
 Exact dynamic Admin routes from src/koin-engine.js:462 and 489: POST /api/admin/koin/accounts/:uuid/provision and GET /api/admin/koin/accounts/:uuid. Dynamic Member detail route is GET /api/koin/rounds/:uuid. The Admin account/provision endpoints are not assignment-scoped in current main; PR #170 candidate adds assigned-member predicates.
+
+
+### Run 675 addendum — current-main Koin route inventory
+
+Member routes (session owner is the server-resolved `user.id`):
+- `GET /api/koin/policy` — effective GLOBAL/PER_USER policy disclosure.
+- `GET /api/koin/account` — materialized account summary and round statistics; calls due-round settlement first.
+- `POST /api/koin/rounds` — creates one round; requires `Idempotency-Key` (16–128 characters), canonical symbol, NAIK/TURUN, supported duration and stake 100.00–50,000.00 Koin.
+- `GET /api/koin/rounds?status=all|active|finished` — history/active list, scoped to session user.
+- `GET /api/koin/rounds/:id` — scoped by both round id and session user id.
+- `GET /api/koin/ledger?limit=1..100` — scoped to session user.
+
+Admin/Owner Koin routes (Admin or Owner session):
+- `GET /api/admin/koin/overview`, `GET /api/admin/koin/policies`.
+- `POST /api/admin/koin/policies/global`, `POST /api/admin/koin/policies/per-user`, `POST /api/admin/koin/pause`.
+- `POST /api/admin/koin/accounts/:id/provision`, `GET /api/admin/koin/accounts/:id`, `GET /api/admin/koin/audit`.
+- `GET /api/admin/koin/batches` returns 410 `LEGACY_FEATURE_DISABLED`; no batch creation/update route is exposed.
+- Policy, pause and provisioning mutations require idempotency keys and a reason. Per User targets must be ACTIVE, verified Member accounts.
+
+Identity and limits:
+- `src/index.js` resolves session token hash through `sessions` and `users`; Koin API receives that server-resolved identity. Owner session additionally requires the singleton owner_guard check.
+- `handleKoinRequest` enforces Admin/Owner for `/api/admin/koin/*` and Member-only for `/api/koin/*`. Explicit per-Koin endpoint rate limits and external consumers remain BELUM DIKETAHUI.
+- Legacy public `GET /api/market` exists but authenticated Member refresh skips it; it is not a working Koin Market Reference feed.
