@@ -1,5 +1,7 @@
 # BINER Winrate and automatic multiplier contract
 
+**Document role:** technical implementation mapping and acceptance reference, not an independent product decision. Product authority is the immutable Gate 0 reference ZIP as scoped by the approved 15 December amendment and the 19 December payout clarification. Sampling distribution, RNG/seed requirements and factor-lock timing remain product-level **BELUM DIKETAHUI**.
+
 **Decision date:** 2026-12-15; payout range reaffirmed 2026-12-19  
 **Product amendment authority:** BOS approved retirement of `BATCH_QUOTA` from BINER v1.1 on 2026-12-15. The active outcome mode is PROBABILITY only. See [BINER v1.1 Product Amendment](BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md).  
 **Scope:** BINER Member v1.1 Koin game, Admin policy API, round snapshots, settlement, and Member/Admin UI.  
