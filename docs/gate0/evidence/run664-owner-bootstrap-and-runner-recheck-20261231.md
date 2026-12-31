@@ -43,10 +43,14 @@
 - Attempts 5 and 6 failed before runner allocation. Latest attempt 6 jobs show `runner_id=0`, empty runner name, `steps=[]`, and no log URL. Job-log retrieval returned 404 `BlobNotFound`. No tests, Owner acceptance, snapshot export, restore or rollback test ran.
 - GitHub Status recorded a Dec 31 Actions run-start-delay incident resolved at 00:19 UTC. The attempt-6 failures occurred at 09:25 UTC, after the incident resolution; this public incident does not establish the cause of the later failures. Exact platform cause remains BELUM DIKETAHUI. Reference: https://www.githubstatus.com/history.
 
+## Public baseline status
+
+The accepted public baseline is **PASS** per Run 655: 48/48 route/viewport captures, 28/28 expected HTTP checks and 26/26 accepted visual pairs. Run 664's web-reader attempt could not open the origin and the domain had no search-index results; those tool retrieval limits do not invalidate the accepted Run 655 baseline. No public route was changed.
+
 ## Production change boundary
 
 No public/auth page, Worker, D1 schema/data, binding, secret, domain, traffic, balance, ledger, round, settlement or user was changed. No migration, restore, provisioning or deployment occurred.
 
 ## Next exact task
 
-`G0-665-PUBLIC-BASELINE-AND-RESTORE-ROLLBACK-EVIDENCE-RECONCILIATION-001` — reconcile canonical public route/HTTP/screenshot evidence; retry exact-head restore only when runner allocation is confirmed healthy; continue independent rollback and market-rights evidence.
+`G0-665-RESTORE-ROLLBACK-AND-MARKET-REFERENCE-ACCEPTANCE-001` — preserve the accepted Run 655 public baseline; verify current D1 Time Travel/backup evidence and rollback compatibility; continue market provider-rights evidence; retry exact-head restore only when runner allocation is confirmed healthy.
