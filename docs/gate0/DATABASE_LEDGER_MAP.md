@@ -685,3 +685,17 @@ Cloudflare D1 `biner-db` was queried using SELECT/metadata only. Latest applied 
 - `koin_policy_batches_no_delete` exists; the INSERT/UPDATE retirement triggers from migration 0040 are absent.
 - Candidate migrations 0035, 0039 and 0040 remain QA-only. All SELECT query metadata: rows_written=0, changed_db=false. No migration or DML was executed.
 - Evidence: [Run 659](evidence/run659-owner-bootstrap-session-isolation-release-guard-20261231.md).
+
+## Run 661 — production schema, BATCH_QUOTA retirement and stake cap recheck (2026-12-31T13:34:31+07:00 Asia/Jakarta)
+
+Cloudflare D1 `biner-db` was queried read-only through the Cloudflare D1 API and D1 Studio. Latest `d1_migrations` row is ID 28, `0028_winrate_multiplier_contract.sql`. Direct query metadata confirmed `changed_db=false` and `rows_written=0`.
+
+- Production application table inventory: 24 tables. Owner users=0; `owner_guard` rows=0; active Admin users=0. `koin_accounts`, `koin_ledger`, `koin_rounds`, `koin_policy_versions`, and `koin_policy_batches` each have 0 rows.
+- The production `koin_policy_config_only_winrate` BEFORE INSERT trigger requires GLOBAL distribution mode PROBABILITY with no batch size and PER_USER with no distribution mode/batch size. The `koin_round_probability_only` BEFORE INSERT trigger requires PROBABILITY and NULL batch ID/position. Thus current policy/round insert paths reject BATCH_QUOTA.
+- The production `koin_policy_batches` table still has only `koin_policy_batches_no_delete`; no INSERT or UPDATE retirement trigger exists. The table remains writable by direct DB operations despite being retired by BOS. Main migration `0033_retire_batch_policy_writes.sql` creates both INSERT and UPDATE guards but is not live.
+- `koin_policy_versions` and `koin_rounds` table CHECK constraints still contain historical BATCH_QUOTA-compatible shapes; active INSERT triggers are the policy/round enforcement boundary. Keep the compatibility schema readable, but the batch table write guards remain a production parity gap.
+- `koin_round_validate_stake_bounds` currently enforces 10,000–10,000,000 cents (100.00–100,000.00 Koin). Main migration `0032_koin_max_stake_50000.sql` changes the upper bound to 5,000,000 cents (50,000.00 Koin); not applied in production.
+- Main migration `0031_seed_global_winrate_50.sql` selects an ACTIVE Admin/Owner actor before inserting Global 50.00% and its audit. Since production has no active Admin or Owner, the actor subquery yields no row; migration 0031 alone cannot seed the initial Global policy in the current live state. Candidate Owner-created first-Admin provisioning and Global seed atomicity require exact-head isolated QA proof.
+- Existing production settlement trigger validates profit component 85–95 and total multiplier 18,500–19,500 basis points; this is consistent with BOS's 19 December correction and remains separate from Admin Winrate.
+
+Evidence: [Run 661](evidence/run661-exact-head-runner-d1-batch-retirement-20261231.md).
