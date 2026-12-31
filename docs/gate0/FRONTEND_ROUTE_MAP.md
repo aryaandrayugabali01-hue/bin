@@ -833,3 +833,10 @@ Authority checked against `09_MOCKUP_REFERENSI/README_MOCKUP.md`, `00_REGISTER_R
 - Existing relevant tests include `tests/member-koin-ui.test.mjs`, `tests/koin-engine.test.mjs`, `tests/koin-engine-d1.integration.test.mjs`, `tests/koin-scheduled-recovery.test.mjs`, and `tests/trade-ui-regression.test.mjs`. Candidate CI after merge is still running; no candidate test pass is claimed yet.
 
 \n\n## Run 658 production UI parity and result-state finding\n\n- Current main `src/ui.js` Member functions contain no `Rp`, `IDR` or `DATA CONTOH`, and use the four approved symbol labels as placeholders. Deployed Worker v89 instead uses five `.vxc` symbols on Home and six on Arena, including CADJPY/EURCAD/XAG; it presents UP/DOWN rather than NAIK/TURUN. Production UI parity is NO-GO.\n- Current main and v89 confirmation do not contain the exact required disclosure sentence. Main shows effective Winrate/source in a separate field.\n- Known result UI defect: Koin engine returns `MENANG`/`KALAH`, but the result modal/render guard accepts only `WIN`/`LOSS`; current UI test asserts the latter only. Fix and cross-module regression test are required after Gate 0 GO.\n- Top Up log tab renders a disabled `Segera Hadir` placeholder; its handler only changes the selected log tab.\n- Detailed source hashes and evidence: [Run 658](evidence/run658-live-d1-worker-market-ci-20261231.md).
+
+## Run 667 — Member Market Reference wiring (2026-12-31)
+
+- Current main `src/ui.js` blob `42ff35cb316b221f7deb80b0598f4f821d11be34`: Member home renders four required symbols as static placeholders around line 4994; no live quote is displayed.
+- The shared `refresh()` function around line 4034 fetches `/api/market` only when `state.user` is absent; authenticated users skip the market request.
+- The Member route allowlist around line 5277 excludes legacy `trade` and `legacy-trade` pages, so the old chart/interval controls are not the approved Member Market Reference implementation.
+- Required 1m/5m/15m/30m/1H timeframe selector, per-symbol live/stale state and Member feed hooks remain BELUM DIKETAHUI / not implemented in the authenticated Member area.
