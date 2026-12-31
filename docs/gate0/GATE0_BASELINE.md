@@ -67,3 +67,6 @@
 - Cloudflare D1 direct SELECT metadata: `changed_db=false`, `rows_written=0`, `changes=0`. No production mutation.
 - Cloudflare database-list metadata reported `num_tables=0` while D1 Studio schema enumeration returned 24 tables; direct sqlite_master/migration queries were used for the actual schema snapshot.
 - Evidence: `evidence/run670-exact-head-runner-owner-d1-recheck-20261231-2231.md`.
+
+## Run 671 — deployed Worker source fingerprint (2026-12-31T23:39:19+07:00)
+Cloudflare version API confirms active Worker version 89 (version ID dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b), deployment f5623454-2c7c-451e-a0c2-fb59e28edff1 at 100% traffic. Deployed module index.js is 1,204,895 bytes with SHA-256 da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7. Cloudflare metadata does not expose the source Git commit SHA; exact deployed source-to-commit mapping remains BELUM DIKETAHUI. D1 binding DB points to biner-db (UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485), latest applied migration 0028. Live secret metadata names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; no Owner credential/bootstrap names. No secret values were read.
