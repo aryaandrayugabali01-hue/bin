@@ -106,3 +106,7 @@ The production `koin_round_validate_stake_bounds` trigger still allows 10,000–
 ## Run 674 — direct production D1 recheck (2027-01-01T02:32:06.452+07:00 Asia/Jakarta)
 
 D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` remains at migration 0028. The aggregate read returned 26 total SQLite tables; Owner=0, active Admin=0, active Member=5; `owner_guard` exists with 0 rows; `admin_user_assignments` is absent. `koin_accounts`, `koin_ledger`, `koin_rounds`, `koin_policy_versions`, `koin_policy_audit` and `koin_policy_batches` each have 0 rows. `koin_policy_batches` has only the existing no-delete trigger; INSERT/UPDATE retirement guards remain absent. Latest query metadata: `rows_written=0`, `changes=0`, `changed_db=false`. No DDL/DML/migration was executed.
+
+### Run 674 final D1 trigger detail
+
+Direct read-only trigger inspection confirms `koin_round_validate_stake_bounds` still rejects only stakes below 10,000 cents or above 10,000,000 cents (100.00–100,000.00 Koin). The only trigger on `koin_policy_batches` remains `koin_policy_batches_no_delete`; no `no_insert` or `no_update` trigger exists. Query metadata: `rows_written=0`, `changes=0`, `changed_db=false`.
