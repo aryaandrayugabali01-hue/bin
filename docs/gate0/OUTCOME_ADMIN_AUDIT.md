@@ -907,3 +907,10 @@ Current main src/koin-engine.js generates planned MENANG/KALAH server-side with 
 
 ## Run 671 trigger detail
 Production D1's existing koin_policy_config_only_winrate BEFORE INSERT trigger rejects non-PROBABILITY GLOBAL policy rows and rejects distribution/batch fields on PER_USER rows. koin_round_probability_only rejects BATCH_QUOTA and client-supplied payout fields on new round INSERT. However koin_policy_batches itself has only a no-delete trigger; INSERT/UPDATE remain unguarded until candidate migration 0040. Current main resolvePolicy at src/koin-engine.js:114 does not explicitly reject a historical GLOBAL BATCH_QUOTA row; the PR #170 candidate adds this fail-closed check.
+
+## Run 672 — legacy GLOBAL BATCH_QUOTA fail-closed defect
+
+Current main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4` accepts an enabled historical GLOBAL row whose `distribution_mode='BATCH_QUOTA'` and then emits `distributionMode: 'PROBABILITY'`. The matching current-main test blob `2ea4090bf5839392f106525d2eec8a2e2099552f` explicitly uses a BATCH_QUOTA fixture in the valid Global/Per User fallback test. A synthetic Node reproduction returned `configured=true` for that retired row. This violates the PROBABILITY-only contract even though new policy INSERTs are blocked by the production trigger.
+
+The minimal fail-closed fix is staged in PR #175, branch `fix/g0-reject-legacy-batch-global-policy-20270101`, head `b09962dce1d34280b48cc515e50d8fed7310fb2a`. It rejects GLOBAL rows unless `distribution_mode='PROBABILITY'` and `batch_size IS NULL`, returning `GLOBAL_POLICY_MODE_RETIRED`; regression coverage includes BATCH_QUOTA and non-null batch_size. PR #170 has the same guard/test in its broader Draft candidate, but neither candidate has exact-head CI evidence. Gate 0 remains NO-GO.
+
