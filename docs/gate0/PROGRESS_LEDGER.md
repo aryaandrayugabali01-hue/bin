@@ -156,3 +156,5 @@
 - Evidence: docs/gate0/evidence/run671-live-worker-v89-d1-and-qa-20261231.md; commit recorded in this run.
 - Production changes: none (Worker/D1/secrets/public/auth/users/balances/ledger/rounds/settlements unchanged).
 - Next exact task: G0-672-EXACT-HEAD-CI-ROOT-CAUSE-AND-OWNER-CUSTODY-001.
+
+- Source pointers for Run 671: src/index.js:107/527/926; src/koin-engine.js:69/114/163/192/200/217/409/462/525; src/ui.js:4986/5005/5210/5277; src/market-data.js:1–2/125. Member route allowlist excludes trade/legacy-trade and resets unsupported states to home.
