@@ -41,7 +41,7 @@
 - No `getLiveKoinMarketData` or `/api/koin/market` endpoint exists in the deployed Worker or current `src/koin-engine.js`. The Member UI displays placeholders; the legacy `src/market-data.js` provider is not wired into the Koin Member API.
 - Neither current main nor deployed v89 Member function blocks contain `Rp`, `IDR` or `DATA CONTOH`. Legacy finance strings remain elsewhere in the shared UI bundle; the Member route allow-list excludes legacy trade routes.
 - Confirmed result-display mismatch: current `src/koin-engine.js` creates and returns terminal `MENANG`/`KALAH`; current `src/ui.js` `memberKoinOutcomeModalHtml` and its render guard accept only `WIN`/`LOSS`. Deployed v89 has the same `WIN`/`LOSS` guard. `tests/member-koin-ui.test.mjs` asserts the `WIN`/`LOSS` UI contract but does not test the server `MENANG`/`KALAH` integration. This is a known Member result UI defect to fix after Gate 0 GO.
-- The Member Log Top Up view is a placeholder: it shows `Top Up Segera Hadir` and a disabled `Segera Hadir` button. Its click handler only switches the log tab; no Top Up API or ledger mutation is invoked by that tab.
+- In current main, the Member Log Top Up view is a placeholder: it shows `Top Up Segera Hadir` and a disabled `Segera Hadir` button. Its click handler only switches the log tab; no Top Up API or ledger mutation is invoked by that tab.
 
 ## 5. Market Reference provider and entitlement
 
