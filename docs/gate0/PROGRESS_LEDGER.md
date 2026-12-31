@@ -479,3 +479,20 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 - Local release-marker Bash reproduction and Node regression predicate PASS. Exact-head GitHub CI/restore remains NOT EXECUTED.
 - No production mutation.
 - Evidence: `docs/gate0/evidence/run659-owner-bootstrap-session-isolation-release-guard-20261231.md`.
+
+
+## Run 660 — current production parity, market and exact-head CI (2026-12-31T12:29:27+07:00 Asia/Jakarta)
+
+- **Task IDs:** G0-660-AUTHORITY, G0-660-EXACT-HEAD-CI, G0-660-RESTORE, G0-660-WORKER-SOURCE, G0-660-D1, G0-660-OWNER-BINDINGS, G0-660-MARKET.
+- Reopened the exact Library ZIP and verified SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS; manifest 64 files.
+- Refreshed main `ebcc6e2c430c268e30fb44556391907f58cd8e6b`, audit branch `audit/gate0-v11`, Worker biner v89 at 100%, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, and D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Candidate PR #170 head `236ea6a7f18f19ed316f0f9bf9fb518754398a20` is Draft/open with zero formal reviews. Biner CI #5492, G0-537 #54 and restore #1139 attempt 2 failed; their jobs returned empty step lists and no logs (BlobNotFound). No candidate test or restore executed.
+- Main CI #5320 on current main passed 419/419; isolated local D1 migration step passed; deploy skipped.
+- Deployed Worker v89 secret names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner source references OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY, but those bindings are absent. Owner=0, active Admin=0, owner_guard=0.
+- Production D1 is still at migration 0028. The actual stake trigger maximum is 100,000.00 Koin; main migration 0032 sets 50,000.00. Main migration 0033 adds batch INSERT/UPDATE retirement guards, but production only has the batch no-delete trigger. Koin accounts/ledger/rounds/policies/audit/batches all 0; Global control exists unpaused.
+- Current main market source is 24h ticker-only (Kraken/Binance/CoinGecko), 5-second cache and 60-second stale limit; its symbols are PAXG/BTC/ETH/BNB/SOL/XRP/USDT. Required XAU/USD, EUR/USD and the five requested timeframes are not implemented. Market tests assert the old seven-market dataset.
+- GitHub Status reports Actions operational and the 31 Dec runner delay resolved 00:19 UTC; candidate jobs still failed later with no steps. Repository/account cause remains BELUM DIKETAHUI.
+- Evidence: `docs/gate0/evidence/run660-current-d1-market-owner-ci-20261231.md`.
+- Production mutation: NONE. All D1 queries were SELECT-only; rows_written=0; changed_db=false. No Worker, D1, secrets, bindings, domain, traffic, balances, ledger, rounds, settlements, users or public/auth pages changed.
+- **Result:** Gate 0 NO-GO.
+- **Next exact task:** G0-661 — inspect current PR #170 Owner secret preflight and production-environment reviewer gate against live bindings; continue exact-head QA/restore only when runner steps execute.
