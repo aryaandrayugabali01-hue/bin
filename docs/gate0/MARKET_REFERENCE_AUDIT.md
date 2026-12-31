@@ -1526,3 +1526,12 @@ No provider entitlement or written permission was found in connected evidence. S
 - Twelve Data external display requires qualifying business rights and exchange licensing; Binance public datasets require a written enterprise licence for commercial use; CoinGecko terms prohibit API use for or to promote gambling (product classification remains unresolved); Kraken requires prior permission for certain non-personal commercial market-data uses.
 - No project evidence of provider entitlement, exchange permission or executed licence. Market acceptance remains FAIL / BELUM DIKETAHUI.
 - Evidence and official source URLs: `evidence/run675-live-d1-policy-market-recheck-20270101-0331.md`.
+
+
+### Run 675 official provider terms addendum
+
+- Twelve Data Terms of Use clauses 2.2–2.4 require an explicit qualifying subscription/add-on or written agreement for external display/redistribution; business pricing is subject to exchange licensing and non-US market-data approval. https://twelvedata.com/terms ; https://twelvedata.com/pricing-business
+- Binance API Market Data Terms (2026-12-04) grant CC BY-NC-SA 4.0 non-commercial use; commercial licensing is excluded and requires a separate written enterprise data licence. https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf
+- CoinGecko API Terms (2025-09-05) prohibit API use for or to promote gambling. Whether this closed-loop non-cash game is covered remains BELUM DIKETAHUI. https://www.coingecko.com/en/api_terms
+- Kraken API documentation requires prior permission for certain non-personal commercial use of public market data. https://docs-legacy.kraken.com/api/docs/guides/global-intro/
+- No project proof of the required provider entitlement, exchange permission or written determination exists. The Member feed remains unwired, so market-data acceptance remains FAIL / BELUM DIKETAHUI.
