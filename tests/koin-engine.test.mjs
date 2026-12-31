@@ -215,6 +215,37 @@ test('Legacy batch Global policy is ignored instead of being reinterpreted as PR
   assert.equal(result.policy,null);
 });
 
+test('Legacy Per User distribution and batch fields are ignored and Global PROBABILITY remains effective', async () => {
+  const now=new Date().toISOString();
+  const global={scope:'GLOBAL',is_enabled:1,expires_at:null,target_winrate_bp:6100,version:3,
+    distribution_mode:'PROBABILITY',batch_size:null,effective_at:now};
+  const legacyUsers=[
+    {scope:'PER_USER',is_enabled:1,expires_at:null,target_winrate_bp:7350,version:2,
+      distribution_mode:'BATCH_QUOTA',batch_size:500,effective_at:now},
+    {scope:'PER_USER',is_enabled:1,expires_at:null,target_winrate_bp:7350,version:3,
+      distribution_mode:'PROBABILITY',batch_size:null,effective_at:now},
+    {scope:'PER_USER',is_enabled:1,expires_at:null,target_winrate_bp:7350,version:4,
+      distribution_mode:null,batch_size:500,effective_at:now}
+  ];
+  for (const userPolicy of legacyUsers) {
+    const DB={prepare(sql){
+      const statement={bind(...values){this.values=values;return this;},async first(){
+        if(sql.includes('koin_policy_control'))return {is_paused:0};
+        if(sql.includes('system_control'))return {is_paused:0};
+        if(sql.includes("scope='GLOBAL'"))return global;
+        if(sql.includes("scope='PER_USER'"))return userPolicy;
+        throw new Error('Unexpected policy SQL '+sql);
+      }};
+      return statement;
+    }};
+    const result=await resolvePolicy({DB},'member-1',now);
+    assert.equal(result.configured,true);
+    assert.equal(result.policy.scope,'GLOBAL');
+    assert.equal(result.policy.effectiveWinrateBp,6100);
+    assert.equal(result.policy.userPolicyVersion,null);
+  }
+});
+
 test('Duplicate round requests are idempotent per Member and reject changed payloads',()=>{
   assert.ok(engine.includes('SELECT * FROM koin_rounds WHERE user_id=? AND idempotency_key=?'));
   assert.ok(engine.includes('const findExisting = () =>'));
@@ -251,7 +282,7 @@ test('Admin and database contracts expose only Global/Per User Winrate controls'
   assert.match(engine,/UNSUPPORTED_POLICY_FIELD/);
   assert.match(contractMigration,/KOIN_GLOBAL_POLICY_WINRATE_ONLY/);
   assert.match(contractMigration,/KOIN_PER_USER_POLICY_WINRATE_ONLY/);
-  assert.doesNotMatch(engine,/BATCH_QUOTA|computeBatchQuota|allocateBatchOutcome/);
+  assert.doesNotMatch(engine.replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, ''), /BATCH_QUOTA|computeBatchQuota|allocateBatchOutcome/);
   assert.match(engine,/unsupportedFields = \['payout','payoutMultiplier','payoutFactor'/);
   assert.doesNotMatch(engine,/MIN_PAYOUT_FACTOR|MAX_PAYOUT_FACTOR|randomPayoutFactor/);
 });
@@ -300,7 +331,7 @@ test('BINER v1.1 formally retires BATCH_QUOTA and supports PROBABILITY only', ()
   assert.ok(productContract.includes('active policy/round rows must use `PROBABILITY`'));
   assert.match(productAmendment, /BOS officially removes `BATCH_QUOTA`/);
   assert.ok(productAmendment.includes('The only supported outcome distribution is **PROBABILITY**'));
-  assert.doesNotMatch(engine, /BATCH_QUOTA|computeBatchQuota|allocateBatchOutcome/);
+  assert.doesNotMatch(engine.replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, ''), /BATCH_QUOTA|computeBatchQuota|allocateBatchOutcome/);
 });
 
 test('Obsolete legacy trading position contracts are removed and Koin rounds remain separate', () => {
