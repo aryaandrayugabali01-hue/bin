@@ -118,3 +118,12 @@ Rerun requests were accepted for Biner CI 53000570023 (#5652), G0-537 Owner QA 5
 
 PR #175 failed-job rerun was accepted but validate job ID `164135047037` again failed before steps; log retrieval returned HTTP 404 `BlobNotFound` at 2026-12-31T17:35:22Z. Local source-level regression matrix passed 3/3; this is not a substitute for the full repository CI suite.
 
+
+
+### Run 673 — exact-head CI retry and release boundary (2027-01-01T01:31:17+07:00)
+
+- PR #175 exact head `b09962dce1d34280b48cc515e50d8fed7310fb2a`; Biner CI run `53009304401` / run number 5693 remains failure after two accepted rerun requests. Latest validate job `164163254107` has no steps/log URL; log fetch returns 404 `BlobNotFound`. Deploy job is skipped. No exact-head test ran and no CI PASS is claimed.
+- Focused local Node v22.16.0 synthetic resolver matrix passed 5/5; it is not a replacement for `npm run check`, `npm test`, exact-head CI, Worker integration or restored-D1 acceptance. Main CI's previous 419/419 PASS was not rerun in this turn.
+- PR #170 remains Draft; independent review is absent. Production snapshot restore and Worker rollback remain unverified. Main branch protection status remains as previously recorded; no protection setting changed.
+- Accepted public baseline remains Run 655. No new screenshot or HTTP status was accepted this run; web reader could not access `biner.my.id` and the container DNS probe failed. No public/auth source changed.
+- No production deployment, D1 migration, Owner/Admin provisioning, Koin mutation, traffic change or rollback was performed.
