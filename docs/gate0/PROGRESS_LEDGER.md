@@ -128,3 +128,18 @@
 - Biner CI runs `52982235875` and `52982242558` on documentation-only audit commits both failed before runner assignment; both validate jobs had no runner, no steps and no logs; deployment jobs were skipped.
 - The workflow status incident is officially resolved, but repeated post-resolution runner dispatch failures continue for this repository. Exact cause remains BELUM DIKETAHUI.
 - PR #170 remains open/Draft/unmerged at candidate HEAD `ebaf7fb4d078e53f1c57db07f95012ecf30ebfb2`.
+
+
+## Run 670 — exact-head runner retry and Owner/D1 parity (2026-12-31T22:31:45+07:00)
+
+- **Task ID:** `G0-670-EXACT-HEAD-CI-RUNNER-DISPATCH-AND-OWNER-PRODUCTION-PARITY-RECHECK-001`.
+- **Authority:** exact ZIP `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS; manifest 64/64 hashes/byte lengths PASS. BOS 15 December PROBABILITY-only and 19 December r=0.85–0.95 amendments applied.
+- **GitHub:** main `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; audit pre-run HEAD `e689e7cbf525989e086cf6dd6d73c88cf582e462`; PR #170 open/Draft/unmerged at candidate `ebaf7fb4d078e53f1c57db07f95012ecf30ebfb2`.
+- **Cloudflare:** Worker `biner` v89/100%, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; binding `DB`; 24 tables, migration 0028.
+- **Owner/D1:** active Owner=0, owner_guard=0, active Admin=0; Koin accounts/ledger/rounds/policy versions=0; assignment table and auth_epoch columns absent. Active Worker has no Owner credential/bootstrap binding names; secret values not read. Stake max remains 100,000 Koin; batch table has only no-delete guard. All D1 queries SELECT-only with `changed_db=false`, `rows_written=0`.
+- **Source:** main index blob `d44b03c4647336718de6e3e606899743bdec4a81` has Owner route references but no auth_epoch/assignment references; PR #170 candidate blob `461a31dd3958583c60d337c687b30e8943085800` contains the candidate Owner/session/assignment path. First-Admin batch and regression cases inspected; no full Worker test claimed.
+- **QA:** re-ran Biner CI #52916636429, G0-537 #52916630320 and isolated restore #52916630321. Attempt 13 failed before runner allocation; job IDs `164073838517`, `164073844085`, `164073856544`; zero steps and log 404 `BlobNotFound`. Main CI #52756784966 SUCCESS, validate pass, deploy skipped; not candidate proof. GitHub Status shows Actions Operational and incident resolved at 00:19 UTC; repo-specific dispatch failure remains BELUM DIKETAHUI.
+- **Files:** added `evidence/run670-exact-head-runner-owner-d1-recheck-20261231-2231.md`; updated baseline, database/ledger, auth isolation, QA/release and decision reports. No runtime source/test/workflow/public/auth file changed.
+- **Result:** PARTIAL / NO-GO. Owner custody, production parity, 50,000 cap, batch write-retirement, exact-head QA, isolated restore/rollback, market rights/coverage and live acceptance remain open.
+- **Production boundary:** public/auth pages, Worker, D1, bindings, secrets, balances, ledger, rounds, settlements, users and traffic unchanged.
+- **Next exact task:** `G0-671-LOCAL-OWNER-FIRST-ADMIN-WRANGLER-QA-AND-RESTORE-REHEARSAL-001` — execute candidate migrations and Owner-first/Admin/Global-50 integration in isolated local D1; retry exact-head Actions after runner assignment; continue independent public/market/rollback evidence.
