@@ -1719,3 +1719,7 @@ Audit branch head `065b322a3a73d28bc6ae1c5b60e4e9d1b10e4622` triggered Biner CI 
 **GATE0_DECISION: NO-GO.** No functional phase, production migration, Owner/Admin provisioning, Koin ledger/round mutation or Worker release is accepted.
 
 No production Worker, D1, secret, binding, domain, traffic, public/auth page, user, balance, ledger, round or settlement was changed. D1 SELECT metadata confirmed `changed_db=false`, `rows_written=0`. Evidence: [Run 661](evidence/run661-exact-head-runner-d1-batch-retirement-20261231.md).
+
+### Run 661 market licensing addendum
+
+Market Reference remains **NO-GO**. Current main source is ticker-only and does not implement the required four symbols/five timeframes. Official provider terms now confirm external-display constraints: Twelve Data Venture/Enterprise for customer-facing display and Enterprise+ or separate rights for redistribution; Binance requires a separate written enterprise licence for commercial use; CoinGecko paid plans require attribution for public display and custom rights for redistribution/white-label; Kraken requires prior permission for certain non-personal commercial public-data uses. BINER's plan, exchange permissions, written licences, and exact BTC/USDT + ETH/USDT entitlement remain BELUM DIKETAHUI. Evidence: [Run 661](evidence/run661-exact-head-runner-d1-batch-retirement-20261231.md).
