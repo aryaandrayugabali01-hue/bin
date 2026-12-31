@@ -221,3 +221,5 @@
 - Next task remains `G0-675-EXACT-HEAD-RUNNER-RECOVERY-OWNER-CUSTODY-AND-RESTORE-RECHECK-001`.
 
 - **Static source QA:** 12/12 assertions PASS against exact PR #170 head; covered exact-head workflows, local-only D1 setup/cleanup, session-bound Admin assignment, A/B test presence, actual market provider chain, required-symbol mismatch, Member placeholder and market/outcome separation. This is not full `npm run check`/`npm test` or runtime acceptance.
+
+- **Final D1 trigger check:** `koin_round_validate_stake_bounds` still permits 100.00–100,000.00 Koin; `koin_policy_batches` has only no-delete protection, with INSERT/UPDATE guards absent. Read-only query metadata: `rows_written=0`, `changed_db=false`.
