@@ -231,3 +231,10 @@ A new retrieval attempt for https://biner.my.id/, /admin/login and /owner/login 
 - Main and deployed Worker identity remain unchanged from the accepted Run 655 public baseline; no public/auth route or source was modified in this run.
 - No new screenshots were captured in this run. The existing Run 655 route/status/screenshot evidence remains the retained baseline; same-viewport pixel/SSIM comparison and any still-open viewport captures remain open.
 - Production Worker remains v89 at 100% traffic. No production deployment occurred.
+
+
+### Run 675 correction — retained baseline status
+
+- The accepted Run 655 result remains **PUBLIC_BASELINE: PASS**: 48/48 route/viewport captures, 28/28 expected HTTP checks, and 26/26 accepted visual pairs.
+- Run 675 did not create a new screenshot set or HTTP matrix because the compared public source files remain byte-identical to the accepted baseline. This is not a reopening of the accepted visual comparisons; the retained baseline remains PASS.
+- The prior Run 675 note's phrase about open same-viewport comparisons refers only to optional fresh recapture, not the accepted Run 655 comparisons.
