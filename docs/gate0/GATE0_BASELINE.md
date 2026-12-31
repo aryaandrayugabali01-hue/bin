@@ -666,3 +666,13 @@ Main CI #52756784966: npm run check PASS; npm test 419/419 PASS; deploy skipped.
 - Production read-only snapshot: Owner=0, active Admin=0, owner_guard=0; auth_epoch columns absent; Admin assignment table absent; Koin accounts/ledger/rounds/policy versions=0; one unpaused Global control row. Every SELECT reports rows_written=0 and changed_db=false.
 - Mode: production read-only plus QA-branch source/test changes and isolated workflow trigger. No production mutation.
 - Full source, D1, Owner and release-gate evidence: [Run 659](evidence/run659-owner-bootstrap-session-isolation-release-guard-20261231.md).
+
+## Run 661 — baseline identity refresh (2026-12-31T13:34:31+07:00 Asia/Jakarta)
+
+- Authoritative Library package reopened: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP CRC PASS; 65 archive entries, 64 manifest files.
+- GitHub repository: `aryaandrayugabali01-hue/bin`, private, default branch `main`; current main SHA `ebcc6e2c430c268e30fb44556391907f58cd8e6b`.
+- Audit branch `audit/gate0-v11`; prior head before this Run661 documentation update `1f2ae0036f0df58628fe237aa72361bc4a2a65fa`.
+- QA PR #170: `qa/gate0-owner-auth-clean-main-20261224-run468`; exact head after Run661 restore-trigger commit `ebaf7fb4d078e53f1c57db07f95012ecf30ebfb2`; PR remains Draft/open.
+- Cloudflare Worker `biner`: active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`. Domain `https://biner.my.id` remains attached to existing Worker.
+- Cloudflare D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest applied migration 0028.
+- Mode: production inspection read-only; candidate workflows use isolated local D1 after read-only export.
