@@ -655,3 +655,14 @@ Main CI #52756784966: npm run check PASS; npm test 419/419 PASS; deploy skipped.
 - Authority package SHA-256 reverified; CRC passed; manifest declares 64 files excluding MANIFEST.json (65 ZIP entries total).
 - Mode: Cloudflare/GitHub read-only inspection plus isolated QA workflow reruns. No production mutation.
 \n\n## Run 658 deployed identity delta (2026-12-31T10:34:07+07:00 Asia/Jakarta)\n\n- Main `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; audit branch `audit/gate0-v11` head before evidence commit `c8c96cf52a4392cdae6776559541c205fe5eac1a`.\n- Worker `biner` v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, created 2026-12-15T04:30:15.055542Z, traffic 100%, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`. Stable deployed-version script ETag `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`.\n- Existing D1 binding `DB` -> `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; domain `biner.my.id`.\n- Production Worker v89 is not source-parity with current main: v89 has 100,000 Koin stake cap and legacy `.vxc` symbols; current main has 50,000 cap and four approved symbol labels. Full evidence: [Run 658](evidence/run658-live-d1-worker-market-ci-20261231.md).
+
+## Run 659 — identity and live baseline (2026-12-31T11:29:39+07:00 Asia/Jakarta)
+
+- Reopened authoritative package `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 matches `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS; manifest 64 files / 65 ZIP entries including manifest.
+- Current main `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; PR #170 QA branch head after release-guard fix `236ea6a7f18f19ed316f0f9bf9fb518754398a20`; audit branch pre-report head `b4759ef16575a0e83b63bc2a79e32391e9380559`.
+- Worker `biner` v89 at 100% traffic; version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; domain `https://biner.my.id`.
+- D1 `DB` binding → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; migration 0028 remains latest.
+- Secret names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner credential/bootstrap names are absent; no values read.
+- Production read-only snapshot: Owner=0, active Admin=0, owner_guard=0; auth_epoch columns absent; Admin assignment table absent; Koin accounts/ledger/rounds/policy versions=0; one unpaused Global control row. Every SELECT reports rows_written=0 and changed_db=false.
+- Mode: production read-only plus QA-branch source/test changes and isolated workflow trigger. No production mutation.
+- Full source, D1, Owner and release-gate evidence: [Run 659](evidence/run659-owner-bootstrap-session-isolation-release-guard-20261231.md).
