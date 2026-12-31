@@ -373,3 +373,13 @@ Next exact task: `G0-639-EXACT-HEAD-RESTORE-401-ROOT-CAUSE-AND-MAINLINE-RECONCIL
 - Latest audit-head Biner CI #52871828994 attempt 2 failed before runner allocation; validation job #163679086165 had null runner ID/name and zero steps; deploy job skipped. No test executed on the exact audit head.
 - Overall Gate 0 remains NO-GO due Owner, production schema/auth parity, market entitlement/freshness, exact-head executed QA/restore, rollback and release-protection blockers.
 - Evidence: `docs/gate0/evidence/run655-public-baseline-review-reconciliation-20261231.md`.
+
+## Run 656 — live D1, source contract and GitHub retry (2026-12-31T08:31:39+07:00 Asia/Jakarta)
+- **Task IDs:** G0-656-AUTHORITY, G0-656-GITHUB-RETRY, G0-656-WORKER, G0-656-D1, G0-656-OWNER, G0-656-MARKET, G0-656-SOURCE-CONTRACT.
+- Exact ZIP SHA/CRC/manifest 64/64 PASS. Main `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; audit pre-head `310ceb48e354eeb2da08dd70a7118be5e264145f`; PR #170 head `433e5d9ca18708732060b943b1210c0ff1e5cda4`, Draft/195 commits/62 files/0 reviews. PR #127 merged at `5a8f3a8b0f4a66e071bf9d99edd460bf5b9e0efd`.
+- Worker v89/100%, D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028. Owner secret names absent.
+- D1 SELECT-only: Admin/CLOSED=1; User/ACTIVE=5; User/CLOSED=11; Owner=0; owner_guard=0; auth_epoch/assignments absent; Koin account/ledger/round/policy/audit/batch rows all 0; stake max 100,000 Koin; legacy .vxc symbol CHECK remains. rows_written=0; changed_db=false.
+- Main source contract matches BOS 85–95 / 1.85x–1.95x, 50,000 cap, PROBABILITY only. Market feed remains 24h tickers and lacks XAU/USD, EUR/USD and timeframes.
+- Attempt-5 retries: Biner CI #52852378012, G0-537 #52852371347, restore #52852371387 failed before runner allocation; no steps/logs. GitHub Status incident resolved 00:19 UTC; 01:33 UTC retries still failed. Root cause and billing/runner settings BELUM DIKETAHUI.
+- No production/public/auth/runtime/data mutation. Gate 0 remains NO-GO.
+- Next: G0-657 — obtain authorized Actions billing/runner-policy evidence or a successfully allocated existing hosted runner; rerun exact PR #170 CI/G0-537/restore; continue Owner custody, independent reviewer and rollback acceptance.

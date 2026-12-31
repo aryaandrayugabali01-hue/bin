@@ -1599,3 +1599,17 @@ Evidence: `evidence/run654-live-d1-schema-owner-market-ci-runner-recheck-2026123
 **Overall Gate 0 remains NO-GO.** Owner custody, production auth/assignment and product schema parity, 50,000 Koin cap, BATCH_QUOTA write retirement, market data entitlement/freshness, exact-head executed CI/restore, rollback and protected release/live acceptance remain critical blockers.
 
 Evidence: `docs/gate0/evidence/run655-public-baseline-review-reconciliation-20261231.md`.
+
+## Run 656 — decision delta (2026-12-31T08:31:39+07:00 Asia/Jakarta)
+| Area | Result | Evidence / blocker |
+|---|---|---|
+| Authority ZIP | PASS | SHA/CRC and manifest 64/64 verified. |
+| Public baseline | PASS | Run655: 48/48 capture manifest, 28/28 HTTP, 24/24 cross-host pairs plus 2/2 root comparisons. |
+| Product source contract | PASS at source level | 85–95 profit, 1.85x–1.95x total, PROBABILITY, 100–50,000 Koin. |
+| Production D1 parity | NO-GO | Migration 0028 only; .vxc symbols, 100,000 cap and incomplete batch retirement; auth tables/columns absent; Koin tables empty. |
+| Owner/auth | NO-GO | Owner=0, owner_guard=0, Owner secret names absent; candidate exact-head tests not executed. |
+| Market | NO-GO | 24h ticker feed lacks XAU/USD, EUR/USD and required timeframes; commercial entitlement unknown. |
+| QA/restore | NO-GO | Attempt-5 candidate CI/G0-537/restore failed before runner allocation. |
+| Release protection/rollback | NO-GO | main.protected=false; PR #170 Draft/0 reviews; environment reviewer and schema-aware rollback unverified. |
+
+**GATE0_DECISION: NO-GO.** Public baseline and source-level payout correction are closed; production parity, Owner custody, market acceptance, exact-head executed QA/restore, rollback and independent release protection remain critical.

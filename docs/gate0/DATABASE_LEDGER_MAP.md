@@ -649,3 +649,12 @@ Evidence: `evidence/run653-exact-head-restore-retry-auth-contract-live-d1-202612
 - Read-only counts: `wallets=0`, legacy `ledger=0`, `deposit_requests=0`, `withdrawal_requests=0`, `exchange_trades=0`.
 - No legacy financial rows were selected or changed. All statements were SELECT-only; rows_written=0; changed_db=false.
 - Evidence: `evidence/run654-live-d1-schema-owner-market-ci-runner-recheck-20261231.md`.
+
+## Run 656 — live D1 schema delta (2026-12-31T08:31:39+07:00 Asia/Jakarta)
+- Latest applied migration: ID 28, `0028_winrate_multiplier_contract.sql`, stored applied_at `2026-12-15 04:30:11`. sqlite_master has 26 tables including internal _cf_KV and sqlite_sequence (24 application tables).
+- Aggregate roles: Admin/CLOSED=1; User/ACTIVE=5; User/CLOSED=11; Owner=0. owner_guard rows=0; users/sessions auth_epoch absent; admin_user_assignments absent.
+- Koin counts: accounts=0, ledger=0, rounds=0, policy_versions=0, policy_audit=0, policy_batches=0.
+- Production stake trigger remains 10,000–10,000,000 cents (100–100,000 Koin); migration 0032 cap 5,000,000 cents is not live. Production round CHECK retains .vxc symbols; migration 0030 canonical symbol mapping is not live.
+- 0028 rejects BATCH_QUOTA round inserts, but 0033/0040 batch-table and update-retirement protections are not live. Historical batch schema remains; batch table count=0.
+- Migration 0031 seeds Global 50.00% only when an ACTIVE Admin exists. Current production has none, so the migration alone would not seed now. Candidate first Owner-created Admin path also performs an idempotent Global-50 seed attributed to the first Admin; candidate test asserts this.
+- All successful D1 queries SELECT-only; rows_written=0, changed_db=false.

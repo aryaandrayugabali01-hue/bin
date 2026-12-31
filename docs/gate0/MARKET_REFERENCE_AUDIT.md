@@ -1396,3 +1396,9 @@ Provider entitlement/commercial display rights remain unverified. Market Referen
 - Commercial entitlement/permission for production display remains BELUM DIKETAHUI. Market Reference acceptance remains NO-GO.
 - Evidence: `evidence/run654-live-d1-schema-owner-market-ci-runner-recheck-20261231.md`.
 
+
+## Run 656 — main market-source inspection (2026-12-31T08:31:39+07:00 Asia/Jakarta)
+- Main `src/market-data.js` blob `bc918d5466e2a308682e8bd54561ed3f8d0c2357` uses Kraken/Binance/CoinGecko 24h tickers for PAXG/BTC/ETH/BNB/SOL/XRP plus synthetic USDT; cache TTL 5s, maximum stale 60s.
+- XAU/USD, EUR/USD and 1m/5m/15m/30m/1H candle series are absent. Current fields are 24h change/high/low/volume.
+- Main Koin engine accepts canonical visual symbols but does not consume market prices for outcome; settlement uses server-side Winrate and secure randomness. Market remains visual-only in source.
+- Production D1 still has .vxc symbol CHECK values because migration 0030 is not live. Commercial display/redistribution entitlement remains BELUM DIKETAHUI.

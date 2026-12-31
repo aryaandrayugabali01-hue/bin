@@ -635,3 +635,11 @@ Main CI #52756784966: npm run check PASS; npm test 419/419 PASS; deploy skipped.
 - Mode: read-only production inspection and isolated QA workflow retries. No production mutation.
 - Evidence: `evidence/run654-live-d1-schema-owner-market-ci-runner-recheck-20261231.md`.
 
+
+## Run 656 — identity refresh (2026-12-31T08:31:39+07:00 Asia/Jakarta)
+- Authority ZIP SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS; manifest 64/64 hashes and byte lengths PASS.
+- Main `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; audit pre-update `310ceb48e354eeb2da08dd70a7118be5e264145f`.
+- PR #170 head `433e5d9ca18708732060b943b1210c0ff1e5cda4`, Draft, 195 commits, 62 files, 0 reviews. PR #127 merged 2026-12-19T06:30:17Z at `5a8f3a8b0f4a66e071bf9d99edd460bf5b9e0efd`.
+- Worker `biner` v89 / 100%; version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; domain `https://biner.my.id`.
+- D1 binding DB → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest migration 0028. Worker secret names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; Owner names absent.
+- Mode: production read-only; no production resource mutation.

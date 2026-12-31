@@ -2462,3 +2462,9 @@ Evidence: `evidence/run653-exact-head-restore-retry-auth-contract-live-d1-202612
 - Audit branch commit `2939f121a45be8240b9268a03945e86c3c8890e1` triggered Biner CI #52862853718. Attempt 1 and manual retry attempt 2 both failed before runner allocation (`runner_id=0`, zero steps); Worker deployment job was skipped.
 - Runner-allocation failure is reproducible on the audit branch as well as PR #170. Exact test execution remains blocked; platform cause is BELUM DIKETAHUI from available GitHub connector evidence.
 - Production Worker remains v89 / 100%; no production deployment occurred.
+
+## Run 656 — exact-head retry after GitHub incident (2026-12-31T08:31:39+07:00 Asia/Jakarta)
+- Reran PR #170 Biner CI #52852378012, G0-537 QA #52852371347 and production-snapshot restore #52852371387. Attempt 5 for all three failed before runner/step execution at 2026-12-31T01:33:17Z–01:33:19Z; jobs returned `steps=null`, no runner identity, logs 404/BlobNotFound. No test/restore step ran.
+- GitHub Status marked “Run start delays for Actions runners” resolved at 2026-12-31 00:19 UTC; 00:11 update still noted one backlog partition. Our 01:33 UTC retries still failed, so the incident is context, not a proven complete cause.
+- Repository Actions billing/usage and runner-policy settings are unavailable through this connector. GitHub Docs says private-repo hosted-runner usage can be blocked after included compute is consumed without a valid payment method; this remains an unverified possibility, not a diagnosis.
+- main.protected=false; PR #170 Draft, 0 formal reviews; production environment reviewer settings remain BELUM DIKETAHUI. Latest known main CI #52756784966: 419/419 PASS; exact PR #170 head has no executed current-head CI/restore PASS.

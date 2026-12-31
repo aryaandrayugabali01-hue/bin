@@ -1544,3 +1544,10 @@ Evidence: `evidence/run653-exact-head-restore-retry-auth-contract-live-d1-202612
 - D1 operations were read-only; no account/session/role mutation.
 - Evidence: `evidence/run654-live-d1-schema-owner-market-ci-runner-recheck-20261231.md`.
 
+
+## Run 656 — Owner/session recheck (2026-12-31T08:31:39+07:00 Asia/Jakarta)
+- Live Worker binding names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, DB. OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent; values were not read.
+- Production: Owner=0, owner_guard=0, Admin/CLOSED=1, User/ACTIVE=5, User/CLOSED=11; auth_epoch absent from users/sessions; admin_user_assignments absent.
+- Candidate PR #170 Owner login requires direct Owner credentials after bootstrap; Admin provisioning is Owner-only. Candidate secret preflight checks names/types and Owner singleton state without reading secret values.
+- Candidate first-Admin creation seeds Global 50.00% and audit event with Admin actor. Restored-D1 tests cover Owner/Admin A/B assignment and Member-cookie rejection (401), but exact candidate tests did not execute in this run.
+- main.protected=false; PR #170 has 0 formal reviews. Branch-protection detail API returned 403; production environment reviewer settings remain BELUM DIKETAHUI.

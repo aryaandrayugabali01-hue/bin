@@ -881,3 +881,8 @@ Verified source semantics:
 
 **Production status remains unverified/not live:** D1 is still at 0028; 0031 seed and 0032 cap are unapplied; Worker remains v89. Source-level behavior above is QA-candidate evidence, not production acceptance.
 
+
+## Run 656 — source contract verification (2026-12-31T08:31:39+07:00 Asia/Jakarta)
+- Main `src/koin-engine.js`: profit component 85–95 inclusive; total multiplier 18,500–19,500 bp (1.85x–1.95x including stake); stake 100–50,000 Koin; PROBABILITY only. Server outcome compares secure random basis points with effective Winrate; winning-profit component is separately selected 85–95.
+- Main test `tests/product-contract-reconciliation.test.mjs` rejects obsolete 0.89–0.95 and verifies the BOS 85–95 contract. Latest known main CI #52756784966: 419/419 PASS (not rerun this run).
+- Main Koin engine contains no BATCH_QUOTA execution path and does not consume market-price data. This is source-level evidence only; production Worker v89/D1 0028 have not passed runtime acceptance.
