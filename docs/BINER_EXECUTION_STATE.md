@@ -656,3 +656,5 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 ### Run 674 addendum — CI/protection
 
 PR #170 exact-head Biner CI #53025600238 / job #164189242926 failed before runner allocation (`runner_id=0`, `steps=[]`, 404 `BlobNotFound`); deploy skipped. The G0-537 and restore jobs also failed pre-runner. Branch metadata shows `protected=false`, but branch-protection/rulesets APIs returned 403, so actual protection state is BELUM DIKETAHUI.
+
+- Static source assertion suite against exact PR #170 head passed 12/12 (workflow exact SHA, local D1 isolation/cleanup, Admin session/assignment and A/B tests, market provider/symbol mismatch, Member placeholder, outcome-market separation). Full npm/Worker/restore tests remain unexecuted because Actions jobs never received runners.
