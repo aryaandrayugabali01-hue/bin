@@ -121,3 +121,10 @@
 
 - Biner CI run `52982223737` on evidence commit `7b50e6345ca924ca788481ef50f7e9ac27e0f24b` failed before runner assignment; validate job had no runner, no steps and no logs; deploy skipped.
 - Final audit branch HEAD after evidence/report updates: `49e4d2ffe4ef62b28eba1500072864fe3818dc82`. No CI PASS is claimed for this final docs-only HEAD.
+
+### Run 669 final post-commit runner check
+
+- Audit branch before this ledger update: `cfe8a129e92aa37b69b273bad7ba004ef9144ebc`.
+- Biner CI runs `52982235875` and `52982242558` on documentation-only audit commits both failed before runner assignment; both validate jobs had no runner, no steps and no logs; deployment jobs were skipped.
+- The workflow status incident is officially resolved, but repeated post-resolution runner dispatch failures continue for this repository. Exact cause remains BELUM DIKETAHUI.
+- PR #170 remains open/Draft/unmerged at candidate HEAD `ebaf7fb4d078e53f1c57db07f95012ecf30ebfb2`.
