@@ -105,3 +105,12 @@ A main-branch restore workflow run was observed for the audit-branch update but 
 
 ## Run 671 retry attempt 16 — 2026-12-31T23:44:00+07:00
 Rerun requests were accepted for Biner CI 53000570023 (#5652), G0-537 Owner QA 53000562936 (#56), and production-snapshot restore 53000562928 (#1187). All three jobs completed as failure before any step; the job log endpoint again returned 404 BlobNotFound at 2026-12-31T16:43:59Z. No runner/step evidence exists, so npm check/test, Owner/Admin integration, production snapshot export, local restore, migration replay and rollback were not executed. GitHub Status page at this check shows All Systems Operational and Actions Operational; the 31 Dec run-start-delay incident is marked resolved at 00:19 UTC, while its incident timeline notes residual backlog on one partition and possible delayed job starts. The repository-specific failure root cause remains BELUM DIKETAHUI. Source: https://www.githubstatus.com/.
+
+## Run 672 — exact-head CI recheck (2027-01-01 00:34 WIB)
+
+- Main Biner CI run `52756784966`: validate PASS; log confirms 419/419 tests passed; production deployment job SKIPPED.
+- PR #170 reruns: Biner CI `53000570023`, G0-537 `53000562936`, restore `53000562928`; all failed before steps. Job step arrays and log URLs were absent; log retrieval returned 404 `BlobNotFound` at 2026-12-31T17:30:29Z.
+- New minimal PR #175 (head `b09962dce1d34280b48cc515e50d8fed7310fb2a`) Biner CI `53009304401` also failed before steps; log retrieval returned 404 `BlobNotFound` at 2026-12-31T17:34:21Z. Failed-job rerun was accepted; latest poll had no jobs yet. No test steps ran for PR #175.
+- GitHub Status currently reports All Systems Operational; the Dec 31 runner-start-delay incident was marked resolved at 00:19 UTC. Repository-specific runner failure remains BELUM DIKETAHUI.
+- PR #175 remains Draft. PR #170 remains Draft with 0 review submissions and 0 review threads. Neither candidate is merge-ready. No production deploy or D1 mutation occurred.
+
