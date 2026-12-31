@@ -703,3 +703,15 @@ Evidence: [Run 661](evidence/run661-exact-head-runner-d1-batch-retirement-202612
 ### Run 661 — legacy wallet/payment footprint counts
 
 A further read-only count pass found zero rows in legacy `wallets`, legacy `ledger`, `deposit_requests`, `withdrawal_requests`, `exchange_trades`, `koin_admin_operations`, and `user_notifications`. All seven queries were SELECT-only; D1 Studio reported rowsWritten=0. The separate Koin account, Koin ledger, round and policy counts also remain zero. This proves no stored legacy payment/trading activity in those tables at this snapshot; it does not remove the legacy schema. Production schema/migrations remain unchanged.
+
+
+## Run 662 — live D1 and BATCH_QUOTA retirement parity (2026-12-31T14:23:13+07:00 Asia/Jakarta)
+
+- Fresh Cloudflare D1 read confirms latest applied migration remains `0028_winrate_multiplier_contract.sql`; the production `d1_migrations` registry does not include 0031, 0032 or 0033.
+- Production aggregate counts: active Owner=0, active Admin=0, owner_guard=0, Koin accounts=0, Koin ledger=0, Koin rounds=0, policy versions=0, policy batches=0.
+- Production `koin_policy_config_only_winrate` and `koin_round_probability_only` INSERT triggers reject BATCH_QUOTA policy/round creation. `koin_policy_batches` has only a no-delete trigger; direct INSERT/UPDATE retirement guards are absent.
+- Current main contains migration `0033_retire_batch_policy_writes.sql` and `tests/koin-batch-policy-retirement.test.mjs`. Migration 0033 preserves historical batch records, rejects new BATCH_QUOTA policy inserts and rejects direct batch-table INSERT/UPDATE.
+- Independent local in-memory SQLite execution of exact migration 0033 passed: historical rows preserved, PROBABILITY policies accepted, new BATCH_QUOTA policy rejected, batch INSERT/UPDATE rejected, integrity_check=ok. This is isolated local QA, not production D1.
+- Production stake trigger remains 100.00–100,000.00 Koin; migration 0032 is not live. Migration 0031 requires an ACTIVE Admin/Owner actor; current production has none, so the seed cannot create Global 50 in the current live state by itself.
+- Every successful production query was SELECT/metadata-only: `rows_written=0`, `changed_db=false`, `changes=0`.
+- Evidence: `evidence/run662-authority-zip-d1-batch-retirement-runner-retry-20261231.md`.
