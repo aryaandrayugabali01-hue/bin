@@ -2597,3 +2597,11 @@ These are local SQLite migration rehearsals, not D1 production writes or restore
 - Main branch metadata is `protected=false`. Main deploy workflow lacks `environment: production`; PR #170 candidate adds a production environment and fail-closed required-reviewer/prevent-self-review preflight, but remains Draft/unmerged. Live Environment reviewer configuration is BELUM DIKETAHUI.
 - Exact candidate CI/restore acceptance remains NO-GO. Main CI PASS is not candidate-head acceptance.
 - Evidence: `evidence/run663-release-guard-market-d1-recheck-20261231.md`.
+
+
+### Run 663 post-commit audit-head CI (2026-12-31T15:34:00+07:00 Asia/Jakarta)
+
+- Audit branch HEAD `aac8c14ba94a15c9367d5b0c323e174a7d725796` triggered Biner CI #5577 / run `52932230568`.
+- Validation job `163877631805` completed FAILURE with `steps=[]`; job log download returned 404 `BlobNotFound`. Deploy job was SKIPPED. The run did not execute `npm run check`, `npm test`, or migration validation.
+- This is a runner/job-start failure, not a source/test assertion failure. Root cause remains BELUM DIKETAHUI.
+- The current-main CI #5320 remains the only fresh passing full-suite result (419/419); it is not exact-head audit or PR #170 acceptance.
