@@ -161,3 +161,5 @@
 
 - Additional Run 671 diagnostic: existing branch audit/restore-trigger-run331 compares against main as 251 commits ahead / 5 behind and contains superseded Top Up/QRIS artifacts including migrations/0041_koin_topup_qris.sql, src/koin-topup.js and 22/24 Dec Top Up decision docs. It is contaminated by withdrawn scope and was not used or opened as a PR.
 - Main restore workflow's pull_request job for audit/gate0-v11 was skipped because its allowlist only accepts head_ref audit/restore-trigger-run331. A minimal runner-probe workflow was created on audit/gate0-v11, did not schedule, and was removed; cleanup commit a70357cdfd820ec1042dbb28f1294e72c2faa28d. No production change.
+
+- Fresh provider-rights research: Twelve Data external display requires business plan/exchange licensing and additional approval for non-US price data; Kraken requires prior permission for non-personal commercial public market-data use; CoinGecko paid plan + attribution is required and 1m/5m historical granularity is Enterprise-only; Binance external-display rights for this use case remain BELUM DIKETAHUI. No agreements/plan evidence found. Market rights remain critical NO-GO.
