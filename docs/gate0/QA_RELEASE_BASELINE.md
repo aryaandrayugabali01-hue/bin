@@ -87,3 +87,12 @@
 
 - After Run669 evidence commit `7b50e6345ca924ca788481ef50f7e9ac27e0f24b`, Biner CI run `52982223737` attempt 1 also completed failure before runner assignment. Job `validate` had no runner, no steps and no logs; Worker deploy job was skipped.
 - This is an evidence-only commit; runtime source was not changed. The final audit branch head is `49e4d2ffe4ef62b28eba1500072864fe3818dc82`; no PASS is claimed for this docs-only head.
+
+
+## Run 670 — exact candidate workflow attempt 13 (2026-12-31T22:31:45+07:00)
+
+- Re-ran failed jobs for Biner CI `52916636429`, G0-537 Owner/Admin acceptance `52916630320`, and isolated production-snapshot restore `52916630321`.
+- All three reached attempt 13 and failed before runner allocation. Job IDs `164073838517`, `164073844085`, and `164073856544` returned no steps; log retrieval returned HTTP 404 `BlobNotFound`. No candidate test, snapshot export, local restore or rollback step executed.
+- GitHub Status page now reports All Systems Operational and Actions Operational; the 31 December runner-start incident is resolved at 00:19 UTC. The repository-specific post-resolution dispatch failure remains unexplained. Source: https://www.githubstatus.com/.
+- Main CI `52756784966` remains SUCCESS on main HEAD `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; validate passed and deploy was SKIPPED. This does not prove PR #170 candidate acceptance.
+- Exact-head candidate QA and restore/rollback remain NOT VERIFIED. Evidence: `evidence/run670-exact-head-runner-owner-d1-recheck-20261231-2231.md`.
