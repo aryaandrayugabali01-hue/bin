@@ -13,3 +13,12 @@
 - Cloudflare Time Travel GET returned a current bookmark and a bookmark at `2026-12-24T00:00:00Z`. This proves a point-in-time bookmark is available for at least that 7-day-old timestamp. No restore was invoked.
 - A request for `2026-12-01T00:00:00Z` returned `Requested time is before this database existed`; it does not establish the retention limit.
 - Restore integrity, retention duration, and rollback rehearsal remain BELUM DIKETAHUI. Production D1 remains unchanged.
+
+
+### Run 665 — exact-head runner and D1 restore recheck
+
+- Current-main Biner CI #52756784966 completed successfully: `source:pack`, local D1 migrations, `npm run check`, and `npm test`; 419/419 tests passed; deploy job skipped.
+- Re-ran exact candidate PR #170 Biner CI #52916636429, G0-537 #52916630320, and isolated production-snapshot restore #52916630321. Latest jobs again failed before runner allocation (`steps=null`); log fetch returned 404 `BlobNotFound`. No candidate test, export, restore or rollback rehearsal ran.
+- D1 Time Travel current bookmark and bookmarks at 2026-12-23, 2026-12-16 and 2026-12-08 17:00 UTC are available. The oldest successful lookup is over 23 days old. Cloudflare docs state 7-day retention on Workers Free and 30-day retention on Workers Paid; exact plan remains BELUM DIKETAHUI: https://developers.cloudflare.com/d1/reference/time-travel/
+- Cloudflare restore is destructive/in-place. No production restore was invoked. Current exact-head backup/restore and Worker rollback acceptance remain NOT VERIFIED.
+- GitHub Status reports Actions degraded performance and a 31 December run-start-delay incident marked resolved at 00:19 UTC; exact candidate runner allocation still fails. Evidence: `evidence/run665-restore-market-public-recheck-20261231.md`.
