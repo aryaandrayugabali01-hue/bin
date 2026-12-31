@@ -50,3 +50,9 @@
 **NO-GO.** Critical blockers remain: production Owner/bootstrap absent; production schema still 0028 with 100,000 Koin cap and incomplete retired-batch write protection; current main has a reproducible legacy GLOBAL BATCH_QUOTA policy acceptance defect; PR #175 fix is Draft and exact-head CI has not run; Owner/A-B isolation and restore/rollback acceptance remain unverified.
 
 Production public/auth pages, Worker, D1, secrets, bindings, balances, ledger, rounds, settlements, and users were not changed.
+
+## Run 672 follow-up — local policy guard matrix and latest CI retry
+
+- Local Node source-level regression matrix: `node /mnt/data/biner-g0-672-policy-guard-regression.mjs` → **PASS 3/3**. Cases: legacy GLOBAL BATCH_QUOTA rejected; PROBABILITY with non-null batch_size rejected; valid PROBABILITY with null batch_size accepted.
+- PR #175 failed-job rerun was accepted, but validate job still failed before steps. New job ID `164135047037` had no steps/log URL; log retrieval returned HTTP 404 `BlobNotFound` at 2026-12-31T17:35:22Z. Full exact-head CI remains unverified.
+
