@@ -190,3 +190,10 @@ This is source-level assertion only, not `npm run check`, `npm test`, browser, W
 - Root cause remains BELUM DIKETAHUI. Connected GitHub actions do not expose repository Actions settings, job annotations or account billing/spending/payment state. Official GitHub billing documentation states private-repository hosted-runner compute draws from included usage and can be blocked after exhaustion without a valid payment method: https://docs.github.com/en/billing/concepts/product-billing/github-actions
 - The standalone uploaded 5-test harness passed but reimplements the resolver and does not import the actual repository source; it is not CI or source integration acceptance.
 - No production deploy, migration, D1 write, secret change or user mutation occurred. Evidence: `evidence/run676-live-primary-d1-v89-source-runner-recheck-20270101-0427.md`.
+
+
+### Run 676 restore boundary
+
+- D1 Time Travel bookmark metadata is available, but no restore was executed.
+- Cloudflare's D1 export API documentation warns that a full export may make the production database unavailable while the export runs. The production export endpoint was not invoked in this run; the existing isolated restore workflow remains the safe acceptance path.
+- The latest restore workflow could not run because GitHub Actions failed before runner assignment. Restore/rollback acceptance remains BELUM DIKETAHUI.
