@@ -119,3 +119,12 @@ Direct read-only trigger inspection confirms `koin_round_validate_stake_bounds` 
 - The live stake trigger still permits 100,000.00 Koin; the 50,000.00 cap migration is not live. The batch table has a no-delete trigger but no INSERT/UPDATE retirement guards.
 - Every live SQL statement was SELECT/PRAGMA only; API metadata reports `rows_written=0`, `changed_db=false`.
 - Full schema/trigger/query evidence: `evidence/run675-live-d1-policy-market-recheck-20270101-0331.md`.
+
+
+### Run 675 addendum — complete schema and Koin transaction path
+
+- D1 contains 24 application tables plus `_cf_KV`; the complete table list and applied migration 0001–0028 are recorded in `evidence/run675-live-d1-policy-market-recheck-20270101-0331.md`.
+- The legacy `wallets`/`ledger` and payment/trade tables remain separate from the Koin subsystem. Koin uses `koin_accounts.available_cents/reserved_cents` as the materialized balance and `koin_ledger` as the append-only event journal with after-balance snapshots. Integer cents are only a two-decimal internal unit, not an IDR exchange rate.
+- Round creation, reservation and `ROUND_RESERVED` ledger entry are atomic through the `koin_rounds` AFTER INSERT trigger. Settlement, reserved release, optional MENANG credit and one settlement ledger entry are atomic through the AFTER UPDATE trigger. The RUNNING→SETTLED conditional transition is the concurrency guard; round and ledger idempotency keys are unique.
+- No separate reservation/lock or Koin positions table exists. `koin_rounds` uses RUNNING/SETTLED and MENANG/KALAH. Production Koin tables are all empty, so live balance/ledger reconciliation is not yet evidenced.
+- Migrations 0029–0033 exist in main but are not live. Migration 0031 requires an ACTIVE Admin/Owner actor; current production has none, so its 50.00% seed would no-op until Owner/Admin custody is established. Migration 0030 canonical symbols, 0032 50,000.00 cap and 0033 batch INSERT/UPDATE retirement guards remain unapplied.
