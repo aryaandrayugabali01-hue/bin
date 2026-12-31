@@ -165,3 +165,17 @@
 - Fresh provider-rights research: Twelve Data external display requires business plan/exchange licensing and additional approval for non-US price data; Kraken requires prior permission for non-personal commercial public market-data use; CoinGecko paid plan + attribution is required and 1m/5m historical granularity is Enterprise-only; Binance external-display rights for this use case remain BELUM DIKETAHUI. No agreements/plan evidence found. Market rights remain critical NO-GO.
 
 - Retry attempt 16: rerun accepted for Biner CI #5652, G0-537 #56 and restore #1187; all three again failed before steps. Job log fetch returned 404 BlobNotFound at 16:43:59Z. GitHub Status currently reports Actions Operational, incident resolved at 00:19 UTC but notes residual backlog on one partition. No candidate tests/restore executed; root cause remains BELUM DIKETAHUI.
+
+## G0-672 — live D1, policy-mode regression, and CI runner recheck (2027-01-01 00:34 WIB)
+
+- Authority ZIP reopened; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC and 64/64 manifest PASS.
+- Rechecked main `ebcc6e2c430c268e30fb44556391907f58cd8e6b`, Worker v89/100%, D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028, 24 tables. D1 SQL was SELECT/schema-only; `rows_written=0`, `changed_db=false`.
+- Found and reproduced current-main bug: historical GLOBAL BATCH_QUOTA policy is accepted and relabelled PROBABILITY. Exact main source/test blobs recorded in Run672 evidence.
+- Created non-production branch `fix/g0-reject-legacy-batch-global-policy-20270101`; changed `src/koin-engine.js` and `tests/koin-engine.test.mjs`; commits `43adcfe8044527a557efc999b95cf2495a20dee9` and `b09962dce1d34280b48cc515e50d8fed7310fb2a`. Opened Draft PR #175. Synthetic Node reproduction: current main accepts; guarded implementation rejects with `GLOBAL_POLICY_MODE_RETIRED`.
+- Main CI `52756784966`: 419/419 PASS, deploy skipped. PR #170 exact-head reruns and PR #175 CI `53009304401` failed before steps; logs returned 404 `BlobNotFound`. No candidate test/restore result is claimed.
+- PR #170 remains Draft, 0 reviews/threads. PR #175 remains Draft, 2 files changed, 30 additions/1 deletion. Audit branch comparison: 2,060 ahead, 0 behind, 300 changed paths (292 docs, 8 workflows; no runtime source/migration path in returned diff).
+- Browser Rendering supplemental root mobile screenshot SHA-256 `8474db2c3f2d9973e5793e9ac39ad61447efd2297c3037f750a798caaa9e2176` was not persisted; later route-matrix call was rate-limited. Accepted Run575 baseline remains authoritative.
+- Production public/auth pages, Worker, D1, secrets, bindings, balances, ledger, rounds, settlements and users: NO CHANGE.
+- Blockers: Owner/bootstrap and assignment/auth_epoch parity; D1 migrations 0031/0032/0033/0035/0039/0040 not live; 100,000 cap; batch-table INSERT/UPDATE protection absent; legacy policy resolver bug; exact-head CI/restore runner unavailable; formal independent review absent.
+- Next task: `G0-673-PR175-EXACT-HEAD-CI-AND-LOCAL-OWNER-RESTORE-REHEARSAL-001`.
+
