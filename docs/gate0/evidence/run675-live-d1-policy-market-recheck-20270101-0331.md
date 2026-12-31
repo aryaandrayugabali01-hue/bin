@@ -131,3 +131,11 @@ Source references: `migrations/0023_koin_engine.sql` blob `8ace4e53db8fc6f2f8021
 - Active Worker settings show only ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and D1 binding DB; no OWNER_USERNAME, OWNER_PASSWORD or BINER_BOOTSTRAP_KEY secret/variable. The Owner bootstrap endpoint in current main requires BINER_BOOTSTRAP_KEY, so the deployed Worker cannot complete first-Owner bootstrap with its current binding set.
 - `handleKoinRequest()` allows Admin/Owner for `/api/admin/koin/*` and only role user for `/api/koin/*`. Member round detail uses `WHERE id=? AND user_id=?`; client-supplied user_id is not used to select the account owner.
 - Koin API route inventory is appended to `docs/gate0/API_INVENTORY.md`. Explicit per-Koin endpoint rate limits and external consumers remain BELUM DIKETAHUI.
+
+
+### Run 675 main CI log verification
+
+- Re-read the current-main CI log for commit `ebcc6e2c430c268e30fb44556391907f58cd8e6b`, run `52756784966`, validate job `163287158460`.
+- Exact command: `npm run check && npm test` — SUCCESS; test summary: 419 total, 419 passed, 0 failed, 0 skipped.
+- The same job applied the full D1 migration history to an isolated local database before source/regression validation. The production deploy job was skipped.
+- This verifies current main only; PR #170/#175 exact-head CI and production snapshot restore still lack runner-executed evidence.
