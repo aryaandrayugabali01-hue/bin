@@ -2567,3 +2567,12 @@ The official GitHub Status page currently shows All Systems Operational and mark
 - Branch-protection read returned 403 `Resource not accessible by integration`; production Environment settings read was unavailable through the connected GitHub endpoint. Independent-review and environment-protection state remains BELUM DIKETAHUI.
 - Local isolated SQLite regression for main migration 0033 passed; it does not replace the blocked exact-head CI or production-snapshot restore.
 - Evidence: `evidence/run662-authority-zip-d1-batch-retirement-runner-retry-20261231.md`.
+
+
+## Run 662 Owner secret-binding metadata addendum (2026-12-31T14:24:30+07:00 Asia/Jakarta)
+
+Cloudflare's read-only Worker secret-binding metadata endpoint returned four names/types only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET` (all `secret_text`). No `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY` binding is present. No secret value was requested, read, or recorded.
+
+Candidate PR #170 `scripts/check-owner-secrets.mjs` accepts either the direct Owner credential pair or, while the Owner singleton is uninitialized, `BINER_BOOTSTRAP_KEY`. Given the live Owner=0 / owner_guard=0 state and the observed secret names, the candidate release preflight resolves to `OWNER_AUTH_MODE_NOT_CONFIGURED`. The candidate test `tests/owner-secret-preflight.test.mjs` explicitly covers the same observed production binding set and expects fail-closed behavior.
+
+This is a verified production Owner-custody blocker, not a missing test assertion. No secret was changed and no Owner was provisioned.
