@@ -548,26 +548,17 @@ test('Member profile about page is mapped to a real secondary route',()=>{
  assert.match(ui,/koin-about/);
 });
 
-test('Member top navigation matches five reference destinations without replacing bottom navigation',()=>{
- const top=ui.match(/<nav id="member-top-nav" class="biner-member-top-nav" aria-label="Navigasi anggota" hidden><\/nav>/);
- assert.ok(top,'secondary Member navigation shell must exist');
- const helper=blockBetween(ui,'function memberTopNavTarget(page){','function memberNavTarget(page){');
- for(const pair of [
-  "['arena','A','Arena']","['sim-wallet','K','Tas Koin']","['contracts','R','Ronde']",
-  "['profit','S','Statistik']","['profile','P','Profil']"
- ])assert.ok(ui.includes(pair),'missing secondary navigation destination '+pair);
- assert.match(helper,/'contracts':'contracts'/);
- assert.match(helper,/'profit':'profit'/);
- assert.match(ui,/memberTopNav\.innerHTML=userArea\?memberTopNavMarkup\(\):''/);
- assert.match(ui,/memberTopNav\.hidden=!userArea/);
- const bottom=ui.match(/<nav id="bottom" class="bottom" aria-label="Navigasi utama">[\s\S]*?<\/nav>/)?.[0]||'';
- assert.match(bottom,/data-nav="home"/);
- assert.match(bottom,/data-nav="results"/);
- assert.match(bottom,/data-nav="arena"/);
- assert.match(bottom,/data-nav="profile"/);
+test('Member removes the duplicate top shortcut grid without removing Koin destinations',()=>{
+ assert.doesNotMatch(ui,/member-top-nav|biner-member-top-nav|memberTopNavMarkup|memberTopNavTarget/);
+ const bottom=ui.match(/<nav id="bottom" class="bottom" aria-label="Navigasi utama">[\\s\\S]*?<\\/nav>/)?.[0]||'';
+ const order=[...bottom.matchAll(/data-nav="([^"]+)"/g)].map(match=>match[1]);
+ assert.deepEqual(order,['home','arena','results','profile']);
+ assert.match(ui,/contracts:memberKoinRoundsView/);
+ assert.match(ui,/profit:memberKoinStatsView/);
+ assert.match(ui,/'sim-wallet':memberKoinBagView/);
+ assert.match(ui,/'koin-round-detail':memberKoinRoundDetailView/);
+ assert.match(ui,/'koin-ledger-detail':memberKoinLedgerDetailView/);
 });
-
-
 test('Member empty states use reference copy and route to the correct recovery action',()=>{
  const helper=blockBetween(ui,'function memberKoinEmptyState(','function memberKoinHomeView(){');
  const rounds=blockBetween(ui,'function memberKoinRoundsView(){','function memberKoinLogView(){');
