@@ -499,3 +499,17 @@ The public baseline is **PASS for the current live Worker v89**: Run557 manifest
 ### Run G0-R685 — Owner/Admin QA closure (sandbox only)
 
 Owner/Admin provisioning regression now passes in isolated Wrangler+D1 on PR #183 head `ad83c8a847a96dc61e8b1af9d64aba187762be59`, CI #53108239448, 422/422. This closes the corresponding QA-sandbox test gap, not production custody: Worker v89 still has direct Admin-secret bootstrap and production has no Owner/bootstrap secret bindings. Gate 0 remains NO-GO.
+
+### Run G0-R686 — decision update
+
+Production Worker v89 source provenance is now **RESOLVED**, not BELUM DIKETAHUI: all nine deployed source-map entries exactly match the Git blobs at commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`. That commit is an ancestor 50 commits behind current main `7a6f04e...`; therefore provenance is closed but production/source parity remains incomplete.
+
+Remaining critical blockers:
+1. Owner bootstrap custody/secrets absent from active secret-name listing; production Owner and owner_guard are empty.
+2. Production v89 retains direct Admin-secret login/bootstrap; PR #183 security fix is Draft/unmerged.
+3. D1 remains at migration 0028; canonical-symbol, 50,000 cap, Global seed and batch-write retirement migrations 0030–0033 are not live. Production constraints still contain six legacy symbols and BATCH_QUOTA.
+4. Koin Arena's four-symbol list is present in main, but quote/chart feed and five chart timeframes are placeholders/unverified; exact disclosure is missing.
+5. Backup/restore and Worker rollback have metadata availability only; no operational rehearsal or live acceptance evidence.
+6. Main branch-protection status is BELUM DIKETAHUI because GitHub returned 403; PR #183 has no review submissions.
+
+No production mutation occurred. **GATE0_DECISION: NO-GO**
