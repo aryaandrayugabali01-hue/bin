@@ -27,7 +27,7 @@ The source applies an unconditional legacy API retirement gate. Retired wallet, 
 
 Preserved areas include authentication and sessions, profile, notifications, public landing/privacy/terms pages, Admin Member management and audit, and Owner Admin/system/audit controls.
 
-**Important:** Product requirements are not proof of live implementation. Koin, round, reservation, recovery, mandatory QRIS Dipay Top Up, 12-symbol Market Reference, FX/Koin conversion, ledger credit, and persisted Admin Winrate backends must not be represented as production-active merely because a UI or config field exists. Current production evidence remains in the execution checkpoint.
+**Important:** Product requirements are not proof of live implementation. The three active rules must not be represented as production-active merely because a UI or config field exists. In the main-branch source snapshot reviewed for this authority cleanup, `/api/config` still reports `topUp: 'DISABLED'`; QRIS Top Up runtime activation is therefore NOT VERIFIED. Other gameplay behavior still present in source is historical implementation residue, not an additional active product rule. Current production evidence remains in the execution checkpoint.
 
 ## Stack and repository layout
 
