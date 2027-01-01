@@ -1,9 +1,11 @@
 # Keputusan Faktor Payout Koin BINER v1.1
 
+> **ARSIP SAJA — 1 Januari 2027:** Keputusan historis ini tidak menjadi aturan produk aktif. Ketentuan payout, multiplier, Winrate, dan ronde di bawah tidak berlaku sebagai spesifikasi saat ini. Aturan aktif hanya Top Up QRIS, tepat 12 simbol, dan 1 Koin = Rp100.
+
 Tanggal keputusan awal: 15 Desember 2026  
 Penegasan BOS: 19 Desember 2026
 
-## Aturan produk yang berlaku
+## Catatan aturan historis (tidak aktif)
 
 Komponen profit pada ronde MENANG berada pada rentang **0,85 sampai 0,95 inklusif**, dengan langkah **0,01**. Penegasan BOS pada 19 Desember 2026 memastikan rentang 0,89–0,95 pada ZIP 11 Desember sudah usang dan tidak boleh dipakai.
 
