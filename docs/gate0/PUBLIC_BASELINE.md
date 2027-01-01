@@ -459,3 +459,11 @@ Fresh web-reader opens for `https://biner.my.id/`, `/privacy`, and `/terms` retu
 - PR #184 exact-head CI passed 420/420 with deploy skipped. It remains open/unmerged; no new production public baseline is claimed.
 - The public/auth frozen-source regression assertion in PR #176 QA failed because the candidate source hash differs from the expected baseline. See [Run 697 evidence](evidence/run697-live-v95-d1-trigger-topup-market-owner-recheck-20270102-0131.md).
 
+
+
+## G0-R698 — current v95 public observation (2027-01-02T02:30:23+07:00)
+
+- Live observation run #53175005497 passed workers.dev root navigation and Chromium mobile boot at 393×852; the logo breathing animation was detected. The custom-domain probe returned a Cloudflare challenge page with HTTP 200, so it is not accepted as an origin screenshot/status baseline.
+- Existing Run 575 full baseline is for the earlier v89 deployment. Current v95 source changes public/auth shared source blocks; the exact-head source test `public landing and authentication source blocks remain frozen` fails. This proves source drift, not by itself a visual regression.
+- Current v95 full-route, same-viewport screenshots and visual comparison remain PARTIAL / NO-GO. No public/auth page was changed in this run.
+- Evidence: [Run G0-R698](evidence/run698-live-v95-owner-d1-market-rollback-recheck-20270102-0230.md).
