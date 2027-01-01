@@ -566,3 +566,21 @@ No production Worker, D1, secret, binding, user, balance, ledger, round, settlem
 - Previous Worker v88 version/deployment metadata is retrievable; current v89 remains at 100%.
 - Availability metadata does not prove recovery. No production restore or Worker rollback was executed; rehearsal remains open.
 - Gate 0 remains NO-GO alongside Owner custody, independent PR review, production parity, and Market Reference gaps.
+
+
+## Run G0-R689 — live authority, Owner, D1 and Market Reference recheck (2027-01-01 18:32 WIB)
+
+**GATE0_DECISION: NO-GO.**
+
+- The active authority on current main is the direct BOS 19 December 2026 scope, reaffirmed by the signed commit `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`. The exact ZIP remains immutable and SHA-256 verified. The stale top block in `docs/BINER_EXECUTION_STATE.md` still repeats superseded 1 January AC-1/2/3 claims; it must be synchronized. Draft PR #179 still describes QRIS Top Up, 12 symbols and Rp100; it is not an active path and must not be reused.
+- Production Worker `biner` remains v89 / 100% (version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`). Active secret names remain ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET only. Owner bootstrap/login secret names are absent.
+- Production D1 `biner-db` remains at migration 0028, 24 tables. Read-only counts: users 17 (Admin/CLOSED 1; user/ACTIVE 5; user/CLOSED 11), owner_guard 0, koin_accounts 0, koin_admin_operations 0, koin_ledger 0, koin_rounds 0, koin_policy_versions 0, koin_policy_audit 0, koin_policy_batches 0, user_notifications 0. Global pause is 0; no active policy exists.
+- Live D1 still enforces a 100.00–100,000.00 Koin stake bound. The batch table has only a no-delete trigger; INSERT/UPDATE retirement guards are absent. PROBABILITY-only policy and round INSERT guards are present. Migrations 0029–0033 are not applied.
+- Current main still has direct ADMIN_USERNAME/ADMIN_PASSWORD Admin bootstrap in `src/index.js`; PR #183 removes that path and passes exact-head CI #53119331234 (422/422), but is open/unmerged with no review submissions or requested reviewers. Branch-protection API returned 403, so protection state is BELUM DIKETAHUI.
+- Current Member Home/Arena has the four approved symbol labels but no connected quote/chart feed or chart timeframe selector; exact disclosure is absent. The separate market module remains a legacy 24-hour ticker for PAXG/BTC/ETH/BNB/SOL/XRP and is not consumed by the Member Arena. The Koin engine has no market-price dependency.
+- Prior accepted public baseline remains the Run 655 evidence for Worker v89 (48/48 captures, 28/28 HTTP checks, 26/26 visual pairs). This run's five direct web-reader route attempts were inaccessible at the tool layer; no production outage or fresh route status is inferred.
+- All D1 reads were SELECT/metadata-only: rows_written=0, changed_db=false. No production resource or data changed.
+
+Critical blockers remain Owner custody/secret setup, independent review and merge/release of PR #183, production migration parity (50,000 cap, Global seed and batch write guards), four-symbol/five-timeframe market feed and exact disclosure, restore/Worker rollback rehearsal, branch protection/release controls and fresh public acceptance.
+
+Evidence: `evidence/run689-live-d1-owner-market-authority-recheck-20270101-1832.md`.
