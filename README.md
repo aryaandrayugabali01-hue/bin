@@ -35,7 +35,7 @@ The source applies an unconditional legacy API retirement gate. Retired wallet, 
 
 Preserved areas include authentication and sessions, profile, notifications, public landing/privacy/terms pages, Admin Member management and audit, and Owner Admin/system/audit controls.
 
-**Important:** Koin, round, reservation, recovery, ledger-backed manual credit, and persisted Admin Winrate backends must not be represented as active merely because a UI or config field exists.
+**Important:** Product requirements are not proof of live implementation. Koin, round, reservation, recovery, mandatory QRIS Dipay Top Up, 12-symbol Market Reference, FX/Koin conversion, ledger credit, and persisted Admin Winrate backends must not be represented as production-active merely because a UI or config field exists. Current production evidence remains in the execution checkpoint.
 
 ## Stack and repository layout
 
