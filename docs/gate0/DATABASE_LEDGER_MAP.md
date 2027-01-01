@@ -188,3 +188,15 @@ SELECT-only results:
 - koin_policy_batches has a no-delete trigger only; no INSERT/UPDATE retirement trigger was found.
 
 All seven read-only query steps returned rowsWritten=0. No DDL/DML or migration was executed.
+
+
+## Production D1 recheck — Run G0-R682 (2027-01-01 11:29:53 WIB)
+
+Read-only SQL against D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding DB, latest migration 0028:
+
+- Role/status: Admin/CLOSED 1; Member/ACTIVE 5; Member/CLOSED 11; Owner 0. `owner_guard` 0.
+- `admin_user_assignments`, `koin_topup_orders`, `users.auth_epoch` and `sessions.auth_epoch` are absent.
+- `koin_accounts`, `koin_ledger`, `koin_rounds`, `koin_policy_versions`, `koin_policy_audit`, `koin_policy_batches`: 0 rows.
+- `koin_round_validate_stake_bounds` still permits 10,000,000 cents (100,000.00 Koin), above the approved 5,000,000-cent cap.
+- `koin_policy_batches` has only a no-delete trigger; INSERT/UPDATE retirement triggers remain absent.
+- Every query was SELECT-only; `rows_written=0`, `changed_db=false`. No DDL/DML/migration.
