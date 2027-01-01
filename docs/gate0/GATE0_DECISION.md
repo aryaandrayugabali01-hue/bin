@@ -264,3 +264,17 @@ The latest exact-head restore rehearsal has passed the read-only production D1 e
 **GATE0_DECISION: NO-GO**
 
 Current main's profit component and total multiplier match the 19 December correction, but production D1 remains at 0028; 50.00% Global seed and 50,000 stake cap are not live. Main policy resolution still needs fail-closed handling for legacy BATCH_QUOTA rows; the QA candidate contains that guard and regression tests but has not passed exact-head CI/Owner acceptance. Member Top Up is disabled, while the exact pre-confirmation disclosure is incomplete and Market Reference remains placeholder-only. Auth provisioning and Owner custody remain critical blockers. The exact-head restore has passed its pre-migration, isolated restore and integrity stages; full candidate regression and direct Owner/Admin acceptance remain pending. No production change was made.
+
+
+### Run G0-R679 decision update — 2027-01-01T08:28:39+07:00
+
+**GATE0_DECISION: NO-GO**
+
+1. The current main contains a later BOS authority dated 1 January 2027. It supersedes the 11 December ZIP and 19 December amendment only for AC-1/2/3/5: Dipay QRIS Top Up, 12-symbol Market Reference, Rp100 nominal Koin conversion and exactly five chart timeframes. The 19 December payout correction and other non-conflicting rules remain active.
+2. Production remains Worker v89 at 100% and D1 migration 0028. The current production schema has no `admin_user_assignments` or `koin_topup_orders` tables; required production parity is not present.
+3. PR #179 exact head #5912 and PR #178 exact head #5913 are running after targeted test repairs. Their final exact-head results are not yet known.
+4. The 12-symbol candidate catalogue is not accepted: provider mappings remain CANDIDATE/PENDING, all feedStatus values are UNVERIFIED, and 5-minute Hybrid is disabled. No exact-head live provider QA evidence was obtained.
+5. Dipayuk.com API contract remains BELUM DIKETAHUI. Public docs discovered at docs.dipay.id are not the same domain and do not establish the Dipayuk adapter contract.
+6. Owner custody, independent review, protected release controls, public/auth visual acceptance, schema-aware restore and Worker rollback remain incomplete.
+
+No production Worker, D1, secret, account, balance, ledger, round, settlement, public page or auth page was changed. Gate 0 remains NO-GO for functional release or production schema/data changes.
