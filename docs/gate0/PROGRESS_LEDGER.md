@@ -570,3 +570,20 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - Production public/auth pages, Worker, D1, binding, secrets, traffic, balances, ledger, rounds, settlements and users changed: **NO**.
 - **Gate 0: NO-GO.**
 - **Next exact task:** obtain licensed account catalog responses for BTC/USDT, ETH/USDT, XAU/USD and EUR/USD plus written commercial/exchange display permission; in parallel obtain independent PR #183 security review and complete Owner bootstrap custody/release evidence. Continue production restore/Worker rollback rehearsal in an isolated QA environment.
+
+### Run G0-R692 — live authority, D1, Owner and Market Reference recheck
+
+- Task ID: G0-692-LIVE-D1-OWNER-MARKET-UI-CORRECTION-001.
+- Timestamp: 2027-01-01T14:23:14Z / 2027-01-01 21:23:14 Asia/Jakarta.
+- Reopened exact Library ZIP and verified SHA-256 MATCH 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; ZIP integrity PASS, 65 entries.
+- Rechecked main 7a6f04e0846617e91a0cd6b0dd75bf91856b85ab, audit branch pre-run HEAD fdfee57cd25b18da87dc64391617b6ab2d4655d7, Worker biner v89/100%, version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, deployment f5623454-2c7c-451e-a0c2-fb59e28edff1, D1 binding DB and UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+- D1 SELECT-only: migration 0028; 26 sqlite_master table objects, 34 triggers; Owner=0, owner_guard=0, active Admin=0, no assignment table; Koin accounts/ledger/rounds/policies/audit/batches/admin operations=0; Global pause=0. Live stake cap is 100,000 Koin; batch INSERT/UPDATE guards absent. Every query rows_written=0, changed_db=false.
+- Current main source: direct Admin-secret bootstrap remains in src/index.js; PR #183 Owner-only provisioning fix is open/unmerged, exact-head CI #53119331234 PASS 422/422, deploy SKIPPED, reviews=[] and requested_reviewers=[]. Main CI #53107088704 PASS, deploy SKIPPED.
+- Current source correction: visible Member terminal labels are MENANG/KALAH; internal WIN/LOSS aliases are not shown. The prior label-mismatch blocker is closed. Exact pre-confirmation disclosure and working Member market feed/timeframes remain missing.
+- Official provider rights: Kraken prior permission is required for certain non-personal commercial market-data use. Twelve Data external display requires plan/add-on/written rights and exchange licensing; non-US price data requires additional approval; Basic is evaluation-only. Exact account catalog and license remain BELUM DIKETAHUI.
+- Public baseline retained from Run 655 (48/48 captures, 28/28 HTTP, 26/26 visual pairs); this run's web reader did not return an origin status.
+- Files updated: new Run 692 evidence; GATE0_BASELINE.md, DATABASE_LEDGER_MAP.md, API_INVENTORY.md, AUTH_ISOLATION_AUDIT.md, MARKET_REFERENCE_AUDIT.md, OUTCOME_ADMIN_AUDIT.md, QA_RELEASE_BASELINE.md, GATE0_DECISION.md and this progress ledger.
+- Validation: main CI #53107088704 SUCCESS; PR #183 exact-head CI #53119331234 SUCCESS 422/422; production deployment SKIPPED. No local npm test claimed.
+- Production public/auth pages, Worker, D1, bindings, secrets, traffic, balances, ledger, rounds, settlements and users changed: NO.
+- Gate 0: NO-GO.
+- Next exact task: obtain current licensed provider account catalog/rights for the four exact symbols and five timeframes, then verify freshness/error handling in isolated QA; keep production unchanged.
