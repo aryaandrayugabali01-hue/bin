@@ -1807,3 +1807,11 @@ Current run authority is the explicit four-symbol visual-only contract: BTC/USDT
 - Runtime REST/OHLC matrix (4×5) was not completed: container DNS failed for `biquote.io`; web retrieval of raw JSON endpoints was inaccessible. Documentation and instrument pages are not a runtime acceptance test.
 - Production v89 still uses the legacy PAXG/BTC/ETH/BNB/SOL/XRP ticker and six `.vxc` Member symbols. Current main still has legacy generic `src/market-data.js` and does not integrate the four-symbol Member feed.
 - Evidence: [Run G0-R695](docs/gate0/evidence/run695-production-worker-d1-member-source-audit-20270101-2324.md); [Biquote API docs](https://api.biquote.io/docs/); [Biquote terms](https://api.biquote.io/terms.html).
+
+
+## Run G0-R696 — deployed catalog mismatch (2027-01-02 00:30 WIB)
+
+- Active Worker v92 source catalog has 12 symbols, not the four BOS-authorized visual references. The catalog also exports an IDR-per-Koin constant of 100.
+- Member UI source includes H4 in addition to the five allowed timeframes. Provider entries are marked candidate/unverified; runtime 4×5 quote/OHLC freshness coverage is not established.
+- Current Worker source is PR #176 commit \`1a70f4ef6da5004443571ce33a534929696e5e85\`, while current main remains \`7a6f04e0846617e91a0cd6b0dd75bf91856b85ab\`.
+- See [Run G0-R696](evidence/run696-live-v92-authority-drift-public-boot-and-owner-audit-20270102-0030.md).
