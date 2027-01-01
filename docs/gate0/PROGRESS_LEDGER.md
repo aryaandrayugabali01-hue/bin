@@ -643,3 +643,9 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - **Blockers:** Worker/D1 parity; Owner secret custody and independent review; Member market feed; exact disclosure; provider runtime coverage; restore/rollback; public smoke.
 - **Production impact:** public/auth pages NO; Worker NO; D1 NO; secrets/bindings NO; balances/ledger/rounds/settlements/users NO; `rows_written=0`, `changed_db=false`.
 - **Next task:** G0-R696 — close Owner review/custody and produce a non-production migration/restore parity rehearsal; then re-run Biquote 4×5 runtime coverage from an environment with outbound DNS and update the Gate 0 matrix.
+
+## Final audit branch state after Run G0-R695 documentation updates
+
+- Latest audit branch commit: `7bf7ef4598161f8e932b8ba5983a710beea9a611`.
+- Rechecked compare main → audit branch after all Run 695 commits: 2 commits behind / 2,433 commits ahead; merge base `ebcc6e2c430c268e30fb44556391907f58cd8e6b`.
+- No workflow run was triggered for the documentation-only audit commits. Existing main and PR #183 validation results remain the last code-test evidence.
