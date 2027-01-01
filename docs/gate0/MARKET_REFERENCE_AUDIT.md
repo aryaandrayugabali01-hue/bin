@@ -1769,3 +1769,10 @@ Current run authority is the explicit four-symbol visual-only contract: BTC/USDT
 - Kraken's official API notice requires prior permission for certain non-personal commercial use of public endpoint data, including market data: https://docs-legacy.kraken.com/api/docs/guides/global-intro/.
 - Twelve Data Terms of Use (last updated 2026-11-28) allow external display/redistribution only when the subscription tier, add-on or separate written agreement grants it: https://twelvedata.com/terms. Business pricing says external display is subject to exchange licensing, non-US price data requires additional approval, redistribution requires a separate agreement, and Basic is evaluation-only/non-commercial: https://twelvedata.com/pricing-business.
 - Exact account catalog coverage for BTC/USDT, ETH/USDT, XAU/USD and EUR/USD, and the required timeframes under the intended account/license, remain BELUM DIKETAHUI. No provider is accepted.
+
+### Additional official Twelve Data catalog verification — Run G0-R692
+
+- The official reference-data article documents /cryptocurrencies and /forex_pairs catalog endpoints; its examples include EUR/USD and ETH/BTC. The official WebSocket guide shows XAU/USD and BTC/USD examples. The official time-series documentation lists 1min, 5min, 15min, 30min and 1h intervals.
+- These public examples establish that the API family supports the required interval set and some required market classes, but do not prove BTC/USDT and ETH/USDT are present in the connected account's catalog or licensed for the intended display.
+- The public Twelve Data market index shows XAU/USD, EUR/USD, BTC/USD and ETH/USD examples; no exact BTC/USDT or ETH/USDT catalog response was retrieved. Exact pair availability remains BELUM DIKETAHUI.
+- References: https://support.twelvedata.com/en/articles/5620513-how-to-find-all-available-symbols-at-twelve-data ; https://support.twelvedata.com/en/articles/5620516-how-to-stream-the-data ; https://twelvedata.com/docs/momentum-indicators ; https://twelvedata.com/markets/search.
