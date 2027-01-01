@@ -538,3 +538,19 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - D1 Time Travel bookmark endpoint returned an existing bookmark for `biner-db`.
 - Previous Worker v88 version `e24e7101-f494-4947-844a-e8c5a5b2721d` and deployment `5e62d3db-d3eb-477b-9684-8654e03190ad` are retrievable; current v89 deployment remains at 100%.
 - No restore/rollback operation was executed. Production recovery rehearsal remains BELUM DIKETAHUI.
+
+
+## Run G0-R689 — live authority, Owner, D1 and Market Reference recheck
+
+- **Task ID:** `G0-689-LIVE-OWNER-MARKET-D1-RECHECK-001`.
+- **Timestamp:** 2027-01-01T11:32:51Z / 2027-01-01 18:32:51 Asia/Jakarta.
+- Reopened Library authority ZIP `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 MATCH `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; unzip integrity PASS (65 entries).
+- Rechecked main `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`; main CI #53107088704 SUCCESS. PR #183 head `9a6b38ae3a76139cd851538b3b78bce35a551606`, exact-head CI #53119331234 SUCCESS (422/422), deployment SKIPPED; PR open, unmerged, no reviews or requested reviewers.
+- Cloudflare read-only: Worker `biner` v89 / 100%, active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. Secret names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; no Owner names. No secret values read.
+- D1 SELECT/PRAGMA recheck: 24 tables, latest migration 0028; users=17; owner_guard=0; Koin accounts/admin operations/ledger/rounds/policy versions/policy audit/batches/notifications=0; Global pause=0. Live stake trigger max=10,000,000 cents (100,000 Koin); batch table has no INSERT/UPDATE retirement trigger. rows_written=0, changed_db=false.
+- Source audit: current main `src/index.js` retains direct Admin-secret bootstrap; PR #183 fixes it but remains unreviewed/unmerged. `src/ui.js` lists four symbols but quotes/chart and chart timeframes are placeholders; exact disclosure is missing. `src/market-data.js` is a legacy six-base 24-hour ticker path; Member Arena does not consume it. `src/koin-engine.js` is PROBABILITY-only and has no market-price dependency.
+- Public baseline: retained accepted Run 655 evidence for v89; current web-reader attempts could not retrieve five public routes, so no new status/screenshot was accepted.
+- Files updated: Run 689 evidence and the Gate 0 baseline, decision, database, market, auth, QA, public and progress documents on this audit branch. No application source or production release changed.
+- Production public/auth pages, Worker, D1, secrets, bindings, traffic, users, balances, ledger, rounds and settlements changed: **NO**.
+- **Gate 0: NO-GO.**
+- **Next exact task:** obtain independent security review for PR #183; in parallel close provider/feed acceptance and prepare a non-destructive production restore/Worker rollback rehearsal. Do not apply production migrations or deploy before Gate 0 GO.
