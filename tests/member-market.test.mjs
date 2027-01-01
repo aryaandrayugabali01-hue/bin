@@ -13,6 +13,8 @@ import {
 } from '../src/member-market.js';
 import { SUPPORTED_KOIN_SYMBOLS } from '../src/config/catalog.js';
 
+const memberUiSource = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
+
 const EXPECTED_SYMBOLS = [
   'XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD',
   'BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'
@@ -270,6 +272,14 @@ test('Koin market conversion rounds upward to hundredths without floating roundi
   assert.equal(ceilKoinAmount('60005', '17500'), '10500875.00');
 });
 
+
+
+test('Member Market Reference UI uses exactly the five approved intervals in fallback and selection paths', () => {
+  assert.ok(memberUiSource.includes("state.koinMarketTimeframes=['M1','M5','M15','M30','1H']"));
+  assert.ok(memberUiSource.includes("if(['M1','M5','M15','M30','1H'].includes(timeframe))"));
+  assert.equal(memberUiSource.includes("state.koinMarketTimeframes=['M1','M5','M15','M30','H1','H4']"), false);
+  assert.equal(memberUiSource.includes("if(['M1','M5','M15','M30','H1','H4'].includes(timeframe))"), false);
+});
 
 test('Market Reference exposes exactly five approved chart timeframes independently of Koin round durations',async()=>{
  const {MEMBER_MARKET_TIMEFRAMES}=await import('../src/member-market.js');
