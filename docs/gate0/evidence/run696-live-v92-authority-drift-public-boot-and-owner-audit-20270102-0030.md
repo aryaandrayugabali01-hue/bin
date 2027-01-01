@@ -89,3 +89,14 @@ This run did not change public pages, production Worker, production D1, secrets,
 
 - New Biner CI run #53173998820 for head `d523e6d2d53c1c47d19e5317ee24d01454379148` is **in progress**. Source packing, dependency installation, and isolated local D1 migration history have completed; source/regression validation is running.
 - No final pass/fail is claimed yet.
+
+
+## Live deployment v93 addendum (2027-01-02 00:35 WIB)
+
+- Cloudflare now reports Worker **v93** at 100% traffic: version ID `fc0819b2-8433-4271-af61-f3aa86eb3c32`, deployment ID `4f08410e-d33e-41d6-a9e9-c58b27eae368`, deployed `2027-01-01T17:34:38.516918Z`. Source commit is `5b37d86efd7141f8c38c5500ff0f167d57703c5a`, PR #176, branch `arena/02e8dc21-bin`. PR #176 remains OPEN/DRAFT/UNMERGED, now 256 commits and 134 changed files.
+- Exact v93 source still defines 12 catalog symbols and `INTERNAL_NOMINAL_PER_COIN_IDR=100`; `src/koin-topup.js` still defines `IDR_PER_KOIN=100` and GET/POST Top Up handlers.
+- The Member UI still calls `GET /api/koin/topups?limit=50`, retains the Top Up tab and Top Up QRIS Dipay status/card, and renders Rp payment estimates/details when the gateway is ready. When the D1 schema is not ready it displays a schema/gateway status note, not the required inert `Segera Hadir` placeholder. The API is still called.
+- v93 source contains no `stopHeroCarousel` reference. The prior UI Boot QA run #53173251957 failed before Chromium/browser validation on the preceding commit: 605 tests, 600 passed, 4 failed, 1 skipped. The new v93 commit has no exact-head CI run yet; post-v93 browser acceptance is BELUM DIKETAHUI.
+- D1 recheck: 28 migrations, latest `0028_winrate_multiplier_contract.sql`; `koin_topup_orders` table count 0. Successful SELECT metadata: `rows_written=0`, `changed_db=false`.
+- PR #184 exact-head CI #53173998820 remains in progress.
+- Gate 0 remains **NO-GO**.
