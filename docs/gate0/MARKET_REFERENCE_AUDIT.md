@@ -1876,3 +1876,7 @@ Current run authority is the explicit four-symbol visual-only contract: BTC/USDT
 - Biquote catalog entries are marked CANDIDATE and feedStatus UNVERIFIED; inspected entries set is5mEnabled=false. Exact four-symbol × five-timeframe runtime acceptance remains unproven.
 - Deployed Worker also has independent ticker fallback code for other crypto symbols; this is not evidence of the approved BTC/USDT, ETH/USDT, XAU/USD, EUR/USD five-timeframe feed.
 - Market Reference remains visual-only by contract. See [Run 699 evidence](docs/gate0/evidence/run699-current-v95-live-parity-public-d1-ci-recheck-20270102-0324.md).
+
+### G0-R699 exact v95 catalog extraction
+
+The active Worker bundle's 12 catalog symbols are `XAGUSD`, `XAUUSD`, `AUDUSD`, `EURUSD`, `GBPUSD`, `NZDUSD`, `BCHUSD`, `BTCEUR`, `BTCUSD`, `DOGEUSD`, `ETHUSD`, and `LTCUSD`. The approved exact pairs BTC/USDT and ETH/USDT are absent; XAU/USD and EUR/USD are represented as XAUUSD/EURUSD. All inspected Biquote catalog entries remain CANDIDATE/UNVERIFIED and have `is5mEnabled=false`. The timeframe constant list (1m, 5m, 15m, 30m, 1h) does not establish per-instrument enablement. The same module declares `INTERNAL_NOMINAL_PER_COIN_IDR=100` and FX references USD/IDR or EUR/IDR, violating the no-Koin-IDR-value contract. Full source evidence: [Run 699](docs/gate0/evidence/run699-current-v95-live-parity-public-d1-ci-recheck-20270102-0324.md).
