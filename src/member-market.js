@@ -1,4 +1,5 @@
 import { IMMUTABLE_INSTRUMENTS, SUPPORTED_KOIN_SYMBOLS } from './config/catalog.js';
+import { marketPriceToKoinMinorUnits, formatKoinMinorUnits } from './koin-conversion.js';
 
 const CACHE_TTL_MS = 5000;
 const MAX_FRESH_QUOTE_AGE_MS = 5000;
@@ -34,8 +35,7 @@ export const MEMBER_MARKET_TIMEFRAMES = Object.freeze([
  Object.freeze({id:'M5',biquote:'5m',kraken:5,minutes:5}),
  Object.freeze({id:'M15',biquote:'15m',kraken:15,minutes:15}),
  Object.freeze({id:'M30',biquote:'30m',kraken:30,minutes:30}),
- Object.freeze({id:'H1',biquote:'1h',kraken:60,minutes:60}),
- Object.freeze({id:'H4',biquote:'4h',kraken:240,minutes:240})
+ Object.freeze({id:'H1',biquote:'1h',kraken:60,minutes:60})
 ]);
 
 async function fetchJson(url) {
@@ -61,13 +61,8 @@ function decimalParts(value) {
 }
 
 function ceilKoinAmount(price, fxRate) {
-  const p = decimalParts(price);
-  const fx = decimalParts(fxRate);
-  if (!p || !fx || p.integer <= 0n || fx.integer <= 0n) return null;
-  const denominator = 10n ** BigInt(p.scale + fx.scale);
-  const numerator = p.integer * fx.integer;
-  const cents = (numerator + denominator - 1n) / denominator;
-  return (cents / 100n).toString() + '.' + String(cents % 100n).padStart(2, '0');
+  const minorUnits = marketPriceToKoinMinorUnits(price, fxRate);
+  return minorUnits === null ? null : formatKoinMinorUnits(minorUnits);
 }
 
 function midpoint(bid, ask) {
