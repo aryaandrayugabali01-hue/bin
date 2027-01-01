@@ -100,3 +100,8 @@ PR #176's changed-file inventory includes `src/public-shell.js`, `src/legal-page
 - Cloudflare deployment history reports active v95 deployment source as `api`, strategy `percentage`, 100% traffic, and annotation `workers/triggered_by=deployment`. The deployment actor and exact GitHub workflow/job that issued the API deployment are BELUM DIKETAHUI.
 - GitHub workflow lookup for PR #176 head commit `f7d53334da560831c409a8425130416a13dce748` returned UI Boot/Mobile QA and Production Live Observation runs, but no deploy workflow run. The PR #176 exact-head CI deployment job was SKIPPED. Thus the current production deployment is not evidenced as an approved merge-to-main release; source commit maps to the open draft PR, and the deployment API actor/provenance remains unresolved.
 - PR #176 also includes contradictory 22-Dec QRIS Top Up and 24-Dec Top Up decision documents. They are not authoritative against the direct BOS 19-Dec authority in this execution.
+
+
+## 11. Release workflow trigger provenance
+
+The deployed PR #176 head's `.github/workflows/deploy.yml` configures push deployment only for `main` and `security/owner-guard-csrf-mainline-20261215`; manual `workflow_dispatch` requires explicit `release_authorized=YES`, D1 migration approval, Worker deployment approval, exact Gate 0 GO commit, backup/restore evidence, rollback evidence and a change reference. PR #176's head branch is not in the push trigger. The Cloudflare v95 deployment is API-sourced and no GitHub deploy workflow run was found for its source commit. Therefore the exact deployment actor/token/trigger remains BELUM DIKETAHUI and the deployment is not evidenced as passing the documented release gate.
