@@ -1,6 +1,6 @@
 -- BINER v1.1: the initial Global Winrate is 50.00% by the explicit product decision.
--- Seed only when no Global policy version exists; never overwrite an Admin-created policy.
--- The active Admin/Owner is recorded as the actor and the policy change is fully audited.
+-- Only an active Admin may be recorded as the actor for this Admin-controlled policy.
+-- If no active Admin exists, leave Global unseeded and fail closed until an Admin exists.
 INSERT INTO koin_policy_versions (
   id,scope,target_user_id,version,target_winrate_bp,distribution_mode,batch_size,
   is_enabled,effective_at,expires_at,reason,actor_user_id,actor_role,request_id,created_at
@@ -14,8 +14,8 @@ SELECT
 FROM (
   SELECT id,role
   FROM users
-  WHERE role IN ('admin','owner') AND status='ACTIVE'
-  ORDER BY CASE role WHEN 'admin' THEN 0 ELSE 1 END, created_at ASC
+  WHERE role='admin' AND status='ACTIVE'
+  ORDER BY created_at ASC
   LIMIT 1
 ) AS actor
 WHERE NOT EXISTS (

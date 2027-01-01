@@ -54,7 +54,7 @@ Full 84-file manifest verification and extraction are required when:
 - a required document or manifest entry cannot be read;
 - a concrete integrity discrepancy is found.
 
-If the per-execution SHA-256 matches, the prior 64/64 manifest verification may be reused; still read the active authority documents needed for the current task.
+If the per-execution SHA-256 matches, the prior 84/84 manifest verification may be reused; still read the active authority documents needed for the current task.
 
 Additional revalidation triggers:
 - a newly supplied archive has a different SHA-256;

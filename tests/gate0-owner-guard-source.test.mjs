@@ -5,28 +5,38 @@ import test from 'node:test';
 const source = await readFile(new URL('../src/index.js', import.meta.url), 'utf8');
 
 test('Owner sessions require an exact owner_guard binding', () => {
-  assert.match(source, /u\.role<>'owner' OR \(\s*EXISTS \(SELECT 1 FROM owner_guard g WHERE g\.singleton_id=1 AND g\.owner_user_id=u\.id\)/s);
+  assert.match(source, /u\.role<>'owner' OR \(\s*EXISTS\s*\(\s*SELECT 1 FROM owner_guard g WHERE g\.singleton_id=1 AND g\.owner_user_id=u\.id\)/s);
 });
 
 test('unsafe API requests reject mismatched Origin and cross-site Fetch Metadata', () => {
-  assert.match(source, /\['POST', 'PUT', 'PATCH', 'DELETE'\]\.includes\(method\)[\s\S]{0,260}origin !== url\.origin[\s\S]{0,140}fetchSite === 'cross-site'[\s\S]{0,140}CROSS_ORIGIN_FORBIDDEN/);
+  assert.ok(source.includes("const originMatches = origin === url.origin;"));
+  assert.ok(source.includes("const fetchMetadataMatches = fetchSite === 'same-origin';"));
+  assert.ok(source.includes("const invalidOrigin = origin !== null && !originMatches;"));
+  assert.ok(source.includes("const invalidFetchSite = fetchSite !== null && !fetchMetadataMatches;"));
+  assert.ok(source.includes('CROSS_ORIGIN_FORBIDDEN'));
 });
 
 test('first-time Owner bootstrap selects Member session unless an Owner session is explicitly present', () => {
   assert.ok(source.includes("const isOwnerBootstrap = path === '/api/owner/bootstrap' && method === 'POST';"));
-  assert.ok(source.includes("const ownerBootstrapUsesOwnerSession = isOwnerBootstrap && Boolean(parseCookie(request, 'biner_owner_session'));"));
+  assert.ok(source.includes('const ownerBootstrapSession = isOwnerBootstrap'));
+  assert.ok(source.includes("await currentUser(request, env, 'biner_owner_session')"));
+  assert.ok(source.includes(': null;'));
+  assert.ok(source.includes("const ownerBootstrapUsesOwnerSession = Boolean(ownerBootstrapSession);"));
+  assert.ok(source.includes("const sessionName = path.startsWith('/api/admin/') ? 'biner_admin_session'"));
   assert.ok(source.includes(": 'biner_session';"));
-});test('Owner bootstrap batches guard, role, session and audit writes', () => {
+});
+
+test('Owner bootstrap batches guard, role, session and audit writes', () => {
   assert.match(source, /INSERT INTO owner_guard\(singleton_id,owner_user_id\)[\s\S]{0,500}UPDATE users SET role='owner'[\s\S]{0,600}INSERT INTO sessions[\s\S]{0,500}auditStatement\([\s\S]{0,300}await env\.DB\.batch\(statements\)/);
 });
 
 test('Owner control login creates or adopts only a singleton guard-bound Owner', () => {
   assert.match(source, /async function ensureOwnerControlUser[\s\S]{0,2600}owners\.length !== 1 \|\| !guard \|\| owners\[0\]\.id !== guard\.owner_user_id/);
 });
+
 test('Owner session rejects singleton drift even when owner_guard points to one Owner', () => {
   assert.match(source, /owner_identity\.role='owner'\)\s*=\s*1/);
 });
-
 
 test('registration reserves the internal system email namespace', () => {
   assert.ok(source.includes("email.endsWith('@internal.biner.invalid')"));

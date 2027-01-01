@@ -36,3 +36,10 @@ test('registration sends normalized phone, email, full name and password',()=>{
  assert.ok(ui.includes("body:{email,phone:normalizedPhone,displayName,password:data.password}"));
  assert.doesNotMatch(ui,/inviteCode:/);
 });
+
+test('new Member registration preserves the frozen six-character password minimum',()=> {
+ const h=registrationHandler();
+ assert.ok(h.includes("password.length < 6 || password.length > 128"));
+ assert.ok(ui.includes('id="auth-register-password" name="password" type="password" autocomplete="new-password" minlength="6" maxlength="128"'));
+ assert.ok(ui.includes('Gunakan minimal 6 karakter.'));
+});

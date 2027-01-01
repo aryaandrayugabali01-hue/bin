@@ -12,11 +12,12 @@ const fnv64Utf16 = value => {
   }
   return hash.toString(16).padStart(16, '0');
 };
-const [readme, packageJson, engine, ui, authority, amendment15, amendment19, payoutDecision, multiplierContract, globalDefault, migration0031, workflow, manifest] = await Promise.all([
+const [readme, packageJson, engine, ui, legal, authority, amendment15, amendment19, payoutDecision, multiplierContract, globalDefault, migration0031, workflow, manifest] = await Promise.all([
   read('../README.md'),
   read('../package.json'),
   read('../src/koin-engine.js'),
   read('../src/ui.js'),
+  read('../src/legal-pages.js'),
   read('../docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md'),
   read('../docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md'),
   read('../docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-19.md'),
@@ -125,4 +126,43 @@ test('public landing and authentication source blocks remain frozen', () => {
   assert.equal(fnv64Utf16(sourceFunction('isPublicLandingRoute')), '0c8c6512db18c87e');
   assert.equal(fnv64Utf16(sourceFunction('publicLandingView')), 'c86f8382e1191fbb');
   assert.equal(fnv64Utf16(sourceFunction('authView')), '891c9f702ec73680');
+});
+
+test('Member Top Up UI implements the mandatory Dipay invoice and detail flow', () => {
+  const start = ui.indexOf('function memberKoinHomeView(){');
+  const end = ui.indexOf('function memberKoinLogView(){', start);
+  assert.ok(start >= 0 && end > start, 'active Member game screen block must exist');
+  const gameViews = ui.slice(start, end);
+  assert.doesNotMatch(gameViews, /DATA CONTOH|Saldo IDR|Wallet IDR/i);
+  assert.match(ui, /KOIN INTERNAL · TOP UP QRIS DIPAY/);
+  assert.match(ui, /id="koin-topup-form"/);
+  assert.match(ui, /data-koin-topup-open/);
+  assert.match(ui, /data-koin-topup-check/);
+  assert.match(ui, /function memberKoinTopupDetailView/);
+  assert.doesNotMatch(ui, /Top Up Segera Hadir|disabled aria-disabled="true">Segera Hadir/i);
+});
+
+
+test('public and authentication shared styles remain frozen', () => {
+  const cssRule = (selector, occurrence = 0) => {
+    let from = 0;
+    let start = -1;
+    for (let index = 0; index <= occurrence; index += 1) {
+      start = ui.indexOf(selector, from);
+      assert.ok(start >= 0, selector + ' must remain present');
+      from = start + selector.length;
+    }
+    const end = ui.indexOf('}', start);
+    assert.ok(end > start, selector + ' must be a complete CSS rule');
+    return ui.slice(start, end + 1);
+  };
+  assert.equal(fnv64Utf16(cssRule(':root{')), 'a832457ed393abf8');
+  assert.equal(fnv64Utf16(cssRule('button{min-height:42px;border-radius:12px;background:linear-gradient(115deg,')), '95abe96c6e1c3c65');
+  assert.equal(fnv64Utf16(cssRule('.brandmark{')), '9d96a6cf3488cd70');
+  assert.equal(fnv64Utf16(cssRule('.status{')), 'd9677e7f97cab1a4');
+  assert.equal(fnv64Utf16(cssRule('.notice{')), 'ffcf99051991fee8');
+  assert.equal(fnv64Utf16(cssRule('.nx-public-landing .run-block__list-item:hover{', 1)), 'df4cbb387cccf942');
+  assert.equal(fnv64Utf16(cssRule('.nx-public-nav-cta{')), 'd3080bb887fa7fe3');
+  assert.equal(fnv64Utf16(cssRule('body.auth-screen:not(.auth-user-screen) .auth-control form button[type=submit]{')), 'cd1cc137db9a65b8');
+  assert.equal(fnv64Utf16(legal), '1e536a7d9cfce242');
 });
