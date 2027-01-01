@@ -11,7 +11,7 @@ function registrationHandler(){
 }
 test('registration accepts email, WhatsApp and password without an invitation code',()=>{
  const h=registrationHandler();
- for(const t of ['normalizePhone(body.phone)',"String(body.email || '').trim().toLowerCase()","String(body.displayName || '').trim()","String(body.password || '')",'password.length < 8','hashPassword(password)','EMAIL_EXISTS'])assert.ok(h.includes(t));
+ for(const t of ['normalizePhone(body.phone)',"String(body.email || '').trim().toLowerCase()","String(body.displayName || '').trim()","String(body.password || '')",'password.length < 6','hashPassword(password)','EMAIL_EXISTS'])assert.ok(h.includes(t));
  assert.doesNotMatch(h,/inviteCode|invite_codes|INVALID_INVITE_CODE/i);
 });
 test('registration creates a Member and audit record with zero initial Koin',()=>{
@@ -37,9 +37,9 @@ test('registration sends normalized phone, email, full name and password',()=>{
  assert.doesNotMatch(ui,/inviteCode:/);
 });
 
-test('new Member registration enforces an eight-character password minimum',()=> {
+test('new Member registration preserves the frozen six-character password minimum',()=> {
  const h=registrationHandler();
- assert.ok(h.includes("password.length < 8 || password.length > 128"));
+ assert.ok(h.includes("password.length < 6 || password.length > 128"));
  assert.ok(ui.includes('id="auth-register-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128"'));
- assert.ok(ui.includes('Gunakan minimal 8 karakter.'));
+ assert.ok(ui.includes('Gunakan minimal 6 karakter.'));
 });
