@@ -1028,3 +1028,11 @@ The 11 December ZIP documents retain historical `0.89–0.95` and `BATCH_QUOTA` 
 - Global 50.00% seed migration 0031 is not live and its actor precondition cannot be met while Owner=0 and active Admin=0.
 - The exact pre-confirmation disclosure remains incomplete in `src/ui.js`; effective Winrate and source appear as a separate field but the required literal disclosure is absent.
 - Production outcome/settlement parity, payout factor-lock timing, and recovery behaviour remain unproven against Worker v89. Gate 0 remains NO-GO.
+
+
+### Run G0-R684A — Global seed and retired batch controls
+
+- Synthetic migration 0031 test proves no Global policy is seeded when no ACTIVE Admin/Owner exists; with a synthetic ACTIVE Owner it creates a 50.00% PROBABILITY Global policy and one audit record, and rerun is idempotent.
+- Synthetic migration 0033 test rejects new batch rows, historical batch updates and BATCH_QUOTA policy inserts. Production still lacks these 0033 INSERT/UPDATE guards.
+- Live D1 has one `koin_policy_control` row, zero active Global policy rows, zero batch rows and no Global pause.
+- Production seed and batch retirement acceptance remain blocked by migration 0028 parity and Owner/Admin custody. Synthetic tests do not prove deployed Worker behaviour.
