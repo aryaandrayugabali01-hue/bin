@@ -18,8 +18,11 @@
 - Repository: aryaandrayugabali01-hue/bin.
 - Default branch: `main`; base commit for this scoped cleanup: `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7`.
 - Documentation cleanup branch: `qa/three-active-product-rules-20270101`.
-- Scope: product-authority text and historical notices only. Application handlers, runtime validators, UI behavior, migrations, D1 data, Worker configuration, secrets, bindings, domain, and production traffic are unchanged.
-- The active contract has exactly three product rules: QRIS Top Up active, exactly 12 catalogue symbols, and 1 Koin = Rp100.
+- Pull request: [#181 — narrow the three BOS product decisions and preserve Winrate](https://github.com/aryaandrayugabali01-hue/bin/pull/181); open, not merged.
+- Latest reviewed candidate before this checkpoint update: `fb80f54a2ed2fd9915285ae6e2aecca0555f7d34`; exact-head CI run #6018 was still in progress.
+- Scope: product-authority text, historical notices, and documentation-contract tests only. Application handlers, runtime validators, UI behavior, migrations, D1 data, Worker configuration, secrets, bindings, domain, and production traffic are unchanged.
+- The three scoped product decisions are QRIS Top Up active, exactly 12 catalogue symbols, and 1 Koin = Rp100. The existing Winrate rule is an explicit exception and remains unchanged.
+- The existing Winrate source specifications and policy wording were restored to match `main`; Global default 50.00%, Global/Per User controls, range and step, eligibility/precedence, and PROBABILITY mechanism remain unchanged.
 - Main source still reports `topUp: 'DISABLED'` in `/api/config`; AC-1 runtime activation is **NOT VERIFIED**. This documentation cleanup does not activate or deploy Top Up.
 - The Revisi 8 archive identity and hash remain pinned in [BASELINE_MANIFEST.md](BASELINE_MANIFEST.md). The original ZIP was not available for direct reading in this session; the recorded 84/84 manifest verification remains historical baseline evidence, not a re-verification in this work unit.
 
