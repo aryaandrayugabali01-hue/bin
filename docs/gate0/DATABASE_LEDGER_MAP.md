@@ -279,3 +279,12 @@ The app's conditional update `WHERE status='RUNNING' AND ends_at<=?` plus trigge
 - `koin_round_validate_stake_bounds` still allows 10,000–10,000,000 cents (100.00–100,000.00 Koin); 50,000 cap migration is not live.
 - D1 Time Travel bookmark exists at metadata level; no restore rehearsal was performed.
 - Direct D1 SELECT probe metadata: `rows_written=0`, `changes=0`, `changed_db=false`. Evidence: `evidence/run687-live-cloudflare-github-recheck-20270101-1626.md`.
+
+
+## Run G0-R687 follow-up — existing QA D1 lineage
+
+- Existing QA Worker `biner-qa` v1 (100%) is bound to `biner-qa-db`, UUID `9e9c1359-db5b-4837-a53e-bc63ef38a07a`.
+- QA D1 has 26 tables, latest migration id 38 / `0041_koin_topup_qris.sql`; the applied history includes 0031 Global seed, 0032 50,000 cap, 0033 batch retirement, 0038 market master, 0039 Admin assignments and 0040 batch write-path retirement.
+- QA aggregate counts: users=2, owner_guard=1, koin_accounts=0, koin_ledger=0, koin_rounds=0, koin_topup_orders=0. No PII was returned.
+- Current main migration directory ends at 0033. The existing QA D1 is on a divergent later migration chain and contains an Owner Guard row; it was not modified or used as a clean target.
+- Local export/restore integration test passed in CI #53108239448 (subtest 61) using two disposable local D1 roots. Production restore remains unverified.
