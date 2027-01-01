@@ -119,7 +119,7 @@ test('Control login rate-limits before managed Admin lookup and PBKDF2 verificat
   const block = worker.slice(start, end);
   const rateLimitIndex = block.indexOf('admitDualRateLimitAttempt(env, limiterKeys)');
   const managedLookupIndex = block.indexOf("SELECT id,email,display_name,role,status,password_hash FROM users WHERE email=? AND role='admin'");
-  const passwordVerifyIndex = block.indexOf('verifyPassword(password, managed.password_hash)');
+  const passwordVerifyIndex = block.indexOf('verifyPassword(password, managedAccount.password_hash)');
   assert.ok(start >= 0 && end > start, 'control login handler must be present');
   assert.ok(rateLimitIndex >= 0 && managedLookupIndex > rateLimitIndex && passwordVerifyIndex > rateLimitIndex,
     'blocked managed Admin login must be rejected before account lookup and PBKDF2 password verification');
