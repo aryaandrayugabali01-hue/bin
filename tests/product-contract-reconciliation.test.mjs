@@ -67,25 +67,29 @@ test('Current product metadata and README describe a non-cash Koin game with a 5
   assert.equal(pkg.description, 'BINER closed-loop non-cash Koin game platform');
   assert.match(readme, /maximum of 50,000\.00 Koin/);
   assert.doesNotMatch(readme, /maximum of 100,000 Koin/);
-  assert.match(readme, /Market Reference contains exactly 12 symbols/);
-  assert.match(readme, /1 Koin = Rp100/);
-  assert.match(authority, /Top Up \*\*must be enabled as a required product feature\*\*/);
-  assert.match(authority, /XAGUSD[\s\S]*LTCUSD/);
-  assert.match(authority, /1m[\s\S]*5m[\s\S]*15m[\s\S]*30m[\s\S]*1H/);
-  assert.match(authority, /1 Koin = Rp100/);
-  assert.match(authority, /4H.*not an approved chart timeframe/);
-  assert.doesNotMatch(readme, /Top Up.*disabled|Segera Hadir/);
+  assert.match(readme, /Top Up is a disabled/);
+  assert.doesNotMatch(readme, /12-symbol catalogue|1 Koin = Rp100|QRIS Dipay is a mandatory/i);
+  assert.match(readme, /exactly four symbols: BTC\/USDT, ETH\/USDT, XAU\/USD and EUR\/USD/);
+  assert.match(authority, /supersedes the earlier 1 January 2027 authority note/i);
+  assert.match(authority, /Top Up is only a disabled placeholder labelled \*\*Segera Hadir\*\*/);
+  assert.match(authority, /Koin has no IDR\/Rupiah value, exchange rate/);
+  assert.match(authority, /exactly four approved symbols/);
+  assert.match(authority, /BTC\/USDT, ETH\/USDT, XAU\/USD and EUR\/USD/);
+  assert.match(authority, /exactly \*\*1m, 5m, 15m, 30m and 1H\*\*/);
+  assert.match(authority, /\*\*PROBABILITY only\*\*/);
+  assert.match(authority, /\*\*BATCH_QUOTA is retired\*\*/);
   assert.match(engine, /const MAX_ROUND_STAKE_CENTS = 50000 \* 100;/);
 });
 
-test('Active Member Koin screens contain no demo financial fixtures and follow the mandatory Top Up authority', () => {
+test('Active Member Koin screens preserve the non-cash contract and disabled Top Up placeholder', () => {
   const start = ui.indexOf('function memberKoinHomeView(){');
   const end = ui.indexOf('function render(){', start);
   assert.ok(start >= 0 && end > start, 'active Member Koin screen block must exist');
   const activeMemberViews = ui.slice(start, end);
-  assert.doesNotMatch(activeMemberViews, /DATA CONTOH|Saldo IDR|Wallet IDR/i);
-  assert.match(authority, /AC-1[\s\S]*QRIS Dipay/);
-  assert.match(authority, /AC-2[\s\S]*12 approved symbols/);
+  assert.doesNotMatch(activeMemberViews, /DATA CONTOH|Saldo IDR|Wallet IDR|\bRp\b|\bIDR\b/i);
+  assert.match(authority, /Top Up is only a disabled placeholder/);
+  assert.match(activeMemberViews, /Top Up belum aktif/);
+  assert.match(activeMemberViews, /disabled aria-disabled="true"/);
   assert.match(activeMemberViews, /Pengali total otomatis 1,85x–1,95x saat MENANG/);
 });
 
