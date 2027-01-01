@@ -559,3 +559,10 @@ No production Worker, D1, secret, binding, user, balance, ledger, round, settlem
 - Current main candidate lists the four BOS symbols but only provides 24-hour ticker data for legacy bases, and the Member Arena still renders placeholder quotes/chart with no chart timeframe controls. `GET /api/market` is not consumed by Member Arena.
 - Provider fallback, cache TTL and stale window exist in the backend ticker module; Member-facing loading/stale/disconnect/rate-limit/error states and exact disclosure are not complete.
 - This newly verified Market Reference gap is a critical NO-GO item. No source, public page or production resource was changed.
+
+## Run G0-R688 follow-up — recovery metadata check
+
+- Existing D1 Time Travel bookmark metadata is available for `biner-db`.
+- Previous Worker v88 version/deployment metadata is retrievable; current v89 remains at 100%.
+- Availability metadata does not prove recovery. No production restore or Worker rollback was executed; rehearsal remains open.
+- Gate 0 remains NO-GO alongside Owner custody, independent PR review, production parity, and Market Reference gaps.
