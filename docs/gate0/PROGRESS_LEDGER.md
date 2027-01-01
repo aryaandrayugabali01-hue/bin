@@ -812,3 +812,28 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 
 - Read-only Cloudflare zone inspection: Browser Check ON, Bot Fight Mode ON, JS detection enabled, security level MEDIUM, challenge TTL 1800; WAF OFF and no managed firewall entrypoint found. These settings are consistent with the GitHub runner 403 challenge, but exact event/rule is BELUM DIKETAHUI.
 - No Cloudflare security settings changed. Next G0-R700 should obtain approved edge/security-event evidence or use a permitted browser path, while retaining the 403s as a baseline blocker.
+
+## G0-R700 — 2027-01-02 04:30 WIB
+
+**Authority:** exact Library ZIP reopened; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS.
+
+**Baseline:** current main `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`; audit branch `audit/gate0-v11`; PR #60 remains draft and two commits behind current main. Production Worker `biner` v95 at 100%, source annotation `f7d53334da560831c409a8425130416a13dce748` (PR #176 draft/unmerged). Production D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028.
+
+**Verified work:**
+- Rechecked Worker deployments, versions, settings, secret names and separate existing `biner-qa` Worker/D1.
+- Ran read-only production D1 SQL. Confirmed 24 tables/34 triggers, 100,000.00 Koin stake trigger, one unpaused policy-control row, no Owner/active Admin, no Koin accounts/ledger/rounds, no policy versions/audit, and only a batch no-delete guard.
+- Confirmed migration 0031 needs an active Admin/Owner actor; 0032 cap is not live; 0039/0040 are absent from main. QA D1 is at 0041 and contains Top Up schema, so it is not a clean product acceptance baseline.
+- Inspected PR #176 deployed source: Top Up/Dipay, `IDR_PER_KOIN=100`, 12-symbol catalogue and BTCUSD/ETHUSD mapping; this conflicts with the 19 December authority. PR #176 exact CI failed (599 pass/5 fail/1 skip) and UI Boot QA failed (598 pass/6 fail/1 skip).
+- Rechecked Biquote docs/terms: BTCUSD/ETHUSD, XAUUSD/EURUSD and required timeframe intervals are documented; BTCUSDT/ETHUSDT are not documented; data is indicative and free service has no SLA.
+- Public baseline: direct Cloudflare Browser Rendering root/privacy content returned 200. Valid root mobile/desktop screenshots were stored and SHA-256 verified. Prior 28-route smoke still has two hero 404s. Latest GitHub Browser Rendering run failed at API authentication 401.
+- Direct Cloudflare D1 export completed read-only at the current bookmark; local download/restore remains blocked by container DNS. GitHub Actions restore workflow failed with token auth error 10000.
+
+**Tests:** current main CI #53107088704 419/419 PASS; audit branch CI #53203449573 and #53203445247 440/440 PASS each; PR #183 422/422 PASS; PR #184 420/420 PASS. PR #183 has no independent review.
+
+**Files/commits:** updated `GATE0_DECISION.md`, `DATABASE_LEDGER_MAP.md`, `PUBLIC_BASELINE.md`, `QA_RELEASE_BASELINE.md`, `GATE0_BASELINE.md`, `API_INVENTORY.md`, `AUTH_ISOLATION_AUDIT.md`, `MARKET_REFERENCE_AUDIT.md`, `OUTCOME_ADMIN_AUDIT.md`; added `evidence/run700-live-cloudflare-d1-market-public-baseline-20270102-0430.md`; stored valid root screenshots under `evidence/screenshots/`. Evidence commit: `a55025ef41501a39202eb10f29c8c8ef4db81de0`.
+
+**Production boundary:** no public/auth source change, Worker deployment, D1 write/migration, secret/binding change, provisioning, balance/ledger/round/settlement mutation, or user change. SQL was SELECT-only; export read-only.
+
+**Decision:** Gate 0 NO-GO.  
+**Next task:** `G0-R701-OWNER-BOOTSTRAP-QA-AND-LEGAL-AUTH-PUBLIC-SCREENSHOTS`.
+
