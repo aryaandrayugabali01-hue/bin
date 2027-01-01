@@ -552,3 +552,18 @@ Root mobile and desktop screenshots are recorded above. Remaining aliases (/inde
 - Captured `/privacy` at 1365×900 CSS viewport / DPR1; origin HTTP 200, title `Kebijakan Privasi | BINER`.
 - Artifact: `docs/gate0/evidence/public-baseline-run702-privacy-1365x900.png`; SHA-256 `f59d21ef7ea0d7fed760ecd9d868d416325c6d8ce318ac335f7cfd519767309d`; size 18,045 bytes.
 - Root and privacy desktop captures now share the same viewport. Terms/admin/owner screenshots and cross-page visual comparison remain pending.
+
+
+### G0-R702 same-viewport desktop screenshot set — 2027-01-02
+
+All five core routes were captured at 1365×900 CSS viewport / DPR1. Each returned origin HTTP 200.
+
+| Route | Artifact | SHA-256 | Bytes |
+|---|---|---|---:|
+| `/` | `public-baseline-run702-home-1365x900.png` | `4c6820f192948a80e499bd674afa25a84f6d611748aec44bdaa664fef222f977` | 16,640 |
+| `/privacy` | `public-baseline-run702-privacy-1365x900.png` | `f59d21ef7ea0d7fed760ecd9d868d416325c6d8ce318ac335f7cfd519767309d` | 18,045 |
+| `/terms` | `public-baseline-run702-terms-1365x900.png` | `a05c6b5c92eacd6aa2bd260bf58415a721144da8c521695a543c2cc00ce746f0` | 18,045 |
+| `/admin/login` | `public-baseline-run702-admin-login-1365x900.png` | `35e9d0c15e92c201c34b3f9ace26c1b28a5b952ca4948740664d3bec7378f9d3` | 16,640 |
+| `/owner/login` | `public-baseline-run702-owner-login-1365x900.png` | `7c1c5a023d7e79e957dce7865701560a154d5dc1993ddc8f87f5122ec9d04505` | 16,640 |
+
+Artifacts are stored under `docs/gate0/evidence/` on `audit/gate0-v11`. The `/owner/login` capture proves only the login shell route, not successful Owner authentication. Cross-page visual comparison against Run700 and 360/390/430 responsive captures remain pending.
