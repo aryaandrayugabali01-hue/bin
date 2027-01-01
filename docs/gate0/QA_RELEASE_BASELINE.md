@@ -691,3 +691,7 @@ The deployed v95 source commit is on PR #176 head. Its `deploy.yml` only pushes 
 - PR #176: exact-head CI #53175005618 failed (599 pass, 5 fail, 1 skipped); UI Boot QA #53175005506 failed (598 pass, 6 fail, 1 skipped). Failures include frozen public/auth source fingerprint drift, empty CSS rules, and boot-splash/browser-chrome assertions. PR #176 remains draft/open although its source is live in Worker v95.
 
 Restore workflow #53203221532 failed at D1 export with Cloudflare API token authentication error 10000. The connected Cloudflare account completed a read-only export at the current D1 bookmark, but execution-container DNS blocked download of the signed export. Local restore is not verified. No production Worker/D1/secret/account/balance/ledger/round/settlement changes occurred.
+
+## G0-R700 — Market Reference QA gate defect
+
+The PR #176 market QA script requires price_koin and conversion_status=AVAILABLE to consider a quote display-ready, despite the active contract forbidding any Koin exchange rate. It checks 12 catalog symbols and M15 OHLC only; it does not test four required symbols across five timeframes. Its workflow is restricted to branch qa/biner-v11-12-symbols-qris-sync-20261224 and the live data step uses continue-on-error: true. Therefore it cannot serve as a blocking acceptance gate for the current audit/main branch or the required 20 combinations.
