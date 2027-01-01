@@ -462,3 +462,8 @@ Current-main test coverage exists for Member A/B account/statistics, round list,
 - All production D1 reads were SELECT-only, rows_written=0, changed_db=false. No production resource or user state changed.
 
 **Next exact task:** run the isolated Owner/Admin and migration 0030–0033 QA against a synthetic migration-0028 database, then close public baseline and restore/rollback evidence. Gate 0 remains NO-GO.
+
+
+### Run G0-R684A — migration-control verification (2027-01-01 13:25 WIB)
+
+Targeted synthetic SQLite tests passed for migration 0031 seed preconditions/idempotency, migration 0032 50,000.00 Koin cap and migration 0033 retired-batch INSERT/UPDATE/policy guards. Full migration history including 0030 also passes the isolated Wrangler D1 CI step. Live D1 still has no active Global policy and no ACTIVE Admin/Owner; therefore the seed's actor prerequisite is unmet. These QA results do not establish production parity or release readiness. Gate 0 remains **NO-GO**.
