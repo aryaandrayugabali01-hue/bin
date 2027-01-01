@@ -449,3 +449,15 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 ### Run G0-R685 — deployed version provenance
 
 - Cloudflare v89 detail: source=wrangler, created 2026-12-15T04:30:15.055542Z, ETag `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`, handlers fetch/scheduled, compatibility date 2026-11-16. Only annotation is `workers/triggered_by=version_upload`; no Git commit SHA. Exact source commit remains BELUM DIKETAHUI.
+
+### Run G0-R686 — exact source provenance and production parity
+
+- Task ID: G0-R686-SOURCE-PROVENANCE.
+- Authority ZIP reopened and verified: SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; 65 entries; unzip integrity PASS.
+- Inspected Cloudflare v89 source map and matched all nine deployed source contents to Git blob SHA-1 at `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` (9/9 exact). Production provenance blocker closed; production remains 50 commits behind current main.
+- Rechecked current main `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`, main CI #53107088704 SUCCESS; PR #183 `ad83c8a847a96dc61e8b1af9d64aba187762be59`, CI #53108239448 SUCCESS, 422/422; PR remains Draft and has no reviews.
+- Queried production D1 table list, schema and aggregate counts using SELECT only. Latest migration 0028; owner/policy/account/ledger/round counts zero; legacy batch rows zero; rows_written=0; changed_db=false.
+- Checked Worker secrets names only; Owner secret names absent from listing. Inspected current main Koin UI/engine: four symbols and 50,000 cap are in candidate source, while chart feed/timeframes and exact disclosure remain incomplete.
+- Files updated: Run 686 evidence file, GATE0_BASELINE, QA_RELEASE_BASELINE, DATABASE_LEDGER_MAP, MARKET_REFERENCE_AUDIT, AUTH_ISOLATION_AUDIT, GATE0_DECISION and this progress ledger.
+- Production Worker, D1, bindings, secrets, public/auth pages, users, balances, ledger, rounds and settlements changed: NO.
+- Next task: close Owner bootstrap custody with QA-only proof and formal PR review path; in parallel complete market feed/timeframe and exact disclosure audit, then run isolated restore/rollback rehearsal. Gate 0 remains NO-GO.
