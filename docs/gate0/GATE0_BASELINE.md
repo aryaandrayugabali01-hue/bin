@@ -187,3 +187,13 @@ Cloudflare version detail for v89 confirms `source=wrangler`, `created_on=2026-1
 - Production v89 source provenance is now **identified**: source map's nine source contents match Git blob SHA-1 for all nine files at commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` (commit 2026-12-15T04:28:49Z; deployment 2026-12-15T04:30:16Z). Current main is 50 commits ahead.
 - D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`; max applied migration 0028.
 - D1 query is SELECT-only; rows_written=0 and changed_db=false. Full evidence: [Run 686 source provenance and D1 parity](evidence/run686-production-source-provenance-and-d1-readonly-20270101.md).
+
+
+## Run G0-R687 — live identity recheck
+
+- Timestamp: 2027-01-01T09:26:09Z / 2027-01-01 16:26:09 Asia/Jakarta.
+- Authority ZIP SHA-256 verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; integrity PASS, 65 entries.
+- Main HEAD: `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`; main CI #53107088704 SUCCESS.
+- PR #183 head after synchronization: `9a6b38ae3a76139cd851538b3b78bce35a551606`; base main `7a6f04e...`; compare ahead 14 / behind 0.
+- Worker v89 version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, 24 tables, latest migration 0028.
+- Mode: Cloudflare production metadata + SELECT-only D1 + non-production GitHub branch synchronization. No production mutation.
