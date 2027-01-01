@@ -208,3 +208,12 @@ Cloudflare version detail for v89 confirms `source=wrangler`, `created_on=2026-1
 - D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, 24 tables, latest applied migration 0028.
 - Active secret names only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Owner bootstrap/login names absent; values not read.
 - Mode: production metadata GET + D1 SELECT-only + GitHub PR/CI metadata and non-production audit branch. No production mutation.
+
+
+## Run G0-R689 — baseline identity recheck (2027-01-01 18:32 WIB)
+
+- Authority archive: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS, 65 entries.
+- GitHub: `aryaandrayugabali01-hue/bin`, main `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`; current main CI #53107088704 SUCCESS.
+- Cloudflare account `67d2069a9ae076d3ce63a9aca629ea8b`; Worker `biner` v89, active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, traffic 100%.
+- D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 24 tables; latest applied migration 0028.
+- Mode: read-only Cloudflare metadata and D1 SELECT/PRAGMA, plus GitHub source/CI inspection; no production mutation.
