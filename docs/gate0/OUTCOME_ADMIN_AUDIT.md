@@ -1003,3 +1003,13 @@ A second retired-mode edge case was found in PR #175: a historical PER_USER row 
 - The exact-head restore run #53062229805 has passed production snapshot export, exact 0028 baseline verification, isolated restore/candidate migration and integrity/foreign-key/Global-policy checks. Full source/regression validation remains in progress.
 
 **Acceptance:** partial source evidence PASS; production parity and policy enforcement FAIL/BELUM DIKETAHUI. Gate 0 remains NO-GO. No production migration, DML, balance, ledger, round or policy mutation was performed.
+
+
+### Run G0-R682 — current-main Koin engine source recheck (2027-01-01 11:39 WIB)
+
+Current-main source blob `src/koin-engine.js` `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`:
+
+- `resolvePolicy()` applies GLOBAL fallback and active PER_USER override; global pause short-circuits policy resolution. It returns `distributionMode: 'PROBABILITY'`; Admin policy input rejects payout/multiplier/factor/distribution/batch controls.
+- Round input validates BTC/USDT, ETH/USDT, XAU/USD and EUR/USD; durations 15/30/45/60/300; stake range 100.00–50,000.00 Koin.
+- The Admin Winrate probability threshold is independent from `randomWinProfitPercent()`, which selects 85–95 inclusive. Settlement computes profit cents with ceiling integer arithmetic and total payout as stake plus profit (1.85x–1.95x including stake).
+- The source does not contain active `BATCH_QUOTA` selection/allocation logic. The legacy batch-size field is set null for compatibility. No production parity is inferred: deployed Worker remains v89.
