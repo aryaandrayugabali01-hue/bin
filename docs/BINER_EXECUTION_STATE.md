@@ -1,3 +1,6 @@
+
+> **Authority correction — 2027-01-01 18:32 WIB:** The active product authority is the direct BOS instruction effective 19 December 2026, as restored on current main by commit `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`. For the exact amended scopes: Top Up is disabled; Koin has no Rupiah value or exchange rate; Market Reference is exactly BTC/USDT, ETH/USDT, XAU/USD and EUR/USD, visual only. PROBABILITY only, BATCH_QUOTA retired, Global Winrate default 50.00%, stake 100.00–50,000.00 Koin and winning profit component 0.85–0.95 remain active. Any older 1 January AC-1/2/3/5 wording below is superseded for these scopes.
+
 # BINER Execution State
 
 ## Current authoritative snapshot — 2026-12-19
