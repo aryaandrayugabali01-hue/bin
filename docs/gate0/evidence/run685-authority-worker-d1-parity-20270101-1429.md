@@ -128,3 +128,10 @@ Critical blockers still open:
 - D1 Time Travel bookmark API returned a current bookmark and historical bookmarks for 2026-12-24T00:00:00Z and 2026-12-08T17:00:00Z. No restore was executed.
 - Worker deployment history retains v89 (current, 100%) and v88 (prior deployment) as available versions. No rollback was executed or rehearsed.
 - Backup/restore and Worker rollback are therefore available as metadata/history, but operational restore/rollback acceptance remains BELUM DIKETAHUI.
+
+## 11. Owner-only manual Admin provisioning regression result
+
+- PR #183 branch now includes a Wrangler+D1 integration test that creates a single Owner through the guarded bootstrap flow, provisions a managed Admin through `POST /api/owner/admins`, verifies Admin login, verifies duplicate identifier returns 409, verifies password hash is not exposed, and verifies Member/Admin sessions cannot use the Owner route.
+- First attempt #53107780582 failed because the test sent non-Owner sessions under their own cookie names, producing the expected route-level 401 rather than reaching role authorization. The test was corrected to present those valid session tokens under the Owner cookie name so the role guard is exercised and returns 403.
+- Corrected head: `ad83c8a847a96dc61e8b1af9d64aba187762be59`. CI #53108239448: `npm run check && npm test`, 422/422 PASS, 0 failures, full isolated D1 migration PASS, production deploy SKIPPED.
+- PR #183 remains Draft/open/unmerged. Production Worker v89 still contains the legacy direct Admin-secret bootstrap; this QA pass does not change production.
