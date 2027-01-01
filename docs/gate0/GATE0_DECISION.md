@@ -832,3 +832,17 @@ The current Owner preflight code requires OWNER_USERNAME plus OWNER_PASSWORD aft
 ## G0-R700 — additional critical Market Reference blocker
 
 PR #176's deployed Member Market code derives bid_koin/ask_koin/price_koin and OHLC Koin values from Frankfurter USD/IDR and EUR/IDR rates; catalog.js also defines INTERNAL_NOMINAL_PER_COIN_IDR=100. The QA script requires these Koin conversions for visual readiness. This directly violates the BOS no-IDR/no-exchange-rate and visual-only rules. The candidate has 12 instruments, not the four required, and tests M15 only. Gate 0 remains NO-GO; this is a critical product-contract and data-model violation in the live Worker source.
+
+
+## G0-R702 — latest BOS authority and live parity decision (2027-01-02 05:02 WIB)
+
+**GATE0_DECISION: NO-GO.** The direct BOS 19-Dec-2026 authority governs: PROBABILITY only; BATCH_QUOTA retired; Global default 50.00%; new-round stake 100.00–50,000.00 Koin; closed-loop non-cash; initial Member Koin 0; manual Admin provisioning; Top Up disabled; no IDR/Rupiah value or exchange rate; Market Reference visual-only; payout profit component `r=0.85–0.95` inclusive, step 0.01, with `N=M×r` and `H=M+N` (1.85x–1.95x total including stake). Admin Winrate 0–100% is a separate outcome distribution setting. Run701's contrary product classification is superseded; its live-resource observations were rechecked.
+
+Critical evidence:
+1. Production Worker `biner` is v95 at 100%, version `64964be0-4b03-451b-a4ab-f89bad948723`, deployment `836d7011-5551-432f-9756-cbd4b7406a8e`, source lineage `f7d53334da560831c409a8425130416a13dce748` from open Draft PR #176. The deployed source contains Dipay/QRIS Top-Up, `IDR_PER_KOIN=100`, a 12-symbol USD catalogue and FX-to-Koin quote conversion. This conflicts with the active BOS contract.
+2. Production D1 remains at migration 0028. It has no Owner, no active Admin, no owner_guard, no Admin assignment table, no Koin account/ledger/round/policy/audit data. Stake trigger still allows 100,000 Koin; batch INSERT/UPDATE retirement guards are absent; migrations 0031/0032/0033 are not live.
+3. Existing QA Worker v3 has an active Owner and owner_guard, but no direct `OWNER_USERNAME`/`OWNER_PASSWORD` bindings. The preflight reports `OWNER_REAUTH_CREDENTIALS_REQUIRED`; no live Owner re-auth acceptance can be claimed. QA has no Admin assignment rows.
+4. Current main source has the 19-Dec Koin engine contract and inert Top-Up placeholder. Main CI #53107088704 passed 419/419. Draft PR #185 contains a minimal exact-disclosure correction; exact-head CI #53206245135 was in progress at capture.
+5. Public baseline remains incomplete: root mobile and /admin/login content probes returned 200; other Browser Rendering requests were rate-limited and the screenshot endpoint did not return a new capture. Same-viewport current-v95 visual comparison, restore and Worker rollback acceptance remain unverified.
+
+No production Worker/D1, public/auth source, binding, secret, user, balance, ledger, round or settlement was changed. D1 queries were SELECT-only (`rows_written=0`, `changed_db=false`).
