@@ -71,3 +71,10 @@ Current main source is different:
 - PR #185 exact-head Biner CI run #53206245135 / run number 6607 completed SUCCESS on head `e2722a2e588500f473a6e4599eb2ddd83bba3309`. `npm run source:pack`, dependency install, full migration history on isolated local D1, `npm run check` and `npm test` all passed. Test summary: 420 passed, 0 failed. Production deployment job was SKIPPED.
 - PR #185 remains Draft/open/unmerged. No production Worker or D1 change.
 - Public content probes returned HTTP 200 for `/`, `/privacy`, `/terms`, `/admin/login` and `/owner/login`. Screenshot endpoint remains rate-limited (429/error 2001); no screenshot artifact/hash or visual comparison is claimed.
+
+
+## Run G0-R702 final evidence update — 2027-01-02
+
+- Exact-head PR #185 CI #53206245135 completed SUCCESS: 420 passed, 0 failed; full migration history applied to isolated local D1; `npm run check` and `npm test` PASS; production deployment job SKIPPED.
+- Public route probes: `/`, `/privacy`, `/terms`, `/admin/login`, `/owner/login` all returned HTTP 200. `/owner/login` proves shell route only, not Owner auth.
+- Captured live root at 1365×900/DPR1. Artifact `docs/gate0/evidence/public-baseline-run702-home-1365x900.png`, SHA-256 `4c6820f192948a80e499bd674afa25a84f6d611748aec44bdaa664fef222f977`, 16,640 bytes. Remaining route screenshots and visual comparison are pending; screenshot API remains rate-limited.
