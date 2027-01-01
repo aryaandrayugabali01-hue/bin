@@ -122,3 +122,15 @@ This run did not change public pages, production Worker, production D1, secrets,
 - GitHub Actions secret name `CLOUDFLARE_API_TOKEN` is configured, but Wrangler received Cloudflare API authentication error 10000 for D1 export and reported missing account-membership read permission. No token value was exposed.
 - A direct Cloudflare D1 export request through the connected Cloudflare account completed and generated a one-part SQL export URL. The current container could not resolve the R2 download host, so the signed SQL snapshot could not be downloaded or restored locally. The signed URL was not copied into repository evidence.
 - No production D1 write occurred; no local restore was completed. Restore/rollback acceptance remains **BELUM TERBUKTI**.
+
+
+## Live deployment v94 addendum (2027-01-02 00:40 WIB)
+
+- Cloudflare current Worker is **v94** at 100% traffic: version ID `4ab5af0c-ff36-40f3-94df-f4720e7518fc`, deployment ID `983248cb-3b13-4c7b-94af-1cd5a75bf028`, deployed `2027-01-01T17:40:18.401812Z`. Version source commit `1ef83c0a8005a2830b84977c6a59b11d1edc0719`, PR #176, branch `arena/02e8dc21-bin`.
+- PR #176 remains OPEN/DRAFT/UNMERGED, 260 commits and 134 changed files.
+- Exact v94 source still has 12 catalog entries, all provider mappings candidate/unverified; it exports `INTERNAL_NOMINAL_PER_COIN_IDR=100`. `src/koin-topup.js` still uses `IDR_PER_KOIN=100`; Member UI still calls the Top Up API and renders the Top Up QRIS Dipay card/form. H4 remains in the timeframe set.
+- v94 source has no `stopHeroCarousel` reference. UI Boot QA run #53174725169 is in progress; production live observation #53174725160 is cancelled. The v94 commit changes only `.github/workflows/biner-ui-boot-qa.yml`, not the source/tests behind the four failures in prior UI Boot QA #53173251957. No post-v94 browser result yet.
+- Production D1 remains at migration 0028; `koin_topup_orders` table is absent. No production D1 write.
+- PR #184 exact-head CI passed 420/420; deployment job skipped; PR remains open.
+- Restore rehearsal #53174614083 failed at read-only export due GitHub Actions token permission error 10000; no local restore occurred.
+- Gate 0 remains **NO-GO**.
