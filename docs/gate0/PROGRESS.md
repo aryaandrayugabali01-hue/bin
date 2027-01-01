@@ -387,3 +387,12 @@ Executed 10 direct source/document assertions against the PR #180 branch and cur
 10. Legacy Dipay invoice/callback routes are gated with LEGACY_FEATURE_DISABLED.
 
 This is a focused static contract check, not a replacement for npm test. Exact source blobs: ui.js 42ff35cb316b221f7deb80b0598f4f821d11be34; koin-engine.js 07a9fea0b6a4a8b0b222da3aff28221cf8c749b4; index.js d44b03c4647336718de6e3e606899743bdec4a81.
+
+
+### Run G0-R702 — 2027-01-02 05:02 WIB
+
+- Reasserted the 19-Dec BOS authority and superseded the conflicting Run701 product classification.
+- Reverified production Worker v95 / 100% from unmerged PR #176 and D1 migration 0028; deployed source violates no-Top-Up/no-IDR/four-symbol rules, while current main has the approved Koin contract.
+- Reverified production D1 has no Owner/active Admin and still permits 100,000 Koin; 0031/0032/0033 are not applied. QA has one Owner but lacks direct Owner credential bindings, so re-auth is blocked.
+- Fixed the Member confirmation disclosure on Draft PR #185; seven static checks PASS, exact-head CI #53206245135 pending.
+- Public baseline remains incomplete due Browser Rendering 429 and no new screenshot. Gate 0 remains NO-GO; no production changes.
