@@ -513,3 +513,7 @@ Remaining critical blockers:
 6. Main branch-protection status is BELUM DIKETAHUI because GitHub returned 403; PR #183 has no review submissions.
 
 No production mutation occurred. **GATE0_DECISION: NO-GO**
+
+### Run G0-R686 — Top Up placeholder parity
+
+Deployed v89 `src/ui.js` has no literal `Top Up` or `Segera Hadir` label, while current main has the required disabled placeholder. No active payment/ledger path was established. Treat this as an additional deployed UI parity gap; Gate 0 remains NO-GO.
