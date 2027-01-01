@@ -1355,3 +1355,11 @@ Current main candidate source routes (not production acceptance):
 - v94 source has removed the stale carousel reference, but no post-v94 browser acceptance is available. The latest UI Boot QA run #53174725169 is in progress; the prior run #53173251957 failed before Chromium.
 - Restore rehearsal failed before local restore because the GitHub Actions Cloudflare token lacks required D1 export/account membership permission; direct Cloudflare export completed but the signed R2 file could not be downloaded in this runtime.
 - See [Run G0-R696 evidence](evidence/run696-live-v92-authority-drift-public-boot-and-owner-audit-20270102-0030.md).
+
+## G0-R697 — 2027-01-02 01:31 WIB
+
+- Active Worker v95 imports `handleKoinTopupRequest` and `handleDipayTopupCallback`; routes include `POST /api/koin/topups` and `POST /api/dipay/callback`.
+- `GET /api/config` advertises `koin.topUp.enabled=true` and `DIPAY_QRIS`. D1 lacks `koin_topup_orders`, so the Top Up route is schema-gated rather than absent/disabled. Member UI still includes Top Up form/history/detail.
+- Active version binding names contain no Owner/bootstrap secret. Source references Owner/bootstrap variables; actual Owner provisioning remains unproven and production Owner count is zero.
+- Full source evidence: [Run 697](evidence/run697-live-v95-d1-trigger-topup-market-owner-recheck-20270102-0131.md).
+
