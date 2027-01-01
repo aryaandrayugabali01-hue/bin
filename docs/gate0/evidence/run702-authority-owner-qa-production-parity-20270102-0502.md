@@ -85,3 +85,16 @@ Current main source is different:
 - Captured `/privacy` at 1365×900/DPR1, origin HTTP 200, title `Kebijakan Privasi | BINER`.
 - Stored `docs/gate0/evidence/public-baseline-run702-privacy-1365x900.png`; SHA-256 `f59d21ef7ea0d7fed760ecd9d868d416325c6d8ce318ac335f7cfd519767309d`, 18,045 bytes.
 - Root and privacy desktop screenshots are now stored. Terms/admin/owner screenshots and visual comparison remain pending.
+
+
+## Run G0-R702 same-viewport desktop screenshots
+
+Captured all five core routes at 1365×900 CSS viewport / DPR1; each origin response was HTTP 200:
+
+- `/`: `docs/gate0/evidence/public-baseline-run702-home-1365x900.png`, SHA-256 `4c6820f192948a80e499bd674afa25a84f6d611748aec44bdaa664fef222f977`, 16,640 bytes.
+- `/privacy`: `docs/gate0/evidence/public-baseline-run702-privacy-1365x900.png`, SHA-256 `f59d21ef7ea0d7fed760ecd9d868d416325c6d8ce318ac335f7cfd519767309d`, 18,045 bytes.
+- `/terms`: `docs/gate0/evidence/public-baseline-run702-terms-1365x900.png`, SHA-256 `a05c6b5c92eacd6aa2bd260bf58415a721144da8c521695a543c2cc00ce746f0`, 18,045 bytes.
+- `/admin/login`: `docs/gate0/evidence/public-baseline-run702-admin-login-1365x900.png`, SHA-256 `35e9d0c15e92c201c34b3f9ace26c1b28a5b952ca4948740664d3bec7378f9d3`, 16,640 bytes.
+- `/owner/login`: `docs/gate0/evidence/public-baseline-run702-owner-login-1365x900.png`, SHA-256 `7c1c5a023d7e79e957dce7865701560a154d5dc1993ddc8f87f5122ec9d04505`, 16,640 bytes.
+
+All artifacts are stored under `docs/gate0/evidence/` on `audit/gate0-v11`. Owner login capture is only the route shell; it does not prove Owner authentication. Cross-page comparison and responsive captures remain pending.
