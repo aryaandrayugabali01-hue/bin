@@ -524,3 +524,11 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - Owner bootstrap requires `BINER_BOOTSTRAP_KEY`; live Worker v89 has no such secret name. External API consumers remain BELUM DIKETAHUI.
 - Exact PR #183 head CI #53119331234 PASS 422/422; PR is Ready for review, with no independent review yet.
 - Gate 0 remains NO-GO; production state remains unchanged.
+
+### Run G0-R688 follow-up — Market Reference source audit
+
+- Compared deployed v89 source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` with current main source.
+- Production v89 Member Arena uses six legacy symbols and a placeholder chart. Its candle module has 1m/5m/15m/1H/4H/1D/1W/1M, but is not imported by Worker `src/index.js`; `GET /api/market` only returns ticker snapshot.
+- Main candidate uses Kraken/Binance/CoinGecko 24h ticker fallback, 5s TTL, 60s stale window, 5s request timeout, and server-fetch timestamps. Member Arena lists the four BOS symbols but still has placeholder quotes/chart and no chart timeframes. Existing round durations are not market chart timeframes.
+- Exact disclosure and Member-facing loading/stale/disconnect/rate-limit/error states remain incomplete.
+- Evidence recorded in `MARKET_REFERENCE_AUDIT.md` and `API_INVENTORY.md`; Gate 0 remains NO-GO.
