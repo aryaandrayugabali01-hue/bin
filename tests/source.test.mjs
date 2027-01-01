@@ -256,7 +256,7 @@ test('Landing and boot splash use the logo-only breathing fade on a neutral whit
   assert.ok(APP_HTML.includes('class="nx-boot-logo" src="/brand/biner-favicon.webp" alt="BINER" width="96" height="96"'));
   assert.ok(PUBLIC_SHELL_CSS.includes('animation:nx-boot-breathe 2.2s cubic-bezier(.4,0,.6,1) infinite!important'));
   assert.ok(PUBLIC_SHELL_CSS.includes('@keyframes nx-boot-breathe{'));
-  assert.ok(APP_HTML.includes('class="nx-boot-caption">MEMUAT BINER</div>'));
+  assert.doesNotMatch(APP_HTML, /class="nx-boot-caption"/);
   assert.doesNotMatch(APP_HTML, /nx-boot-loader|nx-boot-spin/);
   assert.ok(APP_HTML.includes('BOOT_SPLASH_MIN_VISIBLE_MS=1200'));
   assert.ok(APP_HTML.includes('#nx-boot-splash{position:fixed!important;inset:0!important;z-index:10000!important'));
