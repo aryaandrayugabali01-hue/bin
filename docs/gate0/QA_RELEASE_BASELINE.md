@@ -512,3 +512,12 @@ The deployed v89 source commit's `src/ui.js` does not contain the literal `Top U
 - PR #183 remains open, unmerged, mergeable, Ready for review. GitHub review submission list is empty and requested reviewers are empty.
 - The Codex review attempt comment reports review failure and usage limit exhaustion. This is not an independent security approval; review blocker remains open.
 - No PR merge, branch protection change, production deploy, D1 migration, Owner secret update or user provisioning occurred.
+
+
+## Run G0-R692 — exact CI and release-control state
+
+- Main CI #53107088704 (run 6121) completed SUCCESS. Source packing, dependency install, full isolated local D1 migration and validation steps passed; production deploy job SKIPPED.
+- PR #183 exact-head CI #53119331234 (run 6211) completed SUCCESS; 422/422 tests, isolated D1 migration PASS, production deploy job SKIPPED. PR remains open/unmerged and has no review submissions or requested reviewers.
+- PR #183 review API returned an empty list. Main branch-protection API returned 403 Resource not accessible by integration; repository rulesets API returned an empty list. Protection state remains BELUM DIKETAHUI.
+- Production D1 restore and Worker rollback rehearsal remain unverified. No restore PASS is claimed.
+- Public baseline remains the accepted Run 655 evidence for Worker v89: 48/48 captures, 28/28 HTTP checks, 26/26 visual pairs. This run's web reader returned no origin status; no outage is inferred.
