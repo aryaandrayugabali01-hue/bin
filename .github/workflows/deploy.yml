@@ -83,6 +83,8 @@ jobs:
         run: npm run db:local
       - name: Validate source and regression tests
         run: npm run check && npm test
+      - name: Run isolated restore/rollback rehearsal
+        run: node scripts/isolated-restore-rollback-rehearsal.mjs
   deploy-production:
     name: Deploy existing BINER Worker
     runs-on: ubuntu-latest
