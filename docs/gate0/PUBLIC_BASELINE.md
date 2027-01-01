@@ -415,3 +415,11 @@ Fresh web-reader opens for `https://biner.my.id/`, `/privacy`, and `/terms` retu
 - v93 source still contains the 12-symbol catalog, H4 timeframe, IDR-per-Koin constants, Top Up UI and Top Up GET/POST route. Production D1 remains at migration 0028 and has no `koin_topup_orders` table.
 - The v93 source removes the stale carousel reference, but post-v93 browser acceptance remains unverified because the preceding UI Boot QA run failed before Chromium and the v93 commit has no exact-head CI run.
 - See [Run G0-R696 evidence](evidence/run696-live-v92-authority-drift-public-boot-and-owner-audit-20270102-0030.md).
+
+
+## PR #184 exact-head CI acceptance (2027-01-02 00:37 WIB)
+
+- Run #53173998820 completed **SUCCESS** for PR #184 head `d523e6d2d53c1c47d19e5317ee24d01454379148`.
+- `npm run check` passed; `npm test` passed **420/420**, 0 failed, 0 skipped. Full migration history applied to isolated local D1 successfully.
+- The `Deploy existing BINER Worker` job was **skipped**. PR #184 remains OPEN and mergeable; no production deployment occurred.
+- This validates the minimal main-branch stale-carousel fix only. It does not validate the current Worker v93 public runtime, custom-domain routes, or Gate 0 as a whole.
