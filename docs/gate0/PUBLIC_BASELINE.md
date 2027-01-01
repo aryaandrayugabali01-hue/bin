@@ -539,3 +539,9 @@ Root mobile and desktop screenshots are recorded above. Remaining aliases (/inde
 - Additional Browser Rendering content probes returned origin HTTP 200 for `/privacy` (title `Kebijakan Privasi | BINER`) and `/owner/login` (title `Biner | BINER`). The root `/` mobile probe and `/admin/login` desktop probe also remain HTTP 200.
 - `/terms` remains unverified after a Browser Rendering 429/error 2001. Screenshot requests are also rate-limited; no screenshot/hash is claimed.
 - Route-status coverage is therefore partial. The `/owner/login` 200 confirms the SPA shell route only, not successful Owner authentication or custody.
+
+
+### G0-R702 route matrix completion update — 2027-01-02
+
+- Additional origin HTTP 200 results: `/terms` (title `Syarat dan Ketentuan | BINER`), `/privacy` (title `Kebijakan Privasi | BINER`) and `/owner/login` (title `Biner | BINER`). Together with prior probes, `/`, `/privacy`, `/terms`, `/admin/login` and `/owner/login` all returned 200 at their respective recorded viewports.
+- `/owner/login` 200 is only an SPA-shell route check; it does not prove successful Owner authentication or custody. Screenshot endpoint remains rate-limited (429/error 2001), so current-v95 screenshot artifacts and same-viewport comparison remain unverified.
