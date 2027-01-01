@@ -1,6 +1,6 @@
 # Legacy Feature Retirement (Historical IDR-Wallet Scope)
 
-> **HISTORICAL RECORD ONLY — 1 January 2027:** This 13 December 2026 record documents legacy IDR-wallet route retirement and the system state at that date. Product statements below about closed-loop Koin, initial provisioning, Admin manual credit, Koin precision, round durations, stake ranges, Winrate, or payout are historical only and are not current product rules. The only active product rules are QRIS Top Up active, exactly 12 symbols, and 1 Koin = Rp100. For current product authority use [BOS Product Authority — 1 January 2027](BOS_PRODUCT_AUTHORITY_2027-01-01.md); for current implementation evidence use [BINER_EXECUTION_STATE.md](BINER_EXECUTION_STATE.md).
+> **HISTORICAL RECORD ONLY — 1 January 2027:** This 13 December 2026 record documents legacy IDR-wallet route retirement and the system state at that date. Product statements below about closed-loop Koin, initial provisioning, Admin manual credit, Koin precision, round durations, stake ranges, and payout are historical only and are not current product rules. The three rules in the current cleanup are QRIS Top Up active, exactly 12 symbols, and 1 Koin = Rp100. The existing Winrate policy is expressly excluded from removal and remains unchanged. For current product authority use [BOS Product Authority — 1 January 2027](BOS_PRODUCT_AUTHORITY_2027-01-01.md); for current implementation evidence use [BINER_EXECUTION_STATE.md](BINER_EXECUTION_STATE.md).
 
 **Decision date:** 2026-12-13  
 **Product target:** BINER Member v1.1  
