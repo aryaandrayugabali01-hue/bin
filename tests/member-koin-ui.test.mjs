@@ -592,11 +592,11 @@ test('Member empty/error cards match the reference layout and semantic color var
 
 
 test('Member UI product decisions match the current BOS authority', () => {
-  assert.match(authority,/AC-1[\\s\\S]*QRIS Dipay/);
-  assert.match(authority,/AC-2[\\s\\S]*12 approved symbols/);
-  assert.match(authority,/XAGUSD[\\s\\S]*LTCUSD/);
-  assert.match(authority,/AC-5[\\s\\S]*five Market Reference chart timeframes/);
-  assert.match(authority,/1m[\\s\\S]*5m[\\s\\S]*15m[\\s\\S]*30m[\\s\\S]*1H/);
+  assert.match(authority,/AC-1[\s\S]*QRIS Dipay/);
+  assert.match(authority,/AC-2[\s\S]*12 approved symbols/);
+  assert.match(authority,/XAGUSD[\s\S]*LTCUSD/);
+  assert.match(authority,/AC-5[\s\S]*five Market Reference chart timeframes/);
+  assert.match(authority,/1m[\s\S]*5m[\s\S]*15m[\s\S]*30m[\s\S]*1H/);
   assert.match(authority,/1 Koin = Rp100/);
   assert.match(authority,/Koin account remains closed-loop/);
 });
