@@ -547,3 +547,12 @@ The deployed v89 source commit's `src/ui.js` does not contain the literal `Top U
 - D1 Time Travel and previous Worker v88 version are available, but no restore/rollback rehearsal has been completed.
 - Direct public URL retrieval was unavailable in this run; prior accepted public baseline remains the available evidence.
 - Evidence: [Run G0-R695](docs/gate0/evidence/run695-production-worker-d1-member-source-audit-20270101-2324.md).
+
+
+## Run G0-R696 — deployment and CI delta (2027-01-02 00:30 WIB)
+
+- Cloudflare now reports Worker v92 at 100% traffic, sourced from open draft PR #176 commit \`1a70f4ef6da5004443571ce33a534929696e5e85\`. No deployment was initiated by this audit run.
+- PR #176 remains draft/unmerged. Its UI Boot and Mobile QA run #53173251957 was in progress at the snapshot; follow-up production observation #53173251925 was cancelled. Earlier v91 live observation #53173054675 failed on the undefined carousel controller.
+- PR #184 contains the minimal main-branch source/test fix; exact-head CI #53173480980 was in progress. PR #183 exact-head CI #53119331234 passed, but formal review count is zero.
+- D1 restore/rollback rehearsal remains incomplete. The custom-domain smoke is blocked by 403 Cloudflare challenge pages.
+- See [Run G0-R696](evidence/run696-live-v92-authority-drift-public-boot-and-owner-audit-20270102-0030.md).
