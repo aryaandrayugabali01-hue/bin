@@ -374,3 +374,11 @@ A focused 10-assertion authority/source guard completed 10/10 PASS on the PR #18
 - Workflow #53089804661: **SUCCESS**. Full isolated D1 migration history passed; `npm run check`/source validation and regression suite passed **422/422, 0 failures**.
 - The first attempt failed 3 assertions and the second attempt failed 1 route-normalization assertion. Runtime fixtures and source assertions were corrected; the final exact-head run passed.
 - No production deploy, D1 migration, or production data mutation occurred. PR remains Draft/open/unmerged.
+
+
+### Run G0-R683 — exact-head CI and release boundary (2027-01-01 12:29 WIB)
+
+- PR #180 head `a39693cb711a4a07596bf30cf0d8075fc48dc5d4`: Biner CI #53085463879 **SUCCESS**. PR remains Draft/open; scope is documentation/regression tests and no Worker/D1/public/auth runtime change.
+- PR #183 head `13ee9a7a5a5c1bf776de0a07531c76b80fe3cf07`: Biner CI #53089804661 **SUCCESS**, 422/422 tests. PR remains Draft/open/unmerged; no production deploy.
+- PR #182 is conflicting with the direct BOS authority and exact-head CI #53088314081 failed 406/408. Do not use it as a merge candidate.
+- Production Worker remains v89/100%; D1 remains migration 0028. No production migration, deployment, secret/binding change, restore, or rollback was performed in this run.
