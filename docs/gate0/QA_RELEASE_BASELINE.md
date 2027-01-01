@@ -471,3 +471,10 @@ The deployed v89 source commit's `src/ui.js` does not contain the literal `Top U
 - Job `Deploy existing BINER Worker`: SKIPPED. No production deployment occurred.
 - PR #183 was changed from Draft to Ready for review and its body now records the exact-head CI result. It remains open/unmerged. No independent review or reviewer request is recorded.
 - Existing local D1 export/restore test remains PASS; production D1 restore and Worker rollback rehearsal remain BELUM DIKETAHUI.
+
+## Run G0-R688 follow-up — production recovery metadata
+
+- Cloudflare D1 Time Travel bookmark endpoint returned an existing bookmark for `biner-db`. This proves a bookmark is available, not that a restore was rehearsed.
+- Previous Worker v88 version `e24e7101-f494-4947-844a-e8c5a5b2721d` and deployment `5e62d3db-d3eb-477b-9684-8654e03190ad` remain retrievable; the recorded deployment served v88 at 100% before v89.
+- Current v89 deployment remains `f5623454-2c7c-451e-a0c2-fb59e28edff1` at 100%.
+- No D1 Time Travel restore POST, Worker deployment/rollback POST, or other production write was performed. Operational restore and rollback rehearsal remain **BELUM DIKETAHUI**.
