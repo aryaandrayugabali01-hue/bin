@@ -1,0 +1,61 @@
+# Run G0-R696 — live Worker v92, product-contract drift, public boot and Owner recheck
+
+- **Timestamp:** 2027-01-02T00:30:43+07:00 (Asia/Jakarta).
+- **Authority package:** \`BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip\`; source name \`BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip\`; SHA-256 verified as \`37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad\`.
+- **Repository:** \`aryaandrayugabali01-hue/bin\`; current \`main\` = \`7a6f04e0846617e91a0cd6b0dd75bf91856b85ab\`; audit branch \`audit/gate0-v11\` = \`7ff2258b25a9fa16a8b63f4c2ae9dcce49ffb995\`.
+- **Mode:** read-only production inspection plus non-production source fix PR. No production data mutation.
+
+## Current production identity
+
+- Worker \`biner\` current active version **v92**, version ID \`04294302-3e7d-4ccc-993b-4e8a6a35f503\`, deployment ID \`f172405b-46e4-4ff0-9b44-0e16bbc90d36\`, traffic **100%**.
+- Version v92 was created \`2027-01-01T17:28:14.807016Z\`; deployment created \`2027-01-01T17:28:20.585804Z\`.
+- Cloudflare version annotation maps the deployed source to commit \`1a70f4ef6da5004443571ce33a534929696e5e85\`, PR #176, branch \`arena/02e8dc21-bin\`. PR #176 remains **OPEN / DRAFT / UNMERGED**, 254 commits and 134 changed files.
+- Immediately preceding v91 (version ID \`30cbab81-7100-43ad-9e99-ec586b2ac490\`) was deployed at \`2027-01-01T17:25:43.292022Z\` from PR #176 commit \`1b891754de3917b78a5dd1a875b93aa337aea855\`. The current run did not initiate either deployment.
+- D1 binding \`DB\`: database \`biner-db\`, UUID \`25ca82bc-ff0a-48ef-8a53-71cfa9832485\`.
+
+## Deployed Worker source compared with BOS authority
+
+Source inspected at the exact v92 commit \`1a70f4ef6da5004443571ce33a534929696e5e85\`:
+
+- \`src/config/catalog.js\` defines **12** symbols: XAGUSD, XAUUSD, AUDUSD, EURUSD, GBPUSD, NZDUSD, BCHUSD, BTCEUR, BTCUSD, DOGEUSD, ETHUSD, LTCUSD. It also exports \`INTERNAL_NOMINAL_PER_COIN_IDR = 100\`.
+- \`src/ui.js\` includes H4 in the Member market timeframe set; the inspected source has 6 intervals, not the five allowed by the current contract.
+- \`src/koin-topup.js\` defines \`IDR_PER_KOIN = 100\` and exposes GET/POST handling for \`/api/koin/topups\`.
+- \`src/ui.js\` still includes the Top Up tab/form/detail UI, displays Rp amounts in Top Up detail, and calls \`GET /api/koin/topups?limit=50\` during Member page loading.
+- \`migrations/0041_koin_topup_qris.sql\` exists on the PR #176 candidate branch. It is not applied to production D1. The v92 Worker checks \`capabilities.topupOrders\` and returns \`TOPUP_SCHEMA_UPGRADE_REQUIRED\` when the table/migration is absent; this is a schema gate, not the required inert disabled placeholder. Authenticated live Top Up behavior was not exercised.
+- The v92 source has no remaining \`stopHeroCarousel\` reference; the source test added in commit \`1a70f4\` asserts this.
+
+These are direct conflicts with the 19 December BOS authority: no Rupiah value or exchange rate, no active Top Up/API, exactly four visual symbols (BTC/USDT, ETH/USDT, XAU/USD, EUR/USD), and five timeframes (1m, 5m, 15m, 30m, 1H).
+
+## Production D1 — SELECT-only evidence
+
+- \`d1_migrations\`: 28 rows; maximum ID **28**; latest \`0028_winrate_multiplier_contract.sql\`, applied \`2026-12-15 04:30:11\`. Migrations 0031/0032 and later are not applied.
+- Database API reports 24 application tables / 34 triggers. SQLite catalog queries include Cloudflare/internal objects in addition to application tables.
+- Aggregate counts: users 17; ACTIVE users 5; CLOSED users 11; Admin users 1 (CLOSED); Owner users 0; \`owner_guard\` rows 0; \`admin_user_assignments\` table absent; \`koin_accounts\` 0; \`koin_ledger\` 0; \`koin_rounds\` 0; \`koin_policy_versions\` 0; \`koin_policy_audit\` 0; \`koin_policy_batches\` 0; \`koin_admin_operations\` 0; \`koin_topup_orders\` table absent.
+- \`koin_policy_control\` has one row and \`is_paused=0\`.
+- Trigger \`koin_round_validate_stake_bounds\` still enforces 10,000–10,000,000 cents = **100–100,000 Koin**, not the approved 100–50,000 range.
+- \`koin_policy_batches\` still exists. The only matching batch trigger is \`koin_policy_batches_no_delete\`; INSERT/UPDATE retirement guards are absent. Production schema still has the legacy batch write surface.
+- The round reservation trigger moves stake from available to reserved and inserts a \`ROUND_RESERVED\` ledger row after round insertion. No live round/ledger rows exist to prove end-to-end settlement or recovery.
+- All successful D1 calls were SELECT-only; Cloudflare metadata reports \`rows_written=0\` and \`changed_db=false\`.
+
+## Owner/Admin custody
+
+- Worker secret-name inventory: \`ADMIN_USERNAME\`, \`ADMIN_PASSWORD\`, \`GOOGLE_CLIENT_ID\`, \`GOOGLE_CLIENT_SECRET\`. No \`OWNER_USERNAME\`, \`OWNER_PASSWORD\`, or \`BINER_BOOTSTRAP_KEY\`. Secret values were not read.
+- Deployed v92 \`src/index.js\` control login accepts Owner credentials only from Owner bindings; Admin login requires an already provisioned ACTIVE managed Admin record. Legacy Admin secret bindings are not used by that login path.
+- Production has zero Owner records and one CLOSED Admin; \`owner_guard\` has zero rows and the Admin assignment table is absent. Owner/Admin control access cannot currently be exercised.
+- PR #183 remains open/unmerged with zero formal reviews. Exact-head CI #53119331234 passed; deployment job was skipped.
+
+## Public baseline and QA
+
+- PR #176 workflow #53173054675 checked \`biner.my.id\` and \`biner.premiumdigital-id.workers.dev\`. The custom domain returned HTTP 403 Cloudflare challenge pages for all probed routes; this does not establish origin status. On workers.dev, \`/\`, \`/api/health\`, \`/api/ready\`, and \`/api/config\` returned 200; unauthenticated \`/api/member/instruments\`, \`/api/auth/me\`, and \`/api/koin/topups\` returned 401.
+- The same workflow's 393×852 browser check on v91 returned HTTP 200 but failed with \`ReferenceError: stopHeroCarousel is not defined\`; app content remained \`Memuat Biner…\` with \`appHtmlLength=38\`. It also recorded one console 401; no failed network requests.
+- v92 source commit removes the stale carousel reference, but post-deployment browser verification is still pending: UI Boot and Mobile QA run #53173251957 is in progress; follow-up production observation run #53173251925 was cancelled.
+- PR #184 is open on non-production branch \`fix/public-landing-boot-referenceerror-20270102\`, head \`58218d724a73e2291fc75efcb6d3a7ee0c747202\`. It removes the two stale calls from current-main \`src/ui.js\` and adds \`tests/public-landing-boot-regression.test.mjs\`. Exact-head Biner CI #53173480980 is in progress. No production deployment was initiated by PR #184.
+- The PR #176 live-observation workflow still encodes the superseded 12-symbol / Top Up QRIS / IDR-per-Koin expectation; it is not a valid acceptance contract for the 19 December BOS authority.
+
+## Decision
+
+**GATE 0 = NO-GO.** Critical blockers: live Worker v92 is sourced from an unmerged draft PR and conflicts with the current product authority; D1 remains at migration 0028 with the 100,000 Koin cap and legacy batch write surface; Top Up/IDR code remains in the deployed Worker; Owner custody and active Admin access are absent; custom-domain public smoke is blocked by Cloudflare challenge and post-v92 browser verification is pending; market feed runtime coverage and restore/rollback rehearsal remain incomplete.
+
+## Change boundary
+
+This run did not change public pages, production Worker, production D1, secrets, bindings, balances, ledger, rounds, settlements, or users. The observed v91 and v92 deployments are Cloudflare control-plane records sourced from PR #176 during this run, not deployments initiated by this audit execution. Production D1 writes: **0**.
