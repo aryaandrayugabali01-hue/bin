@@ -346,3 +346,12 @@ The corrected PR #183 head `ad83c8a847a96dc61e8b1af9d64aba187762be59` passed CI 
 - Active Worker v95 bindings include Admin and Google credentials only; no Owner/bootstrap binding. The source mentions Owner/bootstrap environment names, but the deployed version has no matching bindings.
 - A/B ownership acceptance, Owner bootstrap and live Owner custody remain **BELUM TERBUKTI**. No PII was queried or recorded. See [Run 697](evidence/run697-live-v95-d1-trigger-topup-market-owner-recheck-20270102-0131.md).
 
+
+
+## G0-R698 — Owner custody and assignment schema recheck (2027-01-02T02:30:23+07:00)
+
+- v95 binding metadata contains `ADMIN_USERNAME`, `ADMIN_PASSWORD`, Google OAuth names and D1 `DB`; Owner credential/bootstrap names are absent. No secret values were read.
+- Aggregate D1 role state: Admin/CLOSED=1, Member/ACTIVE=5, Member/CLOSED=11, Owner=0; owner_guard=0; active Admin=0.
+- `users.auth_epoch`, `sessions.auth_epoch` and `admin_user_assignments` are absent.
+- PR #183 exact head `9a6b38ae3a76139cd851538b3b78bce35a551606` remains OPEN/UNMERGED with 0 formal reviews. Exact-head CI #53119331234 passed and deployment was skipped; production Owner custody remains absent.
+- A/B ownership acceptance and production Owner bootstrap remain BELUM TERBUKTI. No PII or individual user records were queried or recorded. Evidence: [Run G0-R698](evidence/run698-live-v95-owner-d1-market-rollback-recheck-20270102-0230.md).
