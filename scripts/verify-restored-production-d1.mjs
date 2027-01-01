@@ -17,39 +17,59 @@ try {
 
   const tables = new Set(db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(row => row.name));
   for (const table of [
-    'users','d1_migrations','koin_accounts','koin_admin_operations','koin_ledger',
-    'koin_policy_versions','koin_policy_control','koin_policy_audit','koin_policy_batches','koin_rounds'
+    'users','sessions','d1_migrations','koin_accounts','koin_admin_operations','koin_ledger',
+    'koin_policy_versions','koin_policy_control','koin_policy_audit','koin_policy_batches','koin_rounds','admin_user_assignments','koin_topup_orders'
   ]) assert.ok(tables.has(table), 'restored D1 is missing required table: ' + table);
 
+  const userColumns = new Set(db.prepare('PRAGMA table_info(users)').all().map(row => row.name));
+  const sessionColumns = new Set(db.prepare('PRAGMA table_info(sessions)').all().map(row => row.name));
+  assert.ok(userColumns.has('auth_epoch'), 'restored users table is missing auth_epoch');
+  assert.ok(sessionColumns.has('auth_epoch'), 'restored sessions table is missing auth_epoch');
+
   const migrations = db.prepare('SELECT id,name FROM d1_migrations ORDER BY id').all();
-  assert.ok(migrations.length >= 33, 'restored local database must include migrations through 0033');
+  assert.ok(migrations.length >= 38, 'restored local database must include auth, assignment, batch-retirement, and Dipay Top Up migrations');
   for (const name of [
     '0031_seed_global_winrate_50.sql',
     '0032_koin_max_stake_50000.sql',
-    '0033_retire_batch_policy_writes.sql'
+    '0033_retire_batch_policy_writes.sql',
+    '0035_auth_session_generation.sql',
+    '0038_koin_market_master_v3_symbols.sql',
+    '0039_admin_user_assignments.sql',
+    '0040_retire_batch_quota_write_paths.sql',
+    '0041_koin_topup_qris.sql'
   ]) assert.ok(migrations.some(row => row.name === name), 'restored local D1 is missing required migration: ' + name);
-  assert.equal(migrations.at(-1)?.name, '0033_retire_batch_policy_writes.sql',
-    'current main migration 0033 must be applied to restored local clone');
+  assert.equal(migrations.at(-1)?.name, '0041_koin_topup_qris.sql',
+    'integrated local schema must include the approved Koin Top Up migration');
+  const ledgerSql = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='koin_ledger'").get()?.sql || '';
+  assert.match(ledgerSql,/TOPUP_CREDIT/);
+  const topupColumns = new Set(db.prepare('PRAGMA table_info(koin_topup_orders)').all().map(row => row.name));
+  assert.ok(topupColumns.has('provider_ref'));
+  assert.ok(topupColumns.has('provider_status'));
 
   const userCount = Number(db.prepare('SELECT COUNT(*) AS count FROM users').get().count);
   assert.ok(userCount > 0, 'production snapshot must preserve user records');
 
-  const activePrivilegedActorCount = Number(db.prepare("SELECT COUNT(*) AS count FROM users WHERE role IN ('admin','owner') AND status='ACTIVE'").get().count);
-  const globalPolicies = db.prepare("SELECT id,target_winrate_bp,is_enabled FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL ORDER BY version DESC").all();
+  const activeAdminActorCount = Number(db.prepare("SELECT COUNT(*) AS count FROM users WHERE role='admin' AND status='ACTIVE'").get().count);
+  const globalPolicies = db.prepare("SELECT id,target_winrate_bp,is_enabled,actor_role FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL ORDER BY version DESC").all();
   const seedPolicy = globalPolicies.find(row => row.id === 'global-winrate-default-50-20261218');
-  if (activePrivilegedActorCount > 0) {
-    assert.ok(globalPolicies.length > 0, 'an active Admin/Owner with no prior Global policy must receive the approved 50% seed');
+  if (activeAdminActorCount > 0) {
+    assert.ok(globalPolicies.length > 0, 'an active Admin with no prior Global policy must receive the approved 50% seed');
   }
   if (seedPolicy) {
     assert.equal(Number(seedPolicy.target_winrate_bp),5000,
       'the first Global Winrate seed must be 50.00%');
-    const seedAudit = db.prepare('SELECT event_type,actor_user_id,request_id FROM koin_policy_audit WHERE request_id=?')
+    assert.equal(seedPolicy.actor_role,'admin',
+      'the first Global Winrate seed must be attributed to an Admin, never Owner');
+    const seedAudit = db.prepare('SELECT event_type,actor_user_id,actor_role,request_id FROM koin_policy_audit WHERE request_id=?')
       .get('system-default-global-winrate-50-20261218');
     assert.ok(seedAudit, 'the initial Global Winrate must have an immutable audit event');
     assert.equal(seedAudit.event_type,'POLICY_ENABLED');
-    const seedActor = db.prepare('SELECT actor_user_id FROM koin_policy_versions WHERE id=?')
-      .get('global-winrate-default-50-20261218').actor_user_id;
-    assert.equal(seedAudit.actor_user_id,seedActor);
+    assert.equal(seedAudit.actor_role,'admin',
+      'the immutable Global Winrate seed audit must identify an Admin actor');
+    const seedActor = db.prepare('SELECT actor_user_id,actor_role FROM koin_policy_versions WHERE id=?')
+      .get('global-winrate-default-50-20261218');
+    assert.equal(seedActor.actor_role,'admin');
+    assert.equal(seedAudit.actor_user_id,seedActor.actor_user_id);
   }
   const activeGlobal = db.prepare(`SELECT COUNT(*) AS count FROM koin_policy_versions
     WHERE scope='GLOBAL' AND target_user_id IS NULL AND is_enabled=1
@@ -60,7 +80,7 @@ try {
     : (globalPolicies.length > 0 ? 'NO_EFFECTIVE_POLICY' : 'NOT_CONFIGURED');
 
   const roundSchema = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='koin_rounds'").get()?.sql || '';
-  for (const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']) {
+  for (const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD']) {
     assert.ok(roundSchema.includes(symbol), 'canonical Koin symbol missing from restored schema: ' + symbol);
   }
 
@@ -68,10 +88,17 @@ try {
   assert.match(stakeTrigger,/NEW[.]stake_cents > 5000000/);
   const policyDistributionTrigger = db.prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='koin_policy_distribution_probability_only'").get()?.sql || '';
   assert.match(policyDistributionTrigger,/NEW[.]distribution_mode IS NOT 'PROBABILITY'/);
+  const probabilityOnlyInsert = db.prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='koin_policy_versions_probability_only_insert'").get()?.sql || '';
+  assert.match(probabilityOnlyInsert,/BATCH_QUOTA_RETIRED/);
+  const roundProbabilityOnlyInsert = db.prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='koin_rounds_probability_only_insert'").get()?.sql || '';
+  assert.match(roundProbabilityOnlyInsert,/BATCH_QUOTA_RETIRED/);
   const retiredBatchInsert = db.prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='koin_policy_batches_retired_insert'").get()?.sql || '';
   const retiredBatchUpdate = db.prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='koin_policy_batches_retired_update'").get()?.sql || '';
   assert.match(retiredBatchInsert,/KOIN_POLICY_BATCHES_RETIRED/);
   assert.match(retiredBatchUpdate,/KOIN_POLICY_BATCHES_RETIRED/);
+  const assignmentIndex = db.prepare("SELECT sql FROM sqlite_master WHERE type='index' AND name='ux_admin_user_one_active_assignment'").get()?.sql || '';
+  assert.match(assignmentIndex,/WHERE status='ACTIVE'/);
+  const assignmentCount = Number(db.prepare('SELECT COUNT(*) AS count FROM admin_user_assignments').get().count);
   const koinAccountCount = Number(db.prepare('SELECT COUNT(*) AS count FROM koin_accounts').get().count);
   const ledgerCount = Number(db.prepare('SELECT COUNT(*) AS count FROM koin_ledger').get().count);
   const roundCount = Number(db.prepare('SELECT COUNT(*) AS count FROM koin_rounds').get().count);
@@ -83,12 +110,15 @@ try {
   console.log('CANONICAL_KOIN_SYMBOL_SCHEMA: PASS');
   console.log('KOIN_MAX_STAKE_50000: PASS');
   console.log('BATCH_POLICY_RETIREMENT: PASS');
-  console.log('GLOBAL_WINRATE_SEED_50: ' + (seedPolicy ? 'PASS' : (globalPolicies.length > 0 ? 'EXISTING_POLICY_PRESERVED' : 'NO_ACTIVE_PRIVILEGED_ACTOR')));
+  console.log('PROBABILITY_ONLY_WRITE_GUARDS: PASS');
+  console.log('ADMIN_MEMBER_ASSIGNMENT_SCHEMA: PASS');
+  console.log('ADMIN_MEMBER_ASSIGNMENT_ROWS: ' + assignmentCount);
+  console.log('GLOBAL_WINRATE_SEED_50: ' + (seedPolicy ? 'PASS' : (globalPolicies.length > 0 ? 'EXISTING_POLICY_PRESERVED' : 'NO_ACTIVE_ADMIN_ACTOR')));
   console.log('GLOBAL_POLICY_STATE: ' + globalPolicyState);
   console.log('GLOBAL_POLICY_ROWS: ' + globalPolicies.length);
   console.log('ACTIVE_GLOBAL_POLICY_ROWS: ' + Number(activeGlobal.count));
   console.log('USER_COUNT_PRESENT: ' + userCount);
-  console.log('ACTIVE_PRIVILEGED_ACTOR_COUNT: ' + activePrivilegedActorCount);
+  console.log('ACTIVE_ADMIN_ACTOR_COUNT: ' + activeAdminActorCount);
   console.log('KOIN_ACCOUNT_ROWS: ' + koinAccountCount);
   console.log('KOIN_LEDGER_ROWS: ' + ledgerCount);
   console.log('KOIN_ROUND_ROWS: ' + roundCount);

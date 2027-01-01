@@ -68,25 +68,34 @@ class FakeD1 {
       const user = this.users.find(row => row.phone === args[0]);
       return user ? { id: user.id } : null;
     }
-    if (sql.includes('SELECT id,email,phone,display_name,password_hash,role,status FROM users WHERE phone=?')) {
+    if (sql.includes('FROM users WHERE phone=?') && sql.includes('password_hash')) {
       return this.users.find(row => row.phone === args[0]) || null;
     }
-    if (sql.includes('SELECT id,email,display_name,role,status FROM users WHERE email=?')) {
+    if (sql.includes('FROM users WHERE email=?') && sql.includes('auth_epoch')) {
       return this.users.find(row => row.email === args[0]) || null;
     }
+    if (sql.includes('SELECT auth_epoch FROM users WHERE id=? AND status=')) {
+      const user = this.users.find(row => row.id === args[0] && row.status === 'ACTIVE');
+      return user ? { auth_epoch: Number(user.auth_epoch || 0) } : null;
+    }
     if (sql.includes('FROM sessions s JOIN users u')) {
-      const [tokenHash, now] = args;
+      const [tokenHash, now, expectedRole] = args;
       const session = this.sessions.find(row => row.token_hash === tokenHash && row.expires_at > now);
       if (!session) return null;
       const user = this.users.find(row => row.id === session.user_id);
-      if (!user || user.status !== 'ACTIVE') return null;
+      if (!user || user.status !== 'ACTIVE' || Number(session.auth_epoch || 0) !== Number(user.auth_epoch || 0)) return null;
+      if (expectedRole && user.role !== expectedRole) return null;
       if (user.role === 'owner' && !this.ownerGuard.some(row => row.singleton_id === 1 && row.owner_user_id === user.id)) return null;
       return {
         id: user.id, email: user.phone || user.display_name, phone: user.phone,
         display_name: user.display_name, role: user.role, status: user.status,
         created_at: user.created_at, bank: null, account_number: null,
-        account_name: null, is_verified: 0
+        account_name: null, is_verified: 0, session_auth_epoch: Number(session.auth_epoch || 0)
       };
+    }
+    if (sql.includes("SELECT 1 AS ok FROM users WHERE id=? AND role=? AND status='ACTIVE' AND auth_epoch=?")) {
+      const user = this.users.find(row => row.id === args[0]);
+      return user && user.role === args[1] && user.status === 'ACTIVE' && Number(user.auth_epoch || 0) === Number(args[2]) ? { ok: 1 } : null;
     }
     throw new Error('Unexpected fake D1 first() query: ' + sql);
   }
@@ -119,7 +128,7 @@ class FakeD1 {
     }
     if (sql.includes("INSERT INTO users(id,email,display_name,password_hash,role,status) SELECT ?,?,?,'control-secret-only','owner','ACTIVE'")) {
       const [id,email,displayName] = args;
-      if (!this.users.some(row => row.role === 'owner')) this.users.push({id,email,display_name:displayName,role:'owner',status:'ACTIVE',phone:null,password_hash:'control-secret-only',created_at:new Date().toISOString()});
+      if (!this.users.some(row => row.role === 'owner')) this.users.push({id,email,display_name:displayName,role:'owner',status:'ACTIVE',auth_epoch:0,phone:null,password_hash:'control-secret-only',created_at:new Date().toISOString()});
       return {meta:{changes:this.users.some(row=>row.id===id)?1:0}};
     }
     if (sql.includes('INSERT INTO owner_guard')) {
@@ -131,14 +140,16 @@ class FakeD1 {
       return { meta: { changes: changes ? 1 : 0 } };
     }
     if (sql.includes('INSERT INTO sessions')) {
-      const [token_hash, user_id, expires_at] = args;
-      this.sessions.push({ token_hash, user_id, expires_at });
+      const [token_hash, expires_at, user_id, auth_epoch] = args;
+      const user = this.users.find(row => row.id === user_id && row.status === 'ACTIVE' && Number(row.auth_epoch || 0) === Number(auth_epoch || 0));
+      if (!user) return { meta: { changes: 0 } };
+      this.sessions.push({ token_hash, user_id, expires_at, auth_epoch: Number(auth_epoch || 0) });
       return { meta: { changes: 1 } };
     }
     if (sql.includes('INSERT OR IGNORE INTO users')) {
       const [id,email,display_name,role] = args;
       if (!this.users.some(row => row.email === email)) {
-        this.users.push({ id,email,display_name,role,status:'ACTIVE',phone:null,password_hash:'control-secret-only',created_at:new Date().toISOString() });
+        this.users.push({ id,email,display_name,role,status:'ACTIVE',auth_epoch:0,phone:null,password_hash:'control-secret-only',created_at:new Date().toISOString() });
       }
       return { meta: { changes: 1 } };
     }
@@ -190,14 +201,14 @@ class FakeD1 {
       } else if (sql.startsWith('UPDATE users SET role=\'owner\'')) {
         const [userId] = args;
         const owner=this.users.find(row=>row.id===userId&&row.role==='user'&&row.status==='ACTIVE');
-        if(owner&&this.users.filter(row=>row.role==='owner').length===0){owner.role='owner';lastChanges=1;}else lastChanges=0;
+        if(owner&&this.users.filter(row=>row.role==='owner').length===0){owner.role='owner';owner.auth_epoch=Number(owner.auth_epoch||0)+1;lastChanges=1;}else lastChanges=0;
       } else if (sql.startsWith('INSERT INTO users(id,email,phone,invite_code_used,display_name,password_hash) VALUES')) {
         const [id,email,phone,invite_code_used,display_name,password_hash] = args;
         const exists = this.users.some(row => row.phone === phone || row.email === email);
         if (!exists) {
           this.users.push({
             id,email,phone,invite_code_used,display_name,password_hash,
-            role:'user',status:'ACTIVE',created_at:new Date().toISOString()
+            role:'user',status:'ACTIVE',auth_epoch:0,created_at:new Date().toISOString()
           });
           lastChanges = 1;
         } else lastChanges = 0;
@@ -230,7 +241,7 @@ class FakeD1 {
 function request(path, body, headers = {}) {
   return new Request('https://biner.web.id' + path, {
     method: body === undefined ? 'GET' : 'POST',
-    headers: { 'Content-Type':'application/json', 'CF-Connecting-IP':'203.0.113.10', ...headers },
+    headers: { 'Content-Type':'application/json', 'CF-Connecting-IP':'203.0.113.10', Origin:'https://biner.web.id', 'Sec-Fetch-Site':'same-origin', ...headers },
     body: body === undefined ? undefined : JSON.stringify(body)
   });
 }
@@ -344,10 +355,15 @@ test('Admin invitation API is locked to the two-code whitelist and cannot issue 
   }), env, {});
   assert.equal(login.status, 200);
   const adminCookie = login.headers.get('Set-Cookie').split(';')[0];
+  const adminSession = await app.fetch(request('/api/admin/login', undefined, { Cookie:adminCookie }), env, {});
+  assert.equal(adminSession.status, 200);
+  assert.equal((await adminSession.json()).user.sessionAuthEpoch, undefined, 'session generation must not be exposed in API JSON');
 
   const created = await app.fetch(request('/api/admin/invites', {}, { Cookie:adminCookie }), env, {});
-  assert.equal(created.status, 403);
-  assert.equal((await created.json()).error.code, 'INVITATION_WHITELIST_LOCKED');
+  const createdBody = await created.clone().json().catch(() => ({}));
+  const authState = {users:DB.users.map(row=>({role:row.role,status:row.status,auth_epoch:row.auth_epoch})),sessions:DB.sessions.map(row=>({userExists:DB.users.some(user=>user.id===row.user_id),epochMatches:DB.users.some(user=>user.id===row.user_id&&Number(user.auth_epoch||0)===Number(row.auth_epoch||0)),expiresAtFuture:row.expires_at>new Date().toISOString()}))};
+  assert.equal(created.status, 403, JSON.stringify({body:createdBody,authState}));
+  assert.equal(createdBody.error?.code, 'INVITATION_WHITELIST_LOCKED');
   assert.equal(DB.invites.length, 0);
 
   const listed = await app.fetch(request('/api/admin/invites', undefined, { Cookie:adminCookie }), env, {});
@@ -372,7 +388,7 @@ test('Admin invitation API is locked to the two-code whitelist and cannot issue 
   const ownerToken = ownerLogin.headers.get('Set-Cookie').split(';')[0].split('=').slice(1).join('=');
   const ownerCookieAsAdmin = 'biner_admin_session=' + ownerToken;
   const forbidden = await app.fetch(request('/api/admin/invites', {}, { Cookie:ownerCookieAsAdmin }), env, {});
-  assert.equal(forbidden.status, 403);
+  assert.equal(forbidden.status, 401, 'an Owner session presented in the Admin cookie namespace is unauthenticated');
 });
 
 
@@ -448,4 +464,50 @@ test('successful Owner control login preserves the shared IP rate limit', async 
     username:'another-owner-id', password:'any-password'
   }), env, {});
   assert.equal(blocked.status, 429);
+});
+
+test('Member login rate limit blocks one account across rotating source IPs', async () => {
+  const DB = new FakeD1();
+  const env = { DB };
+  const registration = await app.fetch(request('/api/auth/register', {
+    phone:'081234567890', password:'BinerTest!2026'
+  }), env, {});
+  assert.equal(registration.status, 201);
+
+  for (let index = 1; index <= 8; index += 1) {
+    const failed = await app.fetch(request('/api/auth/login', {
+      phone:'081234567890', password:'wrong-password-' + index
+    }, { 'CF-Connecting-IP': '198.51.100.' + index }), env, {});
+    assert.equal(failed.status, 401, 'the first eight failed attempts are counted');
+  }
+
+  const blocked = await app.fetch(request('/api/auth/login', {
+    phone:'081234567890', password:'wrong-password-after-rotation'
+  }, { 'CF-Connecting-IP': '198.51.100.99' }), env, {});
+  assert.equal(blocked.status, 429);
+
+  const identifierLimit = DB.authAttempts.get('member-login:identifier:081234567890');
+  assert.equal(identifierLimit?.attempts, 8);
+  assert.ok(identifierLimit?.blocked_until > Math.floor(Date.now() / 1000));
+});
+
+test('Owner login rate limit blocks one account across rotating source IPs', async () => {
+  const DB = new FakeD1();
+  const env = { DB, OWNER_USERNAME:'runtime-owner', OWNER_PASSWORD:'OwnerRuntime!2026' };
+
+  for (let index = 1; index <= 8; index += 1) {
+    const failed = await app.fetch(request('/api/owner/login', {
+      username:'runtime-owner', password:'wrong-password-' + index
+    }, { 'CF-Connecting-IP': '192.0.2.' + index }), env, {});
+    assert.equal(failed.status, 401, 'the first eight failed attempts are counted');
+  }
+
+  const blocked = await app.fetch(request('/api/owner/login', {
+    username:'runtime-owner', password:'wrong-password-after-rotation'
+  }, { 'CF-Connecting-IP': '192.0.2.99' }), env, {});
+  assert.equal(blocked.status, 429);
+
+  const identifierLimit = DB.authAttempts.get('control-login:owner:user:runtime-owner');
+  assert.equal(identifierLimit?.attempts, 8);
+  assert.ok(identifierLimit?.blocked_until > Math.floor(Date.now() / 1000));
 });

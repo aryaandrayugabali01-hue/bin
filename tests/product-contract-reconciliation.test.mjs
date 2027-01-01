@@ -126,3 +126,17 @@ test('public landing and authentication source blocks remain frozen', () => {
   assert.equal(fnv64Utf16(sourceFunction('publicLandingView')), 'c86f8382e1191fbb');
   assert.equal(fnv64Utf16(sourceFunction('authView')), '891c9f702ec73680');
 });
+
+test('Member Top Up UI implements the mandatory Dipay invoice and detail flow', () => {
+  const start = ui.indexOf('function memberKoinHomeView(){');
+  const end = ui.indexOf('function memberKoinLogView(){', start);
+  assert.ok(start >= 0 && end > start, 'active Member game screen block must exist');
+  const gameViews = ui.slice(start, end);
+  assert.doesNotMatch(gameViews, /DATA CONTOH|Saldo IDR|Wallet IDR/i);
+  assert.match(ui, /KOIN INTERNAL · TOP UP QRIS DIPAY/);
+  assert.match(ui, /id="koin-topup-form"/);
+  assert.match(ui, /data-koin-topup-open/);
+  assert.match(ui, /data-koin-topup-check/);
+  assert.match(ui, /function memberKoinTopupDetailView/);
+  assert.doesNotMatch(ui, /Top Up Segera Hadir|disabled aria-disabled="true">Segera Hadir/i);
+});

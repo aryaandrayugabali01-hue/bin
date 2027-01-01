@@ -46,7 +46,8 @@ class GoogleOwnerRecoveryD1 {
       provider_email:'owner@example.test',
       display_name:'QA Owner',
       role:'owner',
-      status:'ACTIVE'
+      status:'ACTIVE',
+      auth_epoch:0
     };
     this.sessions = [];
     this.audit = [];
@@ -65,6 +66,16 @@ class GoogleOwnerRecoveryD1 {
   }
 
   async first(sql, args) {
+    if (sql.includes("pragma_table_info('users')") && sql.includes("pragma_table_info('sessions')")) {
+      return {
+        user_auth_epoch:1,
+        session_auth_epoch:1,
+        admin_assignments:1,
+        topup_orders:1,
+        koin_contract_migrations:7,
+        topup_migration:1
+      };
+    }
     if (sql.includes('SELECT is_paused FROM system_control')) return { is_paused:0 };
     if (sql.includes('FROM auth_identities ai JOIN users u')) return { ...this.identity };
     if (sql.includes('FROM owner_guard g') && sql.includes('JOIN users u')) {
@@ -82,7 +93,7 @@ class GoogleOwnerRecoveryD1 {
       return { meta:{ changes:1 } };
     }
     if (sql.includes('INSERT INTO sessions')) {
-      this.sessions.push({ token_hash:args[0], user_id:args[1], expires_at:args[2] });
+      this.sessions.push({ token_hash:args[0], expires_at:args[1], user_id:args[2], auth_epoch:args[3] });
       return { meta:{ changes:1 } };
     }
     if (sql.includes('INSERT INTO audit_logs')) {
