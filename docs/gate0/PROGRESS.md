@@ -222,3 +222,12 @@ No production Worker, D1, migration, secrets, users, balances, ledger, rounds, s
 No public/auth page was deployed or changed in production; the only `src/ui.js` edit restored the QA candidate's authView exactly to the frozen baseline. No Worker, production D1, secrets, users, Koin balances, ledger, rounds, settlements or payment operations were changed.
 
 **Next exact task:** poll PR #179 CI #5912 and PR #178 CI #5913; resolve any remaining exact-head failures, then obtain live Market Reference and provider-contract evidence without touching production.
+
+
+### Run G0-R679 — exact-head CI follow-up
+
+- Current main CI #5898: **419/419 PASS**, deploy SKIPPED.
+- PR #178 CI #5913: **419/419 PASS**, full isolated migration history PASS, deploy not run. PR #178 remains Draft/unmerged.
+- PR #179 CI #5912: **557/558 PASS**. The sole failure was `registration-password.test.mjs`: candidate backend required 8 characters while the frozen main auth UI remains at 6. The registration handler was changed from 8 back to the existing 6-character main contract; the regression test now asserts backend/UI parity at 6.
+- PR #179 new exact-head Biner CI #5925 is now IN_PROGRESS at head `3e9db27d762d69d32be6d292204c8b486e8ed6cf`. No final pass claimed.
+- This fix restores the candidate's registration backend to current main behavior; the auth UI itself remains byte-for-byte at its frozen baseline.
