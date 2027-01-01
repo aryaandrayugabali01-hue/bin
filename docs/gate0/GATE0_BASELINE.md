@@ -112,3 +112,16 @@ Cloudflare version API confirms active Worker version 89 (version ID dbe2fa7d-8d
 - D1 `biner-db`: `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; applied migration 0028.
 - Worker bindings confirmed: `DB` plus secret names `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. No Owner binding name is present. Values were not retrieved.
 - Mode: production read-only inspection and non-production QA branch. Full evidence: `evidence/run677-github-actions-rerun-and-live-d1-recheck-20270101-0528.md`.
+
+
+### Run G0-R679 — baseline identity refresh (2027-01-01T08:28:39+07:00 Asia/Jakarta)
+
+- Mode: production control-plane/read-only SQL plus isolated GitHub QA branches; no production mutation.
+- Authority package: `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS; root README and named authority documents re-read.
+- Current repository main base SHA: `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7`. Main now contains the later active BOS authority file `docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md`; its exact scope is AC-1, AC-2, AC-3 and AC-5.
+- Current integration QA candidate: PR #179, branch `qa/revisi9-integration-20270101`, head `21694a53f3b85cf94aabde40ad3b36b5f419386b`.
+- Current authority documentation QA candidate: PR #178, branch `fix/final-authority-sweep-20270101`, head `b23a93cfe2e6814bd323d56be387d95ef2b56a4a`.
+- Production Worker: `biner`, active version 89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment ID `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic, custom domain `biner.my.id`.
+- Production D1: `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest applied migration remains 0028 per current execution checkpoint. Read-only table inventory shows no `admin_user_assignments` or `koin_topup_orders`.
+- D1 query metadata: `rows_written=0`; no DDL/DML, migration, restore or production write was executed.
+- Gate 0 remains NO-GO.
