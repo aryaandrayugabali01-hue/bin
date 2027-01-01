@@ -467,3 +467,12 @@ Fresh web-reader opens for `https://biner.my.id/`, `/privacy`, and `/terms` retu
 - Existing Run 575 full baseline is for the earlier v89 deployment. Current v95 source changes public/auth shared source blocks; the exact-head source test `public landing and authentication source blocks remain frozen` fails. This proves source drift, not by itself a visual regression.
 - Current v95 full-route, same-viewport screenshots and visual comparison remain PARTIAL / NO-GO. No public/auth page was changed in this run.
 - Evidence: [Run G0-R698](evidence/run698-live-v95-owner-d1-market-rollback-recheck-20270102-0230.md).
+
+
+## Run G0-R699 — current v95 public content recheck (2027-01-02T03:24:28+07:00)
+
+- Browser Rendering content retrieval succeeded for `/` (title `Biner | BINER`), `/privacy` (title `Kebijakan Privasi | BINER`) and `/terms` (title `Syarat dan Ketentuan | BINER`). The content endpoint did not provide independently verified origin HTTP statuses.
+- Root HTML still advertises `BINER digital asset wallet and trading platform` in its meta description, a legacy public metadata string.
+- Later Browser Rendering requests were API-rate-limited; no origin status is inferred from HTTP 429 API errors.
+- The historical v89 48/48 capture manifest and 26/26 visual comparisons are not a fresh v95 baseline. Current v95 same-viewport screenshot/hash comparison remains BELUM DIKETAHUI. Gate 0 public baseline is therefore PARTIAL for the active deployment.
+- Evidence: [Run 699](docs/gate0/evidence/run699-current-v95-live-parity-public-d1-ci-recheck-20270102-0324.md).
