@@ -695,3 +695,11 @@ Restore workflow #53203221532 failed at D1 export with Cloudflare API token auth
 ## G0-R700 — Market Reference QA gate defect
 
 The PR #176 market QA script requires price_koin and conversion_status=AVAILABLE to consider a quote display-ready, despite the active contract forbidding any Koin exchange rate. It checks 12 catalog symbols and M15 OHLC only; it does not test four required symbols across five timeframes. Its workflow is restricted to branch qa/biner-v11-12-symbols-qris-sync-20261224 and the live data step uses continue-on-error: true. Therefore it cannot serve as a blocking acceptance gate for the current audit/main branch or the required 20 combinations.
+
+
+## G0-R702 CI and release parity — 2027-01-02 05:02 WIB
+
+- Current main `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab` has successful Biner CI run #53107088704 (419/419 reported PASS).
+- The Member confirmation disclosure gap was fixed on isolated branch `qa/gate0-member-disclosure-20270102`, commit `e2722a2e588500f473a6e4599eb2ddd83bba3309`, Draft PR #185. Diff is limited to `src/ui.js` inside `memberKoinConfirmHtml` and `tests/member-koin-ui.test.mjs`; no public/auth component, migration, Worker or production resource changed.
+- Seven source-level assertions passed: two-decimal effective Winrate, GLOBAL/PER USER scope, exact disclosure opening, dynamic effective value, visual-only Market Reference sentence, removal of the shortened text, and regression-test presence. Exact-head CI #53206245135 was running at evidence capture; final result must be recorded after polling.
+- Production Worker v95 remains deployed from an open Draft/unmerged PR #176 head lineage, not from current main. Deployment provenance and protected rollback acceptance remain incomplete. No release dispatch, migration or deploy was run.
