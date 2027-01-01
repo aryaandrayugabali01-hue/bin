@@ -384,3 +384,9 @@ Fresh web-reader opens for `https://biner.my.id/`, `/privacy`, and `/terms` retu
 - Production Worker version/deployment remains v89 at 100%, the same deployed version represented by the accepted Run 655 baseline. Retain the accepted evidence: 48/48 captures, 28/28 expected HTTP checks and 26/26 accepted visual pairs.
 - Fresh web-reader opens for `/`, `/privacy`, `/terms`, `/admin/login` and `/owner/login` returned tool-level inaccessible errors. No HTTP status, screenshot, visual change or production outage is inferred from these errors.
 - No public/auth route, template, legal page, asset or Worker deployment was changed in this run. Fresh full-route recapture remains BELUM DIKETAHUI.
+
+### Run G0-R689 follow-up — Cloudflare Browser Rendering retrieval
+
+- Browser Rendering `/content` successfully retrieved `https://biner.my.id/`; title `Biner | BINER`, HTML payload 580,908 bytes. The endpoint did not expose an HTTP response status in the returned content.
+- Follow-up requests for `/privacy`, `/terms`, `/admin/login` and `/owner/login` were rate-limited by the Browser Rendering API (HTTP 429 / code 2001). No origin HTTP status or outage is inferred. No screenshot artifact was produced.
+- Retain the accepted Run 655 full baseline. Fresh route status and same-viewport recapture remain BELUM DIKETAHUI.
