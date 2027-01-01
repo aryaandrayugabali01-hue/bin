@@ -796,3 +796,8 @@ No production resource or data changed in this run. D1 rows_written=0; changed_d
 ### G0-R699 public/auth freeze blocker
 
 PR #176 changes `src/public-shell.js` and `src/legal-pages.js` (boot splash, public/auth CSS and legal CTA colors) and its frozen-source regression test fails. Worker v95 is deployed from PR #176 head. Therefore public/auth freeze is not evidenced for the active deployment, and the historical v89 baseline cannot close this item. Gate 0 remains NO-GO. See [Run 699 evidence](docs/gate0/evidence/run699-current-v95-live-parity-public-d1-ci-recheck-20270102-0324.md).
+
+
+### G0-R699 deployment provenance blocker
+
+Cloudflare lists the active v95 deployment as API-sourced at 100% traffic. The deployment actor and exact approved GitHub release job are BELUM DIKETAHUI. PR #176's exact-head deploy job was skipped, yet its open draft head is the active Worker source. This is an unresolved release-control/provenance blocker in addition to the product/public/auth drift. See [Run 699 evidence](docs/gate0/evidence/run699-current-v95-live-parity-public-d1-ci-recheck-20270102-0324.md).
