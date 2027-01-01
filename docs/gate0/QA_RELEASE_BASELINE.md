@@ -715,3 +715,12 @@ The PR #176 market QA script requires price_koin and conversion_status=AVAILABLE
 - Restore/rollback acceptance and current public visual comparison remain open. No production deployment or migration was performed in this run.
 
 Evidence: [Run 703](`docs/gate0/evidence/run703-live-v95-d1-readonly-20270102-0525.md`).
+
+
+## G0-R704 — PR #176 CI failure analysis and QA repair (2027-01-02T06:29:29+07:00)
+
+Pre-repair exact-head CI #53204422941 reported 599 pass / 5 fail / 1 skipped; UI Boot/Mobile QA #53204422834 reported 598 pass / 6 fail / 1 skipped. Deploy job was SKIPPED. The failures were traced to a wrong query-all helper assertion, an empty CSS wrapper, an overly broad public/auth fingerprint slice, stale spinner assertions, a stale `initialPublicLanding` marker, and a shallow-checkout omission of historical v89 commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`.
+
+QA-only repair commits on existing PR #176 branch `arena/02e8dc21-bin`: `c18faeb8383a93070fe6b2848421a9a34917df4f` and `f8453f9609c26c53ebeb88bc1a985a58e6c6492d`. Changes are test/QA assertions plus removal of one empty CSS wrapper; no public/auth feature or production resource was changed. Reruns #53217350585 and #53217350641 were queued/pending at capture; no PASS is claimed yet. Historical v89 source commit is confirmed as an ancestor of main and the test now fetches it when the checkout is shallow.
+
+D1 restore/Worker rollback acceptance remains BELUM TERBUKTI. Earlier Actions D1 export failed Cloudflare authentication (10000); this run's read-only D1 access does not establish restore. See [G0-R704 evidence](evidence/run704-ci-d1-owner-recheck-20270102-0629.md).

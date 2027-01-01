@@ -888,3 +888,10 @@ Production D1 is still at migration 0028. Read-only schema inspection confirms 2
 PR #176 current head CI #6547 failed (599 pass, 5 fail, 1 skipped); UI Boot QA #19 failed before Chromium; Production Live Observation #44 passed only its non-mutating probe. Main CI #6121 passed 419/419. The active Worker version has no Owner credential/bootstrap binding names. Public visual comparison, independent restore/rollback and market provider acceptance remain open.
 
 No production Worker, traffic, D1, secrets, bindings, public/auth source, user, balance, ledger, round or settlement was changed. All D1 inspection was SELECT/PRAGMA-only (`rows_written=0`, `changed_db=false`). Full evidence: [Run 703](`docs/gate0/evidence/run703-live-v95-d1-readonly-20270102-0525.md`).
+
+
+## G0-R704 decision update — 2027-01-02T06:29:29+07:00
+
+**GATE0_DECISION: NO-GO.** Current production remains Worker v95 at 100% from source commit `f7d53334da560831c409a8425130416a13dce748`, while current main is `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`. The deployed source remains out of contract for Top Up/IDR/Koin conversion and market catalogue. D1 remains migration 0028 with 100,000.00 Koin stake ceiling, legacy symbols and BATCH_QUOTA constraints; Owner and assignment custody are absent; Koin policy/ledger/round data are empty. Public current-v95 visual parity, D1 restore, Worker rollback, market runtime and live acceptance remain unverified.
+
+PR #176 QA-only CI repairs were committed to its existing branch; reruns were pending at evidence capture. No PR merge, production deployment, migration, public/auth change, secret/binding change, user provisioning, balance/ledger/round/settlement mutation occurred. See [G0-R704 evidence](evidence/run704-ci-d1-owner-recheck-20270102-0629.md).

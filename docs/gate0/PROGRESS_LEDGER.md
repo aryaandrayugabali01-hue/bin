@@ -915,3 +915,15 @@ The accepted WebP artifact hashes above were recomputed from the exact committed
 **Decision:** Gate 0 NO-GO.
 
 **Next exact task:** G0-R704 — inspect the five PR #176 failed assertions and the existing restore/rollback workflow; continue Owner-auth and public visual baseline evidence on existing QA, without production mutation.
+
+
+## G0-R704 — CI failure investigation and production read-only refresh (2027-01-02T06:29:29+07:00)
+
+- Reopened the authoritative ZIP; SHA-256 matched `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` PASS; README, Master Plan, Gate 0 checklist and public baseline template re-read.
+- Re-verified main `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`, audit branch `e9ab716104cdd0ebbec9705c8d17b7a0adcec0a6`, Worker v95/100% and D1 migration 0028.
+- Read-only D1 refresh: 24 tables/34 triggers; Owner/owner_guard/assignment absent; no Koin account/ledger/round/policy/audit/batch rows; stake ceiling 100,000 Koin; BATCH_QUOTA and six legacy symbols remain in schema. All SQL SELECT-only; `rows_written=0`, `changed_db=false`.
+- Diagnosed six PR #176 CI/UI Boot assertions and committed QA repairs to existing branch `arena/02e8dc21-bin`: `c18faeb8383a93070fe6b2848421a9a34917df4f`, then `f8453f9609c26c53ebeb88bc1a985a58e6c6492d`. Exact-head reruns #53217350585 and #53217350641 were pending at capture; deploy job on the preceding PR CI was skipped.
+- Public visual revalidation remains blocked this run: indexed search empty, direct web open unavailable, container DNS resolution failed. Prior Run702 screenshots remain historical evidence only.
+- **Production changed:** no. Public/auth pages: no. Worker, D1, bindings, secrets, users, balances, ledger, rounds and settlements: no.
+- Evidence: [G0-R704](evidence/run704-ci-d1-owner-recheck-20270102-0629.md).
+- **Next exact task:** G0-R705 — poll both CI reruns, inspect any residual failures, then continue Owner re-auth, D1 export/restore and current-v95 public visual baseline verification.

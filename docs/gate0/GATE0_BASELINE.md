@@ -404,3 +404,12 @@ The superseded AC-1 QRIS / 12-symbol / 1 Koin=Rp100 snapshot in `docs/BINER_EXEC
 - Live D1 stake trigger still allows 100.00–100,000.00 Koin. Round schema still allows six legacy `*.vxc` symbols and BATCH_QUOTA; batch table has only no-delete guard. Main source is aligned to four symbols, 100–50,000 Koin and inert Top Up, but deployed v95 source is not.
 - Read-only SQL/PRAGMA only; every query reported `rows_written=0`, `changed_db=false`. No production resource or data changed.
 - Detailed evidence: [Run 703](`docs/gate0/evidence/run703-live-v95-d1-readonly-20270102-0525.md`).
+
+
+## G0-R704 — refreshed identity (2027-01-02T06:29:29+07:00)
+
+- Main `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`; audit branch before this update `e9ab716104cdd0ebbec9705c8d17b7a0adcec0a6`.
+- Production Worker `biner` v95 / 100%, version `64964be0-4b03-451b-a4ab-f89bad948723`, deployment `836d7011-5551-432f-9756-cbd4b7406a8e`, source `f7d53334da560831c409a8425130416a13dce748`.
+- D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028, 24 tables / 34 triggers.
+- PR #176 remains Draft/open/unmerged; its current QA branch head is `f8453f9609c26c53ebeb88bc1a985a58e6c6492d`. Worker v95 source is five commits behind the PR's pre-repair head.
+- No production writes or deployment. Full evidence: [G0-R704](evidence/run704-ci-d1-owner-recheck-20270102-0629.md).

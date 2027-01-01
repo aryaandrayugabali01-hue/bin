@@ -433,3 +433,13 @@ Schema blockers:
 - Settlement triggers enforce the corrected 85–95 profit component and 18,500–19,500 bp total return snapshot; that payout range is aligned, while the other schema constraints remain out of parity.
 
 All queries were SELECT or PRAGMA only; every query returned `rows_written=0` and `changed_db=false`. No migration or data change. Detailed SQL and evidence: [Run 703](`docs/gate0/evidence/run703-live-v95-d1-readonly-20270102-0525.md`).
+
+
+## G0-R704 — production D1 read-only refresh (2027-01-02T06:29:29+07:00)
+
+- Applied migration remains 0028 (`0028_winrate_multiplier_contract.sql`); 24 tables / 34 triggers.
+- Aggregate users: Admin/CLOSED=1; user/ACTIVE=5; user/CLOSED=11; Owner=0; owner_guard=0.
+- Koin accounts, ledger, rounds, policy versions, policy audit and batch rows are all 0. `admin_user_assignments` and `koin_topup_orders` tables are absent.
+- Stake trigger still allows 100.00–100,000.00 Koin. `koin_rounds` and `koin_policy_versions` CHECK constraints still admit BATCH_QUOTA; the batch table has only a no-delete trigger. Round symbol CHECK still uses six legacy `*.vxc` symbols.
+- Every statement was SELECT-only; `rows_written=0`; `changed_db=false`. No migration/DDL/DML executed.
+- Detailed SQL results: [G0-R704 evidence](evidence/run704-ci-d1-owner-recheck-20270102-0629.md).
