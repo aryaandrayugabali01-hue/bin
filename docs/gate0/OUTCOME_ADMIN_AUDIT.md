@@ -1094,3 +1094,8 @@ The 11 December ZIP documents retain historical `0.89–0.95` and `BATCH_QUOTA` 
 - BATCH_QUOTA is rejected for new policy/round inserts, but the archival `koin_policy_batches` table has no INSERT/UPDATE retirement guard. The 100,000.00 Koin DB stake ceiling also remains above the approved 50,000.00.
 - No production policy versions, audit rows or rounds exist; trigger definitions alone do not prove a live outcome engine. See [Run 697](evidence/run697-live-v95-d1-trigger-topup-market-owner-recheck-20270102-0131.md).
 
+## G0-R700 — policy and settlement recheck
+
+Production `koin_policy_control` contains one unpaused row (`is_paused=0`), but `koin_policy_versions` and `koin_policy_audit` are empty. No Global 50.00% policy is seeded. Main migration 0031 selects an active Admin/Owner actor; production has neither, so the migration would not create the required seed until Owner/Admin provisioning is resolved. Migration 0032's 50,000.00 Koin cap is not applied.
+
+The live D1 settlement trigger validates profit component 85–95 and total multiplier 18,500–19,500 basis points, consistent with the 19 December correction. The new-round trigger requires PROBABILITY and rejects batch references. The legacy batch table has a no-delete trigger only; no INSERT/UPDATE guard is present. No production rounds or ledger entries exist.
