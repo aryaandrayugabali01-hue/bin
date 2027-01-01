@@ -386,3 +386,19 @@ No production Worker, D1, binding, secret, account, balance, ledger, round, sett
 Public Browser Rendering spot checks now confirm seven routes at HTTP 200: /, /index.html, /admin, /admin/login, /owner/login, /privacy and /terms. /owner was rate-limited (HTTP 429 from Browser Rendering), so no origin status is inferred. Full 12-route status and same-viewport screenshot refresh remain incomplete.
 
 PR #180 is Draft/open/unmerged at head a39693cb711a4a07596bf30cf0d8075fc48dc5d4. CI #53085463879 is in progress with isolated D1 migration still running; no test result is claimed. Gate 0 remains NO-GO.
+
+
+### Run G0-R682 — 2027-01-01 11:29:53 WIB
+
+**Decision remains NO-GO.** The exact ZIP is intact (SHA match, CRC PASS, manifest 64/64). Current production identity remains Worker v89 at 100% and D1 migration 0028.
+
+New critical evidence:
+- Production D1 still has no Owner or owner_guard record, no admin_user_assignments/auth_epoch, and the live stake trigger still permits 100,000.00 Koin. Koin/policy tables have no rows. SELECT-only, rows_written=0, changed_db=false.
+- Current main still permits legacy Admin secret login/bootstrap. Minimal Owner-only fix and regression tests are on Draft PR #183 from current main; CI migration step passed and source/regression validation is pending.
+- PR #180 exact-head CI passed; it is the non-runtime candidate aligning active authority documentation/tests with the 19 December BOS instruction.
+- PR #182 failed two product-authority assertions (406/408 tests passed) because it reasserts the conflicting QRIS/12-symbol/Rp100 rule set. Do not merge it.
+- PR #170 exact-head isolated snapshot restore and G0-537 QA passed, but the branch is 211 commits ahead/1 behind current main and changes 62 files; it is not a safe minimal merge.
+- Market Reference is not implemented to the locked contract: the source feed is six 24h ticker bases, while Member UI displays four approved symbols as placeholders and lacks the five timeframe controls.
+- Public baseline remains 7/12 fresh route statuses; prior 48/48 capture and 24/24 visual evidence remains historical. Root HTML retrieval did not expose HTTP status.
+
+Critical NO-GO items remain: production schema/stake parity, Owner custody/bootstrap evidence, Admin assignment and session-role isolation, market feed/timeframes/freshness, full fresh public route/screenshot matrix, exact disclosure, restore/rollback and live acceptance. Detailed run evidence: `evidence/run682-live-d1-auth-market-ci-20270101-1129.md`.
