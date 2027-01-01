@@ -89,3 +89,14 @@ The ZIP's 11 December README/decision documents still contain the older `r=0.89â
 - Exact-head workflow [53089804661](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/53089804661): **SUCCESS**. Full isolated D1 migration history passed; source/regression suite passed **422/422, 0 failed** (119,461 ms). No production deploy step executed.
 - The first test run exposed stale fixtures and source assertions; these were corrected. The final test file is rebuilt from current main and contains only the intended managed-Admin fixture changes, not duplicated content.
 - PR #183 remains Draft/open/unmerged. The fix is validated in CI but not yet in main or production.
+
+
+## A/B account-isolation test coverage â€” 2027-01-01 11:44 WIB
+
+Current-main test evidence:
+- `tests/koin-engine-d1.integration.test.mjs`: synthetic Member A/B account summaries (round statistics), round lists and ledger reads ignore foreign `user_id`; a Member B request for Member A's round detail returns 404 `ROUND_NOT_FOUND`.
+- `tests/gate0-koin-account-isolation.test.mjs`: foreign `user_id` query values do not override the authenticated user for Koin account, round list and ledger.
+- `tests/user-runtime.test.mjs`: profile update remains session-owned and ignores a foreign `user_id`.
+- `tests/notifications-runtime.test.mjs`: notification reads and marks are scoped to the signed-in User.
+- `tests/owner-scope.test.mjs` and `tests/role-isolation.test.mjs`: role-specific Owner/Admin/User route checks.
+These are source/isolated-test evidence, not proof of deployed Worker v89 or production account data parity.
