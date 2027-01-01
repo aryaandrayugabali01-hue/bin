@@ -478,3 +478,12 @@ The deployed v89 source commit's `src/ui.js` does not contain the literal `Top U
 - Previous Worker v88 version `e24e7101-f494-4947-844a-e8c5a5b2721d` and deployment `5e62d3db-d3eb-477b-9684-8654e03190ad` remain retrievable; the recorded deployment served v88 at 100% before v89.
 - Current v89 deployment remains `f5623454-2c7c-451e-a0c2-fb59e28edff1` at 100%.
 - No D1 Time Travel restore POST, Worker deployment/rollback POST, or other production write was performed. Operational restore and rollback rehearsal remain **BELUM DIKETAHUI**.
+
+
+## Run G0-R689 — exact-head CI, review and release-control recheck (2027-01-01 18:32 WIB)
+
+- Current main `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`: GitHub Actions #53107088704 SUCCESS. PR #183 exact head `9a6b38ae3a76139cd851538b3b78bce35a551606`: run #53119331234 SUCCESS, 422/422, isolated D1 migration and source/regression checks PASS; Worker deploy SKIPPED.
+- PR #183 is open, mergeable and not merged. Reviews=[] and requested_reviewers=[]; no independent review evidence. GitHub branch-protection API request returned 403, so protection configuration remains BELUM DIKETAHUI.
+- Local D1 export/restore integration subtest previously passed on the PR candidate; this is not a production D1 restore rehearsal. D1 Time Travel bookmark metadata and prior Worker version metadata are available, but production restore and Worker rollback remain unverified.
+- Fresh web-reader opens for `/`, `/privacy`, `/terms`, `/admin/login` and `/owner/login` were inaccessible at the retrieval layer. This is not an origin outage and supplies no new HTTP status or screenshot.
+- No production deploy, migration, secret/binding update, traffic shift or data mutation occurred.
