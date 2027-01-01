@@ -1062,3 +1062,11 @@ The 11 December ZIP documents retain historical `0.89–0.95` and `BATCH_QUOTA` 
 - Current production D1 has no Owner, active Admin, Koin account, Koin ledger, round, policy or policy-audit rows. This prevents populated-account end-to-end acceptance despite source/trigger evidence.
 - Current main UI has a confirmed terminal-label mismatch: backend API/engine uses MENANG/KALAH, while `memberKoinOutcomeModalHtml()` at `src/ui.js:5055–5058` accepts only WIN/LOSS. The result modal therefore does not accept the server's terminal labels. This is a post-Gate-0 functional acceptance defect; no UI code was changed during this audit.
 - Exact required pre-confirmation disclosure remains absent at `src/ui.js:5052`. Gate 0 remains NO-GO.
+
+
+## Run G0-R692 — outcome UI mapping correction
+
+- Current main src/koin-engine.js uses server-side PROBABILITY outcome selection against effective Winrate; winning profit r is selected separately from 85–95% in 1% steps; the payout snapshot includes the original stake. Market prices are not read by the outcome engine.
+- Correction to the Run G0-R690/R691 note: the visible terminal-label mismatch finding is a false positive. memberKoinOutcomeRecord() maps authoritative MENANG/KALAH into internal WIN/LOSS view-model aliases; memberKoinOutcomeModalHtml() then renders the visible heading as MENANG or KALAH. The UI's internal aliases are not terminal outcome states. Close the visible-label mismatch blocker.
+- The exact required pre-confirmation disclosure remains absent; current preview text is abbreviated. The Member Market Reference feed/timeframes remain incomplete.
+- Production D1 has zero Koin accounts, ledger rows, rounds, policy versions and audit rows; source-level logic does not prove live settlement/recovery.
