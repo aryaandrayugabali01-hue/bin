@@ -1304,3 +1304,10 @@ Current main candidate source routes (not production acceptance):
 - Exact PR #183 head: `9a6b38ae3a76139cd851538b3b78bce35a551606`; CI #53119331234 PASS (422/422); deployment SKIPPED.
 - Production Worker secret-name list lacks `BINER_BOOTSTRAP_KEY`, `OWNER_USERNAME`, and `OWNER_PASSWORD`. No secret values were read.
 - External API consumers and any undocumented route consumers remain **BELUM DIKETAHUI**.
+
+## Run G0-R688 — Market Reference API wiring
+
+- `GET /api/market` in `src/index.js` returns `getLiveMarketSnapshot()`, a 24-hour ticker snapshot. Main source uses Kraken → Binance → CoinGecko fallback, with 5-second request timeout, 5-second cache TTL and 60-second maximum stale cache.
+- Production v89 `src/market-data.js` also exports `getLiveTradeMarketData(symbol, interval)` for legacy candle/order-book data, but production `src/index.js` imports only `getLiveMarketSnapshot`; the candle function is not wired to the Worker route.
+- The Member Arena currently does not consume `GET /api/market`; its four BOS symbol rows and chart remain placeholders. No endpoint currently proves the required four-symbol + five-timeframe Member contract.
+- Rate-limit/backoff handling for market providers and Member-facing stale/disconnect states remain **BELUM DIKETAHUI / not implemented in the Member path**.
