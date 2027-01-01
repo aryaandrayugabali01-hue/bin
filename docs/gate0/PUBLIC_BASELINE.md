@@ -365,3 +365,10 @@ Source inspection of `src/legal-pages.js` finds that the current Privacy Policy 
 ## Run G0-R685 — route access limitation (2027-01-01 14:29 WIB)
 
 Direct web-open probes for `/`, `/admin/login`, `/owner/login`, `/privacy`, and `/terms` returned a tool-level “URL is not accessible” response. This is not an HTTP status and is not evidence that a route is down. No new screenshot was captured. Existing screenshot evidence must still be tied to the current Worker/deployment and fixed viewport before public baseline is marked complete.
+
+### Run G0-R685 correction — existing baseline still matches live Worker v89
+
+- The Run557 manifest explicitly records deployed Worker version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 12 routes, two hosts, two fixed viewports, 48/48 captures, all HTTP 200, and SHA-256 for every capture. Current Cloudflare deployment still serves the same version ID at 100% traffic.
+- Run570 retains 28/28 expected HTTP checks; Run575 supersedes the three visual REVIEW pairs with exact-byte matches; Run648/Run655 reconciliation records 26/26 accepted visual pairs.
+- Therefore the accepted public baseline remains **PASS for the currently deployed Worker v89**. The Run685 web-reader access error is only a new retrieval limitation and does not invalidate the accepted Cloudflare Browser Rendering/HTTP evidence.
+- Current main source provenance is a separate Gate 0 issue: Worker v89 source map has been fingerprinted, but current-main source-to-deployed build parity remains unproven. No public/auth source or production deployment changed.
