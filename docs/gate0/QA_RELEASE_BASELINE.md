@@ -521,3 +521,12 @@ The deployed v89 source commit's `src/ui.js` does not contain the literal `Top U
 - PR #183 review API returned an empty list. Main branch-protection API returned 403 Resource not accessible by integration; repository rulesets API returned an empty list. Protection state remains BELUM DIKETAHUI.
 - Production D1 restore and Worker rollback rehearsal remain unverified. No restore PASS is claimed.
 - Public baseline remains the accepted Run 655 evidence for Worker v89: 48/48 captures, 28/28 HTTP checks, 26/26 visual pairs. This run's web reader returned no origin status; no outage is inferred.
+
+
+## Run G0-R693 — current exact-head CI and D1 recovery metadata
+
+- PR #183 head `9a6b38ae3a76139cd851538b3b78bce35a551606`: check run #53119331234 SUCCESS; validation 422/422; Worker deployment check SKIPPED. PR remains open/unmerged and unreviewed.
+- D1 Time Travel current bookmark and historical bookmark lookups at 2026-12-24T00:00:00Z and 2026-12-08T17:00:00Z succeeded for `biner-db`. No restore was executed.
+- Cloudflare D1 documentation updated 2026-12-31 states Time Travel retention is 7 days on Workers Free or 30 days on Workers Paid; actual account plan/retention tier is **BELUM DIKETAHUI**. Restore overwrites the database in place and is destructive. Bookmark availability is not a substitute for a tested restore and application recovery.
+- Worker rollback and production D1 restore rehearsal remain **BELUM DIKETAHUI**. No production deployment, restore, rollback, or write occurred.
+- Evidence: `docs/gate0/evidence/run693-biquote-provider-live-d1-owner-recheck-20270101-2135.md`.
