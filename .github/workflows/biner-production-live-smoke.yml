@@ -1,6 +1,11 @@
 name: BINER Production Live Observation
 
 on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/workflows/biner-production-live-smoke.yml
   push:
     branches:
       - arena/02e8dc21-bin
