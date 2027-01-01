@@ -12,12 +12,13 @@ const fnv64Utf16 = value => {
   }
   return hash.toString(16).padStart(16, '0');
 };
-const [readme, packageJson, engine, ui, authority, amendment15, amendment19, payoutDecision, multiplierContract, globalDefault, migration0031, workflow, manifest] = await Promise.all([
+const [readme, packageJson, engine, ui, authority, checkpoint, amendment15, amendment19, payoutDecision, multiplierContract, globalDefault, migration0031, workflow, manifest] = await Promise.all([
   read('../README.md'),
   read('../package.json'),
   read('../src/koin-engine.js'),
   read('../src/ui.js'),
   read('../docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md'),
+  read('../docs/BINER_EXECUTION_STATE.md'),
   read('../docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md'),
   read('../docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-19.md'),
   read('../docs/KOIN_PAYOUT_RANGE_DECISION_2026-12-15.md'),
