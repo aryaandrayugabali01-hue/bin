@@ -316,3 +316,15 @@ The app's conditional update `WHERE status='RUNNING' AND ends_at<=?` plus trigge
 - Live `koin_policy_config_only_winrate` rejects non-PROBABILITY policy inserts and `koin_round_probability_only` rejects non-PROBABILITY round inserts. However the policy/round DDL still contains BATCH_QUOTA compatibility columns/checks and the batch table remains writable through direct INSERT/UPDATE until migration 0033.
 - D1 role/status aggregates: Admin/CLOSED=1, Member/ACTIVE=5, Member/CLOSED=11; no Owner. Active Owner=0, owner_guard=0, active Admin=0. All queried counts were aggregate-only; no personal records were read.
 - Query metadata: rows_written=0; changed_db=false. No DDL/DML/migration was run.
+
+
+## Run G0-R692 — live schema and ledger verification
+
+- Rechecked production D1 using SELECT only. sqlite_master reports 26 table objects and 34 triggers; 24 non-internal tables remain after excluding _cf_KV and sqlite_sequence (d1_migrations included).
+- d1_migrations latest row is id 28, 0028_winrate_multiplier_contract.sql. Migrations 0029–0033 are not applied.
+- Aggregate state: owner_guard=0; Owner=0; active Admin=0; Admin/CLOSED=1; Member/ACTIVE=5; Member/CLOSED=11. Koin accounts, ledger, rounds, policy versions, policy audit, policy batches and Admin operations are all 0. Legacy wallets and ledger are also 0.
+- koin_policy_control contains one row with is_paused=0; active Global policies=0.
+- Live stake trigger allows 10,000–10,000,000 cents, i.e. 100.00–100,000.00 Koin. Approved maximum is 5,000,000 cents, i.e. 50,000.00 Koin; migration 0032 is not live.
+- PROBABILITY-only policy and round INSERT triggers are live. The legacy batch table has only a no-delete trigger; INSERT/UPDATE retirement guards from migration 0033 are absent.
+- koin_admin_operation_validate_user checks active Member target existence; actor authorization is enforced by the authenticated Admin/Owner API session, not by this trigger.
+- Every query returned rows_written=0 and changed_db=false. No DDL/DML/migration ran.
