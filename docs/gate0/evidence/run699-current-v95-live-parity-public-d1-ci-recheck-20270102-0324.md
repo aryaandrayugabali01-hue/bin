@@ -113,3 +113,8 @@ The deployed PR #176 head's `.github/workflows/deploy.yml` configures push deplo
 - Direct GET route checks: 28 checked, 26 matched prior observed status. Two regressions: `/hero/03-expert-support.webp` returned 404 (expected 200) and `/hero/1795070629700.webp` returned 404 (expected 200). All other route statuses matched, including root/privacy/terms/admin/owner login and API health/config/market routes.
 - Screenshot capture: 17/17 captures returned HTTP 403 with title `Just a moment...` (Cloudflare edge challenge). No screenshot was accepted as a valid page capture and no pixel/SSIM comparison was performed. The screenshots are challenge pages, not application visuals.
 - The source route contract still expects both hero assets to return 200, while `tests/legacy-decommission.test.mjs` asserts the obsolete asset names are absent from UI/static asset source. This is a conflicting public asset contract that remains unresolved; no public asset or route was changed.
+
+
+## 13. Cloudflare edge challenge configuration
+
+Read-only zone settings for `biner.my.id` show `browser_check=on`, `security_level=medium`, `challenge_ttl=1800`, and Bot Management `fight_mode=true` with JS detection enabled. Zone WAF setting is `off`; no `http_request_firewall_managed` entrypoint ruleset was found (API returned 404/no entrypoint). These settings are consistent with the GitHub Playwright 403 challenge pattern, but the exact security event/rule that challenged each request remains BELUM DIKETAHUI. No security setting was changed.
