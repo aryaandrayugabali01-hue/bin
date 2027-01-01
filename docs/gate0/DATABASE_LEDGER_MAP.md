@@ -260,3 +260,11 @@ Read-only `sqlite_master` query verified these production D1 triggers:
 - `koin_ledger_no_update` / `koin_ledger_no_delete` and `koin_accounts_no_delete` protect ledger/account history.
 
 The app's conditional update `WHERE status='RUNNING' AND ends_at<=?` plus trigger guards prevents duplicate settlement. No production account/ledger/round rows exist, so end-to-end settlement has not been accepted. `admin_user_assignments` and `users.auth_epoch`/`auth_version` are absent but no active current-main source reference was found; they are not established as requirements by the direct BOS contract. `koin_topup_orders` is absent as expected while Top Up is disabled.
+
+### Run G0-R686 — direct production D1 schema and row-count recheck
+
+- D1 table inventory: 24 tables. `d1_migrations` max id 28; latest `0028_winrate_multiplier_contract.sql`.
+- Read-only aggregate returned: owner_guard=0; active Owner=0; policy versions=0; Koin accounts=0; Koin ledger=0; Koin rounds=0; legacy batch rows=0.
+- Actual `koin_rounds.symbol` CHECK still permits six legacy `.vxc` symbols. Actual `koin_policy_versions` and `koin_rounds` CHECK constraints still contain `BATCH_QUOTA`. The production schema has not applied migrations 0030–0033, including canonical-symbol, Global 50% seed, 50,000 stake cap and batch-write retirement.
+- This is schema parity evidence, not proof that active Worker code executes batch mode. Current main engine is PROBABILITY-only; production DB constraints remain legacy.
+- Query metadata: rows_written=0; changed_db=false. Exact DDL and aggregate evidence: [Run 686](evidence/run686-production-source-provenance-and-d1-readonly-20270101.md).
