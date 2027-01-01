@@ -747,3 +747,13 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - UI Boot QA #53175000265 on PR #176 head remains in progress at the full regression-suite step; Chromium/browser validation has not started. Production Live Observation #53175000285 was cancelled. No post-v95 browser result yet.
 - PR #176 remains open/draft/unmerged. PR #184 CI passed 420/420; its deploy job was skipped.
 - Gate 0 remains **NO-GO**.
+
+## G0-R697 — 2027-01-02 01:31 WIB
+
+- **Task:** `G0-R697-LIVE-V95-D1-TRIGGER-TOPUP-MARKET-OWNER-RECHECK`.
+- **Evidence:** `docs/gate0/evidence/run697-live-v95-d1-trigger-topup-market-owner-recheck-20270102-0131.md`; updated Gate 0 baseline, public, API, database, outcome, market, auth, QA and decision reports.
+- **Checks:** authority ZIP SHA/CRC PASS; Worker v95/version/bindings inspected; production D1 SELECT-only schema/count/trigger checks PASS; main CI 419/419 PASS; PR #184 CI 420/420 PASS; PR #176 UI QA 598 PASS/6 FAIL; restore download blocked.
+- **Production writes:** none; rows_written=0; changed_db=false; no Worker deploy, D1 migration, account, balance, ledger, round or settlement mutation.
+- **Blockers:** Worker v95 contract drift, missing Owner/bindings, 0028 schema and 100,000 stake cap, incomplete batch archival write guard, unverified market feed, failed browser QA and restore download.
+- **Next:** `G0-R698-OWNER-BOOTSTRAP-AND-PRODUCTION-ROLLBACK-PROVENANCE`.
+
