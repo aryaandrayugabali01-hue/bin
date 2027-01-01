@@ -455,3 +455,11 @@ The deployed v89 source commit's `src/ui.js` does not contain the literal `Top U
 - D1 Time Travel current bookmark exists and prior Worker version metadata remains available; no production restore or rollback was performed. Rehearsal remains BELUM DIKETAHUI.
 - Fresh web-reader opens for public `/`, `/privacy`, and `/terms` returned “not accessible via this tool” without HTTP status. Existing accepted v89 baseline remains the basis for public PASS; no new HTTP status is claimed.
 - Local Git clone failed because the container runtime could not resolve github.com. GitHub connector and existing CI evidence were used; no local npm test was claimed.
+
+
+## Run G0-R687 follow-up — QA resource and restore rehearsal
+
+- Existing QA Worker `biner-qa` v1 (100%) binds existing `biner-qa-db`; its D1 has 26 tables and latest migration 0041 `0041_koin_topup_qris.sql`. It has 2 user rows and 1 owner_guard row; Koin account/ledger/round/top-up order counts are zero. No PII was read.
+- Current main migration directory ends at 0033, so the existing QA D1 is on a divergent/older 0041 chain and is not a clean current-main migration target. It was left read-only.
+- Local D1 export/restore is proven by CI #53108239448 subtest 61: `D1 local SQL export restores schema, migration ledger, synthetic rows and immutable triggers` PASS. The test uses two isolated local D1 persistence roots, asserts `--local` and rejects `--remote`, then compares schema, migration history, synthetic records, foreign keys and immutable-ledger behaviour.
+- Production D1 restore and Worker rollback rehearsal remain BELUM DIKETAHUI. Local restore PASS does not substitute for production backup/rollback evidence.
