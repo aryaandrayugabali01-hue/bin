@@ -341,3 +341,17 @@ Re-read the root README and the correct `00_PANDUAN/02`, `03`, and `04` document
 ### A/B isolation evidence — 2027-01-01 11:44 WIB
 
 Reviewed current-main tests: Koin D1 integration covers Member A/B account summary/statistics, round list, ledger, and cross-member round-detail 404; Gate0 account isolation tests ignore foreign `user_id`; profile and notification runtime tests remain session-owned; Owner-scope and role-isolation tests cover role-specific routes. These are isolated/source tests only; production Worker v89 and live data parity remain unverified.
+
+
+
+## Run G0-R683 — live production parity and authority recheck (2027-01-01T12:29:13+07:00)
+
+- **Task ID:** `G0-683-LIVE-D1-STAKE-BATCH-OWNER-AUTHORITY-RECHECK-001`.
+- **Authority:** reopened `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 MATCH `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS; 65 entries; manifest 64/64 verification retained; active README and priority documents reread.
+- **GitHub:** main `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7`; audit branch pre-run `11a275b046e34b29ad299f732d561981bb4cd8f0`. PR #127 merged. PR #180 exact-head CI #53085463879 PASS; PR #183 exact-head CI #53089804661 PASS 422/422; PR #182 exact-head CI #53088314081 FAIL 406/408 and conflicts with BOS authority.
+- **Cloudflare:** Worker v89 / 100%, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding DB, migration 0028.
+- **Production SQL:** Owner=0, owner_guard=0, Admin/CLOSED=1, Member/ACTIVE=5, Member/CLOSED=11; Koin accounts/admin operations/ledger/rounds/policies/audit/batches=0; no admin_user_assignments or users.auth_epoch; stake trigger max 100,000.00 Koin; batch table has no INSERT/UPDATE retirement guard. SELECT/reporting PRAGMA only, `rows_written=0`, `changed_db=false`.
+- **Worker settings:** secret names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; no Owner credential/bootstrap names. Values not read.
+- **Files:** `docs/gate0/evidence/run683-live-production-parity-recheck-20270101-1229.md`; updated GATE0_BASELINE, DATABASE_LEDGER_MAP, AUTH_ISOLATION_AUDIT, GATE0_DECISION, QA_RELEASE_BASELINE and this ledger on `audit/gate0-v11`.
+- **Result:** measurable production-parity blockers confirmed; Gate 0 remains NO-GO. No production resource or data changed.
+- **Next exact task:** validate migrations 0032/0033 and Owner/Admin candidate on an isolated D1 0028 snapshot, then continue restore/rollback and remaining public/market/disclosure acceptance.
