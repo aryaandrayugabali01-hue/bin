@@ -790,3 +790,11 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - PR #176 changed-file review confirms `src/public-shell.js` and `src/legal-pages.js` are changed, including public boot splash and legal CTA styles; its public/auth freeze fingerprint test fails. v95 is deployed from this PR head.
 - Triggered read-only Gate 0 Public Baseline Capture by audit-only workflow comment commit `7326c13cb3f8ec53a4ddb4493e904265642689be`. Run #53195327289 is currently in progress at the HTTP/screenshot capture step; exact artifact/result not yet available. Biner CI push run #53195327241 is also in progress.
 - **Next:** inspect run #53195327289 artifacts and exact route statuses; reconcile current v95 baseline with the historical v89 baseline. Restore rehearsal remains blocked by missing Cloudflare D1 export/account-membership permission in GitHub Actions and unresolved snapshot download.
+
+
+### G0-R699 workflow and release-provenance follow-through
+
+- Current v95 Cloudflare deployment history confirms source=`api`, 100% traffic, deployment ID `836d7011-5551-432f-9756-cbd4b7406a8e`; actor and approved GitHub deploy job remain BELUM DIKETAHUI. PR #176 head is the deployed source, its exact-head deploy job was skipped, and the PR remains open/draft.
+- PR #176 changed public/auth shared source files `src/public-shell.js` and `src/legal-pages.js`; its frozen-source test fails. This invalidates the historical v89 baseline as proof of current-v95 public freeze.
+- Read-only Public Baseline Capture workflow #53195327289 is still IN_PROGRESS at HTTP/screenshot capture. Its artifact is not yet available. Biner CI push run #53195327241 was CANCELLED by workflow concurrency before test execution; no test result is inferred from the cancellation.
+- **Next:** retrieve #53195327289 final status/artifact, validate all route status and screenshot hashes, then inspect existing D1 export artifact path and complete isolated restore/rollback rehearsal.
