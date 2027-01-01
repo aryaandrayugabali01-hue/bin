@@ -336,3 +336,13 @@ Cloudflare version detail for v89 confirms `source=wrangler`, `created_on=2026-1
 - Current PR #176 head `f7d53334da560831c409a8425130416a13dce748` contains commit `d6edc4acc98c96ed199d6f57a4853b9d966960d9` fixing the declaration to use `$$` for query-all. This fix is not yet deployed; Worker v94 still points to `1ef83c0`.
 - New UI Boot and Mobile QA run #53175000265 on PR #176 head is in progress. Production Live Observation run #53175000285 was cancelled. Browser confirmation for the live v94 syntax failure is therefore BELUM DIKETAHUI, while the source-level defect is proven.
 - PR #176 remains draft/unmerged and still contains the 12-symbol / H4 / Top Up / IDR-per-Koin contract drift. No production fix was deployed by this audit.
+
+
+## Live deployment v95 addendum (2027-01-02 00:43 WIB)
+
+- Cloudflare current Worker is **v95** at 100% traffic: version ID `64964be0-4b03-451b-a4ab-f89bad948723`, deployment ID `836d7011-5551-432f-9756-cbd4b7406a8e`, deployed `2027-01-01T17:42:34.072586Z`. Source commit `f7d53334da560831c409a8425130416a13dce748`, PR #176.
+- v95 source fixes the duplicate browser declaration by changing the query-all helper from a second `const $` to `const $$`; the exact v94 parse-time defect is therefore corrected in v95 source. This does not resolve the product-contract mismatch.
+- v95 still contains 12 catalog symbols, H4, IDR-per-Koin constants, Top Up UI and Top Up API. D1 remains at migration 0028 with no Top Up orders table.
+- UI Boot QA #53175000265 on PR #176 head remains in progress at the full regression-suite step; Chromium/browser validation has not started. Production Live Observation #53175000285 was cancelled. No post-v95 browser result yet.
+- PR #176 remains open/draft/unmerged. PR #184 CI passed 420/420; its deploy job was skipped.
+- Gate 0 remains **NO-GO**.
