@@ -350,3 +350,14 @@ The app's conditional update `WHERE status='RUNNING' AND ends_at<=?` plus trigge
 - Live stake trigger allows 100.00–100,000.00 Koin. Main migration 0032 sets 50,000.00 but is not live; migration 0030 canonical symbol support is also not live.
 - Migration 0031 seeds Global 50.00% only if an active Admin/Owner actor exists. Production currently has neither, so the seed cannot create a Global policy before Owner/Admin provisioning.
 - Every successful query was SELECT-only; rows_written=0, changed_db=false.
+
+## Run G0-R695 — production D1 read-only parity (2027-01-01 23:24 WIB)
+
+- 24 application tables / 34 triggers; latest applied migration remains 0028 `0028_winrate_multiplier_contract.sql` (2026-12-15 04:30:11).
+- User aggregates: 5 ACTIVE users, 11 CLOSED users, 1 CLOSED Admin; no active Owner.
+- `owner_guard=0`; `koin_accounts=0`; `koin_admin_operations=0`; `koin_ledger=0`; `koin_rounds=0`; `koin_policy_versions=0`; `koin_policy_audit=0`; notifications=0; active Global policy=0.
+- `koin_policy_control.is_paused=0`. `admin_user_assignments` table not present.
+- Legacy deposit/withdrawal/exchange/wallet/ledger tables and `koin_policy_batches` contain 0 rows. The batch table currently has a no-delete trigger only; migration 0033 INSERT/UPDATE guards are not applied.
+- Current symbol constraint is legacy `.vxc`; migration 0030 not applied. Current stake ceiling is 100,000 Koin; migration 0032 not applied. Migration 0031 seed requires an active Admin/Owner actor, which production does not currently have.
+- Every D1 query was SELECT-only: `rows_written=0`, `changed_db=false`.
+- Evidence: [Run G0-R695](docs/gate0/evidence/run695-production-worker-d1-member-source-audit-20270101-2324.md).
