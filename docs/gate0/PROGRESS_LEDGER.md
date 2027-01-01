@@ -532,3 +532,9 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - Main candidate uses Kraken/Binance/CoinGecko 24h ticker fallback, 5s TTL, 60s stale window, 5s request timeout, and server-fetch timestamps. Member Arena lists the four BOS symbols but still has placeholder quotes/chart and no chart timeframes. Existing round durations are not market chart timeframes.
 - Exact disclosure and Member-facing loading/stale/disconnect/rate-limit/error states remain incomplete.
 - Evidence recorded in `MARKET_REFERENCE_AUDIT.md` and `API_INVENTORY.md`; Gate 0 remains NO-GO.
+
+### Run G0-R688 follow-up — recovery metadata
+
+- D1 Time Travel bookmark endpoint returned an existing bookmark for `biner-db`.
+- Previous Worker v88 version `e24e7101-f494-4947-844a-e8c5a5b2721d` and deployment `5e62d3db-d3eb-477b-9684-8654e03190ad` are retrievable; current v89 deployment remains at 100%.
+- No restore/rollback operation was executed. Production recovery rehearsal remains BELUM DIKETAHUI.
