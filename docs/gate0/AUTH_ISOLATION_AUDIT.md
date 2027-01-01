@@ -331,3 +331,11 @@ The corrected PR #183 head `ad83c8a847a96dc61e8b1af9d64aba187762be59` passed CI 
 - Deployed v92 control login requires Owner credentials from Owner bindings; Admin login requires an existing ACTIVE managed Admin. Production has zero Owner and one CLOSED Admin, owner_guard 0, and no admin_user_assignments table.
 - Control access is therefore not currently exercisable. PR #183 remains open/unmerged with zero formal reviews; its exact-head CI passed but does not prove production Owner custody.
 - See [Run G0-R696](evidence/run696-live-v92-authority-drift-public-boot-and-owner-audit-20270102-0030.md).
+
+
+## Live deployment v93 addendum (2027-01-02 00:35 WIB)
+
+- Current active Worker is v93 at 100% traffic, sourced from PR #176 commit `5b37d86efd7141f8c38c5500ff0f167d57703c5a`; PR #176 remains open/draft/unmerged.
+- v93 source still contains the 12-symbol catalog, H4 timeframe, IDR-per-Koin constants, Top Up UI and Top Up GET/POST route. Production D1 remains at migration 0028 and has no `koin_topup_orders` table.
+- The v93 source removes the stale carousel reference, but post-v93 browser acceptance remains unverified because the preceding UI Boot QA run failed before Chromium and the v93 commit has no exact-head CI run.
+- See [Run G0-R696 evidence](evidence/run696-live-v92-authority-drift-public-boot-and-owner-audit-20270102-0030.md).
