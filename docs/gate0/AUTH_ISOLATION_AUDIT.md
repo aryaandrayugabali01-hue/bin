@@ -175,3 +175,12 @@ Candidate PR #179 head `3e9db27d762d69d32be6d292204c8b486e8ed6cf` was inspected;
 ## Production role/Owner recheck — 2027-01-01 10:50 WIB
 
 Read-only production counts: Admin/CLOSED=1; Member/ACTIVE=5; Member/CLOSED=11; Owner role rows=0; owner_guard rows=0. admin_user_assignments is absent. The Owner-first bootstrap/credential path remains unverified against production. No user PII was queried or recorded.
+
+
+## Run G0-R682 — Admin provisioning source regression (2027-01-01 11:29:53 WIB)
+
+- Current main `src/index.js` still accepts `ADMIN_USERNAME`/`ADMIN_PASSWORD` direct credentials and can create an Admin through `ensureControlUser()`. This contradicts manual Owner-only Admin provisioning.
+- Added a minimal current-main fix on `fix/gate0-admin-owner-provisioning-20270101`, Draft PR #183. Direct bootstrap is Owner-only; Admin login requires an existing ACTIVE managed Admin with a verified stored password hash. Legacy Admin secret bindings are ignored. Tests cover legacy-secret rejection, no-bootstrap behavior, managed Admin password success/failure, Owner bootstrap preservation and the Owner-only guard.
+- Exact-head CI #53088593011: isolated full migration PASS; source/regression step pending at report time.
+- Production remains unchanged: Owner rows 0, owner_guard 0, Admin/CLOSED 1, admin_user_assignments absent, auth_epoch absent. No user was provisioned and no production D1 write occurred.
+- PR #170 has passing isolated Owner/Admin QA and snapshot restore evidence but is 211 commits ahead/1 behind current main and changes 62 files; no cherry-pick/merge performed.
