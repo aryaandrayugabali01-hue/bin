@@ -1013,3 +1013,8 @@ Current-main source blob `src/koin-engine.js` `07a9fea0b6a4a8b0b222da3aff28221cf
 - Round input validates BTC/USDT, ETH/USDT, XAU/USD and EUR/USD; durations 15/30/45/60/300; stake range 100.00–50,000.00 Koin.
 - The Admin Winrate probability threshold is independent from `randomWinProfitPercent()`, which selects 85–95 inclusive. Settlement computes profit cents with ceiling integer arithmetic and total payout as stake plus profit (1.85x–1.95x including stake).
 - The source does not contain active `BATCH_QUOTA` selection/allocation logic. The legacy batch-size field is set null for compatibility. No production parity is inferred: deployed Worker remains v89.
+
+
+### BOS authority overlay — 2027-01-01 11:42 WIB
+
+The 11 December ZIP documents retain historical `0.89–0.95` and `BATCH_QUOTA` language. The later direct 19 December BOS override is authoritative for those exact fields: `r=0.85–0.95` inclusive, step 0.01; PROBABILITY only; BATCH_QUOTA retired; no Koin/Rupiah value or exchange rate. The current-main engine's 85–95 profit component and PROBABILITY mode align with this overlay. The package remains unchanged and is not edited to conceal its historical wording.
