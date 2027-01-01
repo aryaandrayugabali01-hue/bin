@@ -806,3 +806,9 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - Main CI remains 420/420 PASS. PR #176 exact-head UI Boot and Biner CI remain failing; PR #183 422/422 PASS without review; PR #184 420/420 PASS; no deployment accepted.
 - Current audit branch final Run 699 docs commit: `e789b3bcefcd235f1d52a0608bc98b4593095a0d`. No production changes.
 - **Next task:** `G0-R700-PUBLIC-EDGE-403-AND-HERO-ASSET-404-ROOT-CAUSE` — inspect Cloudflare security event/rules and Worker asset routing for the 17 screenshot 403s and two hero 404s; then obtain a current-v95 screenshot baseline through an approved read-only route, without changing public/auth pages.
+
+
+### G0-R699 edge challenge investigation
+
+- Read-only Cloudflare zone inspection: Browser Check ON, Bot Fight Mode ON, JS detection enabled, security level MEDIUM, challenge TTL 1800; WAF OFF and no managed firewall entrypoint found. These settings are consistent with the GitHub runner 403 challenge, but exact event/rule is BELUM DIKETAHUI.
+- No Cloudflare security settings changed. Next G0-R700 should obtain approved edge/security-event evidence or use a permitted browser path, while retaining the 403s as a baseline blocker.
