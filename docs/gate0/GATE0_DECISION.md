@@ -773,3 +773,17 @@ No functional round, outcome, ledger, provisioning, schema, or production data w
 
 No production resource was changed.
 
+
+
+## G0-R698 — decision update (2027-01-02T02:30:23+07:00)
+
+**GATE0_DECISION: NO-GO.**
+
+1. Owner custody: Owner=0, owner_guard=0, active Admin=0, one CLOSED Admin; v95 has no Owner credential/bootstrap bindings. PR #183 is open/unmerged, has zero formal reviews, and its CI PASS does not provision production Owner custody.
+2. Production parity: D1 remains at migration 0028; `auth_epoch` columns and `admin_user_assignments` are absent. Koin accounts/ledger/round/policy/audit rows are empty. `koin_policy_batches` has only a no-delete trigger, not INSERT/UPDATE retirement guards.
+3. Active deployment drift: v95 at 100% is sourced from open/draft/unmerged PR #176. Its deployed source still contains QRIS Top Up handlers/UI and `IDR_PER_KOIN=100`, plus a 12-symbol unverified catalog, contrary to the direct 19-Dec BOS authority.
+4. Market acceptance: 12-symbol candidate catalog, all feedStatus UNVERIFIED and 5m disabled; exact four-symbol/five-timeframe runtime coverage is not proven.
+5. QA/public: PR #176 CI failed 599/605 and UI Boot/Mobile QA failed 598/605. Live observation passed workers.dev mobile boot, but custom-domain probe returned a Cloudflare challenge page and full v95 public route/visual parity is not established.
+6. Restore/rollback: prior v89 version remains visible as a candidate rollback target and current/2026-12-24 D1 bookmarks are available. No restore or rollback rehearsal completed.
+
+No production resource or data changed in this run. D1 rows_written=0; changed_db=false. See [Run G0-R698](evidence/run698-live-v95-owner-d1-market-rollback-recheck-20270102-0230.md).
