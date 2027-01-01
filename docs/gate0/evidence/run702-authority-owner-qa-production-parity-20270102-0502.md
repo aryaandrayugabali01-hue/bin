@@ -78,3 +78,10 @@ Current main source is different:
 - Exact-head PR #185 CI #53206245135 completed SUCCESS: 420 passed, 0 failed; full migration history applied to isolated local D1; `npm run check` and `npm test` PASS; production deployment job SKIPPED.
 - Public route probes: `/`, `/privacy`, `/terms`, `/admin/login`, `/owner/login` all returned HTTP 200. `/owner/login` proves shell route only, not Owner auth.
 - Captured live root at 1365×900/DPR1. Artifact `docs/gate0/evidence/public-baseline-run702-home-1365x900.png`, SHA-256 `4c6820f192948a80e499bd674afa25a84f6d611748aec44bdaa664fef222f977`, 16,640 bytes. Remaining route screenshots and visual comparison are pending; screenshot API remains rate-limited.
+
+
+## Run G0-R702 additional public artifact
+
+- Captured `/privacy` at 1365×900/DPR1, origin HTTP 200, title `Kebijakan Privasi | BINER`.
+- Stored `docs/gate0/evidence/public-baseline-run702-privacy-1365x900.png`; SHA-256 `f59d21ef7ea0d7fed760ecd9d868d416325c6d8ce318ac335f7cfd519767309d`, 18,045 bytes.
+- Root and privacy desktop screenshots are now stored. Terms/admin/owner screenshots and visual comparison remain pending.
