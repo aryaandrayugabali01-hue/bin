@@ -879,3 +879,12 @@ These source facts do not close the remaining live-feed, disclosure, route smoke
 - Current main active Member portal overrides legacy `profile` and `sim-wallet` routes with Koin-specific `memberKoinProfileView` and `memberKoinBagView`; `trade` is remapped to `arena`. Legacy IDR/USDT wallet prototype functions remain in the source bundle but are not selected by the active Member renderer. Koin bag contains ledger history and no Top Up control.
 - Member Home/Arena displays the four approved symbols; Arena exposes 15s/30s/45s/60s/5m round durations. Market quote/chart content is placeholder only.
 - Preview/confirm is a single Koin confirmation sheet with one `Konfirmasi & Mulai Ronde` action. The current disclosure copy is not an exact match for the BOS-required sentence; effective winrate and scope are displayed separately. Treat exact-copy correction as a post-Gate-0 UI acceptance item.
+
+## Run G0-R695 — Member UI production parity (2027-01-01 23:24 WIB)
+
+- Active Worker v89 source-map: Home has five legacy quote symbols; Arena and All Symbols have six legacy `.vxc` symbols; the Top Up detail says `BELUM TERSEDIA`, not the required `Segera Hadir` disabled placeholder.
+- The v89 Member role allowlist excludes legacy deposit/withdraw/exchange routes, so those old pages are not part of the authenticated Member route set; API routes are also disabled.
+- Current main `src/ui.js`: Home/Arena/All Symbols use the four canonical symbols; Log Top Up has a disabled `Segera Hadir` button; preview/confirm is rendered as one bottom sheet with direction controls.
+- Current main pre-confirmation disclosure is abbreviated and not text-identical to BOS's required sentence. Market price feed remains unavailable in Member UI.
+- Existing source maps identify Member view functions, but full 9-screen/14-state responsive and live-data acceptance remains unverified.
+- Evidence: [Run G0-R695](docs/gate0/evidence/run695-production-worker-d1-member-source-audit-20270101-2324.md).
