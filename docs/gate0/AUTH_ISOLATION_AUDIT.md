@@ -233,3 +233,11 @@ Read-only production counts: Admin/CLOSED=1; Member/ACTIVE=5; Member/CLOSED=11; 
 - Worker secret binding metadata names: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent; secret values were not read.
 - `admin_user_assignments` and `users.auth_epoch`/`auth_version` are absent from production D1.
 - PR #183 Owner-only Admin provisioning fix passed exact-head CI #53089804661 (422/422) but remains Draft/unmerged and is based on the prior main SHA. Exact-head QA must be rerun after updating it to current main. No production provisioning or secret changes.
+
+## Run G0-R685 — Owner and manual Admin provisioning source audit
+
+- Current source `POST /api/owner/bootstrap` requires an authenticated Member, a valid 256-bit `BINER_BOOTSTRAP_KEY`, no existing Owner, and a singleton `owner_guard`; Owner role update, guard, session and audit are committed through one D1 batch. Wrangler+D1 integration tests verify atomic rollback on audit failure, concurrent singleton claim, and Member A/B profile/notification ownership isolation.
+- `GET/POST /api/owner/admins` requires the Owner session. POST creates a managed Admin user with a password hash and audit record; it does not expose password hashes. This is the manual Admin provisioning path.
+- Production has no Owner row or owner_guard row. Secret-binding metadata has no `BINER_BOOTSTRAP_KEY`, `OWNER_USERNAME` or `OWNER_PASSWORD`, so neither Member bootstrap nor Owner control login can be performed in production at this time.
+- Production Worker v89 still allows direct Admin secret login and `ensureControlUser` bootstrap from `ADMIN_USERNAME`/`ADMIN_PASSWORD`; this violates manual Owner-only Admin provisioning. PR #183 fixes the code on a non-production branch. Exact-head CI #53107309977 passed 422/422 before the additional manual-provisioning integration test; the additional test's corrected exact-head run is pending.
+- `admin_user_assignments`, `users.auth_epoch` and `users.auth_version` are absent and not referenced by the active source paths examined; absence alone is not a proven blocker under the current BOS contract.
