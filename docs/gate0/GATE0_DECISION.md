@@ -607,3 +607,10 @@ Current decision matrix:
 Critical blockers: Owner custody and Owner-only Admin provisioning release; production D1 parity; Market Reference feed and exact disclosure; result UI terminal-label mismatch; populated-account settlement/recovery acceptance; production restore and Worker rollback rehearsal; independent review and protected release control.
 
 No public page, auth page, Worker, D1, binding, secret, traffic, user, balance, ledger, round or settlement was changed. All D1 reads were SELECT-only (rows_written=0, changed_db=false).
+
+
+### Run G0-R690A — provider rights and exact market symbol coverage
+
+- Official Kraken docs confirm the required 1m/5m/15m/30m/1H interval set is technically supported for OHLC. Its market list includes BTC/USDT and ETH/USDT, but not the exact XAU/USD or EUR/USD symbols; XAUT/USD and PAXG are distinct products and are not accepted substitutes.
+- Kraken requires prior permission for non-personal commercial use of publicly accessible market data; BINER permission is not evidenced. Public endpoint rate limits also require tested backoff/retry handling.
+- This strengthens the Market Reference NO-GO blocker: full exact symbol coverage and provider display rights are unresolved.

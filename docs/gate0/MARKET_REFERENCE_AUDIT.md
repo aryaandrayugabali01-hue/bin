@@ -1738,3 +1738,12 @@ Current run authority is the explicit four-symbol visual-only contract: BTC/USDT
 - `memberKoinArenaView()` at `src/ui.js:5005–5012` lists BTC/USDT, ETH/USDT, XAU/USD and EUR/USD but renders em-dash / “Market Reference belum tersedia” placeholders. No 1m/5m/15m/30m/1H chart timeframe selector is present; round-duration controls are separate.
 - `memberKoinConfirmHtml()` at `src/ui.js:5043–5053` does not contain the exact BOS disclosure sentence. It displays Winrate/source separately and uses shortened copy.
 - Market data remains visual-only at outcome source level: current `src/koin-engine.js` validates the selected symbol but does not consume market price for outcome/payout. Required feed, timestamp/freshness, stale/disconnect/rate-limit/error UI states and provider display rights remain incomplete.
+
+
+### Run G0-R690A — official Kraken market coverage and data-use rights (2027-01-01)
+
+- Kraken Spot WebSocket OHLC documentation supports 1, 5, 15, 30 and 60-minute intervals; the REST historical OHLC documentation lists the same minute intervals. This demonstrates interval capability only, not BINER's complete symbol coverage.
+- Kraken's current market list shows BTC/USDT and ETH/USDT, but the gold products shown are XAUT/USD (Tether Gold) and PAXG pairs. It does not show the exact BOS symbol XAU/USD. The current market list also has no exact EUR/USD pair entry. XAUT/PAXG must not be silently substituted for XAU/USD.
+- Kraken's API notice says prior permission is required for certain uses, including non-personal commercial use of data from public endpoints. Permission for BINER's display use is not evidenced. Public OHLC endpoints are also rate-limited by IP and pair; retry/backoff behaviour must be implemented and tested.
+- Official evidence: [Kraken OHLC WebSocket](https://docs.kraken.com/exchange/api-reference/spot-websocket-v1/ohlc), [Kraken historical OHLC](https://docs.kraken.com/exchange/guides/general/historical-data), [Kraken market list](https://support.kraken.com/articles/kraken-markets), [Kraken API use notice](https://docs-legacy.kraken.com/api/docs/guides/global-intro/), [Kraken API rate limits](https://support.kraken.com/articles/206548367-what-are-the-api-rate-limits-).
+- Conclusion: Kraken can cover the requested timeframe set and two crypto symbols, but it is not proven to cover the full exact four-symbol contract and its commercial display permission is unconfirmed. Market Reference remains NO-GO.

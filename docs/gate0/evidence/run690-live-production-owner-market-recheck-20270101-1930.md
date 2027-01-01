@@ -51,3 +51,10 @@
 No public/auth page, production Worker, D1, binding, secret, traffic, user, balance, ledger, round or settlement was changed. No production migration, deployment, restore or rollback was executed.
 
 **Gate 0:** NO-GO.
+
+
+## Official market provider check
+
+- Kraken's official OHLC docs list 1/5/15/30/60-minute intervals. Its market list includes BTC/USDT and ETH/USDT, but not exact XAU/USD or EUR/USD; XAUT/USD and PAXG are distinct products and not equivalent to the approved XAU/USD symbol.
+- Kraken's API notice requires prior permission for certain non-personal commercial uses of public market data. BINER's permission is not evidenced. Public OHLC endpoints are rate-limited by IP and pair.
+- References: https://docs.kraken.com/exchange/api-reference/spot-websocket-v1/ohlc ; https://docs.kraken.com/exchange/guides/general/historical-data ; https://support.kraken.com/articles/kraken-markets ; https://docs-legacy.kraken.com/api/docs/guides/global-intro/ ; https://support.kraken.com/articles/206548367-what-are-the-api-rate-limits-.
