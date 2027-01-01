@@ -129,7 +129,7 @@ function candleEvidence(result) {
       && high >= Math.max(open, close) && low <= Math.min(open, close) && high >= low;
   });
   return {
-    interval: result?.interval || 'M15',
+    interval: result?.interval || '15m',
     provider: result?.provider || null,
     freshness_status: String(result?.freshness_status || 'UNAVAILABLE').toUpperCase(),
     acceptance_status: String(result?.acceptance_status || 'PENDING_RUNTIME_QA').toUpperCase(),
@@ -185,7 +185,7 @@ for (const master of MEMBER_MARKET_MASTER) {
   let candles = null;
   let candleError = null;
   try {
-    candles = await getMemberInstrumentCandles(master.symbol, 'M15', { force: true });
+    candles = await getMemberInstrumentCandles(master.symbol, '15m', { force: true });
   } catch (error) {
     candleError = safeError(error);
   }
@@ -242,14 +242,14 @@ const markdown = [
   '- Generated: ' + report.generated_at,
   '- Status: **' + report.overall_data_status + '**',
   '- Live quote-ready: ' + quoteReadyCount + '/12',
-  '- M15 OHLC-ready: ' + candleReadyCount + '/12',
+  '- 15m OHLC-ready: ' + candleReadyCount + '/12',
   '- Mapping matches: ' + mappingCount + '/12',
   '- Raw runtime pass: ' + rawRuntimePassCount + '/12',
   '- Manual acceptance: REQUIRED',
   '- 5-minute Hybrid: DISABLED',
   '- Market Reference used as round outcome input: NO',
   '',
-  '| Symbol | Provider | Quote | FX | M15 OHLC | Mapping | 5m |',
+  '| Symbol | Provider | Quote | FX | 15m OHLC | Mapping | 5m |',
   '|---|---|---|---|---:|---|---|',
   ...report.symbols.map(item => '| ' + item.symbol + ' | ' + item.provider + ' | ' + item.quote.freshness_status
     + ' | ' + item.quote.fx_freshness_status + ' | ' + item.candles.candle_count
@@ -263,5 +263,5 @@ if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SU
 console.log('MARKET_REFERENCE_LIVE_QA: ' + report.overall_data_status);
 console.log('MARKET_REFERENCE_LIVE_QA_REPORT_SHA256: ' + sha256(json));
 console.log('QUOTE_READY: ' + quoteReadyCount + '/12');
-console.log('M15_OHLC_READY: ' + candleReadyCount + '/12');
+console.log('15m_OHLC_READY: ' + candleReadyCount + '/12');
 console.log('MAPPING_MATCHES: ' + mappingCount + '/12');
