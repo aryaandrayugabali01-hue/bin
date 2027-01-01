@@ -337,3 +337,10 @@ Cloudflare Browser Rendering origin statuses at desktop viewport 1365×900 DPR 1
 - /owner returned HTTP 429 / error 2001 from Browser Rendering. This is a tool rate-limit response; no origin status is inferred.
 - Four prior checks (/root, /privacy, /terms, /admin/login) were also confirmed with page titles. No new screenshots were generated.
 - This remains a partial 7/12 fresh route matrix. The previously accepted 48/48 captures, 28/28 HTTP checks and 24/24 visual pairs remain historical baseline evidence; current same-viewport full-route recapture is still open.
+
+
+## Run G0-R682 — public root retrieval follow-up (2027-01-01 11:29:53 WIB)
+
+- Cloudflare Browser Rendering `/content` retrieved the root HTML; title `Biner | BINER`, 571,415 UTF-8 bytes.
+- The content endpoint did not expose an origin HTTP status, so this retrieval is not counted as a new HTTP 200 result.
+- Fresh route status remains 7/12; no screenshot or same-viewport full-route comparison was produced. Existing accepted 48/48 historical captures and 24/24 visual pairs remain retained. Public baseline status is unchanged.
