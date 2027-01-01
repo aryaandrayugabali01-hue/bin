@@ -4,16 +4,13 @@
 
 **Single active product authority:** [BOS Product Authority — 1 January 2027](BOS_PRODUCT_AUTHORITY_2027-01-01.md). Older decision records below are historical audit entries and do not override it.
 
-### Active product decisions
+### Active product rules
 
-- **AC-1:** Member Koin Top Up through QRIS Dipay is mandatory and must be functional.
-- **AC-2:** Market Reference contains exactly these 12 symbols: XAGUSD, XAUUSD, AUDUSD, EURUSD, GBPUSD, NZDUSD, BCHUSD, BTCEUR, BTCUSD, DOGEUSD, ETHUSD, LTCUSD.
-- **AC-5:** exactly five chart timeframes: 1m, 5m, 15m, 30m and 1H. 4H is not part of the approved chart contract.
-- **AC-3:** 1 Koin = Rp100; 0.01 Koin = Rp1. Use the invoice base amount for Top Up credit, not provider total/fees/unique code.
-- Koin remains closed-loop, non-transferable and non-withdrawable. The Rp100 ratio does not allow cash-out or redemption.
-- Market Reference is visual only and cannot determine round outcome, Winrate, payout or settlement.
-- Other active rules retained: PROBABILITY only; BATCH_QUOTA retired; stake 100–50,000 Koin; round durations 15, 30, 45, 60 and 300 seconds; initial Global Winrate 50%; winning profit 0.85–0.95 and total return 1.85x–1.95x including stake.
-- Top Up minimum amount and merchant maximum remain **BELUM DIKETAHUI** until confirmed from the actual merchant limits or approved configuration.
+1. Member Koin Top Up through QRIS Dipay is active and required.
+2. Market Reference contains exactly 12 symbols: XAGUSD, XAUUSD, AUDUSD, EURUSD, GBPUSD, NZDUSD, BCHUSD, BTCEUR, BTCUSD, DOGEUSD, ETHUSD and LTCUSD.
+3. Koin conversion is **1 Koin = Rp100** (**0.01 Koin = Rp1**).
+
+No other product-rule clauses in the ZIP, dated amendments, prompts, PRs, branches or historical checkpoint entries remain active. Original records are retained for audit traceability only.
 
 ### Current repository and candidate state
 
@@ -22,7 +19,7 @@
 - Consolidation branch created from that main HEAD: `qa/bos-authority-consolidation-20270101`.
 - Authority document created in this branch at commit `ccba9478fa3704814e6534d937e69660dff799bd`; README, AGENTS and execution workflow have been aligned in subsequent commits.
 - PR #166 remains OPEN / DRAFT, 83 changed files and 474 commits at the inspected head `751a151698a41249cdaf70857fc587ecd49a476d`; it has no formal independent review and was not mergeable at inspection.
-- PR #166's candidate contains a 12-symbol catalogue and Dipay Top Up implementation, but its chart adapter currently exposes six timeframes (M1, M5, M15, M30, H1, H4). AC-5 requires removing H4 and keeping the five approved timeframes.
+- PR #166's candidate contains a 12-symbol catalogue and Dipay Top Up implementation; source integration and production acceptance remain separate evidence.
 - Current main runtime does not yet implement the approved 12-symbol live Market Reference and mandatory Dipay Top Up as a unified, tested release candidate. Source integration, exact provider acceptance and parity tests remain open.
 
 ### Current production evidence — read-only, 2027-01-01
@@ -36,9 +33,9 @@
 
 ### Gate 0 decision
 
-**GATE 0: NO-GO.** Product AC-1/2/3/5 are now explicitly decided. Remaining blockers are implementation parity and exact-head CI, feed/provider acceptance for all 12 symbols, five-timeframe enforcement, Top Up minimum/merchant limits and live/sandbox acceptance, production secrets and Owner setup, public/auth visual acceptance, independent review, production protection, and schema-aware backup/restore/Worker rollback evidence.
+**GATE 0: NO-GO.** The three active product rules are explicit. Remaining blockers are implementation parity and exact-head CI, feed/provider acceptance for all 12 symbols, Top Up merchant configuration and live/sandbox acceptance, production secrets and Owner setup, public/auth visual acceptance, independent review, production protection, and schema-aware backup/restore/Worker rollback evidence.
 
-No production action is authorised by this checkpoint. All following dated entries are historical execution records; where their product wording conflicts with the 1 January 2027 authority, the authority document above prevails.
+No production action is authorised by this checkpoint. All following dated entries are historical execution records. Their product-rule clauses are not active unless repeated in the three-rule authority above.
 
 ---
 
@@ -85,26 +82,19 @@ The earlier 2026-12-09 migration/deployment statements are historical only. Use 
 
 No remote D1 migration, production data mutation, authentication change, or payment operation was executed. Earlier docs-only main push run #432 deployed version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`. The latest verified production release is recorded below under the 2026-12-13 legacy decommission work unit.
 
-## 4. Superseded and retained product decisions
+## 4. Historical product decisions (not active)
 
-The 11 December checkpoint originally carried a backend-only valuation of 1 Koin = Rp100 for converting Rupiah asset prices. That rule is **superseded** by the current closed-loop non-cash boundary: Koin has no IDR/Rupiah valuation or exchange rate, and Market Reference is visual only. No asset-price-to-Koin conversion is part of the active Member game.
+This section previously contained product decisions from older sessions. Those clauses are withdrawn from active use. The original wording remains in the immutable ZIP and dated records for audit traceability only.
 
-The following provisioning rule remains active: initial Member Koin is 0; manual Admin provisioning is the only Koin credit path. Member Top Up/payment checkout remains disabled. Provisioning must use the authoritative ledger, Admin authorization, atomic/idempotent operation and immutable audit record.
-
-## 5. Current workstreams
+## 5. Current operational workstreams
 
 | Workstream | Status | Evidence / next action |
 |---|---|---|
-| Persistent execution workflow | DONE | Commit e11a6a5e5370b452828a695d638af722f05c9adf; five files verified on main; GitHub Actions run #432 validation and Worker deployment succeeded. |
-| Gate 0 baseline and dependency map | IN PROGRESS | Source and repository structure have only been sampled. Complete auth, public-page, legacy API, data ownership, Worker, and D1 dependency mapping from current code. |
-| Koin valuation and Admin manual credit specification | NOT STARTED in repository | Add the companion addendum and reconcile it against the active package. |
-| Koin provisioning, balance, reservation, ledger, recovery | NOT STARTED / NOT VERIFIED | Design against actual D1 tables, APIs, and migration history before modifying schema or routes. |
-| Admin Winrate Global / Per User backend | NOT STARTED / NOT VERIFIED | Trace current code and persisted policy model; preview UI is not backend proof. |
-| Outcome engine and regression invariants | NOT STARTED / NOT VERIFIED | Verify server authority, immutable round snapshot, outcome distribution, idempotency, isolation, failure recovery, and settlement. |
-| Public pages and authentication regression | NOT STARTED / NOT VERIFIED | Map exact routes and dependencies, then test before and after relevant changes. |
-| Production D1 data | RETAINED / NO WRITE | Legacy rows and existing migration history preserved; no production D1 mutation in this work unit. |
-| Legacy runtime retirement | LIVE / CLOUDFLARE CONTROL-PLANE VERIFIED | PR #45 hardening merged; main commit `7283ad8ecad2e3ee4120ac4052273da76ea10fd1`; Actions #653 validation and #654 production deploy passed; Worker version `ab539ab7-505d-46ab-a8a4-1f7219e0daf6` at 100%. |
-| Production Worker state after retirement | LIVE / 100% ALLOCATION | Cloudflare deployment ID `57464696-7578-4857-aca3-ab457e859b19`; version `ab539ab7-505d-46ab-a8a4-1f7219e0daf6` (68). External HTTP probe could not be performed from this tool environment; API behavior is covered by CI route tests. |
+| Gate 0 baseline and dependency map | IN PROGRESS | Complete source, public-page, authentication, API, database and release evidence relevant to the three active product rules. |
+| Public pages and authentication regression | NOT STARTED / NOT VERIFIED | Capture and verify the approved public/auth baseline before any release. |
+| Production D1 data | RETAINED / NO WRITE | Preserve existing records and migration history during Gate 0. |
+| Legacy runtime retirement | LIVE / CLOUDFLARE CONTROL-PLANE VERIFIED | Historical deployment evidence is retained in the entries below; re-check the current deployment before release. |
+| Production Worker state after retirement | LIVE / HISTORICAL SNAPSHOT | Current production state is stated in the authoritative snapshot at the top of this checkpoint. |
 
 ## 6. Validation baseline
 
@@ -121,11 +111,9 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 
 ## 7. Immediate next actions
 
-1. Read current source, migrations, and tests only for the Gate 0 workstream; finish the authentication, public-page, legacy API, and data dependency map.
-2. Commit and reconcile the Koin valuation/Admin manual-credit addendum against the package rules.
-3. Design and implement provisioning, balance, reservation, ledger, recovery, and Admin Winrate persistence on local D1; add invariant and regression coverage before any production migration.
-4. Update this checkpoint with exact changed paths and test evidence after each work unit.
-
+1. Complete the Gate 0 evidence map for the three active product rules: QRIS Dipay Top Up, the exact 12-symbol Market Reference catalogue, and 1 Koin = Rp100.
+2. Verify public/auth regression, Owner/security, backup/restore and release safeguards as operational acceptance evidence.
+3. Record exact changed paths, commit SHA and test results in this checkpoint.
 
 ## 9. Legacy decommission work unit — 2026-12-13
 

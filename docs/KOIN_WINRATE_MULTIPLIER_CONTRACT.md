@@ -1,5 +1,7 @@
 # BINER Winrate and automatic multiplier contract
 
+> **HISTORICAL ONLY — NOT AN ACTIVE PRODUCT AUTHORITY (1 January 2027):** This dated document is retained for audit traceability. All product-rule clauses in it are superseded. The only active product rules are QRIS Dipay Top Up, the 12-symbol Market Reference catalogue, and 1 Koin = Rp100. Do not apply other clauses here as current requirements.
+
 **Decision date:** 2026-12-15; payout range reaffirmed 2026-12-19  
 **Product amendment authority:** BOS approved retirement of `BATCH_QUOTA` from BINER v1.1 on 2026-12-15. The active outcome mode is PROBABILITY only. See [BINER v1.1 Product Amendment](BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md).  
 **Scope:** BINER Member v1.1 Koin game, Admin policy API, round snapshots, settlement, and Member/Admin UI.  

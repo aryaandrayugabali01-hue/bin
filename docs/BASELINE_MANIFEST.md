@@ -32,18 +32,18 @@ It is not the application source code, a database export, a migration package, o
 
 ## Current BOS authority precedence
 
-The single current product-decision authority is [BOS Product Authority — 1 January 2027](BOS_PRODUCT_AUTHORITY_2027-01-01.md). It overrides contrary Revisi 8 or older amendment clauses for AC-1 (mandatory QRIS Dipay Top Up), AC-2 (12 symbols), AC-3 (1 Koin = Rp100), and AC-5 (five chart timeframes). The package documents below remain the detailed reference for all non-conflicting product rules. Older decision records remain immutable historical evidence, not current instructions.
+The single current product-decision authority is [BOS Product Authority — 1 January 2027](BOS_PRODUCT_AUTHORITY_2027-01-01.md). Exactly three product rules are active: QRIS Dipay Top Up, the 12-symbol Market Reference catalogue, and 1 Koin = Rp100. All other product-rule clauses in Revisi 8, the 11 December ZIP, amendments and older records are historical only and are not active requirements.
 
 ## Product-document authority inside the package
 
-1. BINER_Rencana_Pengerjaan_Member_v1.1/README.md — highest active authority.
+1. BINER_Rencana_Pengerjaan_Member_v1.1/README.md — highest authority inside the immutable archive; its product clauses are historical except for the three rules repeated in the current BOS authority.
 2. 00_PANDUAN/00_MASTER_PLAN.md, 02_KEPUTUSAN_PRODUK_FINAL.md, and 04_SPESIFIKASI_ADMIN_WINRATE_FINAL.md — detailed decisions and plans subordinate to the root README.
 3. Documents in 01_RENCANA through 07_TEMPLATE — task, matrix, audit, data/API, flow, QA, and template details.
 4. 09_MOCKUP_REFERENSI and 10_ASET_LOGO — visual reference only; written product rules override illustrative mockup fixture values.
 5. 00_PANDUAN/01_RINGKASAN_PAKET.md — quick reference, not an independent decision authority.
 6. 99_ARSIP_NON_AKTIF — historical material only; never use as active operating instruction.
 
-A later explicit BOS decision supersedes an earlier package rule only within the exact scope stated in that decision. Record such an amendment in a dated addendum and the execution checkpoint.
+The current BOS authority supersedes all other product rules in the archive. Keep the ZIP immutable and retain its other product clauses as historical records only.
 
 ## Revalidation policy
 
