@@ -655,3 +655,12 @@ The deployed v89 source commit's `src/ui.js` does not contain the literal `Top U
 - PR #176 live observation #53175005497: SUCCESS; workers.dev root HTTP 200 and mobile Chromium boot passed at 393×852. The custom-domain probe returned a Cloudflare challenge page with HTTP 200; full current-v95 public route/screenshot parity is not established.
 - Cloudflare deployment history exposes prior v89 version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` / deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1` as a candidate rollback target only. D1 current and 2026-12-24 Time Travel bookmarks are available; restore/rollback remains NOT VERIFIED.
 - Evidence: [Run G0-R698](evidence/run698-live-v95-owner-d1-market-rollback-recheck-20270102-0230.md).
+
+
+## Run G0-R699 — CI and rollback recheck (2027-01-02T03:24:28+07:00)
+
+- Main CI #53107088704: 420/420 PASS; deploy job SKIPPED.
+- PR #184 CI #53173998820: 420/420 PASS; deploy job SKIPPED; PR remains open.
+- PR #183 CI #53119331234: 422/422 PASS; deploy job SKIPPED; no formal review.
+- PR #176 UI Boot/Mobile QA #53175005506: 598 pass / 6 fail / 1 skipped; Biner CI #53175005618: 599 pass / 5 fail / 1 skipped. Production Live Observation #53175005497 succeeded on workers.dev.
+- Current v95 is deployed from open draft PR #176. D1 restore and Worker rollback rehearsal remain unverified. See [Run 699 evidence](docs/gate0/evidence/run699-current-v95-live-parity-public-d1-ci-recheck-20270102-0324.md).
