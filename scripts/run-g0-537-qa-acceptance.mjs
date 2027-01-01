@@ -162,8 +162,8 @@ try {
   const candidateMigrationNames = (await readdir(join(root, 'migrations')))
     .filter(name => /^\d+_.+\.sql$/.test(name))
     .sort();
-  assert.equal(candidateMigrationNames.at(-1), '0040_retire_batch_quota_write_paths.sql',
-    'Candidate migration head must remain the approved 0040 contract.');
+  assert.equal(candidateMigrationNames.at(-1), '0041_koin_topup_qris.sql',
+    'Candidate migration head must remain the approved 0041 contract (v1.1 Top Up QRIS Dipay).');
   const appliedMigrationRows = await d1Query('SELECT name FROM d1_migrations ORDER BY id');
   const appliedMigrationNames = appliedMigrationRows.map(row => String(row.name || ''));
   assert.deepEqual(appliedMigrationNames, candidateMigrationNames,
@@ -171,8 +171,8 @@ try {
   const topupSchema = await d1Query(
     "SELECT COUNT(*) AS table_count FROM sqlite_master WHERE type='table' AND name='koin_topup_orders'"
   );
-  assert.equal(Number(topupSchema[0]?.table_count), 0,
-    'Local D1 must not contain the out-of-scope Top Up schema.');
+  assert.equal(Number(topupSchema[0]?.table_count), 1,
+    'Local D1 must contain the active Top Up QRIS schema (migration 0041).');
 
   // This runs the branch's Worker and D1 locally in a disposable persistence directory.
   // It does not contact or mutate any Cloudflare resource.
