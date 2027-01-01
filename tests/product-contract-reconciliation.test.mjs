@@ -12,11 +12,12 @@ const fnv64Utf16 = value => {
   }
   return hash.toString(16).padStart(16, '0');
 };
-const [readme, packageJson, engine, ui, authority, amendment15, amendment19, payoutDecision, multiplierContract, globalDefault, migration0031, workflow, manifest] = await Promise.all([
+const [readme, packageJson, engine, ui, legal, authority, amendment15, amendment19, payoutDecision, multiplierContract, globalDefault, migration0031, workflow, manifest] = await Promise.all([
   read('../README.md'),
   read('../package.json'),
   read('../src/koin-engine.js'),
   read('../src/ui.js'),
+  read('../src/legal-pages.js'),
   read('../docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md'),
   read('../docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md'),
   read('../docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-19.md'),
@@ -139,4 +140,29 @@ test('Member Top Up UI implements the mandatory Dipay invoice and detail flow', 
   assert.match(ui, /data-koin-topup-check/);
   assert.match(ui, /function memberKoinTopupDetailView/);
   assert.doesNotMatch(ui, /Top Up Segera Hadir|disabled aria-disabled="true">Segera Hadir/i);
+});
+
+
+test('public and authentication shared styles remain frozen', () => {
+  const cssRule = (selector, occurrence = 0) => {
+    let from = 0;
+    let start = -1;
+    for (let index = 0; index <= occurrence; index += 1) {
+      start = ui.indexOf(selector, from);
+      assert.ok(start >= 0, selector + ' must remain present');
+      from = start + selector.length;
+    }
+    const end = ui.indexOf('}', start);
+    assert.ok(end > start, selector + ' must be a complete CSS rule');
+    return ui.slice(start, end + 1);
+  };
+  assert.equal(fnv64Utf16(cssRule(':root{')), 'a832457ed393abf8');
+  assert.equal(fnv64Utf16(cssRule('button{min-height:42px;border-radius:12px;background:linear-gradient(115deg,')), '04bb48de4527afe4');
+  assert.equal(fnv64Utf16(cssRule('.brandmark{')), '9d96a6cf3488cd70');
+  assert.equal(fnv64Utf16(cssRule('.status{')), 'd9677e7f97cab1a4');
+  assert.equal(fnv64Utf16(cssRule('.notice{')), 'ffcf99051991fee8');
+  assert.equal(fnv64Utf16(cssRule('.nx-public-landing .run-block__list-item:hover{', 1)), 'df4cbb387cccf942');
+  assert.equal(fnv64Utf16(cssRule('.nx-public-nav-cta{')), 'd3080bb887fa7fe3');
+  assert.equal(fnv64Utf16(cssRule('body.auth-screen:not(.auth-user-screen) .auth-control form button[type=submit]{')), 'cd1cc137db9a65b8');
+  assert.equal(fnv64Utf16(legal), '1e536a7d9cfce242');
 });
