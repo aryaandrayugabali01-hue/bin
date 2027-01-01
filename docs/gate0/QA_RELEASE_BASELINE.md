@@ -487,3 +487,9 @@ The deployed v89 source commit's `src/ui.js` does not contain the literal `Top U
 - Local D1 export/restore integration subtest previously passed on the PR candidate; this is not a production D1 restore rehearsal. D1 Time Travel bookmark metadata and prior Worker version metadata are available, but production restore and Worker rollback remain unverified.
 - Fresh web-reader opens for `/`, `/privacy`, `/terms`, `/admin/login` and `/owner/login` were inaccessible at the retrieval layer. This is not an origin outage and supplies no new HTTP status or screenshot.
 - No production deploy, migration, secret/binding update, traffic shift or data mutation occurred.
+
+### Run G0-R689 follow-up — D1 Time Travel metadata
+
+- Cloudflare D1 Time Travel GET returned both the current bookmark and the nearest bookmark at/before `2026-12-24T00:00:00Z` for the existing `biner-db`.
+- This confirms bookmark metadata is available only. No restore was requested or executed; restored database integrity, point-in-time retention coverage and application-level recovery remain BELUM DIKETAHUI.
+- Prior Worker v88 deployment/version metadata remains available from the read-only deployment list. No Worker rollback was executed.
