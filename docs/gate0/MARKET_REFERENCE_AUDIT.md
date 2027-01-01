@@ -1563,3 +1563,30 @@ Fresh source facts:
 - `src/index.js` still imports the legacy ticker snapshot and exposes a generic `/api/market` route; that route does not establish a Member Arena integration.
 
 **Acceptance:** FAIL / BELUM DIKETAHUI. Current Member feed is not wired, exact symbol/timeframe coverage is absent, and provider entitlements/external-display rights remain unverified. Market Reference remains visual-only and cannot determine outcome, payout or Koin value. No provider, UI, API, secret, Worker or D1 change was made.
+
+
+## Run G0-R679 — 2027-01-01 authority and candidate source recheck
+
+The current main product authority is `docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md`, which supersedes the earlier symbol and conversion clauses for AC-2 and AC-3. The active catalogue is exactly:
+
+`XAGUSD, XAUUSD, AUDUSD, EURUSD, GBPUSD, NZDUSD, BCHUSD, BTCEUR, BTCUSD, DOGEUSD, ETHUSD, LTCUSD`.
+
+The active chart timeframes remain exactly `1m, 5m, 15m, 30m, 1H`. This is distinct from Koin round durations 15s/30s/45s/60s/300s. Market Reference remains visual only and cannot influence outcome, payout, settlement or Koin balance.
+
+### Candidate source evidence
+
+On QA branch `qa/revisi9-integration-20270101` at head `21694a53f3b85cf94aabde40ad3b36b5f419386b`:
+
+- `src/config/catalog.js` defines the 12 canonical symbols. All rows still have `feedStatus: UNVERIFIED`; provider mappings are `CANDIDATE`, except BTCEUR which is `PENDING_ASSET_PAIRS_LOOKUP`. All `is5mEnabled` flags are false.
+- `src/member-market.js` defines the five approved chart timeframes. Candidate sources are Biquote public REST, Kraken Spot and Frankfurter FX. Quote freshness is limited to 5 seconds, visual stale fallback to 60 seconds; Frankfurter FX freshness threshold is 72 hours.
+- `scripts/market-reference-live-qa.mjs` emits a NO_GO report until 12 symbols have exact mapping, fresh quote and 15m OHLC evidence, and requires manual review. It does not prove all five chart intervals. The workflow currently has a push filter for the older branch `qa/biner-v11-12-symbols-qris-sync-20261224`; PR #179's branch is not included.
+- `src/koin-engine.js` imports only the canonical symbol validator from `src/config/catalog.js`; it does not import the market feed adapter. Source-level outcome isolation remains intact on this candidate.
+
+### Acceptance gaps
+
+- No live exact-head runtime report was obtained in this run. Provider mappings, tick sizes, spread limits, quote timestamps, 30m OHLC, all-five-timeframe behavior, commercial display rights and exact account entitlements remain BELUM DIKETAHUI.
+- BTCEUR's exact Kraken AssetPairs resolution is pending. Biquote symbol mappings are candidate-only.
+- The live QA workflow is not dispatchable through the connected GitHub actions available in this session; the current branch is also outside its push branch filter.
+- No provider credentials or production configuration were read or changed.
+
+**Market Reference acceptance remains NO-GO.**
