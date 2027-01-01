@@ -403,3 +403,10 @@ This is a focused static contract check, not a replacement for npm test. Exact s
 - Draft PR #185 passed exact-head CI #53206245135: 420/420 tests, isolated D1 migration and `npm run check` all PASS. Production deploy job SKIPPED.
 - Public root, privacy, terms, admin login and owner login shell returned HTTP 200. Current screenshot capture remains blocked by Browser Rendering 429.
 - Gate 0 remains NO-GO due production v95 drift, D1/Owner parity, QA Owner re-auth, restore/rollback and screenshot evidence.
+
+
+### Run G0-R702 final artifacts — 2027-01-02
+
+- Draft PR #185 passed exact-head CI #53206245135: 420/420 tests, isolated D1 migration and `npm run check` PASS; deploy job SKIPPED.
+- Root desktop screenshot saved to `docs/gate0/evidence/public-baseline-run702-home-1365x900.png`; SHA-256 `4c6820f192948a80e499bd674afa25a84f6d611748aec44bdaa664fef222f977`.
+- Root, privacy, terms, admin-login and owner-login shell routes returned 200. Additional route screenshots/visual comparison and Owner re-auth remain incomplete. Gate 0 remains NO-GO.
