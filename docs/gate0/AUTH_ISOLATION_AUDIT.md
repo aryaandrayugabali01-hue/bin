@@ -363,3 +363,9 @@ The corrected PR #183 head `ad83c8a847a96dc61e8b1af9d64aba187762be59` passed CI 
 - Worker secret names do not include Owner bootstrap/recovery names. Only ADMIN_PASSWORD, ADMIN_USERNAME and Google OAuth names are present; values were not read.
 - users.auth_epoch and sessions.auth_epoch are absent; admin_user_assignments table is absent. PR #183 remains open/unmerged with zero formal reviews, despite exact-head CI 422/422 PASS and deployment skipped.
 - Owner custody and Admin-to-Member assignment production parity remain NO-GO. See [Run 699 evidence](docs/gate0/evidence/run699-current-v95-live-parity-public-d1-ci-recheck-20270102-0324.md).
+
+## G0-R700 — Owner and QA identity recheck
+
+Production D1 has Owner guard 0 and no active Admin/Owner; one Admin is CLOSED. Production Worker secret names are `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; no Owner credential, bootstrap key or Dipay key names are present. Values were not retrieved.
+
+PR #183 is open/unmerged; its exact-head CI passed 422/422, but no formal independent security review exists. Its Owner-managed Admin access fix requires a valid Owner path, which production does not yet have. Existing QA Worker `biner-qa` has a separate D1 with one active Owner and one active Admin, owner_guard 1, and a `BINER_BOOTSTRAP_KEY` binding. QA admin assignments remain 0. No PII was read or printed.
