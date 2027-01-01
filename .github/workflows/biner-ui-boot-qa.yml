@@ -86,10 +86,36 @@ jobs:
               waitUntil:'domcontentloaded',timeout:45000
             });
             navigationStatus=response?.status()??null;
-            await page.waitForTimeout(8000);
           } catch(error) {
             pageErrors.push('navigation: '+String(error));
           }
+
+          const loaderInitial=await page.evaluate(()=>{
+            const splash=document.querySelector('#nx-boot-splash');
+            const logo=splash?.querySelector('.nx-boot-logo');
+            return {
+              visible:Boolean(splash&&!splash.hidden&&!splash.classList.contains('is-hidden')&&getComputedStyle(splash).display!=='none'),
+              animation:logo?getComputedStyle(logo).animationName:null,
+              opacity:logo?Number(getComputedStyle(logo).opacity):null,
+              hasOrbit:Boolean(splash?.querySelector('.nx-boot-loader'))
+            };
+          });
+          await page.screenshot({
+            path:'artifacts/biner-ui-boot-qa/mobile-loader.png',
+            fullPage:true
+          });
+          await page.waitForTimeout(500);
+          const loaderMid=await page.evaluate(()=>{
+            const splash=document.querySelector('#nx-boot-splash');
+            const logo=splash?.querySelector('.nx-boot-logo');
+            return {
+              visible:Boolean(splash&&!splash.hidden&&!splash.classList.contains('is-hidden')&&getComputedStyle(splash).display!=='none'),
+              opacity:logo?Number(getComputedStyle(logo).opacity):null
+            };
+          });
+          const loaderBreathObserved=Number.isFinite(loaderInitial.opacity)&&
+            Number.isFinite(loaderMid.opacity)&&Math.abs(loaderMid.opacity-loaderInitial.opacity)>0.015;
+          await page.waitForTimeout(7500);
 
           const state=await page.evaluate(()=>{
             const splash=document.querySelector('#nx-boot-splash');
@@ -125,6 +151,9 @@ jobs:
             host:'https://biner.premiumdigital-id.workers.dev/',
             viewport:'393x852 mobile emulation',
             navigationStatus,
+            loaderInitial,
+            loaderMid,
+            loaderBreathObserved,
             state,
             pageErrors,
             consoleErrors,
@@ -134,7 +163,9 @@ jobs:
           await writeFile('artifacts/biner-ui-boot-qa/report.json',JSON.stringify(report,null,2));
           console.log(JSON.stringify(report,null,2));
 
-          if(navigationStatus!==200||!state.splashExists||!state.splashHidden||
+          if(navigationStatus!==200||!loaderInitial.visible||
+             loaderInitial.animation!=='nx-boot-breathe'||!loaderBreathObserved||
+             loaderInitial.hasOrbit||!state.splashExists||!state.splashHidden||
              !state.appHtmlLength||!state.hasNewBreatheAnimation||
              state.hasOldSpinnerAnimation||state.hasOrbitSvg||pageErrors.length) {
             process.exitCode=1;
