@@ -1844,3 +1844,11 @@ Current run authority is the explicit four-symbol visual-only contract: BTC/USDT
 - v94 source has removed the stale carousel reference, but no post-v94 browser acceptance is available. The latest UI Boot QA run #53174725169 is in progress; the prior run #53173251957 failed before Chromium.
 - Restore rehearsal failed before local restore because the GitHub Actions Cloudflare token lacks required D1 export/account membership permission; direct Cloudflare export completed but the signed R2 file could not be downloaded in this runtime.
 - See [Run G0-R696 evidence](evidence/run696-live-v92-authority-drift-public-boot-and-owner-audit-20270102-0030.md).
+
+
+## v95 catalog and provider mapping detail (2027-01-02 00:43 WIB)
+
+- Deployed v95 `src/config/catalog.js` has 12 rows: XAGUSD, XAUUSD, AUDUSD, EURUSD, GBPUSD, NZDUSD, BCHUSD, BTCEUR, BTCUSD, DOGEUSD, ETHUSD, LTCUSD. Every row is `providerSymbolStatus: CANDIDATE` and `feedStatus: UNVERIFIED`; all rows have `is5mEnabled: false`.
+- Required visual BTC/USDT and ETH/USDT are not present as such; the candidate catalog uses BTCUSD and ETHUSD. XAUUSD and EURUSD are present. The Biquote public docs illustrate BTCUSD/ETHUSD, not BTCUSDT/ETHUSDT, and the docs state that instrument availability may change. Exact mapping/runtime acceptance is therefore BELUM DIKETAHUI. <Cite ref="turn979772search1" />
+- Provider docs expose batched `/api/latest`, REST tick endpoints, OHLC intervals 1m/5m/15m/30m/1h/4h/1d, 429 Retry-After and 5-minute stale handling. Terms allow in-product display but provide no SLA and describe data as indicative and potentially delayed/incomplete. <Cite ref="turn979772search0" /><Cite ref="turn979772search1" />
+- Runtime 4-symbol × 5-timeframe acceptance remains unverified; no raw live quote matrix was obtained in this run.
