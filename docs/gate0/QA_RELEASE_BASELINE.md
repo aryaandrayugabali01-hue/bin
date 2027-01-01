@@ -445,3 +445,13 @@ Version 89 metadata has `source=wrangler`, no Git SHA annotation, and only `work
 ### Run G0-R686 — deployed Top Up UI string check
 
 The deployed v89 source commit's `src/ui.js` does not contain the literal `Top Up` or `Segera Hadir` labels. Current main contains the disabled `Segera Hadir` placeholder. This is a deployed UI parity gap; it does not establish an active payment or ledger Top Up path. The retired money-movement API boundary remains separate evidence.
+
+
+## Run G0-R687 — current CI and release-control check
+
+- Main CI #53107088704 completed SUCCESS on `7a6f04e...`; production deployment skipped.
+- PR #183 was synchronized with current main using merge commit `9a6b38ae3a76139cd851538b3b78bce35a551606`. PR remains open/Draft, ahead 14 / behind 0, no review submissions. Previous exact tree CI #53108239448 passed 422/422; no workflow run is associated with the new merge commit, whose tree is unchanged.
+- PR #183 description now records the current head and exact CI scope. Independent review remains pending.
+- D1 Time Travel current bookmark exists and prior Worker version metadata remains available; no production restore or rollback was performed. Rehearsal remains BELUM DIKETAHUI.
+- Fresh web-reader opens for public `/`, `/privacy`, and `/terms` returned “not accessible via this tool” without HTTP status. Existing accepted v89 baseline remains the basis for public PASS; no new HTTP status is claimed.
+- Local Git clone failed because the container runtime could not resolve github.com. GitHub connector and existing CI evidence were used; no local npm test was claimed.
