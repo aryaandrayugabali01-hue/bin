@@ -98,3 +98,15 @@ The privacy page mobile screenshot is stored at `screenshots/run700-privacy-mobi
 ## Additional terms-page screenshot
 
 The terms page mobile screenshot is stored at `screenshots/run700-terms-mobile-390x844.png`: CSS viewport 390×844, deviceScaleFactor 2, PNG 780×1688, 699620 bytes, SHA-256 `15ca2127852bb67208acdbdcfcb01e3f9d2d9b36772e58010536e2bfa1ef3ba4`. The file was re-fetched from the audit branch and verified as a complete PNG with IEND. Member/Admin/Owner auth screenshots remain pending.
+
+## Additional auth-route screenshots
+
+The following mobile captures were generated through connected Cloudflare Browser Rendering at CSS viewport 390×844, deviceScaleFactor 2, PNG 780×1688:
+- Admin login: SHA-256 `b0c29c54b1a38ab191090daae7b358d21b7a0eac663c92e14c7359572a1ecc80`, 67756 bytes.
+- Owner login: SHA-256 `d8ebeb7a37553d94e06e873cafe3847eec9e0936021e2dc2ed0fc64aa4f230be`, 67814 bytes.
+- Member login: SHA-256 `89c2c6eaf950e40f83ecbe66809eaf80f548aac00411fb22916179bdc9505eb1`, 365077 bytes.
+- Member register: SHA-256 `820cc9752326aa92cf5d18c7a3dc9231ef9d773883e37dbd1c207a5abd2d319d`, 68040 bytes.
+
+## Owner preflight clarification
+
+Main `scripts/check-owner-secrets.mjs` requires OWNER_USERNAME + OWNER_PASSWORD after first Owner claim; BINER_BOOTSTRAP_KEY is first-claim-only. Production has none of these secret names and no Owner row, so Owner auth mode is not configured. Existing QA has one Owner and one matching guard but only BINER_BOOTSTRAP_KEY, so QA re-auth mode is OWNER_REAUTH_CREDENTIALS_REQUIRED. Main CI #53107088704 ran the Wrangler Owner bootstrap integration test successfully with synthetic credentials and isolated local D1 (419/419 total); this is not live Owner acceptance. Main src/index.js still contains legacy Admin direct-credential auto-provision; PR #183's Owner-managed fix is open/unmerged and has no independent review.
