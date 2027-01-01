@@ -397,3 +397,13 @@ The app's conditional update `WHERE status='RUNNING' AND ends_at<=?` plus trigge
 - users.auth_epoch and sessions.auth_epoch absent; admin_user_assignments absent; koin_topup_orders absent.
 - koin_policy_batches has only a no-delete trigger; no INSERT/UPDATE retirement guard. Stake trigger permits up to 10,000,000 cents (100,000.00 Koin), above the approved 50,000.00 cap.
 - All statements were read-only; rows_written=0; changed_db=false. See [Run 699 evidence](docs/gate0/evidence/run699-current-v95-live-parity-public-d1-ci-recheck-20270102-0324.md).
+
+## G0-R700 — production and QA D1 recheck
+
+Production `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` remains at migration `0028`; SQL catalog reports 24 tables and 34 triggers. Read-only counts: 5 active Member, 11 closed Member, 1 closed Admin; Owner guard 0; Koin accounts/ledger/rounds 0; policy control 1 row with `is_paused=0`; policy versions 0; policy audit 0; batch rows 0. D1 REST metadata `num_tables=0` conflicts with the SQL catalog and is not used as schema evidence.
+
+Stake trigger maximum remains 10,000,000 cents (100,000.00 Koin). The PROBABILITY trigger rejects batch references for new rounds. Settlement trigger validates profit 85–95 and total multiplier 18,500–19,500 basis points with round-up arithmetic. Batch table has a no-delete trigger only; no INSERT/UPDATE guard exists.
+
+Main migration 0031 requires an active Admin/Owner actor to seed Global 50.00%; none exists in production, so the seed would not be created. Migration 0032's 50,000.00 Koin cap is not applied. Migrations 0039/0040 are absent from main. Read-only D1 export completed at bookmark `000003e6-00000002-00005153-d7e304b92767bc07bab53d411598f2a3`; download/restore remains unverified.
+
+Existing QA D1 `biner-qa-db` UUID `9e9c1359-db5b-4837-a53e-bc63ef38a07a` is at migration 0041 with 26 tables, one active Owner, one active Admin, owner_guard 1, assignments 0, Koin accounts/ledger 0, policy control/version/audit 1 each, and a Top Up orders table. QA is isolated but includes the superseded Top Up schema.
