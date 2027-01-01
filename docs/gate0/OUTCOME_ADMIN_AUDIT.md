@@ -1018,3 +1018,13 @@ Current-main source blob `src/koin-engine.js` `07a9fea0b6a4a8b0b222da3aff28221cf
 ### BOS authority overlay — 2027-01-01 11:42 WIB
 
 The 11 December ZIP documents retain historical `0.89–0.95` and `BATCH_QUOTA` language. The later direct 19 December BOS override is authoritative for those exact fields: `r=0.85–0.95` inclusive, step 0.01; PROBABILITY only; BATCH_QUOTA retired; no Koin/Rupiah value or exchange rate. The current-main engine's 85–95 profit component and PROBABILITY mode align with this overlay. The package remains unchanged and is not edited to conceal its historical wording.
+
+
+## Run G0-R684 — Admin policy and outcome parity (2027-01-01 13:25 WIB)
+
+- Current `src/koin-engine.js` resolves Global and Per User policy server-side, applies Global pause before resolving user override, forces new-round distribution to PROBABILITY and stores policy snapshot fields. Its payout code uses the 85–95 profit-component range separately from Admin Winrate.
+- Current main CI confirms the complete migration history applies to isolated local D1. Production remains at 0028 with no policy rows and no rounds.
+- Production has `koin_policy_config_only_winrate`, but the batch table only has its no-delete trigger; INSERT/UPDATE retirement guards from migration 0033 are absent.
+- Global 50.00% seed migration 0031 is not live and its actor precondition cannot be met while Owner=0 and active Admin=0.
+- The exact pre-confirmation disclosure remains incomplete in `src/ui.js`; effective Winrate and source appear as a separate field but the required literal disclosure is absent.
+- Production outcome/settlement parity, payout factor-lock timing, and recovery behaviour remain unproven against Worker v89. Gate 0 remains NO-GO.
