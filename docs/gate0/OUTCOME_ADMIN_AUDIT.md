@@ -1036,3 +1036,11 @@ The 11 December ZIP documents retain historical `0.89–0.95` and `BATCH_QUOTA` 
 - Synthetic migration 0033 test rejects new batch rows, historical batch updates and BATCH_QUOTA policy inserts. Production still lacks these 0033 INSERT/UPDATE guards.
 - Live D1 has one `koin_policy_control` row, zero active Global policy rows, zero batch rows and no Global pause.
 - Production seed and batch retirement acceptance remain blocked by migration 0028 parity and Owner/Admin custody. Synthetic tests do not prove deployed Worker behaviour.
+
+## Run G0-R685 — source-to-production outcome/admin reconciliation
+
+- Current main candidate `src/koin-engine.js` uses server-side per-round PROBABILITY, GLOBAL/PER_USER precedence, GLOBAL pause before policy resolution, effective-time/expiry selection, immutable policy snapshot, idempotency keys, audit records, and conditional RUNNING-to-SETTLED transition. It validates four symbols, five durations (15/30/45/60/300 seconds), stake 100.00–50,000.00 Koin, profit component 85–95%, and total multiplier 1.85x–1.95x including stake.
+- The policy API rejects payout/multiplier/distribution/batch-size fields; `/api/admin/koin/batches` returns 410 LEGACY_FEATURE_DISABLED. The Koin engine reads the market symbol but not market prices for outcome selection.
+- Live production D1 triggers enforce reservation, settlement, immutable snapshot and payout arithmetic (details in DATABASE_LEDGER_MAP). No live Koin account, ledger, round or policy rows exist, so this is schema/source evidence, not live functional acceptance.
+- Deployed Worker v89 source map still shows six legacy `.vxc` symbols and a 100,000.00 Koin stake ceiling. Current main candidate source is not deployed/proven to match v89.
+- Member confirm sheet shows effective winrate/source separately and states that the chart is visual, but the exact BOS-required disclosure sentence is not present in current main source. Record as a Phase 2 acceptance gap, not a Gate 0 code change.
