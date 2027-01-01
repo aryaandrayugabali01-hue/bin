@@ -9,6 +9,7 @@ test('BINER boot splash uses a logo-only breathing fade', () => {
   assert.ok(APP_HTML.includes('MEMUAT BINER'), 'loader caption must be present');
   assert.ok(!APP_HTML.includes('nx-boot-loader'), 'rotating SVG loader must be removed');
   assert.ok(!APP_HTML.includes('nx-boot-spin'), 'rotating keyframes must be removed');
+  assert.ok(!browserScript.includes('stopHeroCarousel'), 'removed hero carousel controller must not be called during render');
 });
 
 test('browser runtime receives a serialized market catalog', () => {
