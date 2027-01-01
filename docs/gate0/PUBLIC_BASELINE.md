@@ -390,3 +390,12 @@ Fresh web-reader opens for `https://biner.my.id/`, `/privacy`, and `/terms` retu
 - Browser Rendering `/content` successfully retrieved `https://biner.my.id/`; title `Biner | BINER`, HTML payload 580,908 bytes. The endpoint did not expose an HTTP response status in the returned content.
 - Follow-up requests for `/privacy`, `/terms`, `/admin/login` and `/owner/login` were rate-limited by the Browser Rendering API (HTTP 429 / code 2001). No origin HTTP status or outage is inferred. No screenshot artifact was produced.
 - Retain the accepted Run 655 full baseline. Fresh route status and same-viewport recapture remain BELUM DIKETAHUI.
+
+
+## Run G0-R696 — public baseline invalidation and v92 follow-up (2027-01-02 00:30 WIB)
+
+- Prior Run 655 accepted baseline was captured against the earlier v89 deployment; it is not sufficient as a current v92 baseline.
+- Run #53173054675: custom domain \`biner.my.id\` returned HTTP 403 Cloudflare challenge pages on all probed routes; origin HTTP status remains BELUM DIKETAHUI. workers.dev returned 200 for home/health/ready/config and 401 for unauthenticated Member instruments/auth/topups.
+- The v91 mobile browser check failed with \`ReferenceError: stopHeroCarousel is not defined\` and left app content at \`Memuat Biner…\`. v92 source removes the stale reference, but post-v92 browser verification is pending (run #53173251957 in progress; run #53173251925 cancelled).
+- Same-viewport post-v92 screenshots and visual comparison remain BELUM DIKETAHUI. No public route or page was modified by this run.
+- See [Run G0-R696](evidence/run696-live-v92-authority-drift-public-boot-and-owner-audit-20270102-0030.md).
