@@ -887,3 +887,8 @@ G0-R700 Market Reference extension: inspected PR #176 src/member-market.js, src/
 - Desktop 1365×900/DPR0.4: root, privacy, terms, admin login, owner login. Mobile root: 360×800, 390×844, 430×932/DPR0.5. SHA-256 and paths are in `PUBLIC_BASELINE.md` and Run702 evidence.
 - Terms screenshot exposes Dipay/payment/transaction language that conflicts with 19-Dec authority. Public legal copy remains frozen; no edits were made.
 - Cross-page visual comparison against Run700 remains pending.
+
+
+### SHA-256 verification correction — 2027-01-02
+
+The accepted WebP artifact hashes above were recomputed from the exact committed Git blob bytes after retrieval and verified against the standard SHA-256 `abc` test vector. Use the corrected values in the accepted screenshot tables; earlier Run702 hash strings in preceding notes are superseded.
