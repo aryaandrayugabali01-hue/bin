@@ -231,3 +231,12 @@ No public/auth page was deployed or changed in production; the only `src/ui.js` 
 - PR #179 CI #5912: **557/558 PASS**. The sole failure was `registration-password.test.mjs`: candidate backend required 8 characters while the frozen main auth UI remains at 6. The registration handler was changed from 8 back to the existing 6-character main contract; the regression test now asserts backend/UI parity at 6.
 - PR #179 new exact-head Biner CI #5925 is now IN_PROGRESS at head `3e9db27d762d69d32be6d292204c8b486e8ed6cf`. No final pass claimed.
 - This fix restores the candidate's registration backend to current main behavior; the auth UI itself remains byte-for-byte at its frozen baseline.
+
+
+### Run G0-R679 — public/auth freeze correction
+
+- PR #179 candidate had shared CSS drift in `src/ui.js` and public legal-page accent drift in `src/legal-pages.js`. Restored all affected shared/public/auth rules from current main and restored `src/legal-pages.js` byte-for-byte to main.
+- Verified candidate source fingerprints now match main for `:root`, global primary button, `.brandmark`, `.status`, `.notice`, public hover, public CTA and Admin/Owner auth submit. Legal-page source fingerprint matches main: `1e536a7d9cfce242`.
+- Added a regression test in `tests/product-contract-reconciliation.test.mjs` to lock these shared/public/auth styles and legal pages.
+- PR #179 current head: `07b7170654f310dd06d6a95b115934d53389f263`. New Biner CI #5943 is QUEUED. No exact-head pass claimed.
+- Member-only UI styles remain in the Draft candidate and are not accepted or deployed while Gate 0 is NO-GO. Public visual screenshots still need same-viewport recapture after the candidate is ready.
