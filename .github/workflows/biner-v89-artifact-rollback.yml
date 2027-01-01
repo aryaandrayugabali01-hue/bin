@@ -95,7 +95,7 @@ jobs:
 
       - name: Verify snapshot is exactly production D1 schema 0028
         env:
-          BINER_PRODUCTION_D1_SNAPSHOT_SQL: ${{ runner.temp }}/biner-production.sql
+          BINER_PRODUCTION_D1_SNAPSHOT: ${{ runner.temp }}/biner-production.sql
           CLOUDFLARE_API_TOKEN: ''
           CF_API_TOKEN: ''
           CLOUDFLARE_TOKEN: ''
