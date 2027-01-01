@@ -238,3 +238,15 @@ A new retrieval attempt for https://biner.my.id/, /admin/login and /owner/login 
 - The accepted Run 655 result remains **PUBLIC_BASELINE: PASS**: 48/48 route/viewport captures, 28/28 expected HTTP checks, and 26/26 accepted visual pairs.
 - Run 675 did not create a new screenshot set or HTTP matrix because the compared public source files remain byte-identical to the accepted baseline. This is not a reopening of the accepted visual comparisons; the retained baseline remains PASS.
 - The prior Run 675 note's phrase about open same-viewport comparisons refers only to optional fresh recapture, not the accepted Run 655 comparisons.
+
+
+## Run G0-R679 — candidate public/auth source drift
+
+The approved public baseline remains unchanged in production. However, the PR #179 QA candidate currently contains unapproved shared-style changes that would alter public/auth rendering if merged:
+
+- `src/legal-pages.js`: public legal-document notice border/accent changed from orange `#ff6b2c` to cyan `#00d5e8`.
+- `src/ui.js`: shared `:root` `--gold` and `--accent` changed from orange to cyan; global `button`, `.brandmark`, `.status`, and `.notice` styles changed; public `.nx-public-landing .run-block__list-item:hover` and `.nx-public-nav-cta` changed; Admin/Owner auth submit button style changed.
+- The `publicLandingView()` and `authView()` function bodies are unchanged at the current candidate head, but the shared CSS changes still alter the rendered pages. The earlier source-block fingerprint test did not detect these style-level changes.
+- No new public/auth screenshots were captured for this candidate. Visual parity is therefore unproven.
+
+**Required correction:** restore the shared/public/auth CSS and `src/legal-pages.js` from current main on the QA candidate. Keep Member-only styles scoped under Member selectors. No production public/auth file or deployment was changed.
