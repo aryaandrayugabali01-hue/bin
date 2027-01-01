@@ -1,6 +1,6 @@
 # Biner — Dipay QRIS Integration (Historical Legacy Wallet)
 
-> **HISTORICAL / LEGACY WALLET RECORD — NOT THE ACTIVE KOIN TOP UP CONTRACT.** This 9 December 2026 document describes the retired IDR-wallet deposit integration. Its version/deployment details and wallet credit flow are not current production evidence. Active Member Koin Top Up must follow [BOS Product Authority — 1 January 2027](BOS_PRODUCT_AUTHORITY_2027-01-01.md) and the current Koin-specific adapter, with credit to `koin_accounts` and `koin_ledger` only. Never reactivate the legacy IDR-wallet routes from this document.
+> **HISTORICAL / LEGACY WALLET RECORD — NOT THE ACTIVE KOIN TOP UP CONTRACT.** This 9 December 2026 document describes the retired IDR-wallet deposit integration. Its version/deployment details and wallet credit flow are not current production evidence. Active Member Koin Top Up must follow [BOS Product Authority — 1 January 2027](BOS_PRODUCT_AUTHORITY_2027-01-01.md) and the current Koin-specific adapter, with credit to `koin_accounts` and `koin_ledger` only. Never reactivate the legacy IDR-wallet routes from this document. The earlier test minimum of Rp2.000.000 in §Langkah uji sandbox is historical only and is not an approved Koin Top Up minimum; current minimum and merchant maximum remain BELUM DIKETAHUI pending provider/account evidence.
 
 Tanggal pembaruan: 9 Desember 2026
 
