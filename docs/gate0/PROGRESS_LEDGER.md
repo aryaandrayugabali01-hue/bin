@@ -401,3 +401,9 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 
 - Inspected `src/legal-pages.js`: public Privacy Policy and Terms retain legacy wallet, IDR deposit/withdrawal, exchange and sandbox-trading descriptions.
 - Public pages are frozen; no content was changed. Record for owner/legal review after the required baseline is captured.
+
+
+### Run G0-R684 — deployed source identity limitation
+
+- Cloudflare Worker version metadata confirmed v89 and 100% traffic but exposed no script modules/source body. The connected API wrapper also returned no script body for the Worker download request.
+- Deployed Worker source SHA and exact API parity with current GitHub main remain BELUM DIKETAHUI. No Worker configuration or code was changed.
