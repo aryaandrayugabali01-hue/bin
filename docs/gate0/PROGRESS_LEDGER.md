@@ -420,3 +420,10 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - Evidence: `evidence/run685-authority-worker-d1-parity-20270101-1429.md`; evidence commit `833f49440ed87424d367b8e4a431302662b2970a`.
 - No production Worker, D1, binding, secret, user, balance, ledger, round, settlement, public or auth page changed.
 - Next: finish post-merge main CI; refresh PR #183 against main and rerun exact-head Owner/Admin QA; then close source provenance, public baseline and restore/rollback evidence.
+
+### Run G0-R685 follow-up — PR #183 synchronization (2027-01-01 14:31 WIB)
+
+- PR #180 merged to main as `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`; its exact-head CI passed and deploy was skipped.
+- Synchronized the four PR #180 authority/test files into PR #183 branch `fix/gate0-admin-owner-provisioning-20270101` so the Owner-only Admin fix now includes the current 19 December authority baseline.
+- New PR #183 head `954b41a081bd94837d8dbf976f49075e546db0d5`; GitHub reports mergeable=true. Exact-head CI #53107309977 is IN_PROGRESS. Do not reuse the prior 422/422 result as acceptance for this new head.
+- Main post-merge CI #53107088704 is IN_PROGRESS. No production deployment.
