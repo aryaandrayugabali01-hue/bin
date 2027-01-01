@@ -283,3 +283,9 @@ Cloudflare version detail for v89 confirms `source=wrangler`, `created_on=2026-1
 - Worker `biner`: v89, 100% traffic; D1 binding `DB`; D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
 - Deployed Worker source map confirms v89 still carries 100,000 Koin stake cap and six legacy `.vxc` symbols, while current main has 50,000 Koin and four canonical symbols.
 - Full evidence: [Run G0-R695](docs/gate0/evidence/run695-production-worker-d1-member-source-audit-20270101-2324.md).
+
+## Run G0-R695 — stale authority checkpoint found in main documentation
+
+- Current main `README.md` points to `docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md`, which reflects the 19 December non-cash authority and the direct BOS overrides.
+- `docs/BINER_EXECUTION_STATE.md` still contains a superseded “AC-1 QRIS / 12 symbols / 1 Koin = Rp100” snapshot in its historical checkpoint section. The same file says it is an execution checkpoint, not product authority, but its content remains internally conflicting and can mislead future runs.
+- Treat that checkpoint as superseded by the direct BOS authority and the current BOS Product Authority file. This is a documentation hygiene item; no main-branch change was made during Gate 0.
