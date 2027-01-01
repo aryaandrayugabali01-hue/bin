@@ -328,3 +328,12 @@ Fresh Cloudflare Browser Rendering checks at 1365×900 DPR 1 confirmed HTTP 200 
 - /terms
 
 The /admin request was rate-limited by Browser Rendering (HTTP 429 / error 2001); this is not an origin response and no origin status is inferred. The six confirmed routes are a partial fresh recheck. The previous accepted baseline remains 48/48 captures, 28/28 HTTP checks and 24/24 visual pairs; no new screenshot was produced in this run.
+
+
+### Run G0-R681 route follow-up — seven fresh HTTP checks
+
+Cloudflare Browser Rendering origin statuses at desktop viewport 1365×900 DPR 1:
+- HTTP 200: /, /index.html, /admin, /admin/login, /owner/login, /privacy, /terms.
+- /owner returned HTTP 429 / error 2001 from Browser Rendering. This is a tool rate-limit response; no origin status is inferred.
+- Four prior checks (/root, /privacy, /terms, /admin/login) were also confirmed with page titles. No new screenshots were generated.
+- This remains a partial 7/12 fresh route matrix. The previously accepted 48/48 captures, 28/28 HTTP checks and 24/24 visual pairs remain historical baseline evidence; current same-viewport full-route recapture is still open.
