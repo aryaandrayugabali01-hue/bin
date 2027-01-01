@@ -257,3 +257,10 @@ The latest read-only production checks still show Worker v89 at 100% and D1 migr
 **GATE0_DECISION: NO-GO**
 
 The latest exact-head restore rehearsal has passed the read-only production D1 export, migration-0028 snapshot verification, isolated local restore/candidate migration, and restored-clone integrity/foreign-key/Global-policy checks. The exact-head source/regression suite is still running; G0-537 Owner/Admin/Global-50 acceptance remains queued behind an older QA run. These passes do not establish Owner custody, full application acceptance, provider rights, public regression or rollback acceptance. Production remains unchanged.
+
+
+### Run 679 outcome/frontend decision update (2027-01-01T07:35+07:00)
+
+**GATE0_DECISION: NO-GO**
+
+Current main's profit component and total multiplier match the 19 December correction, but production D1 remains at 0028; 50.00% Global seed and 50,000 stake cap are not live. Main policy resolution still needs fail-closed handling for legacy BATCH_QUOTA rows; the QA candidate contains that guard and regression tests but has not passed exact-head CI/Owner acceptance. Member Top Up is disabled, while the exact pre-confirmation disclosure is incomplete and Market Reference remains placeholder-only. Auth provisioning and Owner custody remain critical blockers. The exact-head restore has passed its pre-migration, isolated restore and integrity stages; full candidate regression and direct Owner/Admin acceptance remain pending. No production change was made.
