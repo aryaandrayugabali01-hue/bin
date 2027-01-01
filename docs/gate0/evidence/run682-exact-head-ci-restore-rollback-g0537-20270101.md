@@ -47,3 +47,18 @@ with `BINER_RESTORED_D1_INTEGRATION=1` and passed there in run `53096382504`).
   no `koin_topup_orders`), protected `production` environment, independent reviewer,
   live Dipay credentials/merchant limits and twelve-symbol feed acceptance remain **BELUM DIKETAHUI / OPEN**.
 - Gate 0 overall remains **NO-GO**; `BINER_FULL_STACK_PRODUCTION_READY = NO-GO`.
+
+## Addendum — runs on `c89fad0` and `8a1c7f76`
+- BINER Public Visual Baseline run `53097304599` @ `c89fad0`: SUCCESS.
+- BINER Market Reference Live QA run `53097306855` @ `c89fad0`: SUCCESS (live quote/FX/M15 OHLC evidence artifact uploaded).
+- Biner CI run `53097343092` @ `8a1c7f76` (docs/blockers update): SUCCESS.
+
+## Remaining Gate 0 gates that cannot be closed from a sandbox
+- **G0-3/G0-11** independent security review and protected `production` environment: no independent
+  reviewer exists and GitHub returns 403 for branch-protection/environment reads here — **BELUM DIKETAHUI**.
+- **G0-4/G0-8** production parity and Owner custody: production still D1 `0028`, Owner=0, `owner_guard`=0,
+  no Owner secret bindings, no `koin_topup_orders`; executing those requires Cloudflare credentials and an
+  owner decision (**OPEN**).
+- **G0-6/G0-12** twelve-symbol provider acceptance and post-deploy smoke: no accepted provider mapping and
+  no deployment yet (**OPEN**; code + offline evidence only).
+- **G0-14** exact-SHA release manifest: not yet produced (**OPEN**).
