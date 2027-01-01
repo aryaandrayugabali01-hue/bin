@@ -1631,3 +1631,11 @@ The separate src/market-data.js module is a legacy 24-hour ticker for PAXG/BTC/E
 The pre-confirmation sheet in src/ui.js currently states “SIMULASI KOIN NON-TUNAI. Hasil ditentukan server melalui snapshot policy. Grafik hanya referensi visual.” It does not yet display the exact required disclosure with effective Winrate value and GLOBAL/PER USER source in the prescribed sentence.
 
 Market Reference acceptance remains NOT PASSED: live provider coverage, timestamp/freshness, stale/disconnect/rate-limit handling, exact five timeframe availability and commercial display rights remain BELUM DIKETAHUI.
+
+
+## Run G0-R682 — current source and provider recheck (2027-01-01 11:29:53 WIB)
+
+- Current `src/market-data.js` blob `bc918d5466e2a308682e8bd54561ed3f8d0c2357` supports PAXG/BTC/ETH/BNB/SOL/XRP 24-hour ticker data via Kraken, Binance and CoinGecko. No EUR/USD or XAU/USD mapping, candle API or timeframe handling is present.
+- Current Member `src/ui.js` blob `42ff35cb316b221f7deb80b0598f4f821d11be34` shows BTC/USDT, ETH/USDT, XAU/USD and EUR/USD as placeholder rows with “Feed visual belum tersedia”. No complete 1m/5m/15m/30m/1H Member timeframe control is evidenced.
+- Provider freshness in current ticker code: TTL 5 seconds, maximum stale cache 60 seconds; this applies to the legacy six-base ticker feed, not the required four-symbol/five-timeframe Member contract.
+- Market Reference remains incomplete and unverified as visual-only data. No market source, Worker or production data was changed.
