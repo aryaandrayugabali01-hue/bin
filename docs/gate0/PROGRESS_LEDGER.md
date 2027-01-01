@@ -314,3 +314,12 @@
 - Files updated in this run: Gate 0 evidence file and affected audit reports on `audit/gate0-v11` (no production deployment).
 - Production changes: NONE — public/auth pages, Worker, D1, bindings, secrets, users, balances, ledger, rounds and settlements unchanged.
 - Next task: poll PR #183 exact-head CI; fix any test failure; then verify current-main session-role binding and Admin assignment isolation on isolated D1.
+
+
+### Run G0-R682 follow-up — 2027-01-01 11:39 WIB
+
+- Rechecked Worker settings names: DB, Google OAuth IDs/secrets, and legacy Admin username/password bindings only; no Owner credential binding names. Owner bootstrap remains unverified in production.
+- Active Member render allowlist excludes legacy financial/trading views; active `memberKoin*` functions contain no Rp/IDR/kurs/DATA CONTOH. Top Up is an inert Log placeholder with disabled “Segera Hadir” button and no Member API route.
+- Current-main Koin engine source confirms four symbols, five durations, 100.00–50,000.00 Koin stake, PROBABILITY-only policy, separate 85–95% profit component and integer-cent ceiling payout. This is not deployed-version proof.
+- Exact required Member disclosure sentence is absent; current preview copy is only a partial equivalent. Gate 0 remains NO-GO.
+- PR #183 initial CI failed 3 legacy test assertions; test fixtures/source assertions were corrected. Latest exact-head CI #53089414105 is in progress.
