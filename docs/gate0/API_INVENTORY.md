@@ -1379,3 +1379,9 @@ Current main candidate source routes (not production acceptance):
 - Current main has legacy Dipay endpoints routed through the retired-feature response and a disabled `Top Up Segera Hadir` Member placeholder. Deployed v95 does not match current main for these paths.
 - Production secret-name inventory: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; no Owner bootstrap or market provider secret names. Secret values were not read.
 - See [Run 699 evidence](docs/gate0/evidence/run699-current-v95-live-parity-public-d1-ci-recheck-20270102-0324.md).
+
+## G0-R700 — production API source parity
+
+Current main `src/index.js` has no active Top Up handler; the legacy Dipay callback is retired. The deployed Worker v95 source annotation points to PR #176, whose source adds `src/koin-topup.js`, Top Up request/status endpoints and Dipay callback handling, with `topUp.enabled=true` and `IDR_PER_KOIN=100`. Production D1 has no Top Up orders table and production Worker secret-name inventory has no Dipay API credentials, so live Top Up completion is unverified; the live code/UI still violates the disabled-placeholder contract.
+
+PR #176 source also includes the 12-symbol market catalogue and legacy IDR references. This deployed Worker/main mismatch is a release blocker. No Top Up request or payment mutation was executed during this audit.
