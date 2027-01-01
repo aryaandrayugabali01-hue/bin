@@ -313,3 +313,10 @@ Run G0-R10 — 2027-01-01T09:29:33+07:00 Asia/Jakarta
 - Captured current public root at 390×844 DPR 2 mobile/touch; saved PNG SHA-256 `11b2655cf00212ddf9295e5a4c1ca436e64f4536a8428df86c949a214c347eab`.
 - Compared current main `c3f0ecf` against baseline commit `242fe223`: 5 commits changed shared `src/index.js`, `src/ui.js`, `src/legal-pages.js`, static asset mapping and removed five public hero assets. The old Run 575 screenshot matrix is therefore historical and requires fresh visual comparison.
 - Next exact public task: recapture the 12-route/2-viewport matrix, beginning with Owner Login, Privacy, Terms and desktop root at 1365×900 DPR 1; compare against the approved baseline and record all screenshot SHA-256 values.
+
+
+### Run G0-R680 follow-up — route and viewport evidence (2027-01-01 10:27 WIB)
+
+- Fresh Cloudflare Browser Rendering: `/`, `/admin/login`, `/owner/login`, `/privacy`, `/terms` all HTTP 200.
+- Captured root at mobile 390×844 DPR 2 and desktop 1365×900 DPR 1; desktop SHA-256 `16883ee4f9eb3d09d6c07611b72215325f0384f310f3cadef670b46ff2f3a02e`; mobile SHA-256 `11b2655cf00212ddf9295e5a4c1ca436e64f4536a8428df86c949a214c347eab`.
+- Public route recapture is 5/12; full status matrix and all same-viewport comparisons remain pending.

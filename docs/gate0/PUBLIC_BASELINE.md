@@ -271,3 +271,11 @@ This closes the source-level style drift on the candidate only. It does not repl
 - GitHub compare from the Run 575 baseline main SHA `242fe22363af465aa926dbb27acfd1e89f68d711` to current main `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7` reports 5 commits and changes to `src/index.js`, `src/ui.js`, `src/legal-pages.js`, `src/static-assets-extra.js`, plus removal of five public hero assets. Therefore Run 575 remains historical evidence but is not sufficient by itself to prove current public/auth visual parity.
 - Current root and Admin Login HTTP status are confirmed 200. Owner Login, Privacy, Terms, full 12-route matrix and desktop screenshot have not yet been freshly recaptured in this run.
 - Public baseline status: **PARTIAL / NO-GO pending full same-viewport recapture and visual comparison after the source changes**. No public/auth source was changed.
+
+
+### Run G0-R680 — additional live public routes and desktop capture (2027-01-01 10:27 WIB)
+
+- Fresh Cloudflare Browser Rendering status checks: `/owner/login` HTTP 200; `/privacy` HTTP 200 (title `Kebijakan Privasi | BINER`); `/terms` HTTP 200 (title `Syarat dan Ketentuan | BINER`). Together with root and `/admin/login`, five of the 12 baseline routes have fresh status evidence in this run.
+- Desktop root screenshot captured at 1365×900, DPR 1, non-mobile. Artifact: `docs/gate0/screenshots/run680-public-root-desktop-1365x900.png`; SHA-256: 16883ee4f9eb3d09d6c07611b72215325f0384f310f3cadef670b46ff2f3a02e; PNG bytes: 18069.
+- Mobile root screenshot from the preceding follow-up: `docs/gate0/screenshots/run680-public-root-mobile-390x844.png`; SHA-256 `11b2655cf00212ddf9295e5a4c1ca436e64f4536a8428df86c949a214c347eab`.
+- Fresh route status matrix remains 5/12; `/index.html`, `/admin`, `/privacy-policy`, `/terms-of-service`, `/manifest.webmanifest`, `/favicon.svg`, and other API/public routes still need fresh status evidence. Full visual comparison remains pending.

@@ -347,3 +347,10 @@ No production resource or user/Koin state was changed. Gate 0 remains NO-GO for 
 - Current root mobile screenshot 390×844 DPR 2 is stored at `docs/gate0/screenshots/run680-public-root-mobile-390x844.png`, SHA-256 `11b2655cf00212ddf9295e5a4c1ca436e64f4536a8428df86c949a214c347eab`.
 - Current main has five commits after the Run 575 baseline commit, with shared route/UI/legal source changes and removal of five public hero assets. The prior 48/48 captures, 28/28 HTTP checks and 24/24 visual comparisons remain historical, but cannot be treated as current visual parity until the changed source is recaptured.
 - Public baseline is **PARTIAL**; exact full-route/same-viewport recapture and visual comparison remain a Gate 0 blocker.
+
+
+### Public route evidence update — Run G0-R680 (2027-01-01 10:27 WIB)
+
+- Fresh HTTP 200 evidence now covers `/`, `/admin/login`, `/owner/login`, `/privacy`, and `/terms`.
+- Root screenshots captured at 390×844 DPR 2 and 1365×900 DPR 1, with SHA-256 recorded in `PUBLIC_BASELINE.md` and screenshot files in `docs/gate0/screenshots/`.
+- Six additional public routes/API checks and full visual comparison remain pending. Public baseline remains PARTIAL.
