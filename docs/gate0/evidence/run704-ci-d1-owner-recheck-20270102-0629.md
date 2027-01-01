@@ -93,3 +93,10 @@ Read-only bookmark API results:
 - At/before `2026-12-08T00:00:00Z`: Cloudflare error 7400, `Requested time is before this database existed.`
 
 The current audit-branch restore workflow is manual-dispatch only and requires `confirm_export=true` and repository variable `ALLOW_PRODUCTION_D1_EXPORT=true`. The existing trigger sentinel says not to trigger another automatic export. Cloudflare D1 export requires D1 Write; Cloudflare documents that a running export blocks other database requests. No export or restore was initiated in this run. Bookmark retrieval is not restore acceptance. See [Cloudflare D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/) and [D1 export API](https://developers.cloudflare.com/api/d1/methods/export/).
+
+
+## 9. Owner authentication preflight
+
+Current main source `src/index.js` requires `OWNER_USERNAME` and `OWNER_PASSWORD` for direct Owner login. First claim while no Owner exists requires `BINER_BOOTSTRAP_KEY`, validated as 64 hexadecimal characters (256-bit); the endpoint also requires an authenticated Member session, dual rate limiting and an atomic owner_guard/role/session/audit batch. `scripts/check-owner-secrets.mjs` defines these three secret names and returns `OWNER_AUTH_MODE_NOT_CONFIGURED` when Owner count is zero and none is present; an initialized Owner requires direct credentials for future re-authentication.
+
+Current production Worker v95 binding names contain none of `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY`. Production D1 has Owner=0 and owner_guard=0. Owner first-claim and recovery preflight therefore cannot pass. No secret values were read or changed, and no user was provisioned.

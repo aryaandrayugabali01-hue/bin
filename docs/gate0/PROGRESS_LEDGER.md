@@ -951,3 +951,11 @@ The accepted WebP artifact hashes above were recomputed from the exact committed
 - Retrieved current and 2026-12-24 D1 Time Travel bookmarks using read-only GET; 2026-12-08 query returned Cloudflare 7400 because the requested time predates database creation.
 - Inspected the current audit-branch restore workflow: manual dispatch only, `confirm_export=true` and `ALLOW_PRODUCTION_D1_EXPORT=true` required. Export requires D1 Write and temporarily blocks database requests; no export/restore was triggered.
 - Restore capability remains partially evidenced (bookmarks exist) but restore/rollback acceptance remains open.
+
+
+### G0-R704 Owner authentication preflight evidence — 2027-01-02 06:49 WIB
+
+- Inspected `src/index.js`, `scripts/check-owner-secrets.mjs`, `tests/owner-secret-preflight.test.mjs` and `tests/gate0-owner-guard-source.test.mjs` on current main.
+- Required Owner secret names: `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY`. Direct credentials are required after Owner initialization; bootstrap key is accepted only while Owner count is zero.
+- Production Worker v95 binding metadata contains none of those names; D1 Owner/owner_guard counts are 0. The preflight would return `OWNER_AUTH_MODE_NOT_CONFIGURED`. No secret values were accessed.
+- Owner bootstrap source is session-protected, requires a 256-bit hex bootstrap key, applies dual rate limits and batches guard/role/session/audit writes. No Owner code change or provisioning was performed.

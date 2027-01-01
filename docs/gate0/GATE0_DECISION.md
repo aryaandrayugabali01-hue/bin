@@ -910,3 +910,8 @@ Current main source contains renderer functions for all nine Member artboards an
 ### G0-R704 backup/restore gate — 2027-01-02 06:43 WIB
 
 Current and 2026-12-24 Time Travel bookmarks exist; 2026-12-08 predates the database. This proves bookmark retrieval only, not restoration. The production export workflow is deliberately manual and confirmation-gated because export requires D1 Write and blocks other D1 requests while running. No owner-confirmed export was initiated. Gate 0 remains NO-GO until an isolated restore/rollback rehearsal is evidenced.
+
+
+### G0-R704 Owner auth blocker — 2027-01-02 06:49 WIB
+
+Owner auth is not configured in production: D1 has no Owner/owner_guard, and Worker v95 lacks `OWNER_USERNAME`, `OWNER_PASSWORD` and `BINER_BOOTSTRAP_KEY` binding names. Current main's preflight resolver returns `OWNER_AUTH_MODE_NOT_CONFIGURED` in this state. This blocks Owner-first provisioning, Owner re-authentication and the release workflow's Owner preflight. No secret values were read or changed. Gate 0 remains NO-GO.
