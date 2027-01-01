@@ -377,3 +377,13 @@ Cloudflare version detail for v89 confirms `source=wrangler`, `created_on=2026-1
 ## G0-R700 identity recheck — 2027-01-02 04:30 WIB
 
 Authoritative ZIP SHA-256 verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`. Current main: `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`. Audit branch remains draft PR #60, base `ebcc6e2c430c268e30fb44556391907f58cd8e6b`, two commits behind current main. Production Worker `biner` v95 at 100%, active source annotation `f7d53334da560831c409a8425130416a13dce748` (PR #176 draft/unmerged). Production D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028. Existing QA Worker `biner-qa` v3 uses separate D1 `biner-qa-db` UUID `9e9c1359-db5b-4837-a53e-bc63ef38a07a`, migration 0041. Run mode remained read-only for production; no Worker/D1/secrets/user/ledger/round mutations occurred.
+
+
+## G0-R702 current baseline — 2027-01-02 05:02 WIB
+
+- Reopened immutable authority package `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` PASS. Direct BOS 19-Dec authority is active.
+- Main `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`; audit branch `audit/gate0-v11`; PR #60 Draft/open. PR #127 merged; PR #176 Draft/open/unmerged.
+- Production Worker `biner` v95 at 100%; version `64964be0-4b03-451b-a4ab-f89bad948723`; deployment `836d7011-5551-432f-9756-cbd4b7406a8e`; source lineage `f7d53334da560831c409a8425130416a13dce748` from PR #176.
+- Production D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028; 24 tables/34 triggers. Owner 0, active Admin 0, closed Admin 1, active Member 5, owner_guard 0; no Admin assignment or Top-Up order table; Koin accounts/ledger/rounds/policies/audit/batches 0.
+- Live stake bound is 100–100,000 Koin; only batch no-delete guard; migrations 0031/0032/0033 are not live. All D1 queries were SELECT-only with rows_written=0 and changed_db=false.
+- Main source is contract-aligned for Koin engine and inert Top Up; deployed v95 source is not. Gate 0 remains NO-GO.
