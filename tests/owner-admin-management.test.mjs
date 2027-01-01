@@ -111,7 +111,7 @@ test('Owner Admin creation and its audit record commit atomically', () => {
 
 test('Control login rate-limits before managed Admin password verification and clears only the username limiter after success', () => {
   const start = worker.indexOf('async function controlLogin(');
-  const end = worker.indexOf('async function rateLimitAuth(', start);
+  const end = worker.indexOf('\nasync function admitDualRateLimitAttempt(', start);
   const block = worker.slice(start, end);
   const rateLimitIndex = block.indexOf('admitDualRateLimitAttempt');
   const passwordVerifyIndex = block.indexOf('verifyPassword(password, managed.password_hash)');
