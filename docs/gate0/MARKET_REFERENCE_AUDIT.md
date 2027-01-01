@@ -1852,3 +1852,11 @@ Current run authority is the explicit four-symbol visual-only contract: BTC/USDT
 - Required visual BTC/USDT and ETH/USDT are not present as such; the candidate catalog uses BTCUSD and ETHUSD. XAUUSD and EURUSD are present. The Biquote public docs illustrate BTCUSD/ETHUSD, not BTCUSDT/ETHUSDT, and the docs state that instrument availability may change. Exact mapping/runtime acceptance is therefore BELUM DIKETAHUI. <Cite ref="turn979772search1" />
 - Provider docs expose batched `/api/latest`, REST tick endpoints, OHLC intervals 1m/5m/15m/30m/1h/4h/1d, 429 Retry-After and 5-minute stale handling. Terms allow in-product display but provide no SLA and describe data as indicative and potentially delayed/incomplete. <Cite ref="turn979772search0" /><Cite ref="turn979772search1" />
 - Runtime 4-symbol × 5-timeframe acceptance remains unverified; no raw live quote matrix was obtained in this run.
+
+## G0-R697 — 2027-01-02 01:31 WIB
+
+- Deployed Market Master still contains 12 symbols, all feedStatus UNVERIFIED; provider mappings are candidate/pending and 5m is disabled for every instrument.
+- The five UI timeframes M1/M5/M15/M30/H1 exist, but the exact four approved symbols and accepted provider mappings are not proven.
+- Active source exports `INTERNAL_NOMINAL_PER_COIN_IDR=100` and the Member market path performs FX-to-IDR/Koin display calculations, contrary to the visual-only/no-Koin-value authority.
+- Full symbol list and source locations: [Run 697](evidence/run697-live-v95-d1-trigger-topup-market-owner-recheck-20270102-0131.md).
+
