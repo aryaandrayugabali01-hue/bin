@@ -537,3 +537,13 @@ The deployed v89 source commit's `src/ui.js` does not contain the literal `Top U
 - Current D1 Time Travel bookmark GET succeeded: 000003e5-00000000-00005153-bdbfbb3a0dd40c721131a3b5205a2619. No restore was executed.
 - Worker v88 exists as previous deployment version, but no rollback rehearsal or restored-database application acceptance was executed. Restore/rollback remain NOT VERIFIED.
 - No production D1 mutation, Worker deployment, secret change, provisioning, balance/ledger/round/settlement mutation occurred.
+
+## Run G0-R695 — CI, release controls and restore evidence (2027-01-01 23:24 WIB)
+
+- Main commit `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`: workflow run #53107088704 SUCCESS; validate PASS; deploy SKIPPED.
+- PR #183 head `9a6b38ae3a76139cd851538b3b78bce35a551606`: exact-head run #53119331234 SUCCESS; validate PASS; deploy SKIPPED; prior test evidence records 422/422.
+- PR #183 has 0 formal reviews and is unmerged. Secondary GitHub account is read-only; no independent reviewer was available in connected accounts.
+- Current `.github/workflows/deploy.yml` is manual workflow_dispatch but the deploy job has no `environment: production` binding. Repository branch-protection and environment-reviewer configuration remain BELUM DIKETAHUI.
+- D1 Time Travel and previous Worker v88 version are available, but no restore/rollback rehearsal has been completed.
+- Direct public URL retrieval was unavailable in this run; prior accepted public baseline remains the available evidence.
+- Evidence: [Run G0-R695](docs/gate0/evidence/run695-production-worker-d1-member-source-audit-20270101-2324.md).
