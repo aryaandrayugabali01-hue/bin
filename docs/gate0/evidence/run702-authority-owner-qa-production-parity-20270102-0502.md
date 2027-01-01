@@ -98,3 +98,10 @@ Captured all five core routes at 1365×900 CSS viewport / DPR1; each origin resp
 - `/owner/login`: `docs/gate0/evidence/public-baseline-run702-owner-login-1365x900.png`, SHA-256 `7c1c5a023d7e79e957dce7865701560a154d5dc1993ddc8f87f5122ec9d04505`, 16,640 bytes.
 
 All artifacts are stored under `docs/gate0/evidence/` on `audit/gate0-v11`. Owner login capture is only the route shell; it does not prove Owner authentication. Cross-page comparison and responsive captures remain pending.
+
+
+## Run G0-R702 mobile screenshot
+
+- Captured root `/` at 390×844 CSS viewport, DPR2, mobile/touch emulation; origin HTTP 200.
+- Stored `docs/gate0/evidence/public-baseline-run702-home-390x844.png`; SHA-256 `68ecc036c5f42040c6b62d59cdf6d29a2fa953e6e650750e555008b93b7a0c2b`, 18,045 bytes.
+- 360×800 and 430×932 captures and visual comparison remain pending.
