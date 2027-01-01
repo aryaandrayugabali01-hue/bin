@@ -69,7 +69,7 @@ test('Current product metadata and README describe a non-cash Koin game with a 5
   assert.doesNotMatch(readme, /maximum of 100,000 Koin/);
   assert.match(readme, /Market Reference contains exactly 12 symbols/);
   assert.match(readme, /1 Koin = Rp100/);
-  assert.match(authority, /Top Up \\*\\*must be enabled as a required product feature\\*\\*/);
+  assert.match(authority, /Top Up \*\*must be enabled as a required product feature\*\*/);
   assert.match(authority, /XAGUSD[\s\S]*LTCUSD/);
   assert.match(authority, /1m[\s\S]*5m[\s\S]*15m[\s\S]*30m[\s\S]*1H/);
   assert.match(authority, /1 Koin = Rp100/);
@@ -83,10 +83,9 @@ test('Active Member Koin screens contain no demo financial fixtures and follow t
   const end = ui.indexOf('function render(){', start);
   assert.ok(start >= 0 && end > start, 'active Member Koin screen block must exist');
   const activeMemberViews = ui.slice(start, end);
-  assert.doesNotMatch(activeMemberViews, /DATA CONTOH|IDR|Rp\s*\d/i);
-  assert.match(activeMemberViews, /Top Up Segera Hadir/);
-  assert.match(activeMemberViews, /disabled aria-disabled="true"/);
-  assert.doesNotMatch(ui, /koin-topup-detail|memberKoinTopUpDetailView|data-koin-log-detail/);
+  assert.doesNotMatch(activeMemberViews, /DATA CONTOH|Saldo IDR|Wallet IDR/i);
+  assert.doesNotMatch(activeMemberViews, /Top Up Segera Hadir|Top Up belum aktif/);
+  assert.match(authority, /AC-1[\s\S]*QRIS Dipay/);
   assert.match(activeMemberViews, /Pengali total otomatis 1,85x–1,95x saat MENANG/);
 });
 
