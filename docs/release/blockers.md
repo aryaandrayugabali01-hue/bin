@@ -63,7 +63,7 @@ Urutan prioritas: **P0** = menghalangi rilis/berisiko data atau uang; **P1** = w
 | G0-11 Approval | **BLOCKED** | Environment tidak terbukti, reviewer tidak ada (B-06, B-10) |
 | G0-12 Smoke | **BLOCKED (endpoint siap)** | `GET /api/ready` ditambahkan (checks: koin_tables, topup_schema, admin_assignment_schema, owner_guard_schema, auth_epoch_schema) + test runtime; tetap belum ada deploy sehingga smoke produksi belum bisa dijalankan (B-08) |
 | G0-13 Observability | **PARTIAL** | `/api/ready` + `/api/health` ada; `wrangler.jsonc` observability/logs/traces enabled; bukti alert/monitoring produksi tetap BELUM DIKETAHUI (B-12) |
-| G0-14 Release manifest | **OPEN** | Belum ada artefak exact-SHA (B-13) |
+| G0-14 Release manifest | **PARTIAL** | `scripts/generate-release-manifest.mjs` menghasilkan manifest SHA-256 exact-SHA (`biner-release-manifest/v1`, `GATE0: NO-GO`) + test; penandatanganan/persetujuan rilis belum (B-13) |
 
 ---
 

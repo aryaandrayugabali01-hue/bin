@@ -62,3 +62,15 @@ with `BINER_RESTORED_D1_INTEGRATION=1` and passed there in run `53096382504`).
 - **G0-6/G0-12** twelve-symbol provider acceptance and post-deploy smoke: no accepted provider mapping and
   no deployment yet (**OPEN**; code + offline evidence only).
 - **G0-14** exact-SHA release manifest: not yet produced (**OPEN**).
+
+## Final head verification — `f8df9c7` (2027-01-01)
+| Check | Run | Result |
+|---|---|---|
+| Biner CI | `53098338362` | SUCCESS |
+| BINER Gate 0 Production Snapshot Restore | `53099265658` | SUCCESS |
+| BINER v89 Artifact Rollback After Migration 0041 | `53099268868` | SUCCESS |
+| G0-537 Owner Direct Credential and Global 50 QA Acceptance | `53099271677` | SUCCESS |
+
+`scripts/generate-release-manifest.mjs` added (G0-14 prep): prints `GATE0: NO-GO` and emits a
+`biner-release-manifest/v1` exact-SHA SHA-256 manifest; covered by `tests/release-manifest.test.mjs`.
+The manifest itself is still unsigned and not attached to an approved release (B-13 OPEN).
