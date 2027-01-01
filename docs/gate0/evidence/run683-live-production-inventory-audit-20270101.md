@@ -33,6 +33,20 @@ No Cloudflare resource was mutated.
    control-login design retires; they must be replaced by Owner-provisioned Admin accounts during
    the approved G0-8 step, not by deploying a token in Git.
 
+## Follow-up finding — CI Cloudflare credential is stale (2027-01-01, later run)
+- `GET /user/tokens/verify` → **HTTP 401 `Invalid API Token`**.
+- `POST /d1/database/.../export` → **`10000: Authentication error`** (`export-production-d1-snapshot.mjs`).
+- `GET .../workers/scripts/biner/secrets` and `/settings` and `/deployments` → HTTP 200.
+  The Worker reads still work, so the repository secret (`CLOUDFLARE_API_TOKEN` / `CF_API_TOKEN` /
+  `CLOUDFLARE_TOKEN` chain) is partially functional and cannot read D1 at all now.
+- Consequence: the production snapshot restore rehearsal (G0-9/G0-10/G0-4 evidence) depends on that
+  credential; the last successful export was 2027-01-01 06:15 UTC (run `53099265658`).
+  Until the secret is replaced with a fresh token that has **D1 Read + Workers Scripts Read**
+  (or the export path is re-run with a working token), all live D1 facts stay **BELUM DIKETAHUI**
+  and G0-4/G0-9/G0-10 cannot be re-verified.
+- The token supplied in chat is not used in the repository; the sandbox has no TLS egress to
+  `api.cloudflare.com` (HTTP 000, `SSL_ERROR_SYSCALL`) and `gh secret set` returns HTTP 403.
+
 ## Still required for Gate 0 GO
 - Cloudflare API token with **D1 read** scope (or run the restore/export path) to re-establish
   live D1 facts (`d1_migrations`, Owner rows, schema presence, stake trigger).
