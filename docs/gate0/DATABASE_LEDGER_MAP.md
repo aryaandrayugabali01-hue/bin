@@ -416,3 +416,20 @@ Read-only Cloudflare D1 SELECTs against `biner-db` UUID `25ca82bc-ff0a-48ef-8a53
 The live `koin_round_validate_stake_bounds` trigger permits 10,000–10,000,000 cents (100.00–100,000.00 Koin), not the required 100.00–50,000.00 Koin. The only batch trigger found is `koin_policy_batches_no_delete`; INSERT and UPDATE retirement guards are absent. Main contains migrations 0031, 0032 and 0033, but production has not applied them. No DDL/DML/migration was run.
 
 The absent Top-Up table is consistent with the 19-Dec disabled Top-Up contract; active Top-Up handlers in Worker v95 are a separate source/deployment mismatch.
+
+
+
+## G0-R703 — production D1 schema and row-count recheck (2027-01-02 05:25 WIB)
+
+Direct Cloudflare D1 API read-only inspection reconfirmed database `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, 24 tables, 34 triggers, and applied migration 0028 (`0028_winrate_multiplier_contract.sql`). Migrations 0031 Global seed and 0032 50,000.00 stake cap are not live.
+
+Count-only SELECTs: `koin_accounts=0`, `koin_ledger=0`, `koin_rounds=0`, `koin_policy_versions=0`, `koin_policy_audit=0`, `koin_policy_batches=0`; `owner_guard=0`; `koin_policy_control.is_paused=0`. `admin_user_assignments` and `koin_topup_orders` are absent. `users.auth_epoch` and `sessions.auth_epoch` are absent.
+
+Schema blockers:
+- `koin_rounds.symbol` CHECK still allows six legacy symbols: XAUUSD.vxc, BTCUSD.vxc, CADJPY.vxc, EURUSD.vxc, EURCAD.vxc, XAGUSD.vxc.
+- `koin_rounds.distribution_mode` and `koin_policy_versions` CHECK constraints still admit BATCH_QUOTA.
+- The only trigger on `koin_policy_batches` is `koin_policy_batches_no_delete`; INSERT/UPDATE retirement guards are absent.
+- `koin_round_validate_stake_bounds` enforces 10,000–10,000,000 cents (100.00–100,000.00 Koin), not the approved 100.00–50,000.00 range.
+- Settlement triggers enforce the corrected 85–95 profit component and 18,500–19,500 bp total return snapshot; that payout range is aligned, while the other schema constraints remain out of parity.
+
+All queries were SELECT or PRAGMA only; every query returned `rows_written=0` and `changed_db=false`. No migration or data change. Detailed SQL and evidence: [Run 703](`docs/gate0/evidence/run703-live-v95-d1-readonly-20270102-0525.md`).
