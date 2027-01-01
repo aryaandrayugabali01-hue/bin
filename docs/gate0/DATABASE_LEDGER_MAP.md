@@ -238,3 +238,13 @@ A local in-memory SQLite test used only synthetic migration-0028-compatible tabl
 - Migration 0033 rejects new batch inserts, updates to an existing historical batch, and new GLOBAL BATCH_QUOTA policies with their intended error codes.
 - This verifies targeted SQL trigger semantics only. Full migration history including 0030 also passes the isolated Wrangler D1 CI step. No populated production data was exported or used.
 - Live D1 policy counts: `koin_policy_batches`=0, `koin_policy_control`=1, active Global policy=0, Global pause=0. The 0031 seed actor precondition is unmet in production.
+
+## Run G0-R685 — current production schema recheck (2027-01-01 14:29 WIB)
+
+- D1 `biner-db` contains 24 tables and 28 applied migration rows, `0001_initial.sql` through `0028_winrate_multiplier_contract.sql`.
+- `owner_guard` table exists, but rows=0. `admin_user_assignments` and `koin_topup_orders` are absent. `users.auth_epoch` and `users.auth_version` are absent.
+- Read-only counts: `koin_accounts=0`, `koin_ledger=0`, `koin_rounds=0`, `koin_policy_versions=0`, `koin_policy_audit=0`, `koin_policy_batches=0`.
+- Live stake trigger bounds: 10,000–10,000,000 cents (100.00–100,000.00 Koin), not the approved 100.00–50,000.00 range. Migration 0032 is not live.
+- `koin_policy_config_only_winrate` rejects non-PROBABILITY policy inserts; `koin_round_probability_only` rejects new non-PROBABILITY rounds. `koin_policy_batches` only has a no-delete trigger; no insert/update guard is live. `koin_rounds` retains legacy BATCH_QUOTA CHECK/columns; compatibility remains but new rounds are blocked by the insert trigger.
+- Global 50.00% seed migration 0031 and stake cap migration 0032 are not applied. All D1 queries reported `rows_written=0`, `changed_db=false`.
+- Evidence: `evidence/run685-authority-worker-d1-parity-20270101-1429.md`.
