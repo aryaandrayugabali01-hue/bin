@@ -432,3 +432,11 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 
 - Reopened Run557 manifest: `deployed_worker_version=dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, same as current live Worker v89; 48/48 captures, 12 routes, 2 hosts, 2 fixed viewports, all HTTP 200 and SHA-256 present.
 - Run570 direct HTTP matrix=28/28 expected; Run575/Run648/Run655 visual reconciliation=26/26 accepted pairs. PUBLIC_BASELINE remains PASS for the currently deployed Worker v89. Run685 web-reader access error is not treated as origin failure.
+
+### Run G0-R685 — outcome/ledger/market and rollback evidence
+
+- Verified production D1 reservation and settlement triggers via `sqlite_master`: stake moves available→reserved on round insert; settlement releases reserve and credits payout only for MENANG; immutable ledger and round snapshot checks are active. No production Koin rows exist, so no live settlement acceptance.
+- Compared candidate main `src/koin-engine.js` with deployed v89 source map: candidate supports four symbols and 50,000 Koin max; deployed v89 still supports six legacy `.vxc` symbols and 100,000 Koin max. Deployed v89 still accepts direct Admin secrets for control login; PR #183 is the non-production fix.
+- Current main market feed still uses six bases (PAXG/BTC/ETH/BNB/SOL/XRP), while Koin Home/Arena displays four required names but placeholders; no five-timeframe feed acceptance. Koin outcome engine does not use market prices. Exact required Member disclosure sentence is absent.
+- D1 Time Travel bookmarks exist for current state, 2026-12-24 and 2026-12-08; Worker v88 is available as prior version. No restore or rollback rehearsal was run.
+- Current main CI #53107088704: 419/419 PASS, deploy skipped. PR #183 synchronized head #53107309977: 422/422 PASS, deploy skipped. New manual Admin provisioning integration test commit `ad83c8a847a96dc61e8b1af9d64aba187762be59` pending CI after correcting role-cookie test setup.
