@@ -1070,3 +1070,12 @@ The 11 December ZIP documents retain historical `0.89–0.95` and `BATCH_QUOTA` 
 - Correction to the Run G0-R690/R691 note: the visible terminal-label mismatch finding is a false positive. memberKoinOutcomeRecord() maps authoritative MENANG/KALAH into internal WIN/LOSS view-model aliases; memberKoinOutcomeModalHtml() then renders the visible heading as MENANG or KALAH. The UI's internal aliases are not terminal outcome states. Close the visible-label mismatch blocker.
 - The exact required pre-confirmation disclosure remains absent; current preview text is abbreviated. The Member Market Reference feed/timeframes remain incomplete.
 - Production D1 has zero Koin accounts, ledger rows, rounds, policy versions and audit rows; source-level logic does not prove live settlement/recovery.
+
+## Run G0-R695 — outcome and confirmation UI source audit (2027-01-01 23:24 WIB)
+
+- Current main `src/koin-engine.js` keeps the profit component at 85–95% and total multiplier 1.85x–1.95x, separate from Admin Winrate; it accepts 100.00–50,000.00 Koin and four canonical visual symbols.
+- Current main `src/ui.js` maps server `MENANG/KALAH` to the local `WIN/LOSS` modal enum in `memberKoinOutcomeRecord`; this mapping is present.
+- The current main preview/confirm sheet renders effective Winrate and scope, but its disclosure copy is abbreviated and not the exact BOS-required sentence.
+- Production Worker v89 still uses the older 100,000 Koin cap and legacy symbols; production D1 has no Koin accounts, rounds or policies.
+- No production outcome/settlement was executed. Gate 0 remains NO-GO.
+- Evidence: [Run G0-R695](docs/gate0/evidence/run695-production-worker-d1-member-source-audit-20270101-2324.md).
