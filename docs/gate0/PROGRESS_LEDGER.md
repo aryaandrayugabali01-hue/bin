@@ -467,3 +467,9 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - Exact deployed v89 source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` `src/ui.js` has no literal `Top Up` or `Segera Hadir` label. Current main has the disabled `Segera Hadir` placeholder. This is a UI parity gap; no active payment or ledger Top Up path was established.
 - Updated `docs/gate0/QA_RELEASE_BASELINE.md` at commit `9332892e02a54aa23c76cad8bc3cb25c6aaaca48`.
 - Production state unchanged; Gate 0 remains NO-GO.
+
+### Run G0-R686 follow-up — decision matrix sync
+
+- Added deployed Top Up placeholder parity gap to `GATE0_DECISION.md`; decision update commit: `04f5fa89e9f2cfef5dee639536af03b50e115fe3`.
+- Current main has the disabled placeholder; deployed v89 source does not contain the literal Top Up/Segera Hadir labels.
+- Gate 0 remains NO-GO; no production mutation.
