@@ -731,7 +731,7 @@ async function routeApi(request, env, ctx) {
       owner_guard_schema: Number(row?.owner_guard_table_count || 0) > 0,
       auth_epoch_schema: Number(row?.user_auth_epoch_columns || 0) > 0
     };
-    const ready = checks.database;
+    const ready = Object.values(checks).every(Boolean);
     return json({ ok: ready, service: 'BINER', readiness: ready ? 'READY' : 'NOT_READY', deployment: 'FUNCTIONAL_SCHEMA', checks }, ready ? 200 : 503);
   }
   if (path === '/api/config' && method === 'GET') {
