@@ -628,3 +628,18 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - Result: measurable Gate0 evidence added; Gate 0 remains NO-GO.
 - Production boundary: no public/auth page, Worker, D1, binding, secret, user, balance, ledger, round or settlement changed.
 - Next exact task: G0-695-NONPROD-MARKET-API-PROBE-OWNER-CUSTODY-AND-RESTORE-REHEARSAL-001. Complete per-symbol × timeframe runtime probes in a non-production runner, obtain explicit upstream display-rights evidence, resolve Owner secret custody and independent PR review, then run isolated D1 restore and Worker rollback acceptance. Continue without production mutation.
+
+## G0-R695 — production Worker/D1/Member reconciliation
+
+- **Task ID:** G0-R695-PRODUCTION-WORKER-D1-MEMBER-SOURCE-AUDIT-001
+- **Timestamp:** 2027-01-01T23:24:15+07:00
+- **Authority ZIP:** SHA-256 MATCH `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`
+- **Main commit:** `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`
+- **Audit branch before run:** `f448d1914ecc8775254d75536c28f782440fd74d`; branch compare 2 behind / 2,422 ahead.
+- **Files inspected:** deployed Worker source map (`src/index.js`, `src/ui.js`, `src/koin-engine.js`, `src/market-data.js`); current main counterparts; migrations 0030–0033; deploy workflow; Biquote docs/terms.
+- **Production D1:** 24 tables / 34 triggers; latest 0028; no Owner, Koin accounts, ledger, rounds or policy rows; all SQL SELECT-only.
+- **Tests:** main CI #53107088704 PASS; PR #183 exact-head CI #53119331234 PASS (422/422); deploy jobs SKIPPED. Provider runtime probe blocked by DNS resolution; no test result claimed.
+- **Deliverable:** [Run G0-R695 evidence](docs/gate0/evidence/run695-production-worker-d1-member-source-audit-20270101-2324.md).
+- **Blockers:** Worker/D1 parity; Owner secret custody and independent review; Member market feed; exact disclosure; provider runtime coverage; restore/rollback; public smoke.
+- **Production impact:** public/auth pages NO; Worker NO; D1 NO; secrets/bindings NO; balances/ledger/rounds/settlements/users NO; `rows_written=0`, `changed_db=false`.
+- **Next task:** G0-R696 — close Owner review/custody and produce a non-production migration/restore parity rehearsal; then re-run Biquote 4×5 runtime coverage from an environment with outbound DNS and update the Gate 0 matrix.
