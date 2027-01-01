@@ -1639,3 +1639,10 @@ Market Reference acceptance remains NOT PASSED: live provider coverage, timestam
 - Current Member `src/ui.js` blob `42ff35cb316b221f7deb80b0598f4f821d11be34` shows BTC/USDT, ETH/USDT, XAU/USD and EUR/USD as placeholder rows with “Feed visual belum tersedia”. No complete 1m/5m/15m/30m/1H Member timeframe control is evidenced.
 - Provider freshness in current ticker code: TTL 5 seconds, maximum stale cache 60 seconds; this applies to the legacy six-base ticker feed, not the required four-symbol/five-timeframe Member contract.
 - Market Reference remains incomplete and unverified as visual-only data. No market source, Worker or production data was changed.
+
+
+### Active Member UI separation — Run G0-R682 (2027-01-01 11:39 WIB)
+
+- The Member `render()` allowlist excludes legacy `transactions`, `deposit`, `exchange`, `withdraw`, `trade` and `legacy-trade` views. Active Member Koin views contain no Rp/IDR/kurs/DATA CONTOH strings; legacy strings remain in non-Member source only.
+- The approved four symbols appear as visual placeholders, and the exact five timeframe controls/feed are still absent. Market Reference remains incomplete.
+- The exact preview disclosure copy is also incomplete; the current copy says the chart is visual reference but omits the required “bukan penentu hasil” sentence and the exact Admin-configured Winrate disclosure.
