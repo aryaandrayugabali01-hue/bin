@@ -197,3 +197,13 @@ Read-only production counts: Admin/CLOSED=1; Member/ACTIVE=5; Member/CLOSED=11; 
 
 - The minimal Owner-only Admin provisioning fix now passes exact-head CI #53089804661: isolated D1 migration history PASS, 422/422 tests PASS.
 - Draft PR #183 remains unmerged; current main and production still retain the legacy Admin secret path until this candidate is reviewed and merged. No production user was provisioned and no production D1 write occurred.
+
+
+### A/B ownership regression evidence — 2027-01-01 11:44 WIB
+
+- `tests/koin-engine-d1.integration.test.mjs`: Member A/B account summaries/statistics, round lists and ledger reads remain session-owned; Member B reading Member A's round detail returns 404.
+- `tests/gate0-koin-account-isolation.test.mjs`: foreign `user_id` query parameters do not override the session user for account, round list or ledger.
+- `tests/user-runtime.test.mjs`: profile update uses session user ID and ignores a foreign `user_id`.
+- `tests/notifications-runtime.test.mjs`: notification list/read operations are scoped to the signed-in user.
+- `tests/owner-scope.test.mjs` and `tests/role-isolation.test.mjs`: Owner/Admin/User route separation is covered.
+- These tests run on isolated synthetic/local data. They do not prove production Worker v89 parity or live account isolation.
