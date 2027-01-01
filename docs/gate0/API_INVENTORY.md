@@ -1327,3 +1327,11 @@ Current main candidate source routes (not production acceptance):
 - Authenticated Member UI route allowlist excludes legacy `deposit`, `withdraw`, and `exchange` pages. Legacy UI source remains bundled for non-Member/legacy paths; production legacy financial tables are empty.
 - Koin round/API owner binding and full endpoint error/retry inventory remain subject to the existing API checklist; no new production API calls or writes were made.
 - Evidence: [Run G0-R695](docs/gate0/evidence/run695-production-worker-d1-member-source-audit-20270101-2324.md).
+
+
+## Run G0-R696 — deployed v92 API delta (2027-01-02 00:30 WIB)
+
+- Active v92 source is PR #176 commit \`1a70f4ef6da5004443571ce33a534929696e5e85\`, not current main.
+- The deployed Member UI calls \`GET /api/koin/topups?limit=50\`; \`src/index.js\` routes Top Up requests and returns \`TOPUP_SCHEMA_UPGRADE_REQUIRED\` when the production schema lacks migration 0041. The \`src/koin-topup.js\` handler contains GET/POST Top Up paths. This is not an inert disabled placeholder with no API call.
+- The custom-domain unauthenticated smoke saw 403 edge challenges; workers.dev returned 401 for unauthenticated Member instruments/auth/topups. Authenticated owner/Member endpoint behavior remains unverified.
+- See [Run G0-R696](evidence/run696-live-v92-authority-drift-public-boot-and-owner-audit-20270102-0030.md).
