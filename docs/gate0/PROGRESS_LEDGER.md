@@ -381,3 +381,17 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - **D1 metadata:** all SELECT-only, rows_written=0, changed_db=false.
 - **Blockers:** main authority drift; Owner/Admin custody; production schema parity; exact disclosure; Market Reference; public baseline; restore/rollback.
 - **Next task:** synthetic migration-0028 QA for Owner/Admin and migrations 0030–0033, followed by public baseline and restore/rollback evidence.
+
+
+### Run G0-R684A — synthetic migration control QA (2027-01-01 13:25 WIB)
+
+- **Task ID:** `G0-684A-SYNTHETIC-MIGRATION-0031-0033-001`.
+- **Environment:** local in-memory SQLite with a minimal synthetic migration-0028-compatible schema; no production rows or fixture balances.
+- **0031:** with no ACTIVE Admin/Owner, seed count remained 0. After adding a synthetic ACTIVE Owner, Global policy seeded at 5000 bp / 50.00% / PROBABILITY; rerun kept one audit row (idempotent).
+- **0032:** 5,000,000 cents accepted; 5,000,001 cents rejected with `KOIN_STAKE_OUT_OF_RANGE`.
+- **0033:** new batch INSERT and historical batch UPDATE rejected with `KOIN_POLICY_BATCHES_RETIRED`; new GLOBAL BATCH_QUOTA policy rejected with `KOIN_POLICY_DISTRIBUTION_RETIRED`.
+- **0030:** full migration history including 0030 passed the isolated Wrangler D1 migration step in main CI #53066308875; this was not a populated-production-data rehearsal.
+- **Live D1 follow-up:** `koin_policy_batches` rows=0, `koin_policy_control` rows=1, active Global policy rows=0, Global pause rows=0. Read-only SELECT, rows_written=0.
+- **Evidence:** `docs/gate0/evidence/run684-synthetic-migration-controls-20270101-1325.md`.
+- **Result:** targeted migration controls PASS in synthetic SQLite; Global seed precondition confirmed as a production blocker. No production change.
+- **Next task:** verify Owner bootstrap/custody on an isolated D1 0028 candidate and complete public route baseline plus backup/restore and Worker rollback evidence.
