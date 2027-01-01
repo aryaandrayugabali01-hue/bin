@@ -286,3 +286,10 @@ This closes the source-level style drift on the candidate only. It does not repl
 - Captured public root with fullPage disabled at CSS viewport 390×844, DPR 2, mobile/touch; PNG physical dimensions verified as 780×1688.
 - Artifact: `docs/gate0/screenshots/run680-public-root-mobile-390x844-viewport.png`; SHA-256: a027afe9310fb2d4186bfca54e1c1c3e566db8e1276ee67a0bc38071f201751e; bytes: 18069.
 - This is the viewport-sized comparison artifact; the earlier full-page screenshot is retained as supplemental evidence only.
+
+
+### Run G0-R680 — viewport-only desktop screenshot (2027-01-01 10:29 WIB)
+
+- Captured public root with fullPage disabled at CSS viewport 1365×900, DPR 1, desktop; PNG physical dimensions verified as 1365×900.
+- Artifact: `docs/gate0/screenshots/run680-public-root-desktop-1365x900-viewport.png`; SHA-256: f8b4898af15844ceaf99327a71a5d70241c72febc3ec2a7d92fec9b9763e19c4; bytes: 18068.
+- The earlier full-page desktop image is retained as supplemental evidence only; this viewport-only image is the fixed-size comparison artifact.

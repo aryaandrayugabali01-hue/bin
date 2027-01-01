@@ -326,3 +326,9 @@ Run G0-R10 — 2027-01-01T09:29:33+07:00 Asia/Jakarta
 
 - Captured root with fullPage disabled at 390×844 DPR 2, verified PNG dimensions 780×1688; SHA-256 `a027afe9310fb2d4186bfca54e1c1c3e566db8e1276ee67a0bc38071f201751e`.
 - Saved `docs/gate0/screenshots/run680-public-root-mobile-390x844-viewport.png`. This matches the mobile viewport/device parameters used in the prior baseline manifest.
+
+
+### Run G0-R680 follow-up — viewport-sized desktop artifact
+
+- Captured root with fullPage disabled at 1365×900 DPR 1; verified PNG dimensions 1365×900; SHA-256 `f8b4898af15844ceaf99327a71a5d70241c72febc3ec2a7d92fec9b9763e19c4`.
+- Saved `docs/gate0/screenshots/run680-public-root-desktop-1365x900-viewport.png`.
