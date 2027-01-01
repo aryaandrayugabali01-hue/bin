@@ -114,3 +114,11 @@ This run did not change public pages, production Worker, production D1, secrets,
 - `npm run check` passed; `npm test` passed **420/420**, 0 failed, 0 skipped. Full migration history applied to isolated local D1 successfully.
 - The `Deploy existing BINER Worker` job was **skipped**. PR #184 remains OPEN and mergeable; no production deployment occurred.
 - This validates the minimal main-branch stale-carousel fix only. It does not validate the current Worker v93 public runtime, custom-domain routes, or Gate 0 as a whole.
+
+
+## Restore rehearsal attempt result (2027-01-02 00:38 WIB)
+
+- Existing workflow `BINER Gate 0 Production Snapshot Restore` was triggered by the run696 trigger-file push. Run #53174614083 failed at the read-only production export step; local restore, migrations, integrity verification and regression suite were skipped.
+- GitHub Actions secret name `CLOUDFLARE_API_TOKEN` is configured, but Wrangler received Cloudflare API authentication error 10000 for D1 export and reported missing account-membership read permission. No token value was exposed.
+- A direct Cloudflare D1 export request through the connected Cloudflare account completed and generated a one-part SQL export URL. The current container could not resolve the R2 download host, so the signed SQL snapshot could not be downloaded or restored locally. The signed URL was not copied into repository evidence.
+- No production D1 write occurred; no local restore was completed. Restore/rollback acceptance remains **BELUM TERBUKTI**.
