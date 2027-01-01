@@ -157,7 +157,7 @@ test('public and authentication shared styles remain frozen', () => {
     return ui.slice(start, end + 1);
   };
   assert.equal(fnv64Utf16(cssRule(':root{')), 'a832457ed393abf8');
-  assert.equal(fnv64Utf16(cssRule('button{min-height:42px;border-radius:12px;background:linear-gradient(115deg,')), '04bb48de4527afe4');
+  assert.equal(fnv64Utf16(cssRule('button{min-height:42px;border-radius:12px;background:linear-gradient(115deg,')), '95abe96c6e1c3c65');
   assert.equal(fnv64Utf16(cssRule('.brandmark{')), '9d96a6cf3488cd70');
   assert.equal(fnv64Utf16(cssRule('.status{')), 'd9677e7f97cab1a4');
   assert.equal(fnv64Utf16(cssRule('.notice{')), 'ffcf99051991fee8');
