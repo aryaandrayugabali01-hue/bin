@@ -284,3 +284,10 @@ This is source-level assertion only, not `npm run check`, `npm test`, browser, W
 ### Registration baseline test follow-up
 
 PR #179 CI #5925 reported 556/558 PASS; the two remaining assertions expected an 8-character minimum while current main UI/backend baseline is 6. Corrected the candidate backend and both registration/source tests to 6. Latest PR #179 head is `556ae4b797aa1ea6ca8486a99f8ad01469382c08`; CI #5943 still runs against the preceding head, and no exact-latest-head result is available yet.
+
+
+### Latest PR #179 exact-head CI
+
+- Current head: `556ae4b797aa1ea6ca8486a99f8ad01469382c08`.
+- CI #5950: setup and dependency installation PASS; full isolated D1 migration step IN PROGRESS; source/regression validation not yet started. No final result available.
+- Previous run #5925's two password assertions were fixed to match the frozen current-main six-character registration contract. Run #5943 was cancelled after newer commits and is not counted as a failure.
