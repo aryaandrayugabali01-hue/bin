@@ -613,3 +613,18 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - **Gate 0: NO-GO.**
 - **Blockers:** Owner custody and Owner-only Admin provisioning are not live; production stake cap/Global seed/batch-write retirement migrations are not applied; Market Reference is not integrated and provider upstream display rights/runtime intervals are not accepted; production D1 restore and Worker rollback rehearsal remain unverified; PR #183 still lacks independent review and release protection evidence.
 - **Next exact task:** obtain and record per-symbol Biquote REST/OHLC runtime responses for BTCUSDT, ETHUSDT, XAUUSD and EURUSD across 1m/5m/15m/30m/1h in a non-production QA probe, while continuing independent Owner/release and restore/rollback evidence. If runtime probe access is unavailable, record the exact access blocker and proceed with the independent Owner/release evidence; do not change production.
+
+## Run 694 — current authority, D1, Owner and provider evidence (2027-01-01T22:30:38+07:00)
+
+- Task ID: G0-694-LIVE-D1-PARITY-OWNER-AND-MARKET-RIGHTS-RECHECK-001.
+- Authority ZIP SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad MATCH; archive CRC PASS (65 entries); root README and priority documents re-read; BOS 19 December and 15 December overrides applied.
+- GitHub main 7a6f04e0846617e91a0cd6b0dd75bf91856b85ab; audit branch pre-run HEAD 2cbb79304da1530bdf8c70159386b25367057148. PR #127 merged. PR #183 open/mergeable/unmerged at 9a6b38ae3a76139cd851538b3b78bce35a551606; exact CI #53119331234 SUCCESS, 422/422, deploy SKIPPED; formal reviews=0; Codex review attempt failed due usage limit.
+- Cloudflare Worker biner v89 at 100%, deployment f5623454-2c7c-451e-a0c2-fb59e28edff1; D1 biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485. Owner secret names absent.
+- D1 SELECT evidence: migration 0028 latest; 24 application tables, 34 triggers; users=17; owner_guard=0; Koin accounts/admin operations/ledger/rounds/policies/audit/batches/notifications=0; one CLOSED Admin, zero active Admin, zero Owner. Stake cap remains 100,000 Koin; legacy symbol CHECK; batch table lacks INSERT/UPDATE retirement guards. All D1 queries rows_written=0, changed_db=false.
+- Main source implements 85–95 profit component, 1.85x–1.95x total return, PROBABILITY-only and 50,000 cap. Migrations 0030–0033 exist on main but are not live. Migration 0031 requires an active Admin/Owner actor; production has none.
+- Biquote docs cover the four symbol identities and five intervals; exact runtime probes and upstream rights remain BELUM DIKETAHUI. No SLA. Current main market-data module remains legacy.
+- D1 current bookmark GET succeeded; no restore/rollback rehearsal. Worker v88 is available in deployment history; rollback not tested.
+- Files updated: baseline, database, market, auth, QA, decision and progress docs; evidence file added. Documentation-only; no runtime source changed.
+- Result: measurable Gate0 evidence added; Gate 0 remains NO-GO.
+- Production boundary: no public/auth page, Worker, D1, binding, secret, user, balance, ledger, round or settlement changed.
+- Next exact task: G0-695-NONPROD-MARKET-API-PROBE-OWNER-CUSTODY-AND-RESTORE-REHEARSAL-001. Complete per-symbol × timeframe runtime probes in a non-production runner, obtain explicit upstream display-rights evidence, resolve Owner secret custody and independent PR review, then run isolated D1 restore and Worker rollback acceptance. Continue without production mutation.

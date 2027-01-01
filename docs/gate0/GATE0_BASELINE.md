@@ -266,3 +266,11 @@ Cloudflare version detail for v89 confirms `source=wrangler`, `created_on=2026-1
 - Current Worker secret names only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; Owner bootstrap/login names absent. No values read.
 - Read-only Cloudflare GET and D1 SELECT/PRAGMA only; all successful D1 statements report `rows_written=0`, `changed_db=false`. No production mutation.
 - Evidence: `docs/gate0/evidence/run693-biquote-provider-live-d1-owner-recheck-20270101-2135.md`.
+
+## Run 694 — current identity (2027-01-01T22:30:38+07:00)
+
+- Library ZIP SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad MATCH; unzip -t PASS, 65 entries.
+- GitHub main 7a6f04e0846617e91a0cd6b0dd75bf91856b85ab; audit pre-run HEAD 2cbb79304da1530bdf8c70159386b25367057148.
+- Cloudflare Worker biner v89 / dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b at 100%, deployment f5623454-2c7c-451e-a0c2-fb59e28edff1, domain biner.my.id, D1 binding DB → biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+- D1 production metadata: 24 application tables, 34 triggers, latest migration 0028. SELECT-only; rows_written=0, changed_db=false.
+- Evidence: docs/gate0/evidence/run694-authority-d1-worker-market-pr183-recheck-20270101-2230.md.

@@ -530,3 +530,10 @@ The deployed v89 source commit's `src/ui.js` does not contain the literal `Top U
 - Cloudflare D1 documentation updated 2026-12-31 states Time Travel retention is 7 days on Workers Free or 30 days on Workers Paid; actual account plan/retention tier is **BELUM DIKETAHUI**. Restore overwrites the database in place and is destructive. Bookmark availability is not a substitute for a tested restore and application recovery.
 - Worker rollback and production D1 restore rehearsal remain **BELUM DIKETAHUI**. No production deployment, restore, rollback, or write occurred.
 - Evidence: `docs/gate0/evidence/run693-biquote-provider-live-d1-owner-recheck-20270101-2135.md`.
+
+## Run 694 — exact-head QA and recovery evidence (2027-01-01T22:30:38+07:00)
+
+- GitHub Actions #53119331234 for PR #183 exact head 9a6b38ae3a76139cd851538b3b78bce35a551606: SUCCESS. Validate, isolated full D1 migration and source/regression validation passed; Worker deployment job SKIPPED.
+- Current D1 Time Travel bookmark GET succeeded: 000003e5-00000000-00005153-bdbfbb3a0dd40c721131a3b5205a2619. No restore was executed.
+- Worker v88 exists as previous deployment version, but no rollback rehearsal or restored-database application acceptance was executed. Restore/rollback remain NOT VERIFIED.
+- No production D1 mutation, Worker deployment, secret change, provisioning, balance/ledger/round/settlement mutation occurred.

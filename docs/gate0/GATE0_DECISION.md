@@ -675,3 +675,17 @@ All production D1 queries were SELECT-only (rows_written=0; changed_db=false). N
 D1 queries were SELECT/PRAGMA only; every successful query reported `rows_written=0` and `changed_db=false`. No public/auth page, production Worker, D1, binding, secret, traffic, user, balance, ledger, round or settlement changed.
 
 Evidence: `docs/gate0/evidence/run693-biquote-provider-live-d1-owner-recheck-20270101-2135.md`.
+
+### Run 694 decision update (2027-01-01T22:30:38+07:00)
+
+GATE0_DECISION: NO-GO
+
+1. Baseline identity PASS: current main, audit branch, Worker v89/100%, domain and D1 UUID re-read from GitHub/Cloudflare.
+2. Public baseline remains accepted from Run 655. Current main commit changes README, BOS authority documentation and tests only; no public/auth runtime source changed. No fresh full HTTP/screenshot recapture in this run.
+3. Production parity NO-GO: D1 remains at 0028; migrations 0030 canonical symbols, 0031 Global 50%, 0032 50,000 cap and 0033 batch write retirement are not live. Live stake cap remains 100,000 Koin and symbol CHECK is legacy-only.
+4. Owner/auth NO-GO: no Owner secret names; owner_guard row=0; one CLOSED Admin; no active Admin. PR #183 CI passes but is unmerged and has zero formal reviews.
+5. Market NO-GO: Biquote docs cover symbol identities and intervals, but runtime matrix and upstream display rights are unverified; current main feed is legacy.
+6. Restore/rollback NO-GO: current bookmark and prior Worker version are visible, but no restore or rollback rehearsal was performed.
+7. Current main source contains the approved 85–95 profit component, 1.85x–1.95x total return, PROBABILITY-only engine and 50,000 cap. Production has no Koin/policy rows and has not received migrations 0030–0033.
+
+All D1 queries were SELECT-only; rows_written=0, changed_db=false. No public/auth page, Worker, D1, binding, secret, balance, ledger, round, settlement or user state changed.

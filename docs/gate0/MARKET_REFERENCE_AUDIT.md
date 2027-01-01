@@ -1788,3 +1788,12 @@ Current run authority is the explicit four-symbol visual-only contract: BTC/USDT
 - Assessment: Biquote is a stronger documented candidate for exact four-symbol/five-interval coverage, but not production-accepted. Required remaining evidence: runtime per-symbol/interval probes, written upstream/display-rights confirmation, and Member stale/error/reconnect acceptance after Gate 0 GO.
 - Official references: https://api.biquote.io/docs/ ; https://api.biquote.io/terms.html ; https://api.biquote.io/crypto/btcusdt ; https://api.biquote.io/crypto/ethusdt ; https://api.biquote.io/commodities/xauusd ; https://api.biquote.io/forex/eurusd ; https://arwenprime.com/en/legal/ .
 - Gate 0 remains **NO-GO**. Full evidence: `docs/gate0/evidence/run693-biquote-provider-live-d1-owner-recheck-20270101-2135.md`.
+
+## Run 694 — Biquote documentation and rights recheck (2027-01-01T22:30:38+07:00)
+
+- Biquote mappings: BTC/USDT→BTCUSDT; ETH/USDT→ETHUSDT; XAU/USD→XAUUSD; EUR/USD→EURUSD. Docs support OHLC intervals 1m, 5m, 15m, 30m, 1h (UI 1H maps to 1h).
+- Provider docs expose UTC timestamps, marketState, stale, quoteAgeSeconds, lastQuoteAt; allowStale=false rejects quotes older than five minutes. 404, 429 and 503 behaviours and Retry-After are documented; anonymous REST limit is 15,000 requests/minute/IP; SignalR subscriptions must be restored after reconnect.
+- Biquote Terms (2026-09-30) permit commercial display to authenticated users only to the extent Biquote can grant rights; raw-feed redistribution is prohibited, upstream source terms may apply, and no SLA is offered. Arwen Prime public legal terms (2026-10-16) do not establish a BINER display licence. Upstream rights remain BELUM DIKETAHUI.
+- Raw JSON API probes were inaccessible through this web retrieval layer. Exact 4-symbol × 5-timeframe runtime acceptance remains untested.
+- Main src/market-data.js blob bc918d5466e2a308682e8bd54561ed3f8d0c2357 remains legacy Kraken/Binance/CoinGecko, with PAXG proxy and no EUR/USD or 30m. No Biquote integration exists.
+- References: https://api.biquote.io/docs/ ; https://api.biquote.io/terms.html ; https://api.biquote.io/crypto/btcusdt ; https://api.biquote.io/crypto/ethusdt ; https://api.biquote.io/commodities/xauusd ; https://api.biquote.io/forex/eurusd ; https://arwenprime.com/en/legal/ .

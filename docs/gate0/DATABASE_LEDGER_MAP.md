@@ -340,3 +340,13 @@ The app's conditional update `WHERE status='RUNNING' AND ends_at<=?` plus trigge
 - `koin_policy_config_only_winrate` enforces PROBABILITY-only policy inserts; `koin_policy_batches` still has only a no-delete trigger. INSERT/UPDATE retirement guards are absent.
 - Current and historical D1 Time Travel bookmark GETs succeeded for the current state, 2026-12-24T00:00:00Z, and 2026-12-08T17:00:00Z. These are metadata only; no restore was performed.
 - All successful queries returned `rows_written=0`, `changed_db=false`. Evidence: `docs/gate0/evidence/run693-biquote-provider-live-d1-owner-recheck-20270101-2135.md`.
+
+## Run 694 — direct production D1 SELECT recheck (2027-01-01T22:30:38+07:00)
+
+- Latest applied migration: id 28, 0028_winrate_multiplier_contract.sql, applied 2026-12-15 04:30:11. Main migrations 0029–0033 are not live.
+- Aggregate counts: users=17; owner_guard=0; koin_accounts=0; koin_admin_operations=0; koin_ledger=0; koin_rounds=0; koin_policy_versions=0; koin_policy_audit=0; koin_policy_batches=0; user_notifications=0. Role/status: admin/CLOSED=1; user/ACTIVE=5; user/CLOSED=11. No Owner or active Admin.
+- owner_guard table exists but has no row. koin_policy_control=1; system_control=1.
+- Live koin_rounds symbol CHECK remains legacy .vxc only and retains the historical BATCH_QUOTA enum. The round insert trigger rejects non-PROBABILITY; policy insert trigger rejects batch policy config. koin_policy_batches has only no-delete protection; INSERT/UPDATE retirement guards are absent.
+- Live stake trigger allows 100.00–100,000.00 Koin. Main migration 0032 sets 50,000.00 but is not live; migration 0030 canonical symbol support is also not live.
+- Migration 0031 seeds Global 50.00% only if an active Admin/Owner actor exists. Production currently has neither, so the seed cannot create a Global policy before Owner/Admin provisioning.
+- Every successful query was SELECT-only; rows_written=0, changed_db=false.

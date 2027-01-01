@@ -308,3 +308,10 @@ The corrected PR #183 head `ad83c8a847a96dc61e8b1af9d64aba187762be59` passed CI 
 - Production D1 `owner_guard` count remains 0. No Owner state is provisioned.
 - PR #183 exact head `9a6b38ae3a76139cd851538b3b78bce35a551606` still has validation SUCCESS (422/422) with deployment SKIPPED, but PR is open/unmerged and has no independent review submission or requested reviewer.
 - No secret, credential, session, user, or role data was changed. Aggregate-only evidence is in `docs/gate0/evidence/run693-biquote-provider-live-d1-owner-recheck-20270101-2135.md`.
+
+## Run 694 — Owner custody and PR #183 recheck (2027-01-01T22:30:38+07:00)
+
+- Worker secret-name listing returned ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET only; OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent. Secret values were not read.
+- owner_guard row=0; one Admin is CLOSED; no active Admin and no Owner.
+- PR #183 remains open, ready for review, mergeable and unmerged at 9a6b38ae3a76139cd851538b3b78bce35a551606. Exact CI #53119331234 SUCCESS; validate job, isolated D1 migration and source/regression checks PASS; Worker deploy SKIPPED; 422/422 tests.
+- Formal review count=0. Latest Codex code-review attempt failed because the connected review service reached its usage limit; no successful independent review was produced.
