@@ -296,3 +296,13 @@ PR #179 CI #5925 reported 556/558 PASS; the two remaining assertions expected an
 ### Dipayuk provider contract verification — 2027-01-01
 
 The configured documentation URL `https://www.dipayuk.com/docs` was not retrievable in this run. Public search surfaced `docs.dipay.id`, which is a different domain/provider. Its published QRIS MPM Acquirer contract uses POST `/v1.0/qr/qr-mpm-generate`, a Bearer token, `X-PARTNER-ID`, `X-TIMESTAMP`, `X-SIGNATURE` and an IDR amount body; that does not validate the candidate's `www.dipayuk.com/api/create` GET/query-key contract. Do not treat the unrelated Dipay docs as Dipayuk evidence. The actual Dipayuk API schema, signature, callback retry, sandbox/live base URLs and status reconciliation remain BELUM DIKETAHUI.
+
+### Run G0-R10 — exact-head CI and release-control recheck (2027-01-01T09:29:33+07:00)
+
+- Current main SHA: `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7`; main Biner CI #53066308875 completed SUCCESS; deploy job SKIPPED.
+- PR #179 exact head: `556ae4b797aa1ea6ca8486a99f8ad01469382c08`; run #53070661824 completed FAILURE. The isolated full D1 migration step passed. Source/regression suite reported 559 tests, 555 passed, 4 failed. Failures are the Stage 1 palette/public-style assertions #439, #450, #452 and #455. Schema-aware Worker build and artifact retention were skipped because validation failed.
+- The candidate changes 87 files and includes `src/koin-topup.js`, `src/koin-conversion.js`, `migrations/0041_koin_topup_qris.sql`, and the 12-symbol catalogue. Those product changes conflict with the direct BOS instruction active in this run (Top Up disabled; no Koin/Rupiah conversion; four approved visual-reference symbols). Keep PR #179 Draft/unmerged and exclude it from Gate 0 acceptance until the scope is reconciled.
+- Current production D1 applied migration is `0028_winrate_multiplier_contract.sql`. `koin_topup_orders` and `admin_user_assignments` are absent. Production row counts remain Owner=0, owner_guard=0, Koin accounts=0, Koin ledger=0, rounds=0, policy versions=0 and policy audit=0. All D1 reads were SELECT-only (`rowsWritten=0`).
+- Current Worker `biner` is v89/100% on deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; no deploy or traffic change occurred.
+- No public/auth source, production Worker, D1, secret, account, balance, ledger, round or settlement changed during this run. Restore/rollback, public screenshot parity, Owner custody and independent review remain open.
+
