@@ -1719,3 +1719,13 @@ Current run authority is the explicit four-symbol visual-only contract: BTC/USDT
 - Provider freshness, stale, loading, missing, disconnect, rate-limit and error states are not implemented in Member Arena. Backend ticker fallback exists, but it is not consumed by the Member screen.
 - Market remains visual-only in the inspected Member copy; no verified data path makes it an outcome or payout input.
 - **Status: NO-GO / incomplete.** Do not treat old trade chart support as acceptance for the Member Market Reference contract.
+
+
+## Run G0-R689 — current-main Market Reference source and public API check (2027-01-01 18:32 WIB)
+
+- Current main blobs: `src/market-data.js` `bc918d5466e2a308682e8bd54561ed3f8d0c2357`; `src/ui.js` `42ff35cb316b221f7deb80b0598f4f821d11be34`; `src/index.js` `d44b03c4647336718de6e3e606899743bdec4a81`; `src/koin-engine.js` `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`.
+- `src/market-data.js` calls Kraken, Binance and CoinGecko for legacy bases PAXG/BTC/ETH/BNB/SOL/XRP. It returns 24-hour ticker fields, uses a 5-second cache TTL, 60-second maximum stale fallback and 5-second provider timeout. It does not implement the four-symbol/five-timeframe Member feed or OHLC chart data.
+- `GET /api/market` returns the legacy ticker snapshot. The Member Arena does not call this route. Member Home/Arena lists BTC/USDT, ETH/USDT, XAU/USD and EUR/USD but renders em-dash/unavailable quote and chart placeholders; no 1m/5m/15m/30m/1H chart-timeframe selector is present. The exact BOS pre-confirmation disclosure is absent.
+- `src/koin-engine.js` chooses outcome server-side from the effective Winrate policy and has no market-price dependency. Market Reference remains separated from outcome at source level.
+- Official API docs confirm public market-data endpoint surfaces, not project-specific commercial display rights: Kraken documents public Ticker and OHLC endpoints (https://docs.kraken.com/exchange/api-reference/spot-websocket-v2/ticker ; https://docs.kraken.com/exchange/guides/general/historical-data); Binance lists public `/api/v3/klines` and ticker endpoints (https://developers.binance.me/en/docs/products/spot/faqs/market_data_only). The active source currently uses only 24-hour ticker requests; provider plan, exchange permissions and external-display rights remain BELUM DIKETAHUI.
+- Status: Market Reference feed/timeframe/member-state acceptance NO-GO; outcome separation source-level PASS.
