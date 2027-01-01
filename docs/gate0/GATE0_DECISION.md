@@ -270,7 +270,7 @@ Current main's profit component and total multiplier match the 19 December corre
 
 **GATE0_DECISION: NO-GO**
 
-1. The current main contains a later BOS authority dated 1 January 2027. It supersedes the 11 December ZIP and 19 December amendment only for AC-1/2/3/5: Dipay QRIS Top Up, 12-symbol Market Reference, Rp100 nominal Koin conversion and exactly five chart timeframes. The 19 December payout correction and other non-conflicting rules remain active.
+1. Historical note: a 1-Jan-2027 authority document was previously treated as superseding the 19-Dec amendment for AC-1/2/3/5. That interpretation is withdrawn by the direct BOS 19-Dec authority reaffirmed on 2-Jan-2027. The 1-Jan document is stale and must not be used to activate QRIS/Top Up, 12 symbols or Rp100/Koin. The 11-Dec ZIP remains immutable except for exact later amendments.
 2. Production remains Worker v89 at 100% and D1 migration 0028. The current production schema has no `admin_user_assignments` or `koin_topup_orders` tables; required production parity is not present.
 3. PR #179 exact head #5912 and PR #178 exact head #5913 are running after targeted test repairs. Their final exact-head results are not yet known.
 4. The 12-symbol candidate catalogue is not accepted: provider mappings remain CANDIDATE/PENDING, all feedStatus values are UNVERIFIED, and 5-minute Hybrid is disabled. No exact-head live provider QA evidence was obtained.
@@ -309,7 +309,7 @@ PR #179 now points to `556ae4b797aa1ea6ca8486a99f8ad01469382c08`. Its latest Bin
 #### Current authority reconciliation
 The direct BOS instruction in the active run explicitly reaffirms the 19-Dec correction and the 11-Dec ZIP scope: Top Up disabled, Koin has no Rupiah value or conversion, Market Reference is visual only with BTC/USDT, ETH/USDT, XAU/USD and EUR/USD, and the approved five chart timeframes remain 1m/5m/15m/30m/1H. Winning profit component remains 0.85–0.95 inclusive in 0.01 increments, separate from Admin Winrate.
 
-Current main contains `docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md`, which asserts conflicting AC-1/AC-2/AC-3 decisions (QRIS Top Up, 12 symbols, 1 Koin = Rp100). This is a critical authority-drift blocker for any candidate reconciliation. For this run, the direct BOS instruction supplied in the active request is the controlling instruction. The conflicting main document must not be used to reintroduce the superseded product scope.
+A historical `docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md` file remains in main and records withdrawn QRIS/Top Up, 12-symbol and Rp100/Koin decisions. It is not active authority. The direct BOS 19-Dec-2026 authority, reaffirmed on 2-Jan-2027, supersedes those exact decisions; do not use the historical file to reintroduce them.
 
 #### Candidate and CI
 PR #179 is Draft/open/unmerged at head `556ae4b797aa1ea6ca8486a99f8ad01469382c08`, base main `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7`, with 87 changed files. It includes active Dipay QRIS code, migration `0041_koin_topup_qris.sql`, Rupiah/Koin conversion, and a 12-symbol catalogue. These changes conflict with the current BOS instruction and are excluded from acceptance. Exact-head CI #53070661824 failed: 555/559 PASS, 4 FAIL in Stage 1 palette/public style assertions; isolated full D1 migration step passed; schema-aware Worker build was skipped. Main CI #53066308875 succeeded with deployment skipped.
