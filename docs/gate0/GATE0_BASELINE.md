@@ -178,3 +178,12 @@ Cloudflare version detail for v89 confirms `source=wrangler`, `created_on=2026-1
 - PR #183 exact head: `ad83c8a847a96dc61e8b1af9d64aba187762be59`, Draft/open/unmerged, mergeable; CI #53108239448 422/422 PASS, production deploy SKIPPED.
 - Main post-merge CI #53107088704 419/419 PASS, production deploy SKIPPED.
 - Gate 0 remains NO-GO; no production state was changed.
+
+### Run G0-R686 — current identity and source provenance
+
+- Authority ZIP SHA-256 verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS, 65 entries. Active README path is `BINER_Rencana_Pengerjaan_Member_v1.1/README.md`; archive pointer under `99_ARSIP_NON_AKTIF` is not active.
+- Main HEAD: `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`. Audit branch at run start: `5a4dc0ba300a78edb24bbf7a000eb44e3ad2bc0f`.
+- Worker `biner`, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+- Production v89 source provenance is now **identified**: source map's nine source contents match Git blob SHA-1 for all nine files at commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` (commit 2026-12-15T04:28:49Z; deployment 2026-12-15T04:30:16Z). Current main is 50 commits ahead.
+- D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`; max applied migration 0028.
+- D1 query is SELECT-only; rows_written=0 and changed_db=false. Full evidence: [Run 686 source provenance and D1 parity](evidence/run686-production-source-provenance-and-d1-readonly-20270101.md).
