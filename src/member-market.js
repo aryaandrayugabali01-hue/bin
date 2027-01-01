@@ -31,10 +31,10 @@ const DISPLAY_FX_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 let displayFxCache = new Map();
 
 export const MEMBER_MARKET_TIMEFRAMES = Object.freeze([
- Object.freeze({id:'M1',biquote:'1m',kraken:1,minutes:1}),
- Object.freeze({id:'M5',biquote:'5m',kraken:5,minutes:5}),
- Object.freeze({id:'M15',biquote:'15m',kraken:15,minutes:15}),
- Object.freeze({id:'M30',biquote:'30m',kraken:30,minutes:30}),
+ Object.freeze({id:'1m',biquote:'1m',kraken:1,minutes:1}),
+ Object.freeze({id:'5m',biquote:'5m',kraken:5,minutes:5}),
+ Object.freeze({id:'15m',biquote:'15m',kraken:15,minutes:15}),
+ Object.freeze({id:'30m',biquote:'30m',kraken:30,minutes:30}),
  Object.freeze({id:'1H',biquote:'1h',kraken:60,minutes:60})
 ]);
 
@@ -473,7 +473,7 @@ function mapDisplayCandles(bars,fx,timeframe,now){
 export async function getMemberInstrumentCandles(symbol,interval,{force=false}={}){
  const normalizedSymbol=String(symbol||'').trim().toUpperCase(),item=MEMBER_MARKET_MASTER.find(row=>row.symbol===normalizedSymbol);
  if(!item)return null;
- const normalizedInterval=String(interval||'').trim().toUpperCase(),timeframe=MEMBER_MARKET_TIMEFRAMES.find(row=>row.id===normalizedInterval);
+ const rawInterval=String(interval||'').trim().toLowerCase(),normalizedInterval=rawInterval==='1h'?'1H':rawInterval,timeframe=MEMBER_MARKET_TIMEFRAMES.find(row=>row.id===normalizedInterval);
  if(!timeframe)return {ok:false,code:'UNSUPPORTED_INTERVAL',available_timeframes:MEMBER_MARKET_TIMEFRAMES.map(row=>row.id)};
  const now=Date.now(),cacheKey=normalizedSymbol+':'+normalizedInterval,cached=candleCache.get(cacheKey);
  if(!force&&cached&&now-cached.fetchedAt<CACHE_TTL_MS){
