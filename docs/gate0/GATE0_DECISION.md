@@ -876,3 +876,15 @@ The valid baseline is the fully loaded WebP set, not the earlier pre-hydration/t
 ### SHA-256 verification correction — 2027-01-02
 
 The accepted WebP artifact hashes above were recomputed from the exact committed Git blob bytes after retrieval and verified against the standard SHA-256 `abc` test vector. Use the corrected values in the accepted screenshot tables; earlier Run702 hash strings in preceding notes are superseded.
+
+
+
+## G0-R703 decision update — 2027-01-02 05:25 WIB
+
+**GATE0_DECISION: NO-GO.** The live production Worker is v95 at 100% from open Draft PR #176 commit `f7d53334da560831c409a8425130416a13dce748`. Its source still contains Dipay/QRIS Top Up, `IDR_PER_KOIN=100`, a 12-symbol catalogue and FX-to-Koin conversion, contrary to the direct 19-Dec BOS authority. Current main `7a6f04e...` has four symbols, the 100–50,000 Koin stake guard and disabled Top Up, so main and production are not in parity.
+
+Production D1 is still at migration 0028. Read-only schema inspection confirms 24 tables/34 triggers, no Owner or owner_guard row, no active Admin (one Admin is CLOSED), no Admin–Member assignment table, no auth_epoch columns, no Top Up orders table, and zero Koin account/ledger/round/policy/audit/batch rows. The stake trigger still permits 100,000.00 Koin; the round symbol CHECK is six legacy `*.vxc` values; BATCH_QUOTA remains permitted in policy/round CHECK constraints and the batch table has only a no-delete trigger.
+
+PR #176 current head CI #6547 failed (599 pass, 5 fail, 1 skipped); UI Boot QA #19 failed before Chromium; Production Live Observation #44 passed only its non-mutating probe. Main CI #6121 passed 419/419. The active Worker version has no Owner credential/bootstrap binding names. Public visual comparison, independent restore/rollback and market provider acceptance remain open.
+
+No production Worker, traffic, D1, secrets, bindings, public/auth source, user, balance, ledger, round or settlement was changed. All D1 inspection was SELECT/PRAGMA-only (`rows_written=0`, `changed_db=false`). Full evidence: [Run 703](`docs/gate0/evidence/run703-live-v95-d1-readonly-20270102-0525.md`).
