@@ -828,3 +828,7 @@ No functional round/ledger/schema/data changes or production release are authori
 ## G0-R700 Owner/auth clarification
 
 The current Owner preflight code requires OWNER_USERNAME plus OWNER_PASSWORD after first Owner claim; BINER_BOOTSTRAP_KEY is first-claim-only. Production has none of these names and no Owner row, so Owner auth mode is not configured. QA has an Owner row and guard but only the bootstrap key, so QA Owner re-auth mode is also not configured. Main still contains legacy Admin direct-credential auto-provision; PR #183's Owner-managed fix is unmerged and unreviewed. The local Wrangler Owner bootstrap integration test passed in main CI with synthetic credentials, but live Owner acceptance remains NO-GO.
+
+## G0-R700 — additional critical Market Reference blocker
+
+PR #176's deployed Member Market code derives bid_koin/ask_koin/price_koin and OHLC Koin values from Frankfurter USD/IDR and EUR/IDR rates; catalog.js also defines INTERNAL_NOMINAL_PER_COIN_IDR=100. The QA script requires these Koin conversions for visual readiness. This directly violates the BOS no-IDR/no-exchange-rate and visual-only rules. The candidate has 12 instruments, not the four required, and tests M15 only. Gate 0 remains NO-GO; this is a critical product-contract and data-model violation in the live Worker source.
