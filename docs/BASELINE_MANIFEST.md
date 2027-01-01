@@ -30,6 +30,10 @@ The package is the approved product specification, work plan, data/API invariant
 
 It is not the application source code, a database export, a migration package, or a deployment artifact. The active application implementation is inspected in this repository and verified separately.
 
+## Current BOS authority precedence
+
+The single current product-decision authority is [BOS Product Authority — 1 January 2027](BOS_PRODUCT_AUTHORITY_2027-01-01.md). It overrides contrary Revisi 8 or older amendment clauses for AC-1 (mandatory QRIS Dipay Top Up), AC-2 (12 symbols), AC-3 (1 Koin = Rp100), and AC-5 (five chart timeframes). The package documents below remain the detailed reference for all non-conflicting product rules. Older decision records remain immutable historical evidence, not current instructions.
+
 ## Product-document authority inside the package
 
 1. BINER_Rencana_Pengerjaan_Member_v1.1/README.md — highest active authority.
