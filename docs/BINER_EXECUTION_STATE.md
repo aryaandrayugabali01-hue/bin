@@ -19,6 +19,7 @@
 - Latest integration branch: `qa/revisi9-integration-20270101`; current tracked head before this checkpoint update: `16bce3f0b7315c76df287ae098026433cdeff1ff`, based on main `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7`.
 - Timeframe IDs are aligned end-to-end to the exact BOS values `1m`, `5m`, `15m`, `30m`, `1H`: Member UI default/fallback/buttons/handler, chart adapter response IDs, and `scripts/market-reference-live-qa.mjs`. Adapter normalization retains only the provider's `1h` alias for the approved `1H` ID.
 - `tests/member-market.test.mjs` now asserts the exact five IDs and exact available-timeframe response. Provider OHLC tests use `15m` and `1m`, not retired UI aliases.
+- Member QRIS payment detail now exposes only the payable amount, QR image, status and status-check action. Dipay identity, provider invoice identifier, provider fees/reference and external provider payment link are excluded from the Member payment view; server-side invoice identifiers remain available for verified reconciliation.
 - Revisi 8 manifest's stale 64/64 reference was corrected to 84/84. The Revisi 8 ZIP itself remains the immutable reference baseline.
 - PR #166 was closed as superseded by PR #179; its branch remains for audit history. PR #179 is the only active implementation integration candidate.
 - Exact-head CI for the latest integrated branch is required after this checkpoint commit. No production migration, Worker deploy, secret/binding, traffic, payment or Koin credit was performed.
