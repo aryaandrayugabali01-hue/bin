@@ -355,3 +355,13 @@ Cloudflare version detail for v89 confirms `source=wrangler`, `created_on=2026-1
 - Production D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028. Read-only counts: Owner 0, owner_guard 0, active Admin 0, Koin account/ledger/round/policy/audit/batch rows 0.
 - Production resources were not changed.
 
+
+
+## G0-R698 — live identity refresh (2027-01-02T02:30:23+07:00)
+
+- Authority ZIP SHA-256 MATCH; archive integrity PASS; embedded manifest 64/64 PASS.
+- Main `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`; audit branch `audit/gate0-v11`, 2 behind / 2,517 ahead of main (merge base `ebcc6e2c430c268e30fb44556391907f58cd8e6b`).
+- Worker `biner` v95 / `64964be0-4b03-451b-a4ab-f89bad948723`, deployment `836d7011-5551-432f-9756-cbd4b7406a8e`, 100% traffic; source commit `f7d53334da560831c409a8425130416a13dce748`, PR #176 OPEN/DRAFT/UNMERGED.
+- D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 24 tables; applied migration 0028.
+- Production Owner=0, owner_guard=0, active Admin=0; Owner bindings absent. SELECT/PRAGMA only, rows_written=0, changed_db=false.
+- Full evidence: [Run G0-R698](evidence/run698-live-v95-owner-d1-market-rollback-recheck-20270102-0230.md).
