@@ -11,9 +11,9 @@ test('health route reports database connectivity and Koin preview is not active 
 test('readiness route reports schema capabilities separately from liveness',async()=>{
  const strippedEnv={DB:{prepare(sql){assert.ok(sql==='SELECT 1 AS ok'||sql.includes('system_control'));return{first:async()=>sql.includes('system_control')?{is_paused:0}:{ok:1}};}}};
  const stripped=await app.fetch(new Request('https://biner.my.id/api/ready'),strippedEnv,{});
- assert.equal(stripped.status,200);assert.equal(stripped.headers.get('Cache-Control'),'no-store');
+ assert.equal(stripped.status,503);assert.equal(stripped.headers.get('Cache-Control'),'no-store');
  const strippedBody=await stripped.json();
- assert.equal(strippedBody.ok,true);assert.equal(strippedBody.readiness,'READY');
+ assert.equal(strippedBody.ok,false);assert.equal(strippedBody.readiness,'NOT_READY');
  assert.equal(strippedBody.checks.database,true);assert.equal(strippedBody.checks.control_table,false);
  assert.equal(strippedBody.checks.koin_tables,false);assert.equal(strippedBody.checks.topup_schema,false);
  const fullEnv={DB:{prepare(sql){assert.ok(sql==='SELECT 1 AS ok'||sql.includes('system_control'));return{first:async()=>sql.includes('system_control')?{ok:1,control_table_count:1,koin_table_count:8,topup_table_count:1,assignment_table_count:1,owner_guard_table_count:1,user_auth_epoch_columns:1}:{ok:1}};}}};
