@@ -372,3 +372,8 @@ Direct web-open probes for `/`, `/admin/login`, `/owner/login`, `/privacy`, and 
 - Run570 retains 28/28 expected HTTP checks; Run575 supersedes the three visual REVIEW pairs with exact-byte matches; Run648/Run655 reconciliation records 26/26 accepted visual pairs.
 - Therefore the accepted public baseline remains **PASS for the currently deployed Worker v89**. The Run685 web-reader access error is only a new retrieval limitation and does not invalidate the accepted Cloudflare Browser Rendering/HTTP evidence.
 - Current main source provenance is a separate Gate 0 issue: Worker v89 source map has been fingerprinted, but current-main source-to-deployed build parity remains unproven. No public/auth source or production deployment changed.
+
+
+## Run G0-R687 — public re-probe note
+
+Fresh web-reader opens for `https://biner.my.id/`, `/privacy`, and `/terms` returned “not accessible via this tool”; the reader did not provide HTTP status codes. This is a reader-layer limitation, not a measured origin failure. Existing accepted Worker v89 baseline evidence remains unchanged: 48/48 captures, 28/28 HTTP checks, and 26/26 accepted visual pairs. No new HTTP status or screenshot result is claimed in this run.
