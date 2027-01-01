@@ -801,3 +801,8 @@ PR #176 changes `src/public-shell.js` and `src/legal-pages.js` (boot splash, pub
 ### G0-R699 deployment provenance blocker
 
 Cloudflare lists the active v95 deployment as API-sourced at 100% traffic. The deployment actor and exact approved GitHub release job are BELUM DIKETAHUI. PR #176's exact-head deploy job was skipped, yet its open draft head is the active Worker source. This is an unresolved release-control/provenance blocker in addition to the product/public/auth drift. See [Run 699 evidence](docs/gate0/evidence/run699-current-v95-live-parity-public-d1-ci-recheck-20270102-0324.md).
+
+
+### G0-R699 release-gate provenance blocker
+
+The active v95 deployment is API-sourced from PR #176 head, while the checked-in deploy workflow only pushes from main/designated security branch and requires explicit manual release, D1, Worker, Gate 0 GO, backup/restore, rollback and change-reference approvals. No matching GitHub deploy run was found; deployment actor/trigger remains BELUM DIKETAHUI. This is a critical release-control blocker. See [Run 699 evidence](docs/gate0/evidence/run699-current-v95-live-parity-public-d1-ci-recheck-20270102-0324.md).
