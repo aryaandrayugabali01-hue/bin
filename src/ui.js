@@ -946,8 +946,8 @@ body.user-portal-active .nx-home-portfolio::after,body.user-portal-active .nx-pr
 body.user-portal-active .nx-home-actions button,body.user-portal-active .nx-home-start-trade,body.user-portal-active .nx-profile-panel,body.user-portal-active .nx-menu-panel,body.user-portal-active .nx-page>.card{transform-style:preserve-3d;transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease}
 body.user-portal-active .nx-home-actions button,body.user-portal-active .nx-home-start-trade{box-shadow:0 8px 18px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.035)}
 @media(hover:hover){body.user-portal-active .nx-home-actions button:hover,body.user-portal-active .nx-home-start-trade:hover,body.user-portal-active .nx-profile-panel:hover,body.user-portal-active .nx-menu-panel:hover,body.user-portal-active .nx-page>.card:hover{transform:perspective(900px) translateY(-3px) rotateX(1deg);box-shadow:0 16px 30px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.06);border-color:rgba(68,205,174,.3)}}
-@media(max-width:760px){#nx-boot-splash{gap:20px!important}.auth-screen #app{padding-top:13px;padding-bottom:18px}.auth{width:min(440px,calc(100% - 24px));padding:22px 19px;margin-bottom:18px}.auth .nx-auth-brand{margin-bottom:14px}.auth>p{margin-bottom:12px}.nx-boot-progress{width:min(190px,54vw)}}
-@media(prefers-reduced-motion:reduce){#nx-boot-splash .nx-boot-logo,#nx-boot-splash .nx-boot-loader,.nx-boot-progress span,.auth,body.user-portal-active .nx-home>*,body.user-portal-active .nx-page>*,body.user-portal-active .nx-profile>*,body.user-portal-active .nx-home-portfolio,body.user-portal-active .nx-profile-hero,body.user-portal-active .nx-home-portfolio::after,body.user-portal-active .nx-profile-hero::after{animation:none!important}body.user-portal-active .nx-home-actions button,body.user-portal-active .nx-home-start-trade,body.user-portal-active .nx-profile-panel,body.user-portal-active .nx-menu-panel,body.user-portal-active .nx-page>.card{transition:none!important;transform:none!important}}
+@media(max-width:760px){#nx-boot-splash{gap:0!important}.auth-screen #app{padding-top:13px;padding-bottom:18px}.auth{width:min(440px,calc(100% - 24px));padding:22px 19px;margin-bottom:18px}.auth .nx-auth-brand{margin-bottom:14px}.auth>p{margin-bottom:12px}.nx-boot-progress{width:min(190px,54vw)}}
+@media(prefers-reduced-motion:reduce){#nx-boot-splash .nx-boot-logo,.nx-boot-progress span,.auth,body.user-portal-active .nx-home>*,body.user-portal-active .nx-page>*,body.user-portal-active .nx-profile>*,body.user-portal-active .nx-home-portfolio,body.user-portal-active .nx-profile-hero,body.user-portal-active .nx-home-portfolio::after,body.user-portal-active .nx-profile-hero::after{animation:none!important}body.user-portal-active .nx-home-actions button,body.user-portal-active .nx-home-start-trade,body.user-portal-active .nx-profile-panel,body.user-portal-active .nx-menu-panel,body.user-portal-active .nx-page>.card{transition:none!important;transform:none!important}}
 
 /* Owner activity: Excel-style transaction table */
 .owner-data-head{display:grid;grid-template-columns:minmax(235px,.9fr) minmax(0,2fr);align-items:center;gap:18px}
@@ -3905,18 +3905,7 @@ body.user-portal-active .biner-koin-empty.is-error button{border-color:#ff596d;c
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat Biner">
  <img class="nx-boot-logo" src="/brand/biner-favicon.webp" alt="BINER" width="96" height="96">
- <svg class="nx-boot-loader" viewBox="0 0 80 80" aria-hidden="true" focusable="false">
-  <g fill="#087fc9">
-   <circle cx="40" cy="8" r="7.5" opacity="1"/>
-   <circle cx="62.6" cy="17.4" r="7.5" opacity=".78"/>
-   <circle cx="72" cy="40" r="7.5" opacity=".58"/>
-   <circle cx="62.6" cy="62.6" r="7.5" opacity=".4"/>
-   <circle cx="40" cy="72" r="7.5" opacity=".3"/>
-   <circle cx="17.4" cy="62.6" r="7.5" opacity=".38"/>
-   <circle cx="8" cy="40" r="7.5" opacity=".55"/>
-   <circle cx="17.4" cy="17.4" r="7.5" opacity=".76"/>
-  </g>
- </svg>
+ <span class="nx-boot-caption" aria-hidden="true">MEMUAT BINER</span>
 </div>
 <header class="top nx-global-header"><div class="wrap topin"><button type="button" class="nx-global-menu-toggle" data-global-menu-toggle aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="global-menu-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><a class="nx-global-brand" href="/" aria-label="BINER Beranda">${BINER_BRAND_DARK_HTML}</a><div class="nx-global-actions"><span id="whoami" class="nx-global-user sr-only">Guest</span><span id="global-notification-slot" class="nx-global-notification-slot"></span><button type="button" class="nx-global-profile" data-global-profile aria-label="Buka profil atau akun"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3 21c.5-4.4 3.6-7 9-7s8.5 2.6 9 7z"/></svg></button></div></div><div id="global-menu-panel" class="nx-global-menu-panel" hidden></div><div id="global-notifications-root" class="nx-global-notifications-root"></div></header><nav id="member-top-nav" class="biner-member-top-nav" aria-label="Navigasi anggota" hidden></nav><main id="app" class="wrap main"><div class="empty">Memuat Biner…</div></main><nav id="bottom" class="bottom" aria-label="Navigasi utama"><div class="bottomin">
 <button type="button" class="navbtn active" data-nav="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
