@@ -500,3 +500,19 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - Current main migration directory ends at 0033.
 - CI #53108239448 subtest 61 `D1 local SQL export restores schema, migration ledger, synthetic rows and immutable triggers` passed. This verifies local D1 export/import only; production restore and Worker rollback remain open.
 - Next exact task: secure Owner bootstrap custody and independent review; then production-safe restore/rollback evidence and live market acceptance.
+
+## Run G0-R688 — PR #183 exact-head CI and Owner bootstrap custody
+
+- **Task ID:** `G0-688-OWNER-BOOTSTRAP-CUSTODY-PR-REVIEW-001`.
+- **Timestamp:** 2027-01-01T10:25:41Z / 17:25:41 Asia/Jakarta.
+- Reopened authoritative ZIP from Library and verified SHA-256 MATCH `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS; 65 entries; read root README and priority docs.
+- GitHub main remains `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`. PR #183 head `9a6b38ae3a76139cd851538b3b78bce35a551606`; exact-head CI #53119331234 SUCCESS, 422/422; full isolated D1 migration and source/regression validation PASS; deploy SKIPPED.
+- Changed PR #183 from Draft to Ready for review and corrected PR body to remove stale "Draft/no exact-head run" statements. PR remains open, mergeable, not merged. No independent review submission or reviewer request exists. Linked secondary GitHub identity has read permission only.
+- Inspected Owner bootstrap source: `POST /api/owner/bootstrap` requires signed-in Member/Owner plus `BINER_BOOTSTRAP_KEY` in 64-hex format; paired Owner login secrets select a separate path. Owner claim is singleton-guarded and atomic with audit/session changes; local integration test covers failure atomicity and manual Owner-only Admin provisioning.
+- Cloudflare live recheck: account `67d2069a9ae076d3ce63a9aca629ea8b`; Worker v89, active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100%; D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028, 24 tables.
+- Active Worker secret names: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. No BINER_BOOTSTRAP_KEY, OWNER_USERNAME or OWNER_PASSWORD. Values not read.
+- Aggregate production D1 SELECT: owner_guard=0, Owner=0, active Admin=0, Koin accounts=0, ledger=0, rounds=0, active Global policy=0, batch INSERT guard=0, batch UPDATE guard=0. Stake trigger still allows 100,000 Koin. D1 metadata rows_written=0, changed_db=false.
+- Evidence file: `docs/gate0/evidence/run688-pr183-ci-owner-bootstrap-d1-recheck-20270101-1725.md`.
+- No production Worker, D1, secrets/bindings, users, balances, ledger, rounds, settlements, public/auth pages changed.
+- **Gate 0: NO-GO.**
+- **Next exact task:** obtain independent security review for PR #183; then complete Owner bootstrap custody/release plan, Market Reference/timeframe/disclosure acceptance, and production-safe restore/Worker rollback rehearsal.
