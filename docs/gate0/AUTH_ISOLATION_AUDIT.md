@@ -339,3 +339,10 @@ The corrected PR #183 head `ad83c8a847a96dc61e8b1af9d64aba187762be59` passed CI 
 - v93 source still contains the 12-symbol catalog, H4 timeframe, IDR-per-Koin constants, Top Up UI and Top Up GET/POST route. Production D1 remains at migration 0028 and has no `koin_topup_orders` table.
 - The v93 source removes the stale carousel reference, but post-v93 browser acceptance remains unverified because the preceding UI Boot QA run failed before Chromium and the v93 commit has no exact-head CI run.
 - See [Run G0-R696 evidence](evidence/run696-live-v92-authority-drift-public-boot-and-owner-audit-20270102-0030.md).
+
+## G0-R697 — 2027-01-02 01:31 WIB
+
+- Production user aggregate: 1 Admin/CLOSED, 5 user/ACTIVE, 11 user/CLOSED; no Owner and `owner_guard` is empty.
+- Active Worker v95 bindings include Admin and Google credentials only; no Owner/bootstrap binding. The source mentions Owner/bootstrap environment names, but the deployed version has no matching bindings.
+- A/B ownership acceptance, Owner bootstrap and live Owner custody remain **BELUM TERBUKTI**. No PII was queried or recorded. See [Run 697](evidence/run697-live-v95-d1-trigger-topup-market-owner-recheck-20270102-0131.md).
+
