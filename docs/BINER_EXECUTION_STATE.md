@@ -85,47 +85,44 @@ The earlier 2026-12-09 migration/deployment statements are historical only. Use 
 
 No remote D1 migration, production data mutation, authentication change, or payment operation was executed. Earlier docs-only main push run #432 deployed version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`. The latest verified production release is recorded below under the 2026-12-13 legacy decommission work unit.
 
-## 4. Superseded and retained product decisions
+## 4. Historical decision reconciliation
 
-The 11 December checkpoint originally carried a backend-only valuation of 1 Koin = Rp100 for converting Rupiah asset prices. That rule is **superseded** by the current closed-loop non-cash boundary: Koin has no IDR/Rupiah valuation or exchange rate, and Market Reference is visual only. No asset-price-to-Koin conversion is part of the active Member game.
+This section corrects intermediate decisions recorded in earlier checkpoint entries. The current, binding clauses are in [BOS Product Authority — 1 January 2027](BOS_PRODUCT_AUTHORITY_2027-01-01.md).
 
-The following provisioning rule remains active: initial Member Koin is 0; manual Admin provisioning is the only Koin credit path. Member Top Up/payment checkout remains disabled. Provisioning must use the authoritative ledger, Admin authorization, atomic/idempotent operation and immutable audit record.
+- The 11 December 2026 package originally listed **1 Koin = Rp100**. The 19 December 2026 clarification temporarily superseded that valuation; BOS explicitly **re-adopted and confirmed 1 Koin = Rp100 on 1 January 2027** under AC-3. The 19 December no-Rupiah clause is therefore historical and is not active.
+- The 15 and 19 December 2026 statements that Member Top Up was disabled, “Segera Hadir”, or prohibited are **SUPERSEDED on 1 January 2027**. AC-1 now requires Member QRIS Dipay Top Up with verified, idempotent Koin ledger credit.
+- The 9 December Dipay document and legacy retirement notes concern the **old IDR wallet**. Their retirement does not apply to the new Koin Top Up endpoint, Koin account or Koin ledger.
+- Admin manual Koin provisioning remains a separate, audited credit operation. It is not the only permitted credit path after AC-1.
+- Koin remains closed-loop, non-transferable and non-withdrawable. The Rp100 nominal ratio does not authorise cash-out, redemption or transfers.
+- Other non-conflicting rules remain active: PROBABILITY only, BATCH_QUOTA retired, Global Winrate default 50%, stake 100–50,000 Koin, round durations 15/30/45/60/300 seconds, and winning return 1.85x–1.95x including stake.
 
-## 5. Current workstreams
+## 5. Current workstreams — 2027-01-01
 
 | Workstream | Status | Evidence / next action |
 |---|---|---|
-| Persistent execution workflow | DONE | Commit e11a6a5e5370b452828a695d638af722f05c9adf; five files verified on main; GitHub Actions run #432 validation and Worker deployment succeeded. |
-| Gate 0 baseline and dependency map | IN PROGRESS | Source and repository structure have only been sampled. Complete auth, public-page, legacy API, data ownership, Worker, and D1 dependency mapping from current code. |
-| Koin valuation and Admin manual credit specification | NOT STARTED in repository | Add the companion addendum and reconcile it against the active package. |
-| Koin provisioning, balance, reservation, ledger, recovery | NOT STARTED / NOT VERIFIED | Design against actual D1 tables, APIs, and migration history before modifying schema or routes. |
-| Admin Winrate Global / Per User backend | NOT STARTED / NOT VERIFIED | Trace current code and persisted policy model; preview UI is not backend proof. |
-| Outcome engine and regression invariants | NOT STARTED / NOT VERIFIED | Verify server authority, immutable round snapshot, outcome distribution, idempotency, isolation, failure recovery, and settlement. |
-| Public pages and authentication regression | NOT STARTED / NOT VERIFIED | Map exact routes and dependencies, then test before and after relevant changes. |
-| Production D1 data | RETAINED / NO WRITE | Legacy rows and existing migration history preserved; no production D1 mutation in this work unit. |
-| Legacy runtime retirement | LIVE / CLOUDFLARE CONTROL-PLANE VERIFIED | PR #45 hardening merged; main commit `7283ad8ecad2e3ee4120ac4052273da76ea10fd1`; Actions #653 validation and #654 production deploy passed; Worker version `ab539ab7-505d-46ab-a8a4-1f7219e0daf6` at 100%. |
-| Production Worker state after retirement | LIVE / 100% ALLOCATION | Cloudflare deployment ID `57464696-7578-4857-aca3-ab457e859b19`; version `ab539ab7-505d-46ab-a8a4-1f7219e0daf6` (68). External HTTP probe could not be performed from this tool environment; API behavior is covered by CI route tests. |
+| Product authority AC-1/AC-2/AC-3/AC-5 | DONE — documented and merged | PR #177; main commit `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7`; exact-head CI #5890 passed 419/419. |
+| Member Koin Top Up QRIS Dipay | IN PROGRESS — candidate only | PR #166 contains Koin Top Up module and migration 0041. Minimum/maximum merchant amounts and live/sandbox acceptance remain open. Production has no `koin_topup_orders` table. |
+| Market Reference 12-symbol catalogue / 5 timeframes | IN PROGRESS — candidate only | PR #166 carries the 12-symbol master; H4 has been removed in candidate UI/adapter. Exact provider mapping, tick size, spread, freshness and OHLC acceptance for all 12 remain open. |
+| Shared Rp100 conversion | IN PROGRESS — candidate only | PR #166 adds `src/koin-conversion.js` and regression tests; candidate CI must pass before merge. |
+| File hygiene | PARTIAL / CANDIDATE | Candidate restores `tests/file-hygiene.test.mjs`, removes empty `tests/shar.md`, and checks unique increasing migration IDs without placeholder gaps. Exact-head CI remains pending. |
+| Koin backend and Admin Winrate | SOURCE / LOCAL QA ONLY | Unit and isolated-D1 coverage exists in the candidate; production parity and controlled production acceptance are not established. |
+| Protected release and independent review | BLOCKED | GitHub main protection was disabled at audit time; independent formal reviewer approval is absent. Configure and verify required reviewers and production environment protection. |
+| Production D1 / Worker | UNCHANGED — NO WRITE | Worker `biner` v89 at 100%; D1 latest migration 0028. Assignment and Koin Top Up tables absent; Owner and Owner Guard rows 0. Read-only queries showed `rows_written=0`, `changed_db=false`. |
 
-## 6. Validation baseline
+## 6. Current validation evidence
 
-Commands declared by package.json:
-- npm run source:pack
-- npm run check
-- npm test
-- npm run db:local
-- npm run db:remote
-
-The commands were not run manually during checkpoint initialization. For the documentation commit e11a6a5e5370b452828a695d638af722f05c9adf, GitHub Actions run #432 completed successfully: source packing, npm run check, npm test, and deployment of the existing Worker all reported success. A read-only Cloudflare deployment query confirmed version 50c0d0f0-2d1e-4e5f-8802-cfa307043fd5 at 100%. This validates the repository pipeline and deployment for that commit only; it does not prove Gate 0 business invariants, D1 schema correctness, or Member backend functionality.
-
-For schema work, verify the local D1 schema and migration history first. Remote migrations and production data mutations remain separately controlled operations.
+- PR #177 exact-head CI run #5890: **419 passed, 0 failed, 0 skipped**. Source packing, dependency install, full local D1 migrations, source checks and tests passed. Production deploy job skipped.
+- PR #166 latest observed exact candidate HEAD: `5bb96ecd0d09e1313790b50d06f1ae7b14d4d834`. CI run #5897 was still in progress at this checkpoint refresh; no PASS is claimed.
+- Current `main` post-merge CI run #5898 was still in progress at this checkpoint refresh; no PASS is claimed.
+- CI success on a documentation-only authority PR does not prove Top Up, Market Reference or production schema implementation.
 
 ## 7. Immediate next actions
 
-1. Read current source, migrations, and tests only for the Gate 0 workstream; finish the authentication, public-page, legacy API, and data dependency map.
-2. Commit and reconcile the Koin valuation/Admin manual-credit addendum against the package rules.
-3. Design and implement provisioning, balance, reservation, ledger, recovery, and Admin Winrate persistence on local D1; add invariant and regression coverage before any production migration.
-4. Update this checkpoint with exact changed paths and test evidence after each work unit.
+1. Reconcile PR #166 with the latest `main` commit, resolve its stale base, and run full exact-head CI plus schema-aware restore/rollback rehearsals.
+2. Complete independent acceptance of all 12 feeds and five timeframes; confirm Dipay merchant minimum/maximum and run sandbox no-credit plus controlled live paid-invoice tests with separate secure credentials.
+3. Configure Owner authentication and protected production reviewers, obtain independent security approval, verify backup/restore/rollback evidence, and record a formal Gate 0 decision before any production release.
 
+Production D1, Worker traffic, secrets, bindings, public domain, Koin balances, ledger and payment state remain unchanged until the protected Gate 0 release process is authorised.
 
 ## 9. Legacy decommission work unit — 2026-12-13
 

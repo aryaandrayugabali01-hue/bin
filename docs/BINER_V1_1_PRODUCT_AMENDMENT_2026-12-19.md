@@ -36,7 +36,7 @@ Current main source mapping (not a production guarantee until Worker parity is v
 - The documented new-round stake limit remains 100.00–50,000.00 Koin, subject to the release/migration gate.
 - Global Winrate default is 50.00% under the 15 December amendment; Admin can change Global and active, verified Member overrides from 0.00% to 100.00% in 0.01% steps.
 - Initial Member Koin provisioning is 0; Koin credit is manual Admin provisioning only.
-- Koin remains closed-loop, non-cash and non-transferable. It has no IDR/Rupiah valuation or exchange rate. Market Reference symbols are visual references only and never determine outcomes or Koin value.
+- Koin remains closed-loop, non-transferable and non-withdrawable. **SUPERSEDED on 1 January 2027:** the clause that Koin has no IDR/Rupiah valuation or exchange rate is replaced by AC-3, **1 Koin = Rp100** (0.01 Koin = Rp1). Rupiah-normalized Market Reference values may be converted using validated FX and the shared Rp100 rule, but never determine outcomes, Winrate or settlement.
 - **SUPERSEDED on 1 January 2027:** Member Top Up is mandatory through QRIS Dipay and must credit the existing Koin account through the verified, idempotent `TOPUP_CREDIT` ledger flow.
 
 ## 3. Implementation evidence and release boundary

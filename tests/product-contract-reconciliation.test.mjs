@@ -12,12 +12,13 @@ const fnv64Utf16 = value => {
   }
   return hash.toString(16).padStart(16, '0');
 };
-const [readme, packageJson, engine, ui, authority, amendment15, amendment19, payoutDecision, multiplierContract, globalDefault, migration0031, workflow, manifest] = await Promise.all([
+const [readme, packageJson, engine, ui, authority, checkpoint, amendment15, amendment19, payoutDecision, multiplierContract, globalDefault, migration0031, workflow, manifest] = await Promise.all([
   read('../README.md'),
   read('../package.json'),
   read('../src/koin-engine.js'),
   read('../src/ui.js'),
   read('../docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md'),
+  read('../docs/BINER_EXECUTION_STATE.md'),
   read('../docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md'),
   read('../docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-19.md'),
   read('../docs/KOIN_PAYOUT_RANGE_DECISION_2026-12-15.md'),
@@ -75,6 +76,14 @@ test('Current product metadata and README describe a non-cash Koin game with a 5
   assert.match(authority, /1 Koin = Rp100/);
   assert.match(authority, /4H.*not an approved chart timeframe/);
   assert.doesNotMatch(readme, /Top Up.*disabled|Segera Hadir/);
+  assert.match(checkpoint, /AC-1 now requires Member QRIS Dipay Top Up/);
+  assert.match(checkpoint, /re-adopted and confirmed 1 Koin = Rp100 on 1 January 2027/);
+  const legacyStart = checkpoint.indexOf('## 9. Legacy decommission work unit');
+  assert.ok(legacyStart > 0, 'historical work-unit boundary must be present');
+  const currentCheckpoint = checkpoint.slice(0, legacyStart);
+  assert.doesNotMatch(currentCheckpoint, /Member Top Up.*remains disabled/);
+  assert.equal(currentCheckpoint.includes('Koin has no IDR/Rupiah valuation'), false);
+  assert.match(amendment19, /SUPERSEDED on 1 January 2027.*1 Koin = Rp100/);
   assert.match(engine, /const MAX_ROUND_STAKE_CENTS = 50000 \* 100;/);
 });
 
