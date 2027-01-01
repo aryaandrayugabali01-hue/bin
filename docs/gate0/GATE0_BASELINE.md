@@ -243,3 +243,15 @@ Cloudflare version detail for v89 confirms `source=wrangler`, `created_on=2026-1
 - D1 Studio reports rowsWritten=0. Mode remains production metadata GET + SELECT-only D1 + GitHub read-only source/PR/CI inspection. `changed_db=false`.
 - No public/auth page, Worker, D1, binding, secret, traffic, user, balance, ledger, round or settlement changed.
 - Evidence: `evidence/run691-provider-rights-symbol-coverage-and-d1-parity-20270101-2024.md`.
+
+
+## Run G0-R692 — current Worker and D1 identity
+
+- Timestamp: 2027-01-01T14:23:14Z / 2027-01-01 21:23:14 Asia/Jakarta.
+- Authority ZIP SHA-256 MATCH: 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; ZIP integrity PASS, 65 entries.
+- Main HEAD: 7a6f04e0846617e91a0cd6b0dd75bf91856b85ab. Audit branch pre-run HEAD: fdfee57cd25b18da87dc64391617b6ab2d4655d7.
+- Worker biner v89, active version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, deployment f5623454-2c7c-451e-a0c2-fb59e28edff1, 100% traffic. Version metadata has source=wrangler and no commit SHA annotation.
+- D1 biner-db, binding DB, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; applied migration head 0028.
+- Worker secret names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner secret/bootstrap names absent; values not read.
+- D1 SELECT-only inventory: 26 sqlite_master table objects, 34 triggers; migration 0028; rows_written=0; changed_db=false. D1 list metadata num_tables=0 conflicts with the SQL inventory and is not used as schema proof.
+- No production or public/auth resource changed.
