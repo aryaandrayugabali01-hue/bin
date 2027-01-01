@@ -170,3 +170,14 @@ No production Worker, D1, migration, secrets, users, balances, ledger, rounds, s
   - `QA_RELEASE_BASELINE.md`: commit `c2310fdc40a90c80a626734846af51eeee0486bf`.
 - QA branch exact head `433777de4cc319f7d868d524956dba381b2ecf62`; PR #170 remains Draft/open. Biner CI #53062232799 and restore #53062229805 are still running; restore has passed read-only export, exact 0028 verification, isolated restore/migrations and restored-clone integrity/foreign-key/Global-policy checks. G0-537 #53062229813 remains queued behind the older run.
 - No production Worker, D1, secrets, users, balances, ledger, rounds, settlements, public pages or auth pages were changed.
+
+
+### Run 679 — outcome and frontend contract findings (2027-01-01T07:35+07:00)
+
+- Current-main payout implementation matches the direct 19 December correction: profit component 85–95 inclusive, secure random selection, total return 1.85x–1.95x including stake, and integer-cent round-up. Migration 0028 enforces the same payout range. Evidence is recorded in `OUTCOME_ADMIN_AUDIT.md` (commit `e141a6401e00036509ba8a3d4abe8f56a057cf62`).
+- Current-main resolver still lacks fail-closed validation for legacy batch policy rows. PR #170 QA candidate adds Global BATCH_QUOTA rejection, invalid Per User fallback to Global, and both Owner/system pause checks. Candidate tests cover Global and Per User legacy batch rows; candidate not yet merged/deployed.
+- Production remains migration 0028. Main migrations 0031 (Global 50 seed), 0032 (50,000 stake cap) and 0033 (batch insert retirement) are not live. Candidate migration 0040 adds full archive immutability protections; local restore verification is running.
+- Frontend route audit confirms normal authenticated Member allowlist routes to Member Koin views; legacy Rp/IDR and DATA CONTOH strings remain elsewhere in the shared UI bundle but are outside the normal Member route map. Top Up is a disabled placeholder. Exact pre-confirmation disclosure is incomplete and browser-level one-bottom-sheet flow remains unverified. Evidence is recorded in `FRONTEND_ROUTE_MAP.md` (commit `4ea928e2c1af0f9cdb5172565c9b7d33a089febf`).
+- Local Node check of the corrected Owner-QA exact-SHA regex: `RESTORE_WORKFLOW_REGEX_SYNTAX_AND_MATCH: PASS`.
+- Follow-up auth audit commit `ec254bea2e139aa116f84977eaa79d33af19ba1b` records the current-main legacy Admin secret bootstrap defect and QA candidate correction.
+- Current exact-head Biner CI #53062232799 and restore #53062229805 remain in progress; G0-537 #53062229813 remains queued. No final CI/Owner acceptance PASS is claimed.
