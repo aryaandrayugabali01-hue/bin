@@ -1319,3 +1319,11 @@ Current main candidate source routes (not production acceptance):
 - Admin Koin routes require a session user whose role is admin or owner. Koin provisioning uses the target Member ID from the route, but actor_user_id is derived from the authenticated session user. Idempotency is scoped to actor_user_id plus the request key.
 - PER_USER policy target is explicitly validated as an active, verified Member; the acting Admin/Owner remains session-bound.
 - This is current-main source evidence only. Production Worker v89 is older and production Koin tables are empty, so live API/ownership acceptance remains unproven.
+
+## Run G0-R695 — deployed financial route gate (2027-01-01 23:24 WIB)
+
+- Deployed v89 source-map `src/index.js` lines 413–420 defines `LEGACY_DISABLED_API_ROUTES` and `isLegacyFinancialApiRoute`.
+- Legacy wallet, deposits, withdrawals, exchange, trading and Dipay invoice/callback routes are intercepted before handler execution and return the disabled legacy response (410).
+- Authenticated Member UI route allowlist excludes legacy `deposit`, `withdraw`, and `exchange` pages. Legacy UI source remains bundled for non-Member/legacy paths; production legacy financial tables are empty.
+- Koin round/API owner binding and full endpoint error/retry inventory remain subject to the existing API checklist; no new production API calls or writes were made.
+- Evidence: [Run G0-R695](docs/gate0/evidence/run695-production-worker-d1-member-source-audit-20270101-2324.md).
