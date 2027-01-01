@@ -379,3 +379,10 @@ Current source evidence:
 Main CI #53066308875 passed 419/419 with deployment skipped. PR #179 exact-head CI #53070661824 failed 555/559. PR #180 exact-head CI #53085022252 was queued at last check. Fresh public baseline remains partial (5/12 routes; prior same-viewport root screenshots only). Owner custody, full public matrix, Market Reference live acceptance, exact disclosure, isolated restore, Worker rollback and independent release controls remain open.
 
 No production Worker, D1, binding, secret, account, balance, ledger, round, settlement, public or auth mutation occurred. Gate 0 remains NO-GO for functional round, ledger, provisioning, schema, migration or production release work.
+
+
+### Run G0-R681 final poll — 2027-01-01 11:00 WIB
+
+Public Browser Rendering spot checks now confirm seven routes at HTTP 200: /, /index.html, /admin, /admin/login, /owner/login, /privacy and /terms. /owner was rate-limited (HTTP 429 from Browser Rendering), so no origin status is inferred. Full 12-route status and same-viewport screenshot refresh remain incomplete.
+
+PR #180 is Draft/open/unmerged at head a39693cb711a4a07596bf30cf0d8075fc48dc5d4. CI #53085463879 is in progress with isolated D1 migration still running; no test result is claimed. Gate 0 remains NO-GO.
