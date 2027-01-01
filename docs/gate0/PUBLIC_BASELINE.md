@@ -361,3 +361,7 @@ Live origin status is BELUM DIKETAHUI. Browser open to `https://biner.my.id` ret
 ### Public content ownership risk — Run G0-R684
 
 Source inspection of `src/legal-pages.js` finds that the current Privacy Policy and Terms still describe legacy wallet, IDR deposit/withdrawal, exchange and sandbox-trading functions. This is inconsistent with the current 19 December non-cash Koin scope. The pages remain frozen and were not edited. Record this as a public-content/legal review blocker; any content change requires the separate approval specified by the public-page freeze.
+
+## Run G0-R685 — route access limitation (2027-01-01 14:29 WIB)
+
+Direct web-open probes for `/`, `/admin/login`, `/owner/login`, `/privacy`, and `/terms` returned a tool-level “URL is not accessible” response. This is not an HTTP status and is not evidence that a route is down. No new screenshot was captured. Existing screenshot evidence must still be tied to the current Worker/deployment and fixed viewport before public baseline is marked complete.
