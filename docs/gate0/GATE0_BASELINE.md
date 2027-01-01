@@ -373,3 +373,7 @@ Cloudflare version detail for v89 confirms `source=wrangler`, `created_on=2026-1
 - Cloudflare direct API confirms Worker `biner` v95 at 100%, version `64964be0-4b03-451b-a4ab-f89bad948723`, deployment `836d7011-5551-432f-9756-cbd4b7406a8e`, source commit `f7d53334da560831c409a8425130416a13dce748` (PR #176).
 - D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest migration 0028. Read-only mode; rows_written=0; changed_db=false.
 - See [Run 699 evidence](docs/gate0/evidence/run699-current-v95-live-parity-public-d1-ci-recheck-20270102-0324.md).
+
+## G0-R700 identity recheck — 2027-01-02 04:30 WIB
+
+Authoritative ZIP SHA-256 verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`. Current main: `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`. Audit branch remains draft PR #60, base `ebcc6e2c430c268e30fb44556391907f58cd8e6b`, two commits behind current main. Production Worker `biner` v95 at 100%, active source annotation `f7d53334da560831c409a8425130416a13dce748` (PR #176 draft/unmerged). Production D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028. Existing QA Worker `biner-qa` v3 uses separate D1 `biner-qa-db` UUID `9e9c1359-db5b-4837-a53e-bc63ef38a07a`, migration 0041. Run mode remained read-only for production; no Worker/D1/secrets/user/ledger/round mutations occurred.
