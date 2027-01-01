@@ -243,3 +243,10 @@ Production stake trigger still allows 100.00–100,000.00 Koin (10,000–10,000,
 6. PR #175 now also rejects legacy PER_USER distribution/batch fields, but the new exact-head test has not run.
 
 Public baseline remains the accepted Run 655 evidence; no public/auth source changed. Market, Owner, restore/rollback, release protection and live acceptance remain incomplete. No production resource was modified.
+
+
+### Run 679 decision update (2027-01-01 07:28 WIB)
+
+**GATE0_DECISION: NO-GO**
+
+The latest read-only production checks still show Worker v89 at 100% and D1 migration 0028. The QA branch contains targeted Admin-login and malformed-regex test fixes, but exact latest-head CI and isolated restore acceptance have not yet completed. Owner custody, production migration parity, market-reference coverage/rights, restore/rollback, public baseline revalidation and independent release controls remain critical open items. No production resource or data was changed.
