@@ -72,8 +72,11 @@ jobs:
             echo
             echo "Token present: $([ -n "${CLOUDFLARE_API_TOKEN:-}" ] && echo yes || echo no)"
             echo
-            probe "worker secret binding names" "$api/workers/scripts/$CF_WORKER_NAME/secret_bindings"
-            jq -r '.result[]?.name // empty' "$tmp" 2>/dev/null | sort | sed 's/^/  - /' || head -c 200 "$tmp" | tr -d '\n' | sed 's/^/  raw: /'
+            probe "worker secret names" "$api/workers/scripts/$CF_WORKER_NAME/secrets"
+            jq -r '.result[]?.name // empty' "$tmp" 2>/dev/null | sort | sed 's/^/  - /'
+            echo
+            probe "worker settings binding names" "$api/workers/scripts/$CF_WORKER_NAME/settings"
+            jq -r '.result.bindings[]?.name // empty' "$tmp" 2>/dev/null | sort | sed 's/^/  - /'
             echo
             probe "d1 migration head" -X POST --data-binary '{"sql":"SELECT name FROM d1_migrations ORDER BY id DESC LIMIT 1"}' "$api/d1/database/$CF_DATABASE_ID/query"
             jq -r '.result[0].results[0].name // empty' "$tmp" 2>/dev/null | sed 's/^/  - /'
