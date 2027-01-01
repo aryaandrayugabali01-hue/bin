@@ -108,11 +108,17 @@ test('Legacy finance schemas are retained while active APIs are gated by the cen
  const admin=ui.slice(ui.indexOf('async function adminView(){'),ui.indexOf('function mouDocumentHtml('));
  assert.doesNotMatch(admin,/Deposit Wallet Lama|Trading Wallet Lama|Penyesuaian Saldo Lama/);
 });
-test('Separate Admin and Owner login portals use Cloudflare credentials and role sessions', () => {
+test('Separate Admin and Owner login portals enforce Owner-only Admin provisioning', () => {
   assert.ok(worker.includes("path === '/api/admin/login' && method === 'POST'"));
   assert.ok(worker.includes("path === '/api/owner/login' && method === 'POST'"));
-  assert.ok(worker.includes('ADMIN_USERNAME'));
   assert.ok(worker.includes('OWNER_USERNAME'));
+  const loginStart = worker.indexOf('async function controlLogin(');
+  const loginEnd = worker.indexOf('\nasync function admitDualRateLimitAttempt(', loginStart);
+  assert.ok(loginStart >= 0 && loginEnd > loginStart);
+  const controlLogin = worker.slice(loginStart, loginEnd);
+  assert.doesNotMatch(controlLogin, /env\.ADMIN_USERNAME/);
+  assert.doesNotMatch(controlLogin, /env\.ADMIN_PASSWORD/);
+  assert.ok(worker.includes('ADMIN_PROVISIONING_REQUIRES_OWNER'));
   // Portal paths are normalized before matching; aliases and trailing slashes are supported.
   assert.ok(worker.includes("const pagePath=url.pathname.replace(/\\/+$/,'')||'/';"));
   assert.ok(worker.includes("pagePath === '/admin'"));

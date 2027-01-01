@@ -342,6 +342,60 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     });
     assert.equal(ownerRoute.status, 200, 'new Owner cookie must pass guard-bound Owner authorization');
 
+    // Owner is the only role allowed to manually provision a managed Admin.
+    const managedAdminUsername = 'qa-admin-' + randomUUID().slice(0, 8);
+    const managedAdminPassword = 'QA-Admin!2027';
+    const createdAdmin = await api(base, '/api/owner/admins', {
+      cookieName:'biner_owner_session', token:firstOwnerToken,
+      method:'POST',
+      body:{ username:managedAdminUsername, password:managedAdminPassword }
+    });
+    assert.equal(createdAdmin.status, 201, 'Owner must be able to manually provision an Admin');
+    const createdAdminBody = await createdAdmin.json();
+    assert.equal(createdAdminBody.admin.username, managedAdminUsername);
+    assert.equal(createdAdminBody.admin.status, 'ACTIVE');
+    assert.equal(Object.hasOwn(createdAdminBody.admin, 'password_hash'), false);
+
+    const listedAdmins = await api(base, '/api/owner/admins', {
+      cookieName:'biner_owner_session', token:firstOwnerToken
+    });
+    assert.equal(listedAdmins.status, 200);
+    const listedAdminsBody = await listedAdmins.json();
+    const listedAdmin = listedAdminsBody.admins.find(item => item.display_name === managedAdminUsername);
+    assert.ok(listedAdmin, 'new managed Admin must appear in Owner Admin list');
+    assert.equal(Object.hasOwn(listedAdmin, 'password_hash'), false, 'Owner list must not expose password hashes');
+
+    const managedAdminLogin = await api(base, '/api/admin/login', {
+      method:'POST', origin:base,
+      body:{ username:managedAdminUsername, password:managedAdminPassword }
+    });
+    assert.equal(managedAdminLogin.status, 200, 'manually provisioned Admin must authenticate through the managed-account path');
+    const adminCookieMatch = (managedAdminLogin.headers.get('set-cookie') || '').match(/(?:^|,\\s*)biner_admin_session=([^;]+)/);
+    assert.ok(adminCookieMatch, 'managed Admin login must issue the Admin session cookie');
+    const managedAdminToken = decodeURIComponent(adminCookieMatch[1]);
+
+    const duplicateAdmin = await api(base, '/api/owner/admins', {
+      cookieName:'biner_owner_session', token:firstOwnerToken,
+      method:'POST',
+      body:{ username:managedAdminUsername, password:managedAdminPassword }
+    });
+    assert.equal(duplicateAdmin.status, 409, 'Owner cannot provision the same Admin identifier twice');
+    assert.equal((await duplicateAdmin.json()).error.code, 'ADMIN_ID_EXISTS');
+
+    const memberAdminProvisionDenied = await api(base, '/api/owner/admins', {
+      cookieName:'biner_owner_session', token:memberTokenB,
+      method:'POST',
+      body:{ username:'qa-member-forbidden', password:'QA-Admin!2027' }
+    });
+    assert.equal(memberAdminProvisionDenied.status, 403, 'Member cannot provision Admin accounts');
+
+    const adminAdminProvisionDenied = await api(base, '/api/owner/admins', {
+      cookieName:'biner_owner_session', token:managedAdminToken,
+      method:'POST',
+      body:{ username:'qa-admin-forbidden', password:'QA-Admin!2027' }
+    });
+    assert.equal(adminAdminProvisionDenied.status, 403, 'Admin cannot provision another Admin');
+
     const memberKoinAccount = await api(base, '/api/koin/account', {
       cookieName:'biner_session', token:memberTokenB
     });

@@ -71,6 +71,9 @@ class FakeD1 {
     if (sql.includes('SELECT id,email,phone,display_name,password_hash,role,status FROM users WHERE phone=?')) {
       return this.users.find(row => row.phone === args[0]) || null;
     }
+    if (sql.includes("SELECT id,email,display_name,role,status,password_hash FROM users WHERE email=? AND role='admin' LIMIT 1")) {
+      return this.users.find(row => row.email === args[0] && row.role === 'admin') || null;
+    }
     if (sql.includes('SELECT id,email,display_name,role,status FROM users WHERE email=?')) {
       return this.users.find(row => row.email === args[0]) || null;
     }
@@ -227,6 +230,27 @@ class FakeD1 {
   }
 }
 
+async function seedManagedAdmin(DB, username, password) {
+  const salt = new Uint8Array(16).fill(7);
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, key, 256);
+  const passwordHash = 'pbkdf2$100000$' + Buffer.from(salt).toString('base64') + '$' + Buffer.from(bits).toString('base64');
+  const fingerprint = createHash('sha256').update('managed-admin:' + username.toLowerCase()).digest('base64')
+    .replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24);
+  const admin = {
+    id: 'admin-runtime-' + username,
+    email: 'managed-admin-' + fingerprint + '@internal.biner.invalid',
+    display_name: username,
+    role: 'admin',
+    status: 'ACTIVE',
+    phone: null,
+    password_hash: passwordHash,
+    created_at: new Date().toISOString()
+  };
+  DB.users.push(admin);
+  return admin;
+}
+
 function request(path, body, headers = {}) {
   return new Request('https://biner.web.id' + path, {
     method: body === undefined ? 'GET' : 'POST',
@@ -303,6 +327,7 @@ test('Admin and Owner credentials establish separate role-validated sessions', a
     OWNER_USERNAME:'runtime-owner',
     OWNER_PASSWORD:'OwnerRuntime!2026'
   };
+  await seedManagedAdmin(DB, env.ADMIN_USERNAME, env.ADMIN_PASSWORD);
 
   const adminLogin = await app.fetch(request('/api/admin/login', {
     username:env.ADMIN_USERNAME, password:env.ADMIN_PASSWORD
@@ -339,6 +364,7 @@ test('Admin invitation API is locked to the two-code whitelist and cannot issue 
     OWNER_USERNAME:'runtime-owner',
     OWNER_PASSWORD:'OwnerRuntime!2026'
   };
+  await seedManagedAdmin(DB, env.ADMIN_USERNAME, env.ADMIN_PASSWORD);
   const login = await app.fetch(request('/api/admin/login', {
     username:env.ADMIN_USERNAME, password:env.ADMIN_PASSWORD
   }), env, {});

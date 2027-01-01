@@ -384,30 +384,21 @@ async function ensureOwnerControlUser(env, username, email) {
   return owners[0];
 }
 async function ensureControlUser(env, role, username) {
+  if (role !== 'owner') {
+    throw Object.assign(new Error('Admin accounts must be provisioned by the Owner.'), {
+      status: 403,
+      code: 'ADMIN_PROVISIONING_REQUIRES_OWNER'
+    });
+  }
   const fingerprint = await digest(role + ':' + username.toLowerCase());
   const suffix = fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24);
   const email = role + '-' + suffix + '@internal.biner.invalid';
-  if (role === 'owner') return ensureOwnerControlUser(env, username, email);
-  let account = await env.DB.prepare('SELECT id,email,display_name,role,status FROM users WHERE email=? LIMIT 1').bind(email).first();
-  if (!account) {
-    const id = uuid();
-    await env.DB.prepare("INSERT OR IGNORE INTO users(id,email,display_name,password_hash,role,status) VALUES(?,?,?,'control-secret-only',?,'ACTIVE')")
-      .bind(id, email, username, role).run();
-    account = await env.DB.prepare('SELECT id,email,display_name,role,status FROM users WHERE email=? LIMIT 1').bind(email).first();
-  }
-  if (!account) throw new Error('Control account could not be created.');
-  if(account.role!==role)throw Object.assign(new Error('Role akun kontrol tidak sesuai konfigurasi.'),{status:403,code:'CONTROL_ROLE_MISMATCH'});
-  if(account.status!=='ACTIVE')throw Object.assign(new Error('Akun kontrol dinonaktifkan oleh Owner.'),{status:403,code:'CONTROL_ACCOUNT_DISABLED'});
-  if(account.display_name!==username){await env.DB.prepare('UPDATE users SET display_name=?,updated_at=? WHERE id=?').bind(username,new Date().toISOString(),account.id).run();account={...account,display_name:username};}
-  return account;
+  return ensureOwnerControlUser(env, username, email);
 }
 async function controlLogin(request, env, role) {
   const configured = role === 'owner'
     ? [{ username: env.OWNER_USERNAME, password: env.OWNER_PASSWORD }]
-    : [
-        { username: env.ADMIN_USERNAME, password: env.ADMIN_PASSWORD },
-        { username: env.ADMIN_USERNAME2, password: env.ADMIN_PASSWORD2 }
-      ];
+    : [];
   const credentials = configured.filter(item => item.username && item.password);
   if (role === 'owner' && !credentials.length) return fail('Akun Owner belum dikonfigurasi di Cloudflare Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
   const body = await readJson(request);
@@ -415,19 +406,14 @@ async function controlLogin(request, env, role) {
   const password = String(body.password || '');
   let matched = credentials.some(item => constantTimeEqual(username, item.username) && constantTimeEqual(password, item.password));
   let account = null;
-  let managedAccountFound = false;
   if (!matched && role === 'admin' && /^[a-zA-Z0-9_.-]{3,40}$/.test(username)) {
     const fingerprint = await digest('managed-admin:' + username.toLowerCase());
     const email = 'managed-admin-' + fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) + '@internal.biner.invalid';
     const managed = await env.DB.prepare("SELECT id,email,display_name,role,status,password_hash FROM users WHERE email=? AND role='admin' LIMIT 1").bind(email).first();
-    managedAccountFound = Boolean(managed);
     if (managed && managed.status === 'ACTIVE' && await verifyPassword(password, managed.password_hash)) {
       account = managed;
       matched = true;
     }
-  }
-  if (role === 'admin' && credentials.length === 0 && !managedAccountFound) {
-    return fail('Akun Admin belum dikonfigurasi. Tambahkan pasangan ADMIN_USERNAME dan ADMIN_PASSWORD (atau ADMIN_USERNAME2 dan ADMIN_PASSWORD2) pada Cloudflare Worker Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
   }
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
   const limiterKeys = [
@@ -439,7 +425,10 @@ async function controlLogin(request, env, role) {
   }
   if (!matched) return fail('Username atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
   await env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(limiterKeys[1]).run();
-  if (!account) account = await ensureControlUser(env, role, username);
+  if (!account) {
+    if (role !== 'owner') return fail('Username atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
+    account = await ensureControlUser(env, role, username);
+  }
   const maxAge = role === 'owner' ? 4 * 60 * 60 : 2 * 60 * 60;
   const cookieName = role === 'owner' ? 'biner_owner_session' : 'biner_admin_session';
   const token = await sessionForUser(env, account.id, maxAge);
