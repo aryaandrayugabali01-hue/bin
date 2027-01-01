@@ -6,14 +6,14 @@
 
 ## 1. Source and decision authority
 
-Keep these categories separate:
+Keep product authority, historical references, implementation evidence and operating procedures separate:
 
-1. **Product authority:** the active BINER Member v1.1 reference package. Its root README is the highest authority within that package; detailed documents and mockups follow it. The package MANIFEST records the exact files and hashes. The 99_ARSIP_NON_AKTIF folder is historical, not an active instruction.
-2. **Later BOS decisions:** an explicit, dated BOS decision may amend an earlier product rule only in the exact scope it addresses. Record the decision and its effective scope in the execution checkpoint and a dedicated specification/addendum before implementing it.
-3. **Implementation evidence:** current repository source, migrations, test results, D1 state, Worker configuration, and deployment records establish what is actually implemented. Product documents do not prove implementation.
-4. **Operating procedure:** AGENTS.md and this document govern how work is resumed, executed, tested, and recorded. They do not override product decisions.
+1. **Active product rules:** [BOS Product Authority — 1 January 2027](BOS_PRODUCT_AUTHORITY_2027-01-01.md) contains exactly three active product rules: QRIS Dipay Top Up, the 12-symbol Market Reference catalogue, and 1 Koin = Rp100.
+2. **Historical reference ZIP:** keep the 11 December package immutable. All other product-rule clauses in that package, dated amendments, older prompts and PRs are historical only and are not active requirements.
+3. **Implementation evidence:** current repository source, migrations, test results, D1 state, Worker configuration and deployment records establish what is actually implemented. Product documents do not prove implementation.
+4. **Operating procedure:** AGENTS.md and this document govern how work is resumed, executed, tested and released. They are operating procedures, not additional product rules.
 
-When sources conflict, identify the exact conflicting statements, apply the precedence above, record the resolution, and continue on unaffected work. If an essential decision is genuinely absent, mark it **belum diketahui** and isolate only the blocked task.
+When sources conflict, use only the three active product rules above. Preserve older records for traceability without treating their superseded product clauses as instructions. Mark unverified implementation facts **belum diketahui**.
 
 ## 2. First five-minute session start
 
@@ -32,7 +32,7 @@ At every execution, reopen the exact Library ZIP, verify its filename and SHA-25
 - If the hash differs, a manifest entry is missing, or a required document cannot be read, create a dated comparison record and verify all manifest entries before applying product rules.
 - Do not ask the user to re-upload a file already available in the Library. If it is genuinely unavailable, record the exact blocker and continue independent checks.
 - The ZIP is specification/mockup material, not source code or a deployment artifact. Do not rebuild application code from mockups.
-- The current BOS Product Authority supersedes contrary package and amendment clauses for AC-1, AC-2, AC-3 and AC-5. Keep the ZIP immutable. Record new decisions in the single authority document and update the execution checkpoint; do not create parallel active decision files.
+- The current BOS Product Authority is the only active product-rule source and contains exactly three rules. All other product-rule clauses in the immutable ZIP and dated amendments are historical only. Keep the ZIP immutable; record later BOS decisions in the single authority document and execution checkpoint.
 
 ## 4. Persistent checkpoint and task ledger
 
