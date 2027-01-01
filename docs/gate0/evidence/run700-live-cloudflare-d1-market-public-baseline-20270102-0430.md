@@ -90,3 +90,7 @@ No production Worker deployment, D1 write/migration, secret/binding change, Owne
 **GATE 0 NO-GO.** Owner, production parity, Global policy seed, 50,000 cap, batch write retirement, live Top Up/IDR drift, exact market mapping, complete public baseline, local restore, PR #176 CI and independent PR #183 review remain unresolved.
 
 Next exact task: **G0-R701 — Owner bootstrap/security QA against existing biner-qa, plus completion of legal/auth public screenshot baseline.**
+
+## Additional privacy-page screenshot
+
+The privacy page mobile screenshot is stored at `screenshots/run700-privacy-mobile-390x844.png`: CSS viewport 390×844, deviceScaleFactor 2, PNG 780×1688, 709274 bytes, SHA-256 `126b69fe421cd179794ad61f04554a4a7b5f3096b0316f27f9932570d570a545`. The file was re-fetched from the audit branch and verified as a complete PNG with IEND. Terms and auth screenshots remain pending.
