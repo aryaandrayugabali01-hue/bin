@@ -587,3 +587,4 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - Production public/auth pages, Worker, D1, bindings, secrets, traffic, balances, ledger, rounds, settlements and users changed: NO.
 - Gate 0: NO-GO.
 - Next exact task: obtain current licensed provider account catalog/rights for the four exact symbols and five timeframes, then verify freshness/error handling in isolated QA; keep production unchanged.
+- Follow-up public documentation check: Twelve Data documents /cryptocurrencies and /forex_pairs catalogs, XAU/USD and BTC/USD examples, and 1min/5min/15min/30min/1h intervals; exact BTC/USDT and ETH/USDT account rows remain BELUM DIKETAHUI.
