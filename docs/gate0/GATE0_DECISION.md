@@ -816,3 +816,11 @@ Current-v95 Playwright baseline workflow #53195327289 failed. HTTP route matrix:
 ### G0-R699 edge challenge blocker detail
 
 Cloudflare zone settings confirm Browser Check ON and Bot Fight Mode ON with JS detection; security level is medium. These settings are consistent with the 17/17 Playwright screenshot 403 challenge pages. Exact event/rule remains BELUM DIKETAHUI, and no security setting was changed. Current-v95 visual baseline remains unverified.
+
+## G0-R700 decision update — 2027-01-02 04:30 WIB
+
+**NO-GO remains.** Cloudflare confirms production Worker v95 at 100% from source commit `f7d53334da560831c409a8425130416a13dce748`, PR #176 (open draft, unmerged). Its deployed source contains Top Up/Dipay routes and `IDR_PER_KOIN=100`, contrary to the 19 December authority. Production D1 remains migration 0028, stake maximum 100,000.00 Koin, no Owner/active Admin, no Global policy version/audit, no 0031/0032/0039/0040 parity. The batch table has only a delete guard; new rounds reject batch references, but full INSERT/UPDATE retirement is unverified.
+
+Current main is `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`; audit PR #60 is draft and two commits behind main. Biquote documents BTCUSD/ETHUSD, not the required BTC/USDT and ETH/USDT; runtime 20-combination acceptance is incomplete. Public baseline now has valid root mobile/desktop screenshots, but legal/auth screenshots remain incomplete and two hero assets were previously 404. D1 export completed through the connected Cloudflare account, but local restore is unverified because download DNS failed and the GitHub Actions export token returned error 10000. PR #176 exact-head CI fails; PR #183 lacks independent review.
+
+No functional round/ledger/schema/data changes or production release are authorized.
