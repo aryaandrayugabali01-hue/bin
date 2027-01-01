@@ -1311,3 +1311,11 @@ Current main candidate source routes (not production acceptance):
 - Production v89 `src/market-data.js` also exports `getLiveTradeMarketData(symbol, interval)` for legacy candle/order-book data, but production `src/index.js` imports only `getLiveMarketSnapshot`; the candle function is not wired to the Worker route.
 - The Member Arena currently does not consume `GET /api/market`; its four BOS symbol rows and chart remain placeholders. No endpoint currently proves the required four-symbol + five-timeframe Member contract.
 - Rate-limit/backoff handling for market providers and Member-facing stale/disconnect states remain **BELUM DIKETAHUI / not implemented in the Member path**.
+
+
+## Run G0-R692 — session-bound Koin ownership
+
+- Current main src/koin-engine.js receives the authenticated user object from the Worker dispatcher. Member account, rounds, round detail and ledger queries bind to user.id; startRound inserts the round with user.id. Client-supplied user_id is not used as the Member owner.
+- Admin Koin routes require a session user whose role is admin or owner. Koin provisioning uses the target Member ID from the route, but actor_user_id is derived from the authenticated session user. Idempotency is scoped to actor_user_id plus the request key.
+- PER_USER policy target is explicitly validated as an active, verified Member; the acting Admin/Owner remains session-bound.
+- This is current-main source evidence only. Production Worker v89 is older and production Koin tables are empty, so live API/ownership acceptance remains unproven.
