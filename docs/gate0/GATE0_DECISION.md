@@ -517,3 +517,10 @@ No production mutation occurred. **GATE0_DECISION: NO-GO**
 ### Run G0-R686 — Top Up placeholder parity
 
 Deployed v89 `src/ui.js` has no literal `Top Up` or `Segera Hadir` label, while current main has the required disabled placeholder. No active payment/ledger path was established. Treat this as an additional deployed UI parity gap; Gate 0 remains NO-GO.
+
+
+## Run G0-R687 — updated critical decision matrix
+
+**GATE0_DECISION: NO-GO.** Current live evidence confirms Worker v89 at 100% and D1 migration 0028. Owner and owner_guard are zero; active secret-name listing has no Owner credentials/bootstrap key; production source still has direct Admin-secret fallback. PR #183 has been synchronized with current main and its previous identical tree passed 422/422, but it remains Draft with no review and no exact-merge-commit workflow run.
+
+Production D1 still has six legacy symbol constraints, BATCH_QUOTA compatibility constraints, no live batch INSERT/UPDATE guard, and a 100,000 Koin stake ceiling. Candidate UI still lacks the 30m timeframe, live quotes/charts and exact BOS disclosure. D1 Time Travel and prior Worker version metadata exist, but restore/rollback rehearsal is not proven. No production writes or deployments occurred. See `evidence/run687-live-cloudflare-github-recheck-20270101-1626.md`.
