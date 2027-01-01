@@ -291,3 +291,12 @@ The corrected PR #183 head `ad83c8a847a96dc61e8b1af9d64aba187762be59` passed CI 
 - PR #183 head `9a6b38ae3a76139cd851538b3b78bce35a551606` removes the direct Admin-secret bootstrap, allows only an existing ACTIVE managed Admin with a stored password hash, and makes `ensureControlUser` Owner-only. Exact-head CI #53119331234 is SUCCESS (422/422), deploy SKIPPED. PR is open, mergeable, not merged; reviews=[] and requested_reviewers=[].
 - The latest automated code-review attempt on PR #183 failed because the connected code-review service reached its usage limit. Independent review remains outstanding. Main branch metadata reports `protected=false`; rulesets endpoint returned an empty list. Branch-protection details endpoint returned 403.
 - Owner bootstrap custody remains unavailable in production until the approved Owner credentials/bootstrap mechanism is provisioned under release control. No secret values or user PII were accessed.
+
+
+## Run G0-R692 — Owner custody and role-state recheck
+
+- Worker settings GET returned only secret binding names ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET; no OWNER_USERNAME, OWNER_PASSWORD or BINER_BOOTSTRAP_KEY. Secret values were not read.
+- Production D1 aggregates: Owner=0, owner_guard=0, active Admin=0, Admin/CLOSED=1. No admin assignment table exists.
+- Current main src/index.js still has direct Admin-secret login/bootstrap at lines 408–430. PR #183 removes that path and requires existing managed Admin credentials; its Owner route provisions Admins. PR #183 remains open/unmerged with zero review submissions and zero requested reviewers.
+- Branch-protection read returned 403 and rulesets returned []; branch protection remains BELUM DIKETAHUI.
+- No credential, secret, account, session or user record was read or mutated.
