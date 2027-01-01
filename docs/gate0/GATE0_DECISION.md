@@ -766,3 +766,10 @@ No functional round, outcome, ledger, provisioning, schema, or production data w
 - UI Boot QA #53175000265 on PR #176 head remains in progress at the full regression-suite step; Chromium/browser validation has not started. Production Live Observation #53175000285 was cancelled. No post-v95 browser result yet.
 - PR #176 remains open/draft/unmerged. PR #184 CI passed 420/420; its deploy job was skipped.
 - Gate 0 remains **NO-GO**.
+
+## G0-R697 — 2027-01-02 01:31 WIB — consolidated decision
+
+**GATE 0 remains NO-GO.** Current production v95 is at 100% traffic and contains Top Up UI/API, Dipay callback and IDR-per-Koin logic, despite the direct BOS authority requiring a disabled placeholder and no Koin/Rupiah exchange rate. PR #176 is open/draft/unmerged and contains 24-Dec/1-Jan documents that conflict with the current direct BOS authority. D1 remains at migration 0028; Owner and Koin data are absent; stake cap is 100,000; batch archival writes are not fully guarded; market provider acceptance, browser baseline and restore/rollback remain unverified. See [Run 697 evidence](evidence/run697-live-v95-d1-trigger-topup-market-owner-recheck-20270102-0131.md).
+
+No production resource was changed.
+
