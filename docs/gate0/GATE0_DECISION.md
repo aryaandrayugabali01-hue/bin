@@ -551,3 +551,11 @@ Still critical:
 6. Production restore and Worker rollback rehearsal remain unverified.
 
 No production Worker, D1, secret, binding, user, balance, ledger, round, settlement or public/auth page changed.
+
+## Run G0-R688 follow-up — Market Reference implementation audit
+
+- Production v89 source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` has a legacy candle module for PAXG/BTC/ETH/BNB/SOL/XRP/GOLD and intervals 1m/5m/15m/1H/4H/1D/1W/1M; no 30m. The candle function is not imported by Worker `src/index.js`.
+- Production Member Arena remains on six legacy symbols and a chart placeholder.
+- Current main candidate lists the four BOS symbols but only provides 24-hour ticker data for legacy bases, and the Member Arena still renders placeholder quotes/chart with no chart timeframe controls. `GET /api/market` is not consumed by Member Arena.
+- Provider fallback, cache TTL and stale window exist in the backend ticker module; Member-facing loading/stale/disconnect/rate-limit/error states and exact disclosure are not complete.
+- This newly verified Market Reference gap is a critical NO-GO item. No source, public page or production resource was changed.
