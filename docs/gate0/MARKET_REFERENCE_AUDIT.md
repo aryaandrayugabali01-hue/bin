@@ -1681,3 +1681,11 @@ Current run authority is the explicit four-symbol visual-only contract: BTC/USDT
 - Separate `src/market-data.js` still defines a six-base ticker (PAXG/BTC/ETH/BNB/SOL/XRP); its relationship to Koin Arena is not established. It is not accepted as proof of the four-symbol Koin feed.
 - Source/outcome separation is source-level PASS; live market-reference and disclosure acceptance remain NO-GO.
 - Deployed v89 source is exactly attributable to commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`; current main market/Koin UI source is not deployed.
+
+
+## Run G0-R687 — exact current-main Market Reference source check
+
+- Current main `src/koin-engine.js` contains the four approved symbols, 50,000.00 Koin cap and PROBABILITY path; no BATCH_QUOTA runtime token was found in this module.
+- Current main `src/ui.js` contains all four approved symbol labels, but quotes/charts remain placeholders. Full-file check finds 1m, 5m, 15m and 1H, but not 30m. The exact BOS pre-confirmation disclosure string is absent.
+- Separate current main `src/market-data.js` still defines a legacy six-base ticker (PAXG/BTC/ETH/BNB/SOL/XRP) using legacy Kraken/Binance/CoinGecko paths; it is not evidence of the required four-symbol/five-timeframe Koin feed.
+- Deployed Worker v89 remains attributable to the older source commit identified in Run 686. Live feed mapping, freshness and chart acceptance remain NO-GO.
