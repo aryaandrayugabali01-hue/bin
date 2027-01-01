@@ -301,3 +301,29 @@ The shared/public/auth style drift was restored on the non-production candidate 
 ### Latest candidate head and CI state
 
 PR #179 now points to `556ae4b797aa1ea6ca8486a99f8ad01469382c08`. Its latest Biner CI #5950 is in progress: setup/dependencies PASS, isolated D1 migration is running, source/regression tests pending. The previous 556/558 failure was traced to two stale password assertions; both are corrected to the frozen six-character main contract. Gate 0 remains NO-GO pending exact-head CI, Owner and production parity, public screenshot acceptance, live market/provider evidence and restore/rollback proof.
+
+### Run G0-R10 — 2027-01-01T09:29:33+07:00 Asia/Jakarta
+
+**Decision: NO-GO.**
+
+#### Current authority reconciliation
+The direct BOS instruction in the active run explicitly reaffirms the 19-Dec correction and the 11-Dec ZIP scope: Top Up disabled, Koin has no Rupiah value or conversion, Market Reference is visual only with BTC/USDT, ETH/USDT, XAU/USD and EUR/USD, and the approved five chart timeframes remain 1m/5m/15m/30m/1H. Winning profit component remains 0.85–0.95 inclusive in 0.01 increments, separate from Admin Winrate.
+
+Current main contains `docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md`, which asserts conflicting AC-1/AC-2/AC-3 decisions (QRIS Top Up, 12 symbols, 1 Koin = Rp100). This is a critical authority-drift blocker for any candidate reconciliation. For this run, the direct BOS instruction supplied in the active request is the controlling instruction. The conflicting main document must not be used to reintroduce the superseded product scope.
+
+#### Candidate and CI
+PR #179 is Draft/open/unmerged at head `556ae4b797aa1ea6ca8486a99f8ad01469382c08`, base main `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7`, with 87 changed files. It includes active Dipay QRIS code, migration `0041_koin_topup_qris.sql`, Rupiah/Koin conversion, and a 12-symbol catalogue. These changes conflict with the current BOS instruction and are excluded from acceptance. Exact-head CI #53070661824 failed: 555/559 PASS, 4 FAIL in Stage 1 palette/public style assertions; isolated full D1 migration step passed; schema-aware Worker build was skipped. Main CI #53066308875 succeeded with deployment skipped.
+
+#### Live production evidence
+Worker `biner` v89 is at 100%. D1 `biner-db` remains at migration 0028, with 24 tables. `admin_user_assignments` and `koin_topup_orders` are absent. Owner and owner_guard rows are zero; Koin accounts, ledger, rounds, policy versions and policy audit rows are zero. One Admin is CLOSED; five Members are ACTIVE and eleven are CLOSED. All current-run D1 queries are SELECT-only (`rowsWritten=0`).
+
+#### Remaining critical NO-GO items
+1. Resolve the authority conflict between the direct BOS instruction and the contradictory 1-Jan main document before accepting any product candidate.
+2. Establish Owner custody and first-Owner/first-Admin acceptance against the deployed Worker.
+3. Complete fresh public-route HTTP and same-viewport screenshot evidence with SHA-256 and visual comparison.
+4. Complete Market Reference provider mapping/freshness/error acceptance for the four approved symbols and five timeframes; confirm the feed remains disconnected from outcome logic.
+5. Complete exact-head CI, isolated restore, Worker rollback and independent release-control evidence.
+6. Establish production parity and migration plan only after Gate 0 GO; production remains migration 0028.
+
+No production resource or user/Koin state was changed. Gate 0 remains NO-GO for functional round, ledger, provisioning, schema, migration or production release work.
+
