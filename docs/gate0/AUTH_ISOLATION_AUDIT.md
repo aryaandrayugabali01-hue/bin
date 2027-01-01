@@ -143,3 +143,10 @@ Production D1 has 0 Owner rows, 0 owner_guard rows, 0 ACTIVE Admins and 1 CLOSED
 - Exact-head CI and direct Owner/Admin acceptance remain pending; no authentication acceptance PASS is claimed.
 
 **Gate 0:** auth/ownership remains NO-GO until Owner custody, schema parity, assignment enforcement, exact-head QA, and A/B account-isolation evidence are complete.
+
+
+### Current-main versus QA candidate — Owner-only Admin provisioning
+
+- Current main `src/index.js` blob `d44b03c4647336718de6e3e606899743bdec4a81`, `controlLogin()` around line 510, still loads `ADMIN_USERNAME/ADMIN_PASSWORD` and the second legacy Admin pair. A successful matching legacy credential can reach `ensureControlUser(env, role, username)`, which creates a managed Admin. This contradicts the locked manual Owner-provisioning contract.
+- QA candidate `src/index.js` blob `90c345da83339e91614a0a7da97f8b865728c162` removes direct Admin secret authentication; only an already provisioned ACTIVE managed Admin can authenticate. Missing, unknown, closed and incorrect Admin credentials share the generic 401 response. Owner direct bootstrap remains separate and `ensureControlUser()` rejects non-Owner roles.
+- The candidate is not merged and is not deployed. Current main/production remains the blocker; candidate acceptance is pending CI and isolated Owner/Admin QA.
