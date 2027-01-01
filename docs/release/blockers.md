@@ -1,7 +1,7 @@
 # BINER v1.1 — Release Blockers
 
 **Tanggal:** 2026-12-31 (UTC) / 2027-01-01 (WIB).
-**Branch:** `arena/02e8dc21-bin` (merge v1.1: Top Up QRIS Dipay, katalog 12 simbol, timeframe chart M1/M5/M15/M30/H1/H4) di atas konsolidasi PR #170.
+**Branch:** `arena/02e8dc21-bin` (merge v1.1: Top Up QRIS Dipay, katalog 12 simbol, timeframe chart lima M1/M5/M15/M30/H1) di atas konsolidasi PR #170.
 **Keputusan rilis:** **`BINER_FULL_STACK_PRODUCTION_READY = NO-GO`**.
 
 Urutan prioritas: **P0** = menghalangi rilis/berisiko data atau uang; **P1** = wajib sebelum GO; **P2** = perbaikan kualitas/operasional. Status: `OPEN` (belum dikerjakan), `BLOCKED` (butuh akses/approval eksternal), `CLOSED` (tuntas di unit kerja ini).
@@ -39,7 +39,7 @@ Urutan prioritas: **P0** = menghalangi rilis/berisiko data atau uang; **P1** = w
 | ID | Item | Detail | Status |
 |---|---|---|---|
 | B-14 | Dua test integrasi D1 butuh env khusus dan tidak berjalan pada `CI=true npm test` default | `tests/admin-assignment-restored-d1-http.integration.test.mjs` (`BINER_RESTORED_D1_INTEGRATION=1`, butuh snapshot produksi) — skip disengaja, gagal-closed. | Dijelaskan; tidak menutupi critical path |
-| B-15 | ~~Istilah timeframe UI~~ | **SELESAI 2027-01-01:** timeframe chart `M1/M5/M15/M30/H1/H4` (default M15) terpisah dari durasi ronde `15s/30s/45s/60s/5m`; interval hanya tampil bila sumber menyediakan datanya. `src/member-market.js` `MEMBER_MARKET_TIMEFRAMES`; durasi ronde `5m` gagal-tertutup (`MARKET_RESOLUTION_NOT_READY`). | **CLOSED** |
+| B-15 | ~~Istilah timeframe UI~~ | **SELESAI 2027-01-01:** lima timeframe chart `M1/M5/M15/M30/H1` (default M15) terpisah dari durasi ronde `15s/30s/45s/60s/5m`; interval hanya tampil bila sumber menyediakan datanya. `src/member-market.js` `MEMBER_MARKET_TIMEFRAMES`; durasi ronde `5m` gagal-tertutup (`MARKET_RESOLUTION_NOT_READY`). | **CLOSED** |
 | B-16 | Sisa file legacy UI/CSS | `legacyTradeView`, CSS `.nx-dipay-*`, state `exchangeFrom`/`dipayInvoice` masih ada; sudah ditandai agar tidak menyesatkan. | **OPEN** (kebersihan) |
 | B-17 | `.dev.vars.example` masih mencantumkan `ADMIN_USERNAME` | Contoh env lokal legacy; bukan secret. Perlu diselaraskan ke model Owner-provisioned Admin. | **OPEN** |
 | B-18 | ~~Akar kegagalan runner GitHub Actions belum diketahui~~ | Runner kembali pulih pada run `53053206835` (SUCCESS); penyebab sebelumnya tidak pernah diumumkan — dicatat sebagai **BELUM DIKETAHUI**, tidak diulang lagi. | **CLOSED (gejala hilang)** |

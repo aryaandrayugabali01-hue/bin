@@ -63,9 +63,9 @@ Pemilik menegaskan kembali pada sesi yang sama bahwa **keputusan terbaru pemilik
 
 ## AC-5 — Timeframe chart vs durasi ronde
 
-**Keputusan final: timeframe chart `M1/M5/M15/M30/H1/H4`, default `M15`, terpisah dari durasi ronde.**
+**Keputusan final: lima timeframe chart `M1/M5/M15/M30/H1`, default `M15`, terpisah dari durasi ronde.**
 
-- Timeframe chart: `M1, M5, M15, M30, H1, H4`; default tampilan `M15`.
+- Timeframe chart (lima): `M1, M5, M15, M30, H1`; default tampilan `M15`. `H4` BUKAN timeframe chart yang disetujui (instruksi pemilik 2027-01-01: "lima timeframe").
 - Durasi ronde Koin: `15s, 30s, 45s, 60s, 5m`; keduanya tidak boleh dicampur dalam UI maupun QA.
 - Interval hanya ditampilkan bila sumber datanya benar-benar menyediakan; Frankfurter (kurs harian) tidak pernah disajikan sebagai candle intraday.
 - Ronde `5m` (Hybrid 2 pip) saat ini gagal-tertutup: `503 MARKET_RESOLUTION_NOT_READY` sampai feed per simbol lulus acceptance.

@@ -3995,7 +3995,7 @@ async function loadMemberInstrumentCandles(force=false){
   state.koinMarketCandles=bars.map(bar=>({open_time:String(bar.open_time||''),t:Date.parse(bar.open_time),open:Number(bar.open_koin),high:Number(bar.high_koin),low:Number(bar.low_koin),close:Number(bar.close_koin),volume:0})).filter(bar=>Number.isFinite(bar.t)&&[bar.open,bar.high,bar.low,bar.close].every(v=>Number.isFinite(v)&&v>0));
   if(state.koinMarketCandles.length<2)state.koinMarketCandlesError=state.koinMarketCandlesStatus==='STALE'?'Data candle terakhir sudah stale.':'Belum tersedia OHLC valid dari provider untuk timeframe ini.';
  }catch(error){
-  if(requestId===state.koinMarketCandlesRequestId){state.koinMarketCandlesStatus='UNAVAILABLE';state.koinMarketCandlesError=error.message||'Market Reference tidak tersedia.';state.koinMarketTimeframes=['M1','M5','M15','M30','H1','H4'];}
+  if(requestId===state.koinMarketCandlesRequestId){state.koinMarketCandlesStatus='UNAVAILABLE';state.koinMarketCandlesError=error.message||'Market Reference tidak tersedia.';state.koinMarketTimeframes=['M1','M5','M15','M30','H1'];}
  }finally{
   if(requestId===state.koinMarketCandlesRequestId){state.koinMarketCandlesLoaded=true;state.koinMarketCandlesLoading=false;if(state.user&&state.user.role==='user'&&state.page==='arena'&&state.koinArenaMode==='trading')render();}
  }
@@ -5463,7 +5463,7 @@ function memberKoinArenaView(){
  const providerLabel=quote&&quote.provider?quote.provider:selectedSymbol.provider;
  const chartRows=Array.isArray(state.koinMarketCandles)?state.koinMarketCandles:[];
  const chartReady=chartRows.length>=2&&state.koinMarketCandlesAcceptance==='ACCEPTED'&&['FRESH','FRESH_FROM_CACHE'].includes(state.koinMarketCandlesStatus);
- const chartTimeframes=Array.isArray(state.koinMarketTimeframes)&&state.koinMarketTimeframes.length?state.koinMarketTimeframes:['M1','M5','M15','M30','H1','H4'];
+ const chartTimeframes=Array.isArray(state.koinMarketTimeframes)&&state.koinMarketTimeframes.length?state.koinMarketTimeframes:['M1','M5','M15','M30','H1'];
  const chartControls=chartTimeframes.map(frame=>'<button type="button" data-koin-market-timeframe="'+esc(frame)+'" class="'+(state.koinMarketTimeframe===frame?'is-active':'')+'" aria-pressed="'+(state.koinMarketTimeframe===frame?'true':'false')+'">'+esc(frame)+'</button>').join('');
  const chartMarkup=chartReady?memberKoinMarketCandleSvg(chartRows,selectedAsset):'<div class="biner-arena-v11-chart-grid"></div><p>'+(state.koinMarketCandlesLoading?'Memuat candle provider…':esc(state.koinMarketCandlesError||'OHLC belum lolos penerimaan runtime.'))+'</p>';
  const chartDisclosure=esc(providerLabel||'Market Reference')+' · '+esc(state.koinMarketCandlesStatus||'UNAVAILABLE')+' · FX '+esc(state.koinMarketFxDate||'belum tersedia')+' · '+esc(state.koinMarketCandlesAcceptance||'PENDING_RUNTIME_QA');

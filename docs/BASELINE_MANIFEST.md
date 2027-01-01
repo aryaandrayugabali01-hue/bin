@@ -4,7 +4,7 @@
 **Captured:** 2026-12-11  
 **Purpose:** Pin the approved product-reference package so repeated sessions do not re-extract or re-audit an unchanged ZIP.
 
-> **Current authority:** `OWNER_DECISION_2027-01-01.md` governs AC-1, AC-2, AC-3 and the chart timeframes. Revisi 8 ZIP is the **active** reference for Top Up QRIS Dipay, the 12-symbol Market Master, `1 Koin = Rp 100` and chart timeframes `M1/M5/M15/M30/H1/H4`; the 29 December 2026 notes that forbade them are historical/superseded.
+> **Current authority:** `OWNER_DECISION_2027-01-01.md` governs AC-1, AC-2, AC-3 and the chart timeframes. Revisi 8 ZIP is the **active** reference for Top Up QRIS Dipay, the 12-symbol Market Master, `1 Koin = Rp 100` and the five chart timeframes `M1/M5/M15/M30/H1` (default M15); the 29 December 2026 notes that forbade them are historical/superseded.
 
 ## Reference archive identity
 

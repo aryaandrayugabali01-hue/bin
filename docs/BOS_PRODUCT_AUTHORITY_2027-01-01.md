@@ -54,7 +54,7 @@ All twelve catalogue entries must remain visible as supported Market Reference i
 
 Market Reference is visual only. It must not determine round outcomes, Winrate, payout or settlement.
 
-## 4. AC-5 — Exactly six Market Reference chart timeframes
+## 4. AC-5 — Exactly five Market Reference chart timeframes
 
 The approved chart timeframes are exactly:
 
@@ -63,9 +63,8 @@ The approved chart timeframes are exactly:
 - `M15` (default)
 - `M30`
 - `H1`
-- `H4`
 
-Ruling verbatim (2027-01-01 WIB): "AC-5 timeframe". The session ruling adopted `M1/M5/M15/M30/H1/H4` with `M15` as the default; the earlier five-timeframe wording (without `H4`) is HISTORIS/SUPERSEDED.
+Ruling verbatim (2027-01-01 WIB): "AC-5 timeframe"; the owner's follow-up instruction of the same day states **lima timeframe** (five). `4H` is **not** an approved chart timeframe. This matches the 19-Dec BOS authority list `1m, 5m, 15m, 30m, 1H`.
 
 This AC controls Market Reference chart aggregation only. It is distinct from Koin round durations, which remain the separately defined product values of 15, 30, 45, 60 and 300 seconds; a 5-minute chart does not create or change a 5-minute round rule. A 300-second round fails closed with `MARKET_RESOLUTION_NOT_READY` until the 5m hybrid resolution is accepted.
 
@@ -113,7 +112,7 @@ These items are not alternative product decisions. They are deployment/configura
 
 A source change is not complete because this decision file exists. For the exact current candidate HEAD, QA must prove:
 
-- one authoritative twelve-symbol catalogue and exact five-timeframe chart list;
+- one authoritative twelve-symbol catalogue and the exact five-timeframe chart list;
 - provider mapping, stale/error handling and FX-to-IDR-to-Koin conversion;
 - Top Up invoice creation, QR display, verified callback/status reconciliation, atomic ledger credit and duplicate-callback idempotency;
 - sandbox no-credit behaviour and strict live/sandbox separation;

@@ -6,7 +6,7 @@
 - AC-1: Member Top Up **AKTIF** lewat QRIS Dipay (`src/koin-topup.js`, migrasi `0041`); kredit Koin hanya setelah pembayaran terverifikasi (HMAC, invoice/ref/amount/total/mode cocok), idempoten (`provider_credit_token`), ledger `TOPUP_CREDIT`; jalur sandbox tidak pernah mengkredit; callback hanya `POST`.
 - AC-2: katalog tetap tepat 12 simbol Market Master (`XAGUSD`, `XAUUSD`, `AUDUSD`, `EURUSD`, `GBPUSD`, `NZDUSD`, `BCHUSD`, `BTCEUR`, `BTCUSD`, `DOGEUSD`, `ETHUSD`, `LTCUSD`), immutable read-only; alias lama dan `.vxc` ditolak; harga Member tetap `UNAVAILABLE` sampai acceptance runtime.
 - AC-3: `1 Koin = Rp 100` hanya untuk nominal invoice/tampilan Top Up; tidak ada valuasi saldo Koin, tidak ada cash-out/transfer/tukar.
-- AC-5: timeframe chart `M1/M5/M15/M30/H1/H4` (default `M15`), terpisah dari durasi ronde `15s/30s/45s/60s/5m`; durasi `5m` gagal-tertutup `MARKET_RESOLUTION_NOT_READY`.
+- AC-5: timeframe chart lima timeframe `M1/M5/M15/M30/H1` (default `M15`), terpisah dari durasi ronde `15s/30s/45s/60s/5m`; durasi `5m` gagal-tertutup `MARKET_RESOLUTION_NOT_READY`.
 - PR #166 diintegrasikan sebagai kendaraan implementasi fitur di atas guard Gate-0 branch ini (Owner-only control login, schema gate, cron settlement, validasi JSON 400).
 - Bukti lokal: `CI=true npm test` = 598 pass / 0 fail / 1 skip pada exact tree merge.
 - Gate 0 secara keseluruhan tetap **NO-GO**: G0-3 (reviewer independen), G0-4/G0-8 (produksi masih D1 0028, tanpa Owner/Admin), G0-6 (acceptance 12 simbol belum), G0-10/G0-11/G0-12 masih BLOCKED/BELUM DIKETAHUI. Kesiapan gateway Dipay live dan acceptance feed 12 simbol **BELUM DIKETAHUI** (B-19, B-20).

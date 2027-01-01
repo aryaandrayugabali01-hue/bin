@@ -34,8 +34,7 @@ export const MEMBER_MARKET_TIMEFRAMES = Object.freeze([
  Object.freeze({id:'M5',biquote:'5m',kraken:5,minutes:5}),
  Object.freeze({id:'M15',biquote:'15m',kraken:15,minutes:15}),
  Object.freeze({id:'M30',biquote:'30m',kraken:30,minutes:30}),
- Object.freeze({id:'H1',biquote:'1h',kraken:60,minutes:60}),
- Object.freeze({id:'H4',biquote:'4h',kraken:240,minutes:240})
+ Object.freeze({id:'H1',biquote:'1h',kraken:60,minutes:60})
 ]);
 
 async function fetchJson(url) {
