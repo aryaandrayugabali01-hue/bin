@@ -65,3 +65,9 @@ GATE0_DECISION: NO-GO.
 Critical blockers: Owner bootstrap custody and independent review/merge of PR #183; production migration parity (Global seed, 50,000 cap, batch INSERT/UPDATE guards); licensed exact four-symbol/five-timeframe Member feed and freshness/error handling; exact pre-confirmation disclosure; populated-account settlement/recovery acceptance; isolated D1 restore and Worker rollback rehearsal; release protection/control evidence.
 
 No public/auth page, production Worker, D1, binding, secret, traffic allocation, balance, ledger, round, settlement or user was changed.
+
+## Additional official catalog check
+
+- Twelve Data's official reference-data documentation exposes /cryptocurrencies and /forex_pairs catalogs and provides examples including EUR/USD and ETH/BTC. Its WebSocket documentation examples include XAU/USD and BTC/USD. Its time-series documentation lists 1min, 5min, 15min, 30min and 1h intervals.
+- This verifies the provider's interval family and relevant market classes, not exact BTC/USDT and ETH/USDT availability for the connected account. Those exact catalog rows and the account's licensed external-display permissions remain BELUM DIKETAHUI.
+- Public sources: https://support.twelvedata.com/en/articles/5620513-how-to-find-all-available-symbols-at-twelve-data ; https://support.twelvedata.com/en/articles/5620516-how-to-stream-the-data ; https://twelvedata.com/docs/momentum-indicators ; https://twelvedata.com/markets/search.
