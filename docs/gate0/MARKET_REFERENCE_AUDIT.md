@@ -1905,3 +1905,8 @@ The active contract is exactly four visual-reference symbols: BTC/USDT, ETH/USDT
 Current main UI source SHA `42ff35cb316b221f7deb80b0598f4f821d11be34` lists those four symbols and states that the feed is not yet available. The deployed Worker v95 source at `f7d53334da560831c409a8425130416a13dce748` is out of contract: `src/config/catalog.js` declares 12 USD instruments and `INTERNAL_NOMINAL_PER_COIN_IDR=100`; `src/member-market.js` calculates bid/ask/mid Koin values from FX rates; `src/koin-topup.js` contains `IDR_PER_KOIN=100`, Dipay invoice creation, QRIS and payment settlement. This is a critical live deployment mismatch, not an approved product amendment.
 
 The exact BTC/USDT and ETH/USDT provider mapping, account entitlement, licensing, freshness threshold and runtime fallback remain BELUM DIKETAHUI. No market provider or external payment call was made.
+
+
+### Authority supersession correction — 2027-01-02
+
+The 1-Jan-2027 authority document referenced in the historical Run G0-R10 section is superseded by the direct BOS 19-Dec-2026 authority reaffirmed on 2-Jan-2027. It must not be used to activate QRIS/Top Up, 12 symbols or Rp100/Koin. The four-symbol visual-only Market Reference and disabled Top Up contract remain active.
