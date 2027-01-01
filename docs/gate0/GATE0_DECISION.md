@@ -729,3 +729,11 @@ No functional round, outcome, ledger, provisioning, schema, or production data w
 - v93 source still contains the 12-symbol catalog, H4 timeframe, IDR-per-Koin constants, Top Up UI and Top Up GET/POST route. Production D1 remains at migration 0028 and has no `koin_topup_orders` table.
 - The v93 source removes the stale carousel reference, but post-v93 browser acceptance remains unverified because the preceding UI Boot QA run failed before Chromium and the v93 commit has no exact-head CI run.
 - See [Run G0-R696 evidence](evidence/run696-live-v92-authority-drift-public-boot-and-owner-audit-20270102-0030.md).
+
+
+## Restore rehearsal attempt result (2027-01-02 00:38 WIB)
+
+- Existing workflow `BINER Gate 0 Production Snapshot Restore` was triggered by the run696 trigger-file push. Run #53174614083 failed at the read-only production export step; local restore, migrations, integrity verification and regression suite were skipped.
+- GitHub Actions secret name `CLOUDFLARE_API_TOKEN` is configured, but Wrangler received Cloudflare API authentication error 10000 for D1 export and reported missing account-membership read permission. No token value was exposed.
+- A direct Cloudflare D1 export request through the connected Cloudflare account completed and generated a one-part SQL export URL. The current container could not resolve the R2 download host, so the signed SQL snapshot could not be downloaded or restored locally. The signed URL was not copied into repository evidence.
+- No production D1 write occurred; no local restore was completed. Restore/rollback acceptance remains **BELUM TERBUKTI**.
