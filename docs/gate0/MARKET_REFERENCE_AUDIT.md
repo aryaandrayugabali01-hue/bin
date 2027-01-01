@@ -1689,3 +1689,33 @@ Current run authority is the explicit four-symbol visual-only contract: BTC/USDT
 - Current main `src/ui.js` contains all four approved symbol labels, but quotes/charts remain placeholders. Full-file check finds 1m, 5m, 15m and 1H, but not 30m. The exact BOS pre-confirmation disclosure string is absent.
 - Separate current main `src/market-data.js` still defines a legacy six-base ticker (PAXG/BTC/ETH/BNB/SOL/XRP) using legacy Kraken/Binance/CoinGecko paths; it is not evidence of the required four-symbol/five-timeframe Koin feed.
 - Deployed Worker v89 remains attributable to the older source commit identified in Run 686. Live feed mapping, freshness and chart acceptance remain NO-GO.
+
+## Run G0-R688 — production and main Market Reference source comparison
+
+### Deployed Worker v89 source provenance
+
+- Worker v89 source commit: `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`.
+- Production `src/market-data.js` blob: `d6913319fcdf4268022f8ef6cee02b157f24fc43`.
+- Production `src/ui.js` blob: `851cf271f31aa8fbd5b17cbb80eb60ef197c5c65`.
+- Production `src/index.js` blob: `10ba2752bc426e1678fba64361c849df13e9471e`.
+- Legacy trade market module supports PAXG/BTC/ETH/BNB/SOL/XRP/GOLD and intervals 1m, 5m, 15m, 1H, 4H, 1D, 1W, 1M. It has no 30m interval.
+- Candle/order-book path attempts Binance first, then Kraken; each request has a 7-second timeout. Cache TTL is 5 seconds; stale cached data may be returned for up to 60 seconds. No explicit backoff/rate-limit policy is implemented.
+- Production Worker `src/index.js` imports only `getLiveMarketSnapshot`, not `getLiveTradeMarketData`; the exported candle function is not wired to the Worker route. `/api/market` returns the ticker snapshot.
+- Production Member Arena uses six legacy symbols: XAUUSD.vxc, BTCUSD.vxc, CADJPY.vxc, EURUSD.vxc, EURCAD.vxc, XAGUSD.vxc. The chart is a placeholder. The four BOS symbols are not wired to this data path.
+
+### Current main candidate
+
+- Main `src/market-data.js` blob: `bc918d5466e2a308682e8bd54561ed3f8d0c2357`; `src/ui.js` blob: `42ff35cb316b221f7deb80b0598f4f821d11be34`.
+- Main ticker providers are Kraken → Binance (two hosts) → CoinGecko. Required bases are PAXG, BTC, ETH, BNB, SOL, XRP plus USDT; the response contains 24-hour ticker fields, not OHLC candles.
+- Main ticker cache TTL is 5 seconds; stale fallback maximum is 60 seconds; each provider request timeout is 5 seconds. `updatedAt` is server fetch time, not an exchange event timestamp. HTTP/provider failures are tried against the next provider; there is no explicit backoff/rate-limit policy.
+- `GET /api/market` returns `getLiveMarketSnapshot()`; on total failure it returns `marketAvailable:false` and an unavailable message. The Member Arena does not call this route.
+- Main Member Arena lists BTC/USDT, ETH/USDT, XAU/USD, EUR/USD but displays placeholder quotes, a placeholder chart, and no chart timeframe controls. Existing 15s/30s/45s/60s/5m controls are round durations, not chart timeframes.
+- The exact BOS disclosure is not present in the Arena confirmation sheet. The sheet currently uses a shortened generic disclosure.
+
+### Gate 0 assessment
+
+- Required mapping (BTC/USDT, ETH/USDT, XAU/USD, EUR/USD) is not connected to a verified feed.
+- Required chart timeframes 1m, 5m, 15m, 30m, 1H are not implemented in Member Arena.
+- Provider freshness, stale, loading, missing, disconnect, rate-limit and error states are not implemented in Member Arena. Backend ticker fallback exists, but it is not consumed by the Member screen.
+- Market remains visual-only in the inspected Member copy; no verified data path makes it an outcome or payout input.
+- **Status: NO-GO / incomplete.** Do not treat old trade chart support as acceptance for the Member Market Reference contract.
