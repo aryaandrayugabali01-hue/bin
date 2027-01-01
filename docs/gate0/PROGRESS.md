@@ -332,3 +332,17 @@ Run G0-R10 — 2027-01-01T09:29:33+07:00 Asia/Jakarta
 
 - Captured root with fullPage disabled at 1365×900 DPR 1; verified PNG dimensions 1365×900; SHA-256 `f8b4898af15844ceaf99327a71a5d70241c72febc3ec2a7d92fec9b9763e19c4`.
 - Saved `docs/gate0/screenshots/run680-public-root-desktop-1365x900-viewport.png`.
+
+
+### Run G0-R681 — 2027-01-01 10:50:29 WIB
+
+- Reopened the exact Library ZIP at /mnt/data/files/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; SHA-256 verified as 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; unzip -t PASS. Read root README, Master Plan, product decisions, 11-Dec revision note and Admin Winrate specification.
+- Current direct BOS instruction reaffirms the 19-Dec authority: PROBABILITY only; BATCH_QUOTA retired; Global 50.00%; stake 100.00–50,000.00 Koin; closed-loop non-cash; initial Member Koin 0; manual Admin provisioning; Top Up disabled; no IDR/Rupiah conversion; four Market Reference symbols and five timeframes; payout component r=0.85–0.95, step 0.01, total return 1.85x–1.95x including stake.
+- Current main SHA: c3f0ecfac17869714e78ef89ff9c4ada4f4330e7. It contains a conflicting 1-Jan authority document and tests that assert QRIS Top Up, 12 symbols and Rp100/Koin. Current BOS instruction supersedes those exact claims.
+- PR #179 remains Draft/unmerged, head 556ae4b797aa1ea6ca8486a99f8ad01469382c08, 87 files changed, no formal reviews. Exact-head CI #53070661824 failed 555/559; four failures are palette/public-style assertions. It includes active Top Up/QRIS, Koin/Rupiah conversion and a 12-symbol catalogue, so it is not eligible under current BOS authority.
+- Concrete QA deliverable: created branch qa/gate0-bos-19dec-authority-guard-20270101 from current main; updated the active authority document and two regression test files. PR #180 is Draft/open, head d797dcf4e3f7689395c14220be768aa8fe64868f, 3 files changed. CI #53085022252 was queued at last check. No application source or migration changed.
+- Current main CI #53066308875 completed successfully: npm run check && npm test, 419/419 tests passed, deployment job skipped.
+- Fresh production D1 read-only recheck: latest applied migration 0028; 24 tables; Admin/CLOSED 1, Member/ACTIVE 5, Member/CLOSED 11; owner_guard=0; Koin accounts/ledger/rounds/policies/audit/batches all 0; admin_user_assignments and koin_topup_orders absent. Stake trigger still allows 100,000.00 Koin. Policy/round insert triggers reject non-PROBABILITY/batch fields; legacy batch table still has no INSERT/UPDATE retirement guard.
+- Source audit: src/koin-engine.js enforces PROBABILITY, 100–50,000 Koin and r=85–95; src/ui.js has the four approved symbols and a disabled Top Up placeholder, but no live Market Reference feed/timeframe controls and its pre-confirmation disclosure is shorter than the exact required sentence. src/index.js gates legacy Dipay invoice/callback routes with HTTP 410.
+- Every production D1 query in this run was SELECT-only with rowsWritten=0. No production Worker, D1, secrets, users, balances, ledger, rounds, settlements, public pages or auth pages changed.
+- Next exact task: poll PR #180 CI #53085022252 on exact head d797dcf4e3f7689395c14220be768aa8fe64868f; fix only test/doc failures on the QA branch. Then continue fresh public route/screenshot matrix, Owner custody, isolated restore and Worker rollback evidence. Gate 0 remains NO-GO.
