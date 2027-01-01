@@ -856,3 +856,8 @@ Additional Browser Rendering content probes returned origin HTTP 200 for `/priva
 ### G0-R702 final exact-head CI — 2027-01-02 05:05 WIB
 
 Draft PR #185 head `e2722a2e588500f473a6e4599eb2ddd83bba3309` passed Biner CI #53206245135: full isolated D1 migration PASS, `npm run check` PASS, `npm test` PASS (420/420). Production deployment job was SKIPPED; PR remains Draft/open/unmerged. This closes the disclosure source/test defect on the QA branch only, not the production parity or Gate 0 blockers.
+
+
+### G0-R702 screenshot evidence update — 2027-01-02
+
+The live root page was captured at 1365×900 / DPR1 and stored at `docs/gate0/evidence/public-baseline-run702-home-1365x900.png` on `audit/gate0-v11`; SHA-256 `4c6820f192948a80e499bd674afa25a84f6d611748aec44bdaa664fef222f977` (16,640 bytes). Root, privacy, terms, admin-login and owner-login shell routes returned HTTP 200. Remaining same-viewport route screenshots and visual comparison are still pending. Gate 0 remains NO-GO.
