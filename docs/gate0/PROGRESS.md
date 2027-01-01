@@ -145,3 +145,14 @@ No production Worker, D1, migration, secrets, users, balances, ledger, rounds, s
 1. Collect G0-537 #53062099411 and latest-head Biner CI outcomes.
 2. Confirm the restore trigger run checks out the exact latest PR #170 head and completes read-only export plus isolated local restore.
 3. Continue outstanding Gate 0 public baseline, market provider/rights, Owner custody, rollback and independent release-control evidence.
+
+
+### Run 679 — exact-head CI and restore live poll (2027-01-01T07:30+07:00)
+
+- Latest PR #170 head remains `433777de4cc319f7d868d524956dba381b2ecf62`.
+- Biner CI #53062232799 is running on that exact head. Checkout, source packaging, dependency install and full local D1 migration step have passed; `npm run check && npm test` is still running.
+- Production Snapshot Restore #53062229805 is running on the exact same head. **Production D1 export (read-only), exact migration-0028 baseline verification, isolated local restore + candidate migrations, and restored-clone integrity/foreign-key/Global-policy verification have all passed.** Exact-head source/regression suite is running; ephemeral snapshot cleanup is pending.
+- G0-537 #53062229813 is queued. Older G0-537 #53062099411 is still running against the earlier source-fix commit `7425a9a`, before the malformed-regex test correction. The queued exact-head run is the one required for final Owner/Admin/Global-50 acceptance.
+- Latest current-main market source verification is recorded in `MARKET_REFERENCE_AUDIT.md` (audit commit `9d8f1dc41457a5eaa6bcc66f4f517e8672260e1e`): Koin Arena still has placeholder quotes/chart, no required market timeframe controls, and no Member market-feed request; outcome engine remains independent.
+- No production Worker/D1 write, migration, secret change, user provisioning, balance/ledger/round/settlement change, public/auth page change or deployment occurred.
+- **Gate 0 remains NO-GO** pending exact-head tests, Owner/Admin acceptance, market feed/rights, public baseline, rollback and independent release-control evidence.
