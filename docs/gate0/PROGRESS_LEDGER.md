@@ -554,3 +554,19 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - Production public/auth pages, Worker, D1, secrets, bindings, traffic, users, balances, ledger, rounds and settlements changed: **NO**.
 - **Gate 0: NO-GO.**
 - **Next exact task:** obtain independent security review for PR #183; in parallel close provider/feed acceptance and prepare a non-destructive production restore/Worker rollback rehearsal. Do not apply production migrations or deploy before Gate 0 GO.
+
+
+### Run G0-R691 — provider rights, symbol coverage and live D1 parity
+
+- **Task ID:** `G0-691-PROVIDER-COVERAGE-RIGHTS-AND-LIVE-D1-RECHECK-001`.
+- **Timestamp:** 2027-01-01T20:24:31.419+07:00.
+- Reopened the exact Library authority ZIP and verified SHA-256 MATCH `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP listing succeeded.
+- Rechecked GitHub main `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`, audit branch pre-run HEAD `3db4811df1a1c03d5c80e4b4e228f74cc7b07362`, PR #183 and exact-head CI. Main CI #53107088704 PASS; PR #183 CI #53119331234 PASS 422/422; PR open/unmerged, no review submissions/requested reviewers. Codex review attempt failed due usage limit.
+- Rechecked current-main `src/ui.js`, `src/index.js`, `src/market-data.js`, `src/koin-engine.js`: Member feed remains placeholder/not wired; exact disclosure and 5 timeframe controls absent; UI outcome label mismatch persists; Koin outcome remains market-independent.
+- Rechecked production D1 schema and aggregate counts via SELECT-only D1 Studio: 24 tables; latest migration 0028; Owner/owner_guard/active Admin/Koin accounts/ledger/rounds/active Global policy all zero; batch INSERT/UPDATE guards absent; stake trigger still allows 100,000 Koin. rows_written=0; changed_db=false.
+- Reviewed current official Kraken and Twelve Data docs: intervals and some symbol coverage are available, but no complete exact four-symbol provider is accepted with proven commercial/exchange display rights. Twelve Data account catalog and licensing approval remain BELUM DIKETAHUI; Kraken prior permission for non-personal commercial data use remains unproven.
+- Evidence file: `evidence/run691-provider-rights-symbol-coverage-and-d1-parity-20270101-2024.md`.
+- Files updated this run: `GATE0_BASELINE.md`, `MARKET_REFERENCE_AUDIT.md`, `GATE0_DECISION.md`, `QA_RELEASE_BASELINE.md`, `PROGRESS_LEDGER.md`, and the new evidence file.
+- Production public/auth pages, Worker, D1, binding, secrets, traffic, balances, ledger, rounds, settlements and users changed: **NO**.
+- **Gate 0: NO-GO.**
+- **Next exact task:** obtain licensed account catalog responses for BTC/USDT, ETH/USDT, XAU/USD and EUR/USD plus written commercial/exchange display permission; in parallel obtain independent PR #183 security review and complete Owner bootstrap custody/release evidence. Continue production restore/Worker rollback rehearsal in an isolated QA environment.
