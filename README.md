@@ -5,7 +5,7 @@ BINER is a mobile-first Member platform built on the existing Cloudflare Worker 
 ## Product and release status
 
 **Product target:** BINER Member v1.1  
-**Execution status:** Gate 0 is NOT GO until the Koin ledger, reservation/recovery, round outcome engine, and Admin Winrate persistence pass their invariants and regression tests.
+**Execution status:** Gate 0 is NOT GO until the three active product rules are matched by implementation evidence and the required security, public-page, backup/restore and release checks pass.
 
 The legacy IDR wallet, IDR deposit/withdrawal, exchange, legacy IDR-wallet Dipay invoice/callback, Long/Short trading, Admin settlement, and MOU features have been retired from the active runtime and deployed to the existing Worker. This retirement does not include the new mandatory Member Koin Top Up through QRIS Dipay, which is a separate Koin-account and Koin-ledger flow. Release evidence, route coverage, preserved data, and remaining physical-cleanup limits are recorded in [Legacy Feature Retirement](docs/LEGACY_FEATURE_RETIREMENT.md).
 
