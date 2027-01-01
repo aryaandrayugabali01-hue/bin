@@ -411,3 +411,7 @@ A focused 10-assertion authority/source guard completed 10/10 PASS on the PR #18
 ### Run G0-R685 follow-up — synchronized PR #183
 
 PR #183 now points to `954b41a081bd94837d8dbf976f49075e546db0d5` after syncing the four PR #180 authority/test files. GitHub reports mergeable=true. Exact-head CI #53107309977 is IN_PROGRESS; the previous head's 422/422 PASS does not cover this new head. Post-merge main CI #53107088704 is also IN_PROGRESS. Both deploy jobs remain subject to the explicit workflow_dispatch release gate.
+
+### Run G0-R685 public baseline validity
+
+Run557's 48/48 route/host/viewport manifest records the exact live Worker version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, which still receives 100% traffic. Run570 HTTP checks remain 28/28; Run575/Run648/Run655 visual reconciliation remains 26/26 accepted pairs. PUBLIC_BASELINE is PASS for current deployed v89. Web-reader access failure in Run685 is not an origin status and does not invalidate this evidence.
