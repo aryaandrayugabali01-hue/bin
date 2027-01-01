@@ -113,11 +113,11 @@ test('Separate Admin and Owner login portals enforce Owner-only Admin provisioni
   assert.ok(worker.includes("path === '/api/owner/login' && method === 'POST'"));
   assert.ok(worker.includes('OWNER_USERNAME'));
   const loginStart = worker.indexOf('async function controlLogin(');
-  const loginEnd = worker.indexOf('\\nasync function admitDualRateLimitAttempt(', loginStart);
+  const loginEnd = worker.indexOf('\nasync function admitDualRateLimitAttempt(', loginStart);
   assert.ok(loginStart >= 0 && loginEnd > loginStart);
   const controlLogin = worker.slice(loginStart, loginEnd);
-  assert.doesNotMatch(controlLogin, /env\\.ADMIN_USERNAME/);
-  assert.doesNotMatch(controlLogin, /env\\.ADMIN_PASSWORD/);
+  assert.doesNotMatch(controlLogin, /env\.ADMIN_USERNAME/);
+  assert.doesNotMatch(controlLogin, /env\.ADMIN_PASSWORD/);
   assert.ok(worker.includes('ADMIN_PROVISIONING_REQUIRES_OWNER'));
   // Portal paths are normalized before matching; aliases and trailing slashes are supported.
   assert.ok(worker.includes("const pagePath=url.pathname.replace(/\\\\/+$/,'')||'/';"));
