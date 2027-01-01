@@ -1,4 +1,3 @@
-Run G0-R702 restore rehearsal trigger — 2027-01-02T05:20+07:00 Asia/Jakarta.
-This push intentionally triggers the existing Gate 0 production snapshot restore workflow on audit/gate0-v11.
-Expected execution: read-only export of production D1 biner-db; restore the exported snapshot and apply current main migrations only in isolated local D1; verify SQLite integrity, foreign keys, migration head, canonical four-symbol schema, 50,000 Koin stake cap, PROBABILITY-only policy and batch write retirement; run current main checks/tests; delete temporary snapshot files.
-Production D1 is export-only. No production DDL/DML, migration, user/Owner/Admin provisioning, balance, ledger, round, settlement, Worker deployment, secret or binding change is authorized or expected.
+Run G0-R702 restore rehearsal result — 2027-01-02.
+The automatic push-triggered attempt failed before export because the GitHub Actions Cloudflare token returned Authentication error 10000 and Wrangler reported missing User->Memberships->Read. No production D1 export, lock, DDL/DML, migration or restore occurred.
+Cloudflare documentation states D1 export requires D1 Write and temporarily locks the database while export completes. The workflow is now manual-dispatch only and additionally requires confirm_export=true plus repository variable ALLOW_PRODUCTION_D1_EXPORT=true. Do not use this file to trigger another export. Future export requires explicit owner authorization and a token with the required scopes.
