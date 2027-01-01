@@ -69,7 +69,7 @@ Direct Cloudflare Browser Rendering content returned HTTP 200 for root and priva
 - [Mobile 390×844, deviceScaleFactor 2](screenshots/run700-root-mobile-390x844.png), PNG 780×1688, 751001 bytes, SHA-256 `33d9a4d7559c0b0a0c19e01b6af383697a737763541c333357ae2c7f5dff3966`.
 - [Desktop 1365×900, deviceScaleFactor 1](screenshots/run700-root-desktop-1365x900.png), PNG 1365×900, 577675 bytes, SHA-256 `f167fe8ea087d03ce18214b9c7931e8c49901eb6454fae5f2192360fd1a8d2fb`.
 
-Both screenshot files were re-fetched from GitHub and verified as complete PNGs. A truncated 1440×900 attempt was removed. Privacy/terms/auth screenshots remain incomplete.
+Both screenshot files were re-fetched from GitHub and verified as complete PNGs. A truncated 1440×900 attempt was removed. Terms/auth screenshots remain incomplete; privacy mobile screenshot is captured in the addendum.
 
 ## 8. CI and restore
 
