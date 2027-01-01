@@ -1620,3 +1620,14 @@ Current production D1 remains migration 0028 and has no `admin_user_assignments`
 
 **Decision:** Market Reference acceptance remains NOT PASS / BELUM DIKETAHUI; Gate 0 remains NO-GO.
 
+
+
+## Current source recheck — 2027-01-01 10:50 WIB
+
+The active Member Arena source in src/ui.js lists exactly BTC/USDT, ETH/USDT, XAU/USD and EUR/USD. It displays “Market Reference belum tersedia” and the chart placeholder says the reference is unavailable. No active Member OHLC feed or five-timeframe selector is evidenced in this source.
+
+The separate src/market-data.js module is a legacy 24-hour ticker for PAXG/BTC/ETH/BNB/SOL/XRP; it does not provide the approved four-symbol/five-timeframe Member reference. src/koin-engine.js does not import or consume the market-data module, preserving outcome separation at source level.
+
+The pre-confirmation sheet in src/ui.js currently states “SIMULASI KOIN NON-TUNAI. Hasil ditentukan server melalui snapshot policy. Grafik hanya referensi visual.” It does not yet display the exact required disclosure with effective Winrate value and GLOBAL/PER USER source in the prescribed sentence.
+
+Market Reference acceptance remains NOT PASSED: live provider coverage, timestamp/freshness, stale/disconnect/rate-limit handling, exact five timeframe availability and commercial display rights remain BELUM DIKETAHUI.
