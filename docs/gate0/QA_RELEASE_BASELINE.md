@@ -345,3 +345,8 @@ PR #180 head a39693cb711a4a07596bf30cf0d8075fc48dc5d4, 8 commits, 4 files change
 ### Run G0-R681 latest PR #180 exact-head CI
 
 PR #180 current head a39693cb711a4a07596bf30cf0d8075fc48dc5d4 (8 commits, 4 files). Biner CI #53085463879 is in progress: setup and dependency install PASS; isolated full D1 migration is running; source/regression validation has not started. No test-suite result is claimed.
+
+
+### Run G0-R681 static source checks
+
+A focused 10-assertion authority/source guard completed 10/10 PASS on the PR #180 branch and current main source. It verifies the active authority, README, four-symbol UI catalogue, disabled Top Up placeholder, non-cash Member screens, PROBABILITY/payout/stake engine contract and retired Dipay routes. This is not a full npm test result. PR #180 exact-head CI #53085463879 remains in progress at source/regression validation.
