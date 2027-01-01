@@ -9,7 +9,7 @@
 - **AC-1:** Member Koin Top Up through QRIS Dipay is active.
 - **AC-2:** Market Reference contains exactly these 12 symbols: XAGUSD, XAUUSD, AUDUSD, EURUSD, GBPUSD, NZDUSD, BCHUSD, BTCEUR, BTCUSD, DOGEUSD, ETHUSD, LTCUSD.
 - **AC-3:** **1 Koin = Rp100**; 0.01 Koin = Rp1 is the arithmetic equivalent. QRIS credit uses the stored invoice base amount.
-- **No other product rule is active.** Older chart-timeframe, round, stake, balance, Winrate, probability, payout, closed-loop, transfer/withdrawal, and Market Reference FX/settlement clauses are historical only.
+- **Scope exception:** Existing Winrate rules remain unchanged, including Global default 50.00%, Global/Per User controls, 0.00%–100.00% range, 0.01% step, eligibility/precedence, and existing PROBABILITY mechanism. Older chart-timeframe, round, stake, balance, payout, closed-loop, transfer/withdrawal, and Market Reference FX/settlement clauses are historical only.
 - **Implementation discrepancy:** main source `/api/config` still reports `topUp: 'DISABLED'`; QRIS Top Up runtime activation is **NOT VERIFIED**. This authority cleanup does not activate runtime behavior.
 - Dipay minimum Top Up amount and merchant maximum remain **BELUM DIKETAHUI** until confirmed from the actual merchant limits or approved configuration.
 
@@ -90,10 +90,10 @@ The following decisions were recorded in earlier sessions or in the Revisi 8 pac
 - A previous Koin-to-Rupiah prohibition or a previous asset-price conversion clause.
 - Previous rules for closed-loop/non-cash status, transfer, withdrawal, redemption, and cash-out.
 - Previous initial Koin provisioning and Admin manual-credit-only rules.
-- Previous game-round stake ranges, durations, direction, outcome distribution, Winrate defaults/overrides, payout and multiplier values.
+- Previous game-round stake ranges, durations, direction, payout and multiplier values. The separate Winrate policy remains unchanged and is not part of this removal.
 - Previous Market Reference chart-timeframe, visual-only, and FX-display rules.
 
-The active product authority now contains only QRIS Top Up active, exactly 12 symbols, and 1 Koin = Rp100. Existing code, database constraints, migrations, and tests may still contain the historical behaviors listed above; they are implementation artifacts and are not product authorization. This task does not alter their runtime behavior.
+This cleanup applies to QRIS Top Up active, exactly 12 symbols, and 1 Koin = Rp100, while preserving the existing Winrate rule without modification. Existing code, database constraints, migrations, and tests may still contain historical behaviors listed above; this task does not alter their runtime behavior.
 
 ## 5. Current workstreams
 
@@ -103,7 +103,7 @@ The active product authority now contains only QRIS Top Up active, exactly 12 sy
 | QRIS Koin Top Up | NOT VERIFIED | AC-1 is active; main source configuration still reports Top Up disabled. Verify actual order, QRIS invoice, paid callback/status, idempotent ledger credit, and sandbox/live separation in an isolated QA environment. |
 | Twelve-symbol catalogue | SOURCE REVIEW REQUIRED | AC-2 is active. Verify the exact 12 catalogue identities without imposing an additional timeframe or trading rule. |
 | Koin conversion | SOURCE REVIEW REQUIRED | AC-3 is active at Rp100/Koin. Verify the shared conversion and invoice base amount handling. |
-| Other game/product behavior | PAUSED — NOT AUTHORIZED BY CURRENT PRODUCT RULES | Earlier stake, duration, Winrate, outcome, payout, closed-loop, initial-balance, and Admin-credit rules are historical only. No new behavior is inferred in this task. |
+| Other game/product behavior | PAUSED — NOT AUTHORIZED BY CURRENT PRODUCT RULES | Earlier stake, duration, payout, closed-loop, initial-balance, and Admin-credit rules are historical only. Winrate is preserved unchanged. No new behavior is inferred in this task. |
 | Production D1 / Worker / secrets / traffic | NO WRITE | No production data, migration, secret, binding, domain, Worker version, or traffic change is part of this task. |
 
 ## 6. Validation baseline
@@ -123,7 +123,7 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 
 1. Finish the three-rule authority cleanup and verify all active product references point to the single BOS authority.
 2. Keep implementation checks limited to QRIS Top Up, the exact 12-symbol catalogue, and the Rp100/Koin conversion.
-3. Keep all other gameplay rules and related runtime changes paused until BOS provides a new explicit product decision.
+3. Keep other product rules and related runtime changes paused. Preserve the existing Winrate rule exactly as specified.
 4. Preserve production D1, Worker, secrets, bindings, domain, and traffic; this authority-only task does not authorize a release.
 
 ## 9. Legacy decommission work unit — 2026-12-13
