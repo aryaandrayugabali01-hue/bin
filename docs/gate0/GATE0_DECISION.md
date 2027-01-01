@@ -702,3 +702,9 @@ All D1 queries were SELECT-only; rows_written=0, changed_db=false. No public/aut
 6. Audit branch is 2 commits behind and 2,422 ahead of main; it remains audit-only.
 
 No production data or deployment changes were made. Full evidence: [Run G0-R695](docs/gate0/evidence/run695-production-worker-d1-member-source-audit-20270101-2324.md).
+
+## Run G0-R695 — stale authority checkpoint found in main documentation
+
+- Current main `README.md` points to `docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md`, which reflects the 19 December non-cash authority and the direct BOS overrides.
+- `docs/BINER_EXECUTION_STATE.md` still contains a superseded “AC-1 QRIS / 12 symbols / 1 Koin = Rp100” snapshot in its historical checkpoint section. The same file says it is an execution checkpoint, not product authority, but its content remains internally conflicting and can mislead future runs.
+- Treat that checkpoint as superseded by the direct BOS authority and the current BOS Product Authority file. This is a documentation hygiene item; no main-branch change was made during Gate 0.
