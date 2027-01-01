@@ -105,3 +105,10 @@ All artifacts are stored under `docs/gate0/evidence/` on `audit/gate0-v11`. Owne
 - Captured root `/` at 390×844 CSS viewport, DPR2, mobile/touch emulation; origin HTTP 200.
 - Stored `docs/gate0/evidence/public-baseline-run702-home-390x844.png`; SHA-256 `68ecc036c5f42040c6b62d59cdf6d29a2fa953e6e650750e555008b93b7a0c2b`, 18,045 bytes.
 - 360×800 and 430×932 captures and visual comparison remain pending.
+
+
+## Run G0-R702 360px mobile artifact
+
+- Captured root `/` at 360×800 CSS viewport, DPR2, mobile/touch emulation; origin HTTP 200.
+- Stored `docs/gate0/evidence/public-baseline-run702-home-360x800.png`; SHA-256 `8d4a7174bcb8ff3d679d0c9755cb758953f15b5ebe070f68a46bfd035cf5eeee`, 18,045 bytes.
+- Root desktop, 360px and 390px captures are stored; 430px and cross-viewport visual comparison remain pending.
