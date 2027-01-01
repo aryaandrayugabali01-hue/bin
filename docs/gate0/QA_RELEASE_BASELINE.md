@@ -279,3 +279,8 @@ This is source-level assertion only, not `npm run check`, `npm test`, browser, W
 - Restored shared/public/auth CSS rules in `src/ui.js` to current-main fingerprints; Member-only styles remain separate.
 - Added a regression test for those CSS/legal-page fingerprints.
 - PR #179 current head `07b7170654f310dd06d6a95b115934d53389f263`; Biner CI #5943 is QUEUED. Source-level parity is verified locally through exact hashes; screenshot parity and HTTP smoke are still pending.
+
+
+### Registration baseline test follow-up
+
+PR #179 CI #5925 reported 556/558 PASS; the two remaining assertions expected an 8-character minimum while current main UI/backend baseline is 6. Corrected the candidate backend and both registration/source tests to 6. Latest PR #179 head is `556ae4b797aa1ea6ca8486a99f8ad01469382c08`; CI #5943 still runs against the preceding head, and no exact-latest-head result is available yet.
