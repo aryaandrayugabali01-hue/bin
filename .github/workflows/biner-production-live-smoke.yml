@@ -1,0 +1,119 @@
+name: BINER Production Live Observation
+
+on:
+  push:
+    branches:
+      - arena/02e8dc21-bin
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: biner-production-live-observation
+  cancel-in-progress: false
+
+jobs:
+  live-observation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact source revision
+        uses: actions/checkout@v4
+
+      - name: Probe production routes without creating data
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/production-live-observation
+          node --input-type=module <<'NODE'
+          import { writeFile } from 'node:fs/promises';
+
+          const base = 'https://biner.my.id';
+          const expectedSymbols = [
+            'XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD',
+            'BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'
+          ];
+          const probes = [
+            ['home', '/', 'text/html'],
+            ['health', '/api/health', 'application/json'],
+            ['ready', '/api/ready', 'application/json'],
+            ['config', '/api/config', 'application/json'],
+            ['instruments', '/api/member/instruments', 'application/json'],
+            ['auth_me', '/api/auth/me', 'application/json'],
+            ['topups', '/api/koin/topups', 'application/json']
+          ];
+          const results = {};
+          for (const [name, path, accept] of probes) {
+            try {
+              const response = await fetch(base + path, {
+                method: 'GET',
+                headers: { Accept: accept },
+                signal: AbortSignal.timeout(15000),
+                redirect: 'follow'
+              });
+              const contentType = response.headers.get('content-type') || '';
+              const text = await response.text();
+              let body = null;
+              if (contentType.includes('json')) {
+                try { body = JSON.parse(text); } catch { body = { parseError: true, sample: text.slice(0, 500) }; }
+              } else {
+                body = { bytes: text.length, titlePresent: /<title[^>]*>[^<]+<\/title>/i.test(text), binerText: /BINER/i.test(text) };
+              }
+              results[name] = { path, status: response.status, contentType, body };
+            } catch (error) {
+              results[name] = { path, error: String(error) };
+            }
+          }
+
+          const symbols = results.instruments?.body?.supported_koin_symbols || [];
+          const configTopup = results.config?.body?.koin?.topUp;
+          const checks = {
+            public_home_http_200: results.home?.status === 200,
+            health_http_200: results.health?.status === 200,
+            health_database: results.health?.body?.database === true,
+            sandbox_only: results.health?.body?.realExecution === false,
+            legacy_routes_disabled: results.health?.body?.legacyFeatures === 'DISABLED',
+            market_master_exact_12: symbols.length === 12 && [...symbols].sort().join(',') === [...expectedSymbols].sort().join(','),
+            topup_qris_enabled: configTopup?.enabled === true && configTopup?.provider === 'DIPAY_QRIS',
+            topup_fully_ready: configTopup?.ready === true,
+            koin_idr_100_exposed_by_config: results.config?.body?.koin?.idrPerKoin === 100 || configTopup?.idrPerKoin === 100,
+            readiness_status: results.ready?.body?.readiness || 'UNAVAILABLE',
+            topup_status: results.topups?.status ?? null
+          };
+          const report = {
+            checkedAt: new Date().toISOString(),
+            baseUrl: base,
+            readOnly: true,
+            checks,
+            results
+          };
+          await writeFile('artifacts/production-live-observation/report.json', JSON.stringify(report, null, 2));
+          const summary = [
+            '# BINER Production Live Observation',
+            '',
+            'Read-only GET checks against https://biner.my.id.',
+            '',
+            '| Check | Result |',
+            '|---|---|',
+            ...Object.entries(checks).map(([key, value]) => '| ' + key + ' | ' + String(value) + ' |'),
+            '',
+            'Detailed responses are stored in the workflow artifact production-live-observation.',
+            ''
+          ].join('\n');
+          await writeFile(process.env.GITHUB_STEP_SUMMARY, summary);
+          console.log(JSON.stringify({ checks, results }, null, 2));
+
+          if (!checks.public_home_http_200 || !checks.health_http_200 || !checks.market_master_exact_12) {
+            process.exitCode = 1;
+          }
+          NODE
+
+      - name: Upload production observation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-live-observation
+          path: artifacts/production-live-observation/
+          if-no-files-found: warn
+          retention-days: 30
