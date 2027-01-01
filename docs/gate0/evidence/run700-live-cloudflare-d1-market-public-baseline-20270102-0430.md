@@ -94,3 +94,7 @@ Next exact task: **G0-R701 — Owner bootstrap/security QA against existing bine
 ## Additional privacy-page screenshot
 
 The privacy page mobile screenshot is stored at `screenshots/run700-privacy-mobile-390x844.png`: CSS viewport 390×844, deviceScaleFactor 2, PNG 780×1688, 709274 bytes, SHA-256 `126b69fe421cd179794ad61f04554a4a7b5f3096b0316f27f9932570d570a545`. The file was re-fetched from the audit branch and verified as a complete PNG with IEND. Terms and auth screenshots remain pending.
+
+## Additional terms-page screenshot
+
+The terms page mobile screenshot is stored at `screenshots/run700-terms-mobile-390x844.png`: CSS viewport 390×844, deviceScaleFactor 2, PNG 780×1688, 699620 bytes, SHA-256 `15ca2127852bb67208acdbdcfcb01e3f9d2d9b36772e58010536e2bfa1ef3ba4`. The file was re-fetched from the audit branch and verified as a complete PNG with IEND. Member/Admin/Owner auth screenshots remain pending.
