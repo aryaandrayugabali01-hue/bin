@@ -92,11 +92,10 @@ test('UP and DOWN open an accessible server-backed confirmation sheet', () => {
 
 test('Member round confirmation displays the exact effective Admin Winrate disclosure', () => {
   const confirm=blockBetween(ui,'function memberKoinConfirmHtml(direction){','function memberKoinOutcomeModalHtml(outcome,result){');
-  assert.match(confirm,/Number\\(policy\\.effectiveWinrate\\)\\.toFixed\\(2\\)/);
-  assert.match(confirm,/policy\\.source==='PER_USER'\\?'PER USER':'GLOBAL'/);
-  assert.match(confirm,/SIMULASI KOIN NON-TUNAI\\. Hasil ronde mengikuti winrate simulasi yang dikonfigurasi Admin\\./);
-  assert.match(confirm,/Winrate efektif untuk akun ini: '\\+disclosureWinrate\\+'/);
-  assert.match(confirm,/Market Reference hanya referensi visual, bukan penentu hasil\\./);
+  assert.ok(confirm.includes('Number(policy.effectiveWinrate).toFixed(2)'));
+  assert.ok(confirm.includes("policy&&policy.source==='PER_USER'?'PER USER':'GLOBAL'"));
+  assert.ok(confirm.includes('SIMULASI KOIN NON-TUNAI. Hasil ronde mengikuti winrate simulasi yang dikonfigurasi Admin.'));
+  assert.ok(confirm.includes("Winrate efektif untuk akun ini: '+disclosureWinrate+'. Market Reference hanya referensi visual, bukan penentu hasil."));
   assert.doesNotMatch(confirm,/Hasil ditentukan server melalui snapshot policy/);
 });
 
