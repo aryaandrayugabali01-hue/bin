@@ -296,3 +296,8 @@ A source diff review found shared public/auth CSS drift in PR #179 even though `
 ### Public/auth source correction — PR #179
 
 The shared/public/auth style drift was restored on the non-production candidate branch, and a regression test was added. Current candidate head is `07b7170654f310dd06d6a95b115934d53389f263`; CI #5943 is queued. Public source-level parity is now verified, but same-viewport screenshot parity, HTTP smoke, and exact-head CI are not yet accepted. No production public/auth change occurred. Gate 0 remains NO-GO.
+
+
+### Latest candidate head and CI state
+
+PR #179 now points to `556ae4b797aa1ea6ca8486a99f8ad01469382c08`. Its latest Biner CI #5950 is in progress: setup/dependencies PASS, isolated D1 migration is running, source/regression tests pending. The previous 556/558 failure was traced to two stale password assertions; both are corrected to the frozen six-character main contract. Gate 0 remains NO-GO pending exact-head CI, Owner and production parity, public screenshot acceptance, live market/provider evidence and restore/rollback proof.
