@@ -323,3 +323,11 @@ The corrected PR #183 head `ad83c8a847a96dc61e8b1af9d64aba187762be59` passed CI 
 - Production `owner_guard=0`; no active Owner; the only Admin record is CLOSED.
 - PR #183 remains OPEN/unmerged, head `9a6b38ae3a76139cd851538b3b78bce35a551606`, CI #53119331234 PASS, zero formal PR reviews. Codex review attempt failed; connected secondary GitHub account has read-only permission.
 - Owner custody and independent review remain critical blockers. Evidence: [Run G0-R695](docs/gate0/evidence/run695-production-worker-d1-member-source-audit-20270101-2324.md).
+
+
+## Run G0-R696 — live Owner/Admin custody recheck (2027-01-02 00:30 WIB)
+
+- Worker secret-name inventory still has legacy Admin and Google OAuth names only; Owner username/password/bootstrap secret names are absent. Secret values were not read.
+- Deployed v92 control login requires Owner credentials from Owner bindings; Admin login requires an existing ACTIVE managed Admin. Production has zero Owner and one CLOSED Admin, owner_guard 0, and no admin_user_assignments table.
+- Control access is therefore not currently exercisable. PR #183 remains open/unmerged with zero formal reviews; its exact-head CI passed but does not prove production Owner custody.
+- See [Run G0-R696](evidence/run696-live-v92-authority-drift-public-boot-and-owner-audit-20270102-0030.md).
