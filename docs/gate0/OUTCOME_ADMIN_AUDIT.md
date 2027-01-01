@@ -1087,3 +1087,10 @@ The 11 December ZIP documents retain historical `0.89–0.95` and `BATCH_QUOTA` 
 - The production stake trigger still permits up to 100,000 Koin, not 50,000. The legacy \`koin_policy_batches\` table remains; only a no-delete trigger exists, so DB-level INSERT/UPDATE retirement is not enforced.
 - No production outcome, settlement, or ledger mutation was performed.
 - See [Run G0-R696](evidence/run696-live-v92-authority-drift-public-boot-and-owner-audit-20270102-0030.md).
+
+## G0-R697 — 2027-01-02 01:31 WIB
+
+- Production Koin triggers enforce PROBABILITY-only policy/round inserts and validate 85–95% profit component with 1.85x–1.95x total return. This payout arithmetic matches the direct BOS 19 December correction.
+- BATCH_QUOTA is rejected for new policy/round inserts, but the archival `koin_policy_batches` table has no INSERT/UPDATE retirement guard. The 100,000.00 Koin DB stake ceiling also remains above the approved 50,000.00.
+- No production policy versions, audit rows or rounds exist; trigger definitions alone do not prove a live outcome engine. See [Run 697](evidence/run697-live-v95-d1-trigger-topup-market-owner-recheck-20270102-0131.md).
+
