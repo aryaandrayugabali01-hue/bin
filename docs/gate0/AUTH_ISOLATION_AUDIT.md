@@ -150,3 +150,14 @@ Production D1 has 0 Owner rows, 0 owner_guard rows, 0 ACTIVE Admins and 1 CLOSED
 - Current main `src/index.js` blob `d44b03c4647336718de6e3e606899743bdec4a81`, `controlLogin()` around line 510, still loads `ADMIN_USERNAME/ADMIN_PASSWORD` and the second legacy Admin pair. A successful matching legacy credential can reach `ensureControlUser(env, role, username)`, which creates a managed Admin. This contradicts the locked manual Owner-provisioning contract.
 - QA candidate `src/index.js` blob `90c345da83339e91614a0a7da97f8b865728c162` removes direct Admin secret authentication; only an already provisioned ACTIVE managed Admin can authenticate. Missing, unknown, closed and incorrect Admin credentials share the generic 401 response. Owner direct bootstrap remains separate and `ensureControlUser()` rejects non-Owner roles.
 - The candidate is not merged and is not deployed. Current main/production remains the blocker; candidate acceptance is pending CI and isolated Owner/Admin QA.
+
+
+## Run G0-R679 — current candidate Member market / Top Up ownership
+
+Candidate PR #179 head `3e9db27d762d69d32be6d292204c8b486e8ed6cf` was inspected; this is not deployed.
+
+- `routeApi` resolves the role-specific user from the signed server session before the Member instrument and Top Up handlers. Member instrument catalogue/quote/candle routes therefore require an authenticated session.
+- `handleKoinTopupRequest` rejects non-Member roles. Top Up order creation uses the session-resolved `user.id`; list/status queries include `user_id=?` from that session. Client request body does not supply an owner/user ID.
+- Callback `POST /api/dipay/callback` is sessionless by design and verifies the mode-specific HMAC signature and sandbox flag before reading the invoice. The global system-pause guard rejects callbacks with 503 before callback handling; this is explicitly asserted by `tests/koin-topup.test.mjs`. Provider retry/reconciliation behavior remains BELUM DIKETAHUI.
+- `tests/koin-topup.test.mjs` contains synthetic sandbox/live separation, invalid-signature, duplicate-credit and immutable-ledger checks. An explicit A/B account-ID tampering test for Top Up order reads was not found in the inspected test assertions; this acceptance remains BELUM DIKETAHUI.
+- Production D1 0028 lacks `koin_topup_orders` and auth-generation schema, so these candidate APIs are not production-ready. No account, credential, secret or production schema was changed.
