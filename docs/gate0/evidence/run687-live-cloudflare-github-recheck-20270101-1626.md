@@ -61,3 +61,12 @@
 ## Next exact task
 
 Complete Owner bootstrap custody evidence and independent review path for PR #183; then verify the Market Reference feed/timeframe/disclosure contract and run isolated D1 restore plus Worker rollback rehearsal.
+
+## Existing QA resource and local restore evidence
+
+- Existing QA Worker `biner-qa` is version 1, 100% traffic, and binds existing D1 `biner-qa-db` (UUID `9e9c1359-db5b-4837-a53e-bc63ef38a07a`).
+- QA D1 has 26 tables and latest applied migration 0041 `0041_koin_topup_qris.sql`; it also has migrations 0031 seed, 0032 50,000 cap, 0033 batch retirement, 0038 market master, 0039 assignment and 0040 batch write-path retirement.
+- QA aggregate state: users=2, owner_guard=1, koin_accounts=0, koin_ledger=0, koin_rounds=0, koin_topup_orders=0. No personal fields returned.
+- Current main migration directory ends at 0033. QA D1 is ahead on a divergent historical migration chain and already has an Owner Guard record. It is not a clean current-main QA target; it was left untouched.
+- Existing `tests/d1-export-restore-local.integration.test.mjs` ran in PR #183 CI #53108239448 as subtest 61 and passed. It exports an isolated local D1 database to SQL, restores to a second local D1 persistence root, compares schema/migration ledger/synthetic rows, checks foreign keys, and verifies immutable-ledger trigger survival. Both Wrangler invocations assert `--local` and reject `--remote`.
+- This closes the **local D1 export/restore test** only. Production backup restore and Worker rollback rehearsal remain unverified.
