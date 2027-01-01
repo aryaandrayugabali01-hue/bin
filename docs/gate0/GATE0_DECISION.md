@@ -431,3 +431,18 @@ The immutable ZIP's 11 December README and detail documents contain the historic
 ### A/B isolation evidence — 2027-01-01 11:44 WIB
 
 Current-main test coverage exists for Member A/B account/statistics, round list, ledger, cross-member round-detail rejection, profile updates and notifications. Foreign `user_id` parameters are ignored in the synthetic integration tests. This reduces source-level uncertainty but does not establish production parity with Worker v89/D1 0028. Gate 0 remains NO-GO.
+
+
+### Run G0-R683 decision update — 2027-01-01 12:29 WIB
+
+**GATE0_DECISION: NO-GO**
+
+1. Authority package hash and ZIP CRC were reverified. The direct 19 December BOS overlay remains controlling for the exact amended decisions. Current main still contains a conflicting 1 January authority file; PR #180 is the open Draft documentation/test reconciliation candidate and its exact-head CI passed.
+2. Production remains Worker v89 / 100% and D1 migration 0028. The live stake trigger still permits 100,000.00 Koin; migration 0032's 50,000.00 cap is not applied.
+3. Owner=0, `owner_guard`=0, active Admin=0 (one Admin is CLOSED), no Owner secret binding names, no `users.auth_epoch`, and no `admin_user_assignments` table.
+4. Koin accounts, Admin operations, ledger, rounds, policy versions, policy audit and batch rows are all zero. The batch table has only a no-delete trigger; INSERT/UPDATE retirement guards are absent.
+5. PR #183 exact-head CI #53089804661 passes 422/422, but it remains Draft/open/unmerged. PR #182 is conflicting and failed 406/408; it is not a valid candidate.
+6. All live D1 queries were read-only: `rows_written=0`, `changed_db=false`. No public/auth page, Worker, D1, binding, secret, user, balance, ledger, round, settlement or traffic changed.
+
+**Next exact task:** complete minimal Owner/Admin custody and session/assignment acceptance on a QA branch, verify migrations 0032/0033 on an isolated 0028 D1 snapshot, and continue restore/rollback, market, disclosure and public-baseline evidence. No functional production release is authorized while any critical item remains unverified.
+
