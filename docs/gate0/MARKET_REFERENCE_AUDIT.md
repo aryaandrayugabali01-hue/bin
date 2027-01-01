@@ -1544,3 +1544,22 @@ No provider entitlement or written permission was found in connected evidence. S
 - Neither implementation satisfies the locked set BTC/USDT, ETH/USDT, XAU/USD, EUR/USD and 1m, 5m, 15m, 30m, 1H. v89 lacks EUR/USD and 30m and uses PAXG as a GOLD proxy; current main lacks candle intervals entirely.
 - Koin engine has no market-data import; market data is exposed through a separate route. This supports visual-only separation at source level, but member UI and end-to-end acceptance remain unverified.
 - Provider usage/display rights remain BELUM DIKETAHUI. Evidence: `evidence/run676-live-primary-d1-v89-source-runner-recheck-20270101-0427.md`.
+
+
+## Run 679 — exact current-main market wiring recheck (2027-01-01T07:29+07:00 Asia/Jakarta)
+
+Current main was re-fetched at the following blob SHAs:
+- `src/market-data.js`: `bc918d5466e2a308682e8bd54561ed3f8d0c2357`.
+- `src/ui.js`: `42ff35cb316b221f7deb80b0598f4f821d11be34`.
+- `src/koin-engine.js`: `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`.
+- `src/index.js`: `d44b03c4647336718de6e3e606899743bdec4a81`.
+
+Fresh source facts:
+- `src/market-data.js` lines 9–10 defines legacy ticker bases PAXG, BTC, ETH, BNB, SOL and XRP. Provider functions at lines 43, 74 and 105 are Kraken, Binance and CoinGecko. `getLiveMarketSnapshot()` at line 125 returns 24-hour ticker data only; cache TTL is 5 seconds and max stale fallback is 60 seconds.
+- The current ticker module has no direct `BTC/USDT`, `ETH/USDT`, `XAU/USD`, or `EUR/USD` instrument mapping and no 1m/5m/15m/30m/1H candle series. PAXG remains a proxy and is not an exact XAU/USD feed.
+- `src/ui.js` `memberKoinHomeView()` at line 4986 and `memberKoinArenaView()` at line 5005 show the four canonical symbols as placeholders. Arena quotes read “Market Reference belum tersedia”; the chart is a placeholder. The controls in the Arena are round durations (15s/30s/45s/60s/5m), not the required market chart timeframes. The All Symbols view also leaves quote/Bid/Ask values as placeholders.
+- The legacy UI function `loadTradeMarket()` at line 3800 still calls `/api/market?symbol=...`, but this belongs to the old trade page. It is not the authenticated Member Koin Arena data path.
+- `src/koin-engine.js` blob has no market, price, quote, candle or interval dependency. Outcome isolation from market data remains source-confirmed.
+- `src/index.js` still imports the legacy ticker snapshot and exposes a generic `/api/market` route; that route does not establish a Member Arena integration.
+
+**Acceptance:** FAIL / BELUM DIKETAHUI. Current Member feed is not wired, exact symbol/timeframe coverage is absent, and provider entitlements/external-display rights remain unverified. Market Reference remains visual-only and cannot determine outcome, payout or Koin value. No provider, UI, API, secret, Worker or D1 change was made.
