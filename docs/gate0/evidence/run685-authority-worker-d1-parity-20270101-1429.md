@@ -88,3 +88,10 @@ Critical blockers still open:
 - Users, balances, ledger, rounds and settlements: unchanged.
 - Repository change: PR #180 docs/tests only, merged to main; Gate 0 evidence remains on the audit branch.
 - Next exact work: finish post-merge main CI; update PR #183 to current main and rerun exact-head Owner/Admin security QA; verify Worker source-to-build provenance; then complete public baseline and restore/rollback evidence.
+
+## Follow-up after PR branch synchronization (2027-01-01 14:31 WIB)
+
+- PR #183 branch `fix/gate0-admin-owner-provisioning-20270101` was synchronized with the four files merged by PR #180: `README.md`, `docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md`, `tests/member-koin-ui.test.mjs`, and `tests/product-contract-reconciliation.test.mjs`.
+- New exact PR #183 head: `954b41a081bd94837d8dbf976f49075e546db0d5`; GitHub now reports `mergeable=true`. PR remains Draft/open/unmerged.
+- Exact-head Biner CI #53107309977 was IN_PROGRESS at last poll. The earlier 422/422 result applies to prior head `13ee9a7a5a5c1bf776de0a07531c76b80fe3cf07`, not the new synchronized head.
+- Post-merge main CI #53107088704 remained IN_PROGRESS at last poll. No final result claimed.
