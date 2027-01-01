@@ -888,3 +888,12 @@ These source facts do not close the remaining live-feed, disclosure, route smoke
 - Current main pre-confirmation disclosure is abbreviated and not text-identical to BOS's required sentence. Market price feed remains unavailable in Member UI.
 - Existing source maps identify Member view functions, but full 9-screen/14-state responsive and live-data acceptance remains unverified.
 - Evidence: [Run G0-R695](docs/gate0/evidence/run695-production-worker-d1-member-source-audit-20270101-2324.md).
+
+
+## Run G0-R696 — deployed Member route ownership recheck (v93 source)
+
+- Exact source: `src/ui.js` at deployed commit `5b37d86efd7141f8c38c5500ff0f167d57703c5a`, `render()` around line 5852.
+- Member mode is selected only for `state.user.role === 'user'` and `state.portal === 'user'`. The Member route allowlist includes `home`, `arena`, `contracts`, `results`, `profit`, `sim-wallet`, `help`, `profile`, `messages`, `koin-round-detail`, `koin-topup-detail`, `koin-ledger-detail`, `koin-notification-detail`, `koin-password`, `koin-sessions`, `koin-verification`, `koin-settings`, `koin-about`, and `all-symbols`. Disallowed pages are reset to `home`.
+- In Member mode, `sim-wallet` is overridden to `memberKoinBagView`; old `deposit`, `withdraw`, `exchange`, and legacy trading views are not in the Member allowlist. Their source remains in the bundle, but Member route reachability is not established.
+- `koin-topup-detail` is explicitly allowed and maps to `memberKoinTopupDetailView`. `memberKoinLogView` includes a Top Up tab/card, and `loadMemberKoinData` unconditionally calls `GET /api/koin/topups?limit=50` even when the Top Up tab is not selected.
+- This proves Top Up is not an inert no-API placeholder in the deployed source. It does not establish that all 9 artboards/state variants meet the ZIP acceptance; loading/error/cache and control-by-control tests remain incomplete.
