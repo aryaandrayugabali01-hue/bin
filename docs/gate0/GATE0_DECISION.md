@@ -291,3 +291,8 @@ No production Worker, D1, secret, account, balance, ledger, round, settlement, p
 ### Public/auth freeze blocker — PR #179 candidate
 
 A source diff review found shared public/auth CSS drift in PR #179 even though `publicLandingView()` and `authView()` function bodies are unchanged: global `:root` colors, button/brandmark/status/notice styles, public CTA/hover colors, Admin/Owner auth submit style, and public legal-page notice colors changed. This would alter approved public/auth rendering if merged. The candidate must restore those shared/public styles from main and scope Member-specific styling. No production public/auth page was changed. Public visual parity is not accepted; Gate 0 remains NO-GO.
+
+
+### Public/auth source correction — PR #179
+
+The shared/public/auth style drift was restored on the non-production candidate branch, and a regression test was added. Current candidate head is `07b7170654f310dd06d6a95b115934d53389f263`; CI #5943 is queued. Public source-level parity is now verified, but same-viewport screenshot parity, HTTP smoke, and exact-head CI are not yet accepted. No production public/auth change occurred. Gate 0 remains NO-GO.
