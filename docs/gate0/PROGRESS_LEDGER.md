@@ -473,3 +473,9 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - Added deployed Top Up placeholder parity gap to `GATE0_DECISION.md`; decision update commit: `04f5fa89e9f2cfef5dee639536af03b50e115fe3`.
 - Current main has the disabled placeholder; deployed v89 source does not contain the literal Top Up/Segera Hadir labels.
 - Gate 0 remains NO-GO; no production mutation.
+
+### Run G0-R686 follow-up — D1 write-boundary metadata
+
+- Direct Cloudflare D1 API SELECT returned `changed_db=false`, `rows_written=0`, `changes=0`, `served_by_primary=true`.
+- Updated evidence file commit: `db4a4990ac0be565927be5ab330157bb199e85f9`.
+- No production mutation.
