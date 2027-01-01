@@ -1,5 +1,8 @@
 # Biner — User Pages Baseline
 
+> **Historical snapshot — 17 November 2026.** This baseline predates the current BINER Member v1.1 architecture and the mandatory Member Koin Top Up QRIS Dipay decision. Keep it for traceability only. Current authority: [BOS_PRODUCT_AUTHORITY_2027-01-01.md](BOS_PRODUCT_AUTHORITY_2027-01-01.md). Current implementation/production evidence: [BINER_EXECUTION_STATE.md](BINER_EXECUTION_STATE.md).
+
+
 Tanggal migrasi: 8 Desember 2026
 
 Halaman User, Admin, dan Owner diwarisi dari source aplikasi dan telah diberi identitas Biner pada source. Pengujian interaksi browser, login dengan akun Biner, dan validasi tampilan setelah deployment belum dilakukan karena Worker dan D1 Biner belum diprovisikan.
