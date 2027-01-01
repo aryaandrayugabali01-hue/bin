@@ -361,3 +361,12 @@ The app's conditional update `WHERE status='RUNNING' AND ends_at<=?` plus trigge
 - Current symbol constraint is legacy `.vxc`; migration 0030 not applied. Current stake ceiling is 100,000 Koin; migration 0032 not applied. Migration 0031 seed requires an active Admin/Owner actor, which production does not currently have.
 - Every D1 query was SELECT-only: `rows_written=0`, `changed_db=false`.
 - Evidence: [Run G0-R695](docs/gate0/evidence/run695-production-worker-d1-member-source-audit-20270101-2324.md).
+
+
+## Run G0-R696 — refreshed production D1 snapshot (2027-01-02 00:30 WIB)
+
+- \`d1_migrations\` has 28 rows; max ID 28; latest \`0028_winrate_multiplier_contract.sql\` applied 2026-12-15 04:30:11.
+- Counts: users 17 (5 ACTIVE, 11 CLOSED, 1 CLOSED Admin); Owner 0; owner_guard 0; admin_user_assignments table absent; Koin accounts/ledger/rounds/policy versions/policy audit/batches/admin operations all 0; Top Up orders table absent.
+- \`koin_policy_control\` singleton exists with \`is_paused=0\`. Stake-bound trigger still allows 100–100,000 Koin. Batch table remains and only no-delete trigger is present; INSERT/UPDATE retirement guards are absent.
+- Successful queries report \`rows_written=0\`, \`changed_db=false\`.
+- See [Run G0-R696](evidence/run696-live-v92-authority-drift-public-boot-and-owner-audit-20270102-0030.md).
