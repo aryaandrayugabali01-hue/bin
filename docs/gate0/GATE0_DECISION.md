@@ -689,3 +689,16 @@ GATE0_DECISION: NO-GO
 7. Current main source contains the approved 85–95 profit component, 1.85x–1.95x total return, PROBABILITY-only engine and 50,000 cap. Production has no Koin/policy rows and has not received migrations 0030–0033.
 
 All D1 queries were SELECT-only; rows_written=0, changed_db=false. No public/auth page, Worker, D1, binding, secret, balance, ledger, round, settlement or user state changed.
+
+## Run G0-R695 — decision update (2027-01-01 23:24 WIB)
+
+**Decision remains NO-GO.** Critical production parity and Owner controls are still incomplete.
+
+1. Active Worker v89 still has the 100,000 Koin ceiling and six legacy `.vxc` symbols; current main has 50,000 Koin and four canonical symbols.
+2. Production D1 is at migration 0028; 0030 canonical symbols, 0031 Global 50% seed, 0032 50,000 cap and 0033 batch-write guards are not live.
+3. Production has no active Owner, no Owner guard record, no Owner bootstrap/login secret names, and still has the direct Admin-secret login path. PR #183 is unmerged and has no independent review.
+4. Member Market Reference is not integrated; exact pre-confirmation disclosure is not present; provider runtime 4×5 coverage is unverified.
+5. Restore/rollback rehearsal and current public smoke evidence are incomplete.
+6. Audit branch is 2 commits behind and 2,422 ahead of main; it remains audit-only.
+
+No production data or deployment changes were made. Full evidence: [Run G0-R695](docs/gate0/evidence/run695-production-worker-d1-member-source-audit-20270101-2324.md).
