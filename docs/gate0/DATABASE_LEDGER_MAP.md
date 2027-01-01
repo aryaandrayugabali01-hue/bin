@@ -295,3 +295,14 @@ The app's conditional update `WHERE status='RUNNING' AND ends_at<=?` plus trigge
 - One aggregate SELECT returned: owner_guard=0, Owner users=0, active Admin=0, Koin accounts=0, Koin ledger=0, Koin rounds=0, active Global policy=0, batch INSERT guard=0, batch UPDATE guard=0.
 - Existing trigger inventory still shows the batch no-delete trigger only; INSERT/UPDATE retirement guards are absent. The stake validation trigger still allows up to 10,000,000 cents (100,000.00 Koin), above the approved 5,000,000-cent cap.
 - All queries were SELECT-only. D1 metadata: rows_written=0, changed_db=false.
+
+
+## Run G0-R689 — current production D1 schema and data recheck (2027-01-01 18:32 WIB)
+
+- Database `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`; 24 tables; latest applied migration is `0028_winrate_multiplier_contract.sql`. Migrations 0029–0033 are not applied.
+- Read-only aggregates: users=17 (Admin/CLOSED=1; user/ACTIVE=5; user/CLOSED=11); owner_guard=0; koin_accounts=0; koin_admin_operations=0; koin_ledger=0; koin_rounds=0; koin_policy_versions=0; koin_policy_audit=0; koin_policy_batches=0; user_notifications=0. `koin_policy_control.is_paused=0`; no active Global policy exists.
+- `koin_accounts` stores integer `available_cents` and `reserved_cents`. `koin_ledger` stores integer-cent deltas and post-event balances, with user ownership, reference, actor and idempotency fields. `koin_rounds` stores integer-cent stake, policy snapshot/version, outcome and payout fields.
+- Live trigger inventory: reservation validation and reserve-stake ledger append exist; settlement validation and settlement ledger append exist; immutable policy/ledger/account guards exist; PROBABILITY-only policy/round INSERT guards exist.
+- Critical parity gaps: `koin_round_validate_stake_bounds` still permits 10,000–10,000,000 cents (100.00–100,000.00 Koin), not the approved 5,000,000-cent cap. `koin_policy_batches` has only `koin_policy_batches_no_delete`; INSERT and UPDATE retirement guards are absent. Global 50.00% seed is not live.
+- Production has no Koin account/ledger/round/policy rows, so trigger-level schema evidence does not prove populated-account end-to-end settlement or recovery.
+- Query metadata: rows_written=0; changed_db=false. No migration, DDL or DML was executed.
