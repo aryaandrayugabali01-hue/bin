@@ -93,3 +93,10 @@ Timeframe constants exist for M1/M5/M15/M30/H1 (1m/5m/15m/30m/1h), but the per-i
 ## 9. Public/auth source freeze impact
 
 PR #176's changed-file inventory includes `src/public-shell.js`, `src/legal-pages.js`, `src/ui.js`, and `src/index.js`. The exact patch changes the public boot splash from the approved neutral spinner/logo presentation to a breathing-logo presentation, modifies public/auth CSS, and changes legal-page CTA colors. The PR's `public landing and authentication source blocks remain frozen` test fails because the source fingerprint changed (`b8027b49554935d4` expected versus `cd163ffdd26abd24` actual). The active Worker v95 is deployed from this PR head, so the previously accepted v89 public baseline is not a valid current-v95 freeze proof. This is a critical public/auth freeze violation candidate and requires source/deployment reconciliation; no rollback or public-source mutation was performed in Run 699.
+
+
+## 10. Deployment provenance cross-check
+
+- Cloudflare deployment history reports active v95 deployment source as `api`, strategy `percentage`, 100% traffic, and annotation `workers/triggered_by=deployment`. The deployment actor and exact GitHub workflow/job that issued the API deployment are BELUM DIKETAHUI.
+- GitHub workflow lookup for PR #176 head commit `f7d53334da560831c409a8425130416a13dce748` returned UI Boot/Mobile QA and Production Live Observation runs, but no deploy workflow run. The PR #176 exact-head CI deployment job was SKIPPED. Thus the current production deployment is not evidenced as an approved merge-to-main release; source commit maps to the open draft PR, and the deployment API actor/provenance remains unresolved.
+- PR #176 also includes contradictory 22-Dec QRIS Top Up and 24-Dec Top Up decision documents. They are not authoritative against the direct BOS 19-Dec authority in this execution.
