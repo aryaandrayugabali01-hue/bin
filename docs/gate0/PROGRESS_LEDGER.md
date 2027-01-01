@@ -649,3 +649,18 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - Latest audit branch commit: `7bf7ef4598161f8e932b8ba5983a710beea9a611`.
 - Rechecked compare main → audit branch after all Run 695 commits: 2 commits behind / 2,433 commits ahead; merge base `ebcc6e2c430c268e30fb44556391907f58cd8e6b`.
 - No workflow run was triggered for the documentation-only audit commits. Existing main and PR #183 validation results remain the last code-test evidence.
+
+
+## Run G0-R696 — live v92 parity, public regression and non-production fix (2027-01-02 00:30 WIB)
+
+- **Task ID:** G0-R696.
+- **Authority package:** exact Gate0 ZIP SHA-256 verified: \`37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad\`.
+- **Repository:** main \`7a6f04e0846617e91a0cd6b0dd75bf91856b85ab\`; audit branch before updates \`7ff2258b25a9fa16a8b63f4c2ae9dcce49ffb995\`.
+- **Production evidence:** Worker v92 / version \`04294302-3e7d-4ccc-993b-4e8a6a35f503\` at 100%, deployed from PR #176 commit \`1a70f4ef6da5004443571ce33a534929696e5e85\`; D1 latest migration 0028; read-only D1 meta \`rows_written=0\`, \`changed_db=false\`.
+- **Source/QA finding:** deployed v92 source still has 12 symbols, H4, Top Up API/UI and IDR-per-Koin constant. Owner secret names absent, Owner record 0, active Admin 0. Custom domain returns Cloudflare 403 challenge in automated smoke; workers.dev route checks are available.
+- **Public regression:** v91 browser check failed with \`ReferenceError: stopHeroCarousel is not defined\`. v92 source has removed the stale call; post-v92 browser QA is pending.
+- **Code deliverable:** branch \`fix/public-landing-boot-referenceerror-20270102\`; PR #184 \`https://github.com/aryaandrayugabali01-hue/bin/pull/184\`; head \`58218d724a73e2291fc75efcb6d3a7ee0c747202\`. Removed two stale calls from \`src/ui.js\`; added \`tests/public-landing-boot-regression.test.mjs\`. Exact-head Biner CI #53173480980 was in progress at report time.
+- **Other checks:** PR #176 remains open draft/unmerged; UI Boot QA #53173251957 in progress, live observation #53173251925 cancelled. PR #183 remains open/unmerged, zero formal reviews; CI #53119331234 passed.
+- **Production impact from this run:** public/auth pages NO; Worker NO; D1 NO; secrets/bindings NO; balances/ledger/rounds/settlements/users NO. Cloudflare control plane separately recorded v91 and v92 deployments from PR #176 during this run; this audit did not initiate them.
+- **Blockers:** Worker/main/D1 parity; no Owner custody or active Admin; 12-symbol/Top Up/IDR contract drift; 100,000 Koin production cap; legacy batch write surface; custom-domain public baseline; post-v92 browser acceptance; market runtime coverage; restore/rollback rehearsal.
+- **Next exact task:** G0-R697 — finish PR #184 and PR #176 exact-head CI/browser QA evidence; recheck live Worker version/traffic and public route status; then continue Owner custody, production parity, provider 4×5 runtime coverage and non-production restore/rollback rehearsal.
