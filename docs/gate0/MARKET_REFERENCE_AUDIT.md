@@ -1896,3 +1896,12 @@ PR #176 source commit f7d5333 contains a direct Koin/IDR conversion in the Membe
 - scripts/market-reference-live-qa.mjs lines 114–117 requires price_koin>0 for visual_quote_data_ready; lines 188 and 252 test M15 only and 12 symbols, not the required four instruments × five timeframes. The workflow biner-market-reference-live-qa.yml is restricted to the old qa/biner-v11-12-symbols-qris-sync-20261224 branch and sets continue-on-error: true, so it is not a blocking release acceptance gate.
 
 Biquote docs (retrieved 2027-01-02) document BTCUSD/ETHUSD/XAUUSD/EURUSD and OHLC intervals 1m/5m/15m/30m/1h; they do not document BTCUSDT/ETHUSDT. Raw API endpoint checks through web.open were inaccessible, so live 20-combination runtime status remains BELUM DIKETAHUI. This candidate market implementation is NO-GO until the IDR/Koin conversion is removed and the exact four visual instruments/timeframes are verified.
+
+
+## G0-R702 authoritative catalogue and value-semantics correction — 2027-01-02 05:02 WIB
+
+The active contract is exactly four visual-reference symbols: BTC/USDT, ETH/USDT, XAU/USD and EUR/USD; chart intervals are 1m, 5m, 15m, 30m and 1H. Market Reference never determines outcome, payout or Koin value. Koin has no IDR/Rupiah value or exchange rate.
+
+Current main UI source SHA `42ff35cb316b221f7deb80b0598f4f821d11be34` lists those four symbols and states that the feed is not yet available. The deployed Worker v95 source at `f7d53334da560831c409a8425130416a13dce748` is out of contract: `src/config/catalog.js` declares 12 USD instruments and `INTERNAL_NOMINAL_PER_COIN_IDR=100`; `src/member-market.js` calculates bid/ask/mid Koin values from FX rates; `src/koin-topup.js` contains `IDR_PER_KOIN=100`, Dipay invoice creation, QRIS and payment settlement. This is a critical live deployment mismatch, not an approved product amendment.
+
+The exact BTC/USDT and ETH/USDT provider mapping, account entitlement, licensing, freshness threshold and runtime fallback remain BELUM DIKETAHUI. No market provider or external payment call was made.
