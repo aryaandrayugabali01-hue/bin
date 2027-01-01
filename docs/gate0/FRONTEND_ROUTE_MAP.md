@@ -865,3 +865,11 @@ Current main `src/ui.js` blob: `42ff35cb316b221f7deb80b0598f4f821d11be34`.
 - The Member Koin screen blocks inspected do not display Rp/IDR conversion. Legacy IDR/trading code remains elsewhere in the shared UI file and is not proven reachable from the authenticated Member Koin routes by this source check.
 
 These source facts do not close the remaining live-feed, disclosure, route smoke or visual acceptance items.
+
+
+### Run G0-R682 — active Member route and disclosure recheck (2027-01-01 11:39 WIB)
+
+- `render()` restricts Member pages to Koin routes/states (home, arena, rounds, log, stats, Koin bag, help, profile/settings, notifications and detail states). Legacy `transactions`, `deposit`, `exchange`, `withdraw`, `trade` and `legacy-trade` pages are not accepted for a Member session and are reset to `home`.
+- Active Member `memberKoin*` view functions contain no `Rp`, `IDR`, `kurs` or `DATA CONTOH`. The old strings remain in legacy view source but are not part of the active Member render path.
+- Top Up is a disabled `Segera Hadir` placeholder in the Log tab; the Member UI contains no Top Up API/action reference.
+- The preview shows effective Winrate and source scope, but its copy does not equal the exact required BOS disclosure sentence. Exact text is still a Gate 0 acceptance gap.
