@@ -1276,3 +1276,8 @@ Production Worker v89 remains unchanged. Candidate API inventory does not establ
 - `GET /api/market` uses the separate legacy 24-hour ticker. Member Koin Arena does not consume it as an accepted four-symbol/five-timeframe feed; quote/chart UI remains unavailable.
 - Owner Admin creation route is Owner-role guarded, but the direct Admin control-login path in current main still has a legacy secret-driven account-creation branch. PR #183 contains the tested non-production fix.
 - No active Member Koin Top Up API exists under the current 19 December authority. API response schemas, exact external consumers and production v89 parity remain subject to the full inventory and deployment evidence.
+
+
+### Deployed source parity limitation — Run G0-R684
+
+Cloudflare Worker v89 version metadata returned deployment metadata and resource identifiers but no JavaScript module body. The connected API wrapper did not return script content for the Worker download endpoint. Therefore route-by-route API parity between deployed v89 and current GitHub main is **BELUM DIKETAHUI**; source-level API findings in this document are not represented as deployed behaviour.
