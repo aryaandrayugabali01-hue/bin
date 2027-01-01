@@ -42,3 +42,13 @@ jobs:
           path: artifacts/market-reference-live-qa/
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish Market Reference QA summary to the job summary
+        if: always()
+        shell: bash
+        run: |
+          if [ -f artifacts/market-reference-live-qa/report.md ]; then
+            cat artifacts/market-reference-live-qa/report.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'MARKET_REFERENCE_LIVE_QA report missing.' >> "$GITHUB_STEP_SUMMARY"
+          fi
