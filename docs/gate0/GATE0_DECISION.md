@@ -737,3 +737,12 @@ No functional round, outcome, ledger, provisioning, schema, or production data w
 - GitHub Actions secret name `CLOUDFLARE_API_TOKEN` is configured, but Wrangler received Cloudflare API authentication error 10000 for D1 export and reported missing account-membership read permission. No token value was exposed.
 - A direct Cloudflare D1 export request through the connected Cloudflare account completed and generated a one-part SQL export URL. The current container could not resolve the R2 download host, so the signed SQL snapshot could not be downloaded or restored locally. The signed URL was not copied into repository evidence.
 - No production D1 write occurred; no local restore was completed. Restore/rollback acceptance remains **BELUM TERBUKTI**.
+
+
+## Live deployment v94 addendum (2027-01-02 00:40 WIB)
+
+- Current Worker v94 is at 100% traffic, sourced from PR #176 commit `1ef83c0a8005a2830b84977c6a59b11d1edc0719`; PR #176 remains open/draft/unmerged.
+- Deployed source still has 12 candidate symbols, H4, IDR-per-Koin constants, Top Up UI and Top Up GET/POST route. Production D1 remains at migration 0028 and has no Top Up orders table.
+- v94 source has removed the stale carousel reference, but no post-v94 browser acceptance is available. The latest UI Boot QA run #53174725169 is in progress; the prior run #53173251957 failed before Chromium.
+- Restore rehearsal failed before local restore because the GitHub Actions Cloudflare token lacks required D1 export/account membership permission; direct Cloudflare export completed but the signed R2 file could not be downloaded in this runtime.
+- See [Run G0-R696 evidence](evidence/run696-live-v92-authority-drift-public-boot-and-owner-audit-20270102-0030.md).
