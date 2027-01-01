@@ -156,3 +156,17 @@ No production Worker, D1, migration, secrets, users, balances, ledger, rounds, s
 - Latest current-main market source verification is recorded in `MARKET_REFERENCE_AUDIT.md` (audit commit `9d8f1dc41457a5eaa6bcc66f4f517e8672260e1e`): Koin Arena still has placeholder quotes/chart, no required market timeframe controls, and no Member market-feed request; outcome engine remains independent.
 - No production Worker/D1 write, migration, secret change, user provisioning, balance/ledger/round/settlement change, public/auth page change or deployment occurred.
 - **Gate 0 remains NO-GO** pending exact-head tests, Owner/Admin acceptance, market feed/rights, public baseline, rollback and independent release-control evidence.
+
+
+### Run 679 — final audit-branch evidence index (2027-01-01T07:32+07:00)
+
+- Repository metadata recheck: visibility `public`, default branch `main`; current main SHA `ebcc6e2c430c268e30fb44556391907f58cd8e6b`. Rulesets API returned `[]`; branch-protection GET returned 403 to the integration, so formal protection configuration is BELUM DIKETAHUI.
+- Fresh production role/status SELECT: Admin/CLOSED 1, Member/ACTIVE 5, Member/CLOSED 11; no Owner. The query was read-only (`rowsWritten=0`).
+- Audit-branch documents updated:
+  - `PROGRESS.md`: commit `a4e958224cf2c6fe155bfe018180448c6f0496e2` (this entry is the next ledger append).
+  - `GATE0_DECISION.md`: commit `159f7a8f43f89c8669750b8f889a136573be1183`.
+  - `MARKET_REFERENCE_AUDIT.md`: commit `9d8f1dc41457a5eaa6bcc66f4f517e8672260e1e`.
+  - `AUTH_ISOLATION_AUDIT.md`: commit `27e6e25a2dbb7413705bc856b76cf7c846bb527d`.
+  - `QA_RELEASE_BASELINE.md`: commit `c2310fdc40a90c80a626734846af51eeee0486bf`.
+- QA branch exact head `433777de4cc319f7d868d524956dba381b2ecf62`; PR #170 remains Draft/open. Biner CI #53062232799 and restore #53062229805 are still running; restore has passed read-only export, exact 0028 verification, isolated restore/migrations and restored-clone integrity/foreign-key/Global-policy checks. G0-537 #53062229813 remains queued behind the older run.
+- No production Worker, D1, secrets, users, balances, ledger, rounds, settlements, public pages or auth pages were changed.
