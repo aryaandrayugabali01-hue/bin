@@ -200,3 +200,15 @@ Read-only SQL against D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding DB
 - `koin_round_validate_stake_bounds` still permits 10,000,000 cents (100,000.00 Koin), above the approved 5,000,000-cent cap.
 - `koin_policy_batches` has only a no-delete trigger; INSERT/UPDATE retirement triggers remain absent.
 - Every query was SELECT-only; `rows_written=0`, `changed_db=false`. No DDL/DML/migration.
+
+
+## Run G0-R683 — live production D1 parity recheck (2027-01-01 12:29 WIB)
+
+- D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding DB: 24 tables, 446,464 bytes; latest applied migration remains 0028.
+- Role/status counts: Admin/CLOSED=1; Member/ACTIVE=5; Member/CLOSED=11; Owner=0. `owner_guard`=0.
+- `koin_accounts`, `koin_admin_operations`, `koin_ledger`, `koin_rounds`, `koin_policy_versions`, `koin_policy_audit`, and `koin_policy_batches`: all 0 rows.
+- `admin_user_assignments` absent; `PRAGMA table_info(users)` confirms no `auth_epoch` column; `koin_topup_orders` absent.
+- Live `koin_round_validate_stake_bounds` still allows 10,000,000 cents (100,000.00 Koin). Main migration 0032 sets 5,000,000 cents (50,000.00 Koin), but 0032 is not applied.
+- Live `koin_policy_batches` has only `koin_policy_batches_no_delete`; no INSERT/UPDATE retirement triggers. Main migration 0033 adds those guards, but 0033 is not applied.
+- Existing round and policy triggers reject non-PROBABILITY and batch references/configuration. This does not retire writes to the legacy batch table itself.
+- All D1 queries were SELECT/reporting PRAGMA only; `rows_written=0`, `changed_db=false`. No DDL/DML/migration.
