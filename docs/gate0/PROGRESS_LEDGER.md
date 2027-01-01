@@ -872,3 +872,10 @@ G0-R700 Market Reference extension: inspected PR #176 src/member-market.js, src/
 - PR #185 exact head `e2722a2e588500f473a6e4599eb2ddd83bba3309`; CI #53206245135 SUCCESS (420 passed, 0 failed). Full isolated D1 migration, `npm run check` and `npm test` passed. Deploy job SKIPPED.
 - PR #185 remains Draft/open/unmerged. The disclosure fix is verified in QA CI only; no main merge or production deployment.
 - Public route probes now confirm HTTP 200 for `/`, `/privacy`, `/terms`, `/admin/login` and `/owner/login`; screenshot endpoint remains 429/error 2001. No new screenshot/hash.
+
+
+### G0-R702 five-route screenshot evidence — 2027-01-02
+
+- Captured `/`, `/privacy`, `/terms`, `/admin/login`, `/owner/login` at 1365×900/DPR1. All origin statuses HTTP 200.
+- SHA-256s in route order: `4c6820f192948a80e499bd674afa25a84f6d611748aec44bdaa664fef222f977`; `f59d21ef7ea0d7fed760ecd9d868d416325c6d8ce318ac335f7cfd519767309d`; `a05c6b5c92eacd6aa2bd260bf58415a721144da8c521695a543c2cc00ce746f0`; `35e9d0c15e92c201c34b3f9ace26c1b28a5b952ca4948740664d3bec7378f9d3`; `7c1c5a023d7e79e957dce7865701560a154d5dc1993ddc8f87f5122ec9d04505`.
+- Files are stored under `docs/gate0/evidence/`. Cross-page visual comparison and responsive 360/390/430 captures remain pending. Owner login screenshot is shell-only.
