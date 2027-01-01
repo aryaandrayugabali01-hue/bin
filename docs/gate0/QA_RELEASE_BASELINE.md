@@ -271,3 +271,11 @@ This is source-level assertion only, not `npm run check`, `npm test`, browser, W
 - PR #179 head `21694a53f3b85cf94aabde40ad3b36b5f419386b`: CI #5912 **557/558 PASS**, one failure in registration-password.test.mjs because backend required 8 characters while frozen UI baseline is 6.
 - Reverted the candidate registration backend minimum to 6 and updated the test to assert parity with the frozen UI. New exact-head CI #5925 on `3e9db27d762d69d32be6d292204c8b486e8ed6cf` is IN_PROGRESS.
 - Owner, restore/rollback, public baseline recapture, market runtime and live acceptance remain open.
+
+
+### Public/auth freeze correction — PR #179
+
+- Restored `src/legal-pages.js` byte-for-byte from current main.
+- Restored shared/public/auth CSS rules in `src/ui.js` to current-main fingerprints; Member-only styles remain separate.
+- Added a regression test for those CSS/legal-page fingerprints.
+- PR #179 current head `07b7170654f310dd06d6a95b115934d53389f263`; Biner CI #5943 is QUEUED. Source-level parity is verified locally through exact hashes; screenshot parity and HTTP smoke are still pending.
