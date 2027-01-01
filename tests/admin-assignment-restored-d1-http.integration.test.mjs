@@ -473,7 +473,7 @@ test('Admin list, claim and status HTTP contracts isolate Admin A/B on restored 
       ...memberAuthA,
       method: 'POST',
       idempotencyKey: 'g0-635-round-member-a-0001',
-      body: { symbol: 'BTC/USDT', direction: 'NAIK', stake: '100.00', durationSeconds: 300 }
+      body: { symbol: 'BTCUSD', direction: 'NAIK', stake: '100.00', durationSeconds: 60 }
     });
     assert.equal(roundAResponse.status, 201);
     const roundA = await jsonBody(roundAResponse);
@@ -485,7 +485,7 @@ test('Admin list, claim and status HTTP contracts isolate Admin A/B on restored 
       ...memberAuthB,
       method: 'POST',
       idempotencyKey: 'g0-635-round-member-b-0001',
-      body: { symbol: 'ETH/USDT', direction: 'TURUN', stake: '100.00', durationSeconds: 300 }
+      body: { symbol: 'ETHUSD', direction: 'TURUN', stake: '100.00', durationSeconds: 60 }
     });
     assert.equal(roundBResponse.status, 201);
     const roundB = await jsonBody(roundBResponse);
@@ -543,7 +543,7 @@ test('Admin list, claim and status HTTP contracts isolate Admin A/B on restored 
     const missingIdempotency = await api(base, '/api/koin/rounds', {
       ...memberAuthA,
       method: 'POST',
-      body: { symbol: 'BTC/USDT', direction: 'NAIK', stake: '100.00', durationSeconds: 300 }
+      body: { symbol: 'BTCUSD', direction: 'NAIK', stake: '100.00', durationSeconds: 60 }
     });
     assert.equal(missingIdempotency.status, 400);
     assert.equal((await jsonBody(missingIdempotency)).error.code, 'INVALID_IDEMPOTENCY_KEY');

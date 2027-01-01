@@ -44,7 +44,8 @@ try {
     '0033_retire_batch_policy_writes.sql',
     '0035_auth_session_generation.sql',
     '0039_admin_user_assignments.sql',
-    '0040_retire_batch_quota_write_paths.sql'
+    '0040_retire_batch_quota_write_paths.sql',
+    '0041_koin_topup_qris.sql'
   ]) assert.ok(expectedMigrationNames.includes(name), 'current repository migration set is missing required Gate 0 migration: ' + name);
   assert.equal(migrations.at(-1)?.name, expectedMigrationNames.at(-1),
     'latest applied migration must match the current repository migration history');
