@@ -73,7 +73,7 @@ test('Execution checkpoint lists only the three active rules and separates sourc
 test('Older amendments and policy documents are explicitly archival', () => {
   for (const doc of [amendment15, amendment19, payoutDecision, multiplierContract, multiplierRules, globalDefault, legacyRetirement]) {
     assert.match(doc, /ARCHIVE ONLY|ARSIP SAJA|HISTORICAL RECORD ONLY/i);
-    assert.match(doc, /only active product rules|aturan aktif hanya/i);
+    assert.match(doc, /only active product rules|aturan (produk yang )?aktif hanya/i);
   }
 });
 
