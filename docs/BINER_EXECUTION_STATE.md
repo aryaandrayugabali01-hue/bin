@@ -16,12 +16,12 @@
 ### Current repository and candidate state
 
 - Repository: aryaandrayugabali01-hue/bin.
-- Main HEAD at audit: `ebcc6e2c430c268e30fb44556391907f58cd8e6b`.
-- Consolidation branch created from that main HEAD: `qa/bos-authority-consolidation-20270101`.
-- Authority document created in this branch at commit `ccba9478fa3704814e6534d937e69660dff799bd`; README, AGENTS and execution workflow have been aligned in subsequent commits.
-- PR #166 remains OPEN / DRAFT, 83 changed files and 474 commits at the inspected head `751a151698a41249cdaf70857fc587ecd49a476d`; it has no formal independent review and was not mergeable at inspection.
-- PR #166's candidate contains a 12-symbol catalogue and Dipay Top Up implementation, but its chart adapter currently exposes six timeframes (M1, M5, M15, M30, H1, H4). AC-5 requires removing H4 and keeping the five approved timeframes.
-- Current main runtime does not yet implement the approved 12-symbol live Market Reference and mandatory Dipay Top Up as a unified, tested release candidate. Source integration, exact provider acceptance and parity tests remain open.
+- Default branch: `main`; base commit for this scoped cleanup: `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7`.
+- Documentation cleanup branch: `qa/three-active-product-rules-20270101`.
+- Scope: product-authority text and historical notices only. Application handlers, runtime validators, UI behavior, migrations, D1 data, Worker configuration, secrets, bindings, domain, and production traffic are unchanged.
+- The active contract has exactly three product rules: QRIS Top Up active, exactly 12 catalogue symbols, and 1 Koin = Rp100.
+- Main source still reports `topUp: 'DISABLED'` in `/api/config`; AC-1 runtime activation is **NOT VERIFIED**. This documentation cleanup does not activate or deploy Top Up.
+- The Revisi 8 archive identity and hash remain pinned in [BASELINE_MANIFEST.md](BASELINE_MANIFEST.md). The original ZIP was not available for direct reading in this session; the recorded 84/84 manifest verification remains historical baseline evidence, not a re-verification in this work unit.
 
 ### Current production evidence — read-only, 2027-01-01
 
@@ -34,7 +34,7 @@
 
 ### Gate 0 decision
 
-**GATE 0: NO-GO.** Product AC-1/2/3/5 are now explicitly decided. Remaining blockers are implementation parity and exact-head CI, feed/provider acceptance for all 12 symbols, five-timeframe enforcement, Top Up minimum/merchant limits and live/sandbox acceptance, production secrets and Owner setup, public/auth visual acceptance, independent review, production protection, and schema-aware backup/restore/Worker rollback evidence.
+**GATE 0: NO-GO.** The active product authority now contains only AC-1/2/3. Remaining release blockers are implementation and exact-head CI, QRIS Top Up runtime/payment acceptance and merchant limits, exact 12-symbol catalogue/feed acceptance, Rp100/Koin conversion acceptance, production secrets and Owner setup, independent review, production protection, and schema-aware backup/restore/Worker rollback evidence. No five-timeframe, round, stake, Winrate, payout, or other historical gameplay rule is an active product requirement.
 
 No production action is authorised by this checkpoint. All following dated entries are historical execution records; where their product wording conflicts with the 1 January 2027 authority, the authority document above prevails.
 
