@@ -325,3 +325,8 @@ The configured documentation URL `https://www.dipayuk.com/docs` was not retrieva
 - PR #179 head 556ae4b797aa1ea6ca8486a99f8ad01469382c08: Biner CI #53070661824 failed after local D1 migration passed. Result 555/559; four failing tests are palette/public-style assertions. Worker build and deployment were skipped. No formal PR reviews were present.
 - PR #180 head d797dcf4e3f7689395c14220be768aa8fe64868f: Biner CI #53085022252 was queued at last check. No test result is claimed.
 - PR #180 changes only the authority document and two regression-test files. It does not change Worker source, migration, public/auth page source or production resources.
+
+
+## Run G0-R681 PR #180 exact-head follow-up
+
+PR #180 head is now 77aa486e4b69fceb1fb06864a470b80f923681c9 after adding exact four-symbol UI assertions. Biner CI #53085179879 is in progress; setup, dependency install and the isolated full D1 migration step have completed, while source/regression validation is still pending. No pass/fail result is claimed yet.
