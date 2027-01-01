@@ -639,3 +639,11 @@ The deployed v89 source commit's `src/ui.js` does not contain the literal `Top U
 - UI Boot QA #53175000265 on PR #176 head remains in progress at the full regression-suite step; Chromium/browser validation has not started. Production Live Observation #53175000285 was cancelled. No post-v95 browser result yet.
 - PR #176 remains open/draft/unmerged. PR #184 CI passed 420/420; its deploy job was skipped.
 - Gate 0 remains **NO-GO**.
+
+## G0-R697 — 2027-01-02 01:31 WIB
+
+- Main CI #53107088704: 419/419 PASS; PR #184 exact-head CI #53173998820: 420/420 PASS, deploy skipped.
+- PR #176 UI Boot/Mobile QA #53175000265: 598 PASS, 6 FAIL; browser/Chromium steps skipped. Production Live Observation #53175000285 cancelled.
+- D1 export API completed but the R2 SQL download remains blocked by the tool's Cloudflare-API-only egress and container DNS failure. Restore/import/rollback remains **BELUM TERBUKTI**.
+- No production deployment or migration occurred. Details: [Run 697](evidence/run697-live-v95-d1-trigger-topup-market-owner-recheck-20270102-0131.md).
+
