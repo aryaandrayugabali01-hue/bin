@@ -289,6 +289,6 @@ test('production Cloudflare export credential is scoped only to the read-only ex
 
 test('Owner/Admin QA workflow checks out the exact triggering commit rather than a moving branch tip', async () => {
   const ownerQaWorkflow = await readFile(new URL('../.github/workflows/g0-537-qa-acceptance.yml', import.meta.url), 'utf8');
-  assert.match(ownerQaWorkflow, /ref:\\s*\\$\\{\\{\\s*github\\.event\\.pull_request\\.head\\.sha\\s*\\|\\|\\s*github\\.sha\\s*\\}\\}/);
-  assert.doesNotMatch(ownerQaWorkflow, /ref:\\s*qa\\/gate0-owner-auth-clean-main-20261224-run468/);
+  assert.match(ownerQaWorkflow, /ref:\s*\$\{\{\s*github\.event\.pull_request\.head\.sha\s*\|\|\s*github\.sha\s*\}\}/);
+  assert.doesNotMatch(ownerQaWorkflow, /ref:\s*qa\/gate0-owner-auth-clean-main-20261224-run468/);
 });
