@@ -407,3 +407,16 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 
 - Cloudflare Worker version metadata confirmed v89 and 100% traffic but exposed no script modules/source body. The connected API wrapper also returned no script body for the Worker download request.
 - Deployed Worker source SHA and exact API parity with current GitHub main remain BELUM DIKETAHUI. No Worker configuration or code was changed.
+
+## Run G0-R685 — 2027-01-01 14:29 WIB
+
+- Reopened the authoritative ZIP; SHA-256 exact, ZIP CRC PASS, MANIFEST 64/64 files verified. Re-read root README, Master Plan and product/Admin Winrate decisions. BOS 15/19 December overrides remain active for exact scopes.
+- Corrected authority drift on main by merging PR #180 (docs + regression tests only; four files). Exact-head CI #53085463879 PASS; deploy job SKIPPED. Merge commit/main HEAD: `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`. Post-merge main CI #53107088704 was still IN_PROGRESS at last poll.
+- PR #181 conflicts with direct BOS authority; not merged. PR #183 Owner-only Admin provisioning fix remains Draft/unmerged; exact-head CI #53089804661 PASS 422/422; PR base needs refresh against the new main.
+- Downloaded the deployed Worker v89 multipart script/source map read-only. Raw source package SHA-256 `b6d9aae29d2e64a71fda06fc5c63e5a780219fc7c7a50dabe842c56fe3200dec`; source-map SHA-256 `148e7bd4b18a18c8d1ec089705861855f78f77b9c4a24b68bef3520c641d2742`. Nine source-map entries were fingerprinted; current main raw-source hashes differ. Exact build-aware provenance remains unverified.
+- Cloudflare D1 read-only: 24 tables, migrations 0001–0028 only. Owner=0, owner_guard=0, active Admin=0, closed Admin=1; active Member=5, closed Member=11; Koin accounts/ledger/rounds/policies/audit/batches=0. `admin_user_assignments`, `koin_topup_orders`, `users.auth_epoch` and `users.auth_version` absent. Owner secret binding names absent.
+- Live stake trigger still permits 100,000.00 Koin; batch table has only no-delete guard; Global 50% seed and 50,000 cap are not live. All D1 queries `rows_written=0`, `changed_db=false`.
+- Web open probes for public/auth routes were inaccessible to the web reader; no HTTP status was inferred and no new screenshots were captured.
+- Evidence: `evidence/run685-authority-worker-d1-parity-20270101-1429.md`; evidence commit `833f49440ed87424d367b8e4a431302662b2970a`.
+- No production Worker, D1, binding, secret, user, balance, ledger, round, settlement, public or auth page changed.
+- Next: finish post-merge main CI; refresh PR #183 against main and rerun exact-head Owner/Admin QA; then close source provenance, public baseline and restore/rollback evidence.
