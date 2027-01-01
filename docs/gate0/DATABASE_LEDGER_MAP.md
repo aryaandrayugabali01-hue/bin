@@ -328,3 +328,15 @@ The app's conditional update `WHERE status='RUNNING' AND ends_at<=?` plus trigge
 - PROBABILITY-only policy and round INSERT triggers are live. The legacy batch table has only a no-delete trigger; INSERT/UPDATE retirement guards from migration 0033 are absent.
 - koin_admin_operation_validate_user checks active Member target existence; actor authorization is enforced by the authenticated Admin/Owner API session, not by this trigger.
 - Every query returned rows_written=0 and changed_db=false. No DDL/DML/migration ran.
+
+
+## Run G0-R693 — live production schema and restore metadata recheck
+
+- Database `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`, storage version `production`.
+- Latest `d1_migrations` row remains id 28 / `0028_winrate_multiplier_contract.sql` (2026-12-15 04:30:11). Migrations 0029–0033 are not applied.
+- `sqlite_master` reports 26 table objects (24 application tables plus `_cf_KV` and `sqlite_sequence`) and 34 triggers.
+- Aggregate counts: users=17; owner_guard=0; koin_accounts=0; koin_admin_operations=0; koin_ledger=0; koin_rounds=0; koin_policy_versions=0; koin_policy_audit=0; koin_policy_batches=0; user_notifications=0.
+- `koin_round_validate_stake_bounds` still allows 10,000–10,000,000 cents (100.00–100,000.00 Koin), not the approved 5,000,000-cent maximum.
+- `koin_policy_config_only_winrate` enforces PROBABILITY-only policy inserts; `koin_policy_batches` still has only a no-delete trigger. INSERT/UPDATE retirement guards are absent.
+- Current and historical D1 Time Travel bookmark GETs succeeded for the current state, 2026-12-24T00:00:00Z, and 2026-12-08T17:00:00Z. These are metadata only; no restore was performed.
+- All successful queries returned `rows_written=0`, `changed_db=false`. Evidence: `docs/gate0/evidence/run693-biquote-provider-live-d1-owner-recheck-20270101-2135.md`.
