@@ -335,3 +335,8 @@ PR #180 head is now 77aa486e4b69fceb1fb06864a470b80f923681c9 after adding exact 
 ### Run G0-R681 follow-up — PR #180 current head
 
 PR #180 now points to 77aa486e4b69fceb1fb06864a470b80f923681c9 (five commits, three files). Biner CI #53085179879 is still in progress. Setup, dependency installation and the isolated full D1 migration are PASS; source/regression validation has not completed. No test-suite result is claimed.
+
+
+### Run G0-R681 final exact-head status
+
+PR #180 head a39693cb711a4a07596bf30cf0d8075fc48dc5d4, 8 commits, 4 files changed. Biner CI #53085463879 is in progress on this exact head; the validate job has started. Previous run #53085179879 targets an older head and is not used as acceptance evidence. No final test result is claimed.
