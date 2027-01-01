@@ -300,3 +300,17 @@
 - Files updated: this progress ledger, baseline, database map, outcome/admin audit, auth isolation audit, QA/release baseline, decision matrix, and Run 677 evidence.
 - Production changes: NONE (public/auth, Worker, D1, bindings, secrets, users, balances, ledger, rounds, settlements unchanged).
 - Next task: `G0-678-MARKET-REFERENCE-RUNTIME-AND-PROVIDER-RIGHTS-REVIEW-001`; independently inspect live market routes/provider mapping/freshness and rights, then recheck CI queue and Owner candidate.
+
+
+## Run G0-R682 — 2027-01-01 11:29:53 WIB
+
+- Reopened exact authority ZIP; SHA matched, ZIP CRC PASS, manifest 64/64 verified.
+- Refreshed identity: main `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7`; Worker biner v89 at 100%; D1 biner-db UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028.
+- Fresh D1 SELECT-only: Admin/CLOSED 1, Member/ACTIVE 5, Member/CLOSED 11, Owner 0, owner_guard 0; no admin assignments/auth_epoch/top-up table; Koin account/ledger/round/policy rows 0; stake trigger still 100,000.00 Koin. `rows_written=0`, `changed_db=false`.
+- Reproduced current-main Admin bootstrap violation in `src/index.js`: legacy Admin secret bindings can create an Admin. Created non-production fix branch `fix/gate0-admin-owner-provisioning-20270101`, Draft PR #183 head `d84cb6fb9757c745f0342efe55a0551846ba2414`; Owner-only bootstrap and regression tests added. Exact-head CI #53088593011 had completed local D1 migration and was running source/regression tests; pending.
+- PR #180 exact-head CI #53085463879 PASS. PR #182 CI #53088314081 FAIL (406 pass, 2 product-authority tests fail); conflicting candidate not merged. PR #170 exact-head isolated restore #53084309482 and G0-537 QA #53084309497 PASS, but branch is 211 ahead/1 behind main and 62 files; not used as a merge source. PR #127 is already merged.
+- Fresh source audit: market-data.js still supports only six 24h ticker bases (PAXG/BTC/ETH/BNB/SOL/XRP) with Kraken/Binance/CoinGecko; no EUR/USD, XAU/USD or timeframe/candle implementation. Member UI has four approved symbols as feed placeholders and no complete timeframe control.
+- Public root HTML retrieval returned title “Biner | BINER”; endpoint did not expose origin HTTP status. Fresh route status remains 7/12; no new screenshots.
+- Files updated in this run: Gate 0 evidence file and affected audit reports on `audit/gate0-v11` (no production deployment).
+- Production changes: NONE — public/auth pages, Worker, D1, bindings, secrets, users, balances, ledger, rounds and settlements unchanged.
+- Next task: poll PR #183 exact-head CI; fix any test failure; then verify current-main session-role binding and Admin assignment isolation on isolated D1.
