@@ -355,3 +355,11 @@ The corrected PR #183 head `ad83c8a847a96dc61e8b1af9d64aba187762be59` passed CI 
 - `users.auth_epoch`, `sessions.auth_epoch` and `admin_user_assignments` are absent.
 - PR #183 exact head `9a6b38ae3a76139cd851538b3b78bce35a551606` remains OPEN/UNMERGED with 0 formal reviews. Exact-head CI #53119331234 passed and deployment was skipped; production Owner custody remains absent.
 - A/B ownership acceptance and production Owner bootstrap remain BELUM TERBUKTI. No PII or individual user records were queried or recorded. Evidence: [Run G0-R698](evidence/run698-live-v95-owner-d1-market-rollback-recheck-20270102-0230.md).
+
+
+## Run G0-R699 — Owner and account isolation recheck (2027-01-02T03:24:28+07:00)
+
+- Production aggregate: no active Admin; one CLOSED Admin; owner_guard=0.
+- Worker secret names do not include Owner bootstrap/recovery names. Only ADMIN_PASSWORD, ADMIN_USERNAME and Google OAuth names are present; values were not read.
+- users.auth_epoch and sessions.auth_epoch are absent; admin_user_assignments table is absent. PR #183 remains open/unmerged with zero formal reviews, despite exact-head CI 422/422 PASS and deployment skipped.
+- Owner custody and Admin-to-Member assignment production parity remain NO-GO. See [Run 699 evidence](docs/gate0/evidence/run699-current-v95-live-parity-public-d1-ci-recheck-20270102-0324.md).
