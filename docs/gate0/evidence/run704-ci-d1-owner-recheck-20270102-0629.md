@@ -62,3 +62,13 @@ QA-only changes on existing PR #176 branch `arena/02e8dc21-bin`:
 During this run: no public/auth source was changed; no production Worker, traffic, D1, bindings, secrets, users, balances, ledger, rounds or settlements were changed. PR #176 changes are QA/test and empty-CSS cleanup only; no deploy occurred.
 
 **Next exact task:** G0-R705 — poll CI runs `53217350585` and `53217350641`; inspect any remaining failures, then continue Owner re-auth, D1 export/restore and current-v95 public visual baseline evidence.
+
+
+## 6. Live production observation (read-only)
+
+Workflow #53217350730 completed SUCCESS; its only job was a non-mutating live observation.
+
+- Custom domain `https://biner.my.id`: HTTP 403 Cloudflare challenge on `/`, `/api/health`, `/api/ready`, `/api/config`, `/api/member/instruments`, `/api/auth/me`, and `/api/koin/topups`. These are edge challenge responses, not origin route statuses.
+- Worker dev domain `https://biner.premiumdigital-id.workers.dev`: `/` 200; `/api/health` 200; `/api/ready` 503 / `NOT_READY`; `/api/config` 200; `/api/member/instruments` 401; `/api/auth/me` 401; `/api/koin/topups` 401.
+- Config response: engine READY, but Admin Winrate `NOT_CONFIGURED`; `configured=false`, `schemaReady=false`, `minimumConfigured=false`, `ready=false`; reason `MARKET_RESOLUTION_NOT_READY`; `adminConfigurable=false`.
+- The 401 responses are unauthenticated probes and do not prove authenticated route behavior. The successful workflow result means the observation script completed, not that the application is ready.

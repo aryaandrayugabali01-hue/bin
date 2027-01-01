@@ -895,3 +895,8 @@ No production Worker, traffic, D1, secrets, bindings, public/auth source, user, 
 **GATE0_DECISION: NO-GO.** Current production remains Worker v95 at 100% from source commit `f7d53334da560831c409a8425130416a13dce748`, while current main is `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`. The deployed source remains out of contract for Top Up/IDR/Koin conversion and market catalogue. D1 remains migration 0028 with 100,000.00 Koin stake ceiling, legacy symbols and BATCH_QUOTA constraints; Owner and assignment custody are absent; Koin policy/ledger/round data are empty. Public current-v95 visual parity, D1 restore, Worker rollback, market runtime and live acceptance remain unverified.
 
 PR #176 QA-only CI repairs were committed to its existing branch; reruns were pending at evidence capture. No PR merge, production deployment, migration, public/auth change, secret/binding change, user provisioning, balance/ledger/round/settlement mutation occurred. See [G0-R704 evidence](evidence/run704-ci-d1-owner-recheck-20270102-0629.md).
+
+
+### G0-R704 live readiness evidence — 2027-01-02 06:37 WIB
+
+The read-only workers.dev probe reports `/api/ready` HTTP 503 / `NOT_READY`; `/api/config` HTTP 200 but Admin Winrate `NOT_CONFIGURED`, schema not ready and market resolution `MARKET_RESOLUTION_NOT_READY`. Member instruments, auth/me and Top Up probes returned unauthenticated 401. The custom domain is intercepted by Cloudflare challenge 403 for all tested routes, so current-v95 origin behavior on `biner.my.id` remains unverified. This adds a live readiness blocker; Gate 0 remains NO-GO.

@@ -927,3 +927,11 @@ The accepted WebP artifact hashes above were recomputed from the exact committed
 - **Production changed:** no. Public/auth pages: no. Worker, D1, bindings, secrets, users, balances, ledger, rounds and settlements: no.
 - Evidence: [G0-R704](evidence/run704-ci-d1-owner-recheck-20270102-0629.md).
 - **Next exact task:** G0-R705 — poll both CI reruns, inspect any residual failures, then continue Owner re-auth, D1 export/restore and current-v95 public visual baseline verification.
+
+
+### G0-R704 live observation follow-through — 2027-01-02 06:37 WIB
+
+- Read-only Production Live Observation run #53217350730 completed SUCCESS on workers.dev: root/health/config 200; ready 503/NOT_READY; instruments/auth/me/topups 401 unauthenticated.
+- Config reports Admin Winrate NOT_CONFIGURED, schemaReady=false, minimumConfigured=false and MARKET_RESOLUTION_NOT_READY.
+- Custom domain `biner.my.id` probes were intercepted by Cloudflare challenge HTTP 403; these do not establish origin status. No screenshots were captured.
+- UI Boot/Mobile QA #53217350585 and Biner CI #53217350641 were still in progress at this follow-up; poll before recording acceptance.

@@ -724,3 +724,8 @@ Pre-repair exact-head CI #53204422941 reported 599 pass / 5 fail / 1 skipped; UI
 QA-only repair commits on existing PR #176 branch `arena/02e8dc21-bin`: `c18faeb8383a93070fe6b2848421a9a34917df4f` and `f8453f9609c26c53ebeb88bc1a985a58e6c6492d`. Changes are test/QA assertions plus removal of one empty CSS wrapper; no public/auth feature or production resource was changed. Reruns #53217350585 and #53217350641 were queued/pending at capture; no PASS is claimed yet. Historical v89 source commit is confirmed as an ancestor of main and the test now fetches it when the checkout is shallow.
 
 D1 restore/Worker rollback acceptance remains BELUM TERBUKTI. Earlier Actions D1 export failed Cloudflare authentication (10000); this run's read-only D1 access does not establish restore. See [G0-R704 evidence](evidence/run704-ci-d1-owner-recheck-20270102-0629.md).
+
+
+### G0-R704 live readiness probe — 2027-01-02 06:37 WIB
+
+Production Live Observation run #53217350730 completed SUCCESS (read-only). On workers.dev, root and health returned 200, readiness returned 503/NOT_READY, config returned 200 but Admin Winrate was NOT_CONFIGURED and market resolution was NOT_READY; member instruments, auth/me and Top Up route probes returned 401 without a session. The custom domain probes were intercepted by Cloudflare challenge HTTP 403, so no origin status is inferred from them. This is observation success, not application readiness or release acceptance. See [G0-R704 evidence](evidence/run704-ci-d1-owner-recheck-20270102-0629.md).

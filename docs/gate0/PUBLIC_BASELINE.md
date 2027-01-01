@@ -604,3 +604,8 @@ All accepted artifacts are stored under `docs/gate0/evidence/` on `audit/gate0-v
 ### SHA-256 verification correction — 2027-01-02
 
 The accepted WebP artifact hashes above were recomputed from the exact committed Git blob bytes after retrieval and verified against the standard SHA-256 `abc` test vector. Use the corrected values in the accepted screenshot tables; earlier Run702 hash strings in preceding notes are superseded.
+
+
+### G0-R704 live observation update — 2027-01-02 06:37 WIB
+
+Read-only production live-observation workflow #53217350730 completed successfully on the workers.dev host. The custom domain `biner.my.id` returned Cloudflare challenge HTTP 403 for `/`, `/api/health`, `/api/ready`, `/api/config`, `/api/member/instruments`, `/api/auth/me` and `/api/koin/topups`; these are edge-challenge responses, not origin route results. On workers.dev: `/`=200; `/api/health`=200; `/api/ready`=503 (`NOT_READY`); `/api/config`=200; `/api/member/instruments`=401; `/api/auth/me`=401; `/api/koin/topups`=401. Config response reports Admin Winrate `NOT_CONFIGURED`, `configured=false`, `schemaReady=false`, `minimumConfigured=false`, and market resolution `MARKET_RESOLUTION_NOT_READY`. The 401 results are unauthenticated probes and do not prove endpoint behavior after login. No screenshot was captured; visual parity remains open.
