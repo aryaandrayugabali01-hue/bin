@@ -344,3 +344,15 @@ Cloudflare Browser Rendering origin statuses at desktop viewport 1365×900 DPR 1
 - Cloudflare Browser Rendering `/content` retrieved the root HTML; title `Biner | BINER`, 571,415 UTF-8 bytes.
 - The content endpoint did not expose an origin HTTP status, so this retrieval is not counted as a new HTTP 200 result.
 - Fresh route status remains 7/12; no screenshot or same-viewport full-route comparison was produced. Existing accepted 48/48 historical captures and 24/24 visual pairs remain retained. Public baseline status is unchanged.
+
+
+## Run G0-R684 — public route inventory and live probe limitation (2027-01-01 13:25 WIB)
+
+Source route inventory rechecked in `src/index.js`:
+
+- Application shell: `/`, `/index.html`, `/admin`, `/owner`, `/admin/login`, `/owner/login`.
+- Legal pages: `/privacy`, `/privacy-policy`, `/terms`, `/terms-of-service`.
+- PWA/static: `/manifest.webmanifest`, `/favicon.svg` (301 redirect in source), and keys in the static asset maps.
+- Retired MOU UUID route returns 410 in source; unknown routes return 404 in source.
+
+Live origin status is BELUM DIKETAHUI. Browser open to `https://biner.my.id` returned an internal tool error. A separate GET attempt through the connected Cloudflare execution environment returned 403 for every path; those responses are not treated as origin HTTP statuses. No baseline screenshot, screenshot SHA-256 or same-viewport visual comparison was captured. Public/auth pages were not changed.
