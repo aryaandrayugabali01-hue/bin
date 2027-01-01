@@ -873,3 +873,9 @@ These source facts do not close the remaining live-feed, disclosure, route smoke
 - Active Member `memberKoin*` view functions contain no `Rp`, `IDR`, `kurs` or `DATA CONTOH`. The old strings remain in legacy view source but are not part of the active Member render path.
 - Top Up is a disabled `Segera Hadir` placeholder in the Log tab; the Member UI contains no Top Up API/action reference.
 - The preview shows effective Winrate and source scope, but its copy does not equal the exact required BOS disclosure sentence. Exact text is still a Gate 0 acceptance gap.
+
+## Run G0-R685 — Member renderer and disclosure source check
+
+- Current main active Member portal overrides legacy `profile` and `sim-wallet` routes with Koin-specific `memberKoinProfileView` and `memberKoinBagView`; `trade` is remapped to `arena`. Legacy IDR/USDT wallet prototype functions remain in the source bundle but are not selected by the active Member renderer. Koin bag contains ledger history and no Top Up control.
+- Member Home/Arena displays the four approved symbols; Arena exposes 15s/30s/45s/60s/5m round durations. Market quote/chart content is placeholder only.
+- Preview/confirm is a single Koin confirmation sheet with one `Konfirmasi & Mulai Ronde` action. The current disclosure copy is not an exact match for the BOS-required sentence; effective winrate and scope are displayed separately. Treat exact-copy correction as a post-Gate-0 UI acceptance item.
