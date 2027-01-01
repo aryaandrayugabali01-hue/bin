@@ -556,3 +556,10 @@ The deployed v89 source commit's `src/ui.js` does not contain the literal `Top U
 - PR #184 contains the minimal main-branch source/test fix; exact-head CI #53173480980 was in progress. PR #183 exact-head CI #53119331234 passed, but formal review count is zero.
 - D1 restore/rollback rehearsal remains incomplete. The custom-domain smoke is blocked by 403 Cloudflare challenge pages.
 - See [Run G0-R696](evidence/run696-live-v92-authority-drift-public-boot-and-owner-audit-20270102-0030.md).
+
+
+## PR #184 CI follow-up (2027-01-02 00:34 WIB)
+
+- First exact-head run #53173480980 completed with `npm run check` successful and 420 tests: 419 passed, 1 failed. The only failure was the pinned public/auth block fingerprint: expected pre-fix `b8027b49554935d4`, actual post-fix `cd163ffdd26abd24`.
+- Updated `tests/product-contract-reconciliation.test.mjs` to pin the verified post-fix fingerprint and clarify the allowed stale-call removal. PR #184 now has 3 changed files and head `d523e6d2d53c1c47d19e5317ee24d01454379148`.
+- Exact-head rerun #53173998820 is queued. No production deployment or D1 write occurred.
