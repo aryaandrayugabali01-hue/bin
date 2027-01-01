@@ -216,3 +216,13 @@ Read-only production counts: Admin/CLOSED=1; Member/ACTIVE=5; Member/CLOSED=11; 
 - `PRAGMA table_info(users)` confirms no `auth_epoch` column. `admin_user_assignments` is absent. These are production parity failures, not proof that the isolated candidate is incorrect.
 - PR #183 remains Draft/open/unmerged. Its exact-head CI #53089804661 passes 422/422, but current main and Worker v89 still contain the legacy Admin secret bootstrap path.
 - No secret values, credentials, user PII, provisioning, or production writes were accessed or changed.
+
+
+## Run G0-R684 — Owner/Admin custody recheck (2027-01-01 13:25 WIB)
+
+- Current Worker settings names: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; D1 binding `DB`. No Owner credential/bootstrap secret name was present. Values were not read.
+- Production has Owner=0, owner_guard=0, Admin/CLOSED=1; there is no active Admin control account.
+- Current main source still permits direct Admin secret login to create an Admin through `ensureControlUser()`, which violates manual Owner provisioning.
+- PR #183 branch `fix/gate0-admin-owner-provisioning-20270101`, head `13ee9a7a5a5c1bf776de0a07531c76b80fe3cf07`, passes exact-head CI #53089804661 with 422/422 tests. It is Draft/open/unmerged and not deployed.
+- Member A/B ownership tests remain synthetic/local evidence only; they do not establish production Worker v89 parity.
+- No Owner/Admin was provisioned; no secret values or user PII were accessed; production D1 remained unchanged.
