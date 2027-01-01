@@ -378,3 +378,12 @@ The app's conditional update `WHERE status='RUNNING' AND ends_at<=?` plus trigge
 - Koin trigger audit: 19 triggers; PROBABILITY insert guards exist, but the legacy policy-batch table has no INSERT/UPDATE retirement guard. Stake trigger maximum is 10,000,000 cents = 100,000.00 Koin, exceeding the approved 50,000.00 cap.
 - SELECT-only; rows_written=0; changed_db=false. Details: [Run 697](evidence/run697-live-v95-d1-trigger-topup-market-owner-recheck-20270102-0131.md).
 
+
+
+## G0-R698 — production D1 schema and aggregate recheck (2027-01-02T02:30:23+07:00)
+
+- D1 SELECT/PRAGMA confirms 24 application tables and migration head `0028_winrate_multiplier_contract.sql`.
+- Owner=0, owner_guard=0, active Admin=0, closed Admin=1. `admin_user_assignments`, `users.auth_epoch`, `sessions.auth_epoch`, and `koin_topup_orders` are absent.
+- Koin accounts, ledger, rounds, policy versions and policy audit each contain 0 rows.
+- `koin_policy_batches` is present with 0 rows and only a BEFORE DELETE immutability trigger; no INSERT/UPDATE retirement trigger is present. Legacy `batch_id`/`batch_position` and `batch_size` columns remain in the 0028 schema.
+- Read-only query metadata: rows_written=0; changed_db=false. No DDL/DML/migration executed. Evidence: [Run G0-R698](evidence/run698-live-v95-owner-d1-market-rollback-recheck-20270102-0230.md).
