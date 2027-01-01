@@ -255,3 +255,10 @@ This is source-level assertion only, not `npm run check`, `npm test`, browser, W
 - Formal independent review, Owner setup, production migration parity, restore/rollback acceptance, provider entitlement and exact-head live acceptance remain open.
 
 **QA/release status: NO-GO.**
+
+
+### Main CI verification — current main SHA
+
+- Current main commit `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7` Biner CI #5898 completed SUCCESS.
+- The validate job applied the full D1 migration history to an isolated local database, ran source/regression validation, and reported **419/419 tests passed, 0 failed, 0 skipped**.
+- The Worker deploy job was SKIPPED. This is current-main test evidence only; it does not substitute for PR #179 or PR #178 exact-head acceptance, Owner QA, restore/rollback or production parity.
