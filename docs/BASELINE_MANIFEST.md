@@ -1,37 +1,38 @@
 # BINER Baseline Manifest
 
-**Baseline ID:** BINER-MEMBER-v1.1-GATE0-REV7  
-**Captured:** 2026-12-11  
+**Baseline ID:** BINER-MEMBER-v1.1-GATE0-REV8  
+**Captured:** 2026-12-24  
 **Purpose:** Pin the approved product-reference package so repeated sessions do not re-extract or re-audit an unchanged ZIP.
 
 ## Reference archive identity
 
 | Field | Recorded value |
 |---|---|
-| Current Library filename | BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip |
-| Original source filename | BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip |
-| Earlier Library alias | BINER_Member_v1.1_ACUAN_FINAL_Gate0(1).zip (same SHA-256) |
-| Package name | BINER_Member_v1.1_ACUAN_FINAL_Gate0 |
-| Package revision | 7 |
-| Package date | 2026-12-11 |
-| Archive root | BINER_Rencana_Pengerjaan_Member_v1.1/ |
-| Archive entries | 65 (64 package files plus MANIFEST.json) |
-| Manifest file count | 64 |
-| SHA-256 | 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad |
+| Current repository reference path | docs/BINER_Member_v1.1_ACUAN_FINAL_REVISI_8_2026-12-24.zip |
+| User-supplied archive filename | BINER_Member_v1.1_ACUAN_FINAL_REVISI_8_2026-12-24.zip |
+| Package revision | 8 |
+| Package date | 2026-12-24 |
+| Manifest file count | 84 |
+| SHA-256 | e1194d621f1ad96e9220086e3949d8652acd198f77aa28d5f2460cfbd7641934 |
+| Verification evidence | 2026-12-30 cleanup audit: ZIP integrity PASS, 84/84 entries matched, 0 exact duplicate files, 0 broken relative Markdown links |
 
 ## Integrity verification
 
-The archive MANIFEST.json was read and all 64 listed files were checked against both their recorded byte sizes and SHA-256 hashes.
+The Revisi 8 archive's MANIFEST was checked during the 30 December 2026 file-hygiene audit. All 84 listed package files matched their recorded byte sizes and SHA-256 hashes.
 
-**Result:** 64/64 files matched; 0 hash failures; 0 missing entries.
+**Result:** 84/84 files matched; 0 hash failures; 0 missing entries. The same audit recorded 0 exact duplicate files and 0 broken relative Markdown links.
 
-This baseline binds the exact uploaded archive above. A file with the same display name but a different SHA-256 is a different input and must be compared before use.
+This baseline binds the exact Revisi 8 archive above. A file with the same display name but a different SHA-256 is a different input and must be compared before use.
 
 ## What this package is
 
 The package is the approved product specification, work plan, data/API invariants, interaction flow, acceptance criteria, templates, visual mockups, and brand assets for BINER Member v1.1 and Admin Winrate.
 
 It is not the application source code, a database export, a migration package, or a deployment artifact. The active application implementation is inspected in this repository and verified separately.
+
+## Current BOS authority precedence
+
+The single current product-decision authority is [BOS Product Authority — 1 January 2027](BOS_PRODUCT_AUTHORITY_2027-01-01.md). It overrides contrary Revisi 8 or older amendment clauses for AC-1 (mandatory QRIS Dipay Top Up), AC-2 (12 symbols), AC-3 (1 Koin = Rp100), and AC-5 (five chart timeframes). The package documents below remain the detailed reference for all non-conflicting product rules. Older decision records remain immutable historical evidence, not current instructions.
 
 ## Product-document authority inside the package
 
@@ -48,7 +49,7 @@ A later explicit BOS decision supersedes an earlier package rule only within the
 
 At every execution, reopen the exact current Library file and recompute its SHA-256 before relying on it.
 
-Full 64-file manifest verification and extraction are required when:
+Full 84-file manifest verification and extraction are required when:
 - the per-execution SHA-256 differs from the pinned value;
 - a required document or manifest entry cannot be read;
 - a concrete integrity discrepancy is found.

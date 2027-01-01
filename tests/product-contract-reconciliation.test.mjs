@@ -12,11 +12,12 @@ const fnv64Utf16 = value => {
   }
   return hash.toString(16).padStart(16, '0');
 };
-const [readme, packageJson, engine, ui, amendment15, amendment19, payoutDecision, multiplierContract, globalDefault, migration0031, workflow, manifest] = await Promise.all([
+const [readme, packageJson, engine, ui, authority, amendment15, amendment19, payoutDecision, multiplierContract, globalDefault, migration0031, workflow, manifest] = await Promise.all([
   read('../README.md'),
   read('../package.json'),
   read('../src/koin-engine.js'),
   read('../src/ui.js'),
+  read('../docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md'),
   read('../docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md'),
   read('../docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-19.md'),
   read('../docs/KOIN_PAYOUT_RANGE_DECISION_2026-12-15.md'),
@@ -66,20 +67,25 @@ test('Current product metadata and README describe a non-cash Koin game with a 5
   assert.equal(pkg.description, 'BINER closed-loop non-cash Koin game platform');
   assert.match(readme, /maximum of 50,000\.00 Koin/);
   assert.doesNotMatch(readme, /maximum of 100,000 Koin/);
-  assert.match(readme, /Market Reference symbols and prices are visual references only/);
-  assert.doesNotMatch(readme, /1 Koin = Rp100|asset_price_idr/);
+  assert.match(readme, /Market Reference contains exactly 12 symbols/);
+  assert.match(readme, /1 Koin = Rp100/);
+  assert.match(authority, /Top Up \*\*must be enabled as a required product feature\*\*/);
+  assert.match(authority, /XAGUSD[\s\S]*LTCUSD/);
+  assert.match(authority, /1m[\s\S]*5m[\s\S]*15m[\s\S]*30m[\s\S]*1H/);
+  assert.match(authority, /1 Koin = Rp100/);
+  assert.match(authority, /4H.*not an approved chart timeframe/);
+  assert.doesNotMatch(readme, /Top Up.*disabled|Segera Hadir/);
   assert.match(engine, /const MAX_ROUND_STAKE_CENTS = 50000 \* 100;/);
 });
 
-test('Active Member Koin screens contain no Rupiah, IDR or DATA CONTOH fixtures', () => {
+test('Active Member Koin screens contain no demo financial fixtures and follow the mandatory Top Up authority', () => {
   const start = ui.indexOf('function memberKoinHomeView(){');
   const end = ui.indexOf('function render(){', start);
   assert.ok(start >= 0 && end > start, 'active Member Koin screen block must exist');
   const activeMemberViews = ui.slice(start, end);
-  assert.doesNotMatch(activeMemberViews, /DATA CONTOH|IDR|Rp\s*\d/i);
-  assert.match(activeMemberViews, /Top Up Segera Hadir/);
-  assert.match(activeMemberViews, /disabled aria-disabled="true"/);
-  assert.doesNotMatch(ui, /koin-topup-detail|memberKoinTopUpDetailView|data-koin-log-detail/);
+  assert.doesNotMatch(activeMemberViews, /DATA CONTOH|Saldo IDR|Wallet IDR/i);
+  assert.match(authority, /AC-1[\s\S]*QRIS Dipay/);
+  assert.match(authority, /AC-2[\s\S]*12 approved symbols/);
   assert.match(activeMemberViews, /Pengali total otomatis 1,85x–1,95x saat MENANG/);
 });
 

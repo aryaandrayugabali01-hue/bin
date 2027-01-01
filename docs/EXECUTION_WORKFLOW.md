@@ -32,7 +32,7 @@ At every execution, reopen the exact Library ZIP, verify its filename and SHA-25
 - If the hash differs, a manifest entry is missing, or a required document cannot be read, create a dated comparison record and verify all manifest entries before applying product rules.
 - Do not ask the user to re-upload a file already available in the Library. If it is genuinely unavailable, record the exact blocker and continue independent checks.
 - The ZIP is specification/mockup material, not source code or a deployment artifact. Do not rebuild application code from mockups.
-- Later explicit BOS amendments supersede the ZIP only within the exact scope they state. Keep the ZIP immutable and record each amendment in a dated addendum and the execution checkpoint.
+- The current BOS Product Authority supersedes contrary package and amendment clauses for AC-1, AC-2, AC-3 and AC-5. Keep the ZIP immutable. Record new decisions in the single authority document and update the execution checkpoint; do not create parallel active decision files.
 
 ## 4. Persistent checkpoint and task ledger
 
