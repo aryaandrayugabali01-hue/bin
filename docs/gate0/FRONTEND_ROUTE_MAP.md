@@ -840,3 +840,17 @@ Authority checked against `09_MOCKUP_REFERENSI/README_MOCKUP.md`, `00_REGISTER_R
 - The shared `refresh()` function around line 4034 fetches `/api/market` only when `state.user` is absent; authenticated users skip the market request.
 - The Member route allowlist around line 5277 excludes legacy `trade` and `legacy-trade` pages, so the old chart/interval controls are not the approved Member Market Reference implementation.
 - Required 1m/5m/15m/30m/1H timeframe selector, per-symbol live/stale state and Member feed hooks remain BELUM DIKETAHUI / not implemented in the authenticated Member area.
+
+
+## Run 679 — authenticated Member route, Top Up and disclosure recheck (2027-01-01T07:34+07:00)
+
+Current main `src/ui.js` blob: `42ff35cb316b221f7deb80b0598f4f821d11be34`.
+
+- `render()` around line 5277 restricts authenticated `userArea` page state to the Member allowlist and overrides `home`, `arena`, `contracts`, `results`, `profit`, `sim-wallet`, `help`, `profile`, `messages` and Koin detail routes with Member Koin views. Legacy `trade`, `legacy-trade`, wallet, exchange and old contract pages are not in this normal authenticated Member allowlist.
+- Legacy shared UI still contains Rp/IDR and `DATA CONTOH` strings in old simulator/trading pages (for example around lines 3967–3969 and 4176–4179). The normal authenticated Member render path overrides or rejects those legacy routes. Direct stale-route browser reachability and route-tampering behavior still need browser acceptance; the shared bundle alone is not proof of runtime isolation.
+- Member Log's Top Up panel around line 5102 is a disabled `Segera Hadir` button with explanatory text. The Member UI has no active Top Up action in the visible handler; Top Up remains inert in the inspected path.
+- `memberKoinConfirmHtml()` around line 5043 shows effective Winrate/source as separate fields and states that the graph is visual-only, but its disclosure text is shorter: “SIMULASI KOIN NON-TUNAI. Hasil ditentukan server melalui snapshot policy. Grafik hanya referensi visual.” It does **not** contain the exact required sentence with configured Admin Winrate and the effective `[nilai]% ([GLOBAL/PER USER])` value. This is a confirmed acceptance gap.
+- Arena has one shared modal component for preview/confirmation; PRATINJAU passes an empty direction and NAIK/TURUN supplies direction. A separate `data-koin-stage-open` symbol-selection modal path also exists; whether the complete interaction matches the one-bottom-sheet/no-second-modal acceptance remains BELUM DIKETAHUI pending browser flow capture.
+- `memberKoinNotice()` around line 4800 discloses closed-loop non-cash Koin and prohibits purchase/sale/transfer/cash-out, but it does not replace the exact pre-confirmation disclosure requirement.
+
+**Acceptance:** partial. Normal Member route override and disabled Top Up are source-confirmed; exact disclosure and complete browser flow remain FAIL/BELUM DIKETAHUI. No UI, public page, auth page or production change was made.
