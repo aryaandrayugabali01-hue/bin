@@ -717,7 +717,7 @@ body.auth-screen .top{display:none}
 }
 @media(prefers-reduced-motion:reduce){
  
- .nx-boot-loader{animation-duration:4s}
+
 }
 
 /* Admin console visual refinement */
