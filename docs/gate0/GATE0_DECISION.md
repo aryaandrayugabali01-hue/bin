@@ -655,3 +655,23 @@ Evidence: `evidence/run691-provider-rights-symbol-coverage-and-d1-parity-2027010
 Correction: the prior visible terminal-label mismatch is closed. The UI internally maps MENANG/KALAH to WIN/LOSS aliases and visibly renders MENANG/KALAH. This is not a remaining blocker.
 
 All production D1 queries were SELECT-only (rows_written=0; changed_db=false). No production or public/auth resource changed.
+
+
+## Run G0-R693 — provider, production D1 and Owner recheck (2027-01-01T21:35:28.515+07:00)
+
+**GATE0_DECISION: NO-GO**
+
+| Area | Status | New evidence / remaining blocker |
+|---|---|---|
+| Baseline identity | PASS for current metadata | Worker v89/100%; domain, DB binding/UUID and production storage version verified. D1 remains migration 0028. |
+| Public baseline | PASS for retained v89 baseline | Run 655 accepted 48/48 captures, 28/28 HTTP checks and 26/26 visual pairs. No new public capture in this run. |
+| Frontend / Market Reference | NO-GO | Biquote documentation now covers the four exact symbol identities and five timeframe values, but current Member UI still renders placeholders, has no timeframe selector and does not call the legacy market endpoint. Exact disclosure is incomplete. |
+| Provider / licensing | PARTIAL | Biquote Terms permit commercial display to authenticated users subject to rights it can grant, but its feeds aggregate third-party sources and original-source terms may apply. BINER-specific upstream permission and SLA are not evidenced. Exact per-symbol five-interval runtime responses remain untested. |
+| API / outcome separation | PARTIAL | Current Koin outcome source remains independent of market-data source. Member feed integration and error/reconnect states are absent. |
+| DB / ledger | NO-GO | Latest migration 0028; stake trigger still permits 100,000 Koin; Global 50.00% seed and batch INSERT/UPDATE retirement guards are not live; all Owner/Koin/policy rows remain zero. |
+| Auth / Owner | NO-GO | Owner secret names absent; owner_guard=0; PR #183 exact-head QA passes but remains unmerged/unreviewed. |
+| QA / recovery / release | NO-GO | Time Travel bookmark metadata exists, but production restore and Worker rollback rehearsal are not proven; branch protection/release reviewer controls remain unverified. |
+
+D1 queries were SELECT/PRAGMA only; every successful query reported `rows_written=0` and `changed_db=false`. No public/auth page, production Worker, D1, binding, secret, traffic, user, balance, ledger, round or settlement changed.
+
+Evidence: `docs/gate0/evidence/run693-biquote-provider-live-d1-owner-recheck-20270101-2135.md`.
