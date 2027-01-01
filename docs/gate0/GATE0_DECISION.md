@@ -531,3 +531,23 @@ Production D1 still has six legacy symbol constraints, BATCH_QUOTA compatibility
 Local D1 export/restore is now evidenced PASS by CI #53108239448 subtest 61, including schema, migration-ledger, synthetic data, foreign-key and immutable-trigger verification. Production D1 restore and Worker rollback rehearsal remain unverified.
 
 The existing `biner-qa` / `biner-qa-db` environment is not a clean current-main target: it is on a divergent migration chain through 0041, has two user records and an Owner Guard row, and was left read-only. Current main migrations end at 0033. This does not change the overall Gate 0 decision: **NO-GO**.
+
+## Run G0-R688 — updated decision matrix
+
+**GATE0_DECISION: NO-GO.**
+
+Closed this run:
+- Authority ZIP SHA-256 and integrity reverified.
+- Main and exact synchronized PR #183 CI rechecked; PR head #53119331234 is 422/422 PASS with production deploy SKIPPED.
+- PR #183 moved to Ready for review; its body now records exact-head CI.
+- Owner bootstrap source path, key format, rate limiting, singleton guard, atomic batch and Owner-only Admin routes were inspected.
+
+Still critical:
+1. Production Worker v89 has no `BINER_BOOTSTRAP_KEY`, `OWNER_USERNAME`, or `OWNER_PASSWORD` secret names; Owner bootstrap/login is not configured. Secret values remain unread and unchanged.
+2. PR #183 has no independent review or requested reviewer. The linked secondary GitHub identity is read-only; the authoring identity cannot independently approve.
+3. Production Worker v89 still accepts legacy direct Admin secret authentication; PR #183 remains unmerged.
+4. Production D1 remains migration 0028; Owner/owner_guard, Koin account/ledger/round, and active Global policy counts are zero. Batch INSERT/UPDATE guards are absent; stake cap remains 100,000 Koin.
+5. Market Reference quote/chart feed, five timeframes and exact Member disclosure remain incomplete.
+6. Production restore and Worker rollback rehearsal remain unverified.
+
+No production Worker, D1, secret, binding, user, balance, ledger, round, settlement or public/auth page changed.
