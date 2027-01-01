@@ -414,3 +414,8 @@ Additional source-level findings:
 - PR #183 first CI failed 3 old test assumptions; fixtures and source assertions were corrected. Latest exact-head CI #53089414105 remains in progress.
 
 Gate 0 remains **NO-GO**.
+
+
+### Authority overlay verification — 2027-01-01 11:42 WIB
+
+The immutable ZIP's 11 December README and detail documents contain the historical 0.89–0.95 payout range and BATCH_QUOTA option. The current direct BOS authority dated 19 December supersedes only those decisions: 0.85–0.95 inclusive in 0.01 steps, PROBABILITY only, no Koin/IDR value or exchange rate, and no 1 Koin=Rp100. The ZIP was not modified. Current-main engine source matches the direct override on payout range and active mode.
