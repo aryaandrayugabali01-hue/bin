@@ -197,3 +197,14 @@ Cloudflare version detail for v89 confirms `source=wrangler`, `created_on=2026-1
 - PR #183 head after synchronization: `9a6b38ae3a76139cd851538b3b78bce35a551606`; base main `7a6f04e...`; compare ahead 14 / behind 0.
 - Worker v89 version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, 24 tables, latest migration 0028.
 - Mode: Cloudflare production metadata + SELECT-only D1 + non-production GitHub branch synchronization. No production mutation.
+
+## Run G0-R688 — live identity and Owner bootstrap custody recheck
+
+- Timestamp: 2027-01-01T10:25:41Z / 2027-01-01 17:25:41 Asia/Jakarta.
+- Authority ZIP SHA-256 MATCH: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS; 65 entries.
+- Main HEAD remains `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`; main CI #53107088704 SUCCESS.
+- PR #183 head `9a6b38ae3a76139cd851538b3b78bce35a551606`, base main; exact-head CI #53119331234 SUCCESS (422/422); PR now Ready for review, not merged.
+- Cloudflare account ID `67d2069a9ae076d3ce63a9aca629ea8b`; Worker `biner` v89 / version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, traffic 100%.
+- D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, 24 tables, latest applied migration 0028.
+- Active secret names only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Owner bootstrap/login names absent; values not read.
+- Mode: production metadata GET + D1 SELECT-only + GitHub PR/CI metadata and non-production audit branch. No production mutation.
