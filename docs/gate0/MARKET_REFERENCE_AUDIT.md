@@ -1815,3 +1815,12 @@ Current run authority is the explicit four-symbol visual-only contract: BTC/USDT
 - Member UI source includes H4 in addition to the five allowed timeframes. Provider entries are marked candidate/unverified; runtime 4×5 quote/OHLC freshness coverage is not established.
 - Current Worker source is PR #176 commit \`1a70f4ef6da5004443571ce33a534929696e5e85\`, while current main remains \`7a6f04e0846617e91a0cd6b0dd75bf91856b85ab\`.
 - See [Run G0-R696](evidence/run696-live-v92-authority-drift-public-boot-and-owner-audit-20270102-0030.md).
+
+
+## Provider documentation recheck — Biquote (2027-01-02 00:30 WIB)
+
+- Official API docs identify `https://biquote.io` as the REST base URL, public read endpoints without API keys, and batch tick retrieval through `/api/latest` with repeated `symbols` parameters. The docs specify 15,000 requests/minute/IP, `Retry-After` handling for 429, and 503 retry guidance.
+- Tick responses expose `marketState`, `stale`, `quoteAgeSeconds`, and `lastQuoteAt`; `allowStale=false` returns 404 once a quote is older than five minutes. OHLC docs list 1m, 5m, 15m, 30m, 1h, 4h and 1d.
+- Terms prohibit reselling/redistributing raw feed data and say in-product use is permitted, subject to applicable source terms. Upstream source rights/SLA remain BELUM DIKETAHUI.
+- Public `/health` retrieval returned `status=healthy` with timestamp `2027-01-01T15:42:44.6812241Z`; this snapshot was about 1h48 old at the audit timestamp. Direct raw JSON symbol/latest endpoints were inaccessible to the web retrieval layer. The required 4-symbol × 5-timeframe runtime matrix therefore remains BELUM DIKETAHUI.
+- Official sources: https://api.biquote.io/docs/ and https://api.biquote.io/terms.html.
