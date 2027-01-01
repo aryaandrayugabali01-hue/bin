@@ -859,3 +859,9 @@ G0-R700 Market Reference extension: inspected PR #176 src/member-market.js, src/
 - Public baseline: root mobile content probe 200; /admin/login desktop content probe 200; other Browser Rendering routes and screenshot endpoint rate-limited (429/2001). No screenshot artifact created. Public/auth source unchanged.
 - No production deployment, D1 DDL/DML, secret/binding change, provisioning, balance/ledger/round/settlement mutation, or user change.
 - **Decision: NO-GO.** Next exact task: poll CI #53206245135; then complete public route/screenshot baseline and independent restore/rollback evidence. Owner QA re-auth remains blocked by missing direct Owner credential bindings.
+
+
+### G0-R702 public route follow-up — 2027-01-02
+
+- Browser Rendering content probes now confirm HTTP 200 for `/`, `/privacy`, `/terms`, `/admin/login` and `/owner/login` (root mobile 390×844 DPR2; legal/auth shell probes desktop 1365×900 as recorded).
+- Screenshot endpoint continues to return 429/error 2001; no current-v95 screenshot/hash or visual comparison is claimed. Owner login shell 200 is not Owner auth acceptance.
