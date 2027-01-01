@@ -48,8 +48,9 @@ test('restored snapshot verifier requires the complete current migration chain, 
   assert.doesNotMatch(verifier, /role IN \('admin','owner'\)/);
   assert.match(verifier, /POLICY_ENABLED/);
   assert.match(verifier, /NEW\[\.\]stake_cents > 5000000/);
-  assert.match(verifier, /BTC\/USDT/);
-  assert.match(verifier, /XAU\/USD/);
+  assert.match(verifier, /BTCUSD/);
+  assert.match(verifier, /XAGUSD/);
+  assert.match(verifier, /LTCUSD/);
   assert.match(verifier, /BACKUP_RESTORE_VERIFIED: PASS/);
 });
 
@@ -112,7 +113,7 @@ function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
       BEGIN SELECT RAISE(ABORT,'BATCH_QUOTA_RETIRED'); END;`,
     `CREATE TRIGGER koin_policy_batches_retired_update BEFORE UPDATE ON koin_policy_batches
       BEGIN SELECT RAISE(ABORT,'BATCH_QUOTA_RETIRED'); END;`,
-    "CREATE TABLE koin_rounds(id TEXT PRIMARY KEY, stake_cents INTEGER, symbol TEXT CHECK(symbol IN ('BTC/USDT','ETH/USDT','XAU/USD','EUR/USD')));",
+    "CREATE TABLE koin_rounds(id TEXT PRIMARY KEY, stake_cents INTEGER, symbol TEXT CHECK(symbol IN ('XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD')));",
     `CREATE TRIGGER koin_round_validate_stake_bounds BEFORE INSERT ON koin_rounds BEGIN
       SELECT CASE WHEN NEW.stake_cents < 10000 OR NEW.stake_cents > 5000000
         THEN RAISE(ABORT,'KOIN_STAKE_OUT_OF_RANGE') END;
