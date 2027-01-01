@@ -1281,3 +1281,13 @@ Production Worker v89 remains unchanged. Candidate API inventory does not establ
 ### Deployed source parity limitation — Run G0-R684
 
 Cloudflare Worker v89 version metadata returned deployment metadata and resource identifiers but no JavaScript module body. The connected API wrapper did not return script content for the Worker download endpoint. Therefore route-by-route API parity between deployed v89 and current GitHub main is **BELUM DIKETAHUI**; source-level API findings in this document are not represented as deployed behaviour.
+
+## Run G0-R685 — Koin/Owner endpoint source refresh
+
+Current main candidate source routes (not production acceptance):
+
+- Member session: `GET /api/koin/policy`, `GET /api/koin/account`, `GET /api/koin/rounds`, `POST /api/koin/rounds` (Idempotency-Key required), `GET /api/koin/ledger`, `GET /api/koin/stats`.
+- Admin/Owner control session: `GET /api/admin/koin/overview`, `GET /api/admin/koin/policies`, `POST /api/admin/koin/policies/global`, `POST /api/admin/koin/policies/per-user`, `POST /api/admin/koin/pause`, `POST /api/admin/koin/accounts/{userId}/provision`, `GET /api/admin/koin/accounts/{userId}`, `GET /api/admin/koin/audit`. `GET /api/admin/koin/batches` returns 410 LEGACY_FEATURE_DISABLED.
+- Owner-only manual Admin management: `GET /api/owner/admins`, `POST /api/owner/admins`; role is checked from the server session. Owner bootstrap: `POST /api/owner/bootstrap`, requires a Member session and 256-bit bootstrap key when no Owner exists.
+- Koin round handler receives the authenticated server-side `user` object; round ownership is not taken from a free client `user_id`. Production Worker v89 still accepts direct Admin secret login; PR #183 candidate removes this path.
+- Market endpoint `GET /api/market` currently serves legacy six-base ticker data. Requests with `symbol` or `rates` are blocked by the legacy route guard; no accepted five-timeframe reference endpoint is verified.
