@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: write
 
 concurrency:
   # Each exact candidate gets its own read-only snapshot/isolated-restore rehearsal.
@@ -51,6 +52,8 @@ jobs:
           CF_ACCOUNT_ID: '67d2069a9ae076d3ce63a9aca629ea8b'
           CF_WORKER_NAME: 'biner'
           CF_DATABASE_ID: '25ca82bc-ff0a-48ef-8a53-71cfa9832485'
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number || '176' }}
         shell: bash
         run: |
           set -uo pipefail
@@ -87,6 +90,9 @@ jobs:
           } > "$report" 2>&1 || true
           cat "$report"
           if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; fi
+          if [ -n "${GH_TOKEN:-}" ] && [ -n "${PR_NUMBER:-}" ]; then
+            gh pr comment "$PR_NUMBER" --body-file "$report" >/dev/null 2>&1 || true
+          fi
 
       - name: Export production D1 snapshot (read-only)
         env:
