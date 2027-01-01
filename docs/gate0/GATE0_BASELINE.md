@@ -255,3 +255,14 @@ Cloudflare version detail for v89 confirms `source=wrangler`, `created_on=2026-1
 - Worker secret names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner secret/bootstrap names absent; values not read.
 - D1 SELECT-only inventory: 26 sqlite_master table objects, 34 triggers; migration 0028; rows_written=0; changed_db=false. D1 list metadata num_tables=0 conflicts with the SQL inventory and is not used as schema proof.
 - No production or public/auth resource changed.
+
+
+## Run G0-R693 — fresh Worker/D1 baseline (2027-01-01T21:35:28.515+07:00)
+
+- Authority ZIP: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 MATCH `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS.
+- Main HEAD: `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`; audit branch pre-run HEAD: `6f0ed787431c8652156da989ac6f33b6cb39b767`.
+- Worker `biner`: active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic; custom domain `biner.my.id`.
+- D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, storage version `production`, read replication disabled. Applied migration head 0028; sqlite_master reports 26 table objects and 34 triggers.
+- Current Worker secret names only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; Owner bootstrap/login names absent. No values read.
+- Read-only Cloudflare GET and D1 SELECT/PRAGMA only; all successful D1 statements report `rows_written=0`, `changed_db=false`. No production mutation.
+- Evidence: `docs/gate0/evidence/run693-biquote-provider-live-d1-owner-recheck-20270101-2135.md`.
