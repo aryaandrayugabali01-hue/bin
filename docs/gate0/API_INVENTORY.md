@@ -1389,3 +1389,11 @@ PR #176 source also includes the 12-symbol market catalogue and legacy IDR refer
 ## G0-R700 — Member Market API/data-path audit
 
 PR #176 adds a Member Market data path: Biquote GET /api/latest and GET /api/{symbol} fallback; Biquote OHLC GET /api/{symbol}/ohlc; Kraken AssetPairs and Spread endpoints for candidate pairs; Frankfurter GET /v2/rates with quotes=IDR for USD and EUR. src/member-market.js converts bid/ask/mid and OHLC values into bid_koin/ask_koin/price_koin using Frankfurter IDR rates, and the response sanitizer requires conversion_status=AVAILABLE. This violates the active no-Koin-exchange-rate and visual-only contract. src/config/catalog.js also declares INTERNAL_NOMINAL_PER_COIN_IDR=100 and a 12-symbol catalog. All candidate five-minute flags are disabled. The live QA script tests 12 symbols and M15 only; it does not prove the required 4×5 matrix.
+
+
+
+## G0-R703 — live Top Up API/source inventory update (2027-01-02 05:25 WIB)
+
+Cloudflare active Worker v95 source annotation points to PR #176 commit `f7d53334da560831c409a8425130416a13dce748`. The deployed source imports `handleKoinTopupRequest` and `handleDipayTopupCallback` (`src/index.js:8`), has a Dipay callback path (`src/index.js:670–689`), and invokes the Top Up handler (`src/index.js:950`). `src/koin-topup.js` defines `IDR_PER_KOIN=100` and the QRIS invoice/credit implementation. Production D1 has no `koin_topup_orders` table and no auth_epoch columns; source presence does not prove successful payment/credit, but the active API/source contract is not the approved disabled-placeholder contract.
+
+Current main `src/index.js:506–540` centrally returns HTTP 410 for legacy financial/Dipay routes, and main Member UI renders Top Up only as a disabled “Segera Hadir” placeholder. Production is not on current main. Evidence: [Run 703](`docs/gate0/evidence/run703-live-v95-d1-readonly-20270102-0525.md`).
