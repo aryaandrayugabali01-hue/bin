@@ -306,3 +306,14 @@ The configured documentation URL `https://www.dipayuk.com/docs` was not retrieva
 - Current Worker `biner` is v89/100% on deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; no deploy or traffic change occurred.
 - No public/auth source, production Worker, D1, secret, account, balance, ledger, round or settlement changed during this run. Restore/rollback, public screenshot parity, Owner custody and independent review remain open.
 
+
+
+## Run G0-R680 — exact-head QA and release control (2027-01-01 10:24 WIB)
+
+- Main commit `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7`: Biner CI #5898 success; deploy skipped. GitHub branch metadata reports main `protected=false`.
+- PR #170 head `91564df2320e7090ddd9074c686ba1a5a76cc146`: test-only correction to align the rate-limit regression assertion with the actual `managedAccount` variable. G0-537 #53081911717 is in progress; latest step was dependency installation. No exact-head PASS claimed.
+- PR #179 head `556ae4b797aa1ea6ca8486a99f8ad01469382c08`: CI #53070661824 failed 555/559; isolated D1 migration passed; schema-aware Worker build skipped. Four failures are stale palette/public-style assertions; candidate also conflicts with current BOS 19-Dec product scope.
+- PR #178 head `b23a93cfe2e6814bd323d56be387d95ef2b56a4a`: CI #5913 succeeded, but the Draft docs change promotes the conflicting 1-Jan authority and is not accepted.
+- Current audit branch itself previously passed Biner CI #5966; this does not substitute for production Owner/market/public/restore acceptance.
+- No independent formal review has been recorded for PR #170 or #179 in the latest review lookup.
+- Production Worker/D1 and public/auth deployment remain unchanged.

@@ -293,3 +293,15 @@ Run G0-R10 — 2027-01-01T09:29:33+07:00 Asia/Jakarta
 - No production Worker, D1, secrets, users, balances, ledger, rounds, settlements, public pages or auth pages were changed. No production deployment or migration occurred.
 - PR #179 remains an incompatible Draft candidate; do not merge it. Continue Gate 0 on the audit branch, first closing authority drift and then collecting fresh public-route/screenshot baseline, Owner custody and restore/rollback evidence. Functional implementation remains locked until Gate 0 GO.
 
+
+
+### Run G0-R680 — 2027-01-01, 10:24 WIB
+
+- Reopened the exact authoritative ZIP and verified SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` PASS. Root README and Gate 0 checklist/templates were read.
+- Rechecked current main SHA `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7`, audit branch prior head `f089d2d94bf607385849952ddf7af6408fbd5420`, PR #170, PR #178, PR #179, current Worker and production D1.
+- **Concrete QA fix:** PR #170 test `tests/owner-admin-management.test.mjs` had a stale variable assertion (`managed.password_hash`) while the actual handler uses `managedAccount.password_hash`. Changed the single test assertion. Commit `91564df2320e7090ddd9074c686ba1a5a76cc146`.
+- G0-537 exact-head run #53081911717 is in progress. Latest step: dependency installation; source/regression and Owner/Admin/Global-50 tests have not started. No PASS claimed.
+- PR #179 exact-head CI #53070661824 failed 555/559. Four failures are palette/public-style test assertions: two expect obsolete `--gold:#00d5e8`; two reject `#FF6B2C` in public/member styles. The ZIP requires Cyan `#00D5E8` and Orange `#FF6B2C`; public pages remain frozen. PR #179 also contains QRIS Top Up, Rp100/Koin and 12-symbol scope that conflict with the direct BOS 19-Dec authority in this run.
+- Production recheck: Worker v89 at 100%; D1 migration 0028, 24 tables; Owner=0, owner_guard=0, active Admin=0, active Member=5; Koin accounts/ledger/rounds/policies=0. No Owner bindings; `admin_user_assignments` and `auth_epoch` columns absent. Stake trigger still allows 100,000 Koin; batch table remains writable apart from no-delete trigger.
+- All production D1 queries were SELECT-only, `rowsWritten=0`, `changed_db=false`. No production Worker, D1, secrets, users, balances, ledger, rounds, settlements, public/auth pages or deployment changed.
+- **Next exact task:** poll G0-537 #53081911717 on commit `91564df2320e7090ddd9074c686ba1a5a76cc146`; if the source/regression suite passes, complete direct Owner, managed Admin and Global 50 acceptance on isolated D1; then run snapshot restore and rollback acceptance on the same exact head.

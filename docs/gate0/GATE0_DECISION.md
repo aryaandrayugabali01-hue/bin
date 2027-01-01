@@ -327,3 +327,15 @@ Worker `biner` v89 is at 100%. D1 `biner-db` remains at migration 0028, with 24 
 
 No production resource or user/Koin state was changed. Gate 0 remains NO-GO for functional round, ledger, provisioning, schema, migration or production release work.
 
+
+
+## Run G0-R680 — fresh production and QA evidence (2027-01-01 10:24 WIB)
+
+**Decision: NO-GO.** This is a fresh recheck, not a change to production.
+
+- Current main is `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7`. It contains `docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md`, which conflicts with the direct BOS 19-Dec instruction supplied for this run on Top Up, Market Reference catalog and Koin/Rupiah conversion. The direct BOS instruction controls this run; the conflicting main document is recorded as authority drift.
+- Production Worker v89 is at 100%; D1 remains migration 0028. D1 has no Owner row, no owner_guard row, no Admin assignment table and no auth_epoch columns. The Worker settings expose only legacy Admin and Google secret binding names; Owner credentials/bootstrap binding are absent.
+- Production stake trigger still caps at 100,000 Koin rather than 50,000. Policy/round insert triggers reject BATCH_QUOTA and batch fields, but the legacy batch table has only a no-delete trigger; no insert/update retirement guard is present.
+- PR #170 remains Draft/unmerged and is based on older main SHA `ebcc6e2c430c268e30fb44556391907f58cd8e6b`. Its current candidate received one minimal test-only correction at commit `91564df2320e7090ddd9074c686ba1a5a76cc146`; exact-head G0-537 QA is still running.
+- PR #179 remains Draft/unmerged and its exact-head CI fails 4/559 palette/public-style assertions. It also includes product changes that conflict with the current BOS instruction. PR #178 is a docs-only authority sweep but promotes the same conflicting 1-Jan authority and is not accepted.
+- Public baseline, Owner custody, production parity, live market acceptance, exact-head restore/rollback and independent release review are incomplete.

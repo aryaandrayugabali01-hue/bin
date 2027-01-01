@@ -161,3 +161,12 @@ Candidate PR #179 head `3e9db27d762d69d32be6d292204c8b486e8ed6cf` was inspected;
 - Callback `POST /api/dipay/callback` is sessionless by design and verifies the mode-specific HMAC signature and sandbox flag before reading the invoice. The global system-pause guard rejects callbacks with 503 before callback handling; this is explicitly asserted by `tests/koin-topup.test.mjs`. Provider retry/reconciliation behavior remains BELUM DIKETAHUI.
 - `tests/koin-topup.test.mjs` contains synthetic sandbox/live separation, invalid-signature, duplicate-credit and immutable-ledger checks. An explicit A/B account-ID tampering test for Top Up order reads was not found in the inspected test assertions; this acceptance remains BELUM DIKETAHUI.
 - Production D1 0028 lacks `koin_topup_orders` and auth-generation schema, so these candidate APIs are not production-ready. No account, credential, secret or production schema was changed.
+
+
+## Run G0-R680 — Owner custody and exact-head QA (2027-01-01 10:24 WIB)
+
+- Current production Worker settings metadata contains only `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` plus D1 binding `DB`. No Owner credential pair or bootstrap-key binding is configured. Secret values were not read.
+- Production D1 role/status counts: Admin/CLOSED 1; Member/ACTIVE 5; Member/CLOSED 11; no Owner. `owner_guard` has 0 rows.
+- Production `users.auth_epoch`, `sessions.auth_epoch` and `admin_user_assignments` are absent at migration 0028.
+- PR #170 candidate is not deployed. A stale test assertion in `tests/owner-admin-management.test.mjs:124` referred to `managed.password_hash`; inspected `controlLogin()` uses `managedAccount.password_hash`. Corrected the assertion in commit `91564df2320e7090ddd9074c686ba1a5a76cc146`.
+- G0-537 exact-head run #53081911717 is in progress; source and direct Owner/Admin/Global-50 acceptance are not yet complete. Auth/account isolation remains NO-GO until exact-head tests and A/B ownership tests pass on isolated D1, then production custody/configuration is resolved through approved release controls.

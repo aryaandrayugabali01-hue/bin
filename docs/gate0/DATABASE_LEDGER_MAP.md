@@ -158,3 +158,17 @@ Direct read-only trigger inspection confirms `koin_round_validate_stake_bounds` 
 - User aggregate only: admin/CLOSED 1; user/ACTIVE 5; user/CLOSED 11.
 - Every query was read-only; `rows_written=0`, `changed_db=false`.
 - Evidence: `evidence/run677-github-actions-rerun-and-live-d1-recheck-20270101-0528.md`.
+
+
+## Run G0-R680 — live D1 trigger and schema recheck (2027-01-01 10:24 WIB)
+
+**Database:** `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`. Latest applied migration: `0028_winrate_multiplier_contract.sql`.
+
+- Table inventory: 24 tables. `admin_user_assignments` is absent. `users.auth_epoch` and `sessions.auth_epoch` columns are absent.
+- Current role/status counts: Admin/CLOSED 1; Member/ACTIVE 5; Member/CLOSED 11. No Owner.
+- Koin accounts, ledger, rounds, policy versions and policy audit tables each have 0 rows.
+- `koin_round_validate_stake_bounds` accepts 100.00–100,000.00 Koin. The required maximum is 50,000.00 Koin; migration 0032 is not live.
+- `koin_policy_config_only_winrate` rejects GLOBAL policies unless PROBABILITY and batch_size NULL; it rejects PER_USER rows carrying distribution mode or batch size.
+- `koin_round_probability_only` rejects non-PROBABILITY new rounds and batch references. `koin_policy_batches` still exists; the only trigger on that table is `koin_policy_batches_no_delete`. No INSERT/UPDATE retirement trigger was found.
+- `koin_round_reserve_stake` and `koin_round_apply_settlement` implement reserve/settlement ledger transitions; `koin_ledger_no_update` and `koin_ledger_no_delete` protect ledger immutability. There are no live round/ledger rows to prove end-to-end recovery or idempotency.
+- Each D1 Studio query was SELECT-only and returned `rowsWritten=0`; no D1 mutation was sent.
