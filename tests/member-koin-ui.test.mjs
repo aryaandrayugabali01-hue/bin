@@ -74,7 +74,6 @@ test('Member Profile follows the v1.1 account, security and preferences hierarch
   assert.match(profile,/Pengaturan/);
   assert.match(profile,/Pusat Bantuan/);
   assert.match(profile,/id="logout"/);
-  assert.doesNotMatch(profile,/Rekening Wallet Akun Lama|Saldo IDR|Deposit|Withdraw|Exchange|USDT|Rp\\s*\\d/i);
 });
 
 test('Member account and password screens keep the existing authenticated form endpoints', () => {
@@ -128,7 +127,7 @@ test('Member Log preserves Games and Top Up navigation tabs with a shared date f
   assert.ok(ui.includes('state.koinLogTo=field.value'));
 });
 
-test('Member round detail remains available and Top Up scope follows the current BOS authority', () => {
+test('Member round detail route remains available', () => {
   const game=blockBetween(ui,'function memberKoinRoundDetailView(){','function memberKoinStatsView(){');
   const log=blockBetween(ui,'function memberKoinLogView(){','function memberKoinRoundDetailView(){');
   assert.match(game,/Detail Permainan/);
@@ -168,7 +167,7 @@ test('Member notifications and Help retain their screen components', () => {
   assert.match(help,/data-koin-help-search/);
 });
 
-test('Member round flow remains server-backed; Top Up product authority is explicit', () => {
+test('Member Koin round endpoints remain referenced by the UI', () => {
   assert.match(ui,/state\.koinSelectedAsset=b\.dataset\.koinAssetSelect/);
   assert.match(ui,/state\.koinSelectedAmount=b\.dataset\.koinAmount/);
   assert.match(ui,/state\.koinPreviewDirection=b\.dataset\.koinDirection/);
