@@ -262,3 +262,12 @@ This is source-level assertion only, not `npm run check`, `npm test`, browser, W
 - Current main commit `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7` Biner CI #5898 completed SUCCESS.
 - The validate job applied the full D1 migration history to an isolated local database, ran source/regression validation, and reported **419/419 tests passed, 0 failed, 0 skipped**.
 - The Worker deploy job was SKIPPED. This is current-main test evidence only; it does not substitute for PR #179 or PR #178 exact-head acceptance, Owner QA, restore/rollback or production parity.
+
+
+### Exact-head CI follow-up — 2027-01-01
+
+- Main current SHA `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7`: CI #5898 **419/419 PASS**; deploy SKIPPED.
+- PR #178 head `b23a93cfe2e6814bd323d56be387d95ef2b56a4a`: CI #5913 **419/419 PASS** after the malformed-regex repair; full isolated D1 migration history PASS; no deploy.
+- PR #179 head `21694a53f3b85cf94aabde40ad3b36b5f419386b`: CI #5912 **557/558 PASS**, one failure in registration-password.test.mjs because backend required 8 characters while frozen UI baseline is 6.
+- Reverted the candidate registration backend minimum to 6 and updated the test to assert parity with the frozen UI. New exact-head CI #5925 on `3e9db27d762d69d32be6d292204c8b486e8ed6cf` is IN_PROGRESS.
+- Owner, restore/rollback, public baseline recapture, market runtime and live acceptance remain open.
