@@ -79,3 +79,12 @@ The root HTML still contains the description `BINER digital asset wallet and tra
 ## 7. Production safety
 
 Run 699 changed no public/auth source, Worker, D1 schema/data, binding, secret, traffic, user, balance, ledger, round, settlement, or domain. No deployment, migration, DML, provisioning, or payment operation was performed.
+
+
+## 8. Exact deployed market catalog extraction
+
+The deployed v95 bundle's `IMMUTABLE_INSTRUMENTS` list contains these 12 symbols: `XAGUSD`, `XAUUSD`, `AUDUSD`, `EURUSD`, `GBPUSD`, `NZDUSD`, `BCHUSD`, `BTCEUR`, `BTCUSD`, `DOGEUSD`, `ETHUSD`, and `LTCUSD`. The approved exact pairs `BTC/USDT` and `ETH/USDT` are not represented in that catalog; XAU/USD and EUR/USD appear as XAUUSD/EURUSD. Catalog entries are marked CANDIDATE/UNVERIFIED and `is5mEnabled=false`.
+
+The same module declares `INTERNAL_NOMINAL_PER_COIN_IDR = 100` and FX reference pairs such as `USD/IDR` / `EUR/IDR`. This is direct source-level evidence of a Koin/IDR-linked calculation path in the active Worker bundle, contrary to the direct BOS non-cash/no-exchange-rate authority.
+
+Timeframe constants exist for M1/M5/M15/M30/H1 (1m/5m/15m/30m/1h), but the per-instrument 5m flag is false. Presence of a timeframe constant is not proof that the instrument/timeframe feed is enabled or fresh.
