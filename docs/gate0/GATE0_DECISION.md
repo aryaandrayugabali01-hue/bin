@@ -811,3 +811,8 @@ The active v95 deployment is API-sourced from PR #176 head, while the checked-in
 ### G0-R699 public route/screenshot acceptance result
 
 Current-v95 Playwright baseline workflow #53195327289 failed. HTTP route matrix: 28 checked, 26 match prior status, 2 hero assets return 404 instead of expected 200. All 17 screenshots were blocked by Cloudflare with HTTP 403 challenge pages, so current-v95 visual baseline and same-viewport comparison remain unverified. The public route contract and legacy-decommission test also disagree about whether the two hero assets should exist. This keeps the public baseline item NO-GO. [Run 699 evidence](docs/gate0/evidence/run699-current-v95-live-parity-public-d1-ci-recheck-20270102-0324.md).
+
+
+### G0-R699 edge challenge blocker detail
+
+Cloudflare zone settings confirm Browser Check ON and Bot Fight Mode ON with JS detection; security level is medium. These settings are consistent with the 17/17 Playwright screenshot 403 challenge pages. Exact event/rule remains BELUM DIKETAHUI, and no security setting was changed. Current-v95 visual baseline remains unverified.
