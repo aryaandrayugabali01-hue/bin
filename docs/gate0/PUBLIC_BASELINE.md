@@ -523,3 +523,12 @@ Additional mobile screenshots (CSS viewport 390x844, deviceScaleFactor 2, PNG 78
 - evidence/screenshots/run700-member-register-mobile-390x844.png: SHA-256 820cc9752326aa92cf5d18c7a3dc9231ef9d773883e37dbd1c207a5abd2d319d, 68040 bytes.
 
 Root mobile and desktop screenshots are recorded above. Remaining aliases (/index.html, /privacy-policy, /terms-of-service, /admin, /owner) still need same-viewport captures or redirect/alias proof. Screenshots are audit evidence only; no public/auth source changed.
+
+
+## G0-R702 public baseline recheck — 2027-01-02 05:02 WIB
+
+- Cloudflare Browser Rendering content probe at 390×844 CSS viewport / DPR 2 returned origin HTTP 200 for `https://biner.my.id/`, title `Biner | BINER`.
+- Desktop content probe at 1365×900 returned origin HTTP 200 for `/admin/login`, title `Biner | BINER`.
+- Attempts for `/privacy`, `/terms` and `/owner/login` were rate-limited by Browser Rendering API (HTTP 429, error 2001); no origin status is inferred. The screenshot endpoint was also rate-limited, so no new screenshot artifact/hash was created in this run.
+- Existing Run700 root/privacy/terms captures remain historical artifacts. They do not close current-v95 visual parity because the active Worker v95 is sourced from PR #176 and changes public/auth shared source. Same-viewport current-v95 screenshots and visual comparison remain BELUM DIKETAHUI.
+- Public baseline remains NO-GO; no public route/source was changed.
