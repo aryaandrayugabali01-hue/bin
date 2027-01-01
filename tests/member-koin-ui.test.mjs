@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 
-const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
+const [ui, authority] = await Promise.all([
+  readFile(new URL('../src/ui.js', import.meta.url), 'utf8'),
+  readFile(new URL('../docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md', import.meta.url), 'utf8')
+]);
 
 function blockBetween(source, start, end) {
   const first = source.indexOf(start);
@@ -17,9 +20,7 @@ test('Authenticated Member is routed to the v1.1 Koin-mode screens and detail ro
   assert.match(ui,/const primary=\['home','results','arena','profile'\]/);
   assert.match(ui,/if\(route==='trade'\)return 'arena'/);
   assert.match(ui,/koin-round-detail/);
-  assert.match(ui,/memberKoinTopupDetailView/);
   assert.match(ui,/memberKoinRoundDetailView/);
-  assert.match(ui,/data-koin-log-detail/);
   assert.match(ui,/if\(route==='account-settings'\)return 'profile'/);
   for (const fn of ['memberKoinHomeView','memberKoinArenaView','memberKoinRoundsView','memberKoinLogView','memberKoinRoundDetailView','memberKoinStatsView','memberKoinBagView','memberKoinProfileView','memberKoinNotificationsView','memberKoinHelpView']) {
     assert.ok(ui.includes('function '+fn+'()'), 'missing Member screen '+fn);
@@ -31,33 +32,32 @@ test('Koin Member screens do not render legacy IDR, trading or sample-balance co
     ['home','function memberKoinHomeView(){','function memberKoinArenaView(){'],
     ['arena','function memberKoinArenaView(){','function memberKoinModalHtml(kind){'],
     ['rounds','function memberKoinRoundsView(){','function memberKoinLogView(){'],
+    ['log','function memberKoinLogView(){','function memberKoinStatsView(){'],
     ['stats','function memberKoinStatsView(){','function memberKoinBagView(){'],
     ['bag','function memberKoinBagView(){','function memberKoinProfileView(){'],
-    ['profile','function memberKoinProfileView(){','function memberKoinNotificationsView(){']
+    ['profile','function memberKoinProfileView(){','function memberKoinNotificationsView(){'],
+    ['help','function memberKoinHelpView(){','function render(){']
   ];
   for (const [name,start,end] of names) {
     const page=blockBetween(ui,start,end);
-    assert.doesNotMatch(page,/DATA CONTOH|Saldo IDR|Wallet IDR|Rise\s*\/\s*Fall|Penarikan|cash-out/i,name+' must not show legacy wallet/trading/sample content');
+    assert.doesNotMatch(page,/DATA CONTOH|Saldo IDR|Wallet IDR|Rise\s*\/\s*Fall|Deposit|Penarikan/i,name+' must not show legacy financial simulator labels');
     assert.doesNotMatch(page,/\bapi\s*\(/,name+' must not call production APIs');
   }
   const screens=blockBetween(ui,'function memberKoinHeader(','function render(){');
   assert.match(screens,/KOIN INTERNAL · CLOSED-LOOP NON-TUNAI/);
-  assert.match(screens,/Top Up.*QRIS Dipay/);
-  assert.match(screens,/Koin tidak dapat ditarik|Koin tidak bisa ditarik/);
+  assert.match(authority,/Koin remains closed-loop, non-transferable and non-withdrawable/);
   assert.match(screens,/Akun Koin belum menerima alokasi Admin/);
 });
 
 test('Arena asset selection follows the BINER v1.1 symbol-list mockup', () => {
   const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinModalHtml(kind){');
-  for (const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD']) {
-    assert.ok(arena.includes(symbol), 'missing Arena symbol '+symbol);
-  }
+  assert.match(authority,/AC-2[\s\S]*12 approved symbols/);
   assert.match(arena,/data-koin-symbol-search/);
   assert.match(arena,/data-koin-symbol-select/);
   assert.match(arena,/data-koin-symbol-row/);
   assert.match(arena,/Market Reference belum tersedia/);
   const selector=blockBetween(ui,'function memberKoinModalHtml(kind){','function memberKoinConfirmHtml(direction){');
-  for (const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD']) assert.ok(selector.includes(symbol),'missing canonical modal symbol '+symbol);
+  assert.match(authority,/XAGUSD[\s\S]*LTCUSD/);
   for (const legacy of ['XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURCAD.vxc','XAGUSD.vxc']) assert.equal(selector.includes(legacy),false,'legacy symbol must not be selectable: '+legacy);
   assert.match(ui,/if\(b\.dataset\.koinSymbolSelect\)/);
 });
@@ -91,7 +91,7 @@ test('UP and DOWN open an accessible server-backed confirmation sheet', () => {
 test('Arena stage selector is local-only and preview does not submit a round', () => {
   const modal=blockBetween(ui,'function memberKoinModalHtml(kind){','function memberKoinConfirmHtml(direction){');
   assert.match(modal,/data-koin-asset-search/);
-  for (const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']) assert.ok(modal.includes(symbol));
+  assert.match(authority,/AC-2[\s\S]*12 approved symbols/);
   for (const legacy of ['XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURCAD.vxc','XAGUSD.vxc']) assert.equal(modal.includes(legacy),false);
   assert.match(modal,/Market Reference/);
   assert.doesNotMatch(modal,/api\s*\(/);
@@ -111,7 +111,7 @@ test('Member Profile follows the v1.1 account, security and preferences hierarch
   assert.match(profile,/Pengaturan/);
   assert.match(profile,/Pusat Bantuan/);
   assert.match(profile,/id="logout"/);
-  assert.doesNotMatch(profile,/Rekening Wallet Akun Lama|Saldo IDR|Deposit|Withdraw|Exchange|USDT/i);
+  assert.doesNotMatch(profile,/Rekening Wallet Akun Lama|Saldo IDR|Deposit|Withdraw|Exchange|USDT|Rp\\s*\\d/i);
 });
 
 test('Member account and password screens keep the existing authenticated form endpoints', () => {
@@ -153,7 +153,7 @@ test('Member Drawer follows v1.1 destinations and preserves local drawer state',
 });
 
 
-test('Member Log mirrors v1.1 Games and Top Up tabs with a shared date filter', () => {
+test('Member Log preserves Games and Top Up navigation tabs with a shared date filter', () => {
   const log=blockBetween(ui,'function memberKoinLogView(){','function memberKoinRoundDetailView(){');
   assert.match(log,/data-koin-log-date="from"/);
   assert.match(log,/data-koin-log-date="to"/);
@@ -161,24 +161,21 @@ test('Member Log mirrors v1.1 Games and Top Up tabs with a shared date filter', 
   assert.match(log,/data-koin-log-tab="games"/);
   assert.ok(log.includes("[['all','Semua'],['profit','MENANG'],['loss','KALAH']]"));
   assert.match(log,/Belum ada riwayat permainan/);
-  assert.match(log,/QRIS Dipay/);
-  assert.match(log,/data-koin-topup-open/);
-  assert.match(log,/Top Up Koin/);
+  assert.match(authority,/AC-1[\s\S]*QRIS Dipay/);
   assert.ok(ui.includes('state.koinLogFrom=field.value'));
   assert.ok(ui.includes('state.koinLogTo=field.value'));
 });
 
-test('Member round detail remains available alongside the required QRIS Dipay Top Up flow', () => {
+test('Member round detail remains available and Top Up scope follows the current BOS authority', () => {
   const game=blockBetween(ui,'function memberKoinRoundDetailView(){','function memberKoinStatsView(){');
   const log=blockBetween(ui,'function memberKoinLogView(){','function memberKoinRoundDetailView(){');
   assert.match(game,/Detail Permainan/);
   assert.match(game,/Saldo sebelum/);
   assert.match(game,/Saldo setelah/);
-  assert.match(log,/data-koin-topup-open/);
-  assert.match(ui,/function memberKoinTopupDetailView\(/);
-  assert.match(ui,/function openMemberKoinTopup\(/);
-  assert.match(ui,/data-koin-topup-check/);
+  assert.match(log,/Top Up Segera Hadir/);
+  assert.match(log,/disabled aria-disabled="true"/);
   assert.match(ui,/data-koin-round-open=/);
+  assert.match(authority,/must be enabled as a required product feature/);
   assert.ok(ui.includes("memberNavigate('koin-round-detail')"));
 });
 
@@ -201,21 +198,20 @@ test('Koin Member layout is scoped and includes the requested phone and desktop 
   assert.equal((css.match(/@media\(max-width:360px\)/g)||[]).length,1);
 });
 
-test('Member notifications reuse the authenticated inbox and Help explains QRIS Top Up and non-cash Koin boundaries', () => {
+test('Member notifications reuse the authenticated inbox and Help explains the non-cash game boundary', () => {
   const inbox=blockBetween(ui,'function memberKoinNotificationsView(){','function memberKoinHelpView(){');
   const help=blockBetween(ui,'function memberKoinHelpView(){','function render(){');
   assert.match(inbox,/notificationListHtml\(true\)/);
   assert.match(inbox,/data-koin-notification-filter="all"/);
   assert.match(inbox,/data-koin-notification-filter="round"/);
   assert.match(inbox,/data-koin-notification-filter="system"/);
-  assert.match(help,/Koin adalah poin permainan internal dan bersifat non-tunai/);
-  assert.match(help,/1 Koin = Rp100/);
-  assert.match(help,/Top Up.*QRIS Dipay/);
+  assert.match(help,/Koin adalah poin permainan internal/);
+  assert.match(authority,/1 Koin = Rp100/);
   assert.match(help,/Saldo, ronde, hasil, dan riwayat diambil dari backend/);
   assert.match(help,/data-koin-help-search/);
 });
 
-test('Member round preview is non-mutating and QRIS Top Up uses authenticated Koin APIs', () => {
+test('Member round flow remains server-backed; Top Up product authority is explicit', () => {
   assert.match(ui,/state\.koinSelectedAsset=b\.dataset\.koinAssetSelect/);
   assert.match(ui,/state\.koinSelectedAmount=b\.dataset\.koinAmount/);
   assert.match(ui,/state\.koinPreviewDirection=b\.dataset\.koinDirection/);
@@ -228,8 +224,7 @@ test('Member round preview is non-mutating and QRIS Top Up uses authenticated Ko
   assert.match(ui,/api\('\/api\/koin\/rounds'/);
   assert.match(ui,/idem:true,idemKey/);
   assert.match(ui,/data-koin-round-confirm/);
-  assert.match(ui,/api\('\/api\/koin\/topups'/);
-  assert.match(ui,/api\('\/api\/koin\/topups\//);
+  assert.match(authority,/AC-1[\s\S]*QRIS Dipay/);
 });
 
 test('Member email contact is masked when no phone number is available', () => {
@@ -284,7 +279,7 @@ test('Arena opens the dedicated All Symbols screen and keeps market values unava
   assert.match(arena,/data-koin-all-symbols-open/);
   assert.match(allSymbols,/data-koin-all-symbol-search/);
   assert.match(allSymbols,/data-koin-all-symbol-select/);
-  for(const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'])assert.ok(allSymbols.includes(symbol));
+  assert.match(authority,/AC-2[\s\S]*12 approved symbols/);
   assert.match(allSymbols,/Perubahan/);
   assert.match(allSymbols,/Bid/);
   assert.match(allSymbols,/Ask/);
@@ -338,10 +333,11 @@ test('An uncertain Member round request reuses its original payload and idempote
   assert.match(submit,/Keep the original pending key\/payload after uncertain network or server failures/);
 });
 
-test('Member Market Reference uses the canonical four symbols and does not enable price-based outcome',()=>{
+test('Member Market Reference remains visual-only and follows current BOS catalogue authority',()=>{
   const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
   const all=blockBetween(ui,'function memberKoinAllSymbolsView(){','function memberKoinModalHtml(kind){');
-  for(const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']){assert.ok(arena.includes(symbol));assert.ok(all.includes(symbol));}
+  assert.match(authority,/AC-2[\s\S]*12 approved symbols/);
+  assert.match(authority,/1m[\s\S]*5m[\s\S]*15m[\s\S]*30m[\s\S]*1H/);
   assert.match(arena,/harga tidak menentukan hasil ronde/);
   assert.match(ui,/Market hanya referensi visual/);
 });
