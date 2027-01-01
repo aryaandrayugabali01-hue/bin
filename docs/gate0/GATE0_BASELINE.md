@@ -346,3 +346,12 @@ Cloudflare version detail for v89 confirms `source=wrangler`, `created_on=2026-1
 - UI Boot QA #53175000265 on PR #176 head remains in progress at the full regression-suite step; Chromium/browser validation has not started. Production Live Observation #53175000285 was cancelled. No post-v95 browser result yet.
 - PR #176 remains open/draft/unmerged. PR #184 CI passed 420/420; its deploy job was skipped.
 - Gate 0 remains **NO-GO**.
+
+## G0-R697 — 2027-01-02 01:31 WIB
+
+- Verified authority ZIP SHA-256 and archive integrity; root README extracted from the non-archive project folder.
+- Current main `7a6f04e`; audit branch `audit/gate0-v11`.
+- Worker v95 at 100% traffic; version/deployment IDs and binding names are recorded in [Run 697 evidence](evidence/run697-live-v95-d1-trigger-topup-market-owner-recheck-20270102-0131.md).
+- Production D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028. Read-only counts: Owner 0, owner_guard 0, active Admin 0, Koin account/ledger/round/policy/audit/batch rows 0.
+- Production resources were not changed.
+
