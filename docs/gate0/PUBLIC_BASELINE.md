@@ -494,3 +494,13 @@ Fresh web-reader opens for `https://biner.my.id/`, `/privacy`, and `/terms` retu
 ### G0-R699 Cloudflare edge challenge cause investigation
 
 Read-only zone settings show `browser_check=on`, `security_level=medium`, `challenge_ttl=1800`, and Bot Management `fight_mode=true` with JS detection enabled. WAF setting is `off`; no managed firewall entrypoint ruleset was found. These settings are consistent with the GitHub Playwright HTTP 403 challenge pattern, but the exact security event/rule remains BELUM DIKETAHUI. No Cloudflare security setting was changed.
+
+## G0-R700 — direct Browser Rendering baseline
+
+Run #53195327289 artifact `run699-public-route-baseline.zip` SHA-256 `958a1dc107e3c830b2482e29581adc8b1f6e842402f262a7689e580c95e5d1bc`: 28 route checks, 26 matched, two hero assets 404 (`/hero/03-expert-support.webp`, `/hero/1795070629700.webp`); 17 screenshot attempts were 403 challenge pages. Run #53195924504 artifact `run700-public-baseline.zip` SHA-256 `7eef4ca4d2d11a23d28804544a7d1260211c599ad28af859b06376a0578ff400` failed at Browser Rendering API authentication (401 error 10000), not at origin.
+
+Direct Cloudflare Browser Rendering content returned HTTP 200 for `/` and `/privacy`; both meta descriptions still describe wallet/trading. Valid root screenshots captured and stored in this branch:
+- `evidence/screenshots/run700-root-mobile-390x844.png`: CSS viewport 390×844, dSF 2, PNG 780×1688, 751001 bytes, SHA-256 `33d9a4d7559c0b0a0c19e01b6af383697a737763541c333357ae2c7f5dff3966`.
+- `evidence/screenshots/run700-root-desktop-1365x900.png`: viewport 1365×900, dSF 1, PNG 1365×900, 577675 bytes, SHA-256 `f167fe8ea087d03ce18214b9c7931e8c49901eb6454fae5f2192360fd1a8d2fb`.
+
+Both files were re-fetched from GitHub and verified as complete PNGs. The truncated 1440×900 attempt was removed. Legal/auth screenshots remain incomplete.
