@@ -49,6 +49,22 @@ function runWrangler(args, cwd) {
   }
 }
 
+function ensureHistoricWorkerCommitAvailable() {
+  const treeRef = HISTORIC_WORKER_COMMIT + '^{tree}';
+  try {
+    execFileSync('git', ['cat-file', '-e', treeRef], { cwd: root, stdio: 'ignore' });
+    return;
+  } catch {}
+  // CI checkout may be shallow. The pinned historical commit is an ancestor
+  // of main, so fetch that exact object before attempting git archive.
+  execFileSync('git', ['fetch', '--no-tags', 'origin', HISTORIC_WORKER_COMMIT], {
+    cwd: root,
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024
+  });
+  execFileSync('git', ['cat-file', '-e', treeRef], { cwd: root, stdio: 'ignore' });
+}
+
 async function prepareWorkspace(directory, sourceKind, migrationLimit = null) {
   await mkdir(directory, { recursive: true });
   await copyFile(join(root, 'wrangler.jsonc'), join(directory, 'wrangler.jsonc'));
@@ -64,6 +80,7 @@ async function prepareWorkspace(directory, sourceKind, migrationLimit = null) {
   if (sourceKind === 'candidate') {
     await cp(join(root, 'src'), join(directory, 'src'), { recursive: true });
   } else {
+    ensureHistoricWorkerCommitAvailable();
     const archive = execFileSync('git', [
       'archive', '--format=tar', HISTORIC_WORKER_COMMIT, 'src'
     ], { cwd: root, maxBuffer: 64 * 1024 * 1024 });
@@ -193,7 +210,7 @@ async function api(base, path, options = {}) {
   });
 }
 
-test('active production Worker v89 is not rollback-compatible after auth_epoch and assignment migrations', {
+test('historical production Worker v89 is not rollback-compatible after auth_epoch and assignment migrations', {
   skip: !enabled,
   timeout: 300000
 }, async t => {

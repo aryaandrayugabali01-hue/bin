@@ -715,10 +715,7 @@ body.auth-screen .top{display:none}
  .owner-page-head .title{font-size:23px}
  .owner-head-actions button{padding:8px 9px;font-size:10px}
 }
-@media(prefers-reduced-motion:reduce){
- 
 
-}
 
 /* Admin console visual refinement */
 .nx-admin-console{display:grid;gap:15px;padding:2px 0 28px;min-width:0}

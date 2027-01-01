@@ -251,21 +251,16 @@ test('User login and registration use the new email/WhatsApp and Google authenti
   assert.doesNotMatch(APP_HTML, /MODE SIMULASI:\\s*transaksi hanya berjalan pada saldo simulasi/i);
 });
 
-test('Landing and boot splash show only the BINER logo and neutral spinner on a solid white canvas', () => {
+test('Landing and boot splash use the logo-only breathing fade on a neutral white canvas', () => {
   assert.ok(APP_HTML.includes('id="nx-boot-splash"'));
   assert.ok(APP_HTML.includes('class="nx-boot-logo" src="/brand/biner-favicon.webp" alt="BINER" width="96" height="96"'));
-  assert.ok(APP_HTML.includes('class="nx-boot-loader"'));
-  assert.ok(APP_HTML.includes('<g fill="#087fc9">'));
-  assert.ok(PUBLIC_SHELL_CSS.includes('animation:nx-boot-spin 1.2s linear infinite!important'));
-  assert.ok(PUBLIC_SHELL_CSS.includes('nx-boot-logo{position:absolute!important;inset:0!important;z-index:2'));
-  assert.ok(PUBLIC_SHELL_CSS.includes('border-radius:50%;background:radial-gradient(circle at 35% 25%'));
-  assert.ok(PUBLIC_SHELL_CSS.includes('nx-boot-loader{position:absolute!important;inset:0!important;z-index:1'));
-  assert.ok(PUBLIC_SHELL_CSS.includes('width:132px!important;height:132px!important'));
-  assert.ok(PUBLIC_SHELL_CSS.includes('box-shadow:0 5px 18px rgba(7,38,74,.22),inset 0 1px 3px rgba(255,255,255,.9)'));
+  assert.ok(PUBLIC_SHELL_CSS.includes('animation:nx-boot-breathe 2.2s cubic-bezier(.4,0,.6,1) infinite!important'));
+  assert.ok(PUBLIC_SHELL_CSS.includes('@keyframes nx-boot-breathe{'));
+  assert.ok(APP_HTML.includes('class="nx-boot-caption">MEMUAT BINER</div>'));
+  assert.doesNotMatch(APP_HTML, /nx-boot-loader|nx-boot-spin/);
+  assert.ok(APP_HTML.includes('BOOT_SPLASH_MIN_VISIBLE_MS=1200'));
   assert.ok(APP_HTML.includes('#nx-boot-splash{position:fixed!important;inset:0!important;z-index:10000!important'));
   assert.ok(APP_HTML.includes('body:has(> #nx-boot-splash:not(.is-hidden):not([hidden]))'));
-  assert.ok(!APP_HTML.includes('class="nx-boot-caption"'));
-  assert.ok(!APP_HTML.includes('class="nx-boot-progress"'));
   assert.ok(APP_HTML.includes('<meta name="theme-color" content="#ffffff">'));
   assert.ok(APP_HTML.includes("themeColor.content='#071629'"));
   assert.ok(APP_HTML.includes('is-hidden'));
@@ -368,9 +363,10 @@ test('Dipay callback remains retired for non-POST methods and the legacy QRIS in
 });
 
 
-test('public browser chrome follows the BINER Stage 1 dark navy palette while boot starts neutral', () => {
+test('public browser chrome starts neutral and resolves the landing route before switching to dark navy', () => {
   assert.ok(APP_HTML.includes('<meta name="theme-color" content="#ffffff">'));
-  assert.ok(APP_HTML.includes("initialPublicLanding=isPublicLandingRoute()"));
+  assert.ok(APP_HTML.includes('function isPublicLandingRoute(){'));
+  assert.ok(APP_HTML.includes("path==='/'||path==='/index.html'"));
   assert.ok(APP_HTML.includes("themeColor.content='#071629'"));
 });
 
