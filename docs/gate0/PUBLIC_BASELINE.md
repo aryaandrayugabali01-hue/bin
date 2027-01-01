@@ -532,3 +532,10 @@ Root mobile and desktop screenshots are recorded above. Remaining aliases (/inde
 - Attempts for `/privacy`, `/terms` and `/owner/login` were rate-limited by Browser Rendering API (HTTP 429, error 2001); no origin status is inferred. The screenshot endpoint was also rate-limited, so no new screenshot artifact/hash was created in this run.
 - Existing Run700 root/privacy/terms captures remain historical artifacts. They do not close current-v95 visual parity because the active Worker v95 is sourced from PR #176 and changes public/auth shared source. Same-viewport current-v95 screenshots and visual comparison remain BELUM DIKETAHUI.
 - Public baseline remains NO-GO; no public route/source was changed.
+
+
+### G0-R702 public-route follow-up — 2027-01-02
+
+- Additional Browser Rendering content probes returned origin HTTP 200 for `/privacy` (title `Kebijakan Privasi | BINER`) and `/owner/login` (title `Biner | BINER`). The root `/` mobile probe and `/admin/login` desktop probe also remain HTTP 200.
+- `/terms` remains unverified after a Browser Rendering 429/error 2001. Screenshot requests are also rate-limited; no screenshot/hash is claimed.
+- Route-status coverage is therefore partial. The `/owner/login` 200 confirms the SPA shell route only, not successful Owner authentication or custody.
