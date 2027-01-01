@@ -1371,3 +1371,11 @@ Current main candidate source routes (not production acceptance):
 - Exact v95 `src/ui.js` performs `GET /api/koin/topups?limit=50` and `POST /api/koin/topups`; Top Up tab and invoice detail remain in the Member UI.
 - Production D1 has no `koin_topup_orders` table, so this is not the required inert “Segera Hadir” placeholder. Top Up API/UI contract remains a critical production mismatch.
 - Evidence: [Run G0-R698](evidence/run698-live-v95-owner-d1-market-rollback-recheck-20270102-0230.md).
+
+
+## Run G0-R699 — deployed Worker API/source parity (2027-01-02T03:24:28+07:00)
+
+- Active v95 bundle contains `src/koin-topup.js`, Dipay API/callback configuration, `IDR_PER_KOIN=100`, Top Up UI reads, and legacy payment handlers. This conflicts with the direct BOS contract requiring no IDR conversion and a disabled Top Up placeholder only.
+- Current main has legacy Dipay endpoints routed through the retired-feature response and a disabled `Top Up Segera Hadir` Member placeholder. Deployed v95 does not match current main for these paths.
+- Production secret-name inventory: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; no Owner bootstrap or market provider secret names. Secret values were not read.
+- See [Run 699 evidence](docs/gate0/evidence/run699-current-v95-live-parity-public-d1-ci-recheck-20270102-0324.md).
