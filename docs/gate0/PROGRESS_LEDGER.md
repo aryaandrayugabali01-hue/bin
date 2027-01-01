@@ -336,3 +336,8 @@ Re-read the root README and the correct `00_PANDUAN/02`, `03`, and `04` document
 - Exact-head CI #53089804661 **PASS**: full isolated D1 migration history and **422/422 tests, 0 failures**. Initial failures were traced to stale runtime fixtures and a source assertion; both were corrected and re-run.
 - The Owner-only Admin bootstrap fix remains in Draft PR #183, not merged/deployed. Production main still contains the legacy direct Admin secret path until the fix is reviewed/merged.
 - Next: continue remaining Gate 0 verification (Owner credential bootstrap, session/route role enforcement, per-account ownership, exact disclosure, market feed, public baseline and production parity).
+
+
+### A/B isolation evidence — 2027-01-01 11:44 WIB
+
+Reviewed current-main tests: Koin D1 integration covers Member A/B account summary/statistics, round list, ledger, and cross-member round-detail 404; Gate0 account isolation tests ignore foreign `user_id`; profile and notification runtime tests remain session-owned; Owner-scope and role-isolation tests cover role-specific routes. These are isolated/source tests only; production Worker v89 and live data parity remain unverified.
