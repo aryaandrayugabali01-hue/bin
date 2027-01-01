@@ -223,3 +223,35 @@ This is source-level assertion only, not `npm run check`, `npm test`, browser, W
 - Production Worker/D1 and public/auth pages remain unchanged. No production DML, migration, secret change, provisioning, balance/ledger/round/settlement mutation or deployment occurred.
 
 **Gate 0:** NO-GO. Candidate source/regression, direct Owner/Admin acceptance, market/provider rights, public baseline, rollback and independent release-control evidence remain open.
+
+
+## Run G0-R679 — exact-head CI repair and current status (2027-01-01 08:28 WIB)
+
+### Current repository and production identity
+
+- Main base SHA: `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7`.
+- Worker `biner` v89 at 100%; D1 `biner-db` binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; production migration remains 0028.
+- Production deployment, D1 writes, migrations, secrets and user/account changes were not performed.
+
+### PR #179 — integration candidate
+
+- Branch `qa/revisi9-integration-20270101`, exact head `21694a53f3b85cf94aabde40ad3b36b5f419386b`, Draft/open.
+- Prior Biner CI #5910 failed four test assertions. Root causes were stale UI heading expectation, escaped multiline regex, outdated control-login function boundary and a password-minimum change inside the frozen auth view.
+- Applied four QA-only fixes in commits `f6c4f468e118adcbc30ea2367d495a1f8655eea8`, `63bbd2f21aebffb056607963e3c5f6ab1d9b524c`, `482102ed36a6ad2c2c089669df2feef9240163ab`, and `21694a53f3b85cf94aabde40ad3b36b5f419386b`.
+- Verified the authView FNV64 fingerprint is restored to the frozen baseline `891c9f702ec73680`.
+- New Biner CI #5912: local D1 migration step PASS; source/regression test step IN PROGRESS at last poll. No final CI result claimed.
+
+### PR #178 — authority documentation candidate
+
+- Branch `fix/final-authority-sweep-20270101`, exact head `b23a93cfe2e6814bd323d56be387d95ef2b56a4a`, Draft/open.
+- Prior Biner CI #5911 failed on a malformed slash escape in the checkpoint reconciliation test.
+- Replaced the fragile regex with an explicit historical-section boundary and a string check in commit `b23a93cfe2e6814bd323d56be387d95ef2b56a4a`.
+- New Biner CI #5913: local D1 migration step PASS; source/regression test step IN PROGRESS at last poll. No final CI result claimed.
+
+### Provider and release blockers
+
+- Market Reference live QA was not executed on the current candidate head; the workflow push filter does not include PR #179's branch, and no workflow-dispatch action is available through the connected GitHub integration.
+- Dipayuk.com documentation could not be fetched from the supplied domain. Public search results for `docs.dipay.id` refer to a different domain and cannot validate the Dipayuk adapter.
+- Formal independent review, Owner setup, production migration parity, restore/rollback acceptance, provider entitlement and exact-head live acceptance remain open.
+
+**QA/release status: NO-GO.**
