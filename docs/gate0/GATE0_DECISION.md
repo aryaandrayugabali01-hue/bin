@@ -846,3 +846,8 @@ Critical evidence:
 5. Public baseline remains incomplete: root mobile and /admin/login content probes returned 200; other Browser Rendering requests were rate-limited and the screenshot endpoint did not return a new capture. Same-viewport current-v95 visual comparison, restore and Worker rollback acceptance remain unverified.
 
 No production Worker/D1, public/auth source, binding, secret, user, balance, ledger, round or settlement was changed. D1 queries were SELECT-only (`rows_written=0`, `changed_db=false`).
+
+
+### G0-R702 public route follow-up — 2027-01-02
+
+Additional Browser Rendering content probes returned origin HTTP 200 for `/privacy`, `/terms` and `/owner/login`. Together with root and `/admin/login`, all five core public/legal/auth shell routes returned HTTP 200. This does not close the visual baseline: screenshot requests remain rate-limited (429/error 2001), and `/owner/login` HTTP 200 proves only the SPA shell, not Owner authentication. Gate 0 remains NO-GO.
