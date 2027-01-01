@@ -604,7 +604,7 @@ Current decision matrix:
 | Auth / isolation | NO-GO | Owner=0, owner_guard=0; Owner secret names absent; current main still has direct Admin-secret bootstrap. PR #183 lacks independent review. |
 | QA / recovery / release | NO-GO | CI green, but production restore/Worker rollback rehearsal absent; main branch unprotected and no rulesets/protected environment evidence. |
 
-Critical blockers: Owner custody and Owner-only Admin provisioning release; production D1 parity; Market Reference feed and exact disclosure; result UI terminal-label mismatch; populated-account settlement/recovery acceptance; production restore and Worker rollback rehearsal; independent review and protected release control.
+Critical blockers: Owner custody and Owner-only Admin provisioning release; production D1 parity; Market Reference feed and exact disclosure; populated-account settlement/recovery acceptance; production restore and Worker rollback rehearsal; independent review and protected release control.
 
 No public page, auth page, Worker, D1, binding, secret, traffic, user, balance, ledger, round or settlement was changed. All D1 reads were SELECT-only (rows_written=0, changed_db=false).
 
@@ -625,7 +625,7 @@ No public page, auth page, Worker, D1, binding, secret, traffic, user, balance, 
 | Baseline identity | PASS for current metadata | Authority ZIP SHA MATCH; main HEAD 7a6f04e; audit branch pre-run HEAD 3db4811; Worker v89/100%; D1 binding/UUID confirmed. |
 | Public baseline | PASS for retained v89 baseline | Run 655 evidence remains the accepted baseline; no new public route screenshot/status accepted in this run. |
 | Frontend / Market Reference | NO-GO | Main source still skips the legacy market route for authenticated Members, displays placeholders, lacks 1m/5m/15m/30m/1H controls and exact disclosure. |
-| API / outcome separation | PARTIAL | Koin engine remains market-price-independent. UI terminal labels still WIN/LOSS vs server MENANG/KALAH. |
+| API / outcome separation | PARTIAL | Koin engine remains market-price-independent. UI maps internal WIN/LOSS aliases to visible MENANG/KALAH; no visible terminal-label mismatch. |
 | DB / ledger / policy | NO-GO | Production still migration 0028; active Owner/owner_guard/Admin/Koin account/ledger/round/Global policy rows are zero; stake ceiling remains 100,000 Koin; BATCH_QUOTA schema and write paths remain without retirement INSERT/UPDATE guards. |
 | Auth / Owner | NO-GO | PR #183 exact-head CI 422/422 PASS but remains open/unmerged with zero reviews and no requested reviewers. Codex review attempt failed because usage limit was reached. Owner bootstrap custody and production Owner secrets remain unresolved. |
 | Provider / licensing | NO-GO | Kraken interval capability and two crypto symbols are documented; exact XAU/USD is not present in its current market list, exact EUR/USD public OHLC is not proven, and commercial permission is absent. Twelve Data documents FX/metals and intraday intervals, but exact account catalog entries and external-display/exchange licensing remain unverified. |
@@ -634,3 +634,24 @@ No public page, auth page, Worker, D1, binding, secret, traffic, user, balance, 
 D1 reads were SELECT-only; rows_written=0; changed_db=false. No production or public/auth resource changed.
 
 Evidence: `evidence/run691-provider-rights-symbol-coverage-and-d1-parity-20270101-2024.md`.
+
+
+## Run G0-R692 — current decision matrix
+
+**GATE0_DECISION: NO-GO**
+
+| Area | Status | Current evidence / blocker |
+|---|---|---|
+| Baseline identity | PASS for current metadata | Main 7a6f04e; Worker v89/100%; D1 DB UUID and binding verified; migration 0028. |
+| Public baseline | PASS for retained v89 baseline | Run 655: 48/48 captures, 28/28 HTTP checks, 26/26 visual pairs; no new origin status this run. |
+| Frontend | PARTIAL | Nine route renderers are source-mapped; Member Arena chart/feed/timeframes and exact disclosure are incomplete. |
+| API / ownership | PARTIAL | Current-main Koin routes derive owner from authenticated session and bind Member reads/writes to user.id; production Worker is older and live Koin acceptance is unavailable because tables are empty. |
+| DB / ledger | NO-GO | Production migration 0028; 50,000 cap, Global seed and batch INSERT/UPDATE guards are not live; Owner/Admin/Koin account/ledger/round/policy rows are zero. |
+| Outcome / policy | PARTIAL | Current-main server-side PROBABILITY, policy snapshot, payout arithmetic and visible MENANG/KALAH labels are source-verified; production parity and populated-account settlement/recovery remain unproven. |
+| Market Reference | NO-GO | Required exact four-symbol/five-timeframe feed is not wired; exact disclosure absent; provider account catalog and commercial/exchange display rights unverified. |
+| Auth / isolation | NO-GO | Owner=0, owner_guard=0; Owner secret names absent; direct Admin-secret bootstrap remains in main/deployed v89. PR #183 is QA-passing but unmerged and unreviewed. |
+| QA / recovery / release | NO-GO | Main and PR #183 CI pass; no independent security review, production restore/Worker rollback rehearsal, or verified branch protection. |
+
+Correction: the prior visible terminal-label mismatch is closed. The UI internally maps MENANG/KALAH to WIN/LOSS aliases and visibly renders MENANG/KALAH. This is not a remaining blocker.
+
+All production D1 queries were SELECT-only (rows_written=0; changed_db=false). No production or public/auth resource changed.
