@@ -851,3 +851,8 @@ No production Worker/D1, public/auth source, binding, secret, user, balance, led
 ### G0-R702 public route follow-up — 2027-01-02
 
 Additional Browser Rendering content probes returned origin HTTP 200 for `/privacy`, `/terms` and `/owner/login`. Together with root and `/admin/login`, all five core public/legal/auth shell routes returned HTTP 200. This does not close the visual baseline: screenshot requests remain rate-limited (429/error 2001), and `/owner/login` HTTP 200 proves only the SPA shell, not Owner authentication. Gate 0 remains NO-GO.
+
+
+### G0-R702 final exact-head CI — 2027-01-02 05:05 WIB
+
+Draft PR #185 head `e2722a2e588500f473a6e4599eb2ddd83bba3309` passed Biner CI #53206245135: full isolated D1 migration PASS, `npm run check` PASS, `npm test` PASS (420/420). Production deployment job was SKIPPED; PR remains Draft/open/unmerged. This closes the disclosure source/test defect on the QA branch only, not the production parity or Gate 0 blockers.
