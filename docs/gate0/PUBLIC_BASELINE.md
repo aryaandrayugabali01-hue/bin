@@ -476,3 +476,8 @@ Fresh web-reader opens for `https://biner.my.id/`, `/privacy`, and `/terms` retu
 - Later Browser Rendering requests were API-rate-limited; no origin status is inferred from HTTP 429 API errors.
 - The historical v89 48/48 capture manifest and 26/26 visual comparisons are not a fresh v95 baseline. Current v95 same-viewport screenshot/hash comparison remains BELUM DIKETAHUI. Gate 0 public baseline is therefore PARTIAL for the active deployment.
 - Evidence: [Run 699](docs/gate0/evidence/run699-current-v95-live-parity-public-d1-ci-recheck-20270102-0324.md).
+
+### G0-R699 public/auth freeze reconciliation
+
+- PR #176 changed-file inventory includes `src/public-shell.js`, `src/legal-pages.js`, `src/ui.js`, and `src/index.js`. Its patch changes the public boot splash presentation and public/auth styling/legal CTA colors. The exact-head test `public landing and authentication source blocks remain frozen` fails (expected fingerprint `b8027b49554935d4`, actual `cd163ffdd26abd24`).
+- The active Worker v95 is deployed from PR #176 head, so the accepted v89 Run 655 baseline is historical only and cannot prove v95 public/auth freeze. Root, privacy and terms content retrieval succeeded, but current v95 screenshot/hash comparison remains BELUM DIKETAHUI. Gate 0 public baseline is NO-GO for current deployment pending same-viewport v95 capture and source reconciliation.
