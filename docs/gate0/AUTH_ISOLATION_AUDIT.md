@@ -241,3 +241,7 @@ Read-only production counts: Admin/CLOSED=1; Member/ACTIVE=5; Member/CLOSED=11; 
 - Production has no Owner row or owner_guard row. Secret-binding metadata has no `BINER_BOOTSTRAP_KEY`, `OWNER_USERNAME` or `OWNER_PASSWORD`, so neither Member bootstrap nor Owner control login can be performed in production at this time.
 - Production Worker v89 still allows direct Admin secret login and `ensureControlUser` bootstrap from `ADMIN_USERNAME`/`ADMIN_PASSWORD`; this violates manual Owner-only Admin provisioning. PR #183 fixes the code on a non-production branch. Exact-head CI #53107309977 passed 422/422 before the additional manual-provisioning integration test; the additional test's corrected exact-head run is pending.
 - `admin_user_assignments`, `users.auth_epoch` and `users.auth_version` are absent and not referenced by the active source paths examined; absence alone is not a proven blocker under the current BOS contract.
+
+### Run G0-R685 — Owner-only Admin integration acceptance
+
+The corrected PR #183 head `ad83c8a847a96dc61e8b1af9d64aba187762be59` passed CI #53108239448 (422/422). Its Wrangler+D1 integration test now proves: guarded Owner bootstrap, Owner-only manual Admin creation, managed Admin login, duplicate Admin ID rejected with 409, password hash not returned, and Member/Admin sessions denied by the Owner role guard (403). This is QA-sandbox evidence only. PR #183 remains Draft/unmerged; production Worker v89 still has direct Admin-secret bootstrap, and production has no Owner/bootstrap secret bindings.
