@@ -154,3 +154,11 @@ This run did not change public pages, production Worker, production D1, secrets,
 - UI Boot QA #53175000265 on PR #176 head remains in progress at the full regression-suite step; Chromium/browser validation has not started. Production Live Observation #53175000285 was cancelled. No post-v95 browser result yet.
 - PR #176 remains open/draft/unmerged. PR #184 CI passed 420/420; its deploy job was skipped.
 - Gate 0 remains **NO-GO**.
+
+
+## v95 catalog and provider mapping detail (2027-01-02 00:43 WIB)
+
+- Deployed v95 `src/config/catalog.js` has 12 rows: XAGUSD, XAUUSD, AUDUSD, EURUSD, GBPUSD, NZDUSD, BCHUSD, BTCEUR, BTCUSD, DOGEUSD, ETHUSD, LTCUSD. Every row is `providerSymbolStatus: CANDIDATE` and `feedStatus: UNVERIFIED`; all rows have `is5mEnabled: false`.
+- Required visual BTC/USDT and ETH/USDT are not present as such; the candidate catalog uses BTCUSD and ETHUSD. XAUUSD and EURUSD are present. The Biquote public docs illustrate BTCUSD/ETHUSD, not BTCUSDT/ETHUSDT, and the docs state that instrument availability may change. Exact mapping/runtime acceptance is therefore BELUM DIKETAHUI. <Cite ref="turn979772search1" />
+- Provider docs expose batched `/api/latest`, REST tick endpoints, OHLC intervals 1m/5m/15m/30m/1h/4h/1d, 429 Retry-After and 5-minute stale handling. Terms allow in-product display but provide no SLA and describe data as indicative and potentially delayed/incomplete. <Cite ref="turn979772search0" /><Cite ref="turn979772search1" />
+- Runtime 4-symbol × 5-timeframe acceptance remains unverified; no raw live quote matrix was obtained in this run.
