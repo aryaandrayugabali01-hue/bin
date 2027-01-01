@@ -681,3 +681,13 @@ The deployed v95 source commit is on PR #176 head. Its `deploy.yml` only pushes 
 
 - Workflow #53195327289: FAILURE. HTTP smoke 28 routes, 26 matched prior status, two hero asset 404 regressions. Screenshot capture 17/17 blocked by Cloudflare HTTP 403 challenge; no visual comparison accepted.
 - Artifact #18423388558 (SHA-256 `958a1dc107e3c830b2482e29581adc8b1f6e842402f262a7689e580c95e5d1bc`) is retained by the workflow for 30 days. [Artifact](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/53195327289/artifacts/18423388558).
+
+## G0-R700 — current CI and restore evidence
+
+- Current main `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`: Biner CI #53107088704 passed 419/419; deployment skipped.
+- Audit branch runs #53203449573 and #53203445247 each passed 440/440, including local D1 migration; deployment skipped.
+- PR #183: 422/422 PASS, open/unmerged, no independent review.
+- PR #184: 420/420 PASS, open/unmerged.
+- PR #176: exact-head CI #53175005618 failed (599 pass, 5 fail, 1 skipped); UI Boot QA #53175005506 failed (598 pass, 6 fail, 1 skipped). Failures include frozen public/auth source fingerprint drift, empty CSS rules, and boot-splash/browser-chrome assertions. PR #176 remains draft/open although its source is live in Worker v95.
+
+Restore workflow #53203221532 failed at D1 export with Cloudflare API token authentication error 10000. The connected Cloudflare account completed a read-only export at the current D1 bookmark, but execution-container DNS blocked download of the signed export. Local restore is not verified. No production Worker/D1/secret/account/balance/ledger/round/settlement changes occurred.
