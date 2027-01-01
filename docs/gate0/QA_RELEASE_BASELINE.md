@@ -675,3 +675,9 @@ The deployed v89 source commit's `src/ui.js` does not contain the literal `Top U
 ### G0-R699 release workflow provenance
 
 The deployed v95 source commit is on PR #176 head. Its `deploy.yml` only pushes from main or the designated security branch; manual dispatch requires explicit release/D1/Worker approval plus Gate 0 GO, backup/restore, rollback and change-reference inputs. Cloudflare records the active v95 deployment as API-sourced, and no GitHub deploy workflow run exists for the PR #176 source commit. Deployment actor/token/trigger is BELUM DIKETAHUI; approved release-gate passage is not evidenced.
+
+
+### G0-R699 public baseline workflow result
+
+- Workflow #53195327289: FAILURE. HTTP smoke 28 routes, 26 matched prior status, two hero asset 404 regressions. Screenshot capture 17/17 blocked by Cloudflare HTTP 403 challenge; no visual comparison accepted.
+- Artifact #18423388558 (SHA-256 `958a1dc107e3c830b2482e29581adc8b1f6e842402f262a7689e580c95e5d1bc`) is retained by the workflow for 30 days. [Artifact](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/53195327289/artifacts/18423388558).
