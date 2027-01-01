@@ -481,3 +481,11 @@ Fresh web-reader opens for `https://biner.my.id/`, `/privacy`, and `/terms` retu
 
 - PR #176 changed-file inventory includes `src/public-shell.js`, `src/legal-pages.js`, `src/ui.js`, and `src/index.js`. Its patch changes the public boot splash presentation and public/auth styling/legal CTA colors. The exact-head test `public landing and authentication source blocks remain frozen` fails (expected fingerprint `b8027b49554935d4`, actual `cd163ffdd26abd24`).
 - The active Worker v95 is deployed from PR #176 head, so the accepted v89 Run 655 baseline is historical only and cannot prove v95 public/auth freeze. Root, privacy and terms content retrieval succeeded, but current v95 screenshot/hash comparison remains BELUM DIKETAHUI. Gate 0 public baseline is NO-GO for current deployment pending same-viewport v95 capture and source reconciliation.
+
+
+### G0-R699 Playwright route and screenshot result
+
+- Workflow #53195327289 (job #164729936909) completed FAILURE. Direct HTTP route checks: **28 checked, 26 matched prior status, 2 mismatches**. `/hero/03-expert-support.webp` and `/hero/1795070629700.webp` both returned 404 where the established route contract expects 200. All other 26 statuses matched, including public/auth and API routes.
+- **17/17 screenshots were HTTP 403 Cloudflare challenge pages** (`Just a moment...`). No valid current-v95 visual capture or pixel/SSIM comparison was produced. The historical v89 screenshots cannot substitute for v95.
+- Artifact ID `18423388558`, SHA-256 `958a1dc107e3c830b2482e29581adc8b1f6e842402f262a7689e580c95e5d1bc`: [download artifact](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/53195327289/artifacts/18423388558).
+- The public route contract expects both hero assets to return 200, while `tests/legacy-decommission.test.mjs` asserts the obsolete asset names are absent from source. This internal contract conflict is unresolved. No public assets/routes were changed.
