@@ -1,37 +1,46 @@
 # BINER Execution State
 
-## Current authoritative snapshot — 2026-12-19
+## Current authoritative snapshot — 2027-01-01
 
-This section supersedes older operational summaries below where they conflict. Historical run entries remain for traceability, not as current product instructions.
+**Single active product authority:** [BOS Product Authority — 1 January 2027](BOS_PRODUCT_AUTHORITY_2027-01-01.md). Older decision records below are historical audit entries and do not override it.
 
 ### Active product decisions
 
-- Winning profit component: **0.85–0.95 inclusive**, step 0.01; total winning return is **1.85x–1.95x including stake**. The ZIP's 0.89–0.95 value is obsolete. This range is not Winrate.
-- Admin Global/Per User Winrate is a separate 0.00%–100.00% outcome-distribution setting. Admin does not configure the multiplier.
-- Outcome distribution is **PROBABILITY only**; `BATCH_QUOTA` is retired. Retained batch tables/columns are historical compatibility only.
-- Current documented new-round cap is **100.00–50,000.00 Koin**; current main code and migration 0032 enforce 50,000.
-- Current 15 December amendment documents initial Global Winrate 50.00%; migration 0031 applies that seed only when no Global policy exists and an active Admin/Owner actor is available.
-- Initial Member Koin is 0; only manual Admin provisioning credits Koin. Top Up remains disabled “Segera Hadir”.
-- Koin is closed-loop, non-cash, non-transferable and has no IDR/Rupiah valuation or conversion. Market Reference is visual only and cannot determine outcomes or Koin value.
-- The 11 December ZIP remains immutable. Later dated BOS amendments are authoritative only for their stated scope.
+- **AC-1:** Member Koin Top Up through QRIS Dipay is mandatory and must be functional.
+- **AC-2:** Market Reference contains exactly these 12 symbols: XAGUSD, XAUUSD, AUDUSD, EURUSD, GBPUSD, NZDUSD, BCHUSD, BTCEUR, BTCUSD, DOGEUSD, ETHUSD, LTCUSD.
+- **AC-5:** exactly five chart timeframes: 1m, 5m, 15m, 30m and 1H. 4H is not part of the approved chart contract.
+- **AC-3:** 1 Koin = Rp100; 0.01 Koin = Rp1. Use the invoice base amount for Top Up credit, not provider total/fees/unique code.
+- Koin remains closed-loop, non-transferable and non-withdrawable. The Rp100 ratio does not allow cash-out or redemption.
+- Market Reference is visual only and cannot determine round outcome, Winrate, payout or settlement.
+- Other active rules retained: PROBABILITY only; BATCH_QUOTA retired; stake 100–50,000 Koin; round durations 15, 30, 45, 60 and 300 seconds; initial Global Winrate 50%; winning profit 0.85–0.95 and total return 1.85x–1.95x including stake.
+- Top Up minimum amount and merchant maximum remain **BELUM DIKETAHUI** until confirmed from the actual merchant limits or approved configuration.
 
-### Current source and production evidence
+### Current repository and candidate state
 
-- Current repository main HEAD at audit start: `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; exact-head GitHub Actions run #1925 succeeded.
-- Audit branch: `fix/product-contract-reconciliation-20261219`, based on that main HEAD.
-- Production Worker: `biner`, version **89**, ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, **100% traffic**, created 2026-12-15T04:30:16Z.
-- Production D1: `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`. Read-only migration check shows the applied head is **0028**; migrations 0029–0033 in current main are not applied.
-- Read-only production counts: 5 users; 0 owner_guard rows; 0 Koin accounts, Admin Koin operations, Koin ledger rows, Koin rounds, policy versions, or policy audit rows.
-- D1 Studio SELECT metadata reported `rows_written=0`; `changed_db=false`. No production balances, ledger, rounds, policies, users, Worker or public pages were changed in this reconciliation.
-- Because production remains at migration 0028 and Worker version 89 predates the current main-head changes, production does not yet prove the 50,000 cap, 0031 Global seed, or 0033 batch-policy retirement. These remain release blockers, not reasons to mutate production during Gate 0.
+- Repository: aryaandrayugabali01-hue/bin.
+- Main HEAD at audit: `ebcc6e2c430c268e30fb44556391907f58cd8e6b`.
+- Consolidation branch created from that main HEAD: `qa/bos-authority-consolidation-20270101`.
+- Authority document created in this branch at commit `ccba9478fa3704814e6534d937e69660dff799bd`; README, AGENTS and execution workflow have been aligned in subsequent commits.
+- PR #166 remains OPEN / DRAFT, 83 changed files and 474 commits at the inspected head `751a151698a41249cdaf70857fc587ecd49a476d`; it has no formal independent review and was not mergeable at inspection.
+- PR #166's candidate contains a 12-symbol catalogue and Dipay Top Up implementation, but its chart adapter currently exposes six timeframes (M1, M5, M15, M30, H1, H4). AC-5 requires removing H4 and keeping the five approved timeframes.
+- Current main runtime does not yet implement the approved 12-symbol live Market Reference and mandatory Dipay Top Up as a unified, tested release candidate. Source integration, exact provider acceptance and parity tests remain open.
 
-### Evidence for the payout correction
+### Current production evidence — read-only, 2027-01-01
 
-- `src/koin-engine.js` defines profit bounds 85–95 and total multiplier bounds 18500–19500 basis points.
-- `tests/koin-engine.test.mjs` checks the 85–95 profit component and 1.85x–1.95x total return.
-- `tests/member-koin-ui.test.mjs` checks active Member Koin screens for absence of IDR, Rupiah and “DATA CONTOH” content; legacy simulator functions remain in source but the authenticated Member view map overrides those routes with the Koin screens.
-- Active Member UI displays the total 1.85x–1.95x multiplier. The profit component is not presented as Admin Winrate.
+- Cloudflare Worker `biner`: deployed version 89, 100% traffic; no production Worker deployment was performed during this work.
+- D1 `biner-db`: latest applied migration 0028.
+- `admin_user_assignments` and `koin_topup_orders` tables are absent in production.
+- Owner and Owner Guard rows are 0; Koin account and round rows are 0 in the inspected production baseline.
+- No production D1 writes/migrations, Worker deployment, traffic change, secret change, Owner bootstrap, Koin credit or payment operation was performed in this work.
+- Repository `main` branch was reported unprotected by the GitHub branch endpoint at audit time. Protected production environment required reviewers and independent review remain to be configured/verified separately.
 
+### Gate 0 decision
+
+**GATE 0: NO-GO.** Product AC-1/2/3/5 are now explicitly decided. Remaining blockers are implementation parity and exact-head CI, feed/provider acceptance for all 12 symbols, five-timeframe enforcement, Top Up minimum/merchant limits and live/sandbox acceptance, production secrets and Owner setup, public/auth visual acceptance, independent review, production protection, and schema-aware backup/restore/Worker rollback evidence.
+
+No production action is authorised by this checkpoint. All following dated entries are historical execution records; where their product wording conflicts with the 1 January 2027 authority, the authority document above prevails.
+
+---
 
 **Checkpoint initialized:** 2026-12-11  
 **Repository:** aryaandrayugabali01-hue/bin  
