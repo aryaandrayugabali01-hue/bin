@@ -1,7 +1,5 @@
 # BINER Winrate and automatic multiplier contract
 
-> **ARCHIVE ONLY — 1 January 2027:** Historical technical/product notes. This document is not a current product contract. Any Winrate, round, stake, outcome-distribution, payout, multiplier, provisioning, balance, or closed-loop clauses below are not active product requirements. The only active product rules are QRIS Top Up active, exactly 12 symbols, and 1 Koin = Rp100. Preserve this file for audit/history; do not use it to reinstate earlier rules.
-
 **Decision date:** 2026-12-15; payout range reaffirmed 2026-12-19  
 **Product amendment authority:** BOS approved retirement of `BATCH_QUOTA` from BINER v1.1 on 2026-12-15. The active outcome mode is PROBABILITY only. See [BINER v1.1 Product Amendment](BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md).  
 **Scope:** BINER Member v1.1 Koin game, Admin policy API, round snapshots, settlement, and Member/Admin UI.  
