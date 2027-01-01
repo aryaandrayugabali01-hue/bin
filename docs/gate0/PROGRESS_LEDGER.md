@@ -679,3 +679,9 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - Failures: CSS empty-rule hygiene; historic Worker v89 rollback test cannot archive commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` in the shallow checkout; public/auth source-block fingerprint still expects `b8027b49554935d4` instead of post-fix `cd163ffdd26abd24`; boot splash test expects `class="nx-boot-loader"` which is absent.
 - Therefore no post-v92 mobile browser boot evidence was produced. Run #53173251925 was cancelled. The v92 source contains no `stopHeroCarousel` reference, but live browser acceptance remains BELUM DIKETAHUI.
 - PR #176 remains draft/unmerged and its candidate branch still contains the superseded 12-symbol / H4 / IDR-per-Koin / active Top Up contract.
+
+
+## PR #184 exact-head rerun status (2027-01-02 00:35 WIB)
+
+- New Biner CI run #53173998820 for head `d523e6d2d53c1c47d19e5317ee24d01454379148` is **in progress**. Source packing, dependency installation, and isolated local D1 migration history have completed; source/regression validation is running.
+- No final pass/fail is claimed yet.
