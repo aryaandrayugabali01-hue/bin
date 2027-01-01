@@ -377,3 +377,12 @@ Main scripts/check-owner-secrets.mjs defines required secret names OWNER_USERNAM
 Production has no Owner, no owner_guard row, and none of those three secret names. Its resolved Owner auth mode is OWNER_AUTH_MODE_NOT_CONFIGURED. Existing QA has one active Owner and one matching guard row, but its Worker secret inventory contains only BINER_BOOTSTRAP_KEY; its resolved mode is OWNER_REAUTH_CREDENTIALS_REQUIRED. Thus the live QA Owner cannot pass the documented re-auth preflight until direct Owner credentials are provisioned.
 
 Main src/index.js still accepts legacy ADMIN_USERNAME/ADMIN_PASSWORD (and second pair) and can call ensureControlUser during Admin login. PR #183 changes this to Owner-managed Admin access; it remains open/unmerged, with 422/422 CI and no independent review. The main CI Owner bootstrap integration test passed using synthetic credentials and isolated local D1; that does not prove production or live QA Owner access. No secret values or PII were accessed.
+
+
+## G0-R702 Owner custody and QA re-auth recheck — 2027-01-02 05:02 WIB
+
+Production D1 remains Owner=0, active Admin=0, closed Admin=1, owner_guard=0; `admin_user_assignments` is absent. No production user or role was changed.
+
+Existing isolated QA Worker `biner-qa` is version 3 at 100% with D1 `biner-qa-db` UUID `9e9c1359-db5b-4837-a53e-bc63ef38a07a`, migration head 0041. Read-only QA counts: owner_guard=1, active Owner=1, active Admin=1, Admin assignment rows=0, Koin accounts=0, one GLOBAL policy at 50.00% / PROBABILITY. QA batch INSERT/UPDATE/DELETE retirement triggers are present.
+
+QA Worker v3 binding metadata contains `BINER_BOOTSTRAP_KEY`, `DB`, and `DIPAY_MODE=sandbox`; `OWNER_USERNAME` and `OWNER_PASSWORD` are absent. Main `scripts/check-owner-secrets.mjs` explicitly returns `OWNER_REAUTH_CREDENTIALS_REQUIRED` when an Owner already exists without both direct Owner credential bindings. Live QA Owner re-auth acceptance is therefore blocked. No QA secret, Owner, Admin, user, session or D1 row was changed.
