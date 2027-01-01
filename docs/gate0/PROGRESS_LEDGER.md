@@ -365,3 +365,19 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - **Audit commits created:** evidence `9149e8d9d86624c7e3e7aae5e88300215f004044`; DATABASE_LEDGER_MAP `3f4ba6b622c252ede20cc59efe892871961748cc`; AUTH_ISOLATION_AUDIT `75aaf7a58d69a48c4f6037caaea72a4d20a2b31d`; GATE0_BASELINE `aa307b02b6e45914e6b71d22ff7e2ff82f139334`; GATE0_DECISION `503793a5e32bf4af1cf6cdc3ea104a224b37c250`; QA_RELEASE_BASELINE `7bef5730aa52efa0c447b860e320bcfb573e5442`; first ledger append `b2c62a2201202cdee3b133709a6e566a7f15549f`.
 - **Outcome:** evidence and six Gate 0 documents updated on `audit/gate0-v11`; no production mutation; Gate 0 remains NO-GO.
 - **Next exact task:** isolate and test migrations 0032/0033 against a production-0028 snapshot, then continue Owner/Admin security and restore/rollback acceptance.
+
+
+## Run G0-R684 — authority and production parity recheck (2027-01-01T13:25:31+07:00)
+
+- **Task ID:** `G0-684-AUTHORITY-SOURCE-D1-PUBLIC-RECHECK-001`.
+- **ZIP:** exact Library package reopened; SHA-256 MATCH `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS; 65 archive entries; manifest 64/64 verified.
+- **GitHub:** main `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7`; audit branch pre-run `35f02777d1a9b0ae59d73540a6870e07af4634bd`. Current main has a conflicting 1 January authority doc; current execution follows the explicit 19 December override supplied in this run.
+- **Cloudflare:** Worker v89 / 100%, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding DB, migration 0028.
+- **D1:** 24 tables; Admin/CLOSED=1; Member/ACTIVE=5; Member/CLOSED=11; Owner=0; owner_guard=0; Koin accounts/ledger/rounds/policies/audit=0. Production round symbols remain legacy `.vxc`; stake trigger max 100,000.00 Koin; batch table INSERT/UPDATE retirement guards absent. Migrations 0030–0033 are not applied.
+- **Source:** Member UI has four visual symbols and disabled Top Up. API config says Top Up DISABLED and legacy Dipay invoice/callback routes are blocked. Exact disclosure is incomplete. Market ticker is a separate six-base 24-hour feed, not the four-symbol/five-timeframe Member reference. Current main still has direct Admin secret bootstrap; PR #183 fixes this on a Draft branch.
+- **CI:** main run #53066308875 SUCCESS, 419/419 tests, isolated full migration PASS, deploy skipped. PR #183 run #53089804661 SUCCESS, 422/422; PR #180 run #53085463879 SUCCESS. Both PRs remain Draft/open/unmerged.
+- **Public baseline:** source route inventory recorded; browser open failed and connected-runtime fetch returned 403 for all tested paths, so origin status/screenshots remain BELUM DIKETAHUI.
+- **Files:** added `docs/gate0/evidence/run684-current-main-authority-production-parity-20270101-1325.md`; appended current-run evidence to Gate 0 decision, progress, market, database, API, auth, outcome, QA, public and baseline docs on this audit branch.
+- **D1 metadata:** all SELECT-only, rows_written=0, changed_db=false.
+- **Blockers:** main authority drift; Owner/Admin custody; production schema parity; exact disclosure; Market Reference; public baseline; restore/rollback.
+- **Next task:** synthetic migration-0028 QA for Owner/Admin and migrations 0030–0033, followed by public baseline and restore/rollback evidence.
