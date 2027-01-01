@@ -479,3 +479,16 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - Direct Cloudflare D1 API SELECT returned `changed_db=false`, `rows_written=0`, `changes=0`, `served_by_primary=true`.
 - Updated evidence file commit: `db4a4990ac0be565927be5ab330157bb199e85f9`.
 - No production mutation.
+
+
+## Run G0-R687 — live Cloudflare/GitHub recheck
+
+- Task ID: G0-R687-LIVE-PARITY-PR-SYNC. Reopened and hash-verified the exact 11 December authority ZIP; SHA-256 matches and ZIP integrity passes (65 entries).
+- Current main: `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`; main CI #53107088704 SUCCESS, production deploy skipped.
+- Synced PR #183 with current main using merge commit `9a6b38ae3a76139cd851538b3b78bce35a551606`. Compare is ahead 14 / behind 0. PR remains Draft/open, no review submissions. Previous exact-tree CI #53108239448 passed 422/422; no workflow run is associated with the new merge commit.
+- Cloudflare Worker v89 remains at 100%. Production D1 remains at migration 0028 with 24 tables. Read-only counts: Owner=0, owner_guard=0, Admin/CLOSED=1, user/ACTIVE=5, user/CLOSED=11, Koin accounts/ledger/rounds/policy versions=0.
+- Live schema retains six legacy symbol constraints, BATCH_QUOTA compatibility constraints, 100,000 Koin stake ceiling and only a no-delete trigger on koin_policy_batches. PROBABILITY-only policy/round insert guards are present.
+- Active Worker secret names contain ADMIN_USERNAME, ADMIN_PASSWORD and Google OAuth names only; Owner credential/bootstrap names absent. Values not read.
+- Candidate UI has no 30m timeframe, no exact BOS disclosure, and quote/chart placeholders remain. Candidate Koin engine is four-symbol/50,000/PROBABILITY; separate market-data module remains a legacy six-base feed.
+- D1 SELECT probe: rows_written=0, changes=0, changed_db=false. No production writes or deployments.
+- Evidence: `evidence/run687-live-cloudflare-github-recheck-20270101-1626.md`. Next: Owner bootstrap custody and independent PR review, then Market Reference/timeframe/disclosure and isolated restore/rollback rehearsal. Gate 0 remains NO-GO.
