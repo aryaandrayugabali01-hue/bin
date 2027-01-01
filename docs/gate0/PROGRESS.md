@@ -386,4 +386,4 @@ Executed 10 direct source/document assertions against the PR #180 branch and cur
 9. Koin engine source uses PROBABILITY, 100–50,000 Koin and 85–95 profit component; no BATCH_QUOTA execution path.
 10. Legacy Dipay invoice/callback routes are gated with LEGACY_FEATURE_DISABLED.
 
-This is a focused static contract check, not a replacement for npm test. Exact source blobs: ui.js 42ff35cb316b221f7deb80b0598f4f821d11be34; koin-engine.js 07a9fea0e9d223df37a4a381c10e16645a481093; index.js d44b03c4647336718de6e3e606899743bdec4a81.
+This is a focused static contract check, not a replacement for npm test. Exact source blobs: ui.js 42ff35cb316b221f7deb80b0598f4f821d11be34; koin-engine.js 07a9fea0b6a4a8b0b222da3aff28221cf8c749b4; index.js d44b03c4647336718de6e3e606899743bdec4a81.
