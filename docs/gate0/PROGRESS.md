@@ -247,3 +247,11 @@ No public/auth page was deployed or changed in production; the only `src/ui.js` 
 - PR #179 CI #5925 completed with 556/558 PASS; two assertions still expected the candidate's unauthorized 8-character password rule.
 - Restored candidate registration backend to current-main 6-character contract and corrected both `tests/registration-password.test.mjs` and `tests/source.test.mjs` to assert the frozen 6-character behavior.
 - PR #179 latest head is now `556ae4b797aa1ea6ca8486a99f8ad01469382c08`. CI #5943 is still running on the immediately preceding head `07b7170654f310dd06d6a95b115934d53389f263`; latest-head CI is not yet visible. No pass claimed.
+
+
+### Latest exact-head status
+
+- PR #179 current head: `556ae4b797aa1ea6ca8486a99f8ad01469382c08`.
+- The two stale password assertions found in CI #5925 are corrected in `tests/registration-password.test.mjs` and `tests/source.test.mjs`; the backend and UI are restored to current-main six-character baseline.
+- Latest Biner CI #5950 is IN_PROGRESS; setup and dependency installation PASS, isolated D1 migration step is IN_PROGRESS. Source/regression tests have not started. No exact-head PASS claimed.
+- The previous run #5943 was cancelled when the new commits arrived; it is not a failure result.
