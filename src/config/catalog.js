@@ -86,7 +86,6 @@ export const SUPPORTED_KOIN_SYMBOLS = Object.freeze(
   IMMUTABLE_INSTRUMENTS.map(instrument => instrument.symbol)
 );
 
-export const INTERNAL_NOMINAL_PER_COIN_IDR = 100;
 export const ROUND_DURATION_5M_MS = 300_000;
 export const MARKET_OVERRIDE_THRESHOLD_PIPS = '2.00';
 export const MAX_QUOTE_AGE_MS = 5_000;
