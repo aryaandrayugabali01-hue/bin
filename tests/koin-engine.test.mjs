@@ -65,7 +65,8 @@ test('Winrate accepts only a percentage from 0–100 with two decimals', () => {
   assert.throws(() => toBasisPoints('60.123'));
 });
 
-test('Automatic win multiplier is uniform in 1.85x–1.95x including stake', () => {
+test('Server-selected win profit component remains within the approved 85–95% set', () => {
+  // Assert only the approved value set and total-return bounds; product authority does not specify a sampling distribution.
   assert.equal(MIN_WIN_PROFIT_PERCENT,85);
   assert.equal(MAX_WIN_PROFIT_PERCENT,95);
   assert.equal(MIN_TOTAL_MULTIPLIER_BP,18500);
