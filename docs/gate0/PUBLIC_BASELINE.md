@@ -452,3 +452,10 @@ Fresh web-reader opens for `https://biner.my.id/`, `/privacy`, and `/terms` retu
 - UI Boot QA #53175000265 on PR #176 head remains in progress at the full regression-suite step; Chromium/browser validation has not started. Production Live Observation #53175000285 was cancelled. No post-v95 browser result yet.
 - PR #176 remains open/draft/unmerged. PR #184 CI passed 420/420; its deploy job was skipped.
 - Gate 0 remains **NO-GO**.
+
+## G0-R697 — 2027-01-02 01:31 WIB
+
+- The current deployed Worker is v95, but this run did not capture a new same-viewport screenshot set. The PR #176 UI Boot QA run failed before Chromium/browser steps, so v95 public visual acceptance remains **BELUM DIKETAHUI**.
+- PR #184 exact-head CI passed 420/420 with deploy skipped. It remains open/unmerged; no new production public baseline is claimed.
+- The public/auth frozen-source regression assertion in PR #176 QA failed because the candidate source hash differs from the expected baseline. See [Run 697 evidence](evidence/run697-live-v95-d1-trigger-topup-market-owner-recheck-20270102-0131.md).
+
