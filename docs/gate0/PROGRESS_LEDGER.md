@@ -395,3 +395,9 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - **Evidence:** `docs/gate0/evidence/run684-synthetic-migration-controls-20270101-1325.md`.
 - **Result:** targeted migration controls PASS in synthetic SQLite; Global seed precondition confirmed as a production blocker. No production change.
 - **Next task:** verify Owner bootstrap/custody on an isolated D1 0028 candidate and complete public route baseline plus backup/restore and Worker rollback evidence.
+
+
+### Run G0-R684 — public content risk
+
+- Inspected `src/legal-pages.js`: public Privacy Policy and Terms retain legacy wallet, IDR deposit/withdrawal, exchange and sandbox-trading descriptions.
+- Public pages are frozen; no content was changed. Record for owner/legal review after the required baseline is captured.
