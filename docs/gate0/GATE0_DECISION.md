@@ -806,3 +806,8 @@ Cloudflare lists the active v95 deployment as API-sourced at 100% traffic. The d
 ### G0-R699 release-gate provenance blocker
 
 The active v95 deployment is API-sourced from PR #176 head, while the checked-in deploy workflow only pushes from main/designated security branch and requires explicit manual release, D1, Worker, Gate 0 GO, backup/restore, rollback and change-reference approvals. No matching GitHub deploy run was found; deployment actor/trigger remains BELUM DIKETAHUI. This is a critical release-control blocker. See [Run 699 evidence](docs/gate0/evidence/run699-current-v95-live-parity-public-d1-ci-recheck-20270102-0324.md).
+
+
+### G0-R699 public route/screenshot acceptance result
+
+Current-v95 Playwright baseline workflow #53195327289 failed. HTTP route matrix: 28 checked, 26 match prior status, 2 hero assets return 404 instead of expected 200. All 17 screenshots were blocked by Cloudflare with HTTP 403 challenge pages, so current-v95 visual baseline and same-viewport comparison remain unverified. The public route contract and legacy-decommission test also disagree about whether the two hero assets should exist. This keeps the public baseline item NO-GO. [Run 699 evidence](docs/gate0/evidence/run699-current-v95-live-parity-public-d1-ci-recheck-20270102-0324.md).
