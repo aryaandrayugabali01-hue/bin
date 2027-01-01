@@ -67,6 +67,9 @@ test('Current product metadata and README describe a non-cash Koin game with a 5
   assert.equal(pkg.description, 'BINER closed-loop non-cash Koin game platform');
   assert.match(readme, /maximum of 50,000\.00 Koin/);
   assert.doesNotMatch(readme, /maximum of 100,000 Koin/);
+  assert.match(readme, /Top Up is a disabled/);
+  assert.doesNotMatch(readme, /12-symbol catalogue|1 Koin = Rp100|QRIS Dipay is a mandatory/i);
+  assert.match(readme, /exactly four symbols: BTC\/USDT, ETH\/USDT, XAU\/USD and EUR\/USD/);
   assert.match(authority, /supersedes the earlier 1 January 2027 authority note/i);
   assert.match(authority, /Top Up is only a disabled placeholder labelled \*\*Segera Hadir\*\*/);
   assert.match(authority, /Koin has no IDR\/Rupiah value, exchange rate/);
