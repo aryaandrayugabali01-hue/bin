@@ -415,3 +415,10 @@ PR #183 now points to `954b41a081bd94837d8dbf976f49075e546db0d5` after syncing t
 ### Run G0-R685 public baseline validity
 
 Run557's 48/48 route/host/viewport manifest records the exact live Worker version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, which still receives 100% traffic. Run570 HTTP checks remain 28/28; Run575/Run648/Run655 visual reconciliation remains 26/26 accepted pairs. PUBLIC_BASELINE is PASS for current deployed v89. Web-reader access failure in Run685 is not an origin status and does not invalidate this evidence.
+
+## Run G0-R685 — restore and rollback metadata
+
+- D1 Time Travel bookmark API returned a current bookmark and historical bookmarks for 2026-12-24T00:00:00Z and 2026-12-08T17:00:00Z. No production restore was executed.
+- Worker deployment history retains current v89 at 100% and prior v88 as an available deployment/version. No rollback was executed or rehearsed.
+- Backup/restore and Worker rollback availability is evidenced at metadata level; operational rehearsal and post-restore validation remain BELUM DIKETAHUI.
+- Post-merge main CI #53107088704: 419/419 PASS, deploy job SKIPPED. PR #183 synchronized head `954b41a081bd94837d8dbf976f49075e546db0d5`: 422/422 PASS, deploy job SKIPPED. New Owner/Admin manual-provisioning integration test commit `ad83c8a847a96dc61e8b1af9d64aba187762be59` is awaiting exact-head CI.
