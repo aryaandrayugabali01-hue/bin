@@ -365,3 +365,11 @@ Cloudflare version detail for v89 confirms `source=wrangler`, `created_on=2026-1
 - D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 24 tables; applied migration 0028.
 - Production Owner=0, owner_guard=0, active Admin=0; Owner bindings absent. SELECT/PRAGMA only, rows_written=0, changed_db=false.
 - Full evidence: [Run G0-R698](evidence/run698-live-v95-owner-d1-market-rollback-recheck-20270102-0230.md).
+
+
+## Run G0-R699 — live identity refresh (2027-01-02T03:24:28+07:00)
+
+- Main: `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`; audit branch prior head: `58d5a87dd6eadfd9683754962fe4cff055648604`; Run 699 evidence commit: `6035e3b298a4bd655328ce1e953d944e7f6cca9e`.
+- Cloudflare direct API confirms Worker `biner` v95 at 100%, version `64964be0-4b03-451b-a4ab-f89bad948723`, deployment `836d7011-5551-432f-9756-cbd4b7406a8e`, source commit `f7d53334da560831c409a8425130416a13dce748` (PR #176).
+- D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest migration 0028. Read-only mode; rows_written=0; changed_db=false.
+- See [Run 699 evidence](docs/gate0/evidence/run699-current-v95-live-parity-public-d1-ci-recheck-20270102-0324.md).
