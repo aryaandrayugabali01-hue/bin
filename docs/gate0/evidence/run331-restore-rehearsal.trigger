@@ -24,3 +24,13 @@ This update intentionally triggers the existing BINER Gate 0 Production Snapshot
 
 Run 671/672 exact main-restore retry — 2026-12-31T23:39:19+07:00 Asia/Jakarta.
 This push intentionally triggers the existing workflow from main at .github/workflows/biner-gate0-production-restore.yml. It checks out current main ebcc6e2c430c268e30fb44556391907f58cd8e6b, exports production D1 read-only, restores only into isolated local D1, applies current main migrations through 0033, verifies integrity/foreign keys and the 50,000.00 Koin/Global 50.00%/PROBABILITY/canonical-symbol contract, then runs source packing, npm run check and npm test. The Cloudflare token is step-scoped to read-only export; local restore steps receive empty token variables. No production D1 writes, migrations, Worker deployment, provisioning, balance/ledger/round/settlement changes, or public/auth changes are authorized by this trigger.
+
+
+## Run G0-R696 restore rehearsal trigger — 2027-01-02T00:38+07:00 Asia/Jakarta
+
+Audit branch pre-trigger HEAD: c2cb205b47a0502f54241e1ebb905f3e243705a3
+Current main: 7a6f04e0846617e91a0cd6b0dd75bf91856b85ab
+
+This push intentionally triggers the existing `BINER Gate 0 Production Snapshot Restore` workflow on `audit/gate0-v11`. Expected execution: read-only export of production `biner-db`; restore only into isolated local D1; apply current-main migrations through 0033; verify SQLite integrity, foreign keys, Global Winrate seed semantics, 50,000.00 Koin cap, PROBABILITY-only and canonical symbols; run source packing, `npm run check`, and `npm test`; remove ephemeral snapshot files.
+
+Production D1 is read-only. No production migration/write, Worker deployment, secret/binding change, provisioning, balance/ledger/round/settlement mutation, or public/auth change is authorized by this trigger.
