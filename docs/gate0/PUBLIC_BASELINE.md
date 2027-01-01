@@ -356,3 +356,8 @@ Source route inventory rechecked in `src/index.js`:
 - Retired MOU UUID route returns 410 in source; unknown routes return 404 in source.
 
 Live origin status is BELUM DIKETAHUI. Browser open to `https://biner.my.id` returned an internal tool error. A separate GET attempt through the connected Cloudflare execution environment returned 403 for every path; those responses are not treated as origin HTTP statuses. No baseline screenshot, screenshot SHA-256 or same-viewport visual comparison was captured. Public/auth pages were not changed.
+
+
+### Public content ownership risk — Run G0-R684
+
+Source inspection of `src/legal-pages.js` finds that the current Privacy Policy and Terms still describe legacy wallet, IDR deposit/withdrawal, exchange and sandbox-trading functions. This is inconsistent with the current 19 December non-cash Koin scope. The pages remain frozen and were not edited. Record this as a public-content/legal review blocker; any content change requires the separate approval specified by the public-page freeze.
