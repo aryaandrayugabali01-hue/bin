@@ -191,3 +191,9 @@ Read-only production counts: Admin/CLOSED=1; Member/ACTIVE=5; Member/CLOSED=11; 
 - Current Worker settings metadata exposes `DB`, Google OAuth binding names, and legacy `ADMIN_USERNAME`/`ADMIN_PASSWORD` pairs; no `OWNER_USERNAME`/`OWNER_PASSWORD` names are present. No secret values were read or recorded.
 - Active Member Koin views are isolated from legacy finance/trading pages by the `render()` Member allowlist. Cross-role route tests remain in the suite; PR #183 now tests existing managed Admin authentication rather than direct secret bootstrap.
 - PR #183 initial CI exposed 3 stale test assumptions. Runtime fixtures were corrected to seed a managed ACTIVE Admin; latest exact-head CI #53089414105 is still in progress.
+
+
+### PR #183 exact-head result — 2027-01-01 11:43:54 WIB
+
+- The minimal Owner-only Admin provisioning fix now passes exact-head CI #53089804661: isolated D1 migration history PASS, 422/422 tests PASS.
+- Draft PR #183 remains unmerged; current main and production still retain the legacy Admin secret path until this candidate is reviewed and merged. No production user was provisioned and no production D1 write occurred.
