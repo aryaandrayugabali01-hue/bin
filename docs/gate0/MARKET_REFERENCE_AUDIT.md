@@ -1672,3 +1672,12 @@ Current run authority is the explicit four-symbol visual-only contract: BTC/USDT
 - Current main `src/ui.js` Koin Home/Arena displays the four correct symbol names and five round durations, but quote/chart values are placeholders (“Feed visual belum tersedia” / “Grafik referensi belum tersedia”). It explicitly says market prices do not determine outcome.
 - Current main `src/koin-engine.js` stores/validates the four symbols but does not read price/ticker values for outcome. Market/outcome separation is source-level PASS; live four-symbol/five-timeframe feed remains NO-GO.
 - Deployed Worker v89 source map still has the legacy six `.vxc` round symbols and six-base market ticker. The current main candidate source is not deployed/proven to match v89.
+
+### Run G0-R686 — current main Market Reference implementation check
+
+- Current main `src/koin-engine.js` validates exactly BTC/USDT, ETH/USDT, XAU/USD and EUR/USD; maximum new-round stake is 50,000.00 Koin; persisted new-round distribution is PROBABILITY.
+- Current main Koin Home/Arena UI lists the four approved symbols, but all quotes and chart content are placeholders. No live four-symbol feed or five approved chart-timeframe selector is evidenced. Round-duration controls (15s, 30s, 45s, 60s, 5m) are separate and do not satisfy chart-timeframe requirements.
+- Current confirmation copy is not the exact required BOS disclosure. It currently states a shorter server-policy/visual-reference notice.
+- Separate `src/market-data.js` still defines a six-base ticker (PAXG/BTC/ETH/BNB/SOL/XRP); its relationship to Koin Arena is not established. It is not accepted as proof of the four-symbol Koin feed.
+- Source/outcome separation is source-level PASS; live market-reference and disclosure acceptance remain NO-GO.
+- Deployed v89 source is exactly attributable to commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`; current main market/Koin UI source is not deployed.
