@@ -8,7 +8,7 @@
 
 Keep these categories separate:
 
-1. **Product authority:** [BOS Product Authority — 1 January 2027](BOS_PRODUCT_AUTHORITY_2027-01-01.md) is the only active product-rule source and contains exactly three rules: QRIS Top Up active, exactly 12 symbols, and 1 Koin = Rp100. The Revisi 8 ZIP, its root README, detailed documents, and mockups are immutable historical reference material; none of their additional product clauses is active.
+1. **Product authority:** [BOS Product Authority — 1 January 2027](BOS_PRODUCT_AUTHORITY_2027-01-01.md) is the single active authority for this cleanup: QRIS Top Up active, exactly 12 symbols, and 1 Koin = Rp100. The existing Winrate rule is expressly exempt and remains unchanged. Other Revisi 8 and older amendment product clauses are historical only; the ZIP remains immutable reference material.
 2. **Later BOS decisions:** an explicit, dated BOS decision may amend an earlier product rule only in the exact scope it addresses. Record the decision and its effective scope in the execution checkpoint and a dedicated specification/addendum before implementing it.
 3. **Implementation evidence:** current repository source, migrations, test results, D1 state, Worker configuration, and deployment records establish what is actually implemented. Product documents do not prove implementation.
 4. **Operating procedure:** AGENTS.md and this document govern how work is resumed, executed, tested, and recorded. They do not override product decisions.
