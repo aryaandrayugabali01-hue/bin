@@ -472,3 +472,8 @@ Targeted synthetic SQLite tests passed for migration 0031 seed preconditions/ide
 ### Public-content risk — Run G0-R684
 
 The frozen public Privacy Policy and Terms source still describes legacy wallet/IDR deposit-withdrawal/exchange/sandbox-trading features. This is inconsistent with the active non-cash Koin scope. No public page was changed; public content review and any approved correction remain open. This risk is additional to the unverified live HTTP/screenshot baseline. Gate 0 remains **NO-GO**.
+
+
+### Worker source parity — Run G0-R684
+
+Worker v89/version/traffic and settings were verified, but the deployed script body was not returned by the available Cloudflare version/download metadata path. The deployed source SHA and exact API parity with GitHub main remain **BELUM DIKETAHUI**. This is a critical Gate 0 evidence gap; source-level tests cannot substitute for deployed-code identity.
