@@ -172,3 +172,19 @@ Direct read-only trigger inspection confirms `koin_round_validate_stake_bounds` 
 - `koin_round_probability_only` rejects non-PROBABILITY new rounds and batch references. `koin_policy_batches` still exists; the only trigger on that table is `koin_policy_batches_no_delete`. No INSERT/UPDATE retirement trigger was found.
 - `koin_round_reserve_stake` and `koin_round_apply_settlement` implement reserve/settlement ledger transitions; `koin_ledger_no_update` and `koin_ledger_no_delete` protect ledger immutability. There are no live round/ledger rows to prove end-to-end recovery or idempotency.
 - Each D1 Studio query was SELECT-only and returned `rowsWritten=0`; no D1 mutation was sent.
+
+
+## Production D1 recheck — 2027-01-01 10:50 WIB
+
+Database UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, binding DB, database biner-db. Latest applied migration is 0028_winrate_multiplier_contract.sql (applied 2026-12-15 04:30:11 UTC).
+
+SELECT-only results:
+- Users: Admin/CLOSED=1; Member/ACTIVE=5; Member/CLOSED=11.
+- owner_guard=0.
+- koin_accounts, koin_ledger, koin_rounds, koin_policy_versions, koin_policy_audit and koin_policy_batches all have 0 rows.
+- admin_user_assignments and koin_topup_orders do not exist.
+- Stake trigger upper bound is 10,000,000 cents (100,000.00 Koin), not the approved 5,000,000 cents (50,000.00 Koin).
+- Policy insert trigger requires GLOBAL distribution_mode PROBABILITY with null batch_size and PER_USER null distribution_mode/batch_size. Round insert trigger rejects non-PROBABILITY and batch fields.
+- koin_policy_batches has a no-delete trigger only; no INSERT/UPDATE retirement trigger was found.
+
+All seven read-only query steps returned rowsWritten=0. No DDL/DML or migration was executed.
