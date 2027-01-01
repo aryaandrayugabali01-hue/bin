@@ -8,7 +8,7 @@
 
 ## Purpose
 
-BINER's active product direction is a closed-loop Koin game. The old wallet, IDR deposit/withdrawal, exchange, legacy IDR-wallet Dipay invoice/status/callback, Long/Short trading, legacy settlement, and investment-MOU features are not part of the active Member v1.1 runtime. The required Koin Top Up QRIS Dipay flow is a separate feature and is governed by the current BOS authority.
+At the time of this retirement record, BINER's product direction was described as a closed-loop Koin game. The old wallet, IDR deposit/withdrawal, exchange, legacy IDR-wallet Dipay invoice/status/callback, Long/Short trading, legacy settlement, and investment-MOU features are not part of the active Member v1.1 runtime. The required Koin Top Up QRIS Dipay flow is a separate feature and is governed by the current BOS authority.
 
 The retirement guard is unconditional in `src/index.js`. Retired endpoints always return HTTP `410` with error code `LEGACY_FEATURE_DISABLED` before accessing D1, even when a request environment contains `BINER_LEGACY_FEATURES=enabled`. The application-level variable has been removed from Wrangler configuration. No environment value can reactivate the legacy routes.
 
@@ -39,7 +39,7 @@ The public landing page, Privacy Policy, Terms, and their static content are out
 - Per-round range: 100 to 50,000 Koin.
 - Round engine and Admin Winrate Global/Per User persistence are **not configured**. All rounds remain disabled. The Admin screen is informational and non-operational.
 
-A config response is not evidence that a feature is implemented. This historical status must not be used as current Gate 0 evidence. Keep Gate 0 at NO-GO until the mandatory Top Up, 12-symbol Market Reference, five timeframes, Koin conversion and remaining backend/release invariants pass.
+A config response is not evidence that a feature is implemented. This historical status must not be used as current Gate 0 evidence. Keep Gate 0 at NO-GO until the mandatory Top Up, 12-symbol Market Reference, Koin conversion and remaining backend/release invariants pass.
 
 ## Data retention and migration safety
 
