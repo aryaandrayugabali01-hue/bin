@@ -3,17 +3,17 @@
 **Authority date:** 1 January 2027 (WIB)  
 **Authority:** Latest explicit BOS product instruction in the active project conversation.  
 **Status:** ACTIVE. This document is the single current product-decision source.  
-**Scope:** Only the three product rules below are active.
+**Scope:** This cleanup retains the three product decisions below and expressly preserves the existing Winrate rule unchanged.
 
 ## 1. Authority boundary
 
-The active BINER product contract contains exactly three rules:
+The three rules within this cleanup are:
 
 1. Member Top Up through QRIS is active.
 2. The Market Reference catalogue contains exactly 12 approved symbols.
 3. The nominal conversion is 1 Koin = Rp100.
 
-No other product rule is carried forward from Revisi 8, older amendments, mockups, README notes, PR descriptions, tests, source comments, or historical checkpoints. Earlier rules for chart timeframes, game rounds, stake ranges, round durations, initial Koin allocation, manual Admin credit, Winrate, outcome distribution, payout/multiplier, closed-loop or non-cash restrictions, transfer/withdrawal/redemption, and Market Reference settlement or FX display are historical only and are not active product requirements.
+The existing Winrate rule is an explicit exception and is not removed or amended by this cleanup. Preserve its current Global default of 50.00%, Global and Per User controls, 0.00%–100.00% range, 0.01% step, active/verified Member eligibility, Global fallback, Per User precedence, and existing PROBABILITY outcome mechanism exactly as previously specified. The Winrate source documents remain unchanged. Other earlier clauses for chart timeframes, game rounds, stake ranges, round durations, initial Koin allocation, manual Admin credit, payout/multiplier, closed-loop or non-cash restrictions, transfer/withdrawal/redemption, and Market Reference settlement or FX display are historical only and are not active product requirements.
 
 Existing source code, database constraints, migrations, test fixtures, and production configuration are implementation evidence. Their presence does not reinstate an inactive product rule and does not prove that an active product rule is implemented.
 
@@ -62,7 +62,11 @@ For QRIS Top Up, calculate Koin credit from the stored invoice base amount in Ru
 
 No additional redemption, transfer, withdrawal, cash-out, or closed-loop policy is created by this conversion rule.
 
-## 5. Operational facts that remain unresolved
+## 5. Existing Winrate rule — preserved unchanged
+
+This task does not alter the existing Winrate contract. Its Global/Per User policy, 50.00% initial Global default, 0.00%–100.00% range, 0.01% step, active/verified Member eligibility, Global fallback, Per User precedence, and existing PROBABILITY outcome mechanism remain exactly as already documented. The existing Winrate documents are intentionally left unchanged.
+
+## 6. Operational facts that remain unresolved
 
 These are configuration or release facts, not additional product rules:
 
@@ -70,10 +74,10 @@ These are configuration or release facts, not additional product rules:
 - Provider live/sandbox credentials must be configured as protected Worker secrets, never stored in Git or chat.
 - Production schema, backup/restore, rollback, Owner controls, and protected release approval remain separate release-control requirements.
 
-## 6. Implementation and evidence boundary
+## 7. Implementation and evidence boundary
 
 A product rule is not proof of implementation. The exact candidate source, API behavior, database state, Worker version, traffic allocation, and QA evidence must be inspected separately.
 
 At the main-branch snapshot reviewed for this authority change, the public configuration response still reports `topUp: 'DISABLED'`. Therefore AC-1 is an active product requirement, but runtime activation is **NOT VERIFIED** by this documentation-only change.
 
-Only AC-1, AC-2, and AC-3 are active product requirements. Any additional product rule requires a later explicit BOS decision recorded in this document and the execution checkpoint.
+This cleanup changes only AC-1, AC-2, and AC-3. The pre-existing Winrate rule is explicitly preserved unchanged. Any other product-rule change requires a later explicit BOS decision recorded in this document and the execution checkpoint.
