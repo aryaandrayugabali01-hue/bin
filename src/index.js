@@ -713,6 +713,27 @@ async function routeApi(request, env, ctx) {
     const policyReady = koinReady && Number(row?.active_global_policy || 0) > 0;
     return json({ ok: true, service: 'BINER', database: row?.ok === 1 || row?.is_paused !== undefined, mode: policyReady ? 'KOIN_BACKEND' : 'KOIN_PREVIEW', realExecution: false, legacyFeatures: 'DISABLED', koinEngine: koinReady ? 'READY' : 'NOT_CONFIGURED', adminWinrate: policyReady ? 'CONFIGURED' : 'NOT_CONFIGURED' });
   }
+  if (path === '/api/ready' && method === 'GET') {
+    const row = await env.DB.prepare(`SELECT 1 AS ok,
+      (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('koin_accounts','koin_admin_operations','koin_ledger','koin_policy_versions','koin_policy_control','koin_policy_audit','koin_policy_batches','koin_rounds')) AS koin_table_count,
+      (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='koin_topup_orders') AS topup_table_count,
+      (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='admin_user_assignments') AS assignment_table_count,
+      (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='owner_guard') AS owner_guard_table_count,
+      (SELECT COUNT(*) FROM pragma_table_info('users') WHERE name='auth_epoch') AS user_auth_epoch_columns,
+      (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='system_control') AS control_table_count
+      FROM system_control WHERE singleton_id=1`).first();
+    const checks = {
+      database: row?.ok === 1 || row?.is_paused !== undefined || row?.control_table_count !== undefined,
+      control_table: Number(row?.control_table_count || 0) > 0,
+      koin_tables: Number(row?.koin_table_count || 0) === 8,
+      topup_schema: Number(row?.topup_table_count || 0) > 0,
+      admin_assignment_schema: Number(row?.assignment_table_count || 0) > 0,
+      owner_guard_schema: Number(row?.owner_guard_table_count || 0) > 0,
+      auth_epoch_schema: Number(row?.user_auth_epoch_columns || 0) > 0
+    };
+    const ready = checks.database;
+    return json({ ok: ready, service: 'BINER', readiness: ready ? 'READY' : 'NOT_READY', deployment: 'FUNCTIONAL_SCHEMA', checks }, ready ? 200 : 503);
+  }
   if (path === '/api/config' && method === 'GET') {
     const row = await env.DB.prepare(`SELECT
       (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('koin_accounts','koin_admin_operations','koin_ledger','koin_policy_versions','koin_policy_control','koin_policy_audit','koin_policy_batches','koin_rounds')) AS koin_table_count,
