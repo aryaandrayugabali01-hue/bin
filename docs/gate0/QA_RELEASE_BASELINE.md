@@ -670,3 +670,8 @@ The deployed v89 source commit's `src/ui.js` does not contain the literal `Top U
 - Read-only current-v95 public baseline workflow #53195327289 is IN_PROGRESS at HTTP/screenshot capture; no artifact has been accepted yet.
 - Audit-branch Biner CI run #53195327241 was cancelled by workflow concurrency before tests; this is not a pass or code failure. Main CI #53107088704 remains the latest completed main result at 420/420 PASS.
 - Cloudflare active v95 deployment is API-sourced; the deployment actor/approved release workflow remains BELUM DIKETAHUI. PR #176 exact-head deploy job was skipped while its head is the active source.
+
+
+### G0-R699 release workflow provenance
+
+The deployed v95 source commit is on PR #176 head. Its `deploy.yml` only pushes from main or the designated security branch; manual dispatch requires explicit release/D1/Worker approval plus Gate 0 GO, backup/restore, rollback and change-reference inputs. Cloudflare records the active v95 deployment as API-sourced, and no GitHub deploy workflow run exists for the PR #176 source commit. Deployment actor/token/trigger is BELUM DIKETAHUI; approved release-gate passage is not evidenced.
