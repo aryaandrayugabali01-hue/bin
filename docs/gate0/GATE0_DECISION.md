@@ -871,3 +871,8 @@ Five core routes now have same-viewport 1365×900/DPR1 PNG captures with SHA-256
 ### G0-R702 accepted screenshot correction — 2027-01-02
 
 The valid baseline is the fully loaded WebP set, not the earlier pre-hydration/truncated PNG attempts. Five desktop routes (`/`, `/privacy`, `/terms`, `/admin/login`, `/owner/login`) are captured at CSS 1365×900/DPR0.4. Root is also captured at 360×800, 390×844 and 430×932/DPR0.5. Exact paths and SHA-256 values are recorded in `PUBLIC_BASELINE.md` and the Run702 evidence file. The Terms page still contains Dipay/payment/transaction language inconsistent with the 19-Dec non-cash/disabled-Top-Up contract; public legal copy remains frozen. Cross-page comparison against Run700 remains pending. Gate 0 remains NO-GO.
+
+
+### SHA-256 verification correction — 2027-01-02
+
+The accepted WebP artifact hashes above were recomputed from the exact committed Git blob bytes after retrieval and verified against the standard SHA-256 `abc` test vector. Use the corrected values in the accepted screenshot tables; earlier Run702 hash strings in preceding notes are superseded.
