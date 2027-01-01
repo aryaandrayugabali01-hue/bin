@@ -1607,3 +1607,16 @@ These public documents establish endpoint availability and general usage terms o
 The candidate's shared `fetchJson()` in `src/member-market.js` performs one fetch with a 7-second timeout and throws a generic `Provider HTTP {status}` error for non-2xx responses. It does not parse `Retry-After`, preserve provider error codes, or implement backoff for 429/503. Biquote's API reference explicitly documents 429 responses with `Retry-After: 60` and instructs callers to wait before retrying. This is a Gate 0 market-resilience acceptance gap. Current callers fail closed to unavailable/stale states, but the retry schedule and user-visible retry metadata are not implemented.
 
 The live QA script currently checks 15-minute OHLC only, not all five required chart timeframes. It therefore cannot establish complete timeframe acceptance even if its current run succeeds.
+
+### Run G0-R10 — current BOS contract and candidate reconciliation (2027-01-01T09:29:33+07:00)
+
+**Active contract for this run:** BTC/USDT, ETH/USDT, XAU/USD and EUR/USD; chart timeframes 1m, 5m, 15m, 30m and 1H. Market Reference is visual only and must not affect round outcome, payout or Koin value. No Koin/IDR conversion is part of this contract.
+
+Current main contains a conflicting 1-Jan authority document that expands the catalogue to 12 symbols and introduces Rp100/Koin plus QRIS Top Up. The active BOS instruction in this run reaffirms the earlier four-symbol, non-cash and Top Up-disabled scope; the conflicting main document is recorded as authority drift and is not adopted for this audit.
+
+PR #179's new `src/config/catalog.js` contains 12 symbols. All catalogue entries are marked `feedStatus: 'UNVERIFIED'`; provider mappings are `CANDIDATE` or `PENDING_ASSET_PAIRS_LOOKUP`; 5-minute resolution metadata remains disabled. This does not establish acceptance even under the candidate's own expanded scope, and the expanded scope conflicts with the current BOS instruction.
+
+Current production D1 remains migration 0028 and has no `admin_user_assignments` or `koin_topup_orders` tables. Current deployed Worker remains v89/100%. Member market feed, live quote freshness, provider rights and all required timeframe behaviour remain unverified. The current-main Member Arena was previously audited as placeholder-only with no authenticated Member market-feed request. No Market Reference result is used by the Koin outcome engine in the current-main source audit.
+
+**Decision:** Market Reference acceptance remains NOT PASS / BELUM DIKETAHUI; Gate 0 remains NO-GO.
+
