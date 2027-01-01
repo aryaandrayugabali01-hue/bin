@@ -355,3 +355,13 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - **Files:** `docs/gate0/evidence/run683-live-production-parity-recheck-20270101-1229.md`; updated GATE0_BASELINE, DATABASE_LEDGER_MAP, AUTH_ISOLATION_AUDIT, GATE0_DECISION, QA_RELEASE_BASELINE and this ledger on `audit/gate0-v11`.
 - **Result:** measurable production-parity blockers confirmed; Gate 0 remains NO-GO. No production resource or data changed.
 - **Next exact task:** validate migrations 0032/0033 and Owner/Admin candidate on an isolated D1 0028 snapshot, then continue restore/rollback and remaining public/market/disclosure acceptance.
+
+
+### Run G0-R683 — command, CI and commit register
+
+- **Local package checks:** `sha256sum BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` MATCH; Python `ZipFile.testzip()` PASS; `unzip -l` confirms 65 entries. No archive mutation.
+- **Live read-only checks:** Cloudflare Worker architecture/deployment GET; Worker secret-name/settings GET; D1 database metadata GET; D1 SELECTs for `d1_migrations`, role/status counts, Owner guard, Koin tables, trigger definitions, table presence; `PRAGMA table_info(users)`. All D1 statements reported `rows_written=0`, `changed_db=false`.
+- **Exact-head CI:** PR #180 Biner CI #53085463879 SUCCESS; PR #183 Biner CI #53089804661 SUCCESS (422/422); PR #182 Biner CI #53088314081 FAILURE (406/408).
+- **Audit commits created:** evidence `9149e8d9d86624c7e3e7aae5e88300215f004044`; DATABASE_LEDGER_MAP `3f4ba6b622c252ede20cc59efe892871961748cc`; AUTH_ISOLATION_AUDIT `75aaf7a58d69a48c4f6037caaea72a4d20a2b31d`; GATE0_BASELINE `aa307b02b6e45914e6b71d22ff7e2ff82f139334`; GATE0_DECISION `503793a5e32bf4af1cf6cdc3ea104a224b37c250`; QA_RELEASE_BASELINE `7bef5730aa52efa0c447b860e320bcfb573e5442`; first ledger append `b2c62a2201202cdee3b133709a6e566a7f15549f`.
+- **Outcome:** evidence and six Gate 0 documents updated on `audit/gate0-v11`; no production mutation; Gate 0 remains NO-GO.
+- **Next exact task:** isolate and test migrations 0032/0033 against a production-0028 snapshot, then continue Owner/Admin security and restore/rollback acceptance.
