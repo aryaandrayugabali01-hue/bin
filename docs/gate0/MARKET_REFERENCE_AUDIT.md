@@ -1729,3 +1729,12 @@ Current run authority is the explicit four-symbol visual-only contract: BTC/USDT
 - `src/koin-engine.js` chooses outcome server-side from the effective Winrate policy and has no market-price dependency. Market Reference remains separated from outcome at source level.
 - Official API docs confirm public market-data endpoint surfaces, not project-specific commercial display rights: Kraken documents public Ticker and OHLC endpoints (https://docs.kraken.com/exchange/api-reference/spot-websocket-v2/ticker ; https://docs.kraken.com/exchange/guides/general/historical-data); Binance lists public `/api/v3/klines` and ticker endpoints (https://developers.binance.me/en/docs/products/spot/faqs/market_data_only). The active source currently uses only 24-hour ticker requests; provider plan, exchange permissions and external-display rights remain BELUM DIKETAHUI.
 - Status: Market Reference feed/timeframe/member-state acceptance NO-GO; outcome separation source-level PASS.
+
+
+## Run G0-R690 — live production, Owner, D1 and Member market recheck (2027-01-01 19:30:21 WIB)
+
+- Current main `src/market-data.js` blob `bc918d5466e2a308682e8bd54561ed3f8d0c2357`: TTL 5 seconds (line 1), max stale fallback 60 seconds (line 2), request timeout 5 seconds (line 15), required bases PAXG/BTC/ETH/BNB/SOL/XRP (line 9), Kraken/Binance/CoinGecko 24-hour ticker providers (lines 43–110). It does not supply the four approved symbols as a validated OHLC/timeframe feed.
+- Current main `src/index.js` line 578 exposes `GET /api/market` as the legacy ticker snapshot. Current main `src/ui.js` lines 4034–4044 skip `/api/market` for an authenticated Member (`state.user`); Member refresh instead loads notifications/auth/Koin data.
+- `memberKoinArenaView()` at `src/ui.js:5005–5012` lists BTC/USDT, ETH/USDT, XAU/USD and EUR/USD but renders em-dash / “Market Reference belum tersedia” placeholders. No 1m/5m/15m/30m/1H chart timeframe selector is present; round-duration controls are separate.
+- `memberKoinConfirmHtml()` at `src/ui.js:5043–5053` does not contain the exact BOS disclosure sentence. It displays Winrate/source separately and uses shortened copy.
+- Market data remains visual-only at outcome source level: current `src/koin-engine.js` validates the selected symbol but does not consume market price for outcome/payout. Required feed, timestamp/freshness, stale/disconnect/rate-limit/error UI states and provider display rights remain incomplete.

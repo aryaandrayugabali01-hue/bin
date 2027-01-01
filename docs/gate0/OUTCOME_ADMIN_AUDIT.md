@@ -1053,3 +1053,12 @@ The 11 December ZIP documents retain historical `0.89–0.95` and `BATCH_QUOTA` 
 - Production policy/round DDL still retains BATCH_QUOTA columns and CHECK compatibility; `koin_policy_batches` has only a no-delete trigger and no live INSERT/UPDATE retirement guard.
 - Existing reservation and settlement triggers enforce RUNNING-to-SETTLED transition, immutable snapshot fields, due-time, reserved balance, MENANG/KALAH and 85–95% profit arithmetic. No production Koin accounts, ledger rows or rounds exist, so live end-to-end settlement acceptance remains unproven.
 - Current main `src/koin-engine.js` has PROBABILITY-only code; production Worker v89 remains older. Gate 0 stays NO-GO.
+
+
+## Run G0-R690 — live production, Owner, D1 and Member market recheck (2027-01-01 19:30:21 WIB)
+
+- Current main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`: Global pause is checked before policy resolution; active PER_USER override is selected for its target user, otherwise GLOBAL; new rounds force `PROBABILITY`; policy version/effective time/scope are copied into immutable round snapshot. Server-side outcome uses secure random against effective Winrate.
+- Payout remains separate from Winrate: winning profit component is selected server-side from 85–95% in 1% steps; total return includes the original stake (1.85x–1.95x). Settlement conditionally transitions RUNNING→SETTLED and D1 triggers validate outcome/payout arithmetic and append the settlement ledger event.
+- Current production D1 has no Owner, active Admin, Koin account, Koin ledger, round, policy or policy-audit rows. This prevents populated-account end-to-end acceptance despite source/trigger evidence.
+- Current main UI has a confirmed terminal-label mismatch: backend API/engine uses MENANG/KALAH, while `memberKoinOutcomeModalHtml()` at `src/ui.js:5055–5058` accepts only WIN/LOSS. The result modal therefore does not accept the server's terminal labels. This is a post-Gate-0 functional acceptance defect; no UI code was changed during this audit.
+- Exact required pre-confirmation disclosure remains absent at `src/ui.js:5052`. Gate 0 remains NO-GO.

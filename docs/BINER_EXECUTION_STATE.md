@@ -663,3 +663,44 @@ PR #170 exact-head Biner CI #53025600238 / job #164189242926 failed before runne
 - Static source assertion suite against exact PR #170 head passed 12/12 (workflow exact SHA, local D1 isolation/cleanup, Admin session/assignment and A/B tests, market provider/symbol mismatch, Member placeholder, outcome-market separation). Full npm/Worker/restore tests remain unexecuted because Actions jobs never received runners.
 
 - Final D1 trigger check confirms the production 100,000.00 Koin ceiling and no batch INSERT/UPDATE guards; read-only metadata `rows_written=0`, `changed_db=false`.
+
+
+## Run 690 — 2027-01-01T19:30:21+07:00 Asia/Jakarta
+
+**Task:** `G0-690-LIVE-PRODUCTION-D1-OWNER-MARKET-RECHECK-001`  
+**Status:** IN PROGRESS — Gate 0 remains NO-GO.  
+**Authoritative ZIP:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS; manifest 64/64 PASS.
+
+### Verified this run
+- GitHub main: `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`; existing audit branch pre-run: `e36921b8ec20f08a9129b54d2c14864984ad838b` (2,391 ahead / 2 behind main).
+- Worker `biner` v89 at 100%; D1 binding `DB` → `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; production D1 latest migration 0028.
+- D1 SELECT-only schema, trigger and aggregate checks: no Owner/owner_guard/active Admin or Koin account/ledger/round/policy rows; stake trigger still allows 100,000 Koin; batch INSERT/UPDATE retirement guards absent. Every query rows_written=0; changed_db=false.
+- Worker secret names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner credential/bootstrap names absent; no values read.
+- Main CI #53107088704 SUCCESS; PR #183 CI #53119331234 SUCCESS (422/422), deploy skipped. PR #183 open/unmerged; reviews and requested reviewers empty; code review service hit usage limit.
+- Source recheck: legacy six-base ticker is not wired to authenticated Member; Arena remains placeholders with no required chart timeframes; exact disclosure absent; result renderer accepts WIN/LOSS while server uses MENANG/KALAH.
+
+### Files updated in this work unit
+- `docs/gate0/GATE0_BASELINE.md`
+- `docs/gate0/DATABASE_LEDGER_MAP.md`
+- `docs/gate0/AUTH_ISOLATION_AUDIT.md`
+- `docs/gate0/MARKET_REFERENCE_AUDIT.md`
+- `docs/gate0/OUTCOME_ADMIN_AUDIT.md`
+- `docs/gate0/QA_RELEASE_BASELINE.md`
+- `docs/gate0/GATE0_DECISION.md`
+- `docs/gate0/evidence/run690-live-production-owner-market-recheck-20270101-1930.md`
+- `docs/BINER_EXECUTION_STATE.md`
+
+### Commands / checks / results
+- `sha256sum` authoritative ZIP: PASS; `unzip -t`: PASS; manifest: 64/64 PASS.
+- GitHub Actions main #53107088704: SUCCESS; PR #183 #53119331234: SUCCESS, 422/422; production deploy SKIPPED.
+- D1 SELECT-only schema/trigger/count queries: PASS as read-only evidence; rows_written=0; changed_db=false.
+- Local `git clone`/npm commands not run because the container cannot resolve github.com. No local test result is claimed.
+
+### Production boundary
+Public pages, auth pages, Worker, D1, bindings, secrets, users, balances, ledger, rounds, settlements and traffic were unchanged. No production migration, deploy, backup restore or rollback was executed.
+
+### Blockers
+Owner custody/secret setup and independent review of PR #183; live D1 migration parity; Member Market Reference feed/timeframes and exact disclosure; UI outcome label mismatch; production restore/Worker rollback rehearsal; protected release controls.
+
+### Next exact task
+`G0-691-MARKET-REFERENCE-PROVIDER-COVERAGE-AND-RELEASE-RECOVERY-EVIDENCE-001` — inspect official provider endpoint/rights and current workflow recovery controls, then update the corresponding Gate 0 evidence without touching production.

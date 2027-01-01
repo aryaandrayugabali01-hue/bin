@@ -584,3 +584,26 @@ No production Worker, D1, secret, binding, user, balance, ledger, round, settlem
 Critical blockers remain Owner custody/secret setup, independent review and merge/release of PR #183, production migration parity (50,000 cap, Global seed and batch write guards), four-symbol/five-timeframe market feed and exact disclosure, restore/Worker rollback rehearsal, branch protection/release controls and fresh public acceptance.
 
 Evidence: `evidence/run689-live-d1-owner-market-authority-recheck-20270101-1832.md`.
+
+
+## Run G0-R690 — live production, Owner, D1 and Member market recheck (2027-01-01 19:30:21 WIB)
+
+**GATE0_DECISION: NO-GO**
+
+Current decision matrix:
+
+| Area | Status | Evidence / blocker |
+|---|---|---|
+| Baseline identity | PASS for current metadata | Main 7a6f04e; Worker v89/100%; D1 DB binding/UUID and migration 0028 verified. Audit branch is 2 behind main and 2,391 ahead; audit-only. |
+| Public baseline | PASS for current v89 | Run 655 accepted 48/48 captures, 28/28 HTTP checks, 26/26 visual pairs. Web-reader probe in this run returned no HTTP status. |
+| Frontend | PARTIAL | Nine Member route renderers are source-mapped; Arena feed/timeframes and exact disclosure are incomplete; result UI expects WIN/LOSS instead of MENANG/KALAH. |
+| API / ownership | PARTIAL | Source maps authenticated Koin routes; Owner-only Admin provisioning is not in current main/deployed v89. PR #183 is QA-passing but unreviewed/unmerged. |
+| DB / ledger | NO-GO | Production migration 0028; 50,000 cap, Global 50% seed and batch INSERT/UPDATE guards are not live. Owner/Admin/Koin rows are zero. |
+| Outcome / policy | PARTIAL | Main source is server-side PROBABILITY with Global/Per User snapshot and 85–95% profit component. Production has no policy/round data and is on older Worker v89. |
+| Market Reference | NO-GO | Four-symbol/five-timeframe feed and Member stale/error states are not implemented; current Member shows placeholders. |
+| Auth / isolation | NO-GO | Owner=0, owner_guard=0; Owner secret names absent; current main still has direct Admin-secret bootstrap. PR #183 lacks independent review. |
+| QA / recovery / release | NO-GO | CI green, but production restore/Worker rollback rehearsal absent; main branch unprotected and no rulesets/protected environment evidence. |
+
+Critical blockers: Owner custody and Owner-only Admin provisioning release; production D1 parity; Market Reference feed and exact disclosure; result UI terminal-label mismatch; populated-account settlement/recovery acceptance; production restore and Worker rollback rehearsal; independent review and protected release control.
+
+No public page, auth page, Worker, D1, binding, secret, traffic, user, balance, ledger, round or settlement was changed. All D1 reads were SELECT-only (rows_written=0, changed_db=false).

@@ -281,3 +281,13 @@ The corrected PR #183 head `ad83c8a847a96dc61e8b1af9d64aba187762be59` passed CI 
 - PR #183 head `9a6b38ae3a76139cd851538b3b78bce35a551606` removes the direct Admin-secret bootstrap and requires managed Admin records; exact-head CI #53119331234 passes 422/422. PR remains open/unmerged; review submissions and requested reviewers are both empty. Independent security review is still required.
 - GitHub branch-protection endpoint returned 403 `Resource not accessible by integration`; branch protection state is BELUM DIKETAHUI, not assumed disabled.
 - No Owner/Admin was provisioned, no secret value was read or changed, and no production auth/session/user data was mutated.
+
+
+## Run G0-R690 — live production, Owner, D1 and Member market recheck (2027-01-01 19:30:21 WIB)
+
+- Cloudflare GET of Worker secret metadata reconfirmed names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner credential/bootstrap names are absent; values were not read.
+- Production D1 grouped role/status count: Admin/CLOSED=1, Member/ACTIVE=5, Member/CLOSED=11; Owner=0. `owner_guard`=0; active Admin=0.
+- Current main `src/index.js` lines 402–451 still configures direct Admin login from `ADMIN_USERNAME/ADMIN_PASSWORD` and calls `ensureControlUser` for a matching Admin secret, so the Owner-only manual Admin provisioning rule is not met by deployed v89/current main.
+- PR #183 head `9a6b38ae3a76139cd851538b3b78bce35a551606` removes the direct Admin-secret bootstrap, allows only an existing ACTIVE managed Admin with a stored password hash, and makes `ensureControlUser` Owner-only. Exact-head CI #53119331234 is SUCCESS (422/422), deploy SKIPPED. PR is open, mergeable, not merged; reviews=[] and requested_reviewers=[].
+- The latest automated code-review attempt on PR #183 failed because the connected code-review service reached its usage limit. Independent review remains outstanding. Main branch metadata reports `protected=false`; rulesets endpoint returned an empty list. Branch-protection details endpoint returned 403.
+- Owner bootstrap custody remains unavailable in production until the approved Owner credentials/bootstrap mechanism is provisioned under release control. No secret values or user PII were accessed.

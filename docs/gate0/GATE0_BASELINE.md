@@ -217,3 +217,17 @@ Cloudflare version detail for v89 confirms `source=wrangler`, `created_on=2026-1
 - Cloudflare account `67d2069a9ae076d3ce63a9aca629ea8b`; Worker `biner` v89, active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, traffic 100%.
 - D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 24 tables; latest applied migration 0028.
 - Mode: read-only Cloudflare metadata and D1 SELECT/PRAGMA, plus GitHub source/CI inspection; no production mutation.
+
+
+## Run G0-R690 — live production, Owner, D1 and Member market recheck (2027-01-01 19:30:21 WIB)
+
+- Authority ZIP reopened: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; original source name `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS; embedded manifest 64/64 hashes and byte lengths PASS.
+- GitHub main HEAD: `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`. Existing audit branch pre-run HEAD: `e36921b8ec20f08a9129b54d2c14864984ad838b`. GitHub compare reports audit branch 2,391 ahead / 2 behind main, merge base `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; keep audit-only and do not merge wholesale.
+- Worker `biner`: version 89 / version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. D1 binding `DB` resolves to `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- D1 production: 24 tables, latest applied migration `0028_winrate_multiplier_contract.sql`; migrations 0029–0033 are not applied. Aggregate roles: Admin/CLOSED=1, Member/ACTIVE=5, Member/CLOSED=11; no Owner row. Active Owner=0, owner_guard=0, active Admin=0, Koin accounts/ledger/rounds/policy versions/policy audit/batches/notifications all 0.
+- Current Worker secret names only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; no `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY`. No secret values were read.
+- Read-only mode: Cloudflare metadata GET and D1 SELECT only; every D1 query reported rows_written=0; changed_db=false. No production write/deploy/restore/rollback.
+- Current main source blobs: `src/index.js` `d44b03c4647336718de6e3e606899743bdec4a81`; `src/koin-engine.js` `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`; `src/market-data.js` `bc918d5466e2a308682e8bd54561ed3f8d0c2357`; `src/ui.js` `42ff35cb316b221f7deb80b0598f4f821d11be34`; `wrangler.jsonc` `84e55f60f5cb42f15f70cb381be81dd0cae59f3f`; `.github/workflows/deploy.yml` `c9a38807d3f474a11d7d1ed832dda6cced61f0e8`.
+- Main CI #53107088704: SUCCESS, full local D1 migration and validation steps passed, production deploy SKIPPED. PR #183 exact head #53119331234: SUCCESS, 422/422, deploy SKIPPED; PR remains open/unmerged and has no reviews or requested reviewers.
+- Public baseline remains accepted for the same v89 version by Run 655 (48/48 captures, 28/28 HTTP checks, 26/26 visual pairs). Current web-reader open of `https://biner.my.id` was inaccessible at the retrieval layer and returned no origin HTTP status; no new outage/status is inferred.
+- Evidence: `docs/gate0/evidence/run690-live-production-owner-market-recheck-20270101-1930.md`.

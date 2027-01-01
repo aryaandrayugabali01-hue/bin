@@ -306,3 +306,13 @@ The app's conditional update `WHERE status='RUNNING' AND ends_at<=?` plus trigge
 - Critical parity gaps: `koin_round_validate_stake_bounds` still permits 10,000–10,000,000 cents (100.00–100,000.00 Koin), not the approved 5,000,000-cent cap. `koin_policy_batches` has only `koin_policy_batches_no_delete`; INSERT and UPDATE retirement guards are absent. Global 50.00% seed is not live.
 - Production has no Koin account/ledger/round/policy rows, so trigger-level schema evidence does not prove populated-account end-to-end settlement or recovery.
 - Query metadata: rows_written=0; changed_db=false. No migration, DDL or DML was executed.
+
+
+## Run G0-R690 — live production, Owner, D1 and Member market recheck (2027-01-01 19:30:21 WIB)
+
+- Re-ran SELECT-only production schema and aggregate checks on `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. `d1_migrations` contains 28 applied rows; head is 0028. Koin account, ledger, round, policy, policy-audit and batch tables contain no rows.
+- Current DDL confirms materialized account state in `koin_accounts.available_cents/reserved_cents`; append-only event/balance snapshots in `koin_ledger`; round stake/outcome/policy snapshot fields in `koin_rounds`. The live reservation trigger moves available→reserved and appends `ROUND_RESERVED`; settlement trigger consumes reserved and appends one WIN/LOSS ledger event. Immutable ledger/policy triggers are present.
+- Live `koin_round_validate_stake_bounds` still permits up to 10,000,000 cents (100,000.00 Koin), not the approved 5,000,000 cents (50,000.00 Koin). Live `koin_policy_batches` has only a no-delete trigger; INSERT and UPDATE retirement guards are absent.
+- Live `koin_policy_config_only_winrate` rejects non-PROBABILITY policy inserts and `koin_round_probability_only` rejects non-PROBABILITY round inserts. However the policy/round DDL still contains BATCH_QUOTA compatibility columns/checks and the batch table remains writable through direct INSERT/UPDATE until migration 0033.
+- D1 role/status aggregates: Admin/CLOSED=1, Member/ACTIVE=5, Member/CLOSED=11; no Owner. Active Owner=0, owner_guard=0, active Admin=0. All queried counts were aggregate-only; no personal records were read.
+- Query metadata: rows_written=0; changed_db=false. No DDL/DML/migration was run.

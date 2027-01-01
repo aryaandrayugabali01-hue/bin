@@ -493,3 +493,13 @@ The deployed v89 source commit's `src/ui.js` does not contain the literal `Top U
 - Cloudflare D1 Time Travel GET returned both the current bookmark and the nearest bookmark at/before `2026-12-24T00:00:00Z` for the existing `biner-db`.
 - This confirms bookmark metadata is available only. No restore was requested or executed; restored database integrity, point-in-time retention coverage and application-level recovery remain BELUM DIKETAHUI.
 - Prior Worker v88 deployment/version metadata remains available from the read-only deployment list. No Worker rollback was executed.
+
+
+## Run G0-R690 — live production, Owner, D1 and Member market recheck (2027-01-01 19:30:21 WIB)
+
+- Current main CI #53107088704 completed SUCCESS on `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`; job validates source packing, full isolated local D1 migration history, `npm run check` and `npm test`; production deploy job SKIPPED.
+- PR #183 exact head `9a6b38ae3a76139cd851538b3b78bce35a551606`, CI #53119331234 SUCCESS, 422/422, full isolated D1 migration PASS, deploy SKIPPED. PR is open/mergeable but unmerged, with no review submissions/requested reviewers. Automated code review failed due service usage limit.
+- Main branch metadata reports `protected=false`; GitHub rulesets list is empty. The branch-protection details endpoint returns 403, but the branch metadata and rulesets do not show active protection.
+- Current `.github/workflows/deploy.yml` has a manual `workflow_dispatch` release gate requiring release authorization, D1 approval, Worker approval, exact audit HEAD, backup/restore evidence and Worker rollback evidence. It does not declare a protected GitHub `environment` or reviewer requirement. No production restore/rollback rehearsal has been performed.
+- Local D1 export/restore subtest remains previously verified on isolated CI; production D1 restore and Worker rollback remain BELUM DIKETAHUI.
+- Local Git clone remains unavailable in this runtime (DNS resolution for github.com failed); current validation is based on exact-head GitHub Actions results, not a claimed local npm run.
