@@ -467,3 +467,8 @@ Current-main test coverage exists for Member A/B account/statistics, round list,
 ### Run G0-R684A — migration-control verification (2027-01-01 13:25 WIB)
 
 Targeted synthetic SQLite tests passed for migration 0031 seed preconditions/idempotency, migration 0032 50,000.00 Koin cap and migration 0033 retired-batch INSERT/UPDATE/policy guards. Full migration history including 0030 also passes the isolated Wrangler D1 CI step. Live D1 still has no active Global policy and no ACTIVE Admin/Owner; therefore the seed's actor prerequisite is unmet. These QA results do not establish production parity or release readiness. Gate 0 remains **NO-GO**.
+
+
+### Public-content risk — Run G0-R684
+
+The frozen public Privacy Policy and Terms source still describes legacy wallet/IDR deposit-withdrawal/exchange/sandbox-trading features. This is inconsistent with the active non-cash Koin scope. No public page was changed; public content review and any approved correction remain open. This risk is additional to the unverified live HTTP/screenshot baseline. Gate 0 remains **NO-GO**.
