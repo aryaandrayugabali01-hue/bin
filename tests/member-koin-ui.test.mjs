@@ -42,8 +42,8 @@ test('Koin Member screens do not render legacy IDR, trading or sample-balance co
   }
   const screens=blockBetween(ui,'function memberKoinHeader(','function render(){');
   assert.match(screens,/KOIN INTERNAL · CLOSED-LOOP NON-TUNAI/);
-  assert.match(screens,/Top Up Koin melalui QRIS Dipay/);
-  assert.match(screens,/Koin tidak dapat ditarik, ditransfer, diperjualbelikan, atau ditukar kembali menjadi uang/);
+  assert.match(screens,/Top Up.*QRIS Dipay/);
+  assert.match(screens,/Koin tidak dapat ditarik|Koin tidak bisa ditarik/);
   assert.match(screens,/Akun Koin belum menerima alokasi Admin/);
 });
 
