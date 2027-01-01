@@ -70,8 +70,8 @@ test('Current product metadata and README describe a non-cash Koin game with a 5
   assert.match(readme, /Market Reference contains exactly 12 symbols/);
   assert.match(readme, /1 Koin = Rp100/);
   assert.match(authority, /Top Up \\*\\*must be enabled as a required product feature\\*\\*/);
-  assert.match(authority, /XAGUSD[\\s\\S]*LTCUSD/);
-  assert.match(authority, /1m[\\s\\S]*5m[\\s\\S]*15m[\\s\\S]*30m[\\s\\S]*1H/);
+  assert.match(authority, /XAGUSD[\s\S]*LTCUSD/);
+  assert.match(authority, /1m[\s\S]*5m[\s\S]*15m[\s\S]*30m[\s\S]*1H/);
   assert.match(authority, /1 Koin = Rp100/);
   assert.doesNotMatch(authority, /4H/);
   assert.doesNotMatch(readme, /Top Up.*disabled|Segera Hadir/);
