@@ -90,6 +90,15 @@ test('UP and DOWN open an accessible server-backed confirmation sheet', () => {
   assert.match(ui,/submitMemberKoinRound\(\)/);
 });
 
+test('Member round confirmation displays the exact effective Admin Winrate disclosure', () => {
+  const confirm=blockBetween(ui,'function memberKoinConfirmHtml(direction){','function memberKoinOutcomeModalHtml(outcome,result){');
+  assert.ok(confirm.includes('Number(policy.effectiveWinrate).toFixed(2)'));
+  assert.ok(confirm.includes("policy&&policy.source==='PER_USER'?'PER USER':'GLOBAL'"));
+  assert.ok(confirm.includes('SIMULASI KOIN NON-TUNAI. Hasil ronde mengikuti winrate simulasi yang dikonfigurasi Admin.'));
+  assert.ok(confirm.includes("Winrate efektif untuk akun ini: '+disclosureWinrate+'. Market Reference hanya referensi visual, bukan penentu hasil."));
+  assert.doesNotMatch(confirm,/Hasil ditentukan server melalui snapshot policy/);
+});
+
 test('Arena stage selector is local-only and preview does not submit a round', () => {
   const modal=blockBetween(ui,'function memberKoinModalHtml(kind){','function memberKoinConfirmHtml(direction){');
   assert.match(modal,/data-koin-asset-search/);
