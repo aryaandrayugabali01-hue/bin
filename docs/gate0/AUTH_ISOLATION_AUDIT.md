@@ -226,3 +226,10 @@ Read-only production counts: Admin/CLOSED=1; Member/ACTIVE=5; Member/CLOSED=11; 
 - PR #183 branch `fix/gate0-admin-owner-provisioning-20270101`, head `13ee9a7a5a5c1bf776de0a07531c76b80fe3cf07`, passes exact-head CI #53089804661 with 422/422 tests. It is Draft/open/unmerged and not deployed.
 - Member A/B ownership tests remain synthetic/local evidence only; they do not establish production Worker v89 parity.
 - No Owner/Admin was provisioned; no secret values or user PII were accessed; production D1 remained unchanged.
+
+## Run G0-R685 — Owner/Admin production custody recheck (2027-01-01 14:29 WIB)
+
+- Production Owner count=0; `owner_guard` count=0; Admin ACTIVE=0; Admin CLOSED=1. Member aggregate counts: ACTIVE=5, CLOSED=11. No PII was read or recorded.
+- Worker secret binding metadata names: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent; secret values were not read.
+- `admin_user_assignments` and `users.auth_epoch`/`auth_version` are absent from production D1.
+- PR #183 Owner-only Admin provisioning fix passed exact-head CI #53089804661 (422/422) but remains Draft/unmerged and is based on the prior main SHA. Exact-head QA must be rerun after updating it to current main. No production provisioning or secret changes.
