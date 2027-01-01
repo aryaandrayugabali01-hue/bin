@@ -407,3 +407,7 @@ A focused 10-assertion authority/source guard completed 10/10 PASS on the PR #18
 - Cloudflare Worker v89 source package and source map were retrieved and fingerprinted. Current main raw source hashes differ from the deployed source-map entries; build-aware exact commit provenance is BELUM DIKETAHUI. No Worker deploy occurred.
 - Main branch metadata remains `protected=false`. Workflow production deployment is only through explicit `workflow_dispatch` with release/D1/Worker approvals and Gate 0/backup/rollback evidence checks; branch protection and independent review remain unverified.
 - Public web-open probes could not retrieve `biner.my.id` routes; no HTTP status or visual parity is claimed.
+
+### Run G0-R685 follow-up — synchronized PR #183
+
+PR #183 now points to `954b41a081bd94837d8dbf976f49075e546db0d5` after syncing the four PR #180 authority/test files. GitHub reports mergeable=true. Exact-head CI #53107309977 is IN_PROGRESS; the previous head's 422/422 PASS does not cover this new head. Post-merge main CI #53107088704 is also IN_PROGRESS. Both deploy jobs remain subject to the explicit workflow_dispatch release gate.
