@@ -158,3 +158,11 @@ Cloudflare version metadata confirms Worker v89, version ID and 100% traffic, bu
 - D1 binding `DB` -> existing `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 24 tables, latest applied migration `0028_winrate_multiplier_contract.sql`.
 - Worker source package and source map were downloaded read-only and SHA-256 fingerprinted; see Run 685 evidence for hashes and parity limitation.
 - Mode: production metadata + SELECT-only D1, isolated CI. No production write or deployment.
+
+### Run G0-R685 — backup/rollback metadata and branch control
+
+- Current D1 Time Travel bookmark: `000003e2-00000000-00005153-c6a916f03ccc75cb7a33eff4ef117fbd`.
+- Historical bookmark query at 2026-12-24T00:00:00Z returned `000003a1-0000000c-0000514b-9906565817ad42ab19cbd0da25f0760d`; query at 2026-12-08T17:00:00Z returned `00000000-00000006-0000513b-01e645dd0cb351f09dd9dde66dfdd90c`.
+- Worker deployment history contains v89 (current, 100%) and v88 (previous deployment) with source/version metadata. No restore or rollback was performed.
+- GitHub main branch metadata reports `protected=false`; branch protection/required independent review remains unconfigured or unverified.
+- Production source still has direct Admin-secret bootstrap and legacy six-symbol/100,000 Koin contract; PR #183 remains the non-production fix.
