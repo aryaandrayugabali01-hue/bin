@@ -377,3 +377,10 @@ Direct web-open probes for `/`, `/admin/login`, `/owner/login`, `/privacy`, and 
 ## Run G0-R687 — public re-probe note
 
 Fresh web-reader opens for `https://biner.my.id/`, `/privacy`, and `/terms` returned “not accessible via this tool”; the reader did not provide HTTP status codes. This is a reader-layer limitation, not a measured origin failure. Existing accepted Worker v89 baseline evidence remains unchanged: 48/48 captures, 28/28 HTTP checks, and 26/26 accepted visual pairs. No new HTTP status or screenshot result is claimed in this run.
+
+
+## Run G0-R689 — public baseline retention and retrieval status (2027-01-01 18:32 WIB)
+
+- Production Worker version/deployment remains v89 at 100%, the same deployed version represented by the accepted Run 655 baseline. Retain the accepted evidence: 48/48 captures, 28/28 expected HTTP checks and 26/26 accepted visual pairs.
+- Fresh web-reader opens for `/`, `/privacy`, `/terms`, `/admin/login` and `/owner/login` returned tool-level inaccessible errors. No HTTP status, screenshot, visual change or production outage is inferred from these errors.
+- No public/auth route, template, legal page, asset or Worker deployment was changed in this run. Fresh full-route recapture remains BELUM DIKETAHUI.
