@@ -387,3 +387,13 @@ The app's conditional update `WHERE status='RUNNING' AND ends_at<=?` plus trigge
 - Koin accounts, ledger, rounds, policy versions and policy audit each contain 0 rows.
 - `koin_policy_batches` is present with 0 rows and only a BEFORE DELETE immutability trigger; no INSERT/UPDATE retirement trigger is present. Legacy `batch_id`/`batch_position` and `batch_size` columns remain in the 0028 schema.
 - Read-only query metadata: rows_written=0; changed_db=false. No DDL/DML/migration executed. Evidence: [Run G0-R698](evidence/run698-live-v95-owner-d1-market-rollback-recheck-20270102-0230.md).
+
+
+## Run G0-R699 — direct production D1 recheck (2027-01-02T03:24:28+07:00)
+
+- Production D1 remains at migration 0028 (`0028_winrate_multiplier_contract.sql`). Inventory: 24 application tables and 34 triggers.
+- Aggregated users: 5 ACTIVE users, 11 CLOSED users, 1 CLOSED Admin; owner_guard=0.
+- koin_accounts=0, koin_ledger=0, koin_rounds=0, koin_policy_versions=0, koin_policy_audit=0.
+- users.auth_epoch and sessions.auth_epoch absent; admin_user_assignments absent; koin_topup_orders absent.
+- koin_policy_batches has only a no-delete trigger; no INSERT/UPDATE retirement guard. Stake trigger permits up to 10,000,000 cents (100,000.00 Koin), above the approved 50,000.00 cap.
+- All statements were read-only; rows_written=0; changed_db=false. See [Run 699 evidence](docs/gate0/evidence/run699-current-v95-live-parity-public-d1-ci-recheck-20270102-0324.md).
