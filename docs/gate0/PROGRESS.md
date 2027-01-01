@@ -346,3 +346,11 @@ Run G0-R10 — 2027-01-01T09:29:33+07:00 Asia/Jakarta
 - Source audit: src/koin-engine.js enforces PROBABILITY, 100–50,000 Koin and r=85–95; src/ui.js has the four approved symbols and a disabled Top Up placeholder, but no live Market Reference feed/timeframe controls and its pre-confirmation disclosure is shorter than the exact required sentence. src/index.js gates legacy Dipay invoice/callback routes with HTTP 410.
 - Every production D1 query in this run was SELECT-only with rowsWritten=0. No production Worker, D1, secrets, users, balances, ledger, rounds, settlements, public pages or auth pages changed.
 - Next exact task: poll PR #180 CI #53085022252 on exact head d797dcf4e3f7689395c14220be768aa8fe64868f; fix only test/doc failures on the QA branch. Then continue fresh public route/screenshot matrix, Owner custody, isolated restore and Worker rollback evidence. Gate 0 remains NO-GO.
+
+
+### Run G0-R681 follow-up — public route and CI recheck
+
+- Fresh Cloudflare Browser Rendering origin statuses at 1365×900 DPR 1: / = 200 (title “Biner | BINER”); /privacy = 200 (“Kebijakan Privasi | BINER”); /terms = 200 (“Syarat dan Ketentuan | BINER”); /admin/login = 200 (SPA shell title “Biner | BINER”).
+- /owner/login was rate-limited by Browser Rendering (HTTP 429 / error 2001); no origin status is inferred. The same 10-second cooldown affected the prior /terms attempt, which later succeeded.
+- PR #180 advanced to head 77aa486e4b69fceb1fb06864a470b80f923681c9 after adding exact four-symbol assertions to the Member UI regression test. Biner CI #53085179879 is still in progress; isolated full D1 migration completed, source/regression validation is running.
+- No public/auth source, production Worker, D1, user, balance, ledger, round or settlement was changed.
