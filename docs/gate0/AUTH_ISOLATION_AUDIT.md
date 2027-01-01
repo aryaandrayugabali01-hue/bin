@@ -271,3 +271,13 @@ The corrected PR #183 head `ad83c8a847a96dc61e8b1af9d64aba187762be59` passed CI 
 - Live Worker v89 secret-name listing contains no `BINER_BOOTSTRAP_KEY`, `OWNER_USERNAME`, or `OWNER_PASSWORD`. Production Owner bootstrap/login is therefore not configured. No secret values were read or changed.
 - PR #183 head `9a6b38ae3a76139cd851538b3b78bce35a551606` is Ready for review; exact-head CI #53119331234 PASS (422/422), deploy SKIPPED. Review submissions and requested reviewers remain empty. The linked secondary GitHub identity has read permission only; the authoring account cannot provide an independent review.
 - Gate 0 remains NO-GO. Production v89 still contains the legacy direct Admin-secret path until a reviewed release is authorized.
+
+
+## Run G0-R689 — Owner custody and Admin login security recheck (2027-01-01 18:32 WIB)
+
+- Cloudflare Worker secret-name listing (names only) contains ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET. `BINER_BOOTSTRAP_KEY`, `OWNER_USERNAME` and `OWNER_PASSWORD` are absent. Secret values were not read.
+- Production D1 aggregates: Owner=0, owner_guard=0, Admin/CLOSED=1, Member/ACTIVE=5, Member/CLOSED=11. No Owner bootstrap state or Koin account exists.
+- Current main `src/index.js` still accepts the legacy Admin username/password secret pair and can call `ensureControlUser` to create the Admin account. This is a proven Owner-only provisioning violation.
+- PR #183 head `9a6b38ae3a76139cd851538b3b78bce35a551606` removes the direct Admin-secret bootstrap and requires managed Admin records; exact-head CI #53119331234 passes 422/422. PR remains open/unmerged; review submissions and requested reviewers are both empty. Independent security review is still required.
+- GitHub branch-protection endpoint returned 403 `Resource not accessible by integration`; branch protection state is BELUM DIKETAHUI, not assumed disabled.
+- No Owner/Admin was provisioned, no secret value was read or changed, and no production auth/session/user data was mutated.
