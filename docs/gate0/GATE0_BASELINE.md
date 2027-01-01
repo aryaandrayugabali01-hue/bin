@@ -144,3 +144,8 @@ Cloudflare version API confirms active Worker version 89 (version ID dbe2fa7d-8d
 - D1 `biner-db`: binding DB, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 24 tables; latest migration 0028. Migrations 0031/0032/0033 are not applied.
 - The current-main 1 January authority file conflicts with the direct 19 December authority on Top Up and Koin valuation. PR #180 is the open Draft documentation/test reconciliation candidate; exact-head CI #53085463879 passed. No merge/deploy was performed.
 - Evidence: `evidence/run683-live-production-parity-recheck-20270101-1229.md`.
+
+
+### Deployed Worker source parity — Run G0-R684
+
+Cloudflare version metadata confirms Worker v89, version ID and 100% traffic, but the version metadata response contains no script modules/source body. The Worker script download request through the connected API wrapper did not return a source body. Therefore the deployed Worker source SHA and exact code parity with GitHub main remain **BELUM DIKETAHUI**. Settings metadata confirms the `DB` D1 binding and secret names only; secret values were not read.
