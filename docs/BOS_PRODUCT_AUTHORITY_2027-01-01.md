@@ -1,39 +1,40 @@
 # BINER v1.1 — Active BOS Product Authority
 
 **Authority date:** 1 January 2027 (WIB)  
-**Authority:** Latest explicit BOS decisions in the active project conversation, consolidating the owner's confirmations.  
-**Status:** ACTIVE. This is the single current product-decision source for the scopes listed below.  
-**Applies to:** BINER Member v1.1, Market Reference, Koin conversion, QRIS Top Up, APIs, database invariants, QA and release acceptance.
+**Authority:** Latest explicit BOS product instruction in the active project conversation.  
+**Status:** ACTIVE. This document is the single current product-decision source.  
+**Scope:** This cleanup retains the three product decisions below and expressly preserves the existing Winrate rule unchanged.
 
-## 1. Precedence and supersession
+## 1. Authority boundary
 
-This document is the current authority for AC-1, AC-2, AC-3 and AC-5. Where any earlier ZIP clause, amendment, README, PR description, code comment, test fixture, checkpoint or operational note conflicts with these decisions, this document wins for the exact scopes below.
+The three rules within this cleanup are:
 
-Older records remain available as historical audit evidence; they are not active instructions. Do not revive a superseded decision from an old file, commit, PR body or comment.
+1. Member Top Up through QRIS is active.
+2. The Market Reference catalogue contains exactly 12 approved symbols.
+3. The nominal conversion is 1 Koin = Rp100.
 
-Other BINER v1.1 decisions remain active only where they do not contradict this document or a later BOS instruction. Product authority, source implementation, production state and QA evidence must continue to be recorded separately.
+The existing Winrate rule is an explicit exception and is not removed or amended by this cleanup. Preserve its current Global default of 50.00%, Global and Per User controls, 0.00%–100.00% range, 0.01% step, active/verified Member eligibility, Global fallback, Per User precedence, and existing PROBABILITY outcome mechanism exactly as previously specified. The Winrate source documents remain unchanged. Other earlier clauses for chart timeframes, game rounds, stake ranges, round durations, initial Koin allocation, manual Admin credit, payout/multiplier, closed-loop or non-cash restrictions, transfer/withdrawal/redemption, and Market Reference settlement or FX display are historical only and are not active product requirements.
 
-## 2. AC-1 — Member Koin Top Up through QRIS Dipay is mandatory
+Existing source code, database constraints, migrations, test fixtures, and production configuration are implementation evidence. Their presence does not reinstate an inactive product rule and does not prove that an active product rule is implemented.
 
-Member Koin Top Up **must be enabled as a required product feature**. It is not disabled, optional, placeholder-only or a “Segera Hadir” feature.
+## 2. AC-1 — QRIS Top Up is active
 
-Required behaviour:
+Member Koin Top Up through QRIS Dipay is an active product capability. The Member flow must be available as a functioning Top Up path, not represented as disabled or “Segera Hadir”.
 
-1. An authenticated Member can create a Koin Top Up order and request a QRIS invoice through the Dipay backend adapter.
-2. The backend validates and stores the local order before/with the provider request, including a unique internal reference and idempotency key.
-3. The UI displays only validated invoice and QRIS details returned by the backend.
-4. Koin is credited only after a verified paid event/status. Validate HMAC signature, provider invoice ID, reference, base amount, total, status and sandbox/live mode against the stored order.
-5. The Koin account credit and one append-only `TOPUP_CREDIT` ledger event must be atomic and idempotent. A retry or duplicate callback must never credit twice.
-6. Sandbox payments must never credit production Koin. Sandbox and live credentials/modes remain separate.
-7. Failed, expired, mismatched, unverified or unconfigured payment attempts fail closed and do not create a Koin credit.
-8. Top Up credits the existing Koin account. It must not credit or reactivate the retired legacy IDR wallet.
-9. Admin manual Koin provisioning remains a separate, audited operation. It is not a substitute for Member QRIS Top Up.
+Engineering safeguards required for a reliable QRIS payment flow:
 
-The owner's decision does not authorise production deployment or a production D1 migration by itself. Those still require Gate 0 release controls and proven backup/restore/rollback.
+1. An authenticated Member can create a Koin Top Up order and request a QRIS invoice through the existing Dipay integration.
+2. The backend stores a unique local order reference and idempotency key, and validates the provider response against that order.
+3. A Koin credit is created only after a verified paid event or status. Validate the provider signature, invoice identity, local reference, stored base amount, payment status, and sandbox/live mode.
+4. The credit and its single ledger event are atomic and idempotent. A retry or duplicate callback must not create a second credit.
+5. Sandbox payment events must never credit production Koin. Failed, expired, mismatched, unverified, or unconfigured payment attempts must not create a credit.
+6. The credit is written to the existing Koin account and Koin ledger, not to the retired legacy IDR wallet.
 
-## 3. AC-2 — The Market Reference catalogue contains exactly 12 approved symbols
+These are payment-integrity and security safeguards for AC-1, not additional product rules. They do not authorize a production deployment, migration, secret change, or traffic change.
 
-The approved twelve-symbol catalogue is:
+## 3. AC-2 — Exactly 12 Market Reference symbols
+
+The approved catalogue contains exactly these 12 symbols:
 
 1. XAGUSD
 2. XAUUSD
@@ -48,76 +49,35 @@ The approved twelve-symbol catalogue is:
 11. ETHUSD
 12. LTCUSD
 
-These are the product catalogue identities. Provider-specific mappings are separate implementation metadata and must be proven against the exact provider instrument. A provider alias, proxy instrument or similarly named pair is not an acceptable substitute.
+No additional symbol is part of this rule. Provider-specific instrument mappings are implementation metadata and must not replace a catalogue identity with a proxy or similarly named instrument.
 
-All twelve catalogue entries must remain visible as supported Market Reference instruments. A missing, stale, closed-session or unverified provider feed must be reported honestly as unavailable/stale; it must not silently hide the instrument or substitute another market.
+## 4. AC-3 — Koin conversion is 1 Koin = Rp100
 
-Market Reference is visual only. It must not determine round outcomes, Winrate, payout or settlement.
-
-## 4. AC-5 — Exactly five Market Reference chart timeframes
-
-The approved chart timeframes are exactly:
-
-- `1m`
-- `5m`
-- `15m`
-- `30m`
-- `1H`
-
-No sixth timeframe is part of the active chart contract. In particular, `4H` is not an approved chart timeframe.
-
-This AC controls Market Reference chart aggregation only. It is distinct from Koin round durations, which remain the separately defined product values of 15, 30, 45, 60 and 300 seconds. A 5-minute chart does not create or change a 5-minute round rule.
-
-## 5. AC-3 — Koin nominal conversion is 1 Koin = Rp100
-
-The approved conversion is:
+The nominal conversion is:
 
 **1 Koin = Rp100**  
-**0.01 Koin = Rp1**
+**0.01 Koin = Rp1** (derived arithmetic equivalent)
 
-Use one shared domain conversion rule for Koin Top Up and Rupiah-denominated Market Reference display values.
+For QRIS Top Up, calculate Koin credit from the stored invoice base amount in Rupiah using the Rp100 ratio. Provider fees, unique codes, and provider total are not substitutes for the stored base amount. Record the base amount and resulting Koin credit separately for reconciliation.
 
-- Top Up credit is calculated from the invoice's stored base `amount`, not provider `total`, unique code, fee or net amount.
-- Formula: `Koin = base_amount_IDR / 100`, represented in 0.01-Koin minor units. If fractional precision is ever required, round upward to the next 0.01 Koin.
-- Market Reference values quoted in USD or EUR may be displayed in Koin only after obtaining a valid, timestamped FX reference into IDR and then applying the same Rp100-per-Koin rule.
-- FX conversion failure, stale FX or unsupported currency must produce an explicit unavailable state, not a guessed value.
-- Store the Rupiah base amount, provider total/fees and Koin credited as separate values for reconciliation.
+No additional redemption, transfer, withdrawal, cash-out, or closed-loop policy is created by this conversion rule.
 
-The Rp100 conversion is a nominal internal accounting/display ratio. It does not grant cash withdrawal, redemption, transfer, resale or cash-out rights. The Koin account remains closed-loop and non-transferable/non-withdrawable unless BOS issues a later explicit amendment.
+## 5. Existing Winrate rule — preserved unchanged
 
-## 6. Other active rules retained
+This task does not alter the existing Winrate contract. Its Global/Per User policy, 50.00% initial Global default, 0.00%–100.00% range, 0.01% step, active/verified Member eligibility, Global fallback, Per User precedence, and existing PROBABILITY outcome mechanism remain exactly as already documented. The existing Winrate documents are intentionally left unchanged.
 
-Unless a later BOS decision changes them, these product rules remain in force:
+## 6. Operational facts that remain unresolved
 
-- Outcome distribution is `PROBABILITY` only; `BATCH_QUOTA` is retired.
-- New round stake range is 100.00–50,000.00 Koin.
-- Approved round durations are 15, 30, 45, 60 and 300 seconds.
-- Initial Member Koin is 0. Admin manual provisioning is a separate audited operation.
-- Admin controls Global Winrate and Per User Winrate, not the payout multiplier.
-- Winning profit component is 0.85–0.95 inclusive, step 0.01; total winning return is 1.85x–1.95x including stake. Sampling distribution and factor-lock timing remain product-level unknowns unless separately decided.
-- Market Reference remains visual only and is never the settlement source.
+These are configuration or release facts, not additional product rules:
 
-## 7. Explicitly unresolved operational configuration
+- Dipay minimum Top Up and merchant maximum: **BELUM DIKETAHUI** until verified against the actual merchant account limits or an approved configuration.
+- Provider live/sandbox credentials must be configured as protected Worker secrets, never stored in Git or chat.
+- Production schema, backup/restore, rollback, Owner controls, and protected release approval remain separate release-control requirements.
 
-These items are not alternative product decisions. They are deployment/configuration facts that must be resolved and evidenced before live acceptance:
+## 7. Implementation and evidence boundary
 
-- **Minimum Top Up amount:** BELUM DIKETAHUI. Read from an approved provider/account limit or owner-approved configuration. Do not revive the superseded Rp2,000,000 / 20,000-Koin proposal as an approved minimum.
-- **Maximum Top Up amount and merchant limits:** BELUM DIKETAHUI until confirmed for the actual Dipay merchant account.
-- **Dipay live/sandbox credentials:** must be installed as Cloudflare Worker secrets through the secure dashboard flow. Values must never be placed in Git or chat.
-- **Provider acceptance for BINER's exact payment use case:** evidence still required.
-- **Twelve live feed mappings, tick sizes, spread limits, quote freshness and OHLC acceptance:** must be independently verified per instrument.
-- **Production schema, backup retention, restore, rollback, Owner controls and independent release review:** remain separate Gate 0 release conditions.
+A product rule is not proof of implementation. The exact candidate source, API behavior, database state, Worker version, traffic allocation, and QA evidence must be inspected separately.
 
-## 8. Implementation and release acceptance
+At the main-branch snapshot reviewed for this authority change, the public configuration response still reports `topUp: 'DISABLED'`. Therefore AC-1 is an active product requirement, but runtime activation is **NOT VERIFIED** by this documentation-only change.
 
-A source change is not complete because this decision file exists. For the exact current candidate HEAD, QA must prove:
-
-- one authoritative twelve-symbol catalogue and exact five-timeframe chart list;
-- provider mapping, stale/error handling and FX-to-IDR-to-Koin conversion;
-- Top Up invoice creation, QR display, verified callback/status reconciliation, atomic ledger credit and duplicate-callback idempotency;
-- sandbox no-credit behaviour and strict live/sandbox separation;
-- local D1 migration order, snapshot restore and schema-aware Worker rollback;
-- full source checks, tests, public/auth regressions and exact-head CI;
-- production release authorization only after the required independent approval and protected environment controls.
-
-**Production remains NO-GO until all required Gate 0 evidence and the protected release decision are complete.**
+This cleanup changes only AC-1, AC-2, and AC-3. The pre-existing Winrate rule is explicitly preserved unchanged. Any other product-rule change requires a later explicit BOS decision recorded in this document and the execution checkpoint.

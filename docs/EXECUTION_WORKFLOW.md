@@ -8,7 +8,7 @@
 
 Keep these categories separate:
 
-1. **Product authority:** the active BINER Member v1.1 reference package. Its root README is the highest authority within that package; detailed documents and mockups follow it. The package MANIFEST records the exact files and hashes. The 99_ARSIP_NON_AKTIF folder is historical, not an active instruction.
+1. **Product authority:** [BOS Product Authority — 1 January 2027](BOS_PRODUCT_AUTHORITY_2027-01-01.md) is the single active authority for this cleanup: QRIS Top Up active, exactly 12 symbols, and 1 Koin = Rp100. The existing Winrate rule is expressly exempt and remains unchanged. Other Revisi 8 and older amendment product clauses are historical only; the ZIP remains immutable reference material.
 2. **Later BOS decisions:** an explicit, dated BOS decision may amend an earlier product rule only in the exact scope it addresses. Record the decision and its effective scope in the execution checkpoint and a dedicated specification/addendum before implementing it.
 3. **Implementation evidence:** current repository source, migrations, test results, D1 state, Worker configuration, and deployment records establish what is actually implemented. Product documents do not prove implementation.
 4. **Operating procedure:** AGENTS.md and this document govern how work is resumed, executed, tested, and recorded. They do not override product decisions.
@@ -32,7 +32,7 @@ At every execution, reopen the exact Library ZIP, verify its filename and SHA-25
 - If the hash differs, a manifest entry is missing, or a required document cannot be read, create a dated comparison record and verify all manifest entries before applying product rules.
 - Do not ask the user to re-upload a file already available in the Library. If it is genuinely unavailable, record the exact blocker and continue independent checks.
 - The ZIP is specification/mockup material, not source code or a deployment artifact. Do not rebuild application code from mockups.
-- The current BOS Product Authority supersedes contrary package and amendment clauses for AC-1, AC-2, AC-3 and AC-5. Keep the ZIP immutable. Record new decisions in the single authority document and update the execution checkpoint; do not create parallel active decision files.
+- The current BOS Product Authority is the sole active authority for AC-1, AC-2, and AC-3. All other product clauses in the ZIP and older amendments are historical only, not active instructions. Keep the ZIP immutable. Record new decisions in the single authority document and update the execution checkpoint; do not create parallel active decision files.
 
 ## 4. Persistent checkpoint and task ledger
 
