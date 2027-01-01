@@ -317,3 +317,11 @@ The configured documentation URL `https://www.dipayuk.com/docs` was not retrieva
 - Current audit branch itself previously passed Biner CI #5966; this does not substitute for production Owner/market/public/restore acceptance.
 - No independent formal review has been recorded for PR #170 or #179 in the latest review lookup.
 - Production Worker/D1 and public/auth deployment remain unchanged.
+
+
+## Exact-head CI recheck — 2027-01-01 10:50 WIB
+
+- Current main c3f0ecfac17869714e78ef89ff9c4ada4f4330e7: Biner CI #53066308875 completed successfully. npm run check && npm test passed 419/419; deployment job was skipped.
+- PR #179 head 556ae4b797aa1ea6ca8486a99f8ad01469382c08: Biner CI #53070661824 failed after local D1 migration passed. Result 555/559; four failing tests are palette/public-style assertions. Worker build and deployment were skipped. No formal PR reviews were present.
+- PR #180 head d797dcf4e3f7689395c14220be768aa8fe64868f: Biner CI #53085022252 was queued at last check. No test result is claimed.
+- PR #180 changes only the authority document and two regression-test files. It does not change Worker source, migration, public/auth page source or production resources.
