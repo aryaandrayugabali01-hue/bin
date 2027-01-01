@@ -112,3 +112,19 @@ All artifacts are stored under `docs/gate0/evidence/` on `audit/gate0-v11`. Owne
 - Captured root `/` at 360×800 CSS viewport, DPR2, mobile/touch emulation; origin HTTP 200.
 - Stored `docs/gate0/evidence/public-baseline-run702-home-360x800.png`; SHA-256 `8d4a7174bcb8ff3d679d0c9755cb758953f15b5ebe070f68a46bfd035cf5eeee`, 18,045 bytes.
 - Root desktop, 360px and 390px captures are stored; 430px and cross-viewport visual comparison remain pending.
+
+
+## Run G0-R702 accepted fully loaded screenshot artifacts
+
+Earlier PNG attempts are diagnostic only (pre-hydration loader or truncated response); do not use them as baseline. Accepted WebP captures were taken after `networkidle2` and a 5-second post-load wait, then visually inspected.
+
+**Desktop, CSS 1365×900 / DPR0.4:**
+- `/`: `docs/gate0/evidence/public-baseline-run702-home-1365x900-loaded.webp`; SHA-256 `3906169bbb0947129c41f5f8db83be425da627e8136a51c482d0b38966ffa8fd`; 9,398 bytes.
+- `/privacy`: `docs/gate0/evidence/public-baseline-run702-privacy-1365x900-loaded.webp`; SHA-256 `a6ef635f48d9b3e42b34cb272b1360098906543a34cf2fc091b299e5ec23df52`; 10,958 bytes.
+- `/terms`: `docs/gate0/evidence/public-baseline-run702-terms-1365x900-loaded.webp`; SHA-256 `268673daf111c0ec8d60a873776543dcc2952654f1ac51f425843674c475b037`; 10,306 bytes.
+- `/admin/login`: `docs/gate0/evidence/public-baseline-run702-admin-login-1365x900-loaded.webp`; SHA-256 `56110b2de5c28d73ebe33a36ed0f30a67ec6c35d8d6cb53e87673f69384a1185`; 2,706 bytes.
+- `/owner/login`: `docs/gate0/evidence/public-baseline-run702-owner-login-1365x900-loaded.webp`; SHA-256 `1ed9b563dafee8021aa7c2bbb013642f985dabf5f0ee0288c2656d2dd3bf3972`; 2,688 bytes.
+
+**Mobile root, DPR0.5:** 360×800 `6e6cf999524868838c7d2ab62f626fb50b6d54098367af684e925aa5a2944de2` (7,728 bytes); 390×844 `cdddcd4535325768435fdf9474806f7cdffb44a95faaa17d2b7ee0110473b3ca` (8,100 bytes); 430×932 `478540615d138d61ddf74372b3ed03fd865ee375bf360940a739d5eebeb1d6f7` (9,654 bytes). All artifacts are in `docs/gate0/evidence/`.
+
+The Terms page still contains Dipay/payment/transaction language, conflicting with the 19-Dec product contract. Public legal copy remains frozen. Owner login screenshot is shell-only. Cross-page visual comparison against Run700 remains pending.
