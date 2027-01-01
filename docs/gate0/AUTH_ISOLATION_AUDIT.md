@@ -261,3 +261,13 @@ The corrected PR #183 head `ad83c8a847a96dc61e8b1af9d64aba187762be59` passed CI 
 - PR #183 was synchronized with current main using merge commit `9a6b38ae3a76139cd851538b3b78bce35a551606`; ahead 14 / behind 0. It remains Draft/open with no review submissions. Previous unchanged tree passed CI #53108239448 (422/422); no workflow run is attached to the new merge commit.
 - Production Owner=0 and owner_guard=0. Owner bootstrap custody is not accepted until the required credentials/bootstrap key are securely provisioned and the exact production path is proven under release control.
 - User role/status aggregate only: Admin/CLOSED=1, user/ACTIVE=5, user/CLOSED=11. No PII was read or recorded.
+
+## Run G0-R688 — Owner bootstrap path and PR review
+
+- PR branch `src/index.js` exposes `POST /api/owner/bootstrap` for a signed-in active Member/Owner session. Initial Member bootstrap requires `BINER_BOOTSTRAP_KEY` (32 bytes / 64 hex characters), per-IP/per-user rate limiting, and constant-time comparison.
+- The first Owner claim is protected by the singleton `owner_guard` and an atomic D1 batch: guard insertion, Member→Owner promotion, Owner session issuance, append-only audit event, and retirement of the prior Member session. The local Wrangler+D1 integration test injects an audit failure and confirms no partial Owner/guard/session state remains.
+- Paired `OWNER_USERNAME` and `OWNER_PASSWORD` secrets select the separate Owner login path; setting only one returns a configuration error. If both are present, the bootstrap route returns `OWNER_LOGIN_SEPARATE`.
+- Owner-only `GET/POST /api/owner/admins` enforces the Owner session. PR #183 removes direct Admin secret bootstrap and requires an existing managed Admin with a stored password hash.
+- Live Worker v89 secret-name listing contains no `BINER_BOOTSTRAP_KEY`, `OWNER_USERNAME`, or `OWNER_PASSWORD`. Production Owner bootstrap/login is therefore not configured. No secret values were read or changed.
+- PR #183 head `9a6b38ae3a76139cd851538b3b78bce35a551606` is Ready for review; exact-head CI #53119331234 PASS (422/422), deploy SKIPPED. Review submissions and requested reviewers remain empty. The linked secondary GitHub identity has read permission only; the authoring account cannot provide an independent review.
+- Gate 0 remains NO-GO. Production v89 still contains the legacy direct Admin-secret path until a reviewed release is authorized.
