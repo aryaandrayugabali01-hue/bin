@@ -1658,3 +1658,9 @@ Current run authority is the explicit four-symbol visual-only contract: BTC/USDT
 - Main README/current authority file still claim the conflicting 12-symbol/QRIS/Rp100 contract; current execution instruction reasserts the 19 December four-symbol/no-conversion/Top Up-disabled scope. No product source was changed.
 - Market Reference remains visual-only and is not imported by `src/koin-engine.js`; no outcome dependency was found.
 - Exact five-timeframe chart feed, provider mapping/rights, timestamp, stale threshold, disconnect/rate-limit/fallback behaviour remain BELUM DIKETAHUI. Gate 0 remains NO-GO.
+
+## Run G0-R685 — product authority and deployed market source (2027-01-01 14:29 WIB)
+
+- Main authority was corrected by PR #180 to the direct BOS 19 December scope: four visual-only symbols BTC/USDT, ETH/USDT, XAU/USD and EUR/USD; timeframes 1m, 5m, 15m, 30m and 1H; no Koin/Rupiah conversion; Top Up disabled.
+- The deployed Worker v89 source map contains `src/market-data.js` (16,841 bytes; SHA-256 `dbc4c28261631fda1a93ac6fb58d2c1f27a64cd1ffbe45ccd3cfe423671e838c`). Current main `src/market-data.js` is 7,151 bytes and has a different SHA-256. The deployed source is not proven to implement the current four-symbol contract.
+- Feed provider, exact four-symbol mapping, quote timestamp/freshness/stale threshold, rate-limit and error/fallback behaviour remain BELUM DIKETAHUI from live acceptance evidence. Market Reference remains visual only by product authority.
