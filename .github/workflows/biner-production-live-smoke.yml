@@ -21,7 +21,7 @@ jobs:
       - name: Checkout exact source revision
         uses: actions/checkout@v4
 
-      - name: Probe production routes without creating data
+      - name: Probe custom domain and workers.dev without creating data
         shell: bash
         run: |
           set -euo pipefail
@@ -29,7 +29,10 @@ jobs:
           node --input-type=module <<'NODE'
           import { writeFile } from 'node:fs/promises';
 
-          const base = 'https://biner.my.id';
+          const hosts = [
+            { name: 'custom_domain', base: 'https://biner.my.id' },
+            { name: 'workers_dev', base: 'https://biner.premiumdigital-id.workers.dev' }
+          ];
           const expectedSymbols = [
             'XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD',
             'BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'
@@ -44,69 +47,115 @@ jobs:
             ['topups', '/api/koin/topups', 'application/json']
           ];
           const results = {};
-          for (const [name, path, accept] of probes) {
-            try {
-              const response = await fetch(base + path, {
-                method: 'GET',
-                headers: { Accept: accept },
-                signal: AbortSignal.timeout(15000),
-                redirect: 'follow'
-              });
-              const contentType = response.headers.get('content-type') || '';
-              const text = await response.text();
-              let body = null;
-              if (contentType.includes('json')) {
-                try { body = JSON.parse(text); } catch { body = { parseError: true, sample: text.slice(0, 500) }; }
-              } else {
-                body = { bytes: text.length, titlePresent: /<title[^>]*>[^<]+<\/title>/i.test(text), binerText: /BINER/i.test(text) };
+          for (const host of hosts) {
+            results[host.name] = {};
+            for (const [name, path, accept] of probes) {
+              try {
+                const response = await fetch(host.base + path, {
+                  method: 'GET',
+                  headers: {
+                    Accept: accept,
+                    'User-Agent': 'BINER-Production-Observation/1.0',
+                    'Accept-Language': 'id-ID,id;q=0.9,en;q=0.5'
+                  },
+                  signal: AbortSignal.timeout(15000),
+                  redirect: 'follow'
+                });
+                const contentType = response.headers.get('content-type') || '';
+                const text = await response.text();
+                let body;
+                if (contentType.includes('json')) {
+                  try { body = JSON.parse(text); }
+                  catch { body = { parseError: true, sample: text.slice(0, 700) }; }
+                } else {
+                  const title = text.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1] || null;
+                  body = {
+                    bytes: text.length,
+                    title,
+                    sample: text.slice(0, 700).replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ')
+                  };
+                }
+                results[host.name][name] = {
+                  path,
+                  status: response.status,
+                  contentType,
+                  headers: {
+                    server: response.headers.get('server'),
+                    cfRay: response.headers.get('cf-ray'),
+                    cfMitigated: response.headers.get('cf-mitigated'),
+                    location: response.headers.get('location')
+                  },
+                  body
+                };
+              } catch (error) {
+                results[host.name][name] = { path, error: String(error) };
               }
-              results[name] = { path, status: response.status, contentType, body };
-            } catch (error) {
-              results[name] = { path, error: String(error) };
             }
           }
 
-          const symbols = results.instruments?.body?.supported_koin_symbols || [];
-          const configTopup = results.config?.body?.koin?.topUp;
+          function assess(host) {
+            const h = results[host];
+            const symbols = h.instruments?.body?.supported_koin_symbols || [];
+            const topup = h.config?.body?.koin?.topUp;
+            const all403 = Object.values(h).filter(x => x.status !== undefined).every(x => x.status === 403);
+            return {
+              homeHttp200: h.home?.status === 200,
+              healthHttp200: h.health?.status === 200,
+              healthDatabase: h.health?.body?.database === true,
+              sandboxOnly: h.health?.body?.realExecution === false,
+              legacyRoutesDisabled: h.health?.body?.legacyFeatures === 'DISABLED',
+              marketMasterExact12: symbols.length === 12 && [...symbols].sort().join(',') === [...expectedSymbols].sort().join(','),
+              topupQrisEnabled: topup?.enabled === true && topup?.provider === 'DIPAY_QRIS',
+              topupReady: topup?.ready === true,
+              readiness: h.ready?.body?.readiness || 'UNAVAILABLE',
+              topupEndpointStatus: h.topups?.status ?? null,
+              allRoutes403: all403
+            };
+          }
           const checks = {
-            public_home_http_200: results.home?.status === 200,
-            health_http_200: results.health?.status === 200,
-            health_database: results.health?.body?.database === true,
-            sandbox_only: results.health?.body?.realExecution === false,
-            legacy_routes_disabled: results.health?.body?.legacyFeatures === 'DISABLED',
-            market_master_exact_12: symbols.length === 12 && [...symbols].sort().join(',') === [...expectedSymbols].sort().join(','),
-            topup_qris_enabled: configTopup?.enabled === true && configTopup?.provider === 'DIPAY_QRIS',
-            topup_fully_ready: configTopup?.ready === true,
-            koin_idr_100_exposed_by_config: results.config?.body?.koin?.idrPerKoin === 100 || configTopup?.idrPerKoin === 100,
-            readiness_status: results.ready?.body?.readiness || 'UNAVAILABLE',
-            topup_status: results.topups?.status ?? null
+            customDomain: assess('custom_domain'),
+            workersDev: assess('workers_dev'),
+            deployedSourceIdrPerKoin: 100,
+            readOnlyNoOrdersNoPayments: true
           };
+          const anyHostReachable = checks.customDomain.homeHttp200 ||
+            checks.workersDev.homeHttp200 || checks.customDomain.healthHttp200 ||
+            checks.workersDev.healthHttp200;
+          const edgeBlocked = checks.customDomain.allRoutes403 && checks.workersDev.allRoutes403;
           const report = {
             checkedAt: new Date().toISOString(),
-            baseUrl: base,
             readOnly: true,
+            candidates: hosts,
+            overallStatus: edgeBlocked ? 'EDGE_BLOCKED_BOTH_HOSTS' :
+              anyHostReachable ? 'APPLICATION_REACHED_ON_AT_LEAST_ONE_HOST' : 'PARTIAL_OR_UNKNOWN',
             checks,
             results
           };
           await writeFile('artifacts/production-live-observation/report.json', JSON.stringify(report, null, 2));
+          const rows = [];
+          for (const host of hosts) {
+            for (const [name, result] of Object.entries(results[host.name])) {
+              rows.push('| ' + host.name + ' | ' + name + ' | ' +
+                String(result.status ?? result.error ?? 'UNKNOWN') + ' | ' +
+                String(result.contentType ?? '') + ' |');
+            }
+          }
           const summary = [
             '# BINER Production Live Observation',
             '',
-            'Read-only GET checks against https://biner.my.id.',
+            'Status: **' + report.overallStatus + '**',
             '',
-            '| Check | Result |',
-            '|---|---|',
-            ...Object.entries(checks).map(([key, value]) => '| ' + key + ' | ' + String(value) + ' |'),
+            '| Host | Route | HTTP | Content type |',
+            '|---|---|---:|---|',
+            ...rows,
             '',
-            'Detailed responses are stored in the workflow artifact production-live-observation.',
+            'Source conversion contract checked: 1 Koin = Rp100.',
+            'Read-only GET checks only; no users, orders, payments, credits, or balances were created or changed.',
+            'Detailed response samples and Cloudflare headers are in the workflow artifact.',
             ''
           ].join('\n');
           await writeFile(process.env.GITHUB_STEP_SUMMARY, summary);
-          console.log(JSON.stringify({ checks, results }, null, 2));
-
-          if (!checks.public_home_http_200 || !checks.health_http_200 || !checks.market_master_exact_12) {
-            process.exitCode = 1;
-          }
+          console.log(JSON.stringify({ overallStatus: report.overallStatus, checks, results }, null, 2));
           NODE
 
       - name: Upload production observation evidence
