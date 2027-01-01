@@ -6,14 +6,12 @@
 
 ### Active product decisions
 
-- **AC-1:** Member Koin Top Up through QRIS Dipay is mandatory and must be functional.
+- **AC-1:** Member Koin Top Up through QRIS Dipay is active.
 - **AC-2:** Market Reference contains exactly these 12 symbols: XAGUSD, XAUUSD, AUDUSD, EURUSD, GBPUSD, NZDUSD, BCHUSD, BTCEUR, BTCUSD, DOGEUSD, ETHUSD, LTCUSD.
-- **AC-5:** exactly five chart timeframes: 1m, 5m, 15m, 30m and 1H. 4H is not part of the approved chart contract.
-- **AC-3:** 1 Koin = Rp100; 0.01 Koin = Rp1. Use the invoice base amount for Top Up credit, not provider total/fees/unique code.
-- Koin remains closed-loop, non-transferable and non-withdrawable. The Rp100 ratio does not allow cash-out or redemption.
-- Market Reference is visual only and cannot determine round outcome, Winrate, payout or settlement.
-- Other active rules retained: PROBABILITY only; BATCH_QUOTA retired; stake 100–50,000 Koin; round durations 15, 30, 45, 60 and 300 seconds; initial Global Winrate 50%; winning profit 0.85–0.95 and total return 1.85x–1.95x including stake.
-- Top Up minimum amount and merchant maximum remain **BELUM DIKETAHUI** until confirmed from the actual merchant limits or approved configuration.
+- **AC-3:** **1 Koin = Rp100**; 0.01 Koin = Rp1 is the arithmetic equivalent. QRIS credit uses the stored invoice base amount.
+- **No other product rule is active.** Older chart-timeframe, round, stake, balance, Winrate, probability, payout, closed-loop, transfer/withdrawal, and Market Reference FX/settlement clauses are historical only.
+- **Implementation discrepancy:** main source `/api/config` still reports `topUp: 'DISABLED'`; QRIS Top Up runtime activation is **NOT VERIFIED**. This authority cleanup does not activate runtime behavior.
+- Dipay minimum Top Up amount and merchant maximum remain **BELUM DIKETAHUI** until confirmed from the actual merchant limits or approved configuration.
 
 ### Current repository and candidate state
 
@@ -85,26 +83,28 @@ The earlier 2026-12-09 migration/deployment statements are historical only. Use 
 
 No remote D1 migration, production data mutation, authentication change, or payment operation was executed. Earlier docs-only main push run #432 deployed version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`. The latest verified production release is recorded below under the 2026-12-13 legacy decommission work unit.
 
-## 4. Superseded and retained product decisions
+## 4. Historical product decisions — not active
 
-The 11 December checkpoint originally carried a backend-only valuation of 1 Koin = Rp100 for converting Rupiah asset prices. That rule is **superseded** by the current closed-loop non-cash boundary: Koin has no IDR/Rupiah valuation or exchange rate, and Market Reference is visual only. No asset-price-to-Koin conversion is part of the active Member game.
+The following decisions were recorded in earlier sessions or in the Revisi 8 package. They are retained here for audit traceability only and are not current product requirements:
 
-The following provisioning rule remains active: initial Member Koin is 0; manual Admin provisioning is the only Koin credit path. Member Top Up/payment checkout remains disabled. Provisioning must use the authoritative ledger, Admin authorization, atomic/idempotent operation and immutable audit record.
+- A previous Koin-to-Rupiah prohibition or a previous asset-price conversion clause.
+- Previous rules for closed-loop/non-cash status, transfer, withdrawal, redemption, and cash-out.
+- Previous initial Koin provisioning and Admin manual-credit-only rules.
+- Previous game-round stake ranges, durations, direction, outcome distribution, Winrate defaults/overrides, payout and multiplier values.
+- Previous Market Reference chart-timeframe, visual-only, and FX-display rules.
+
+The active product authority now contains only QRIS Top Up active, exactly 12 symbols, and 1 Koin = Rp100. Existing code, database constraints, migrations, and tests may still contain the historical behaviors listed above; they are implementation artifacts and are not product authorization. This task does not alter their runtime behavior.
 
 ## 5. Current workstreams
 
 | Workstream | Status | Evidence / next action |
 |---|---|---|
-| Persistent execution workflow | DONE | Commit e11a6a5e5370b452828a695d638af722f05c9adf; five files verified on main; GitHub Actions run #432 validation and Worker deployment succeeded. |
-| Gate 0 baseline and dependency map | IN PROGRESS | Source and repository structure have only been sampled. Complete auth, public-page, legacy API, data ownership, Worker, and D1 dependency mapping from current code. |
-| Koin valuation and Admin manual credit specification | NOT STARTED in repository | Add the companion addendum and reconcile it against the active package. |
-| Koin provisioning, balance, reservation, ledger, recovery | NOT STARTED / NOT VERIFIED | Design against actual D1 tables, APIs, and migration history before modifying schema or routes. |
-| Admin Winrate Global / Per User backend | NOT STARTED / NOT VERIFIED | Trace current code and persisted policy model; preview UI is not backend proof. |
-| Outcome engine and regression invariants | NOT STARTED / NOT VERIFIED | Verify server authority, immutable round snapshot, outcome distribution, idempotency, isolation, failure recovery, and settlement. |
-| Public pages and authentication regression | NOT STARTED / NOT VERIFIED | Map exact routes and dependencies, then test before and after relevant changes. |
-| Production D1 data | RETAINED / NO WRITE | Legacy rows and existing migration history preserved; no production D1 mutation in this work unit. |
-| Legacy runtime retirement | LIVE / CLOUDFLARE CONTROL-PLANE VERIFIED | PR #45 hardening merged; main commit `7283ad8ecad2e3ee4120ac4052273da76ea10fd1`; Actions #653 validation and #654 production deploy passed; Worker version `ab539ab7-505d-46ab-a8a4-1f7219e0daf6` at 100%. |
-| Production Worker state after retirement | LIVE / 100% ALLOCATION | Cloudflare deployment ID `57464696-7578-4857-aca3-ab457e859b19`; version `ab539ab7-505d-46ab-a8a4-1f7219e0daf6` (68). External HTTP probe could not be performed from this tool environment; API behavior is covered by CI route tests. |
+| Three-rule product authority cleanup | IN PROGRESS | Reconcile active authority, README, manifest, workflow, checkpoint, and historical amendment notices. |
+| QRIS Koin Top Up | NOT VERIFIED | AC-1 is active; main source configuration still reports Top Up disabled. Verify actual order, QRIS invoice, paid callback/status, idempotent ledger credit, and sandbox/live separation in an isolated QA environment. |
+| Twelve-symbol catalogue | SOURCE REVIEW REQUIRED | AC-2 is active. Verify the exact 12 catalogue identities without imposing an additional timeframe or trading rule. |
+| Koin conversion | SOURCE REVIEW REQUIRED | AC-3 is active at Rp100/Koin. Verify the shared conversion and invoice base amount handling. |
+| Other game/product behavior | PAUSED — NOT AUTHORIZED BY CURRENT PRODUCT RULES | Earlier stake, duration, Winrate, outcome, payout, closed-loop, initial-balance, and Admin-credit rules are historical only. No new behavior is inferred in this task. |
+| Production D1 / Worker / secrets / traffic | NO WRITE | No production data, migration, secret, binding, domain, Worker version, or traffic change is part of this task. |
 
 ## 6. Validation baseline
 
@@ -121,11 +121,10 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 
 ## 7. Immediate next actions
 
-1. Read current source, migrations, and tests only for the Gate 0 workstream; finish the authentication, public-page, legacy API, and data dependency map.
-2. Commit and reconcile the Koin valuation/Admin manual-credit addendum against the package rules.
-3. Design and implement provisioning, balance, reservation, ledger, recovery, and Admin Winrate persistence on local D1; add invariant and regression coverage before any production migration.
-4. Update this checkpoint with exact changed paths and test evidence after each work unit.
-
+1. Finish the three-rule authority cleanup and verify all active product references point to the single BOS authority.
+2. Keep implementation checks limited to QRIS Top Up, the exact 12-symbol catalogue, and the Rp100/Koin conversion.
+3. Keep all other gameplay rules and related runtime changes paused until BOS provides a new explicit product decision.
+4. Preserve production D1, Worker, secrets, bindings, domain, and traffic; this authority-only task does not authorize a release.
 
 ## 9. Legacy decommission work unit — 2026-12-13
 
