@@ -1646,3 +1646,15 @@ Market Reference acceptance remains NOT PASSED: live provider coverage, timestam
 - The Member `render()` allowlist excludes legacy `transactions`, `deposit`, `exchange`, `withdraw`, `trade` and `legacy-trade` views. Active Member Koin views contain no Rp/IDR/kurs/DATA CONTOH strings; legacy strings remain in non-Member source only.
 - The approved four symbols appear as visual placeholders, and the exact five timeframe controls/feed are still absent. Market Reference remains incomplete.
 - The exact preview disclosure copy is also incomplete; the current copy says the chart is visual reference but omits the required “bukan penentu hasil” sentence and the exact Admin-configured Winrate disclosure.
+
+
+## Run G0-R684 — 2027-01-01 13:25 WIB
+
+Current run authority is the explicit four-symbol visual-only contract: BTC/USDT, ETH/USDT, XAU/USD, EUR/USD; chart timeframes 1m, 5m, 15m, 30m, 1H.
+
+- Current Member `src/ui.js` lists exactly the four symbols but shows unavailable quote/chart placeholders. No complete chart-timeframe selector or Member OHLC feed is evidenced.
+- Current `src/market-data.js` remains a separate 24-hour ticker for PAXG/BTC/ETH/BNB/SOL/XRP via Kraken, Binance and CoinGecko. Its 5-second cache TTL and 60-second maximum stale window do not establish freshness for the required Member four-symbol feed.
+- Production D1 `koin_rounds.symbol` still permits only legacy `.vxc` symbols. Migration 0030, which introduces the four canonical references while retaining historical symbols, is not applied.
+- Main README/current authority file still claim the conflicting 12-symbol/QRIS/Rp100 contract; current execution instruction reasserts the 19 December four-symbol/no-conversion/Top Up-disabled scope. No product source was changed.
+- Market Reference remains visual-only and is not imported by `src/koin-engine.js`; no outcome dependency was found.
+- Exact five-timeframe chart feed, provider mapping/rights, timestamp, stale threshold, disconnect/rate-limit/fallback behaviour remain BELUM DIKETAHUI. Gate 0 remains NO-GO.
