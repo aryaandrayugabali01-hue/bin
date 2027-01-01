@@ -32,7 +32,7 @@ It is not the application source code, a database export, a migration package, o
 
 ## Current BOS authority precedence
 
-The single current product-decision authority is [BOS Product Authority — 1 January 2027](BOS_PRODUCT_AUTHORITY_2027-01-01.md). Exactly three product rules are active: QRIS Top Up, the 12-symbol catalogue, and 1 Koin = Rp100. All other product clauses in Revisi 8 and older amendments are historical only; no additional non-conflicting rule is carried forward. The ZIP remains immutable audit evidence and is not an active source of product rules.
+The single current product-decision authority is [BOS Product Authority — 1 January 2027](BOS_PRODUCT_AUTHORITY_2027-01-01.md). This cleanup is limited to three rules: QRIS Top Up, the 12-symbol catalogue, and 1 Koin = Rp100. The existing Winrate rule is explicitly exempt and remains unchanged. Other product clauses in Revisi 8 and older amendments are historical only. The ZIP remains immutable audit evidence and is not an active source for additional product rules.
 
 ## Historical document hierarchy inside the package
 
