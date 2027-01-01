@@ -1590,3 +1590,13 @@ On QA branch `qa/revisi9-integration-20270101` at head `21694a53f3b85cf94aabde40
 - No provider credentials or production configuration were read or changed.
 
 **Market Reference acceptance remains NO-GO.**
+
+
+### Public provider documentation and rights check — 2027-01-01
+
+- Biquote's current API reference documents public GET `/api/latest` with repeated `symbols` parameters, per-symbol GET `/api/{symbol}`, and OHLC GET `/api/{symbol}/ohlc` with `1m`, `5m`, `15m`, `30m` and `1h` intervals. The candidate adapter's endpoint pattern and five-timeframe list are consistent with those published API shapes. Source: https://api.biquote.io/docs/ (checked 2027-01-01).
+- Biquote's terms, last updated 2026-09-30, permit commercial use and in-product display/caching, but prohibit reselling or redistributing the raw feed. The terms also describe prices as indicative, sourced from third parties, potentially delayed/incomplete, and supplied without SLA; source-provider rights may still apply. Candidate Member market routes are placed after session authentication in `src/index.js`, rather than exposed as a public market-data endpoint. Sources: https://api.biquote.io/terms.html and https://api.biquote.io/docs/ (checked 2027-01-01).
+- Kraken's official Spot documentation supports AssetPairs lookup and OHLC intervals 1/5/15/30/60 minutes. This is compatible with the candidate's intended BTCEUR pair lookup and five chart timeframes, but does not prove that the candidate's exact XBT/EUR metadata predicate resolves successfully at runtime. Sources: https://docs.kraken.com/api-reference/market-data/get-tradable-asset-pairs and https://docs.kraken.com/exchange/api-reference/spot-websocket-v1/ohlc (checked 2027-01-01).
+- Frankfurter documents daily reference rates, no API key, commercial use, and no SLA. Its licence page notes that underlying provider terms still apply. The candidate's 72-hour FX freshness limit is a local application threshold, not a provider SLA. Sources: https://frankfurter.dev/ and https://frankfurter.dev/license/ (checked 2027-01-01).
+
+These public documents establish endpoint availability and general usage terms only. They do not prove live per-symbol quote quality, exact Kraken BTCEUR mapping, all-five-timeframe OHLC acceptance, actual provider-source entitlement, or the candidate's freshness/fallback behaviour. Runtime acceptance remains pending.
