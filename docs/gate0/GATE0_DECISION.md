@@ -746,3 +746,13 @@ No functional round, outcome, ledger, provisioning, schema, or production data w
 - v94 source has removed the stale carousel reference, but no post-v94 browser acceptance is available. The latest UI Boot QA run #53174725169 is in progress; the prior run #53173251957 failed before Chromium.
 - Restore rehearsal failed before local restore because the GitHub Actions Cloudflare token lacks required D1 export/account membership permission; direct Cloudflare export completed but the signed R2 file could not be downloaded in this runtime.
 - See [Run G0-R696 evidence](evidence/run696-live-v92-authority-drift-public-boot-and-owner-audit-20270102-0030.md).
+
+
+## v94 deployed browser-script syntax defect and v95-candidate fix (2027-01-02 00:43 WIB)
+
+- Exact deployed v94 source commit `1ef83c0a8005a2830b84977c6a59b11d1edc0719`, `src/ui.js` near line 3923, declares `const $` twice in the same scope:
+  `const $=(s,r=document)=>r.querySelector(s),$=(s,r=document)=>[...r.querySelectorAll(s)];`
+  This is a JavaScript parse-time duplicate-identifier error and prevents the browser script from executing. The v94 deployment remains 100% traffic at this snapshot.
+- Current PR #176 head `f7d53334da560831c409a8425130416a13dce748` contains commit `d6edc4acc98c96ed199d6f57a4853b9d966960d9` fixing the declaration to use `$$` for query-all. This fix is not yet deployed; Worker v94 still points to `1ef83c0`.
+- New UI Boot and Mobile QA run #53175000265 on PR #176 head is in progress. Production Live Observation run #53175000285 was cancelled. Browser confirmation for the live v94 syntax failure is therefore BELUM DIKETAHUI, while the source-level defect is proven.
+- PR #176 remains draft/unmerged and still contains the 12-symbol / H4 / Top Up / IDR-per-Koin contract drift. No production fix was deployed by this audit.
