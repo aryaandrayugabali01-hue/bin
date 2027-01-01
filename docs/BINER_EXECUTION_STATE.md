@@ -1,5 +1,39 @@
 # BINER Execution State
 
+# Latest integration checkpoint — 2027-01-01
+
+**Active BOS authority:** `docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md`. AC-1 QRIS Dipay Top Up mandatory; AC-2 exactly 12 symbols; AC-5 exactly 5 chart timeframes (1m, 5m, 15m, 30m, 1H); AC-3 1 Koin = Rp100. Do not ask BOS to reconfirm these decisions.
+
+### Revisi 9 integration candidate
+
+- Integration PR: [#179](https://github.com/aryaandrayugabali01-hue/bin/pull/179), branch `qa/revisi9-integration-20270101`.
+- Exact candidate commit at checkpoint: `4e08e9ca6286bfd122cdd70449105d1f11ed1972`, based directly on current main `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7`; compare showed 1 commit ahead and 0 behind.
+- The tree reconciles the Revisi 8 technical candidate against main's PR #174 cleanup while retaining Dipay Koin Top Up, 12-symbol Market Reference, five chart timeframes, shared Koin conversion, migrations and regression suites.
+- Main cleanup was preserved: legacy idempotency/rate-limit helpers, old Trade quote provider, old Member carousel state/controller/event/CSS/assets, dead local helpers, and empty/duplicate file checks were not reintroduced.
+- The single Member UI event handler no longer accepts H4. The approved chart adapter still exposes five provider resolutions: 1m, 5m, 15m, 30m, 1h (UI IDs M1, M5, M15, M30, 1H).
+- One duplicate Member UI test block was removed; authority assertions and Top Up UI assertions were retained in the merged test suite.
+- Revisi 9 ZIP/package has **not** been generated. Generate it only after the exact integrated candidate passes CI and the remaining acceptance evidence is complete.
+
+### Exact-head evidence and scope
+
+- Older candidate commit `5bb96ecd0d09e1313790b50d06f1ae7b14d4d834`, GitHub Actions Run #5897 (`53066249741`): **SUCCESS**. Full local D1 migration, source/regression tests, schema-aware Worker build and artifact retention passed; 419/419 tests, 0 failed, 0 skipped. Production deployment job was skipped.
+- Run #5897 is evidence for the old candidate commit only. It is **not** evidence for PR #179 commit `4e08e9c...`; exact-head CI for PR #179 is still required.
+- PR #177 merged the product-authority documentation as main commit `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7`; its Run #5890 passed 419/419 tests.
+- PR #179 remains a draft QA integration candidate. Do not merge it before exact-head CI and code review.
+
+### Remaining Gate 0 blockers
+
+- Verify all 12 actual provider instruments, mappings, tick sizes, spread limits, quote freshness, OHLC responses and FX-to-IDR reference. Candidate mappings remain unverified until evidence passes per instrument.
+- Complete Dipay sandbox and live merchant acceptance, signature/callback/status reconciliation, duplicate-event idempotency, and strict sandbox/live separation. Minimum Top Up and merchant maximum remain BELUM DIKETAHUI until confirmed from the merchant account/configuration.
+- Configure and verify production Worker secrets securely, Owner/Owner Guard and Admin-member assignments.
+- Verify public/authenticated UI and live parity, protected environment/review controls, independent approval, schema-aware backup/restore, and Worker rollback.
+- Production read-only snapshot remains Worker v89 at 100% traffic and D1 migration 0028; assignment and Top Up tables were absent in the last read-only audit. No production write, migration, deployment, traffic change, secret or binding change was performed.
+
+**GATE 0: NO-GO. Production release is not authorised.**
+
+---
+
+
 ## Current authoritative snapshot — 2027-01-01
 
 **Single active product authority:** [BOS Product Authority — 1 January 2027](BOS_PRODUCT_AUTHORITY_2027-01-01.md). Older decision records below are historical audit entries and do not override it.
