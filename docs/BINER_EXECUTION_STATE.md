@@ -2,13 +2,14 @@
 
 ## Current authority and Gate 0 checkpoint — 2027-01-01
 
-- Active AC-1–AC-3 authority: OWNER_DECISION_2027-01-01.md. Earlier conflicting decisions, Revisi 8 clauses, PR descriptions, and fixtures are historical only.
-- AC-1: Member Top Up disabled/inert (“Segera Hadir”); no active Dipay/QRIS, payment callback, invoice, TOPUP_CREDIT, or migration 0041.
-- AC-2: exactly BTC/USDT, ETH/USDT, XAU/USD, EUR/USD; visual Market Reference timeframes 1m/5m/15m/30m/1H; visual-only; no 12-symbol/H4/5m Hybrid behavior.
-- AC-3: no Rupiah valuation or Koin conversion; no IDR_PER_KOIN or USD/IDR conversion into Koin.
-- PR #176 is the current consolidated QA/Owner/auth/assignment candidate. PR #166 is incompatible with this authority and is superseded.
-- Read-only Cloudflare audit on 2027-01-01: Worker biner v89/100%; D1 biner-db migration 0028; no Owner/Owner Guard/Admin rows; assignment/Top Up tables absent; no Koin accounts/rounds. D1 inspection used SELECT only (rows_written=0, changed_db=false); only secret names were listed, never values.
-- Gate 0 overall remains NO-GO. G0-1 Product Authority is resolved; remaining critical gates include exact-head CI, independent review/protected environment, Owner custody, production D1 parity, Market Reference feed and rights, rollback, smoke/observability, and release manifest.
+- Active AC-1–AC-3 authority: `OWNER_DECISION_2027-01-01.md` (BOS-BINER-20270101-AC1-AC3), verbatim: “Ac 1 top up qris wajib aktif. AC-2 12 simbol. AC-5 timeframe. AC3 1 koin = Rp 100.”
+- AC-1: Member Top Up **AKTIF** lewat QRIS Dipay (`src/koin-topup.js`, migrasi `0041`); kredit Koin hanya setelah pembayaran terverifikasi (HMAC, invoice/ref/amount/total/mode cocok), idempoten (`provider_credit_token`), ledger `TOPUP_CREDIT`; jalur sandbox tidak pernah mengkredit; callback hanya `POST`.
+- AC-2: katalog tetap tepat 12 simbol Market Master (`XAGUSD`, `XAUUSD`, `AUDUSD`, `EURUSD`, `GBPUSD`, `NZDUSD`, `BCHUSD`, `BTCEUR`, `BTCUSD`, `DOGEUSD`, `ETHUSD`, `LTCUSD`), immutable read-only; alias lama dan `.vxc` ditolak; harga Member tetap `UNAVAILABLE` sampai acceptance runtime.
+- AC-3: `1 Koin = Rp 100` hanya untuk nominal invoice/tampilan Top Up; tidak ada valuasi saldo Koin, tidak ada cash-out/transfer/tukar.
+- AC-5: timeframe chart `M1/M5/M15/M30/H1/H4` (default `M15`), terpisah dari durasi ronde `15s/30s/45s/60s/5m`; durasi `5m` gagal-tertutup `MARKET_RESOLUTION_NOT_READY`.
+- PR #166 diintegrasikan sebagai kendaraan implementasi fitur di atas guard Gate-0 branch ini (Owner-only control login, schema gate, cron settlement, validasi JSON 400).
+- Bukti lokal: `CI=true npm test` = 598 pass / 0 fail / 1 skip pada exact tree merge.
+- Gate 0 secara keseluruhan tetap **NO-GO**: G0-3 (reviewer independen), G0-4/G0-8 (produksi masih D1 0028, tanpa Owner/Admin), G0-6 (acceptance 12 simbol belum), G0-10/G0-11/G0-12 masih BLOCKED/BELUM DIKETAHUI. Kesiapan gateway Dipay live dan acceptance feed 12 simbol **BELUM DIKETAHUI** (B-19, B-20).
 
 ## Historical product snapshot — 2026-12-19
 
@@ -21,7 +22,7 @@ This section supersedes older operational summaries below where they conflict. H
 - Outcome distribution is **PROBABILITY only**; `BATCH_QUOTA` is retired. Retained batch tables/columns are historical compatibility only.
 - Current documented new-round cap is **100.00–50,000.00 Koin**; current main code and migration 0032 enforce 50,000.
 - Current 15 December amendment documents initial Global Winrate 50.00%; migration 0031 applies that seed only when no Global policy exists and an active Admin/Owner actor is available.
-- Initial Member Koin is 0; only manual Admin provisioning credits Koin. Top Up remains disabled “Segera Hadir”.
+- Initial Member Koin is 0; only manual Admin provisioning credits Koin. Top Up QRIS Dipay is now active per the 2027-01-01 owner decision (see the checkpoint above).
 - Koin is closed-loop, non-cash, non-transferable and has no IDR/Rupiah valuation or conversion. Market Reference is visual only and cannot determine outcomes or Koin value.
 - The 11 December ZIP remains immutable. Later dated BOS amendments are authoritative only for their stated scope.
 

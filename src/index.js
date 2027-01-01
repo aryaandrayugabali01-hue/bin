@@ -5,7 +5,10 @@ import { STATIC_ASSETS_CORE } from './static-assets-core.js';
 import { STATIC_ASSETS_EXTRA } from './static-assets-extra.js';
 import { STATIC_ASSETS_BRAND } from './static-assets-brand.js';
 import { handleKoinRequest, settleDueRounds } from './koin-engine.js';
+import { handleKoinTopupRequest, handleDipayTopupCallback } from './koin-topup.js';
 import { claimAdminMember } from './admin-member-assignment.js';
+import { IMMUTABLE_INSTRUMENTS, SUPPORTED_KOIN_SYMBOLS } from './config/catalog.js';
+import { getMemberInstrumentCatalog, getMemberInstrumentCandles, sanitizeMemberMarketCatalog } from './member-market.js';
 
 const INVITE_CODE_WHITELIST = Object.freeze(['ibiner', 'binerlive']);
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
@@ -86,23 +89,26 @@ async function authSchemaCapabilities(env) {
       (SELECT COUNT(*) FROM pragma_table_info('users') WHERE name='auth_epoch') AS user_auth_epoch,
       (SELECT COUNT(*) FROM pragma_table_info('sessions') WHERE name='auth_epoch') AS session_auth_epoch,
       (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='admin_user_assignments') AS admin_assignments,
+      (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='koin_topup_orders') AS topup_orders,
       (SELECT COUNT(*) FROM d1_migrations WHERE name IN (
         '0030_koin_canonical_market_reference_symbols.sql',
         '0031_seed_global_winrate_50.sql',
         '0032_koin_max_stake_50000.sql',
         '0033_retire_batch_policy_writes.sql',
         '0040_retire_batch_quota_write_paths.sql'
-      )) AS koin_contract_migrations`).first();
-    if (!row) return { known: false, authEpoch: null, adminAssignments: null, koinContract: null };
+      )) AS koin_contract_migrations,
+      (SELECT COUNT(*) FROM d1_migrations WHERE name='0041_koin_topup_qris.sql') AS topup_migration`).first();
+    if (!row) return { known: false, authEpoch: null, adminAssignments: null, koinContract: null, topupOrders: null };
     return {
       known: true,
       authEpoch: Number(row.user_auth_epoch || 0) > 0 && Number(row.session_auth_epoch || 0) > 0,
       adminAssignments: Number(row.admin_assignments || 0) > 0,
-      koinContract: Number(row.koin_contract_migrations || 0) === 5
+      koinContract: Number(row.koin_contract_migrations || 0) === 5,
+      topupOrders: Number(row.topup_orders || 0) > 0 && Number(row.topup_migration || 0) === 1
     };
   } catch {
     // Test doubles and transient schema-probe failures must not be mistaken for D1 0028.
-    return { known: false, authEpoch: null, adminAssignments: null, koinContract: null };
+    return { known: false, authEpoch: null, adminAssignments: null, koinContract: null, topupOrders: null };
   }
 }
 function schemaUpgradeRequired(code, message) {
@@ -646,7 +652,7 @@ async function routeApi(request, env, ctx) {
         'Login Admin menunggu schema assignment Admin–Member.');
     }
   }
-  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method) && path !== '/api/dipay/callback') {
     const origin = request.headers.get('Origin');
     const fetchSite = request.headers.get('Sec-Fetch-Site');
     const sessionCookiePresent = ['biner_session', 'biner_admin_session', 'biner_owner_session']
@@ -660,8 +666,27 @@ async function routeApi(request, env, ctx) {
       return fail('Permintaan mutasi harus berasal dari origin yang sama.', 403, 'CROSS_ORIGIN_FORBIDDEN');
     }
   }
-  if (isLegacyFinancialApiRoute(path, method, url)) {
+  if (path !== '/api/dipay/callback' && isLegacyFinancialApiRoute(path, method, url)) {
     return fail('Fitur wallet, deposit, penarikan, pertukaran, Dipay, dan trading lama telah dinonaktifkan.', 410, 'LEGACY_FEATURE_DISABLED');
+  }
+  if (path === '/api/dipay/callback' && method !== 'POST') {
+    return fail('Fitur wallet, deposit, penarikan, pertukaran, Dipay, dan trading lama telah dinonaktifkan.', 410, 'LEGACY_FEATURE_DISABLED');
+  }
+  if (path === '/api/dipay/callback') {
+    const capabilities = await authSchemaCapabilities(env);
+    if (capabilities.known && !capabilities.topupOrders) {
+      return schemaUpgradeRequired('TOPUP_SCHEMA_UPGRADE_REQUIRED',
+        'Callback Top Up menunggu migration Top Up.');
+    }
+    if (capabilities.known && !capabilities.authEpoch) {
+      return schemaUpgradeRequired('AUTH_SCHEMA_UPGRADE_REQUIRED',
+        'Callback Top Up memerlukan migration auth_epoch yang belum tersedia pada database ini.');
+    }
+    const topupControl = await env.DB.prepare('SELECT is_paused FROM system_control WHERE singleton_id=1').first();
+    if (Number(topupControl?.is_paused || 0) === 1) {
+      return fail('Seluruh aplikasi sedang dijeda oleh Owner.', 503, 'SYSTEM_PAUSED');
+    }
+    return await handleDipayTopupCallback(request, env); // path === '/api/dipay/callback') return await handleDipayTopupCallback
   }
 
 
@@ -691,13 +716,19 @@ async function routeApi(request, env, ctx) {
   if (path === '/api/config' && method === 'GET') {
     const row = await env.DB.prepare(`SELECT
       (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('koin_accounts','koin_admin_operations','koin_ledger','koin_policy_versions','koin_policy_control','koin_policy_audit','koin_policy_batches','koin_rounds')) AS koin_table_count,
+      (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='koin_topup_orders') AS koin_topup_table_count,
       (SELECT COUNT(*) FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL AND is_enabled=1
         AND effective_at<=strftime('%Y-%m-%dT%H:%M:%fZ','now')
         AND (expires_at IS NULL OR expires_at>strftime('%Y-%m-%dT%H:%M:%fZ','now'))) AS active_global_policy
       FROM system_control WHERE singleton_id=1`).first();
     const koinReady = Number(row?.koin_table_count || 0) === 8;
     const policyReady = koinReady && Number(row?.active_global_policy || 0) > 0;
-    return json({ ok: true, brand: 'BINER', app: 'BINER Member v1.1', mode: policyReady ? 'KOIN_BACKEND' : 'KOIN_PREVIEW', legacyFeatures: 'DISABLED', realExecution: false, koin: { engine: koinReady ? 'READY' : 'NOT_CONFIGURED', initialProvisioning: 0, provisioning: 'ADMIN_MANUAL', minimumPerRound: 100, maximumPerRound: 50000, closedLoop: true, topUp: 'DISABLED', precision: 2 }, rounds: { enabled: policyReady, durationsSeconds: [15, 30, 45, 60, 300] }, adminWinrate: { global: policyReady ? 'CONFIGURED' : 'NOT_CONFIGURED', perUser: koinReady ? 'AVAILABLE' : 'NOT_CONFIGURED' }, payout: { mode: 'SYSTEM_RANDOM_ON_WIN', minimumTotalMultiplier: 1.85, maximumTotalMultiplier: 1.95, step: 0.01, includesStake: true, appliesTo: ['UP','DOWN'], adminConfigurable: false } });
+    const dipayMode = String(env.DIPAY_MODE || 'sandbox').toLowerCase();
+    const dipayKeyConfigured = Boolean(String(dipayMode === 'live' ? env.DIPAY_API_KEY || '' : env.DIPAY_SANDBOX_API_KEY || '').trim());
+    const dipayMinimumIdr = Number(env.DIPAY_MIN_TOPUP_IDR);
+    const dipayMinimumConfigured = Number.isSafeInteger(dipayMinimumIdr) && dipayMinimumIdr > 0;
+    const topupSchemaReady = Number(row?.koin_topup_table_count || 0) > 0;
+    return json({ ok: true, brand: 'BINER', app: 'BINER Member v1.1', mode: policyReady ? 'KOIN_BACKEND' : 'KOIN_PREVIEW', legacyFeatures: 'DISABLED', realExecution: false, koin: { engine: koinReady ? 'READY' : 'NOT_CONFIGURED', initialProvisioning: 0, provisioning: 'ADMIN_MANUAL', minimumPerRound: 100, maximumPerRound: 50000, closedLoop: true, topUp: { enabled: true, provider: 'DIPAY_QRIS', mode: dipayMode, configured: dipayKeyConfigured, schemaReady: topupSchemaReady, minimumConfigured: dipayMinimumConfigured, ready: topupSchemaReady && dipayKeyConfigured && dipayMinimumConfigured, minimumKoin: dipayMinimumConfigured ? dipayMinimumIdr / 100 : null, credit: 'AFTER_VERIFIED_PAID' }, precision: 2 }, rounds: { enabled: policyReady, durationsSeconds: [15, 30, 45, 60], hybridResolution: { enabled: false, reason: 'MARKET_RESOLUTION_NOT_READY' } }, adminWinrate: { global: policyReady ? 'CONFIGURED' : 'NOT_CONFIGURED', perUser: koinReady ? 'AVAILABLE' : 'NOT_CONFIGURED' }, payout: { mode: 'SYSTEM_RANDOM_ON_WIN', minimumTotalMultiplier: 1.85, maximumTotalMultiplier: 1.95, step: 0.01, includesStake: true, appliesTo: ['UP','DOWN'], adminConfigurable: false } });
   }
   if (path === '/api/market' && method === 'GET') {
     try {
@@ -857,7 +888,46 @@ if (path === '/api/auth/logout' && method === 'POST') {
       return schemaUpgradeRequired('KOIN_SCHEMA_UPGRADE_REQUIRED',
         'API Koin menunggu migration kontrak Winrate, batas ronde, dan auth_epoch.');
     }
+    if (path === '/api/koin/topups' && !capabilities.topupOrders) {
+      return schemaUpgradeRequired('TOPUP_SCHEMA_UPGRADE_REQUIRED',
+        'Top Up QRIS Dipay menunggu migration Top Up.');
+    }
   }
+  const instrumentRoute = path === '/api/member/instruments' || path.startsWith('/api/member/instruments/');
+  if (instrumentRoute && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+    return fail('Katalog instrumen bersifat immutable dan hanya dapat diubah melalui source/configuration versioned.', 403, 'CATALOG_IMMUTABLE');
+  }
+  if (path === '/api/member/instruments' && method === 'GET') {
+    const catalog = await getMemberInstrumentCatalog();
+    return json({
+      ok: true,
+      count: SUPPORTED_KOIN_SYMBOLS.length,
+      supported_koin_symbols: SUPPORTED_KOIN_SYMBOLS,
+      ...sanitizeMemberMarketCatalog(catalog)
+    });
+  }
+  const memberInstrumentCandlesMatch = path.match(/^\/api\/member\/instruments\/([A-Za-z0-9]+)\/candles$/);
+  if (memberInstrumentCandlesMatch && method === 'GET') {
+    const chartUrl = new URL(request.url);
+    const interval = String(chartUrl.searchParams.get('interval') || '').trim().toUpperCase();
+    const candles = await getMemberInstrumentCandles(memberInstrumentCandlesMatch[1], interval);
+    if (!candles) return fail('Simbol tidak ditemukan pada Market Master.', 404, 'INSTRUMENT_NOT_FOUND');
+    if (candles.ok === false) {
+      return json({ ok: false, error: { code: candles.code, message: 'Interval chart tidak didukung.' }, available_timeframes: candles.available_timeframes }, 400);
+    }
+    return json({ ok: true, ...candles });
+  }
+  const memberInstrumentQuoteMatch = path.match(/^\/api\/member\/instruments\/([A-Za-z0-9]+)\/quote$/);
+  if (memberInstrumentQuoteMatch && method === 'GET') {
+    const catalog = sanitizeMemberMarketCatalog(await getMemberInstrumentCatalog());
+    const instrument = catalog.instruments.find(item => item.symbol === memberInstrumentQuoteMatch[1].toUpperCase());
+    if (!instrument) return fail('Simbol tidak ditemukan pada Market Master.', 404, 'INSTRUMENT_NOT_FOUND');
+    return json({ ok: true, instrument });
+  }
+  if (instrumentRoute) return fail('Endpoint katalog tidak ditemukan.', 404, 'NOT_FOUND');
+
+  const topupResponse = await handleKoinTopupRequest(request, env, user);
+  if (topupResponse) return topupResponse;
   const koinResponse = await handleKoinRequest(request, env, user);
   if (koinResponse) return koinResponse;
 
@@ -871,6 +941,11 @@ if (path === '/api/auth/logout' && method === 'POST') {
     return json({ ok: true, display_name: name });
   }
   if (path === '/api/profile/password' && method === 'POST') {
+    const passwordCapabilities = await authSchemaCapabilities(env);
+    if (passwordCapabilities.known && !passwordCapabilities.authEpoch) {
+      return schemaUpgradeRequired('AUTH_SCHEMA_UPGRADE_REQUIRED',
+        'Perubahan password memerlukan migration auth_epoch yang belum tersedia pada database ini.');
+    }
     const body = await readJson(request);
     const oldPassword = String(body.currentPassword || '');
     const newPassword = String(body.newPassword || '');

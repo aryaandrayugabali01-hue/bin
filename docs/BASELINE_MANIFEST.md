@@ -2,9 +2,9 @@
 
 **Baseline ID:** BINER-MEMBER-v1.1-GATE0-REV7  
 **Captured:** 2026-12-11  
-**Purpose:** Retain the immutable 11 December 2026 Revisi 7 integrity record. This is a historical manifest, not the current active product authority.
+**Purpose:** Pin the approved product-reference package so repeated sessions do not re-extract or re-audit an unchanged ZIP.
 
-> **Current authority:** `OWNER_DECISION_2027-01-01.md` governs AC-1–AC-3. ZIP Revisi 8 is retained only as historical evidence; conflicting Top Up, Rupiah, 12-symbol, H4, and Hybrid provisions are superseded. Do not treat this Revisi 7 manifest as the current package or decision source.
+> **Current authority:** `OWNER_DECISION_2027-01-01.md` governs AC-1, AC-2, AC-3 and the chart timeframes. Revisi 8 ZIP is the **active** reference for Top Up QRIS Dipay, the 12-symbol Market Master, `1 Koin = Rp 100` and chart timeframes `M1/M5/M15/M30/H1/H4`; the 29 December 2026 notes that forbade them are historical/superseded.
 
 ## Reference archive identity
 
@@ -44,7 +44,7 @@ It is not the application source code, a database export, a migration package, o
 5. 00_PANDUAN/01_RINGKASAN_PAKET.md — quick reference, not an independent decision authority.
 6. 99_ARSIP_NON_AKTIF — historical material only; never use as active operating instruction.
 
-Keputusan pemilik terbaru `docs/OWNER_DECISION_2027-01-01.md` supersedes all older package/PR rules for AC-1, AC-2, and AC-3. Revisi 7 and Revisi 8 manifests remain immutable historical evidence; neither is an active authority for those three areas.
+Keputusan pemilik terbaru `docs/OWNER_DECISION_2027-01-01.md` mengesahkan Revisi 8 untuk AC-1, AC-2, AC-3 dan timeframe chart; catatan 29 Des 2026 berstatus historis. A later explicit BOS decision supersedes an earlier rule only within the exact scope stated in that decision; record such an amendment in a dated addendum and the execution checkpoint.
 
 ## Revalidation policy
 

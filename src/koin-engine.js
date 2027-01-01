@@ -1,3 +1,5 @@
+import { isSupportedKoinSymbol } from './config/catalog.js';
+
 const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
 
 function reply(data, status = 200) {
@@ -261,21 +263,22 @@ export async function settleDueRounds(env, userId = null) {
     : env.DB.prepare(`SELECT id,user_id,stake_cents,planned_outcome FROM koin_rounds
         WHERE status='RUNNING' AND ends_at<=? ORDER BY ends_at LIMIT 100`).bind(now);
   const due = await query.all();
-  let settled = 0;
+  const settlementStatements = [];
   for (const row of (due.results || [])) {
     // The profit component is random from 85% to 95%; total return is 1.85x to 1.95x including stake.
     const winProfitPercent = row.planned_outcome === 'MENANG' ? randomWinProfitPercent() : null;
     const totalMultiplierBp = winProfitPercent == null ? null : 10000 + winProfitPercent * 100;
     const winAmount = winProfitPercent == null ? 0 : Number((BigInt(row.stake_cents) * BigInt(winProfitPercent) + 99n) / 100n);
     const total = winProfitPercent == null ? 0 : Number(row.stake_cents) + winAmount;
-    // The conditional state transition is the concurrency guard. Only one caller can settle a RUNNING round.
-    const result = await env.DB.prepare(`UPDATE koin_rounds SET status='SETTLED',outcome=?,
+    // The conditional state transition is the concurrency guard. D1 executes the settlement batch atomically.
+    settlementStatements.push(env.DB.prepare(`UPDATE koin_rounds SET status='SETTLED',outcome=?,
       win_profit_percent=?,total_multiplier_bp=?,win_amount_cents=?,total_payout_cents=?,settled_at=?
       WHERE id=? AND status='RUNNING' AND ends_at<=?`)
-      .bind(row.planned_outcome, winProfitPercent, totalMultiplierBp, winAmount, total, now, row.id, now).run();
-    settled += Number(result.meta?.changes || 0);
+      .bind(row.planned_outcome, winProfitPercent, totalMultiplierBp, winAmount, total, now, row.id, now));
   }
-  return settled;
+  if (!settlementStatements.length) return 0;
+  const results = await env.DB.batch(settlementStatements);
+  return (results || []).reduce((count, result) => count + Number(result?.meta?.changes || 0), 0);
 }
 const MIN_WIN_PROFIT_PERCENT = 85;
 const MAX_WIN_PROFIT_PERCENT = 95;
@@ -291,15 +294,16 @@ const MIN_ROUND_STAKE_CENTS = 100 * 100;
 const MAX_ROUND_STAKE_CENTS = 50000 * 100;
 
 export function validateRoundInput(body) {
-  const symbol = String(body.symbol || '').trim();
-  const suppliedDirection = String(body.direction || '').trim().toUpperCase();
+  const symbol = String(body?.symbol ?? '').trim().toUpperCase();
+  const suppliedDirection = String(body?.direction ?? '').trim().toUpperCase();
   const direction = suppliedDirection === 'UP' ? 'NAIK' : suppliedDirection === 'DOWN' ? 'TURUN' : suppliedDirection;
-  const duration = Number(body.durationSeconds ?? body.duration);
-  const supported = ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'];
-  if (!supported.includes(symbol)) throw Object.assign(new Error('Grafik referensi tidak dikenal.'), { status: 400, code: 'INVALID_SYMBOL' });
+  const duration = Number(body?.durationSeconds ?? body?.duration);
+  if (!isSupportedKoinSymbol(symbol)) throw Object.assign(new Error('Grafik referensi tidak dikenal.'), { status: 400, code: 'INVALID_SYMBOL' });
   if (!['NAIK','TURUN'].includes(direction)) throw Object.assign(new Error('Arah ronde harus UP/DOWN (NAIK/TURUN).'), { status: 400, code: 'INVALID_DIRECTION' });
   if (![15,30,45,60,300].includes(duration)) throw Object.assign(new Error('Durasi ronde tidak didukung.'), { status: 400, code: 'INVALID_DURATION' });
-  const stakeCents = parseKoinCents(body.stake ?? body.amount ?? body.koin);
+  // The five-minute Hybrid Resolution Feed has not passed runtime feed acceptance. Fail closed.
+  if (duration === 300) throw Object.assign(new Error('Resolusi ronde 5 menit belum lulus validasi feed.'), { status: 503, code: 'MARKET_RESOLUTION_NOT_READY' });
+  const stakeCents = parseKoinCents(body?.stake ?? body?.amount ?? body?.koin);
   if (stakeCents < MIN_ROUND_STAKE_CENTS || stakeCents > MAX_ROUND_STAKE_CENTS) {
     throw Object.assign(new Error('Modal ronde harus antara 100,00 dan 50.000,00 Koin.'), {
       status: 400, code: 'KOIN_STAKE_OUT_OF_RANGE'
@@ -400,6 +404,22 @@ async function startRound(env, user, request, body) {
   const created = await env.DB.prepare('SELECT * FROM koin_rounds WHERE id=? AND user_id=? LIMIT 1').bind(id,user.id).first();
   return reply({ ok: true, round: publicRound(created), account: await accountSummary(env,user.id) }, 201);
 }
+export function jakartaDayRange(value = new Date()) {
+  const date = value instanceof Date ? value : new Date(value);
+  if (!Number.isFinite(date.getTime())) throw new Error('Tanggal statistik tidak valid');
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  const startMs = Date.UTC(Number(values.year), Number(values.month) - 1, Number(values.day)) - 7 * 60 * 60 * 1000;
+  return {
+    start: new Date(startMs).toISOString(),
+    end: new Date(startMs + 24 * 60 * 60 * 1000).toISOString()
+  };
+}
 async function memberHandler(request, env, user, path, method, url) {
   if (path === '/api/koin/policy' && method === 'GET') {
     const result = await resolvePolicy(env,user.id);
@@ -412,16 +432,38 @@ async function memberHandler(request, env, user, path, method, url) {
   }
   if (path === '/api/koin/account' && method === 'GET') {
     await settleDueRounds(env,user.id);
+    const range = jakartaDayRange(new Date());
     const [account, rounds] = await Promise.all([
       accountSummary(env,user.id),
       env.DB.prepare(`SELECT COUNT(*) AS total,
         SUM(CASE WHEN status='RUNNING' THEN 1 ELSE 0 END) AS active,
         SUM(CASE WHEN status='SETTLED' THEN 1 ELSE 0 END) AS finished,
         SUM(CASE WHEN outcome='MENANG' THEN 1 ELSE 0 END) AS wins,
-        SUM(CASE WHEN outcome='KALAH' THEN 1 ELSE 0 END) AS losses
-        FROM koin_rounds WHERE user_id=?`).bind(user.id).first()
+        SUM(CASE WHEN outcome='KALAH' THEN 1 ELSE 0 END) AS losses,
+        SUM(CASE WHEN created_at>=? AND created_at<? THEN 1 ELSE 0 END) AS opened_today,
+        SUM(CASE WHEN status='SETTLED' AND settled_at>=? AND settled_at<? THEN 1 ELSE 0 END) AS settled_today,
+        SUM(CASE WHEN status='SETTLED' AND outcome='MENANG' AND settled_at>=? AND settled_at<? THEN 1 ELSE 0 END) AS wins_today,
+        SUM(CASE WHEN status='SETTLED' AND outcome='KALAH' AND settled_at>=? AND settled_at<? THEN 1 ELSE 0 END) AS losses_today
+        FROM koin_rounds WHERE user_id=?`).bind(
+          range.start,range.end,range.start,range.end,range.start,range.end,range.start,range.end,user.id
+        ).first()
     ]);
-    return reply({ok:true,account,rounds:{total:Number(rounds?.total||0),active:Number(rounds?.active||0),finished:Number(rounds?.finished||0),wins:Number(rounds?.wins||0),losses:Number(rounds?.losses||0),winrate:Number(rounds?.finished||0)?Number((Number(rounds.wins||0)/Number(rounds.finished||0)*100).toFixed(2)):null}});
+    const finishedToday = Number(rounds?.settled_today||0);
+    const winsToday = Number(rounds?.wins_today||0);
+    return reply({
+      ok:true,
+      account,
+      rounds:{
+        total:Number(rounds?.total||0),active:Number(rounds?.active||0),finished:Number(rounds?.finished||0),
+        wins:Number(rounds?.wins||0),losses:Number(rounds?.losses||0),
+        winrate:Number(rounds?.finished||0)?Number((Number(rounds.wins||0)/Number(rounds.finished||0)*100).toFixed(2)):null,
+        today:{
+          start:range.start,end:range.end,opened:Number(rounds?.opened_today||0),finished:finishedToday,
+          wins:winsToday,losses:Number(rounds?.losses_today||0),
+          winrate:finishedToday?Number((winsToday/finishedToday*100).toFixed(2)):null
+        }
+      }
+    });
   }
   if (path === '/api/koin/rounds' && method === 'POST') return startRound(env,user,request,await readKoinJson(request));
   if (path === '/api/koin/rounds' && method === 'GET') {

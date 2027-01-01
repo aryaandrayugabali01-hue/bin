@@ -146,7 +146,7 @@ test('live candlestick chart adds market-derived MA overlays, price scale, local
   const end=APP_HTML.indexOf('function notificationIconSvg()',start);
   const chart=APP_HTML.slice(start,end);
   assert.ok(start>=0&&end>start);
-  assert.ok(chart.includes("movingAverage(9,'#ffe02f')"));
+  assert.ok(chart.includes("movingAverage(9,'#00d5e8')"));
   assert.ok(chart.includes("movingAverage(21,'#1da7ff')"));
   assert.ok(chart.includes('candle.t'));
   assert.ok(chart.includes("timeZone:'Asia/Jakarta'"));

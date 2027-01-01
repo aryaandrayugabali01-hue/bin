@@ -279,7 +279,7 @@ test('Member pages follow the BINER Stage 1 deep navy and metallic design tokens
   assert.ok(APP_HTML.includes('--panel:#0d223a'));
   assert.ok(APP_HTML.includes('--panel2:#173a5c'));
   assert.ok(APP_HTML.includes('--blue:#00d5e8'));
-  assert.ok(APP_HTML.includes('--gold:#ff6b2c'));
+  assert.ok(APP_HTML.includes('--gold:#00d5e8'));
 });
 test('User portal applies subtle 3D motion and honors reduced-motion preferences', () => {
   assert.match(APP_HTML, /user-portal-active/);
@@ -351,9 +351,9 @@ test('Retired MOU document rendering and template payload are absent from the UI
   assert.doesNotMatch(ui, /mou-template\.js/);
 });
 
-test('Dipay callback remains retired even for provider test events and every HTTP method', async () => {
+test('Dipay callback remains retired for non-POST methods and the legacy QRIS invoice API', async () => {
   const guardedEnv = { BINER_LEGACY_FEATURES: 'enabled', DB: { prepare() { throw new Error('Retired callback must not access D1.'); } } };
-  for (const method of ['GET','POST','PUT']) {
+  for (const method of ['GET','PUT']) {
     const request = new Request('https://biner.my.id/api/dipay/callback', {
       method,
       headers: { 'Content-Type': 'application/json' },

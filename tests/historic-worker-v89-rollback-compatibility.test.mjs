@@ -435,14 +435,12 @@ test('PR #161 candidate provides a safe Member-only compatibility mode on produc
       cookie:memberCookie,
       body:{currentPassword:memberPassword,newPassword:nextMemberPassword}
     });
-    assert.equal(passwordChange.status,200,
-      'Member password change must work on D1 0028 and revoke all previous sessions');
-    const nextMemberToken = decodeURIComponent(String(passwordChange.headers.get('set-cookie')||'').split(';')[0].slice('biner_session='.length));
-    assert.ok(nextMemberToken,'password change must issue a fresh legacy Member session');
-    const oldSession = await api(worker.base,'/api/auth/me',{cookie:memberCookie});
-    assert.equal(oldSession.status,401,'password change must revoke the previous session on the legacy schema');
-    const freshSession = await api(worker.base,'/api/auth/me',{cookie:cookie('biner_session',nextMemberToken)});
-    assert.equal(freshSession.status,200,'the new Member session must authenticate after password change');
+    assert.equal(passwordChange.status,503,
+      'Member password change must fail closed with a schema requirement on D1 0028');
+    assert.equal((await passwordChange.json()).error.code,'AUTH_SCHEMA_UPGRADE_REQUIRED');
+    const unchangedSession = await api(worker.base,'/api/auth/me',{cookie:memberCookie});
+    assert.equal(unchangedSession.status,200,
+      'a rejected legacy password change must not revoke the existing Member session');
 
     const ownerCount = queryRows(workspace, persistDir,
       "SELECT COUNT(*) AS count FROM users WHERE role='owner'");

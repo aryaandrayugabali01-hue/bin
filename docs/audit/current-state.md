@@ -1,11 +1,11 @@
 # BINER v1.1 — Current State Audit (Phase 0)
 
 **Tanggal:** 2027-01-01 (WIB). Audit source, GitHub, dan Cloudflare dilakukan read-only.
-**Branch:** `arena/02e8dc21-bin` — PR #176 (jalur konsolidasi saat ini).
+**Branch:** `arena/02e8dc21-bin` — merge PR #166 v1.1 (Top Up QRIS Dipay, 12 simbol, timeframe chart) di atas konsolidasi PR #170.
 **Sifat:** read-only terhadap produksi. Tidak ada Worker, D1, secret, domain, traffic, user, Koin, atau ledger produksi yang diubah.
 **Keputusan keseluruhan:** **`BINER_FULL_STACK_PRODUCTION_READY = NO-GO`** (lihat `docs/release/blockers.md`).
 
-> Batas bukti: Cloudflare terhubung melalui sesi read-only pada audit 2027-01-01. Worker metadata, deployment versions, D1 metadata, secret-name inventory, dan SELECT D1 berhasil diperiksa. Tidak ada secret value yang dibaca; tidak ada write produksi. Halaman publik dan browser smoke exact-candidate belum diuji.
+> Batas bukti: sandbox ini tidak memiliki `CLOUDFLARE_API_TOKEN` dan tidak dapat menjangkau `https://biner.my.id` (`curl` → TLS `SSL_ERROR_SYSCALL`, HTTP 000). Semua status live di bawah diambil dari bukti GitHub/akun Cloudflare yang sudah tercatat (Run 677 branch `audit/gate0-v11`) dan tetap ditandai **BELUM DIKETAHUI** bila tidak dapat diverifikasi ulang di sini.
 
 ---
 
@@ -15,11 +15,11 @@
 |---|---|---|
 | Repo kanonis | `aryaandrayugabali01-hue/bin` | `git remote -v` |
 | Branch kerja | `arena/02e8dc21-bin` (base `ebcc6e2c430c268e30fb44556391907f58cd8e6b`) | `git rev-parse`/`git log` |
-| HEAD kandidat saat audit | `7281b6c68c3e6d9e3ae796bfe26a56e0cbac263e` sebelum pembaruan authority dan regression guard pada unit kerja ini | PR #176 / GitHub branch ref |
-| Commit terakhir | `docs(gate0): record exact-head CI, restore rehearsal and G0-537 local QA acceptance` | `7281b6c68c3e6d9e3ae796bfe26a56e0cbac263e` |
-| PR #166 | OPEN / DRAFT / incompatible with owner decision; ditutup sebagai superseded pada unit kerja ini | GitHub PR #166 |
-| PR #170 | OPEN / DRAFT; QA Owner/auth branch; integrasi yang sudah dikonsolidasikan berada di PR #176, perubahan lanjutan wajib direkonsiliasi exact-SHA | GitHub PR #170 / #176 |
-| PR #175 | OPEN / DRAFT; guard BATCH_QUOTA telah diadopsi PR #176; diff tersisa harus diperiksa sebelum penutupan | GitHub PR #175 / #176 |
+| HEAD lokal | `2bb3d858276fe8300d7bb60bcd81b0d9357f04e5` | `git rev-parse HEAD` |
+| Commit terakhir | `chore(gate0): consolidate PR #170 Owner/auth generation and Admin assignment QA` | `git log -3` |
+| PR #166 | OPEN / DRAFT / CONFLICTING, head `751a1516…` (tidak digabung) | `gh pr view 166` (sesi ini) |
+| PR #170 | OPEN / Draft, head `f27ce70f…` — sudah digabung secara lokal ke branch ini dengan resolusi konflik | `git merge origin/pr170` |
+| PR #175 | OPEN / DRAFT, head `b09962dc…` — guard-nya sudah diadopsi via `89802ad` | `git apply` diff terverifikasi |
 | Branch audit | `origin/audit/gate0-v11` @ `805631ab…` (Run 677, `GATE0_DECISION: NO-GO`) | `git fetch`/`git show` |
 | Working tree | Bersih pada saat commit dibuat (dokumen ini ditambahkan setelahnya) | `git status --short` |
 
@@ -77,7 +77,7 @@ Perbaikan pada merge ini (semua beralasan benar/keamanan, bukan untuk membuat hi
 
 ### 3.3 Market data & UI — **dua temuan terbuka**
 - **F-01 (G0-6):** `/api/market` + `src/market-data.js` memakai provider Kraken/Binance/CoinGecko untuk basis `PAXG, BTC, ETH, BNB, SOL, XRP` (simbol `*USDT` + `USDT`), TTL 5 detik, stale maksimum 60 detik. **Tidak** memasok empat simbol resmi (`BTC/USDT`, `ETH/USDT`, `XAU/USD`, `EUR/USD`) dan **tidak** memasok OHLC/timeframe `1m/5m/15m/30m/1H`. Member home merender empat simbol sebagai placeholder statis (“Feed visual belum tersedia”). Jadi Market Reference belum memenuhi G0-6 dan hak tampilan/komersial provider tetap **BELUM DIKETAHUI**.
-- **F-02 (fallback legacy UI, bukan blocker Member aktif):** `src/ui.js` masih menyimpan fungsi fallback lama (`depositView`, `withdrawView`, `exchangeView`, `tradeView`, `legacyTradeView`, dan state Dipay lama). Namun sebelum rendering, `render()` mengembalikan semua route Member di luar allowlist ke `home`; `memberNavTarget()` menolak route legacy; semua layar Member aktif dipetakan ke UI Koin. Regression test mengunci perilaku ini. Fungsi fallback tersisa adalah backlog P2, bukan blocker G0-7.
+- **F-02 (kebersihan legacy UI):** `src/ui.js` masih memuat `dipayInvoice` view (QRIS Dipay, nominal Rupiah), `depositView`/`withdrawView`/`exchangeView` (IDR), dan `legacyTradeView`. Endpoint backend-nya 410 dan navigasi Member utama hanya `home/results/arena/profile` + `data-page` koin (`help`, `sim-wallet`, `contracts`, `profit`, `account-settings`, `messages`, `koin-*`). Namun ada tombol `data-page="deposit"` (4×), `"withdraw"` (2×), `"exchange"` (2×), `"trade"` (6×) di `src/ui.js` yang dapat merender surface legacy dengan saldo Rp dan UI Dipay di browser meskipun mutasinya mustahil. Ini **bertentangan dengan** A1/A3 (tanpa konversi Rupiah, Top Up nonaktif) untuk pengalaman pengguna dan harus dihapus/dikunci setelah konfirmasi bahwa tidak dibutuhkan test legacy (lihat `docs/release/blockers.md` B-11).
 
 ### 3.4 Auth/Owner/Admin
 - Google OAuth pinned issuer/token/JWKS, state/nonce/PKCE S256, `email_verified`.
@@ -88,18 +88,18 @@ Perbaikan pada merge ini (semua beralasan benar/keamanan, bukan untuk membuat hi
 
 ---
 
-## 4. Status live (read-only, diperiksa ulang 1 Januari 2027)
+## 4. Status live (read-only, dari bukti terakhir yang tersedia)
 
 | Resource | Nilai terakhir terbukti | Sumber bukti | Dapat diverifikasi ulang di sandbox ini? |
 |---|---|---|---|
-| Worker `biner` | versi 89 (ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`), deployment teramati v89 dengan 100% traffic. | Cloudflare GET versions/deployments, 2027-01-01 | Ya, metadata saja |
-| D1 `biner-db` (UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`) | migration terbaru 0028 (`0028_winrate_multiplier_contract.sql`); 24 tabel; owner rows=0; owner_guard=0; active admins=0; `admin_user_assignments` dan `koin_topup_orders` belum ada; Koin account/round rows=0; trigger stake live masih 100.000 Koin. | D1 metadata + SELECT aggregate + SELECT sqlite_master, 2027-01-01 (`rows_written=0`, `changed_db=false`) | Ya, read-only |
-| Secret Worker (nama saja) | inventory hanya menunjukkan `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; tidak ada `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY`. Nilai secret tidak dibaca. | Cloudflare GET `/workers/scripts/biner/secrets`, 2027-01-01 | Ya, nama saja |
-| Domain `https://biner.my.id` | baseline browser Run 655 historis PASS; browser smoke exact-candidate dan public API pasca-rilis belum dijalankan dalam audit ini. | Run #655; belum ada smoke baru | Belum untuk browser/HTTP smoke |
-| Environment GitHub `production` | workflow source memakai environment `production`; required reviewers/prevent-self-review live belum diverifikasi melalui endpoint yang dapat diakses. | workflow source + catatan API ruleset 403 sebelumnya | Belum |
-| CI exact-head kandidat | CI run `53054179976` PASS dan restore `53054185785` PASS pada SHA parent `5483d0e8`; HEAD `7281b6` dan commit unit kerja ini wajib mendapat CI exact-head baru. | GitHub Actions | Ya |
-| Backup/restore | restore rehearsal run `53054185785` PASS; schema-aware Worker rollback belum dibuktikan end-to-end; retensi Time Travel/plan tetap BELUM DIKETAHUI. | GitHub Actions workflow run | Ya, status |
-| G0-537 Owner/Admin QA | QA acceptance lokal pada D1 disposable @ `5483d0e8` PASS; workflow CI khusus harus memiliki hasil final yang tercatat. | Evidence PR #176 / local QA record | Ya, evidence |
+| Worker `biner` | v89, 100% traffic, `compatibility_date` dipakai 2026-11-16; bundle `index.js` 1.204.895 byte SHA-256 `da2456a6…` | PR #170 body; Run 676/677 | Tidak (tidak ada token CF; domain tak terjangkau) |
+| D1 `biner-db` (UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`) | migrasi `0028`; 24 tabel; `users.role='owner'`=0; `owner_guard`=0; Admin aktif=0; tabel `koin_*` kosong; `auth_epoch`/`admin_user_assignments`/`koin_topup_orders` belum ada; trigger stake 100.000 Koin; trigger batch INSERT/UPDATE belum ada | Run 666–677 | Tidak |
+| Secret Worker (nama saja) | tidak ada `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY`; hanya nama Admin legacy + Google | Run 676/677 | Tidak |
+| Domain `https://biner.my.id` | baseline publik Run 655 PASS (48/48 capture, 28/28 HTTP, 26/26 visual pair); Run 676 mencatat v89 punya teks/Quote Arena lama | Run 655/676 | Tidak (`SSL_ERROR_SYSCALL`) |
+| Environment GitHub `production` | `protected` tidak terverifikasi; API rulesets 403 (butuh Pro/publik); tidak ada reviewer formal | Run 674/677 | Tidak |
+| CI exact-head kandidat | Biner CI run `53054179976` @ `5483d0e8` SUCCESS (deploy SKIPPED); run `53053206835` @ `11c5019e` SUCCESS. Riwayat PR #170/G0-537/restore sebelumnya gagal pra-runner (`runner_id=0`, `steps=[]`) | GitHub Actions | Ya (status via `gh`) |
+| Backup/restore | **Restore rehearsal kandidat LULUS**: workflow run `53054185785` @ `5483d0e8` SUCCESS (export snapshot 0028 read-only → restore D1 lokal → migrasi kandidat → verifikasi → suite). Retensi/plan **BELUM DIKETAHUI** | `gh run view 53054185785` | Status via `gh`; eksekusi hanya di CI |
+| G0-537 Owner/Admin QA | Lokal pada exact HEAD `5483d0e8`: `node scripts/run-g0-537-qa-acceptance.mjs` → PASS (Owner singleton, Owner-created Admin, Admin login boundary, Admin-attributed Global 50.00% PROBABILITY + audit; D1 lokal sekali pakai) | stdout run ini | Ya (lokal) |
 
 ---
 

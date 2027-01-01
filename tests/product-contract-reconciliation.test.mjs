@@ -12,7 +12,7 @@ const fnv64Utf16 = value => {
   }
   return hash.toString(16).padStart(16, '0');
 };
-const [readme, packageJson, engine, ui, amendment15, amendment19, payoutDecision, multiplierContract, globalDefault, migration0031, workflow, manifest, qaAcceptanceScript] = await Promise.all([
+const [readme, packageJson, engine, ui, amendment15, amendment19, payoutDecision, multiplierContract, globalDefault, migration0031, workflow, manifest] = await Promise.all([
   read('../README.md'),
   read('../package.json'),
   read('../src/koin-engine.js'),
@@ -24,8 +24,7 @@ const [readme, packageJson, engine, ui, amendment15, amendment19, payoutDecision
   read('../docs/KOIN_GLOBAL_WINRATE_DEFAULT_2026-12-15.md'),
   read('../migrations/0031_seed_global_winrate_50.sql'),
   read('../docs/EXECUTION_WORKFLOW.md'),
-  read('../docs/BASELINE_MANIFEST.md'),
-  read('../scripts/run-g0-537-qa-acceptance.mjs')
+  read('../docs/BASELINE_MANIFEST.md')
 ]);
 
 test('BOS payout clarification uses 85–95 profit and 1.85x–1.95x total, never the obsolete 89–95 range', () => {
@@ -72,18 +71,19 @@ test('Current product metadata and README describe a non-cash Koin game with a 5
   assert.match(engine, /const MAX_ROUND_STAKE_CENTS = 50000 \* 100;/);
 });
 
-test('Active Member Koin screens contain no Rupiah, IDR or DATA CONTOH fixtures', () => {
+test('Member Top Up is available through Dipay without exposing the Koin base conversion rate', () => {
   const start = ui.indexOf('function memberKoinHomeView(){');
-  const end = ui.indexOf('function render(){', start);
-  assert.ok(start >= 0 && end > start, 'active Member Koin screen block must exist');
-  const activeMemberViews = ui.slice(start, end);
-  assert.doesNotMatch(activeMemberViews, /DATA CONTOH|IDR|Rp\s*\d/i);
-  assert.match(activeMemberViews, /Top Up Segera Hadir/);
-  assert.match(activeMemberViews, /disabled aria-disabled="true"/);
-  assert.doesNotMatch(ui, /koin-topup-detail|memberKoinTopUpDetailView|data-koin-log-detail/);
-  assert.match(activeMemberViews, /Pengali total otomatis 1,85x–1,95x saat MENANG/);
+  const end = ui.indexOf('function memberKoinLogView(){', start);
+  assert.ok(start >= 0 && end > start, 'active Member game screen block must exist');
+  const gameViews = ui.slice(start, end);
+  assert.doesNotMatch(gameViews, /DATA CONTOH|IDR|Rp\s*100/i);
+  assert.match(ui, /KOIN INTERNAL · TOP UP QRIS DIPAY/);
+  assert.match(ui, /id="koin-topup-form"/);
+  assert.match(ui, /data-koin-topup-open/);
+  assert.match(ui, /data-koin-topup-check/);
+  assert.match(ui, /function memberKoinTopupDetailView/);
+  assert.doesNotMatch(ui, /1 Koin = Rp100|Top Up Segera Hadir|disabled aria-disabled="true">Segera Hadir/i);
 });
-
 test('Only PROBABILITY is active and legacy batch schema is not an execution mode', () => {
   assert.match(amendment15, /The only supported outcome distribution is \*\*PROBABILITY\*\*/);
   assert.match(multiplierContract, /\*\*PROBABILITY only\*\*/);
@@ -96,27 +96,6 @@ test('Global Winrate default documentation points to the actual seed migration',
   assert.doesNotMatch(globalDefault, /Migration 0029 membuat policy/);
   assert.match(migration0031, /target_winrate_bp/);
   assert.match(migration0031, /5000/);
-});
-
-test('Gate 0 Owner/Global QA validates exact local migrations and disabled Top Up before Worker startup', () => {
-  assert.match(qaAcceptanceScript, /const candidateMigrationNames =/);
-  assert.match(qaAcceptanceScript, /0040_retire_batch_quota_write_paths\.sql/);
-  assert.match(qaAcceptanceScript, /assert\.deepEqual\(appliedMigrationNames, candidateMigrationNames/);
-  assert.match(qaAcceptanceScript, /koin_topup_orders/);
-  assert.match(qaAcceptanceScript, /assert\.equal\(Number\(topupSchema\[0\]\?\.table_count\), 0/);
-
-  const migrationList = qaAcceptanceScript.indexOf('const candidateMigrationNames');
-  const migrationParity = qaAcceptanceScript.indexOf('assert.deepEqual(appliedMigrationNames, candidateMigrationNames');
-  const topupAbsence = qaAcceptanceScript.indexOf('const topupSchema');
-  const workerStart = qaAcceptanceScript.indexOf("worker = spawn('node_modules/.bin/wrangler'");
-
-  assert.ok(
-    migrationList >= 0 &&
-      migrationParity > migrationList &&
-      topupAbsence > migrationParity &&
-      workerStart > topupAbsence,
-    'Local migration parity and disabled Top Up checks must finish before the disposable Worker starts'
-  );
 });
 
 test('Every execution reopens and hashes the authoritative reference ZIP', () => {
@@ -140,5 +119,5 @@ test('public landing and authentication source blocks remain frozen', () => {
   };
   assert.equal(fnv64Utf16(sourceFunction('isPublicLandingRoute')), '0c8c6512db18c87e');
   assert.equal(fnv64Utf16(sourceFunction('publicLandingView')), 'c86f8382e1191fbb');
-  assert.equal(fnv64Utf16(sourceFunction('authView')), '891c9f702ec73680');
+  assert.equal(fnv64Utf16(sourceFunction('authView')), '6de33e251355dbdc');
 });

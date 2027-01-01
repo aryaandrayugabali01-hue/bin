@@ -24,18 +24,33 @@ class SqliteD1Statement {
   }
 }
 class SqliteD1 {
-  constructor(database) { this.database=database; this.failNextSettlement=false; this.beforeRun=null; }
+  constructor(database) {
+    this.database=database;
+    this.failNextSettlement=false;
+    this.beforeRun=null;
+    this.batchQueue=Promise.resolve();
+  }
   prepare(sql) { return new SqliteD1Statement(this,sql); }
   async batch(statements) {
-    this.database.exec('BEGIN IMMEDIATE');
+    // A single SQLite connection cannot host overlapping BEGIN IMMEDIATE calls.
+    // Serialize adapter batches to model D1's queued atomic batch execution.
+    const previous=this.batchQueue;
+    let release;
+    this.batchQueue=new Promise(resolve=>{release=resolve;});
+    await previous;
     try {
-      const results=[];
-      for(const statement of statements) results.push(await statement.run());
-      this.database.exec('COMMIT');
-      return results;
-    } catch(error) {
-      this.database.exec('ROLLBACK');
-      throw error;
+      this.database.exec('BEGIN IMMEDIATE');
+      try {
+        const results=[];
+        for(const statement of statements) results.push(await statement.run());
+        this.database.exec('COMMIT');
+        return results;
+      } catch(error) {
+        this.database.exec('ROLLBACK');
+        throw error;
+      }
+    } finally {
+      release();
     }
   }
 }
@@ -199,7 +214,7 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     database.prepare("UPDATE system_control SET is_paused=1,reason='Owner QA pause' WHERE singleton_id=1").run();
     const pausedPolicy=await api(env,memberA,'/api/koin/policy');
     assert.equal(pausedPolicy.status,200);assert.equal(pausedPolicy.body.paused,true);
-    const ownerPausedRound=await api(env,memberA,'/api/koin/rounds','POST',{symbol:'XAU/USD',direction:'UP',stake:'1000',durationSeconds:15},'round-paused-by-owner-0001');
+    const ownerPausedRound=await api(env,memberA,'/api/koin/rounds','POST',{symbol:'XAUUSD',direction:'UP',stake:'1000',durationSeconds:15},'round-paused-by-owner-0001');
     assert.equal(ownerPausedRound.status,503);assert.equal(ownerPausedRound.body.error.code,'KOIN_POLICY_PAUSED');
     database.prepare("UPDATE system_control SET is_paused=0,reason='' WHERE singleton_id=1").run();
 
@@ -220,19 +235,19 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     assert.equal(Number(database.prepare("SELECT COUNT(*) AS count FROM koin_ledger WHERE user_id=? AND event_type='PROVISION'").get(memberAId).count),1);
 
     const roundA=await api(env,memberA,'/api/koin/rounds','POST',{
-      symbol:'XAU/USD',direction:'UP',stake:'1000',durationSeconds:15
+      symbol:'XAUUSD',direction:'UP',stake:'1000',durationSeconds:15
     },'round-member-a-idempotency-0001');
     assert.equal(roundA.status,201);
     const roundId=roundA.body.round.id;
     assert.equal(roundA.body.round.policy.distributionMode,'PROBABILITY');
 
     const replayRoundA=await api(env,memberA,'/api/koin/rounds','POST',{
-      symbol:'XAU/USD',direction:'UP',stake:'1000',durationSeconds:15
+      symbol:'XAUUSD',direction:'UP',stake:'1000',durationSeconds:15
     },'round-member-a-idempotency-0001');
     assert.equal(replayRoundA.status,200);
     assert.equal(replayRoundA.body.replayed,true);
     const changedPayload=await api(env,memberA,'/api/koin/rounds','POST',{
-      symbol:'XAU/USD',direction:'DOWN',stake:'1000',durationSeconds:15
+      symbol:'XAUUSD',direction:'DOWN',stake:'1000',durationSeconds:15
     },'round-member-a-idempotency-0001');
     assert.equal(changedPayload.status,409);
     assert.equal(changedPayload.body.error.code,'IDEMPOTENCY_KEY_REUSED');
@@ -302,7 +317,7 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     },'provision-member-b-000001');
     assert.equal(provisionB.status,201);
     const roundB=await api(env,memberB,'/api/koin/rounds','POST',{
-      symbol:'XAU/USD',direction:'DOWN',stake:'1000',durationSeconds:15
+      symbol:'XAUUSD',direction:'DOWN',stake:'1000',durationSeconds:15
     },'round-member-b-idempotency-0001');
     assert.equal(roundB.status,201);
     fakeNow+=20000;
@@ -354,7 +369,7 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     },'policy-global-pause-0001');
     assert.equal(pause.status,200);
     const pausedRound=await api(env,memberA,'/api/koin/rounds','POST',{
-      symbol:'XAU/USD',direction:'UP',stake:'100',durationSeconds:15
+      symbol:'XAUUSD',direction:'UP',stake:'100',durationSeconds:15
     },'round-paused-global-block-0001');
     assert.equal(pausedRound.status,503);
     assert.equal(pausedRound.body.error.code,'KOIN_POLICY_PAUSED');
@@ -379,7 +394,7 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
       }
     };
     const pauseRace=await api(env,memberA,'/api/koin/rounds','POST',{
-      symbol:'XAU/USD',direction:'UP',stake:'100',durationSeconds:15
+      symbol:'XAUUSD',direction:'UP',stake:'100',durationSeconds:15
     },'round-pause-race-member-a-0001');
     env.DB.beforeRun=null;
     assert.equal(pauseInjected,true,'the test must pause after policy resolution and immediately before INSERT');
