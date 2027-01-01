@@ -100,3 +100,9 @@ This run did not change public pages, production Worker, production D1, secrets,
 - D1 recheck: 28 migrations, latest `0028_winrate_multiplier_contract.sql`; `koin_topup_orders` table count 0. Successful SELECT metadata: `rows_written=0`, `changed_db=false`.
 - PR #184 exact-head CI #53173998820 remains in progress.
 - Gate 0 remains **NO-GO**.
+
+
+## v93 CI lineage note (2027-01-02 00:35 WIB)
+
+- Commit `5b37d86efd7141f8c38c5500ff0f167d57703c5a` changes only `tests/runtime.test.mjs`, updating readiness expectations to 503 / `NOT_READY` when required schema is absent.
+- It does not modify the files/tests behind the four failures in UI Boot QA #53173251957 (CSS empty rule, historic Worker shallow-history archive, public/auth fingerprint, and boot-loader selector). No exact-head CI run exists for v93 at this snapshot.
