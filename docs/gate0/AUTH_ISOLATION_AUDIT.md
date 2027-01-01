@@ -170,3 +170,8 @@ Candidate PR #179 head `3e9db27d762d69d32be6d292204c8b486e8ed6cf` was inspected;
 - Production `users.auth_epoch`, `sessions.auth_epoch` and `admin_user_assignments` are absent at migration 0028.
 - PR #170 candidate is not deployed. A stale test assertion in `tests/owner-admin-management.test.mjs:124` referred to `managed.password_hash`; inspected `controlLogin()` uses `managedAccount.password_hash`. Corrected the assertion in commit `91564df2320e7090ddd9074c686ba1a5a76cc146`.
 - G0-537 exact-head run #53081911717 is in progress; source and direct Owner/Admin/Global-50 acceptance are not yet complete. Auth/account isolation remains NO-GO until exact-head tests and A/B ownership tests pass on isolated D1, then production custody/configuration is resolved through approved release controls.
+
+
+## Production role/Owner recheck — 2027-01-01 10:50 WIB
+
+Read-only production counts: Admin/CLOSED=1; Member/ACTIVE=5; Member/CLOSED=11; Owner role rows=0; owner_guard rows=0. admin_user_assignments is absent. The Owner-first bootstrap/credential path remains unverified against production. No user PII was queried or recorded.
