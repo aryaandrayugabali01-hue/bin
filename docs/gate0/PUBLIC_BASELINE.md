@@ -545,3 +545,10 @@ Root mobile and desktop screenshots are recorded above. Remaining aliases (/inde
 
 - Additional origin HTTP 200 results: `/terms` (title `Syarat dan Ketentuan | BINER`), `/privacy` (title `Kebijakan Privasi | BINER`) and `/owner/login` (title `Biner | BINER`). Together with prior probes, `/`, `/privacy`, `/terms`, `/admin/login` and `/owner/login` all returned 200 at their respective recorded viewports.
 - `/owner/login` 200 is only an SPA-shell route check; it does not prove successful Owner authentication or custody. Screenshot endpoint remains rate-limited (429/error 2001), so current-v95 screenshot artifacts and same-viewport comparison remain unverified.
+
+
+### G0-R702 privacy screenshot — 2027-01-02
+
+- Captured `/privacy` at 1365×900 CSS viewport / DPR1; origin HTTP 200, title `Kebijakan Privasi | BINER`.
+- Artifact: `docs/gate0/evidence/public-baseline-run702-privacy-1365x900.png`; SHA-256 `f59d21ef7ea0d7fed760ecd9d868d416325c6d8ce318ac335f7cfd519767309d`; size 18,045 bytes.
+- Root and privacy desktop captures now share the same viewport. Terms/admin/owner screenshots and cross-page visual comparison remain pending.
