@@ -427,3 +427,8 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - Synchronized the four PR #180 authority/test files into PR #183 branch `fix/gate0-admin-owner-provisioning-20270101` so the Owner-only Admin fix now includes the current 19 December authority baseline.
 - New PR #183 head `954b41a081bd94837d8dbf976f49075e546db0d5`; GitHub reports mergeable=true. Exact-head CI #53107309977 is IN_PROGRESS. Do not reuse the prior 422/422 result as acceptance for this new head.
 - Main post-merge CI #53107088704 is IN_PROGRESS. No production deployment.
+
+### Run G0-R685 public baseline reconciliation
+
+- Reopened Run557 manifest: `deployed_worker_version=dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, same as current live Worker v89; 48/48 captures, 12 routes, 2 hosts, 2 fixed viewports, all HTTP 200 and SHA-256 present.
+- Run570 direct HTTP matrix=28/28 expected; Run575/Run648/Run655 visual reconciliation=26/26 accepted pairs. PUBLIC_BASELINE remains PASS for the currently deployed Worker v89. Run685 web-reader access error is not treated as origin failure.
