@@ -62,3 +62,7 @@
 **GATE0_DECISION: NO-GO**
 
 Source provenance is resolved, but critical blockers remain: production Owner custody/bootstrap, deployed Admin direct-secret path, D1 schema parity (0030–0033), live four-symbol/five-timeframe Market Reference acceptance, exact disclosure, restore/rollback rehearsal, and live acceptance evidence. No production Worker, D1, secrets, bindings, public/auth pages, balances, ledger, rounds, settlements or users were changed.
+
+## D1 API read-only metadata confirmation
+
+A direct Cloudflare D1 API `SELECT 1 AS gate0_read_only_check` returned success with `changed_db=false`, `rows_written=0`, `changes=0`, `served_by_primary=true`, region `APAC`, colo `HKG`. This confirms the read-only boundary for the run.
