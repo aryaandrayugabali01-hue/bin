@@ -489,3 +489,8 @@ Fresh web-reader opens for `https://biner.my.id/`, `/privacy`, and `/terms` retu
 - **17/17 screenshots were HTTP 403 Cloudflare challenge pages** (`Just a moment...`). No valid current-v95 visual capture or pixel/SSIM comparison was produced. The historical v89 screenshots cannot substitute for v95.
 - Artifact ID `18423388558`, SHA-256 `958a1dc107e3c830b2482e29581adc8b1f6e842402f262a7689e580c95e5d1bc`: [download artifact](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/53195327289/artifacts/18423388558).
 - The public route contract expects both hero assets to return 200, while `tests/legacy-decommission.test.mjs` asserts the obsolete asset names are absent from source. This internal contract conflict is unresolved. No public assets/routes were changed.
+
+
+### G0-R699 Cloudflare edge challenge cause investigation
+
+Read-only zone settings show `browser_check=on`, `security_level=medium`, `challenge_ttl=1800`, and Bot Management `fight_mode=true` with JS detection enabled. WAF setting is `off`; no managed firewall entrypoint ruleset was found. These settings are consistent with the GitHub Playwright HTTP 403 challenge pattern, but the exact security event/rule remains BELUM DIKETAHUI. No Cloudflare security setting was changed.
