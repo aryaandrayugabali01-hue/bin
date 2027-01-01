@@ -8,6 +8,7 @@ test('BINER boot splash uses a logo-only breathing fade', () => {
   assert.ok(APP_HTML.includes('nx-boot-breathe'), 'logo breathing animation must be present');
   assert.ok(APP_HTML.includes('MEMUAT BINER'), 'loader caption must be present');
   assert.ok(browserScript.includes('BOOT_SPLASH_MIN_VISIBLE_MS=1200'), 'loader must remain visible long enough for the logo fade');
+  assert.ok(browserScript.includes(',$=(s,r=document)'), 'browser query-all helper must be declared correctly');
   assert.ok(!APP_HTML.includes('nx-boot-loader'), 'rotating SVG loader must be removed');
   assert.ok(!APP_HTML.includes('nx-boot-spin'), 'rotating keyframes must be removed');
   assert.ok(!browserScript.includes('stopHeroCarousel'), 'removed hero carousel controller must not be called during render');
