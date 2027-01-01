@@ -42,10 +42,10 @@ test('Rupiah-normalized Market Reference prices round up to the next 0.01 Koin',
   assert.equal(marketPriceToKoinMinorUnits('1.230', '100.00'), 123);
   assert.equal(marketPriceToKoinMinorUnits('1.231', '100.01'), 124);
   assert.equal(marketPriceToKoinMinorUnits('0.001', '1.00'), 1);
-  assert.equal(marketPriceToKoinMinorUnits('60005', '17500'), 10500875);
+  assert.equal(marketPriceToKoinMinorUnits('60005', '17500'), 1050087500);
   assert.equal(formatKoinMinorUnits(123), '1.23');
   assert.equal(formatKoinMinorUnits(124), '1.24');
-  assert.equal(formatKoinMinorUnits(10500875), '105008.75');
+  assert.equal(formatKoinMinorUnits(1050087500), '10500875.00');
   for (const [price, fx] of [['0','100'],['-1','100'],['1','0'],['bad','100'],['1','bad']]) {
     assert.equal(marketPriceToKoinMinorUnits(price, fx), null);
   }
