@@ -664,3 +664,9 @@ The deployed v89 source commit's `src/ui.js` does not contain the literal `Top U
 - PR #183 CI #53119331234: 422/422 PASS; deploy job SKIPPED; no formal review.
 - PR #176 UI Boot/Mobile QA #53175005506: 598 pass / 6 fail / 1 skipped; Biner CI #53175005618: 599 pass / 5 fail / 1 skipped. Production Live Observation #53175005497 succeeded on workers.dev.
 - Current v95 is deployed from open draft PR #176. D1 restore and Worker rollback rehearsal remain unverified. See [Run 699 evidence](docs/gate0/evidence/run699-current-v95-live-parity-public-d1-ci-recheck-20270102-0324.md).
+
+### G0-R699 workflow follow-through
+
+- Read-only current-v95 public baseline workflow #53195327289 is IN_PROGRESS at HTTP/screenshot capture; no artifact has been accepted yet.
+- Audit-branch Biner CI run #53195327241 was cancelled by workflow concurrency before tests; this is not a pass or code failure. Main CI #53107088704 remains the latest completed main result at 420/420 PASS.
+- Cloudflare active v95 deployment is API-sourced; the deployment actor/approved release workflow remains BELUM DIKETAHUI. PR #176 exact-head deploy job was skipped while its head is the active source.
