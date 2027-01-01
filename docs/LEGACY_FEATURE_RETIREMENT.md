@@ -1,4 +1,6 @@
-# Legacy Feature Retirement
+# Legacy Feature Retirement (Historical IDR-Wallet Scope)
+
+> **Historical scope notice — 1 January 2027:** This 13 December 2026 retirement record applies to the legacy IDR wallet and its money-movement APIs only. Its phrase “Dipay QRIS” means the legacy IDR-wallet invoice/status/callback routes. It does **not** retire the mandatory Member Koin Top Up through QRIS Dipay now required by [BOS Product Authority — 1 January 2027](BOS_PRODUCT_AUTHORITY_2027-01-01.md). AC-1 Top Up credits `koin_accounts` and `koin_ledger` through the Koin-specific backend; it is separate from the legacy IDR wallet. The historical production version and Gate 0 status in this record are not current evidence; use [BINER_EXECUTION_STATE.md](BINER_EXECUTION_STATE.md).
 
 **Decision date:** 2026-12-13  
 **Product target:** BINER Member v1.1  
@@ -6,14 +8,14 @@
 
 ## Purpose
 
-BINER's active product direction is a closed-loop Koin game. The old wallet, IDR deposit/withdrawal, exchange, Dipay QRIS, Long/Short trading, settlement, and investment-MOU features are not part of the active Member v1.1 runtime.
+BINER's active product direction is a closed-loop Koin game. The old wallet, IDR deposit/withdrawal, exchange, legacy IDR-wallet Dipay invoice/status/callback, Long/Short trading, legacy settlement, and investment-MOU features are not part of the active Member v1.1 runtime. The required Koin Top Up QRIS Dipay flow is a separate feature and is governed by the current BOS authority.
 
 The retirement guard is unconditional in `src/index.js`. Retired endpoints always return HTTP `410` with error code `LEGACY_FEATURE_DISABLED` before accessing D1, even when a request environment contains `BINER_LEGACY_FEATURES=enabled`. The application-level variable has been removed from Wrangler configuration. No environment value can reactivate the legacy routes.
 
 ## Retired API groups
 
 - Legacy wallet and transaction reads: `GET /api/wallet`, `GET /api/transactions`.
-- Deposits, withdrawals, exchange, and Dipay: `POST /api/deposits`, `POST /api/withdrawals`, `POST /api/exchange`, Dipay invoice create/status and callback.
+- Legacy IDR deposits, withdrawals and exchange: `POST /api/deposits`, `POST /api/withdrawals`, `POST /api/exchange`, plus the old IDR-wallet Dipay invoice/status and callback routes. This retired group does not include the new Koin Top Up service.
 - Legacy trading: position list/open/close and Admin settlement endpoints.
 - Admin finance operations: legacy overview, deposit, withdrawal, position, trade, account, and wallet-adjust endpoints, including proof and approval actions.
 - Owner finance monitoring: wallet reconciliation, deposit/withdrawal activity and proof endpoints.
@@ -31,13 +33,13 @@ The public landing page, Privacy Policy, Terms, and their static content are out
 ## Koin target contract exposed by config
 
 - Initial Koin provisioning: `0`.
-- Koin credit source: manual Admin provisioning only. The authenticated, ledger-backed credit operation is **not yet implemented**.
+- Koin credit sources: mandatory Member QRIS Dipay Top Up plus separate audited Admin manual provisioning. This 13 December document predates the Top Up decision; it is not implementation evidence.
 - Koin precision: `0.00`.
 - Round durations: 15, 30, 45, 60, and 300 seconds.
 - Per-round range: 100 to 50,000 Koin.
 - Round engine and Admin Winrate Global/Per User persistence are **not configured**. All rounds remain disabled. The Admin screen is informational and non-operational.
 
-A config response is not evidence that a feature is implemented. Keep Gate 0 at NOT GO until backend invariants and regression evidence pass.
+A config response is not evidence that a feature is implemented. This historical status must not be used as current Gate 0 evidence. Keep Gate 0 at NO-GO until the mandatory Top Up, 12-symbol Market Reference, five timeframes, Koin conversion and remaining backend/release invariants pass.
 
 ## Data retention and migration safety
 
