@@ -339,3 +339,11 @@ No production resource or user/Koin state was changed. Gate 0 remains NO-GO for 
 - PR #170 remains Draft/unmerged and is based on older main SHA `ebcc6e2c430c268e30fb44556391907f58cd8e6b`. Its current candidate received one minimal test-only correction at commit `91564df2320e7090ddd9074c686ba1a5a76cc146`; exact-head G0-537 QA is still running.
 - PR #179 remains Draft/unmerged and its exact-head CI fails 4/559 palette/public-style assertions. It also includes product changes that conflict with the current BOS instruction. PR #178 is a docs-only authority sweep but promotes the same conflicting 1-Jan authority and is not accepted.
 - Public baseline, Owner custody, production parity, live market acceptance, exact-head restore/rollback and independent release review are incomplete.
+
+
+## Public baseline revalidation — Run G0-R680 (2027-01-01)
+
+- Fresh Cloudflare Browser Rendering confirms `/` and `/admin/login` return HTTP 200.
+- Current root mobile screenshot 390×844 DPR 2 is stored at `docs/gate0/screenshots/run680-public-root-mobile-390x844.png`, SHA-256 `11b2655cf00212ddf9295e5a4c1ca436e64f4536a8428df86c949a214c347eab`.
+- Current main has five commits after the Run 575 baseline commit, with shared route/UI/legal source changes and removal of five public hero assets. The prior 48/48 captures, 28/28 HTTP checks and 24/24 visual comparisons remain historical, but cannot be treated as current visual parity until the changed source is recaptured.
+- Public baseline is **PARTIAL**; exact full-route/same-viewport recapture and visual comparison remain a Gate 0 blocker.

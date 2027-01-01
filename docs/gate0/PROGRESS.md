@@ -305,3 +305,11 @@ Run G0-R10 — 2027-01-01T09:29:33+07:00 Asia/Jakarta
 - Production recheck: Worker v89 at 100%; D1 migration 0028, 24 tables; Owner=0, owner_guard=0, active Admin=0, active Member=5; Koin accounts/ledger/rounds/policies=0. No Owner bindings; `admin_user_assignments` and `auth_epoch` columns absent. Stake trigger still allows 100,000 Koin; batch table remains writable apart from no-delete trigger.
 - All production D1 queries were SELECT-only, `rowsWritten=0`, `changed_db=false`. No production Worker, D1, secrets, users, balances, ledger, rounds, settlements, public/auth pages or deployment changed.
 - **Next exact task:** poll G0-537 #53081911717 on commit `91564df2320e7090ddd9074c686ba1a5a76cc146`; if the source/regression suite passes, complete direct Owner, managed Admin and Global 50 acceptance on isolated D1; then run snapshot restore and rollback acceptance on the same exact head.
+
+
+### Run G0-R680 follow-up — public baseline recapture (2027-01-01 10:25 WIB)
+
+- Browser Rendering directly confirmed `/` and `/admin/login` both HTTP 200.
+- Captured current public root at 390×844 DPR 2 mobile/touch; saved PNG SHA-256 `11b2655cf00212ddf9295e5a4c1ca436e64f4536a8428df86c949a214c347eab`.
+- Compared current main `c3f0ecf` against baseline commit `242fe223`: 5 commits changed shared `src/index.js`, `src/ui.js`, `src/legal-pages.js`, static asset mapping and removed five public hero assets. The old Run 575 screenshot matrix is therefore historical and requires fresh visual comparison.
+- Next exact public task: recapture the 12-route/2-viewport matrix, beginning with Owner Login, Privacy, Terms and desktop root at 1365×900 DPR 1; compare against the approved baseline and record all screenshot SHA-256 values.

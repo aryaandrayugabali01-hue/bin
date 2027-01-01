@@ -262,3 +262,12 @@ The shared/public/auth CSS drift found in PR #179 was corrected on the QA branch
 - PR #179 head `07b7170654f310dd06d6a95b115934d53389f263`; CI #5943 is queued.
 
 This closes the source-level style drift on the candidate only. It does not replace the required same-device/same-viewport screenshot comparison or public HTTP smoke checks. Production public/auth pages remain unchanged.
+
+
+## Run G0-R680 — fresh live public retrieval and baseline validity (2027-01-01 10:25 WIB)
+
+- Cloudflare Browser Rendering directly confirmed `https://biner.my.id/` HTTP 200, title `Biner | BINER`; `/admin/login` HTTP 200, same title. These are fresh live responses.
+- A same-viewport mobile screenshot of the live public root was captured at 390×844, DPR 2, mobile/touch. Artifact: `docs/gate0/screenshots/run680-public-root-mobile-390x844.png`; SHA-256: 11b2655cf00212ddf9295e5a4c1ca436e64f4536a8428df86c949a214c347eab; PNG bytes: 18069. This is a supplemental current screenshot, not a full-route recapture.
+- GitHub compare from the Run 575 baseline main SHA `242fe22363af465aa926dbb27acfd1e89f68d711` to current main `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7` reports 5 commits and changes to `src/index.js`, `src/ui.js`, `src/legal-pages.js`, `src/static-assets-extra.js`, plus removal of five public hero assets. Therefore Run 575 remains historical evidence but is not sufficient by itself to prove current public/auth visual parity.
+- Current root and Admin Login HTTP status are confirmed 200. Owner Login, Privacy, Terms, full 12-route matrix and desktop screenshot have not yet been freshly recaptured in this run.
+- Public baseline status: **PARTIAL / NO-GO pending full same-viewport recapture and visual comparison after the source changes**. No public/auth source was changed.
