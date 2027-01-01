@@ -768,3 +768,16 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - **Production writes:** none; no Worker, D1, binding, secret, public/auth page, user, balance, ledger, round or settlement changed.
 - **Blockers:** Owner bindings/Owner row/active Admin absent; auth_epoch and Admin assignment schema absent; v95 Top Up/IDR and 12-symbol feed drift; current-v95 public baseline incomplete; restore/rollback not verified.
 - **Next:** `G0-R699-CURRENT-V95-PUBLIC-ROUTE-BASELINE-AND-RESTORE-ARTIFACT-RECOVERY`.
+
+
+## G0-R699 — current v95 live parity, public and D1 recheck (2027-01-02T03:24:28+07:00 Asia/Jakarta)
+
+- **Task:** `G0-R699-CURRENT-V95-PUBLIC-ROUTE-BASELINE-AND-RESTORE-ARTIFACT-RECOVERY`.
+- **Authority:** ZIP SHA-256 PASS; ZIP integrity PASS; manifest 64/64 PASS.
+- **Identity:** main `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`; prior audit head `58d5a87dd6eadfd9683754962fe4cff055648604`; Worker v95 at 100%, source PR #176; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028.
+- **Completed:** direct Cloudflare Worker architecture/deployment/source inspection; secret-name-only inspection; D1 schema/migration/user-role/Owner/Koin/batch/stake-bound read-only queries; current-main source search; PR #176 failure log extraction; PR #183 review/CI and PR #184/main CI recheck; current root/privacy/terms Browser Rendering content retrieval.
+- **Checks:** main CI 420/420 PASS; PR #184 420/420 PASS; PR #183 422/422 PASS (no review, deploy skipped); PR #176 UI Boot 598/6 FAIL and Biner CI 599/5 FAIL; D1 rows_written=0, changed_db=false.
+- **Findings:** v95 is sourced from open draft PR #176 and still includes Top Up/Dipay/IDR_PER_KOIN=100 and 12-symbol legacy catalog; Owner and active Admin absent; D1 remains 0028 with 100,000 stake cap and batch INSERT/UPDATE guard missing; fresh v95 visual baseline and restore/rollback remain unverified.
+- **Evidence:** [Run 699](docs/gate0/evidence/run699-current-v95-live-parity-public-d1-ci-recheck-20270102-0324.md); evidence commit `6035e3b298a4bd655328ce1e953d944e7f6cca9e`.
+- **Production writes:** none; no Worker, D1, bindings, secrets, public/auth pages, users, balances, ledger, rounds or settlements changed.
+- **Next:** `G0-R700-V95-PUBLIC-BASELINE-RECAPTURE-AND-RESTORE-ARTIFACT-RECOVERY` — capture same-viewport v95 root/legal/auth route evidence after Browser Rendering rate limit clears, then inspect the existing D1 export artifact path and complete isolated restore/rollback rehearsal.
