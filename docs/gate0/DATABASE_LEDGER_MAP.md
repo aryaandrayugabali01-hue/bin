@@ -288,3 +288,10 @@ The app's conditional update `WHERE status='RUNNING' AND ends_at<=?` plus trigge
 - QA aggregate counts: users=2, owner_guard=1, koin_accounts=0, koin_ledger=0, koin_rounds=0, koin_topup_orders=0. No PII was returned.
 - Current main migration directory ends at 0033. The existing QA D1 is on a divergent later migration chain and contains an Owner Guard row; it was not modified or used as a clean target.
 - Local export/restore integration test passed in CI #53108239448 (subtest 61) using two disposable local D1 roots. Production restore remains unverified.
+
+## Run G0-R688 — direct production D1 count and trigger recheck
+
+- D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, latest migration 0028, 24 tables.
+- One aggregate SELECT returned: owner_guard=0, Owner users=0, active Admin=0, Koin accounts=0, Koin ledger=0, Koin rounds=0, active Global policy=0, batch INSERT guard=0, batch UPDATE guard=0.
+- Existing trigger inventory still shows the batch no-delete trigger only; INSERT/UPDATE retirement guards are absent. The stake validation trigger still allows up to 10,000,000 cents (100,000.00 Koin), above the approved 5,000,000-cent cap.
+- All queries were SELECT-only. D1 metadata: rows_written=0, changed_db=false.
