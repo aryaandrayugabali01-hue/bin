@@ -113,12 +113,12 @@ test('Every execution reopens and hashes the authoritative reference ZIP', () =>
   assert.match(manifest, /At every execution, reopen.*recompute its SHA-256/i);
 });
 
-test('public landing and authentication source blocks remain frozen', () => {
+test('public landing and authentication source blocks remain frozen except for the removed stale carousel calls', () => {
   const renderStart = ui.indexOf('function render(){');
   const publicAuthStart = ui.indexOf('if(!state.user){', renderStart);
   const publicAuthEnd = ui.indexOf("document.body.classList.remove('landing-screen')", publicAuthStart);
   assert.ok(renderStart >= 0 && publicAuthStart > renderStart && publicAuthEnd > publicAuthStart);
-  assert.equal(fnv64Utf16(ui.slice(publicAuthStart, publicAuthEnd)), 'b8027b49554935d4');
+  assert.equal(fnv64Utf16(ui.slice(publicAuthStart, publicAuthEnd)), 'cd163ffdd26abd24');
 
   const sourceFunction = name => {
     const start = ui.indexOf('function ' + name + '(');
