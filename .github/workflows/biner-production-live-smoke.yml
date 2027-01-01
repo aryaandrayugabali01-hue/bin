@@ -163,6 +163,104 @@ jobs:
           console.log(JSON.stringify({ overallStatus: report.overallStatus, checks, results }, null, 2));
           NODE
 
+      - name: Install Chromium for mobile UI verification
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+
+      - name: Verify mobile boot and loader presentation in Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import { chromium } from 'playwright';
+          import { writeFile } from 'node:fs/promises';
+
+          const browser = await chromium.launch({ headless: true });
+          const page = await browser.newPage({
+            viewport: { width: 393, height: 852 },
+            deviceScaleFactor: 2,
+            isMobile: true,
+            hasTouch: true
+          });
+          const pageErrors = [];
+          const consoleErrors = [];
+          const failedRequests = [];
+          page.on('pageerror', error => pageErrors.push(String(error)));
+          page.on('console', message => {
+            if (message.type() === 'error') consoleErrors.push(message.text());
+          });
+          page.on('requestfailed', request => failedRequests.push({
+            url: request.url(),
+            error: request.failure()?.errorText || 'unknown'
+          }));
+
+          let navigationStatus = null;
+          try {
+            const response = await page.goto('https://biner.premiumdigital-id.workers.dev/', {
+              waitUntil: 'domcontentloaded',
+              timeout: 45000
+            });
+            navigationStatus = response?.status() ?? null;
+            await page.waitForTimeout(7000);
+          } catch (error) {
+            pageErrors.push('navigation: ' + String(error));
+          }
+
+          const state = await page.evaluate(() => {
+            const splash = document.querySelector('#nx-boot-splash');
+            const logo = splash?.querySelector('.nx-boot-logo');
+            const app = document.querySelector('#app');
+            const cssText = [...document.styleSheets].flatMap(sheet => {
+              try { return [...sheet.cssRules].map(rule => rule.cssText); }
+              catch { return []; }
+            }).join('\n');
+            return {
+              title: document.title,
+              readyState: document.readyState,
+              splashExists: Boolean(splash),
+              splashHidden: Boolean(splash?.hidden || splash?.classList.contains('is-hidden')),
+              splashDisplay: splash ? getComputedStyle(splash).display : null,
+              logoExists: Boolean(logo),
+              logoAnimation: logo ? getComputedStyle(logo).animationName : null,
+              appText: app?.innerText?.slice(0, 1200) || '',
+              appHtmlLength: app?.innerHTML?.length || 0,
+              hasNewBreatheAnimation: cssText.includes('nx-boot-breathe'),
+              hasOldSpinnerAnimation: cssText.includes('nx-boot-spin'),
+              hasOrbitSvg: Boolean(splash?.querySelector('.nx-boot-loader'))
+            };
+          });
+
+          await page.screenshot({
+            path: 'artifacts/production-live-observation/mobile-live.png',
+            fullPage: true
+          });
+          await browser.close();
+
+          const report = {
+            checkedAt: new Date().toISOString(),
+            host: 'https://biner.premiumdigital-id.workers.dev/',
+            viewport: '393x852 mobile emulation',
+            navigationStatus,
+            state,
+            pageErrors,
+            consoleErrors,
+            failedRequests
+          };
+          await writeFile(
+            'artifacts/production-live-observation/mobile-browser.json',
+            JSON.stringify(report, null, 2)
+          );
+          console.log(JSON.stringify(report, null, 2));
+
+          if (navigationStatus !== 200 || !state.splashExists ||
+              !state.splashHidden || !state.appHtmlLength ||
+              !state.hasNewBreatheAnimation || state.hasOldSpinnerAnimation ||
+              state.hasOrbitSvg || pageErrors.length) {
+            process.exitCode = 1;
+          }
+          NODE
+
       - name: Upload production observation evidence
         if: always()
         uses: actions/upload-artifact@v4
