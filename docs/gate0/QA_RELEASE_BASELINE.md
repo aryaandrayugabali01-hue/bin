@@ -463,3 +463,11 @@ The deployed v89 source commit's `src/ui.js` does not contain the literal `Top U
 - Current main migration directory ends at 0033, so the existing QA D1 is on a divergent/older 0041 chain and is not a clean current-main migration target. It was left read-only.
 - Local D1 export/restore is proven by CI #53108239448 subtest 61: `D1 local SQL export restores schema, migration ledger, synthetic rows and immutable triggers` PASS. The test uses two isolated local D1 persistence roots, asserts `--local` and rejects `--remote`, then compares schema, migration history, synthetic records, foreign keys and immutable-ledger behaviour.
 - Production D1 restore and Worker rollback rehearsal remain BELUM DIKETAHUI. Local restore PASS does not substitute for production backup/rollback evidence.
+
+## Run G0-R688 — exact synchronized PR head validation
+
+- PR #183 exact head `9a6b38ae3a76139cd851538b3b78bce35a551606` has workflow run #53119331234 SUCCESS.
+- Job `validate`: PASS; full isolated D1 migration history: PASS; source/regression validation: PASS; `npm run check && npm test`: 422/422 PASS, 0 failures.
+- Job `Deploy existing BINER Worker`: SKIPPED. No production deployment occurred.
+- PR #183 was changed from Draft to Ready for review and its body now records the exact-head CI result. It remains open/unmerged. No independent review or reviewer request is recorded.
+- Existing local D1 export/restore test remains PASS; production D1 restore and Worker rollback rehearsal remain BELUM DIKETAHUI.
