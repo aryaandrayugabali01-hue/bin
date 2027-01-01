@@ -34,17 +34,40 @@ const [
   read('../docs/LEGACY_FEATURE_RETIREMENT.md')
 ]);
 
-test('The active BOS authority contains only the three approved product rules', () => {
+test('The scoped BOS authority retains QRIS Top Up, 12 symbols, and Rp100/Koin', () => {
   assert.match(authority, /## 2\. AC-1 — QRIS Top Up is active/);
   assert.match(authority, /## 3\. AC-2 — Exactly 12 Market Reference symbols/);
   assert.match(authority, /## 4\. AC-3 — Koin conversion is 1 Koin = Rp100/);
-  assert.match(authority, /exactly three rules are active/i);
-  assert.doesNotMatch(authority, /## 5\. Other active rules retained|AC-5|five chart timeframes/i);
   assert.match(authority, /XAGUSD[\s\S]*LTCUSD/);
   assert.match(authority, /1 Koin = Rp100/);
 });
 
-test('README active product rule section has exactly three entries', () => {
+test('Existing Winrate rule is explicitly preserved unchanged', () => {
+  assert.match(authority, /existing Winrate rule is an explicit exception and is not removed or amended/i);
+  assert.match(authority, /Global default of 50\.00%/);
+  assert.match(authority, /Global and Per User controls/);
+  assert.match(authority, /0\.00%–100\.00% range/);
+  assert.match(authority, /0\.01% step/);
+  assert.match(authority, /PROBABILITY outcome mechanism/);
+
+  assert.match(globalDefault, /Winrate Global awal ditetapkan \*\*50\.00%\*\*/);
+  assert.match(globalDefault, /slider 0\.00%–100\.00%/);
+  assert.match(globalDefault, /kenaikan 0\.01%/);
+  assert.match(globalDefault, /Member yang aktif dan terverifikasi/);
+  assert.match(multiplierRules, /\`GLOBAL\`: nilai awal \*\*50\.00%\*\*/);
+  assert.match(multiplierRules, /\`PER_USER\`: override untuk satu anggota aktif dan terverifikasi/);
+  assert.match(multiplierRules, /slider 0\.00%–100\.00%, langkah 0\.01%/);
+  assert.match(multiplierContract, /Winrate Global/);
+  assert.match(multiplierContract, /Winrate Per User/);
+  assert.match(amendment15, /Global Winrate: 0\.00%–100\.00%, step 0\.01%; initial default 50\.00%/);
+  assert.match(amendment15, /Per User Winrate: 0\.00%–100\.00%, step 0\.01%/);
+  assert.match(amendment19, /Global Winrate default is 50\.00%/);
+  assert.doesNotMatch(globalDefault, /ARCHIVE ONLY|ARSIP SAJA/);
+  assert.doesNotMatch(multiplierRules, /ARCHIVE ONLY|ARSIP SAJA/);
+  assert.doesNotMatch(multiplierContract, /ARCHIVE ONLY|ARSIP SAJA/);
+});
+
+test('README and checkpoint list the three scoped rules without classifying Winrate as removed', () => {
   const start = readme.indexOf('## Active product rules');
   const end = readme.indexOf('## Current runtime boundaries', start);
   assert.ok(start >= 0 && end > start);
@@ -54,34 +77,32 @@ test('README active product rule section has exactly three entries', () => {
   assert.match(section, /QRIS Dipay is active/);
   assert.match(section, /exactly 12 symbols/);
   assert.match(section, /1 Koin = Rp100/);
-  assert.match(section, /All other product rules in Revisi 8 and earlier amendments are historical only/);
-  assert.equal(JSON.parse(packageJson).description, 'BINER Member v1.1 platform');
+  assert.match(section, /Winrate rules are an explicit exception and remain unchanged/i);
+  assert.equal(JSON.parse(packageJson).description, 'BINER closed-loop non-cash Koin game platform');
+
+  const activeStart = state.indexOf('### Active product decisions');
+  const activeEnd = state.indexOf('### Current repository and candidate state', activeStart);
+  const active = state.slice(activeStart, activeEnd);
+  assert.match(active, /Existing Winrate rules remain unchanged/);
+  assert.doesNotMatch(active, /Winrate.*historical only/);
+  assert.match(active, /topUp: 'DISABLED'/);
+  assert.match(active, /runtime activation is \*\*NOT VERIFIED\*\*/);
+  assert.match(state, /Winrate is preserved unchanged/);
 });
 
-test('Execution checkpoint lists only the three active rules and separates source state', () => {
-  const start = state.indexOf('### Active product decisions');
-  const end = state.indexOf('### Current repository and candidate state', start);
-  assert.ok(start >= 0 && end > start);
-  const section = state.slice(start, end);
-  const entries = section.split('\n').filter(line => /^- \*\*AC-/.test(line));
-  assert.equal(entries.length, 3);
-  assert.match(section, /topUp: 'DISABLED'/);
-  assert.match(section, /runtime activation is \*\*NOT VERIFIED\*\*/);
-  assert.match(state, /Historical product decisions — not active/);
+test('Other non-Winrate product clauses are identified as historical without changing Winrate', () => {
+  assert.match(payoutDecision, /ARSIP SAJA/);
+  assert.match(payoutDecision, /Ketentuan Winrate.*tidak diubah/);
+  assert.match(amendment15, /Winrate rule, which is explicitly preserved unchanged/);
+  assert.match(amendment19, /Winrate rule, which is explicitly preserved unchanged/);
+  assert.match(legacyRetirement, /Winrate policy is expressly excluded from removal and remains unchanged/);
 });
 
-test('Older amendments and policy documents are explicitly archival', () => {
-  for (const doc of [amendment15, amendment19, payoutDecision, multiplierContract, multiplierRules, globalDefault, legacyRetirement]) {
-    assert.match(doc, /ARCHIVE ONLY|ARSIP SAJA|HISTORICAL RECORD ONLY/i);
-    assert.match(doc, /only active product rules|aturan (produk yang )?aktif hanya/i);
-  }
-});
-
-test('The Revisi 8 ZIP and workflow are historical references, not authority for extra rules', () => {
-  assert.match(manifest, /All other product clauses in Revisi 8 and older amendments are historical only/i);
-  assert.match(manifest, /does not make any package rule active today/i);
-  assert.match(workflow, /exactly three rules: QRIS Top Up active, exactly 12 symbols, and 1 Koin = Rp100/i);
-  assert.match(workflow, /All other product clauses in the ZIP and older amendments are historical only/i);
+test('Revisi 8 package remains a historical reference, with the Winrate exception preserved', () => {
+  assert.match(manifest, /three rules: QRIS Top Up, the 12-symbol catalogue, and 1 Koin = Rp100/);
+  assert.match(manifest, /existing Winrate rule is explicitly exempt and remains unchanged/);
+  assert.match(workflow, /QRIS Top Up active, exactly 12 symbols, and 1 Koin = Rp100/);
+  assert.match(workflow, /existing Winrate rule is expressly exempt and remains unchanged/);
 });
 
 test('The existing Member UI public and authentication sections remain unchanged', () => {
