@@ -362,3 +362,11 @@ Run G0-R10 — 2027-01-01T09:29:33+07:00 Asia/Jakarta
 - Latest exact-head Biner CI #53085463879 has started; the validate job is in progress. The previous run #53085179879 is not the current exact head. No test PASS is claimed for PR #180.
 - Fresh route checks now confirm six routes: /, /index.html, /admin/login, /owner/login, /privacy and /terms all HTTP 200 at 1365×900 DPR 1. The /admin request was rate-limited and has no origin status.
 - Main current source and production are unchanged. PR #180 is docs/tests only; Gate 0 remains NO-GO.
+
+
+### Run G0-R681 route/PR follow-up — 2027-01-01 11:00 WIB
+
+- Fresh Browser Rendering HTTP 200: /, /index.html, /admin, /admin/login, /owner/login, /privacy, /terms. All were checked at 1365×900 DPR 1. /owner returned Browser Rendering HTTP 429 / error 2001; no origin status is inferred.
+- PR #180 is now at head a39693cb711a4a07596bf30cf0d8075fc48dc5d4, 8 commits and 4 files changed (README, active authority document, product-contract test, Member UI test). Draft/open/unmerged.
+- Latest exact-head Biner CI #53085463879 has started; setup and dependency install PASS, isolated full D1 migration is still running. Source/regression validation has not started. No exact-head PASS claimed.
+- Public/auth source, production Worker, D1, accounts, balances, ledger, rounds and settlements remain unchanged. Gate 0 remains NO-GO.
