@@ -693,3 +693,9 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - v93 source still contains the 12-symbol catalog, H4 timeframe, IDR-per-Koin constants, Top Up UI and Top Up GET/POST route. Production D1 remains at migration 0028 and has no `koin_topup_orders` table.
 - The v93 source removes the stale carousel reference, but post-v93 browser acceptance remains unverified because the preceding UI Boot QA run failed before Chromium and the v93 commit has no exact-head CI run.
 - See [Run G0-R696 evidence](evidence/run696-live-v92-authority-drift-public-boot-and-owner-audit-20270102-0030.md).
+
+
+## v93 CI lineage note (2027-01-02 00:35 WIB)
+
+- Commit `5b37d86efd7141f8c38c5500ff0f167d57703c5a` changes only `tests/runtime.test.mjs`, updating readiness expectations to 503 / `NOT_READY` when required schema is absent.
+- It does not modify the files/tests behind the four failures in UI Boot QA #53173251957 (CSS empty rule, historic Worker shallow-history archive, public/auth fingerprint, and boot-loader selector). No exact-head CI run exists for v93 at this snapshot.
