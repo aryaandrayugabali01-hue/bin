@@ -315,3 +315,16 @@ Cloudflare Browser Rendering confirmed:
 - /owner/login — Browser Rendering HTTP 429 / error 2001. This is a tool rate-limit response; no origin status is inferred.
 
 These are four fresh route checks, not a complete 12-route refresh. The previously accepted 48/48 screenshot, 28/28 HTTP and 24/24 visual-pair baseline remains retained. No new screenshot was produced in this follow-up.
+
+
+### Run G0-R681 final public route matrix update
+
+Fresh Cloudflare Browser Rendering checks at 1365×900 DPR 1 confirmed HTTP 200 for:
+- /
+- /index.html
+- /admin/login
+- /owner/login
+- /privacy
+- /terms
+
+The /admin request was rate-limited by Browser Rendering (HTTP 429 / error 2001); this is not an origin response and no origin status is inferred. The six confirmed routes are a partial fresh recheck. The previous accepted baseline remains 48/48 captures, 28/28 HTTP checks and 24/24 visual pairs; no new screenshot was produced in this run.
