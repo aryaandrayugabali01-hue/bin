@@ -119,12 +119,17 @@ All artifacts are stored under `docs/gate0/evidence/` on `audit/gate0-v11`. Owne
 Earlier PNG attempts are diagnostic only (pre-hydration loader or truncated response); do not use them as baseline. Accepted WebP captures were taken after `networkidle2` and a 5-second post-load wait, then visually inspected.
 
 **Desktop, CSS 1365×900 / DPR0.4:**
-- `/`: `docs/gate0/evidence/public-baseline-run702-home-1365x900-loaded.webp`; SHA-256 `3906169bbb0947129c41f5f8db83be425da627e8136a51c482d0b38966ffa8fd`; 9,398 bytes.
-- `/privacy`: `docs/gate0/evidence/public-baseline-run702-privacy-1365x900-loaded.webp`; SHA-256 `a6ef635f48d9b3e42b34cb272b1360098906543a34cf2fc091b299e5ec23df52`; 10,958 bytes.
-- `/terms`: `docs/gate0/evidence/public-baseline-run702-terms-1365x900-loaded.webp`; SHA-256 `268673daf111c0ec8d60a873776543dcc2952654f1ac51f425843674c475b037`; 10,306 bytes.
-- `/admin/login`: `docs/gate0/evidence/public-baseline-run702-admin-login-1365x900-loaded.webp`; SHA-256 `56110b2de5c28d73ebe33a36ed0f30a67ec6c35d8d6cb53e87673f69384a1185`; 2,706 bytes.
-- `/owner/login`: `docs/gate0/evidence/public-baseline-run702-owner-login-1365x900-loaded.webp`; SHA-256 `1ed9b563dafee8021aa7c2bbb013642f985dabf5f0ee0288c2656d2dd3bf3972`; 2,688 bytes.
+- `/`: `docs/gate0/evidence/public-baseline-run702-home-1365x900-loaded.webp`; SHA-256 `e7255f6d2fd8226144633e9de3c65ab4edb1fee48a56ddb3dbf24eaafbc0e472`; 9,398 bytes.
+- `/privacy`: `docs/gate0/evidence/public-baseline-run702-privacy-1365x900-loaded.webp`; SHA-256 `df35f736225c9c9e01f8a22bab32cee962c8a2518f50a2e904ab02c4a1095c1c`; 10,958 bytes.
+- `/terms`: `docs/gate0/evidence/public-baseline-run702-terms-1365x900-loaded.webp`; SHA-256 `21f969ce9bc063e112e04a4e927c0003f304a6cad556887de16ecf4a89997794`; 10,306 bytes.
+- `/admin/login`: `docs/gate0/evidence/public-baseline-run702-admin-login-1365x900-loaded.webp`; SHA-256 `d3cd98681e501930d4e32e92f0cecc73cb7c25091f9fe46eb8e93e435c9a3875`; 2,706 bytes.
+- `/owner/login`: `docs/gate0/evidence/public-baseline-run702-owner-login-1365x900-loaded.webp`; SHA-256 `b7bfe81fd61c13ac4e811b522e445cf180d553378d2b1f9f00fa4e005590b27c`; 2,688 bytes.
 
-**Mobile root, DPR0.5:** 360×800 `6e6cf999524868838c7d2ab62f626fb50b6d54098367af684e925aa5a2944de2` (7,728 bytes); 390×844 `cdddcd4535325768435fdf9474806f7cdffb44a95faaa17d2b7ee0110473b3ca` (8,100 bytes); 430×932 `478540615d138d61ddf74372b3ed03fd865ee375bf360940a739d5eebeb1d6f7` (9,654 bytes). All artifacts are in `docs/gate0/evidence/`.
+**Mobile root, DPR0.5:** 360×800 `d0734f5362d24e439bdb36e797168f2fb15ad8f6f03eb81c5d1c518a73cb05c7` (7,728 bytes); 390×844 `6c4349468c49dd7b424aa7348155a328848afacbc2c021c202349684559ef37e` (8,100 bytes); 430×932 `478540615d138d61ddf74372b3ed03fd865ee375bf360940a739d5eebeb1d6f7` (9,654 bytes). All artifacts are in `docs/gate0/evidence/`.
 
 The Terms page still contains Dipay/payment/transaction language, conflicting with the 19-Dec product contract. Public legal copy remains frozen. Owner login screenshot is shell-only. Cross-page visual comparison against Run700 remains pending.
+
+
+### SHA-256 verification correction — 2027-01-02
+
+The accepted WebP artifact hashes above were recomputed from the exact committed Git blob bytes after retrieval and verified against the standard SHA-256 `abc` test vector. Use the corrected values in the accepted screenshot tables; earlier Run702 hash strings in preceding notes are superseded.
