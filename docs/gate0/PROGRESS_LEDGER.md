@@ -781,3 +781,12 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - **Evidence:** [Run 699](docs/gate0/evidence/run699-current-v95-live-parity-public-d1-ci-recheck-20270102-0324.md); evidence commit `6035e3b298a4bd655328ce1e953d944e7f6cca9e`.
 - **Production writes:** none; no Worker, D1, bindings, secrets, public/auth pages, users, balances, ledger, rounds or settlements changed.
 - **Next:** `G0-R700-V95-PUBLIC-BASELINE-RECAPTURE-AND-RESTORE-ARTIFACT-RECOVERY` — capture same-viewport v95 root/legal/auth route evidence after Browser Rendering rate limit clears, then inspect the existing D1 export artifact path and complete isolated restore/rollback rehearsal.
+
+
+### G0-R699 follow-through — public baseline workflow trigger (2027-01-02T03:24+07:00)
+
+- Added the Run 699 evidence file and refreshed GATE0_BASELINE, PUBLIC_BASELINE, DATABASE_LEDGER_MAP, API_INVENTORY, MARKET_REFERENCE_AUDIT, AUTH_ISOLATION_AUDIT, QA_RELEASE_BASELINE and GATE0_DECISION on `audit/gate0-v11`.
+- Exact deployed v95 market catalog extracted: 12 symbols; no exact BTC/USDT or ETH/USDT pair; all inspected Biquote entries CANDIDATE/UNVERIFIED and 5m disabled; module contains `INTERNAL_NOMINAL_PER_COIN_IDR=100` and USD/IDR/EUR/IDR references.
+- PR #176 changed-file review confirms `src/public-shell.js` and `src/legal-pages.js` are changed, including public boot splash and legal CTA styles; its public/auth freeze fingerprint test fails. v95 is deployed from this PR head.
+- Triggered read-only Gate 0 Public Baseline Capture by audit-only workflow comment commit `7326c13cb3f8ec53a4ddb4493e904265642689be`. Run #53195327289 is currently in progress at the HTTP/screenshot capture step; exact artifact/result not yet available. Biner CI push run #53195327241 is also in progress.
+- **Next:** inspect run #53195327289 artifacts and exact route statuses; reconcile current v95 baseline with the historical v89 baseline. Restore rehearsal remains blocked by missing Cloudflare D1 export/account-membership permission in GitHub Actions and unresolved snapshot download.
