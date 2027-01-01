@@ -415,3 +415,10 @@ This is a focused static contract check, not a replacement for npm test. Exact s
 ### Run G0-R702 public baseline capture — 2027-01-02
 
 Five core routes now have same-viewport 1365×900/DPR1 screenshots with SHA-256 recorded in `PUBLIC_BASELINE.md`: root, privacy, terms, admin login and owner login. All returned HTTP 200. Cross-page comparison and responsive captures remain pending; Gate 0 remains NO-GO.
+
+
+### Run G0-R702 loaded screenshot baseline — 2027-01-02
+
+- Five fully loaded desktop WebP screenshots captured at 1365×900/DPR0.4 for root, privacy, terms, admin login and owner login.
+- Root mobile WebP screenshots captured at 360×800, 390×844 and 430×932/DPR0.5.
+- Earlier loader/truncated PNG attempts are superseded. Terms page retains Dipay/payment wording inconsistent with the active contract; public copy remains frozen. Cross-page visual comparison remains pending.
