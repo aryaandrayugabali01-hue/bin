@@ -854,3 +854,14 @@ Current main `src/ui.js` blob: `42ff35cb316b221f7deb80b0598f4f821d11be34`.
 - `memberKoinNotice()` around line 4800 discloses closed-loop non-cash Koin and prohibits purchase/sale/transfer/cash-out, but it does not replace the exact pre-confirmation disclosure requirement.
 
 **Acceptance:** partial. Normal Member route override and disabled Top Up are source-confirmed; exact disclosure and complete browser flow remain FAIL/BELUM DIKETAHUI. No UI, public page, auth page or production change was made.
+
+
+## Member Arena and confirmation source recheck — 2027-01-01 10:50 WIB
+
+- memberKoinArenaView() lists the four approved symbols and renders unavailable quote/chart placeholders. No timeframe selector or live OHLC data hook is evidenced in this function.
+- memberKoinAllSymbolsView() lists the same four symbols with unavailable Bid/Ask/change placeholders.
+- memberKoinConfirmHtml() is the single preview/confirmation sheet, but its disclosure copy is shorter than the exact BOS sentence and does not include the effective Winrate value and source in the required format.
+- memberKoinLogView() retains a Top Up tab with a disabled Segera Hadir button; the placeholder has no interactive modal in this view.
+- The Member Koin screen blocks inspected do not display Rp/IDR conversion. Legacy IDR/trading code remains elsewhere in the shared UI file and is not proven reachable from the authenticated Member Koin routes by this source check.
+
+These source facts do not close the remaining live-feed, disclosure, route smoke or visual acceptance items.
