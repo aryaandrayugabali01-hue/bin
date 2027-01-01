@@ -240,3 +240,10 @@ No public/auth page was deployed or changed in production; the only `src/ui.js` 
 - Added a regression test in `tests/product-contract-reconciliation.test.mjs` to lock these shared/public/auth styles and legal pages.
 - PR #179 current head: `07b7170654f310dd06d6a95b115934d53389f263`. New Biner CI #5943 is QUEUED. No exact-head pass claimed.
 - Member-only UI styles remain in the Draft candidate and are not accepted or deployed while Gate 0 is NO-GO. Public visual screenshots still need same-viewport recapture after the candidate is ready.
+
+
+### Run G0-R679 — registration regression test follow-up
+
+- PR #179 CI #5925 completed with 556/558 PASS; two assertions still expected the candidate's unauthorized 8-character password rule.
+- Restored candidate registration backend to current-main 6-character contract and corrected both `tests/registration-password.test.mjs` and `tests/source.test.mjs` to assert the frozen 6-character behavior.
+- PR #179 latest head is now `556ae4b797aa1ea6ca8486a99f8ad01469382c08`. CI #5943 is still running on the immediately preceding head `07b7170654f310dd06d6a95b115934d53389f263`; latest-head CI is not yet visible. No pass claimed.
