@@ -589,3 +589,27 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - Next exact task: obtain current licensed provider account catalog/rights for the four exact symbols and five timeframes, then verify freshness/error handling in isolated QA; keep production unchanged.
 - Follow-up public documentation check: Twelve Data documents /cryptocurrencies and /forex_pairs catalogs, XAU/USD and BTC/USD examples, and 1min/5min/15min/30min/1h intervals; exact BTC/USDT and ETH/USDT account rows remain BELUM DIKETAHUI.
 - Commit evidence for this run: initial evidence file commit 6383fa5007bca7c24e7e7da126a19d76d47e019b; GATE0_DECISION update cdbb0980f0f7222dc2d69f7b7d76e24fa6f605d0; final market/evidence follow-up commits 1f77dd6386f81de9b26722d1ff0d5a3664980616 and 12756227b49b13459c4fc2f9a5ddcc94a921db02; branch HEAD before this progress append 1c68232e6c2cc30757ac8bc1386c604b7bc121e3.
+
+
+## Run G0-R693 — Biquote provider, production D1 and Owner recheck
+
+- **Task ID:** `G0-693-BIQUOTE-PROVIDER-AND-LIVE-D1-RECHECK-001`.
+- **Timestamp:** 2027-01-01T21:35:28.515+07:00 / Asia/Jakarta.
+- Reopened the exact Library package `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 MATCH `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` PASS.
+- Rechecked GitHub main `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`, audit branch pre-run HEAD `6f0ed787431c8652156da989ac6f33b6cb39b767`, and PR #183. Exact PR head `9a6b38ae3a76139cd851538b3b78bce35a551606`; CI #53119331234 SUCCESS (422/422); deployment check SKIPPED; PR open/unmerged with no independent review submission or requested reviewer.
+- Cloudflare Worker diagram recheck: `biner` v89, active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100%; domain `biner.my.id`; D1 binding DB → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- D1 metadata + SELECT/PRAGMA: storage version production; latest migration 0028; 26 table objects and 34 triggers; users=17; owner_guard=0; Koin accounts/admin operations/ledger/rounds/policy versions/policy audit/batches/notifications=0. Stake trigger still allows 100,000 Koin; batch table has only no-delete trigger. All successful D1 statements rows_written=0, changed_db=false. Historical/current Time Travel bookmark GETs succeeded; no restore performed.
+- Official Biquote documentation now establishes exact symbol pages/API symbols BTCUSDT, ETHUSDT, XAUUSD and EURUSD plus documented 1m/5m/15m/30m/1h OHLC intervals and quote freshness/error fields. Per-symbol five-interval runtime calls remain untested. Terms permit display subject to upstream rights, but quote source is Arwen Prime, upstream display permission is not proven, and Biquote has no SLA. Current Member UI remains placeholder/unwired; outcome engine remains market-independent.
+- Files created/updated on `audit/gate0-v11`:
+  - `docs/gate0/evidence/run693-biquote-provider-live-d1-owner-recheck-20270101-2135.md` — commit `f343bdfa2797d2af41c4b4de0574e25edcae3da0`.
+  - `GATE0_BASELINE.md` — `36243f7a9d4aed7ecb23c5612f80500c461e041e`.
+  - `DATABASE_LEDGER_MAP.md` — `3cba046fd56a6ae67b1b45889bb020b76dcde24a`.
+  - `MARKET_REFERENCE_AUDIT.md` — `e6148e6f353b8f228cc19ce1bc92ad53c148d085`.
+  - `AUTH_ISOLATION_AUDIT.md` — `957e3edf0669701fe9c4e21dced6f2ab3fa2e491`.
+  - `QA_RELEASE_BASELINE.md` — `18db44fb4260ed4f9dd2fe189b9accb8606f17ce`.
+  - `GATE0_DECISION.md` — `79ab6a68aa26366fa3c3c21f2ca4fa21a4702bea`.
+- Checks: authority SHA + ZIP CRC PASS; live Worker/D1 identity PASS; D1 SELECT-only parity evidence captured; official provider documentation/terms checked; GitHub exact-head CI and PR status rechecked. No application code tests were run because this run changed only audit documentation; no source or runtime code changed.
+- Production public/auth pages, Worker, D1, bindings, secrets, traffic, users, balances, ledger, rounds, settlements changed: **NO**.
+- **Gate 0: NO-GO.**
+- **Blockers:** Owner custody and Owner-only Admin provisioning are not live; production stake cap/Global seed/batch-write retirement migrations are not applied; Market Reference is not integrated and provider upstream display rights/runtime intervals are not accepted; production D1 restore and Worker rollback rehearsal remain unverified; PR #183 still lacks independent review and release protection evidence.
+- **Next exact task:** obtain and record per-symbol Biquote REST/OHLC runtime responses for BTCUSDT, ETHUSDT, XAUUSD and EURUSD across 1m/5m/15m/30m/1h in a non-production QA probe, while continuing independent Owner/release and restore/rollback evidence. If runtime probe access is unavailable, record the exact access blocker and proceed with the independent Owner/release evidence; do not change production.
