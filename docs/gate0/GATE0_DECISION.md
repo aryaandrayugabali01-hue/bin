@@ -714,3 +714,10 @@ No production data or deployment changes were made. Full evidence: [Run G0-R695]
 - Latest audit branch commit: `7bf7ef4598161f8e932b8ba5983a710beea9a611`.
 - Rechecked compare main → audit branch after all Run 695 commits: 2 commits behind / 2,433 commits ahead; merge base `ebcc6e2c430c268e30fb44556391907f58cd8e6b`.
 - No workflow run was triggered for the documentation-only audit commits. Existing main and PR #183 validation results remain the last code-test evidence.
+
+
+## Run G0-R696 — Gate 0 decision refresh (2027-01-02 00:30 WIB)
+
+**Decision remains NO-GO.** Current Worker v92 is sourced from open draft PR #176 and is not in parity with the 19 December BOS authority: 12 symbols, H4, active Top Up UI/API, and IDR-per-Koin constants remain in deployed source. Production D1 remains at migration 0028, with a 100,000 Koin stake ceiling and legacy batch write surface. Owner secrets/record and active Admin custody are absent. Custom-domain public smoke is blocked by edge challenge; post-v92 browser verification is pending. Restore/rollback and provider runtime coverage remain incomplete.
+
+No functional round, outcome, ledger, provisioning, schema, or production data work is authorized by this Gate 0 result. See [Run G0-R696](evidence/run696-live-v92-authority-drift-public-boot-and-owner-audit-20270102-0030.md).
