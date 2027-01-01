@@ -106,3 +106,11 @@ This run did not change public pages, production Worker, production D1, secrets,
 
 - Commit `5b37d86efd7141f8c38c5500ff0f167d57703c5a` changes only `tests/runtime.test.mjs`, updating readiness expectations to 503 / `NOT_READY` when required schema is absent.
 - It does not modify the files/tests behind the four failures in UI Boot QA #53173251957 (CSS empty rule, historic Worker shallow-history archive, public/auth fingerprint, and boot-loader selector). No exact-head CI run exists for v93 at this snapshot.
+
+
+## PR #184 exact-head CI acceptance (2027-01-02 00:37 WIB)
+
+- Run #53173998820 completed **SUCCESS** for PR #184 head `d523e6d2d53c1c47d19e5317ee24d01454379148`.
+- `npm run check` passed; `npm test` passed **420/420**, 0 failed, 0 skipped. Full migration history applied to isolated local D1 successfully.
+- The `Deploy existing BINER Worker` job was **skipped**. PR #184 remains OPEN and mergeable; no production deployment occurred.
+- This validates the minimal main-branch stale-carousel fix only. It does not validate the current Worker v93 public runtime, custom-domain routes, or Gate 0 as a whole.
