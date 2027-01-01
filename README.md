@@ -7,14 +7,14 @@ BINER is a mobile-first, closed-loop Koin game platform built on the existing Cl
 **Product target:** BINER Member v1.1  
 **Execution status:** Gate 0 is NOT GO until the Koin ledger, reservation/recovery, round outcome engine, and Admin Winrate persistence pass their invariants and regression tests.
 
-The legacy IDR wallet, IDR deposit/withdrawal, exchange, legacy IDR-wallet Dipay invoice/callback, Long/Short trading, Admin settlement, and MOU features have been retired from the active runtime and deployed to the existing Worker. This retirement does not include the new mandatory Member Koin Top Up through QRIS Dipay, which is a separate Koin-account and Koin-ledger flow. Release evidence, route coverage, preserved data, and remaining physical-cleanup limits are recorded in [Legacy Feature Retirement](docs/LEGACY_FEATURE_RETIREMENT.md).
+The legacy IDR wallet, IDR deposit/withdrawal, exchange, legacy IDR-wallet Dipay invoice/callback, Long/Short trading, Admin settlement, and MOU features have been retired from the active runtime and deployed to the existing Worker. BINER v1.1 Koin remains closed-loop and non-cash. Top Up is only a disabled “Segera Hadir” placeholder; no payment, QRIS, invoice, checkout or Koin-to-Rupiah conversion is active. Release evidence, route coverage, preserved data, and remaining physical-cleanup limits are recorded in [Legacy Feature Retirement](docs/LEGACY_FEATURE_RETIREMENT.md).
 
 ## Active product rules
 
-**Current decision authority:** [docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md](docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md). The Member QRIS Top Up, 12-symbol catalogue, five chart timeframes and Rp100 conversion in that document override contrary older notes.
+**Current decision authority:** [docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md](docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md). The direct BOS instruction dated 19 December 2026, reaffirmed 1 January 2027, supersedes the earlier conflicting QRIS Top Up, 12-symbol catalogue and Rp100/Koin claims for those exact scopes.
 
 - Koin is the internal game balance. Initial Member Koin provisioning is **0**.
-- Member Koin Top Up through QRIS Dipay is a mandatory product feature. Paid credit is verified server-side and written atomically/idempotently to the existing Koin account and append-only ledger. Admin manual provisioning remains a separate audited operation.
+- Top Up is a disabled “Segera Hadir” placeholder only. It has no payment flow, QRIS, invoice, checkout, API call or ledger mutation. Admin manual provisioning remains a separate audited operation.
 - Koin balance/game precision is **0.00**.
 - Each round uses one of the approved durations: 15, 30, 45, 60, or 300 seconds.
 - Each round has a minimum of 100.00 and maximum of 50,000.00 Koin for new rounds.
@@ -23,11 +23,11 @@ The legacy IDR wallet, IDR deposit/withdrawal, exchange, legacy IDR-wallet Dipay
 - On MENANG, the system randomly selects a total multiplier from **1.85x through 1.95x inclusive**, in 0.01x increments. The multiplier **includes the original stake**. The profit component is therefore 85%–95% of the stake. On KALAH, the round returns 0 Koin.
 - The multiplier is system-only. There is no Admin payout/multiplier setting, no Global or Per User multiplier override, and no API input for changing it.
 - Each round stores an immutable snapshot of the effective Winrate and the fixed multiplier rule. Admin Winrate versions and changes are audited.
-- Approved Koin nominal conversion is **1 Koin = Rp100** (0.01 Koin = Rp1). Apply the shared conversion to the invoice base amount and to Rupiah-normalized Market Reference display values; never credit Koin from provider fees, unique codes or invoice total.
-- Market Reference contains exactly 12 symbols: XAGUSD, XAUUSD, AUDUSD, EURUSD, GBPUSD, NZDUSD, BCHUSD, BTCEUR, BTCUSD, DOGEUSD, ETHUSD, LTCUSD. Approved chart timeframes are exactly 1m, 5m, 15m, 30m and 1H. Feed mappings and FX values must be verified and stale/unavailable states shown honestly. Market Reference remains visual only and never determines a round outcome.
-- Koin remains closed-loop, non-transferable and non-withdrawable. The Rp100 ratio does not authorize cash-out or redemption.
+- Koin has no IDR/Rupiah value or exchange rate. There is no Koin purchase, transfer, cash-out, withdrawal or redemption.
+- Market Reference contains exactly four symbols: BTC/USDT, ETH/USDT, XAU/USD and EUR/USD. Approved chart timeframes are exactly 1m, 5m, 15m, 30m and 1H. Feed mappings and freshness must be verified and stale/unavailable states shown honestly. Market Reference remains visual only and never determines round outcome, payout or Koin value.
+- Koin remains closed-loop, non-transferable and non-withdrawable, with no IDR/Rupiah value or exchange rate.
 
-The single current product-decision authority is [BOS Product Authority — 1 January 2027](docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md). Older dated amendments remain historical audit records and are active only for clauses not superseded by that authority. See the [reference ZIP manifest](docs/BASELINE_MANIFEST.md) and [execution checkpoint](docs/BINER_EXECUTION_STATE.md) for implementation and production evidence.
+The direct BOS authority dated 19 December 2026, reaffirmed in the active 1 January 2027 instruction, governs the exact scopes it amends. The 11 December ZIP remains immutable and active for all non-conflicting decisions. See the [active BOS authority](docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md), [reference ZIP manifest](docs/BASELINE_MANIFEST.md) and [execution checkpoint](docs/BINER_EXECUTION_STATE.md). See the [reference ZIP manifest](docs/BASELINE_MANIFEST.md) and [execution checkpoint](docs/BINER_EXECUTION_STATE.md) for implementation and production evidence.
 
 ## Current runtime boundaries
 
@@ -35,7 +35,7 @@ The source applies an unconditional legacy API retirement gate. Retired wallet, 
 
 Preserved areas include authentication and sessions, profile, notifications, public landing/privacy/terms pages, Admin Member management and audit, and Owner Admin/system/audit controls.
 
-**Important:** Product requirements are not proof of live implementation. Koin, round, reservation, recovery, mandatory QRIS Dipay Top Up, 12-symbol Market Reference, FX/Koin conversion, ledger credit, and persisted Admin Winrate backends must not be represented as production-active merely because a UI or config field exists. Current production evidence remains in the execution checkpoint.
+**Important:** Product requirements are not proof of live implementation. Koin, round, reservation, recovery, the four-symbol/five-timeframe Market Reference feed, ledger credit, and persisted Admin Winrate backends must not be represented as production-active merely because a UI or config field exists. Top Up remains disabled and no Koin/IDR conversion is active. Current production evidence remains in the execution checkpoint.
 
 ## Stack and repository layout
 
