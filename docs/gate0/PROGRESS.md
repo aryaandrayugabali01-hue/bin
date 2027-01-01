@@ -370,3 +370,20 @@ Run G0-R10 — 2027-01-01T09:29:33+07:00 Asia/Jakarta
 - PR #180 is now at head a39693cb711a4a07596bf30cf0d8075fc48dc5d4, 8 commits and 4 files changed (README, active authority document, product-contract test, Member UI test). Draft/open/unmerged.
 - Latest exact-head Biner CI #53085463879 has started; setup and dependency install PASS, isolated full D1 migration is still running. Source/regression validation has not started. No exact-head PASS claimed.
 - Public/auth source, production Worker, D1, accounts, balances, ledger, rounds and settlements remain unchanged. Gate 0 remains NO-GO.
+
+
+### Run G0-R681 static authority guard — 2027-01-01 11:05 WIB
+
+Executed 10 direct source/document assertions against the PR #180 branch and current main application source. Result: 10/10 PASS:
+1. Active authority states closed-loop non-cash and no IDR/Rupiah value.
+2. Top Up is disabled.
+3. Exactly four approved symbols are listed.
+4. Five approved timeframes are listed.
+5. README no longer activates Rp100/Koin, 12-symbol or QRIS Top Up claims.
+6. Member Koin screen block has no Rp, IDR or DATA CONTOH strings.
+7. Arena and All Symbols contain exactly the four approved symbols.
+8. Top Up log placeholder is disabled and has no active interaction.
+9. Koin engine source uses PROBABILITY, 100–50,000 Koin and 85–95 profit component; no BATCH_QUOTA execution path.
+10. Legacy Dipay invoice/callback routes are gated with LEGACY_FEATURE_DISABLED.
+
+This is a focused static contract check, not a replacement for npm test. Exact source blobs: ui.js 42ff35cb316b221f7deb80b0598f4f821d11be34; koin-engine.js 07a9fea0e9d223df37a4a381c10e16645a481093; index.js d44b03c4647336718de6e3e606899743bdec4a81.
