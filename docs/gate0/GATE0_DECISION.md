@@ -354,3 +354,28 @@ No production resource or user/Koin state was changed. Gate 0 remains NO-GO for 
 - Fresh HTTP 200 evidence now covers `/`, `/admin/login`, `/owner/login`, `/privacy`, and `/terms`.
 - Root screenshots captured at 390×844 DPR 2 and 1365×900 DPR 1, with SHA-256 recorded in `PUBLIC_BASELINE.md` and screenshot files in `docs/gate0/screenshots/`.
 - Six additional public routes/API checks and full visual comparison remain pending. Public baseline remains PARTIAL.
+
+
+## Run G0-R681 decision update — 2027-01-01 10:50 WIB
+
+Decision: NO-GO.
+
+The direct BOS instruction supplied in the active execution request reaffirms the 19-Dec contract and overrides the conflicting 1-Jan authority document in current main for the exact affected scopes. PR #179 is not an eligible candidate: it adds QRIS Top Up, Koin/Rupiah conversion and a 12-symbol catalogue; its exact-head CI failed 555/559 with four palette/public-style assertions. PR #180 is a separate Draft QA-only authority/test reconciliation; its exact-head CI was queued, not yet passed.
+
+Current production D1 read-only evidence:
+- Applied migration remains 0028_winrate_multiplier_contract.sql.
+- Owner role rows=0 and owner_guard rows=0; one Admin is CLOSED; five Members ACTIVE and eleven Members CLOSED.
+- Koin accounts, ledger, rounds, policy versions, policy audit and policy batches all contain zero rows.
+- admin_user_assignments and koin_topup_orders are absent.
+- Active stake trigger still permits 100,000.00 Koin rather than the required 50,000.00 cap.
+- Policy/round insert triggers reject BATCH_QUOTA for new policy/round records, but the legacy batch table has only a no-delete trigger and lacks INSERT/UPDATE retirement guards.
+- All D1 queries were SELECT-only; rowsWritten=0.
+
+Current source evidence:
+- src/koin-engine.js uses PROBABILITY, the 100.00–50,000.00 source cap and profit component 85–95.
+- src/ui.js renders the four approved symbols, but quotes are placeholders; no Member live feed/timeframe controls are evidenced. The confirmation copy does not yet match the exact required disclosure.
+- src/index.js rejects legacy Dipay invoice/callback routes with 410; the Member Top Up view is a disabled placeholder.
+
+Main CI #53066308875 passed 419/419 with deployment skipped. PR #179 exact-head CI #53070661824 failed 555/559. PR #180 exact-head CI #53085022252 was queued at last check. Fresh public baseline remains partial (5/12 routes; prior same-viewport root screenshots only). Owner custody, full public matrix, Market Reference live acceptance, exact disclosure, isolated restore, Worker rollback and independent release controls remain open.
+
+No production Worker, D1, binding, secret, account, balance, ledger, round, settlement, public or auth mutation occurred. Gate 0 remains NO-GO for functional round, ledger, provisioning, schema, migration or production release work.
