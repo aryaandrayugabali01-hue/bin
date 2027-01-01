@@ -477,3 +477,7 @@ The frozen public Privacy Policy and Terms source still describes legacy wallet/
 ### Worker source parity — Run G0-R684
 
 Worker v89/version/traffic and settings were verified, but the deployed script body was not returned by the available Cloudflare version/download metadata path. The deployed source SHA and exact API parity with GitHub main remain **BELUM DIKETAHUI**. This is a critical Gate 0 evidence gap; source-level tests cannot substitute for deployed-code identity.
+
+## Run G0-R685 — decision refresh (2027-01-01 14:29 WIB)
+
+**GATE0_DECISION: NO-GO.** PR #180 has reconciled main product documentation/tests with the direct BOS 19 December authority; this is not a production acceptance. Production Worker v89 remains at 100% and D1 remains at migration 0028. Deployed source-map fingerprints do not match the current main raw-source files; exact build-aware provenance is not yet proven. Owner/Owner Guard records are zero, Owner secret names are absent, Admin assignment/auth_epoch schema is absent, and the live stake trigger still permits 100,000 Koin. Batch INSERT/UPDATE guards, public route/screenshot recapture, market-feed acceptance, backup/restore, Worker rollback and independent release controls remain open. See `evidence/run685-authority-worker-d1-parity-20270101-1429.md`.
