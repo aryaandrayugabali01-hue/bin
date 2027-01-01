@@ -245,3 +245,10 @@ Read-only production counts: Admin/CLOSED=1; Member/ACTIVE=5; Member/CLOSED=11; 
 ### Run G0-R685 — Owner-only Admin integration acceptance
 
 The corrected PR #183 head `ad83c8a847a96dc61e8b1af9d64aba187762be59` passed CI #53108239448 (422/422). Its Wrangler+D1 integration test now proves: guarded Owner bootstrap, Owner-only manual Admin creation, managed Admin login, duplicate Admin ID rejected with 409, password hash not returned, and Member/Admin sessions denied by the Owner role guard (403). This is QA-sandbox evidence only. PR #183 remains Draft/unmerged; production Worker v89 still has direct Admin-secret bootstrap, and production has no Owner/bootstrap secret bindings.
+
+### Run G0-R686 — Owner/Admin custody recheck
+
+- Cloudflare active Worker secret-name listing returned only ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET. OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY were not present in the secret-name listing. Their existence as non-secret vars is BELUM DIKETAHUI. No secret values were read.
+- Current main `src/index.js` still contains legacy direct Admin secret fallback. PR #183 removes that fallback and has 422/422 exact-head CI evidence, but remains Draft/open/unmerged with no review submissions.
+- Production D1 has zero active Owner and zero owner_guard rows. Production Owner bootstrap custody is therefore not accepted.
+- Main branch-protection endpoint returned 403 through the connected GitHub integration; protection state is BELUM DIKETAHUI.
