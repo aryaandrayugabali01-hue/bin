@@ -1760,3 +1760,12 @@ Current run authority is the explicit four-symbol visual-only contract: BTC/USDT
 - No provider has been accepted as the complete, licensed four-symbol feed. Required next evidence is the exact account catalog for all four symbols, written commercial/exchange permissions for the intended user geography, and a tested plan-specific rate-limit/freshness contract.
 - References: [Kraken OHLC](https://docs.kraken.com/exchange/api-reference/spot-websocket-v1/ohlc), [Kraken markets](https://support.kraken.com/articles/kraken-markets), [Kraken CLI forex coverage](https://docs.kraken.com/home/cli), [Kraken API use notice](https://docs-legacy.kraken.com/api/docs/guides/global-intro/), [Twelve Data Forex API v2](https://support.twelvedata.com/en/articles/12520817-forex-api-v2), [Twelve Data symbol catalog](https://support.twelvedata.com/en/articles/5620513-how-to-find-all-available-symbols-at-twelve-data), [Twelve Data business pricing](https://twelvedata.com/pricing-business).
 - Status remains **NO-GO**.
+
+
+## Run G0-R692 — current feed wiring and provider rights
+
+- Current src/market-data.js blob bc918d5466e2a308682e8bd54561ed3f8d0c2357 is a legacy 24-hour ticker for PAXG/BTC/ETH/BNB/SOL/XRP with Kraken/Binance/CoinGecko paths; it does not implement the exact four-symbol/five-timeframe Member feed.
+- Current src/ui.js blob 42ff35cb316b221f7deb80b0598f4f821d11be34 renders a placeholder chart in Member Arena and does not provide functional 1m/5m/15m/30m/1H chart controls. The pre-confirmation text is abbreviated and does not match the exact BOS disclosure.
+- Kraken's official API notice requires prior permission for certain non-personal commercial use of public endpoint data, including market data: https://docs-legacy.kraken.com/api/docs/guides/global-intro/.
+- Twelve Data Terms of Use (last updated 2026-11-28) allow external display/redistribution only when the subscription tier, add-on or separate written agreement grants it: https://twelvedata.com/terms. Business pricing says external display is subject to exchange licensing, non-US price data requires additional approval, redistribution requires a separate agreement, and Basic is evaluation-only/non-commercial: https://twelvedata.com/pricing-business.
+- Exact account catalog coverage for BTC/USDT, ETH/USDT, XAU/USD and EUR/USD, and the required timeframes under the intended account/license, remain BELUM DIKETAHUI. No provider is accepted.
