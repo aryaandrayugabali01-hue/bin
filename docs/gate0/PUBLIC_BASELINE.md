@@ -293,3 +293,13 @@ This closes the source-level style drift on the candidate only. It does not repl
 - Captured public root with fullPage disabled at CSS viewport 1365×900, DPR 1, desktop; PNG physical dimensions verified as 1365×900.
 - Artifact: `docs/gate0/screenshots/run680-public-root-desktop-1365x900-viewport.png`; SHA-256: f8b4898af15844ceaf99327a71a5d70241c72febc3ec2a7d92fec9b9763e19c4; bytes: 18068.
 - The earlier full-page desktop image is retained as supplemental evidence only; this viewport-only image is the fixed-size comparison artifact.
+
+
+## Run G0-R681 live public spot check — 2027-01-01 10:50 WIB
+
+Cloudflare Browser Rendering content API, desktop viewport 1365×900 DPR 1:
+- GET-equivalent rendered navigation to https://biner.my.id/: origin status 200, title “Biner | BINER”, final URL https://biner.my.id/.
+- https://biner.my.id/privacy: origin status 200, title “Kebijakan Privasi | BINER”.
+- https://biner.my.id/terms: Browser Rendering returned HTTP 429 / error 2001 and requested a 10-second cooldown. No origin status is inferred for /terms from that rate-limited request.
+- No screenshot was generated in this spot check. Retain the previously accepted Run 575/582 baseline: 48/48 captures, 28/28 HTTP checks and 24/24 visual pairs. Current full-route refresh remains partial.
+- No public/auth source, static asset, Worker or D1 change occurred.
