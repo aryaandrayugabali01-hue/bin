@@ -757,3 +757,14 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - **Blockers:** Worker v95 contract drift, missing Owner/bindings, 0028 schema and 100,000 stake cap, incomplete batch archival write guard, unverified market feed, failed browser QA and restore download.
 - **Next:** `G0-R698-OWNER-BOOTSTRAP-AND-PRODUCTION-ROLLBACK-PROVENANCE`.
 
+
+
+## G0-R698 — Owner custody, D1 and rollback provenance (2027-01-02T02:30:23+07:00)
+
+- **Task:** `G0-R698-OWNER-BOOTSTRAP-AND-PRODUCTION-ROLLBACK-PROVENANCE`.
+- **Evidence:** `docs/gate0/evidence/run698-live-v95-owner-d1-market-rollback-recheck-20270102-0230.md`.
+- **Completed:** reopened/verifed exact authority ZIP SHA and 64/64 manifest; refreshed main/audit branch identity; confirmed active v95 deployment/version/source commit and binding names; inspected Owner candidate PR #183 exact-head CI/review state; ran D1 SELECT/PRAGMA for migration, role counts, Owner/auth/assignment/Top Up schema, batch triggers and Koin table counts; confirmed PR #176 CI/browser failure details and D1 bookmark/Worker v89 rollback provenance.
+- **Checks:** archive PASS; PR #183 exact-head validate SUCCESS (422/422, deploy skipped); PR #176 UI Boot 598/6 and Biner CI 599/5 FAIL; live observation workers.dev boot PASS; D1 rows_written=0, changed_db=false.
+- **Production writes:** none; no Worker, D1, binding, secret, public/auth page, user, balance, ledger, round or settlement changed.
+- **Blockers:** Owner bindings/Owner row/active Admin absent; auth_epoch and Admin assignment schema absent; v95 Top Up/IDR and 12-symbol feed drift; current-v95 public baseline incomplete; restore/rollback not verified.
+- **Next:** `G0-R699-CURRENT-V95-PUBLIC-ROUTE-BASELINE-AND-RESTORE-ARTIFACT-RECOVERY`.
