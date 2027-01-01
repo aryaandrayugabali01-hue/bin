@@ -567,3 +567,10 @@ All five core routes were captured at 1365×900 CSS viewport / DPR1. Each return
 | `/owner/login` | `public-baseline-run702-owner-login-1365x900.png` | `7c1c5a023d7e79e957dce7865701560a154d5dc1993ddc8f87f5122ec9d04505` | 16,640 |
 
 Artifacts are stored under `docs/gate0/evidence/` on `audit/gate0-v11`. The `/owner/login` capture proves only the login shell route, not successful Owner authentication. Cross-page visual comparison against Run700 and 360/390/430 responsive captures remain pending.
+
+
+### G0-R702 360px mobile root capture — 2027-01-02
+
+- Captured `/` at 360×800 CSS viewport, DPR2, mobile/touch emulation; origin HTTP 200.
+- Artifact: `docs/gate0/evidence/public-baseline-run702-home-360x800.png`; SHA-256 `8d4a7174bcb8ff3d679d0c9755cb758953f15b5ebe070f68a46bfd035cf5eeee`; size 18,045 bytes.
+- Root desktop 1365×900 and mobile 360×800 / 390×844 are now captured. 430×932 and cross-viewport visual comparison remain pending.
