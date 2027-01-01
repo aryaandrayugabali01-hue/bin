@@ -255,3 +255,13 @@ No public/auth page was deployed or changed in production; the only `src/ui.js` 
 - The two stale password assertions found in CI #5925 are corrected in `tests/registration-password.test.mjs` and `tests/source.test.mjs`; the backend and UI are restored to current-main six-character baseline.
 - Latest Biner CI #5950 is IN_PROGRESS; setup and dependency installation PASS, isolated D1 migration step is IN_PROGRESS. Source/regression tests have not started. No exact-head PASS claimed.
 - The previous run #5943 was cancelled when the new commits arrived; it is not a failure result.
+
+
+### Provider documentation and final run state
+
+- Biquote official API docs confirm `/api/latest`, per-symbol ticks, OHLC and 1m/5m/15m/30m/1h intervals. Terms permit commercial in-product display to authenticated users but prohibit raw-feed redistribution and provide no SLA; prices are indicative and third-party rights may apply.
+- Kraken official docs confirm AssetPairs lookup and 1/5/15/30/60-minute OHLC intervals. Frankfurter provides daily reference rates without API keys or SLA. These docs validate API shape only, not live mapping or freshness.
+- Candidate `fetchJson()` still lacks Retry-After/backoff for Biquote 429/503; the live QA script still validates only 15m OHLC. Both remain market acceptance gaps.
+- Dipayuk docs remain unverified: `www.dipayuk.com/docs` could not be retrieved; `docs.dipay.id` is a different provider and its API contract does not validate the candidate adapter.
+- Audit branch docs updated through commit `0e5fe13a69656245a11ab42d356521b620359539`.
+- PR #179 current head `556ae4b797aa1ea6ca8486a99f8ad01469382c08`; CI #5950 remains in source/regression validation after isolated D1 migrations PASS. No final exact-head result yet.
