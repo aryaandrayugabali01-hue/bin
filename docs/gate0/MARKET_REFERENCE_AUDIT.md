@@ -1600,3 +1600,10 @@ On QA branch `qa/revisi9-integration-20270101` at head `21694a53f3b85cf94aabde40
 - Frankfurter documents daily reference rates, no API key, commercial use, and no SLA. Its licence page notes that underlying provider terms still apply. The candidate's 72-hour FX freshness limit is a local application threshold, not a provider SLA. Sources: https://frankfurter.dev/ and https://frankfurter.dev/license/ (checked 2027-01-01).
 
 These public documents establish endpoint availability and general usage terms only. They do not prove live per-symbol quote quality, exact Kraken BTCEUR mapping, all-five-timeframe OHLC acceptance, actual provider-source entitlement, or the candidate's freshness/fallback behaviour. Runtime acceptance remains pending.
+
+
+### Rate-limit and provider error handling — source-level gap
+
+The candidate's shared `fetchJson()` in `src/member-market.js` performs one fetch with a 7-second timeout and throws a generic `Provider HTTP {status}` error for non-2xx responses. It does not parse `Retry-After`, preserve provider error codes, or implement backoff for 429/503. Biquote's API reference explicitly documents 429 responses with `Retry-After: 60` and instructs callers to wait before retrying. This is a Gate 0 market-resilience acceptance gap. Current callers fail closed to unavailable/stale states, but the retry schedule and user-visible retry metadata are not implemented.
+
+The live QA script currently checks 15-minute OHLC only, not all five required chart timeframes. It therefore cannot establish complete timeframe acceptance even if its current run succeeds.
