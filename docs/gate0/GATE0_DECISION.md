@@ -721,3 +721,11 @@ No production data or deployment changes were made. Full evidence: [Run G0-R695]
 **Decision remains NO-GO.** Current Worker v92 is sourced from open draft PR #176 and is not in parity with the 19 December BOS authority: 12 symbols, H4, active Top Up UI/API, and IDR-per-Koin constants remain in deployed source. Production D1 remains at migration 0028, with a 100,000 Koin stake ceiling and legacy batch write surface. Owner secrets/record and active Admin custody are absent. Custom-domain public smoke is blocked by edge challenge; post-v92 browser verification is pending. Restore/rollback and provider runtime coverage remain incomplete.
 
 No functional round, outcome, ledger, provisioning, schema, or production data work is authorized by this Gate 0 result. See [Run G0-R696](evidence/run696-live-v92-authority-drift-public-boot-and-owner-audit-20270102-0030.md).
+
+
+## Live deployment v93 addendum (2027-01-02 00:35 WIB)
+
+- Current active Worker is v93 at 100% traffic, sourced from PR #176 commit `5b37d86efd7141f8c38c5500ff0f167d57703c5a`; PR #176 remains open/draft/unmerged.
+- v93 source still contains the 12-symbol catalog, H4 timeframe, IDR-per-Koin constants, Top Up UI and Top Up GET/POST route. Production D1 remains at migration 0028 and has no `koin_topup_orders` table.
+- The v93 source removes the stale carousel reference, but post-v93 browser acceptance remains unverified because the preceding UI Boot QA run failed before Chromium and the v93 commit has no exact-head CI run.
+- See [Run G0-R696 evidence](evidence/run696-live-v92-authority-drift-public-boot-and-owner-audit-20270102-0030.md).
