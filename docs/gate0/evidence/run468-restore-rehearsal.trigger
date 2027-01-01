@@ -143,3 +143,9 @@ run674-exact-head-owner-admin-global50-restore
 task=G0-674-OWNER-ASSIGNMENT-AND-RESTORE-WORKFLOW-SOURCE-REVIEW-001
 candidate_head_before=7c8948c6b4ab061c65a7abe939649f364c2b071e
 reason=After pinning the G0-537 Owner/Admin QA workflow to the exact triggering commit, rerun disposable-local-D1 Owner direct-credential, Owner-created first Admin, exactly-one Global 50.00% PROBABILITY policy and immutable Admin-attributed audit acceptance. Export production D1 read-only, verify migration 0028, restore only into isolated local D1, apply exact candidate migrations, verify integrity and Admin A/B assignment isolation, and run full source/regression checks. No production D1 writes, Worker deployment, secret changes, provisioning, balance/ledger/round mutations, or public/auth changes.
+
+
+run679-exact-head-admin-login-uniform-401-and-restore
+task=G0-679-ADMIN-LOGIN-UNIFORM-FAILURE-AND-RESTORE-TEST-FIX-001
+candidate_source_test_head=5ed9e1884dd463342dfb5193d863fbfdb5c73662
+reason=The prior exact-head CI #53055694845 exposed four actionable auth test mismatches and one malformed regex that caused tests/production-backup-restore-workflow.test.mjs to fail at module parse. Candidate src/index.js now returns the same 401 INVALID_CREDENTIALS for missing/unprovisioned/invalid Admin credentials and uses the managedAccount name expected by the active tests; the restore workflow test regex is corrected. Re-run the exact triggering candidate's source/regression suite, direct Owner/Admin/Global-50 QA and read-only production D1 export restored only to isolated local D1. No production writes, migrations, secrets changes, provisioning or deployment.
