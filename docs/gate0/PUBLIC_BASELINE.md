@@ -511,3 +511,15 @@ Both files were re-fetched from GitHub and verified as complete PNGs. The trunca
 - Verified privacy mobile screenshot: `evidence/screenshots/run700-privacy-mobile-390x844.png`, CSS viewport 390×844, dSF 2, PNG 780×1688, 709274 bytes, SHA-256 `126b69fe421cd179794ad61f04554a4a7b5f3096b0316f27f9932570d570a545`. Complete PNG/IEND verified from the stored GitHub blob.
 
 - Verified terms mobile screenshot: `evidence/screenshots/run700-terms-mobile-390x844.png`, CSS viewport 390×844, deviceScaleFactor 2, PNG 780×1688, 699620 bytes, SHA-256 `15ca2127852bb67208acdbdcfcb01e3f9d2d9b36772e58010536e2bfa1ef3ba4`. Complete PNG/IEND verified from the stored GitHub blob.
+
+## G0-R700 auth-route screenshot extension
+
+Additional mobile screenshots (CSS viewport 390x844, deviceScaleFactor 2, PNG 780x1688; captured through connected Cloudflare Browser Rendering and stored as audit-branch blobs):
+- evidence/screenshots/run700-privacy-mobile-390x844.png: SHA-256 126b69fe421cd179794ad61f04554a4a7b5f3096b0316f27f9932570d570a545, 709274 bytes.
+- evidence/screenshots/run700-terms-mobile-390x844.png: SHA-256 15ca2127852bb67208acdbdcfcb01e3f9d2d9b36772e58010536e2bfa1ef3ba4, 699620 bytes.
+- evidence/screenshots/run700-admin-login-mobile-390x844.png: SHA-256 b0c29c54b1a38ab191090daae7b358d21b7a0eac663c92e14c7359572a1ecc80, 67756 bytes.
+- evidence/screenshots/run700-owner-login-mobile-390x844.png: SHA-256 d8ebeb7a37553d94e06e873cafe3847eec9e0936021e2dc2ed0fc64aa4f230be, 67814 bytes.
+- evidence/screenshots/run700-member-login-mobile-390x844.png: SHA-256 89c2c6eaf950e40f83ecbe66809eaf80f548aac00411fb22916179bdc9505eb1, 365077 bytes.
+- evidence/screenshots/run700-member-register-mobile-390x844.png: SHA-256 820cc9752326aa92cf5d18c7a3dc9231ef9d773883e37dbd1c207a5abd2d319d, 68040 bytes.
+
+Root mobile and desktop screenshots are recorded above. Remaining aliases (/index.html, /privacy-policy, /terms-of-service, /admin, /owner) still need same-viewport captures or redirect/alias proof. Screenshots are audit evidence only; no public/auth source changed.
