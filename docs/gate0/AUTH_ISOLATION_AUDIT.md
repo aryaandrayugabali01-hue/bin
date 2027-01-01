@@ -207,3 +207,12 @@ Read-only production counts: Admin/CLOSED=1; Member/ACTIVE=5; Member/CLOSED=11; 
 - `tests/notifications-runtime.test.mjs`: notification list/read operations are scoped to the signed-in user.
 - `tests/owner-scope.test.mjs` and `tests/role-isolation.test.mjs`: Owner/Admin/User route separation is covered.
 - These tests run on isolated synthetic/local data. They do not prove production Worker v89 parity or live account isolation.
+
+
+### Run G0-R683 — live Worker custody and auth schema recheck (2027-01-01 12:29 WIB)
+
+- Active Worker v89 secret metadata lists only `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`. The `DB` binding is present. No Owner credential/bootstrap binding name is present; secret values were not read.
+- Production D1 role/status counts: Admin/CLOSED=1; Member/ACTIVE=5; Member/CLOSED=11; Owner=0; `owner_guard`=0.
+- `PRAGMA table_info(users)` confirms no `auth_epoch` column. `admin_user_assignments` is absent. These are production parity failures, not proof that the isolated candidate is incorrect.
+- PR #183 remains Draft/open/unmerged. Its exact-head CI #53089804661 passes 422/422, but current main and Worker v89 still contain the legacy Admin secret bootstrap path.
+- No secret values, credentials, user PII, provisioning, or production writes were accessed or changed.
