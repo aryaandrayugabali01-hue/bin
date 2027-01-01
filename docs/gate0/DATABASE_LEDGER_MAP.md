@@ -212,3 +212,18 @@ Read-only SQL against D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding DB
 - Live `koin_policy_batches` has only `koin_policy_batches_no_delete`; no INSERT/UPDATE retirement triggers. Main migration 0033 adds those guards, but 0033 is not applied.
 - Existing round and policy triggers reject non-PROBABILITY and batch references/configuration. This does not retire writes to the legacy batch table itself.
 - All D1 queries were SELECT/reporting PRAGMA only; `rows_written=0`, `changed_db=false`. No DDL/DML/migration.
+
+
+## Run G0-R684 — live D1 schema and ledger parity (2027-01-01 13:25 WIB)
+
+Read-only Cloudflare D1 evidence:
+
+- Database `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`; 24 tables.
+- `d1_migrations` latest row is 0028 `0028_winrate_multiplier_contract.sql`, applied 2026-12-15 04:30:11.
+- Role/status aggregate: Admin/CLOSED=1, Member/ACTIVE=5, Member/CLOSED=11, Owner=0; `owner_guard`=0.
+- `koin_accounts`, `koin_ledger`, `koin_rounds`, `koin_policy_versions`, `koin_policy_audit` each contain 0 rows.
+- Production `koin_rounds` CHECK still contains only historical `.vxc` symbols. Migration 0030 is not applied.
+- `koin_round_validate_stake_bounds` still allows 10,000,000 cents (100,000.00 Koin). Migration 0032's 5,000,000-cent cap is not applied.
+- `koin_policy_config_only_winrate` is present. `koin_policy_batches_no_delete` is present, but no INSERT/UPDATE retirement trigger exists; migration 0033 is not applied.
+- Migration 0031 Global 50.00% seed is absent. Its actor SELECT requires an ACTIVE Admin or Owner; production has neither, so the seed cannot be assumed to create a policy until custody preconditions are met.
+- All statements were read-only; rows_written=0, changed_db=false. No production schema/data mutation occurred.
