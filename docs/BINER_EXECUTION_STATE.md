@@ -86,20 +86,15 @@ No remote D1 migration, production data mutation, authentication change, or paym
 
 This section previously contained product decisions from older sessions. Those clauses are withdrawn from active use. The original wording remains in the immutable ZIP and dated records for audit traceability only.
 
-## 5. Current workstreams
+## 5. Current operational workstreams
 
 | Workstream | Status | Evidence / next action |
 |---|---|---|
-| Persistent execution workflow | DONE | Commit e11a6a5e5370b452828a695d638af722f05c9adf; five files verified on main; GitHub Actions run #432 validation and Worker deployment succeeded. |
-| Gate 0 baseline and dependency map | IN PROGRESS | Source and repository structure have only been sampled. Complete auth, public-page, legacy API, data ownership, Worker, and D1 dependency mapping from current code. |
-| Koin valuation and Admin manual credit specification | NOT STARTED in repository | Add the companion addendum and reconcile it against the active package. |
-| Koin provisioning, balance, reservation, ledger, recovery | NOT STARTED / NOT VERIFIED | Design against actual D1 tables, APIs, and migration history before modifying schema or routes. |
-| Admin Winrate Global / Per User backend | NOT STARTED / NOT VERIFIED | Trace current code and persisted policy model; preview UI is not backend proof. |
-| Outcome engine and regression invariants | NOT STARTED / NOT VERIFIED | Verify server authority, immutable round snapshot, outcome distribution, idempotency, isolation, failure recovery, and settlement. |
-| Public pages and authentication regression | NOT STARTED / NOT VERIFIED | Map exact routes and dependencies, then test before and after relevant changes. |
-| Production D1 data | RETAINED / NO WRITE | Legacy rows and existing migration history preserved; no production D1 mutation in this work unit. |
-| Legacy runtime retirement | LIVE / CLOUDFLARE CONTROL-PLANE VERIFIED | PR #45 hardening merged; main commit `7283ad8ecad2e3ee4120ac4052273da76ea10fd1`; Actions #653 validation and #654 production deploy passed; Worker version `ab539ab7-505d-46ab-a8a4-1f7219e0daf6` at 100%. |
-| Production Worker state after retirement | LIVE / 100% ALLOCATION | Cloudflare deployment ID `57464696-7578-4857-aca3-ab457e859b19`; version `ab539ab7-505d-46ab-a8a4-1f7219e0daf6` (68). External HTTP probe could not be performed from this tool environment; API behavior is covered by CI route tests. |
+| Gate 0 baseline and dependency map | IN PROGRESS | Complete source, public-page, authentication, API, database and release evidence relevant to the three active product rules. |
+| Public pages and authentication regression | NOT STARTED / NOT VERIFIED | Capture and verify the approved public/auth baseline before any release. |
+| Production D1 data | RETAINED / NO WRITE | Preserve existing records and migration history during Gate 0. |
+| Legacy runtime retirement | LIVE / CLOUDFLARE CONTROL-PLANE VERIFIED | Historical deployment evidence is retained in the entries below; re-check the current deployment before release. |
+| Production Worker state after retirement | LIVE / HISTORICAL SNAPSHOT | Current production state is stated in the authoritative snapshot at the top of this checkpoint. |
 
 ## 6. Validation baseline
 
@@ -116,11 +111,9 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 
 ## 7. Immediate next actions
 
-1. Read current source, migrations, and tests only for the Gate 0 workstream; finish the authentication, public-page, legacy API, and data dependency map.
-2. Commit and reconcile the Koin valuation/Admin manual-credit addendum against the package rules.
-3. Design and implement provisioning, balance, reservation, ledger, recovery, and Admin Winrate persistence on local D1; add invariant and regression coverage before any production migration.
-4. Update this checkpoint with exact changed paths and test evidence after each work unit.
-
+1. Complete the Gate 0 evidence map for the three active product rules: QRIS Dipay Top Up, the exact 12-symbol Market Reference catalogue, and 1 Koin = Rp100.
+2. Verify public/auth regression, Owner/security, backup/restore and release safeguards as operational acceptance evidence.
+3. Record exact changed paths, commit SHA and test results in this checkpoint.
 
 ## 9. Legacy decommission work unit — 2026-12-13
 
