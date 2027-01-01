@@ -265,3 +265,31 @@ No public/auth page was deployed or changed in production; the only `src/ui.js` 
 - Dipayuk docs remain unverified: `www.dipayuk.com/docs` could not be retrieved; `docs.dipay.id` is a different provider and its API contract does not validate the candidate adapter.
 - Audit branch docs updated through commit `0e5fe13a69656245a11ab42d356521b620359539`.
 - PR #179 current head `556ae4b797aa1ea6ca8486a99f8ad01469382c08`; CI #5950 remains in source/regression validation after isolated D1 migrations PASS. No final exact-head result yet.
+
+Run G0-R10 — 2027-01-01T09:29:33+07:00 Asia/Jakarta
+
+**Gate 0: NO-GO.**
+
+### Authority and package verification
+- Reopened `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` PASS.
+- This run follows the direct BOS instruction supplied in the active request: 19-Dec payout correction `r=0.85–0.95`, step 0.01; PROBABILITY only; BATCH_QUOTA retired; 100.00–50,000.00 Koin stake; closed-loop non-cash; Top Up disabled; no Koin/IDR conversion; Market Reference visual only with BTC/USDT, ETH/USDT, XAU/USD, EUR/USD and five chart timeframes.
+- Current `main` contains `docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md` (blob `7257bcbea8662fbf151830441b24aec7d3a6a58a`) asserting QRIS Top Up, 12 symbols and Rp100/Koin. Those clauses directly conflict with the current BOS instruction and are recorded as authority drift, not adopted in this run.
+
+### Repository and candidate evidence
+- Repository visibility `public`, default branch `main`; current main SHA `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7`.
+- Audit branch `audit/gate0-v11` latest commit before this entry `19c86cb1921629cb59e220ff7d88c0289f8df77a`.
+- PR #179 remains Draft/open/unmerged; base main `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7`, head `556ae4b797aa1ea6ca8486a99f8ad01469382c08`, 23 commits and 87 changed files.
+- PR #179 contains out-of-scope QRIS Top Up implementation (`src/koin-topup.js`), migration `0041_koin_topup_qris.sql`, Rupiah conversion (`src/koin-conversion.js`) and a 12-symbol catalogue (`src/config/catalog.js`). It is not eligible for merge/cherry-pick under the current BOS instruction.
+- Exact-head Biner CI #53070661824 failed after local D1 migration passed: 555/559 tests passed, 4 failed. Failing tests: `source.test.mjs` #439 (expected `--gold:#00d5e8`), `stage1-visual-first.test.mjs` #450 (public legal pages expected no `#ff6b2c`), #452 (expected no orange accent), and #455 (expected `--gold:#00d5e8`). Worker build was skipped after test failure. These assertions require reconciliation against the ZIP palette, which explicitly includes Orange `#FF6B2C`; do not silently delete an approved palette token or alter frozen public pages to satisfy stale assertions.
+- Current main CI #53066308875 succeeded; deploy job skipped.
+
+### Production recheck (read-only)
+- Cloudflare Worker `biner` v89 at 100% traffic; D1 binding `DB`, database `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; custom domain `biner.my.id`.
+- D1 applied migration remains `0028_winrate_multiplier_contract.sql`. Production table inventory has 24 tables; `admin_user_assignments` and `koin_topup_orders` are absent.
+- Read-only SELECT counts: Owner 0; owner_guard 0; Koin accounts 0; Koin ledger 0; rounds 0; policy versions 0; policy audit rows 0. User status counts: Admin/CLOSED 1, Member/ACTIVE 5, Member/CLOSED 11.
+- All D1 reads in this run reported `rowsWritten=0`; no mutation was sent.
+
+### Safety and next exact work
+- No production Worker, D1, secrets, users, balances, ledger, rounds, settlements, public pages or auth pages were changed. No production deployment or migration occurred.
+- PR #179 remains an incompatible Draft candidate; do not merge it. Continue Gate 0 on the audit branch, first closing authority drift and then collecting fresh public-route/screenshot baseline, Owner custody and restore/rollback evidence. Functional implementation remains locked until Gate 0 GO.
+
