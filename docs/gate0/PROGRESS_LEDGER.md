@@ -588,3 +588,4 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - Gate 0: NO-GO.
 - Next exact task: obtain current licensed provider account catalog/rights for the four exact symbols and five timeframes, then verify freshness/error handling in isolated QA; keep production unchanged.
 - Follow-up public documentation check: Twelve Data documents /cryptocurrencies and /forex_pairs catalogs, XAU/USD and BTC/USD examples, and 1min/5min/15min/30min/1h intervals; exact BTC/USDT and ETH/USDT account rows remain BELUM DIKETAHUI.
+- Commit evidence for this run: initial evidence file commit 6383fa5007bca7c24e7e7da126a19d76d47e019b; GATE0_DECISION update cdbb0980f0f7222dc2d69f7b7d76e24fa6f605d0; final market/evidence follow-up commits 1f77dd6386f81de9b26722d1ff0d5a3664980616 and 12756227b49b13459c4fc2f9a5ddcc94a921db02; branch HEAD before this progress append 1c68232e6c2cc30757ac8bc1386c604b7bc121e3.
