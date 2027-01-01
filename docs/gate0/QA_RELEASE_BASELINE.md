@@ -647,3 +647,11 @@ The deployed v89 source commit's `src/ui.js` does not contain the literal `Top U
 - D1 export API completed but the R2 SQL download remains blocked by the tool's Cloudflare-API-only egress and container DNS failure. Restore/import/rollback remains **BELUM TERBUKTI**.
 - No production deployment or migration occurred. Details: [Run 697](evidence/run697-live-v95-d1-trigger-topup-market-owner-recheck-20270102-0131.md).
 
+
+
+## G0-R698 — current v95 CI, browser and rollback provenance (2027-01-02T02:30:23+07:00)
+
+- PR #176 UI Boot/Mobile QA #53175005506: 598 PASS / 6 FAIL; PR #176 Biner CI #53175005618: 599 PASS / 5 FAIL; deploy job SKIPPED. Failing assertions include boot query-all helper, empty CSS rule hygiene, public/auth source-block hash, and public loader/initialPublicLanding checks. UI Boot QA also lacked the historical v89 Git object for its rollback-compatibility test.
+- PR #176 live observation #53175005497: SUCCESS; workers.dev root HTTP 200 and mobile Chromium boot passed at 393×852. The custom-domain probe returned a Cloudflare challenge page with HTTP 200; full current-v95 public route/screenshot parity is not established.
+- Cloudflare deployment history exposes prior v89 version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` / deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1` as a candidate rollback target only. D1 current and 2026-12-24 Time Travel bookmarks are available; restore/rollback remains NOT VERIFIED.
+- Evidence: [Run G0-R698](evidence/run698-live-v95-owner-d1-market-rollback-recheck-20270102-0230.md).
