@@ -231,3 +231,15 @@ Cloudflare version detail for v89 confirms `source=wrangler`, `created_on=2026-1
 - Main CI #53107088704: SUCCESS, full local D1 migration and validation steps passed, production deploy SKIPPED. PR #183 exact head #53119331234: SUCCESS, 422/422, deploy SKIPPED; PR remains open/unmerged and has no reviews or requested reviewers.
 - Public baseline remains accepted for the same v89 version by Run 655 (48/48 captures, 28/28 HTTP checks, 26/26 visual pairs). Current web-reader open of `https://biner.my.id` was inaccessible at the retrieval layer and returned no origin HTTP status; no new outage/status is inferred.
 - Evidence: `docs/gate0/evidence/run690-live-production-owner-market-recheck-20270101-1930.md`.
+
+
+## Run G0-R691 — baseline identity and production D1 counters (2027-01-01T20:24:31.419+07:00)
+
+- Authority archive SHA-256 MATCH: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- GitHub main: `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`; audit branch before this run: `3db4811df1a1c03d5c80e4b4e228f74cc7b07362`.
+- Worker `biner`: v89, active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic.
+- D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 24 tables; 28 applied migrations; latest `0028_winrate_multiplier_contract.sql`.
+- Current read-only counters: active Owner=0; owner_guard=0; active Admin=0; Koin accounts=0; Koin ledger=0; rounds=0; active Global policy=0; batch INSERT/UPDATE guards=0.
+- D1 Studio reports rowsWritten=0. Mode remains production metadata GET + SELECT-only D1 + GitHub read-only source/PR/CI inspection. `changed_db=false`.
+- No public/auth page, Worker, D1, binding, secret, traffic, user, balance, ledger, round or settlement changed.
+- Evidence: `evidence/run691-provider-rights-symbol-coverage-and-d1-parity-20270101-2024.md`.
