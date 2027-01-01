@@ -37,7 +37,7 @@
 
 ### Gate 0 decision
 
-**GATE 0: NO-GO.** The active product authority now contains only AC-1/2/3. Remaining release blockers are implementation and exact-head CI, QRIS Top Up runtime/payment acceptance and merchant limits, exact 12-symbol catalogue/feed acceptance, Rp100/Koin conversion acceptance, production secrets and Owner setup, independent review, production protection, and schema-aware backup/restore/Worker rollback evidence. No five-timeframe, round, stake, Winrate, payout, or other historical gameplay rule is an active product requirement.
+**GATE 0: NO-GO.** The active product authority now contains only AC-1/2/3. Remaining release blockers are implementation and exact-head CI, QRIS Top Up runtime/payment acceptance and merchant limits, exact 12-symbol catalogue/feed acceptance, Rp100/Koin conversion acceptance, production secrets and Owner setup, independent review, production protection, and schema-aware backup/restore/Worker rollback evidence. No five-timeframe, round, stake, payout, or other non-Winrate historical gameplay rule is an active product requirement; the existing Winrate rule remains unchanged.
 
 No production action is authorised by this checkpoint. All following dated entries are historical execution records; where their product wording conflicts with the 1 January 2027 authority, the authority document above prevails.
 
