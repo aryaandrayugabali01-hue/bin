@@ -330,3 +330,8 @@ The configured documentation URL `https://www.dipayuk.com/docs` was not retrieva
 ## Run G0-R681 PR #180 exact-head follow-up
 
 PR #180 head is now 77aa486e4b69fceb1fb06864a470b80f923681c9 after adding exact four-symbol UI assertions. Biner CI #53085179879 is in progress; setup, dependency install and the isolated full D1 migration step have completed, while source/regression validation is still pending. No pass/fail result is claimed yet.
+
+
+### Run G0-R681 follow-up — PR #180 current head
+
+PR #180 now points to 77aa486e4b69fceb1fb06864a470b80f923681c9 (five commits, three files). Biner CI #53085179879 is still in progress. Setup, dependency installation and the isolated full D1 migration are PASS; source/regression validation has not completed. No test-suite result is claimed.
