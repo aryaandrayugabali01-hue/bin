@@ -26,7 +26,8 @@ function json(data, status = 200, headers = {}) {
   return response(JSON.stringify(data), status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers });
 }
 function fail(message, status = 400, code = 'BAD_REQUEST') {
-  return json({ ok: false, error: { code, message } }, status);
+  const headers = status === 429 ? { 'Retry-After': '900' } : {};
+  return json({ ok: false, error: { code, message } }, status, headers);
 }
 async function readJson(request) {
   try { return await request.json(); }
