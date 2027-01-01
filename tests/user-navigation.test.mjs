@@ -90,7 +90,7 @@ test('Member inbox is independent from MOU links and never renders MOU notificat
 
 test('Member UI removes the duplicate A/K/R/S/P shortcut grid and retains the four primary tabs',()=>{
  assert.doesNotMatch(APP_HTML,/member-top-nav|biner-member-top-nav|memberTopNavMarkup|memberTopNavTarget/);
- const nav=APP_HTML.match(/<nav id="bottom" class="bottom" aria-label="Navigasi utama">[\\s\\S]*?<\\/nav>/)?.[0]||'';
+ const nav=APP_HTML.match(/<nav id="bottom" class="bottom" aria-label="Navigasi utama">[\s\S]*?<\/nav>/)?.[0]||'';
  const entries=[...nav.matchAll(/data-nav="([^"]+)"/g)].map(match=>match[1]);
  assert.deepEqual(entries,['home','arena','results','profile']);
  assert.equal((nav.match(/class="navbtn/g)||[]).length,4);
