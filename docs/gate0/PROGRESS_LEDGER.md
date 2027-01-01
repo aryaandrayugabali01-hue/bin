@@ -440,3 +440,8 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - Current main market feed still uses six bases (PAXG/BTC/ETH/BNB/SOL/XRP), while Koin Home/Arena displays four required names but placeholders; no five-timeframe feed acceptance. Koin outcome engine does not use market prices. Exact required Member disclosure sentence is absent.
 - D1 Time Travel bookmarks exist for current state, 2026-12-24 and 2026-12-08; Worker v88 is available as prior version. No restore or rollback rehearsal was run.
 - Current main CI #53107088704: 419/419 PASS, deploy skipped. PR #183 synchronized head #53107309977: 422/422 PASS, deploy skipped. New manual Admin provisioning integration test commit `ad83c8a847a96dc61e8b1af9d64aba187762be59` pending CI after correcting role-cookie test setup.
+
+### Run G0-R685 — Owner/Admin integration test PASS
+
+- Added Wrangler+D1 integration acceptance for Owner-only manual Admin provisioning, duplicate ID rejection, managed Admin login, password-hash non-disclosure, and Member/Admin role denial. Corrected a test cookie-name issue after first run returned 401 instead of reaching role guard.
+- Final exact-head CI #53108239448 on `ad83c8a847a96dc61e8b1af9d64aba187762be59`: 422/422 PASS, full isolated D1 migration PASS, deploy SKIPPED. PR #183 remains Draft/unmerged. Production Worker v89 remains unchanged and still has legacy direct Admin-secret bootstrap.
