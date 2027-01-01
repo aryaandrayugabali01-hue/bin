@@ -1910,3 +1910,11 @@ The exact BTC/USDT and ETH/USDT provider mapping, account entitlement, licensing
 ### Authority supersession correction — 2027-01-02
 
 The 1-Jan-2027 authority document referenced in the historical Run G0-R10 section is superseded by the direct BOS 19-Dec-2026 authority reaffirmed on 2-Jan-2027. It must not be used to activate QRIS/Top Up, 12 symbols or Rp100/Koin. The four-symbol visual-only Market Reference and disabled Top Up contract remain active.
+
+
+
+## G0-R703 — deployed catalogue and D1 symbol parity (2027-01-02 05:25 WIB)
+
+The active Worker v95 source annotation points to PR #176 commit `f7d53334da560831c409a8425130416a13dce748`. Its `src/config/catalog.js` defines 12 symbols and `INTERNAL_NOMINAL_PER_COIN_IDR=100`; `src/member-market.js` contains display-FX conversion helpers and a display-FX cache. This conflicts with the 19-Dec authority: exactly four visual-only symbols, no Koin value or IDR exchange rate.
+
+Production D1 `koin_rounds.symbol` CHECK separately allows six legacy `*.vxc` symbols, not the four approved display symbols. Current main `src/koin-engine.js` accepts BTC/USDT, ETH/USDT, XAU/USD and EUR/USD, but this is not the deployed Worker. Provider commercial rights, per-symbol/timeframe evidence and freshness acceptance remain BELUM DIKETAHUI. Gate 0 remains NO-GO. Evidence: [Run 703](`docs/gate0/evidence/run703-live-v95-d1-readonly-20270102-0525.md`).
