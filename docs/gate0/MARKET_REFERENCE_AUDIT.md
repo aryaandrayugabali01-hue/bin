@@ -1880,3 +1880,9 @@ Current run authority is the explicit four-symbol visual-only contract: BTC/USDT
 ### G0-R699 exact v95 catalog extraction
 
 The active Worker bundle's 12 catalog symbols are `XAGUSD`, `XAUUSD`, `AUDUSD`, `EURUSD`, `GBPUSD`, `NZDUSD`, `BCHUSD`, `BTCEUR`, `BTCUSD`, `DOGEUSD`, `ETHUSD`, and `LTCUSD`. The approved exact pairs BTC/USDT and ETH/USDT are absent; XAU/USD and EUR/USD are represented as XAUUSD/EURUSD. All inspected Biquote catalog entries remain CANDIDATE/UNVERIFIED and have `is5mEnabled=false`. The timeframe constant list (1m, 5m, 15m, 30m, 1h) does not establish per-instrument enablement. The same module declares `INTERNAL_NOMINAL_PER_COIN_IDR=100` and FX references USD/IDR or EUR/IDR, violating the no-Koin-IDR-value contract. Full source evidence: [Run 699](docs/gate0/evidence/run699-current-v95-live-parity-public-d1-ci-recheck-20270102-0324.md).
+
+## G0-R700 — provider symbol and terms recheck
+
+Biquote official documentation retrieved 2027-01-02 documents `BTCUSD`, `ETHUSD`, `XAUUSD`, and `EURUSD`, with OHLC intervals `1m`, `5m`, `15m`, `30m`, and `1h`. It does not document `BTCUSDT` or `ETHUSDT`; exact BTC/USDT and ETH/USDT mapping is therefore unverified. PR #176 catalogue uses BTCUSD/ETHUSD and marks `is5mEnabled=false` for all entries. The 20 required symbol/timeframe combinations have not passed runtime acceptance.
+
+Biquote terms describe quotes as indicative, third-party sourced, potentially delayed/interrupted/incomplete/wrong, and state the free service has no SLA. It may only be a visual reference; never an outcome, payout or Koin-value source. Sources: https://api.biquote.io/docs/ and https://api.biquote.io/terms.html.
