@@ -1291,3 +1291,16 @@ Current main candidate source routes (not production acceptance):
 - Owner-only manual Admin management: `GET /api/owner/admins`, `POST /api/owner/admins`; role is checked from the server session. Owner bootstrap: `POST /api/owner/bootstrap`, requires a Member session and 256-bit bootstrap key when no Owner exists.
 - Koin round handler receives the authenticated server-side `user` object; round ownership is not taken from a free client `user_id`. Production Worker v89 still accepts direct Admin secret login; PR #183 candidate removes this path.
 - Market endpoint `GET /api/market` currently serves legacy six-base ticker data. Requests with `symbol` or `rates` are blocked by the legacy route guard; no accepted five-timeframe reference endpoint is verified.
+
+## Run G0-R688 — Owner bootstrap and Admin provisioning endpoints
+
+| Endpoint | Method | Auth/session | Verified contract | Live status |
+|---|---|---|---|---|
+| `/api/owner/bootstrap` | POST | Active Member or Owner session; bootstrap key | Initial Member→Owner claim requires `BINER_BOOTSTRAP_KEY` in 64-hex format, dual IP/user rate limit, constant-time comparison, singleton Owner guard, and atomic D1 batch for role/guard/session/audit. Existing Owner may recover a session only when guard and Owner identity agree. Paired Owner login secrets disable this route in favor of the separate Owner login. | Source/QA verified on PR #183 branch; production secret names absent, so live bootstrap unavailable. |
+| `/api/owner/admins` | GET | Owner session | Lists managed Admin accounts; password hashes are not returned. | Source/QA verified on PR #183 branch; not deployed. |
+| `/api/owner/admins` | POST | Owner session | Manually creates one managed Admin; validates identifier/password, hashes password, rejects duplicate identifier, writes audit event. | Source/QA verified on PR #183 branch; not deployed. |
+| `/api/admin/login` | POST | Public login endpoint, managed-account credential check | Candidate PR branch rejects legacy Admin secret bootstrap and accepts only an existing ACTIVE managed Admin with a valid stored password hash. | Candidate CI PASS; production v89 still contains the legacy Admin secret fallback. |
+
+- Exact PR #183 head: `9a6b38ae3a76139cd851538b3b78bce35a551606`; CI #53119331234 PASS (422/422); deployment SKIPPED.
+- Production Worker secret-name list lacks `BINER_BOOTSTRAP_KEY`, `OWNER_USERNAME`, and `OWNER_PASSWORD`. No secret values were read.
+- External API consumers and any undocumented route consumers remain **BELUM DIKETAHUI**.
