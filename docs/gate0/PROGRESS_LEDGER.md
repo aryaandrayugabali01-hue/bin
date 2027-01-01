@@ -461,3 +461,9 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - Files updated: Run 686 evidence file, GATE0_BASELINE, QA_RELEASE_BASELINE, DATABASE_LEDGER_MAP, MARKET_REFERENCE_AUDIT, AUTH_ISOLATION_AUDIT, GATE0_DECISION and this progress ledger.
 - Production Worker, D1, bindings, secrets, public/auth pages, users, balances, ledger, rounds and settlements changed: NO.
 - Next task: close Owner bootstrap custody with QA-only proof and formal PR review path; in parallel complete market feed/timeframe and exact disclosure audit, then run isolated restore/rollback rehearsal. Gate 0 remains NO-GO.
+
+### Run G0-R686 follow-up — deployed Top Up placeholder parity
+
+- Exact deployed v89 source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` `src/ui.js` has no literal `Top Up` or `Segera Hadir` label. Current main has the disabled `Segera Hadir` placeholder. This is a UI parity gap; no active payment or ledger Top Up path was established.
+- Updated `docs/gate0/QA_RELEASE_BASELINE.md` at commit `9332892e02a54aa23c76cad8bc3cb25c6aaaca48`.
+- Production state unchanged; Gate 0 remains NO-GO.
