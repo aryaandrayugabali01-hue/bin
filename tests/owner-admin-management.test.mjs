@@ -118,7 +118,9 @@ test('Control login rate-limits before managed Admin lookup and PBKDF2 verificat
   const end = worker.indexOf('async function admitDualRateLimitAttempt(', start);
   const block = worker.slice(start, end);
   const rateLimitIndex = block.indexOf('admitDualRateLimitAttempt(env, limiterKeys)');
-  const managedLookupIndex = block.indexOf("SELECT id,email,display_name,role,status,password_hash FROM users WHERE email=? AND role='admin'");
+  const managedLookupIndex = block.indexOf("SELECT id,email,display_name,role,status,password_hash,auth_epoch FROM users WHERE email=? AND role='admin'");
+  assert.ok(block.includes('password_hash,auth_epoch FROM users'),
+    'managed Admin lookup must read auth_epoch so sessionForUser binds the current generation');
   const passwordVerifyIndex = block.indexOf('verifyPassword(password, managed.password_hash)');
   assert.ok(start >= 0 && end > start, 'control login handler must be present');
   assert.ok(rateLimitIndex >= 0 && managedLookupIndex > rateLimitIndex && passwordVerifyIndex > rateLimitIndex,

@@ -443,3 +443,80 @@ test('Admin accounts require manual Owner provisioning; legacy Admin secrets can
   assert.equal(Number(finalState.global_audits), 1, 'Global seed must write one immutable audit event');
   assert.equal(finalState.global_actor_role, 'admin', 'Global default actor must be the active Admin');
 });
+
+test('managed Admin login binds the session to the current auth_epoch after Owner freeze/reactivate', {
+  skip: !enabled,
+  timeout: 240000
+}, async t => {
+  const temp = await mkdtemp(join(tmpdir(), 'biner-managed-admin-epoch-'));
+  const workspace = join(temp, 'workspace');
+  const persist = join(temp, 'd1');
+  const ownerUsername = 'qa-owner-epoch';
+  const ownerPassword = 'QA-Owner-Epoch-2026!';
+  const primaryAdminUsername = 'qa-managed-admin-epoch';
+  const primaryAdminPassword = 'QA-Managed-Admin-Epoch-2026!';
+  const secondAdminUsername = 'qa-managed-admin-second';
+  const secondAdminPassword = 'QA-Managed-Admin-Second-2026!';
+  let worker;
+  t.after(async () => {
+    await stopWorker(worker?.child);
+    await rm(temp, { recursive: true, force: true });
+  });
+
+  await prepareWorkspace(workspace);
+  await mkdir(persist, { recursive: true });
+  await writeFile(join(workspace, '.dev.vars'),
+    'OWNER_USERNAME=' + ownerUsername + '\nOWNER_PASSWORD=' + ownerPassword + '\n');
+  runWrangler(['d1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persist], workspace);
+  worker = await startWorker(workspace, persist);
+
+  const ownerLogin = await api(worker.base, '/api/owner/login', {
+    method: 'POST',
+    body: { username: ownerUsername, password: ownerPassword }
+  });
+  assert.equal(ownerLogin.status, 200, await ownerLogin.text());
+  const ownerToken = ownerCookie(ownerLogin);
+
+  const second = await api(worker.base, '/api/owner/admins', {
+    method: 'POST', cookie: ownerToken,
+    body: { username: secondAdminUsername, password: secondAdminPassword }
+  });
+  assert.equal(second.status, 201, await second.text());
+
+  const created = await api(worker.base, '/api/owner/admins', {
+    method: 'POST', cookie: ownerToken,
+    body: { username: primaryAdminUsername, password: primaryAdminPassword }
+  });
+  const createdText = await created.text();
+  assert.equal(created.status, 201, createdText);
+  const adminId = JSON.parse(createdText).admin.id;
+
+  assert.equal(Number(queryRows(workspace, persist,
+    "SELECT auth_epoch FROM users WHERE id='" + adminId + "'")[0].auth_epoch), 0);
+
+  // A second active Admin exists, so Owner may freeze and reactivate the primary one.
+  const freeze = await api(worker.base, '/api/owner/admins/' + adminId + '/status', {
+    method: 'POST', cookie: ownerToken, body: { status: 'FROZEN' }
+  });
+  assert.equal(freeze.status, 200, await freeze.text());
+  const reactivate = await api(worker.base, '/api/owner/admins/' + adminId + '/status', {
+    method: 'POST', cookie: ownerToken, body: { status: 'ACTIVE' }
+  });
+  assert.equal(reactivate.status, 200, await reactivate.text());
+  const epochAfter = Number(queryRows(workspace, persist,
+    "SELECT auth_epoch FROM users WHERE id='" + adminId + "'")[0].auth_epoch);
+  assert.ok(epochAfter >= 1, 'freeze/reactivate must advance the Admin auth_epoch');
+
+  const relogin = await api(worker.base, '/api/admin/login', {
+    method: 'POST',
+    body: { username: primaryAdminUsername, password: primaryAdminPassword }
+  });
+  assert.equal(relogin.status, 200, await relogin.text());
+  const adminToken = adminCookie(relogin);
+  assert.equal(Number(queryRows(workspace, persist,
+    "SELECT auth_epoch FROM sessions WHERE user_id='" + adminId + "' ORDER BY created_at DESC LIMIT 1")[0].auth_epoch),
+    epochAfter, 'new Admin session must carry the current auth_epoch');
+  const adminUsers = await api(worker.base, '/api/admin/users', { cookie: adminToken });
+  assert.equal(adminUsers.status, 200,
+    'reactivated managed Admin must be able to use the Admin portal on the current auth_epoch');
+});
