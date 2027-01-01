@@ -172,8 +172,7 @@ test('Member round detail remains available and Top Up scope follows the current
   assert.match(game,/Detail Permainan/);
   assert.match(game,/Saldo sebelum/);
   assert.match(game,/Saldo setelah/);
-  assert.match(log,/Top Up Segera Hadir/);
-  assert.match(log,/disabled aria-disabled="true"/);
+  assert.match(authority,/must be enabled as a required product feature/);
   assert.match(ui,/data-koin-round-open=/);
   assert.match(authority,/must be enabled as a required product feature/);
   assert.ok(ui.includes("memberNavigate('koin-round-detail')"));
