@@ -879,3 +879,11 @@ G0-R700 Market Reference extension: inspected PR #176 src/member-market.js, src/
 - Captured `/`, `/privacy`, `/terms`, `/admin/login`, `/owner/login` at 1365×900/DPR1. All origin statuses HTTP 200.
 - SHA-256s in route order: `4c6820f192948a80e499bd674afa25a84f6d611748aec44bdaa664fef222f977`; `f59d21ef7ea0d7fed760ecd9d868d416325c6d8ce318ac335f7cfd519767309d`; `a05c6b5c92eacd6aa2bd260bf58415a721144da8c521695a543c2cc00ce746f0`; `35e9d0c15e92c201c34b3f9ace26c1b28a5b952ca4948740664d3bec7378f9d3`; `7c1c5a023d7e79e957dce7865701560a154d5dc1993ddc8f87f5122ec9d04505`.
 - Files are stored under `docs/gate0/evidence/`. Cross-page visual comparison and responsive 360/390/430 captures remain pending. Owner login screenshot is shell-only.
+
+
+### G0-R702 accepted screenshot baseline correction — 2027-01-02
+
+- Replaced pre-hydration/truncated PNG attempts with fully loaded WebP artifacts after `networkidle2` + 5-second wait.
+- Desktop 1365×900/DPR0.4: root, privacy, terms, admin login, owner login. Mobile root: 360×800, 390×844, 430×932/DPR0.5. SHA-256 and paths are in `PUBLIC_BASELINE.md` and Run702 evidence.
+- Terms screenshot exposes Dipay/payment/transaction language that conflicts with 19-Dec authority. Public legal copy remains frozen; no edits were made.
+- Cross-page visual comparison against Run700 remains pending.
