@@ -837,3 +837,4 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 **Decision:** Gate 0 NO-GO.  
 **Next task:** `G0-R701-OWNER-BOOTSTRAP-QA-AND-LEGAL-AUTH-PUBLIC-SCREENSHOTS`.
 
+**G0-R700 public-baseline extension:** added and verified `evidence/screenshots/run700-privacy-mobile-390x844.png` (390×844 CSS viewport, dSF2, 780×1688 PNG, 709274 bytes; complete PNG/IEND; GitHub blob `624d9716831729f00ddbe19a011230e4515e3a08`). Terms/auth screenshots remain pending.
