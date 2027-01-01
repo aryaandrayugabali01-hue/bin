@@ -1079,3 +1079,11 @@ The 11 December ZIP documents retain historical `0.89–0.95` and `BATCH_QUOTA` 
 - Production Worker v89 still uses the older 100,000 Koin cap and legacy symbols; production D1 has no Koin accounts, rounds or policies.
 - No production outcome/settlement was executed. Gate 0 remains NO-GO.
 - Evidence: [Run G0-R695](docs/gate0/evidence/run695-production-worker-d1-member-source-audit-20270101-2324.md).
+
+
+## Run G0-R696 — production policy and stake enforcement recheck (2027-01-02 00:30 WIB)
+
+- Production D1 has no policy versions, policy audit rows, rounds, or Koin accounts. Live server-side outcome/settlement and immutable snapshot behavior remain unproven.
+- The production stake trigger still permits up to 100,000 Koin, not 50,000. The legacy \`koin_policy_batches\` table remains; only a no-delete trigger exists, so DB-level INSERT/UPDATE retirement is not enforced.
+- No production outcome, settlement, or ledger mutation was performed.
+- See [Run G0-R696](evidence/run696-live-v92-authority-drift-public-boot-and-owner-audit-20270102-0030.md).
