@@ -227,3 +227,14 @@ Read-only Cloudflare D1 evidence:
 - `koin_policy_config_only_winrate` is present. `koin_policy_batches_no_delete` is present, but no INSERT/UPDATE retirement trigger exists; migration 0033 is not applied.
 - Migration 0031 Global 50.00% seed is absent. Its actor SELECT requires an ACTIVE Admin or Owner; production has neither, so the seed cannot be assumed to create a policy until custody preconditions are met.
 - All statements were read-only; rows_written=0, changed_db=false. No production schema/data mutation occurred.
+
+
+### Run G0-R684A — migration-control QA
+
+A local in-memory SQLite test used only synthetic migration-0028-compatible table definitions:
+
+- Migration 0031 creates the 50.00% Global PROBABILITY seed only when an ACTIVE Admin/Owner exists. With no actor it inserts nothing; after a synthetic ACTIVE Owner is added it inserts 5000 bp and one audit row; rerun remains idempotent.
+- Migration 0032 accepts 5,000,000 cents and rejects 5,000,001 cents with `KOIN_STAKE_OUT_OF_RANGE`.
+- Migration 0033 rejects new batch inserts, updates to an existing historical batch, and new GLOBAL BATCH_QUOTA policies with their intended error codes.
+- This verifies targeted SQL trigger semantics only. Full migration history including 0030 also passes the isolated Wrangler D1 CI step. No populated production data was exported or used.
+- Live D1 policy counts: `koin_policy_batches`=0, `koin_policy_control`=1, active Global policy=0, Global pause=0. The 0031 seed actor precondition is unmet in production.
