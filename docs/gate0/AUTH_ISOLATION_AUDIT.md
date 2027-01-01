@@ -315,3 +315,11 @@ The corrected PR #183 head `ad83c8a847a96dc61e8b1af9d64aba187762be59` passed CI 
 - owner_guard row=0; one Admin is CLOSED; no active Admin and no Owner.
 - PR #183 remains open, ready for review, mergeable and unmerged at 9a6b38ae3a76139cd851538b3b78bce35a551606. Exact CI #53119331234 SUCCESS; validate job, isolated D1 migration and source/regression checks PASS; Worker deploy SKIPPED; 422/422 tests.
 - Formal review count=0. Latest Codex code-review attempt failed because the connected review service reached its usage limit; no successful independent review was produced.
+
+## Run G0-R695 — deployed Owner/Admin path (2027-01-01 23:24 WIB)
+
+- Active Worker secret-name inventory includes `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; no `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY`. Secret values were not read.
+- Deployed v89 source-map `src/index.js`: `controlLogin` around line 344 still accepts the direct Admin secret path; Owner bootstrap around line 651 requires the missing bootstrap key.
+- Production `owner_guard=0`; no active Owner; the only Admin record is CLOSED.
+- PR #183 remains OPEN/unmerged, head `9a6b38ae3a76139cd851538b3b78bce35a551606`, CI #53119331234 PASS, zero formal PR reviews. Codex review attempt failed; connected secondary GitHub account has read-only permission.
+- Owner custody and independent review remain critical blockers. Evidence: [Run G0-R695](docs/gate0/evidence/run695-production-worker-d1-member-source-audit-20270101-2324.md).
