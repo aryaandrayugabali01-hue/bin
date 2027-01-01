@@ -5036,14 +5036,12 @@ function memberKoinHeader(eyebrow,title,description){
  return (secondary?memberBackControl():'')+'<header class="biner-koin-heading"><div><small>'+esc(eyebrow)+'</small><h1>'+esc(title)+'</h1><p>'+esc(description)+'</p></div>'+badge+'</header>';
 }
 
-const MEMBER_MARKET_SYMBOLS = Object.freeze(
- IMMUTABLE_INSTRUMENTS.map(instrument => Object.freeze({
-  symbol: instrument.symbol,
-  name: instrument.displayName,
-  category: instrument.category,
-  provider: instrument.provider
- }))
-);
+const MEMBER_MARKET_SYMBOLS = Object.freeze(${JSON.stringify(IMMUTABLE_INSTRUMENTS.map(instrument => ({
+ symbol: instrument.symbol,
+ name: instrument.displayName,
+ category: instrument.category,
+ provider: instrument.provider
+}))) });
 const MEMBER_MARKET_CATEGORIES = Object.freeze([
  ['ALL','Semua'],['METALS','Metals'],['FOREX','Forex'],['CRYPTO','Crypto']
 ]);
