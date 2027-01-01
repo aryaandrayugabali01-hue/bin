@@ -52,3 +52,5 @@ jobs:
           path: artifacts/gate0-canonical-browser-baseline/
           if-no-files-found: warn
           retention-days: 30
+
+# G0-R699: exact v95 canonical route/status/screenshot recapture; read-only Browser Rendering only.
