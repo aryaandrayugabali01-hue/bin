@@ -66,3 +66,13 @@ SELECT-only queries returned `rows_written=0` and `changed_db=false`.
 ## Next exact task
 
 Poll PR #183 exact-head CI and fix any failing regression. Then inspect current-main session-cookie role binding and Admin assignment isolation against the D1 0028 snapshot; keep production NO-GO until Owner, assignments, schema parity, market, full public baseline, restore/rollback and acceptance evidence are complete.
+
+
+## Follow-up recheck — 2027-01-01 11:39 WIB
+
+- Worker settings metadata binding names: `DB`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_USERNAME2`, `ADMIN_PASSWORD2`. No `OWNER_USERNAME` or `OWNER_PASSWORD` binding name is present. Owner bootstrap cannot be accepted from the live Worker configuration.
+- Member render allowlist in `src/ui.js` restricts Member state to Koin pages/states; legacy `transactions`, `deposit`, `exchange`, `withdraw`, `trade` and `legacy-trade` views are excluded and reset to `home`. Active `memberKoin*` view functions contain no `Rp`, `IDR`, `kurs` or `DATA CONTOH`. Those strings remain in legacy non-Member view source only.
+- The Log Top Up tab shows a disabled `Segera Hadir` button and text stating no payment or Koin addition; no Top Up API route or action is referenced by the Member UI.
+- Current-main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4` supports the four approved symbols, durations 15/30/45/60/300 seconds, stake 100.00–50,000.00 Koin, GLOBAL/PER_USER probability policy and a separate 85–95% profit component. Win amount uses integer cents and ceiling division; total payout is stake plus profit. No active `BATCH_QUOTA` mode/allocation code is present. These are main-source facts only, not proof that Worker v89 runs this code.
+- Member preview currently displays “SIMULASI KOIN NON-TUNAI. Hasil ditentukan server melalui snapshot policy. Grafik hanya referensi visual.” It displays an effective-winrate label and scope, but the exact required BOS disclosure sentence is absent. This remains an acceptance blocker.
+- PR #183 first CI run #53088593011 failed 3 assertions because old runtime fixtures expected direct Admin secret bootstrap and the source assertion still expected legacy Admin secret references. Managed-Admin fixtures and source assertions were corrected. New exact-head run #53089414105 is in progress; no pass is claimed.
