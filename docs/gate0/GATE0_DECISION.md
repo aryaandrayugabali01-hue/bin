@@ -861,3 +861,8 @@ Draft PR #185 head `e2722a2e588500f473a6e4599eb2ddd83bba3309` passed Biner CI #5
 ### G0-R702 screenshot evidence update — 2027-01-02
 
 The live root page was captured at 1365×900 / DPR1 and stored at `docs/gate0/evidence/public-baseline-run702-home-1365x900.png` on `audit/gate0-v11`; SHA-256 `4c6820f192948a80e499bd674afa25a84f6d611748aec44bdaa664fef222f977` (16,640 bytes). Root, privacy, terms, admin-login and owner-login shell routes returned HTTP 200. Remaining same-viewport route screenshots and visual comparison are still pending. Gate 0 remains NO-GO.
+
+
+### G0-R702 public baseline capture completion — 2027-01-02
+
+Five core routes now have same-viewport 1365×900/DPR1 PNG captures with SHA-256 evidence in `docs/gate0/evidence/`: root `4c6820f192948a80e499bd674afa25a84f6d611748aec44bdaa664fef222f977`; privacy `f59d21ef7ea0d7fed760ecd9d868d416325c6d8ce318ac335f7cfd519767309d`; terms `a05c6b5c92eacd6aa2bd260bf58415a721144da8c521695a543c2cc00ce746f0`; admin login `35e9d0c15e92c201c34b3f9ace26c1b28a5b952ca4948740664d3bec7378f9d3`; owner login `7c1c5a023d7e79e957dce7865701560a154d5dc1993ddc8f87f5122ec9d04505`. All routes returned HTTP 200. The Owner screenshot is only a shell capture. Cross-page comparison and responsive viewport captures remain pending; Gate 0 remains NO-GO.
