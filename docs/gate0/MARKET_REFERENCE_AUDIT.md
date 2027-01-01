@@ -1868,3 +1868,11 @@ Current run authority is the explicit four-symbol visual-only contract: BTC/USDT
 - All catalog rows are feedStatus UNVERIFIED; all rows have `is5mEnabled=false`. The required BTC/USDT and ETH/USDT identities are not present as exact catalog symbols. Legacy UI arrays also include 4H and 1D.
 - v95 does not satisfy the direct BOS four-symbol/five-timeframe runtime acceptance. Provider entitlement, exact instrument mapping, freshness and chart coverage remain BELUM DIKETAHUI.
 - Evidence: [Run G0-R698](evidence/run698-live-v95-owner-d1-market-rollback-recheck-20270102-0230.md).
+
+
+## Run G0-R699 — active v95 catalog and feed status (2027-01-02T03:24:28+07:00)
+
+- Deployed v95 contains a 12-symbol legacy market catalog, including PAXG/XAG/AUD/GBP instruments beyond the approved four symbols.
+- Biquote catalog entries are marked CANDIDATE and feedStatus UNVERIFIED; inspected entries set is5mEnabled=false. Exact four-symbol × five-timeframe runtime acceptance remains unproven.
+- Deployed Worker also has independent ticker fallback code for other crypto symbols; this is not evidence of the approved BTC/USDT, ETH/USDT, XAU/USD, EUR/USD five-timeframe feed.
+- Market Reference remains visual-only by contract. See [Run 699 evidence](docs/gate0/evidence/run699-current-v95-live-parity-public-d1-ci-recheck-20270102-0324.md).
