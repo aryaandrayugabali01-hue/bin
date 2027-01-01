@@ -273,7 +273,7 @@ test('Koin market conversion rounds upward to hundredths without floating roundi
 
 test('Market Reference exposes exactly five approved chart timeframes independently of Koin round durations',async()=>{
  const {MEMBER_MARKET_TIMEFRAMES}=await import('../src/member-market.js');
- assert.deepEqual(MEMBER_MARKET_TIMEFRAMES.map(x=>x.id),['M1','M5','M15','M30','H1']);
+ assert.deepEqual(MEMBER_MARKET_TIMEFRAMES.map(x=>x.id),['M1','M5','M15','M30','1H']);
  assert.deepEqual(MEMBER_MARKET_TIMEFRAMES.map(x=>x.biquote),['1m','5m','15m','30m','1h']);
  assert.deepEqual(MEMBER_MARKET_TIMEFRAMES.map(x=>x.kraken),[1,5,15,30,60]);
 });
@@ -345,6 +345,6 @@ test('Market Reference candles fail closed on duplicate provider bars',async()=>
 test('Unsupported timeframe and unknown symbol never query external providers',async()=>{
  const {getMemberInstrumentCandles}=await import('../src/member-market.js');
  resetMemberMarketCacheForTests();const originalFetch=globalThis.fetch;let calls=0;globalThis.fetch=async()=>{calls++;throw Error('unexpected')};
- try{assert.equal(await getMemberInstrumentCandles('NOPE','M15'),null);const invalid=await getMemberInstrumentCandles('XAUUSD','D1');assert.equal(invalid.code,'UNSUPPORTED_INTERVAL');assert.deepEqual(invalid.available_timeframes,['M1','M5','M15','M30','H1']);assert.equal(calls,0);}
+ try{assert.equal(await getMemberInstrumentCandles('NOPE','M15'),null);const invalid=await getMemberInstrumentCandles('XAUUSD','D1');assert.equal(invalid.code,'UNSUPPORTED_INTERVAL');assert.deepEqual(invalid.available_timeframes,['M1','M5','M15','M30','1H']);assert.equal(calls,0);}
  finally{globalThis.fetch=originalFetch;resetMemberMarketCacheForTests();}
 });
