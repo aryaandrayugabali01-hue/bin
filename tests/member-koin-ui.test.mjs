@@ -55,6 +55,8 @@ test('Arena asset selection follows the BINER v1.1 symbol-list mockup', () => {
   assert.match(arena,/data-koin-symbol-search/);
   assert.match(arena,/data-koin-symbol-select/);
   assert.match(arena,/data-koin-symbol-row/);
+  for (const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']) assert.ok(arena.includes(symbol),'approved Arena symbol missing: '+symbol);
+  assert.doesNotMatch(arena,/XAGUSD|LTCUSD|XAUUSD\.vxc/);
   assert.match(arena,/Market Reference belum tersedia/);
   const selector=blockBetween(ui,'function memberKoinModalHtml(kind){','function memberKoinConfirmHtml(direction){');
   assert.match(authority,/BTC.*ETH.*XAU.*EUR/);
@@ -280,6 +282,8 @@ test('Arena opens the dedicated All Symbols screen and keeps market values unava
   assert.match(arena,/data-koin-all-symbols-open/);
   assert.match(allSymbols,/data-koin-all-symbol-search/);
   assert.match(allSymbols,/data-koin-all-symbol-select/);
+  for (const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']) assert.ok(allSymbols.includes(symbol),'approved All Symbols entry missing: '+symbol);
+  assert.doesNotMatch(allSymbols,/XAGUSD|LTCUSD|XAUUSD\.vxc/);
   assert.match(authority,/exactly four approved symbols/);
   assert.match(allSymbols,/Perubahan/);
   assert.match(allSymbols,/Bid/);
