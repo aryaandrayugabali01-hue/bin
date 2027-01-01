@@ -149,3 +149,12 @@ Cloudflare version API confirms active Worker version 89 (version ID dbe2fa7d-8d
 ### Deployed Worker source parity — Run G0-R684
 
 Cloudflare version metadata confirms Worker v89, version ID and 100% traffic, but the version metadata response contains no script modules/source body. The Worker script download request through the connected API wrapper did not return a source body. Therefore the deployed Worker source SHA and exact code parity with GitHub main remain **BELUM DIKETAHUI**. Settings metadata confirms the `DB` D1 binding and secret names only; secret values were not read.
+
+## Run G0-R685 — identity refresh (2027-01-01 14:29 WIB)
+
+- `main` HEAD after authority reconciliation: `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab` (PR #180 squash merge; docs/tests only).
+- Audit branch pre-update HEAD: `2c2c21a62d27d21ed4dd291e7fdeeff2d483d250`; compare to main: 2,297 commits ahead, 2 behind, diverged. Keep the audit branch audit-only; it is not merge-ready as a whole.
+- Worker `biner` v89 / version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic; deployment created 2026-12-15T04:30:16.168586Z.
+- D1 binding `DB` -> existing `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 24 tables, latest applied migration `0028_winrate_multiplier_contract.sql`.
+- Worker source package and source map were downloaded read-only and SHA-256 fingerprinted; see Run 685 evidence for hashes and parity limitation.
+- Mode: production metadata + SELECT-only D1, isolated CI. No production write or deployment.
