@@ -1363,3 +1363,11 @@ Current main candidate source routes (not production acceptance):
 - Active version binding names contain no Owner/bootstrap secret. Source references Owner/bootstrap variables; actual Owner provisioning remains unproven and production Owner count is zero.
 - Full source evidence: [Run 697](evidence/run697-live-v95-d1-trigger-topup-market-owner-recheck-20270102-0131.md).
 
+
+
+## G0-R698 — deployed Top Up API/UI route confirmation (2027-01-02T02:30:23+07:00)
+
+- Exact v95 `src/index.js` imports `handleKoinTopupRequest` and `handleDipayTopupCallback`; Top Up route handling remains present. `src/koin-topup.js` declares `IDR_PER_KOIN=100` and implements Dipay/QRIS invoice and credit paths.
+- Exact v95 `src/ui.js` performs `GET /api/koin/topups?limit=50` and `POST /api/koin/topups`; Top Up tab and invoice detail remain in the Member UI.
+- Production D1 has no `koin_topup_orders` table, so this is not the required inert “Segera Hadir” placeholder. Top Up API/UI contract remains a critical production mismatch.
+- Evidence: [Run G0-R698](evidence/run698-live-v95-owner-d1-market-rollback-recheck-20270102-0230.md).
