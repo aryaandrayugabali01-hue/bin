@@ -88,13 +88,17 @@ test('Member inbox is independent from MOU links and never renders MOU notificat
 });
 
 
-test('Member top tabs provide the reference quick links and remain scoped to Member sessions',()=>{
- assert.ok(APP_HTML.includes('id="member-top-nav"'));
- assert.ok(APP_HTML.includes('function memberTopNavMarkup()'));
- assert.ok(APP_HTML.includes("['arena','A','Arena']"));
- assert.ok(APP_HTML.includes("['sim-wallet','K','Tas Koin']"));
- assert.ok(APP_HTML.includes("['contracts','R','Ronde']"));
- assert.ok(APP_HTML.includes("['profit','S','Statistik']"));
- assert.ok(APP_HTML.includes("['profile','P','Profil']"));
- assert.ok(APP_HTML.includes("memberTopNav.hidden=!userArea"));
+test('Member UI removes the duplicate A/K/R/S/P shortcut grid and retains the four primary tabs',()=>{
+ assert.doesNotMatch(APP_HTML,/member-top-nav|biner-member-top-nav|memberTopNavMarkup|memberTopNavTarget/);
+ const nav=APP_HTML.match(/<nav id="bottom" class="bottom" aria-label="Navigasi utama">[\\s\\S]*?<\\/nav>/)?.[0]||'';
+ const entries=[...nav.matchAll(/data-nav="([^"]+)"/g)].map(match=>match[1]);
+ assert.deepEqual(entries,['home','arena','results','profile']);
+ assert.equal((nav.match(/class="navbtn/g)||[]).length,4);
+ for(const mapping of [
+  "contracts:memberKoinRoundsView",
+  "profit:memberKoinStatsView",
+  "'sim-wallet':memberKoinBagView",
+  "'koin-round-detail':memberKoinRoundDetailView",
+  "'koin-ledger-detail':memberKoinLedgerDetailView"
+ ]) assert.ok(APP_HTML.includes(mapping),'Member route remains available: '+mapping);
 });
