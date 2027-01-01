@@ -26,24 +26,24 @@ This baseline binds the exact Revisi 8 archive above. A file with the same displ
 
 ## What this package is
 
-The package is the approved product specification, work plan, data/API invariants, interaction flow, acceptance criteria, templates, visual mockups, and brand assets for BINER Member v1.1 and Admin Winrate.
+The package is an immutable historical reference containing the 24 December 2026 product specification, work plan, data/API notes, interaction flows, acceptance criteria, templates, visual mockups, and brand assets. Its non-whitelisted product clauses are not active requirements under the 1 January 2027 BOS authority.
 
 It is not the application source code, a database export, a migration package, or a deployment artifact. The active application implementation is inspected in this repository and verified separately.
 
 ## Current BOS authority precedence
 
-The single current product-decision authority is [BOS Product Authority — 1 January 2027](BOS_PRODUCT_AUTHORITY_2027-01-01.md). It overrides contrary Revisi 8 or older amendment clauses for AC-1 (mandatory QRIS Dipay Top Up), AC-2 (12 symbols), AC-3 (1 Koin = Rp100), and AC-5 (five chart timeframes). The package documents below remain the detailed reference for all non-conflicting product rules. Older decision records remain immutable historical evidence, not current instructions.
+The single current product-decision authority is [BOS Product Authority — 1 January 2027](BOS_PRODUCT_AUTHORITY_2027-01-01.md). Exactly three product rules are active: QRIS Top Up, the 12-symbol catalogue, and 1 Koin = Rp100. All other product clauses in Revisi 8 and older amendments are historical only; no additional non-conflicting rule is carried forward. The ZIP remains immutable audit evidence and is not an active source of product rules.
 
-## Product-document authority inside the package
+## Historical document hierarchy inside the package
 
-1. BINER_Rencana_Pengerjaan_Member_v1.1/README.md — highest active authority.
-2. 00_PANDUAN/00_MASTER_PLAN.md, 02_KEPUTUSAN_PRODUK_FINAL.md, and 04_SPESIFIKASI_ADMIN_WINRATE_FINAL.md — detailed decisions and plans subordinate to the root README.
-3. Documents in 01_RENCANA through 07_TEMPLATE — task, matrix, audit, data/API, flow, QA, and template details.
-4. 09_MOCKUP_REFERENSI and 10_ASET_LOGO — visual reference only; written product rules override illustrative mockup fixture values.
-5. 00_PANDUAN/01_RINGKASAN_PAKET.md — quick reference, not an independent decision authority.
-6. 99_ARSIP_NON_AKTIF — historical material only; never use as active operating instruction.
+The numbered hierarchy below describes the source package as it was assembled on 24 December 2026. It is retained to locate historical material only:
 
-A later explicit BOS decision supersedes an earlier package rule only within the exact scope stated in that decision. Record such an amendment in a dated addendum and the execution checkpoint.
+1. The package root README was the package-level authority at capture time.
+2. The master plan and detailed decision/specification documents were subordinate historical records.
+3. Planning, API, flow, QA, template, mockup, and asset folders remain reference material.
+4. The `99_ARSIP_NON_AKTIF` folder is archived material.
+
+This hierarchy does not make any package rule active today. The current BOS authority above is the only active product-rule source.
 
 ## Revalidation policy
 
