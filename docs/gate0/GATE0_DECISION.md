@@ -446,3 +446,19 @@ Current-main test coverage exists for Member A/B account/statistics, round list,
 
 **Next exact task:** complete minimal Owner/Admin custody and session/assignment acceptance on a QA branch, verify migrations 0032/0033 on an isolated 0028 D1 snapshot, and continue restore/rollback, market, disclosure and public-baseline evidence. No functional production release is authorized while any critical item remains unverified.
 
+
+
+### Run G0-R684 — current authority and production parity (2027-01-01 13:25 WIB)
+
+**GATE0_DECISION: NO-GO**
+
+- Reopened the exact immutable ZIP; SHA-256 MATCH, CRC PASS, manifest 64/64. The current run's direct 19 December BOS override controls the amended product clauses.
+- Current main SHA `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7` contains a conflicting 1 January authority doc for QRIS Top Up, 12 symbols and Rp100/Koin. The current run instruction reasserts the 19 December scope; this main-branch authority drift remains unresolved.
+- Production Worker v89 is at 100%; D1 `biner-db` is at migration 0028. Owner=0, owner_guard=0, active Admin=0, Koin account/ledger/round/policy rows=0.
+- Production `koin_rounds` still has legacy `.vxc` symbol constraints and a 100,000.00 Koin stake ceiling. Migrations 0030, 0031, 0032 and 0033 are not live. The batch table has no production INSERT/UPDATE retirement guard.
+- Main CI #53066308875 passed 419/419 with isolated full migration history; deploy was skipped. PR #183 Owner-only Admin provisioning candidate passed 422/422 but remains Draft/unmerged.
+- The required exact Member disclosure is absent. The Koin Market Reference remains placeholder-only and the current market ticker is not the four-symbol/five-timeframe feed.
+- Public HTTP/screenshot baseline is still BELUM DIKETAHUI: browser open failed and connected-runtime fetch returned 403, not a verified origin status.
+- All production D1 reads were SELECT-only, rows_written=0, changed_db=false. No production resource or user state changed.
+
+**Next exact task:** run the isolated Owner/Admin and migration 0030–0033 QA against a synthetic migration-0028 database, then close public baseline and restore/rollback evidence. Gate 0 remains NO-GO.
