@@ -369,3 +369,11 @@ The corrected PR #183 head `ad83c8a847a96dc61e8b1af9d64aba187762be59` passed CI 
 Production D1 has Owner guard 0 and no active Admin/Owner; one Admin is CLOSED. Production Worker secret names are `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; no Owner credential, bootstrap key or Dipay key names are present. Values were not retrieved.
 
 PR #183 is open/unmerged; its exact-head CI passed 422/422, but no formal independent security review exists. Its Owner-managed Admin access fix requires a valid Owner path, which production does not yet have. Existing QA Worker `biner-qa` has a separate D1 with one active Owner and one active Admin, owner_guard 1, and a `BINER_BOOTSTRAP_KEY` binding. QA admin assignments remain 0. No PII was read or printed.
+
+## G0-R700 — Owner preflight logic and live secret state
+
+Main scripts/check-owner-secrets.mjs defines required secret names OWNER_USERNAME, OWNER_PASSWORD, and BINER_BOOTSTRAP_KEY. Its resolveOwnerAuthMode permits bootstrap-key-only mode only before the Owner singleton exists; once an Owner exists, direct Owner credentials are required for login/recovery.
+
+Production has no Owner, no owner_guard row, and none of those three secret names. Its resolved Owner auth mode is OWNER_AUTH_MODE_NOT_CONFIGURED. Existing QA has one active Owner and one matching guard row, but its Worker secret inventory contains only BINER_BOOTSTRAP_KEY; its resolved mode is OWNER_REAUTH_CREDENTIALS_REQUIRED. Thus the live QA Owner cannot pass the documented re-auth preflight until direct Owner credentials are provisioned.
+
+Main src/index.js still accepts legacy ADMIN_USERNAME/ADMIN_PASSWORD (and second pair) and can call ensureControlUser during Admin login. PR #183 changes this to Owner-managed Admin access; it remains open/unmerged, with 422/422 CI and no independent review. The main CI Owner bootstrap integration test passed using synthetic credentials and isolated local D1; that does not prove production or live QA Owner access. No secret values or PII were accessed.
