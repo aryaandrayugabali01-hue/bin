@@ -574,3 +574,28 @@ Artifacts are stored under `docs/gate0/evidence/` on `audit/gate0-v11`. The `/ow
 - Captured `/` at 360×800 CSS viewport, DPR2, mobile/touch emulation; origin HTTP 200.
 - Artifact: `docs/gate0/evidence/public-baseline-run702-home-360x800.png`; SHA-256 `8d4a7174bcb8ff3d679d0c9755cb758953f15b5ebe070f68a46bfd035cf5eeee`; size 18,045 bytes.
 - Root desktop 1365×900 and mobile 360×800 / 390×844 are now captured. 430×932 and cross-viewport visual comparison remain pending.
+
+
+## G0-R702 accepted fully loaded screenshot baseline — 2027-01-02
+
+The earlier PNG attempts are retained only as diagnostic captures: some were taken before hydration (loader visible) and others were truncated by the Browser Rendering response limit. They are not accepted baseline images. The following WebP captures use `networkidle2` plus a 5-second post-load wait and were visually inspected.
+
+**Desktop route set:** CSS viewport 1365×900, DPR0.4, WebP quality 25. All five routes returned HTTP 200.
+
+| Route | Accepted artifact | SHA-256 | Bytes |
+|---|---|---|---:|
+| `/` | `public-baseline-run702-home-1365x900-loaded.webp` | `3906169bbb0947129c41f5f8db83be425da627e8136a51c482d0b38966ffa8fd` | 9,398 |
+| `/privacy` | `public-baseline-run702-privacy-1365x900-loaded.webp` | `a6ef635f48d9b3e42b34cb272b1360098906543a34cf2fc091b299e5ec23df52` | 10,958 |
+| `/terms` | `public-baseline-run702-terms-1365x900-loaded.webp` | `268673daf111c0ec8d60a873776543dcc2952654f1ac51f425843674c475b037` | 10,306 |
+| `/admin/login` | `public-baseline-run702-admin-login-1365x900-loaded.webp` | `56110b2de5c28d73ebe33a36ed0f30a67ec6c35d8d6cb53e87673f69384a1185` | 2,706 |
+| `/owner/login` | `public-baseline-run702-owner-login-1365x900-loaded.webp` | `1ed9b563dafee8021aa7c2bbb013642f985dabf5f0ee0288c2656d2dd3bf3972` | 2,688 |
+
+**Mobile root set:** mobile/touch emulation, CSS viewport 360×800, 390×844 and 430×932, DPR0.5, WebP quality25.
+
+| Viewport | Accepted artifact | SHA-256 | Bytes |
+|---|---|---|---:|
+| 360×800 | `public-baseline-run702-home-360x800-loaded.webp` | `6e6cf999524868838c7d2ab62f626fb50b6d54098367af684e925aa5a2944de2` | 7,728 |
+| 390×844 | `public-baseline-run702-home-390x844-loaded.webp` | `cdddcd4535325768435fdf9474806f7cdffb44a95faaa17d2b7ee0110473b3ca` | 8,100 |
+| 430×932 | `public-baseline-run702-home-430x932-loaded.webp` | `478540615d138d61ddf74372b3ed03fd865ee375bf360940a739d5eebeb1d6f7` | 9,654 |
+
+All accepted artifacts are stored under `docs/gate0/evidence/` on `audit/gate0-v11`. The Terms screenshot visibly retains Dipay/payment/transaction wording, which conflicts with the 19-Dec disabled-Top-Up/non-cash contract; public legal copy remains frozen and has not been changed. The Owner screenshot proves only the login shell, not Owner authentication. Formal cross-page visual comparison against Run700 remains pending.
