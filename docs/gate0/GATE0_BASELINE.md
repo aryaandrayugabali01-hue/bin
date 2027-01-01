@@ -125,3 +125,12 @@ Cloudflare version API confirms active Worker version 89 (version ID dbe2fa7d-8d
 - Production D1: `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest applied migration remains 0028 per current execution checkpoint. Read-only table inventory shows no `admin_user_assignments` or `koin_topup_orders`.
 - D1 query metadata: `rows_written=0`; no DDL/DML, migration, restore or production write was executed.
 - Gate 0 remains NO-GO.
+
+
+### Run G0-R682 — baseline identity refresh (2027-01-01 11:29:53 WIB)
+
+- Exact authority ZIP reopened: SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP CRC PASS; manifest 64/64 SHA/byte checks PASS.
+- Repository main `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7`; audit branch before this run `a8a0682dc1e9f2057a428ea29523a79c2dacb3f9`.
+- Worker `biner` v89 (`dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b)) at 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+- D1 `biner-db`, binding DB, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; migration 0028. SELECT-only D1 checks: `rows_written=0`, `changed_db=false`.
+- Detailed evidence: `evidence/run682-live-d1-auth-market-ci-20270101-1129.md`. Gate 0 remains NO-GO.
