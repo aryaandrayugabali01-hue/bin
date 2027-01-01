@@ -81,3 +81,11 @@ Poll PR #183 exact-head CI and fix any failing regression. Then inspect current-
 ## Authority overlay verification — 2027-01-01 11:42 WIB
 
 The ZIP's 11 December README/decision documents still contain the older `r=0.89–0.95`, retain `BATCH_QUOTA`, and describe an internal source scale of 100. The direct 19 December BOS override supplied for this run supersedes those exact decisions: `r=0.85–0.95` inclusive, step 0.01; `BATCH_QUOTA` retired; no Koin/Rupiah value or exchange rate; no `1 Koin = Rp100`. The internal scale note is not an exchange rate and must not be surfaced as a money conversion. Current-main Koin engine source uses 85–95 and PROBABILITY only, consistent with the direct override.
+
+
+## PR #183 exact-head CI result — 2027-01-01 11:43:54 WIB
+
+- Draft PR #183 head `13ee9a7a5a5c1bf776de0a07531c76b80fe3cf07`, base current main `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7`, 4 files changed.
+- Exact-head workflow [53089804661](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/53089804661): **SUCCESS**. Full isolated D1 migration history passed; source/regression suite passed **422/422, 0 failed** (119,461 ms). No production deploy step executed.
+- The first test run exposed stale fixtures and source assertions; these were corrected. The final test file is rebuilt from current main and contains only the intended managed-Admin fixture changes, not duplicated content.
+- PR #183 remains Draft/open/unmerged. The fix is validated in CI but not yet in main or production.
