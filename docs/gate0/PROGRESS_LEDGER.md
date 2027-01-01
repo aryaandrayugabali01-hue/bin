@@ -445,3 +445,7 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 
 - Added Wrangler+D1 integration acceptance for Owner-only manual Admin provisioning, duplicate ID rejection, managed Admin login, password-hash non-disclosure, and Member/Admin role denial. Corrected a test cookie-name issue after first run returned 401 instead of reaching role guard.
 - Final exact-head CI #53108239448 on `ad83c8a847a96dc61e8b1af9d64aba187762be59`: 422/422 PASS, full isolated D1 migration PASS, deploy SKIPPED. PR #183 remains Draft/unmerged. Production Worker v89 remains unchanged and still has legacy direct Admin-secret bootstrap.
+
+### Run G0-R685 — deployed version provenance
+
+- Cloudflare v89 detail: source=wrangler, created 2026-12-15T04:30:15.055542Z, ETag `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`, handlers fetch/scheduled, compatibility date 2026-11-16. Only annotation is `workers/triggered_by=version_upload`; no Git commit SHA. Exact source commit remains BELUM DIKETAHUI.
