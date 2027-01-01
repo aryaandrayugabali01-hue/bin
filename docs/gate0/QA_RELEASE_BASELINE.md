@@ -422,3 +422,8 @@ Run557's 48/48 route/host/viewport manifest records the exact live Worker versio
 - Worker deployment history retains current v89 at 100% and prior v88 as an available deployment/version. No rollback was executed or rehearsed.
 - Backup/restore and Worker rollback availability is evidenced at metadata level; operational rehearsal and post-restore validation remain BELUM DIKETAHUI.
 - Post-merge main CI #53107088704: 419/419 PASS, deploy job SKIPPED. PR #183 synchronized head `954b41a081bd94837d8dbf976f49075e546db0d5`: 422/422 PASS, deploy job SKIPPED. New Owner/Admin manual-provisioning integration test commit `ad83c8a847a96dc61e8b1af9d64aba187762be59` is awaiting exact-head CI.
+
+### Run G0-R685 — final exact-head CI for Owner/Admin fix
+
+- PR #183 corrected head `ad83c8a847a96dc61e8b1af9d64aba187762be59`, run #53108239448: full isolated D1 migration PASS; `npm run check && npm test` 422/422 PASS, 0 fail, deploy SKIPPED.
+- Integration acceptance covers guarded Owner bootstrap, Owner-only manual Admin creation, duplicate rejection, Admin login, no password-hash disclosure, and Member/Admin role denial. PR remains Draft/open/unmerged; no production deployment.
