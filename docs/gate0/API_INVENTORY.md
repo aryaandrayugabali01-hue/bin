@@ -1267,3 +1267,12 @@ Identity and limits:
 - Exact response schema for every provider status, retry/backoff semantics, rate limits and external consumers remain BELUM DIKETAHUI.
 
 Production Worker v89 remains unchanged. Candidate API inventory does not establish production acceptance.
+
+
+## Run G0-R684 — current-main API path recheck (2027-01-01 13:25 WIB)
+
+- `GET /api/config` reports Koin Top Up `DISABLED` and rounds enabled only when a Global policy is active.
+- The central legacy-financial route guard classifies `POST /api/dipay/invoices`, `GET /api/dipay/invoices/:uuid/status` and `POST /api/dipay/callback` as retired. These paths are rejected before the legacy invoice/callback handlers can mutate the database.
+- `GET /api/market` uses the separate legacy 24-hour ticker. Member Koin Arena does not consume it as an accepted four-symbol/five-timeframe feed; quote/chart UI remains unavailable.
+- Owner Admin creation route is Owner-role guarded, but the direct Admin control-login path in current main still has a legacy secret-driven account-creation branch. PR #183 contains the tested non-production fix.
+- No active Member Koin Top Up API exists under the current 19 December authority. API response schemas, exact external consumers and production v89 parity remain subject to the full inventory and deployment evidence.
