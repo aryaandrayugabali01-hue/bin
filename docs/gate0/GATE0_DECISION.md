@@ -402,3 +402,15 @@ New critical evidence:
 - Public baseline remains 7/12 fresh route statuses; prior 48/48 capture and 24/24 visual evidence remains historical. Root HTML retrieval did not expose HTTP status.
 
 Critical NO-GO items remain: production schema/stake parity, Owner custody/bootstrap evidence, Admin assignment and session-role isolation, market feed/timeframes/freshness, full fresh public route/screenshot matrix, exact disclosure, restore/rollback and live acceptance. Detailed run evidence: `evidence/run682-live-d1-auth-market-ci-20270101-1129.md`.
+
+
+### Run G0-R682 follow-up — 2027-01-01 11:39 WIB
+
+Additional source-level findings:
+- Active Member route allowlist excludes legacy financial/trading pages. Active Member Koin views contain no Rp/IDR/kurs/DATA CONTOH. Top Up is represented by a disabled “Segera Hadir” button in Log and no Member top-up API/action.
+- Current-main Koin engine source is aligned on four symbols, five durations, stake bounds, PROBABILITY-only distribution, independent 85–95% profit component and integer-cent ceiling payout. This does not establish production parity with Worker v89.
+- The exact required disclosure sentence is not present in the Member preview. The current shorter copy and effective-winrate label do not satisfy the literal acceptance text.
+- Worker settings metadata exposes no OWNER_USERNAME/OWNER_PASSWORD binding names; production Owner custody remains unverified.
+- PR #183 first CI failed 3 old test assumptions; fixtures and source assertions were corrected. Latest exact-head CI #53089414105 remains in progress.
+
+Gate 0 remains **NO-GO**.
