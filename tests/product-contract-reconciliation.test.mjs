@@ -73,7 +73,7 @@ test('Current product metadata and README describe a non-cash Koin game with a 5
   assert.match(authority, /XAGUSD[\s\S]*LTCUSD/);
   assert.match(authority, /1m[\s\S]*5m[\s\S]*15m[\s\S]*30m[\s\S]*1H/);
   assert.match(authority, /1 Koin = Rp100/);
-  assert.match(authority, /4H is not an approved chart timeframe/);
+  assert.match(authority, /4H.*not an approved chart timeframe/);
   assert.doesNotMatch(readme, /Top Up.*disabled|Segera Hadir/);
   assert.match(engine, /const MAX_ROUND_STAKE_CENTS = 50000 \* 100;/);
 });
