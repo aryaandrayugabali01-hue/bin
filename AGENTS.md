@@ -15,7 +15,7 @@ This repository uses a persistent, evidence-based execution workflow. These inst
 - Resume from the latest execution checkpoint; do not restart completed audits.
 - Reopen the exact authoritative Library ZIP and recompute its SHA-256 on every execution. If it matches the pinned value, reuse the prior 64-file manifest verification; if it differs or is incomplete, verify the full manifest before applying product rules.
 - Verify the current Git branch, HEAD, and working-tree changes before editing. Preserve uncommitted user work.
-- Treat [docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md](docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md) as the single current product-decision authority for AC-1, AC-2, AC-3 and AC-5. Older ZIP clauses, dated amendments, PR bodies, code comments and checkpoint entries are historical where this authority supersedes them. Other decisions remain active only where they do not conflict.
+- Treat [docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md](docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md) as the only active product-rule authority. It contains exactly three rules: QRIS Dipay Top Up, the 12-symbol Market Reference catalogue and 1 Koin = Rp100. All other product-rule clauses in the ZIP, dated amendments, PR bodies, code comments and checkpoints are historical only and are not active requirements.
 - Treat code, database, deployed Worker, and test outputs as separate evidence sources. A document or UI preview is not proof of backend implementation.
 - Record unknown facts as **belum diketahui**. Never fill gaps with guesses.
 - Make the smallest coherent patch. Reuse the existing repository, Worker, D1 database, domain, identity, and architecture.
