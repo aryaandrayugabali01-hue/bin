@@ -419,3 +419,10 @@ Gate 0 remains **NO-GO**.
 ### Authority overlay verification — 2027-01-01 11:42 WIB
 
 The immutable ZIP's 11 December README and detail documents contain the historical 0.89–0.95 payout range and BATCH_QUOTA option. The current direct BOS authority dated 19 December supersedes only those decisions: 0.85–0.95 inclusive in 0.01 steps, PROBABILITY only, no Koin/IDR value or exchange rate, and no 1 Koin=Rp100. The ZIP was not modified. Current-main engine source matches the direct override on payout range and active mode.
+
+
+### Run G0-R682 — PR #183 exact-head CI closure (2027-01-01 11:43:54 WIB)
+
+- Draft PR #183 exact head `13ee9a7a5a5c1bf776de0a07531c76b80fe3cf07` passed full isolated migration and 422/422 tests (0 failed). The initial failing assertions were corrected in test fixtures/source assertions.
+- This closes the candidate-branch regression test for legacy Admin secret bootstrap; it does **not** close production Owner custody or change current main. PR #183 remains Draft/open/unmerged.
+- Gate 0 remains **NO-GO** because Owner secrets/record are absent in production, D1 is still migration 0028 with a 100,000.00 Koin stake trigger, the exact Member disclosure is missing, market feed/timeframes are incomplete, and the public baseline/rollback/ownership evidence is incomplete.
