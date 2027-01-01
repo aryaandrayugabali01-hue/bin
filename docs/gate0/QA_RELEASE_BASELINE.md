@@ -398,3 +398,12 @@ A focused 10-assertion authority/source guard completed 10/10 PASS on the PR #18
 - Local synthetic SQLite test: migration 0031 actor prerequisite and idempotency PASS; migration 0032 50,000.00 Koin boundary PASS; migration 0033 batch INSERT/UPDATE and BATCH_QUOTA policy rejection PASS.
 - Main CI #53066308875 separately confirms full migration history (including 0030–0033) applies to isolated Wrangler D1 and `npm run check && npm test` passes 419/419.
 - No populated-data restore test, backup retention proof, Worker rollback rehearsal or production migration was performed.
+
+## Run G0-R685 — CI, source provenance and release-control recheck (2027-01-01 14:29 WIB)
+
+- PR #180 exact-head CI #53085463879 PASS; full local D1 migration and source/regression validation passed; production deploy job SKIPPED. PR #180 merged as `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab` (docs/tests only).
+- Post-merge main CI #53107088704 was IN_PROGRESS at last poll; final result not yet available.
+- PR #183 exact-head CI #53089804661 PASS, 422/422; branch remains Draft/open/unmerged and base is stale after PR #180 merge.
+- Cloudflare Worker v89 source package and source map were retrieved and fingerprinted. Current main raw source hashes differ from the deployed source-map entries; build-aware exact commit provenance is BELUM DIKETAHUI. No Worker deploy occurred.
+- Main branch metadata remains `protected=false`. Workflow production deployment is only through explicit `workflow_dispatch` with release/D1/Worker approvals and Gate 0/backup/rollback evidence checks; branch protection and independent review remain unverified.
+- Public web-open probes could not retrieve `biner.my.id` routes; no HTTP status or visual parity is claimed.
