@@ -250,3 +250,10 @@ Public baseline remains the accepted Run 655 evidence; no public/auth source cha
 **GATE0_DECISION: NO-GO**
 
 The latest read-only production checks still show Worker v89 at 100% and D1 migration 0028. The QA branch contains targeted Admin-login and malformed-regex test fixes, but exact latest-head CI and isolated restore acceptance have not yet completed. Owner custody, production migration parity, market-reference coverage/rights, restore/rollback, public baseline revalidation and independent release controls remain critical open items. No production resource or data was changed.
+
+
+### Run 679 restore poll update (2027-01-01T07:30+07:00)
+
+**GATE0_DECISION: NO-GO**
+
+The latest exact-head restore rehearsal has passed the read-only production D1 export, migration-0028 snapshot verification, isolated local restore/candidate migration, and restored-clone integrity/foreign-key/Global-policy checks. The exact-head source/regression suite is still running; G0-537 Owner/Admin/Global-50 acceptance remains queued behind an older QA run. These passes do not establish Owner custody, full application acceptance, provider rights, public regression or rollback acceptance. Production remains unchanged.
