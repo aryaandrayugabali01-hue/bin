@@ -166,3 +166,7 @@ Cloudflare version metadata confirms Worker v89, version ID and 100% traffic, bu
 - Worker deployment history contains v89 (current, 100%) and v88 (previous deployment) with source/version metadata. No restore or rollback was performed.
 - GitHub main branch metadata reports `protected=false`; branch protection/required independent review remains unconfigured or unverified.
 - Production source still has direct Admin-secret bootstrap and legacy six-symbol/100,000 Koin contract; PR #183 remains the non-production fix.
+
+### Run G0-R685 — Worker v89 provenance metadata
+
+Cloudflare version detail for v89 confirms `source=wrangler`, `created_on=2026-12-15T04:30:15.055542Z`, script ETag `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`, handlers `fetch` and `scheduled`, compatibility date `2026-11-16`. Annotations contain only `workers/triggered_by=version_upload`; no Git commit SHA or build provenance annotation exists. Bindings include DB plus ADMIN_USERNAME/ADMIN_PASSWORD and Google OAuth secret names; no Owner secret names. Exact source commit remains BELUM DIKETAHUI.
