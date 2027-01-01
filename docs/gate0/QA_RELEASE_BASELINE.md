@@ -391,3 +391,10 @@ A focused 10-assertion authority/source guard completed 10/10 PASS on the PR #18
 - PR #180 exact head `a39693cb711a4a07596bf30cf0d8075fc48dc5d4`, CI #53085463879: SUCCESS. PR remains Draft/open/unmerged.
 - GitHub branch endpoint reports `main` unprotected. Independent review/protected release environment evidence is not established.
 - No production deploy, migration, backup restore, rollback, binding or secret update occurred in this run.
+
+
+### Run G0-R684A — isolated migration-control tests
+
+- Local synthetic SQLite test: migration 0031 actor prerequisite and idempotency PASS; migration 0032 50,000.00 Koin boundary PASS; migration 0033 batch INSERT/UPDATE and BATCH_QUOTA policy rejection PASS.
+- Main CI #53066308875 separately confirms full migration history (including 0030–0033) applies to isolated Wrangler D1 and `npm run check && npm test` passes 419/419.
+- No populated-data restore test, backup retention proof, Worker rollback rehearsal or production migration was performed.
