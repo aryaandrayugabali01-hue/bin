@@ -102,6 +102,14 @@ jobs:
             const h = results[host];
             const symbols = h.instruments?.body?.supported_koin_symbols || [];
             const topup = h.config?.body?.koin?.topUp;
+            const readinessChecks = h.ready?.body?.checks;
+            const readinessExpectedReady = readinessChecks &&
+              Object.values(readinessChecks).every(value => value === true);
+            const readinessMatchesSchema = Boolean(readinessChecks) && (
+              readinessExpectedReady
+                ? h.ready?.status === 200 && h.ready?.body?.readiness === 'READY'
+                : h.ready?.status === 503 && h.ready?.body?.readiness === 'NOT_READY'
+            );
             const all403 = Object.values(h).filter(x => x.status !== undefined).every(x => x.status === 403);
             return {
               homeHttp200: h.home?.status === 200,
@@ -113,6 +121,9 @@ jobs:
               topupQrisEnabled: topup?.enabled === true && topup?.provider === 'DIPAY_QRIS',
               topupReady: topup?.ready === true,
               readiness: h.ready?.body?.readiness || 'UNAVAILABLE',
+              readinessHttpStatus: h.ready?.status ?? null,
+              readinessChecks: readinessChecks || null,
+              readinessMatchesSchema,
               topupEndpointStatus: h.topups?.status ?? null,
               allRoutes403: all403
             };
@@ -161,6 +172,12 @@ jobs:
           ].join('\n');
           await writeFile(process.env.GITHUB_STEP_SUMMARY, summary);
           console.log(JSON.stringify({ overallStatus: report.overallStatus, checks, results }, null, 2));
+          if (!checks.workersDev.homeHttp200 ||
+              !checks.workersDev.healthHttp200 ||
+              !checks.workersDev.readinessMatchesSchema ||
+              !checks.workersDev.topupQrisEnabled) {
+            process.exitCode = 1;
+          }
           NODE
 
       - name: Install Chromium for mobile UI verification
