@@ -248,3 +248,15 @@ A local in-memory SQLite test used only synthetic migration-0028-compatible tabl
 - `koin_policy_config_only_winrate` rejects non-PROBABILITY policy inserts; `koin_round_probability_only` rejects new non-PROBABILITY rounds. `koin_policy_batches` only has a no-delete trigger; no insert/update guard is live. `koin_rounds` retains legacy BATCH_QUOTA CHECK/columns; compatibility remains but new rounds are blocked by the insert trigger.
 - Global 50.00% seed migration 0031 and stake cap migration 0032 are not applied. All D1 queries reported `rows_written=0`, `changed_db=false`.
 - Evidence: `evidence/run685-authority-worker-d1-parity-20270101-1429.md`.
+
+## Run G0-R685 — live reservation/settlement trigger semantics
+
+Read-only `sqlite_master` query verified these production D1 triggers:
+
+- `koin_round_validate_reservation` (BEFORE INSERT): initial RUNNING state, no terminal outcome and sufficient available balance.
+- `koin_round_reserve_stake` (AFTER INSERT): atomically moves `stake_cents` from available to reserved and appends `ROUND_RESERVED` ledger event with deterministic `round:<id>:reserve` idempotency key.
+- `koin_round_validate_settlement` (BEFORE UPDATE): only RUNNING→SETTLED, immutable identity/policy snapshot, due-time, reserved balance, MENANG/KALAH and 85–95% payout math.
+- `koin_round_apply_settlement` (AFTER UPDATE OF status): releases reserved stake, credits total payout only on MENANG, appends `ROUND_SETTLED_WIN` or `ROUND_SETTLED_LOSS` with `round:<id>:settlement` key.
+- `koin_ledger_no_update` / `koin_ledger_no_delete` and `koin_accounts_no_delete` protect ledger/account history.
+
+The app's conditional update `WHERE status='RUNNING' AND ends_at<=?` plus trigger guards prevents duplicate settlement. No production account/ledger/round rows exist, so end-to-end settlement has not been accepted. `admin_user_assignments` and `users.auth_epoch`/`auth_version` are absent but no active current-main source reference was found; they are not established as requirements by the direct BOS contract. `koin_topup_orders` is absent as expected while Top Up is disabled.
