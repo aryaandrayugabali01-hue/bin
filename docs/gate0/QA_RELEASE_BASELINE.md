@@ -427,3 +427,7 @@ Run557's 48/48 route/host/viewport manifest records the exact live Worker versio
 
 - PR #183 corrected head `ad83c8a847a96dc61e8b1af9d64aba187762be59`, run #53108239448: full isolated D1 migration PASS; `npm run check && npm test` 422/422 PASS, 0 fail, deploy SKIPPED.
 - Integration acceptance covers guarded Owner bootstrap, Owner-only manual Admin creation, duplicate rejection, Admin login, no password-hash disclosure, and Member/Admin role denial. PR remains Draft/open/unmerged; no production deployment.
+
+### Run G0-R685 — Worker provenance gap
+
+Version 89 metadata has `source=wrangler`, no Git SHA annotation, and only `workers/triggered_by=version_upload`. Script ETag is `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`. The full deployed source map is available and fingerprinted, but no reproducible source commit/build artifact has been linked to the deployment. Source provenance remains a release blocker.
