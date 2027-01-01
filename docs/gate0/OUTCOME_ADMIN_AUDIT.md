@@ -1099,3 +1099,11 @@ The 11 December ZIP documents retain historical `0.89–0.95` and `BATCH_QUOTA` 
 Production `koin_policy_control` contains one unpaused row (`is_paused=0`), but `koin_policy_versions` and `koin_policy_audit` are empty. No Global 50.00% policy is seeded. Main migration 0031 selects an active Admin/Owner actor; production has neither, so the migration would not create the required seed until Owner/Admin provisioning is resolved. Migration 0032's 50,000.00 Koin cap is not applied.
 
 The live D1 settlement trigger validates profit component 85–95 and total multiplier 18,500–19,500 basis points, consistent with the 19 December correction. The new-round trigger requires PROBABILITY and rejects batch references. The legacy batch table has a no-delete trigger only; no INSERT/UPDATE guard is present. No production rounds or ledger entries exist.
+
+
+
+## G0-R703 — production policy/outcome schema recheck (2027-01-02 05:25 WIB)
+
+Production D1 has zero rows in `koin_policy_versions`, `koin_policy_audit`, `koin_rounds` and `koin_policy_batches`; `koin_policy_control` exists with `is_paused=0`. Actual schema still allows BATCH_QUOTA in the policy-version and round distribution CHECK constraints. The round INSERT trigger rejects non-PROBABILITY rounds and non-null batch references, but the batch table has only a no-delete trigger and no INSERT/UPDATE retirement guard. This is incomplete retirement at schema level.
+
+The live stake trigger remains 100.00–100,000.00 Koin. Settlement trigger constraints for the 85–95 profit component and 1.85x–1.95x total return are aligned with the 19-Dec correction. No active production policy/outcome data exists, so implementation and recovery invariants are not proven by rows. Gate 0 remains NO-GO. Evidence: [Run 703](`docs/gate0/evidence/run703-live-v95-d1-readonly-20270102-0525.md`).
