@@ -1664,3 +1664,11 @@ Current run authority is the explicit four-symbol visual-only contract: BTC/USDT
 - Main authority was corrected by PR #180 to the direct BOS 19 December scope: four visual-only symbols BTC/USDT, ETH/USDT, XAU/USD and EUR/USD; timeframes 1m, 5m, 15m, 30m and 1H; no Koin/Rupiah conversion; Top Up disabled.
 - The deployed Worker v89 source map contains `src/market-data.js` (16,841 bytes; SHA-256 `dbc4c28261631fda1a93ac6fb58d2c1f27a64cd1ffbe45ccd3cfe423671e838c`). Current main `src/market-data.js` is 7,151 bytes and has a different SHA-256. The deployed source is not proven to implement the current four-symbol contract.
 - Feed provider, exact four-symbol mapping, quote timestamp/freshness/stale threshold, rate-limit and error/fallback behaviour remain BELUM DIKETAHUI from live acceptance evidence. Market Reference remains visual only by product authority.
+
+## Run G0-R685 — deployed and candidate market-reference facts
+
+- Current main `src/market-data.js` requires PAXG/BTC/ETH/BNB/SOL/XRP and tries Kraken, Binance and CoinGecko; it caches for 5 seconds and accepts cached data up to 60 seconds stale. This does not match the direct BOS four-symbol/five-timeframe reference contract.
+- Current main `/api/market` returns the legacy ticker snapshot. Requests carrying `symbol` or `rates` are blocked by the legacy route guard. No five-timeframe candle API was found in this source path.
+- Current main `src/ui.js` Koin Home/Arena displays the four correct symbol names and five round durations, but quote/chart values are placeholders (“Feed visual belum tersedia” / “Grafik referensi belum tersedia”). It explicitly says market prices do not determine outcome.
+- Current main `src/koin-engine.js` stores/validates the four symbols but does not read price/ticker values for outcome. Market/outcome separation is source-level PASS; live four-symbol/five-timeframe feed remains NO-GO.
+- Deployed Worker v89 source map still has the legacy six `.vxc` round symbols and six-base market ticker. The current main candidate source is not deployed/proven to match v89.
