@@ -1860,3 +1860,11 @@ Current run authority is the explicit four-symbol visual-only contract: BTC/USDT
 - Active source exports `INTERNAL_NOMINAL_PER_COIN_IDR=100` and the Member market path performs FX-to-IDR/Koin display calculations, contrary to the visual-only/no-Koin-value authority.
 - Full symbol list and source locations: [Run 697](evidence/run697-live-v95-d1-trigger-topup-market-owner-recheck-20270102-0131.md).
 
+
+
+## G0-R698 — deployed v95 catalog and feed recheck (2027-01-02T02:30:23+07:00)
+
+- Exact deployed v95 `src/config/catalog.js` contains 12 symbols: XAGUSD, XAUUSD, AUDUSD, EURUSD, GBPUSD, NZDUSD, BCHUSD, BTCEUR, BTCUSD, DOGEUSD, ETHUSD and LTCUSD.
+- All catalog rows are feedStatus UNVERIFIED; all rows have `is5mEnabled=false`. The required BTC/USDT and ETH/USDT identities are not present as exact catalog symbols. Legacy UI arrays also include 4H and 1D.
+- v95 does not satisfy the direct BOS four-symbol/five-timeframe runtime acceptance. Provider entitlement, exact instrument mapping, freshness and chart coverage remain BELUM DIKETAHUI.
+- Evidence: [Run G0-R698](evidence/run698-live-v95-owner-d1-market-rollback-recheck-20270102-0230.md).
