@@ -792,3 +792,7 @@ No production resource or data changed in this run. D1 rows_written=0; changed_d
 ## G0-R699 — consolidated decision update (2027-01-02T03:24:28+07:00)
 
 **GATE 0 remains NO-GO.** Cloudflare direct API confirms Worker v95 at 100%, sourced from open draft PR #176, not the v89 snapshot in the earlier authority note. The deployed bundle contains Dipay/Top Up and IDR_PER_KOIN=100, 12-symbol legacy catalog and unverified market entries. D1 is still migration 0028, with no Owner/active Admin, no auth_epoch or Admin assignment table, zero Koin account/ledger/round/policy records, a 100,000.00 Koin stake cap, and no batch INSERT/UPDATE archival guard. Fresh v95 public screenshot parity and D1 restore/Worker rollback are not verified. No production resources were changed. Full evidence: [Run 699](docs/gate0/evidence/run699-current-v95-live-parity-public-d1-ci-recheck-20270102-0324.md).
+
+### G0-R699 public/auth freeze blocker
+
+PR #176 changes `src/public-shell.js` and `src/legal-pages.js` (boot splash, public/auth CSS and legal CTA colors) and its frozen-source regression test fails. Worker v95 is deployed from PR #176 head. Therefore public/auth freeze is not evidenced for the active deployment, and the historical v89 baseline cannot close this item. Gate 0 remains NO-GO. See [Run 699 evidence](docs/gate0/evidence/run699-current-v95-live-parity-public-d1-ci-recheck-20270102-0324.md).
