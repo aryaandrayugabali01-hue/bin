@@ -45,7 +45,7 @@ test('Koin Member screens do not render legacy IDR, trading or sample-balance co
   }
   const screens=blockBetween(ui,'function memberKoinHeader(','function render(){');
   assert.match(screens,/KOIN INTERNAL · CLOSED-LOOP NON-TUNAI/);
-  assert.match(authority,/Koin remains closed-loop, non-transferable and non-withdrawable/);
+  assert.match(authority,/Koin account remains closed-loop and non-transferable\/non-withdrawable/);
   assert.match(screens,/Akun Koin belum menerima alokasi Admin/);
 });
 
