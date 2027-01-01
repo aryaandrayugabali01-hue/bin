@@ -431,3 +431,13 @@ Run557's 48/48 route/host/viewport manifest records the exact live Worker versio
 ### Run G0-R685 — Worker provenance gap
 
 Version 89 metadata has `source=wrangler`, no Git SHA annotation, and only `workers/triggered_by=version_upload`. Script ETag is `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`. The full deployed source map is available and fingerprinted, but no reproducible source commit/build artifact has been linked to the deployment. Source provenance remains a release blocker.
+
+### Run G0-R686 — current CI, deployment and release-control recheck
+
+- Main `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`: Biner CI #53107088704 SUCCESS; production deployment skipped.
+- PR #183 head `ad83c8a847a96dc61e8b1af9d64aba187762be59`: CI #53108239448 SUCCESS; PR evidence records full isolated D1 migration and 422/422 tests, deploy skipped. PR remains Draft/open/unmerged and has no review submissions. Compare against current main: 1 commit behind, 13 ahead.
+- Deployed v89 source map matches all nine source files at Git commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`. Source provenance is resolved; deployed source remains 50 commits behind current main.
+- Worker secrets list contains ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET. Owner credential/bootstrap names were not present in the secret-name listing; their existence as non-secret vars is not established. No values were read.
+- Deployment workflow requires explicit workflow_dispatch, release authorization, D1/Worker approvals, exact audit HEAD, backup/restore evidence and Worker rollback evidence.
+- Existing public baseline remains PASS for v89: 48/48 captures, 28/28 HTTP checks, 26/26 accepted visual pairs. New web-reader probes failed at reader layer and returned no HTTP status; no new route-status claim is made.
+- Main branch-protection endpoint returned GitHub API 403; current protection state is BELUM DIKETAHUI. No restore or Worker rollback rehearsal was run.
