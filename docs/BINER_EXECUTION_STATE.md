@@ -704,3 +704,13 @@ Owner custody/secret setup and independent review of PR #183; live D1 migration 
 
 ### Next exact task
 `G0-691-MARKET-REFERENCE-PROVIDER-COVERAGE-AND-RELEASE-RECOVERY-EVIDENCE-001` — inspect official provider endpoint/rights and current workflow recovery controls, then update the corresponding Gate 0 evidence without touching production.
+
+## G0-R697 — 2027-01-02 01:31 WIB
+
+- Reopened and verified the exact authority ZIP: SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive CRC PASS.
+- Rechecked GitHub main `7a6f04e`, audit branch, PR #176, PR #184, Cloudflare Worker v95/100%, D1 migration 0028, Koin triggers, aggregate account state and market source.
+- Found live contract drift: Top Up UI/API/config and Dipay callback remain in Worker v95; source still contains Rp100/Koin; 12 unverified instruments remain; Owner binding and Owner record absent; stake ceiling is 100,000.00 Koin; archival batch table lacks INSERT/UPDATE retirement guard.
+- Main CI 419/419 PASS; PR #184 420/420 PASS (deploy skipped); PR #176 UI QA 598 PASS/6 FAIL, browser steps skipped; restore rehearsal not completed.
+- Gate 0 remains NO-GO. No production changes.
+- Next exact task: `G0-R698-OWNER-BOOTSTRAP-AND-PRODUCTION-ROLLBACK-PROVENANCE`.
+
