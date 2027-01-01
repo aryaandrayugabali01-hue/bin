@@ -46,3 +46,5 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 # Run 648: re-run read-only public route and fixed-viewport baseline after Browser Rendering access recovered.
+
+# G0-R699: recapture the active v95 public route and fixed-viewport baseline; read-only only.
