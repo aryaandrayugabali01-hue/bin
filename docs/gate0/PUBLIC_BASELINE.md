@@ -407,3 +407,11 @@ Fresh web-reader opens for `https://biner.my.id/`, `/privacy`, and `/terms` retu
 - Failures: CSS empty-rule hygiene; historic Worker v89 rollback test cannot archive commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` in the shallow checkout; public/auth source-block fingerprint still expects `b8027b49554935d4` instead of post-fix `cd163ffdd26abd24`; boot splash test expects `class="nx-boot-loader"` which is absent.
 - Therefore no post-v92 mobile browser boot evidence was produced. Run #53173251925 was cancelled. The v92 source contains no `stopHeroCarousel` reference, but live browser acceptance remains BELUM DIKETAHUI.
 - PR #176 remains draft/unmerged and its candidate branch still contains the superseded 12-symbol / H4 / IDR-per-Koin / active Top Up contract.
+
+
+## Live deployment v93 addendum (2027-01-02 00:35 WIB)
+
+- Current active Worker is v93 at 100% traffic, sourced from PR #176 commit `5b37d86efd7141f8c38c5500ff0f167d57703c5a`; PR #176 remains open/draft/unmerged.
+- v93 source still contains the 12-symbol catalog, H4 timeframe, IDR-per-Koin constants, Top Up UI and Top Up GET/POST route. Production D1 remains at migration 0028 and has no `koin_topup_orders` table.
+- The v93 source removes the stale carousel reference, but post-v93 browser acceptance remains unverified because the preceding UI Boot QA run failed before Chromium and the v93 commit has no exact-head CI run.
+- See [Run G0-R696 evidence](evidence/run696-live-v92-authority-drift-public-boot-and-owner-audit-20270102-0030.md).
