@@ -350,3 +350,12 @@ PR #180 current head a39693cb711a4a07596bf30cf0d8075fc48dc5d4 (8 commits, 4 file
 ### Run G0-R681 static source checks
 
 A focused 10-assertion authority/source guard completed 10/10 PASS on the PR #180 branch and current main source. It verifies the active authority, README, four-symbol UI catalogue, disabled Top Up placeholder, non-cash Member screens, PROBABILITY/payout/stake engine contract and retired Dipay routes. This is not a full npm test result. PR #180 exact-head CI #53085463879 remains in progress at source/regression validation.
+
+
+### Run G0-R682 — 2027-01-01 11:29:53 WIB
+
+- PR #180 exact-head Biner CI #53085463879: **SUCCESS**. Full isolated D1 migration and source/regression validation completed; no production deploy.
+- PR #170 exact-head G0-537 QA #53084309497: **SUCCESS**; isolated production-snapshot restore #53084309482: **SUCCESS**. Export was read-only; restore/migrations/integrity and candidate tests ran on isolated local D1. Candidate branch is too broad (211 ahead/1 behind; 62 files) and remains unmerged.
+- PR #182 Biner CI #53088314081: **FAILURE**, 406 passed / 2 failed. Both failures are in `tests/product-contract-reconciliation.test.mjs` and reject the contradictory three-rule authority; no merge.
+- PR #183 Biner CI #53088593011: full migration history on isolated local D1 **PASS**; source/regression validation was in progress at this snapshot. No pass/fail claim for the full suite yet.
+- No production deployment, migration, D1 write or secret/binding change.
