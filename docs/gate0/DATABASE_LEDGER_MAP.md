@@ -268,3 +268,14 @@ The app's conditional update `WHERE status='RUNNING' AND ends_at<=?` plus trigge
 - Actual `koin_rounds.symbol` CHECK still permits six legacy `.vxc` symbols. Actual `koin_policy_versions` and `koin_rounds` CHECK constraints still contain `BATCH_QUOTA`. The production schema has not applied migrations 0030–0033, including canonical-symbol, Global 50% seed, 50,000 stake cap and batch-write retirement.
 - This is schema parity evidence, not proof that active Worker code executes batch mode. Current main engine is PROBABILITY-only; production DB constraints remain legacy.
 - Query metadata: rows_written=0; changed_db=false. Exact DDL and aggregate evidence: [Run 686](evidence/run686-production-source-provenance-and-d1-readonly-20270101.md).
+
+
+## Run G0-R687 — live D1 schema and ledger recheck
+
+- Current live D1 inventory: 24 tables; latest applied migration id 28, `0028_winrate_multiplier_contract.sql`.
+- Aggregate counts: users=17 (Admin/CLOSED=1; user/ACTIVE=5; user/CLOSED=11); owner_guard=0; koin_accounts=0; koin_ledger=0; koin_rounds=0; koin_policy_versions=0. No personal fields returned.
+- Actual DDL still allows six legacy `.vxc` symbols in `koin_rounds` and retains BATCH_QUOTA checks/columns in policy/round tables.
+- Live triggers include PROBABILITY-only policy and round INSERT guards, immutable policy/ledger/account guards and reservation/settlement guards. `koin_policy_batches` has only `koin_policy_batches_no_delete`; no INSERT/UPDATE retirement guard is live.
+- `koin_round_validate_stake_bounds` still allows 10,000–10,000,000 cents (100.00–100,000.00 Koin); 50,000 cap migration is not live.
+- D1 Time Travel bookmark exists at metadata level; no restore rehearsal was performed.
+- Direct D1 SELECT probe metadata: `rows_written=0`, `changes=0`, `changed_db=false`. Evidence: `evidence/run687-live-cloudflare-github-recheck-20270101-1626.md`.
