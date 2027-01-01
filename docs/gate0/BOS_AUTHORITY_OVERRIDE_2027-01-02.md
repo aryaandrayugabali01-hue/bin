@@ -1,60 +1,34 @@
-# BINER v1.1 — Direct BOS Authority Override (2 January 2027)
+# BINER v1.1 — Active BOS Authority (19 December 2026)
 
-**Authority:** BOS direct instruction in the active project conversation, 2 January 2027.  
-**Scope:** Correct and supersede only the exact earlier claims concerning (1) Top Up QRIS/Dipay, (2) the internal nominal Koin conversion, and (3) the Market Reference catalogue size and membership.  
-**Precedence:** This direct instruction supersedes conflicting statements in `docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md`, the January 1 README authority note, and audit conclusions in Runs G0-R697 through G0-R700 for these exact scopes. The 11 December reference ZIP remains immutable and continues to govern all non-conflicting scope. Do not modify the ZIP.
+**Authority date:** 19 December 2026. **Reaffirmed for this execution:** 2 January 2027.
 
-## 1. Active BOS decisions — authoritative
+This document records the current product contract. The immutable 11-Dec-2026 ZIP remains authoritative for all non-conflicting technical specifications. Later direct BOS decisions override only the exact product decisions listed below. The prior Run701 2-Jan authority classification that reactivated Top Up, IDR conversion and 12 symbols is superseded by this direct 19-Dec authority.
 
-1. **Top Up QRIS/Dipay is an intended, active product feature.** It must not be classified as a defect merely because it exists in source or production configuration. Its readiness must be audited as a payment integration, including provider credentials and mode, invoice creation, callback verification, status reconciliation, idempotency, atomic Koin credit, ledger and audit records, expiry/error/retry handling, and UI/API behavior.
-2. **`INTERNAL_NOMINAL_PER_COIN_IDR=100` is intentional.** The nominal conversion is **1 Koin = Rp100**. It must not be flagged as a defect or removed. Audit arithmetic, rounding, invoice amount matching, ledger credit, display consistency and reconciliation against this approved rate.
-3. **The approved Market Reference catalogue contains 12 symbols, not four.** The 12-symbol requirement is:
-   - XAGUSD
-   - XAUUSD
-   - AUDUSD
-   - EURUSD
-   - GBPUSD
-   - NZDUSD
-   - BCHUSD
-   - BTCEUR
-   - BTCUSD
-   - DOGEUSD
-   - ETHUSD
-   - LTCUSD
-4. The approved chart timeframes remain **1m, 5m, 15m, 30m and 1H**.
-5. Market Reference remains a visual reference; it does not determine round outcomes or payout. Provider mapping, feed freshness, five-timeframe runtime coverage, stale/disconnected states, rights and licensing remain acceptance subjects.
+## Locked product contract
 
-## 2. Exact supersession
+- Mode: PROBABILITY only. BATCH_QUOTA is retired. Historical batch tables/columns may remain for archive compatibility only and cannot be used for policy or new rounds.
+- Initial Global Winrate: 50.00%. Admin Winrate 0.00%–100.00% is a separate server-side MENANG/KALAH distribution setting, not a payout multiplier.
+- New-round stake: 100.00–50,000.00 Koin.
+- Koin is closed-loop, non-cash and has no Rupiah/IDR value or exchange rate. No purchase, sale, transfer, cash-out, withdrawal, deposit, payment, QRIS, invoice, checkout or active Top Up. Top Up is only a disabled “Segera Hadir” placeholder, with no modal, API or ledger mutation.
+- Initial Member Koin is 0. Provisioning is manual Admin-only.
+- Member UI must not display Rp/IDR, an exchange rate, or DATA CONTOH. Fixtures are isolated QA/design material and are not production balance seeds.
+- Market Reference is visual only and never determines outcome, payout or Koin value. The only symbols are BTC/USDT, ETH/USDT, XAU/USD and EUR/USD. Timeframes are 1m, 5m, 15m, 30m and 1H.
+- Terminal outcomes are MENANG or KALAH only. Technical states (pending, processing, timeout, disconnected, restart, reconciliation) are not outcomes and must recover from server records without automatic refund/settlement.
+- Winrate policy: GLOBAL default, PER_USER override for one user_id; no active override/disabled/expired override resolves to GLOBAL. GLOBAL pause blocks all new rounds, including PER_USER.
+- Policy version/effective time/actor/reason/status/audit trail and immutable per-round snapshot are required. Client cannot set outcome or effective Winrate. Policy changes affect only new rounds.
+- Required pre-confirmation disclosure: “SIMULASI KOIN NON-TUNAI. Hasil ronde mengikuti winrate simulasi yang dikonfigurasi Admin. Winrate efektif untuk akun ini: [nilai]% ([GLOBAL/PER USER]). Market Reference hanya referensi visual, bukan penentu hasil.”
 
-The following statements are superseded for the three scopes above and must not be repeated as current requirements:
-- “Top Up disabled / Segera Hadir placeholder only / QRIS-Dipay disabled.”
-- “No IDR/Rupiah value or exchange rate / no 1 Koin = Rp100.”
-- “Exactly four Market Reference symbols” and any claim that the 12-symbol catalogue is itself a product defect.
+## Winning payout rule
 
-This is a narrow override. The approved 15 December decisions and 19 December payout correction remain in force for all other matters: PROBABILITY only, BATCH_QUOTA retired, Global Winrate default 50.00%, stake 100.00–50,000.00 Koin, initial Member balance 0, manual Admin provisioning, separate Admin Winrate and payout component r=0.85–0.95 with total return 1.85x–1.95x. Other non-conflicting ZIP decisions remain active.
+The 19-Dec correction supersedes the 11-Dec ZIP's obsolete 0.89–0.95 winning-profit range. For a winning round, the server selects profit component `r` from 0.85–0.95 inclusive in 0.01 steps. `N=M×r`; `H=M+N`. Total return is 1.85x–1.95x including stake. The value `r` is not Admin Winrate. On KALAH, the entire stake is lost with no refund. Koin uses two decimal places and integer cents/decimal arithmetic; round the absolute value UP to 0.01, then apply the debit minus sign. Avoid double debit/credit.
 
-## 3. Production implementation evidence — separate from the product decision
+## Repository and PR authority
 
-Read-only verification in Run G0-R701:
+- Use only the existing repository `aryaandrayugabali01-hue/bin`, Worker `biner`, domain `biner.my.id` and D1 `biner-db`.
+- Stale closed product-contract PRs #126, #104, #81, #38, #109, #74 and #58 are historical; do not merge or cherry-pick them.
+- PR #103's atomic GLOBAL pause behavior is already present in current main (the round INSERT is guarded by `koin_policy_control.is_paused=0`); do not cherry-pick the historical PR.
+- PR #102 is auth/security only. Product reconciliation was tracked in PR #127 (merged).
 
-- Active Worker: `biner`, version **95**, 100% traffic; Cloudflare version ID `64964be0-4b03-451b-a4ab-f89bad948723`; deployment ID `836d7011-5551-432f-9756-cbd4b7406a8e`.
-- Deployed source annotation: commit `f7d53334da560831c409a8425130416a13dce748`, PR #176. PR #176 remains open/draft; its current PR head differs from the deployed source commit.
-- The deployed source includes `src/koin-topup.js`, Dipay invoice/callback logic, `IDR_PER_KOIN = 100`, idempotency and conditional ledger-credit handling. This is aligned with the BOS product decision at source level.
-- The deployed Worker version metadata exposes no `DIPAY_API_KEY` or `DIPAY_SANDBOX_API_KEY` secret bindings. The source requires one according to `DIPAY_MODE`; the required production/sandbox credential custody is therefore not evidenced in this version metadata. No secret values were read.
-- Deployed source checks for `koin_topup_orders` and returns a schema-upgrade-required response if it is absent. Production D1 is at migration 0028 and its live SQLite table inventory contains no `koin_topup_orders` table. The current production payment path is therefore **not proven operational end-to-end**. This is a production integration/parity blocker, not a reason to disable Top Up or reverse the BOS decision.
-- Deployed `src/config/catalog.js` contains the exact 12 symbols listed above and exports `INTERNAL_NOMINAL_PER_COIN_IDR = 100`. All 12 catalogue rows are marked `feedStatus: 'UNVERIFIED'`; all 12 have `is5mEnabled: false`; provider mappings are candidate or pending lookup. The 12-symbol catalogue and nominal rate are correct product scope. The unresolved issue is live feed/mapping/timeframe acceptance.
-- No payment request, invoice, callback, Koin credit, user mutation or production D1 write was executed in this audit.
+## Current runtime observation — 2 January 2027, 05:02 WIB
 
-## 4. Gate 0 classification correction
-
-Runs G0-R697, G0-R698, G0-R699 and G0-R700 contain historical statements that incorrectly labelled Top Up, the Rp100 nominal conversion, or the 12-symbol catalogue as contrary to BOS. Those classifications are superseded. Keep their raw evidence of the deployed code/schema as historical facts, but use this document to correct their policy classification.
-
-Current real blockers remain:
-- Production D1 migration parity (currently 0028) and missing Koin Top Up order schema.
-- Missing/undemonstrated Dipay credential bindings and end-to-end invoice/callback/ledger reconciliation.
-- Owner custody, Owner bootstrap and independent security review.
-- Koin ledger/account/round/policy acceptance, migration guards and stake cap parity.
-- 12-symbol live provider mapping, freshness, all five timeframe acceptance, stale/error handling and provider rights.
-- Current deployed Worker vs main/release provenance, current public baseline and restore/rollback acceptance.
-
-All production SQL in this run was SELECT/PRAGMA only. No production Worker, D1, binding, secret, public/auth page, user, balance, ledger, payment, round or settlement was changed.
+Cloudflare currently reports production Worker `biner` version 95 at 100% traffic, version ID `64964be0-4b03-451b-a4ab-f89bad948723`, deployment `836d7011-5551-432f-9756-cbd4b7406a8e`. Its source lineage `f7d53334da560831c409a8425130416a13dce748` is from open Draft PR #176 and contains Top Up/Dipay, IDR_PER_KOIN=100 and a 12-symbol FX-to-Koin market model. This is a live deployment mismatch, not a product-authority change. Production D1 remains migration 0028; 0031 Global seed and 0032 50,000 cap are not live. Gate 0 remains NO-GO.
