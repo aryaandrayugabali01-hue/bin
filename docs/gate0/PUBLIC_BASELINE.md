@@ -303,3 +303,15 @@ Cloudflare Browser Rendering content API, desktop viewport 1365×900 DPR 1:
 - https://biner.my.id/terms: Browser Rendering returned HTTP 429 / error 2001 and requested a 10-second cooldown. No origin status is inferred for /terms from that rate-limited request.
 - No screenshot was generated in this spot check. Retain the previously accepted Run 575/582 baseline: 48/48 captures, 28/28 HTTP checks and 24/24 visual pairs. Current full-route refresh remains partial.
 - No public/auth source, static asset, Worker or D1 change occurred.
+
+
+### Run G0-R681 follow-up — fresh origin statuses
+
+Cloudflare Browser Rendering confirmed:
+- / — HTTP 200, title “Biner | BINER”.
+- /privacy — HTTP 200, title “Kebijakan Privasi | BINER”.
+- /terms — HTTP 200, title “Syarat dan Ketentuan | BINER”.
+- /admin/login — HTTP 200, title “Biner | BINER”; returned the SPA shell.
+- /owner/login — Browser Rendering HTTP 429 / error 2001. This is a tool rate-limit response; no origin status is inferred.
+
+These are four fresh route checks, not a complete 12-route refresh. The previously accepted 48/48 screenshot, 28/28 HTTP and 24/24 visual-pair baseline remains retained. No new screenshot was produced in this follow-up.
