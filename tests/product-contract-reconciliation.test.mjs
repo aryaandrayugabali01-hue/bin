@@ -76,6 +76,10 @@ test('Current product metadata and README describe a non-cash Koin game with a 5
   assert.match(authority, /1 Koin = Rp100/);
   assert.match(authority, /4H.*not an approved chart timeframe/);
   assert.doesNotMatch(readme, /Top Up.*disabled|Segera Hadir/);
+  assert.match(checkpoint, /AC-1 now requires Member QRIS Dipay Top Up/);
+  assert.match(checkpoint, /re-adopted and confirmed 1 Koin = Rp100 on 1 January 2027/);
+  assert.doesNotMatch(checkpoint.slice(0, checkpoint.indexOf('## 9. Legacy decommission work unit')), /Member Top Up.*remains disabled|Koin has no IDR\\/Rupiah valuation/);
+  assert.match(amendment19, /SUPERSEDED on 1 January 2027.*1 Koin = Rp100/);
   assert.match(engine, /const MAX_ROUND_STAKE_CENTS = 50000 \* 100;/);
 });
 
