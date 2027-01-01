@@ -8,7 +8,10 @@
 - AC-3: `1 Koin = Rp 100` hanya untuk nominal invoice/tampilan Top Up; tidak ada valuasi saldo Koin, tidak ada cash-out/transfer/tukar.
 - AC-5: timeframe chart lima timeframe `M1/M5/M15/M30/H1` (default `M15`), terpisah dari durasi ronde `15s/30s/45s/60s/5m`; durasi `5m` gagal-tertutup `MARKET_RESOLUTION_NOT_READY`.
 - PR #166 diintegrasikan sebagai kendaraan implementasi fitur di atas guard Gate-0 branch ini (Owner-only control login, schema gate, cron settlement, validasi JSON 400).
-- Bukti lokal: `CI=true npm test` = 598 pass / 0 fail / 1 skip pada exact tree merge.
+- Bukti lokal: `CI=true npm test` = 602 tests / 601 pass / 0 fail / 1 skip (2027-01-01); `node --test tests/member-market.test.mjs` 13/13 dengan lima timeframe.
+- Bukti CI exact-head `02d3775`: Biner CI run `53118473752` **SUCCESS**, termasuk step baru `Run isolated restore/rollback rehearsal` (0028 snapshot → restore → 38 migrasi → head 0041 → v89 schema-aware rollback).
+- Audit Market Reference/timeframe/disclosure: `docs/gate0/MARKET_REFERENCE_AUDIT_2027-01-01.md`.
+- Rehearsal restore/rollback terisolasi + matriks keputusan: `docs/gate0/RESTORE_ROLLBACK_REHEARSAL_2027-01-01.md` (G0-4 tetap BLOCKED karena snapshot produksi belum bisa dibuat — token Cloudflare repo 401; G0-9/G0-10 lokal PASS).
 - Gate 0 secara keseluruhan tetap **NO-GO**: G0-3 (reviewer independen), G0-4/G0-8 (produksi masih D1 0028, tanpa Owner/Admin), G0-6 (acceptance 12 simbol belum), G0-10/G0-11/G0-12 masih BLOCKED/BELUM DIKETAHUI. Kesiapan gateway Dipay live dan acceptance feed 12 simbol **BELUM DIKETAHUI** (B-19, B-20).
 
 ## Historical product snapshot — 2026-12-19
