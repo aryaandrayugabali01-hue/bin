@@ -278,3 +278,11 @@ Current main's profit component and total multiplier match the 19 December corre
 6. Owner custody, independent review, protected release controls, public/auth visual acceptance, schema-aware restore and Worker rollback remain incomplete.
 
 No production Worker, D1, secret, account, balance, ledger, round, settlement, public page or auth page was changed. Gate 0 remains NO-GO for functional release or production schema/data changes.
+
+
+### Run G0-R679 CI update — 2027-01-01
+
+- Main current SHA CI #5898: 419/419 PASS, deploy skipped.
+- PR #178 exact head CI #5913: 419/419 PASS, but PR remains Draft/unmerged.
+- PR #179 exact head CI #5912: 557/558 PASS; the remaining failure was an unauthorized candidate password-minimum change inconsistent with the frozen auth view. Candidate backend and test were restored to main's six-character contract. New CI #5925 is in progress.
+- These CI results do not close Owner custody, production parity, Market Reference runtime acceptance, restore/rollback, independent review or live release acceptance. Gate 0 remains NO-GO.
