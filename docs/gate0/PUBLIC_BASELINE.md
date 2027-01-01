@@ -506,4 +506,6 @@ Direct Cloudflare Browser Rendering content returned HTTP 200 for `/` and `/priv
 Both files were re-fetched from GitHub and verified as complete PNGs. The truncated 1440×900 attempt was removed. Legal/auth screenshots remain incomplete.
 
 ### Additional G0-R700 legal-page capture
-- `evidence/screenshots/run700-privacy-mobile-390x844.png`: `/privacy`, CSS viewport 390×844, deviceScaleFactor 2, PNG 780×1688, 709274 bytes, SHA-256 `48af1e...` (GitHub blob `624d9716831729f00ddbe19a011230e4515e3a08`). The stored file was re-fetched and verified as a complete PNG with IEND. Terms and auth screenshots remain pending.
+- `evidence/screenshots/run700-privacy-mobile-390x844.png`: `/privacy`, CSS viewport 390×844, deviceScaleFactor 2, PNG 780×1688, 709274 bytes, SHA-256 `126b69fe421cd179794ad61f04554a4a7b5f3096b0316f27f9932570d570a545` (GitHub blob `624d9716831729f00ddbe19a011230e4515e3a08`). The stored file was re-fetched and verified as a complete PNG with IEND. Terms and auth screenshots remain pending.
+
+- Verified privacy mobile screenshot: `evidence/screenshots/run700-privacy-mobile-390x844.png`, CSS viewport 390×844, dSF 2, PNG 780×1688, 709274 bytes, SHA-256 `126b69fe421cd179794ad61f04554a4a7b5f3096b0316f27f9932570d570a545`. Complete PNG/IEND verified from the stored GitHub blob.
