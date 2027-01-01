@@ -279,3 +279,10 @@ This closes the source-level style drift on the candidate only. It does not repl
 - Desktop root screenshot captured at 1365×900, DPR 1, non-mobile. Artifact: `docs/gate0/screenshots/run680-public-root-desktop-1365x900.png`; SHA-256: 16883ee4f9eb3d09d6c07611b72215325f0384f310f3cadef670b46ff2f3a02e; PNG bytes: 18069.
 - Mobile root screenshot from the preceding follow-up: `docs/gate0/screenshots/run680-public-root-mobile-390x844.png`; SHA-256 `11b2655cf00212ddf9295e5a4c1ca436e64f4536a8428df86c949a214c347eab`.
 - Fresh route status matrix remains 5/12; `/index.html`, `/admin`, `/privacy-policy`, `/terms-of-service`, `/manifest.webmanifest`, `/favicon.svg`, and other API/public routes still need fresh status evidence. Full visual comparison remains pending.
+
+
+### Run G0-R680 — viewport-only mobile screenshot (2027-01-01 10:28 WIB)
+
+- Captured public root with fullPage disabled at CSS viewport 390×844, DPR 2, mobile/touch; PNG physical dimensions verified as 780×1688.
+- Artifact: `docs/gate0/screenshots/run680-public-root-mobile-390x844-viewport.png`; SHA-256: a027afe9310fb2d4186bfca54e1c1c3e566db8e1276ee67a0bc38071f201751e; bytes: 18069.
+- This is the viewport-sized comparison artifact; the earlier full-page screenshot is retained as supplemental evidence only.

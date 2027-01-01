@@ -320,3 +320,9 @@ Run G0-R10 — 2027-01-01T09:29:33+07:00 Asia/Jakarta
 - Fresh Cloudflare Browser Rendering: `/`, `/admin/login`, `/owner/login`, `/privacy`, `/terms` all HTTP 200.
 - Captured root at mobile 390×844 DPR 2 and desktop 1365×900 DPR 1; desktop SHA-256 `16883ee4f9eb3d09d6c07611b72215325f0384f310f3cadef670b46ff2f3a02e`; mobile SHA-256 `11b2655cf00212ddf9295e5a4c1ca436e64f4536a8428df86c949a214c347eab`.
 - Public route recapture is 5/12; full status matrix and all same-viewport comparisons remain pending.
+
+
+### Run G0-R680 follow-up — viewport-sized mobile artifact
+
+- Captured root with fullPage disabled at 390×844 DPR 2, verified PNG dimensions 780×1688; SHA-256 `a027afe9310fb2d4186bfca54e1c1c3e566db8e1276ee67a0bc38071f201751e`.
+- Saved `docs/gate0/screenshots/run680-public-root-mobile-390x844-viewport.png`. This matches the mobile viewport/device parameters used in the prior baseline manifest.
