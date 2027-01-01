@@ -944,3 +944,10 @@ The accepted WebP artifact hashes above were recomputed from the exact committed
 - Verified server-derived identity path: routeApi resolves session user with `requireUser` / `requireKoinAdminUser` and passes that object to `handleKoinRequest`; the Member round request body contains no owner/user ID. Runtime A/B tampering acceptance remains open.
 - Found two bottom-nav contract mismatches: `all-symbols → arena` and `koin-round-detail → results`, both highlight a primary tab. Also confirmed the three Admin Winrate artboards are sections within one Winrate tab, not separate route transitions. Market/timeframe and exact disclosure gaps remain.
 - Evidence and source hashes recorded in [G0-R704 evidence](evidence/run704-ci-d1-owner-recheck-20270102-0629.md). No production or functional UI change.
+
+
+### G0-R704 Time Travel check — 2027-01-02 06:43 WIB
+
+- Retrieved current and 2026-12-24 D1 Time Travel bookmarks using read-only GET; 2026-12-08 query returned Cloudflare 7400 because the requested time predates database creation.
+- Inspected the current audit-branch restore workflow: manual dispatch only, `confirm_export=true` and `ALLOW_PRODUCTION_D1_EXPORT=true` required. Export requires D1 Write and temporarily blocks database requests; no export/restore was triggered.
+- Restore capability remains partially evidenced (bookmarks exist) but restore/rollback acceptance remains open.

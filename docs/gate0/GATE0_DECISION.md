@@ -905,3 +905,8 @@ The read-only workers.dev probe reports `/api/ready` HTTP 503 / `NOT_READY`; `/a
 ### G0-R704 frontend/API source mapping addendum — 2027-01-02
 
 Current main source contains renderer functions for all nine Member artboards and session-derived Koin API ownership. Two secondary states violate the locked bottom-navigation rule: `all-symbols` maps to Arena and `koin-round-detail` maps to Log, causing a primary tab highlight on secondary/detail pages. Admin Global, Per User and policy history exist as sections inside one Admin Winrate tab rather than three route-level screens. Member Market Reference remains placeholder-only and the exact pre-confirmation disclosure is incomplete. These are source-level acceptance gaps; Gate 0 remains NO-GO and no functional UI change was made.
+
+
+### G0-R704 backup/restore gate — 2027-01-02 06:43 WIB
+
+Current and 2026-12-24 Time Travel bookmarks exist; 2026-12-08 predates the database. This proves bookmark retrieval only, not restoration. The production export workflow is deliberately manual and confirmation-gated because export requires D1 Write and blocks other D1 requests while running. No owner-confirmed export was initiated. Gate 0 remains NO-GO until an isolated restore/rollback rehearsal is evidenced.

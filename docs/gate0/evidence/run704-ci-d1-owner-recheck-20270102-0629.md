@@ -83,3 +83,13 @@ Nine artboards map to SPA states/renderers: `home → memberKoinHomeView`; `aren
 `loadMemberKoinData()` reads policy/account/rounds and optional ledger; polling is 2s while rounds run and 30s otherwise. Round submission posts symbol/direction/stake/duration with an idempotency key and no client user ID. `routeApi` resolves the session user via `requireUser` or `requireKoinAdminUser` before passing it to `handleKoinRequest`; A/B ownership tampering still needs runtime acceptance. Admin Winrate calls overview/policies GET and Global/Per User POST endpoints.
 
 Confirmed UI gaps: `memberNavTarget('all-symbols')` returns `arena`; `memberNavTarget('koin-round-detail')` returns `results`, so these secondary/detail screens highlight a primary tab contrary to BOS's locked navigation rule. Global, Per User and policy history are sections inside one Admin Winrate tab, not three separate route transitions. Market quote/timeframe data remains placeholder-only in current main and the exact pre-confirmation disclosure remains incomplete.
+
+
+## 8. D1 Time Travel and export safety
+
+Read-only bookmark API results:
+- Current bookmark: `000003e7-00000000-00005153-cf96499aca7a4041356d33c314d0eabf`.
+- At/before `2026-12-24T00:00:00Z`: `000003a1-0000000c-0000514b-9906565817ad42ab19cbd0da25f0760d`.
+- At/before `2026-12-08T00:00:00Z`: Cloudflare error 7400, `Requested time is before this database existed.`
+
+The current audit-branch restore workflow is manual-dispatch only and requires `confirm_export=true` and repository variable `ALLOW_PRODUCTION_D1_EXPORT=true`. The existing trigger sentinel says not to trigger another automatic export. Cloudflare D1 export requires D1 Write; Cloudflare documents that a running export blocks other database requests. No export or restore was initiated in this run. Bookmark retrieval is not restore acceptance. See [Cloudflare D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/) and [D1 export API](https://developers.cloudflare.com/api/d1/methods/export/).

@@ -729,3 +729,8 @@ D1 restore/Worker rollback acceptance remains BELUM TERBUKTI. Earlier Actions D1
 ### G0-R704 live readiness probe — 2027-01-02 06:37 WIB
 
 Production Live Observation run #53217350730 completed SUCCESS (read-only). On workers.dev, root and health returned 200, readiness returned 503/NOT_READY, config returned 200 but Admin Winrate was NOT_CONFIGURED and market resolution was NOT_READY; member instruments, auth/me and Top Up route probes returned 401 without a session. The custom domain probes were intercepted by Cloudflare challenge HTTP 403, so no origin status is inferred from them. This is observation success, not application readiness or release acceptance. See [G0-R704 evidence](evidence/run704-ci-d1-owner-recheck-20270102-0629.md).
+
+
+### G0-R704 Time Travel / export safety — 2027-01-02 06:43 WIB
+
+Current and 2026-12-24 D1 Time Travel bookmarks were retrieved read-only. The 2026-12-08 timestamp is before this database existed (Cloudflare 7400). The audit-branch restore workflow requires manual dispatch, `confirm_export=true` and repository variable `ALLOW_PRODUCTION_D1_EXPORT=true`. Cloudflare's D1 export requires D1 Write and a running export blocks other database requests; no export or restore was started in this run. Restore/rollback acceptance remains BELUM TERBUKTI. Official documentation: [D1 Time Travel and backups](https://developers.cloudflare.com/d1/reference/time-travel/) and [D1 export API](https://developers.cloudflare.com/api/d1/methods/export/).

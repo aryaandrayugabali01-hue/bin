@@ -443,3 +443,8 @@ All queries were SELECT or PRAGMA only; every query returned `rows_written=0` an
 - Stake trigger still allows 100.00–100,000.00 Koin. `koin_rounds` and `koin_policy_versions` CHECK constraints still admit BATCH_QUOTA; the batch table has only a no-delete trigger. Round symbol CHECK still uses six legacy `*.vxc` symbols.
 - Every statement was SELECT-only; `rows_written=0`; `changed_db=false`. No migration/DDL/DML executed.
 - Detailed SQL results: [G0-R704 evidence](evidence/run704-ci-d1-owner-recheck-20270102-0629.md).
+
+
+### G0-R704 Time Travel bookmark evidence — 2027-01-02 06:43 WIB
+
+Read-only Cloudflare D1 Time Travel bookmark API results for `biner-db`: current bookmark `000003e7-00000000-00005153-cf96499aca7a4041356d33c314d0eabf`; bookmark at/before `2026-12-24T00:00:00Z` is `000003a1-0000000c-0000514b-9906565817ad42ab19cbd0da25f0760d`. Query at `2026-12-08T00:00:00Z` returned Cloudflare error 7400: requested time is before this database existed. No restore was executed. The existing audit-branch restore workflow is manual-dispatch only and requires `confirm_export=true` plus `ALLOW_PRODUCTION_D1_EXPORT=true`; its trigger sentinel explicitly prohibits another automatic export.
