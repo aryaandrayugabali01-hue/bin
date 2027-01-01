@@ -277,8 +277,8 @@ test('Koin market conversion rounds upward to hundredths without floating roundi
 test('Member Market Reference UI uses exactly the five approved intervals in fallback and selection paths', () => {
   assert.ok(memberUiSource.includes("state.koinMarketTimeframes=['1m','5m','15m','30m','1H']"));
   assert.ok(memberUiSource.includes("if(['1m','5m','15m','30m','1H'].includes(timeframe))"));
-  assert.equal(memberUiSource.includes("state.koinMarketTimeframes=['1m','M5','15m','M30','H1','H4']"), false);
-  assert.equal(memberUiSource.includes("if(['1m','M5','15m','M30','H1','H4'].includes(timeframe))"), false);
+  assert.equal(memberUiSource.includes("state.koinMarketTimeframes=['M1','M5','M15','M30','H1','H4']"), false);
+  assert.equal(memberUiSource.includes("if(['M1','M5','M15','M30','H1','H4'].includes(timeframe))"), false);
 });
 
 test('Market Reference exposes exactly five approved chart timeframes independently of Koin round durations',async()=>{
