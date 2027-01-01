@@ -407,3 +407,12 @@ Stake trigger maximum remains 10,000,000 cents (100,000.00 Koin). The PROBABILIT
 Main migration 0031 requires an active Admin/Owner actor to seed Global 50.00%; none exists in production, so the seed would not be created. Migration 0032's 50,000.00 Koin cap is not applied. Migrations 0039/0040 are absent from main. Read-only D1 export completed at bookmark `000003e6-00000002-00005153-d7e304b92767bc07bab53d411598f2a3`; download/restore remains unverified.
 
 Existing QA D1 `biner-qa-db` UUID `9e9c1359-db5b-4837-a53e-bc63ef38a07a` is at migration 0041 with 26 tables, one active Owner, one active Admin, owner_guard 1, assignments 0, Koin accounts/ledger 0, policy control/version/audit 1 each, and a Top Up orders table. QA is isolated but includes the superseded Top Up schema.
+
+
+## G0-R702 production D1 parity recheck — 2027-01-02 05:02 WIB
+
+Read-only Cloudflare D1 SELECTs against `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` confirmed migration head 0028, 24 tables and 34 triggers. Aggregate rows: Owner 0; active Admin 0; closed Admin 1; active Member 5; owner_guard 0; Koin accounts 0; Koin ledger 0; rounds 0; policy versions 0; policy audit 0; policy batches 0. The `admin_user_assignments` and `koin_topup_orders` tables are absent. Every query reported `rows_written=0` and `changed_db=false`.
+
+The live `koin_round_validate_stake_bounds` trigger permits 10,000–10,000,000 cents (100.00–100,000.00 Koin), not the required 100.00–50,000.00 Koin. The only batch trigger found is `koin_policy_batches_no_delete`; INSERT and UPDATE retirement guards are absent. Main contains migrations 0031, 0032 and 0033, but production has not applied them. No DDL/DML/migration was run.
+
+The absent Top-Up table is consistent with the 19-Dec disabled Top-Up contract; active Top-Up handlers in Worker v95 are a separate source/deployment mismatch.
