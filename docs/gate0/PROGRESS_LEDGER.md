@@ -892,3 +892,26 @@ G0-R700 Market Reference extension: inspected PR #176 src/member-market.js, src/
 ### SHA-256 verification correction — 2027-01-02
 
 The accepted WebP artifact hashes above were recomputed from the exact committed Git blob bytes after retrieval and verified against the standard SHA-256 `abc` test vector. Use the corrected values in the accepted screenshot tables; earlier Run702 hash strings in preceding notes are superseded.
+
+
+
+## G0-R703 — 2027-01-02 05:25 WIB
+
+**Authority:** reopened `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 MATCH; ZIP integrity PASS; embedded manifest 64/64 file hashes and byte lengths PASS. Direct 19-Dec authority remains controlling for its amended scopes.
+
+**Baseline refreshed:** main `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`; audit branch `audit/gate0-v11` head before run `f023ed4c1cbefd42ca8113387b74a60974524bfa`; production Worker v95/100%, source PR #176; D1 migration 0028.
+
+**Verified work:**
+- Re-read Worker version/deployment metadata and exact binding names; Owner credential/bootstrap names absent.
+- Read-only D1 schema, migration, trigger and count queries: 24 tables/34 triggers, migration 0028, no Owner/owner_guard, no active Admin, no assignment/auth_epoch/Top Up order schema, zero Koin account/ledger/round/policy/audit/batch rows, 100,000.00 stake ceiling, legacy six-symbol CHECK and incomplete BATCH_QUOTA retirement guards.
+- Compared deployed v95 source lineage with current main: deployed source contains Dipay/QRIS, IDR_PER_KOIN=100, 12 symbols and FX-to-Koin conversions; main has four approved symbols, 100–50,000 stake guard and disabled Top Up.
+- Inspected PR #176 exact-head CI and UI Boot QA: 599/5/1 CI result and browser validation skipped; main CI remains 419/419.
+- Verified all production D1 inspection statements were SELECT/PRAGMA only, with `rows_written=0` and `changed_db=false`.
+
+**Deliverable:** `docs/gate0/evidence/run703-live-v95-d1-readonly-20270102-0525.md`; evidence commit `5638aea300c3c1bf5bb3bc25329f4c829fb4a0c7`.
+
+**Production boundary:** no public/auth source, Worker, traffic, D1, secret, binding, user, balance, ledger, round or settlement change.
+
+**Decision:** Gate 0 NO-GO.
+
+**Next exact task:** G0-R704 — inspect the five PR #176 failed assertions and the existing restore/rollback workflow; continue Owner-auth and public visual baseline evidence on existing QA, without production mutation.
