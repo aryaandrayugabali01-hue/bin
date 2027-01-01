@@ -105,3 +105,11 @@ PR #176's changed-file inventory includes `src/public-shell.js`, `src/legal-page
 ## 11. Release workflow trigger provenance
 
 The deployed PR #176 head's `.github/workflows/deploy.yml` configures push deployment only for `main` and `security/owner-guard-csrf-mainline-20261215`; manual `workflow_dispatch` requires explicit `release_authorized=YES`, D1 migration approval, Worker deployment approval, exact Gate 0 GO commit, backup/restore evidence, rollback evidence and a change reference. PR #176's head branch is not in the push trigger. The Cloudflare v95 deployment is API-sourced and no GitHub deploy workflow run was found for its source commit. Therefore the exact deployment actor/token/trigger remains BELUM DIKETAHUI and the deployment is not evidenced as passing the documented release gate.
+
+
+## 12. Playwright v95 public route capture result
+
+- Workflow: Gate 0 Public Baseline Capture #53195327289, job #164729936909, final conclusion FAILURE. Artifact ID `18423388558`; archive SHA-256 `958a1dc107e3c830b2482e29581adc8b1f6e842402f262a7689e580c95e5d1bc`; [artifact download](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/53195327289/artifacts/18423388558).
+- Direct GET route checks: 28 checked, 26 matched prior observed status. Two regressions: `/hero/03-expert-support.webp` returned 404 (expected 200) and `/hero/1795070629700.webp` returned 404 (expected 200). All other route statuses matched, including root/privacy/terms/admin/owner login and API health/config/market routes.
+- Screenshot capture: 17/17 captures returned HTTP 403 with title `Just a moment...` (Cloudflare edge challenge). No screenshot was accepted as a valid page capture and no pixel/SSIM comparison was performed. The screenshots are challenge pages, not application visuals.
+- The source route contract still expects both hero assets to return 200, while `tests/legacy-decommission.test.mjs` asserts the obsolete asset names are absent from UI/static asset source. This is a conflicting public asset contract that remains unresolved; no public asset or route was changed.
