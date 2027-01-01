@@ -1,5 +1,7 @@
 # Keputusan Default Winrate Global BINER — 15 Desember 2026
 
+> **HISTORICAL ONLY — NOT AN ACTIVE PRODUCT AUTHORITY (1 January 2027):** This dated document is retained for audit traceability. All product-rule clauses in it are superseded. The only active product rules are QRIS Dipay Top Up, the 12-symbol Market Reference catalogue, and 1 Koin = Rp100. Do not apply other clauses here as current requirements.
+
 ## Keputusan
 
 Winrate Global awal ditetapkan **50.00%**. Nilai ini menjadi policy default bagi semua Member yang tidak memiliki override Per User aktif dan efektif.
