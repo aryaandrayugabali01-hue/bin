@@ -798,3 +798,11 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - PR #176 changed public/auth shared source files `src/public-shell.js` and `src/legal-pages.js`; its frozen-source test fails. This invalidates the historical v89 baseline as proof of current-v95 public freeze.
 - Read-only Public Baseline Capture workflow #53195327289 is still IN_PROGRESS at HTTP/screenshot capture. Its artifact is not yet available. Biner CI push run #53195327241 was CANCELLED by workflow concurrency before test execution; no test result is inferred from the cancellation.
 - **Next:** retrieve #53195327289 final status/artifact, validate all route status and screenshot hashes, then inspect existing D1 export artifact path and complete isolated restore/rollback rehearsal.
+
+
+### G0-R699 final public-baseline result
+
+- Gate 0 Public Baseline Capture run #53195327289 completed FAILURE; artifact #18423388558 (ZIP SHA-256 `958a1dc107e3c830b2482e29581adc8b1f6e842402f262a7689e580c95e5d1bc`). HTTP: 28 routes, 26 matched prior statuses; `/hero/03-expert-support.webp` and `/hero/1795070629700.webp` each returned 404 instead of expected 200. Screenshots: 17/17 HTTP 403 Cloudflare challenge pages; no valid visual comparison.
+- Main CI remains 420/420 PASS. PR #176 exact-head UI Boot and Biner CI remain failing; PR #183 422/422 PASS without review; PR #184 420/420 PASS; no deployment accepted.
+- Current audit branch final Run 699 docs commit: `e789b3bcefcd235f1d52a0608bc98b4593095a0d`. No production changes.
+- **Next task:** `G0-R700-PUBLIC-EDGE-403-AND-HERO-ASSET-404-ROOT-CAUSE` — inspect Cloudflare security event/rules and Worker asset routing for the 17 screenshot 403s and two hero 404s; then obtain a current-v95 screenshot baseline through an approved read-only route, without changing public/auth pages.
