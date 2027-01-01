@@ -1,8 +1,8 @@
 import { parseKoinCents, formatKoin } from './koin-engine.js';
+import { koinMinorUnitsToIdr } from './koin-conversion.js';
 
 const DIPAY_BASE_URL = 'https://www.dipayuk.com/api';
 const DIPAY_CALLBACK_URL = 'https://biner.my.id/api/dipay/callback';
-const IDR_PER_KOIN = 100;
 
 function fail(message, status = 400, code = 'BAD_REQUEST') {
   return new Response(JSON.stringify({ ok:false, error:{code,message} }), {
@@ -138,7 +138,7 @@ async function createTopup(env,user,request,body){
   const selectedMode=mode(env),sandbox=selectedMode==='sandbox';
   apiKey(env,sandbox);
   const amountKoinCents=parseKoinCents(body.amountKoin??body.koin);
-  const amountIdr=amountKoinCents*IDR_PER_KOIN/100;
+  const amountIdr=koinMinorUnitsToIdr(amountKoinCents);
   if(!Number.isSafeInteger(amountIdr)||amountIdr<=0)throw Object.assign(new Error('Nominal Top Up berada di luar batas sistem.'),{status:400,code:'TOPUP_AMOUNT_INVALID'});
   const minimumIdr=Number(env.DIPAY_MIN_TOPUP_IDR);
   if(!Number.isSafeInteger(minimumIdr)||minimumIdr<=0)throw Object.assign(new Error('Minimum Top Up Dipay belum dikonfigurasi.'),{status:503,code:'TOPUP_MINIMUM_NOT_CONFIGURED'});
