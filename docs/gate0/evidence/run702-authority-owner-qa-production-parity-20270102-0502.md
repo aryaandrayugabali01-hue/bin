@@ -1,0 +1,66 @@
+# Run G0-R702 — 2 January 2027, 05:02 WIB
+
+## Authority and package integrity
+
+- Reopened `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; original filename `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- `unzip -t` PASS. Read root README, Master Plan, Product Decisions, 11-Dec Revision Notes and Admin Winrate specification.
+- The direct BOS 19-Dec authority governs. Run701's contradictory product classification (Top Up/QRIS active, Rp100/Koin, 12 symbols) is superseded. The 11-Dec ZIP remains immutable for non-conflicting detail.
+
+## Repository and release identity
+
+- Current main: `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`.
+- Audit branch: `audit/gate0-v11`; PR #60 remains Draft/open.
+- PR #127 is closed/merged. PR #176 remains Draft/open/unmerged; head `0684f485e15d5a06905cedfd3873bc815e9b8f1b`. The active production Worker source lineage is `f7d53334da560831c409a8425130416a13dce748` from that unmerged PR.
+- A separate Gate0 UI fix is on `qa/gate0-member-disclosure-20270102`, commit `e2722a2e588500f473a6e4599eb2ddd83bba3309`, Draft PR #185. Only the Member confirmation function in `src/ui.js` and its regression test changed.
+
+## Production Worker and product parity
+
+Cloudflare architecture recheck at 2027-01-01T22:02:33Z reports Worker `biner` version 95 at 100%, deployment `836d7011-5551-432f-9756-cbd4b7406a8e`, version `64964be0-4b03-451b-a4ab-f89bad948723`.
+
+Source inspection at deployed commit `f7d53334da560831c409a8425130416a13dce748` confirms:
+- `src/koin-topup.js`: `IDR_PER_KOIN=100`, Dipay invoice creation, QRIS payloads, top-up status/callback and ledger credit.
+- `src/config/catalog.js`: 12 USD instruments and `INTERNAL_NOMINAL_PER_COIN_IDR=100`.
+- `src/member-market.js`: bid/ask/mid and quote values are converted into Koin through FX rates.
+
+These are critical live-contract violations under the 19-Dec authority. No deployment was performed.
+
+Current main source is different:
+- `src/koin-engine.js` SHA `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`: PROBABILITY only, 100.00–50,000.00 stake, random winning profit component 85–95%, total return 1.85x–1.95x, and legacy batch API returns HTTP 410.
+- `src/ui.js` SHA `42ff35cb316b221f7deb80b0598f4f821d11be34`: the Koin Arena lists the four approved symbols and Top Up is an inert disabled placeholder. Market Reference feed is still a placeholder/unwired.
+- `src/index.js` SHA `d44b03c4647336718de6e3e606899743bdec4a81`: Owner bootstrap and role enforcement are present in source; live production Owner custody is not provisioned.
+- The atomic Global pause check is present in main: round INSERT includes a server-side `EXISTS` check requiring `koin_policy_control.is_paused=0`.
+
+## Production D1 — read-only evidence
+
+- Database `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Applied migration head 0028; 24 tables and 34 triggers.
+- Aggregate counts: Owner 0; active Admin 0; closed Admin 1; active Member 5; owner_guard 0; Koin accounts 0; ledger 0; rounds 0; policy versions 0; policy audit 0; policy batches 0. `admin_user_assignments` table absent; `koin_topup_orders` table absent.
+- Trigger `koin_round_validate_stake_bounds` still permits 10,000–10,000,000 cents (100.00–100,000.00 Koin). Only batch guard found is `koin_policy_batches_no_delete`; INSERT/UPDATE retirement guards are absent.
+- Migrations 0031 Global 50.00% seed, 0032 50,000 stake cap and 0033 batch write retirement exist in main but are not applied in production.
+- Every D1 query was SELECT-only; `rows_written=0`, `changed_db=false`. No migration, DDL or DML was run.
+
+## QA Owner and policy evidence
+
+- Existing QA Worker `biner-qa` version 3 at 100%, D1 `biner-qa-db` UUID `9e9c1359-db5b-4837-a53e-bc63ef38a07a`, applied migration 0041.
+- QA read-only counts: owner_guard 1; active Owner 1; active Admin 1; Admin assignment rows 0; Koin accounts 0; one GLOBAL policy, target 5000 bp (50.00%), PROBABILITY, enabled; batch INSERT/UPDATE/DELETE retirement triggers present.
+- QA Worker v3 binding metadata contains `BINER_BOOTSTRAP_KEY`, `DB` and `DIPAY_MODE=sandbox`; `OWNER_USERNAME` and `OWNER_PASSWORD` are absent. `resolveOwnerAuthMode` in main preflight requires both direct Owner credentials when an Owner already exists and returns `OWNER_REAUTH_CREDENTIALS_REQUIRED` otherwise.
+- Owner re-auth acceptance remains blocked. No QA secret, account, session or D1 row was changed.
+
+## Public baseline
+
+- Browser Rendering content probe: root `/` at 390×844 DPR 2 returned HTTP 200; `/admin/login` at 1365×900 returned HTTP 200.
+- `/privacy`, `/terms` and `/owner/login` attempts were rate-limited by Browser Rendering API with HTTP 429/error 2001; no origin status inferred. Screenshot endpoint was rate-limited, so no new screenshot artifact was stored.
+- Same-viewport current-v95 screenshots and visual comparison remain incomplete. Public baseline stays NO-GO.
+
+## Tests and checks
+
+- Current main Biner CI #53107088704: SUCCESS, 419/419 reported PASS.
+- PR #185 exact-head CI #53206245135 was in progress at capture. Setup, checkout, Node setup, runtime path detection and source packing passed; dependency install was running; isolated D1 migration and `npm run check && npm test` were pending.
+- Seven static source checks on PR #185 passed: two-decimal effective Winrate; GLOBAL/PER USER source; exact disclosure opening; dynamic effective value; visual-only Market Reference sentence; old short disclosure removed; regression test present.
+- Local repository clone was blocked by container DNS, so no separate local npm run is claimed.
+
+## Decision and change boundary
+
+**GATE0_DECISION: NO-GO.** Critical blockers remain production Worker v95 contract drift, production D1 migration/Owner parity, QA Owner re-auth, public screenshot/route parity, and restore/rollback acceptance. No production Worker, D1, domain, binding, secret, user, balance, ledger, round, settlement, public page or auth page changed.
+
+**Next exact task:** poll PR #185 CI #53206245135 to completion; then continue current-v95 public route/screenshot baseline and isolated restore/Worker rollback evidence. Owner QA re-auth remains blocked by absent direct Owner credential bindings.
