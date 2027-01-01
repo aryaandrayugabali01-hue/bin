@@ -1,7 +1,5 @@
 # Keputusan Default Winrate Global BINER — 15 Desember 2026
 
-> **ARSIP SAJA — 1 Januari 2027:** Keputusan Winrate 15 Desember 2026 disimpan sebagai riwayat, bukan aturan produk aktif. Semua ketentuan Winrate, payout, multiplier, dan ronde di bawah tidak lagi aktif. Aturan produk yang aktif hanya Top Up QRIS, tepat 12 simbol, dan 1 Koin = Rp100.
-
 ## Keputusan
 
 Winrate Global awal ditetapkan **50.00%**. Nilai ini menjadi policy default bagi semua Member yang tidak memiliki override Per User aktif dan efektif.
