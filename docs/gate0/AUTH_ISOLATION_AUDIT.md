@@ -252,3 +252,12 @@ The corrected PR #183 head `ad83c8a847a96dc61e8b1af9d64aba187762be59` passed CI 
 - Current main `src/index.js` still contains legacy direct Admin secret fallback. PR #183 removes that fallback and has 422/422 exact-head CI evidence, but remains Draft/open/unmerged with no review submissions.
 - Production D1 has zero active Owner and zero owner_guard rows. Production Owner bootstrap custody is therefore not accepted.
 - Main branch-protection endpoint returned 403 through the connected GitHub integration; protection state is BELUM DIKETAHUI.
+
+
+## Run G0-R687 — Owner custody and Admin control recheck
+
+- Active Worker secret-name listing: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent from the active secret-name listing. Values were not read; existence as non-secret vars is BELUM DIKETAHUI.
+- Current main `src/index.js` still has the direct Admin secret fallback. PR #183 removes that path in the non-production branch and limits Admin login to an existing managed Admin record.
+- PR #183 was synchronized with current main using merge commit `9a6b38ae3a76139cd851538b3b78bce35a551606`; ahead 14 / behind 0. It remains Draft/open with no review submissions. Previous unchanged tree passed CI #53108239448 (422/422); no workflow run is attached to the new merge commit.
+- Production Owner=0 and owner_guard=0. Owner bootstrap custody is not accepted until the required credentials/bootstrap key are securely provisioned and the exact production path is proven under release control.
+- User role/status aggregate only: Admin/CLOSED=1, user/ACTIVE=5, user/CLOSED=11. No PII was read or recorded.
