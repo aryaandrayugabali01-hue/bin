@@ -1,6 +1,6 @@
 # BINER Member v1.1
 
-BINER is a mobile-first, closed-loop Koin game platform built on the existing Cloudflare Worker and D1 database. This repository remains the single source of truth for Member, Admin, Owner, and public pages.
+BINER is a mobile-first Member platform built on the existing Cloudflare Worker and D1 database. This repository remains the single source of truth for Member, Admin, Owner, and public pages.
 
 ## Product and release status
 
@@ -11,23 +11,13 @@ The legacy IDR wallet, IDR deposit/withdrawal, exchange, legacy IDR-wallet Dipay
 
 ## Active product rules
 
-**Current decision authority:** [docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md](docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md). The Member QRIS Top Up, 12-symbol catalogue, five chart timeframes and Rp100 conversion in that document override contrary older notes.
+The only active product rules are:
 
-- Koin is the internal game balance. Initial Member Koin provisioning is **0**.
-- Member Koin Top Up through QRIS Dipay is a mandatory product feature. Paid credit is verified server-side and written atomically/idempotently to the existing Koin account and append-only ledger. Admin manual provisioning remains a separate audited operation.
-- Koin balance/game precision is **0.00**.
-- Each round uses one of the approved durations: 15, 30, 45, 60, or 300 seconds.
-- Each round has a minimum of 100.00 and maximum of 50,000.00 Koin for new rounds.
-- Initial Admin Winrate Global is **50.00%**. Admin changes Global and active, verified Member overrides through 0.00%–100.00% sliders; Per User overrides apply only to the selected Member.
-- Outcome distribution is **PROBABILITY only** using the effective Winrate policy. `BATCH_QUOTA` is officially retired from BINER v1.1 by the 15 December 2026 BOS product amendment; no batch allocator or batch-mode configuration is active. Historical `koin_policy_batches` storage is retained only for migration/history compatibility and is not an active execution mode. The selected UP/DOWN direction does not configure or alter the multiplier; asset prices are reference visuals, not the settlement source.
-- On MENANG, the system randomly selects a total multiplier from **1.85x through 1.95x inclusive**, in 0.01x increments. The multiplier **includes the original stake**. The profit component is therefore 85%–95% of the stake. On KALAH, the round returns 0 Koin.
-- The multiplier is system-only. There is no Admin payout/multiplier setting, no Global or Per User multiplier override, and no API input for changing it.
-- Each round stores an immutable snapshot of the effective Winrate and the fixed multiplier rule. Admin Winrate versions and changes are audited.
-- Approved Koin nominal conversion is **1 Koin = Rp100** (0.01 Koin = Rp1). Apply the shared conversion to the invoice base amount and to Rupiah-normalized Market Reference display values; never credit Koin from provider fees, unique codes or invoice total.
-- Market Reference contains exactly 12 symbols: XAGUSD, XAUUSD, AUDUSD, EURUSD, GBPUSD, NZDUSD, BCHUSD, BTCEUR, BTCUSD, DOGEUSD, ETHUSD, LTCUSD. Approved chart timeframes are exactly 1m, 5m, 15m, 30m and 1H. Feed mappings and FX values must be verified and stale/unavailable states shown honestly. Market Reference remains visual only and never determines a round outcome.
-- Koin remains closed-loop, non-transferable and non-withdrawable. The Rp100 ratio does not authorize cash-out or redemption.
+1. Member Koin Top Up through QRIS Dipay is active and required.
+2. Market Reference contains exactly 12 symbols: XAGUSD, XAUUSD, AUDUSD, EURUSD, GBPUSD, NZDUSD, BCHUSD, BTCEUR, BTCUSD, DOGEUSD, ETHUSD and LTCUSD.
+3. Koin conversion is **1 Koin = Rp100** (**0.01 Koin = Rp1**).
 
-The single current product-decision authority is [BOS Product Authority — 1 January 2027](docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md). Older dated amendments remain historical audit records and are active only for clauses not superseded by that authority. See the [reference ZIP manifest](docs/BASELINE_MANIFEST.md) and [execution checkpoint](docs/BINER_EXECUTION_STATE.md) for implementation and production evidence.
+All other product-rule clauses in the immutable ZIP, dated amendments, prompts, PRs, branches, tests and historical notes are no longer active. The ZIP remains immutable as a historical reference. Operational QA, security and release controls remain separate from product rules.
 
 ## Current runtime boundaries
 
@@ -35,7 +25,7 @@ The source applies an unconditional legacy API retirement gate. Retired wallet, 
 
 Preserved areas include authentication and sessions, profile, notifications, public landing/privacy/terms pages, Admin Member management and audit, and Owner Admin/system/audit controls.
 
-**Important:** Product requirements are not proof of live implementation. Koin, round, reservation, recovery, mandatory QRIS Dipay Top Up, 12-symbol Market Reference, FX/Koin conversion, ledger credit, and persisted Admin Winrate backends must not be represented as production-active merely because a UI or config field exists. Current production evidence remains in the execution checkpoint.
+**Important:** Product requirements are not proof of live implementation. QRIS Dipay Top Up, the 12-symbol Market Reference catalogue and the Rp100/Koin conversion must not be represented as production-active merely because a UI or config field exists. Current production evidence remains in the execution checkpoint.
 
 ## Stack and repository layout
 
