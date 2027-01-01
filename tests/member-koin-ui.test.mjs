@@ -600,3 +600,12 @@ test('Member UI product decisions match the current BOS authority', () => {
   assert.match(authority,/1 Koin = Rp100/);
   assert.match(authority,/Koin account remains closed-loop/);
 });
+
+test('Member Koin QRIS payment view shows only the payment amount and QR, without provider identity', () => {
+  const detail=blockBetween(ui,'function memberKoinTopupDetailView(){','function memberKoinRoundDetailView(){');
+  assert.match(detail,/Pembayaran QRIS/);
+  assert.match(detail,/Total pembayaran/);
+  assert.match(detail,/alt="Kode QR pembayaran"/);
+  assert.doesNotMatch(detail,/Dipay|Invoice Dipay|Kode Referensi|Biaya|payUrl|Buka halaman pembayaran/);
+  assert.match(detail,/data-koin-topup-check/);
+});
