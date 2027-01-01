@@ -382,3 +382,12 @@ A focused 10-assertion authority/source guard completed 10/10 PASS on the PR #18
 - PR #183 head `13ee9a7a5a5c1bf776de0a07531c76b80fe3cf07`: Biner CI #53089804661 **SUCCESS**, 422/422 tests. PR remains Draft/open/unmerged; no production deploy.
 - PR #182 is conflicting with the direct BOS authority and exact-head CI #53088314081 failed 406/408. Do not use it as a merge candidate.
 - Production Worker remains v89/100%; D1 remains migration 0028. No production migration, deployment, secret/binding change, restore, or rollback was performed in this run.
+
+
+## Run G0-R684 — exact-head CI and release controls (2027-01-01 13:25 WIB)
+
+- Current main SHA `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7`, Biner CI #53066308875: SUCCESS. The workflow packed source, installed dependencies, applied full migration history to isolated local D1, ran `npm run check` and `npm test`; 419/419 tests passed. Production deploy job was skipped.
+- PR #183 exact head `13ee9a7a5a5c1bf776de0a07531c76b80fe3cf07`, CI #53089804661: SUCCESS, 422/422 tests. PR remains Draft/open/unmerged.
+- PR #180 exact head `a39693cb711a4a07596bf30cf0d8075fc48dc5d4`, CI #53085463879: SUCCESS. PR remains Draft/open/unmerged.
+- GitHub branch endpoint reports `main` unprotected. Independent review/protected release environment evidence is not established.
+- No production deploy, migration, backup restore, rollback, binding or secret update occurred in this run.
