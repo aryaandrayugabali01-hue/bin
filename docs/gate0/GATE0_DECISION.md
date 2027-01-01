@@ -824,3 +824,7 @@ Cloudflare zone settings confirm Browser Check ON and Bot Fight Mode ON with JS 
 Current main is `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`; audit PR #60 is draft and two commits behind main. Biquote documents BTCUSD/ETHUSD, not the required BTC/USDT and ETH/USDT; runtime 20-combination acceptance is incomplete. Public baseline now has valid root mobile/desktop screenshots, but legal/auth screenshots remain incomplete and two hero assets were previously 404. D1 export completed through the connected Cloudflare account, but local restore is unverified because download DNS failed and the GitHub Actions export token returned error 10000. PR #176 exact-head CI fails; PR #183 lacks independent review.
 
 No functional round/ledger/schema/data changes or production release are authorized.
+
+## G0-R700 Owner/auth clarification
+
+The current Owner preflight code requires OWNER_USERNAME plus OWNER_PASSWORD after first Owner claim; BINER_BOOTSTRAP_KEY is first-claim-only. Production has none of these names and no Owner row, so Owner auth mode is not configured. QA has an Owner row and guard but only the bootstrap key, so QA Owner re-auth mode is also not configured. Main still contains legacy Admin direct-credential auto-provision; PR #183's Owner-managed fix is unmerged and unreviewed. The local Wrangler Owner bootstrap integration test passed in main CI with synthetic credentials, but live Owner acceptance remains NO-GO.
