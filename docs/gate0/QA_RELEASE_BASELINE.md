@@ -441,3 +441,7 @@ Version 89 metadata has `source=wrangler`, no Git SHA annotation, and only `work
 - Deployment workflow requires explicit workflow_dispatch, release authorization, D1/Worker approvals, exact audit HEAD, backup/restore evidence and Worker rollback evidence.
 - Existing public baseline remains PASS for v89: 48/48 captures, 28/28 HTTP checks, 26/26 accepted visual pairs. New web-reader probes failed at reader layer and returned no HTTP status; no new route-status claim is made.
 - Main branch-protection endpoint returned GitHub API 403; current protection state is BELUM DIKETAHUI. No restore or Worker rollback rehearsal was run.
+
+### Run G0-R686 — deployed Top Up UI string check
+
+The deployed v89 source commit's `src/ui.js` does not contain the literal `Top Up` or `Segera Hadir` labels. Current main contains the disabled `Segera Hadir` placeholder. This is a deployed UI parity gap; it does not establish an active payment or ledger Top Up path. The retired money-movement API boundary remains separate evidence.
