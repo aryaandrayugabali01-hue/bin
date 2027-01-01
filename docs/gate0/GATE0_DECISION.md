@@ -485,3 +485,7 @@ Worker v89/version/traffic and settings were verified, but the deployed script b
 ### Run G0-R685 follow-up — current exact-head QA
 
 PR #183 is now synchronized with the 19 December authority files from PR #180. New head `954b41a081bd94837d8dbf976f49075e546db0d5` is mergeable, but exact-head CI #53107309977 is still IN_PROGRESS. Prior 422/422 evidence is for the previous head only. Main post-merge CI #53107088704 is also IN_PROGRESS. Gate 0 remains NO-GO.
+
+### Run G0-R685 public-baseline evidence correction
+
+The public baseline is **PASS for the current live Worker v89**: Run557 manifest version ID exactly matches the current Cloudflare version, with 48/48 captures across 12 routes/two hosts/two viewports; Run570 28/28 expected HTTP checks; Run575/Run648/Run655 26/26 accepted visual pairs. Run685's web-reader error does not invalidate those accepted Cloudflare-origin artifacts. Remove public baseline recapture from the critical blocker list for this exact deployed version. Source-to-current-main provenance remains a separate blocker.
