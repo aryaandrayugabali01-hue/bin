@@ -59,3 +59,12 @@ These are direct conflicts with the 19 December BOS authority: no Rupiah value o
 ## Change boundary
 
 This run did not change public pages, production Worker, production D1, secrets, bindings, balances, ledger, rounds, settlements, or users. The observed v91 and v92 deployments are Cloudflare control-plane records sourced from PR #176 during this run, not deployments initiated by this audit execution. Production D1 writes: **0**.
+
+
+## Provider documentation recheck — Biquote (2027-01-02 00:30 WIB)
+
+- Official API docs identify `https://biquote.io` as the REST base URL, public read endpoints without API keys, and batch tick retrieval through `/api/latest` with repeated `symbols` parameters. The docs specify 15,000 requests/minute/IP, `Retry-After` handling for 429, and 503 retry guidance.
+- Tick responses expose `marketState`, `stale`, `quoteAgeSeconds`, and `lastQuoteAt`; `allowStale=false` returns 404 once a quote is older than five minutes. OHLC docs list 1m, 5m, 15m, 30m, 1h, 4h and 1d.
+- Terms prohibit reselling/redistributing raw feed data and say in-product use is permitted, subject to applicable source terms. Upstream source rights/SLA remain BELUM DIKETAHUI.
+- Public `/health` retrieval returned `status=healthy` with timestamp `2027-01-01T15:42:44.6812241Z`; this snapshot was about 1h48 old at the audit timestamp. Direct raw JSON symbol/latest endpoints were inaccessible to the web retrieval layer. The required 4-symbol × 5-timeframe runtime matrix therefore remains BELUM DIKETAHUI.
+- Official sources: https://api.biquote.io/docs/ and https://api.biquote.io/terms.html.
