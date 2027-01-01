@@ -1242,3 +1242,28 @@ Identity and limits:
 - Existing legacy wallet/deposit/withdrawal/exchange/Dipay/trading routes are intercepted by `isLegacyFinancialApiRoute()` and return HTTP 410 `LEGACY_FEATURE_DISABLED` in the inspected source. Corresponding legacy D1 tables remain present but contain zero rows.
 - The market endpoint is separate from the Koin engine; source inspection finds no market-data import in `src/koin-engine.js`. Market data is visual-only at source level, pending UI acceptance.
 - Evidence: `evidence/run676-live-primary-d1-v89-source-runner-recheck-20270101-0427.md`.
+
+
+## Run G0-R679 — current candidate API additions and ordering audit
+
+**Candidate source:** PR #179, branch `qa/revisi9-integration-20270101`, head `3e9db27d762d69d32be6d292204c8b486e8ed6cf`. These routes are candidate-only and are not present in production v89 / D1 0028.
+
+| Method + path | Auth / ownership | Candidate behavior |
+|---|---|---|
+| GET `/api/member/instruments` | Authenticated application session; user resolved by `requireUser` | Returns 12-symbol catalog and sanitized quote status. |
+| GET `/api/member/instruments/{symbol}/candles?interval={timeframe}` | Authenticated application session | Returns chart candles or 400 unsupported interval / 404 unknown symbol. |
+| GET `/api/member/instruments/{symbol}/quote` | Authenticated application session | Returns one sanitized instrument quote. |
+| GET `/api/koin/topups` | Member role; rows filtered by session-derived `user.id` | Lists that Member's Top Up orders. |
+| POST `/api/koin/topups` | Member role; session-derived `user.id`; requires 16–128 character `Idempotency-Key` | Creates a Dipay QRIS order from `amountKoin` or `koin`; does not accept a client `user_id`. |
+| GET `/api/koin/topups/{uuid}/status` | Member role; query includes both order ID and session-derived `user.id` | Refreshes provider status and returns only the caller's order. |
+| POST `/api/dipay/callback` | No browser session; verifies `X-Dipay-Signature` against the sandbox/live key and validates invoice/reference | Accepts signed provider callback and invokes idempotent settlement. |
+
+### Candidate security and recovery findings
+
+- The Member instrument and Top Up handlers execute after the server resolves the role-specific session. Top Up SQL predicates use the session's `user.id`, not a client-supplied user identifier.
+- Top Up routes return `TOPUP_SCHEMA_UPGRADE_REQUIRED` until both `koin_topup_orders` and `auth_epoch` are present. Production D1 0028 has neither required Top Up table nor the current auth-generation schema, so candidate Top Up cannot operate against production.
+- The callback handler validates the HMAC signature, sandbox flag, provider invoice ID and reference, and uses a credit token/idempotency key for settlement.
+- **High-risk candidate ordering issue:** the global `system_control.is_paused` guard in `routeApi` returns `SYSTEM_PAUSED` for non-Owner routes before the `/api/dipay/callback` handler is invoked. Therefore a system pause can reject a valid provider callback. This needs a regression test and an explicit callback exemption before Top Up acceptance; it is not a production incident because this candidate is not deployed.
+- Exact response schema for every provider status, retry/backoff semantics, rate limits and external consumers remain BELUM DIKETAHUI.
+
+Production Worker v89 remains unchanged. Candidate API inventory does not establish production acceptance.
