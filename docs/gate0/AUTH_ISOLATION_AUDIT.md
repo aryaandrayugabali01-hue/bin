@@ -122,3 +122,24 @@ Production D1 has 0 Owner rows, 0 owner_guard rows, 0 ACTIVE Admins and 1 CLOSED
 - PR #170 has zero formal review submissions. Primary GitHub identity is the PR author/admin; connected secondary identity `indrabli00-bot` has repository permission `none` and cannot independently approve.
 - Repository is private. Rulesets API returned 403 requiring GitHub Pro or public visibility. Current account plan label and billing dashboard remain BELUM DIKETAHUI. No visibility or plan change was made.
 - PR #170 comment #8194124570 records the prior production environment GET 404; current connector does not expose that endpoint. Production environment protection remains BELUM DIKETAHUI.
+
+
+## Run 679 — current repository and Admin login candidate recheck (2027-01-01T07:31+07:00)
+
+### Repository access correction
+- Fresh GitHub repository metadata reports visibility `public`, default branch `main`, not private. The prior Run 677 statement that the repository was private is corrected and must not be used as current evidence.
+- Main branch-protection GET still returns HTTP 403 `Resource not accessible by integration`; this is an integration permission limitation, not proof that protection is enabled or disabled.
+- Repository rulesets GET returns an empty array. Current formal branch-protection configuration remains **BELUM DIKETAHUI**; repo metadata in prior checks reports `protected=false`.
+
+### Production account state
+- Fresh production D1 role/status SELECT: 1 Admin/CLOSED, 5 Member/ACTIVE, 11 Member/CLOSED; no Owner row.
+- Earlier read-only schema check still records `owner_guard` empty, `admin_user_assignments` absent, and `users/sessions.auth_epoch` absent at migration 0028.
+- Production Worker remains v89 at 100% traffic. Previously inspected binding names include legacy Admin and Google OAuth names, with no Owner credential binding; secret values were not read.
+
+### QA-only Admin login fix
+- PR #170 candidate `src/index.js` blob `90c345da83339e91614a0a7da97f8b865728c162`: `controlLogin()` around line 510 now uses the managed account lookup only for an already provisioned Admin; the account must be ACTIVE and pass the PBKDF2 verifier. Missing/unprovisioned/incorrect Admin credentials all return the same 401 `INVALID_CREDENTIALS`. The old 503 response revealed whether an Admin account/configuration existed.
+- `ensureControlUser()` remains Owner-only; legacy `ADMIN_USERNAME/ADMIN_PASSWORD` values do not bootstrap an Admin identity.
+- This is a QA-branch-only candidate change. Production Worker v89 and production auth pages were not changed.
+- Exact-head CI and direct Owner/Admin acceptance remain pending; no authentication acceptance PASS is claimed.
+
+**Gate 0:** auth/ownership remains NO-GO until Owner custody, schema parity, assignment enforcement, exact-head QA, and A/B account-isolation evidence are complete.
