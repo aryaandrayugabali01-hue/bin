@@ -45,6 +45,49 @@ jobs:
       - name: Install exact candidate dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Read-only Gate 0 production inventory audit (job summary)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
+          CF_ACCOUNT_ID: '67d2069a9ae076d3ce63a9aca629ea8b'
+          CF_WORKER_NAME: 'biner'
+          CF_DATABASE_ID: '25ca82bc-ff0a-48ef-8a53-71cfa9832485'
+        shell: bash
+        run: |
+          set -uo pipefail
+          report="$(mktemp)"
+          api="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID"
+          {
+            echo "## Gate 0 production inventory audit (read-only)"
+            echo
+            echo "### Worker secret binding names (no secret value is read)"
+            curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+              "$api/workers/scripts/$CF_WORKER_NAME/secret_bindings" \
+              | jq -r '.result[]?.name' | sort | sed 's/^/- /' || echo "- secret binding list unavailable"
+            echo
+            echo "### D1 applied migration head"
+            curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' \
+              --data-binary '{"sql":"SELECT name FROM d1_migrations ORDER BY id DESC LIMIT 1"}' \
+              "$api/d1/database/$CF_DATABASE_ID/query" \
+              | jq -r '.result[0].results[0].name // "unknown"' || echo "- migration query unavailable"
+            echo
+            echo "### Owner custody and schema presence (read-only SELECT)"
+            curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' \
+              --data-binary '{"sql":"SELECT (SELECT COUNT(*) FROM users WHERE role=\"owner\") AS owner_count, (SELECT COUNT(*) FROM users WHERE role=\"admin\" AND status=\"ACTIVE\") AS active_admin_count, (SELECT COUNT(*) FROM sqlite_master WHERE type=\"table\" AND name=\"owner_guard\") AS owner_guard_table, (SELECT COUNT(*) FROM sqlite_master WHERE type=\"table\" AND name=\"admin_user_assignments\") AS assignment_table, (SELECT COUNT(*) FROM sqlite_master WHERE type=\"table\" AND name=\"koin_topup_orders\") AS topup_table"}' \
+              "$api/d1/database/$CF_DATABASE_ID/query" \
+              | jq -r '.result[0].results[0] | to_entries[] | "-\(.key)=\(.value)"' || echo "- owner query unavailable"
+            echo
+            echo "### Stake-cap trigger and Dipay/Owner binding names (if any)"
+            curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' \
+              --data-binary '{"sql":"SELECT sql FROM sqlite_master WHERE type=\"trigger\" AND name=\"koin_round_validate_stake_bounds\""}' \
+              "$api/d1/database/$CF_DATABASE_ID/query" \
+              | jq -r '.result[0].results[0].sql // "unknown"' | grep -o 'stake_cents > [0-9]*' | head -n 1 || echo "- stake trigger unavailable"
+            curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+              "$api/workers/scripts/$CF_WORKER_NAME/secret_bindings" \
+              | jq -r '.result[]?.name' | grep -E '^(DIPAY|OWNER|BINER_BOOTSTRAP)' | sed 's/^/- /' || echo "- no DIPAY/OWNER/BINER_BOOTSTRAP binding present"
+          } > "$report" 2>&1 || true
+          cat "$report"
+          if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; fi
+
       - name: Export production D1 snapshot (read-only)
         env:
           BINER_PRODUCTION_D1_SNAPSHOT: ${{ runner.temp }}/biner-production.sql
