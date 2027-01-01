@@ -103,3 +103,45 @@ The restore workflow was inspected before retry: production D1 is exported read-
 - New PR #170 exact-head Biner CI #53055694845 is running at source/regression validation after successful checkout, dependency installation and full local D1 migration. G0-537 #53055689832 remains queued/pending.
 - Old-head PR #170 G0-537 #53025596966 and snapshot restore #53025596904 remain in progress. The restore run has already passed read-only snapshot export, 0028 verification, isolated migration and clone integrity verification; its exact-head test suite is not yet complete.
 - Current production main, Worker v89 and D1 0028 remain unchanged. No Gate 0 GO claim is made.
+
+
+## Run G0-R679 — 1 Januari 2027
+
+**Timestamp Asia/Jakarta:** 2027-01-01 07:28 WIB  
+**Status Gate 0:** NO-GO  
+**Authority package:** `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`  
+**SHA-256:** `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`  
+**Archive verification:** hash cocok; `unzip -t` PASS; README root dan dokumen otoritas yang ditentukan dibaca ulang.
+
+### Current identity and production evidence
+
+- Main SHA: `ebcc6e2c430c268e30fb44556391907f58cd8e6b`.
+- QA branch: `qa/gate0-owner-auth-clean-main-20261224-run468`; PR #170 remains Draft/open; latest branch head at this checkpoint: `433777de4cc319f7d868d524956dba381b2ecf62`.
+- Production Worker `biner`: version 89, 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+- D1 binding `DB`: `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest applied migration remains `0028_winrate_multiplier_contract.sql`.
+- Fresh read-only D1 inventory: 59 table/trigger objects; latest migration SELECT confirms 0028. Query metadata: `rowsWritten=0`; no production data changed.
+
+### Concrete CI diagnosis and candidate fixes
+
+- Exact prior candidate CI #53055694845 completed with **498 passed, 5 failed, 1 skipped**.
+- Four failures traced to Admin login contract/test mismatch:
+  1. Missing/unprovisioned Admin login returned 503 `CONTROL_LOGIN_NOT_CONFIGURED` instead of the required generic 401 `INVALID_CREDENTIALS`.
+  2. Two source-contract tests expected the managed Admin local variable to be named `managedAccount`; implementation used `managed`.
+  3. The restored-D1 Admin provisioning integration reproduced the same 503 versus 401 mismatch.
+- One test-file failure was a real JavaScript parse error: `tests/production-backup-restore-workflow.test.mjs` had an over-escaped slash in the negative regex for the Owner QA workflow's old branch pin, producing `SyntaxError: Invalid regular expression flags`.
+- Candidate fixes committed on PR #170 QA branch:
+  - `7425a9af5e19236c36536ecd4ec6a9ebd197b206` — `src/index.js`: uniform 401 for unprovisioned/invalid Admin credentials; managed Admin variable naming aligned with source-contract tests. This does not create Admin accounts; Owner provisioning remains the only creation path.
+  - `5ed9e1884dd463342dfb5193d863fbfdb5c73662` — `tests/production-backup-restore-workflow.test.mjs`: corrected the exact-SHA regex escaping and made the old branch-pin assertion syntactically valid.
+  - `433777de4cc319f7d868d524956dba381b2ecf62` — QA-only restore trigger commit for the exact current branch head.
+- G0-537 run #53062099411 is running on source-fix head `7425a9a`; source/regression step was still in progress at last poll. It is not evidence for the later test-regex commit.
+- Exact latest-head Biner CI and restore completion remain pending; no new PASS is claimed.
+
+### Safety
+
+No production Worker, D1, migration, secrets, users, balances, ledger, rounds, settlements, public pages, or auth pages were changed. All production D1 reads were SELECT-only.
+
+### Next exact work
+
+1. Collect G0-537 #53062099411 and latest-head Biner CI outcomes.
+2. Confirm the restore trigger run checks out the exact latest PR #170 head and completes read-only export plus isolated local restore.
+3. Continue outstanding Gate 0 public baseline, market provider/rights, Owner custody, rollback and independent release-control evidence.
