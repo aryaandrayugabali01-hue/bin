@@ -897,3 +897,30 @@ These source facts do not close the remaining live-feed, disclosure, route smoke
 - In Member mode, `sim-wallet` is overridden to `memberKoinBagView`; old `deposit`, `withdraw`, `exchange`, and legacy trading views are not in the Member allowlist. Their source remains in the bundle, but Member route reachability is not established.
 - `koin-topup-detail` is explicitly allowed and maps to `memberKoinTopupDetailView`. `memberKoinLogView` includes a Top Up tab/card, and `loadMemberKoinData` unconditionally calls `GET /api/koin/topups?limit=50` even when the Top Up tab is not selected.
 - This proves Top Up is not an inert no-API placeholder in the deployed source. It does not establish that all 9 artboards/state variants meet the ZIP acceptance; loading/error/cache and control-by-control tests remain incomplete.
+
+
+## G0-R704 — exact Member source map and bottom-navigation discrepancy (2027-01-02)
+
+Current main source blobs: `src/ui.js` `42ff35cb316b221f7deb80b0598f4f821d11be34`; `src/index.js` `d44b03c4647336718de6e3e606899743bdec4a81`.
+
+| Locked artboard | SPA state | Renderer in `src/ui.js` |
+|---|---|---|
+| Beranda Gim | `home` | `memberKoinHomeView()` |
+| Arena Tantangan | `arena` | `memberKoinArenaView()` |
+| Ronde Berjalan | `contracts` | `memberKoinRoundsView()` |
+| Log Ronde | `results` | `memberKoinLogView()` |
+| Statistik & Performa | `profit` | `memberKoinStatsView()` |
+| Tas Koin | `sim-wallet` | `memberKoinBagView()` |
+| Profil & Keamanan | `profile` | `memberKoinProfileView()` |
+| Notifikasi | `messages` | `memberKoinNotificationsView()` |
+| Pusat Bantuan | `help` | `memberKoinHelpView()` |
+
+Secondary states: `all-symbols`, `koin-round-detail`, `koin-ledger-detail`, `koin-notification-detail`, `account-settings`, `koin-password`, `koin-verification`, `koin-settings`. Shared controls are `memberKoinHeader()`, `memberBackControl()`, `memberNavigate()`, `memberBack()`, `memberKoinModalHtml()`, `memberKoinConfirmHtml()`, `memberKoinOutcomeModalHtml()`, and `memberKoinEmptyState()`.
+
+**Confirmed navigation gap:** `memberNavTarget('all-symbols')` returns `arena`, and `memberNavTarget('koin-round-detail')` returns `results`. The renderer uses this value for active bottom navigation, so those two secondary/detail states highlight Arena and Log. BOS's locked rule requires secondary/detail pages to highlight no tab. Other secondary states return a non-primary target or blank; `account-settings` and password/verification/settings map to Profile. The two mismatches are recorded as open acceptance defects; no source correction was made before Gate 0 GO.
+
+Data loading: `loadMemberKoinData()` requests `GET /api/koin/policy`, `/api/koin/account`, `/api/koin/rounds?status=all`, and optional `/api/koin/ledger?limit=100`; `updateMemberKoinPolling()` uses 2-second refresh while a round is running and 30 seconds otherwise; `submitMemberKoinRound()` posts `/api/koin/rounds` with a client idempotency key and no client-supplied owner ID. Loading/error state uses `koinRefreshing`, `koinBusy`, `koinError`; empty state uses `memberKoinEmptyState()`. Member CSS is co-located in `src/ui.js`.
+
+Three Admin Winrate artboards are not separate route transitions: `adminView()` loads Admin Koin overview/policies and renders Global slider, Per User slider, and policy history within `adminTab='winrate'`. The current Admin screen uses `GET /api/admin/koin/overview`, `GET /api/admin/koin/policies`, `POST /api/admin/koin/policies/global` and `POST /api/admin/koin/policies/per-user`. The three-section source structure exists, but separate artboard navigation remains unproven.
+
+Existing UI test inventory: 27 named tests in `tests/member-koin-ui.test.mjs`, plus Admin slider/navigation tests. Source tests do not yet prove all responsive interaction states at 360/390/430/desktop. Market quote/timeframe UI remains placeholder-only in current main; exact pre-confirmation disclosure text remains shorter than the required BOS sentence.

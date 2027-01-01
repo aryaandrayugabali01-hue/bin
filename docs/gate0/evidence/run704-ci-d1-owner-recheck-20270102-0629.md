@@ -72,3 +72,14 @@ Workflow #53217350730 completed SUCCESS; its only job was a non-mutating live ob
 - Worker dev domain `https://biner.premiumdigital-id.workers.dev`: `/` 200; `/api/health` 200; `/api/ready` 503 / `NOT_READY`; `/api/config` 200; `/api/member/instruments` 401; `/api/auth/me` 401; `/api/koin/topups` 401.
 - Config response: engine READY, but Admin Winrate `NOT_CONFIGURED`; `configured=false`, `schemaReady=false`, `minimumConfigured=false`, `ready=false`; reason `MARKET_RESOLUTION_NOT_READY`; `adminConfigurable=false`.
 - The 401 responses are unauthenticated probes and do not prove authenticated route behavior. The successful workflow result means the observation script completed, not that the application is ready.
+
+
+## 7. Current main Member frontend/API source mapping
+
+Current main source blobs: `src/ui.js` `42ff35cb316b221f7deb80b0598f4f821d11be34`; `src/index.js` `d44b03c4647336718de6e3e606899743bdec4a81`.
+
+Nine artboards map to SPA states/renderers: `home → memberKoinHomeView`; `arena → memberKoinArenaView`; `contracts → memberKoinRoundsView`; `results → memberKoinLogView`; `profit → memberKoinStatsView`; `sim-wallet → memberKoinBagView`; `profile → memberKoinProfileView`; `messages → memberKoinNotificationsView`; `help → memberKoinHelpView`. Secondary states are all-symbols, Koin round/ledger/notification detail, account settings, password, verification and settings.
+
+`loadMemberKoinData()` reads policy/account/rounds and optional ledger; polling is 2s while rounds run and 30s otherwise. Round submission posts symbol/direction/stake/duration with an idempotency key and no client user ID. `routeApi` resolves the session user via `requireUser` or `requireKoinAdminUser` before passing it to `handleKoinRequest`; A/B ownership tampering still needs runtime acceptance. Admin Winrate calls overview/policies GET and Global/Per User POST endpoints.
+
+Confirmed UI gaps: `memberNavTarget('all-symbols')` returns `arena`; `memberNavTarget('koin-round-detail')` returns `results`, so these secondary/detail screens highlight a primary tab contrary to BOS's locked navigation rule. Global, Per User and policy history are sections inside one Admin Winrate tab, not three separate route transitions. Market quote/timeframe data remains placeholder-only in current main and the exact pre-confirmation disclosure remains incomplete.

@@ -900,3 +900,8 @@ PR #176 QA-only CI repairs were committed to its existing branch; reruns were pe
 ### G0-R704 live readiness evidence — 2027-01-02 06:37 WIB
 
 The read-only workers.dev probe reports `/api/ready` HTTP 503 / `NOT_READY`; `/api/config` HTTP 200 but Admin Winrate `NOT_CONFIGURED`, schema not ready and market resolution `MARKET_RESOLUTION_NOT_READY`. Member instruments, auth/me and Top Up probes returned unauthenticated 401. The custom domain is intercepted by Cloudflare challenge 403 for all tested routes, so current-v95 origin behavior on `biner.my.id` remains unverified. This adds a live readiness blocker; Gate 0 remains NO-GO.
+
+
+### G0-R704 frontend/API source mapping addendum — 2027-01-02
+
+Current main source contains renderer functions for all nine Member artboards and session-derived Koin API ownership. Two secondary states violate the locked bottom-navigation rule: `all-symbols` maps to Arena and `koin-round-detail` maps to Log, causing a primary tab highlight on secondary/detail pages. Admin Global, Per User and policy history exist as sections inside one Admin Winrate tab rather than three route-level screens. Member Market Reference remains placeholder-only and the exact pre-confirmation disclosure is incomplete. These are source-level acceptance gaps; Gate 0 remains NO-GO and no functional UI change was made.
