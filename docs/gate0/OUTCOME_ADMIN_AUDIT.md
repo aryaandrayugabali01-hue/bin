@@ -1044,3 +1044,12 @@ The 11 December ZIP documents retain historical `0.89–0.95` and `BATCH_QUOTA` 
 - Live production D1 triggers enforce reservation, settlement, immutable snapshot and payout arithmetic (details in DATABASE_LEDGER_MAP). No live Koin account, ledger, round or policy rows exist, so this is schema/source evidence, not live functional acceptance.
 - Deployed Worker v89 source map still shows six legacy `.vxc` symbols and a 100,000.00 Koin stake ceiling. Current main candidate source is not deployed/proven to match v89.
 - Member confirm sheet shows effective winrate/source separately and states that the chart is visual, but the exact BOS-required disclosure sentence is not present in current main source. Record as a Phase 2 acceptance gap, not a Gate 0 code change.
+
+
+## Run G0-R687 — live policy/round guard audit
+
+- Production `koin_policy_config_only_winrate` trigger rejects new non-PROBABILITY policy INSERTs.
+- Production `koin_round_probability_only` trigger rejects new non-PROBABILITY round INSERTs and rejects client-supplied payout fields at round creation.
+- Production policy/round DDL still retains BATCH_QUOTA columns and CHECK compatibility; `koin_policy_batches` has only a no-delete trigger and no live INSERT/UPDATE retirement guard.
+- Existing reservation and settlement triggers enforce RUNNING-to-SETTLED transition, immutable snapshot fields, due-time, reserved balance, MENANG/KALAH and 85–95% profit arithmetic. No production Koin accounts, ledger rows or rounds exist, so live end-to-end settlement acceptance remains unproven.
+- Current main `src/koin-engine.js` has PROBABILITY-only code; production Worker v89 remains older. Gate 0 stays NO-GO.
