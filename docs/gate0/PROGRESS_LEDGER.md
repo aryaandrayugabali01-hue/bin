@@ -664,3 +664,10 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - **Production impact from this run:** public/auth pages NO; Worker NO; D1 NO; secrets/bindings NO; balances/ledger/rounds/settlements/users NO. Cloudflare control plane separately recorded v91 and v92 deployments from PR #176 during this run; this audit did not initiate them.
 - **Blockers:** Worker/main/D1 parity; no Owner custody or active Admin; 12-symbol/Top Up/IDR contract drift; 100,000 Koin production cap; legacy batch write surface; custom-domain public baseline; post-v92 browser acceptance; market runtime coverage; restore/rollback rehearsal.
 - **Next exact task:** G0-R697 — finish PR #184 and PR #176 exact-head CI/browser QA evidence; recheck live Worker version/traffic and public route status; then continue Owner custody, production parity, provider 4×5 runtime coverage and non-production restore/rollback rehearsal.
+
+
+## PR #184 CI follow-up (2027-01-02 00:34 WIB)
+
+- First exact-head run #53173480980 completed with `npm run check` successful and 420 tests: 419 passed, 1 failed. The only failure was the pinned public/auth block fingerprint: expected pre-fix `b8027b49554935d4`, actual post-fix `cd163ffdd26abd24`.
+- Updated `tests/product-contract-reconciliation.test.mjs` to pin the verified post-fix fingerprint and clarify the allowed stale-call removal. PR #184 now has 3 changed files and head `d523e6d2d53c1c47d19e5317ee24d01454379148`.
+- Exact-head rerun #53173998820 is queued. No production deployment or D1 write occurred.
