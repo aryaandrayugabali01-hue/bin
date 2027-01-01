@@ -1,5 +1,7 @@
 # BINER Koin Engine: aturan Winrate dan multiplier
 
+> **ARSIP SAJA — 1 Januari 2027:** Catatan historis/teknis, bukan kontrak produk aktif. Seluruh ketentuan Winrate, ronde, stake, distribusi hasil, payout, multiplier, saldo, provisioning, dan closed-loop di bawah tidak lagi menjadi aturan produk aktif. Aturan aktif hanya Top Up QRIS, tepat 12 simbol, dan 1 Koin = Rp100. Simpan dokumen ini untuk jejak audit; jangan gunakan untuk mengaktifkan kembali aturan lama.
+
 ## Batas konfigurasi Admin
 Admin hanya dapat membuat policy persentase Winrate:
 - `GLOBAL`: nilai awal **50.00%**, menjadi nilai dasar untuk semua anggota.
