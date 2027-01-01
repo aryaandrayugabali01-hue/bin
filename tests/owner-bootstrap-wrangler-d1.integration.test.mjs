@@ -383,14 +383,14 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     assert.equal((await duplicateAdmin.json()).error.code, 'ADMIN_ID_EXISTS');
 
     const memberAdminProvisionDenied = await api(base, '/api/owner/admins', {
-      cookieName:'biner_session', token:memberTokenB,
+      cookieName:'biner_owner_session', token:memberTokenB,
       method:'POST',
       body:{ username:'qa-member-forbidden', password:'QA-Admin!2027' }
     });
     assert.equal(memberAdminProvisionDenied.status, 403, 'Member cannot provision Admin accounts');
 
     const adminAdminProvisionDenied = await api(base, '/api/owner/admins', {
-      cookieName:'biner_admin_session', token:managedAdminToken,
+      cookieName:'biner_owner_session', token:managedAdminToken,
       method:'POST',
       body:{ username:'qa-admin-forbidden', password:'QA-Admin!2027' }
     });
