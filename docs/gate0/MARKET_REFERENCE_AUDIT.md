@@ -1797,3 +1797,13 @@ Current run authority is the explicit four-symbol visual-only contract: BTC/USDT
 - Raw JSON API probes were inaccessible through this web retrieval layer. Exact 4-symbol × 5-timeframe runtime acceptance remains untested.
 - Main src/market-data.js blob bc918d5466e2a308682e8bd54561ed3f8d0c2357 remains legacy Kraken/Binance/CoinGecko, with PAXG proxy and no EUR/USD or 30m. No Biquote integration exists.
 - References: https://api.biquote.io/docs/ ; https://api.biquote.io/terms.html ; https://api.biquote.io/crypto/btcusdt ; https://api.biquote.io/crypto/ethusdt ; https://api.biquote.io/commodities/xauusd ; https://api.biquote.io/forex/eurusd ; https://arwenprime.com/en/legal/ .
+
+## Run G0-R695 — current provider and deployed-feed reconciliation (2027-01-01 23:24 WIB)
+
+- Current main Koin contract accepts exactly BTC/USDT, ETH/USDT, XAU/USD, EUR/USD and 1m/5m/15m/30m/1h is documented by candidate Biquote API.
+- Biquote REST base `https://biquote.io`; latest tick `/api/{symbol}`; OHLC `/api/{symbol}/ohlc`; 15,000 requests/min/IP; 429/503 retry guidance; stale tick can return 404 with `allowStale=false`; SignalR reconnect requires resubscription.
+- Symbol mapping: BTC/USDT→BTCUSDT, ETH/USDT→ETHUSDT, XAU/USD→XAUUSD, EUR/USD→EURUSD. Public pages show the four instruments; XAUUSD and EURUSD may be market-closed with last quote.
+- Terms allow in-product commercial/authenticated display only to the extent Biquote can grant rights; upstream source terms may apply; raw-feed redistribution is prohibited. Upstream rights and SLA remain BELUM DIKETAHUI.
+- Runtime REST/OHLC matrix (4×5) was not completed: container DNS failed for `biquote.io`; web retrieval of raw JSON endpoints was inaccessible. Documentation and instrument pages are not a runtime acceptance test.
+- Production v89 still uses the legacy PAXG/BTC/ETH/BNB/SOL/XRP ticker and six `.vxc` Member symbols. Current main still has legacy generic `src/market-data.js` and does not integrate the four-symbol Member feed.
+- Evidence: [Run G0-R695](docs/gate0/evidence/run695-production-worker-d1-member-source-audit-20270101-2324.md); [Biquote API docs](https://api.biquote.io/docs/); [Biquote terms](https://api.biquote.io/terms.html).
