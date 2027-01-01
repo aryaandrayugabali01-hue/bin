@@ -286,3 +286,8 @@ No production Worker, D1, secret, account, balance, ledger, round, settlement, p
 - PR #178 exact head CI #5913: 419/419 PASS, but PR remains Draft/unmerged.
 - PR #179 exact head CI #5912: 557/558 PASS; the remaining failure was an unauthorized candidate password-minimum change inconsistent with the frozen auth view. Candidate backend and test were restored to main's six-character contract. New CI #5925 is in progress.
 - These CI results do not close Owner custody, production parity, Market Reference runtime acceptance, restore/rollback, independent review or live release acceptance. Gate 0 remains NO-GO.
+
+
+### Public/auth freeze blocker — PR #179 candidate
+
+A source diff review found shared public/auth CSS drift in PR #179 even though `publicLandingView()` and `authView()` function bodies are unchanged: global `:root` colors, button/brandmark/status/notice styles, public CTA/hover colors, Admin/Owner auth submit style, and public legal-page notice colors changed. This would alter approved public/auth rendering if merged. The candidate must restore those shared/public styles from main and scope Member-specific styling. No production public/auth page was changed. Public visual parity is not accepted; Gate 0 remains NO-GO.
