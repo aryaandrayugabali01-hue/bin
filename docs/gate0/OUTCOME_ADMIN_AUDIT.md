@@ -978,3 +978,28 @@ A second retired-mode edge case was found in PR #175: a historical PER_USER row 
 - Production Worker remains v89 and D1 remains 0028. Owner=0, owner_guard=0, active Admin=0, admin_user_assignments absent, and no Koin account/ledger/round/policy rows exist. No production writes or deployments were performed.
 - Market Reference remains a separate critical gap: Koin Member Arena does not call the legacy `/api/market` endpoint and displays no feed; the existing ticker module does not provide the required XAU/USD, EUR/USD or 1m/5m/15m/30m/1H series.
 - Gate 0 remains NO-GO pending production parity, Owner/auth and assignment evidence, full market-reference evidence, public baseline/rollback acceptance, independent review and release protection.
+
+
+## Run 679 — payout, probability and migration parity recheck (2027-01-01T07:33+07:00)
+
+### Approved payout correction is present in current main source
+- Current main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`: `parseKoinCents()` at line 18 uses integer hundredths and rounds any non-zero precision beyond two decimals upward. Examples 1.231→1.24 and 9.999→10.00 follow from the implementation.
+- `settleDueRounds()` at line 163 chooses the profit component independently of Admin Winrate. Constants at lines 187–190 are 85–95 inclusive; `randomWinProfitPercent()` uses secure random integer selection. Winning profit is `ceil(stake_cents × percent / 100)`; total return is stake + profit. This is 1.85x–1.95x including stake. KALAH uses no payout.
+- `validateRoundInput()` at line 200 accepts only BTC/USDT, ETH/USDT, XAU/USD and EUR/USD; round duration 15/30/45/60/300 seconds; stake 100.00–50,000.00 Koin.
+- Migration 0028 adds `win_profit_percent BETWEEN 85 AND 95`, `total_multiplier_bp BETWEEN 18500 AND 19500`, and settlement checks that keep this payout component separate from `effective_winrate_bp`. The direct 19 December correction is therefore reflected in current main and migration 0028.
+
+### Current main versus candidate policy enforcement
+- Current main `resolvePolicy()` around line 114 selects active Global/Per User rows and emits PROBABILITY, but it does not fail closed when a legacy selected row contains batch fields; it can reinterpret an invalid legacy policy as PROBABILITY.
+- PR #170 QA candidate `src/koin-engine.js` blob `104422af04648ba19f601485cda8bc4191c382b4` adds:
+  - Owner/system pause and Koin policy pause checks before policy resolution (around line 140).
+  - Global invalid batch/distribution rejection with `GLOBAL_POLICY_MODE_RETIRED` (line 146).
+  - Per User override eligibility only when both `distribution_mode` and `batch_size` are NULL (line 154); otherwise Global remains effective.
+- Candidate regression tests at `tests/koin-engine.test.mjs` lines 197 and 218 cover legacy Global BATCH_QUOTA rejection and invalid Per User fallback to Global. The candidate is not merged/deployed; CI is pending.
+
+### Migration and production parity
+- Current main migration 0031 `seed_global_winrate_50` creates a 50.00% Global PROBABILITY policy only when no Global row exists and an ACTIVE Admin or Owner actor exists. Current production has no Owner and its only Admin is CLOSED; therefore this migration cannot seed a policy until a valid Owner/Admin actor exists.
+- Migration 0032 constrains new-round stake to 100.00–50,000.00 Koin. Production D1 is still at migration 0028, whose stake trigger allows up to 100,000.00 Koin. Migration 0032 is not live.
+- Main migration 0033 blocks new batch policy/batch inserts but does not provide the full immutable archive protections in candidate migration 0040. Candidate migration 0040 also blocks updates to batch policy/round fields, blocks batch-table insert/update/delete, and keeps historical batch rows archive-only. It is not live.
+- The exact-head restore run #53062229805 has passed production snapshot export, exact 0028 baseline verification, isolated restore/candidate migration and integrity/foreign-key/Global-policy checks. Full source/regression validation remains in progress.
+
+**Acceptance:** partial source evidence PASS; production parity and policy enforcement FAIL/BELUM DIKETAHUI. Gate 0 remains NO-GO. No production migration, DML, balance, ledger, round or policy mutation was performed.
