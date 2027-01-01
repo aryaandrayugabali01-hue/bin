@@ -181,3 +181,44 @@ No production Worker, D1, migration, secrets, users, balances, ledger, rounds, s
 - Local Node check of the corrected Owner-QA exact-SHA regex: `RESTORE_WORKFLOW_REGEX_SYNTAX_AND_MATCH: PASS`.
 - Follow-up auth audit commit `ec254bea2e139aa116f84977eaa79d33af19ba1b` records the current-main legacy Admin secret bootstrap defect and QA candidate correction.
 - Current exact-head Biner CI #53062232799 and restore #53062229805 remain in progress; G0-537 #53062229813 remains queued. No final CI/Owner acceptance PASS is claimed.
+
+
+## Run G0-R679 — 2027-01-01 08:28 WIB
+
+**Timestamp Asia/Jakarta:** 2027-01-01T08:28:39+07:00  
+**Status Gate 0:** NO-GO  
+**Authority ZIP:** `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`  
+**SHA-256:** `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`  
+**Verification:** SHA-256 match; `unzip -t` PASS; root README, Master Plan, product decision, revision note and Admin Winrate specification re-read.
+
+### Authority reconciliation
+
+- Current main `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7` contains `docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md` (Git blob `7257bcbea8662fbf151830441b24aec7d3a6a58a`).
+- That later BOS authority supersedes the ZIP/19 December decisions only for AC-1, AC-2, AC-3 and AC-5: QRIS Dipay Top Up required; 12-symbol Market Reference; nominal 1 Koin = Rp100; exactly five chart timeframes 1m/5m/15m/30m/1H.
+- The 19 December payout correction remains active: r=0.85–0.95 inclusive, step 0.01; total return 1.85x–1.95x. PROBABILITY only, BATCH_QUOTA retired, 100–50,000 Koin stake, closed-loop non-cash and initial Global 50% remain active.
+- No product implementation or production release is authorised by this authority document alone; Gate 0 remains required.
+
+### Identity and production recheck
+
+- Main base SHA: `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7`.
+- QA integration PR #179 branch: `qa/revisi9-integration-20270101`, head `21694a53f3b85cf94aabde40ad3b36b5f419386b` (Draft).
+- QA authority-sweep PR #178 branch: `fix/final-authority-sweep-20270101`, head `b23a93cfe2e6814bd323d56be387d95ef2b56a4a` (Draft).
+- Worker `biner` v89 at 100%; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`.
+- D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; current checkpoint and read-only schema evidence remain at migration 0028. Current table inventory has neither `admin_user_assignments` nor `koin_topup_orders`.
+- D1 query was read-only; `rows_written=0`. No D1 mutation occurred.
+
+### Concrete QA work completed
+
+- PR #179 previous exact-head CI #5910 failed four assertions. Root causes were: stale Market Reference heading assertion, over-escaped multiline authority regexes, stale control-login helper boundary, and an unapproved password-minimum change in the frozen auth view.
+- Applied four minimal QA-branch commits: `f6c4f468e118adcbc30ea2367d495a1f8655eea8`, `63bbd2f21aebffb056607963e3c5f6ab1d9b524c`, `482102ed36a6ad2c2c089669df2feef9240163ab`, `21694a53f3b85cf94aabde40ad3b36b5f419386b`. Auth view hash now matches the frozen main baseline `891c9f702ec73680`.
+- PR #179 new Biner CI #5912 is running. Full local D1 migration step passed; source/regression tests are in progress.
+- PR #178 previous CI #5911 failed because its test contained an invalid regex escape. Replaced the slash-sensitive regex with explicit string checks and a guarded historical-section boundary in commit `b23a93cfe2e6814bd323d56be387d95ef2b56a4a`. New Biner CI #5913 is running; full local D1 migration step passed.
+- PR #179 Market Master candidate has 12 catalog entries and exactly five chart timeframes. Every catalog row still has `feedStatus: UNVERIFIED`; provider mappings are CANDIDATE or PENDING_ASSET_PAIRS_LOOKUP; 5-minute Hybrid remains disabled pending acceptance. Live provider QA has not run on this head.
+- Market QA workflow's push filter targets an older branch only; current PR #179 branch is not included. No workflow-dispatch action is exposed by the connected GitHub integration. Provider runtime acceptance remains BELUM DIKETAHUI.
+- Dipayuk.com documentation could not be fetched from the supplied domain in this run. Search surfaced `docs.dipay.id`, a different domain/product, so it is not evidence for the `www.dipayuk.com` adapter contract.
+
+### Safety and next task
+
+No public/auth page was deployed or changed in production; the only `src/ui.js` edit restored the QA candidate's authView exactly to the frozen baseline. No Worker, production D1, secrets, users, Koin balances, ledger, rounds, settlements or payment operations were changed.
+
+**Next exact task:** poll PR #179 CI #5912 and PR #178 CI #5913; resolve any remaining exact-head failures, then obtain live Market Reference and provider-contract evidence without touching production.
