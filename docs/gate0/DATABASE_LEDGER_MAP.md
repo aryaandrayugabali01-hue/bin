@@ -370,3 +370,11 @@ The app's conditional update `WHERE status='RUNNING' AND ends_at<=?` plus trigge
 - \`koin_policy_control\` singleton exists with \`is_paused=0\`. Stake-bound trigger still allows 100–100,000 Koin. Batch table remains and only no-delete trigger is present; INSERT/UPDATE retirement guards are absent.
 - Successful queries report \`rows_written=0\`, \`changed_db=false\`.
 - See [Run G0-R696](evidence/run696-live-v92-authority-drift-public-boot-and-owner-audit-20270102-0030.md).
+
+## G0-R697 — 2027-01-02 01:31 WIB
+
+- Production migration remains 0028. No Owner guard row, Koin account, Koin ledger, round, policy version/audit/batch row or Top Up order table exists.
+- Aggregate users: 1 Admin/CLOSED, 5 user/ACTIVE, 11 user/CLOSED; no Owner. Policy control has one unpaused row.
+- Koin trigger audit: 19 triggers; PROBABILITY insert guards exist, but the legacy policy-batch table has no INSERT/UPDATE retirement guard. Stake trigger maximum is 10,000,000 cents = 100,000.00 Koin, exceeding the approved 50,000.00 cap.
+- SELECT-only; rows_written=0; changed_db=false. Details: [Run 697](evidence/run697-live-v95-d1-trigger-topup-market-owner-recheck-20270102-0131.md).
+
