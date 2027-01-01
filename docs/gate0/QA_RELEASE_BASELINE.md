@@ -291,3 +291,8 @@ PR #179 CI #5925 reported 556/558 PASS; the two remaining assertions expected an
 - Current head: `556ae4b797aa1ea6ca8486a99f8ad01469382c08`.
 - CI #5950: setup and dependency installation PASS; full isolated D1 migration step IN PROGRESS; source/regression validation not yet started. No final result available.
 - Previous run #5925's two password assertions were fixed to match the frozen current-main six-character registration contract. Run #5943 was cancelled after newer commits and is not counted as a failure.
+
+
+### Dipayuk provider contract verification — 2027-01-01
+
+The configured documentation URL `https://www.dipayuk.com/docs` was not retrievable in this run. Public search surfaced `docs.dipay.id`, which is a different domain/provider. Its published QRIS MPM Acquirer contract uses POST `/v1.0/qr/qr-mpm-generate`, a Bearer token, `X-PARTNER-ID`, `X-TIMESTAMP`, `X-SIGNATURE` and an IDR amount body; that does not validate the candidate's `www.dipayuk.com/api/create` GET/query-key contract. Do not treat the unrelated Dipay docs as Dipayuk evidence. The actual Dipayuk API schema, signature, callback retry, sandbox/live base URLs and status reconciliation remain BELUM DIKETAHUI.
