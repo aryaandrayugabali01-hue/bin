@@ -110,3 +110,9 @@ The following mobile captures were generated through connected Cloudflare Browse
 ## Owner preflight clarification
 
 Main `scripts/check-owner-secrets.mjs` requires OWNER_USERNAME + OWNER_PASSWORD after first Owner claim; BINER_BOOTSTRAP_KEY is first-claim-only. Production has none of these secret names and no Owner row, so Owner auth mode is not configured. Existing QA has one Owner and one matching guard but only BINER_BOOTSTRAP_KEY, so QA re-auth mode is OWNER_REAUTH_CREDENTIALS_REQUIRED. Main CI #53107088704 ran the Wrangler Owner bootstrap integration test successfully with synthetic credentials and isolated local D1 (419/419 total); this is not live Owner acceptance. Main src/index.js still contains legacy Admin direct-credential auto-provision; PR #183's Owner-managed fix is open/unmerged and has no independent review.
+
+## Additional Market Reference source audit — PR #176
+
+The deployed candidate's src/config/catalog.js lines 9–77 defines 12 candidate instruments with USD/IDR or EUR/IDR FX reference pairs; BTC and ETH are BTCUSD/ETHUSD, not BTC/USDT and ETH/USDT; every is5mEnabled flag is false; line 89 declares INTERNAL_NOMINAL_PER_COIN_IDR=100. In src/member-market.js, line 62 defines ceilKoinAmount; lines 228–239 fetch Frankfurter USD/IDR and EUR/IDR; lines 284–287 and 313–316 produce bid_koin/ask_koin/price_koin; line 362 requires conversion_status=AVAILABLE; line 469 converts OHLC candle values into Koin. This directly violates the BOS no-IDR/no-exchange-rate and visual-only rules.
+
+The market QA script requires price_koin for visual_quote_data_ready, tests 12 symbols and M15 only, and its workflow is limited to the old QA branch with continue-on-error=true. It does not prove the required four instruments × five timeframes. Biquote's official docs show BTCUSD/ETHUSD/XAUUSD/EURUSD and 1m/5m/15m/30m/1h, not BTCUSDT/ETHUSDT. Raw API runtime checks through web.open were inaccessible; runtime acceptance remains BELUM DIKETAHUI.
