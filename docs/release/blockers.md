@@ -51,18 +51,18 @@ Urutan prioritas: **P0** = menghalangi rilis/berisiko data atau uang; **P1** = w
 | Gate | Status | Catatan |
 |---|---|---|
 | G0-1 Product Authority | **PASS (keputusan spesifikasi)** | Keputusan pemilik 2027-01-01 menutup AC-1/AC-2/AC-3/AC-8 (B-01 CLOSED); gate implementasi tetap bergantung G0-6/G0-12 (B-19, B-20) |
-| G0-2 Exact SHA CI | **PASS (validate)** | CI run `53054179976` SUCCESS @ `5483d0e8`; lokal `CI=true npm test` @`03029d4` = **598 pass / 0 fail / 1 skip** (skip disengaja: butuh snapshot D1 produksi). G0-537 QA acceptance lokal PASS pada exact HEAD ini; workflow G0-537 CI belum pernah mendapat runner (lihat B-02) |
+| G0-2 Exact SHA CI | **PASS (validate)** | CI run `53096327966` SUCCESS @ `c89fad0`; lokal `CI=true npm test` @`c89fad0` = **599 pass / 0 fail / 1 skip** (600 test) (skip disengaja: butuh snapshot D1 produksi). G0-537 QA acceptance lokal PASS pada exact HEAD ini; workflow G0-537 CI belum pernah mendapat runner (lihat B-02) |
 | G0-3 Security | **BLOCKED** | Kode + test lokal ada (termasuk perbaikan B-05); reviewer independen belum ada (B-10) |
-| G0-4 Database | **BLOCKED** | Migrasi lokal 0001–0040 PASS; produksi masih 0028 (B-03) |
+| G0-4 Database | **BLOCKED (kandidat terbukti)** | Restore snapshot produksi 0028 + migrasi 0001–0041 PASS pada run `53096382504` (isolated local D1) dan `G0-537` run `53096384890`; produksi masih 0028 (B-03) |
 | G0-5 Ledger | **NOT VERIFIED** | Test D1 lokal ada/reconciliation; tidak ada data/ronde live |
 | G0-6 Market | **FAIL (kode siap, acceptance belum)** | Katalog 12 simbol + 6 timeframe + sanitisasi harga ada; acceptance runtime & hak provider belum (B-09, B-20) |
 | G0-7 Frontend | **PARTIAL** | Baseline publik Run 655 PASS; surface legacy Rupiah/Dipay masih dapat dicapai (B-11) |
 | G0-8 Owner | **BLOCKED** | Kode/test lokal ada; produksi tanpa Owner/secret (B-04) |
 | G0-9 Backup | **PASS (restore)** | Restore rehearsal run `53054185785` @ `5483d0e8` = SUCCESS (snapshot 0028 → isolasi lokal → migrasi kandidat → integritas → suite). Retensi/plan tetap BELUM DIKETAHUI |
-| G0-10 Rollback | **BLOCKED** | Rehearsal schema-aware belum dijalankan pada kandidat (B-07) |
+| G0-10 Rollback | **PASS (rehearsal lokal)** | `BINER v89 Artifact Rollback After Migration 0041` run `53096379975` SUCCESS @ `c89fad0` (artefak Worker v89 diuji terhadap D1 lokal pasca-0041); rollback produksi belum dieksekusi |
 | G0-11 Approval | **BLOCKED** | Environment tidak terbukti, reviewer tidak ada (B-06, B-10) |
-| G0-12 Smoke | **BLOCKED** | Belum ada deploy; sandbox tak dapat menjangkau domain (B-08) |
-| G0-13 Observability | **OPEN** | Belum ada bukti monitoring/alert/ready endpoint (B-12) |
+| G0-12 Smoke | **BLOCKED (endpoint siap)** | `GET /api/ready` ditambahkan (checks: koin_tables, topup_schema, admin_assignment_schema, owner_guard_schema, auth_epoch_schema) + test runtime; tetap belum ada deploy sehingga smoke produksi belum bisa dijalankan (B-08) |
+| G0-13 Observability | **PARTIAL** | `/api/ready` + `/api/health` ada; `wrangler.jsonc` observability/logs/traces enabled; bukti alert/monitoring produksi tetap BELUM DIKETAHUI (B-12) |
 | G0-14 Release manifest | **OPEN** | Belum ada artefak exact-SHA (B-13) |
 
 ---
