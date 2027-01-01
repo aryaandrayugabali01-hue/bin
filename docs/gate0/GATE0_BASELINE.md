@@ -387,3 +387,8 @@ Authoritative ZIP SHA-256 verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d40
 - Production D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028; 24 tables/34 triggers. Owner 0, active Admin 0, closed Admin 1, active Member 5, owner_guard 0; no Admin assignment or Top-Up order table; Koin accounts/ledger/rounds/policies/audit/batches 0.
 - Live stake bound is 100–100,000 Koin; only batch no-delete guard; migrations 0031/0032/0033 are not live. All D1 queries were SELECT-only with rows_written=0 and changed_db=false.
 - Main source is contract-aligned for Koin engine and inert Top Up; deployed v95 source is not. Gate 0 remains NO-GO.
+
+
+### Authority checkpoint clarification — 2027-01-02
+
+The superseded AC-1 QRIS / 12-symbol / 1 Koin=Rp100 snapshot in `docs/BINER_EXECUTION_STATE.md` is historical checkpoint text only. The direct BOS 19-Dec-2026 authority reaffirmed on 2-Jan-2027 is controlling; the historical snapshot must not be used to change product scope.
