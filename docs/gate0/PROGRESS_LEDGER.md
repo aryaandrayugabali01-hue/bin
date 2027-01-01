@@ -492,3 +492,11 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - Candidate UI has no 30m timeframe, no exact BOS disclosure, and quote/chart placeholders remain. Candidate Koin engine is four-symbol/50,000/PROBABILITY; separate market-data module remains a legacy six-base feed.
 - D1 SELECT probe: rows_written=0, changes=0, changed_db=false. No production writes or deployments.
 - Evidence: `evidence/run687-live-cloudflare-github-recheck-20270101-1626.md`. Next: Owner bootstrap custody and independent PR review, then Market Reference/timeframe/disclosure and isolated restore/rollback rehearsal. Gate 0 remains NO-GO.
+
+
+## Run G0-R687 follow-up — QA D1 and local restore evidence
+
+- Existing QA Worker `biner-qa` v1 / `biner-qa-db` UUID `9e9c1359-db5b-4837-a53e-bc63ef38a07a` was inspected read-only. QA D1 is on migration 0041, has 26 tables, 2 users and 1 owner_guard; Koin accounts/ledger/rounds/topup orders are zero. It is a divergent historical QA schema and was left untouched.
+- Current main migration directory ends at 0033.
+- CI #53108239448 subtest 61 `D1 local SQL export restores schema, migration ledger, synthetic rows and immutable triggers` passed. This verifies local D1 export/import only; production restore and Worker rollback remain open.
+- Next exact task: secure Owner bootstrap custody and independent review; then production-safe restore/rollback evidence and live market acceptance.
