@@ -516,3 +516,11 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - No production Worker, D1, secrets/bindings, users, balances, ledger, rounds, settlements, public/auth pages changed.
 - **Gate 0: NO-GO.**
 - **Next exact task:** obtain independent security review for PR #183; then complete Owner bootstrap custody/release plan, Market Reference/timeframe/disclosure acceptance, and production-safe restore/Worker rollback rehearsal.
+
+### Run G0-R688 follow-up — API inventory evidence
+
+- Added the source-verified `POST /api/owner/bootstrap`, `GET/POST /api/owner/admins`, and candidate `POST /api/admin/login` contracts to `docs/gate0/API_INVENTORY.md`.
+- API inventory commit: `fe173ae9a985a435a87810dc0b44ecb61622cfe8`.
+- Owner bootstrap requires `BINER_BOOTSTRAP_KEY`; live Worker v89 has no such secret name. External API consumers remain BELUM DIKETAHUI.
+- Exact PR #183 head CI #53119331234 PASS 422/422; PR is Ready for review, with no independent review yet.
+- Gate 0 remains NO-GO; production state remains unchanged.
