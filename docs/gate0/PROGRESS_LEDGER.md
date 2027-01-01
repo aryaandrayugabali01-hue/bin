@@ -323,3 +323,8 @@
 - Current-main Koin engine source confirms four symbols, five durations, 100.00–50,000.00 Koin stake, PROBABILITY-only policy, separate 85–95% profit component and integer-cent ceiling payout. This is not deployed-version proof.
 - Exact required Member disclosure sentence is absent; current preview copy is only a partial equivalent. Gate 0 remains NO-GO.
 - PR #183 initial CI failed 3 legacy test assertions; test fixtures/source assertions were corrected. Latest exact-head CI #53089414105 is in progress.
+
+
+### Authority overlay — 2027-01-01 11:42 WIB
+
+Re-read the root README and the correct `00_PANDUAN/02`, `03`, and `04` documents from the verified ZIP. Those 11 December documents still state 0.89–0.95 and retain BATCH_QUOTA. The direct 19 December BOS instruction in the active task overrides those exact points: 0.85–0.95, BATCH_QUOTA retired, no Koin/IDR value or exchange rate, and no 1 Koin=Rp100. Current-main engine uses 85–95 and PROBABILITY only. The ZIP remains immutable.
