@@ -208,3 +208,18 @@ This is source-level assertion only, not `npm run check`, `npm test`, browser, W
 - Private-repo rulesets API returns 403 with upgrade-to-Pro-or-public message. GitHub docs confirm branch protection/rulesets for private repos require Pro/Team/Enterprise. Main remains unprotected in repo metadata. Environment protection is unverified.
 - PR #170 workflow token scope and exact-head checkout assertions passed static review. D1 restore remains unexecuted; no production export or restore was started.
 - Cloudflare Time Travel restore is destructive in-place and cancels in-flight queries. No production restore was attempted. Current docs do not establish export-caused downtime; prior claim remains unverified.
+
+
+## Run 679 — exact-head CI and restore acceptance (2027-01-01T07:31+07:00)
+
+- PR #170 remains Draft/open. Latest exact head: `433777de4cc319f7d868d524956dba381b2ecf62`; base main: `ebcc6e2c430c268e30fb44556391907f58cd8e6b`.
+- Previous candidate CI #53055694845: 498 passed, 5 failed, 1 skipped. Four failures were the Admin unprovisioned-login 503/401 mismatch and two source-contract variable-name assertions; the fifth was a syntax error in the restore workflow test's over-escaped branch slash.
+- Candidate source fix: `7425a9af5e19236c36536ecd4ec6a9ebd197b206`. Candidate test regex fix: `5ed9e1884dd463342dfb5193d863fbfdb5c73662`. Restore trigger commit: `433777de4cc319f7d868d524956dba381b2ecf62`.
+- Biner CI #53062232799 is running on the exact latest head. Checkout, dependency install, source packaging and full local D1 migration completed successfully; source/regression validation is in progress.
+- Production snapshot restore #53062229805 is running on the exact latest head. Read-only production export, exact D1 0028 baseline check, isolated local restore/candidate migration, and restored-clone integrity/foreign-key/Global-policy verification have passed. Exact-head source/regression validation is in progress; cleanup is pending.
+- G0-537 #53062229813 is queued behind older run #53062099411. The queued run is required to establish direct Owner credential, Owner-created Admin and Global 50.00% policy/audit acceptance on the latest exact head.
+- Current main CI baseline #52756784966 remains 419/419 PASS; that does not substitute for candidate CI or restore acceptance.
+- Main branch protection endpoint is 403 to the integration and rulesets are empty; formal protection configuration is BELUM DIKETAHUI. Repository visibility is confirmed public.
+- Production Worker/D1 and public/auth pages remain unchanged. No production DML, migration, secret change, provisioning, balance/ledger/round/settlement mutation or deployment occurred.
+
+**Gate 0:** NO-GO. Candidate source/regression, direct Owner/Admin acceptance, market/provider rights, public baseline, rollback and independent release-control evidence remain open.
