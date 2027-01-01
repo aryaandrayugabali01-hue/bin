@@ -703,3 +703,15 @@ The PR #176 market QA script requires price_koin and conversion_status=AVAILABLE
 - The Member confirmation disclosure gap was fixed on isolated branch `qa/gate0-member-disclosure-20270102`, commit `e2722a2e588500f473a6e4599eb2ddd83bba3309`, Draft PR #185. Diff is limited to `src/ui.js` inside `memberKoinConfirmHtml` and `tests/member-koin-ui.test.mjs`; no public/auth component, migration, Worker or production resource changed.
 - Seven source-level assertions passed: two-decimal effective Winrate, GLOBAL/PER USER scope, exact disclosure opening, dynamic effective value, visual-only Market Reference sentence, removal of the shortened text, and regression-test presence. Exact-head CI #53206245135 was running at evidence capture; final result must be recorded after polling.
 - Production Worker v95 remains deployed from an open Draft/unmerged PR #176 head lineage, not from current main. Deployment provenance and protected rollback acceptance remain incomplete. No release dispatch, migration or deploy was run.
+
+
+
+## G0-R703 — exact-head CI and deployment provenance recheck (2027-01-02 05:25 WIB)
+
+- Main CI #6121 / run `53107088704`, main SHA `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`: SUCCESS, 419/419.
+- PR #176 current head `0684f485e15d5a06905cedfd3873bc815e9b8f1b`, CI #6547 / run `53204422941`: FAILURE, 599 passed / 5 failed / 1 skipped. Isolated D1 migrations and source packing passed; validation failed on boot query-all helper, empty CSS rule, public/auth source fingerprint, boot-loader class and public landing marker assertions.
+- PR #176 UI Boot and Mobile QA #19 / run `53204422834`: FAILURE before Chromium; browser steps skipped. Production Live Observation #44 / run `53204422877`: SUCCESS for non-mutating probe only.
+- Cloudflare active Worker v95 is API-sourced from PR #176 commit `f7d53334da560831c409a8425130416a13dce748`; deployment 100% traffic. Current main deploy workflow requires workflow_dispatch, explicit release/D1/Worker approvals, exact Gate 0 audit commit, backup/restore and rollback evidence, and change reference. The inspected recent main workflow_dispatch list did not show a matching production release run. Deployment approval provenance remains BELUM DIKETAHUI.
+- Restore/rollback acceptance and current public visual comparison remain open. No production deployment or migration was performed in this run.
+
+Evidence: [Run 703](`docs/gate0/evidence/run703-live-v95-d1-readonly-20270102-0525.md`).
