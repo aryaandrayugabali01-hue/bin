@@ -295,3 +295,11 @@ Cloudflare version detail for v89 confirms `source=wrangler`, `created_on=2026-1
 - Latest audit branch commit: `7bf7ef4598161f8e932b8ba5983a710beea9a611`.
 - Rechecked compare main → audit branch after all Run 695 commits: 2 commits behind / 2,433 commits ahead; merge base `ebcc6e2c430c268e30fb44556391907f58cd8e6b`.
 - No workflow run was triggered for the documentation-only audit commits. Existing main and PR #183 validation results remain the last code-test evidence.
+
+
+## Run G0-R696 — live production identity refresh (2027-01-02 00:30 WIB)
+
+- Main HEAD: \`7a6f04e0846617e91a0cd6b0dd75bf91856b85ab\`; audit branch HEAD before this update: \`7ff2258b25a9fa16a8b63f4c2ae9dcce49ffb995\`.
+- Worker \`biner\`: active version **v92**, version ID \`04294302-3e7d-4ccc-993b-4e8a6a35f503\`, deployment ID \`f172405b-46e4-4ff0-9b44-0e16bbc90d36\`, 100% traffic; source commit \`1a70f4ef6da5004443571ce33a534929696e5e85\` on open draft PR #176.
+- D1 binding \`DB\` → \`biner-db\`, UUID \`25ca82bc-ff0a-48ef-8a53-71cfa9832485\`; latest applied migration 0028. No production writes.
+- This supersedes the v89 snapshot in earlier run evidence for current deployment identity. See [Run G0-R696](evidence/run696-live-v92-authority-drift-public-boot-and-owner-audit-20270102-0030.md).
