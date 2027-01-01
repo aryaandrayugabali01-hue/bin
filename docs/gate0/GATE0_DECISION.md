@@ -426,3 +426,8 @@ The immutable ZIP's 11 December README and detail documents contain the historic
 - Draft PR #183 exact head `13ee9a7a5a5c1bf776de0a07531c76b80fe3cf07` passed full isolated migration and 422/422 tests (0 failed). The initial failing assertions were corrected in test fixtures/source assertions.
 - This closes the candidate-branch regression test for legacy Admin secret bootstrap; it does **not** close production Owner custody or change current main. PR #183 remains Draft/open/unmerged.
 - Gate 0 remains **NO-GO** because Owner secrets/record are absent in production, D1 is still migration 0028 with a 100,000.00 Koin stake trigger, the exact Member disclosure is missing, market feed/timeframes are incomplete, and the public baseline/rollback/ownership evidence is incomplete.
+
+
+### A/B isolation evidence — 2027-01-01 11:44 WIB
+
+Current-main test coverage exists for Member A/B account/statistics, round list, ledger, cross-member round-detail rejection, profile updates and notifications. Foreign `user_id` parameters are ignored in the synthetic integration tests. This reduces source-level uncertainty but does not establish production parity with Worker v89/D1 0028. Gate 0 remains NO-GO.
