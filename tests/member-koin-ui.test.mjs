@@ -550,7 +550,7 @@ test('Member profile about page is mapped to a real secondary route',()=>{
 
 test('Member removes the duplicate top shortcut grid without removing Koin destinations',()=>{
  assert.doesNotMatch(ui,/member-top-nav|biner-member-top-nav|memberTopNavMarkup|memberTopNavTarget/);
- const bottom=ui.match(/<nav id="bottom" class="bottom" aria-label="Navigasi utama">[\\s\\S]*?<\\/nav>/)?.[0]||'';
+ const bottom=ui.match(/<nav id="bottom" class="bottom" aria-label="Navigasi utama">[\s\S]*?<\/nav>/)?.[0]||'';
  const order=[...bottom.matchAll(/data-nav="([^"]+)"/g)].map(match=>match[1]);
  assert.deepEqual(order,['home','arena','results','profile']);
  assert.match(ui,/contracts:memberKoinRoundsView/);
