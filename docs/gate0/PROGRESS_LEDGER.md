@@ -328,3 +328,11 @@
 ### Authority overlay — 2027-01-01 11:42 WIB
 
 Re-read the root README and the correct `00_PANDUAN/02`, `03`, and `04` documents from the verified ZIP. Those 11 December documents still state 0.89–0.95 and retain BATCH_QUOTA. The direct 19 December BOS instruction in the active task overrides those exact points: 0.85–0.95, BATCH_QUOTA retired, no Koin/IDR value or exchange rate, and no 1 Koin=Rp100. Current-main engine uses 85–95 and PROBABILITY only. The ZIP remains immutable.
+
+
+### Run G0-R682 — PR #183 exact-head verification (2027-01-01 11:43:54 WIB)
+
+- PR #183 head `13ee9a7a5a5c1bf776de0a07531c76b80fe3cf07`, based on current main; 4 files changed.
+- Exact-head CI #53089804661 **PASS**: full isolated D1 migration history and **422/422 tests, 0 failures**. Initial failures were traced to stale runtime fixtures and a source assertion; both were corrected and re-run.
+- The Owner-only Admin bootstrap fix remains in Draft PR #183, not merged/deployed. Production main still contains the legacy direct Admin secret path until the fix is reviewed/merged.
+- Next: continue remaining Gate 0 verification (Owner credential bootstrap, session/route role enforcement, per-account ownership, exact disclosure, market feed, public baseline and production parity).
