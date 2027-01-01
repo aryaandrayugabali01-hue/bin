@@ -354,3 +354,11 @@ Run G0-R10 — 2027-01-01T09:29:33+07:00 Asia/Jakarta
 - /owner/login was rate-limited by Browser Rendering (HTTP 429 / error 2001); no origin status is inferred. The same 10-second cooldown affected the prior /terms attempt, which later succeeded.
 - PR #180 advanced to head 77aa486e4b69fceb1fb06864a470b80f923681c9 after adding exact four-symbol assertions to the Member UI regression test. Biner CI #53085179879 is still in progress; isolated full D1 migration completed, source/regression validation is running.
 - No public/auth source, production Worker, D1, user, balance, ledger, round or settlement was changed.
+
+
+### Run G0-R681 final repository/public follow-up
+
+- PR #180 now contains 8 commits and 4 changed files (README, active BOS authority document, product-contract test, Member UI test). Current head: a39693cb711a4a07596bf30cf0d8075fc48dc5d4. Draft/open/unmerged.
+- Latest exact-head Biner CI #53085463879 has started; the validate job is in progress. The previous run #53085179879 is not the current exact head. No test PASS is claimed for PR #180.
+- Fresh route checks now confirm six routes: /, /index.html, /admin/login, /owner/login, /privacy and /terms all HTTP 200 at 1365×900 DPR 1. The /admin request was rate-limited and has no origin status.
+- Main current source and production are unchanged. PR #180 is docs/tests only; Gate 0 remains NO-GO.
