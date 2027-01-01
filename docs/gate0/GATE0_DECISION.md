@@ -481,3 +481,7 @@ Worker v89/version/traffic and settings were verified, but the deployed script b
 ## Run G0-R685 — decision refresh (2027-01-01 14:29 WIB)
 
 **GATE0_DECISION: NO-GO.** PR #180 has reconciled main product documentation/tests with the direct BOS 19 December authority; this is not a production acceptance. Production Worker v89 remains at 100% and D1 remains at migration 0028. Deployed source-map fingerprints do not match the current main raw-source files; exact build-aware provenance is not yet proven. Owner/Owner Guard records are zero, Owner secret names are absent, Admin assignment/auth_epoch schema is absent, and the live stake trigger still permits 100,000 Koin. Batch INSERT/UPDATE guards, public route/screenshot recapture, market-feed acceptance, backup/restore, Worker rollback and independent release controls remain open. See `evidence/run685-authority-worker-d1-parity-20270101-1429.md`.
+
+### Run G0-R685 follow-up — current exact-head QA
+
+PR #183 is now synchronized with the 19 December authority files from PR #180. New head `954b41a081bd94837d8dbf976f49075e546db0d5` is mergeable, but exact-head CI #53107309977 is still IN_PROGRESS. Prior 422/422 evidence is for the previous head only. Main post-merge CI #53107088704 is also IN_PROGRESS. Gate 0 remains NO-GO.
