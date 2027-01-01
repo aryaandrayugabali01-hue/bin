@@ -1,5 +1,7 @@
 # Keputusan Faktor Payout Koin BINER v1.1
 
+> **HISTORICAL ONLY — NOT AN ACTIVE PRODUCT AUTHORITY (1 January 2027):** This dated document is retained for audit traceability. All product-rule clauses in it are superseded. The only active product rules are QRIS Dipay Top Up, the 12-symbol Market Reference catalogue, and 1 Koin = Rp100. Do not apply other clauses here as current requirements.
+
 Tanggal keputusan awal: 15 Desember 2026  
 Penegasan BOS: 19 Desember 2026
 
