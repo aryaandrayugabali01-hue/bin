@@ -614,3 +614,23 @@ No public page, auth page, Worker, D1, binding, secret, traffic, user, balance, 
 - Official Kraken docs confirm the required 1m/5m/15m/30m/1H interval set is technically supported for OHLC. Its market list includes BTC/USDT and ETH/USDT, but not the exact XAU/USD or EUR/USD symbols; XAUT/USD and PAXG are distinct products and are not accepted substitutes.
 - Kraken requires prior permission for non-personal commercial use of publicly accessible market data; BINER permission is not evidenced. Public endpoint rate limits also require tested backoff/retry handling.
 - This strengthens the Market Reference NO-GO blocker: full exact symbol coverage and provider display rights are unresolved.
+
+
+## Run G0-R691 — provider rights and production parity recheck (2027-01-01T20:24:31.419+07:00)
+
+**GATE0_DECISION: NO-GO**
+
+| Area | Status | New evidence / blocker |
+|---|---|---|
+| Baseline identity | PASS for current metadata | Authority ZIP SHA MATCH; main HEAD 7a6f04e; audit branch pre-run HEAD 3db4811; Worker v89/100%; D1 binding/UUID confirmed. |
+| Public baseline | PASS for retained v89 baseline | Run 655 evidence remains the accepted baseline; no new public route screenshot/status accepted in this run. |
+| Frontend / Market Reference | NO-GO | Main source still skips the legacy market route for authenticated Members, displays placeholders, lacks 1m/5m/15m/30m/1H controls and exact disclosure. |
+| API / outcome separation | PARTIAL | Koin engine remains market-price-independent. UI terminal labels still WIN/LOSS vs server MENANG/KALAH. |
+| DB / ledger / policy | NO-GO | Production still migration 0028; active Owner/owner_guard/Admin/Koin account/ledger/round/Global policy rows are zero; stake ceiling remains 100,000 Koin; BATCH_QUOTA schema and write paths remain without retirement INSERT/UPDATE guards. |
+| Auth / Owner | NO-GO | PR #183 exact-head CI 422/422 PASS but remains open/unmerged with zero reviews and no requested reviewers. Codex review attempt failed because usage limit was reached. Owner bootstrap custody and production Owner secrets remain unresolved. |
+| Provider / licensing | NO-GO | Kraken interval capability and two crypto symbols are documented; exact XAU/USD is not present in its current market list, exact EUR/USD public OHLC is not proven, and commercial permission is absent. Twelve Data documents FX/metals and intraday intervals, but exact account catalog entries and external-display/exchange licensing remain unverified. |
+| QA / restore / release | NO-GO | Main CI and PR #183 CI pass; no independent security review, production restore rehearsal or Worker rollback rehearsal. |
+
+D1 reads were SELECT-only; rows_written=0; changed_db=false. No production or public/auth resource changed.
+
+Evidence: `evidence/run691-provider-rights-symbol-coverage-and-d1-parity-20270101-2024.md`.
