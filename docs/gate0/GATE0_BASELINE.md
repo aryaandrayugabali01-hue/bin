@@ -392,3 +392,15 @@ Authoritative ZIP SHA-256 verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d40
 ### Authority checkpoint clarification — 2027-01-02
 
 The superseded AC-1 QRIS / 12-symbol / 1 Koin=Rp100 snapshot in `docs/BINER_EXECUTION_STATE.md` is historical checkpoint text only. The direct BOS 19-Dec-2026 authority reaffirmed on 2-Jan-2027 is controlling; the historical snapshot must not be used to change product scope.
+
+
+
+## G0-R703 — live identity and production parity refresh (2027-01-02 05:25 WIB)
+
+- Authority ZIP reopened and verified: SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS; embedded manifest 64/64 file hashes and byte lengths PASS.
+- Current main: `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`. Existing audit branch: `audit/gate0-v11`, head before this run `f023ed4c1cbefd42ca8113387b74a60974524bfa`, Draft PR #60. GitHub compare reports 2 commits behind / 2,677 ahead; no rebase or merge performed.
+- Production Worker `biner`: v95, 100% traffic, version `64964be0-4b03-451b-a4ab-f89bad948723`, deployment `836d7011-5551-432f-9756-cbd4b7406a8e`; source commit `f7d53334da560831c409a8425130416a13dce748`, annotated PR #176 (open/draft/unmerged). Active version bindings contain Admin, DB and Google names only; Owner credential/bootstrap names absent.
+- Production D1 `biner-db` / binding `DB` / UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`: 24 tables, 34 triggers, applied through migration 0028. Owner=0, owner_guard=0, Admin/CLOSED=1, active Member=5, Koin accounts/ledger/rounds/policies/audit/batches=0. Assignment and Top Up orders tables absent; users/sessions auth_epoch absent.
+- Live D1 stake trigger still allows 100.00–100,000.00 Koin. Round schema still allows six legacy `*.vxc` symbols and BATCH_QUOTA; batch table has only no-delete guard. Main source is aligned to four symbols, 100–50,000 Koin and inert Top Up, but deployed v95 source is not.
+- Read-only SQL/PRAGMA only; every query reported `rows_written=0`, `changed_db=false`. No production resource or data changed.
+- Detailed evidence: [Run 703](`docs/gate0/evidence/run703-live-v95-d1-readonly-20270102-0525.md`).
