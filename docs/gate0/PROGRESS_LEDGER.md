@@ -865,3 +865,10 @@ G0-R700 Market Reference extension: inspected PR #176 src/member-market.js, src/
 
 - Browser Rendering content probes now confirm HTTP 200 for `/`, `/privacy`, `/terms`, `/admin/login` and `/owner/login` (root mobile 390×844 DPR2; legal/auth shell probes desktop 1365×900 as recorded).
 - Screenshot endpoint continues to return 429/error 2001; no current-v95 screenshot/hash or visual comparison is claimed. Owner login shell 200 is not Owner auth acceptance.
+
+
+### G0-R702 final CI result — 2027-01-02 05:05 WIB
+
+- PR #185 exact head `e2722a2e588500f473a6e4599eb2ddd83bba3309`; CI #53206245135 SUCCESS (420 passed, 0 failed). Full isolated D1 migration, `npm run check` and `npm test` passed. Deploy job SKIPPED.
+- PR #185 remains Draft/open/unmerged. The disclosure fix is verified in QA CI only; no main merge or production deployment.
+- Public route probes now confirm HTTP 200 for `/`, `/privacy`, `/terms`, `/admin/login` and `/owner/login`; screenshot endpoint remains 429/error 2001. No new screenshot/hash.
