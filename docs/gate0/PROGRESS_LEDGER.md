@@ -671,3 +671,11 @@ Reviewed current-main tests: Koin D1 integration covers Member A/B account summa
 - First exact-head run #53173480980 completed with `npm run check` successful and 420 tests: 419 passed, 1 failed. The only failure was the pinned public/auth block fingerprint: expected pre-fix `b8027b49554935d4`, actual post-fix `cd163ffdd26abd24`.
 - Updated `tests/product-contract-reconciliation.test.mjs` to pin the verified post-fix fingerprint and clarify the allowed stale-call removal. PR #184 now has 3 changed files and head `d523e6d2d53c1c47d19e5317ee24d01454379148`.
 - Exact-head rerun #53173998820 is queued. No production deployment or D1 write occurred.
+
+
+## PR #176 post-v92 UI Boot QA result (2027-01-02 00:36 WIB)
+
+- Run #53173251957 completed **FAILURE** before Chromium/browser validation; the browser step was skipped. Regression suite: 605 tests, 600 passed, 4 failed, 1 skipped.
+- Failures: CSS empty-rule hygiene; historic Worker v89 rollback test cannot archive commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` in the shallow checkout; public/auth source-block fingerprint still expects `b8027b49554935d4` instead of post-fix `cd163ffdd26abd24`; boot splash test expects `class="nx-boot-loader"` which is absent.
+- Therefore no post-v92 mobile browser boot evidence was produced. Run #53173251925 was cancelled. The v92 source contains no `stopHeroCarousel` reference, but live browser acceptance remains BELUM DIKETAHUI.
+- PR #176 remains draft/unmerged and its candidate branch still contains the superseded 12-symbol / H4 / IDR-per-Koin / active Top Up contract.
