@@ -10,9 +10,18 @@
 - Exact candidate commit at checkpoint: `4e08e9ca6286bfd122cdd70449105d1f11ed1972`, based directly on current main `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7`; compare showed 1 commit ahead and 0 behind.
 - The tree reconciles the Revisi 8 technical candidate against main's PR #174 cleanup while retaining Dipay Koin Top Up, 12-symbol Market Reference, five chart timeframes, shared Koin conversion, migrations and regression suites.
 - Main cleanup was preserved: legacy idempotency/rate-limit helpers, old Trade quote provider, old Member carousel state/controller/event/CSS/assets, dead local helpers, and empty/duplicate file checks were not reintroduced.
-- The single Member UI event handler no longer accepts H4. The approved chart adapter still exposes five provider resolutions: 1m, 5m, 15m, 30m, 1h (UI IDs M1, M5, M15, M30, 1H).
+- The single Member UI, chart adapter, and live Market Reference QA script now use the exact approved timeframe IDs: `1m`, `5m`, `15m`, `30m`, `1H`. Legacy `M1`/`M15` aliases and unapproved `H4` are not accepted by the active chart adapter/UI.
 - One duplicate Member UI test block was removed; authority assertions and Top Up UI assertions were retained in the merged test suite.
 - Revisi 9 ZIP/package has **not** been generated. Generate it only after the exact integrated candidate passes CI and the remaining acceptance evidence is complete.
+
+### Revisi 9 follow-up consolidation — 2027-01-01
+
+- Latest integration branch: `qa/revisi9-integration-20270101`; current tracked head before this checkpoint update: `16bce3f0b7315c76df287ae098026433cdeff1ff`, based on main `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7`.
+- Timeframe IDs are aligned end-to-end to the exact BOS values `1m`, `5m`, `15m`, `30m`, `1H`: Member UI default/fallback/buttons/handler, chart adapter response IDs, and `scripts/market-reference-live-qa.mjs`. Adapter normalization retains only the provider's `1h` alias for the approved `1H` ID.
+- `tests/member-market.test.mjs` now asserts the exact five IDs and exact available-timeframe response. Provider OHLC tests use `15m` and `1m`, not retired UI aliases.
+- Revisi 8 manifest's stale 64/64 reference was corrected to 84/84. The Revisi 8 ZIP itself remains the immutable reference baseline.
+- PR #166 was closed as superseded by PR #179; its branch remains for audit history. PR #179 is the only active implementation integration candidate.
+- Exact-head CI for the latest integrated branch is required after this checkpoint commit. No production migration, Worker deploy, secret/binding, traffic, payment or Koin credit was performed.
 
 ### Exact-head evidence and scope
 
