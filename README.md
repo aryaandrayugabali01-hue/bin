@@ -17,7 +17,7 @@ The active product contract contains exactly three rules:
 - **AC-2:** Market Reference contains exactly 12 symbols: XAGUSD, XAUUSD, AUDUSD, EURUSD, GBPUSD, NZDUSD, BCHUSD, BTCEUR, BTCUSD, DOGEUSD, ETHUSD, and LTCUSD.
 - **AC-3:** **1 Koin = Rp100** (0.01 Koin = Rp1 by arithmetic).
 
-All other product rules in Revisi 8 and earlier amendments are historical only, including chart timeframes, game-round parameters, stake limits, Winrate, outcome distribution, payout/multiplier, initial Koin allocation, Admin manual-credit policy, closed-loop restrictions, and Market Reference FX/settlement rules. They are not active product requirements.
+Other product clauses in Revisi 8 and earlier amendments are historical only, including chart timeframes, game-round parameters, stake limits, payout/multiplier, initial Koin allocation, Admin manual-credit policy, closed-loop restrictions, and Market Reference FX/settlement rules. **Existing Winrate rules are an explicit exception and remain unchanged**: Global default, Global/Per User controls, percentage range, step, eligibility, and current outcome mechanism are not modified by this task.
 
 Top Up payment-integrity safeguards such as provider verification, signature validation, idempotent credit, ledger consistency, and sandbox/live isolation remain engineering controls for AC-1; they do not add product rules.
 
