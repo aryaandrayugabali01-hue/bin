@@ -250,3 +250,15 @@ The approved public baseline remains unchanged in production. However, the PR #1
 - No new public/auth screenshots were captured for this candidate. Visual parity is therefore unproven.
 
 **Required correction:** restore the shared/public/auth CSS and `src/legal-pages.js` from current main on the QA candidate. Keep Member-only styles scoped under Member selectors. No production public/auth file or deployment was changed.
+
+
+### Run G0-R679 — candidate public/auth style restoration
+
+The shared/public/auth CSS drift found in PR #179 was corrected on the QA branch:
+
+- `src/legal-pages.js` is now byte-for-byte identical to current main.
+- `src/ui.js` fingerprints now match current main for root tokens, global primary button, brandmark, status, notice, public hover, public CTA and Admin/Owner auth submit.
+- A new source-level regression test locks those fingerprints in `tests/product-contract-reconciliation.test.mjs`.
+- PR #179 head `07b7170654f310dd06d6a95b115934d53389f263`; CI #5943 is queued.
+
+This closes the source-level style drift on the candidate only. It does not replace the required same-device/same-viewport screenshot comparison or public HTTP smoke checks. Production public/auth pages remain unchanged.
