@@ -11,7 +11,7 @@ The legacy IDR wallet, IDR deposit/withdrawal, exchange, legacy IDR-wallet Dipay
 
 ## Active product rules
 
-**Current decision authority:** [docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md](docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md). The direct BOS instruction dated 19 December 2026, reaffirmed 1 January 2027, supersedes the earlier conflicting QRIS Top Up, 12-symbol catalogue and Rp100/Koin claims for those exact scopes.
+**Current decision authority:** [docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md](docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md). The direct BOS instruction dated 19 December 2026, reaffirmed 1 January 2027, governs Top Up, Koin value and the Market Reference catalogue for the exact scopes it amends.
 
 - Koin is the internal game balance. Initial Member Koin provisioning is **0**.
 - Top Up is a disabled “Segera Hadir” placeholder only. It has no payment flow, QRIS, invoice, checkout, API call or ledger mutation. Admin manual provisioning remains a separate audited operation.
