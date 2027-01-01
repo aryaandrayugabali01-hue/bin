@@ -134,3 +134,13 @@ Cloudflare version API confirms active Worker version 89 (version ID dbe2fa7d-8d
 - Worker `biner` v89 (`dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b)) at 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
 - D1 `biner-db`, binding DB, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; migration 0028. SELECT-only D1 checks: `rows_written=0`, `changed_db=false`.
 - Detailed evidence: `evidence/run682-live-d1-auth-market-ci-20270101-1129.md`. Gate 0 remains NO-GO.
+
+
+### Run G0-R683 — baseline identity refresh (2027-01-01T12:29:13+07:00 Asia/Jakarta)
+
+- Authority ZIP reopened from Library: `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 MATCH `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP CRC PASS; 65 entries; previously verified manifest 64/64 retained.
+- Repository main HEAD: `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7`. Audit branch pre-update HEAD: `11a275b046e34b29ad299f732d561981bb4cd8f0`.
+- Worker `biner`: v89 / version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; custom domain `biner.my.id`.
+- D1 `biner-db`: binding DB, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 24 tables; latest migration 0028. Migrations 0031/0032/0033 are not applied.
+- The current-main 1 January authority file conflicts with the direct 19 December authority on Top Up and Koin valuation. PR #180 is the open Draft documentation/test reconciliation candidate; exact-head CI #53085463879 passed. No merge/deploy was performed.
+- Evidence: `evidence/run683-live-production-parity-recheck-20270101-1229.md`.
