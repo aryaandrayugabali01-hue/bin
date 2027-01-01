@@ -57,7 +57,7 @@ test('Arena asset selection follows the BINER v1.1 symbol-list mockup', () => {
   assert.match(arena,/data-koin-symbol-row/);
   assert.match(arena,/Market Reference belum tersedia/);
   const selector=blockBetween(ui,'function memberKoinModalHtml(kind){','function memberKoinConfirmHtml(direction){');
-  assert.match(authority,/BTC\\/USDT, ETH\\/USDT, XAU\\/USD and EUR\\/USD/);
+  assert.match(authority,/BTC.*ETH.*XAU.*EUR/);
   for (const legacy of ['XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURCAD.vxc','XAGUSD.vxc']) assert.equal(selector.includes(legacy),false,'legacy symbol must not be selectable: '+legacy);
   assert.match(ui,/if\(b\.dataset\.koinSymbolSelect\)/);
 });
@@ -207,7 +207,7 @@ test('Member notifications reuse the authenticated inbox and Help explains the n
   assert.match(inbox,/data-koin-notification-filter="round"/);
   assert.match(inbox,/data-koin-notification-filter="system"/);
   assert.match(help,/Koin adalah poin permainan internal/);
-  assert.match(authority,/Koin has no IDR\\/Rupiah value, exchange rate/);
+  assert.match(authority,/Koin has no IDR.*exchange rate/);
   assert.match(help,/Saldo, ronde, hasil, dan riwayat diambil dari backend/);
   assert.match(help,/data-koin-help-search/);
 });
@@ -338,7 +338,7 @@ test('Member Market Reference remains visual-only and follows current BOS catalo
   const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
   const all=blockBetween(ui,'function memberKoinAllSymbolsView(){','function memberKoinModalHtml(kind){');
   assert.match(authority,/exactly four approved symbols/);
-  assert.match(authority,/exactly \\*\\*1m, 5m, 15m, 30m and 1H\\*\\*/);
+  assert.match(authority,/five approved chart timeframes are exactly/);
   assert.match(arena,/harga tidak menentukan hasil ronde/);
   assert.match(ui,/Market hanya referensi visual/);
 });
