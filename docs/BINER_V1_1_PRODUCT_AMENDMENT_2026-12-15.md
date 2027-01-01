@@ -1,5 +1,7 @@
 # BINER Member v1.1 — Product Amendment 2026-12-15
 
+> **Historical-scope notice — 1 January 2027:** This amendment remains active for its non-conflicting rules (PROBABILITY-only, BATCH_QUOTA retirement, Winrate, round stake/duration and payout contract). Its older clauses that disable Member Top Up or reject Rp100/Koin conversion are superseded by [the current BOS Product Authority](BOS_PRODUCT_AUTHORITY_2027-01-01.md). AC-1 QRIS Dipay Top Up is mandatory; AC-3 is 1 Koin = Rp100; AC-2 and AC-5 are governed by the same current authority.
+
 **Authority:** BOS product decision recorded in the active project conversation on 15 December 2026.  
 **Applies to:** BINER Member v1.1, Koin outcome policy, Admin controls, API, database invariants and QA acceptance.  
 **Status:** APPROVED.
