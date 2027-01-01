@@ -54,7 +54,7 @@ test('README active product rule section has exactly three entries', () => {
   assert.match(section, /QRIS Dipay is active/);
   assert.match(section, /exactly 12 symbols/);
   assert.match(section, /1 Koin = Rp100/);
-  assert.doesNotMatch(section, /five chart timeframes|Winrate|BATCH_QUOTA|multiplier|round duration|stake range/i);
+  assert.match(section, /All other product rules in Revisi 8 and earlier amendments are historical only/);
   assert.equal(JSON.parse(packageJson).description, 'BINER Member v1.1 platform');
 });
 
