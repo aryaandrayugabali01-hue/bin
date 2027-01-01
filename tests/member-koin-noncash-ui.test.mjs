@@ -39,3 +39,24 @@ test('Member bottom navigation has exactly four destinations and secondary/detai
   assert.match(navTarget, /if\(\['koin-password','koin-verification','koin-settings'\]\.includes\(route\)\)return 'profile';/);
   assert.doesNotMatch(navTarget, /all-symbols|koin-round-detail|koin-ledger-detail|koin-notification-detail|trade/);
 });
+
+
+test('Member render guard blocks legacy deposit, withdraw, exchange and trading routes', () => {
+  const renderStart = ui.indexOf('function render(){');
+  assert.ok(renderStart >= 0, 'render function must exist');
+  const render = ui.slice(renderStart);
+  const guard = render.match(/if\(userArea&&!\[([^\]]+)\]\.includes\(state\.page\)\)state\.page='home'/);
+  assert.ok(guard, 'Member render must fail closed for pages outside the Koin allowlist');
+
+  const allowedRoutes = guard[1];
+  for (const legacyRoute of ['transactions', 'deposit', 'withdraw', 'exchange', 'trade', 'legacy-trade']) {
+    assert.equal(allowedRoutes.includes("'" + legacyRoute + "'"), false,
+      'legacy route must not be in the Member render allowlist: ' + legacyRoute);
+  }
+
+  const navStart = ui.indexOf('function memberNavTarget(page){');
+  const navEnd = ui.indexOf('function memberKoinHeader(', navStart);
+  assert.ok(navStart >= 0 && navEnd > navStart, 'Member navigation boundary must exist');
+  const nav = ui.slice(navStart, navEnd);
+  assert.match(nav, /return '';/, 'unsupported Member routes must be rejected');
+});

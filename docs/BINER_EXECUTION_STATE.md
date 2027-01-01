@@ -1,6 +1,16 @@
 # BINER Execution State
 
-## Current authoritative snapshot — 2026-12-19
+## Current authority and Gate 0 checkpoint — 2027-01-01
+
+- Active AC-1–AC-3 authority: OWNER_DECISION_2027-01-01.md. Earlier conflicting decisions, Revisi 8 clauses, PR descriptions, and fixtures are historical only.
+- AC-1: Member Top Up disabled/inert (“Segera Hadir”); no active Dipay/QRIS, payment callback, invoice, TOPUP_CREDIT, or migration 0041.
+- AC-2: exactly BTC/USDT, ETH/USDT, XAU/USD, EUR/USD; visual Market Reference timeframes 1m/5m/15m/30m/1H; visual-only; no 12-symbol/H4/5m Hybrid behavior.
+- AC-3: no Rupiah valuation or Koin conversion; no IDR_PER_KOIN or USD/IDR conversion into Koin.
+- PR #176 is the current consolidated QA/Owner/auth/assignment candidate. PR #166 is incompatible with this authority and is superseded.
+- Read-only Cloudflare audit on 2027-01-01: Worker biner v89/100%; D1 biner-db migration 0028; no Owner/Owner Guard/Admin rows; assignment/Top Up tables absent; no Koin accounts/rounds. D1 inspection used SELECT only (rows_written=0, changed_db=false); only secret names were listed, never values.
+- Gate 0 overall remains NO-GO. G0-1 Product Authority is resolved; remaining critical gates include exact-head CI, independent review/protected environment, Owner custody, production D1 parity, Market Reference feed and rights, rollback, smoke/observability, and release manifest.
+
+## Historical product snapshot — 2026-12-19
 
 This section supersedes older operational summaries below where they conflict. Historical run entries remain for traceability, not as current product instructions.
 
