@@ -88,3 +88,8 @@ The deployed v95 bundle's `IMMUTABLE_INSTRUMENTS` list contains these 12 symbols
 The same module declares `INTERNAL_NOMINAL_PER_COIN_IDR = 100` and FX reference pairs such as `USD/IDR` / `EUR/IDR`. This is direct source-level evidence of a Koin/IDR-linked calculation path in the active Worker bundle, contrary to the direct BOS non-cash/no-exchange-rate authority.
 
 Timeframe constants exist for M1/M5/M15/M30/H1 (1m/5m/15m/30m/1h), but the per-instrument 5m flag is false. Presence of a timeframe constant is not proof that the instrument/timeframe feed is enabled or fresh.
+
+
+## 9. Public/auth source freeze impact
+
+PR #176's changed-file inventory includes `src/public-shell.js`, `src/legal-pages.js`, `src/ui.js`, and `src/index.js`. The exact patch changes the public boot splash from the approved neutral spinner/logo presentation to a breathing-logo presentation, modifies public/auth CSS, and changes legal-page CTA colors. The PR's `public landing and authentication source blocks remain frozen` test fails because the source fingerprint changed (`b8027b49554935d4` expected versus `cd163ffdd26abd24` actual). The active Worker v95 is deployed from this PR head, so the previously accepted v89 public baseline is not a valid current-v95 freeze proof. This is a critical public/auth freeze violation candidate and requires source/deployment reconciliation; no rollback or public-source mutation was performed in Run 699.
