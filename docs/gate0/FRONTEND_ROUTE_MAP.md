@@ -924,3 +924,10 @@ Data loading: `loadMemberKoinData()` requests `GET /api/koin/policy`, `/api/koin
 Three Admin Winrate artboards are not separate route transitions: `adminView()` loads Admin Koin overview/policies and renders Global slider, Per User slider, and policy history within `adminTab='winrate'`. The current Admin screen uses `GET /api/admin/koin/overview`, `GET /api/admin/koin/policies`, `POST /api/admin/koin/policies/global` and `POST /api/admin/koin/policies/per-user`. The three-section source structure exists, but separate artboard navigation remains unproven.
 
 Existing UI test inventory: 27 named tests in `tests/member-koin-ui.test.mjs`, plus Admin slider/navigation tests. Source tests do not yet prove all responsive interaction states at 360/390/430/desktop. Market quote/timeframe UI remains placeholder-only in current main; exact pre-confirmation disclosure text remains shorter than the required BOS sentence.
+
+## G0-R707D — active Member route and Top Up placeholder verification (2027-01-02T08:22+07:00)
+
+Current main `src/ui.js` maps authenticated `role=user` pages to Koin-specific views: `home` → Member Home, `arena` → Arena, `contracts` → Ronde Berjalan, `results` → Log, `profit` → Statistik, `sim-wallet` → Tas Koin, `messages` → Notifikasi, `profile` → Profil, and `help` → Pusat Bantuan. Legacy IDR prototype functions remain in the file but are not selected by this active Member-role view map.
+
+The active Log Top Up tab renders “Top Up Segera Hadir” with a disabled “Segera Hadir” button and no payment action. This is the current-main UI path; PR #176 candidate has separate active Top Up API/config code and is not production.
+Evidence: [G0-R707](evidence/run707-production-qa-parity-restore-guard-20270102-0822.md).
