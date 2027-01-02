@@ -1170,3 +1170,12 @@ Production D1 has one koin_policy_control row with is_paused=0, but zero policy 
 ## G0-R720B — Global 50 and PROBABILITY candidate acceptance
 
 PR #170's clean candidate (36 migrations through 0040; no 0041 Top Up) passed isolated G0-537: first Admin creation produced Global Winrate 50.00% (5000 bp), distribution PROBABILITY, Admin actor and immutable policy audit. Its production-snapshot/local-restore verifier passed the 50,000.00 Koin cap, canonical symbol schema and BATCH_QUOTA retirement guards. Production D1 remains at 0028 with no policy versions/audit/round/ledger rows and the 100,000.00 Koin legacy trigger; none of these candidate migrations was applied to production. Current production outcome/settlement acceptance remains NO-GO.
+
+
+## G0-R721 — production policy and Koin guard parity recheck (2027-01-02T19:23:20+07:00)
+
+- Production D1 remains at migration 0028. koin_accounts, koin_ledger, koin_rounds, koin_policy_versions, koin_policy_audit and koin_policy_batches each contain zero rows. Global pause is not active.
+- The production koin_round_validate_stake_bounds trigger still allows up to 10,000,000 cents (100,000.00 Koin), not the approved 5,000,000 cents (50,000.00 Koin).
+- The only trigger on koin_policy_batches is koin_policy_batches_no_delete. No INSERT/UPDATE guard is present to retire batch writes at the database layer.
+- No production policy snapshot or round settlement can be accepted as live implementation evidence because production Koin round/policy/ledger tables are empty. PR #176 local candidate CI does not establish production parity and contains prohibited Top Up/Dipay migration 0041.
+- D1 queries were read-only; rows_written=0, changed_db=false. Evidence: [G0-R721](evidence/run721-current-worker-d1-pr176-owner-public-market-recheck-20270102-1923.md).
