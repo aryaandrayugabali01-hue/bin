@@ -947,3 +947,8 @@ Workflow #53273539790 artifact #18454709397 SHA-256 `0238f353730764b104548d22ba8
 PR #60 exact head `f0c29091ce6b3eeb58ab860c99c9b2e1f6d0d5a8`, Biner CI run #53285893216: SUCCESS. `npm run check && npm test` passed 440/440, 0 failures, 0 skipped; isolated full migration history passed. Runtime-change detector reported `runtime_changed=false`; `Deploy existing BINER Worker` was SKIPPED.
 
 Existing `tests/member-koin-ui.test.mjs` verifies authenticated Member Koin route dispatch, no legacy financial/sample-balance content in Member views, disabled Top Up placeholder, and four-tab navigation. The source-level cash-boundary scan of all 17 Member Koin views also passed. This does not clear production Owner, D1, public baseline or restore/rollback gates. Evidence: [G0-R718C](evidence/run718c-member-ui-public-visual-review-20270102.md).
+
+
+## G0-R718D — current-main test contract gap
+
+Exact-head audit-branch CI #53286392040 passed 440/440 and skipped deployment. However, the audit branch is 2 commits behind current main; its copies of `tests/member-koin-ui.test.mjs` and `tests/product-contract-reconciliation.test.mjs` predate the current-main authority assertions. The passing result is valid for the branch snapshot but does not validate the latest mainline product contract. Reconcile the two missing main commits and re-run CI before any merge/release. Evidence: [G0-R718D](evidence/run718d-mainline-authority-gap-20270102.md).

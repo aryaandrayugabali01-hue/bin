@@ -1163,3 +1163,8 @@ Exact-head PR #60 CI #53285893216 passes 440/440 with deployment skipped. PR #60
 ## G0-R718E — market-data commercial classification
 
 The closed-loop non-cash Koin contract does not, by itself, prove that BINER's use of public market data is non-commercial or outside gambling restrictions. Binance's current FAQ says free/pre-launch features can still be commercial when they support paid memberships, attract customers or promote services; the actual BINER membership/commercial model remains BELUM DIKETAHUI. CoinGecko's gambling restriction also remains unresolved. No provider is approved until exact symbol coverage and account-specific display rights are documented. Market Reference remains a critical NO-GO item.
+
+
+## G0-R718D — current mainline authority gap (2027-01-02T17:52+07:00)
+
+Current main is 2 commits ahead of `audit/gate0-v11`: the missing commits are the 1 January authority consolidation and the subsequent 19 December authority restoration. The audit branch's `member-koin-ui` and `product-contract-reconciliation` tests are older and do not include all current-main authority assertions (Top Up disabled, no IDR/Rupiah value, exactly four symbols, five timeframes, PROBABILITY only and BATCH_QUOTA retired). PR #60 remains Draft/unmerged and is not merge-ready despite its branch-local 440/440 CI pass. Reconcile the two mainline commits and stronger tests before any merge/release. Evidence: [G0-R718D](evidence/run718d-mainline-authority-gap-20270102.md).

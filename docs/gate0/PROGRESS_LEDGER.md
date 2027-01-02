@@ -1309,3 +1309,13 @@ Run #53273539790 artifact 18454709397 confirms on both hosts: Top Up enabled=tru
 - No API key/secret or provider API was accessed; no Worker or production setting changed.
 - Evidence sources are appended to `MARKET_REFERENCE_AUDIT.md`; current exact-head CI #53286392040 passed 440/440 with deployment skipped.
 - Next exact task: continue provider entitlement and exact-pair verification; reconcile audit branch's two-commit gap and 300-path diff against current main before any merge/release. Gate 0 remains NO-GO.
+
+
+### G0-R718D — current mainline authority gap (2027-01-02T17:52 WIB)
+
+- GitHub compare confirms current main `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab` is 2 commits ahead of the audit branch. Missing commits: `c3f0ecfac17869714e78ef89ff9c4ada4f4330e7` (1 Jan QRIS/Dipay, 12 symbols, Rp100/Koin authority) and `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab` (restores BOS 19-Dec authority and supersedes those decisions).
+- Main's `tests/member-koin-ui.test.mjs` and `tests/product-contract-reconciliation.test.mjs` include stronger assertions against current BOS authority. Audit branch copies are older and do not load the current authority document or assert all current Top Up/no-IDR/four-symbol/five-timeframe/PROBABILITY-only requirements.
+- `src/ui.js` blob is identical on main and branch; Koin Member route dispatch and 17-view cash-boundary scan passed. The identified drift is in branch authority/test files, not a current Member UI cash-display regression.
+- Branch compare: 2 behind / 2,877 ahead, 300 changed paths. PR #60 remains Draft/unmerged. Exact-head branch CI #53286392040 passed 440/440 and deploy job skipped, but that validates the stale branch test baseline only.
+- Evidence: [G0-R718D](evidence/run718d-mainline-authority-gap-20270102.md).
+- Next exact task: reconcile current main's two authority commits and stronger test files into the audit branch using a controlled three-way merge; rerun exact-head CI and keep deployment skipped. No merge to main or production deployment.
