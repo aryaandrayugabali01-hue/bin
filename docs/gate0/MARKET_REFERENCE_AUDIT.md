@@ -2068,3 +2068,14 @@ Source: https://github.com/binance/binance-public-data/blob/master/FAQ.md (FAQ d
 ### G0-R719B — current-main Market Reference source verification
 
 Current main source blob src/market-data.js = bc918d5466e2a308682e8bd54561ed3f8d0c2357. It defines six 24-hour ticker bases PAXG/BTC/ETH/BNB/SOL/XRP plus a synthetic USDT display row; provider fallback is Kraken → Binance → CoinGecko. It has no 1m/5m/15m/30m/1H OHLC or candle implementation. The current main src/koin-engine.js blob 07a9fea0b6a4a8b0b222da3aff28221cf8c749b4 contains no market/price/ticker/quote/OHLC references. The separate src/member-market.js path is absent on current main. This confirms the deployed/current market feed does not yet implement the four approved visual pairs × five timeframes, while the Koin outcome engine has no market-data dependency. Market Reference remains NO-GO.
+
+
+## G0-R721 — official provider rights and current coverage recheck (2027-01-02T19:23:20+07:00)
+
+- Twelve Data's current Terms of Use permit external display only when the subscription tier, data add-on or separate written agreement authorizes it. Its current support matrix identifies Venture/Enterprise for external display and Enterprise+ for redistribution. BINER's actual account tier and rights remain BELUM DIKETAHUI.
+- Binance API Market Data Terms grant non-commercial CC BY-NC-SA use; commercial utilization requires a separate written enterprise data licence. BINER's account licence and commercial classification remain BELUM DIKETAHUI.
+- Kraken's API guide requires prior permission for certain non-personal commercial use of public endpoints, including market data. Account-specific permission remains BELUM DIKETAHUI.
+- CoinGecko API Terms prohibit using the API for or to promote gambling. BINER's non-cash Koin game classification under that clause remains BELUM DIKETAHUI; no provider approval is evidenced.
+- Current main src/market-data.js remains a six-base 24-hour ticker feed, not the four approved visual pairs × five timeframes. The Koin outcome engine remains source-separated from market data. Market Reference remains NO-GO pending exact coverage and written provider rights.
+- Official sources rechecked: https://twelvedata.com/terms ; https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data ; https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf ; https://docs-legacy.kraken.com/api/docs/guides/global-intro/ ; https://www.coingecko.com/en/api_terms .
+- Evidence: [G0-R721](evidence/run721-current-worker-d1-pr176-owner-public-market-recheck-20270102-1923.md).
