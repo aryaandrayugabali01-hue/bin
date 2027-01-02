@@ -1426,3 +1426,16 @@ Evidence: [G0-R707](evidence/run707-production-qa-parity-restore-guard-20270102-
 ## G0-R709B — legacy market endpoint source mapping (2027-01-02T10:30+07:00)
 
 Current main `src/index.js` blob `d44b03c4647336718de6e3e606899743bdec4a81` imports `getLiveMarketSnapshot` and serves it at `GET /api/market` (lines 578–583). The imported provider module is current-main `src/market-data.js` blob `bc918d5466e2a308682e8bd54561ed3f8d0c2357`, which returns a six-asset 24-hour ticker set and USDT/USD reference, not the four required visual pairs × five timeframes. The Koin engine does not consume this legacy endpoint for outcome selection. Full provider/timeframe acceptance remains BELUM DIKETAHUI. Evidence: [G0-R709B](evidence/run709b-main-market-source-audit-20270102.md).
+
+## G0-R712B — public API route ownership refresh
+
+Current main source commit 7a6f04e0846617e91a0cd6b0dd75bf91856b85ab; dispatcher blob d44b03c4647336718de6e3e606899743bdec4a81.
+
+- Unauthenticated/public read endpoints: GET /api/health, GET /api/config, GET /api/market.
+- OAuth entry/callback: GET /api/auth/google/start and GET /api/auth/google/callback.
+- Account auth: POST /api/auth/register, POST /api/auth/login, POST /api/auth/logout, GET /api/auth/me.
+- Control-account login surfaces: GET/POST /api/admin/login and GET/POST /api/owner/login; session state is required for authenticated GET results.
+- Legacy financial/Dipay paths are centrally classified by isLegacyFinancialApiRoute() and return HTTP 410 in current main. Current main GET /api/config reports Top Up DISABLED; deployed Worker v95 from PR #176 instead reports topUp.enabled=true with topUp.ready=false.
+- Current main Koin handlers are delegated to handleKoinRequest after session resolution. Member and Admin ownership is derived from server-resolved session/role; runtime A/B resource-ID tampering acceptance remains unproven in production.
+- Production live route probes are limited by the custom-domain Cloudflare challenge 403. workers.dev observed health/config/market 200, readiness 503/NOT_READY, and unauthenticated auth/member/topup probes 401. These are not authenticated route acceptance.
+- Evidence: [G0-R712](evidence/run712-live-worker-d1-ci-market-20270102-1324.md).
