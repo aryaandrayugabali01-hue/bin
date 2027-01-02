@@ -1284,3 +1284,16 @@ Gate 0 remains NO-GO for round/ledger/provisioning/schema/migration/deployment a
 - Candidate workflow `.github/workflows/biner-gate0-production-restore.yml` exports the production D1 snapshot read-only through the Cloudflare D1 export API, verifies it is exactly migration 0028, restores it into isolated local D1, applies candidate migrations locally, verifies integrity/foreign keys/policy seed, then removes the temporary snapshot files.
 - This workflow was not triggered in this run because the current run boundary prohibits production export/restore. Prior run #53084309482 is a successful snapshot-to-local restore rehearsal on the older candidate head `0b69e95...`; it is not exact-head proof for `bfefa17...`.
 - Candidate `scripts/worker-version-control.mjs` implements version inventory, schema-aware version capture and rollback re-pin at 100% traffic. `tests/release-workflow-rollback.test.mjs` verifies workflow ordering and guards, but no actual production rollback was executed or verified. Production restore and rollback remain NOT VERIFIED.
+
+
+## G0-R724 decision update — 2027-01-02 22:28 WIB
+
+**GATE0_DECISION: NO-GO**
+
+1. PR #176 exact-head CI and UI Boot QA now pass, but the restored-production-D1 Admin A/B HTTP test is skipped; candidate migration 0041 and Top Up/Dipay code conflict with the active BOS authority, so PR #176 remains Draft/unmerged.
+2. PR #170's current QA head exposed five bottom-navigation assertions failing because legacy `trade` and secondary `all-symbols` routes were highlighted. The minimal Member-only fix is committed as `f6ffe9ddca34576d50f5e247578c6422e033ef54`; exact-head CI #53318018032 was in progress, not yet accepted.
+3. Production D1 remains migration 0028. Owner=0, owner_guard rows=0, active Admin=0; assignment/auth_epoch schema absent; Koin account/ledger/round/policy rows=0; stake trigger still permits 100,000.00 Koin.
+4. Production Owner custody, authenticated Admin A/B isolation, provider rights and full four-pair/five-timeframe Market Reference coverage, production restore and Worker rollback remain unverified.
+5. Existing public baseline remains Run 655 PASS; no new screenshot set was captured in this run.
+
+No public/auth page, production Worker, D1, binding, secret, user, balance, ledger, round, settlement or traffic was changed. D1 reads were SELECT-only (`rows_written=0`). Evidence: [G0-R724](evidence/run724-pr176-ci-ui-pr170-nav-fix-d1-recheck-20270102-2228.md).
