@@ -952,3 +952,7 @@ PR #176's local synthetic restore/rollback test passed, but it does not export o
 Market Reference runtime is NOT_READY; custom-domain public baseline is blocked by edge 403 and no same-viewport screenshots were captured. Actual production backup/restore and Worker rollback acceptance remain BELUM TERBUKTI.
 
 No production Worker/D1, bindings/secrets, public/auth pages, users, balances, ledger, rounds or settlements changed. Evidence: [G0-R707](evidence/run707-production-qa-parity-restore-guard-20270102-0822.md).
+
+## G0-R707B decision supplement — 2027-01-02T08:22+07:00
+
+A further critical policy defect was reproduced: current main silently converted active historical GLOBAL `BATCH_QUOTA` rows into `PROBABILITY` in `resolvePolicy()`. A fail-closed candidate and regression tests are in Draft PR #186. Until exact-head CI passes and the fix is reviewed, this remains a Gate 0 policy-engine blocker. Gate 0 remains **NO-GO**. Evidence: [G0-R707B](evidence/run707-probability-only-fail-closed-pr186-20270102.md).
