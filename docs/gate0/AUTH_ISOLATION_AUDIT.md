@@ -449,3 +449,13 @@ PR #176 CI passed the real Wrangler Worker + isolated local D1 Owner bootstrap/r
 - Worker secret-binding names remain only ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET. Owner bindings OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent; values were not read.
 - `admin_user_assignments`, `users.auth_epoch` and `sessions.auth_epoch` remain absent. PR #176's local Owner tests pass, but production Owner custody and restored-production-D1 Admin A/B integration remain unproven; the A/B test is skipped in exact-head CI.
 - No user, role, session, binding, secret or D1 row changed. Evidence: [G0-R712](evidence/run712-live-worker-d1-ci-market-20270102-1324.md).
+
+
+## G0-R713 — fresh production Owner and assignment schema refresh (2027-01-02T14:32+07:00)
+
+- Owner=0, active Admin=0, `owner_guard` rows=0.
+- Worker secret binding names remain `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`; `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent. No values were read.
+- Production has no `admin_user_assignments` table and no `auth_epoch` column on `users` or `sessions`.
+- PR #176's local Owner tests pass, but production Owner custody/re-authentication and Admin–Member assignment remain unproven. The restored-production-D1 A/B HTTP integration test is skipped in the ordinary CI run because it requires `BINER_RESTORED_D1_INTEGRATION=1`; the dedicated restore workflow requires explicit production export approval and was not dispatched.
+- No user, role, session, binding, secret, or D1 row changed.
+- Evidence: [G0-R713](evidence/run713-live-worker-d1-pr176-qa-recheck-20270102-1433.md).
