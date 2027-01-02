@@ -18,7 +18,8 @@ test('Authenticated Member is routed to the v1.1 Koin-mode screens and detail ro
   assert.match(ui,/data-nav="arena"/);
   assert.match(ui,/\['arena','▥','Arena'\]/);
   assert.match(ui,/const primary=\['home','results','arena','profile'\]/);
-  assert.match(ui,/if\(route==='trade'\)return 'arena'/);
+  const navTarget=blockBetween(ui,'function memberNavTarget(page){','function memberKoinHeader(');
+  assert.doesNotMatch(navTarget,/route==='trade'|route==='all-symbols'/);
   assert.match(ui,/koin-round-detail/);
   assert.match(ui,/memberKoinRoundDetailView/);
   assert.match(ui,/if\(route==='account-settings'\)return 'profile'/);
@@ -291,7 +292,8 @@ test('Arena opens the dedicated All Symbols screen and keeps market values unava
   assert.match(allSymbols,/—/);
   assert.match(ui,/data-koin-all-symbol-empty/);
   assert.match(ui,/memberKoinAllSymbolsView/);
-  assert.match(ui,/route==='all-symbols'/);
+  const navTarget=blockBetween(ui,'function memberNavTarget(page){','function memberKoinHeader(');
+  assert.doesNotMatch(navTarget,/route==='all-symbols'/);
 });
 
 test('Selecting an All Symbols row returns to Arena with the selected asset only', () => {
