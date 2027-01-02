@@ -75,6 +75,7 @@ async function probe(item) {
     body_length: null,
     body_sha256: null,
     body_sample: null,
+    api_summary: null,
     cloudflare_challenge: false,
     result: 'NO_GO',
     error: null
@@ -99,6 +100,48 @@ async function probe(item) {
       const title = body.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
       result.title = title ? title[1].replace(/<[^>]+>/g, '').trim().slice(0, 120) : null;
       if (route.kind === 'observe-only') result.body_sample = body.slice(0, 500);
+      if (route.kind === 'api') {
+        try {
+          const payload = JSON.parse(body);
+          if (route.path === '/api/config') {
+            result.api_summary = {
+              ok: payload.ok === true,
+              mode: payload.mode || null,
+              koinEngine: payload.koin?.engine || null,
+              initialProvisioning: payload.koin?.initialProvisioning ?? null,
+              provisioning: payload.koin?.provisioning || null,
+              minimumPerRound: payload.koin?.minimumPerRound ?? null,
+              maximumPerRound: payload.koin?.maximumPerRound ?? null,
+              closedLoop: payload.koin?.closedLoop ?? null,
+              topUp: payload.koin?.topUp ? {
+                enabled: payload.koin.topUp.enabled,
+                provider: payload.koin.topUp.provider || null,
+                mode: payload.koin.topUp.mode || null,
+                configured: payload.koin.topUp.configured,
+                schemaReady: payload.koin.topUp.schemaReady,
+                ready: payload.koin.topUp.ready
+              } : null,
+              roundsEnabled: payload.rounds?.enabled ?? null,
+              adminWinrateGlobal: payload.adminWinrate?.global || null
+            };
+          } else if (route.path === '/api/ready') {
+            result.api_summary = {
+              ok: payload.ok === true,
+              readiness: payload.readiness || null,
+              checks: payload.checks || null
+            };
+          } else if (route.path === '/api/health') {
+            result.api_summary = {
+              ok: payload.ok === true,
+              mode: payload.mode || null,
+              koinEngine: payload.koinEngine || null,
+              adminWinrate: payload.adminWinrate || null
+            };
+          }
+        } catch {
+          result.api_summary = { parse_error: true };
+        }
+      }
       result.cloudflare_challenge = response.status === 403
         && /just a moment|cf-browser-verification|challenge-platform|cloudflare/i.test(body);
     } else {
