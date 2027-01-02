@@ -1103,3 +1103,10 @@ Cloudflare versions/deployments GET confirms active v95 at 100%; versions v90–
 - The skipped restored-production-D1 Admin A/B HTTP integration test remains a critical acceptance gap. No production snapshot export/restore or production rollback was performed.
 - PR #170 exact-head pre-fix run #53311754030 failed 5 navigation assertions (549 pass, 5 fail, 1 skipped). Candidate-only correction `f6ffe9ddca34576d50f5e247578c6422e033ef54` removes legacy `trade` and secondary `all-symbols` bottom-tab mappings. Exact-head CI #53318018032 was IN_PROGRESS at capture; no PASS claimed.
 - PR #176 remains Draft/unmerged because its candidate includes active Top Up/Dipay migration 0041, contrary to the active disabled-placeholder contract. Evidence: [G0-R724](evidence/run724-pr176-ci-ui-pr170-nav-fix-d1-recheck-20270102-2228.md).
+
+
+## G0-R724A — corrected PR #170 exact-head rerun
+
+- The first run after the Member navigation code fix (#53318018032) was cancelled after a newer candidate commit arrived; it is not a final test result.
+- Its log identified two stale assertions in `tests/member-koin-ui.test.mjs` that still expected legacy `trade` → Arena and explicit `all-symbols` route mapping. Updated these assertions to require neutral secondary routes in commit `32600d8e92adf1ca1c83f32e28ef77bc6ca1eab1`.
+- Current exact-head Biner CI #53318332171 and G0-537 #53318327783 are IN_PROGRESS. G0-537's direct Owner/Admin/Global-50 acceptance step is pending. No PASS claimed.
