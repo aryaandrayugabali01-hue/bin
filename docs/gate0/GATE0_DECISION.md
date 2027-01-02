@@ -1065,3 +1065,14 @@ D1 current and 7-day-prior Time Travel bookmarks are retrievable; previous Worke
 ## G0-R712C — release gate control status
 
 The current main deploy workflow has a manual production gate requiring three explicit YES inputs, exact audit-branch HEAD, GATE0_DECISION: GO, backup/restore PASS evidence and Worker rollback PASS evidence. It runs Owner secret preflight before production D1 migration and Worker deploy. The production job does not declare a GitHub environment, and GitHub reports main protected=false; protected-environment reviewer enforcement is not evidenced. The workflow's release gate is not satisfied because Gate 0, production restore and Worker rollback remain NO-GO. Evidence: [G0-R712](evidence/run712-live-worker-d1-ci-market-20270102-1324.md).
+
+
+## G0-R713 — decision refresh (2027-01-02T14:32+07:00)
+
+**GATE0_DECISION: NO-GO.**
+
+Exact-head PR #176 CI and UI Boot QA pass, but one restored-production-D1 Admin A/B integration test remains skipped; local restore/rollback rehearsal through migration 0041 is not production recovery proof. PR #176 remains Draft/unmerged and contains Dipay QRIS Top Up, `IDR_PER_KOIN=100`, migration 0041 and a 1-Jan authority document asserting 12 symbols, conflicting with the active BOS 19-Dec authority. PR #186 remains Draft/unmerged despite 422/422 exact-head CI pass.
+
+Fresh Cloudflare GET confirms Worker v95 at 100% and binding DB → existing biner-db. Fresh D1 SELECT confirms migration 0028, Owner=0, owner_guard=0, active Admin=0, missing Admin assignment/auth_epoch schema, zero Koin account/ledger/round/policy rows, legacy six-symbol/BATCH_QUOTA constraints, and 100,000.00 Koin stake ceiling. The Owner secret names remain absent. Market Reference, provider rights, full public baseline, production restore/rollback and authenticated live acceptance remain unresolved.
+
+No production Worker/D1, public/auth page, secret/binding, user, role, session, balance, ledger, round, settlement, export or restore was changed. D1 metadata reported `rowsWritten=0`. Evidence: [G0-R713](evidence/run713-live-worker-d1-pr176-qa-recheck-20270102-1433.md).
