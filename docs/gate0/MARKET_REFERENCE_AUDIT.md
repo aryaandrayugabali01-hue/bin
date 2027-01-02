@@ -1940,3 +1940,15 @@ No market provider call or external payment call was made.
 - Active Member Home currently renders BTC/USDT, ETH/USDT, XAU/USD and EUR/USD as placeholder rows with no prices. The provider-to-pair mapping, five timeframes, timestamps/freshness, stale threshold, provider rights, disconnect and fallback acceptance remain BELUM TERBUKTI.
 - Production Live Observation #63 returned readiness 503/NOT_READY and config indicated Market Resolution NOT_READY. No market outcome coupling was observed in this source/runtime check.
 - Market Reference remains a critical Gate 0 blocker. Evidence: [G0-R707](evidence/run707-production-qa-parity-restore-guard-20270102-0822.md).
+
+## G0-R707C — provider and freshness implementation detail (2027-01-02T08:22+07:00)
+
+Current main `src/market-data.js` implementation:
+- Provider order: Kraken → Binance → CoinGecko.
+- Symbols: PAXG/USDT, BTC/USDT, ETH/USDT, BNB/USDT, SOL/USDT, XRP/USDT, plus USDT/USD reference. It does not implement XAU/USD or EUR/USD.
+- Cache TTL: 5 seconds; maximum stale fallback: 60 seconds; each provider request timeout: 5 seconds.
+- Timestamp: server-side `updatedAt` ISO value is set when provider response is fetched. No per-symbol exchange timestamp or required timeframe history is exposed.
+- The active Member Home/arena UI does not consume this feed for the four required Market Reference pairs; it renders placeholder values. Public `GET /api/market` is a legacy ticker route and is not proof of Member Market Reference integration.
+- Live observation #63 still reports `MARKET_RESOLUTION_NOT_READY`.
+
+Required BTC/USDT, ETH/USDT, XAU/USD and EUR/USD plus 1m/5m/15m/30m/1H mapping, freshness semantics and UI states remain unimplemented/unverified. Gate 0 market item remains NO-GO. Evidence: [G0-R707](evidence/run707-production-qa-parity-restore-guard-20270102-0822.md).
