@@ -420,3 +420,11 @@ admin_user_assignments is absent. PRAGMA confirms users.auth_epoch and sessions.
 Cloudflare Worker `biner` secret-binding metadata lists only `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`. The Owner authentication names `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent. Secret values were not requested or read. Production D1 still has Owner=0 and owner_guard=0; active Admin=0. Owner first-claim/re-authentication and release preflight remain blocked.
 
 No binding, secret, user, session, role, assignment, or D1 row was changed. Evidence: [G0-R709](evidence/run709-exact-head-ci-d1-worker-20270102-1028.md).
+
+
+## G0-R710 — Owner custody and role aggregate refresh (2027-01-02T11:29+07:00)
+
+- Production D1 role/status aggregate: Owner=0, owner_guard rows=0, Admin/CLOSED=1, user/ACTIVE=5, user/CLOSED=11. No personal identifiers were read or recorded.
+- `admin_user_assignments` absent; `users.auth_epoch` absent. Worker secret binding names show only ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; Owner bootstrap names OWNER_USERNAME, OWNER_PASSWORD, BINER_BOOTSTRAP_KEY are absent. Secret values were not read.
+- Owner custody, Owner re-authentication and end-to-end Admin-Member assignment remain BELUM TERBUKTI in production. Existing QA evidence is not production parity.
+- Evidence: [G0-R710](evidence/run710-ci-pr176-contract-d1-20270102-1129.md).
