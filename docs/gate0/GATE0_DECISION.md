@@ -938,3 +938,17 @@ The current-main resolver does not reject an enabled historical GLOBAL BATCH_QUO
 PR #176 boot-splash test correction is committed at 1bfde78427566365a9f298162569c987d2e59d3a. Exact-head CI/UI Boot QA were still running at capture; no PASS is claimed. PR #60 audit-branch test-only corrections were committed, but no exact-head CI rerun was available.
 
 No production Worker, D1, traffic, binding, secret, public/auth source, user, balance, ledger, round or settlement changed. All production SQL/PRAGMA was read-only (rows_written=0, changed_db=false). Full evidence: [G0-R706](evidence/run706-exact-head-ci-d1-worker-topup-market-20270102-0727.md).
+
+## G0-R707 decision update — 2027-01-02T08:22:41+07:00
+
+**GATE0_DECISION: NO-GO.**
+
+Fresh production D1 remains at migration 0028 with 24 tables / 34 triggers, no Owner, no active Admin, no Admin assignment/auth_epoch schema, empty Koin accounts/ledger/round/policy/audit tables, 100,000.00 Koin stake ceiling, legacy symbols and BATCH_QUOTA schema remnants. Production Worker v95 remains at 100%; exact Git source mapping is BELUM DIKETAHUI and Owner credential bindings are absent.
+
+Existing QA has Owner/Admin and schema through migration 0041, but Owner re-auth credentials and Admin assignment rows are missing. QA is not production parity.
+
+PR #176's local synthetic restore/rollback test passed, but it does not export or restore actual production D1 and currently asserts Top Up enabled/migration 0041, conflicting with the 19-Dec authority. PR #176 remains Draft and must not be merged before product-contract reconciliation. Three production-export workflows were hardened to manual-only explicit approval; exact-head CI #6790 was pending at capture.
+
+Market Reference runtime is NOT_READY; custom-domain public baseline is blocked by edge 403 and no same-viewport screenshots were captured. Actual production backup/restore and Worker rollback acceptance remain BELUM TERBUKTI.
+
+No production Worker/D1, bindings/secrets, public/auth pages, users, balances, ledger, rounds or settlements changed. Evidence: [G0-R707](evidence/run707-production-qa-parity-restore-guard-20270102-0822.md).
