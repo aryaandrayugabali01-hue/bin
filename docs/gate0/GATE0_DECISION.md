@@ -1378,3 +1378,8 @@ Critical Gate 0 blockers remain production Owner custody, production D1 parity, 
 - Current Twelve Data terms (last updated 2026-11-28) and support guidance classify prices/charts shown to app users as external display; Venture or Enterprise is required for external display, while Enterprise+ is required for redistribution. Third-party datasets may have separate exchange/provider agreements and fees; externally displayed data requires attribution beside the widget.
 - BINER account tier, dataset/exchange entitlements and exact four-pair/five-timeframe coverage remain BELUM DIKETAHUI. Market Reference remains NO-GO even though it is visual-only and must stay separate from outcome/payout.
 - Sources: https://twelvedata.com/terms ; https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data ; https://support.twelvedata.com/en/articles/12647398-attribution-rules
+
+
+### G0-R725 release-control check
+
+- PR #170 has no formal reviews and no requested reviewers. Repository rulesets list is empty; main branch-protection API returned 403 to the connected integration, so actual branch protection is BELUM DIKETAHUI. Release-control gate remains NO-GO.
