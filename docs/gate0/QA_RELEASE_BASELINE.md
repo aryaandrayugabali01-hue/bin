@@ -981,3 +981,11 @@ Biner CI #53288330364 completed SUCCESS on head 02e676bba59292fb7f1704a3e0c9ebcd
 - PR #186 Biner CI #53235613205: 422/422 pass, 0 skip, deploy skipped. Audit branch CI #53288728831: 445/445 pass, 0 skip, deploy skipped.
 - G0-537 candidate Owner QA script requires migration 0041 and koin_topup_orders; it is not an acceptable acceptance path under the active 19-Dec Top Up-disabled authority and was not run.
 - Production restore/rollback and authenticated Member/Admin A/B live acceptance remain NOT VERIFIED. Evidence: [G0-R720](evidence/run720-live-authority-worker-d1-ci-20270102-1824.md).
+
+
+## G0-R720A — current-main Owner local-D1 regression result (2027-01-02T18:24+07:00)
+
+- Current main CI #53107088704, exact main SHA 7a6f04e0846617e91a0cd6b0dd75bf91856b85ab, validation job 164452604447: SUCCESS; npm run check and npm test passed 419/419, 0 failed, 0 skipped. Worker deploy job was SKIPPED.
+- The mainline test suite ran the real Wrangler Worker against disposable local D1. Owner bootstrap/recovery, concurrent first-Owner singleton claim, Owner control login/adoption, Owner/Admin role boundaries and rate-limit regression tests passed. These tests do not access Cloudflare production D1.
+- Current main has 33 migration files, latest 0033_retire_batch_policy_writes.sql. Production remains at 0028. Current main has Owner login/bootstrap code, but production still has no Owner account, owner_guard row or Owner secret binding names. Admin assignment/auth_epoch migrations are not in current main; PR #176 adds them but also carries conflicting Top Up/Dipay migration 0041.
+- This closes the current-main Owner local-D1 source test evidence only; production Owner custody, assignment/auth-generation parity and authenticated live A/B isolation remain BELUM TERBUKTI.
