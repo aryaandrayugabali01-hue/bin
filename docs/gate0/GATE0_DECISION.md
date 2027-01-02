@@ -991,3 +991,8 @@ Evidence: [G0-R709](evidence/run709-exact-head-ci-d1-worker-20270102-1028.md). G
 ### G0-R709A — live v95 mobile/readiness addendum
 
 The production live-observation artifact confirms the v95 workers.dev root loads HTTP 200 at 393×852, with the new logo breathing animation and no old spinner, 0 page errors and 0 failed requests. Health is HTTP 200, but readiness is HTTP 503 / NOT_READY because Top Up schema, Admin assignment schema and auth_epoch schema are missing. Custom-domain routes still return Cloudflare challenge 403. Deployed source observation still reports IDR_PER_KOIN=100 and Top Up QRIS enabled; no payment/order was created. Public landing copy still describes digital-asset wallet/trading and remains frozen under BOS instruction. These findings reinforce Gate 0 **NO-GO**; no production change was made. Evidence: [G0-R709A](evidence/run709a-live-mobile-observation-20270102.md).
+
+
+### G0-R709B decision supplement — 2027-01-02T10:30+07:00
+
+Current main source audit confirms `GET /api/market` still serves the legacy six-asset 24-hour ticker provider, not the required BTC/USDT, ETH/USDT, XAU/USD, EUR/USD × 1m/5m/15m/30m/1H visual reference. The Koin outcome engine has no market-price/provider dependency, preserving source-level outcome separation. Exact Market Reference implementation, freshness/stale states, provider rights and live acceptance remain unknown. Gate 0 remains **NO-GO**. Evidence: [G0-R709B](evidence/run709b-main-market-source-audit-20270102.md).
