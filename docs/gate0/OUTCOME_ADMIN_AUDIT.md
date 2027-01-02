@@ -1118,3 +1118,15 @@ Current main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4
 - New-round validation accepts only BTC/USDT, ETH/USDT, XAU/USD and EUR/USD, with stake 100.00–50,000.00 Koin.
 
 This is source-level evidence for current main only. The deployed Worker v95 is sourced from PR #176 and is out of parity; production D1 remains at migration 0028 with no Koin accounts, rounds or policies. No live outcome or settlement acceptance is established. Gate 0 remains NO-GO. Evidence: [G0-R705](evidence/run705-ci-boot-splash-d1-market-recheck-20270102-0700.md).
+
+## G0-R707B — retired distribution resolver defect (2027-01-02T08:22+07:00)
+
+A source-level defect was reproduced in current main `src/koin-engine.js` `resolvePolicy()`: the resolver ignored stored `distribution_mode` and `batch_size`, then always emitted `PROBABILITY`. The existing unit-test fixture with an active GLOBAL `BATCH_QUOTA` / batch_size=500 row was accepted as a new-round PROBABILITY policy. This is inconsistent with the 15-Dec retirement amendment.
+
+Minimal non-production fix and regression tests are in Draft PR #186:
+- active GLOBAL non-PROBABILITY or non-null batch_size fails closed;
+- active PER_USER retired mode/batch fields fail closed for that Member;
+- expired/disabled legacy PER_USER rows fall back to valid GLOBAL PROBABILITY;
+- no migration or D1 write.
+
+Exact-head CI for PR #186 is pending. Evidence: [G0-R707B](evidence/run707-probability-only-fail-closed-pr186-20270102.md).
