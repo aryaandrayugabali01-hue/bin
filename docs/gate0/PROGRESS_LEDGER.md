@@ -1164,3 +1164,8 @@ Cloudflare API GET-only requests returned current and seven-day-prior D1 bookmar
 - Evidence: [G0-R710](evidence/run710-ci-pr176-contract-d1-20270102-1129.md).
 - Production boundary: no public/auth, Worker, D1, binding, secret, user, balance, ledger, round, settlement or provisioning changes. SQL metadata rows_written=0; changed_db=false.
 - Next: Owner custody/reauthentication and QA A/B ownership checks; complete Market Reference and public baseline; preserve PR #176 as unmerged due current authority conflict. Gate 0 remains NO-GO.
+
+
+### G0-R710A — Owner integration test detail
+
+PR #176 CI #53242072447 passed isolated local-D1 Owner bootstrap/recovery test 327, Owner control login on isolated local D1 test 329, and configured Owner credential logout/re-login test 335. The only skipped test is the restored-production-D1 Admin A/B HTTP isolation integration test. Production still has Owner=0, owner_guard=0, no Owner secret bindings and no assignment table; local test success does not close production custody or A/B acceptance. Evidence: [G0-R710](evidence/run710-ci-pr176-contract-d1-20270102-1129.md).
