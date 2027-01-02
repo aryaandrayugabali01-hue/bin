@@ -67,7 +67,7 @@ test('Current product metadata and README describe a non-cash Koin game with a 5
   assert.equal(pkg.description, 'BINER closed-loop non-cash Koin game platform');
   assert.match(readme, /maximum of 50,000\.00 Koin/);
   assert.doesNotMatch(readme, /maximum of 100,000 Koin/);
-  assert.match(readme, /Market Reference symbols and prices are visual references only/);
+  assert.match(readme, /Market Reference remains visual only and never determines round outcome, payout or Koin value/);
   assert.doesNotMatch(readme, /1 Koin = Rp100|asset_price_idr/);
   assert.match(engine, /const MAX_ROUND_STAKE_CENTS = 50000 \* 100;/);
 });
