@@ -413,3 +413,12 @@ The superseded AC-1 QRIS / 12-symbol / 1 Koin=Rp100 snapshot in `docs/BINER_EXEC
 - D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028, 24 tables / 34 triggers.
 - PR #176 remains Draft/open/unmerged; its current QA branch head is `f8453f9609c26c53ebeb88bc1a985a58e6c6492d`. Worker v95 source is five commits behind the PR's pre-repair head.
 - No production writes or deployment. Full evidence: [G0-R704](evidence/run704-ci-d1-owner-recheck-20270102-0629.md).
+
+
+## G0-R705 — identity refresh (2027-01-02T07:00:00+07:00)
+
+- Authority ZIP SHA-256 verified; ZIP test PASS; embedded manifest 64/64 file hashes and byte lengths PASS.
+- Main remains `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`; audit branch head before this update was `0424ba27a363b4331ab15a07c3f29a2e9736c69a`.
+- Production Worker remains v95 / 100%, version `64964be0-4b03-451b-a4ab-f89bad948723`, deployment `836d7011-5551-432f-9756-cbd4b7406a8e`, source lineage `f7d53334da560831c409a8425130416a13dce748`.
+- D1 `biner-db` / binding `DB` / UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, applied migration 0028. Current read-only query reconfirmed 24 application tables/34 triggers and no Owner/active Admin/assignment/auth_epoch or Koin account/ledger/round/policy rows.
+- Gate 0 remains NO-GO. Detailed evidence: [G0-R705](evidence/run705-ci-boot-splash-d1-market-recheck-20270102-0700.md).
