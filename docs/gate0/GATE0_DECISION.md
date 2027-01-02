@@ -1276,3 +1276,11 @@ Gate 0 remains NO-GO for round/ledger/provisioning/schema/migration/deployment a
 - New exact-head Biner CI #53311754030 is IN_PROGRESS; full isolated migration history has passed and regression validation is running. New exact-head G0-537 #53311748377 is IN_PROGRESS; Owner acceptance has not yet run.
 - PR #170 remains Draft/unmerged, head `bfefa17...`, 213 ahead / 0 behind main.
 - Market rights refresh commit `4f7d3451ea8d5df005a4bdb9d93e7e514bb804e0` adds official Twelve Data pair/interval/licensing evidence.
+
+
+
+## G0-R723 — restore/rollback workflow inspection
+
+- Candidate workflow `.github/workflows/biner-gate0-production-restore.yml` exports the production D1 snapshot read-only through the Cloudflare D1 export API, verifies it is exactly migration 0028, restores it into isolated local D1, applies candidate migrations locally, verifies integrity/foreign keys/policy seed, then removes the temporary snapshot files.
+- This workflow was not triggered in this run because the current run boundary prohibits production export/restore. Prior run #53084309482 is a successful snapshot-to-local restore rehearsal on the older candidate head `0b69e95...`; it is not exact-head proof for `bfefa17...`.
+- Candidate `scripts/worker-version-control.mjs` implements version inventory, schema-aware version capture and rollback re-pin at 100% traffic. `tests/release-workflow-rollback.test.mjs` verifies workflow ordering and guards, but no actual production rollback was executed or verified. Production restore and rollback remain NOT VERIFIED.

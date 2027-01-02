@@ -82,3 +82,11 @@
 - Twelve Data Terms of Use last updated 28 November 2026. Section 2 defaults to Internal Use; external display requires an expressly permitted subscription tier/add-on or separate written agreement. Business pricing says Venture/Enterprise plans cover external display subject to exchange licensing; non-US regional price data requires additional approval. Redistribution requires a separate agreement; the support matrix places redistribution under Enterprise+. Attribution is required for external display.
 - BINER Member display to its users is external display. Account tier, relevant data add-ons, exchange approvals and any Indonesia-specific commercial permission are BELUM DIKETAHUI. Do not treat a public trial symbol as proof of production rights.
 - Official sources: https://twelvedata.com/terms ; https://twelvedata.com/pricing-business ; https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data ; https://support.twelvedata.com/en/articles/5656039-how-to-get-historical-prices ; https://twelvedata.com/exchanges/digital_currency ; https://twelvedata.com/exchanges/commodity?group=core ; https://twelvedata.com/exchanges/physical_currency .
+
+
+
+## G0-R723 — restore/rollback workflow inspection
+
+- Candidate workflow `.github/workflows/biner-gate0-production-restore.yml` exports the production D1 snapshot read-only through the Cloudflare D1 export API, verifies it is exactly migration 0028, restores it into isolated local D1, applies candidate migrations locally, verifies integrity/foreign keys/policy seed, then removes the temporary snapshot files.
+- This workflow was not triggered in this run because the current run boundary prohibits production export/restore. Prior run #53084309482 is a successful snapshot-to-local restore rehearsal on the older candidate head `0b69e95...`; it is not exact-head proof for `bfefa17...`.
+- Candidate `scripts/worker-version-control.mjs` implements version inventory, schema-aware version capture and rollback re-pin at 100% traffic. `tests/release-workflow-rollback.test.mjs` verifies workflow ordering and guards, but no actual production rollback was executed or verified. Production restore and rollback remain NOT VERIFIED.
