@@ -1123,3 +1123,11 @@ The accepted WebP artifact hashes above were recomputed from the exact committed
 **Blockers:** Owner custody/re-authentication; production product/schema parity; public visual comparison; Market Reference provider rights/runtime coverage; actual production D1 restore and Worker rollback; live acceptance; branch protection/review. PR #176 candidate remains incompatible with BOS 19-Dec Top Up-disabled/no-IDR contract.
 
 **Next exact task:** poll PR #176 Biner CI #53242072447 and UI Boot QA #53242072442; fix actual remaining failures only. Continue independent Owner, Market Reference, public baseline and restore/rollback evidence. Gate 0 remains NO-GO.
+
+
+### G0-R709A — live mobile observation artifact
+
+- Re-opened the production live-observation artifact from run `53229272384`, artifact `18437771025`; ZIP digest `ee852f78594aee4e1b374f185b9e0ce8565b6303434168ae4d0efabbd86ea1a5`.
+- Browser observation on workers.dev at 393×852: HTTP 200, readyState complete, logo breathing animation present, splash hidden after load, old spinner/orbit absent, page errors 0, failed requests 0, one unauthenticated 401 probe. Screenshot SHA-256 `4be3493166225c6637fc5f02f7d0da1078d9064ded8aa6d2521174d1ad404f93`.
+- Health 200; readiness 503 / NOT_READY because topup_schema, admin_assignment_schema and auth_epoch_schema are false. Custom domain tested routes remain 403 Cloudflare challenge. Live source observation still reports IDR_PER_KOIN=100 and Top Up QRIS enabled, with schema-blocked readiness. Public landing copy describes digital-asset wallet/trading; it remains frozen and was not changed.
+- Evidence: [G0-R709A](evidence/run709a-live-mobile-observation-20270102.md). This is mobile boot evidence only, not Member/public route baseline or functional readiness.
