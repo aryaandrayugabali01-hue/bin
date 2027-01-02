@@ -484,3 +484,12 @@ The settled public baseline browser observed workers.dev `GET /api/admin/login` 
 - Fresh production D1 SELECT confirms Owner=0, `owner_guard` rows=0, active Admin=0, and no Admin–Member assignment or auth_epoch schema. The existing Owner guard table is present but empty.
 - PR #176 local synthetic-D1 Owner/bootstrap tests pass in its CI suite. The restored-production-D1 Admin A/B HTTP isolation test is the one skipped test; it requires a restored production snapshot and `BINER_RESTORED_D1_INTEGRATION=1`. Production Owner custody, first-claim, re-authentication and A/B isolation remain BELUM TERBUKTI.
 - No user/role/session, binding/secret or production D1 row changed. Evidence: [G0-R715](evidence/run715-live-worker-d1-pr176-qa-market-recheck-20270102.md).
+
+
+## G0-R718 — restored-production Admin A/B test remains gated (2027-01-02T17:32+07:00)
+
+Re-polled PR #176 exact-head CI #53242072447. It completed SUCCESS with 603 tests, 602 pass, 0 fail and 1 skipped. The skipped test is specifically `Admin list, claim and status HTTP contracts isolate Admin A/B on restored production D1 clone`. Source `tests/admin-assignment-restored-d1-http.integration.test.mjs` enables it only when `CI=true` and `BINER_RESTORED_D1_INTEGRATION=1`; it also requires a non-empty restored production snapshot. The manual restore workflow requires explicit export approval. No production snapshot export or restore was run.
+
+Local synthetic-D1 Owner bootstrap, Owner login, assignment, and concurrent A/B claim tests passed in the same candidate CI, but they do not establish production Owner custody or restored-production A/B isolation. Fresh production D1 still has Owner=0, owner_guard=0, active Admin=0, no `admin_user_assignments`, and no `auth_epoch` on users/sessions. Production Owner secret binding names remain absent per the prior fresh Worker settings evidence; no secret values were read.
+
+No user, role, session, secret, binding or D1 row changed. Evidence: [G0-R718](evidence/run718-exact-head-d1-provider-recheck-20270102.md).
