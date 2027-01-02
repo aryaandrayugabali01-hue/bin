@@ -656,3 +656,18 @@ Live Observation #53242072485 / job #164879849105 completed successfully with ov
 - workers.dev home and health returned 200; readiness returned 503/NOT_READY; market resolution returned NOT_READY. The unauthenticated Top Up endpoint returned 401 and does not prove its authenticated UI state.
 - UI Boot QA artifact 18442144028 captured the root at 393×852, with zero page errors and zero failed requests. It is not the required same-viewport full public-route screenshot set or visual before/after comparison.
 - Public baseline remains incomplete. No public route, page content, auth page, or production resource was changed. Evidence: [G0-R712](evidence/run712-live-worker-d1-ci-market-20270102-1324.md).
+
+## G0-R712B — current-main public route and source ownership map
+
+Source baseline: main commit 7a6f04e0846617e91a0cd6b0dd75bf91856b85ab.
+
+- Route dispatcher: src/index.js blob d44b03c4647336718de6e3e606899743bdec4a81, lines 934–965.
+- App shell/landing ownership: APP_HTML imported from src/ui.js blob 42ff35cb316b221f7deb80b0598f4f821d11be34; public landing CSS begins at line 1778.
+- Legal pages: renderLegalPage from src/legal-pages.js blob 9d39a58421f2041edd02a5189b56f594ad4e2c13.
+- Static assets: src/static-assets-brand.js blob 1ae4a61cbf8c526575f171e942a1ca11b60cb463; src/static-assets-core.js blob 31d00596ac6efe372c19497bba5f297c1137196f; src/static-assets-extra.js blob b148c8a2353e933f2db6a1ef6585788385ba3b52.
+- Source-owned HTML routes: GET /, /index.html, /admin, /owner, /admin/login, /owner/login → APP_HTML; GET /privacy and /privacy-policy → privacy legal page; GET /terms and /terms-of-service → terms legal page; GET /mou/{uuid} → HTTP 410; GET /favicon.svg → 301 redirect to /brand/biner-favicon.webp; GET /manifest.webmanifest → manifest JSON; mapped static asset paths → static asset response; unknown path → 404.
+- Public API routes in current main: GET /api/health, GET /api/config, GET /api/market, GET /api/auth/google/start, GET /api/auth/google/callback, POST /api/auth/register, POST /api/auth/login, POST /api/auth/logout, GET /api/auth/me, GET/POST /api/admin/login, GET/POST /api/owner/login. Auth/session-required routes may return 401 without the corresponding session.
+- Current-main source routes are not proof that production v95 has identical behavior. Production v95 source annotation is PR #176 commit f7d53334da560831c409a8425130416a13dce748.
+- Production live status: workers.dev root 200, /api/health 200, /api/config 200, /api/ready 503/NOT_READY, /api/market 200 with MARKET_RESOLUTION_NOT_READY; custom-domain probes for biner.my.id returned edge challenge 403. Privacy/terms/admin/owner/auth route statuses on production remain BELUM DIKETAHUI because no origin response was obtained.
+- No full same-viewport screenshot set or visual comparison was captured. Public baseline remains incomplete; no public source or content was changed.
+- Evidence: [G0-R712](evidence/run712-live-worker-d1-ci-market-20270102-1324.md).
