@@ -986,3 +986,8 @@ Fresh Cloudflare API confirms Worker v95 at 100%, active version `64964be0-4b03-
 Owner secret binding names remain absent; Market Reference, public visual comparison, actual production D1 restore, Worker rollback and live acceptance remain open. No production Worker/D1, bindings/secrets, public/auth pages, users, balances, ledger, rounds or settlements changed. All D1 queries were SELECT-only, `rows_written=0`.
 
 Evidence: [G0-R709](evidence/run709-exact-head-ci-d1-worker-20270102-1028.md). Gate 0 remains **NO-GO**.
+
+
+### G0-R709A — live v95 mobile/readiness addendum
+
+The production live-observation artifact confirms the v95 workers.dev root loads HTTP 200 at 393×852, with the new logo breathing animation and no old spinner, 0 page errors and 0 failed requests. Health is HTTP 200, but readiness is HTTP 503 / NOT_READY because Top Up schema, Admin assignment schema and auth_epoch schema are missing. Custom-domain routes still return Cloudflare challenge 403. Deployed source observation still reports IDR_PER_KOIN=100 and Top Up QRIS enabled; no payment/order was created. Public landing copy still describes digital-asset wallet/trading and remains frozen under BOS instruction. These findings reinforce Gate 0 **NO-GO**; no production change was made. Evidence: [G0-R709A](evidence/run709a-live-mobile-observation-20270102.md).
