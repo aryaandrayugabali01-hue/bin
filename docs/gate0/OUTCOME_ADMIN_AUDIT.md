@@ -1139,3 +1139,8 @@ The first exact-head run #6804 failed three tests because source-contract assert
 
 Evidence: [G0-R708](evidence/run708-policy-resolver-ci-d1-live-20270102-0925.md).
 
+
+
+## G0-R709B — market/outcome separation source confirmation (2027-01-02T10:30+07:00)
+
+Current main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4` validates the four approved symbols and round inputs but contains no market price, ticker, candle, provider or OHLC dependency. `src/index.js` separately serves the legacy ticker snapshot via `GET /api/market`; the Koin engine does not consume that response for outcome selection. Source-level separation is confirmed; production Worker v95 is still out of parity and no live outcome acceptance is established. Evidence: [G0-R709B](evidence/run709b-main-market-source-audit-20270102.md).
