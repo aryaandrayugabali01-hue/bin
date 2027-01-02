@@ -49,3 +49,13 @@
 - Changed: one Member navigation helper on PR #170 QA branch; Gate 0 evidence/report files on `audit/gate0-v11`.
 - Unchanged: public pages, auth pages, production Worker, D1, bindings, secrets, users, balances, ledger, rounds, settlements and traffic.
 - Next exact task: poll Biner CI #53318018032 for corrected PR #170 head `f6ffe9ddca34576d50f5e247578c6422e033ef54`. If green, trigger G0-537 on that exact head and verify Owner/Admin/Global-50 local-D1 acceptance; continue provider rights/coverage and non-destructive restore/rollback evidence.
+
+
+## G0-R724A — follow-up exact-head navigation test alignment (2027-01-02)
+
+- The first post-code-fix run #53318018032 was cancelled when a newer commit arrived. Its in-progress log showed two remaining failures in the older `tests/member-koin-ui.test.mjs`: stale assertions still expected `trade` → Arena and an explicit highlighted `all-symbols` route.
+- Updated only those obsolete test expectations to assert that `trade` and `all-symbols` remain neutral secondary/legacy routes. Test commit: `32600d8e92adf1ca1c83f32e28ef77bc6ca1eab1`. The product behavior fix remains in `src/ui.js` commit `f6ffe9ddca34576d50f5e247578c6422e033ef54`.
+- Current PR #170 exact head: `32600d8e92adf1ca1c83f32e28ef77bc6ca1eab1`.
+- New exact-head Biner CI #53318332171 and G0-537 Owner/Admin/Global-50 QA #53318327783 are both IN_PROGRESS. The CI has completed checkout, source packing and dependency setup; G0-537 has completed checkout, dependency install and source packing and is running source/regression checks. No PASS is claimed yet.
+- The direct Owner/Admin/Global-50 acceptance step has not yet run in G0-537. This is disposable local D1 QA only; production Owner custody and A/B isolation remain unverified.
+- No public/auth route, production Worker, D1, binding, secret, user, balance, ledger, round, settlement or traffic was changed. Evidence remains [G0-R724](run724-pr176-ci-ui-pr170-nav-fix-d1-recheck-20270102-2228.md).
