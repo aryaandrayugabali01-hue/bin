@@ -2101,3 +2101,14 @@ Current main source blob src/market-data.js = bc918d5466e2a308682e8bd54561ed3f8d
 - Actual Twelve Data plan, exchange/data add-ons, Indonesia-specific approval and account-specific rights are BELUM DIKETAHUI. Exact coverage/mapping for all four approved pairs and five timeframes is also BELUM DIKETAHUI.
 - No provider is approved. Market Reference remains NO-GO pending exact coverage, timestamp/freshness handling and written external-display rights.
 - Official sources checked 2027-01-02: https://twelvedata.com/terms ; https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data ; https://twelvedata.com/pricing-business .
+
+
+
+## G0-R723 — Twelve Data exact instrument/timeframe evidence (2027-01-02)
+
+- Twelve Data's official Forex page lists EUR/USD as a trial symbol; its Commodity page lists XAU/USD as a trial symbol. Both pages describe intraday history beginning in 2019/2020 and intervals from 1 minute to 8 hours. The API interval names for the required set are `1min`, `5min`, `15min`, `30min`, `1h`.
+- The official Crypto page's trial symbol is BTC/USD, not BTC/USDT. Public pages did not establish BTC/USDT or ETH/USDT. The `/cryptocurrencies` reference endpoint is the documented way to enumerate pairs, but exact pair availability and eligible exchange mapping require an authenticated account/API lookup.
+- Thus public documentation supports a plausible Twelve Data path for EUR/USD and XAU/USD and the five required interval families, but not the full four-pair catalog. Exact BTC/USDT and ETH/USDT coverage remains BELUM DIKETAHUI.
+- Twelve Data Terms of Use last updated 28 November 2026. Section 2 defaults to Internal Use; external display requires an expressly permitted subscription tier/add-on or separate written agreement. Business pricing says Venture/Enterprise plans cover external display subject to exchange licensing; non-US regional price data requires additional approval. Redistribution requires a separate agreement; the support matrix places redistribution under Enterprise+. Attribution is required for external display.
+- BINER Member display to its users is external display. Account tier, relevant data add-ons, exchange approvals and any Indonesia-specific commercial permission are BELUM DIKETAHUI. Do not treat a public trial symbol as proof of production rights.
+- Official sources: https://twelvedata.com/terms ; https://twelvedata.com/pricing-business ; https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data ; https://support.twelvedata.com/en/articles/5656039-how-to-get-historical-prices ; https://twelvedata.com/exchanges/digital_currency ; https://twelvedata.com/exchanges/commodity?group=core ; https://twelvedata.com/exchanges/physical_currency .
