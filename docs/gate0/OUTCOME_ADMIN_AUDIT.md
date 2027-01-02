@@ -1144,3 +1144,11 @@ Evidence: [G0-R708](evidence/run708-policy-resolver-ci-d1-live-20270102-0925.md)
 ## G0-R709B — market/outcome separation source confirmation (2027-01-02T10:30+07:00)
 
 Current main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4` validates the four approved symbols and round inputs but contains no market price, ticker, candle, provider or OHLC dependency. `src/index.js` separately serves the legacy ticker snapshot via `GET /api/market`; the Koin engine does not consume that response for outcome selection. Source-level separation is confirmed; production Worker v95 is still out of parity and no live outcome acceptance is established. Evidence: [G0-R709B](evidence/run709b-main-market-source-audit-20270102.md).
+
+## G0-R712 — retired mode fail-closed and live schema recheck (2027-01-02T13:24+07:00)
+
+- Production `koin_policy_versions` and `koin_rounds` CHECK constraints still permit BATCH_QUOTA values; insert triggers reject new non-PROBABILITY policy/round rows. Production policy/audit/batch/round tables are empty.
+- Current main resolver defect is covered by Draft PR #186, which fails closed for active legacy non-PROBABILITY/BATCH policy rows. Exact-head CI #53235613205 passed 422/422, 0 fail, 0 skip; no deployment occurred.
+- PR #176 exact-head CI passed 602 tests with one skipped restored-production-D1 Admin A/B HTTP isolation test. Its local 38-migration restore/rollback rehearsal is not production restore acceptance.
+- Current production Worker v95 is deployed from PR #176 lineage; Worker config still reports Top Up enabled despite the active 19-Dec disabled-placeholder contract. No production policy seed exists and no live outcome/settlement acceptance can be proven from empty Koin tables.
+- Gate 0 remains NO-GO. Evidence: [G0-R712](evidence/run712-live-worker-d1-ci-market-20270102-1324.md).
