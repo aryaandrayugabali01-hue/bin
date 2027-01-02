@@ -30,6 +30,7 @@ const routes = [
   { path: '/favicon.svg', expected: 301, kind: 'redirect', locationIncludes: '/brand/biner-favicon.webp' },
   { path: '/manifest.webmanifest', expected: 200, kind: 'manifest' },
   { path: '/api/health', expected: 200, kind: 'api' },
+  { path: '/api/ready', expected: 200, kind: 'api' },
   { path: '/api/config', expected: 200, kind: 'api' },
   { path: '/api/market', expected: 200, kind: 'api' },
   // Cloudflare edge may inject or serve robots.txt independently of Worker source.
