@@ -405,3 +405,11 @@ Current main `src/index.js` requires `OWNER_USERNAME` + `OWNER_PASSWORD` for dir
 Cloudflare active Worker v95 binding metadata exposes Admin, DB and Google binding names only; OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent. D1 role/status aggregation returns one CLOSED Admin, five ACTIVE users and eleven CLOSED users; Owner count is 0 and owner_guard count is 0.
 
 admin_user_assignments is absent. PRAGMA confirms users.auth_epoch and sessions.auth_epoch are absent. Owner first-claim and Owner re-authentication therefore cannot pass current production preflight; exclusive Admin–Member assignment and session-generation revocation are not production-ready. No secret values or PII were read.
+
+## G0-R707 — Owner custody and QA re-authentication refresh (2027-01-02T08:22:41+07:00)
+
+- Production Owner=0, owner_guard=0; Admin/CLOSED=1; no active Admin. Production Worker v95 binding names do not include `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY`. Secret values were not read.
+- Production lacks `admin_user_assignments`, `users.auth_epoch`, and `sessions.auth_epoch`.
+- Existing QA has Owner/ACTIVE=1, Admin/ACTIVE=1 and owner_guard=1; auth_epoch exists, but Admin assignment rows=0.
+- QA Worker v3 has `BINER_BOOTSTRAP_KEY`, `DB`, and `DIPAY_MODE=sandbox` binding names; direct Owner credential names are absent. Since an Owner already exists, current preflight returns `OWNER_REAUTH_CREDENTIALS_REQUIRED` without both `OWNER_USERNAME` and `OWNER_PASSWORD`. QA Owner re-authentication is not accepted.
+- No Owner/Admin/user/session or secret was changed. Evidence: [G0-R707](evidence/run707-production-qa-parity-restore-guard-20270102-0822.md).
