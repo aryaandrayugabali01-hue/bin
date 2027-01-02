@@ -935,3 +935,8 @@ Run #53273539790 completed; artifact 18454709397 SHA-256 `0238f353730764b104548d
 - PR #186 exact-head CI #53235613205 remains 422/422 PASS, deployment skipped. PR #176 remains Draft/unmerged and incompatible with the active BOS Top Up-disabled/no-IDR authority.
 - Current production restore and Worker rollback remain NOT VERIFIED. Cloudflare Time Travel restore is destructive and overwrites D1 in place; no production restore was executed.
 - Evidence: [G0-R718](evidence/run718-exact-head-d1-provider-recheck-20270102.md).
+
+
+## G0-R718B — public baseline artifact verification (2027-01-02T17:36+07:00)
+
+Workflow #53273539790 artifact #18454709397 SHA-256 `0238f353730764b104548d22ba831d818f288470a1d97247f70fe13af2061f8f` contains 48 captures; all 48 screenshot hashes verify. Viewports are 1365×900 desktop and 390×844 mobile. workers.dev capture results are 24/24 PASS; custom-domain captures are 24/24 NO_GO due HTTP 403 Cloudflare challenge. The 90-request route matrix is 72 PASS / 16 NO_GO / 2 OBSERVED. NO_GO includes /api/ready=503 on both hosts and five missing hero assets=404 on both hosts. No production/public/auth changes. Full evidence: [G0-R718B](evidence/run718b-public-baseline-run15-20270102.md).
