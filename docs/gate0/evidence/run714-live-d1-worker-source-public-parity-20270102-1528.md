@@ -77,3 +77,8 @@ Exact active Worker source commit `f7d53334da560831c409a8425130416a13dce748` was
 - Source-level outcome separation remains: market reference is not an input to the Koin outcome engine. Runtime provider rights, fresh quote/ohlc acceptance and exact four-pair/five-timeframe production data remain BELUM TERBUKTI.
 
 No production or QA market request was made in this sub-check; this was source inspection only. Full run evidence: [G0-R714](run714-live-d1-worker-source-public-parity-20270102-1528.md).
+
+## 8. Current public provider and recovery documentation
+
+- Biquote Terms of Use (last updated 2026-09-30) explicitly permit commercial product use, display and caching of quotes/OHLC, while prohibiting raw-feed resale/redistribution and warning that data are indicative, may be delayed/incomplete/wrong, may be subject to underlying third-party terms, and have no SLA. Official source: https://api.biquote.io/terms.html. This supports Biquote's own display permission but does not establish underlying rights for each instrument/feed or guarantee runtime availability.
+- Cloudflare D1 Time Travel documentation updated 2026-12-31 states restore overwrites the database in place and is destructive; the restore API requires D1 Write. Current bookmark lookup is read-only. No production restore is authorized or performed. Official sources: https://developers.cloudflare.com/d1/reference/time-travel/ and https://developers.cloudflare.com/api/d1/time-travel/methods/restore/.
