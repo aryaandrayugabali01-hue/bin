@@ -996,3 +996,8 @@ The production live-observation artifact confirms the v95 workers.dev root loads
 ### G0-R709B decision supplement — 2027-01-02T10:30+07:00
 
 Current main source audit confirms `GET /api/market` still serves the legacy six-asset 24-hour ticker provider, not the required BTC/USDT, ETH/USDT, XAU/USD, EUR/USD × 1m/5m/15m/30m/1H visual reference. The Koin outcome engine has no market-price/provider dependency, preserving source-level outcome separation. Exact Market Reference implementation, freshness/stale states, provider rights and live acceptance remain unknown. Gate 0 remains **NO-GO**. Evidence: [G0-R709B](evidence/run709b-main-market-source-audit-20270102.md).
+
+
+### G0-R709C provider-rights decision supplement — 2027-01-02
+
+Official provider terms show additional unresolved rights gates: Kraken requires prior permission for certain non-personal commercial public market-data uses; Binance API market-data commercial use requires a separate written enterprise licence; CoinGecko prohibits use for or to promote gambling. Whether BINER's non-cash Koin game is covered by CoinGecko's prohibition and whether the account has Kraken/Binance permissions are **BELUM DIKETAHUI**. Market Reference cannot be accepted until provider rights and the required 4×5 timeframe coverage are evidenced. Gate 0 remains **NO-GO**. Evidence: [G0-R709C](evidence/run709c-market-provider-terms-20270102.md).
