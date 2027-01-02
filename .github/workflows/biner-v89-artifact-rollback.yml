@@ -3,19 +3,15 @@ name: BINER v89 Artifact Rollback After Migration 0041
 # All restore, migrations and compatibility requests run against isolated local D1.
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - audit/gate0-v11
-      - qa/biner-v11-12-symbols-qris-sync-20261224
-    paths:
-      - docs/gate0/evidence/run331-restore-rehearsal.trigger
-      - docs/gate0/evidence/run166-v89-artifact-rollback.trigger
-      - docs/gate0/evidence/run469-v89-artifact-rollback.trigger
-  pull_request:
-    branches:
-      - main
-    paths:
-      - docs/gate0/evidence/run331-restore-rehearsal.trigger
+    inputs:
+      confirm_export:
+        description: "YES only after explicit approval to export the existing production D1 snapshot read-only"
+        required: true
+        type: choice
+        options:
+          - "NO"
+          - "YES"
+        default: "NO"
 
 permissions:
   contents: read
@@ -56,6 +52,17 @@ jobs:
           CF_API_TOKEN: ''
           CLOUDFLARE_TOKEN: ''
         run: npm install --no-audit --no-fund
+
+      - name: Require explicit production D1 export approval
+        env:
+          CONFIRM_EXPORT: ${{ inputs.confirm_export }}
+          ALLOW_PRODUCTION_D1_EXPORT: ${{ vars.ALLOW_PRODUCTION_D1_EXPORT }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$CONFIRM_EXPORT" = "YES" || { echo "::error::confirm_export must be YES."; exit 1; }
+          test "$ALLOW_PRODUCTION_D1_EXPORT" = "true" || { echo "::error::Repository variable ALLOW_PRODUCTION_D1_EXPORT must be true."; exit 1; }
+          echo "Explicit production snapshot export approval verified."
 
       - name: Export production D1 snapshot (read-only)
         env:
