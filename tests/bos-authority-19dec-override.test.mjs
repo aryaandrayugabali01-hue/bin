@@ -27,7 +27,7 @@ test('Direct BOS 19-Dec authority overrides the withdrawn 1-Jan product claims',
   }
   assert.match(authority, /PROBABILITY only/);
   assert.match(authority, /BATCH_QUOTA is retired/);
-  assert.match(authority, /r = 0\.85–0\.95/);
+  assert.ok(authority.includes('profit component `r` from 0.85–0.95 inclusive in 0.01 steps'));
   assert.match(authority, /1\.85x–1\.95x/);
   assert.match(authority, /Admin Winrate.*not a payout multiplier/);
   assert.doesNotMatch(authority, /1 Koin = Rp100|12-symbol catalogue|QRIS Dipay Top Up is mandatory/);
