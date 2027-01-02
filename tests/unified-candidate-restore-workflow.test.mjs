@@ -4,9 +4,13 @@ import test from 'node:test';
 
 const workflow = await readFile(new URL('../.github/workflows/biner-gate0-candidate-restore.yml', import.meta.url), 'utf8');
 
-test('unified candidate restore is restricted to the dedicated PR 166 QA branch sentinel', () => {
-  assert.match(workflow, /branches:\s*\n\s*-\s*qa\/biner-v11-12-symbols-qris-sync-20261224/);
-  assert.match(workflow, /paths:\s*[\s\S]*docs\/gate0\/evidence\/unified-pr166-restore\.trigger/);
+test('unified candidate restore is manual-only and requires explicit production export approval', () => {
+  assert.match(workflow, /workflow_dispatch:[\\s\\S]*?confirm_export/);
+  assert.match(workflow, /CONFIRM_EXPORT:\\s*\\$\\{\\{\\s*inputs[.]confirm_export\\s*\\}\\}/);
+  assert.match(workflow, /ALLOW_PRODUCTION_D1_EXPORT:\\s*\\$\\{\\{\\s*vars[.]ALLOW_PRODUCTION_D1_EXPORT\\s*\\}\\}/);
+  assert.match(workflow, /test "\\$CONFIRM_EXPORT" = "YES"/);
+  assert.match(workflow, /test "\\$ALLOW_PRODUCTION_D1_EXPORT" = "true"/);
+  assert.doesNotMatch(workflow, /^\\s*(?:push|pull_request):\\s*$/m);
 });
 
 test('restore checks out and verifies the exact triggering candidate commit', () => {
