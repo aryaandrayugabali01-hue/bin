@@ -1047,3 +1047,13 @@ No production Worker/D1, public/auth pages, balances, ledger, rounds, settlement
 ## G0-R711A — production release control audit (2027-01-02T12:34+07:00)
 
 Current main `.github/workflows/deploy.yml` uses manual dispatch, three explicit YES inputs, an exact current audit-branch HEAD check, and exact Gate 0 GO / backup-restore PASS / Worker-rollback PASS markers. Owner preflight, D1 migration and deploy are skipped when the supported GitHub Actions Cloudflare token is absent; token presence remains **BELUM DIKETAHUI**. The deploy job has no `environment:` protection declaration and GitHub reports main branch protection disabled with no required status checks, so protected reviewer enforcement is not evidenced. Current main Owner preflight requires direct Owner credentials for recovery after first claim; production Owner and Owner secret bindings remain absent. Gate 0 remains **NO-GO**. No workflow was dispatched and no production resource was changed. Evidence: [G0-R711A](evidence/run711a-main-release-gate-source-audit-20270102-1234.md).
+
+## G0-R712 — decision refresh (2027-01-02T13:24+07:00)
+
+**GATE0_DECISION: NO-GO.**
+
+Fresh exact-head CI confirms PR #176 602 pass / 0 fail / 1 skipped (restored-production-D1 Admin A/B isolation) and PR #186 422/422 pass. PR #176 remains Draft/unmerged and includes Top Up/Dipay, IDR_PER_KOIN and migration 0041, which conflict with the active 19-Dec authority. Production Worker v95 at 100% is from PR #176 lineage; live config still exposes `topUp.enabled=true` while readiness is false.
+
+Fresh production D1 SELECT confirms migration 0028, Owner=0, owner_guard=0, active Admin=0, no assignment/auth_epoch schema, zero Koin accounts/ledger/rounds/policies, legacy six-symbol round CHECK, 100,000.00 Koin stake trigger ceiling and retained BATCH_QUOTA schema constraints. Current main source accepts four pair labels and 50,000.00 Koin, so source/schema parity is not proven. Market Reference still lacks the required four pairs × five timeframes, provider rights/classification remain unresolved, custom-domain public routes are edge-blocked, and production restore/rollback is not verified.
+
+No production Worker/D1, user, role, session, balance, ledger, round, settlement, secret, public or auth mutation occurred. D1 query metadata reports `rows_written=0`. Full evidence: [G0-R712](evidence/run712-live-worker-d1-ci-market-20270102-1324.md).
