@@ -546,3 +546,12 @@ D1 Time Travel current and 7-day-prior bookmark GETs both succeeded. Worker v94 
 - Cloudflare D1 Time Travel GET `/time_travel/bookmark` returned a current bookmark for `biner-db`.
 - No Time Travel restore POST was sent. The current bookmark confirms a restore point identifier exists; actual production restore and seven-day historical bookmark selection remain NOT VERIFIED in this run.
 - No D1 data was changed. The D1 query metadata remains `rows_written=0`, `changed_db=false`.
+
+
+## G0-R724 — refreshed production identity and current QA heads
+
+- Current main remains `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`; audit branch pre-run was `6d0b9d6a9724a808b74659222c0bbd1812ee8f3b`.
+- Production Worker `biner` is v95 at 100% traffic; active version `64964be0-4b03-451b-a4ab-f89bad948723`, deployment `836d7011-5551-432f-9756-cbd4b7406a8e`, source annotation `f7d53334da560831c409a8425130416a13dce748`.
+- D1 binding `DB` → `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; migration head remains 0028. Fresh SELECT-only inventory shows 26 sqlite_master table entries and 34 triggers; Owner=0, owner_guard rows=0, active Admin=0; assignment/auth_epoch absent; Koin account/ledger/round/policy rows=0; Top Up table absent.
+- PR #176 exact-head CI #53242072447 and UI Boot QA #53242072442 completed SUCCESS; one restored-production Admin A/B test remains skipped. PR #170 navigation correction commit `f6ffe9ddca34576d50f5e247578c6422e033ef54` is in the same QA branch; exact-head CI #53318018032 was running at capture.
+- Evidence: [G0-R724](evidence/run724-pr176-ci-ui-pr170-nav-fix-d1-recheck-20270102-2228.md). Gate 0 remains NO-GO.
