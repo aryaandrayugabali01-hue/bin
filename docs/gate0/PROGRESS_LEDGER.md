@@ -1055,3 +1055,17 @@ The accepted WebP artifact hashes above were recomputed from the exact committed
 **Blockers:** production Owner and active Admin absent; Owner secrets absent; D1 schema parity incomplete; QA Owner re-auth blocked and Admin assignment rows 0; PR #176 Top Up/IDR/migration-0041 divergence; Market Reference NOT_READY; custom-domain public baseline and actual production restore/Worker rollback evidence incomplete.
 
 **Next exact task:** G0-R708 — poll PR #176 exact-head CI #6790 and UI Boot QA #32; inspect failures if any; reconcile the candidate's Top Up/IDR/market contract against current main before merge consideration; continue Owner and public baseline evidence.
+
+## G0-R707B — policy resolver regression fix (2027-01-02 08:22 WIB)
+
+**Task ID:** G0-R707B  
+**Branch/PR:** `fix/gate0-probability-only-fail-closed-20270102`, Draft PR #186.  
+**Commit:** `23b4b9ca4f85d99e1d3ad92849fb09377994d5fe` (resolver); `f554fd6cbfc0177a8796ee1594501b7df21612a3` (tests/head).
+
+**Defect reproduced:** active GLOBAL BATCH_QUOTA/batch_size rows were silently treated as PROBABILITY because `resolvePolicy()` ignored persisted distribution fields and always emitted PROBABILITY.
+
+**Fix:** fail closed for active invalid GLOBAL or PER_USER policy rows; retain fallback to valid GLOBAL when a PER_USER legacy row is expired. Added three regression tests. No schema, ledger, round, payout or production changes.
+
+**Validation:** PR #186 exact-head Biner CI #6804 running at capture (PENDING).
+
+**Next:** poll PR #186 exact-head CI; if it fails, repair tests/code on the same branch. Do not merge until CI and full Gate 0 evidence pass.
