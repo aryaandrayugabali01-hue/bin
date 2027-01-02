@@ -620,3 +620,7 @@ The custom domain `biner.my.id` returned Cloudflare challenge HTTP 403 for all t
 ## G0-R706 — deployed-version visual baseline status (2027-01-02T07:27:00+07:00)
 
 The accepted Run655 public baseline remains evidence for its recorded source/deployment only. Current active Worker v95 is deployed from PR #176 source commit f7d53334da560831c409a8425130416a13dce748, not current main. Run706 did not capture a new full-route screenshot set or perform the same-viewport visual comparison against the v95 deployment. Current-v95 public visual parity therefore remains BELUM DIKETAHUI; no new public baseline PASS is claimed. The workers.dev live observation completed, but the custom domain remains subject to the previously recorded Cloudflare challenge and is not treated as an origin response.
+
+### G0-R706 live route observation — 2027-01-02T07:27:00+07:00
+
+Production Live Observation run 53223016053 completed SUCCESS as a non-mutating probe. On workers.dev: root HTTP 200, /api/health HTTP 200, /api/ready HTTP 503 with NOT_READY, /api/config HTTP 200 but schemaReady=false and market resolution NOT_READY; unauthenticated Member instruments/auth/me/Top Up probes returned 401. On biner.my.id, every tested route returned HTTP 403 Cloudflare challenge. This is edge-blocked evidence, not an origin response or public-baseline PASS. No same-viewport screenshot comparison was completed in this run.
