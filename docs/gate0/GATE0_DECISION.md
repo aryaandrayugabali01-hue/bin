@@ -1158,3 +1158,8 @@ Source-level Member UI cash boundary is PASS: authenticated Member route dispatc
 Public visual stability on workers.dev is supported by same-route/same-viewport Run 14/15 comparison: 20/24 exact pixel matches; the only four tiny differences (0.0323% desktop and 0.0736% mobile) are confined to the live market-ticker strip. Full PUBLIC_BASELINE remains NO-GO due custom-domain challenge, /api/ready 503 and five missing hero assets.
 
 Exact-head PR #60 CI #53285893216 passes 440/440 with deployment skipped. PR #60 remains Draft and its branch is 2 commits behind/2,874 ahead of current main with 300 changed paths; it is not merge-ready. Overall GATE0 remains NO-GO because production Owner/assignment/auth parity, production-snapshot A/B acceptance, market provider rights/coverage, public route acceptance and production restore/rollback remain unresolved.
+
+
+## G0-R718E — market-data commercial classification
+
+The closed-loop non-cash Koin contract does not, by itself, prove that BINER's use of public market data is non-commercial or outside gambling restrictions. Binance's current FAQ says free/pre-launch features can still be commercial when they support paid memberships, attract customers or promote services; the actual BINER membership/commercial model remains BELUM DIKETAHUI. CoinGecko's gambling restriction also remains unresolved. No provider is approved until exact symbol coverage and account-specific display rights are documented. Market Reference remains a critical NO-GO item.

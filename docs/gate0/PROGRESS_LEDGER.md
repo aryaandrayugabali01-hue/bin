@@ -1300,3 +1300,12 @@ Run #53273539790 artifact 18454709397 confirms on both hosts: Top Up enabled=tru
 - Current PR #60 branch compare: 2 behind / 2,874 ahead of main, 300 changed paths; includes source, migrations and workflows, remains Draft/unmerged and not merge-ready.
 - Evidence: [G0-R718C](evidence/run718c-member-ui-public-visual-review-20270102.md); FRONTEND_ROUTE_MAP.md, PUBLIC_BASELINE.md, MARKET_REFERENCE_AUDIT.md, QA_RELEASE_BASELINE.md and GATE0_DECISION.md updated.
 - Production boundary unchanged. Next exact task: reconcile the two-commit mainline gap and review runtime/migration differences on the audit branch against current main and BOS authority; continue production Owner/assignment and provider entitlement evidence. Gate 0 remains NO-GO.
+
+
+### G0-R718E — market-data rights classification (2027-01-02T17:49 WIB)
+
+- Refreshed official Binance API Market Data Terms and FAQ. Terms v1.0 updated 2026-12-04 grant a non-commercial licence; commercial use requires a separate written enterprise data licence. FAQ dated 2026-12-21 clarifies free/pre-launch features can still be commercial if they support paid memberships, attract customers or promote services.
+- BINER's closed-loop non-cash Koin rule means the FAQ's cash-payout simulator example is not a direct match, but the actual membership/commercial model remains BELUM DIKETAHUI. CoinGecko's prohibition on use for/to promote gambling also remains unresolved. No provider is approved.
+- No API key/secret or provider API was accessed; no Worker or production setting changed.
+- Evidence sources are appended to `MARKET_REFERENCE_AUDIT.md`; current exact-head CI #53286392040 passed 440/440 with deployment skipped.
+- Next exact task: continue provider entitlement and exact-pair verification; reconcile audit branch's two-commit gap and 300-path diff against current main before any merge/release. Gate 0 remains NO-GO.

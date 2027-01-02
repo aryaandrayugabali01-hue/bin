@@ -2045,3 +2045,12 @@ Twelve Data's current cryptocurrency product page advertises real-time access to
 - **Twelve Data:** external display requires Venture or Enterprise; redistribution requires Enterprise+; attribution is required. Its business pricing page states non-US regional price data may need additional commercial approval. The product page advertises all crypto pairs across 180+ exchanges, but exact BTC/USDT and ETH/USDT rows and BINER account entitlement remain unverified. Sources: https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data ; https://twelvedata.com/pricing-business ; https://twelvedata.com/cryptocurrency.
 
 No provider is approved yet. Market Reference is visual-only, but external display rights still apply. No API key or secret was read, no provider API call was made, and no Worker configuration changed.
+
+
+## G0-R718E — Binance commercial-status clarification (2027-01-02)
+
+Binance's current API Market Data FAQ (dated 21 December 2026) clarifies that a feature may still be commercial even when it is free or pre-launch if it supports paid memberships, attracts customers, promotes services or otherwise benefits a business. It separately identifies paid simulators/evaluation platforms with cash payouts as commercial examples. BINER's approved closed-loop, non-cash Koin rules mean the cash-payout example does not directly describe this product, but the non-cash design alone does not prove non-commercial status. BINER's actual membership/commercial model is BELUM DIKETAHUI.
+
+Accordingly, Binance public market data is not cleared for BINER display unless the business-use classification is established and, if commercial, a written enterprise data licence is executed. The same unresolved product classification is relevant to CoinGecko's prohibition on API use for or to promote gambling. Do not infer that "non-cash" automatically removes either restriction.
+
+Source: https://github.com/binance/binance-public-data/blob/master/FAQ.md (FAQ dated 21 December 2026); https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf (API Market Data Terms, updated 4 December 2026); https://www.coingecko.com/en/api_terms.
