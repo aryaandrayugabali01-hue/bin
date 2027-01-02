@@ -1297,3 +1297,8 @@ Gate 0 remains NO-GO for round/ledger/provisioning/schema/migration/deployment a
 5. Existing public baseline remains Run 655 PASS; no new screenshot set was captured in this run.
 
 No public/auth page, production Worker, D1, binding, secret, user, balance, ledger, round, settlement or traffic was changed. D1 reads were SELECT-only (`rows_written=0`). Evidence: [G0-R724](evidence/run724-pr176-ci-ui-pr170-nav-fix-d1-recheck-20270102-2228.md).
+
+
+## G0-R724A decision addendum — corrected PR #170 head
+
+Gate 0 remains **NO-GO**. PR #170 now has a minimal Member-only route correction and aligned regression assertions at exact head `32600d8e92adf1ca1c83f32e28ef77bc6ca1eab1`. Biner CI #53318332171 and G0-537 #53318327783 are IN_PROGRESS; direct Owner/Admin/Global-50 QA has not completed. PR #176 remains Draft/unmerged due Top Up/Dipay migration 0041 and its skipped restored-production A/B test. Production D1/Worker and public/auth pages remain unchanged.
