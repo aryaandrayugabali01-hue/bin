@@ -516,3 +516,12 @@ Fresh Cloudflare GET confirms only ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT
 ## G0-R720B — Owner/Admin local acceptance on clean non-cash candidate
 
 PR #170 exact-head G0-537 #53084309497 passed on disposable local D1: direct Owner credential login, singleton owner_guard, Owner-created Admin, Admin direct login and role boundary, and initial Global 50.00% PROBABILITY policy with Admin as actor and immutable audit. The candidate explicitly requires Top Up schema absent. This proves candidate local behavior only; production Owner=0, owner_guard=0, active Admin=0, Owner secret names absent, assignment/auth_epoch schema absent, and authenticated production A/B isolation remains unproven. Candidate is 2 commits behind current main and needs 19-Dec authority reconciliation plus exact-head rerun.
+
+
+## G0-R721 — Owner provisioning candidate versus production custody (2027-01-02T19:23:20+07:00)
+
+- PR #183 head 9a6b38ae3a76139cd851538b3b78bce35a551606 adds Owner-only managed Admin provisioning through /api/owner/admins and rejects Member/Admin provisioning attempts. Exact-head Biner CI #53119331234 passed 422/422, 0 failed, 0 skipped; deploy job SKIPPED.
+- This is source/local-D1 evidence only. Production secret binding names still omit OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY; no secret values were read. Production Owner=0, owner_guard=0 and active Admin=0.
+- Production admin_user_assignments is absent; auth_epoch is absent from users and sessions. PR #176's restored-production-D1 Admin A/B HTTP integration test remains skipped in CI #53242072447. Authenticated production A/B isolation is still BELUM TERBUKTI.
+- PR #170 remains the clean non-cash Owner/Admin candidate, but its branch is 2 commits behind current main and requires current authority reconciliation plus exact-head rerun.
+- No user, role, session, credential, secret, binding or D1 row changed. Evidence: [G0-R721](evidence/run721-current-worker-d1-pr176-owner-public-market-recheck-20270102-1923.md).
