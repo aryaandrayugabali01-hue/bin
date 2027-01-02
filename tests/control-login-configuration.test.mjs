@@ -19,6 +19,7 @@ function controlLoginSource() {
 
 async function invokeControlLogin({ role = 'admin', env = {}, body, managed = null, passwordValid = false }) {
   const rateLimitWrites = [];
+  let ensureControlUserCalls = 0;
   const context = {
     env: {
       ...env,
@@ -46,9 +47,10 @@ async function invokeControlLogin({ role = 'admin', env = {}, body, managed = nu
     constantTimeEqual: (left, right) => left === right,
     digest: async () => 'managed-admin-fingerprint',
     verifyPassword: async () => passwordValid,
-    ensureControlUser: async (_env, _role, username) => ({
-      id: 'control-1', email: username, display_name: username, role, status: 'ACTIVE'
-    }),
+    ensureControlUser: async (_env, _role, username) => {
+      ensureControlUserCalls += 1;
+      return { id: 'control-1', email: username, display_name: username, role, status: 'ACTIVE' };
+    },
     sessionForUser: async () => 'session-token',
     audit: async () => {},
     sessionCookie: () => 'session-cookie',
@@ -59,34 +61,44 @@ async function invokeControlLogin({ role = 'admin', env = {}, body, managed = nu
     controlLoginSource() + '\ncontrolLogin(request, env, role);',
     context
   );
-  return { result, rateLimitWrites };
+  return { result, rateLimitWrites, ensureControlUserCalls };
 }
 
-test('missing Admin credentials return a configuration error without consuming login attempts', async () => {
-  const { result, rateLimitWrites } = await invokeControlLogin({
-    env: { ADMIN_USERNAME: 'bineradmin' },
-    body: { username: 'bineradmin', password: 'anything' }
-  });
-  assert.equal(result.kind, 'fail');
-  assert.equal(result.status, 503);
-  assert.equal(result.code, 'CONTROL_LOGIN_NOT_CONFIGURED');
-  assert.match(result.message, /ADMIN_PASSWORD/);
-  assert.equal(rateLimitWrites.length, 0);
-});
-
-test('configured Admin credentials with a wrong password remain an authentication failure', async () => {
-  const { result, rateLimitWrites } = await invokeControlLogin({
-    env: { ADMIN_USERNAME: 'bineradmin', ADMIN_PASSWORD: 'correct-secret' },
-    body: { username: 'bineradmin', password: 'wrong-secret' }
+test('legacy Admin secret bindings cannot create an account or bypass Owner provisioning', async () => {
+  const { result, rateLimitWrites, ensureControlUserCalls } = await invokeControlLogin({
+    env: { ADMIN_USERNAME: 'legacy-admin', ADMIN_PASSWORD: 'legacy-admin-secret' },
+    body: { username: 'legacy-admin', password: 'legacy-admin-secret' }
   });
   assert.equal(result.kind, 'fail');
   assert.equal(result.status, 401);
   assert.equal(result.code, 'INVALID_CREDENTIALS');
   assert.equal(rateLimitWrites.length, 1);
+  assert.equal(ensureControlUserCalls, 0, 'Admin login must never auto-create a control account');
 });
 
-test('an active managed Admin can still log in without bootstrap secrets', async () => {
-  const { result, rateLimitWrites } = await invokeControlLogin({
+test('an existing managed Admin with an incorrect password remains an authentication failure', async () => {
+  const { result, rateLimitWrites, ensureControlUserCalls } = await invokeControlLogin({
+    body: { username: 'opsadmin', password: 'wrong-password' },
+    managed: {
+      id: 'admin-1',
+      email: 'managed-admin@example.internal',
+      display_name: 'opsadmin',
+      role: 'admin',
+      status: 'ACTIVE',
+      password_hash: 'stored-hash'
+    },
+    passwordValid: false
+  });
+  assert.equal(result.kind, 'fail');
+  assert.equal(result.status, 401);
+  assert.equal(result.code, 'INVALID_CREDENTIALS');
+  assert.equal(rateLimitWrites.length, 1);
+  assert.equal(ensureControlUserCalls, 0);
+});
+
+test('Owner-provisioned Admin login uses the managed account even when legacy secrets exist', async () => {
+  const { result, rateLimitWrites, ensureControlUserCalls } = await invokeControlLogin({
+    env: { ADMIN_USERNAME: 'legacy-admin', ADMIN_PASSWORD: 'legacy-admin-secret' },
     body: { username: 'opsadmin', password: 'managed-password' },
     managed: {
       id: 'admin-1',
@@ -102,7 +114,21 @@ test('an active managed Admin can still log in without bootstrap secrets', async
   assert.equal(result.status, 200);
   assert.equal(result.payload.authenticated, true);
   assert.equal(result.payload.user.role, 'admin');
+  assert.equal(result.payload.user.id, 'admin-1');
   assert.equal(rateLimitWrites.length, 1);
+  assert.equal(ensureControlUserCalls, 0, 'managed Admin login must not provision another account');
+});
+
+test('direct Owner credentials retain the singleton Owner bootstrap path', async () => {
+  const { result, ensureControlUserCalls } = await invokeControlLogin({
+    role: 'owner',
+    env: { OWNER_USERNAME: 'owner-qa', OWNER_PASSWORD: 'owner-secret' },
+    body: { username: 'owner-qa', password: 'owner-secret' }
+  });
+  assert.equal(result.kind, 'json');
+  assert.equal(result.status, 200);
+  assert.equal(result.payload.user.role, 'owner');
+  assert.equal(ensureControlUserCalls, 1);
 });
 
 test('the control login notice announces configuration errors accessibly', () => {

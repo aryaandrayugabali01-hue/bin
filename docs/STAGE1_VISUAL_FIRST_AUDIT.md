@@ -1,8 +1,5 @@
 # BINER Stage 1 Visual-First: Audit Sumber dan Peta Halaman
 
-> **Historical snapshot — 9 December 2026.** This report is retained for audit history only. It predates the current BOS product authority. Use [BOS_PRODUCT_AUTHORITY_2027-01-01.md](BOS_PRODUCT_AUTHORITY_2027-01-01.md) for current product decisions and [BINER_EXECUTION_STATE.md](BINER_EXECUTION_STATE.md) for current implementation evidence. Any older wallet, Dipay, symbol, timeframe or Koin/Rupiah assumptions in this report are superseded where they conflict.
-
-
 Tanggal audit: 9 Desember 2026  
 Acuan: `BINER_ACUAN_IMPLEMENTASI_v1.1` (Markdown sebagai sumber terstruktur, DOCX dan PDF sebagai salinan baca)  
 Repository: `aryaandrayugabali01-hue/bin`  

@@ -175,10 +175,11 @@ test('A failed due-round update remains eligible for cron recovery', async () =>
 test('Global Winrate is the fallback and a verified Per User policy overrides it', async () => {
   const now=new Date().toISOString();
   const global={scope:'GLOBAL',is_enabled:1,expires_at:null,target_winrate_bp:6100,version:3,
-    distribution_mode:'BATCH_QUOTA',batch_size:500,effective_at:now};
+    distribution_mode:'PROBABILITY',batch_size:null,effective_at:now};
   const user={scope:'PER_USER',is_enabled:1,expires_at:null,target_winrate_bp:7350,version:2,effective_at:now};
   const dbFor=(userPolicy)=>({prepare(sql){const statement={values:[],bind(...values){this.values=values;return this;},
     async first(){if(sql.includes('koin_policy_control'))return {is_paused:0};
+      if(sql.includes('system_control'))return {is_paused:0};
       if(sql.includes("scope='GLOBAL'"))return global;
       if(sql.includes("scope='PER_USER'"))return userPolicy;
       throw new Error('Unexpected policy SQL '+sql);}};return statement;}});
@@ -191,6 +192,58 @@ test('Global Winrate is the fallback and a verified Per User policy overrides it
   assert.equal(overridden.policy.effectiveWinrateBp,7350);
   assert.equal(overridden.policy.scope,'PER_USER');
   assert.equal(overridden.policy.distributionMode,'PROBABILITY');
+});
+
+test('Legacy batch Global policy is ignored instead of being reinterpreted as PROBABILITY', async () => {
+  const now=new Date().toISOString();
+  const legacyGlobal={scope:'GLOBAL',is_enabled:1,expires_at:null,target_winrate_bp:6100,version:3,
+    distribution_mode:'BATCH_QUOTA',batch_size:500,effective_at:now};
+  const DB={prepare(sql){
+    const statement={values:[],bind(...values){this.values=values;return this;},async first(){
+      if(sql.includes('koin_policy_control'))return {is_paused:0};
+      if(sql.includes('system_control'))return {is_paused:0};
+      if(sql.includes("scope='GLOBAL'"))return legacyGlobal;
+      if(sql.includes("scope='PER_USER'"))return null;
+      throw new Error('Unexpected policy SQL '+sql);
+    }};
+    return statement;
+  }};
+  const result=await resolvePolicy({DB},'member-1',now);
+  assert.equal(result.configured,false);
+  assert.equal(result.paused,false);
+  assert.equal(result.reason,'GLOBAL_POLICY_MODE_RETIRED');
+  assert.equal(result.policy,null);
+});
+
+test('Legacy Per User distribution and batch fields are ignored and Global PROBABILITY remains effective', async () => {
+  const now=new Date().toISOString();
+  const global={scope:'GLOBAL',is_enabled:1,expires_at:null,target_winrate_bp:6100,version:3,
+    distribution_mode:'PROBABILITY',batch_size:null,effective_at:now};
+  const legacyUsers=[
+    {scope:'PER_USER',is_enabled:1,expires_at:null,target_winrate_bp:7350,version:2,
+      distribution_mode:'BATCH_QUOTA',batch_size:500,effective_at:now},
+    {scope:'PER_USER',is_enabled:1,expires_at:null,target_winrate_bp:7350,version:3,
+      distribution_mode:'PROBABILITY',batch_size:null,effective_at:now},
+    {scope:'PER_USER',is_enabled:1,expires_at:null,target_winrate_bp:7350,version:4,
+      distribution_mode:null,batch_size:500,effective_at:now}
+  ];
+  for (const userPolicy of legacyUsers) {
+    const DB={prepare(sql){
+      const statement={bind(...values){this.values=values;return this;},async first(){
+        if(sql.includes('koin_policy_control'))return {is_paused:0};
+        if(sql.includes('system_control'))return {is_paused:0};
+        if(sql.includes("scope='GLOBAL'"))return global;
+        if(sql.includes("scope='PER_USER'"))return userPolicy;
+        throw new Error('Unexpected policy SQL '+sql);
+      }};
+      return statement;
+    }};
+    const result=await resolvePolicy({DB},'member-1',now);
+    assert.equal(result.configured,true);
+    assert.equal(result.policy.scope,'GLOBAL');
+    assert.equal(result.policy.effectiveWinrateBp,6100);
+    assert.equal(result.policy.userPolicyVersion,null);
+  }
 });
 
 test('Duplicate round requests are idempotent per Member and reject changed payloads',()=>{
@@ -229,7 +282,7 @@ test('Admin and database contracts expose only Global/Per User Winrate controls'
   assert.match(engine,/UNSUPPORTED_POLICY_FIELD/);
   assert.match(contractMigration,/KOIN_GLOBAL_POLICY_WINRATE_ONLY/);
   assert.match(contractMigration,/KOIN_PER_USER_POLICY_WINRATE_ONLY/);
-  assert.doesNotMatch(engine,/BATCH_QUOTA|computeBatchQuota|allocateBatchOutcome/);
+  assert.doesNotMatch(engine.replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, ''), /BATCH_QUOTA|computeBatchQuota|allocateBatchOutcome/);
   assert.match(engine,/unsupportedFields = \['payout','payoutMultiplier','payoutFactor'/);
   assert.doesNotMatch(engine,/MIN_PAYOUT_FACTOR|MAX_PAYOUT_FACTOR|randomPayoutFactor/);
 });
@@ -278,7 +331,7 @@ test('BINER v1.1 formally retires BATCH_QUOTA and supports PROBABILITY only', ()
   assert.ok(productContract.includes('active policy/round rows must use `PROBABILITY`'));
   assert.match(productAmendment, /BOS officially removes `BATCH_QUOTA`/);
   assert.ok(productAmendment.includes('The only supported outcome distribution is **PROBABILITY**'));
-  assert.doesNotMatch(engine, /BATCH_QUOTA|computeBatchQuota|allocateBatchOutcome/);
+  assert.doesNotMatch(engine.replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, ''), /BATCH_QUOTA|computeBatchQuota|allocateBatchOutcome/);
 });
 
 test('Obsolete legacy trading position contracts are removed and Koin rounds remain separate', () => {
@@ -286,4 +339,35 @@ test('Obsolete legacy trading position contracts are removed and Koin rounds rem
   assert.match(legacyRetirement,/DROP TABLE IF EXISTS trade_open_rate_limits/);
   assert.match(migration,/CREATE TABLE IF NOT EXISTS koin_rounds/);
   assert.doesNotMatch(legacyRetirement,/DROP TABLE IF EXISTS koin_rounds/);
+});
+
+
+test('Owner global pause is rechecked in the atomic Koin round insert', () => {
+  const start = engine.indexOf('async function startRound(');
+  const end = engine.indexOf('async function memberHandler(', start);
+  assert.ok(start >= 0 && end > start, 'startRound source must be present');
+  const createRound = engine.slice(start, end);
+  assert.match(createRound, /WHERE EXISTS \(\s*SELECT 1 FROM koin_policy_control\s+WHERE singleton_id=1 AND is_paused=0\s*\)\s+AND EXISTS \(\s*SELECT 1 FROM system_control\s+WHERE singleton_id=1 AND is_paused=0\s*\)/,
+    'round insertion must atomically recheck both Admin Koin pause and Owner global pause');
+});
+
+test('Owner cannot write Admin Winrate or provision Koin through Admin Koin endpoints', async () => {
+  const paths = [
+    '/api/admin/koin/policies/global',
+    '/api/admin/koin/accounts/11111111-1111-4111-8111-111111111111/provision',
+    '/api/admin/koin/pause'
+  ];
+  for (const path of paths) {
+    const response = await handleKoinRequest(
+      new Request('https://example.test' + path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}'
+      }),
+      { DB: {} },
+      { id: 'owner-1', role: 'owner' }
+    );
+    assert.equal(response.status, 403);
+    assert.equal((await response.json()).error.code, 'FORBIDDEN');
+  }
 });
