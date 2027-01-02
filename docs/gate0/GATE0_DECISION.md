@@ -1019,3 +1019,13 @@ PR #186 exact-head CI passes 422/422 and deploy is skipped. It remains Draft/unm
 Current main is `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`; branch protection is disabled. Cloudflare confirms Worker v95 at 100%. Production D1 remains migration 0028, Owner=0, owner_guard=0, no active Admin, no assignment/auth_epoch/Top Up schema, no Koin rows, and a 100,000.00 Koin stake ceiling. Market Reference remains nonconformant and provider rights are not fully evidenced. D1 Time Travel bookmark lookup is proven; actual restore is not. Public baseline and authenticated live acceptance remain incomplete.
 
 No production or public/auth mutation occurred. All production SQL was SELECT-only, `rows_written=0`, `changed_db=false`. Evidence: [G0-R710](evidence/run710-ci-pr176-contract-d1-20270102-1129.md).
+
+
+### G0-R710B — fresh production live observation
+
+Live Observation #53242072485 / job #164879849105 completed successfully with overall status `APPLICATION_REACHED_ON_AT_LEAST_ONE_HOST`:
+- Custom-domain probes for `biner.my.id`: all tested routes returned HTTP 403 Cloudflare challenge.
+- workers.dev: home HTTP 200, health HTTP 200, readiness HTTP 503 / `NOT_READY`; market endpoint HTTP 200 but `MARKET_RESOLUTION_NOT_READY`; Top Up readiness false. Unauthenticated probes returned 401 as expected.
+- The browser boot QA reported logo breathing animation, old spinner/orbit absent, no page errors and no failed requests. Public landing content still describes the legacy digital-asset wallet/trading product and remains frozen.
+- This does not complete the public-route baseline: custom-domain challenge blocks direct route verification, and only the workers.dev host was reachable.
+- Evidence: [Production Live Observation #53242072485](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/53242072485).
