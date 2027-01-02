@@ -802,3 +802,8 @@ Evidence: [G0-R709](evidence/run709-exact-head-ci-d1-worker-20270102-1028.md).
 - Public landing screenshot/copy is old digital-asset wallet/trading marketing. Public pages are frozen and were not changed. This capture is supplemental mobile boot evidence, not completion of the all-route public baseline.
 
 Evidence: [G0-R709A](evidence/run709a-live-mobile-observation-20270102.md).
+
+
+### G0-R709D — D1 Time Travel bookmark capability
+
+Cloudflare D1 API GET-only bookmark lookup succeeded for the current production database and a seven-day-prior timestamp. This confirms bookmark retrieval, not a restore rehearsal. No restore POST was sent and production data was not changed. Synthetic local restore CI is not end-to-end production backup recovery. Evidence: [G0-R709D](evidence/run709d-d1-time-travel-bookmark-20270102.md).
