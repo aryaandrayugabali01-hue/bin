@@ -469,3 +469,22 @@ Read-only D1 Studio inspection reconfirmed database biner-db / binding DB / UUID
 - users and sessions PRAGMA column lists confirm no auth_epoch field.
 
 All statements were SELECT/PRAGMA only (rows_written=0, changed_db=false). No schema/data mutation.
+
+## G0-R707 — fresh production and QA D1 parity (2027-01-02T08:22:41+07:00)
+
+Production D1 read-only recheck:
+- Latest applied migration: `0028_winrate_multiplier_contract.sql`; 24 tables / 34 triggers.
+- Owner=0; owner_guard rows=0; Admin/CLOSED=1; user/ACTIVE=5; user/CLOSED=11.
+- `admin_user_assignments`, `koin_topup_orders`, `users.auth_epoch`, and `sessions.auth_epoch` are absent.
+- Koin accounts, ledger, rounds, policy versions, policy audit and batch rows are all 0.
+- Stake guard remains 100.00–100,000.00 Koin; six legacy symbols and BATCH_QUOTA remain in schema constraints; batch table has only a no-delete trigger.
+- D1 API query metadata: `changed_db=false`, `rows_written=0`.
+
+Existing QA D1 recheck:
+- 38 applied migrations; latest `0041_koin_topup_qris.sql`.
+- Owner/ACTIVE=1; Admin/ACTIVE=1; owner_guard=1; assignment rows=0; auth_epoch columns exist.
+- Koin accounts=0; one policy version at Global 50.00% was previously observed; Top Up order rows=0.
+- Retired batch INSERT/UPDATE/DELETE guards are present.
+- QA is not production parity evidence; the QA schema includes Top Up table 0041 while current BOS authority requires Top Up disabled.
+
+All SQL was SELECT-only; no migration/DDL/DML. Detailed evidence: [G0-R707](evidence/run707-production-qa-parity-restore-guard-20270102-0822.md).
