@@ -1393,3 +1393,17 @@ Main src/market-data.js blob bc918d5466e2a308682e8bd54561ed3f8d0c2357 is still a
 - Result: active authenticated Member renderer uses nine Koin-specific screens; test suites assert no IDR/Rp/DATA CONTOH/legacy wallet/trading content and disabled Top Up placeholder with no Top Up API. Main CI #53107088704 419/419 PASS; candidate restore regression #53084309482 520/520 PASS.
 - Boundary: generic legacy UI functions still exist but are not rendered for authenticated Member role; full visual acceptance of all 9 screens, 14 derived states, 3 Admin Winrate screens and viewports remains open. No UI source changed in this run.
 - Next: reconcile PR #170 with current main's two authority commits, then rerun exact-head UI/Owner/restore acceptance and verify full screen/state viewport coverage. Gate 0 remains NO-GO.
+
+
+### G0-R721 — exact-head CI, current production parity and provider/public recheck
+
+- Task ID: G0-R721-CURRENT-WORKER-D1-PR176-OWNER-PUBLIC-MARKET-RECHECK-001.
+- Evidence file commit: ffd6c1eaf1d6d925447875f606794254cd974110 on audit/gate0-v11.
+- Files updated: docs/gate0/GATE0_BASELINE.md; PUBLIC_BASELINE.md; MARKET_REFERENCE_AUDIT.md; AUTH_ISOLATION_AUDIT.md; OUTCOME_ADMIN_AUDIT.md; QA_RELEASE_BASELINE.md; GATE0_DECISION.md; PROGRESS_LEDGER.md; evidence/run721-current-worker-d1-pr176-owner-public-market-recheck-20270102-1923.md.
+- Package: exact Library ZIP SHA-256 verified; ZIP CRC PASS; MANIFEST 64/64 entries PASS.
+- GitHub: PR #176 exact-head CI 602/603 (one restored-production-D1 Admin A/B test skipped); UI Boot QA PASS; live observation PASS with custom-domain 403 and workers.dev readiness 503. PR #183 CI 422/422 PASS; PR #184 CI 420/420 PASS; audit branch CI #53291500441 445/445 PASS. Deploy jobs skipped.
+- Cloudflare: Worker v95 at 100%, source annotation f7d53334da560831c409a8425130416a13dce748. D1 migration 0028, 24 tables/34 triggers; Owner=0, owner_guard=0, active Admin=0; no admin_user_assignments/auth_epoch; Koin/policy/ledger/round rows=0; stake maximum 100,000.00 Koin; only batch no-delete trigger. All D1 reads SELECT/PRAGMA only, rows_written=0, changed_db=false.
+- Product conflict: PR #176 includes migration 0041, src/koin-topup.js, Dipay and IDR_PER_KOIN=100, so it is not mergeable under the active 19-Dec no-IDR/Top-Up-disabled authority. Current main src/index.js remains Top Up DISABLED and has no Dipay/IDR route.
+- Clean candidate: PR #170 head 0b69e95d0204aa2799cba80a3425e4bcbdb32ae5 has migration 0040 and no Top Up migration/module, but main is 2 commits ahead; exact-head rerun after authority reconciliation remains pending.
+- Boundary: no public/auth page, production Worker, deployment, D1, binding, secret, user, role, session, balance, ledger, round or settlement changed.
+- Next exact task: reconcile PR #170 with current main's final authority while preserving candidate-specific Owner/UI QA tests; rerun exact-head Biner CI, G0-537 and snapshot-to-local restore. Continue production Owner credential custody, provider rights/coverage, public baseline and rollback evidence. Gate 0 remains NO-GO.
