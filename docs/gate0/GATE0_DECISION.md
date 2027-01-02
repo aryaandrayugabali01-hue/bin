@@ -1371,3 +1371,10 @@ Critical Gate 0 blockers remain production Owner custody, production D1 parity, 
 
 - Exact active source annotation `f7d53334da560831c409a8425130416a13dce748` reads `OWNER_USERNAME` and `OWNER_PASSWORD` for direct Owner login; missing values produce `503 CONTROL_LOGIN_NOT_CONFIGURED`. The alternate first-Owner bootstrap path requires `BINER_BOOTSTRAP_KEY`.
 - Production Worker binding metadata has none of those three names. Existing Admin credential names are not a substitute. Production Owner custody remains a critical NO-GO blocker despite successful disposable local G0-537 QA.
+
+
+### G0-R725 Market Reference licensing clarification
+
+- Current Twelve Data terms (last updated 2026-11-28) and support guidance classify prices/charts shown to app users as external display; Venture or Enterprise is required for external display, while Enterprise+ is required for redistribution. Third-party datasets may have separate exchange/provider agreements and fees; externally displayed data requires attribution beside the widget.
+- BINER account tier, dataset/exchange entitlements and exact four-pair/five-timeframe coverage remain BELUM DIKETAHUI. Market Reference remains NO-GO even though it is visual-only and must stay separate from outcome/payout.
+- Sources: https://twelvedata.com/terms ; https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data ; https://support.twelvedata.com/en/articles/12647398-attribution-rules
