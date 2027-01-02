@@ -538,3 +538,11 @@ D1 Time Travel current and 7-day-prior bookmark GETs both succeeded. Worker v94 
 - Worker secret binding names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; no Owner credential/bootstrap names. Values not read.
 - Latest D1 query metadata: rows_written=0, changed_db=false. All queries were SELECT/PRAGMA. No production export, restore, DML, DDL, migration, provisioning or settlement.
 - Evidence: [G0-R723](evidence/run723-authority-merge-owner-qa-live-d1-market-20270102-2128.md).
+
+
+
+## G0-R723 — D1 Time Travel read-only bookmark check
+
+- Cloudflare D1 Time Travel GET `/time_travel/bookmark` returned a current bookmark for `biner-db`.
+- No Time Travel restore POST was sent. The current bookmark confirms a restore point identifier exists; actual production restore and seven-day historical bookmark selection remain NOT VERIFIED in this run.
+- No D1 data was changed. The D1 query metadata remains `rows_written=0`, `changed_db=false`.

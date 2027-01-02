@@ -1517,3 +1517,11 @@ Main src/market-data.js blob bc918d5466e2a308682e8bd54561ed3f8d0c2357 is still a
 - Candidate `scripts/worker-version-control.mjs` implements version inventory, schema-aware version capture and rollback re-pin at 100% traffic. `tests/release-workflow-rollback.test.mjs` verifies workflow ordering and guards, but no actual production rollback was executed or verified. Production restore and rollback remain NOT VERIFIED.
 
 - G0-R723 restore/rollback workflow inspection evidence commit: `e4d230a662478c95ba1f7f38b48b55354502affb`; production export/restore workflow was inspected but not triggered. Exact-head reruns #53311754030 and #53311748377 remain in progress.
+
+
+
+## G0-R723 — D1 Time Travel read-only bookmark check
+
+- Cloudflare D1 Time Travel GET `/time_travel/bookmark` returned a current bookmark for `biner-db`.
+- No Time Travel restore POST was sent. The current bookmark confirms a restore point identifier exists; actual production restore and seven-day historical bookmark selection remain NOT VERIFIED in this run.
+- No D1 data was changed. The D1 query metadata remains `rows_written=0`, `changed_db=false`.

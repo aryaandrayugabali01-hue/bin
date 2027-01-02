@@ -1086,3 +1086,11 @@ Cloudflare versions/deployments GET confirms active v95 at 100%; versions v90–
 - Candidate workflow `.github/workflows/biner-gate0-production-restore.yml` exports the production D1 snapshot read-only through the Cloudflare D1 export API, verifies it is exactly migration 0028, restores it into isolated local D1, applies candidate migrations locally, verifies integrity/foreign keys/policy seed, then removes the temporary snapshot files.
 - This workflow was not triggered in this run because the current run boundary prohibits production export/restore. Prior run #53084309482 is a successful snapshot-to-local restore rehearsal on the older candidate head `0b69e95...`; it is not exact-head proof for `bfefa17...`.
 - Candidate `scripts/worker-version-control.mjs` implements version inventory, schema-aware version capture and rollback re-pin at 100% traffic. `tests/release-workflow-rollback.test.mjs` verifies workflow ordering and guards, but no actual production rollback was executed or verified. Production restore and rollback remain NOT VERIFIED.
+
+
+
+## G0-R723 — D1 Time Travel read-only bookmark check
+
+- Cloudflare D1 Time Travel GET `/time_travel/bookmark` returned a current bookmark for `biner-db`.
+- No Time Travel restore POST was sent. The current bookmark confirms a restore point identifier exists; actual production restore and seven-day historical bookmark selection remain NOT VERIFIED in this run.
+- No D1 data was changed. The D1 query metadata remains `rows_written=0`, `changed_db=false`.
