@@ -1,0 +1,235 @@
+{
+  "schema": "BINER_GATE0_BROWSER_BASELINE_V1",
+  "generated_at": "2026-12-27T20:30:01+07:00",
+  "host": "https://biner.my.id",
+  "git_sha": "e415c21744f21558922db0c044ab212c90ad10a5",
+  "viewport_contract": [
+    {
+      "name": "desktop",
+      "width": 1365,
+      "height": 900,
+      "dpr": 1,
+      "isMobile": false,
+      "hasTouch": false
+    },
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "isMobile": true,
+      "hasTouch": true
+    }
+  ],
+  "routes": [
+    {
+      "name": "home",
+      "path": "/"
+    },
+    {
+      "name": "index",
+      "path": "/index.html"
+    },
+    {
+      "name": "member-login",
+      "path": "/?auth=login"
+    },
+    {
+      "name": "member-register",
+      "path": "/?auth=register"
+    },
+    {
+      "name": "admin",
+      "path": "/admin"
+    },
+    {
+      "name": "owner",
+      "path": "/owner"
+    }
+  ],
+  "captured": 12,
+  "expected": 12,
+  "captures": [
+    {
+      "host": "custom-domain",
+      "route": "home",
+      "path": "/",
+      "viewport": "desktop",
+      "width": 1365,
+      "height": 900,
+      "dpr": 1,
+      "status": 200,
+      "title": "Biner | BINER",
+      "finalUrl": "https://biner.my.id/",
+      "bytes": 160771,
+      "sha256": "512a64368d1966ea57ca28382af6820ece8fa62ac60b58c02a6df9bc46201d62",
+      "error": null
+    },
+    {
+      "host": "custom-domain",
+      "route": "index",
+      "path": "/index.html",
+      "viewport": "desktop",
+      "width": 1365,
+      "height": 900,
+      "dpr": 1,
+      "status": 200,
+      "title": "Biner | BINER",
+      "finalUrl": "https://biner.my.id/index.html",
+      "bytes": 161291,
+      "sha256": "9d34cbebb323b3f9aee21299f6f29deff15ac94339505e4dbc1338d1a56acf69",
+      "error": null
+    },
+    {
+      "host": "custom-domain",
+      "route": "member-login",
+      "path": "/?auth=login",
+      "viewport": "desktop",
+      "width": 1365,
+      "height": 900,
+      "dpr": 1,
+      "status": 200,
+      "title": "Biner | BINER",
+      "finalUrl": "https://biner.my.id/?auth=login",
+      "bytes": 55143,
+      "sha256": "6d35f11d5d20e34046d225032b939c2a10251bb99a376f7261ac33ab3e3f5acb",
+      "error": null
+    },
+    {
+      "host": "custom-domain",
+      "route": "member-register",
+      "path": "/?auth=register",
+      "viewport": "desktop",
+      "width": 1365,
+      "height": 900,
+      "dpr": 1,
+      "status": 200,
+      "title": "Biner | BINER",
+      "finalUrl": "https://biner.my.id/?auth=register",
+      "bytes": 66969,
+      "sha256": "7fcb45d0758e6fbf42d871179030ca662d8aca447555a625b00f119240684483",
+      "error": null
+    },
+    {
+      "host": "custom-domain",
+      "route": "admin",
+      "path": "/admin",
+      "viewport": "desktop",
+      "width": 1365,
+      "height": 900,
+      "dpr": 1,
+      "status": 200,
+      "title": "Admin Login | Biner",
+      "finalUrl": "https://biner.my.id/admin",
+      "bytes": 26149,
+      "sha256": "410a853d4e06d570357cfdcf3a073cd74786786e4d691cec28e4bdd4e6f2da1e",
+      "error": null
+    },
+    {
+      "host": "custom-domain",
+      "route": "owner",
+      "path": "/owner",
+      "viewport": "desktop",
+      "width": 1365,
+      "height": 900,
+      "dpr": 1,
+      "status": 200,
+      "title": "Owner Login | Biner",
+      "finalUrl": "https://biner.my.id/owner",
+      "bytes": 25521,
+      "sha256": "f8d3fe8507ad21ce3f2f7a009d54fdb6f9e574a89465e0f57044aea4e40d47fe",
+      "error": null
+    },
+    {
+      "host": "custom-domain",
+      "route": "home",
+      "path": "/",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "status": 200,
+      "title": "Biner | BINER",
+      "finalUrl": "https://biner.my.id/",
+      "bytes": 212472,
+      "sha256": "0dfe1b2f04a67f4f0a2b63635d2bf21ca7a5e677cbede0c03a8524d6ecca8212",
+      "error": null
+    },
+    {
+      "host": "custom-domain",
+      "route": "index",
+      "path": "/index.html",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "status": 200,
+      "title": "Biner | BINER",
+      "finalUrl": "https://biner.my.id/index.html",
+      "bytes": 212450,
+      "sha256": "1a1aa1b3cebc1f550eb614c788c090bad56192162652d212eb781ade1d0b8679",
+      "error": null
+    },
+    {
+      "host": "custom-domain",
+      "route": "member-login",
+      "path": "/?auth=login",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "status": 200,
+      "title": "Biner | BINER",
+      "finalUrl": "https://biner.my.id/?auth=login",
+      "bytes": 100861,
+      "sha256": "b2af71d95ffb3586a2ad015fdd5039dbbcf827244b1305046db4e7cc0467a556",
+      "error": null
+    },
+    {
+      "host": "custom-domain",
+      "route": "member-register",
+      "path": "/?auth=register",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "status": 200,
+      "title": "Biner | BINER",
+      "finalUrl": "https://biner.my.id/?auth=register",
+      "bytes": 119616,
+      "sha256": "36e8fb26785a8b3779975da22b85788734609359aa2ea44105c3017a2703060a",
+      "error": null
+    },
+    {
+      "host": "custom-domain",
+      "route": "admin",
+      "path": "/admin",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "status": 200,
+      "title": "Admin Login | Biner",
+      "finalUrl": "https://biner.my.id/admin",
+      "bytes": 49133,
+      "sha256": "aefb55bc8478430b55aef84614cff07fef589911ac3d69293e8af5b6100846ed",
+      "error": null
+    },
+    {
+      "host": "custom-domain",
+      "route": "owner",
+      "path": "/owner",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "status": 200,
+      "title": "Owner Login | Biner",
+      "finalUrl": "https://biner.my.id/owner",
+      "bytes": 50887,
+      "sha256": "f2dab7b2f043b01c1297c2f5f6c458b5db66d55c715387be304cc4406f6e657f",
+      "error": null
+    }
+  ],
+  "overall_status": "PASS"
+}

@@ -1,3 +1,6 @@
+
+> **Authority correction — 2027-01-01 18:32 WIB:** The active product authority is the direct BOS instruction effective 19 December 2026, as restored on current main by commit `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`. For the exact amended scopes: Top Up is disabled; Koin has no Rupiah value or exchange rate; Market Reference is exactly BTC/USDT, ETH/USDT, XAU/USD and EUR/USD, visual only. PROBABILITY only, BATCH_QUOTA retired, Global Winrate default 50.00%, stake 100.00–50,000.00 Koin and winning profit component 0.85–0.95 remain active. Any older 1 January AC-1/2/3/5 wording below is superseded for these scopes.
+
 # BINER Execution State
 
 ## Current authoritative snapshot — 2027-01-01
@@ -627,3 +630,166 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - This separates repository cleanup from the stale production artifact: the old UI remains in the active Worker version, not in the cleaned `main` source.
 - PR #174 is merged at `4d38dbf663f786be069184ddbedfee24112c0f80`; exact-head PR CI and post-merge main CI both pass 419/419.
 - Production Worker, D1, secrets, bindings, domain and live traffic were not mutated. Gate 0 Run 633 remains NO-GO; D1 migration 0028, owner_guard 0, assignment table absent, and top-up table absent. Production release remains blocked until the release gate is GO.
+
+## Run 645 — 2026-12-30T23:38:14+07:00 Asia/Jakarta
+
+- Authority ZIP SHA-256 verified: 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad.
+- Audit branch synchronized to current main through merge commit 7b1daced745225d5489f7a7a2bbba8d2b27ff3d2; main unchanged.
+- Main CI #52756784966: 419/419 PASS; deploy skipped.
+- QA candidate source head 7e924972a947b264eba9e95d83c922e8406a3fe8: restore #52789285372 520/520 PASS; Owner/Admin/Global-50 #52789285067 519 passed, 0 failed, 1 skipped. Local D1 only.
+- Production D1 read-only recheck: migration 0028; Owner 0; owner_guard 0; Admin 1 CLOSED/0 active; members 16 with 5 ACTIVE; auth_epoch and admin_user_assignments absent; Koin account/ledger/round/policy rows all 0; stake cap 100,000.00; rows_written=0; changed_db=false.
+- Worker biner v89 at 100%. Owner secret names absent. Main deploy workflow lacks protected environment and schema-aware rollback scripts; protected workflow remains in Draft PR #170 with 0 reviews.
+- Gate 0 remains NO-GO. No production changes.
+- Next exact task: close Owner custody and protected GitHub environment prerequisites, then secure independent review of PR #170; continue Market Reference runtime/rights and rollback verification before any release.
+
+
+## Run 673 — 2027-01-01T01:31:17+07:00 Asia/Jakarta
+
+- Reopened the exact authoritative Gate 0 ZIP; SHA-256 matched and embedded manifest verified 64/64. BOS 15/19 December amendments applied over the immutable package where explicitly scoped.
+- Main `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; audit branch pre-run HEAD `927d17cf9a46af642b8552f00ec5d9297676b4f7`; Worker v89/100%; D1 `biner-db` migration 0028.
+- Direct D1 SELECT/PRAGMA recheck: Owner/owner_guard=0; admin/CLOSED=1; Member ACTIVE=5/CLOSED=11; Koin accounts/ledger/rounds/policies/audit/batches/Admin operations=0; 50,000 cap and batch-table write guards are not live. `rows_written=0`, `changed_db=false`.
+- PR #175 exact-head candidate guard inspected; local synthetic Node matrix 5/5 PASS. GitHub Actions exact-head rerun still failed before steps with `BlobNotFound`; no CI PASS claimed.
+- Market source/Member UI and current official provider terms rechecked; required symbols/timeframes and licensing proof remain incomplete.
+- Evidence: `docs/gate0/evidence/run673-live-d1-market-pr175-recheck-20270101.md`. Gate 0 remains NO-GO; production resources unchanged.
+
+## Run 674 — 2027-01-01 (2027-01-01T02:32:06.452+07:00 Asia/Jakarta)
+
+- Authority ZIP reopened and SHA-256 verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- Main `ebcc6e2c430c268e30fb44556391907f58cd8e6b`; PR #170 QA head `f27ce70fe7a79b5126e4912f65871a9e920fff62`; PR #175 head `b09962dce1d34280b48cc515e50d8fed7310fb2a`.
+- Worker biner v89 / 100%; D1 biner-db migration 0028. Owner=0, owner_guard=0, active Admin=0, assignment table absent; Koin accounts/ledger/round/policy rows=0; rows_written=0; changed_db=false.
+- Inspected PR #170 Owner singleton, auth_epoch, direct Owner credential/bootstrap, Owner-created Admin, Admin–Member assignment and local D1 acceptance source. No production Owner custody exists; Owner secrets/bootstrap names are absent.
+- Fixed G0-537 QA workflow checkout to exact triggering SHA and added a regression test. Commits: `9ad92c65ab20c7d6d020ea47dbaee9065d742272`, `7c8948c6b4ab061c65a7abe939649f364c2b071e`, current PR #170 head `f27ce70fe7a79b5126e4912f65871a9e920fff62`.
+- G0-537 run #53025596966 and restore #53025596904 failed before runner allocation; no test or restore ran. PR #175 validate job also has runner_id=0; no rerun performed.
+- Rechecked actual market provider chain, Member Arena placeholder, timeframe mismatch and current provider terms. Market rights and BINER classification remain BELUM DIKETAHUI.
+- Evidence: `docs/gate0/evidence/run674-owner-assignment-restore-workflow-review-20270101.md`. Gate 0 remains NO-GO. Production public/auth pages, Worker, D1, bindings, secrets, users, balances, ledger, rounds, settlements and traffic unchanged.
+
+- **Next exact task:** `G0-675-EXACT-HEAD-RUNNER-RECOVERY-OWNER-CUSTODY-AND-RESTORE-RECHECK-001` — recheck runner allocation for PR #170 workflows and PR #175; if runners are assigned, execute exact-head CI/Owner QA/restore and collect full logs. If still unassigned, continue source-level A/B/rollback audit and close independent Gate 0 evidence.
+
+### Run 674 addendum — CI/protection
+
+PR #170 exact-head Biner CI #53025600238 / job #164189242926 failed before runner allocation (`runner_id=0`, `steps=[]`, 404 `BlobNotFound`); deploy skipped. The G0-537 and restore jobs also failed pre-runner. Branch metadata shows `protected=false`, but branch-protection/rulesets APIs returned 403, so actual protection state is BELUM DIKETAHUI.
+
+- Static source assertion suite against exact PR #170 head passed 12/12 (workflow exact SHA, local D1 isolation/cleanup, Admin session/assignment and A/B tests, market provider/symbol mismatch, Member placeholder, outcome-market separation). Full npm/Worker/restore tests remain unexecuted because Actions jobs never received runners.
+
+- Final D1 trigger check confirms the production 100,000.00 Koin ceiling and no batch INSERT/UPDATE guards; read-only metadata `rows_written=0`, `changed_db=false`.
+
+
+## Run 690 — 2027-01-01T19:30:21+07:00 Asia/Jakarta
+
+**Task:** `G0-690-LIVE-PRODUCTION-D1-OWNER-MARKET-RECHECK-001`  
+**Status:** IN PROGRESS — Gate 0 remains NO-GO.  
+**Authoritative ZIP:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS; manifest 64/64 PASS.
+
+### Verified this run
+- GitHub main: `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`; existing audit branch pre-run: `e36921b8ec20f08a9129b54d2c14864984ad838b` (2,391 ahead / 2 behind main).
+- Worker `biner` v89 at 100%; D1 binding `DB` → `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; production D1 latest migration 0028.
+- D1 SELECT-only schema, trigger and aggregate checks: no Owner/owner_guard/active Admin or Koin account/ledger/round/policy rows; stake trigger still allows 100,000 Koin; batch INSERT/UPDATE retirement guards absent. Every query rows_written=0; changed_db=false.
+- Worker secret names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner credential/bootstrap names absent; no values read.
+- Main CI #53107088704 SUCCESS; PR #183 CI #53119331234 SUCCESS (422/422), deploy skipped. PR #183 open/unmerged; reviews and requested reviewers empty; code review service hit usage limit.
+- Source recheck: legacy six-base ticker is not wired to authenticated Member; Arena remains placeholders with no required chart timeframes; exact disclosure absent; result renderer accepts WIN/LOSS while server uses MENANG/KALAH.
+
+### Files updated in this work unit
+- `docs/gate0/GATE0_BASELINE.md`
+- `docs/gate0/DATABASE_LEDGER_MAP.md`
+- `docs/gate0/AUTH_ISOLATION_AUDIT.md`
+- `docs/gate0/MARKET_REFERENCE_AUDIT.md`
+- `docs/gate0/OUTCOME_ADMIN_AUDIT.md`
+- `docs/gate0/QA_RELEASE_BASELINE.md`
+- `docs/gate0/GATE0_DECISION.md`
+- `docs/gate0/evidence/run690-live-production-owner-market-recheck-20270101-1930.md`
+- `docs/BINER_EXECUTION_STATE.md`
+
+### Commands / checks / results
+- `sha256sum` authoritative ZIP: PASS; `unzip -t`: PASS; manifest: 64/64 PASS.
+- GitHub Actions main #53107088704: SUCCESS; PR #183 #53119331234: SUCCESS, 422/422; production deploy SKIPPED.
+- D1 SELECT-only schema/trigger/count queries: PASS as read-only evidence; rows_written=0; changed_db=false.
+- Local `git clone`/npm commands not run because the container cannot resolve github.com. No local test result is claimed.
+
+### Production boundary
+Public pages, auth pages, Worker, D1, bindings, secrets, users, balances, ledger, rounds, settlements and traffic were unchanged. No production migration, deploy, backup restore or rollback was executed.
+
+### Blockers
+Owner custody/secret setup and independent review of PR #183; live D1 migration parity; Member Market Reference feed/timeframes and exact disclosure; UI outcome label mismatch; production restore/Worker rollback rehearsal; protected release controls.
+
+### Next exact task
+`G0-691-MARKET-REFERENCE-PROVIDER-COVERAGE-AND-RELEASE-RECOVERY-EVIDENCE-001` — inspect official provider endpoint/rights and current workflow recovery controls, then update the corresponding Gate 0 evidence without touching production.
+
+## G0-R697 — 2027-01-02 01:31 WIB
+
+- Reopened and verified the exact authority ZIP: SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive CRC PASS.
+- Rechecked GitHub main `7a6f04e`, audit branch, PR #176, PR #184, Cloudflare Worker v95/100%, D1 migration 0028, Koin triggers, aggregate account state and market source.
+- Found live contract drift: Top Up UI/API/config and Dipay callback remain in Worker v95; source still contains Rp100/Koin; 12 unverified instruments remain; Owner binding and Owner record absent; stake ceiling is 100,000.00 Koin; archival batch table lacks INSERT/UPDATE retirement guard.
+- Main CI 419/419 PASS; PR #184 420/420 PASS (deploy skipped); PR #176 UI QA 598 PASS/6 FAIL, browser steps skipped; restore rehearsal not completed.
+- Gate 0 remains NO-GO. No production changes.
+- Next exact task: `G0-R698-OWNER-BOOTSTRAP-AND-PRODUCTION-ROLLBACK-PROVENANCE`.
+
+
+## G0-R724 — 2027-01-02 22:28 WIB
+
+**Task ID:** `G0-R724-PR176-QA-PR170-NAV-AND-LIVE-D1-RECHECK`  
+**Authority ZIP:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` — SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; MANIFEST 64/64 PASS.  
+**Main:** `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`. **Audit branch pre-run:** `6d0b9d6a9724a808b74659222c0bbd1812ee8f3b`.
+
+### Work completed
+- Re-polled PR #176 exact-head Biner CI #53242072447 and UI Boot QA #53242072442: both SUCCESS. CI 602/603 pass, 0 fail, 1 skipped; UI boot 393×852, no page errors or failed requests, only expected unauthenticated `/api/auth/me` 401. The skipped test is restored-production-D1 Admin A/B HTTP isolation.
+- Rechecked production D1 schema and stake guard with SELECT-only queries: migration 0028; 26 raw table entries; 34 triggers; Owner=0; owner_guard rows=0; active Admin=0; assignment/auth_epoch absent; Koin account/ledger/round/policy rows=0; Top Up table absent; stake max still 100,000.00 Koin.
+- Inspected PR #170 current-head CI #53311754030: 555 tests, 549 pass, 5 fail, 1 skipped. Five failures were caused by `memberNavTarget` mapping legacy `trade` to Arena and secondary `all-symbols` to a highlighted tab.
+- Fixed only `src/ui.js::memberNavTarget` on PR #170 QA branch; commit `f6ffe9ddca34576d50f5e247578c6422e033ef54`. No public/auth route or markup changed.
+- Triggered new exact-head Biner CI #53318018032; status IN_PROGRESS at capture. No PASS claimed.
+
+### Files / commits
+- PR #170 QA branch: `src/ui.js`, commit `f6ffe9ddca34576d50f5e247578c6422e033ef54`.
+- Audit branch: `docs/gate0/evidence/run724-pr176-ci-ui-pr170-nav-fix-d1-recheck-20270102-2228.md`, plus Gate 0 baseline, database, auth, QA and decision updates in this run.
+
+### Test / acceptance result
+- PR #176 Biner CI and UI Boot QA: PASS with the one production-snapshot A/B test skipped.
+- PR #170 corrected exact-head CI: IN_PROGRESS.
+- Gate 0: NO-GO.
+
+### Production boundary
+No public/auth page, Worker, D1 row/schema, binding, secret, user, balance, ledger, round, settlement or traffic changed. D1 queries were SELECT-only; `rows_written=0`.
+
+### Blockers
+Production Owner custody and bindings; Admin assignment/auth_epoch parity and authenticated A/B isolation; 50,000 Koin D1 stake cap; Market Reference rights and full pair/timeframe coverage; production restore/rollback proof; exact-head PR #170 CI/G0-537 acceptance.
+
+### Next exact task
+`G0-R725-PR170-EXACT-HEAD-CI-AND-G0537` — poll #53318018032; after it passes, trigger G0-537 on the exact corrected head and verify Owner/Admin/Global-50 local-D1 acceptance.
+
+
+## G0-R724A — 2027-01-02, corrected candidate rerun
+
+- Task ID: `G0-R724A-PR170-ALIGN-LEGACY-SECONDARY-NAV-TESTS`.
+- Code fix commit: `f6ffe9ddca34576d50f5e247578c6422e033ef54` (`src/ui.js`, remove legacy `trade` and secondary `all-symbols` tab mappings).
+- Regression-test alignment commit: `32600d8e92adf1ca1c83f32e28ef77bc6ca1eab1` (`tests/member-koin-ui.test.mjs`, assert both routes remain unhighlighted).
+- Run #53318018032 was cancelled after the test-alignment commit. New exact-head Biner CI #53318332171 and G0-537 #53318327783 are IN_PROGRESS on `32600d8...`; source packing and dependency setup have passed, full regression and Owner acceptance are pending.
+- No production/public/auth data or infrastructure changed. Next: poll both exact-head runs and update Gate 0 evidence from their final output.
+
+
+## G0-R724C — source-level Top Up conflict and isolated Owner QA harness
+
+- Task ID: `G0-R724C-PR176-TOPUP-CONTRACT-AND-G0537-SAFETY-AUDIT`.
+- PR #176 source evidence: migration `0041_koin_topup_qris.sql` creates `koin_topup_orders` and `TOPUP_CREDIT`; `src/koin-topup.js` implements Dipay/QRIS invoice creation and ledger credit; `src/index.js` imports the handlers, exposes Dipay/Top Up routes, and reports `topUp.enabled=true`. This remains a direct conflict with the 19-Dec disabled-placeholder authority. PR #176 stays Draft/unmerged.
+- PR #170 G0-537 script `scripts/run-g0-537-qa-acceptance.mjs` explicitly uses disposable local D1, Wrangler `--local`, checks Top Up schema absent, and states no Cloudflare API token, remote D1 or deployed Worker is used.
+- Exact-head Biner CI #53318332171 and G0-537 #53318327783 are IN_PROGRESS on `32600d8e92adf1ca1c83f32e28ef77bc6ca1eab1`. No final acceptance result claimed.
+- Next: poll both runs; if green, retain local Owner/Admin/Global-50 acceptance as candidate evidence only, then continue production custody, market-provider and restore/rollback blockers.
+
+
+
+## G0-R724D — official Twelve Data display-rights and coverage conditions (checked 2027-01-02)
+
+- Twelve Data states that individual plans are for personal/internal use and data must not be shown outside the user's own company/institution; Basic is not licensed for commercial use. If data is shown to app/site users or the public, a business plan is required.
+- Twelve Data business plans permit commercial external display subject to exchange licensing. Its business pricing page states that price data for regions outside the United States needs additional approval for commercial use, and redistribution requires a separate agreement.
+- Twelve Data support documents intraday intervals from 1 minute to 8 hours, but says specific data availability depends on subscription tier and instrument and may be limited by historical licensing agreements. This establishes broad interval capability, not acceptance of the exact BTC/USDT, ETH/USDT, XAU/USD, EUR/USD × 1m/5m/15m/30m/1H matrix for the user's account.
+- Fresh Cloudflare Worker settings inventory contains no Twelve Data/API-provider key binding. The actual BINER account plan, commercial classification, regional approvals, exchange licences, redistribution rights and per-symbol access are BELUM DIKETAHUI.
+- Therefore Twelve Data is not cleared as the production provider. Market Reference remains visual-only, but provider rights and exact pair/timeframe coverage must be evidenced before Gate 0 GO.
+- Official sources checked: [Twelve Data business pricing](https://twelvedata.com/pricing-business), [individual pricing](https://twelvedata.com/pricing), and [API introduction / data coverage](https://support.twelvedata.com/en/articles/5609168-introduction-to-twelve-data).
+
+
+
+## G0-R724E — latest exact-head workflow poll (2027-01-02 22:38 WIB)
+
+- Audit branch latest commit before this update: `c61466fb8b78a2e54db72242db32968cf0da348b`.
+- PR #170 head remains `32600d8e92adf1ca1c83f32e28ef77bc6ca1eab1`.
+- Biner CI #53318332171: IN_PROGRESS. Checkout, Node setup, source packing, dependency install and full isolated D1 migration application completed successfully; regression validation is still running.
+- G0-537 #53318327783: IN_PROGRESS. Checkout, Node setup, dependency install and source packing completed; source/regression checks are still running; direct Owner credential/Admin/Global-50 local-D1 acceptance is pending.
+- No final PASS/FAIL is claimed for either run. No production change.

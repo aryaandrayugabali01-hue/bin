@@ -1,0 +1,3 @@
+Run G0-R702 restore rehearsal result — 2027-01-02.
+The automatic push-triggered attempt failed before export because the GitHub Actions Cloudflare token returned Authentication error 10000 and Wrangler reported missing User->Memberships->Read. No production D1 export, lock, DDL/DML, migration or restore occurred.
+Cloudflare documentation states D1 export requires D1 Write and temporarily locks the database while export completes. The workflow is now manual-dispatch only and additionally requires confirm_export=true plus repository variable ALLOW_PRODUCTION_D1_EXPORT=true. Do not use this file to trigger another export. Future export requires explicit owner authorization and a token with the required scopes.

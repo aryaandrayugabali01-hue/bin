@@ -926,6 +926,7 @@ export default {
   async scheduled(_controller, env, ctx) {
     ctx.waitUntil(settleDueRounds(env).catch(error => {
       console.error('BINER Koin scheduled recovery failure', error?.stack || error);
+      throw error;
     }));
   },
   async fetch(request, env, ctx) {
