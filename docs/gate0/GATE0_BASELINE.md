@@ -581,3 +581,14 @@ D1 Time Travel current and 7-day-prior bookmark GETs both succeeded. Worker v94 
 - Fresh Cloudflare Worker settings inventory contains no Twelve Data/API-provider key binding. The actual BINER account plan, commercial classification, regional approvals, exchange licences, redistribution rights and per-symbol access are BELUM DIKETAHUI.
 - Therefore Twelve Data is not cleared as the production provider. Market Reference remains visual-only, but provider rights and exact pair/timeframe coverage must be evidenced before Gate 0 GO.
 - Official sources checked: [Twelve Data business pricing](https://twelvedata.com/pricing-business), [individual pricing](https://twelvedata.com/pricing), and [API introduction / data coverage](https://support.twelvedata.com/en/articles/5609168-introduction-to-twelve-data).
+
+
+### G0-R725 — current identity and production snapshot (2027-01-02T23:28:10+07:00)
+
+- Exact authority ZIP re-opened and verified: SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP CRC PASS; manifest 64/64 entries verified.
+- Current `main` SHA: `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`. Audit branch `audit/gate0-v11`; pre-run HEAD `dedbcc701b3a738a948a34d41e576db00a31076d`.
+- Active production Worker `biner`: version 95 at 100%; version ID `64964be0-4b03-451b-a4ab-f89bad948723`; deployment ID `836d7011-5551-432f-9756-cbd4b7406a8e`. Settings annotation points to PR #176 source commit `f7d53334da560831c409a8425130416a13dce748`.
+- Active D1 binding: `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest applied migration remains 0028.
+- Active Worker secret names only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. No Owner credential/bootstrap names were present; values were not read.
+- Exact-head PR #170 Biner CI and G0-537 Owner QA completed PASS; see `evidence/run725-owner-qa-production-d1-recheck-20270102-2328.md`.
+- Production Worker, D1, binding, secret, traffic, public/auth pages and user/Koin data were unchanged.
