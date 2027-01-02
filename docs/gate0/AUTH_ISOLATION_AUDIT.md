@@ -493,3 +493,8 @@ Re-polled PR #176 exact-head CI #53242072447. It completed SUCCESS with 603 test
 Local synthetic-D1 Owner bootstrap, Owner login, assignment, and concurrent A/B claim tests passed in the same candidate CI, but they do not establish production Owner custody or restored-production A/B isolation. Fresh production D1 still has Owner=0, owner_guard=0, active Admin=0, no `admin_user_assignments`, and no `auth_epoch` on users/sessions. Production Owner secret binding names remain absent per the prior fresh Worker settings evidence; no secret values were read.
 
 No user, role, session, secret, binding or D1 row changed. Evidence: [G0-R718](evidence/run718-exact-head-d1-provider-recheck-20270102.md).
+
+
+## G0-R719 — fresh Owner custody and account-isolation read-only check (2027-01-02T17:56:38+07:00)
+
+Cloudflare settings GET exposes only ADMIN_PASSWORD, ADMIN_USERNAME, DB, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET; Owner credential/bootstrap names are absent and no secret values were read. D1 role/status aggregate is Admin/CLOSED=1, user/ACTIVE=5, user/CLOSED=11, Owner=0. The owner_guard table exists but contains 0 rows. admin_user_assignments is absent; PRAGMA confirms no auth_epoch on users or sessions. Production Owner custody, first-claim, re-authentication, Admin–Member assignment and A/B resource isolation remain BELUM TERBUKTI. All SQL was SELECT/PRAGMA only; rows_written=0 and changed_db=false. Evidence: [G0-R719](evidence/run719-mainline-authority-sync-and-live-readonly-recheck-20270102.md).
