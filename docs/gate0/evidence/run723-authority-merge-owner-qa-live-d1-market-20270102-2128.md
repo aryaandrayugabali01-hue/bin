@@ -1,0 +1,52 @@
+# G0-R723 — Current-main authority reconciliation, Owner QA and production read-only refresh
+
+**Timestamp:** 2027-01-02 21:28:40 WIB (`2027-01-02T21:28:40+07:00`)  
+**Task ID:** `G0-R723-CURRENT-MAIN-AUTHORITY-OWNER-QA-LIVE-D1-MARKET-RECHECK-001`  
+**Mode:** GitHub branch QA; Cloudflare metadata GET; D1 SELECT/PRAGMA only; public web probes. No production mutation.
+
+## Authority package
+
+- `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`
+- SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS; MANIFEST 64/64 byte-length/hash PASS.
+- The 11-Dec ZIP remains immutable. Direct BOS authority of 19-Dec supersedes only Top Up, Koin valuation and four-symbol Market Reference scopes. The 15-Dec amendment remains active for PROBABILITY only, BATCH_QUOTA retired, Global default 50.00%, stake 100–50,000 Koin, initial Member Koin 0, manual Admin provisioning and disabled Top Up.
+
+## GitHub
+
+- Main SHA `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`.
+- PR #170 prior head `0b69e95d0204aa2799cba80a3425e4bcbdb32ae5`.
+- PR #170 reconciled merge commit `442832835402bfa32fe8a242debbf59694ac803a`; branch 212 ahead / 0 behind main; Draft/unmerged.
+- Current README and `docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md` are present. Current-main contract tests were added at canonical paths; prior candidate test suites were preserved under `*-candidate-baseline.test.mjs`.
+- Candidate migration 0040 remains; migration 0041 and `src/koin-topup.js` are absent.
+- Exact-head Biner CI #53310960435 and G0-537 #53310954883 were IN_PROGRESS at capture. Biner CI had completed full isolated local migration history; source/regression tests were running. No new-head PASS claimed.
+- Previous exact-head G0-537 #53084309497: 519 pass, 0 fail, 1 skip. Direct Owner credential login, Owner singleton, Owner-created Admin, Admin role boundary, Global 50.00% PROBABILITY and policy audit passed on disposable local D1. Skip: restored-production-D1 Admin A/B HTTP isolation.
+
+## PR #176/#186 checks
+
+- PR #176 Biner CI #53242072447: 602 pass, 0 fail, 1 skip. Skip was restored-production-D1 Admin A/B HTTP isolation. Local restore through migration 0041 is synthetic/local, not production restore.
+- PR #176 UI Boot QA #53242072442: PASS for workers.dev root only at 393×852; not full public/member/admin visual acceptance.
+- PR #186 CI #53235613205: 422/422 PASS; deployment skipped.
+- PR #176 remains Draft/unmerged due migration 0041, QRIS/Dipay Top Up and IDR_PER_KOIN=100, conflicting with current BOS authority.
+
+## Cloudflare/D1
+
+- Worker `biner`: version `64964be0-4b03-451b-a4ab-f89bad948723`, deployment `836d7011-5551-432f-9756-cbd4b7406a8e`, 100% traffic; source annotation `f7d53334da560831c409a8425130416a13dce748`, PR #176 lineage.
+- D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`; migration 0028; 25 tables incl. `_cf_KV`; 34 triggers.
+- Admin/CLOSED=1, Admin/ACTIVE=0, user/ACTIVE=5, user/CLOSED=11, Owner=0; owner_guard rows=0; assignment/auth_epoch tables absent.
+- Koin accounts/ledger/rounds/policy versions/audit/batches/admin operations all 0 rows; policy-control singleton 1, unpaused.
+- Stake trigger still permits 100.00–100,000.00 Koin. Production batch table only has no-delete trigger; candidate migration 0040 has insert/update/delete retirement guards.
+- Secret binding names only ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. No Owner credential/bootstrap names. No secret values read.
+- Latest D1 query meta: rows_written=0, changed_db=false. No production export, restore, DML, DDL, migration, provisioning or settlement.
+
+## Market Reference/provider
+
+- Current main `src/market-data.js` blob `bc918d5466e2a308682e8bd54561ed3f8d0c2357`: Kraken → Binance → CoinGecko, 24-hour tickers for PAXG/BTC/ETH/BNB/SOL/XRP plus USDT. No four-pair/five-timeframe OHLC.
+- Current main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4` has no market-data dependency.
+- Twelve Data current terms: external display requires Venture/Enterprise or written agreement/add-on; Enterprise+ for redistribution; attribution; non-US regional data may require additional approval. Account tier, exact symbols and Indonesia rights remain BELUM DIKETAHUI.
+- Sources: https://twelvedata.com/terms ; https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data ; https://twelvedata.com/pricing-business .
+
+## Public baseline and decision
+
+- Current-main `src/index.js` blob `d44b03c4647336718de6e3e606899743bdec4a81` maps app shell routes `/`, `/index.html`, `/admin`, `/owner`, `/admin/login`, `/owner/login`; legal routes `/privacy`, `/privacy-policy`, `/terms`, `/terms-of-service`; `/favicon.svg` redirect; `/manifest.webmanifest`; and 17 embedded static assets. This is source-derived, not deployed-v95 HTTP proof.
+- Custom-domain web probes failed to access the site; previous external probes returned 403 Cloudflare challenge. Full route smoke, same-viewport screenshots and screenshot hashes remain NOT VERIFIED.
+- **Gate 0 remains NO-GO.** Critical gaps: production Owner/active Admin custody; assignment/auth_epoch and 50,000 Koin schema parity; authenticated A/B isolation; public baseline; exact Market Reference coverage/rights; production restore and compatible Worker rollback; full visual acceptance.
+- No public/auth page, production Worker, D1, binding, secret, user, role, session, balance, ledger, round or settlement changed. No production deployment/export/restore/migration was run.

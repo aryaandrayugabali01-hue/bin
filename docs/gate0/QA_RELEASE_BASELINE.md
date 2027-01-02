@@ -1036,3 +1036,13 @@ Cloudflare versions/deployments GET confirms active v95 at 100%; versions v90–
 - Fresh production D1 SELECT/PRAGMA: migration 0028; 24 tables; admin/CLOSED=1, user/ACTIVE=5, user/CLOSED=11; owner_guard=0; Koin accounts/ledger/round/policy/audit/batch rows=0. Round trigger still allows up to 100,000.00 Koin; schema retains legacy symbols and BATCH_QUOTA columns, although the probability-only trigger rejects BATCH_QUOTA on new round inserts. All reads rowsWritten=0.
 - Current main market source remains a six-base 24-hour ticker feed rather than four approved pairs × five timeframes. Provider rights remain BELUM DIKETAHUI; current official terms rechecked for Kraken, Binance, CoinGecko and Twelve Data.
 - Gate 0 remains NO-GO. Production restore/rollback, Owner custody, active Admin, full public-route baseline, exact Market Reference coverage/licensing and authenticated A/B isolation remain unresolved. No production or public/auth changes. Evidence: [G0-R722](evidence/run722-live-ci-worker-d1-market-recheck-20270102-2031.md).
+
+
+
+## G0-R723 — exact-head candidate reconciliation and QA status (2027-01-02T21:28:40+07:00)
+
+- PR #170 was reconciled to current main in merge commit `442832835402bfa32fe8a242debbf59694ac803a`; branch compare 212 ahead / 0 behind. Current README and 19-Dec BOS authority are present; prior candidate tests were preserved under `*-candidate-baseline.test.mjs`.
+- New exact-head Biner CI #53310960435 and G0-537 #53310954883 were IN_PROGRESS at capture. Biner CI had completed source packing, dependency install and full isolated local migration history; regression tests were still running. No PASS is claimed for this head.
+- Previous exact-head G0-537 #53084309497 on old head `0b69e95d0204aa2799cba80a3425e4bcbdb32ae5`: 519 pass, 0 fail, 1 skip. Direct Owner credential login, Owner singleton, Owner-created Admin, Admin role boundary, Global 50.00% PROBABILITY and policy audit passed on disposable local D1. The skipped case was restored-production-D1 Admin A/B HTTP isolation.
+- PR #176 CI #53242072447 passed 602/603 (0 failed, 1 skipped); skipped case is restored-production-D1 Admin A/B HTTP isolation. Its local restore through migration 0041 is not production restore. PR #176 UI Boot QA #53242072442 passed root-only at workers.dev 393×852; not full public/member/admin visual acceptance.
+- PR #186 CI #53235613205 passed 422/422; deployment skipped. No production deployment was triggered by this run.

@@ -1440,3 +1440,20 @@ Main src/market-data.js blob bc918d5466e2a308682e8bd54561ed3f8d0c2357 is still a
 - Tests: no local source changes this run; exact-head GitHub CI/QA results above. No production/public/auth/Koin mutation.
 - Blockers: Owner custody, active Admin, production D1 parity, production restore/rollback, full public baseline, authenticated A/B isolation, exact Market Reference feed and provider rights.
 - Next task: continue Gate 0 evidence on Owner custody/role isolation, public-route baseline and restore/rollback; resolve exact Market Reference provider rights and coverage. Gate 0 remains NO-GO.
+
+
+
+### G0-R723 — current-main authority reconciliation, Owner QA and production read-only refresh (2027-01-02T21:28:40+07:00)
+
+- Task ID: G0-R723-CURRENT-MAIN-AUTHORITY-OWNER-QA-LIVE-D1-MARKET-RECHECK-001.
+- Authority ZIP SHA-256 verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; unzip PASS; MANIFEST 64/64 PASS.
+- Current main SHA `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`; audit branch pre-run SHA `1c6419b948d0379bfafa2367e62e91d665f0a4a1`.
+- PR #170 candidate updated in merge commit `442832835402bfa32fe8a242debbf59694ac803a`; compare 212 ahead / 0 behind. Current authority/README/current contract tests included; previous candidate tests preserved. PR remains Draft/unmerged.
+- Exact-head Biner CI #53310960435 and G0-537 #53310954883 were IN_PROGRESS at capture. Biner CI completed full isolated local migration history; test validation still running. No final result claimed.
+- Previous exact-head G0-537 #53084309497: 519 pass, 0 fail, 1 skip; direct Owner credential, Owner singleton, Owner-created Admin, Admin role boundary, Global 50.00% PROBABILITY and policy audit all PASS on disposable local D1. Skip was restored-production-D1 Admin A/B HTTP isolation.
+- PR #176 CI #53242072447: 602 pass, 0 fail, 1 skip; skipped restored-production-D1 Admin A/B isolation. UI Boot QA #53242072442 passed root-only 393×852. PR #186 CI #53235613205 passed 422/422. Deploy jobs skipped.
+- Cloudflare: Worker v95/100%, version `64964be0-4b03-451b-a4ab-f89bad948723`, deployment `836d7011-5551-432f-9756-cbd4b7406a8e`, source annotation `f7d53334da560831c409a8425130416a13dce748`. Owner secret names absent.
+- D1 SELECT/PRAGMA: migration 0028; 25 tables incl. `_cf_KV`; 34 triggers; Owner=0, owner_guard rows=0, Admin/ACTIVE=0, Admin/CLOSED=1, user/ACTIVE=5, user/CLOSED=11; assignment/auth_epoch absent; Koin account/ledger/round/policy-version/audit/batch/admin-operation rows=0; policy-control singleton=1, unpaused; stake trigger still 100.00–100,000.00 Koin; production batch table only no-delete trigger. Latest query metadata rows_written=0, changed_db=false.
+- Market Reference remains a 24-hour ticker feed, not the required four-pair/five-timeframe candles; Koin engine has no market dependency. Twelve Data external display needs an eligible business tier/add-on/written agreement; actual account tier and regional rights remain BELUM DIKETAHUI.
+- Evidence file: `docs/gate0/evidence/run723-authority-merge-owner-qa-live-d1-market-20270102-2128.md`.
+- Next exact task: poll #53310960435 and #53310954883; inspect final output; fix only actual failures on PR #170's existing branch; continue public baseline, Owner custody, provider rights/coverage and production restore/rollback evidence. Gate 0 remains NO-GO.

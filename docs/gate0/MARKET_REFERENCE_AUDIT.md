@@ -2090,3 +2090,14 @@ Current main source blob src/market-data.js = bc918d5466e2a308682e8bd54561ed3f8d
 - Twelve Data Terms limit ordinary data use to internal use unless a plan/add-on or written agreement authorizes third-party display; its pricing page distinguishes internal/personal plans from customer-facing business plans. https://twelvedata.com/terms ; https://twelvedata.com/pricing
 - Actual account entitlements, written permissions and exact provider mappings remain BELUM DIKETAHUI. Market Reference remains NO-GO pending coverage and rights evidence.
 - Evidence: [G0-R722](evidence/run722-live-ci-worker-d1-market-recheck-20270102-2031.md).
+
+
+
+## G0-R723 — current source coverage and refreshed Twelve Data rights (2027-01-02T21:28:40+07:00)
+
+- Current main `src/market-data.js` blob `bc918d5466e2a308682e8bd54561ed3f8d0c2357` remains Kraken → Binance → CoinGecko for PAXG/BTC/ETH/BNB/SOL/XRP plus USDT, 24-hour ticker values only. No OHLC/candle/timeframe implementation exists for BTC/USDT, ETH/USDT, XAU/USD and EUR/USD across 1m, 5m, 15m, 30m and 1H.
+- Current main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4` has no market/price/ticker/quote/OHLC dependency. Outcome remains source-separated from Market Reference.
+- Twelve Data current Terms/support/pricing state that external display requires Venture/Enterprise or an explicit agreement/add-on; Enterprise+ is required for redistribution; attribution applies; non-US regional data may require additional approval.
+- Actual Twelve Data plan, exchange/data add-ons, Indonesia-specific approval and account-specific rights are BELUM DIKETAHUI. Exact coverage/mapping for all four approved pairs and five timeframes is also BELUM DIKETAHUI.
+- No provider is approved. Market Reference remains NO-GO pending exact coverage, timestamp/freshness handling and written external-display rights.
+- Official sources checked 2027-01-02: https://twelvedata.com/terms ; https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data ; https://twelvedata.com/pricing-business .

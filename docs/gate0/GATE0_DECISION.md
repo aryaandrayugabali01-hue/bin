@@ -1238,3 +1238,18 @@ Fresh Cloudflare version inventory shows v95 active at 100%, with v90–v95 on P
 7. UI Boot QA was root-only and does not close full public-route or Member/Admin screen acceptance. Production D1 restore and a schema-compatible Worker rollback remain NOT VERIFIED.
 
 No public/auth page, production Worker, D1, binding, secret, user, balance, ledger, round or settlement changed in this run. All D1 queries were SELECT/PRAGMA only with rowsWritten=0. Gate 0 remains NO-GO for round, ledger, provisioning, schema, migration, deployment or live acceptance work. Evidence: [G0-R722](evidence/run722-live-ci-worker-d1-market-recheck-20270102-2031.md).
+
+
+
+## G0-R723 decision update (2027-01-02T21:28:40+07:00)
+
+**GATE0_DECISION: NO-GO.**
+
+1. PR #170 is reconciled to current main at the Git graph level (212 ahead / 0 behind) in merge commit `442832835402bfa32fe8a242debbf59694ac803a`. Current 19-Dec authority and current-main contract tests are present; prior candidate tests were preserved.
+2. Exact-head Biner CI #53310960435 and G0-537 #53310954883 were still running at capture. Previous local Owner/Admin/Global-50 acceptance passed, but its restored-production-D1 Admin A/B HTTP test was skipped.
+3. Production Worker v95 remains at 100% on PR #176 lineage. Production D1 remains migration 0028; Owner=0, active Admin=0, assignment/auth_epoch schema absent, stake ceiling 100,000.00 Koin.
+4. Production batch table has only a no-delete trigger; migration 0040 retirement guards are not live. Global pause-control row is unpaused, but no persisted Global policy or active Admin exists.
+5. Public route inventory is source-derived, but deployed HTTP status and same-viewport screenshots remain unverified. Market Reference exact pair/timeframe coverage and provider rights remain unverified.
+6. Production D1 restore and schema-compatible Worker rollback remain unverified. No production mutation, export, restore, migration, provisioning or deployment was performed.
+
+Gate 0 remains NO-GO for round/ledger/provisioning/schema/migration/deployment and live acceptance. Evidence: [G0-R723](evidence/run723-authority-merge-owner-qa-live-d1-market-20270102-2128.md).

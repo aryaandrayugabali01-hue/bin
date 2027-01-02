@@ -523,3 +523,18 @@ D1 Time Travel current and 7-day-prior bookmark GETs both succeeded. Worker v94 
 - D1 reads were SELECT/PRAGMA only; rowsWritten=0. No production D1 write, migration, user provisioning or Koin mutation occurred.
 - PR #176 CI/UI boot QA passed but the candidate remains product-incompatible due Top Up/Dipay/IDR migration 0041 and code. PR #186 exact-head CI passed 422/422 and remains Draft/unmerged.
 - Evidence: [G0-R722](evidence/run722-live-ci-worker-d1-market-recheck-20270102-2031.md). Gate 0 remains NO-GO.
+
+
+
+## G0-R723 — current identity and production read-only refresh (2027-01-02T21:28:40+07:00)
+
+- Exact Library ZIP `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`. ZIP integrity PASS; MANIFEST 64/64 byte-length/hash PASS.
+- Current main: `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`. Audit branch pre-run: `1c6419b948d0379bfafa2367e62e91d665f0a4a1`.
+- PR #170 clean Owner/Auth candidate merge commit: `442832835402bfa32fe8a242debbf59694ac803a`; compare 212 ahead / 0 behind main; PR remains Draft/unmerged.
+- Worker `biner`: active version `64964be0-4b03-451b-a4ab-f89bad948723`, deployment `836d7011-5551-432f-9756-cbd4b7406a8e`, 100% traffic. Settings annotation source commit `f7d53334da560831c409a8425130416a13dce748`, PR #176 lineage.
+- D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. Migration head 0028; 25 tables including `_cf_KV`; 34 triggers.
+- User aggregates: Admin/CLOSED=1, Admin/ACTIVE=0, user/ACTIVE=5, user/CLOSED=11; Owner=0; `owner_guard` table exists with 0 rows. Assignment/auth_epoch tables absent.
+- Koin rows: accounts=0, ledger=0, rounds=0, policy versions=0, policy audit=0, policy batches=0, admin operations=0. Policy-control singleton=1, `is_paused=0`.
+- Worker secret binding names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; no Owner credential/bootstrap names. Values not read.
+- Latest D1 query metadata: rows_written=0, changed_db=false. All queries were SELECT/PRAGMA. No production export, restore, DML, DDL, migration, provisioning or settlement.
+- Evidence: [G0-R723](evidence/run723-authority-merge-owner-qa-live-d1-market-20270102-2128.md).
