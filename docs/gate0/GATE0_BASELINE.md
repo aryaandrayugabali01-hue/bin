@@ -425,7 +425,7 @@ The superseded AC-1 QRIS / 12-symbol / 1 Koin=Rp100 snapshot in `docs/BINER_EXEC
 
 ## G0-R706 — refreshed production identity (2027-01-02T07:27:00+07:00)
 
-- Current main remains 7a6f04e0846617e91a0cd6b0dd75bf91856b85ab; audit branch after Run706 evidence updates: 02b4b792a4d900c5784958ab81e12d2f2f06e70f.
+- Current main remains 7a6f04e0846617e91a0cd6b0dd75bf91856b85ab; audit branch final head after Run706 documentation updates: 3564aca44781bdf54c29f4fc1197ad4caf362ff9.
 - PR #176 head after boot-splash regression test correction: 1bfde78427566365a9f298162569c987d2e59d3a; Draft/open/unmerged.
 - Production Worker biner: v95 / 100%, version 64964be0-4b03-451b-a4ab-f89bad948723, deployment 836d7011-5551-432f-9756-cbd4b7406a8e, deployed source annotation f7d53334da560831c409a8425130416a13dce748.
 - Production D1 biner-db, binding DB, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, applied migration 0028, 24 tables / 34 triggers.
