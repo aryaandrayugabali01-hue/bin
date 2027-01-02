@@ -1104,3 +1104,7 @@ Owner custody remains a hard NO-GO. Active Worker code returns 503 `CONTROL_LOGI
 ### G0-R714E — public route acceptance blocker
 
 Run 14 now provides a settled-page screenshot set: all 48 screenshot hashes verify; workers.dev 24/24 HTTP 200/capture PASS; custom-domain 24/24 Cloudflare 403 challenge. HTTP matrix is 72 PASS / 16 NO_GO / 2 OBSERVED. Both hosts return 503 for /api/ready; five expected hero WebP assets are 404 on both hosts; workers.dev Admin/Owner login API calls return 503 and unauthenticated /api/auth/me returns 401. The first 401 is expected without a session; Admin/Owner 503 is not. Public baseline remains NO_GO. Public source and assets are frozen; no production/public change was made. Evidence: https://github.com/aryaandrayugabali01-hue/bin/actions/runs/53273268250.
+
+### G0-R714F — backup/restore evidence
+
+Current and seven-day-prior D1 Time Travel bookmarks were retrieved successfully through read-only GET. This proves bookmark availability only; it does not prove restore or rollback. Cloudflare documents restore as an in-place destructive overwrite requiring D1 Write. No production restore POST was sent. Gate 0 remains NO-GO until QA restore/rollback acceptance and release evidence are complete. Evidence: [G0-R714](evidence/run714-live-d1-worker-source-public-parity-20270102-1528.md).
