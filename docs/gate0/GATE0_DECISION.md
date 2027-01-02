@@ -1144,3 +1144,8 @@ Fresh exact-head CI and production D1 checks do not close the critical gates:
 6. Production D1 restore and Worker rollback remain unverified; Time Travel restore is a destructive in-place overwrite.
 
 No production Worker, D1, binding, secret, user, role, session, balance, ledger, round, settlement, migration, export, restore, public or auth page was changed. All production D1 SQL was SELECT-only with rows_written=0 and changed_db=false. Full evidence: [G0-R718](evidence/run718-exact-head-d1-provider-recheck-20270102.md).
+
+
+## G0-R718B — public baseline evidence decision (2027-01-02T17:36+07:00)
+
+A complete screenshot artifact now exists: 48/48 hashes verify across 12 routes, two hosts and two fixed viewports. However, acceptance is still NO-GO: workers.dev captures pass 24/24, custom-domain captures fail 24/24 because of Cloudflare challenge; HTTP smoke is 72 PASS / 16 NO_GO / 2 OBSERVED; /api/ready is 503 on both hosts and five expected hero assets are 404 on both hosts. The capture harness commit is not proof of deployed Worker source identity. Public pages remain unchanged. Evidence: [G0-R718B](evidence/run718b-public-baseline-run15-20270102.md).
