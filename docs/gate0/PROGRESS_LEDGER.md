@@ -959,3 +959,34 @@ The accepted WebP artifact hashes above were recomputed from the exact committed
 - Required Owner secret names: `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY`. Direct credentials are required after Owner initialization; bootstrap key is accepted only while Owner count is zero.
 - Production Worker v95 binding metadata contains none of those names; D1 Owner/owner_guard counts are 0. The preflight would return `OWNER_AUTH_MODE_NOT_CONFIGURED`. No secret values were accessed.
 - Owner bootstrap source is session-protected, requires a 256-bit hex bootstrap key, applies dual rate limits and batches guard/role/session/audit writes. No Owner code change or provisioning was performed.
+
+
+## G0-R705 — 2027-01-02 07:00 WIB
+
+**Task ID:** G0-R705  
+**Authority:** ZIP SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP test PASS; manifest 64/64 verified.
+
+**Concrete work completed:**
+- Reopened the exact authority ZIP and re-read root README, Master Plan, product decision, revision notes, Admin Winrate spec, Gate 0 checklist and public baseline template.
+- Rechecked current main SHA, audit branch head, active Worker v95/version/deployment and D1 binding/UUID.
+- Diagnosed the exact PR #176 source-test failure: `tests/source.test.mjs:254` expected the boot splash to be logo-only; `src/ui.js` still had a caption.
+- Committed minimal candidate correction to existing PR #176 branch: `src/ui.js`, commit `dba2f0a93edd8213631b6e052f58ccb56d187584`; caption removed, logo fade retained.
+- Triggered exact-head Biner CI #53219760880 and UI Boot/Mobile QA #53219760896; both were in progress at evidence capture. Production Live Observation #53219755392 completed SUCCESS.
+- Re-ran D1 schema/count SELECTs and inspected main market provider/source mapping.
+
+**Tests/results:**
+- Pre-fix CI #53218456157 and UI QA #53218456200: 603 PASS / 1 FAIL / 1 SKIP each; failure isolated to boot-caption assertion.
+- Post-fix CI #53219760880: IN_PROGRESS; UI QA #53219760896: IN_PROGRESS; no PASS claim.
+- Production observation #53219755392: SUCCESS; 393×852 browser check, workers.dev route observations recorded.
+- D1 SELECT-only: migration 0028; 24 application tables/34 triggers; rows_written=0; changed_db=false.
+
+**Files/commits:**
+- Candidate code: `src/ui.js` on `arena/02e8dc21-bin`, commit `dba2f0a93edd8213631b6e052f58ccb56d187584`.
+- Audit evidence: `docs/gate0/evidence/run705-ci-boot-splash-d1-market-recheck-20270102-0700.md`.
+- Audit reports updated: baseline, database/ledger, market reference, QA/release, decision and this progress ledger on `audit/gate0-v11`.
+
+**Blockers:** production Owner credentials/bootstrap absent; no Owner or active Admin; Admin assignment/auth_epoch schema absent; deployed v95 is out of parity with current main and 19-Dec product authority; market OHLC coverage not proven; public visual comparison incomplete; D1 restore and Worker rollback unverified.
+
+**Production boundary:** no production deploy, D1 write/migration, secret/binding change, user provisioning, balance/ledger/round/settlement mutation. Candidate boot-splash source change remains unmerged/unreleased.
+
+**Next exact task:** G0-R706 — poll post-fix CI #53219760880 and UI Boot/Mobile QA #53219760896, capture exact test outcomes, then continue restore/rollback and Owner custody evidence.
