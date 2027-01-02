@@ -1100,3 +1100,7 @@ A full route/screenshot run is now available. The workflow itself completed, but
 ### G0-R714D — Owner custody proof
 
 Owner custody remains a hard NO-GO. Active Worker code returns 503 `CONTROL_LOGIN_NOT_CONFIGURED` when OWNER_USERNAME/OWNER_PASSWORD are absent; first bootstrap requires absent BINER_BOOTSTRAP_KEY and auth_epoch schema. The restored-production-D1 Admin A/B HTTP test is intentionally gated behind explicit production snapshot export approval (`confirm_export=YES` plus `ALLOW_PRODUCTION_D1_EXPORT=true`). No such approval/export occurred. Local synthetic-D1 Owner and assignment tests pass, but they do not establish production Owner custody or restored-production A/B isolation. Evidence: [G0-R714](evidence/run714-live-d1-worker-source-public-parity-20270102-1528.md).
+
+### G0-R714E — public route acceptance blocker
+
+Run 14 now provides a settled-page screenshot set: all 48 screenshot hashes verify; workers.dev 24/24 HTTP 200/capture PASS; custom-domain 24/24 Cloudflare 403 challenge. HTTP matrix is 72 PASS / 16 NO_GO / 2 OBSERVED. Both hosts return 503 for /api/ready; five expected hero WebP assets are 404 on both hosts; workers.dev Admin/Owner login API calls return 503 and unauthenticated /api/auth/me returns 401. The first 401 is expected without a session; Admin/Owner 503 is not. Public baseline remains NO_GO. Public source and assets are frozen; no production/public change was made. Evidence: https://github.com/aryaandrayugabali01-hue/bin/actions/runs/53273268250.
