@@ -1933,3 +1933,10 @@ The active Worker v95 source annotation is f7d53334da560831c409a8425130416a13dce
 Current main src/ui.js lists BTC/USDT, ETH/USDT, XAU/USD and EUR/USD as placeholders with feed unavailable. Current main src/market-data.js is a separate six-asset 24-hour ticker path and has no OHLC/timeframe request path. Exact four-symbol × five-timeframe Member runtime, provider entitlements, exchange display rights, freshness/stale thresholds and fallback acceptance remain BELUM DIKETAHUI.
 
 No market provider call or external payment call was made.
+
+## G0-R707 — active Member Market Reference runtime recheck (2027-01-02T08:22:41+07:00)
+
+- Current main `src/market-data.js` still defines a six-symbol PAXG/crypto quote set, not the required four visual pairs and five timeframe feed contract.
+- Active Member Home currently renders BTC/USDT, ETH/USDT, XAU/USD and EUR/USD as placeholder rows with no prices. The provider-to-pair mapping, five timeframes, timestamps/freshness, stale threshold, provider rights, disconnect and fallback acceptance remain BELUM TERBUKTI.
+- Production Live Observation #63 returned readiness 503/NOT_READY and config indicated Market Resolution NOT_READY. No market outcome coupling was observed in this source/runtime check.
+- Market Reference remains a critical Gate 0 blocker. Evidence: [G0-R707](evidence/run707-production-qa-parity-restore-guard-20270102-0822.md).
