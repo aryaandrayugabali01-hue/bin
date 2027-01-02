@@ -2030,3 +2030,8 @@ Official sources reviewed:
 - https://www.coingecko.com/en/api_terms
 
 Evidence: [G0-R718](evidence/run718-exact-head-d1-provider-recheck-20270102.md). Market Reference remains NO-GO.
+
+
+### G0-R718A addendum — Twelve Data crypto catalogue scope
+
+Twelve Data's current cryptocurrency product page advertises real-time access to all crypto pairs across 180+ exchanges and 10,000+ exchange rates, and its reference API exposes a daily-updated `/cryptocurrencies` catalog. This is broad product coverage, not an exact returned catalog row for the two required symbols. The public trial symbol remains BTC/USD; exact BTC/USDT and ETH/USDT, available exchanges, plan entitlement and regional commercial display approval remain BELUM DIKETAHUI until an authenticated account-level catalog response and written rights are available. Source: https://twelvedata.com/cryptocurrency (reviewed 2027-01-02).
