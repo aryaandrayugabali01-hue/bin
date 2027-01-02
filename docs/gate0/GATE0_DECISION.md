@@ -956,3 +956,18 @@ No production Worker/D1, bindings/secrets, public/auth pages, users, balances, l
 ## G0-R707B decision supplement — 2027-01-02T08:22+07:00
 
 A further critical policy defect was reproduced: current main silently converted active historical GLOBAL `BATCH_QUOTA` rows into `PROBABILITY` in `resolvePolicy()`. A fail-closed candidate and regression tests are in Draft PR #186. Until exact-head CI passes and the fix is reviewed, this remains a Gate 0 policy-engine blocker. Gate 0 remains **NO-GO**. Evidence: [G0-R707B](evidence/run707-probability-only-fail-closed-pr186-20270102.md).
+
+## G0-R708 decision update — 2027-01-02T09:25+07:00
+
+**GATE0_DECISION: NO-GO.**
+
+Fresh Cloudflare deployment metadata confirms Worker v95 at 100%, active version `64964be0-4b03-451b-a4ab-f89bad948723`, deployment `836d7011-5551-432f-9756-cbd4b7406a8e`, sourced from PR #176 commit `f7d53334da560831c409a8425130416a13dce748`. Owner credential/bootstrap bindings remain absent.
+
+Direct D1 Studio SELECTs confirm migration 0028; 26 SQLite tables including internal/system tables (24 application tables); 34 triggers; Owner=0; owner_guard rows=0; active Admin=0; no admin_user_assignments; no users.auth_epoch; Koin accounts/ledger/round/policy/audit rows=0; stake ceiling 100,000.00 Koin; and only a no-delete trigger on the legacy batch table. Production D1 was not changed.
+
+Draft PR #186 contains the fail-closed resolver correction. Its first exact-head CI failed three source assertions due the retired distribution label in a comment; commit `bc30161458f47dd7c093280d782a127234460756` removes that comment token. New exact-head CI #6819 is IN_PROGRESS, with isolated migration step PASS and source/regression step still running. No pass or merge is claimed.
+
+GitHub reports current main branch protection disabled. Market Reference, current public visual comparison, Owner custody, actual production D1 restore, Worker rollback and live acceptance remain critical open gates.
+
+Evidence: [G0-R708](evidence/run708-policy-resolver-ci-d1-live-20270102-0925.md). Gate 0 remains **NO-GO**.
+
