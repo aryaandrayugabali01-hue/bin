@@ -1338,3 +1338,8 @@ Run #53273539790 artifact 18454709397 confirms on both hosts: Top Up enabled=tru
 ### G0-R719A — exact-head CI rerun
 
 Biner CI #53287817105 attempt 2, validate job 165025714734, is IN_PROGRESS. Checkout, runtime detection, source pack, dependency install and full local migration history passed; npm run check && npm test is still running. The audit/main src/koin-engine.js difference was reviewed: the audit branch adds a readKoinJson helper returning a deterministic 400 INVALID_JSON and uses it for round/policy/pause/provisioning POST bodies. Existing tests/koin-api-json-validation.test.mjs covers five malformed-JSON POST routes. This source difference was not changed or merged. Next action remains poll exact-head CI.
+
+
+### G0-R719B — current-main market source check
+
+Main src/market-data.js blob bc918d5466e2a308682e8bd54561ed3f8d0c2357 is still a six-base 24-hour ticker feed (PAXG/BTC/ETH/BNB/SOL/XRP plus USDT display), using Kraken → Binance → CoinGecko. It has no required five-timeframe candle feed. Main src/koin-engine.js blob 07a9fea0b6a4a8b0b222da3aff28221cf8c749b4 has zero market/price/ticker/quote/OHLC references. src/member-market.js is absent from current main. The four approved pairs × five timeframes remain unimplemented/NOT VERIFIED; Koin outcome remains source-separated from market data.
