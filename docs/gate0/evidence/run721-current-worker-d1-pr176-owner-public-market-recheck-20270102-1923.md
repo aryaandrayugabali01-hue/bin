@@ -48,3 +48,10 @@ Gate 0 remains NO-GO. Critical blockers: production Owner custody and credential
 During this run: no public/auth page, production Worker, deployment, D1 data/schema, binding, secret, user, role, session, balance, ledger, round or settlement changed.
 
 Next exact task: reconcile the clean non-cash PR #170 candidate with current main's two authority commits while preserving its additional Owner/UI QA coverage; rerun exact-head CI, G0-537 and snapshot-to-local restore on the reconciled head. Keep production read-only, then continue Owner credential custody, provider rights/coverage, public baseline and rollback evidence.
+
+
+## Rollback version inventory follow-up
+
+- A fresh Cloudflare Worker versions/deployments GET confirms v95–v90 are all PR #176 lineage. v95 is active at 100%. The previous pre-PR #176 version is v89 (version ID dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b; deployment f5623454-2c7c-451e-a0c2-fb59e28edff1, created 2026-12-15T04:30:16Z).
+- The existing WORKER_V89_ROLLBACK_AUDIT_2026-12-24.md records WORKER_ROLLBACK_VERIFIED: FAIL for v89: it lacks auth_epoch and Admin–Member assignment enforcement, Owner/bootstrap bindings, the current four-symbol Market Reference contract, the 50,000.00 Koin stake cap and full batch-write retirement guard.
+- v89 is therefore not an accepted rollback target for the required product/security state. No Worker rollback, version upload, traffic change or deployment was performed.
