@@ -1972,3 +1972,11 @@ Current-main provider order is Kraken → Binance → CoinGecko. Official terms 
 - CoinGecko API Terms expressly prohibit use of its API for or to promote gambling. Whether BINER's closed-loop non-cash Koin game falls within that clause is BELUM DIKETAHUI.
 
 BINER's provider account entitlements and written permissions are not evidenced. No provider call or configuration change occurred. Market Reference remains NO-GO. Evidence: [G0-R709C](evidence/run709c-market-provider-terms-20270102.md).
+
+## G0-R712 — fresh source coverage and provider terms (2027-01-02T13:24+07:00)
+
+- Re-read current main `src/market-data.js` blob `bc918d5466e2a308682e8bd54561ed3f8d0c2357`: Kraken → Binance → CoinGecko; 24-hour ticker data for PAXG/BTC/ETH/BNB/SOL/XRP plus USDT; cache TTL 5s, stale fallback 60s, provider timeout 5s. No OHLC/timeframe data path for the four required visual pairs × 1m/5m/15m/30m/1H.
+- Current main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4` validates BTC/USDT, ETH/USDT, XAU/USD and EUR/USD but has no market-data dependency in outcome selection. Source-level separation is confirmed; live Market Reference display is not.
+- Official terms rechecked 2027-01-02: Kraken requires prior permission for certain non-personal commercial use of public endpoint data, including market data (https://docs-legacy.kraken.com/api/docs/guides/global-intro/). Binance API Market Data Terms v1.0 (last updated 4 Dec 2026) exclude commercial utilization without a separate written enterprise data licence (https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf). CoinGecko API Terms (latest version 5 Sep 2025) prohibit API use for or to promote gambling, section 4.1.7 (https://www.coingecko.com/id/api_terms).
+- Whether BINER's closed-loop non-cash game falls within CoinGecko's gambling restriction, and whether existing provider accounts have required rights/permissions, remain BELUM DIKETAHUI. No provider API call or configuration change was made.
+- Gate 0 market item remains NO-GO. Evidence: [G0-R712](evidence/run712-live-worker-d1-ci-market-20270102-1324.md).
