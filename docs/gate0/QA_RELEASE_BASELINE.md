@@ -807,3 +807,13 @@ Evidence: [G0-R709A](evidence/run709a-live-mobile-observation-20270102.md).
 ### G0-R709D — D1 Time Travel bookmark capability
 
 Cloudflare D1 API GET-only bookmark lookup succeeded for the current production database and a seven-day-prior timestamp. This confirms bookmark retrieval, not a restore rehearsal. No restore POST was sent and production data was not changed. Synthetic local restore CI is not end-to-end production backup recovery. Evidence: [G0-R709D](evidence/run709d-d1-time-travel-bookmark-20270102.md).
+
+
+## G0-R710 — exact-head CI and release-control refresh (2027-01-02T11:29+07:00)
+
+- PR #176 Biner CI #53242072447: SUCCESS; 603 tests, 602 pass, 0 fail, 1 skipped. Isolated local restore/rollback rehearsal passed through 38 migrations / 0041; deploy job skipped.
+- PR #176 UI Boot QA #53242072442: SUCCESS. Live Observation #53242072485: SUCCESS. Browser log reports logo breathing animation, old spinner/orbit absent, splash hidden after load; caption remains in DOM; 0 page errors, 0 failed requests, unauthenticated `/api/auth/me` 401. Public landing content remains digital-asset wallet/trading copy and is frozen.
+- PR #186 Biner CI #53235613205: SUCCESS; 422/422 pass, 0 fail, 0 skip; deploy job skipped.
+- PR #176 remains Draft/unmerged because its changed files include QRIS/Dipay Top Up and IDR conversion contrary to the currently supplied 19-Dec authority. CI success does not approve its product conflict.
+- GitHub reports `main` branch protection disabled and no required status checks. Production restore and Worker rollback remain unverified. D1 bookmark GET is proven, but no destructive restore was attempted.
+- Evidence: [G0-R710](evidence/run710-ci-pr176-contract-d1-20270102-1129.md).
