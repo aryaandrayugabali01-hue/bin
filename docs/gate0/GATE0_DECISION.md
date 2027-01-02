@@ -1006,3 +1006,16 @@ Official provider terms show additional unresolved rights gates: Kraken requires
 ### G0-R709D restore capability supplement — 2027-01-02T10:31+07:00
 
 Cloudflare D1 Time Travel GET returned valid current and seven-day-prior bookmarks for production `biner-db`. Bookmark lookup capability is confirmed; actual restore was not attempted. Production D1 restore and Worker rollback acceptance remain BELUM TERBUKTI. Gate 0 remains **NO-GO**. Evidence: [G0-R709D](evidence/run709d-d1-time-travel-bookmark-20270102.md).
+
+
+## G0-R710 — decision refresh (2027-01-02T11:29+07:00)
+
+**GATE0_DECISION: NO-GO.**
+
+Exact-head PR #176 CI and UI Boot QA now pass, and its isolated local restore/rollback rehearsal passes. The CI run reports 602/603 tests passing with one environment-gated skip; local rehearsal applies 38 migrations through 0041. These are QA artifacts, not production restore or rollback proof. PR #176 remains Draft and must not be merged under the current BOS 19-Dec authority: its diff introduces later QRIS/Dipay Top Up authority, `IDR_PER_KOIN=100`, and migration 0041.
+
+PR #186 exact-head CI passes 422/422 and deploy is skipped. It remains Draft/unmerged; its fail-closed resolver regression is validated only on the PR branch.
+
+Current main is `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`; branch protection is disabled. Cloudflare confirms Worker v95 at 100%. Production D1 remains migration 0028, Owner=0, owner_guard=0, no active Admin, no assignment/auth_epoch/Top Up schema, no Koin rows, and a 100,000.00 Koin stake ceiling. Market Reference remains nonconformant and provider rights are not fully evidenced. D1 Time Travel bookmark lookup is proven; actual restore is not. Public baseline and authenticated live acceptance remain incomplete.
+
+No production or public/auth mutation occurred. All production SQL was SELECT-only, `rows_written=0`, `changed_db=false`. Evidence: [G0-R710](evidence/run710-ci-pr176-contract-d1-20270102-1129.md).
