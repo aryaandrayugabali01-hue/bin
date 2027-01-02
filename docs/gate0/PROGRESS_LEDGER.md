@@ -998,3 +998,30 @@ The accepted WebP artifact hashes above were recomputed from the exact committed
 - Verified server-side secure random outcome selection from effective Winrate, GLOBAL pause precedence, enabled/non-expired PER_USER override with GLOBAL fallback, PROBABILITY-only snapshot, idempotency, conditional RUNNING→SETTLED transition, and payout component 85–95 separate from Winrate.
 - Confirmed the round engine does not consume Market Reference data for outcome selection.
 - This is current-main source evidence only; deployed Worker v95 remains out of parity and production D1 is not ready. No live outcome/settlement mutation or acceptance test was performed.
+
+## G0-R706 — 2027-01-02 07:27 WIB
+
+**Task ID:** G0-R706  
+**Authority:** ZIP SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; unzip -t PASS; embedded manifest 64/64 hashes PASS.
+
+**Concrete work completed:**
+- Reopened the exact authority ZIP and re-read root README, Master Plan, product decision, revision notes and Admin Winrate specification.
+- Refreshed Cloudflare Worker deployment/version metadata and D1 schema with read-only queries.
+- Confirmed production Worker v95 / 100%, source commit f7d53334da560831c409a8425130416a13dce748, and D1 migration 0028.
+- Inspected deployed source: Top Up/Dipay handlers, IDR_PER_KOIN=100, 12-symbol catalogue and FX conversion remain in v95. D1 lacks koin_topup_orders, so current Top Up API is schema-blocked.
+- Reproduced PR #176's sole pre-fix test failure as a stale caption assertion. Updated tests/boot-splash.test.mjs to require logo-only behavior and no visible caption; final candidate commit 1bfde78427566365a9f298162569c987d2e59d3a.
+- Updated audit-branch restore workflow tests to match the manual confirm_export=true + ALLOW_PRODUCTION_D1_EXPORT=true gate. Commits: 06d2e47bcbe5197db5020244b6e5f0c30e956b09 and 816d232c8bd1713960629458f651125bb3d137b1.
+- Added [Run706 evidence](evidence/run706-exact-head-ci-d1-worker-topup-market-20270102-0727.md).
+
+**Tests/results:**
+- PR #176 pre-fix Biner CI #6753 and UI Boot QA #26: 603 pass / 1 fail / 1 skipped; sole failure was the obsolete MEMUAT BINER caption assertion.
+- New exact-head PR #176 Biner CI run 53223016185 and UI Boot QA run 53223016090 were still in progress at capture. No PASS claim.
+- PR #176 Production Live Observation 53223016053 completed SUCCESS.
+- PR #60 audit-branch CI 53220106120 had 437 pass / 3 stale workflow-test failures. Test-only fixes committed; exact-head rerun unavailable.
+- Restore export not initiated; production D1 export can temporarily lock the database and remains behind explicit confirmation on the audit branch.
+
+**Production boundary:** no production Worker/D1/binding/secret/user/balance/ledger/round/settlement/public/auth mutation.
+
+**Blockers:** Owner custody/bindings absent; production D1 schema parity incomplete; deployed v95 contains withdrawn Top Up/IDR/12-symbol code; current-main historical BATCH_QUOTA resolver guard missing; market provider runtime/rights unknown; current-v95 public visual comparison and restore/rollback acceptance incomplete.
+
+**Next exact task:** G0-R707 — poll PR #176 exact-head CI/UI Boot QA; verify audit-branch tests on an exact commit; continue Owner/account isolation and public-baseline evidence.
