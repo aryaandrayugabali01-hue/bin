@@ -1061,3 +1061,7 @@ No production Worker/D1, user, role, session, balance, ledger, round, settlement
 ### G0-R712A — restore and rollback status
 
 D1 current and 7-day-prior Time Travel bookmarks are retrievable; previous Worker v94 metadata is retained. No production restore or rollback was performed. Actual restore/rollback acceptance therefore remains BELUM TERBUKTI and Gate 0 remains NO-GO. Evidence: [G0-R712](evidence/run712-live-worker-d1-ci-market-20270102-1324.md).
+
+## G0-R712C — release gate control status
+
+The current main deploy workflow has a manual production gate requiring three explicit YES inputs, exact audit-branch HEAD, GATE0_DECISION: GO, backup/restore PASS evidence and Worker rollback PASS evidence. It runs Owner secret preflight before production D1 migration and Worker deploy. The production job does not declare a GitHub environment, and GitHub reports main protected=false; protected-environment reviewer enforcement is not evidenced. The workflow's release gate is not satisfied because Gate 0, production restore and Worker rollback remain NO-GO. Evidence: [G0-R712](evidence/run712-live-worker-d1-ci-market-20270102-1324.md).
