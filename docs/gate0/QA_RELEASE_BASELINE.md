@@ -952,3 +952,12 @@ Existing `tests/member-koin-ui.test.mjs` verifies authenticated Member Koin rout
 ## G0-R718D — current-main test contract gap
 
 Exact-head audit-branch CI #53286392040 passed 440/440 and skipped deployment. However, the audit branch is 2 commits behind current main; its copies of `tests/member-koin-ui.test.mjs` and `tests/product-contract-reconciliation.test.mjs` predate the current-main authority assertions. The passing result is valid for the branch snapshot but does not validate the latest mainline product contract. Reconcile the two missing main commits and re-run CI before any merge/release. Evidence: [G0-R718D](evidence/run718d-mainline-authority-gap-20270102.md).
+
+
+## G0-R719 — audit branch authority/test parity and CI status (2027-01-02T17:56:38+07:00)
+
+- Synced README.md, docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md, tests/member-koin-ui.test.mjs and tests/product-contract-reconciliation.test.mjs from current main to audit/gate0-v11; all four blob SHA values now match current main.
+- Audit branch post-sync commit: 17271c2cc7660547d52d37ab1a5f2aeb5121c3f8. Biner CI #53287817105 was still running; source pack passed, but npm install, full local migration and npm run check && npm test were pending at capture.
+- PR #176 exact-head Biner CI #53242072447 remains 602 pass / 0 fail / 1 skipped; the skipped test is the restored-production-D1 Admin A/B integration test. UI Boot QA #53242072442 passed root-only 393×852 with 0 page errors/failed requests. Neither proves production restore or authenticated A/B isolation.
+- PR #176 remains Draft/unmerged and contains Dipay/Top Up code plus migration 0041, conflicting with the active disabled-Top-Up/no-IDR authority. No deploy job was run.
+- Production restore/rollback remain NOT VERIFIED; public route acceptance remains NO-GO.
