@@ -714,3 +714,34 @@ Owner custody/secret setup and independent review of PR #183; live D1 migration 
 - Gate 0 remains NO-GO. No production changes.
 - Next exact task: `G0-R698-OWNER-BOOTSTRAP-AND-PRODUCTION-ROLLBACK-PROVENANCE`.
 
+
+## G0-R724 — 2027-01-02 22:28 WIB
+
+**Task ID:** `G0-R724-PR176-QA-PR170-NAV-AND-LIVE-D1-RECHECK`  
+**Authority ZIP:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` — SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; MANIFEST 64/64 PASS.  
+**Main:** `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`. **Audit branch pre-run:** `6d0b9d6a9724a808b74659222c0bbd1812ee8f3b`.
+
+### Work completed
+- Re-polled PR #176 exact-head Biner CI #53242072447 and UI Boot QA #53242072442: both SUCCESS. CI 602/603 pass, 0 fail, 1 skipped; UI boot 393×852, no page errors or failed requests, only expected unauthenticated `/api/auth/me` 401. The skipped test is restored-production-D1 Admin A/B HTTP isolation.
+- Rechecked production D1 schema and stake guard with SELECT-only queries: migration 0028; 26 raw table entries; 34 triggers; Owner=0; owner_guard rows=0; active Admin=0; assignment/auth_epoch absent; Koin account/ledger/round/policy rows=0; Top Up table absent; stake max still 100,000.00 Koin.
+- Inspected PR #170 current-head CI #53311754030: 555 tests, 549 pass, 5 fail, 1 skipped. Five failures were caused by `memberNavTarget` mapping legacy `trade` to Arena and secondary `all-symbols` to a highlighted tab.
+- Fixed only `src/ui.js::memberNavTarget` on PR #170 QA branch; commit `f6ffe9ddca34576d50f5e247578c6422e033ef54`. No public/auth route or markup changed.
+- Triggered new exact-head Biner CI #53318018032; status IN_PROGRESS at capture. No PASS claimed.
+
+### Files / commits
+- PR #170 QA branch: `src/ui.js`, commit `f6ffe9ddca34576d50f5e247578c6422e033ef54`.
+- Audit branch: `docs/gate0/evidence/run724-pr176-ci-ui-pr170-nav-fix-d1-recheck-20270102-2228.md`, plus Gate 0 baseline, database, auth, QA and decision updates in this run.
+
+### Test / acceptance result
+- PR #176 Biner CI and UI Boot QA: PASS with the one production-snapshot A/B test skipped.
+- PR #170 corrected exact-head CI: IN_PROGRESS.
+- Gate 0: NO-GO.
+
+### Production boundary
+No public/auth page, Worker, D1 row/schema, binding, secret, user, balance, ledger, round, settlement or traffic changed. D1 queries were SELECT-only; `rows_written=0`.
+
+### Blockers
+Production Owner custody and bindings; Admin assignment/auth_epoch parity and authenticated A/B isolation; 50,000 Koin D1 stake cap; Market Reference rights and full pair/timeframe coverage; production restore/rollback proof; exact-head PR #170 CI/G0-537 acceptance.
+
+### Next exact task
+`G0-R725-PR170-EXACT-HEAD-CI-AND-G0537` — poll #53318018032; after it passes, trigger G0-537 on the exact corrected head and verify Owner/Admin/Global-50 local-D1 acceptance.
