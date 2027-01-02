@@ -754,3 +754,16 @@ Gate 0 remains NO-GO; deployment was not run. Full evidence: [G0-R705](evidence/
 - PR #60 audit-branch CI run 53220106120 had 437 pass / 3 fail due stale assertions about the restore workflow. Test-only corrections were committed at 06d2e47bcbe5197db5020244b6e5f0c30e956b09 and 816d232c8bd1713960629458f651125bb3d137b1; no exact-head rerun is available yet.
 - The audit branch restore workflow is manual-only, requires confirm_export=true and ALLOW_PRODUCTION_D1_EXPORT=true, and restores/migrates only local D1. No production export was initiated.
 - PR #176 candidate restore workflow introduces push-sentinel triggers and removes the explicit confirmation/variable gate. This is a critical release-workflow regression; candidate must not be merged as-is.
+
+## G0-R707 — exact-head CI, restore classification and live observation (2027-01-02T08:22:41+07:00)
+
+- PR #176 pre-safety-change Biner CI #6767: 605 tests, 604 pass, 0 fail, 1 skipped.
+- The passing `isolated-restore-rollback-rehearsal.mjs` builds a synthetic D1 0028 snapshot from repository migrations, restores it into local D1, applies candidate migrations through 0041, and tests candidate/v89 runtimes locally. It does not export or restore the actual production D1. It also expects `topUp.enabled=true` and migration 0041, conflicting with the BOS 19-Dec Top Up-disabled contract. This is not production backup/restore acceptance.
+- PR #176 UI Boot QA #30 PASS: workers.dev navigation 200, no page errors, no failed requests; one console 401 is an unauthenticated API probe. Artifact ID `18435336262`.
+- PR #176 Production Live Observation #56 SUCCESS: workers.dev root/health 200; readiness 503/NOT_READY; config 200; Market Resolution NOT_READY; unauthenticated protected probes 401.
+- Current PR #176 head after workflow-safety changes: `b5c2f589e699683916dc0b6cd5fc87ca40ed140d`. Biner CI #6790 and UI Boot QA #32 were in progress at capture; Live Observation #63 SUCCESS. Run #63 workers.dev root/health 200, readiness 503/NOT_READY, config 200; custom-domain probes all 403 at the Cloudflare edge; browser page errors 0, failed requests 0, one unauthenticated 401 console response.
+- Existing audit branch CI #6786: 440/440 PASS, 0 skipped.
+- Three candidate production-snapshot export workflows on PR #176 were changed to manual-only `workflow_dispatch`, requiring `confirm_export=YES` and `ALLOW_PRODUCTION_D1_EXPORT=true`. Exact-head validation is pending in run #6790.
+- Actual production backup/restore and Worker rollback remain BELUM TERBUKTI. Cloudflare documents D1 Time Travel restore as an in-place destructive operation; no production restore was attempted.
+
+Evidence: [G0-R707](evidence/run707-production-qa-parity-restore-guard-20270102-0822.md).
