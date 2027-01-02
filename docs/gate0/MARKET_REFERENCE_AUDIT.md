@@ -1918,3 +1918,10 @@ The 1-Jan-2027 authority document referenced in the historical Run G0-R10 sectio
 The active Worker v95 source annotation points to PR #176 commit `f7d53334da560831c409a8425130416a13dce748`. Its `src/config/catalog.js` defines 12 symbols and `INTERNAL_NOMINAL_PER_COIN_IDR=100`; `src/member-market.js` contains display-FX conversion helpers and a display-FX cache. This conflicts with the 19-Dec authority: exactly four visual-only symbols, no Koin value or IDR exchange rate.
 
 Production D1 `koin_rounds.symbol` CHECK separately allows six legacy `*.vxc` symbols, not the four approved display symbols. Current main `src/koin-engine.js` accepts BTC/USDT, ETH/USDT, XAU/USD and EUR/USD, but this is not the deployed Worker. Provider commercial rights, per-symbol/timeframe evidence and freshness acceptance remain BELUM DIKETAHUI. Gate 0 remains NO-GO. Evidence: [Run 703](`docs/gate0/evidence/run703-live-v95-d1-readonly-20270102-0525.md`).
+
+
+## G0-R705 — current-main provider/source recheck (2027-01-02T07:00:00+07:00)
+
+Current main `src/market-data.js` blob `bc918d5466e2a308682e8bd54561ed3f8d0c2357` uses Kraken, Binance and CoinGecko ticker providers. Its required base set is PAXG, BTC, ETH, BNB, SOL and XRP, with USDT appended; the returned data is 24-hour ticker data and has no OHLC/timeframe request path. This is not the required four visual symbols × five intervals.
+
+Separately, `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4` validates new-round symbols as BTC/USDT, ETH/USDT, XAU/USD and EUR/USD, with 100.00–50,000.00 Koin stake bounds. The approved round symbol allowlist is not evidence that a visual OHLC provider is implemented. Exact runtime mapping, provider entitlement, freshness/stale handling and all 20 symbol/timeframe combinations remain BELUM DIKETAHUI. No provider call or code change was made. Gate 0 remains NO-GO. Evidence: [G0-R705](evidence/run705-ci-boot-splash-d1-market-recheck-20270102-0700.md).
