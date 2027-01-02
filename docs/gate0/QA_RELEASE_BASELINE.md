@@ -1067,3 +1067,14 @@ Cloudflare versions/deployments GET confirms active v95 at 100%; versions v90–
   - `tests/product-contract-reconciliation-candidate-baseline.test.mjs`: updated one stale README assertion to the current 19-Dec authority wording.
 - New exact-head Biner CI #53311754030 and G0-537 #53311748377 are pending/running on `bfefa17...`. No PASS claimed yet. Older G0-537 #53310954883 remains on the pre-fix head and is not authoritative for the corrected head.
 - PR #170 remains Draft/unmerged; branch compare 213 ahead / 0 behind main. No production deployment, D1 mutation, migration, export or restore.
+
+
+
+## G0-R723 CI correction rerun status (2027-01-02)
+
+- Pre-fix exact-head Biner CI #53310960435: full isolated migration history PASS; 555 tests, 551 pass, 3 fail, 1 skip. The three failures were the two explicit Member secondary-route mapping assertions and one obsolete README wording assertion.
+- Pre-fix G0-537 #53310954883 failed at source/regression checks and skipped the direct Owner/Admin/Global-50 acceptance step; this run is on head `442832...` and is superseded by the corrected head.
+- Candidate fix commit `bfefa17ca76639cf74f299288124d7df06ac3c10`: explicit `trade` → `arena` and `all-symbols` route cases added to Member-only `memberNavTarget`; stale candidate-baseline README assertion updated to the current authority wording. No public/auth route or page markup changed.
+- New exact-head Biner CI #53311754030 is IN_PROGRESS; full isolated migration history has passed and regression validation is running. New exact-head G0-537 #53311748377 is IN_PROGRESS; Owner acceptance has not yet run.
+- PR #170 remains Draft/unmerged, head `bfefa17...`, 213 ahead / 0 behind main.
+- Market rights refresh commit `4f7d3451ea8d5df005a4bdb9d93e7e514bb804e0` adds official Twelve Data pair/interval/licensing evidence.

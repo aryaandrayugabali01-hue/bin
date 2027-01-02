@@ -1496,3 +1496,14 @@ Main src/market-data.js blob bc918d5466e2a308682e8bd54561ed3f8d0c2357 is still a
 - Twelve Data Terms of Use last updated 28 November 2026. Section 2 defaults to Internal Use; external display requires an expressly permitted subscription tier/add-on or separate written agreement. Business pricing says Venture/Enterprise plans cover external display subject to exchange licensing; non-US regional price data requires additional approval. Redistribution requires a separate agreement; the support matrix places redistribution under Enterprise+. Attribution is required for external display.
 - BINER Member display to its users is external display. Account tier, relevant data add-ons, exchange approvals and any Indonesia-specific commercial permission are BELUM DIKETAHUI. Do not treat a public trial symbol as proof of production rights.
 - Official sources: https://twelvedata.com/terms ; https://twelvedata.com/pricing-business ; https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data ; https://support.twelvedata.com/en/articles/5656039-how-to-get-historical-prices ; https://twelvedata.com/exchanges/digital_currency ; https://twelvedata.com/exchanges/commodity?group=core ; https://twelvedata.com/exchanges/physical_currency .
+
+
+
+## G0-R723 CI correction rerun status (2027-01-02)
+
+- Pre-fix exact-head Biner CI #53310960435: full isolated migration history PASS; 555 tests, 551 pass, 3 fail, 1 skip. The three failures were the two explicit Member secondary-route mapping assertions and one obsolete README wording assertion.
+- Pre-fix G0-537 #53310954883 failed at source/regression checks and skipped the direct Owner/Admin/Global-50 acceptance step; this run is on head `442832...` and is superseded by the corrected head.
+- Candidate fix commit `bfefa17ca76639cf74f299288124d7df06ac3c10`: explicit `trade` → `arena` and `all-symbols` route cases added to Member-only `memberNavTarget`; stale candidate-baseline README assertion updated to the current authority wording. No public/auth route or page markup changed.
+- New exact-head Biner CI #53311754030 is IN_PROGRESS; full isolated migration history has passed and regression validation is running. New exact-head G0-537 #53311748377 is IN_PROGRESS; Owner acceptance has not yet run.
+- PR #170 remains Draft/unmerged, head `bfefa17...`, 213 ahead / 0 behind main.
+- Market rights refresh commit `4f7d3451ea8d5df005a4bdb9d93e7e514bb804e0` adds official Twelve Data pair/interval/licensing evidence.
