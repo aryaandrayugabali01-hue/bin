@@ -912,3 +912,16 @@ Read-only Cloudflare D1 Time Travel GET succeeded for current bookmark `000003e9
 ## G0-R714G — API config and readiness artifact
 
 Run #53273539790 completed; artifact 18454709397 SHA-256 `0238f353730764b104548d22ba831d818f288470a1d97247f70fe13af2061f8f`. The artifact now contains redacted JSON summaries for `/api/config`, `/api/health`, `/api/ready`. Live config: Top Up enabled=true/provider DIPAY_QRIS although configured/schemaReady/ready=false; roundsEnabled=false; Global Winrate NOT_CONFIGURED; max stake 50,000. Readiness 503 due topup_schema/admin_assignment_schema/auth_epoch_schema. 48 screenshot hashes verified; 72 PASS/16 NO_GO/2 OBSERVED. Workflow: https://github.com/aryaandrayugabali01-hue/bin/actions/runs/53273539790.
+
+
+## G0-R715 — exact ZIP, exact-head QA, live Worker/D1 and Market Reference recheck (2027-01-02T16:32:59.779+07:00)
+
+- Reopened the exact Library ZIP. SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` matches; ZIP CRC PASS; 64/64 manifest entries match; 9 + 14 + 3 artboards confirmed.
+- PR #176 exact head `ab64edd4a1dd74fbb324be38129eb543f55e02be`: Biner CI #53242072447 SUCCESS (603 tests, 602 pass, 0 fail, 1 skip); UI Boot QA #53242072442 SUCCESS (TAP plan 1..600; Playwright 393x852 root 200, splash hidden, breathe animation, no old spinner, 0 page errors, 0 failed requests); Live Observation #53242072485 SUCCESS as a probe. Custom-domain routes remain 403 challenge; workers.dev readiness remains 503 NOT_READY and live config still reports Top Up enabled/DIPAY_QRIS.
+- CI restore/rollback PASS is synthetic: `scripts/isolated-restore-rollback-rehearsal.mjs` creates a local synthetic 0028 snapshot, restores only local D1, and applies candidate migrations through 0041. It is not production backup/restore proof.
+- PR #176 remains Draft/unmerged: candidate contains `src/koin-topup.js`, `IDR_PER_KOIN=100`, Dipay callback/API, migration `0041_koin_topup_qris.sql`, and 22/24-Dec Top Up authority docs. Current main BOS authority explicitly supersedes those claims and requires disabled Top Up/no Koin exchange rate.
+- PR #186 remains Draft/unmerged; exact-head CI #53235613205 SUCCESS, 422/422, deployment skipped.
+- Fresh Cloudflare GET: Worker v95 / 100%, active version `64964be0-4b03-451b-a4ab-f89bad948723`, deployment `836d7011-5551-432f-9756-cbd4b7406a8e`. Owner secret names absent.
+- Fresh D1 SELECT: migration 0028, 24 application-visible tables, 34 triggers; Owner=0, active Admin=0, owner_guard rows=0, no Admin assignment/auth_epoch tables, Koin/policy/ledger/round rows=0. Stake trigger still allows 100,000.00 Koin. All reads report `rowsWritten=0`.
+- Main market source still provides only 24h tickers for PAXG/BTC/ETH/BNB/SOL/XRP plus USDT; required four pairs × five timeframes and provider rights remain BELUM DIKETAHUI. Koin engine source has no market-price dependency.
+- Gate 0 remains NO-GO. No production deployment, D1 mutation, restore, provisioning, balance/ledger/round/settlement/user change occurred. Evidence: [G0-R715](evidence/run715-live-worker-d1-pr176-qa-market-recheck-20270102.md).
