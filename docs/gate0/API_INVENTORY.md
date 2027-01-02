@@ -1421,3 +1421,8 @@ Production D1 does not have koin_topup_orders and lacks auth_epoch; the current 
 - Public `GET /api/market` uses the legacy six-symbol quote service; it is not evidence of the required Member Market Reference API.
 - Owner identity for Koin endpoints is session-derived in the existing handler path; no new endpoint was deployed or mutated in this run.
 Evidence: [G0-R707](evidence/run707-production-qa-parity-restore-guard-20270102-0822.md).
+
+
+## G0-R709B — legacy market endpoint source mapping (2027-01-02T10:30+07:00)
+
+Current main `src/index.js` blob `d44b03c4647336718de6e3e606899743bdec4a81` imports `getLiveMarketSnapshot` and serves it at `GET /api/market` (lines 578–583). The imported provider module is current-main `src/market-data.js` blob `bc918d5466e2a308682e8bd54561ed3f8d0c2357`, which returns a six-asset 24-hour ticker set and USDT/USD reference, not the four required visual pairs × five timeframes. The Koin engine does not consume this legacy endpoint for outcome selection. Full provider/timeframe acceptance remains BELUM DIKETAHUI. Evidence: [G0-R709B](evidence/run709b-main-market-source-audit-20270102.md).
