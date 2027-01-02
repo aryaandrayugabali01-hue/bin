@@ -1278,3 +1278,15 @@ Run #53273539790 artifact 18454709397 confirms on both hosts: Top Up enabled=tru
 - Capture harness commit is `5500811c6f48afcb395e3297599a4ad3d5a70e10`, not independently proven as deployed Worker source. Public screenshot still shows legacy digital-asset wallet/trading copy; public pages remain frozen.
 - Evidence: [G0-R718B](evidence/run718b-public-baseline-run15-20270102.md); PUBLIC_BASELINE.md updated.
 - No production or public/auth resource changed. PUBLIC_BASELINE remains NO-GO.
+
+
+### G0-R718D — audit branch parity and exact-head CI closeout (2027-01-02T17:40 WIB)
+
+- PR #60 remains OPEN / Draft / unmerged, head `8c5fca495e36ba11f451d887157a1f30dfe1cd49`, base SHA `ebcc6e2c430c268e30fb44556391907f58cd8e6b`.
+- GitHub compare against current main `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`: branch is **2 commits behind and 2,874 commits ahead**, with 300 changed paths. The diff includes source code, migrations, deploy/restore workflows and Gate0 documentation/tests. It is not merge-ready as a whole.
+- Exact-head PR #60 CI run #53285550468 completed SUCCESS: `npm run check && npm test`; 440 tests, 440 pass, 0 fail, 0 skipped. Full D1 migration history applied to isolated local D1 successfully.
+- Runtime-change detector finished with `runtime_changed=false`; `Deploy existing BINER Worker` job was SKIPPED. No production deploy occurred.
+- The audit branch's push run #53285543493 was cancelled while a newer PR event run was active; the exact-head PR event run above is the accepted validation result.
+- Existing PR #176 remains Draft/unmerged; its separate exact-head CI #53242072447 is green with 602 pass, 0 fail, 1 intentionally skipped production-snapshot Admin A/B test. This is not a substitute for production snapshot acceptance.
+- No source/runtime/migration changes were made in this run; only Gate0 evidence files were appended. No production Worker/D1/public/auth/user/ledger/round/settlement changes.
+- Next exact task: inspect the 2-commit mainline gap and the 300-path PR #60 diff for conflicts against current main and BOS authority, then continue public-route/source ownership checks. Keep PR #60 Draft/unmerged and Gate 0 NO-GO until production parity and the remaining critical evidence are proven.
