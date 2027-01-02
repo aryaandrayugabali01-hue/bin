@@ -701,3 +701,12 @@ Run 14 is a settled-page screenshot baseline for workers.dev, but custom-domain 
 ## G0-R714G — public config/readiness capture (2027-01-02T15:42+07:00)
 
 Run #53273539790 artifact 18454709397, SHA-256 `0238f353730764b104548d22ba831d818f288470a1d97247f70fe13af2061f8f`. Public API summaries are now included in the route artifact. Both hosts expose `/api/config` HTTP 200 with Top Up enabled=true (DIPAY_QRIS sandbox, not configured/not schema-ready/not ready), roundsEnabled=false, Global Winrate NOT_CONFIGURED, and max stake 50,000. Both hosts expose `/api/ready` HTTP 503 because topup_schema, admin_assignment_schema and auth_epoch_schema are false. Full details in Run 714 evidence and workflow artifact.
+
+
+## G0-R718B — full screenshot/HTTP artifact review (2027-01-02T17:36+07:00)
+
+Workflow #53273539790 artifact #18454709397, ZIP SHA-256 `0238f353730764b104548d22ba831d818f288470a1d97247f70fe13af2061f8f`, contains 48 screenshots for 12 routes × 2 hosts × 2 fixed viewports. The manifest's screenshot hashes verify 48/48. Desktop is 1365×900 at scale 1; mobile is 390×844 at scale 2. workers.dev captures PASS 24/24; custom-domain captures are NO_GO 24/24 because Cloudflare challenge pages replaced the application. The manifest's harness commit is `5500811c6f48afcb395e3297599a4ad3d5a70e10`; it is not independently proven to be the deployed Worker source commit.
+
+The 90-request HTTP matrix reports 72 PASS, 16 NO_GO, 2 OBSERVED. The NO_GO items are four custom-domain root/index/member-auth pages at HTTP 403, `/api/ready` HTTP 503 on both hosts, and five expected hero assets returning HTTP 404 on both hosts. `/robots.txt` is observed at 200 on both hosts. The workers.dev home screenshot still shows the frozen legacy digital-asset wallet/trading copy.
+
+**PUBLIC_BASELINE remains NO-GO:** screenshot integrity is complete, but custom-domain application routes are not observable, readiness is 503, and five expected hero assets are missing. No WAF, public page, asset, Worker or production setting was changed. Evidence: [G0-R718B](evidence/run718b-public-baseline-run15-20270102.md).
