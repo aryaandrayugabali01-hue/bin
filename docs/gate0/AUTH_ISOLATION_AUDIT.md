@@ -433,3 +433,12 @@ No binding, secret, user, session, role, assignment, or D1 row was changed. Evid
 ### G0-R710A — isolated Owner test result
 
 PR #176 CI passed the real Wrangler Worker + isolated local D1 Owner bootstrap/recovery test, Owner control-login provisioning/adoption test, and direct Owner credential logout/re-login test. The restored-production-D1 Admin A/B HTTP isolation test was skipped. Thus Owner code path is locally exercised; production Owner custody and restored-production-D1 A/B isolation remain BELUM TERBUKTI. Production role counts and missing secret/schema facts are in [G0-R710](evidence/run710-ci-pr176-contract-d1-20270102-1129.md).
+
+
+## G0-R711 — Owner custody and A/B acceptance refresh (2027-01-02T12:31+07:00)
+
+- A fresh Cloudflare Worker secret-binding metadata GET returned only `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`. Owner bindings `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` remain absent; secret values were not read.
+- Production D1 SELECT confirms Owner=0, `owner_guard`=0 and active Admin=0. `admin_user_assignments` and `users.auth_epoch` are absent.
+- PR #176 local isolated-D1 CI passed Owner bootstrap/recovery, Owner control-login provisioning/adoption and configured Owner credential logout/re-login tests. The restored-production-D1 Admin A/B HTTP isolation integration test was skipped; therefore it does not prove production A/B isolation or Owner custody.
+- Production Owner custody, direct re-authentication and end-to-end Admin-Member assignment remain **BELUM TERBUKTI**. No user, role, session, secret or binding was changed.
+- Evidence: [G0-R711](evidence/run711-exact-head-ci-worker-d1-owner-20270102-1231.md).
