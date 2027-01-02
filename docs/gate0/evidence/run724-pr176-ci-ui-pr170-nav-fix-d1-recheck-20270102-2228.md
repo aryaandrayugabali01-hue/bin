@@ -59,3 +59,12 @@
 - New exact-head Biner CI #53318332171 and G0-537 Owner/Admin/Global-50 QA #53318327783 are both IN_PROGRESS. The CI has completed checkout, source packing and dependency setup; G0-537 has completed checkout, dependency install and source packing and is running source/regression checks. No PASS is claimed yet.
 - The direct Owner/Admin/Global-50 acceptance step has not yet run in G0-537. This is disposable local D1 QA only; production Owner custody and A/B isolation remain unverified.
 - No public/auth route, production Worker, D1, binding, secret, user, balance, ledger, round, settlement or traffic was changed. Evidence remains [G0-R724](run724-pr176-ci-ui-pr170-nav-fix-d1-recheck-20270102-2228.md).
+
+
+
+## G0-R724B — direct Cloudflare Worker binding-name verification
+
+- Read-only Cloudflare GET of Worker script settings confirms bindings: `ADMIN_PASSWORD` (secret_text), `ADMIN_USERNAME` (secret_text), `DB` (D1), `GOOGLE_CLIENT_ID` (secret_text), and `GOOGLE_CLIENT_SECRET` (secret_text).
+- `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent from the deployed Worker settings. No secret values were requested or read.
+- GET of active version `64964be0-4b03-451b-a4ab-f89bad948723` confirms source annotation `f7d53334da560831c409a8425130416a13dce748`, PR #176 lineage.
+- This confirms the Owner custody blocker remains live. No binding or secret was changed. Exact-head Biner CI #53318332171 and G0-537 #53318327783 remain IN_PROGRESS at this evidence point.
