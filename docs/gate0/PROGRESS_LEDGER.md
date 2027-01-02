@@ -1268,3 +1268,13 @@ Run #53273539790 artifact 18454709397 confirms on both hosts: Top Up enabled=tru
 - **Files:** added `docs/gate0/evidence/run718-exact-head-d1-provider-recheck-20270102.md`; updated Gate 0 decision, D1 map, auth isolation, QA release and Market Reference reports.
 - **Production boundary:** no public/auth, Worker, D1, binding, secret, user, role, session, balance, ledger, round, settlement, migration, export or restore changed.
 - **Next exact task:** continue route-by-route deployed public baseline and source ownership checks on reachable workers.dev routes; keep custom-domain challenge and production-snapshot A/B test as unresolved gates. Continue exact provider entitlement and pair-coverage review. Gate 0 remains NO-GO.
+
+
+### G0-R718B — public baseline artifact verification (2027-01-02T17:36 WIB)
+
+- Downloaded and inspected Run #53273539790 artifact #18454709397; artifact SHA-256 `0238f353730764b104548d22ba831d818f288470a1d97247f70fe13af2061f8f`.
+- Manifest contains 48 captures (12 routes × 2 hosts × desktop/mobile); screenshot hashes verified 48/48. workers.dev 24/24 captures PASS; custom domain 24/24 NO_GO due Cloudflare challenge.
+- HTTP smoke contains 90 requests: 72 PASS, 16 NO_GO, 2 OBSERVED. NO_GO includes four custom-domain root/index/member-auth routes at 403, /api/ready 503 on both hosts, and five hero assets 404 on both hosts.
+- Capture harness commit is `5500811c6f48afcb395e3297599a4ad3d5a70e10`, not independently proven as deployed Worker source. Public screenshot still shows legacy digital-asset wallet/trading copy; public pages remain frozen.
+- Evidence: [G0-R718B](evidence/run718b-public-baseline-run15-20270102.md); PUBLIC_BASELINE.md updated.
+- No production or public/auth resource changed. PUBLIC_BASELINE remains NO-GO.
