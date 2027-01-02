@@ -1003,3 +1003,15 @@ Biner CI #53288330364 completed SUCCESS on head 02e676bba59292fb7f1704a3e0c9ebcd
 - Current main tests/member-koin-ui.test.mjs: 27 tests; exact-main CI #53107088704 passed 419/419, 0 skipped. Tests cover active Member renderer mapping, no DATA CONTOH/IDR/legacy financial labels, profile hierarchy, non-cash disclosure, and disabled Top Up placeholder.
 - PR #170 candidate tests/member-koin-ui.test.mjs: 30 tests; exact-head restore regression #53084309482 passed 520/520, 0 skipped. It asserts no IDR/Rp/DATA CONTOH in active Member screens and no Top Up API/modal path.
 - Source-level UI contract PASS. Full visual acceptance across all 9 screens, 14 derived states, 3 Admin Winrate screens and all required viewport sizes remains NOT VERIFIED.
+
+
+## G0-R721 — exact-head CI and live smoke recheck (2027-01-02T19:23:20+07:00)
+
+- PR #176 head ab64edd4a1dd74fbb324be38129eb543f55e02be: Biner CI #53242072447 SUCCESS, 602 pass / 0 fail / 1 skipped. The skipped case is the restored-production-D1 Admin A/B HTTP isolation test. Candidate migration history reaches 0041, which adds prohibited Top Up/Dipay/IDR functionality; this CI result is not acceptance of the active BOS product contract. Deploy job SKIPPED.
+- PR #176 UI Boot QA #53242072442 SUCCESS at workers.dev root, 393×852, HTTP 200, breathing logo, no old spinner, zero page errors and failed requests; one expected unauthenticated 401 probe.
+- PR #176 Production Live Observation #53242072485 reports custom-domain HTTP 403 challenge, workers.dev root/health 200, readiness 503 NOT_READY with Top Up, assignment and auth_epoch schema checks false.
+- PR #183 head 9a6b38ae3a76139cd851538b3b78bce35a551606: CI #53119331234 SUCCESS, 422/422, 0 fail, 0 skip; deploy SKIPPED. Owner-only Admin provisioning source tests pass locally.
+- PR #184 head d523e6d2d53c1c47d19e5317ee24d01454379148: CI #53173998820 SUCCESS, 420/420, 0 fail, 0 skip; deploy SKIPPED. The fix is for the current-main undefined stopHeroCarousel() calls; deployed v95 source already lacks those calls.
+- Audit branch head before this run's evidence commit was 7c064000eb86242ffe07e6201cbf9ba0a243ea04; Biner CI #53291500441 passed 445/445, 0 fail, 0 skip; deploy SKIPPED.
+- No current exact-head CI run was returned for PR #170. Its previous Owner/Global-50 and snapshot-to-local restore evidence remains valid only for head 0b69e95d0204aa2799cba80a3425e4bcbdb32ae5 and must be rerun after reconciliation with current main.
+- Evidence: [G0-R721](evidence/run721-current-worker-d1-pr176-owner-public-market-recheck-20270102-1923.md).
