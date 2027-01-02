@@ -494,3 +494,14 @@ D1 Time Travel current and 7-day-prior bookmark GETs both succeeded. Worker v94 
 
 - PR #170 / branch qa/gate0-owner-auth-clean-main-20261224-run468, exact head 0b69e95d0204aa2799cba80a3425e4bcbdb32ae5; Draft/unmerged, 211 ahead / 2 behind current main. Candidate migration head 0040, 36 files, no Top Up migration 0041.
 - Its local Owner/Global QA and read-only production-snapshot-to-local restore workflows both passed on that exact head. Current main's two missing commits include the 19-Dec authority restoration; candidate must be reconciled and rerun before current-head acceptance. Evidence: [G0-R720B](evidence/run720-live-authority-worker-d1-ci-20270102-1824.md).
+
+
+## G0-R721 — refreshed identity and production read-only snapshot (2027-01-02T19:23:20+07:00)
+
+- Current main SHA: 7a6f04e0846617e91a0cd6b0dd75bf91856b85ab. Audit branch HEAD before this run's evidence commit: 7c064000eb86242ffe07e6201cbf9ba0a243ea04; it is 2,909 commits ahead / 2 behind main and remains evidence-only.
+- Worker biner v95 at 100%; active version 64964be0-4b03-451b-a4ab-f89bad948723; deployment 836d7011-5551-432f-9756-cbd4b7406a8e; source annotation f7d53334da560831c409a8425130416a13dce748.
+- DB binding DB → biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485. Latest applied migration 0028_winrate_multiplier_contract.sql; 24 application tables / 34 triggers. Owner=0, owner_guard=0, active Admin=0; Koin account/ledger/round/policy/audit/batch rows=0; admin_user_assignments and auth_epoch absent.
+- Stake trigger still permits 100,000.00 Koin. koin_policy_batches has only its no-delete trigger; INSERT/UPDATE retirement guards are absent. Global pause state is 0.
+- Worker secret names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner credential/bootstrap names are absent; values were not read.
+- D1 inspection was SELECT/PRAGMA only: rows_written=0, changed_db=false. No production mutation.
+- Evidence: [G0-R721](evidence/run721-current-worker-d1-pr176-owner-public-market-recheck-20270102-1923.md).
