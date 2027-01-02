@@ -413,3 +413,10 @@ admin_user_assignments is absent. PRAGMA confirms users.auth_epoch and sessions.
 - Existing QA has Owner/ACTIVE=1, Admin/ACTIVE=1 and owner_guard=1; auth_epoch exists, but Admin assignment rows=0.
 - QA Worker v3 has `BINER_BOOTSTRAP_KEY`, `DB`, and `DIPAY_MODE=sandbox` binding names; direct Owner credential names are absent. Since an Owner already exists, current preflight returns `OWNER_REAUTH_CREDENTIALS_REQUIRED` without both `OWNER_USERNAME` and `OWNER_PASSWORD`. QA Owner re-authentication is not accepted.
 - No Owner/Admin/user/session or secret was changed. Evidence: [G0-R707](evidence/run707-production-qa-parity-restore-guard-20270102-0822.md).
+
+
+## G0-R709 — live Owner binding refresh (2027-01-02T10:28+07:00)
+
+Cloudflare Worker `biner` secret-binding metadata lists only `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`. The Owner authentication names `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent. Secret values were not requested or read. Production D1 still has Owner=0 and owner_guard=0; active Admin=0. Owner first-claim/re-authentication and release preflight remain blocked.
+
+No binding, secret, user, session, role, assignment, or D1 row was changed. Evidence: [G0-R709](evidence/run709-exact-head-ci-d1-worker-20270102-1028.md).
