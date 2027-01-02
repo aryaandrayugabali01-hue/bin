@@ -572,3 +572,10 @@ PR #170 exact-head G0-537 #53084309497 passed on disposable local D1: direct Own
 - Production remains Owner=0, `owner_guard`=0, Admin/CLOSED=1, no `admin_user_assignments`, no `users.auth_epoch` or `sessions.auth_epoch`. Active Worker secret binding names do not include Owner credentials/bootstrap names; secret values were not read.
 - Production D1 remains at migration 0028. No production Owner, Admin, Member, balance, ledger or Koin row was created or changed. Gate 0 remains NO-GO.
 - Evidence: `evidence/run725-owner-qa-production-d1-recheck-20270102-2328.md`.
+
+
+### G0-R725 exact Owner binding source proof
+
+- The active Worker v95 source annotation is commit `f7d53334da560831c409a8425130416a13dce748` (PR #176 lineage). Its `src/index.js` direct Owner login path reads `OWNER_USERNAME` and `OWNER_PASSWORD`; absent pair returns `503 CONTROL_LOGIN_NOT_CONFIGURED`.
+- Its alternate first-Owner bootstrap path requires `BINER_BOOTSTRAP_KEY` when the direct credential pair is not configured. Current production Worker secret metadata contains none of these three names. The existing `ADMIN_USERNAME`/`ADMIN_PASSWORD` bindings do not satisfy the Owner credential path.
+- Production Owner custody is therefore still blocked even though the candidate's isolated local Owner/Admin QA passed. Evidence: `evidence/run725-owner-qa-production-d1-recheck-20270102-2328.md`.
