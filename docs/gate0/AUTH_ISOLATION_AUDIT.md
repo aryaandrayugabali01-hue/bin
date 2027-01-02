@@ -534,3 +534,12 @@ PR #170 exact-head G0-537 #53084309497 passed on disposable local D1: direct Own
 - PR #170 now has current main merged at `442832835402bfa32fe8a242debbf59694ac803a`, compare 212 ahead / 0 behind. Exact-head Biner CI #53310960435 and G0-537 #53310954883 were still running at capture.
 - Production remains Owner=0, owner_guard rows=0, Admin/ACTIVE=0, Admin/CLOSED=1. Assignment/auth_epoch schema and Owner credential/bootstrap secret binding names are absent. Production Admin A/B resource isolation is NOT VERIFIED.
 - QA fixtures were synthetic and confined to disposable local D1; no production users, roles, sessions, secrets or Koin records were changed.
+
+
+## G0-R724 — Owner custody and candidate A/B evidence
+
+- Fresh production D1 SELECT confirms Owner=0, `owner_guard` rows=0, active Admin=0, and no `admin_user_assignments` or `auth_epoch` schema. The `owner_guard` table itself exists.
+- PR #176 CI #53242072447 passed 602/603 tests; the one skipped test is the restored-production-D1 Admin A/B HTTP isolation test. It requires a non-empty restored production snapshot and `BINER_RESTORED_D1_INTEGRATION=1`. No production snapshot export or restore was performed.
+- PR #176 local synthetic-D1 Owner/bootstrap and assignment tests are not proof of production Owner custody or authenticated A/B isolation.
+- PR #170 corrected Member bottom-navigation routing on its QA branch; exact-head CI #53318018032 was still running at capture. This UI-only change does not establish auth/ownership acceptance.
+- Owner credential/bootstrap binding names remain absent from the prior fresh Cloudflare settings GET; no secret values were read or changed. Owner custody and production A/B isolation remain BELUM TERBUKTI. Evidence: [G0-R724](evidence/run724-pr176-ci-ui-pr170-nav-fix-d1-recheck-20270102-2228.md).
