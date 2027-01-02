@@ -925,3 +925,13 @@ Run #53273539790 completed; artifact 18454709397 SHA-256 `0238f353730764b104548d
 - Fresh D1 SELECT: migration 0028, 24 application-visible tables, 34 triggers; Owner=0, active Admin=0, owner_guard rows=0, no Admin assignment/auth_epoch tables, Koin/policy/ledger/round rows=0. Stake trigger still allows 100,000.00 Koin. All reads report `rowsWritten=0`.
 - Main market source still provides only 24h tickers for PAXG/BTC/ETH/BNB/SOL/XRP plus USDT; required four pairs × five timeframes and provider rights remain BELUM DIKETAHUI. Koin engine source has no market-price dependency.
 - Gate 0 remains NO-GO. No production deployment, D1 mutation, restore, provisioning, balance/ledger/round/settlement/user change occurred. Evidence: [G0-R715](evidence/run715-live-worker-d1-pr176-qa-market-recheck-20270102.md).
+
+
+## G0-R718 — exact-head CI and mobile boot QA refresh (2027-01-02T17:32+07:00)
+
+- PR #176 Biner CI run #53242072447: SUCCESS, 603 tests, 602 pass, 0 fail, 1 skipped. The only skip is the restored-production-D1 Admin A/B HTTP integration test; its test source requires `BINER_RESTORED_D1_INTEGRATION=1` and a non-empty restored production snapshot. The synthetic local restore rehearsal is not production backup/restore proof.
+- PR #176 UI Boot QA run #53242072442: SUCCESS. Artifact #18442144028 SHA-256 `72515f83128f561efaa13197cb0139917d52d3ef4e42f73d1796c9748d4bec13`. Report: root HTTP 200 at 393×852; splash hidden; breathing logo observed; old spinner/orbit absent; 0 page errors; 0 failed requests; unauthenticated `/api/auth/me` 401; `/api/market` 200. The screenshot is root-only and does not replace the full public route baseline.
+- Root screenshot SHA-256 `7fafc9b5cb5e448892d16fcf7b5ae99218077d451644db3059a073f6dbae26ef`; it still shows legacy public digital-asset wallet/trading copy. Public pages remain frozen.
+- PR #186 exact-head CI #53235613205 remains 422/422 PASS, deployment skipped. PR #176 remains Draft/unmerged and incompatible with the active BOS Top Up-disabled/no-IDR authority.
+- Current production restore and Worker rollback remain NOT VERIFIED. Cloudflare Time Travel restore is destructive and overwrites D1 in place; no production restore was executed.
+- Evidence: [G0-R718](evidence/run718-exact-head-d1-provider-recheck-20270102.md).
