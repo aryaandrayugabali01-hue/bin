@@ -120,8 +120,19 @@ async function resolvePolicy(env, userId, now = isoNow()) {
   if (!global || Number(global.is_enabled) !== 1 || (global.expires_at && global.expires_at <= now)) {
     return { configured: false, paused: false, reason: 'GLOBAL_POLICY_NOT_ACTIVE', policy: null };
   }
+  // Legacy distribution rows may remain for compatibility, but any active
+  // policy that is not PROBABILITY must fail closed for a new round.
+  if (String(global.distribution_mode || '').trim().toUpperCase() !== 'PROBABILITY' || global.batch_size != null) {
+    return { configured: false, paused: false, reason: 'GLOBAL_POLICY_DISTRIBUTION_RETIRED', policy: null };
+  }
   const userPolicy = await currentPolicyRow(env, 'PER_USER', userId, now);
   const useUser = Boolean(userPolicy && Number(userPolicy.is_enabled) === 1 && (!userPolicy.expires_at || userPolicy.expires_at > now));
+  if (useUser && (
+    (userPolicy.distribution_mode != null && String(userPolicy.distribution_mode).trim().toUpperCase() !== 'PROBABILITY')
+    || userPolicy.batch_size != null
+  )) {
+    return { configured: false, paused: false, reason: 'PER_USER_POLICY_DISTRIBUTION_RETIRED', policy: null };
+  }
   const selected = useUser ? userPolicy : global;
   return {
     configured: true,

@@ -175,7 +175,7 @@ test('A failed due-round update remains eligible for cron recovery', async () =>
 test('Global Winrate is the fallback and a verified Per User policy overrides it', async () => {
   const now=new Date().toISOString();
   const global={scope:'GLOBAL',is_enabled:1,expires_at:null,target_winrate_bp:6100,version:3,
-    distribution_mode:'BATCH_QUOTA',batch_size:500,effective_at:now};
+    distribution_mode:'PROBABILITY',batch_size:null,effective_at:now};
   const user={scope:'PER_USER',is_enabled:1,expires_at:null,target_winrate_bp:7350,version:2,effective_at:now};
   const dbFor=(userPolicy)=>({prepare(sql){const statement={values:[],bind(...values){this.values=values;return this;},
     async first(){if(sql.includes('koin_policy_control'))return {is_paused:0};
@@ -191,6 +191,68 @@ test('Global Winrate is the fallback and a verified Per User policy overrides it
   assert.equal(overridden.policy.effectiveWinrateBp,7350);
   assert.equal(overridden.policy.scope,'PER_USER');
   assert.equal(overridden.policy.distributionMode,'PROBABILITY');
+});
+
+function policyDb(globalPolicy, userPolicy = null) {
+  return {
+    prepare(sql) {
+      const statement = {
+        bind(...values) { this.values = values; return this; },
+        async first() {
+          if (sql.includes('koin_policy_control')) return { is_paused: 0 };
+          if (sql.includes("scope='GLOBAL'")) return globalPolicy;
+          if (sql.includes("scope='PER_USER'")) return userPolicy;
+          throw new Error('Unexpected policy SQL ' + sql);
+        }
+      };
+      return statement;
+    }
+  };
+}
+
+test('active legacy GLOBAL BATCH_QUOTA policy fails closed instead of being coerced to PROBABILITY', async () => {
+  const now = new Date().toISOString();
+  const global = {
+    scope:'GLOBAL', is_enabled:1, expires_at:null, target_winrate_bp:5000, version:1,
+    distribution_mode:'BATCH_QUOTA', batch_size:500, effective_at:now
+  };
+  const resolved = await resolvePolicy({ DB: policyDb(global) }, 'member-1', now);
+  assert.equal(resolved.configured, false);
+  assert.equal(resolved.reason, 'GLOBAL_POLICY_DISTRIBUTION_RETIRED');
+  assert.equal(resolved.policy, null);
+});
+
+test('active legacy PER_USER BATCH_QUOTA override fails closed for that Member', async () => {
+  const now = new Date().toISOString();
+  const global = {
+    scope:'GLOBAL', is_enabled:1, expires_at:null, target_winrate_bp:5000, version:1,
+    distribution_mode:'PROBABILITY', batch_size:null, effective_at:now
+  };
+  const user = {
+    scope:'PER_USER', is_enabled:1, expires_at:null, target_winrate_bp:6500, version:2,
+    distribution_mode:'BATCH_QUOTA', batch_size:100, effective_at:now
+  };
+  const resolved = await resolvePolicy({ DB: policyDb(global, user) }, 'member-1', now);
+  assert.equal(resolved.configured, false);
+  assert.equal(resolved.reason, 'PER_USER_POLICY_DISTRIBUTION_RETIRED');
+  assert.equal(resolved.policy, null);
+});
+
+test('expired legacy PER_USER BATCH_QUOTA override falls back to valid GLOBAL PROBABILITY', async () => {
+  const now = new Date().toISOString();
+  const global = {
+    scope:'GLOBAL', is_enabled:1, expires_at:null, target_winrate_bp:5000, version:1,
+    distribution_mode:'PROBABILITY', batch_size:null, effective_at:now
+  };
+  const expiredUser = {
+    scope:'PER_USER', is_enabled:1, expires_at:new Date(Date.parse(now)-1000).toISOString(),
+    target_winrate_bp:6500, version:2, distribution_mode:'BATCH_QUOTA', batch_size:100, effective_at:now
+  };
+  const resolved = await resolvePolicy({ DB: policyDb(global, expiredUser) }, 'member-1', now);
+  assert.equal(resolved.configured, true);
+  assert.equal(resolved.policy.scope, 'GLOBAL');
+  assert.equal(resolved.policy.effectiveWinrateBp, 5000);
+  assert.equal(resolved.policy.distributionMode, 'PROBABILITY');
 });
 
 test('Duplicate round requests are idempotent per Member and reject changed payloads',()=>{
