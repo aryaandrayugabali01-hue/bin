@@ -96,3 +96,10 @@ Still open / critical:
 ## Next exact task
 
 Continue Gate 0 by verifying production Owner credential custody and production parity prerequisites against the active Worker/D1, then obtain non-destructive restore/rollback evidence and close Market Reference rights/coverage. Keep functional round/ledger/schema changes blocked until the decision matrix is fully GO.
+
+
+## Additional non-destructive backup bookmark check (2027-01-02T23:28+07:00)
+
+- Current D1 Time Travel bookmark returned: `000003ea-00000000-00005154-2f37e61f2215c0b262735f79a0d97492`.
+- Bookmark at/before 2026-12-26T16:28:00Z returned: `000003b5-00000002-0000514d-2b6dcd4c6b6684fab5e11b3dee8510cd`.
+- This confirms bookmark availability at the two queried points only. No restore POST was sent; restored-clone integrity and production Worker rollback remain unverified.
