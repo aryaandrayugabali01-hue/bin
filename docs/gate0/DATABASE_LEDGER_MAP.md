@@ -537,3 +537,15 @@ Evidence: [G0-R709](evidence/run709-exact-head-ci-d1-worker-20270102-1028.md).
 - Production stake trigger allows 10,000–10,000,000 cents (100.00–100,000.00 Koin), while current main input validation caps at 50,000.00 Koin. Migration 0032 is not applied.
 - Production table CHECK constraints still allow BATCH_QUOTA in policy versions and rounds. Triggers reject new non-PROBABILITY policy/round inserts, but the schema retains legacy mode columns/constraints. PR #186 fail-closed resolver fix remains Draft/unmerged; its exact-head CI passes.
 - SELECT-only metadata: `rows_written=0`; no DDL/DML/migration/restore. Evidence: [G0-R712](evidence/run712-live-worker-d1-ci-market-20270102-1324.md).
+
+
+## G0-R713 — current production D1 schema and count refresh (2027-01-02T14:32+07:00)
+
+- Latest applied migration: id 28, `0028_winrate_multiplier_contract.sql`, applied 2026-12-15 04:30:11.
+- Fresh D1 Studio inventory returned 24 application tables. Owner=0, active Admin=0, owner_guard=0; Koin accounts/ledger/rounds/policy versions/policy audit/batch rows all 0.
+- `admin_user_assignments`, `koin_topup_orders`, `users.auth_epoch`, and `sessions.auth_epoch` are absent.
+- Schema DDL confirms `koin_policy_versions` and `koin_rounds` still admit `BATCH_QUOTA`; `koin_rounds.symbol` still allows six legacy `.vxc` symbols.
+- `koin_round_validate_stake_bounds` still permits 10,000–10,000,000 cents (100.00–100,000.00 Koin). The approved 50,000.00 cap is not live.
+- `koin_accounts` uses integer `available_cents` and `reserved_cents`; `koin_ledger` stores integer-cent deltas and after-balances with per-user idempotency uniqueness. Actual production rows remain zero, so no live balance/settlement behavior can be inferred from data.
+- All D1 Studio queries were SELECT-only; `rowsWritten=0`. No DDL, DML, migration, restore, or provisioning.
+- Evidence: [G0-R713](evidence/run713-live-worker-d1-pr176-qa-recheck-20270102-1433.md).
