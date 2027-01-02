@@ -78,3 +78,14 @@
 - `src/index.js` line 8 imports the Top Up handlers; lines 620 and 675–689 expose Dipay invoice/callback routes; line 752 reports `topUp.enabled: true`; lines 912–950 route Koin Top Up requests. The production D1 Top Up table is absent and readiness is false, but the deployed v95 source lineage is PR #176 and its configuration is not the required disabled placeholder. This is a direct product-contract conflict; PR #176 remains Draft/unmerged.
 - Reopened PR #170 `scripts/run-g0-537-qa-acceptance.mjs`: it explicitly uses disposable local D1, applies migrations with Wrangler `--local`, checks Top Up schema is absent, and states no Cloudflare API token, remote D1 binding or deployed Worker is used. It then tests direct Owner login, Owner-created Admin, role boundaries, and initial Global 50.00% policy/audit. This is an acceptable non-production QA harness.
 - Exact-head Biner CI #53318332171 and G0-537 #53318327783 remain IN_PROGRESS on PR #170 head `32600d8e92adf1ca1c83f32e28ef77bc6ca1eab1` at this capture.
+
+
+
+## G0-R724D — official Twelve Data display-rights and coverage conditions (checked 2027-01-02)
+
+- Twelve Data states that individual plans are for personal/internal use and data must not be shown outside the user's own company/institution; Basic is not licensed for commercial use. If data is shown to app/site users or the public, a business plan is required.
+- Twelve Data business plans permit commercial external display subject to exchange licensing. Its business pricing page states that price data for regions outside the United States needs additional approval for commercial use, and redistribution requires a separate agreement.
+- Twelve Data support documents intraday intervals from 1 minute to 8 hours, but says specific data availability depends on subscription tier and instrument and may be limited by historical licensing agreements. This establishes broad interval capability, not acceptance of the exact BTC/USDT, ETH/USDT, XAU/USD, EUR/USD × 1m/5m/15m/30m/1H matrix for the user's account.
+- Fresh Cloudflare Worker settings inventory contains no Twelve Data/API-provider key binding. The actual BINER account plan, commercial classification, regional approvals, exchange licences, redistribution rights and per-symbol access are BELUM DIKETAHUI.
+- Therefore Twelve Data is not cleared as the production provider. Market Reference remains visual-only, but provider rights and exact pair/timeframe coverage must be evidenced before Gate 0 GO.
+- Official sources checked: [Twelve Data business pricing](https://twelvedata.com/pricing-business), [individual pricing](https://twelvedata.com/pricing), and [API introduction / data coverage](https://support.twelvedata.com/en/articles/5609168-introduction-to-twelve-data).
