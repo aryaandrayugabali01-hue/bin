@@ -75,3 +75,8 @@ Official sources:
 **GATE 0: NO-GO.** Critical blockers remain Owner custody, assignment/auth-generation schema, production stake-cap and batch-retirement parity, complete public baseline acceptance, market provider rights/coverage, production backup/restore and Worker rollback evidence, and authenticated Member/Admin live acceptance.
 
 No public/auth pages, production Worker, D1 schema/data, bindings, secrets, accounts, roles, sessions, balances, ledger, rounds or settlements were changed. No migration, export, restore, provisioning or deployment was performed.
+
+
+## 7. Current-main market source recheck addendum
+
+Current main src/market-data.js blob bc918d5466e2a308682e8bd54561ed3f8d0c2357 is a 24-hour ticker feed for PAXG/BTC/ETH/BNB/SOL/XRP plus a USDT display row, with Kraken → Binance → CoinGecko fallback. No 1m/5m/15m/30m/1H OHLC feed is present. Current main src/koin-engine.js blob 07a9fea0b6a4a8b0b222da3aff28221cf8c749b4 contains no market/price/ticker/quote/OHLC references; src/member-market.js is absent on main. Market Reference remains NO-GO; outcome separation is confirmed at source level.
