@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 const workflow = await readFile(new URL('../.github/workflows/biner-gate0-production-restore.yml', import.meta.url), 'utf8');
+const candidateRestoreWorkflow = await readFile(new URL('../.github/workflows/biner-gate0-candidate-restore.yml', import.meta.url), 'utf8');
+const v89RollbackWorkflow = await readFile(new URL('../.github/workflows/biner-v89-artifact-rollback.yml', import.meta.url), 'utf8');
 const verifier = await readFile(new URL('../scripts/verify-restored-production-d1.mjs', import.meta.url), 'utf8');
 
 const globalPolicyMigration = await readFile(new URL('../migrations/0029_global_winrate_requires_explicit_admin_configuration.sql', import.meta.url), 'utf8');
@@ -194,33 +196,20 @@ test('restore verifier rejects the 50 percent seed without its immutable audit e
   assert.match(result.stderr, /initial Global Winrate must have an immutable audit event/);
 });
 
-test('audit and clean-main QA sentinels trigger only the isolated restore workflow', () => {
-  assert.match(workflow, /on:\s*\n\s*workflow_dispatch:\s*\n\s*push:\s*\n\s*branches:\s*\n\s*-\s*audit\/gate0-v11\s*\n\s*-\s*qa\/gate0-owner-auth-clean-main-20261224-run468/);
-  assert.match(workflow, /paths:\s*\n\s*-\s*docs\/gate0\/evidence\/run331-restore-rehearsal\.trigger\s*\n\s*-\s*docs\/gate0\/evidence\/run468-restore-rehearsal\.trigger/);
-  assert.match(workflow, /node scripts\/export-production-d1-snapshot[.]mjs/);
-  assert.match(workflow, /wrangler d1 execute biner-db --local --file/);
-  assert.doesNotMatch(workflow, /wrangler d1 execute biner-db --remote/);
-  assert.doesNotMatch(workflow, /wrangler d1 migrations apply biner-db --remote/);
+test('all production D1 snapshot export workflows are manual-only and require explicit approval', () => {
+  for (const [name, source] of [
+    ['production snapshot restore', workflow],
+    ['candidate snapshot restore', candidateRestoreWorkflow],
+    ['v89 artifact rollback', v89RollbackWorkflow]
+  ]) {
+    assert.match(source, /workflow_dispatch:[\\s\\S]*?confirm_export/, name + ' must expose a manual confirmation input');
+    assert.match(source, /CONFIRM_EXPORT:\\s*\\$\\{\\{\\s*inputs[.]confirm_export\\s*\\}\\}/, name + ' must read the manual confirmation');
+    assert.match(source, /ALLOW_PRODUCTION_D1_EXPORT:\\s*\\$\\{\\{\\s*vars[.]ALLOW_PRODUCTION_D1_EXPORT\\s*\\}\\}/, name + ' must require the repository approval variable');
+    assert.match(source, /test "\\$CONFIRM_EXPORT" = "YES"/, name + ' must require confirm_export=YES');
+    assert.match(source, /test "\\$ALLOW_PRODUCTION_D1_EXPORT" = "true"/, name + ' must require ALLOW_PRODUCTION_D1_EXPORT=true');
+    assert.doesNotMatch(source, /^\\s*(?:push|pull_request):\\s*$/m, name + ' must not export production D1 on push or pull_request');
+  }
 });
-
-test('restore rehearsal PR trigger is limited to one audit sentinel branch', () => {
-  // One-file sentinel is never merged; the workflow checks out the exact triggering candidate for local restore.
-  assert.match(workflow, /pull_request:\s*\n\s*branches:\s*\n\s*-\s*main\s*\n\s*paths:\s*\n\s*-\s*docs\/gate0\/evidence\/run331-restore-rehearsal\.trigger/);
-  assert.match(workflow, /github\.head_ref == 'audit\/restore-trigger-run331'/);
-  assert.doesNotMatch(workflow, /wrangler d1 execute biner-db --remote/);
-  assert.doesNotMatch(workflow, /wrangler d1 migrations apply biner-db --remote/);
-});
-
-test('clean-main Owner/auth candidate can run an isolated production-snapshot restore rehearsal on push', () => {
-  assert.match(workflow, /qa\/gate0-owner-auth-clean-main-20261224-run468/);
-  assert.match(workflow, /run468-restore-rehearsal\.trigger/);
-  assert.match(workflow, /github\.event\.pull_request\.head\.sha \|\| github\.sha/);
-  assert.match(workflow, /node scripts\/export-production-d1-snapshot[.]mjs/);
-  assert.match(workflow, /wrangler d1 execute biner-db --local --file/);
-  assert.doesNotMatch(workflow, /wrangler d1 execute biner-db --remote/);
-  assert.doesNotMatch(workflow, /wrangler d1 migrations apply biner-db --remote/);
-});
-
 
 test('production backup is verified as exact D1 0028 before restore and candidate migrations', async () => {
   const workflow = await readFile(new URL('../.github/workflows/biner-gate0-production-restore.yml', import.meta.url), 'utf8');
