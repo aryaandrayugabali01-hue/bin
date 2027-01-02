@@ -1247,3 +1247,7 @@ Traced production Worker Owner code: Owner login fails closed without OWNER_USER
 ### G0-R714E — settled public baseline and new asset/readiness blockers
 
 Run #53273268250 captured 48 screenshots at fixed desktop/mobile viewports; all hashes verified. workers.dev 24/24 PASS after boot-splash-hidden wait; custom domain 24/24 HTTP 403 challenge. HTTP matrix 90 requests: 72 PASS, 16 NO_GO, 2 OBSERVED. /api/ready=503 on both hosts; five hero WebP paths 404 on both; workers.dev Admin/Owner login API calls 503; unauthenticated /api/auth/me 401. Five missing hero files also absent from main public/hero path. Public page remains frozen. Next: inspect Run 15 API summary for exact readiness flags and Top Up config; maintain Gate0 NO-GO.
+
+### G0-R714F — Time Travel bookmarks rechecked
+
+Read-only Cloudflare D1 Time Travel GET returned current and seven-day-prior bookmarks. No restore POST. Official Cloudflare docs confirm restore is destructive and overwrites D1 in place. Current/previous bookmarks and docs are recorded in Run 714 evidence. Next: inspect Run 15 API summary and finish public baseline acceptance; restore/rollback remains unverified.
