@@ -639,3 +639,13 @@ Production Live Observation run 53223016053 completed SUCCESS as a non-mutating 
 The deployed v95 Worker was captured through its workers.dev hostname at 393×852 mobile emulation in Production Live Observation run `53229272384`, artifact `18437771025`. Root HTTP 200; screenshot SHA-256 `4be3493166225c6637fc5f02f7d0da1078d9064ded8aa6d2521174d1ad404f93`. This is supplemental root/mobile evidence only; it does not replace the accepted Run702 route/viewport set or close the same-viewport all-public-route comparison. Custom-domain probes were blocked by Cloudflare challenge 403. Public source/copy remains frozen and unchanged.
 
 Evidence: [G0-R709A](evidence/run709a-live-mobile-observation-20270102.md).
+
+
+### G0-R710B — fresh production live observation
+
+Live Observation #53242072485 / job #164879849105 completed successfully with overall status `APPLICATION_REACHED_ON_AT_LEAST_ONE_HOST`:
+- Custom-domain probes for `biner.my.id`: all tested routes returned HTTP 403 Cloudflare challenge.
+- workers.dev: home HTTP 200, health HTTP 200, readiness HTTP 503 / `NOT_READY`; market endpoint HTTP 200 but `MARKET_RESOLUTION_NOT_READY`; Top Up readiness false. Unauthenticated probes returned 401 as expected.
+- The browser boot QA reported logo breathing animation, old spinner/orbit absent, no page errors and no failed requests. Public landing content still describes the legacy digital-asset wallet/trading product and remains frozen.
+- This does not complete the public-route baseline: custom-domain challenge blocks direct route verification, and only the workers.dev host was reachable.
+- Evidence: [Production Live Observation #53242072485](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/53242072485).
