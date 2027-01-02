@@ -1094,3 +1094,12 @@ Cloudflare versions/deployments GET confirms active v95 at 100%; versions v90–
 - Cloudflare D1 Time Travel GET `/time_travel/bookmark` returned a current bookmark for `biner-db`.
 - No Time Travel restore POST was sent. The current bookmark confirms a restore point identifier exists; actual production restore and seven-day historical bookmark selection remain NOT VERIFIED in this run.
 - No D1 data was changed. The D1 query metadata remains `rows_written=0`, `changed_db=false`.
+
+
+## G0-R724 — exact-head CI and mobile boot QA
+
+- PR #176 head `ab64edd4a1dd74fbb324be38129eb543f55e02be`: Biner CI #53242072447 SUCCESS, 603 tests / 602 pass / 0 fail / 1 skipped. Isolated restore rehearsal passed through candidate migration 0041; this is local-clone evidence only.
+- PR #176 UI Boot QA #53242072442 SUCCESS at 393×852. `pageErrors=[]`, `failedRequests=[]`; only console error is the unauthenticated `/api/auth/me` HTTP 401 probe; `/api/market` returned 200. Artifact SHA-256 `72515f83128f561efaa13197cb0139917d52d3ef4e42f73d1796c9748d4bec13`.
+- The skipped restored-production-D1 Admin A/B HTTP integration test remains a critical acceptance gap. No production snapshot export/restore or production rollback was performed.
+- PR #170 exact-head pre-fix run #53311754030 failed 5 navigation assertions (549 pass, 5 fail, 1 skipped). Candidate-only correction `f6ffe9ddca34576d50f5e247578c6422e033ef54` removes legacy `trade` and secondary `all-symbols` bottom-tab mappings. Exact-head CI #53318018032 was IN_PROGRESS at capture; no PASS claimed.
+- PR #176 remains Draft/unmerged because its candidate includes active Top Up/Dipay migration 0041, contrary to the active disabled-placeholder contract. Evidence: [G0-R724](evidence/run724-pr176-ci-ui-pr170-nav-fix-d1-recheck-20270102-2228.md).
