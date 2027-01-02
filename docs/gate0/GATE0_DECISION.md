@@ -1168,3 +1168,14 @@ The closed-loop non-cash Koin contract does not, by itself, prove that BINER's u
 ## G0-R718D — current mainline authority gap (2027-01-02T17:52+07:00)
 
 Current main is 2 commits ahead of `audit/gate0-v11`: the missing commits are the 1 January authority consolidation and the subsequent 19 December authority restoration. The audit branch's `member-koin-ui` and `product-contract-reconciliation` tests are older and do not include all current-main authority assertions (Top Up disabled, no IDR/Rupiah value, exactly four symbols, five timeframes, PROBABILITY only and BATCH_QUOTA retired). PR #60 remains Draft/unmerged and is not merge-ready despite its branch-local 440/440 CI pass. Reconcile the two mainline commits and stronger tests before any merge/release. Evidence: [G0-R718D](evidence/run718d-mainline-authority-gap-20270102.md).
+
+
+## G0-R719 — authority/test reconciliation and fresh live read-only evidence (2027-01-02T17:56:38+07:00)
+
+**GATE0_DECISION: NO-GO.** The exact Library ZIP was reopened and its pinned SHA-256 and all 64 manifest entries verified. Current main's 19-Dec authority, README and two stronger Member/product contract tests were content-synced to the existing audit branch; those four files now match main byte-for-byte. The audit branch remains highly divergent (2 main commits absent at pre-run compare and 2,881 branch-only commits) and is not merge-ready. src/koin-engine.js remains a separate source difference and was not modified.
+
+Fresh Cloudflare read-only evidence: Worker v95 at 100%; D1 migration 0028, 24 application tables, 34 triggers; Owner=0, owner_guard table exists but rows=0, active Admin=0; assignment/auth-generation schema absent; Koin accounts/ledger/round/policy/batch rows=0; stake trigger still permits 100,000.00 Koin; koin_policy_batches has only a no-delete guard. Owner credential/bootstrap binding names remain absent. Every SQL/PRAGMA query reported rows_written=0, changed_db=false.
+
+PR #176 Biner CI remains 602/603 (one restored-production-D1 Admin A/B test skipped); its UI Boot QA passes root-only. Its synthetic local restore is not production restore proof, and its Top Up/Dipay/IDR/migration-0041 files conflict with the active 19-Dec authority. The new exact audit-branch CI #53287817105 was still in progress at capture. Market provider rights/coverage, complete public acceptance and production restore/rollback remain open. Full evidence: [G0-R719](evidence/run719-mainline-authority-sync-and-live-readonly-recheck-20270102.md).
+
+No production or public/auth resource changed. The exact next task is to poll CI #53287817105, review the remaining src/koin-engine.js branch/main difference without merging runtime code, then continue Owner/assignment, provider-rights, public-baseline and restore/rollback evidence.
