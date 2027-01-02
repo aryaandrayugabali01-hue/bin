@@ -1952,3 +1952,13 @@ Current main `src/market-data.js` implementation:
 - Live observation #63 still reports `MARKET_RESOLUTION_NOT_READY`.
 
 Required BTC/USDT, ETH/USDT, XAU/USD and EUR/USD plus 1m/5m/15m/30m/1H mapping, freshness semantics and UI states remain unimplemented/unverified. Gate 0 market item remains NO-GO. Evidence: [G0-R707](evidence/run707-production-qa-parity-restore-guard-20270102-0822.md).
+
+
+## G0-R709B — exact main Market Reference source mapping (2027-01-02T10:30+07:00)
+
+Re-read current main source at `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`:
+- `src/market-data.js` blob `bc918d5466e2a308682e8bd54561ed3f8d0c2357`: required bases are PAXG/BTC/ETH/BNB/SOL/XRP plus USDT; provider order Kraken → Binance → CoinGecko; only 24-hour ticker snapshots; TTL 5s, stale fallback 60s, request timeout 5s. No OHLC/timeframe route exists in this module.
+- `src/index.js` blob `d44b03c4647336718de6e3e606899743bdec4a81`: imports `getLiveMarketSnapshot` and serves it through legacy `GET /api/market` (lines 578–583); fallback message references Wallet/account.
+- `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`: round allowlist is BTC/USDT, ETH/USDT, XAU/USD, EUR/USD, but engine has no market-price/ticker/candle/provider dependency. This is source evidence that Market Reference does not determine Koin outcomes.
+
+The four required visual pairs × five timeframes, exact mapping, provider rights, exchange timestamps/freshness, stale/missing/disconnect states and runtime acceptance remain BELUM DIKETAHUI / not implemented in current main. Gate 0 market item remains NO-GO. Evidence: [G0-R709B](evidence/run709b-main-market-source-audit-20270102.md).
