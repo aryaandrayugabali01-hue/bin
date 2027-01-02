@@ -88,3 +88,7 @@ Current-main \`src/koin-engine.js\` resolves any enabled Global row as PROBABILI
 Critical blockers: Owner custody and required Owner bindings absent; production D1 remains at 0028 and is out of schema parity; deployed v95 contains withdrawn Top Up/IDR/12-symbol code; current-main historical BATCH_QUOTA resolver guard is missing; Market Reference runtime/provider rights are not accepted; current-v95 public visual comparison and D1 restore/Worker rollback acceptance remain incomplete; exact-head candidate CI is pending.
 
 **Next task:** poll exact-head PR #176 CI/UI Boot QA; verify the updated audit-branch test suite on an exact commit; continue independent Owner/account-isolation and public-baseline evidence; retain NO-GO until all critical items are evidenced.
+
+## 8. Live observation detail
+
+Production Live Observation run 53223016053 completed SUCCESS as a non-mutating probe. On workers.dev, root and /api/health returned HTTP 200; /api/ready returned HTTP 503 with NOT_READY; /api/config returned HTTP 200 but schemaReady=false and market resolution NOT_READY; unauthenticated Member instruments/auth/me/Top Up probes returned HTTP 401. On biner.my.id, all tested routes returned HTTP 403 Cloudflare challenge. No origin status is inferred from the challenge response.
