@@ -512,3 +512,14 @@ D1 Time Travel current and 7-day-prior bookmark GETs both succeeded. Worker v94 
 - Cloudflare versions GET confirms v95 active at 100%; v90–v95 are all annotated to PR #176. v89 is the prior pre-PR #176 version and is the only historical version in the returned window outside that candidate lineage.
 - Existing WORKER_V89_ROLLBACK_AUDIT_2026-12-24.md records rollback verification FAIL: v89 lacks auth_epoch and Admin–Member assignment enforcement, Owner/bootstrap bindings, the four-symbol Market Reference contract, 50,000.00 Koin cap and full BATCH_QUOTA write guards.
 - No rollback target is currently accepted. No rollback or deployment was performed. Evidence: [G0-R721](evidence/run721-current-worker-d1-pr176-owner-public-market-recheck-20270102-1923.md).
+
+## G0-R722 — production parity refresh (2027-01-02T20:31:45+07:00)
+
+- Current main remains 7a6f04e0846617e91a0cd6b0dd75bf91856b85ab; audit branch before this run was c0d8e5ae4f166fa4a5908f89d0340aa27eb7f9c6.
+- Worker biner remains v95/100%, active version 64964be0-4b03-451b-a4ab-f89bad948723, deployment 836d7011-5551-432f-9756-cbd4b7406a8e. Current source annotation is PR #176 lineage.
+- Worker secret binding names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner credential/bootstrap names are absent; values were not read.
+- Production D1 biner-db remains at migration 0028 with 24 tables. Role/status aggregate: admin CLOSED=1; user ACTIVE=5; user CLOSED=11. owner_guard rows=0. Koin accounts/ledger/round/policy versions/policy audit/policy batches all have zero rows.
+- Production round trigger rejects BATCH_QUOTA for new round inserts, but legacy batch columns/checks remain. Stake bounds still allow 100.00–100,000.00 Koin. Round symbol constraint remains six legacy symbols rather than the four approved visual reference pairs.
+- D1 reads were SELECT/PRAGMA only; rowsWritten=0. No production D1 write, migration, user provisioning or Koin mutation occurred.
+- PR #176 CI/UI boot QA passed but the candidate remains product-incompatible due Top Up/Dipay/IDR migration 0041 and code. PR #186 exact-head CI passed 422/422 and remains Draft/unmerged.
+- Evidence: [G0-R722](evidence/run722-live-ci-worker-d1-market-recheck-20270102-2031.md). Gate 0 remains NO-GO.
