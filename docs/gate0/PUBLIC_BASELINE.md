@@ -710,3 +710,12 @@ Workflow #53273539790 artifact #18454709397, ZIP SHA-256 `0238f353730764b104548d
 The 90-request HTTP matrix reports 72 PASS, 16 NO_GO, 2 OBSERVED. The NO_GO items are four custom-domain root/index/member-auth pages at HTTP 403, `/api/ready` HTTP 503 on both hosts, and five expected hero assets returning HTTP 404 on both hosts. `/robots.txt` is observed at 200 on both hosts. The workers.dev home screenshot still shows the frozen legacy digital-asset wallet/trading copy.
 
 **PUBLIC_BASELINE remains NO-GO:** screenshot integrity is complete, but custom-domain application routes are not observable, readiness is 503, and five expected hero assets are missing. No WAF, public page, asset, Worker or production setting was changed. Evidence: [G0-R718B](evidence/run718b-public-baseline-run15-20270102.md).
+
+
+## G0-R718C — same-viewport visual comparison across Run 14/15
+
+Compared the workers.dev screenshots from Run 14 artifact #18454749722 and Run 15 artifact #18454709397. Artifact SHA-256 values: Run 14 `251f74e3d0c9bc1316be95e4fae7dab35cf728f512f40c1e135d32da37111061`; Run 15 `0238f353730764b104548d22ba831d818f288470a1d97247f70fe13af2061f8f`. Each manifest's 48 screenshot hashes verifies.
+
+Visual comparison method: same route, same host and same viewport; compare RGB pixels and count a pixel as changed only when any channel differs by more than 12. On workers.dev, 20/24 captures are exact pixel matches. The only differences are home/index desktop (0.0323% changed pixels) and home/index mobile (0.0736%), confined to the market-ticker strip and consistent with live quote refresh. No layout change was observed. The custom-domain 24/24 captures are Cloudflare challenge pages and cannot be compared to the app.
+
+This supports visual stability of the reachable public baseline. It does not close PUBLIC_BASELINE: custom-domain page routes still return 403, /api/ready remains 503 on both hosts, and five expected hero assets remain 404 on both hosts. No public page, WAF setting or asset was changed. Evidence: [G0-R718C](evidence/run718c-member-ui-public-visual-review-20270102.md).

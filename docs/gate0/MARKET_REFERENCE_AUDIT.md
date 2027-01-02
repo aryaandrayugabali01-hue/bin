@@ -2035,3 +2035,13 @@ Evidence: [G0-R718](evidence/run718-exact-head-d1-provider-recheck-20270102.md).
 ### G0-R718A addendum — Twelve Data crypto catalogue scope
 
 Twelve Data's current cryptocurrency product page advertises real-time access to all crypto pairs across 180+ exchanges and 10,000+ exchange rates, and its reference API exposes a daily-updated `/cryptocurrencies` catalog. This is broad product coverage, not an exact returned catalog row for the two required symbols. The public trial symbol remains BTC/USD; exact BTC/USDT and ETH/USDT, available exchanges, plan entitlement and regional commercial display approval remain BELUM DIKETAHUI until an authenticated account-level catalog response and written rights are available. Source: https://twelvedata.com/cryptocurrency (reviewed 2027-01-02).
+
+
+## G0-R718D — exact current provider-rights clauses
+
+- **Kraken:** current Global Terms, Section 8, grant use of “Our Content” only for the user's own benefit and require prior permission for any other purpose; Section 9 restricts commercial exploitation or making content available to third parties. Customer-facing BINER market display therefore needs written permission or a separately applicable data licence. Public API endpoint accessibility is not a display licence. Source: https://www.kraken.com/legal/global-terms
+- **Binance:** API Market Data Terms v1.0, updated 2026-12-04, provide a non-commercial licence; commercial use is excluded and requires a separate written enterprise data licence. Source: https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md
+- **CoinGecko:** API Terms v5, updated 2025-09-05, prohibit using the API to or for promoting gambling. Whether BINER's closed-loop non-cash game is within that definition remains BELUM DIKETAHUI; do not treat CoinGecko as approved without written clarification. Source: https://www.coingecko.com/en/api_terms
+- **Twelve Data:** external display requires Venture or Enterprise; redistribution requires Enterprise+; attribution is required. Its business pricing page states non-US regional price data may need additional commercial approval. The product page advertises all crypto pairs across 180+ exchanges, but exact BTC/USDT and ETH/USDT rows and BINER account entitlement remain unverified. Sources: https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data ; https://twelvedata.com/pricing-business ; https://twelvedata.com/cryptocurrency.
+
+No provider is approved yet. Market Reference is visual-only, but external display rights still apply. No API key or secret was read, no provider API call was made, and no Worker configuration changed.

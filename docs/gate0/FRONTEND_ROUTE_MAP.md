@@ -931,3 +931,15 @@ Current main `src/ui.js` maps authenticated `role=user` pages to Koin-specific v
 
 The active Log Top Up tab renders “Top Up Segera Hadir” with a disabled “Segera Hadir” button and no payment action. This is the current-main UI path; PR #176 candidate has separate active Top Up API/config code and is not production.
 Evidence: [G0-R707](evidence/run707-production-qa-parity-restore-guard-20270102-0822.md).
+
+
+## G0-R718C — Member route dispatch and cash-boundary source verification (2027-01-02T17:45+07:00)
+
+Current `src/ui.js` blob `42ff35cb316b221f7deb80b0598f4f821d11be34` is identical on main and the audit branch. For authenticated Member sessions (`role=user`, `portal=user`), `render()` enforces a Koin-only route allowlist and overrides generic legacy view functions with the v1.1 Member view functions. The Member drawer likewise exposes only approved Koin destinations.
+
+- Profile -> `memberKoinProfileView()`; Tas Koin -> `memberKoinBagView()`; Log -> `memberKoinLogView()`; Help -> `memberKoinHelpView()`; notifications -> `memberKoinNotificationsView()`.
+- Legacy generic `profileView()`, `depositView()`, `withdrawView()`, `exchangeView()`, old trading and wallet functions remain in shared source but are not selected by the authenticated Member route registry. Disallowed legacy routes are reset to Home.
+- Static scan of all 17 Member Koin screen/detail functions: zero actual Rp-number, IDR, DATA CONTOH, Dipay, QRIS, Deposit or Withdraw content. The only Top Up UI is an unavailable notice/FAQ and a Log placeholder whose action button is disabled and labeled “Segera Hadir”.
+- Existing `tests/member-koin-ui.test.mjs` covers Koin-only route dispatch, legacy financial/sample content exclusion, Top Up disabled placeholder, Member drawer and four-tab navigation. It passed in exact-head CI #53285893216 (440/440).
+
+This closes the source-level Member cash-display check for current main, but does not prove every live runtime route. The legacy functions remain in shared source for non-Member paths; public/auth pages remain frozen. Evidence: [G0-R718C](evidence/run718c-member-ui-public-visual-review-20270102.md).

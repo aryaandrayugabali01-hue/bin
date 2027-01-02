@@ -940,3 +940,10 @@ Run #53273539790 completed; artifact 18454709397 SHA-256 `0238f353730764b104548d
 ## G0-R718B — public baseline artifact verification (2027-01-02T17:36+07:00)
 
 Workflow #53273539790 artifact #18454709397 SHA-256 `0238f353730764b104548d22ba831d818f288470a1d97247f70fe13af2061f8f` contains 48 captures; all 48 screenshot hashes verify. Viewports are 1365×900 desktop and 390×844 mobile. workers.dev capture results are 24/24 PASS; custom-domain captures are 24/24 NO_GO due HTTP 403 Cloudflare challenge. The 90-request route matrix is 72 PASS / 16 NO_GO / 2 OBSERVED. NO_GO includes /api/ready=503 on both hosts and five missing hero assets=404 on both hosts. No production/public/auth changes. Full evidence: [G0-R718B](evidence/run718b-public-baseline-run15-20270102.md).
+
+
+## G0-R718C — exact-head CI and Member UI regression evidence
+
+PR #60 exact head `f0c29091ce6b3eeb58ab860c99c9b2e1f6d0d5a8`, Biner CI run #53285893216: SUCCESS. `npm run check && npm test` passed 440/440, 0 failures, 0 skipped; isolated full migration history passed. Runtime-change detector reported `runtime_changed=false`; `Deploy existing BINER Worker` was SKIPPED.
+
+Existing `tests/member-koin-ui.test.mjs` verifies authenticated Member Koin route dispatch, no legacy financial/sample-balance content in Member views, disabled Top Up placeholder, and four-tab navigation. The source-level cash-boundary scan of all 17 Member Koin views also passed. This does not clear production Owner, D1, public baseline or restore/rollback gates. Evidence: [G0-R718C](evidence/run718c-member-ui-public-visual-review-20270102.md).

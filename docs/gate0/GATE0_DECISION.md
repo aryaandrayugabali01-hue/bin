@@ -1149,3 +1149,12 @@ No production Worker, D1, binding, secret, user, role, session, balance, ledger,
 ## G0-R718B — public baseline evidence decision (2027-01-02T17:36+07:00)
 
 A complete screenshot artifact now exists: 48/48 hashes verify across 12 routes, two hosts and two fixed viewports. However, acceptance is still NO-GO: workers.dev captures pass 24/24, custom-domain captures fail 24/24 because of Cloudflare challenge; HTTP smoke is 72 PASS / 16 NO_GO / 2 OBSERVED; /api/ready is 503 on both hosts and five expected hero assets are 404 on both hosts. The capture harness commit is not proof of deployed Worker source identity. Public pages remain unchanged. Evidence: [G0-R718B](evidence/run718b-public-baseline-run15-20270102.md).
+
+
+## G0-R718C — Member UI and visual comparison update (2027-01-02T17:45+07:00)
+
+Source-level Member UI cash boundary is PASS: authenticated Member route dispatch selects Koin-specific views and excludes the legacy IDR/Rp/DATA CONTOH/Dipay/QRIS/deposit/withdraw screens; existing Member UI regression tests pass. The old shared legacy functions remain in source for non-Member paths, while public pages remain frozen.
+
+Public visual stability on workers.dev is supported by same-route/same-viewport Run 14/15 comparison: 20/24 exact pixel matches; the only four tiny differences (0.0323% desktop and 0.0736% mobile) are confined to the live market-ticker strip. Full PUBLIC_BASELINE remains NO-GO due custom-domain challenge, /api/ready 503 and five missing hero assets.
+
+Exact-head PR #60 CI #53285893216 passes 440/440 with deployment skipped. PR #60 remains Draft and its branch is 2 commits behind/2,874 ahead of current main with 300 changed paths; it is not merge-ready. Overall GATE0 remains NO-GO because production Owner/assignment/auth parity, production-snapshot A/B acceptance, market provider rights/coverage, public route acceptance and production restore/rollback remain unresolved.
