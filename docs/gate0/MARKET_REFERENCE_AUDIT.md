@@ -2079,3 +2079,14 @@ Current main source blob src/market-data.js = bc918d5466e2a308682e8bd54561ed3f8d
 - Current main src/market-data.js remains a six-base 24-hour ticker feed, not the four approved visual pairs × five timeframes. The Koin outcome engine remains source-separated from market data. Market Reference remains NO-GO pending exact coverage and written provider rights.
 - Official sources rechecked: https://twelvedata.com/terms ; https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data ; https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf ; https://docs-legacy.kraken.com/api/docs/guides/global-intro/ ; https://www.coingecko.com/en/api_terms .
 - Evidence: [G0-R721](evidence/run721-current-worker-d1-pr176-owner-public-market-recheck-20270102-1923.md).
+
+## G0-R722 — current source and provider terms recheck (2027-01-02T20:31:45+07:00)
+
+- Current main src/market-data.js SHA bc918d5466e2a308682e8bd54561ed3f8d0c2357 still uses Kraken → Binance → CoinGecko for PAXG/BTC/ETH/BNB/SOL/XRP plus USDT, 24-hour ticker values, 5-second cache and 60-second stale fallback. It does not implement BTC/USDT, ETH/USDT, XAU/USD and EUR/USD chart series at 1m, 5m, 15m, 30m and 1H.
+- Current main src/koin-engine.js SHA 07a9fea0b6a4a8b0b222da3aff28221cf8c749b4 validates the approved pair labels but has no market-price/provider dependency; outcome remains source-separated from Market Reference.
+- Kraken official API guide: prior permission is required for certain non-personal commercial use of public endpoint data, including market data. https://docs-legacy.kraken.com/api/docs/guides/global-intro/
+- Binance API Market Data Terms: non-commercial CC BY-NC-SA grant; commercial use requires a separate written enterprise data licence. https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf
+- CoinGecko API Terms prohibit API use for or to promote gambling. BINER's classification under this clause and any provider approval remain BELUM DIKETAHUI. https://www.coingecko.com/en/api_terms
+- Twelve Data Terms limit ordinary data use to internal use unless a plan/add-on or written agreement authorizes third-party display; its pricing page distinguishes internal/personal plans from customer-facing business plans. https://twelvedata.com/terms ; https://twelvedata.com/pricing
+- Actual account entitlements, written permissions and exact provider mappings remain BELUM DIKETAHUI. Market Reference remains NO-GO pending coverage and rights evidence.
+- Evidence: [G0-R722](evidence/run722-live-ci-worker-d1-market-recheck-20270102-2031.md).
