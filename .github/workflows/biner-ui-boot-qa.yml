@@ -1,0 +1,182 @@
+name: BINER UI Boot and Mobile QA
+
+on:
+  push:
+    branches:
+      - arena/02e8dc21-bin
+    paths:
+      - .github/workflows/biner-ui-boot-qa.yml
+      - src/ui.js
+      - src/public-shell.js
+      - tests/boot-splash.test.mjs
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/workflows/biner-ui-boot-qa.yml
+      - src/ui.js
+      - src/public-shell.js
+      - tests/boot-splash.test.mjs
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-mobile-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact candidate
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install project dependencies and pack source
+        run: |
+          npm install --no-audit --no-fund
+          npm run source:pack
+
+      - name: Check syntax and full regression suite
+        run: |
+          npm run check
+          npm test
+
+      - name: Install Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+
+      - name: Test production mobile browser boot
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/biner-ui-boot-qa
+          node --input-type=module <<'NODE'
+          import { chromium } from 'playwright';
+          import { writeFile } from 'node:fs/promises';
+
+          const browser = await chromium.launch({headless:true});
+          const page = await browser.newPage({
+            viewport:{width:393,height:852},
+            deviceScaleFactor:2,
+            isMobile:true,
+            hasTouch:true
+          });
+          const pageErrors=[];
+          const consoleErrors=[];
+          const failedRequests=[];
+          const apiResponses=[];
+          page.on('pageerror',e=>pageErrors.push(String(e)));
+          page.on('console',m=>{if(m.type()==='error')consoleErrors.push(m.text())});
+          page.on('requestfailed',r=>failedRequests.push({
+            url:r.url(),error:r.failure()?.errorText||'unknown'
+          }));
+          page.on('response',r=>{
+            if(new URL(r.url()).pathname.startsWith('/api/')) {
+              apiResponses.push({path:new URL(r.url()).pathname,status:r.status()});
+            }
+          });
+
+          let navigationStatus=null;
+          try {
+            const response=await page.goto('https://biner.premiumdigital-id.workers.dev/',{
+              waitUntil:'domcontentloaded',timeout:45000
+            });
+            navigationStatus=response?.status()??null;
+          } catch(error) {
+            pageErrors.push('navigation: '+String(error));
+          }
+
+          const loaderInitial=await page.evaluate(()=>{
+            const splash=document.querySelector('#nx-boot-splash');
+            const logo=splash?.querySelector('.nx-boot-logo');
+            return {
+              visible:Boolean(splash&&!splash.hidden&&!splash.classList.contains('is-hidden')&&getComputedStyle(splash).display!=='none'),
+              animation:logo?getComputedStyle(logo).animationName:null,
+              opacity:logo?Number(getComputedStyle(logo).opacity):null,
+              hasOrbit:Boolean(splash?.querySelector('.nx-boot-loader'))
+            };
+          });
+          await page.screenshot({
+            path:'artifacts/biner-ui-boot-qa/mobile-loader.png',
+            fullPage:true
+          });
+          await page.waitForTimeout(500);
+          const loaderMid=await page.evaluate(()=>{
+            const splash=document.querySelector('#nx-boot-splash');
+            const logo=splash?.querySelector('.nx-boot-logo');
+            return {
+              visible:Boolean(splash&&!splash.hidden&&!splash.classList.contains('is-hidden')&&getComputedStyle(splash).display!=='none'),
+              opacity:logo?Number(getComputedStyle(logo).opacity):null
+            };
+          });
+          const loaderBreathObserved=Number.isFinite(loaderInitial.opacity)&&
+            Number.isFinite(loaderMid.opacity)&&Math.abs(loaderMid.opacity-loaderInitial.opacity)>0.015;
+          await page.waitForTimeout(7500);
+
+          const state=await page.evaluate(()=>{
+            const splash=document.querySelector('#nx-boot-splash');
+            const logo=splash?.querySelector('.nx-boot-logo');
+            const app=document.querySelector('#app');
+            const styleText=[...document.querySelectorAll('style')].map(x=>x.textContent||'').join('\n');
+            return {
+              title:document.title,
+              readyState:document.readyState,
+              splashExists:Boolean(splash),
+              splashHidden:Boolean(splash?.hidden||splash?.classList.contains('is-hidden')),
+              splashDisplay:splash?getComputedStyle(splash).display:null,
+              logoExists:Boolean(logo),
+              logoAnimation:logo?getComputedStyle(logo).animationName:null,
+              caption:splash?.querySelector('.nx-boot-caption')?.textContent||'',
+              appText:app?.innerText?.slice(0,1000)||'',
+              appHtmlLength:app?.innerHTML?.length||0,
+              hasNewBreatheAnimation:styleText.includes('nx-boot-breathe'),
+              hasOldSpinnerAnimation:styleText.includes('nx-boot-spin'),
+              hasOrbitSvg:Boolean(splash?.querySelector('.nx-boot-loader')),
+              hasUndefinedCatalogReference:[...document.scripts].some(s=>/\bIMMUTABLE_INSTRUMENTS\b/.test(s.textContent||''))
+            };
+          });
+
+          await page.screenshot({
+            path:'artifacts/biner-ui-boot-qa/mobile-production.png',
+            fullPage:true
+          });
+          await browser.close();
+
+          const report={
+            checkedAt:new Date().toISOString(),
+            host:'https://biner.premiumdigital-id.workers.dev/',
+            viewport:'393x852 mobile emulation',
+            navigationStatus,
+            loaderInitial,
+            loaderMid,
+            loaderBreathObserved,
+            state,
+            pageErrors,
+            consoleErrors,
+            failedRequests,
+            apiResponses
+          };
+          await writeFile('artifacts/biner-ui-boot-qa/report.json',JSON.stringify(report,null,2));
+          console.log(JSON.stringify(report,null,2));
+
+          if(navigationStatus!==200||!loaderInitial.visible||
+             loaderInitial.animation!=='nx-boot-breathe'||!loaderBreathObserved||
+             loaderInitial.hasOrbit||!state.splashExists||!state.splashHidden||
+             !state.appHtmlLength||!state.hasNewBreatheAnimation||
+             state.hasOldSpinnerAnimation||state.hasOrbitSvg||pageErrors.length) {
+            process.exitCode=1;
+          }
+          NODE
+
+      - name: Upload browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: biner-ui-boot-qa
+          path: artifacts/biner-ui-boot-qa/
+          if-no-files-found: warn
+          retention-days: 30

@@ -12,8 +12,8 @@ function accountFor(userId) {
 
 function statsFor(userId) {
   return userId === 'member-A'
-    ? { total: 3, active: 1, finished: 2, wins: 1, losses: 1 }
-    : { total: 7, active: 2, finished: 5, wins: 4, losses: 1 };
+    ? { total: 3, active: 1, finished: 2, wins: 1, losses: 1, opened_today: 1, settled_today: 1, wins_today: 1, losses_today: 0 }
+    : { total: 7, active: 2, finished: 5, wins: 4, losses: 1, opened_today: 2, settled_today: 2, wins_today: 1, losses_today: 1 };
 }
 
 function roundFor(userId) {
@@ -89,7 +89,7 @@ function makeD1() {
         },
         async first() {
           if (sql.includes('FROM koin_accounts WHERE user_id=?')) return accountFor(this.params[0]);
-          if (sql.includes('FROM koin_rounds WHERE user_id=?')) return statsFor(this.params[0]);
+          if (sql.includes('FROM koin_rounds WHERE user_id=?')) return statsFor(this.params[this.params.length - 1]);
           throw new Error('Unexpected Koin isolation SQL (first): ' + sql);
         }
       };
@@ -118,7 +118,7 @@ for (const [userId, foreignId] of [['member-A', 'member-B'], ['member-B', 'membe
     assert.equal(body.account.inUse, userId === 'member-A' ? '10.00' : '20.00');
     assert.equal(body.rounds.total, userId === 'member-A' ? 3 : 7);
     assert.ok(DB.calls.some(call => call.sql.includes('FROM koin_accounts WHERE user_id=?') && call.params[0] === userId));
-    assert.ok(DB.calls.some(call => call.sql.includes('FROM koin_rounds WHERE user_id=?') && call.params[0] === userId));
+    assert.ok(DB.calls.some(call => call.sql.includes('FROM koin_rounds WHERE user_id=?') && call.params.includes(userId)));
     assert.ok(!DB.calls.some(call => call.params.includes(foreignId)));
   });
 
@@ -127,7 +127,7 @@ for (const [userId, foreignId] of [['member-A', 'member-B'], ['member-B', 'membe
     assert.equal(response.status, 200);
     const body = await response.json();
     assert.deepEqual(body.rounds.map(round => round.id), ['round-' + userId]);
-    assert.ok(DB.calls.some(call => call.sql.includes('FROM koin_rounds WHERE user_id=?') && call.params[0] === userId));
+    assert.ok(DB.calls.some(call => call.sql.includes('FROM koin_rounds WHERE user_id=?') && call.params.includes(userId)));
     assert.ok(!DB.calls.some(call => call.params.includes(foreignId)));
   });
 

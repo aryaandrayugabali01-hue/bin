@@ -26,15 +26,17 @@ test('Member bottom navigation has four primary destinations in game mode order'
 test('Tas Koin and other secondary pages do not occupy a primary bottom tab', () => {
   const helper = blockBetween(APP_HTML, 'function memberNavTarget(page){', 'function render(){');
   assert.ok(helper.includes("if(['home','arena','results','profile'].includes(route))return route;"));
-  assert.ok(helper.includes("if(route==='trade')return 'arena';"));
-  assert.ok(helper.includes("if(route==='account-settings')return 'profile';"));
+  for (const page of ['trade','legacy-trade','all-symbols','koin-round-detail','koin-notification-detail','koin-ledger-detail','koin-sessions']) {
+    assert.ok(!helper.includes("route==='"+page+"'"), page+' must not highlight a primary tab');
+  }
+  assert.ok(helper.includes("if(['account-settings','koin-password','koin-sessions','koin-verification','koin-settings','koin-about','messages','help','koin-notification-detail'].includes(route))return 'profile';"));
   assert.ok(helper.includes("return '';"));
   const nav = APP_HTML.match(/<nav id="bottom" class="bottom" aria-label="Navigasi utama">[\s\S]*?<\/nav>/)?.[0] || '';
   assert.doesNotMatch(nav, /data-nav="sim-wallet"/);
   assert.ok(APP_HTML.includes("'sim-wallet':simWalletView"));
 });
 
-test('Member drawer follows the ten v1.1 destinations and hides legacy money routes', () => {
+test('Member drawer follows the eleven v1.1 destinations and hides legacy money routes', () => {
   const userMenu = blockBetween(APP_HTML, 'function globalMenu(){', "if(state.portal==='admin'){");
   for (const entry of [
     "['home','⌂','Home']",
@@ -43,6 +45,7 @@ test('Member drawer follows the ten v1.1 destinations and hides legacy money rou
     "['profile','◉','Profil']",
     "['account-settings','♙','Data Akun']",
     "['koin-password','♢','Ubah Kata Sandi']",
+    "['koin-sessions','▣','Perangkat & Sesi']",
     "['koin-verification','✓','Verifikasi Akun']",
     "['messages','✉','Notifikasi']",
     "['koin-settings','⚙','Pengaturan']",
@@ -73,6 +76,8 @@ test('Member secondary pages have a working back-stack control', () => {
   assert.ok(APP_HTML.includes('data-member-back'));
   assert.ok(APP_HTML.includes('state.memberBackStack=stack.slice(-12)'));
   assert.ok(APP_HTML.includes("if(b.hasAttribute('data-member-back')){memberBack();render();return}"));
+  assert.ok(APP_HTML.includes("'koin-sessions':'profile'"));
+  assert.ok(APP_HTML.includes("'koin-about':'profile'"));
 });
 
 test('Member inbox is independent from MOU links and never renders MOU notification actions', () => {
@@ -80,4 +85,20 @@ test('Member inbox is independent from MOU links and never renders MOU notificat
   assert.ok(APP_HTML.includes('visibleNotifications=(state.notifications||[]).filter'));
   assert.doesNotMatch(APP_HTML, /nx-mou-notification-action/);
   assert.ok(APP_HTML.includes('function messagesView()'));
+});
+
+
+test('Member UI removes the duplicate A/K/R/S/P shortcut grid and retains the four primary tabs',()=>{
+ assert.doesNotMatch(APP_HTML,/member-top-nav|biner-member-top-nav|memberTopNavMarkup|memberTopNavTarget/);
+ const nav=APP_HTML.match(/<nav id="bottom" class="bottom" aria-label="Navigasi utama">[\s\S]*?<\/nav>/)?.[0]||'';
+ const entries=[...nav.matchAll(/data-nav="([^"]+)"/g)].map(match=>match[1]);
+ assert.deepEqual(entries,['home','arena','results','profile']);
+ assert.equal((nav.match(/class="navbtn/g)||[]).length,4);
+ for(const mapping of [
+  "contracts:memberKoinRoundsView",
+  "profit:memberKoinStatsView",
+  "'sim-wallet':memberKoinBagView",
+  "'koin-round-detail':memberKoinRoundDetailView",
+  "'koin-ledger-detail':memberKoinLedgerDetailView"
+ ]) assert.ok(APP_HTML.includes(mapping),'Member route remains available: '+mapping);
 });

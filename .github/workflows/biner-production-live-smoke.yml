@@ -1,0 +1,288 @@
+name: BINER Production Live Observation
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/workflows/biner-production-live-smoke.yml
+  push:
+    branches:
+      - arena/02e8dc21-bin
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: biner-production-live-observation
+  cancel-in-progress: false
+
+jobs:
+  live-observation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact source revision
+        uses: actions/checkout@v4
+
+      - name: Probe custom domain and workers.dev without creating data
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/production-live-observation
+          node --input-type=module <<'NODE'
+          import { writeFile } from 'node:fs/promises';
+
+          const hosts = [
+            { name: 'custom_domain', base: 'https://biner.my.id' },
+            { name: 'workers_dev', base: 'https://biner.premiumdigital-id.workers.dev' }
+          ];
+          const expectedSymbols = [
+            'XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD',
+            'BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'
+          ];
+          const probes = [
+            ['home', '/', 'text/html'],
+            ['health', '/api/health', 'application/json'],
+            ['ready', '/api/ready', 'application/json'],
+            ['config', '/api/config', 'application/json'],
+            ['instruments', '/api/member/instruments', 'application/json'],
+            ['auth_me', '/api/auth/me', 'application/json'],
+            ['topups', '/api/koin/topups', 'application/json']
+          ];
+          const results = {};
+          for (const host of hosts) {
+            results[host.name] = {};
+            for (const [name, path, accept] of probes) {
+              try {
+                const response = await fetch(host.base + path, {
+                  method: 'GET',
+                  headers: {
+                    Accept: accept,
+                    'User-Agent': 'BINER-Production-Observation/1.0',
+                    'Accept-Language': 'id-ID,id;q=0.9,en;q=0.5'
+                  },
+                  signal: AbortSignal.timeout(15000),
+                  redirect: 'follow'
+                });
+                const contentType = response.headers.get('content-type') || '';
+                const text = await response.text();
+                let body;
+                if (contentType.includes('json')) {
+                  try { body = JSON.parse(text); }
+                  catch { body = { parseError: true, sample: text.slice(0, 700) }; }
+                } else {
+                  const title = text.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1] || null;
+                  body = {
+                    bytes: text.length,
+                    title,
+                    sample: text.slice(0, 700).replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ')
+                  };
+                }
+                results[host.name][name] = {
+                  path,
+                  status: response.status,
+                  contentType,
+                  headers: {
+                    server: response.headers.get('server'),
+                    cfRay: response.headers.get('cf-ray'),
+                    cfMitigated: response.headers.get('cf-mitigated'),
+                    location: response.headers.get('location')
+                  },
+                  body
+                };
+              } catch (error) {
+                results[host.name][name] = { path, error: String(error) };
+              }
+            }
+          }
+
+          function assess(host) {
+            const h = results[host];
+            const symbols = h.instruments?.body?.supported_koin_symbols || [];
+            const topup = h.config?.body?.koin?.topUp;
+            const readinessChecks = h.ready?.body?.checks;
+            const readinessExpectedReady = readinessChecks &&
+              Object.values(readinessChecks).every(value => value === true);
+            const readinessMatchesSchema = Boolean(readinessChecks) && (
+              readinessExpectedReady
+                ? h.ready?.status === 200 && h.ready?.body?.readiness === 'READY'
+                : h.ready?.status === 503 && h.ready?.body?.readiness === 'NOT_READY'
+            );
+            const all403 = Object.values(h).filter(x => x.status !== undefined).every(x => x.status === 403);
+            return {
+              homeHttp200: h.home?.status === 200,
+              healthHttp200: h.health?.status === 200,
+              healthDatabase: h.health?.body?.database === true,
+              sandboxOnly: h.health?.body?.realExecution === false,
+              legacyRoutesDisabled: h.health?.body?.legacyFeatures === 'DISABLED',
+              marketMasterExact12: symbols.length === 12 && [...symbols].sort().join(',') === [...expectedSymbols].sort().join(','),
+              topupQrisEnabled: topup?.enabled === true && topup?.provider === 'DIPAY_QRIS',
+              topupReady: topup?.ready === true,
+              readiness: h.ready?.body?.readiness || 'UNAVAILABLE',
+              readinessHttpStatus: h.ready?.status ?? null,
+              readinessChecks: readinessChecks || null,
+              readinessMatchesSchema,
+              topupEndpointStatus: h.topups?.status ?? null,
+              allRoutes403: all403
+            };
+          }
+          const checks = {
+            customDomain: assess('custom_domain'),
+            workersDev: assess('workers_dev'),
+            deployedSourceIdrPerKoin: 100,
+            readOnlyNoOrdersNoPayments: true
+          };
+          const anyHostReachable = checks.customDomain.homeHttp200 ||
+            checks.workersDev.homeHttp200 || checks.customDomain.healthHttp200 ||
+            checks.workersDev.healthHttp200;
+          const edgeBlocked = checks.customDomain.allRoutes403 && checks.workersDev.allRoutes403;
+          const report = {
+            checkedAt: new Date().toISOString(),
+            readOnly: true,
+            candidates: hosts,
+            overallStatus: edgeBlocked ? 'EDGE_BLOCKED_BOTH_HOSTS' :
+              anyHostReachable ? 'APPLICATION_REACHED_ON_AT_LEAST_ONE_HOST' : 'PARTIAL_OR_UNKNOWN',
+            checks,
+            results
+          };
+          await writeFile('artifacts/production-live-observation/report.json', JSON.stringify(report, null, 2));
+          const rows = [];
+          for (const host of hosts) {
+            for (const [name, result] of Object.entries(results[host.name])) {
+              rows.push('| ' + host.name + ' | ' + name + ' | ' +
+                String(result.status ?? result.error ?? 'UNKNOWN') + ' | ' +
+                String(result.contentType ?? '') + ' |');
+            }
+          }
+          const summary = [
+            '# BINER Production Live Observation',
+            '',
+            'Status: **' + report.overallStatus + '**',
+            '',
+            '| Host | Route | HTTP | Content type |',
+            '|---|---|---:|---|',
+            ...rows,
+            '',
+            'Source conversion contract checked: 1 Koin = Rp100.',
+            'Read-only GET checks only; no users, orders, payments, credits, or balances were created or changed.',
+            'Detailed response samples and Cloudflare headers are in the workflow artifact.',
+            ''
+          ].join('\n');
+          await writeFile(process.env.GITHUB_STEP_SUMMARY, summary);
+          console.log(JSON.stringify({ overallStatus: report.overallStatus, checks, results }, null, 2));
+          if (!checks.workersDev.homeHttp200 ||
+              !checks.workersDev.healthHttp200 ||
+              !checks.workersDev.readinessMatchesSchema ||
+              !checks.workersDev.topupQrisEnabled) {
+            process.exitCode = 1;
+          }
+          NODE
+
+      - name: Install Chromium for mobile UI verification
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+
+      - name: Verify mobile boot and loader presentation in Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import { chromium } from 'playwright';
+          import { writeFile } from 'node:fs/promises';
+
+          const browser = await chromium.launch({ headless: true });
+          const page = await browser.newPage({
+            viewport: { width: 393, height: 852 },
+            deviceScaleFactor: 2,
+            isMobile: true,
+            hasTouch: true
+          });
+          const pageErrors = [];
+          const consoleErrors = [];
+          const failedRequests = [];
+          page.on('pageerror', error => pageErrors.push(String(error)));
+          page.on('console', message => {
+            if (message.type() === 'error') consoleErrors.push(message.text());
+          });
+          page.on('requestfailed', request => failedRequests.push({
+            url: request.url(),
+            error: request.failure()?.errorText || 'unknown'
+          }));
+
+          let navigationStatus = null;
+          try {
+            const response = await page.goto('https://biner.premiumdigital-id.workers.dev/', {
+              waitUntil: 'domcontentloaded',
+              timeout: 45000
+            });
+            navigationStatus = response?.status() ?? null;
+            await page.waitForTimeout(7000);
+          } catch (error) {
+            pageErrors.push('navigation: ' + String(error));
+          }
+
+          const state = await page.evaluate(() => {
+            const splash = document.querySelector('#nx-boot-splash');
+            const logo = splash?.querySelector('.nx-boot-logo');
+            const app = document.querySelector('#app');
+            const cssText = [...document.styleSheets].flatMap(sheet => {
+              try { return [...sheet.cssRules].map(rule => rule.cssText); }
+              catch { return []; }
+            }).join('\n');
+            return {
+              title: document.title,
+              readyState: document.readyState,
+              splashExists: Boolean(splash),
+              splashHidden: Boolean(splash?.hidden || splash?.classList.contains('is-hidden')),
+              splashDisplay: splash ? getComputedStyle(splash).display : null,
+              logoExists: Boolean(logo),
+              logoAnimation: logo ? getComputedStyle(logo).animationName : null,
+              appText: app?.innerText?.slice(0, 1200) || '',
+              appHtmlLength: app?.innerHTML?.length || 0,
+              hasNewBreatheAnimation: cssText.includes('nx-boot-breathe'),
+              hasOldSpinnerAnimation: cssText.includes('nx-boot-spin'),
+              hasOrbitSvg: Boolean(splash?.querySelector('.nx-boot-loader'))
+            };
+          });
+
+          await page.screenshot({
+            path: 'artifacts/production-live-observation/mobile-live.png',
+            fullPage: true
+          });
+          await browser.close();
+
+          const report = {
+            checkedAt: new Date().toISOString(),
+            host: 'https://biner.premiumdigital-id.workers.dev/',
+            viewport: '393x852 mobile emulation',
+            navigationStatus,
+            state,
+            pageErrors,
+            consoleErrors,
+            failedRequests
+          };
+          await writeFile(
+            'artifacts/production-live-observation/mobile-browser.json',
+            JSON.stringify(report, null, 2)
+          );
+          console.log(JSON.stringify(report, null, 2));
+
+          if (navigationStatus !== 200 || !state.splashExists ||
+              !state.splashHidden || !state.appHtmlLength ||
+              !state.hasNewBreatheAnimation || state.hasOldSpinnerAnimation ||
+              state.hasOrbitSvg || pageErrors.length) {
+            process.exitCode = 1;
+          }
+          NODE
+
+      - name: Upload production observation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-live-observation
+          path: artifacts/production-live-observation/
+          if-no-files-found: warn
+          retention-days: 30

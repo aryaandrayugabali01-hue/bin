@@ -1,46 +1,51 @@
 # BINER Execution State
 
-## Current authoritative snapshot — 2027-01-01
+## Current authority and Gate 0 checkpoint — 2027-01-01
 
-**Single active product authority:** [BOS Product Authority — 1 January 2027](BOS_PRODUCT_AUTHORITY_2027-01-01.md). Older decision records below are historical audit entries and do not override it.
+- Active AC-1–AC-3 authority: `OWNER_DECISION_2027-01-01.md` (BOS-BINER-20270101-AC1-AC3), verbatim: “Ac 1 top up qris wajib aktif. AC-2 12 simbol. AC-5 timeframe. AC3 1 koin = Rp 100.”
+- AC-1: Member Top Up **AKTIF** lewat QRIS Dipay (`src/koin-topup.js`, migrasi `0041`); kredit Koin hanya setelah pembayaran terverifikasi (HMAC, invoice/ref/amount/total/mode cocok), idempoten (`provider_credit_token`), ledger `TOPUP_CREDIT`; jalur sandbox tidak pernah mengkredit; callback hanya `POST`.
+- AC-2: katalog tetap tepat 12 simbol Market Master (`XAGUSD`, `XAUUSD`, `AUDUSD`, `EURUSD`, `GBPUSD`, `NZDUSD`, `BCHUSD`, `BTCEUR`, `BTCUSD`, `DOGEUSD`, `ETHUSD`, `LTCUSD`), immutable read-only; alias lama dan `.vxc` ditolak; harga Member tetap `UNAVAILABLE` sampai acceptance runtime.
+- AC-3: `1 Koin = Rp 100` hanya untuk nominal invoice/tampilan Top Up; tidak ada valuasi saldo Koin, tidak ada cash-out/transfer/tukar.
+- AC-5: timeframe chart lima timeframe `M1/M5/M15/M30/H1` (default `M15`), terpisah dari durasi ronde `15s/30s/45s/60s/5m`; durasi `5m` gagal-tertutup `MARKET_RESOLUTION_NOT_READY`.
+- PR #166 diintegrasikan sebagai kendaraan implementasi fitur di atas guard Gate-0 branch ini (Owner-only control login, schema gate, cron settlement, validasi JSON 400).
+- Bukti lokal: `CI=true npm test` = 602 tests / 601 pass / 0 fail / 1 skip (2027-01-01); `node --test tests/member-market.test.mjs` 13/13 dengan lima timeframe.
+- Bukti CI exact-head `02d3775`: Biner CI run `53118473752` **SUCCESS**, termasuk step baru `Run isolated restore/rollback rehearsal` (0028 snapshot → restore → 38 migrasi → head 0041 → v89 schema-aware rollback).
+- Audit Market Reference/timeframe/disclosure: `docs/gate0/MARKET_REFERENCE_AUDIT_2027-01-01.md`.
+- Rehearsal restore/rollback terisolasi + matriks keputusan: `docs/gate0/RESTORE_ROLLBACK_REHEARSAL_2027-01-01.md` (G0-4 tetap BLOCKED karena snapshot produksi belum bisa dibuat — token Cloudflare repo 401; G0-9/G0-10 lokal PASS).
+- Gate 0 secara keseluruhan tetap **NO-GO**: G0-3 (reviewer independen), G0-4/G0-8 (produksi masih D1 0028, tanpa Owner/Admin), G0-6 (acceptance 12 simbol belum), G0-10/G0-11/G0-12 masih BLOCKED/BELUM DIKETAHUI. Kesiapan gateway Dipay live dan acceptance feed 12 simbol **BELUM DIKETAHUI** (B-19, B-20).
+
+## Historical product snapshot — 2026-12-19
+
+This section supersedes older operational summaries below where they conflict. Historical run entries remain for traceability, not as current product instructions.
 
 ### Active product decisions
 
-- **AC-1:** Member Koin Top Up through QRIS Dipay is mandatory and must be functional.
-- **AC-2:** Market Reference contains exactly these 12 symbols: XAGUSD, XAUUSD, AUDUSD, EURUSD, GBPUSD, NZDUSD, BCHUSD, BTCEUR, BTCUSD, DOGEUSD, ETHUSD, LTCUSD.
-- **AC-5:** exactly five chart timeframes: 1m, 5m, 15m, 30m and 1H. 4H is not part of the approved chart contract.
-- **AC-3:** 1 Koin = Rp100; 0.01 Koin = Rp1. Use the invoice base amount for Top Up credit, not provider total/fees/unique code.
-- Koin remains closed-loop, non-transferable and non-withdrawable. The Rp100 ratio does not allow cash-out or redemption.
-- Market Reference is visual only and cannot determine round outcome, Winrate, payout or settlement.
-- Other active rules retained: PROBABILITY only; BATCH_QUOTA retired; stake 100–50,000 Koin; round durations 15, 30, 45, 60 and 300 seconds; initial Global Winrate 50%; winning profit 0.85–0.95 and total return 1.85x–1.95x including stake.
-- Top Up minimum amount and merchant maximum remain **BELUM DIKETAHUI** until confirmed from the actual merchant limits or approved configuration.
+- Winning profit component: **0.85–0.95 inclusive**, step 0.01; total winning return is **1.85x–1.95x including stake**. The ZIP's 0.89–0.95 value is obsolete. This range is not Winrate.
+- Admin Global/Per User Winrate is a separate 0.00%–100.00% outcome-distribution setting. Admin does not configure the multiplier.
+- Outcome distribution is **PROBABILITY only**; `BATCH_QUOTA` is retired. Retained batch tables/columns are historical compatibility only.
+- Current documented new-round cap is **100.00–50,000.00 Koin**; current main code and migration 0032 enforce 50,000.
+- Current 15 December amendment documents initial Global Winrate 50.00%; migration 0031 applies that seed only when no Global policy exists and an active Admin/Owner actor is available.
+- Initial Member Koin is 0; only manual Admin provisioning credits Koin. Top Up QRIS Dipay is now active per the 2027-01-01 owner decision (see the checkpoint above).
+- Koin is closed-loop, non-cash, non-transferable and has no IDR/Rupiah valuation or conversion. Market Reference is visual only and cannot determine outcomes or Koin value.
+- The 11 December ZIP remains immutable. Later dated BOS amendments are authoritative only for their stated scope.
 
-### Current repository and candidate state
+### Current source and production evidence
 
-- Repository: aryaandrayugabali01-hue/bin.
-- Main HEAD at audit: `ebcc6e2c430c268e30fb44556391907f58cd8e6b`.
-- Consolidation branch created from that main HEAD: `qa/bos-authority-consolidation-20270101`.
-- Authority document created in this branch at commit `ccba9478fa3704814e6534d937e69660dff799bd`; README, AGENTS and execution workflow have been aligned in subsequent commits.
-- PR #166 remains OPEN / DRAFT, 83 changed files and 474 commits at the inspected head `751a151698a41249cdaf70857fc587ecd49a476d`; it has no formal independent review and was not mergeable at inspection.
-- PR #166's candidate contains a 12-symbol catalogue and Dipay Top Up implementation, but its chart adapter currently exposes six timeframes (M1, M5, M15, M30, H1, H4). AC-5 requires removing H4 and keeping the five approved timeframes.
-- Current main runtime does not yet implement the approved 12-symbol live Market Reference and mandatory Dipay Top Up as a unified, tested release candidate. Source integration, exact provider acceptance and parity tests remain open.
+- Current repository main HEAD at audit start: `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; exact-head GitHub Actions run #1925 succeeded.
+- Audit branch: `fix/product-contract-reconciliation-20261219`, based on that main HEAD.
+- Production Worker: `biner`, version **89**, ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, **100% traffic**, created 2026-12-15T04:30:16Z.
+- Production D1: `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`. Read-only migration check shows the applied head is **0028**; migrations 0029–0033 in current main are not applied.
+- Read-only production counts: 5 users; 0 owner_guard rows; 0 Koin accounts, Admin Koin operations, Koin ledger rows, Koin rounds, policy versions, or policy audit rows.
+- D1 Studio SELECT metadata reported `rows_written=0`; `changed_db=false`. No production balances, ledger, rounds, policies, users, Worker or public pages were changed in this reconciliation.
+- Because production remains at migration 0028 and Worker version 89 predates the current main-head changes, production does not yet prove the 50,000 cap, 0031 Global seed, or 0033 batch-policy retirement. These remain release blockers, not reasons to mutate production during Gate 0.
 
-### Current production evidence — read-only, 2027-01-01
+### Evidence for the payout correction
 
-- Cloudflare Worker `biner`: deployed version 89, 100% traffic; no production Worker deployment was performed during this work.
-- D1 `biner-db`: latest applied migration 0028.
-- `admin_user_assignments` and `koin_topup_orders` tables are absent in production.
-- Owner and Owner Guard rows are 0; Koin account and round rows are 0 in the inspected production baseline.
-- No production D1 writes/migrations, Worker deployment, traffic change, secret change, Owner bootstrap, Koin credit or payment operation was performed in this work.
-- Repository `main` branch was reported unprotected by the GitHub branch endpoint at audit time. Protected production environment required reviewers and independent review remain to be configured/verified separately.
+- `src/koin-engine.js` defines profit bounds 85–95 and total multiplier bounds 18500–19500 basis points.
+- `tests/koin-engine.test.mjs` checks the 85–95 profit component and 1.85x–1.95x total return.
+- `tests/member-koin-ui.test.mjs` checks active Member Koin screens for absence of IDR, Rupiah and “DATA CONTOH” content; legacy simulator functions remain in source but the authenticated Member view map overrides those routes with the Koin screens.
+- Active Member UI displays the total 1.85x–1.95x multiplier. The profit component is not presented as Admin Winrate.
 
-### Gate 0 decision
-
-**GATE 0: NO-GO.** Product AC-1/2/3/5 are now explicitly decided. Remaining blockers are implementation parity and exact-head CI, feed/provider acceptance for all 12 symbols, five-timeframe enforcement, Top Up minimum/merchant limits and live/sandbox acceptance, production secrets and Owner setup, public/auth visual acceptance, independent review, production protection, and schema-aware backup/restore/Worker rollback evidence.
-
-No production action is authorised by this checkpoint. All following dated entries are historical execution records; where their product wording conflicts with the 1 January 2027 authority, the authority document above prevails.
-
----
 
 **Checkpoint initialized:** 2026-12-11  
 **Repository:** aryaandrayugabali01-hue/bin  
@@ -476,6 +481,188 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - Open: independent Owner security review; Owner and verified Member setup; production policy/migration acceptance; manual snapshot restore run; production D1 restore/undo; Worker rollback; branch protection; public/auth browser and live Market Reference acceptance.
 
 **Next exact action:** finish PR #102 exact-head tests and independent security review; then run the manual snapshot workflow against the current production snapshot into local D1, and gather the remaining production/browser/recovery evidence before any controlled release.
+
+
+## 18. File hygiene audit and safe cleanup — 2026-12-30
+
+**Task:** BINER file hygiene — duplicate files, dead files, and accumulated/overlapping files.  
+**Branch:** `chore/file-hygiene-20261230` (based on `main`).  
+**Base commit:** `242fe22363af465aa926dbb27acfd1e89f68d711`.  
+**Status:** PARTIAL — one provably empty file removed; runtime orphan and historical-file candidates remain under dependency review.
+
+### Verified evidence
+
+- Supplied authority archive `BINER_Member_v1.1_ACUAN_FINAL_REVISI_8_2026-12-24.zip`: SHA-256 `e1194d621f1ad96e9220086e3949d8652acd198f77aa28d5f2460cfbd7641934`; ZIP integrity check PASS; manifest count 84/84 with no missing or hash/size mismatch; 0 exact duplicate files; 0 broken relative Markdown links.
+- Repository `main` inventory at the base commit: 168 tracked files; no repeated Git blob SHA across different paths.
+- `tests/shar.md` was 0 bytes and the test script only runs `tests/*.test.mjs`; it was deleted from this cleanup branch.
+- Existing CSS regressions `tests/css-cascade-dedup.test.mjs` and `tests/css-empty-rule-hygiene.test.mjs` enforce duplicate-declaration and empty-rule hygiene. The latest recorded cleanup document reports zero identical CSS declarations and zero empty CSS rules. No new CSS rewrite was justified by the current checks.
+
+### Kept by dependency or history contract
+
+- `src/index.js.gz.b64` and `src/ui.js.gz.b64` are generated by `scripts/pack-source.mjs`; `predev` and `predeploy` regenerate them. They are build/distribution outputs, not dead files.
+- Public image/logo assets and the Worker static-asset maps have linked serving/tests; they were not removed as apparent duplicates.
+- The 33 sequential migration files are schema history. Historical migrations are not removable just because later migrations supersede their behavior.
+- Revision 6 and Revision 8 reference ZIPs, dated amendments, and the `99_ARSIP_NON_AKTIF` package folder are distinct authority/history records, not byte-identical duplicates.
+- `src/trade-quote.js` has no import from active `src/index.js`, but `tests/trade-quote-regression.test.mjs` imports it. Existing PR #149 proposes broader removal/refactor (21 files, 5,328 deletions) and remains open; this cleanup deliberately does not duplicate or bypass that review. Exact-head validation of that PR remains **belum diketahui** from this audit.
+- `tests/Biner_Execution_Status_2026-11-16.md` is a historical Markdown note, not an executable test. It remains until references and archival destination are checked.
+
+### Validation and boundaries
+
+- ZIP/hash/manifest/link checks and repository tree/blob checks: PASS.
+- Full `npm run check && npm test`: NOT RUN in this connector-only cleanup; GitHub PR CI is the required source validation.
+- No source module, CSS, public route, product contract, migration, D1, Worker, secret, domain, binding, user, Koin balance/ledger/round, or production traffic was changed.
+
+**Next exact action:** reconcile PR #149 with current `main`, confirm its full regression coverage on the exact head, then decide whether the unused Trade helper and its isolated test can be retired together. Re-check the historical Markdown note's inbound references before moving it out of `tests/`.
+
+
+### Follow-up CI evidence — 2026-12-30
+
+- Existing broad cleanup PR #149 exact recorded head `d1b1abdb0f293f8c6c2ce1ac4a69ad5d3bc4bec1` was rechecked. Validation run `50882093326` failed after packaging and isolated D1 migration passed; regression tests 307 (Member Log history) and 352 (legacy financial/Dipay API guards) failed. Its Worker deploy job was skipped. This confirms PR #149 is not a validated deletion path for the orphaned Trade code yet.
+- File-hygiene PR #172 validation run `52714554017` was observed as: validate=in_progress. No PASS is claimed at this checkpoint update.
+
+
+## 19. Deep file cleanup — 2026-12-30
+
+**Task:** remove verified runtime-orphan files, duplicate test coverage and stale file placement.  
+**Branch:** `chore/deep-file-cleanup-20261230`, based on main `84b2853831928b7988ad82562423b026ee1e8723`.  
+**Status:** IN PROGRESS — narrow source cleanup applied; exact-head CI required before merge.
+
+### Changes in this work unit
+
+- Deleted `src/trade-quote.js` and `tests/trade-quote-regression.test.mjs`: the helper had no importer in any active `src/` module; its only importer was the dedicated unit test. BINER's current active product is the non-cash Koin game and legacy trading is retired.
+- Removed one semantically duplicate test case from `tests/member-koin-ui.test.mjs`. The same test name and the same four assertions were present twice; one equivalent assertion block remains.
+- Removed `public/hero/biner-market-workspace.webp` and its `STATIC_ASSETS_EXTRA` entry. Repository-wide source/test inspection found no consumer; the asset was only exposed through the static-asset map.
+- Moved the 8 December 2026 imported-source status note from `tests/Biner_Execution_Status_2026-11-16.md` to `docs/archive/BINER_EXECUTION_STATUS_2026-11-16.md`. Its text is preserved as historical context; it is not an executable test.
+
+### Preserved intentionally
+
+- All 33 migrations remain as ordered schema history, including superseded legacy migrations.
+- Generated `.gz.b64` distribution files and static asset modules remain because the pack script, Worker imports and deployment lifecycle rely on them.
+- The narrow/light brand images remain for compatibility pending a separate public URL usage review; no deletion is claimed for them.
+- The larger stale UI/Trade cleanup in PR #149 is not copied wholesale: its exact-head CI failed two unrelated regression assertions and its base predates later Owner/Admin/Koin changes. The current cleanup removes only independently verified orphans.
+
+### Validation boundary
+
+- Prior PR #172 CI and post-merge main validation both passed; deploy job was skipped.
+- This work unit's `npm run check && npm test` is pending exact-head GitHub Actions.
+- No Cloudflare Worker, D1 table/data/migration, secret, binding, domain, user, balance, ledger, round, settlement or production traffic was changed.
+- Live production remains Worker v89 / 100% and D1 migration 0028. Gate 0 latest Run 632 remains NO-GO; no production deployment or migration is authorized by current release evidence.
+
+**Next exact action:** run exact-head CI, inspect all failures, then re-inventory the repository tree and source/static asset references before proposing the next deletion batch.
+
+
+### Follow-up cleanup — obsolete dotenv template
+
+- Deleted root `.env.example`, which contained only `APP_NAME` and `APP_BRAND`; neither variable is referenced by the runtime, build, package scripts or deployment workflow. No dotenv package or loader is present.
+- Kept `.dev.vars.example` as the single documented local Cloudflare Worker secret template; README instructs developers to copy it to `.dev.vars`, and Wrangler uses that path.
+- Removed the now-unneeded `!.env.example` exception from `.gitignore`.
+- Retained `biner-logo-dark.webp` and `biner-logo-light.webp` for public-URL compatibility: no current UI consumer was found, but historical/external direct requests are **belum diketahui**. They remain candidates pending production request evidence.
+
+
+## 20. Dead-code and retired asset pruning — 2026-12-30
+
+**Task:** remove code/assets proven unreachable from the active BINER v1.1 runtime.  
+**Branch:** `chore/deep-prune-legacy-orphans-20261230`, based on `main` `41f0116a1629fdaedbdd035d454d587c6a737f7c`.  
+**Status:** COMPLETE IN MAIN — merged by PR #174 as commit `4d38dbf663f786be069184ddbedfee24112c0f80`; exact-head and post-merge CI both PASS.
+
+### Removed in this work unit
+
+- Removed the uncalled `beginIdempotency`, `completeIdempotency`, `releaseIdempotency` and `runIdempotentBatch` helper cluster from `src/index.js`. The old `idempotency_requests` migration history remains untouched.
+- Removed the unused single-key `rateLimitAuth` and `authBlocked` helpers. Active authentication uses the dual-key admission path and its dedicated regression tests.
+- Removed unused `DIPAY_BASE_URL` and `DIPAY_CALLBACK_URL` constants; the old Dipay routes remain centrally retired with HTTP 410.
+- Removed the unimported legacy Trade candle/order-book provider from `src/market-data.js` and its dedicated regression test. The active `getLiveMarketSnapshot` ticker path remains imported by the Worker.
+- Removed unused Member `assetPrice` and `walletValue` helpers, the unrendered pre-Koin `HERO_SLIDES` carousel/controller, its stale state and event hook, and its orphan CSS rules.
+- Removed four legacy carousel WebP files and their Worker static-map entries. The active public landing artwork `biner-landing-hero.svg`, `biner-landing-promo.svg` and `biner-landing-cta.svg` is preserved.
+- Updated the retired-hero, Stage 1 source-boundary, and public-landing test contracts; added regression checks against reintroducing these dead modules/assets.
+
+### Preserved intentionally
+
+- All 33 ordered SQL migrations remain intact, including historical idempotency/legacy schema records.
+- Active ticker providers, Admin/Owner authentication, Koin engine, `publicLandingView`, current artwork, all live routes, `.gz.b64` packaging, and static assets with active runtime references remain.
+- Legacy Trade UI and its source tests remain for a separate dependency-aware cleanup because removing the whole route requires a wider UI/event-handler regression review. This patch only removes the unimported data provider and orphan carousel cluster.
+
+### Validation and production boundary
+
+- PR CI run `52755039182` and main CI run `52755928274` both PASSED: 419/419 tests, 0 failed, 0 skipped; source packing and full local D1 migration passed.
+- No Worker, D1, migration history, secret, binding, domain or production traffic is changed.
+- Live Worker remains v89 / 100%; production D1 remains migration 0028. Gate 0 Run 632 is NO-GO, so no production deployment or remote migration is authorized.
+
+**Live production:** not deployed. Gate 0 Run 633 remains NO-GO; production Worker remains v89/100% and D1 remains migration 0028.
+
+
+### Final local-variable sweep — 2026-12-30
+
+- Removed the unused `orderRows` local renderer in `legacyTradeView()` and the unused `moneyKoin` formatter local in `adminView()`; neither identifier had a caller/reference beyond its declaration.
+- Added assertions in `tests/legacy-decommission.test.mjs` to prevent either unused local from returning.
+- The legacy Trade page itself is still retained as a separate compatibility surface; this change removes only the unused local helper.
+
+
+### Legal-page local-variable sweep — 2026-12-30
+
+- Removed the unused `privacyActive` and `termsActive` locals in `src/legal-pages.js`; neither flag was inserted into the returned HTML.
+- Extended the legacy-decommission regression guard so the unused flags cannot return.
+
+
+### Persistent file-hygiene regression guard — 2026-12-30
+
+- Added `tests/file-hygiene.test.mjs`, automatically included by `npm test`.
+- CI now asserts: zero-byte file count is zero; no byte-identical files exist under multiple paths; numbered SQL migrations remain unique and sequential; every public image/SVG asset has one matching Worker static-map key and no orphan/missing map entries.
+- Local-only secrets and generated folders (`.dev.vars`, `.env`, `.wrangler`, `node_modules`, `coverage`, `dist`) are excluded from the scan.
+
+
+### Live screenshot parity check — 2026-12-30
+
+- Compared the supplied biner.my.id Member Home screenshot with the canonical source. The screenshot contains the retired label `Quote Arena` and five `.vxc` symbols; these labels are absent from `main/src/ui.js`, whose `memberKoinHomeView()` renders the current `Market Reference` section.
+- Added a regression guard so `Quote Arena` and `.vxc` market labels cannot re-enter the canonical Member UI source.
+- Live Cloudflare Worker remains version 89 at 100% traffic, deployed 2026-12-15. Production D1 remains migration 0028, with `owner_guard=0`, no Admin–Member assignment table, and no Koin Top Up table. Read-only queries confirmed no rows written or DB changes.
+- The workflow intentionally does not deploy on push. Production deploy requires manual `workflow_dispatch`, Gate 0 `GO`, backup/restore PASS, Worker rollback PASS, and three explicit YES inputs. Gate 0 Run 633 is `NO-GO`; no Worker/D1/secret/binding/domain change was made. `Market Reference` data integration and failure-state acceptance remain unresolved in current Gate 0 evidence.
+
+
+### CI failure diagnosis and exact correction — 2026-12-30
+
+- PR #174 exact-head CI run `52739732671` executed 419 tests: 418 passed, 1 failed. The only failure was `tests/trade-ui-regression.test.mjs` still slicing `tradeView()` to the deleted `assetPrice()` boundary.
+- Corrected the test boundary to `legacyTradeView()`. No production/runtime logic was changed for this test-only failure.
+- The same run confirmed the retired Quote Arena guard, source/static-asset alignment, Admin login extraction, and new hygiene suite pass.
+- Exact-head CI for commit `4c6e4ba8ba503caef66920998956f41f4129bebf` must still be run before merge; no passing result is claimed yet.
+
+## 21. Live Worker Quote Arena source confirmation and closeout — 2026-12-30
+
+- Read-only download of the currently deployed Worker script (version 89, upload/deploy recorded 2026-12-15) confirms its `memberKoinHomeView()` still builds the old `Quote Arena` card and old `.vxc` symbols visible in the supplied screenshot.
+- Current `main/src/ui.js` does not contain `Quote Arena` or the old `.vxc` symbol labels. The PR #174 regression guard asserts those strings cannot return to canonical UI source.
+- This separates repository cleanup from the stale production artifact: the old UI remains in the active Worker version, not in the cleaned `main` source.
+- PR #174 is merged at `4d38dbf663f786be069184ddbedfee24112c0f80`; exact-head PR CI and post-merge main CI both pass 419/419.
+- Production Worker, D1, secrets, bindings, domain and live traffic were not mutated. Gate 0 Run 633 remains NO-GO; D1 migration 0028, owner_guard 0, assignment table absent, and top-up table absent. Production release remains blocked until the release gate is GO.
+
+## Run 643 — Admin provisioning false actor-predicate failure root cause and correction — 2026-12-30
+
+**Original failure:** workflow #52782960078, exact candidate restore on branch `qa/gate0-owner-auth-clean-main-20261224-run468`. Production snapshot export was read-only; it was verified at migration 0028; restoring that snapshot and applying candidate migrations to isolated local D1 passed; restored-clone integrity, foreign-key, migration and Global policy checks passed.
+
+**Sanitized proof from retry #52785532904 (same pre-fix code, diagnostic-only):**
+- `actorMatchCount=1`: the full active Admin actor predicate matches one row.
+- `assignedMemberMatchCount=1`: Member A is actively assigned to Admin A.
+- `actorStatusActive=true` and `sessionEpochMatches=true`.
+- HTTP provisioning still returned 401 `SESSION_GENERATION_CHANGED`.
+- `operationRows=1`: the exact provisioning operation row was successfully persisted despite the 401 response.
+- The error return was solely the source branch that treated `inserted.meta.changes !== 1` as a failed insert. Thus the failure was a false negative in D1 change-metadata acceptance, not an actor predicate rejection, missing assignment, expired session, or failed INSERT. The diagnostic did not record the numeric `meta.changes` value; it proved only that it was not accepted as exactly one while the row existed.
+
+**QA-only source correction:**
+- Keep `currentPrivilegedActorPredicate()` unchanged: actor id, `role='admin'`, `status='ACTIVE'`, matching session `auth_epoch`, and Owner singleton guard remain enforced.
+- Keep assigned-target query and migration 0039 assignment checks unchanged.
+- Remove the fragile equality check on `meta.changes` for this trigger-backed INSERT. After insert, query the exact `koin_admin_operations` row by operation id, type, target, actor id/role and idempotency key. Return stale-session failure only when that exact row is absent.
+- The INSERT still fires its atomic triggers to create/update the Member Koin account and append the ledger row; idempotency and the unique actor/request key remain unchanged.
+- Upgrade the restored-D1 A/B integration test to assert the actor predicate count, assignment count, Admin A's HTTP 201, and exactly one persisted operation row. Add source regression that prevents reintroducing the `meta.changes` false-negative check.
+
+**Validation state at this checkpoint:** fix prepared on the QA branch; an exact-head restore replay is triggered by this checkpoint. Pending proof: restore workflow #52785532904 was pre-fix and failed one A/B provisioning test; after-fix restore replay will run from the new head and must pass before closure. The parallel Owner/Admin/Global-50 disposable-D1 run #52785532858 is also being re-run.
+
+**Production boundary:** no main merge, no Worker deployment, no remote D1 migration or write, no secrets/bindings/domain/traffic change. Production snapshot is exported read-only and clone work stays within ephemeral local D1.
+
+### Run 643 post-fix restore result — 2026-12-30
+
+- Restore #52787253240 exported production D1 read-only, verified exact migration 0028, restored the snapshot into isolated local D1, applied candidate migrations, and passed restored-clone integrity/foreign-key/Global policy checks.
+- The restored-D1 Admin A/B HTTP integration test passed, including Admin A provisioning and the subsequent A/B isolation contract. The previous `SESSION_GENERATION_CHANGED` false 401 is fixed by confirming the exact persisted operation row rather than comparing `meta.changes` with exactly one.
+- Full suite result was 519 passed / 1 failed / 0 skipped. The single failure was the newly added source-contract test asserting a literal `actor.auth_epoch` inside the route; the active implementation correctly uses `currentPrivilegedActorPredicate(alias)` and `currentPrivilegedActorBindings(user)` helpers.
+- Corrected the source guard to inspect the actual helper contract for `id`, `role`, `status='ACTIVE'`, `auth_epoch`, and the route binding call. This is test-only; runtime actor/assignment predicate is unchanged.
+- Run 644 is triggered on the corrected exact head. Pending proof: full restored-D1 suite and Owner/Admin/Global-50 QA need to pass before final acceptance. No production mutation/deployment.
 
 
 ## 18. File hygiene audit and safe cleanup — 2026-12-30

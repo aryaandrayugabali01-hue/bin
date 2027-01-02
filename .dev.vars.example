@@ -1,6 +1,7 @@
 # Local-only control credentials. Replace every placeholder in .dev.vars.
-ADMIN_USERNAME=local-admin
-ADMIN_PASSWORD=replace-with-a-unique-local-admin-password
+# Admin accounts are provisioned by the Owner through /api/owner/admins and
+# authenticate with their managed username/password; legacy ADMIN_USERNAME /
+# ADMIN_PASSWORD bindings are NOT supported and must never be configured.
 OWNER_USERNAME=local-owner
 OWNER_PASSWORD=replace-with-a-unique-local-owner-password
 
@@ -10,5 +11,6 @@ GOOGLE_CLIENT_ID=your-google-oauth-client-id.apps.googleusercontent.com
 GOOGLE_CLIENT_SECRET=replace-with-your-google-oauth-client-secret
 GOOGLE_REDIRECT_URI=https://biner.my.id/api/auth/google/callback
 
-# Legacy Owner bootstrap fallback only; not the normal login flow.
-BINER_BOOTSTRAP_KEY=replace-with-a-long-random-one-time-key
+# One-time first-Owner claim key (64 hex chars / 32 bytes). Required only until
+# the Owner singleton exists; direct Owner credentials are required afterwards.
+BINER_BOOTSTRAP_KEY=replace-with-a-64-hex-character-one-time-key

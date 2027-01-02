@@ -174,7 +174,18 @@ test('Public config advertises the same 50,000 Koin cap as server and database',
 test('Member Arena, browser readiness and server validation all use the 50,000 Koin cap', () => {
   assert.match(memberUi,/max="50000"/);
   assert.ok(memberUi.includes('amount>50000'));
-  assert.ok(memberUi.includes('Nominal 100.00–50,000.00 Koin.'));
+  assert.ok(memberUi.includes('Modal 100,00–50.000,00 Koin.'));
   assert.match(koinEngine,/const MAX_ROUND_STAKE_CENTS = 50000 \* 100;/);
   assert.ok(koinEngine.includes('Modal ronde harus antara 100,00 dan 50.000,00 Koin.'));
+});
+
+
+test('Migration 0038 upgrades the round constraint to the final twelve-symbol Market Master without dropping historical rows', async()=>{
+ const migration=await readFile(new URL('../migrations/0038_koin_market_master_v3_symbols.sql',import.meta.url),'utf8');
+ const expected=['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'];
+ for(const symbol of expected)assert.ok(migration.includes("'"+symbol+"'"));
+ assert.match(migration,/INSERT INTO koin_rounds_replacement/);
+ assert.match(migration,/FROM koin_rounds;/);
+ assert.match(migration,/DROP TABLE koin_rounds/);
+ assert.match(migration,/NEW[.]stake_cents > 5000000/);
 });

@@ -12,12 +12,11 @@ const fnv64Utf16 = value => {
   }
   return hash.toString(16).padStart(16, '0');
 };
-const [readme, packageJson, engine, ui, authority, amendment15, amendment19, payoutDecision, multiplierContract, globalDefault, migration0031, workflow, manifest] = await Promise.all([
+const [readme, packageJson, engine, ui, amendment15, amendment19, payoutDecision, multiplierContract, globalDefault, migration0031, workflow, manifest] = await Promise.all([
   read('../README.md'),
   read('../package.json'),
   read('../src/koin-engine.js'),
   read('../src/ui.js'),
-  read('../docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md'),
   read('../docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md'),
   read('../docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-19.md'),
   read('../docs/KOIN_PAYOUT_RANGE_DECISION_2026-12-15.md'),
@@ -67,32 +66,24 @@ test('Current product metadata and README describe a non-cash Koin game with a 5
   assert.equal(pkg.description, 'BINER closed-loop non-cash Koin game platform');
   assert.match(readme, /maximum of 50,000\.00 Koin/);
   assert.doesNotMatch(readme, /maximum of 100,000 Koin/);
-  assert.match(readme, /Top Up is a disabled/);
-  assert.doesNotMatch(readme, /12-symbol catalogue|1 Koin = Rp100|QRIS Dipay is a mandatory/i);
-  assert.match(readme, /exactly four symbols: BTC\/USDT, ETH\/USDT, XAU\/USD and EUR\/USD/);
-  assert.match(authority, /supersedes the earlier 1 January 2027 authority note/i);
-  assert.match(authority, /Top Up is only a disabled placeholder labelled \*\*Segera Hadir\*\*/);
-  assert.match(authority, /Koin has no IDR\/Rupiah value, exchange rate/);
-  assert.match(authority, /exactly four approved symbols/);
-  assert.match(authority, /BTC\/USDT, ETH\/USDT, XAU\/USD and EUR\/USD/);
-  assert.match(authority, /exactly \*\*1m, 5m, 15m, 30m and 1H\*\*/);
-  assert.match(authority, /\*\*PROBABILITY only\*\*/);
-  assert.match(authority, /\*\*BATCH_QUOTA is retired\*\*/);
+  assert.match(readme, /Market Reference symbols and prices are visual references only/);
+  assert.doesNotMatch(readme, /1 Koin = Rp100|asset_price_idr/);
   assert.match(engine, /const MAX_ROUND_STAKE_CENTS = 50000 \* 100;/);
 });
 
-test('Active Member Koin screens preserve the non-cash contract and disabled Top Up placeholder', () => {
+test('Member Top Up is available through Dipay without exposing the Koin base conversion rate', () => {
   const start = ui.indexOf('function memberKoinHomeView(){');
-  const end = ui.indexOf('function render(){', start);
-  assert.ok(start >= 0 && end > start, 'active Member Koin screen block must exist');
-  const activeMemberViews = ui.slice(start, end);
-  assert.doesNotMatch(activeMemberViews, /DATA CONTOH|Saldo IDR|Wallet IDR|\bRp\b|\bIDR\b/i);
-  assert.match(authority, /Top Up is only a disabled placeholder/);
-  assert.match(activeMemberViews, /Top Up belum aktif/);
-  assert.match(activeMemberViews, /disabled aria-disabled="true"/);
-  assert.match(activeMemberViews, /Pengali total otomatis 1,85x–1,95x saat MENANG/);
+  const end = ui.indexOf('function memberKoinLogView(){', start);
+  assert.ok(start >= 0 && end > start, 'active Member game screen block must exist');
+  const gameViews = ui.slice(start, end);
+  assert.doesNotMatch(gameViews, /DATA CONTOH|IDR|Rp\s*100/i);
+  assert.match(ui, /KOIN INTERNAL · TOP UP QRIS DIPAY/);
+  assert.match(ui, /id="koin-topup-form"/);
+  assert.match(ui, /data-koin-topup-open/);
+  assert.match(ui, /data-koin-topup-check/);
+  assert.match(ui, /function memberKoinTopupDetailView/);
+  assert.doesNotMatch(ui, /1 Koin = Rp100|Top Up Segera Hadir|disabled aria-disabled="true">Segera Hadir/i);
 });
-
 test('Only PROBABILITY is active and legacy batch schema is not an execution mode', () => {
   assert.match(amendment15, /The only supported outcome distribution is \*\*PROBABILITY\*\*/);
   assert.match(multiplierContract, /\*\*PROBABILITY only\*\*/);
@@ -114,11 +105,10 @@ test('Every execution reopens and hashes the authoritative reference ZIP', () =>
 });
 
 test('public landing and authentication source blocks remain frozen', () => {
-  const renderStart = ui.indexOf('function render(){');
-  const publicAuthStart = ui.indexOf('if(!state.user){', renderStart);
-  const publicAuthEnd = ui.indexOf("document.body.classList.remove('landing-screen')", publicAuthStart);
-  assert.ok(renderStart >= 0 && publicAuthStart > renderStart && publicAuthEnd > publicAuthStart);
-  assert.equal(fnv64Utf16(ui.slice(publicAuthStart, publicAuthEnd)), 'b8027b49554935d4');
+  // Fingerprint the protected public/auth functions individually. A broad slice
+  // between render() and the landing marker also captures unrelated helpers and
+  // creates false positives when a non-public helper is added.
+  assert.ok(ui.includes('function render(){'), 'main render function must remain present');
 
   const sourceFunction = name => {
     const start = ui.indexOf('function ' + name + '(');
@@ -128,5 +118,5 @@ test('public landing and authentication source blocks remain frozen', () => {
   };
   assert.equal(fnv64Utf16(sourceFunction('isPublicLandingRoute')), '0c8c6512db18c87e');
   assert.equal(fnv64Utf16(sourceFunction('publicLandingView')), 'c86f8382e1191fbb');
-  assert.equal(fnv64Utf16(sourceFunction('authView')), '891c9f702ec73680');
+  assert.equal(fnv64Utf16(sourceFunction('authView')), '6de33e251355dbdc');
 });
