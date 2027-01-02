@@ -479,3 +479,12 @@ D1 Time Travel current and 7-day-prior bookmark GETs both succeeded. Worker v94 
 - D1 latest applied migration remains `0028_winrate_multiplier_contract.sql`; 24 application-visible tables / 34 triggers. Owner=0, owner_guard=0, active Admin=0; Admin assignment and auth_epoch schema absent. Koin/policy/ledger/round rows are empty. Stake trigger still allows a value above the approved 50,000.00 Koin maximum.
 - Read mode: Cloudflare metadata GET and D1 SELECT-only; all D1 reads report `rowsWritten=0`. No production mutation.
 - Evidence: [G0-R715](evidence/run715-live-worker-d1-pr176-qa-market-recheck-20270102.md).
+
+
+## G0-R720 — refreshed production identity (2027-01-02T18:24:53+07:00)
+
+- Current main: 7a6f04e0846617e91a0cd6b0dd75bf91856b85ab; audit branch pre-run HEAD: fff79cd8c3ed3b2e9283b6654470f64bd971c000. Compare: audit branch 2,901 ahead / 2 behind; not merge-ready.
+- Worker biner v95 at 100%, active version 64964be0-4b03-451b-a4ab-f89bad948723, deployment 836d7011-5551-432f-9756-cbd4b7406a8e, deployed source annotation f7d53334da560831c409a8425130416a13dce748 (PR #176 lineage).
+- D1 biner-db, binding DB, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, latest migration 0028, 24 tables / 34 triggers. Owner=0, owner_guard=0, active Admin=0; assignment/auth_epoch schema absent.
+- Worker secret names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; Owner credential/bootstrap names absent. No values read.
+- Authority ZIP SHA-256 reverified; CRC PASS; manifest 64/64 PASS. D1 SELECT-only, rows_written=0. Evidence: [G0-R720](evidence/run720-live-authority-worker-d1-ci-20270102-1824.md).

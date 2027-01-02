@@ -498,3 +498,8 @@ No user, role, session, secret, binding or D1 row changed. Evidence: [G0-R718](e
 ## G0-R719 — fresh Owner custody and account-isolation read-only check (2027-01-02T17:56:38+07:00)
 
 Cloudflare settings GET exposes only ADMIN_PASSWORD, ADMIN_USERNAME, DB, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET; Owner credential/bootstrap names are absent and no secret values were read. D1 role/status aggregate is Admin/CLOSED=1, user/ACTIVE=5, user/CLOSED=11, Owner=0. The owner_guard table exists but contains 0 rows. admin_user_assignments is absent; PRAGMA confirms no auth_epoch on users or sessions. Production Owner custody, first-claim, re-authentication, Admin–Member assignment and A/B resource isolation remain BELUM TERBUKTI. All SQL was SELECT/PRAGMA only; rows_written=0 and changed_db=false. Evidence: [G0-R719](evidence/run719-mainline-authority-sync-and-live-readonly-recheck-20270102.md).
+
+
+## G0-R720 — Owner custody and deployed credential metadata (2027-01-02T18:24:53+07:00)
+
+Fresh Cloudflare GET confirms only ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET secret binding names. OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent; no values were read. Production D1 SELECT confirms Owner=0, owner_guard=0 and active Admin=0. admin_user_assignments is absent, and the actual users / sessions table definitions have no auth_epoch columns. PR #176 local CI tests do not establish production custody; its optional restored-production-D1 A/B integration test was skipped. Owner custody and A/B account isolation remain BELUM TERBUKTI. Evidence: [G0-R720](evidence/run720-live-authority-worker-d1-ci-20270102-1824.md).

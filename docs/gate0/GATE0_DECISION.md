@@ -1184,3 +1184,10 @@ No production or public/auth resource changed. The exact next task is to poll CI
 ## G0-R719C — exact audit-branch CI result
 
 Biner CI #53288330364 SUCCESS on audit head 02e676bba59292fb7f1704a3e0c9ebcd54faff37; validation job 165026806303 passed full local migration history, npm run check and npm test: 445/445 passed, 0 failed, 0 skipped. Worker deployment job was SKIPPED. This closes the current audit-branch source/check/test baseline only. Gate 0 remains NO-GO because production Owner/assignment/auth-generation, stake/batch schema parity, public route acceptance, provider rights/coverage, production restore/rollback and authenticated live acceptance remain unresolved.
+
+
+## G0-R720 — exact-head CI and production authority refresh (2027-01-02T18:24:53+07:00)
+
+**GATE0_DECISION: NO-GO.** PR #176 CI passed 602/603 with one restored-production-D1 Admin A/B test skipped; UI Boot QA passed root-only. Its candidate and the deployed v95 source contain Dipay/Top Up/IDR and migration 0041, conflicting with the active 19-Dec disabled-Top-Up/no-IDR authority. PR #186 CI passed 422/422; audit-branch CI passed 445/445; deploy jobs were skipped. Production D1 remains at migration 0028 with Owner=0, owner_guard=0, active Admin=0, no assignment/auth_epoch schema, 100,000.00 Koin stake ceiling, and no batch INSERT/UPDATE retirement guards. Worker v95 remains 100% on PR #176 lineage. Custom-domain route checks remain 403; workers.dev readiness remains 503. Market rights/coverage and production restore/rollback remain unverified. Full evidence: [G0-R720](evidence/run720-live-authority-worker-d1-ci-20270102-1824.md).
+
+No production or public/auth resource changed. Gate 0 remains NO-GO for functional round, ledger, provisioning, schema, migration, or deployment work. Next: prepare a non-cash-only Owner acceptance path on a clean current-main QA branch, then continue provider-rights/coverage, full public baseline, and production restore/rollback evidence.

@@ -719,3 +719,8 @@ Compared the workers.dev screenshots from Run 14 artifact #18454749722 and Run 1
 Visual comparison method: same route, same host and same viewport; compare RGB pixels and count a pixel as changed only when any channel differs by more than 12. On workers.dev, 20/24 captures are exact pixel matches. The only differences are home/index desktop (0.0323% changed pixels) and home/index mobile (0.0736%), confined to the market-ticker strip and consistent with live quote refresh. No layout change was observed. The custom-domain 24/24 captures are Cloudflare challenge pages and cannot be compared to the app.
 
 This supports visual stability of the reachable public baseline. It does not close PUBLIC_BASELINE: custom-domain page routes still return 403, /api/ready remains 503 on both hosts, and five expected hero assets remain 404 on both hosts. No public page, WAF setting or asset was changed. Evidence: [G0-R718C](evidence/run718c-member-ui-public-visual-review-20270102.md).
+
+
+## G0-R720 — fresh production route observation (2027-01-02T18:24:53+07:00)
+
+Production Live Observation #53242072485 rechecked both hosts without creating data. The custom domain returned 403 for all probed routes. The workers.dev host returned root and health 200 but readiness 503 NOT_READY; Top Up schema, Admin assignment schema and auth_epoch schema were false. Mobile boot had zero page errors and zero failed requests. The prior full screenshot capture remains 48/48 hash-valid, but its accepted route baseline remains NO-GO due the custom-domain challenge and HTTP/asset failures recorded in G0-R718B. No public page was modified. Evidence: [G0-R720](evidence/run720-live-authority-worker-d1-ci-20270102-1824.md).

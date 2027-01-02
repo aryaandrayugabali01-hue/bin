@@ -1160,3 +1160,8 @@ Fresh production D1 inspection confirms zero Koin policy versions, policy audit 
 ## G0-R714G — live outcome/admin config
 
 Live `GET /api/config` returns `roundsEnabled=false` and `adminWinrateGlobal=NOT_CONFIGURED`; `GET /api/health` reports `adminWinrate=NOT_CONFIGURED`. This confirms no Global Winrate policy is configured in production and round creation is not enabled. The product default 50.00% is not present as an effective live Global policy. Koin engine readiness alone is not proof of a functional round/outcome engine. Evidence: Run 15 public baseline artifact 18454709397.
+
+
+## G0-R720 — production policy and deployed contract parity (2027-01-02T18:24:53+07:00)
+
+Production D1 has one koin_policy_control row with is_paused=0, but zero policy versions, policy audit rows, policy batches, Koin rounds, accounts, ledger entries and Admin operations. The live stake trigger still permits 100,000.00 Koin. The legacy batch table has only a no-delete trigger; INSERT/UPDATE retirement guards are absent. The round/policy schema retains BATCH_QUOTA checks and old .vxc symbols. Deployed Worker source commit f7d53334da560831c409a8425130416a13dce748 imports the Dipay Top Up handler and reports Top Up enabled, while current main reports Top Up disabled. Production readiness is 503 and no active Global policy is configured. This is production/source parity failure, not evidence of a working round/outcome/settlement lifecycle. Evidence: [G0-R720](evidence/run720-live-authority-worker-d1-ci-20270102-1824.md).
