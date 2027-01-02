@@ -609,3 +609,10 @@ The accepted WebP artifact hashes above were recomputed from the exact committed
 ### G0-R704 live observation update — 2027-01-02 06:37 WIB
 
 Read-only production live-observation workflow #53217350730 completed successfully on the workers.dev host. The custom domain `biner.my.id` returned Cloudflare challenge HTTP 403 for `/`, `/api/health`, `/api/ready`, `/api/config`, `/api/member/instruments`, `/api/auth/me` and `/api/koin/topups`; these are edge-challenge responses, not origin route results. On workers.dev: `/`=200; `/api/health`=200; `/api/ready`=503 (`NOT_READY`); `/api/config`=200; `/api/member/instruments`=401; `/api/auth/me`=401; `/api/koin/topups`=401. Config response reports Admin Winrate `NOT_CONFIGURED`, `configured=false`, `schemaReady=false`, `minimumConfigured=false`, and market resolution `MARKET_RESOLUTION_NOT_READY`. The 401 results are unauthenticated probes and do not prove endpoint behavior after login. No screenshot was captured; visual parity remains open.
+
+
+### G0-R705 live production observation — 2027-01-02 07:00 WIB
+
+Production Live Observation run #53219755392 completed SUCCESS using the deployed Worker v95, not the unmerged PR #176 candidate. On workers.dev, the root route returned HTTP 200 at 393×852 mobile emulation; the page reached readyState=complete, the boot splash existed then became hidden, the logo existed, `nx-boot-breathe` was present, and the old spinner animation/orbit SVG were absent. No page errors were recorded; one unauthenticated 401 console error was observed.
+
+The custom domain `biner.my.id` returned Cloudflare challenge HTTP 403 for all tested routes, so no origin status is inferred from those responses. workers.dev readiness remained 503/NOT_READY; config returned 200; unauthenticated instruments/auth/me/Top Up probes returned 401. Artifact ID `18433112884`, ZIP SHA-256 `7254746671461b7f2953e6741e87f70417efe624e2b0c1340eee5a0c107846a3`. The 393×852 capture is an additional observation, not a same-viewport replacement for the accepted 360/390/430 baseline. The splash caption was not assessed after the splash had hidden. Cross-page visual comparison remains pending.
