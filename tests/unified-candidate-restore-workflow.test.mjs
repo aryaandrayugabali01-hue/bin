@@ -5,12 +5,12 @@ import test from 'node:test';
 const workflow = await readFile(new URL('../.github/workflows/biner-gate0-candidate-restore.yml', import.meta.url), 'utf8');
 
 test('unified candidate restore is manual-only and requires explicit production export approval', () => {
-  assert.match(workflow, /workflow_dispatch:[\\s\\S]*?confirm_export/);
-  assert.match(workflow, /CONFIRM_EXPORT:\\s*\\$\\{\\{\\s*inputs[.]confirm_export\\s*\\}\\}/);
-  assert.match(workflow, /ALLOW_PRODUCTION_D1_EXPORT:\\s*\\$\\{\\{\\s*vars[.]ALLOW_PRODUCTION_D1_EXPORT\\s*\\}\\}/);
-  assert.match(workflow, /test "\\$CONFIRM_EXPORT" = "YES"/);
-  assert.match(workflow, /test "\\$ALLOW_PRODUCTION_D1_EXPORT" = "true"/);
-  assert.doesNotMatch(workflow, /^\\s*(?:push|pull_request):\\s*$/m);
+  assert.match(workflow, /workflow_dispatch:[\s\S]*?confirm_export/);
+  assert.match(workflow, /CONFIRM_EXPORT:\s*\$\{\{\s*inputs[.]confirm_export\s*\}\}/);
+  assert.match(workflow, /ALLOW_PRODUCTION_D1_EXPORT:\s*\$\{\{\s*vars[.]ALLOW_PRODUCTION_D1_EXPORT\s*\}\}/);
+  assert.match(workflow, /test "\$CONFIRM_EXPORT" = "YES"/);
+  assert.match(workflow, /test "\$ALLOW_PRODUCTION_D1_EXPORT" = "true"/);
+  assert.doesNotMatch(workflow, /^\s*(?:push|pull_request):\s*$/m);
 });
 
 test('restore checks out and verifies the exact triggering candidate commit', () => {
