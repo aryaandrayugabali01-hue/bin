@@ -874,3 +874,14 @@ Current main workflow .github/workflows/deploy.yml blob c9a38807d3f474a11d7d1ed8
 - It runs scripts/check-owner-secrets.mjs before remote D1 migrations and Worker deploy when a supported Cloudflare token is present; otherwise the deploy/migration steps are skipped and a notice is emitted.
 - The workflow has no environment: declaration on the production job. GitHub main branch API reports protected=false. Protected-environment reviewer enforcement is therefore not evidenced for this job; actual environment configuration is not exposed by the connected GitHub action.
 - This is a useful manual change-control gate, but the required evidence is not yet present and Gate 0 remains NO-GO.
+
+
+## G0-R713 — exact-head PR QA and release evidence refresh (2027-01-02T14:32+07:00)
+
+- PR #176 exact head `ab64edd4a1dd74fbb324be38129eb543f55e02be`: Biner CI #53242072447 SUCCESS, 602 pass / 0 fail / 1 skip; UI Boot QA #53242072442 SUCCESS at 393×852 with 0 page errors and 0 failed requests. The single skipped test is restored-production-D1 Admin A/B HTTP isolation, gated by `BINER_RESTORED_D1_INTEGRATION=1`.
+- CI's 38-migration restore/rollback rehearsal is isolated local D1 through migration 0041, not production restore/rollback evidence. No production export workflow was dispatched.
+- PR #176 remains Draft/unmerged because it contains active Dipay QRIS Top Up, `IDR_PER_KOIN=100`, migration 0041, and a conflicting 1-Jan authority document.
+- PR #186 exact head `bc30161458f47dd7c093280d782a127234460756`: CI #53235613205 SUCCESS, 422/422 pass, 0 fail, 0 skip; deploy skipped. PR remains Draft/unmerged.
+- UI Boot QA validates public root loader only; it is not authenticated Member/Admin acceptance or the full public-route baseline.
+- Current production Worker v95 and D1 migration 0028 remain unchanged. Production restore and Worker rollback are not verified. Main branch protection is disabled; protected-environment reviewer enforcement remains unproven.
+- Evidence: [G0-R713](evidence/run713-live-worker-d1-pr176-qa-recheck-20270102-1433.md).
