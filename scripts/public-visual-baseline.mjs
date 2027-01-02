@@ -75,6 +75,16 @@ try {
         const consoleErrors = [];
         const pageErrors = [];
         const failedRequests = [];
+        const httpErrorResponses = [];
+        page.on('response', response => {
+          if (response.status() >= 400) {
+            httpErrorResponses.push({
+              url: response.url().slice(0, 240),
+              status: response.status(),
+              method: response.request().method()
+            });
+          }
+        });
         page.on('console', message => {
           if (message.type() === 'error') consoleErrors.push(message.text().slice(0, 240));
         });
@@ -159,6 +169,7 @@ try {
           console_errors: consoleErrors.slice(0, 20),
           page_errors: pageErrors.slice(0, 20),
           failed_requests: failedRequests.slice(0, 20),
+          http_error_responses: httpErrorResponses.slice(0, 20),
           navigation_error: navigationError,
           screenshot_file: screenshotHash ? screenshotName : null,
           screenshot_sha256: screenshotHash,
