@@ -1025,3 +1025,33 @@ The accepted WebP artifact hashes above were recomputed from the exact committed
 **Blockers:** Owner custody/bindings absent; production D1 schema parity incomplete; deployed v95 contains withdrawn Top Up/IDR/12-symbol code; current-main historical BATCH_QUOTA resolver guard missing; market provider runtime/rights unknown; current-v95 public visual comparison and restore/rollback acceptance incomplete.
 
 **Next exact task:** G0-R707 — poll PR #176 exact-head CI/UI Boot QA; verify audit-branch tests on an exact commit; continue Owner/account isolation and public-baseline evidence.
+
+## G0-R707 — 2027-01-02 08:22 WIB
+
+**Task ID:** G0-R707  
+**Authority:** ZIP SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS; root README verified; manifest 64/64 PASS.
+
+**Concrete work completed:**
+- Refreshed current main, existing audit branch divergence, PR #176 exact head and workflow status.
+- Rechecked production Worker v95 / 100% and D1 migration 0028 with SELECT-only SQL.
+- Rechecked existing QA Worker v3 / 100% and QA D1 migration 0041, Owner/Admin, assignment, auth_epoch, Koin and retired-batch guard state.
+- Reviewed PR #176's restore/rollback script and found its snapshot is synthetic local D1, not an actual production export. The script also asserts Top Up enabled and migration 0041, which conflicts with the current BOS authority.
+- Hardened three PR #176 production-export workflows to manual-only and explicit confirmation (`confirm_export=YES` plus `ALLOW_PRODUCTION_D1_EXPORT=true`); added regression tests. Candidate branch head: `b5c2f589e699683916dc0b6cd5fc87ca40ed140d`.
+- Added [Run707 evidence](evidence/run707-production-qa-parity-restore-guard-20270102-0822.md).
+
+**Commits:**
+- Candidate workflow changes: `f071937bed9fac85f5c7ac9de3c155e10ccceb92`, `673a70da5837a766fdb4ca6733121a80cefc1d68`, `af6042c2f21a9575e791280972e3c5dadf27d8a2`.
+- Candidate regression tests: `4415a790ee0fa1afb621876286769c8eacebf3b1`, `b5c2f589e699683916dc0b6cd5fc87ca40ed140d`.
+- Audit evidence file: `docs/gate0/evidence/run707-production-qa-parity-restore-guard-20270102-0822.md`.
+
+**Tests/results:**
+- PR #176 prior exact-head CI #6767: 604 pass / 0 fail / 1 skipped; synthetic restore/rollback rehearsal PASS, not production backup/restore.
+- UI Boot QA #30 PASS; Live Observation #63 SUCCESS with workers.dev root/health 200, readiness 503, custom-domain edge 403.
+- Audit branch CI #6786: 440/440 PASS.
+- New exact-head Biner CI #6790 and UI Boot QA #32 were in progress at capture.
+
+**Production boundary:** no production Worker/D1/traffic/binding/secret/public/auth/user/balance/ledger/round/settlement change. Production D1 queries were SELECT-only; `changed_db=false`, `rows_written=0`.
+
+**Blockers:** production Owner and active Admin absent; Owner secrets absent; D1 schema parity incomplete; QA Owner re-auth blocked and Admin assignment rows 0; PR #176 Top Up/IDR/migration-0041 divergence; Market Reference NOT_READY; custom-domain public baseline and actual production restore/Worker rollback evidence incomplete.
+
+**Next exact task:** G0-R708 — poll PR #176 exact-head CI #6790 and UI Boot QA #32; inspect failures if any; reconcile the candidate's Top Up/IDR/market contract against current main before merge consideration; continue Owner and public baseline evidence.
