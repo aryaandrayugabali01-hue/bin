@@ -1483,3 +1483,5 @@ Main src/market-data.js blob bc918d5466e2a308682e8bd54561ed3f8d0c2357 is still a
   - `tests/product-contract-reconciliation-candidate-baseline.test.mjs`: updated one stale README assertion to the current 19-Dec authority wording.
 - New exact-head Biner CI #53311754030 and G0-537 #53311748377 are pending/running on `bfefa17...`. No PASS claimed yet. Older G0-537 #53310954883 remains on the pre-fix head and is not authoritative for the corrected head.
 - PR #170 remains Draft/unmerged; branch compare 213 ahead / 0 behind main. No production deployment, D1 mutation, migration, export or restore.
+
+- G0-R723 CI failure analysis and minimal correction evidence commit: `65d95f07bacdd7078eb7ff03fb5a63ef5c925df2`; candidate fix commit: `bfefa17ca76639cf74f299288124d7df06ac3c10`; exact-head reruns #53311754030 and #53311748377 are pending/running.
