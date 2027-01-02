@@ -18,7 +18,7 @@ function blockBetween(source, start, end) {
 test('Direct BOS 19-Dec authority overrides the withdrawn 1-Jan product claims', () => {
   assert.match(authority, /Top Up is only a disabled/);
   assert.match(authority, /no Rupiah\/IDR value or exchange rate/);
-  assert.match(authority, /exactly four symbols/);
+  assert.match(authority, /only symbols are/);
   for (const symbol of ['BTC/USDT', 'ETH/USDT', 'XAU/USD', 'EUR/USD']) {
     assert.ok(authority.includes(symbol), 'missing approved symbol ' + symbol);
   }
