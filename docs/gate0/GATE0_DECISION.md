@@ -1206,3 +1206,16 @@ PR #170 clean non-cash candidate passed G0-537 direct Owner/Admin/Global-50 loca
 ## G0-R720C — Member UI non-cash contract source verification
 
 The authenticated Member renderer maps all nine primary screens to Koin-specific view functions. Current main UI regression tests and the clean PR #170 candidate tests assert that active Member screens do not render IDR/Rp/DATA CONTOH/legacy trading or wallet content, and that Top Up is a disabled Segera Hadir placeholder with no API path. This specific source-level UI contract is PASS. It does not establish full visual acceptance for all 9 screens, 14 derived states, 3 Admin Winrate screens or required viewports. Gate 0 remains NO-GO for the other critical production/auth/restore/market/public-baseline blockers.
+
+
+## G0-R721 — Gate 0 decision after exact-head, live Worker and D1 recheck (2027-01-02T19:23:20+07:00)
+
+**GATE0_DECISION: NO-GO.**
+
+New evidence confirms PR #176 CI/UI workflows pass but the candidate includes migration 0041, Dipay Top Up APIs and IDR_PER_KOIN=100, contrary to the active BOS 19-Dec authority. The deployed Worker v95 is from this PR lineage while production D1 remains at migration 0028, so readiness is HTTP 503. The custom domain remains HTTP 403 from the external runner.
+
+PR #183 provides passing Owner-only Admin provisioning tests (422/422), but production still has no Owner or active Admin and lacks Owner credential/bootstrap secret names. PR #176's restored-production Admin A/B integration test remains skipped. Production D1 still has the 100,000.00 Koin stake trigger ceiling and only a no-delete batch trigger. Provider rights and four-pair/five-timeframe coverage remain unresolved; production restore/rollback remains unverified.
+
+PR #170 remains the clean non-cash candidate: no migration 0041 or Top Up module, with prior local Owner/Global-50 and snapshot-to-local restore tests passing. However it is 2 commits behind main and 211 commits ahead; current-main authority reconciliation and exact-head rerun are still required.
+
+No production Worker, D1, binding, secret, public/auth page, user, role, session, balance, ledger, round or settlement changed. Gate 0 remains NO-GO for functional round/ledger/provisioning/schema/migration/deployment work. Evidence: [G0-R721](evidence/run721-current-worker-d1-pr176-owner-public-market-recheck-20270102-1923.md).
