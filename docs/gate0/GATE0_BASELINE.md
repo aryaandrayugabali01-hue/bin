@@ -432,3 +432,13 @@ The superseded AC-1 QRIS / 12-symbol / 1 Koin=Rp100 snapshot in `docs/BINER_EXEC
 - Owner secret binding names are absent; D1 Owner=0, owner_guard=0, active Admin=0, closed Admin=1. Assignment table and auth_epoch columns are absent.
 - Authority ZIP SHA verified; embedded manifest 64/64 PASS. Read-only SQL/PRAGMA only; rows_written=0; changed_db=false.
 - Evidence: [G0-R706](evidence/run706-exact-head-ci-d1-worker-topup-market-20270102-0727.md).
+
+## G0-R707 — refreshed production and QA identity (2027-01-02T08:22:41+07:00)
+
+- Authority ZIP SHA-256 verified; ZIP integrity PASS; root README present; embedded manifest 64/64 file hashes and byte lengths PASS.
+- Current main: `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`. Audit branch compare: diverged, 2 behind / 2,717 ahead; no rebase/merge performed.
+- PR #176 remains Draft/open/unmerged, based on current main; candidate head after this run's workflow-safety commits: `b5c2f589e699683916dc0b6cd5fc87ca40ed140d`.
+- Production Worker `biner`: v95 / 100%, version `64964be0-4b03-451b-a4ab-f89bad948723`, deployment `836d7011-5551-432f-9756-cbd4b7406a8e`. Cloudflare version metadata does not expose a Git commit SHA; exact deployed source mapping remains BELUM DIKETAHUI.
+- Production D1 `biner-db`, binding DB, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, latest migration 0028, 24 tables / 34 triggers.
+- Existing QA Worker `biner-qa` v3 / 100%; QA D1 `biner-qa-db`, UUID `9e9c1359-db5b-4837-a53e-bc63ef38a07a`, 38 migration rows, latest 0041.
+- Evidence: [G0-R707](evidence/run707-production-qa-parity-restore-guard-20270102-0822.md).
