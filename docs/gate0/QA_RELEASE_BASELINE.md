@@ -1015,3 +1015,8 @@ Biner CI #53288330364 completed SUCCESS on head 02e676bba59292fb7f1704a3e0c9ebcd
 - Audit branch head before this run's evidence commit was 7c064000eb86242ffe07e6201cbf9ba0a243ea04; Biner CI #53291500441 passed 445/445, 0 fail, 0 skip; deploy SKIPPED.
 - No current exact-head CI run was returned for PR #170. Its previous Owner/Global-50 and snapshot-to-local restore evidence remains valid only for head 0b69e95d0204aa2799cba80a3425e4bcbdb32ae5 and must be rerun after reconciliation with current main.
 - Evidence: [G0-R721](evidence/run721-current-worker-d1-pr176-owner-public-market-recheck-20270102-1923.md).
+
+
+## G0-R721A — clean non-cash Owner acceptance rerun
+
+The existing G0-537 workflow run #53084309497 was explicitly re-run on PR #170 exact head 0b69e95d0204aa2799cba80a3425e4bcbdb32ae5. New job 165055690446 is IN_PROGRESS at dependency installation. This workflow uses disposable local D1; no production snapshot export/restore or production write is part of this rerun. Final test and acceptance results remain pending until the job completes.
