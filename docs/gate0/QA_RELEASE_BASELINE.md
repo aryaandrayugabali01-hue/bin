@@ -885,3 +885,14 @@ Current main workflow .github/workflows/deploy.yml blob c9a38807d3f474a11d7d1ed8
 - UI Boot QA validates public root loader only; it is not authenticated Member/Admin acceptance or the full public-route baseline.
 - Current production Worker v95 and D1 migration 0028 remain unchanged. Production restore and Worker rollback are not verified. Main branch protection is disabled; protected-environment reviewer enforcement remains unproven.
 - Evidence: [G0-R713](evidence/run713-live-worker-d1-pr176-qa-recheck-20270102-1433.md).
+
+## G0-R714 — exact-head CI and release-control refresh (2027-01-02T15:28+07:00)
+
+- Audit branch head before this append: `4411889d9f28c1f8e30826736b66dd89af7bcc3f`. Biner CI #53266860943 and #53266855880 both SUCCESS; each validate job log reports 440 tests, 440 pass, 0 fail, 0 skipped; deployment job skipped.
+- PR #176 head `ab64edd4a1dd74fbb324be38129eb543f55e02be`: Biner CI #53242072447 SUCCESS (602 pass, 0 fail, 1 skipped); UI Boot QA #53242072442 SUCCESS; Live Observation #53242072485 SUCCESS; deployment skipped. The skipped test is restored-production-D1 Admin A/B HTTP isolation.
+- PR #186 head `bc30161458f47dd7c093280d782a127234460756`: CI #53235613205 SUCCESS (422/422); deployment skipped. Both PRs remain Draft/unmerged.
+- PR #127 is merged at 2026-12-19T06:30:17Z. Current main is `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`.
+- Worker v95 remains at 100%; production D1 migration 0028. No production restore/rollback was performed. Rulesets GET returned []; branch-protection GET returned 403 Resource not accessible by integration, so current reviewer-enforcement state is BELUM DIKETAHUI through this connection.
+- Direct public HTTP attempts from this runtime failed DNS resolution; web open was inaccessible. No new origin HTTP result or screenshot is claimed. No deployment or production mutation occurred.
+
+Evidence: [G0-R714](evidence/run714-live-d1-worker-source-public-parity-20270102-1528.md).
