@@ -1128,3 +1128,19 @@ Main Market Reference source still does not implement the four approved pairs ×
 ## G0-R716 — provider-rights decision update (2027-01-02T16:33:45.625+07:00)
 
 **Market Reference: NO-GO / provider rights BELUM DIKETAHUI.** Fresh official terms confirm that Kraken requires prior permission for certain non-personal commercial public market-data use; Binance API Market Data Terms require a separate written enterprise licence for commercial utilization; CoinGecko API Terms prohibit use for or to promote gambling. BINER's classification under the CoinGecko clause and account-specific permissions remain unverified. Evidence: [G0-R716](evidence/run716-market-provider-terms-20270102.md). No provider calls or production changes occurred.
+
+
+## G0-R718 — current decision refresh (2027-01-02T17:32+07:00)
+
+**GATE0_DECISION: NO-GO.**
+
+Fresh exact-head CI and production D1 checks do not close the critical gates:
+
+1. PR #176 CI is green (602/603 pass; one intentionally skipped restored-production-D1 Admin A/B test). The skipped test requires an explicitly approved non-empty production snapshot; local synthetic restore is not equivalent.
+2. Production D1 remains at migration 0028 with Owner=0, owner_guard=0, active Admin=0, no assignment/auth_epoch schema, 100,000.00 Koin stake trigger ceiling, and a legacy BATCH_QUOTA table without INSERT/UPDATE retirement guards.
+3. Deployed Worker v95 still reports Top Up enabled in its live configuration per the latest captured live config artifact; the active BOS authority requires disabled placeholder only.
+4. Market Reference exact four-pair/five-timeframe coverage and external-display rights remain unproven. Twelve Data supports the intervals and some exact instruments but not the required crypto pair coverage/entitlements for BINER.
+5. Public root boot QA passes, but the screenshot still contains legacy digital-asset wallet/trading copy; custom-domain challenge and complete accepted route baseline remain open.
+6. Production D1 restore and Worker rollback remain unverified; Time Travel restore is a destructive in-place overwrite.
+
+No production Worker, D1, binding, secret, user, role, session, balance, ledger, round, settlement, migration, export, restore, public or auth page was changed. All production D1 SQL was SELECT-only with rows_written=0 and changed_db=false. Full evidence: [G0-R718](evidence/run718-exact-head-d1-provider-recheck-20270102.md).
