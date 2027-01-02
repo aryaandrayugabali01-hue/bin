@@ -1179,3 +1179,23 @@ Live Observation #53242072485 / job #164879849105 completed successfully with ov
 - The browser boot QA reported logo breathing animation, old spinner/orbit absent, no page errors and no failed requests. Public landing content still describes the legacy digital-asset wallet/trading product and remains frozen.
 - This does not complete the public-route baseline: custom-domain challenge blocks direct route verification, and only the workers.dev host was reachable.
 - Evidence: [Production Live Observation #53242072485](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/53242072485).
+
+### G0-R712 — 2027-01-02 13:24 WIB
+
+- **Authority:** BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; SHA-256 MATCH 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; ZIP integrity PASS; manifest 64/64 PASS.
+- **Repo:** main 7a6f04e0846617e91a0cd6b0dd75bf91856b85ab; audit branch start 7480edb80167c70dcadfe061086c8fd093e343d0; pre-ledger audit HEAD e2e39c2f889fd13c18bbc9720d958f180fc07429.
+- **Files updated on audit branch:**
+  - docs/gate0/evidence/run712-live-worker-d1-ci-market-20270102-1324.md — create commit 3a1942083acab9218741f88da77f1feefeb5ac2f; recovery-reference append ae61d3b5041ea2cd6519c62d59049a9b0d3a708c.
+  - GATE0_BASELINE.md — 6e850b6baef740d940b58e1ac5c33f558c44788a; recovery appendix fb4c57e143e5a758337792e03f31ab69bcc642ca.
+  - QA_RELEASE_BASELINE.md — e1984fcac0bcc801ae4b0347046dcfc1334a83ad; recovery appendix 31308b69278558fae624be7c96015544bbc6e00f.
+  - MARKET_REFERENCE_AUDIT.md — d90e41c22a5e375616e633a70c190dedda45a8d6.
+  - DATABASE_LEDGER_MAP.md — 888b631cceb16ebd40b9db8b002adae441dad9e5.
+  - OUTCOME_ADMIN_AUDIT.md — 25f4d290ecdf0647bc4133803ef1fc12faedbcd9.
+  - AUTH_ISOLATION_AUDIT.md — bf8dcb7b4f49d4ede2e8d4e68c29002c55ccd08b.
+  - PUBLIC_BASELINE.md — 9cf19c0fbdcb1e7cea4e32cff9f06193fa5b09a0.
+  - GATE0_DECISION.md — e94eb40e6b8692b0276e3624d237221e0a101930; recovery appendix e2e39c2f889fd13c18bbc9720d958f180fc07429.
+- **Checks:** package SHA/ZIP/manifest PASS; PR #176 CI #53242072447 PASS (602 pass, 0 fail, 1 skip); PR #176 UI Boot QA #53242072442 PASS (0 page errors, 0 failed requests, one unauthenticated 401 console response); PR #186 CI #53235613205 PASS (422/422); production D1 SELECT only (rows_written=0); D1 Time Travel current and 7-day-prior bookmark GET PASS; previous Worker v94 metadata GET PASS.
+- **Findings:** Worker v95 at 100% from PR #176 lineage; D1 migration 0028; Owner=0; Owner bindings absent; active Admin=0; Koin tables empty; production Top Up config reports enabled while not ready; schema retains six legacy .vxc symbols, 100,000.00 stake trigger ceiling and BATCH_QUOTA CHECK values; current main source uses four pair labels and 50,000.00 stake cap. Market feed lacks required four-pair/five-timeframe OHLC; provider rights/classification unresolved; public custom-domain probes edge-blocked; production restore/rollback not exercised.
+- **Blockers:** production Owner custody and assignment/auth_epoch schema; source/schema/deployment parity; Top Up-disabled contract; Market Reference coverage and provider permissions; same-viewport all-public-route baseline; production restore/rollback acceptance; branch/environment protection enforcement.
+- **Production boundary:** no Worker deploy, D1 write/migration/restore, export, secret read/change, user/role/session provisioning, balance/ledger/round/settlement mutation, or public/auth page change.
+- **Next exact task:** continue source-owned public route inventory and same-viewport public baseline capture; inspect QA-only restore/rollback and Owner re-authentication evidence; keep Gate 0 NO-GO.
