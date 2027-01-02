@@ -4792,9 +4792,7 @@ function memberBack(){
 }
 function memberNavTarget(page){
  const route=String(page||'home');
- if(route==='trade')return 'arena';
  if(['home','arena','results','profile'].includes(route))return route;
- if(route==='all-symbols')return 'all-symbols';
  if(route==='account-settings')return 'profile';
  if(['koin-password','koin-verification','koin-settings'].includes(route))return 'profile';
  return '';
