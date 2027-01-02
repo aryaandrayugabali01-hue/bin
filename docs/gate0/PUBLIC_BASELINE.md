@@ -724,3 +724,12 @@ This supports visual stability of the reachable public baseline. It does not clo
 ## G0-R720 — fresh production route observation (2027-01-02T18:24:53+07:00)
 
 Production Live Observation #53242072485 rechecked both hosts without creating data. The custom domain returned 403 for all probed routes. The workers.dev host returned root and health 200 but readiness 503 NOT_READY; Top Up schema, Admin assignment schema and auth_epoch schema were false. Mobile boot had zero page errors and zero failed requests. The prior full screenshot capture remains 48/48 hash-valid, but its accepted route baseline remains NO-GO due the custom-domain challenge and HTTP/asset failures recorded in G0-R718B. No public page was modified. Evidence: [G0-R720](evidence/run720-live-authority-worker-d1-ci-20270102-1824.md).
+
+
+## G0-R721 — live public host and source parity recheck (2027-01-02T19:23:20+07:00)
+
+- Production Live Observation #53242072485 reports all probed custom-domain routes at HTTP 403 with Cloudflare challenge content. On workers.dev, root and /api/health are HTTP 200; /api/ready is HTTP 503 NOT_READY. The readiness payload reports topup_schema=false, admin_assignment_schema=false, owner_guard_schema=true, auth_epoch_schema=false.
+- UI Boot QA #53242072442 passed the workers.dev root at 393×852: HTTP 200, breathing logo, no old spinner, zero page errors and zero failed requests; one unauthenticated /api/auth/me 401 probe.
+- Current main src/ui.js blob 42ff35cb316b221f7deb80b0598f4f821d11be34 contains two stopHeroCarousel() calls and no definition. PR #184 removes these calls and its CI passed 420/420. Deployed v95 branch src/ui.js blob 74bb8effc4913963a73e581491fbe5f48b5a1dc3 has no such calls; deployed root browser observation reports no page errors. This is a current-main source regression, not reproduced on the deployed v95 root.
+- No public/auth page, WAF rule, route, asset or Worker was changed. Public baseline remains NO-GO because custom-domain route observation and readiness are unresolved.
+- Evidence: [G0-R721](evidence/run721-current-worker-d1-pr176-owner-public-market-recheck-20270102-1923.md).
