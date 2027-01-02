@@ -1144,3 +1144,8 @@ The accepted WebP artifact hashes above were recomputed from the exact committed
 ### G0-R709C — provider terms and rights (2027-01-02)
 
 Rechecked official terms for all current-main providers. Kraken requires prior permission for certain non-personal commercial market-data uses; Binance API market-data commercial use requires a separate written enterprise licence; CoinGecko expressly prohibits API use for or to promote gambling. BINER's classification under CoinGecko's gambling clause and existing account permissions/licences remain BELUM DIKETAHUI. No provider calls or configuration changes were made. Evidence: [G0-R709C](evidence/run709c-market-provider-terms-20270102.md).
+
+
+### G0-R709D — D1 Time Travel bookmark lookup
+
+Cloudflare API GET-only requests returned current and seven-day-prior D1 bookmarks for production `biner-db`. This confirms bookmark lookup capability only; no restore POST, migration or production mutation was made. Actual restore/rollback acceptance remains open. Evidence: [G0-R709D](evidence/run709d-d1-time-travel-bookmark-20270102.md).
