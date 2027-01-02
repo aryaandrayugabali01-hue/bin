@@ -1112,3 +1112,14 @@ Current and seven-day-prior D1 Time Travel bookmarks were retrieved successfully
 ### G0-R714G — live product config parity blocker
 
 Run 15 confirms production `/api/config` reports Top Up enabled=true / DIPAY_QRIS sandbox, even though the feature is not configured or schema-ready. This violates BOS's disabled-placeholder contract. The same response reports roundsEnabled=false and Global Winrate NOT_CONFIGURED. Worker max stake is 50,000, but production D1 trigger max is 100,000.00. `/api/ready` is HTTP 503 on both hosts because Top Up schema, Admin assignment schema and auth_epoch schema are missing. Gate 0 remains NO-GO. Evidence: [G0-R714](evidence/run714-live-d1-worker-source-public-parity-20270102-1528.md).
+
+
+## G0-R715 — decision refresh (2027-01-02T16:32:59.779+07:00)
+
+**GATE0_DECISION: NO-GO.**
+
+Fresh Cloudflare GET confirms Worker v95 at 100% and the five existing binding names; Owner credential/bootstrap binding names are absent. Fresh D1 SELECT confirms migration 0028, 24 application-visible tables, 34 triggers, Owner=0, active Admin=0, owner_guard rows=0, missing Admin assignment/auth_epoch tables, zero Koin/policy/ledger/round rows, and a 100,000.00 Koin stake ceiling. Required cap is 50,000.00. D1 reads report `rowsWritten=0`.
+
+PR #176 exact-head Biner CI and UI Boot QA are now SUCCESS, but its restore rehearsal uses a synthetic local 0028 snapshot and migration chain through 0041, not a production snapshot. The candidate still contains Dipay QRIS Top Up and `IDR_PER_KOIN=100`, directly conflicting with the active BOS authority; it remains Draft/unmerged. PR #186 CI is also SUCCESS but remains Draft/unmerged. Neither CI result is a production release or acceptance.
+
+Main Market Reference source still does not implement the four approved pairs × five timeframes; provider rights remain BELUM DIKETAHUI. Production restore/rollback, authenticated Member/Admin acceptance, Owner custody and accepted public baseline remain open. No production Worker/D1, public/auth, binding, secret, user, balance, ledger, round or settlement changed. Full evidence: [G0-R715](evidence/run715-live-worker-d1-pr176-qa-market-recheck-20270102.md).
