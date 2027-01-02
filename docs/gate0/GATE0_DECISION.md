@@ -1365,3 +1365,9 @@ Gate 0 remains **NO-GO**. PR #170 now has a minimal Member-only route correction
 - Evidence: `evidence/run725-owner-qa-production-d1-recheck-20270102-2328.md`.
 
 Critical Gate 0 blockers remain production Owner custody, production D1 parity, Market Reference rights/coverage, production restore/Worker rollback and live acceptance. Functional round, ledger, provisioning, schema/migration and production deployment work remain blocked.
+
+
+### G0-R725 Owner binding clarification
+
+- Exact active source annotation `f7d53334da560831c409a8425130416a13dce748` reads `OWNER_USERNAME` and `OWNER_PASSWORD` for direct Owner login; missing values produce `503 CONTROL_LOGIN_NOT_CONFIGURED`. The alternate first-Owner bootstrap path requires `BINER_BOOTSTRAP_KEY`.
+- Production Worker binding metadata has none of those three names. Existing Admin credential names are not a substitute. Production Owner custody remains a critical NO-GO blocker despite successful disposable local G0-537 QA.
