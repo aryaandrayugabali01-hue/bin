@@ -1416,3 +1416,12 @@ Main src/market-data.js blob bc918d5466e2a308682e8bd54561ed3f8d0c2357 is still a
 - Action: re-ran the existing G0-537 local-D1 acceptance job, workflow run #53084309497, new job 165055690446. The job is IN_PROGRESS at dependency installation; no new test result is claimed yet.
 - Scope is disposable local D1 only. No production D1 export/restore, Worker deployment, secret change, user provisioning or live mutation was invoked.
 - Next: poll job 165055690446 to completion; inspect Owner/Admin/Global-50 acceptance and exact test totals. If it passes, keep the candidate blocked only on current-main reconciliation and remaining production evidence.
+
+
+### G0-R721B — current Worker version inventory and rollback compatibility
+
+- Task ID: G0-R721-WORKER-VERSION-ROLLBACK-COMPATIBILITY-003.
+- Cloudflare read-only GET: active v95 at 100%; versions v90–v95 annotated to PR #176; previous v89 deployment remains in version history.
+- Existing v89 rollback audit records WORKER_ROLLBACK_VERIFIED: FAIL because v89 lacks required auth_epoch/assignment enforcement, Owner/bootstrap bindings, current four-symbol market contract, 50,000.00 Koin stake cap and complete batch write guards.
+- Result: no acceptable rollback target is currently proven. No rollback, version upload, traffic change or deployment performed.
+- Next: continue current-main/clean-PR170 reconciliation and exact-head Owner QA; production rollback remains blocked until a version/schema-compatible rehearsal passes.
