@@ -1149,3 +1149,18 @@ Rechecked official terms for all current-main providers. Kraken requires prior p
 ### G0-R709D — D1 Time Travel bookmark lookup
 
 Cloudflare API GET-only requests returned current and seven-day-prior D1 bookmarks for production `biner-db`. This confirms bookmark lookup capability only; no restore POST, migration or production mutation was made. Actual restore/rollback acceptance remains open. Evidence: [G0-R709D](evidence/run709d-d1-time-travel-bookmark-20270102.md).
+
+
+## G0-R710 — exact-head CI and production D1 refresh (2027-01-02T11:29:39+07:00)
+
+- Reopened the exact Library ZIP; package SHA matched; unzip test PASS; MANIFEST verified 64/64 files by byte length and SHA-256.
+- PR #176 head `ab64edd4a1dd74fbb324be38129eb543f55e02be`: Biner CI #53242072447 SUCCESS (603 tests, 602 pass, 0 fail, 1 skipped); isolated restore/rollback rehearsal passed through 38 migrations / 0041; deploy job skipped. UI Boot QA #53242072442 and Live Observation #53242072485 both SUCCESS. Candidate remains Draft and must not merge because its changed files add QRIS/Dipay Top Up, IDR_PER_KOIN=100 and a 0041 top-up migration, conflicting with the current BOS 19-Dec authority.
+- PR #186 head `bc30161458f47dd7c093280d782a127234460756`: CI #53235613205 SUCCESS, 422/422 pass, no skips; deploy job skipped. Draft/unmerged.
+- Current main remains `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`; GitHub branch protection is disabled and required checks are off.
+- Cloudflare confirms Worker v95 at 100%, active version `64964be0-4b03-451b-a4ab-f89bad948723`, deployment `836d7011-5551-432f-9756-cbd4b7406a8e`. D1 production is migration 0028.
+- Fresh production SELECTs: 24 application tables, 34 triggers, Owner=0, owner_guard=0, admin/CLOSED=1, user/ACTIVE=5, user/CLOSED=11; no assignment table, no users.auth_epoch, no Top Up table; all Koin account/ledger/round/policy/audit/batch/admin-operation/notification counts 0. Legacy wallet/ledger/deposit/withdrawal/exchange tables remain empty. Stake cap remains 100,000.00 Koin; six legacy symbols and BATCH_QUOTA remain in round CHECK.
+- Cloudflare secret names only show ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET; Owner bootstrap secret names absent. No secret values read.
+- Time Travel GET bookmark lookups succeeded. No restore was attempted because Cloudflare documents restore as destructive in-place overwrite. Production restore/rollback acceptance remains open.
+- Evidence: [G0-R710](evidence/run710-ci-pr176-contract-d1-20270102-1129.md).
+- Production boundary: no public/auth, Worker, D1, binding, secret, user, balance, ledger, round, settlement or provisioning changes. SQL metadata rows_written=0; changed_db=false.
+- Next: Owner custody/reauthentication and QA A/B ownership checks; complete Market Reference and public baseline; preserve PR #176 as unmerged due current authority conflict. Gate 0 remains NO-GO.
