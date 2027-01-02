@@ -1460,3 +1460,12 @@ Main src/market-data.js blob bc918d5466e2a308682e8bd54561ed3f8d0c2357 is still a
 
 
 - G0-R723 audit evidence commit: `197f2a36969ad5df94496b560d8adc924854a2c6` (contains the R723 evidence file and updates to GATE0_BASELINE, QA_RELEASE_BASELINE, MARKET_REFERENCE_AUDIT, GATE0_DECISION, PUBLIC_BASELINE, DATABASE_LEDGER_MAP, OUTCOME_ADMIN_AUDIT and AUTH_ISOLATION_AUDIT).
+
+
+
+## G0-R723 — active Koin UI isolation source review
+
+- Candidate `src/ui.js` blob `a0040fd9a34077d197460df90bcc4519b0a9b0cf`: the Koin Member screen block (`memberKoinHomeView` through `render`) contains no Rp, IDR or DATA CONTOH strings. It contains only the disabled Top Up placeholder; the Top Up log tab displays “Top Up Segera Hadir” and a disabled “Segera Hadir” button.
+- The authenticated `userArea` page whitelist in `render()` excludes legacy `transactions`, `deposit`, `exchange`, `withdraw`, `trade` and `legacy-trade` routes and resets an unsupported page to Koin home. Legacy/public strings remain elsewhere in the shared source, but are not part of the Koin Member view block. Public landing remains frozen.
+- Candidate `src/index.js` blob `90c345da83339e91614a0a7da97f8b865728c162` classifies legacy Dipay invoice/callback routes as legacy-financial routes returning HTTP 410; config reports `topUp: DISABLED`.
+- This is source inspection, not live deployed proof. The current-main authority tests added in merge commit `442832835402bfa32fe8a242debbf59694ac803a` are running on exact head #53310960435.

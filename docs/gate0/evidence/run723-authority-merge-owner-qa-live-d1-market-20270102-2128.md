@@ -50,3 +50,12 @@
 - Custom-domain web probes failed to access the site; previous external probes returned 403 Cloudflare challenge. Full route smoke, same-viewport screenshots and screenshot hashes remain NOT VERIFIED.
 - **Gate 0 remains NO-GO.** Critical gaps: production Owner/active Admin custody; assignment/auth_epoch and 50,000 Koin schema parity; authenticated A/B isolation; public baseline; exact Market Reference coverage/rights; production restore and compatible Worker rollback; full visual acceptance.
 - No public/auth page, production Worker, D1, binding, secret, user, role, session, balance, ledger, round or settlement changed. No production deployment/export/restore/migration was run.
+
+
+
+## G0-R723 — active Koin UI isolation source review
+
+- Candidate `src/ui.js` blob `a0040fd9a34077d197460df90bcc4519b0a9b0cf`: the Koin Member screen block (`memberKoinHomeView` through `render`) contains no Rp, IDR or DATA CONTOH strings. It contains only the disabled Top Up placeholder; the Top Up log tab displays “Top Up Segera Hadir” and a disabled “Segera Hadir” button.
+- The authenticated `userArea` page whitelist in `render()` excludes legacy `transactions`, `deposit`, `exchange`, `withdraw`, `trade` and `legacy-trade` routes and resets an unsupported page to Koin home. Legacy/public strings remain elsewhere in the shared source, but are not part of the Koin Member view block. Public landing remains frozen.
+- Candidate `src/index.js` blob `90c345da83339e91614a0a7da97f8b865728c162` classifies legacy Dipay invoice/callback routes as legacy-financial routes returning HTTP 410; config reports `topUp: DISABLED`.
+- This is source inspection, not live deployed proof. The current-main authority tests added in merge commit `442832835402bfa32fe8a242debbf59694ac803a` are running on exact head #53310960435.

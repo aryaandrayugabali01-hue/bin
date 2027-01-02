@@ -747,3 +747,12 @@ Current-main source reference: `src/index.js` blob `d44b03c4647336718de6e3e60689
 - `/mou/{uuid}` returns 410 in current-main source; unknown routes return 404.
 - Source ownership: `src/index.js` route dispatcher; `src/ui.js` APP_HTML; `src/legal-pages.js` legal rendering; `src/static-assets-core.js`, `src/static-assets-extra.js`, `src/static-assets-brand.js` asset maps.
 - Live custom-domain status remains BELUM DIKETAHUI: current web probes for root/privacy/terms returned access errors, and previous external probes recorded Cloudflare 403 challenge. The deployed Worker is PR #176 lineage, not the current-main source SHA. No full same-viewport public screenshot/hash set was captured. Root-only workers.dev UI QA is not a full public baseline.
+
+
+
+## G0-R723 — active Koin UI isolation source review
+
+- Candidate `src/ui.js` blob `a0040fd9a34077d197460df90bcc4519b0a9b0cf`: the Koin Member screen block (`memberKoinHomeView` through `render`) contains no Rp, IDR or DATA CONTOH strings. It contains only the disabled Top Up placeholder; the Top Up log tab displays “Top Up Segera Hadir” and a disabled “Segera Hadir” button.
+- The authenticated `userArea` page whitelist in `render()` excludes legacy `transactions`, `deposit`, `exchange`, `withdraw`, `trade` and `legacy-trade` routes and resets an unsupported page to Koin home. Legacy/public strings remain elsewhere in the shared source, but are not part of the Koin Member view block. Public landing remains frozen.
+- Candidate `src/index.js` blob `90c345da83339e91614a0a7da97f8b865728c162` classifies legacy Dipay invoice/callback routes as legacy-financial routes returning HTTP 410; config reports `topUp: DISABLED`.
+- This is source inspection, not live deployed proof. The current-main authority tests added in merge commit `442832835402bfa32fe8a242debbf59694ac803a` are running on exact head #53310960435.
