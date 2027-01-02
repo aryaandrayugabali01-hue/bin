@@ -1141,3 +1141,10 @@ Cloudflare versions/deployments GET confirms active v95 at 100%; versions v90–
 - PR #176 remains Draft/unmerged and is not a releasable candidate under the BOS 19 December Top Up-disabled/no-IDR contract.
 - Production Worker/D1, secrets, bindings, users, balances, ledger, rounds, settlements and public/auth pages were unchanged. Gate 0 remains NO-GO.
 - Evidence: `evidence/run725-owner-qa-production-d1-recheck-20270102-2328.md`.
+
+
+## G0-R725 — review and release-control metadata check
+
+- PR #170 review list returned empty; requested reviewers returned empty users/teams. No independent formal review is evidenced.
+- Repository rulesets endpoint with `includes_parents=true` returned an empty list. Main branch-protection endpoint returned HTTP 403 from the connected GitHub integration; actual branch protection remains BELUM DIKETAHUI.
+- Release-control acceptance therefore remains NO-GO pending independent review evidence and verifiable branch/environment protection.
