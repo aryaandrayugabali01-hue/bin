@@ -1224,3 +1224,17 @@ No production Worker, D1, binding, secret, public/auth page, user, role, session
 ## G0-R721B — rollback candidate remains unaccepted
 
 Fresh Cloudflare version inventory shows v95 active at 100%, with v90–v95 on PR #176 lineage. The previous v89 version is not an acceptable rollback target: the existing audit records missing auth_epoch and Admin–Member assignment enforcement, Owner/bootstrap custody, four-symbol Market Reference, 50,000.00 Koin cap and full BATCH_QUOTA write guards. No rollback was attempted. Production rollback remains a critical NO-GO item.
+
+## G0-R722 decision update (2027-01-02T20:31:45+07:00)
+
+**GATE0_DECISION: NO-GO**
+
+1. PR #176 exact-head Biner CI and UI Boot QA both passed, but CI skipped the restored-production-D1 Admin A/B HTTP isolation test. Its local restore rehearsal used a synthetic migration-0028 snapshot and applied candidate migrations through 0041; this is not production restore/rollback evidence.
+2. PR #176 remains Draft/unmerged and contains migration 0041, src/koin-topup.js, Dipay callback/API and IDR_PER_KOIN=100, plus a branch authority document requiring paid Top Up/Rp100 per Koin. This directly conflicts with the active 19-Dec BOS authority. Do not merge this candidate as-is.
+3. PR #186 exact-head CI is green 422/422, but it remains Draft/unmerged; deployment was skipped.
+4. Production Worker remains v95 at 100%, from PR #176 lineage. Worker Owner credential/bootstrap binding names are absent.
+5. Production D1 remains migration 0028. The sole Admin-role record is CLOSED; Owner=0 and owner_guard=0. Koin account/ledger/round/policy/audit/batch rows remain zero. New-round trigger rejects BATCH_QUOTA, but legacy batch schema remains; stake trigger still permits 100,000.00 Koin and symbol constraints remain legacy.
+6. Market Reference still lacks the exact approved pair/timeframe coverage. Current official provider terms require permission or a suitable commercial/external-display licence in relevant cases; actual account-specific rights and CoinGecko classification remain BELUM DIKETAHUI.
+7. UI Boot QA was root-only and does not close full public-route or Member/Admin screen acceptance. Production D1 restore and a schema-compatible Worker rollback remain NOT VERIFIED.
+
+No public/auth page, production Worker, D1, binding, secret, user, balance, ledger, round or settlement changed in this run. All D1 queries were SELECT/PRAGMA only with rowsWritten=0. Gate 0 remains NO-GO for round, ledger, provisioning, schema, migration, deployment or live acceptance work. Evidence: [G0-R722](evidence/run722-live-ci-worker-d1-market-recheck-20270102-2031.md).
