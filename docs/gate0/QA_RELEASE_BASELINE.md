@@ -771,3 +771,13 @@ Evidence: [G0-R707](evidence/run707-production-qa-parity-restore-guard-20270102-
 ## G0-R707B — new policy regression candidate (2027-01-02T08:22+07:00)
 
 Draft PR #186 contains a minimal `resolvePolicy()` fail-closed fix and three regression cases for active GLOBAL/PER_USER BATCH_QUOTA rows and expired PER_USER fallback. Exact-head Biner CI #6804 was running at capture; validation is pending. No production deployment or D1 mutation. Evidence: [G0-R707B](evidence/run707-probability-only-fail-closed-pr186-20270102.md).
+
+## G0-R708 — exact-head CI and release control refresh (2027-01-02T09:25+07:00)
+
+- Current `main` remains `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`; GitHub reports branch protection disabled and no required status checks.
+- PR #186 exact head `bc30161458f47dd7c093280d782a127234460756`; Biner CI #6819 is IN_PROGRESS. Checkout, source pack, dependency install and isolated migration chain passed; source/regression step had not completed.
+- PR #176 exact-head Biner CI #6790 and UI Boot QA #32 failed two test assertions each. Inspected restore workflow includes `workflow_dispatch` and `confirm_export`; failure is in the candidate's workflow-test regex contract, not proof that manual confirmation is absent. PR #176 still conflicts with the 19-Dec product authority and remains unmerged.
+- Worker v95 is deployed at 100% from PR #176 commit lineage; active Cloudflare version and deployment IDs are recorded in [G0-R708](evidence/run708-policy-resolver-ci-d1-live-20270102-0925.md).
+- Production D1 remains at migration 0028. Production restore and Worker rollback are not verified. No production export/restore was initiated.
+
+
