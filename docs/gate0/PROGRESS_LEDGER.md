@@ -1243,3 +1243,7 @@ Triggered read-only public route/screenshot workflow #53272829468. Artifact 1845
 ### G0-R714D — Owner and Admin A/B test gate
 
 Traced production Worker Owner code: Owner login fails closed without OWNER_USERNAME + OWNER_PASSWORD; first bootstrap requires BINER_BOOTSTRAP_KEY (64-hex) and auth_epoch schema, all absent in production. Local synthetic-D1 Owner bootstrap/recovery and assignment tests in PR #176 are enabled and pass. Restored-production-D1 Admin A/B HTTP test is skipped unless BINER_RESTORED_D1_INTEGRATION=1 and a non-empty restored snapshot is supplied; workflow requires explicit production D1 export approval. No export approval or production export was performed. Next: retain local QA evidence and continue non-export Gate0 checks; production Owner/A-B acceptance remains unresolved.
+
+### G0-R714E — settled public baseline and new asset/readiness blockers
+
+Run #53273268250 captured 48 screenshots at fixed desktop/mobile viewports; all hashes verified. workers.dev 24/24 PASS after boot-splash-hidden wait; custom domain 24/24 HTTP 403 challenge. HTTP matrix 90 requests: 72 PASS, 16 NO_GO, 2 OBSERVED. /api/ready=503 on both hosts; five hero WebP paths 404 on both; workers.dev Admin/Owner login API calls 503; unauthenticated /api/auth/me 401. Five missing hero files also absent from main public/hero path. Public page remains frozen. Next: inspect Run 15 API summary for exact readiness flags and Top Up config; maintain Gate0 NO-GO.
