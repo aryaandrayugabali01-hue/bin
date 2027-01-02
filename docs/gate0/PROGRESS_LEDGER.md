@@ -1372,3 +1372,13 @@ Main src/market-data.js blob bc918d5466e2a308682e8bd54561ed3f8d0c2357 is still a
 - Result: mainline Owner bootstrap and control-login source QA is green. Current main has 33 migrations through 0033. Production Owner custody and assignment/auth-generation parity remain unproven.
 - Blocker: production Owner=0, owner_guard=0, no Owner secret names, no admin_user_assignments/auth_epoch; PR #176's additional Owner/assignment candidate is coupled to prohibited Top Up/Dipay migration 0041.
 - Next: isolate assignment/auth-generation changes from PR #176 and validate them on a current-main non-cash branch without Top Up/IDR; keep production read-only.
+
+
+### G0-R720B — clean Owner/Auth QA and snapshot-to-local restore evidence
+
+- Task ID: G0-R720-CLEAN-OWNER-GLOBAL50-RESTORE-003.
+- Existing candidate: PR #170, branch qa/gate0-owner-auth-clean-main-20261224-run468, head 0b69e95d0204aa2799cba80a3425e4bcbdb32ae5; Draft, 211 ahead / 2 behind main; migration head 0040, no Top Up 0041.
+- Checks: G0-537 run #53084309497 PASS; direct Owner/Admin/Global-50 local-D1 acceptance PASS. Snapshot restore run #53084309482 PASS; read-only production export, exact D1 0028 verification, isolated local restore and migrations through 0040, integrity/FK/canonical-symbol/50,000.00 Koin/batch-retirement checks PASS; full suite 520/520 PASS.
+- Evidence: read-only export 62,950 bytes, SHA-256 093569dd29a69c9a84ab5ac3fbe898583449d9a942e3372e1cdd8b3606a026b8. Snapshot was temporary and removed from ephemeral runner. No production D1 restore/write or Worker rollback occurred.
+- Blocker: PR #170 is 2 commits behind main and must be reconciled with c3f0ecf... then the 19-Dec authority restore 7a6f04e...; current production v95 rollback remains unverified. Production Owner custody and assignment/auth_epoch parity remain absent.
+- Next: reconcile the clean non-cash QA candidate with current main without reintroducing Top Up/IDR, rerun exact-head CI/G0-537/restore, then verify a rollback target compatible with active Worker v95. Gate 0 remains NO-GO.

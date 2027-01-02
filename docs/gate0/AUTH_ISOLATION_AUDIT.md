@@ -511,3 +511,8 @@ Fresh Cloudflare GET confirms only ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT
 - The mainline test suite ran the real Wrangler Worker against disposable local D1. Owner bootstrap/recovery, concurrent first-Owner singleton claim, Owner control login/adoption, Owner/Admin role boundaries and rate-limit regression tests passed. These tests do not access Cloudflare production D1.
 - Current main has 33 migration files, latest 0033_retire_batch_policy_writes.sql. Production remains at 0028. Current main has Owner login/bootstrap code, but production still has no Owner account, owner_guard row or Owner secret binding names. Admin assignment/auth_epoch migrations are not in current main; PR #176 adds them but also carries conflicting Top Up/Dipay migration 0041.
 - This closes the current-main Owner local-D1 source test evidence only; production Owner custody, assignment/auth-generation parity and authenticated live A/B isolation remain BELUM TERBUKTI.
+
+
+## G0-R720B — Owner/Admin local acceptance on clean non-cash candidate
+
+PR #170 exact-head G0-537 #53084309497 passed on disposable local D1: direct Owner credential login, singleton owner_guard, Owner-created Admin, Admin direct login and role boundary, and initial Global 50.00% PROBABILITY policy with Admin as actor and immutable audit. The candidate explicitly requires Top Up schema absent. This proves candidate local behavior only; production Owner=0, owner_guard=0, active Admin=0, Owner secret names absent, assignment/auth_epoch schema absent, and authenticated production A/B isolation remains unproven. Candidate is 2 commits behind current main and needs 19-Dec authority reconciliation plus exact-head rerun.

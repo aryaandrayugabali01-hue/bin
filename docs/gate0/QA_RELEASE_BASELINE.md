@@ -989,3 +989,10 @@ Biner CI #53288330364 completed SUCCESS on head 02e676bba59292fb7f1704a3e0c9ebcd
 - The mainline test suite ran the real Wrangler Worker against disposable local D1. Owner bootstrap/recovery, concurrent first-Owner singleton claim, Owner control login/adoption, Owner/Admin role boundaries and rate-limit regression tests passed. These tests do not access Cloudflare production D1.
 - Current main has 33 migration files, latest 0033_retire_batch_policy_writes.sql. Production remains at 0028. Current main has Owner login/bootstrap code, but production still has no Owner account, owner_guard row or Owner secret binding names. Admin assignment/auth_epoch migrations are not in current main; PR #176 adds them but also carries conflicting Top Up/Dipay migration 0041.
 - This closes the current-main Owner local-D1 source test evidence only; production Owner custody, assignment/auth-generation parity and authenticated live A/B isolation remain BELUM TERBUKTI.
+
+
+## G0-R720B — clean-main Owner and snapshot restore QA
+
+- PR #170 exact head 0b69e95d0204aa2799cba80a3425e4bcbdb32ae5, branch qa/gate0-owner-auth-clean-main-20261224-run468, migration head 0040 (36 files), no Top Up schema. G0-537 #53084309497: workflow SUCCESS; npm check/test 519 pass, 0 fail, 1 skip; local Owner/Admin/Global-50 acceptance PASS.
+- Production snapshot restore #53084309482: read-only D1 export PASS, exact migration-0028 snapshot verification PASS, isolated local restore and candidate migrations through 0040 PASS, integrity/FK/canonical-symbol/50,000.00 Koin/BATCH_QUOTA-retirement checks PASS, regression 520/520 PASS. Temporary SQL files removed.
+- This is production snapshot export plus local restore, not production D1 restore. Worker rollback logic was tested locally; active production v95 rollback remains NOT VERIFIED. PR #170 remains Draft and 2 commits behind current main.

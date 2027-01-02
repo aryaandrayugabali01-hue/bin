@@ -1165,3 +1165,8 @@ Live `GET /api/config` returns `roundsEnabled=false` and `adminWinrateGlobal=NOT
 ## G0-R720 — production policy and deployed contract parity (2027-01-02T18:24:53+07:00)
 
 Production D1 has one koin_policy_control row with is_paused=0, but zero policy versions, policy audit rows, policy batches, Koin rounds, accounts, ledger entries and Admin operations. The live stake trigger still permits 100,000.00 Koin. The legacy batch table has only a no-delete trigger; INSERT/UPDATE retirement guards are absent. The round/policy schema retains BATCH_QUOTA checks and old .vxc symbols. Deployed Worker source commit f7d53334da560831c409a8425130416a13dce748 imports the Dipay Top Up handler and reports Top Up enabled, while current main reports Top Up disabled. Production readiness is 503 and no active Global policy is configured. This is production/source parity failure, not evidence of a working round/outcome/settlement lifecycle. Evidence: [G0-R720](evidence/run720-live-authority-worker-d1-ci-20270102-1824.md).
+
+
+## G0-R720B — Global 50 and PROBABILITY candidate acceptance
+
+PR #170's clean candidate (36 migrations through 0040; no 0041 Top Up) passed isolated G0-537: first Admin creation produced Global Winrate 50.00% (5000 bp), distribution PROBABILITY, Admin actor and immutable policy audit. Its production-snapshot/local-restore verifier passed the 50,000.00 Koin cap, canonical symbol schema and BATCH_QUOTA retirement guards. Production D1 remains at 0028 with no policy versions/audit/round/ledger rows and the 100,000.00 Koin legacy trigger; none of these candidate migrations was applied to production. Current production outcome/settlement acceptance remains NO-GO.

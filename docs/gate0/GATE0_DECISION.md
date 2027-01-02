@@ -1196,3 +1196,8 @@ No production or public/auth resource changed. Gate 0 remains NO-GO for function
 ## G0-R720A — current-main Owner QA does not close production custody
 
 Current main CI #53107088704 passed 419/419 with no skips, including disposable-local-D1 Owner bootstrap/recovery, concurrent first-Owner claim and Owner control login tests. This validates source behavior only. Production still has Owner=0, owner_guard=0, no Owner credential/bootstrap bindings, and no Admin assignment/auth_epoch schema. Gate 0 remains NO-GO. Evidence: [G0-R720](evidence/run720-live-authority-worker-d1-ci-20270102-1824.md).
+
+
+## G0-R720B — Owner and backup/restore local acceptance progress
+
+PR #170 clean non-cash candidate passed G0-537 direct Owner/Admin/Global-50 local-D1 acceptance and a read-only production D1 snapshot export followed by isolated local restore, full 36-migration application through 0040, integrity/FK checks, 50,000.00 Koin cap, canonical symbols and BATCH_QUOTA retirement; its full restore regression suite passed 520/520. This closes local Owner/Admin/Global-50 and backup-export/local-restore evidence only. It does not close production Owner custody, live account isolation or current v95 rollback. PR #170 is still 2 commits behind main and must be reconciled with the final 19-Dec authority before acceptance. Gate 0 remains NO-GO. Evidence: [G0-R720B](evidence/run720-live-authority-worker-d1-ci-20270102-1824.md).

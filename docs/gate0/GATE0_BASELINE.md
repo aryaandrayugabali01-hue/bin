@@ -488,3 +488,9 @@ D1 Time Travel current and 7-day-prior bookmark GETs both succeeded. Worker v94 
 - D1 biner-db, binding DB, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, latest migration 0028, 24 tables / 34 triggers. Owner=0, owner_guard=0, active Admin=0; assignment/auth_epoch schema absent.
 - Worker secret names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; Owner credential/bootstrap names absent. No values read.
 - Authority ZIP SHA-256 reverified; CRC PASS; manifest 64/64 PASS. D1 SELECT-only, rows_written=0. Evidence: [G0-R720](evidence/run720-live-authority-worker-d1-ci-20270102-1824.md).
+
+
+## G0-R720B — clean Owner/Auth candidate identity
+
+- PR #170 / branch qa/gate0-owner-auth-clean-main-20261224-run468, exact head 0b69e95d0204aa2799cba80a3425e4bcbdb32ae5; Draft/unmerged, 211 ahead / 2 behind current main. Candidate migration head 0040, 36 files, no Top Up migration 0041.
+- Its local Owner/Global QA and read-only production-snapshot-to-local restore workflows both passed on that exact head. Current main's two missing commits include the 19-Dec authority restoration; candidate must be reconciled and rerun before current-head acceptance. Evidence: [G0-R720B](evidence/run720-live-authority-worker-d1-ci-20270102-1824.md).
