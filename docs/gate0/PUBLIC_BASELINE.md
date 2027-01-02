@@ -649,3 +649,10 @@ Live Observation #53242072485 / job #164879849105 completed successfully with ov
 - The browser boot QA reported logo breathing animation, old spinner/orbit absent, no page errors and no failed requests. Public landing content still describes the legacy digital-asset wallet/trading product and remains frozen.
 - This does not complete the public-route baseline: custom-domain challenge blocks direct route verification, and only the workers.dev host was reachable.
 - Evidence: [Production Live Observation #53242072485](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/53242072485).
+
+## G0-R712 — fresh public-route observation (2027-01-02T13:24+07:00)
+
+- Production Live Observation #53242072485 rechecked the existing custom domain and workers.dev host. All tested `biner.my.id` routes returned Cloudflare challenge HTTP 403; these are edge responses and do not establish origin route status.
+- workers.dev home and health returned 200; readiness returned 503/NOT_READY; market resolution returned NOT_READY. The unauthenticated Top Up endpoint returned 401 and does not prove its authenticated UI state.
+- UI Boot QA artifact 18442144028 captured the root at 393×852, with zero page errors and zero failed requests. It is not the required same-viewport full public-route screenshot set or visual before/after comparison.
+- Public baseline remains incomplete. No public route, page content, auth page, or production resource was changed. Evidence: [G0-R712](evidence/run712-live-worker-d1-ci-market-20270102-1324.md).
