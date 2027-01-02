@@ -1076,3 +1076,15 @@ Exact-head PR #176 CI and UI Boot QA pass, but one restored-production-D1 Admin 
 Fresh Cloudflare GET confirms Worker v95 at 100% and binding DB → existing biner-db. Fresh D1 SELECT confirms migration 0028, Owner=0, owner_guard=0, active Admin=0, missing Admin assignment/auth_epoch schema, zero Koin account/ledger/round/policy rows, legacy six-symbol/BATCH_QUOTA constraints, and 100,000.00 Koin stake ceiling. The Owner secret names remain absent. Market Reference, provider rights, full public baseline, production restore/rollback and authenticated live acceptance remain unresolved.
 
 No production Worker/D1, public/auth page, secret/binding, user, role, session, balance, ledger, round, settlement, export or restore was changed. D1 metadata reported `rowsWritten=0`. Evidence: [G0-R713](evidence/run713-live-worker-d1-pr176-qa-recheck-20270102-1433.md).
+
+## G0-R714 — fresh decision refresh (2027-01-02T15:28+07:00)
+
+**GATE0_DECISION: NO-GO.**
+
+The exact authority ZIP was reopened and reverified: SHA-256 match, ZIP CRC PASS, 64/64 manifest entries match. Current main remains `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`; PR #127 is already merged (2026-12-19), while PR #176 and #186 remain Draft/unmerged. Audit branch CI #53266860943 and #53266855880 both pass 440/440 with deployment skipped. PR #176 passes 602 tests with one skipped restored-production-D1 A/B test; PR #186 passes 422/422.
+
+Fresh Cloudflare Worker metadata confirms v95 at 100%, active version `64964be0-4b03-451b-a4ab-f89bad948723`, deployment `836d7011-5551-432f-9756-cbd4b7406a8e`, and D1 binding DB → `biner-db`. Active source annotation `f7d53334da560831c409a8425130416a13dce748` differs from current main and includes Top Up/Dipay routes and `IDR_PER_KOIN=100`. Public/auth/shared source blobs also differ from main in public-shell, legal pages and UI. Production D1 remains at migration 0028, with Owner=0, owner_guard=0, active Admin=0, no assignment/auth_epoch schema, zero Koin rows, 100,000.00 stake ceiling, legacy symbols/batch constraints, and missing batch INSERT/UPDATE retirement guards. The 19-Dec payout bounds are present in settlement triggers.
+
+Remaining critical blockers: Owner custody/re-auth and Admin assignment/auth generation; 50,000.00 stake cap and canonical symbol schema parity; full batch write retirement; Top Up disabled production parity; Market Reference four pairs × five timeframes and provider rights; complete deployed-v95 public route/screenshot baseline; production restore and Worker rollback proof; authenticated Member/Admin live acceptance; protected release-review evidence. Direct public probes in this run were inaccessible (runtime DNS failure / web open unavailable), so no new origin status or screenshot is claimed. Production D1 reads only; `rows_written=0`, `changed_db=false`. No Worker, D1, public/auth, binding, secret, user, role, session, balance, ledger, round or settlement was changed.
+
+Full evidence: [G0-R714](evidence/run714-live-d1-worker-source-public-parity-20270102-1528.md).
