@@ -852,3 +852,12 @@ Live Observation #53242072485 / job #164879849105 completed successfully with ov
 - Deploy job has no `environment:` declaration. GitHub branch API reports main protection disabled and no required status checks, so protected-environment reviewer enforcement is not evidenced.
 - Main Owner preflight source blob `1bacdec90e9d001280298ab44965fdb04f8ed52e` requires direct Owner credentials for re-authentication after first claim; the bootstrap key is first-claim only. Production Owner=0 and Owner secret bindings are absent.
 - Gate 0 remains **NO-GO**. No workflow dispatch or production mutation occurred. Evidence: [G0-R711A](evidence/run711a-main-release-gate-source-audit-20270102-1234.md).
+
+## G0-R712 — exact-head CI and live deployment recheck (2027-01-02T13:24+07:00)
+
+- PR #176 head `ab64edd4a1dd74fbb324be38129eb543f55e02be`: Biner CI #53242072447 SUCCESS, 602 pass / 0 fail / 1 skip. The skipped case is the restored-production-D1 Admin A/B HTTP isolation integration test. Isolated local rehearsal passed 38 migrations through 0041 and a schema-aware v89 rollback rehearsal; this is not production restore/rollback proof.
+- PR #176 UI Boot QA #53242072442 SUCCESS; artifact 18442144028, SHA-256 `72515f83128f561efaa13197cb0139917d52d3ef4e42f73d1796c9748d4bec13`; 393×852; 0 page errors, 0 failed requests, one unauthenticated 401 console response.
+- PR #186 head `bc30161458f47dd7c093280d782a127234460756`: CI #53235613205 SUCCESS, 422/422 pass, 0 fail, 0 skip; deploy skipped. PR remains Draft/unmerged.
+- Cloudflare current Worker v95 at 100% from PR #176 lineage; current version/deployment IDs and DB binding are recorded in [G0-R712](evidence/run712-live-worker-d1-ci-market-20270102-1324.md).
+- Live Observation #53242072485: custom domain routes returned edge challenge 403; workers.dev home/health 200, readiness 503/NOT_READY, market resolution NOT_READY. Worker config exposes `topUp.enabled=true` with `topUp.ready=false`, which conflicts with the active disabled-placeholder contract.
+- Production D1 remains migration 0028; no restore or rollback operation was performed against production. No production Worker/D1 mutation occurred.
