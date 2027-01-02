@@ -562,3 +562,13 @@ PR #170 exact-head G0-537 #53084309497 passed on disposable local D1: direct Own
 - `src/index.js` line 8 imports the Top Up handlers; lines 620 and 675–689 expose Dipay invoice/callback routes; line 752 reports `topUp.enabled: true`; lines 912–950 route Koin Top Up requests. The production D1 Top Up table is absent and readiness is false, but the deployed v95 source lineage is PR #176 and its configuration is not the required disabled placeholder. This is a direct product-contract conflict; PR #176 remains Draft/unmerged.
 - Reopened PR #170 `scripts/run-g0-537-qa-acceptance.mjs`: it explicitly uses disposable local D1, applies migrations with Wrangler `--local`, checks Top Up schema is absent, and states no Cloudflare API token, remote D1 binding or deployed Worker is used. It then tests direct Owner login, Owner-created Admin, role boundaries, and initial Global 50.00% policy/audit. This is an acceptable non-production QA harness.
 - Exact-head Biner CI #53318332171 and G0-537 #53318327783 remain IN_PROGRESS on PR #170 head `32600d8e92adf1ca1c83f32e28ef77bc6ca1eab1` at this capture.
+
+
+## G0-R725 — Owner/Admin candidate QA versus production custody (2027-01-02T23:28:10+07:00)
+
+- Exact PR #170 head `32600d8e92adf1ca1c83f32e28ef77bc6ca1eab1` completed G0-537 QA run #53318327783 successfully on disposable isolated local D1 migrated through 0040.
+- Direct Owner credential login, singleton Owner guard, Owner-created Admin, Admin login/role boundary, Global initial 50.00% PROBABILITY policy and policy audit all passed. The QA script explicitly used local Worker/local D1 only and removed its synthetic fixtures at exit.
+- This closes the exact-head local Owner/Admin/Global-50 QA execution item, not production Owner custody.
+- Production remains Owner=0, `owner_guard`=0, Admin/CLOSED=1, no `admin_user_assignments`, no `users.auth_epoch` or `sessions.auth_epoch`. Active Worker secret binding names do not include Owner credentials/bootstrap names; secret values were not read.
+- Production D1 remains at migration 0028. No production Owner, Admin, Member, balance, ledger or Koin row was created or changed. Gate 0 remains NO-GO.
+- Evidence: `evidence/run725-owner-qa-production-d1-recheck-20270102-2328.md`.
