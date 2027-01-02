@@ -1001,3 +1001,8 @@ Current main source audit confirms `GET /api/market` still serves the legacy six
 ### G0-R709C provider-rights decision supplement — 2027-01-02
 
 Official provider terms show additional unresolved rights gates: Kraken requires prior permission for certain non-personal commercial public market-data uses; Binance API market-data commercial use requires a separate written enterprise licence; CoinGecko prohibits use for or to promote gambling. Whether BINER's non-cash Koin game is covered by CoinGecko's prohibition and whether the account has Kraken/Binance permissions are **BELUM DIKETAHUI**. Market Reference cannot be accepted until provider rights and the required 4×5 timeframe coverage are evidenced. Gate 0 remains **NO-GO**. Evidence: [G0-R709C](evidence/run709c-market-provider-terms-20270102.md).
+
+
+### G0-R709D restore capability supplement — 2027-01-02T10:31+07:00
+
+Cloudflare D1 Time Travel GET returned valid current and seven-day-prior bookmarks for production `biner-db`. Bookmark lookup capability is confirmed; actual restore was not attempted. Production D1 restore and Worker rollback acceptance remain BELUM TERBUKTI. Gate 0 remains **NO-GO**. Evidence: [G0-R709D](evidence/run709d-d1-time-travel-bookmark-20270102.md).
