@@ -552,3 +552,13 @@ PR #170 exact-head G0-537 #53084309497 passed on disposable local D1: direct Own
 - `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent from the deployed Worker settings. No secret values were requested or read.
 - GET of active version `64964be0-4b03-451b-a4ab-f89bad948723` confirms source annotation `f7d53334da560831c409a8425130416a13dce748`, PR #176 lineage.
 - This confirms the Owner custody blocker remains live. No binding or secret was changed. Exact-head Biner CI #53318332171 and G0-537 #53318327783 remain IN_PROGRESS at this evidence point.
+
+
+
+## G0-R724C — source-level Top Up conflict and safe Owner QA harness
+
+- Reopened PR #176 candidate source. `migrations/0041_koin_topup_qris.sql` lines 118–153 creates `koin_topup_orders` and indexes; the replacement ledger allows `TOPUP_CREDIT`.
+- `src/koin-topup.js` lines 3–4 defines the Dipay API and callback; lines 137–184 implement invoice creation, QRIS configuration, provider API calls and ledger credit.
+- `src/index.js` line 8 imports the Top Up handlers; lines 620 and 675–689 expose Dipay invoice/callback routes; line 752 reports `topUp.enabled: true`; lines 912–950 route Koin Top Up requests. The production D1 Top Up table is absent and readiness is false, but the deployed v95 source lineage is PR #176 and its configuration is not the required disabled placeholder. This is a direct product-contract conflict; PR #176 remains Draft/unmerged.
+- Reopened PR #170 `scripts/run-g0-537-qa-acceptance.mjs`: it explicitly uses disposable local D1, applies migrations with Wrangler `--local`, checks Top Up schema is absent, and states no Cloudflare API token, remote D1 binding or deployed Worker is used. It then tests direct Owner login, Owner-created Admin, role boundaries, and initial Global 50.00% policy/audit. This is an acceptable non-production QA harness.
+- Exact-head Biner CI #53318332171 and G0-537 #53318327783 remain IN_PROGRESS on PR #170 head `32600d8e92adf1ca1c83f32e28ef77bc6ca1eab1` at this capture.
