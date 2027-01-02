@@ -1319,3 +1319,17 @@ Run #53273539790 artifact 18454709397 confirms on both hosts: Top Up enabled=tru
 - Branch compare: 2 behind / 2,877 ahead, 300 changed paths. PR #60 remains Draft/unmerged. Exact-head branch CI #53286392040 passed 440/440 and deploy job skipped, but that validates the stale branch test baseline only.
 - Evidence: [G0-R718D](evidence/run718d-mainline-authority-gap-20270102.md).
 - Next exact task: reconcile current main's two authority commits and stronger test files into the audit branch using a controlled three-way merge; rerun exact-head CI and keep deployment skipped. No merge to main or production deployment.
+
+
+### G0-R719 — authority/test parity and fresh production read-only recheck (2027-01-02T17:56:38 WIB)
+
+- Task ID: G0-R719-MAINLINE-AUTHORITY-AND-TEST-PARITY-RECONCILIATION-001.
+- Authority: reopened exact Library ZIP; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; ZIP integrity PASS; MANIFEST 64/64 byte-length/SHA-256 entries PASS; root README and priority docs read.
+- GitHub: current main 7a6f04e0846617e91a0cd6b0dd75bf91856b85ab; audit pre-run fa882760a317511be10cd8edc51b85287b21bad2; audit post-sync 17271c2cc7660547d52d37ab1a5f2aeb5121c3f8. Current main had two commits absent from audit branch; audit branch had 2,881 branch-only commits. Synced only current-main authority/README/test file contents; no history merge or runtime merge. Four file blobs match main. src/ui.js also matches main; src/koin-engine.js differs and remains unmodified.
+- Files/commits: added docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md (commit a131362438d3b8c5272be6acb0156ad0a7d19224); updated README.md (bf4da1acb382729e46c6dd28718137ee12165e82), tests/member-koin-ui.test.mjs (5fa24cbff83f218eefe7bfa3aa8165ab0fc6df98), and tests/product-contract-reconciliation.test.mjs (17271c2cc7660547d52d37ab1a5f2aeb5121c3f8).
+- CI: exact audit branch Biner CI #53287817105 was in progress; source-pack passed, remaining checks pending. PR #176 CI #53242072447 passed 602/603 with one restored-production-D1 Admin A/B test skipped; UI Boot QA #53242072442 passed root-only. Synthetic local restore through migration 0041 is not production restore proof.
+- Production: Worker v95/100%, version 64964be0-4b03-451b-a4ab-f89bad948723, deployment 836d7011-5551-432f-9756-cbd4b7406a8e. D1 biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, migration 0028, 24 tables/34 triggers; Owner=0, owner_guard table rows=0, active Admin=0; assignment/auth_epoch absent; Koin account/ledger/round/policy/audit/batch rows=0; stake max 100,000 Koin; batch table only no-delete guard. Owner binding names absent. Every D1 query SELECT/PRAGMA only, rows_written=0, changed_db=false.
+- Market: fresh official provider terms confirm external display/licensing conditions for Twelve Data, Binance, Kraken and CoinGecko; exact account entitlements and BINER classification remain BELUM DIKETAHUI.
+- Production boundary: public/auth pages, Worker, D1, bindings, secrets, users, roles, sessions, balances, ledger, rounds and settlements unchanged. No migration/export/restore/deploy/provisioning.
+- Evidence: evidence/run719-mainline-authority-sync-and-live-readonly-recheck-20270102.md.
+- Next exact task: poll CI #53287817105; inspect the remaining audit/main src/koin-engine.js difference without merging runtime code; continue Owner/assignment, public baseline, provider-rights, and restore/rollback evidence.
