@@ -28,3 +28,6 @@ Capture the complete source-defined public route/alias/API/negative/static-asset
 
 Run 13 — G0-R714 exact-head settled-page recapture, 2 January 2027 15:36 WIB.
 The Run 12 artifact captured the boot splash because the script waited only 650ms after DOMContentLoaded. The visual baseline harness now waits for #nx-boot-splash to become hidden (15s maximum), waits 300ms for final paint, records boot_splash_hidden in each capture, and treats a visible/stuck splash as NO_GO. Re-run the same 12 routes × 2 hosts × 2 fixed viewports on the exact triggering push SHA. Preserve Cloudflare challenge results as NO_GO. Read-only; no WAF bypass, authentication, D1 writes, secrets or deployment.
+
+Run 14 — G0-R714 readiness and response diagnostics, 2 January 2027 15:38 WIB.
+The public HTTP smoke matrix now includes /api/ready (expected 200; a 503 remains NO_GO). The visual capture records every HTTP response >=400 with URL/status/method in each route manifest, in addition to console/page errors and failed requests. Re-run all route and screenshot captures on the exact push SHA, preserving all Cloudflare challenges and readiness failures as NO_GO. The settled-page boot-splash wait from Run 13 remains active. Read-only; no WAF bypass, authentication, D1 writes, secrets or deployment.
