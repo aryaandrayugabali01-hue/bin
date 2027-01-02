@@ -488,3 +488,18 @@ Existing QA D1 recheck:
 - QA is not production parity evidence; the QA schema includes Top Up table 0041 while current BOS authority requires Top Up disabled.
 
 All SQL was SELECT-only; no migration/DDL/DML. Detailed evidence: [G0-R707](evidence/run707-production-qa-parity-restore-guard-20270102-0822.md).
+
+## G0-R708 — production D1 correction (2027-01-02T09:25+07:00)
+
+Direct Cloudflare D1 Studio SELECT/metadata refresh:
+- Latest applied migration: `0028_winrate_multiplier_contract.sql`.
+- `sqlite_master`: 26 tables (24 application tables plus two internal/system tables) and 34 triggers.
+- `owner_guard` table exists, but row count is 0; Owner users=0; active Admin=0.
+- `admin_user_assignments` and `users.auth_epoch` are absent.
+- Koin account, Koin ledger, Koin round, policy-version and policy-audit counts are all 0.
+- Stake trigger currently permits 10,000–10,000,000 cents (100.00–100,000.00 Koin).
+- The only trigger on `koin_policy_batches` is `koin_policy_batches_no_delete`; no INSERT/UPDATE retirement guards were found.
+- Production D1 remains migration 0028. No DDL/DML or migration was run; every query was SELECT-only and `rows_written=0`.
+
+Evidence: [G0-R708](evidence/run708-policy-resolver-ci-d1-live-20270102-0925.md).
+
