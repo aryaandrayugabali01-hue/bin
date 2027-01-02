@@ -59,3 +59,15 @@
 - The authenticated `userArea` page whitelist in `render()` excludes legacy `transactions`, `deposit`, `exchange`, `withdraw`, `trade` and `legacy-trade` routes and resets an unsupported page to Koin home. Legacy/public strings remain elsewhere in the shared source, but are not part of the Koin Member view block. Public landing remains frozen.
 - Candidate `src/index.js` blob `90c345da83339e91614a0a7da97f8b865728c162` classifies legacy Dipay invoice/callback routes as legacy-financial routes returning HTTP 410; config reports `topUp: DISABLED`.
 - This is source inspection, not live deployed proof. The current-main authority tests added in merge commit `442832835402bfa32fe8a242debbf59694ac803a` are running on exact head #53310960435.
+
+
+
+## G0-R723 follow-up — exact-head CI failure and minimal correction (2027-01-02)
+
+- Reconciled PR #170 head `442832835402bfa32fe8a242debbf59694ac803a` Biner CI #53310960435 failed: 555 tests, 551 pass, 3 fail, 1 skip. Full isolated migration history passed.
+- Failures: (1) explicit Member `trade` → Arena route helper expectation; (2) explicit `all-symbols` secondary-route helper expectation; (3) preserved candidate-baseline test still asserted obsolete README wording.
+- Minimal candidate-only fix commit: `bfefa17ca76639cf74f299288124d7df06ac3c10`.
+  - `src/ui.js`: added explicit `trade` → `arena` and `all-symbols` secondary route cases in `memberNavTarget`. No public/auth route or page markup changed.
+  - `tests/product-contract-reconciliation-candidate-baseline.test.mjs`: updated one stale README assertion to the current 19-Dec authority wording.
+- New exact-head Biner CI #53311754030 and G0-537 #53311748377 are pending/running on `bfefa17...`. No PASS claimed yet. Older G0-537 #53310954883 remains on the pre-fix head and is not authoritative for the corrected head.
+- PR #170 remains Draft/unmerged; branch compare 213 ahead / 0 behind main. No production deployment, D1 mutation, migration, export or restore.

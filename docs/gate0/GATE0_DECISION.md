@@ -1253,3 +1253,15 @@ No public/auth page, production Worker, D1, binding, secret, user, balance, ledg
 6. Production D1 restore and schema-compatible Worker rollback remain unverified. No production mutation, export, restore, migration, provisioning or deployment was performed.
 
 Gate 0 remains NO-GO for round/ledger/provisioning/schema/migration/deployment and live acceptance. Evidence: [G0-R723](evidence/run723-authority-merge-owner-qa-live-d1-market-20270102-2128.md).
+
+
+
+## G0-R723 follow-up — exact-head CI failure and minimal correction (2027-01-02)
+
+- Reconciled PR #170 head `442832835402bfa32fe8a242debbf59694ac803a` Biner CI #53310960435 failed: 555 tests, 551 pass, 3 fail, 1 skip. Full isolated migration history passed.
+- Failures: (1) explicit Member `trade` → Arena route helper expectation; (2) explicit `all-symbols` secondary-route helper expectation; (3) preserved candidate-baseline test still asserted obsolete README wording.
+- Minimal candidate-only fix commit: `bfefa17ca76639cf74f299288124d7df06ac3c10`.
+  - `src/ui.js`: added explicit `trade` → `arena` and `all-symbols` secondary route cases in `memberNavTarget`. No public/auth route or page markup changed.
+  - `tests/product-contract-reconciliation-candidate-baseline.test.mjs`: updated one stale README assertion to the current 19-Dec authority wording.
+- New exact-head Biner CI #53311754030 and G0-537 #53311748377 are pending/running on `bfefa17...`. No PASS claimed yet. Older G0-537 #53310954883 remains on the pre-fix head and is not authoritative for the corrected head.
+- PR #170 remains Draft/unmerged; branch compare 213 ahead / 0 behind main. No production deployment, D1 mutation, migration, export or restore.
