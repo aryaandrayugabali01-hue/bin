@@ -1388,6 +1388,7 @@ Main src/market-data.js blob bc918d5466e2a308682e8bd54561ed3f8d0c2357 is still a
 ### G0-R720C — authenticated Member non-cash UI regression confirmation
 
 - Task ID: G0-R720-MEMBER-NONCASH-UI-REGRESSION-004.
+- Evidence commit: e4f6ccad6827f0b33475347ab3a1ed1cb108bcb2 on audit/gate0-v11.
 - Source inspected: main src/ui.js blob 42ff35cb316b221f7deb80b0598f4f821d11be34; current main tests/member-koin-ui.test.mjs blob 04f4efddfe201165d2c4908e2a2e64897137b1af; PR #170 candidate UI test blob 9ec81a8c947f179f298e480a0bb712e0ff5f010b.
 - Result: active authenticated Member renderer uses nine Koin-specific screens; test suites assert no IDR/Rp/DATA CONTOH/legacy wallet/trading content and disabled Top Up placeholder with no Top Up API. Main CI #53107088704 419/419 PASS; candidate restore regression #53084309482 520/520 PASS.
 - Boundary: generic legacy UI functions still exist but are not rendered for authenticated Member role; full visual acceptance of all 9 screens, 14 derived states, 3 Admin Winrate screens and viewports remains open. No UI source changed in this run.
