@@ -767,3 +767,7 @@ Gate 0 remains NO-GO; deployment was not run. Full evidence: [G0-R705](evidence/
 - Actual production backup/restore and Worker rollback remain BELUM TERBUKTI. Cloudflare documents D1 Time Travel restore as an in-place destructive operation; no production restore was attempted.
 
 Evidence: [G0-R707](evidence/run707-production-qa-parity-restore-guard-20270102-0822.md).
+
+## G0-R707B — new policy regression candidate (2027-01-02T08:22+07:00)
+
+Draft PR #186 contains a minimal `resolvePolicy()` fail-closed fix and three regression cases for active GLOBAL/PER_USER BATCH_QUOTA rows and expired PER_USER fallback. Exact-head Biner CI #6804 was running at capture; validation is pending. No production deployment or D1 mutation. Evidence: [G0-R707B](evidence/run707-probability-only-fail-closed-pr186-20270102.md).
