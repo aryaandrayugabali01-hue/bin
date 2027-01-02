@@ -990,3 +990,11 @@ The accepted WebP artifact hashes above were recomputed from the exact committed
 **Production boundary:** no production deploy, D1 write/migration, secret/binding change, user provisioning, balance/ledger/round/settlement mutation. Candidate boot-splash source change remains unmerged/unreleased.
 
 **Next exact task:** G0-R706 — poll post-fix CI #53219760880 and UI Boot/Mobile QA #53219760896, capture exact test outcomes, then continue restore/rollback and Owner custody evidence.
+
+
+### G0-R705 outcome-engine source audit supplement — 2027-01-02 07:02 WIB
+
+- Inspected current main `src/koin-engine.js` at blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`.
+- Verified server-side secure random outcome selection from effective Winrate, GLOBAL pause precedence, enabled/non-expired PER_USER override with GLOBAL fallback, PROBABILITY-only snapshot, idempotency, conditional RUNNING→SETTLED transition, and payout component 85–95 separate from Winrate.
+- Confirmed the round engine does not consume Market Reference data for outcome selection.
+- This is current-main source evidence only; deployed Worker v95 remains out of parity and production D1 is not ready. No live outcome/settlement mutation or acceptance test was performed.
