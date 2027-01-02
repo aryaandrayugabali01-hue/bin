@@ -1179,3 +1179,13 @@ PR #170's clean candidate (36 migrations through 0040; no 0041 Top Up) passed is
 - The only trigger on koin_policy_batches is koin_policy_batches_no_delete. No INSERT/UPDATE guard is present to retire batch writes at the database layer.
 - No production policy snapshot or round settlement can be accepted as live implementation evidence because production Koin round/policy/ledger tables are empty. PR #176 local candidate CI does not establish production parity and contains prohibited Top Up/Dipay migration 0041.
 - D1 queries were read-only; rows_written=0, changed_db=false. Evidence: [G0-R721](evidence/run721-current-worker-d1-pr176-owner-public-market-recheck-20270102-1923.md).
+
+
+
+## G0-R723 — production policy and outcome trigger evidence (2027-01-02T21:28:40+07:00)
+
+- Production `koin_policy_control` has one singleton row with `is_paused=0`; it is a pause control, not a persisted Global Winrate policy.
+- Policy versions/audit rows, Koin accounts/ledger/rounds and active Admins are all zero. Live Global/Per User resolution and authenticated outcome operation remain NOT VERIFIED.
+- Production `koin_round_probability_only` rejects any non-PROBABILITY round or non-null batch identifiers. The production batch table itself has only a no-delete trigger; candidate migration 0040 adds insert/update/delete guards.
+- Production stake bound remains 100.00–100,000.00 Koin. Candidate's current migration 0032/0040 must be validated locally before any future release.
+- Settlement trigger schema constrains winning profit to 85–95 percent and total multiplier to 1.85x–1.95x including stake. This is schema-level evidence only; there are no production round/policy records to prove runtime settlement or snapshot immutability.

@@ -579,3 +579,15 @@ All SELECTs report `rows_written=0`, `changed_db=false`, `changes=0`. No product
 ## G0-R719 — fresh production D1 schema and trigger recheck (2027-01-02T17:56:38+07:00)
 
 Direct Cloudflare D1 SELECT/PRAGMA confirms latest migration 0028_winrate_multiplier_contract.sql, 24 application tables and 34 triggers. owner_guard exists with 0 rows; Owner=0; Admin/CLOSED=1; user/ACTIVE=5; user/CLOSED=11. admin_user_assignments, users.auth_epoch and sessions.auth_epoch are absent. Koin accounts, admin operations, ledger, rounds, policy versions, policy audit and policy batches each contain 0 rows. The stake trigger still allows 100,000.00 Koin. The policy batch table has only a no-delete trigger; no INSERT/UPDATE retirement guards are live. All D1 query metadata: rows_written=0, changed_db=false, changes=0. No DDL/DML/migration/restore. Evidence: [G0-R719](evidence/run719-mainline-authority-sync-and-live-readonly-recheck-20270102.md).
+
+
+
+## G0-R723 — current production D1 read-only inventory (2027-01-02T21:28:40+07:00)
+
+- Database `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, Worker binding `DB`; latest migration `0028_winrate_multiplier_contract.sql`.
+- 25 tables total including `_cf_KV` (24 excluding `_cf_KV`); 34 triggers.
+- Aggregate user counts: Admin/CLOSED=1, Admin/ACTIVE=0, user/ACTIVE=5, user/CLOSED=11; Owner=0. `owner_guard` table exists, rows=0; assignment and auth_epoch tables absent.
+- `koin_accounts`=0, `koin_ledger`=0, `koin_rounds`=0, `koin_policy_versions`=0, `koin_policy_audit`=0, `koin_policy_batches`=0, `koin_admin_operations`=0; `koin_policy_control`=1 with `is_paused=0`.
+- `koin_round_validate_stake_bounds` still allows 10,000–10,000,000 cents (100.00–100,000.00 Koin), exceeding the active 50,000.00 cap.
+- Production `koin_policy_batches` only has `koin_policy_batches_no_delete`; candidate migration 0040's insert/update/delete retirement guards are not live. Production round trigger separately rejects non-PROBABILITY and batch-linked rounds.
+- Latest D1 SELECT metadata: `rows_written=0`, `changed_db=false`. No DML/DDL/migration/export/restore.

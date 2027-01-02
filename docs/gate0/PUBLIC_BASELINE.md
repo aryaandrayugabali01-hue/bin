@@ -733,3 +733,17 @@ Production Live Observation #53242072485 rechecked both hosts without creating d
 - Current main src/ui.js blob 42ff35cb316b221f7deb80b0598f4f821d11be34 contains two stopHeroCarousel() calls and no definition. PR #184 removes these calls and its CI passed 420/420. Deployed v95 branch src/ui.js blob 74bb8effc4913963a73e581491fbe5f48b5a1dc3 has no such calls; deployed root browser observation reports no page errors. This is a current-main source regression, not reproduced on the deployed v95 root.
 - No public/auth page, WAF rule, route, asset or Worker was changed. Public baseline remains NO-GO because custom-domain route observation and readiness are unresolved.
 - Evidence: [G0-R721](evidence/run721-current-worker-d1-pr176-owner-public-market-recheck-20270102-1923.md).
+
+
+
+## G0-R723 — source-derived public route inventory and live access limitation (2027-01-02T21:28:40+07:00)
+
+Current-main source reference: `src/index.js` blob `d44b03c4647336718de6e3e606899743bdec4a81` at main `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`. These are source-derived expectations, not proof of deployed v95 responses.
+
+- App shell: `/`, `/index.html`, `/admin`, `/owner`, `/admin/login`, `/owner/login` → `APP_HTML`, source handler returns 200.
+- Legal pages: `/privacy`, `/privacy-policy`, `/terms`, `/terms-of-service` → `renderLegalPage`, source handler returns 200 with `Cache-Control: no-store`.
+- `/favicon.svg` → 301 to `/brand/biner-favicon.webp`; `/manifest.webmanifest` → 200.
+- Embedded static assets: `/coins/bnb.svg`, `/coins/btc.svg`, `/coins/eth.svg`, `/coins/paxg.svg`, `/coins/sol.svg`, `/coins/usdt.svg`, `/coins/xrp.svg`, `/hero/biner-landing-cta.svg`, `/hero/biner-landing-hero.svg`, `/hero/biner-landing-promo.svg`, `/run-block/assets/list-hover.svg`, `/run-block/assets/list.svg`, `/brand/biner-favicon.webp`, `/brand/biner-logo-dark.webp`, `/brand/biner-logo-dark-wide.webp`, `/brand/biner-logo-light.webp`, `/brand/biner-logo-light-wide.webp`.
+- `/mou/{uuid}` returns 410 in current-main source; unknown routes return 404.
+- Source ownership: `src/index.js` route dispatcher; `src/ui.js` APP_HTML; `src/legal-pages.js` legal rendering; `src/static-assets-core.js`, `src/static-assets-extra.js`, `src/static-assets-brand.js` asset maps.
+- Live custom-domain status remains BELUM DIKETAHUI: current web probes for root/privacy/terms returned access errors, and previous external probes recorded Cloudflare 403 challenge. The deployed Worker is PR #176 lineage, not the current-main source SHA. No full same-viewport public screenshot/hash set was captured. Root-only workers.dev UI QA is not a full public baseline.

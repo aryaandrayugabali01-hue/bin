@@ -525,3 +525,12 @@ PR #170 exact-head G0-537 #53084309497 passed on disposable local D1: direct Own
 - Production admin_user_assignments is absent; auth_epoch is absent from users and sessions. PR #176's restored-production-D1 Admin A/B HTTP integration test remains skipped in CI #53242072447. Authenticated production A/B isolation is still BELUM TERBUKTI.
 - PR #170 remains the clean non-cash Owner/Admin candidate, but its branch is 2 commits behind current main and requires current authority reconciliation plus exact-head rerun.
 - No user, role, session, credential, secret, binding or D1 row changed. Evidence: [G0-R721](evidence/run721-current-worker-d1-pr176-owner-public-market-recheck-20270102-1923.md).
+
+
+
+## G0-R723 — Owner/Admin QA and production role isolation refresh (2027-01-02T21:28:40+07:00)
+
+- Previous PR #170 exact-head G0-537 run #53084309497 passed direct Owner credential login, Owner singleton, Owner-created Admin, Admin direct login/role boundary, Global Winrate 50.00% PROBABILITY and policy audit on disposable local D1. Full suite: 519 pass, 0 fail, 1 skip. Skip: restored-production-D1 Admin A/B HTTP isolation.
+- PR #170 now has current main merged at `442832835402bfa32fe8a242debbf59694ac803a`, compare 212 ahead / 0 behind. Exact-head Biner CI #53310960435 and G0-537 #53310954883 were still running at capture.
+- Production remains Owner=0, owner_guard rows=0, Admin/ACTIVE=0, Admin/CLOSED=1. Assignment/auth_epoch schema and Owner credential/bootstrap secret binding names are absent. Production Admin A/B resource isolation is NOT VERIFIED.
+- QA fixtures were synthetic and confined to disposable local D1; no production users, roles, sessions, secrets or Koin records were changed.
