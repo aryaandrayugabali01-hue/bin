@@ -97,3 +97,12 @@ Existing PR #170 is the clean Owner/Auth candidate: branch qa/gate0-owner-auth-c
 - This closes local Owner/Admin/Global-50 acceptance and read-only production-snapshot-to-local restore evidence. Production Owner custody, current-v95 rollback, assignment/auth_epoch production parity, public acceptance, market provider rights/coverage and authenticated live A/B isolation remain open.
 
 Evidence IDs: G0-537 #53084309497; production snapshot/local restore #53084309482; exact branch/PR #170.
+
+## G0-R720C — active Member renderer and non-cash UI regression evidence (2027-01-02T18:32:48+07:00)
+
+- Current main src/ui.js blob 42ff35cb316b221f7deb80b0598f4f821d11be34: render() detects authenticated Member role and overrides the generic legacy view map with the nine Koin-specific screens: Home, Arena, Rounds, Log, Stats, Koin Bag, Profile, Notifications and Help; detail states use dedicated Koin detail views.
+- The generic legacy renderer still contains historical IDR/sample prototype functions, but the authenticated Member path does not call them. It maps contracts/profit/sim-wallet to memberKoinRoundsView/memberKoinStatsView/memberKoinBagView and profile to memberKoinProfileView.
+- Current main tests/member-koin-ui.test.mjs blob 04f4efddfe201165d2c4908e2a2e64897137b1af contains 27 tests. It explicitly asserts active Koin Member screens do not render DATA CONTOH, IDR, legacy trading, deposit or withdrawal labels; Member Profile is non-wallet; Top Up is a disabled Segera Hadir placeholder and does not call a Top Up API.
+- Clean PR #170 QA branch tests/member-koin-ui.test.mjs blob 9ec81a8c947f179f298e480a0bb712e0ff5f010b contains 30 tests, including the same non-cash/Top Up-disabled assertions. The exact-head restore regression run #53084309482 passed 520/520, 0 skipped, so those UI assertions passed in the candidate suite.
+- Source-level active Member UI contract: PASS. Full visual acceptance across all 9 screens, 14 derived states, 3 Admin Winrate screens and 360/390/430/desktop viewports remains incomplete; this does not close Gate 0.
+

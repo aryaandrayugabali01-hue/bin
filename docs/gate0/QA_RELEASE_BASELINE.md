@@ -996,3 +996,10 @@ Biner CI #53288330364 completed SUCCESS on head 02e676bba59292fb7f1704a3e0c9ebcd
 - PR #170 exact head 0b69e95d0204aa2799cba80a3425e4bcbdb32ae5, branch qa/gate0-owner-auth-clean-main-20261224-run468, migration head 0040 (36 files), no Top Up schema. G0-537 #53084309497: workflow SUCCESS; npm check/test 519 pass, 0 fail, 1 skip; local Owner/Admin/Global-50 acceptance PASS.
 - Production snapshot restore #53084309482: read-only D1 export PASS, exact migration-0028 snapshot verification PASS, isolated local restore and candidate migrations through 0040 PASS, integrity/FK/canonical-symbol/50,000.00 Koin/BATCH_QUOTA-retirement checks PASS, regression 520/520 PASS. Temporary SQL files removed.
 - This is production snapshot export plus local restore, not production D1 restore. Worker rollback logic was tested locally; active production v95 rollback remains NOT VERIFIED. PR #170 remains Draft and 2 commits behind current main.
+
+
+## G0-R720C — active Member UI contract tests
+
+- Current main tests/member-koin-ui.test.mjs: 27 tests; exact-main CI #53107088704 passed 419/419, 0 skipped. Tests cover active Member renderer mapping, no DATA CONTOH/IDR/legacy financial labels, profile hierarchy, non-cash disclosure, and disabled Top Up placeholder.
+- PR #170 candidate tests/member-koin-ui.test.mjs: 30 tests; exact-head restore regression #53084309482 passed 520/520, 0 skipped. It asserts no IDR/Rp/DATA CONTOH in active Member screens and no Top Up API/modal path.
+- Source-level UI contract PASS. Full visual acceptance across all 9 screens, 14 derived states, 3 Admin Winrate screens and all required viewport sizes remains NOT VERIFIED.

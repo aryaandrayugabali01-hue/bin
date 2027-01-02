@@ -943,3 +943,8 @@ Current `src/ui.js` blob `42ff35cb316b221f7deb80b0598f4f821d11be34` is identical
 - Existing `tests/member-koin-ui.test.mjs` covers Koin-only route dispatch, legacy financial/sample content exclusion, Top Up disabled placeholder, Member drawer and four-tab navigation. It passed in exact-head CI #53285893216 (440/440).
 
 This closes the source-level Member cash-display check for current main, but does not prove every live runtime route. The legacy functions remain in shared source for non-Member paths; public/auth pages remain frozen. Evidence: [G0-R718C](evidence/run718c-member-ui-public-visual-review-20270102.md).
+
+
+## G0-R720C — authenticated Member renderer and non-cash UI proof
+
+Current main src/ui.js render() maps authenticated Member role to the Koin-specific view functions: memberKoinHomeView, memberKoinArenaView, memberKoinRoundsView, memberKoinLogView, memberKoinStatsView, memberKoinBagView, memberKoinProfileView, memberKoinNotificationsView and memberKoinHelpView. Detail views are separately mapped. The generic legacy renderer still contains old IDR/sample prototypes, but these are overridden for the authenticated Member path. tests/member-koin-ui.test.mjs verifies active Member screens do not render DATA CONTOH/IDR/legacy trading/deposit/withdrawal content and verifies Top Up is a disabled Segera Hadir placeholder with no Top Up API call. Main has 27 such tests; PR #170 candidate has 30 and passed its exact-head 520/520 suite. Full 9-screen/14-state/3-Admin visual and viewport acceptance remains incomplete.

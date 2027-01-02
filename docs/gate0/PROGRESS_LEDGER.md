@@ -1383,3 +1383,12 @@ Main src/market-data.js blob bc918d5466e2a308682e8bd54561ed3f8d0c2357 is still a
 - Evidence: read-only export 62,950 bytes, SHA-256 093569dd29a69c9a84ab5ac3fbe898583449d9a942e3372e1cdd8b3606a026b8. Snapshot was temporary and removed from ephemeral runner. No production D1 restore/write or Worker rollback occurred.
 - Blocker: PR #170 is 2 commits behind main and must be reconciled with c3f0ecf... then the 19-Dec authority restore 7a6f04e...; current production v95 rollback remains unverified. Production Owner custody and assignment/auth_epoch parity remain absent.
 - Next: reconcile the clean non-cash QA candidate with current main without reintroducing Top Up/IDR, rerun exact-head CI/G0-537/restore, then verify a rollback target compatible with active Worker v95. Gate 0 remains NO-GO.
+
+
+### G0-R720C — authenticated Member non-cash UI regression confirmation
+
+- Task ID: G0-R720-MEMBER-NONCASH-UI-REGRESSION-004.
+- Source inspected: main src/ui.js blob 42ff35cb316b221f7deb80b0598f4f821d11be34; current main tests/member-koin-ui.test.mjs blob 04f4efddfe201165d2c4908e2a2e64897137b1af; PR #170 candidate UI test blob 9ec81a8c947f179f298e480a0bb712e0ff5f010b.
+- Result: active authenticated Member renderer uses nine Koin-specific screens; test suites assert no IDR/Rp/DATA CONTOH/legacy wallet/trading content and disabled Top Up placeholder with no Top Up API. Main CI #53107088704 419/419 PASS; candidate restore regression #53084309482 520/520 PASS.
+- Boundary: generic legacy UI functions still exist but are not rendered for authenticated Member role; full visual acceptance of all 9 screens, 14 derived states, 3 Admin Winrate screens and viewports remains open. No UI source changed in this run.
+- Next: reconcile PR #170 with current main's two authority commits, then rerun exact-head UI/Owner/restore acceptance and verify full screen/state viewport coverage. Gate 0 remains NO-GO.
