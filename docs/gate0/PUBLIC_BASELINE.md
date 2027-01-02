@@ -632,3 +632,10 @@ Production Live Observation run 53223016053 completed SUCCESS as a non-mutating 
 - Browser navigation on workers.dev returned 200; pageErrors=0 and failedRequests=0. A console 401 came from an unauthenticated API probe.
 - No new same-viewport custom-domain baseline screenshots or visual-comparison hashes were captured. Public baseline remains incomplete.
 - Evidence: [G0-R707](evidence/run707-production-qa-parity-restore-guard-20270102-0822.md).
+
+
+### G0-R709A supplemental live mobile capture
+
+The deployed v95 Worker was captured through its workers.dev hostname at 393×852 mobile emulation in Production Live Observation run `53229272384`, artifact `18437771025`. Root HTTP 200; screenshot SHA-256 `4be3493166225c6637fc5f02f7d0da1078d9064ded8aa6d2521174d1ad404f93`. This is supplemental root/mobile evidence only; it does not replace the accepted Run702 route/viewport set or close the same-viewport all-public-route comparison. Custom-domain probes were blocked by Cloudflare challenge 403. Public source/copy remains frozen and unchanged.
+
+Evidence: [G0-R709A](evidence/run709a-live-mobile-observation-20270102.md).
