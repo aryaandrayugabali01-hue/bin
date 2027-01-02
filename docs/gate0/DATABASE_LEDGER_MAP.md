@@ -529,3 +529,11 @@ Evidence: [G0-R709](evidence/run709-exact-head-ci-d1-worker-20270102-1028.md).
 - Stake trigger permits 10,000–10,000,000 cents (100.00–100,000.00 Koin). `koin_rounds` CHECK still admits six legacy `.vxc` symbols and `BATCH_QUOTA`.
 - All statements were SELECT-only; `rows_written=0`, `changed_db=false`. No migration or data mutation.
 - Evidence: [G0-R710](evidence/run710-ci-pr176-contract-d1-20270102-1129.md).
+
+## G0-R712 — fresh production D1 schema and source mismatch (2027-01-02T13:24+07:00)
+
+- Direct production SELECT confirms migration 0028, 24 application tables and 34 triggers. Owner=0, owner_guard=0, active Admin=0; Koin accounts/ledger/rounds/policies/audit/batches/admin operations all 0 rows.
+- `koin_rounds.symbol` CHECK still admits six legacy `.vxc` symbols, while current main `src/koin-engine.js` validates BTC/USDT, ETH/USDT, XAU/USD and EUR/USD. The current application values cannot satisfy the production table symbol CHECK; source/schema parity is not proven.
+- Production stake trigger allows 10,000–10,000,000 cents (100.00–100,000.00 Koin), while current main input validation caps at 50,000.00 Koin. Migration 0032 is not applied.
+- Production table CHECK constraints still allow BATCH_QUOTA in policy versions and rounds. Triggers reject new non-PROBABILITY policy/round inserts, but the schema retains legacy mode columns/constraints. PR #186 fail-closed resolver fix remains Draft/unmerged; its exact-head CI passes.
+- SELECT-only metadata: `rows_written=0`; no DDL/DML/migration/restore. Evidence: [G0-R712](evidence/run712-live-worker-d1-ci-market-20270102-1324.md).
