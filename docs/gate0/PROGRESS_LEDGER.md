@@ -1351,3 +1351,15 @@ Main src/market-data.js blob bc918d5466e2a308682e8bd54561ed3f8d0c2357 is still a
 - Result: SUCCESS. Full local D1 migration history passed; npm run check passed; npm test passed 445/445, 0 fail, 0 skip. Worker deploy job was SKIPPED.
 - This closes the audit branch test/check task for the synced authority/test state. It does not close production Gate 0.
 - No production Worker, D1, public/auth page, secret, account, balance, ledger, round, settlement or user was changed.
+
+
+### G0-R720 — current authority, production and exact-head CI recheck
+
+- Task ID: G0-R720-LIVE-AUTHORITY-WORKER-D1-CI-RECHECK-001.
+- Evidence/report commit: 89adea6248557082d540f476404904b06691f24e on audit/gate0-v11.
+- Files changed: docs/gate0/GATE0_BASELINE.md; GATE0_DECISION.md; QA_RELEASE_BASELINE.md; AUTH_ISOLATION_AUDIT.md; OUTCOME_ADMIN_AUDIT.md; PUBLIC_BASELINE.md; evidence/run720-live-authority-worker-d1-ci-20270102-1824.md.
+- Commands/checks: sha256sum on the exact Library ZIP; unzip -t; MANIFEST 64/64 byte-length/SHA-256 verification; GitHub PR/run/commit/branch inspection; Cloudflare Worker/deployment/secrets-name GET; D1 SELECT-only schema, migration, count and trigger checks; D1 Time Travel bookmark GET.
+- Results: PR #176 CI 602/603 (one restored-production-D1 A/B test skipped), UI root boot QA PASS; PR #186 CI 422/422 PASS; audit branch CI #53288728831 445/445 PASS. Deploy jobs skipped. Worker v95/100%; D1 migration 0028, 24 tables/34 triggers; Owner=0, owner_guard=0, active Admin=0; assignment/auth_epoch schema absent; stake ceiling 100,000.00 Koin; batch table only no-delete trigger.
+- New blocker confirmed: deployed Worker source commit f7d53334da560831c409a8425130416a13dce748 contains Dipay Top Up/IDR code and migration 0041, contrary to active 19-Dec Top Up-disabled/no-IDR authority; current main reports Top Up disabled. Production readiness remains 503.
+- Production boundary: no public/auth page, Worker, deployment, D1, binding, secret, user, role, session, balance, ledger, round or settlement changed. D1 rows_written=0; no production migration/export/restore/rollback.
+- Next task: build a non-cash-only Owner acceptance path from current main on a disposable local D1, excluding migration 0041/Top Up; then continue provider-rights/coverage, full public baseline and production restore/rollback evidence. Gate 0 remains NO-GO.
