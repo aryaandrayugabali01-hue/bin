@@ -624,3 +624,11 @@ The accepted Run655 public baseline remains evidence for its recorded source/dep
 ### G0-R706 live route observation — 2027-01-02T07:27:00+07:00
 
 Production Live Observation run 53223016053 completed SUCCESS as a non-mutating probe. On workers.dev: root HTTP 200, /api/health HTTP 200, /api/ready HTTP 503 with NOT_READY, /api/config HTTP 200 but schemaReady=false and market resolution NOT_READY; unauthenticated Member instruments/auth/me/Top Up probes returned 401. On biner.my.id, every tested route returned HTTP 403 Cloudflare challenge. This is edge-blocked evidence, not an origin response or public-baseline PASS. No same-viewport screenshot comparison was completed in this run.
+
+## G0-R707 — production live observation supplement (2027-01-02T08:22:41+07:00)
+
+- Production Live Observation #63 completed SUCCESS against the existing Worker hosts.
+- workers.dev root and health returned HTTP 200; readiness returned 503/NOT_READY; config returned 200. The custom domain probes were all intercepted with HTTP 403 by the Cloudflare edge challenge, so no origin status is inferred.
+- Browser navigation on workers.dev returned 200; pageErrors=0 and failedRequests=0. A console 401 came from an unauthenticated API probe.
+- No new same-viewport custom-domain baseline screenshots or visual-comparison hashes were captured. Public baseline remains incomplete.
+- Evidence: [G0-R707](evidence/run707-production-qa-parity-restore-guard-20270102-0822.md).
