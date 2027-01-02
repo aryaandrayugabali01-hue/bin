@@ -1332,3 +1332,13 @@ Gate 0 remains **NO-GO**. PR #170 now has a minimal Member-only route correction
 - Fresh Cloudflare Worker settings inventory contains no Twelve Data/API-provider key binding. The actual BINER account plan, commercial classification, regional approvals, exchange licences, redistribution rights and per-symbol access are BELUM DIKETAHUI.
 - Therefore Twelve Data is not cleared as the production provider. Market Reference remains visual-only, but provider rights and exact pair/timeframe coverage must be evidenced before Gate 0 GO.
 - Official sources checked: [Twelve Data business pricing](https://twelvedata.com/pricing-business), [individual pricing](https://twelvedata.com/pricing), and [API introduction / data coverage](https://support.twelvedata.com/en/articles/5609168-introduction-to-twelve-data).
+
+
+
+## G0-R724E — latest exact-head workflow poll (2027-01-02 22:38 WIB)
+
+- Audit branch latest commit before this update: `c61466fb8b78a2e54db72242db32968cf0da348b`.
+- PR #170 head remains `32600d8e92adf1ca1c83f32e28ef77bc6ca1eab1`.
+- Biner CI #53318332171: IN_PROGRESS. Checkout, Node setup, source packing, dependency install and full isolated D1 migration application completed successfully; regression validation is still running.
+- G0-537 #53318327783: IN_PROGRESS. Checkout, Node setup, dependency install and source packing completed; source/regression checks are still running; direct Owner credential/Admin/Global-50 local-D1 acceptance is pending.
+- No final PASS/FAIL is claimed for either run. No production change.
