@@ -110,3 +110,11 @@ Continue Gate 0 by verifying production Owner credential custody and production 
 - Active Worker v95 settings point to source commit `f7d53334da560831c409a8425130416a13dce748` (PR #176 lineage). Read-only GitHub source inspection of that exact commit's `src/index.js` confirms direct Owner login reads `env.OWNER_USERNAME` and `env.OWNER_PASSWORD`; when either is absent, Owner control login returns `503 CONTROL_LOGIN_NOT_CONFIGURED`.
 - The same source's first-Owner bootstrap fallback requires `env.BINER_BOOTSTRAP_KEY` when the direct Owner credential pair is not configured. Production Worker secret metadata contains none of `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY`.
 - Therefore the production Owner login/bootstrap configuration is not present in the active Worker binding set. Local G0-537 QA used disposable local Owner credentials and does not resolve this production blocker.
+
+
+## Current official Market Reference licensing evidence (2027-01-02)
+
+- Twelve Data Terms of Use, last updated 2026-11-28: external display/redistribution must be expressly permitted by the subscription tier, add-on or separate written agreement; third-party datasets may require direct agreements and exchange fees: https://twelvedata.com/terms
+- Current Twelve Data support guidance classifies app/client-portal charts and prices as external display, allowed for Venture or Enterprise; Enterprise+ is for redistribution into another company's system: https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data
+- External display attribution must appear next to the chart/table/widget as “Data provided by Twelve Data”: https://support.twelvedata.com/en/articles/12647398-attribution-rules
+- BINER's actual subscription tier, dataset entitlements, exchange rights and exact pair/timeframe runtime coverage remain BELUM DIKETAHUI. Visual-only use is still display to Member users and does not remove these requirements.
