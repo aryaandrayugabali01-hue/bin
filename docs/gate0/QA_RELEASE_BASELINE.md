@@ -745,3 +745,12 @@ Minimal candidate fix committed on existing PR #176 branch `arena/02e8dc21-bin`:
 Production Live Observation #53219755392 completed SUCCESS on the deployed Worker v95. At 393×852, workers.dev root and health returned 200; readiness returned 503/NOT_READY; config returned 200; unauthenticated instruments/auth/me/Top Up probes returned 401. The custom domain returned Cloudflare challenge 403 for all tested routes. Browser state confirmed the splash hides after load, logo exists, `nx-boot-breathe` exists, old spinner animation and orbit SVG are absent, and no page errors occurred. Artifact ID `18433112884`, ZIP SHA-256 `7254746671461b7f2953e6741e87f70417efe624e2b0c1340eee5a0c107846a3`. The splash caption was not assessed in the live browser because the splash had already hidden.
 
 Gate 0 remains NO-GO; deployment was not run. Full evidence: [G0-R705](evidence/run705-ci-boot-splash-d1-market-recheck-20270102-0700.md).
+
+## G0-R706 — exact-head CI and restore workflow recheck (2027-01-02T07:27:00+07:00)
+
+- PR #176 pre-fix exact-head CI run 53219760880 and UI Boot QA run 53219760896 completed with 603 pass / 1 fail / 1 skipped. The only failing assertion required the removed MEMUAT BINER caption.
+- Test correction committed on existing PR #176 branch at 1bfde78427566365a9f298162569c987d2e59d3a; the test now verifies the official logo and no visible caption.
+- New exact-head Biner CI 53223016185 and UI Boot QA 53223016090 were in progress at capture; Production Live Observation 53223016053 completed SUCCESS. No candidate test PASS is claimed.
+- PR #60 audit-branch CI run 53220106120 had 437 pass / 3 fail due stale assertions about the restore workflow. Test-only corrections were committed at 06d2e47bcbe5197db5020244b6e5f0c30e956b09 and 816d232c8bd1713960629458f651125bb3d137b1; no exact-head rerun is available yet.
+- The audit branch restore workflow is manual-only, requires confirm_export=true and ALLOW_PRODUCTION_D1_EXPORT=true, and restores/migrates only local D1. No production export was initiated.
+- PR #176 candidate restore workflow introduces push-sentinel triggers and removes the explicit confirmation/variable gate. This is a critical release-workflow regression; candidate must not be merged as-is.
