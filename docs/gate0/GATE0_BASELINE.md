@@ -442,3 +442,14 @@ The superseded AC-1 QRIS / 12-symbol / 1 Koin=Rp100 snapshot in `docs/BINER_EXEC
 - Production D1 `biner-db`, binding DB, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, latest migration 0028, 24 tables / 34 triggers.
 - Existing QA Worker `biner-qa` v3 / 100%; QA D1 `biner-qa-db`, UUID `9e9c1359-db5b-4837-a53e-bc63ef38a07a`, 38 migration rows, latest 0041.
 - Evidence: [G0-R707](evidence/run707-production-qa-parity-restore-guard-20270102-0822.md).
+
+## G0-R712 — refreshed production identity and actual schema (2027-01-02T13:24+07:00)
+
+- Authority ZIP reopened and verified: SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS; manifest 64/64 PASS.
+- Current main remains `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`; audit branch at run start was `7480edb80167c70dcadfe061086c8fd093e343d0`.
+- Worker `biner` v95 / 100%, active version `64964be0-4b03-451b-a4ab-f89bad948723`, deployment `836d7011-5551-432f-9756-cbd4b7406a8e`; source annotation `f7d53334da560831c409a8425130416a13dce748` (PR #176 lineage). Existing custom domain `biner.my.id` is enabled for this Worker.
+- D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest applied migration 0028; 24 application tables / 34 triggers.
+- Owner=0, owner_guard=0, active Admin=0; Admin/CLOSED=1, user/ACTIVE=5, user/CLOSED=11. Koin accounts/ledger/rounds/policy/audit/batch/admin-operation rows=0.
+- Owner secret binding names remain absent; values were not read. `admin_user_assignments`, `users.auth_epoch`, and `sessions.auth_epoch` remain absent.
+- Current production source is not current main. D1 still has six legacy `.vxc` round symbols, a 100,000.00 Koin stake trigger ceiling, and legacy BATCH_QUOTA schema constraints; current main validates four pair labels and 50,000.00 Koin.
+- Evidence: [G0-R712](evidence/run712-live-worker-d1-ci-market-20270102-1324.md). Gate 0 remains NO-GO.
