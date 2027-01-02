@@ -1209,3 +1209,12 @@ Live Observation #53242072485 / job #164879849105 completed successfully with ov
 - CI for prior audit docs commit 53260264219 was pending at last poll; latest route-map commits may trigger another push run. No test result is claimed for the latest docs-only commits.
 - Blocker: current-main route map is not a production v95 route map; custom-domain probes are edge-blocked; legal/admin/owner route statuses and full same-viewport screenshots remain BELUM DIKETAHUI.
 - Next: continue route-level public baseline capture and QA-only restore/rollback acceptance; preserve NO-GO.
+
+### G0-R712C — production release gate
+
+- Inspected current main .github/workflows/deploy.yml blob c9a38807d3f474a11d7d1ed832dda6cced61f0e8, lines 86–139.
+- Confirmed production deployment is workflow_dispatch-only and requires explicit release, D1 migration and Worker deploy approvals; exact current audit HEAD; GATE0_DECISION: GO; BACKUP_RESTORE_VERIFIED: PASS; WORKER_ROLLBACK_VERIFIED: PASS.
+- Confirmed Owner secret preflight precedes production migration/deploy when Cloudflare token exists; otherwise deploy/migration steps skip. Workflow has no environment: declaration; GitHub main reports protected=false. Protected environment reviewer enforcement is not evidenced.
+- Commits: QA_RELEASE_BASELINE.md 703bae457ed9c9a7567883290df55dafe02efc42; GATE0_DECISION.md 1e3c052ded46f88b7da4b68bf1472bae2eaf8b34.
+- No workflow_dispatch, deploy, D1 migration, secret read, production write or branch-protection change was performed.
+- Next: public baseline route screenshot capture and QA-only restore/rollback evidence; retain Gate 0 NO-GO.
