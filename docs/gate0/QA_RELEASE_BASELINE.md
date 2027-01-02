@@ -908,3 +908,7 @@ Run #53273268250 workflow SUCCESS; evidence overall NO_GO. Artifact 18454749722 
 ## G0-R714F — current D1 Time Travel bookmark verification (2027-01-02T15:43+07:00)
 
 Read-only Cloudflare D1 Time Travel GET succeeded for current bookmark `000003e9-00000000-00005154-b52f14e07cbe2aca92745f67f709ff45` and the nearest bookmark at/before 2026-12-26T08:43:00Z `000003b1-00000002-0000514d-5b970d7167b00e7ebbf5ff796c6402ab`. No restore request was sent. Cloudflare's current docs say restore overwrites the database in place and requires D1 Write. Production restore remains unverified and destructive; local synthetic restore rehearsal is the only restore evidence so far. Sources: https://developers.cloudflare.com/d1/reference/time-travel/ and https://developers.cloudflare.com/api/d1/time-travel/methods/restore/.
+
+## G0-R714G — API config and readiness artifact
+
+Run #53273539790 completed; artifact 18454709397 SHA-256 `0238f353730764b104548d22ba831d818f288470a1d97247f70fe13af2061f8f`. The artifact now contains redacted JSON summaries for `/api/config`, `/api/health`, `/api/ready`. Live config: Top Up enabled=true/provider DIPAY_QRIS although configured/schemaReady/ready=false; roundsEnabled=false; Global Winrate NOT_CONFIGURED; max stake 50,000. Readiness 503 due topup_schema/admin_assignment_schema/auth_epoch_schema. 48 screenshot hashes verified; 72 PASS/16 NO_GO/2 OBSERVED. Workflow: https://github.com/aryaandrayugabali01-hue/bin/actions/runs/53273539790.
