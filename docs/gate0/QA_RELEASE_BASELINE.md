@@ -1130,3 +1130,14 @@ Cloudflare versions/deployments GET confirms active v95 at 100%; versions v90–
 - Biner CI #53318332171: IN_PROGRESS. Checkout, Node setup, source packing, dependency install and full isolated D1 migration application completed successfully; regression validation is still running.
 - G0-537 #53318327783: IN_PROGRESS. Checkout, Node setup, dependency install and source packing completed; source/regression checks are still running; direct Owner credential/Admin/Global-50 local-D1 acceptance is pending.
 - No final PASS/FAIL is claimed for either run. No production change.
+
+
+## G0-R725 — exact-head CI and Owner QA completed (2027-01-02 23:28 WIB)
+
+- PR #170 exact head: `32600d8e92adf1ca1c83f32e28ef77bc6ca1eab1`; PR remains Draft/unmerged.
+- Biner CI #53318332171 validate job #165121060367: SUCCESS. Runner executed `npm run check && npm test` after applying the full migration history to isolated local D1. Result: 555 tests, 554 passed, 0 failed, 1 skipped. Deploy job #165124298001 was SKIPPED.
+- G0-537 Owner/Admin/Global-50 QA #53318327783 job #165120949711: SUCCESS. Disposable local D1 applied 36 migrations through 0040. Direct Owner login, singleton guard, Owner-created Admin, Admin login/role boundary, Global 50.00% PROBABILITY and policy audit all PASS. No Cloudflare API, remote D1 or deployment was used.
+- The one skipped Biner CI test is the environment-gated restored-D1 integration; therefore the exact-head CI PASS does not replace production snapshot restore/rollback acceptance.
+- PR #176 remains Draft/unmerged and is not a releasable candidate under the BOS 19 December Top Up-disabled/no-IDR contract.
+- Production Worker/D1, secrets, bindings, users, balances, ledger, rounds, settlements and public/auth pages were unchanged. Gate 0 remains NO-GO.
+- Evidence: `evidence/run725-owner-qa-production-d1-recheck-20270102-2328.md`.
