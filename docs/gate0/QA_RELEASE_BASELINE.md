@@ -822,3 +822,13 @@ Cloudflare D1 API GET-only bookmark lookup succeeded for the current production 
 ### G0-R710A — Owner and A/B integration coverage
 
 PR #176 CI passed isolated local-D1 Owner bootstrap/recovery (test 327), Owner control login (test 329), and configured Owner credential logout/re-login (test 335). The restored-production-D1 Admin A/B HTTP isolation integration test was skipped. This is not production Owner custody or restored-production-D1 acceptance; production Owner=0, owner_guard=0, Owner secret bindings absent, assignment schema absent. Evidence: [G0-R710](evidence/run710-ci-pr176-contract-d1-20270102-1129.md).
+
+
+### G0-R710B — fresh production live observation
+
+Live Observation #53242072485 / job #164879849105 completed successfully with overall status `APPLICATION_REACHED_ON_AT_LEAST_ONE_HOST`:
+- Custom-domain probes for `biner.my.id`: all tested routes returned HTTP 403 Cloudflare challenge.
+- workers.dev: home HTTP 200, health HTTP 200, readiness HTTP 503 / `NOT_READY`; market endpoint HTTP 200 but `MARKET_RESOLUTION_NOT_READY`; Top Up readiness false. Unauthenticated probes returned 401 as expected.
+- The browser boot QA reported logo breathing animation, old spinner/orbit absent, no page errors and no failed requests. Public landing content still describes the legacy digital-asset wallet/trading product and remains frozen.
+- This does not complete the public-route baseline: custom-domain challenge blocks direct route verification, and only the workers.dev host was reachable.
+- Evidence: [Production Live Observation #53242072485](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/53242072485).
