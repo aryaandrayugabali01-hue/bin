@@ -2123,3 +2123,12 @@ Current main source blob src/market-data.js = bc918d5466e2a308682e8bd54561ed3f8d
 - Fresh Cloudflare Worker settings inventory contains no Twelve Data/API-provider key binding. The actual BINER account plan, commercial classification, regional approvals, exchange licences, redistribution rights and per-symbol access are BELUM DIKETAHUI.
 - Therefore Twelve Data is not cleared as the production provider. Market Reference remains visual-only, but provider rights and exact pair/timeframe coverage must be evidenced before Gate 0 GO.
 - Official sources checked: [Twelve Data business pricing](https://twelvedata.com/pricing-business), [individual pricing](https://twelvedata.com/pricing), and [API introduction / data coverage](https://support.twelvedata.com/en/articles/5609168-introduction-to-twelve-data).
+
+
+## G0-R725 — current Twelve Data external-display terms recheck (2027-01-02)
+
+- Official Twelve Data Terms of Use is marked last updated 2026-11-28. Sections 2.2/2.4 state that external display or redistribution is permitted only when expressly authorized by the subscription tier, add-on or separate written agreement; Section 3.1 notes third-party data may require additional direct provider agreements, exchange rules and fees. Source: https://twelvedata.com/terms
+- Twelve Data's current support guide explicitly classifies charts/prices shown in a customer app or client portal as external use and lists Venture or Enterprise for external display; Enterprise+ is required for redistribution into another company's system. Source: https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data
+- Its attribution guide requires “Data provided by Twelve Data” (with a link) next to externally displayed data, including under the chart/table/widget. Source: https://support.twelvedata.com/en/articles/12647398-attribution-rules
+- BINER Member displays market reference to members, so a visual-only feed still constitutes external display. The actual BINER Twelve Data subscription tier, account-specific dataset access, third-party/exchange entitlements and exact four-pair/five-timeframe responses remain BELUM DIKETAHUI. No commercial/display permission is claimed.
+- Market Reference remains NO-GO until the account entitlement and exact pair/timeframe coverage are evidenced. The data must remain separate from outcome, payout and Koin value.
