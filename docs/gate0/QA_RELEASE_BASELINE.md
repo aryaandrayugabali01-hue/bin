@@ -817,3 +817,8 @@ Cloudflare D1 API GET-only bookmark lookup succeeded for the current production 
 - PR #176 remains Draft/unmerged because its changed files include QRIS/Dipay Top Up and IDR conversion contrary to the currently supplied 19-Dec authority. CI success does not approve its product conflict.
 - GitHub reports `main` branch protection disabled and no required status checks. Production restore and Worker rollback remain unverified. D1 bookmark GET is proven, but no destructive restore was attempted.
 - Evidence: [G0-R710](evidence/run710-ci-pr176-contract-d1-20270102-1129.md).
+
+
+### G0-R710A — Owner and A/B integration coverage
+
+PR #176 CI passed isolated local-D1 Owner bootstrap/recovery (test 327), Owner control login (test 329), and configured Owner credential logout/re-login (test 335). The restored-production-D1 Admin A/B HTTP isolation integration test was skipped. This is not production Owner custody or restored-production-D1 acceptance; production Owner=0, owner_guard=0, Owner secret bindings absent, assignment schema absent. Evidence: [G0-R710](evidence/run710-ci-pr176-contract-d1-20270102-1129.md).
