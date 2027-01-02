@@ -1436,7 +1436,7 @@ Main src/market-data.js blob bc918d5466e2a308682e8bd54561ed3f8d0c2357 is still a
 - Production: Worker v95/100%; D1 migration 0028, 24 tables; admin CLOSED=1, Owner=0, owner_guard=0; Koin core rows=0; stake cap still 100,000.00 Koin; legacy symbol and BATCH_QUOTA schema remains. D1 rowsWritten=0.
 - Product conflict: PR #176 includes Dipay/Top Up/IDR_PER_KOIN=100 and migration 0041; incompatible with active BOS 19-Dec authority. It remains Draft/unmerged.
 - Provider check: Kraken permission, Binance enterprise licence, CoinGecko gambling prohibition, Twelve Data external display tier conditions rechecked from official sources; account rights/mappings remain BELUM DIKETAHUI.
-- Commit evidence: evidence undefined; QA null; baseline null; market null; decision null.
+- Commit evidence: evidence file commit bd80867a989151e4054a93d5f591c3cf95ee8772; QA baseline commit 262d0fe303e7f1f1dc6f9e3c7aec872c208f5085; production baseline commit aacf3ddcd66a14fa0749c2046a300d5118ba1a5e; Market Reference audit commit fd4866d15cb01706ae161b9155869c22db746722; Gate 0 decision commit 58aad8af2d0017fe70265b2b2f7231d7ea9b9f19; progress ledger pre-correction commit 42815f8852c5c5a82cc42e75eb9129c215df8689.
 - Tests: no local source changes this run; exact-head GitHub CI/QA results above. No production/public/auth/Koin mutation.
 - Blockers: Owner custody, active Admin, production D1 parity, production restore/rollback, full public baseline, authenticated A/B isolation, exact Market Reference feed and provider rights.
 - Next task: continue Gate 0 evidence on Owner custody/role isolation, public-route baseline and restore/rollback; resolve exact Market Reference provider rights and coverage. Gate 0 remains NO-GO.
