@@ -697,3 +697,7 @@ The capture now waits for `#nx-boot-splash` to become hidden (15s max) before sc
 HTTP smoke: 90 requests (45 per host), 72 PASS, 16 NO_GO, 2 OBSERVED; overall NO_GO. Both hosts return 503 from `/api/ready`. Five expected public hero assets return 404 on both hosts: `/hero/02-alternative-transactions.webp`, `/hero/03-expert-support.webp`, `/hero/1795070629700.webp`, `/hero/1795070738028.webp`, `/hero/biner-market-workspace.webp`. Exact paths were also checked in main's `public/hero/` tree and not found. The public landing screenshot continues to show the frozen legacy digital-asset wallet/trading proposition; it was not changed.
 
 Run 14 is a settled-page screenshot baseline for workers.dev, but custom-domain access, readiness, missing hero assets and Admin/Owner API errors remain blockers. Workflow: https://github.com/aryaandrayugabali01-hue/bin/actions/runs/53273268250. Full artifact is downloadable from that workflow run.
+
+## G0-R714G — public config/readiness capture (2027-01-02T15:42+07:00)
+
+Run #53273539790 artifact 18454709397, SHA-256 `0238f353730764b104548d22ba831d818f288470a1d97247f70fe13af2061f8f`. Public API summaries are now included in the route artifact. Both hosts expose `/api/config` HTTP 200 with Top Up enabled=true (DIPAY_QRIS sandbox, not configured/not schema-ready/not ready), roundsEnabled=false, Global Winrate NOT_CONFIGURED, and max stake 50,000. Both hosts expose `/api/ready` HTTP 503 because topup_schema, admin_assignment_schema and auth_epoch_schema are false. Full details in Run 714 evidence and workflow artifact.
