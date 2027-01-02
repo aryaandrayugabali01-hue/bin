@@ -1029,3 +1029,16 @@ Live Observation #53242072485 / job #164879849105 completed successfully with ov
 - The browser boot QA reported logo breathing animation, old spinner/orbit absent, no page errors and no failed requests. Public landing content still describes the legacy digital-asset wallet/trading product and remains frozen.
 - This does not complete the public-route baseline: custom-domain challenge blocks direct route verification, and only the workers.dev host was reachable.
 - Evidence: [Production Live Observation #53242072485](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/53242072485).
+
+
+## G0-R711 — decision refresh (2027-01-02T12:31+07:00)
+
+**GATE0_DECISION: NO-GO.**
+
+Exact-head PR #176 Biner CI and UI Boot QA passed. The Biner CI result is 602/603 pass with one skipped restored-production-D1 Admin A/B integration test; its restore/rollback rehearsal is synthetic local D1 through migration 0041. Live observation confirms workers.dev home/health 200 but readiness 503 / NOT_READY and Market Resolution NOT_READY; custom-domain route probes remain blocked by Cloudflare challenge 403. PR #176 is still Draft/unmerged and its current diff contains QRIS/Dipay Top Up, `IDR_PER_KOIN=100`, and migration 0041, contrary to the active BOS 19-Dec authority. It must remain unmerged under the current contract.
+
+PR #186's exact-head CI remains SUCCESS at 422/422, with deploy skipped; it is a separate unmerged fail-closed legacy BATCH_QUOTA resolver fix.
+
+Fresh Cloudflare GET confirms Worker v95 at 100% from PR #176 lineage. Production D1 SELECT confirms migration 0028; Owner=0, owner_guard=0, active Admin=0; no Admin assignment or Top Up orders table; Koin account/ledger/round/policy/audit row counts remain zero. Owner secret names are absent. No production restore/rollback or authenticated Member/Admin acceptance is proven. Market Reference 4×5 timeframe/freshness and provider rights remain unresolved; public-route visual baseline remains incomplete.
+
+No production Worker/D1, public/auth pages, balances, ledger, rounds, settlements, users, roles, sessions, bindings or secrets were changed. D1 query metadata reports `rows_written=0`; `changed_db=false`. Full evidence: [G0-R711](evidence/run711-exact-head-ci-worker-d1-owner-20270102-1231.md).
