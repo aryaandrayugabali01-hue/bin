@@ -1107,3 +1107,14 @@ The live D1 settlement trigger validates profit component 85–95 and total mult
 Production D1 has zero rows in `koin_policy_versions`, `koin_policy_audit`, `koin_rounds` and `koin_policy_batches`; `koin_policy_control` exists with `is_paused=0`. Actual schema still allows BATCH_QUOTA in the policy-version and round distribution CHECK constraints. The round INSERT trigger rejects non-PROBABILITY rounds and non-null batch references, but the batch table has only a no-delete trigger and no INSERT/UPDATE retirement guard. This is incomplete retirement at schema level.
 
 The live stake trigger remains 100.00–100,000.00 Koin. Settlement trigger constraints for the 85–95 profit component and 1.85x–1.95x total return are aligned with the 19-Dec correction. No active production policy/outcome data exists, so implementation and recovery invariants are not proven by rows. Gate 0 remains NO-GO. Evidence: [Run 703](`docs/gate0/evidence/run703-live-v95-d1-readonly-20270102-0525.md`).
+
+
+## G0-R705 — current-main outcome engine source verification (2027-01-02 07:00 WIB)
+
+Current main `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4` shows:
+- Winrate resolution is server-side: GLOBAL must be active; an enabled, non-expired PER_USER policy overrides it for that user; otherwise the request uses GLOBAL. GLOBAL pause is checked before either scope.
+- New-round outcome is generated server-side with `crypto.getRandomValues` rejection sampling against the effective Winrate. The engine fixes `distributionMode='PROBABILITY'`; the client cannot supply outcome or payout policy.
+- The accepted round stores a policy snapshot and idempotency key. Settlement uses a conditional `RUNNING → SETTLED` update and the 85–95 profit component, independent of Admin Winrate. The engine does not read Market Reference data when selecting outcome.
+- New-round validation accepts only BTC/USDT, ETH/USDT, XAU/USD and EUR/USD, with stake 100.00–50,000.00 Koin.
+
+This is source-level evidence for current main only. The deployed Worker v95 is sourced from PR #176 and is out of parity; production D1 remains at migration 0028 with no Koin accounts, rounds or policies. No live outcome or settlement acceptance is established. Gate 0 remains NO-GO. Evidence: [G0-R705](evidence/run705-ci-boot-splash-d1-market-recheck-20270102-0700.md).
