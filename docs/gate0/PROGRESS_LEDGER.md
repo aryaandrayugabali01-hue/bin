@@ -1407,3 +1407,12 @@ Main src/market-data.js blob bc918d5466e2a308682e8bd54561ed3f8d0c2357 is still a
 - Clean candidate: PR #170 head 0b69e95d0204aa2799cba80a3425e4bcbdb32ae5 has migration 0040 and no Top Up migration/module, but main is 2 commits ahead; exact-head rerun after authority reconciliation remains pending.
 - Boundary: no public/auth page, production Worker, deployment, D1, binding, secret, user, role, session, balance, ledger, round or settlement changed.
 - Next exact task: reconcile PR #170 with current main's final authority while preserving candidate-specific Owner/UI QA tests; rerun exact-head Biner CI, G0-537 and snapshot-to-local restore. Continue production Owner credential custody, provider rights/coverage, public baseline and rollback evidence. Gate 0 remains NO-GO.
+
+
+### G0-R721A — clean non-cash Owner/Admin/Global-50 local-D1 QA rerun started
+
+- Task ID: G0-R721-PR170-OWNER-GLOBAL50-LOCAL-D1-RERUN-002.
+- Candidate: PR #170 branch qa/gate0-owner-auth-clean-main-20261224-run468, exact head 0b69e95d0204aa2799cba80a3425e4bcbdb32ae5.
+- Action: re-ran the existing G0-537 local-D1 acceptance job, workflow run #53084309497, new job 165055690446. The job is IN_PROGRESS at dependency installation; no new test result is claimed yet.
+- Scope is disposable local D1 only. No production D1 export/restore, Worker deployment, secret change, user provisioning or live mutation was invoked.
+- Next: poll job 165055690446 to completion; inspect Owner/Admin/Global-50 acceptance and exact test totals. If it passes, keep the candidate blocked only on current-main reconciliation and remaining production evidence.
