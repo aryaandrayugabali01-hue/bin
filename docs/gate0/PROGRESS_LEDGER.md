@@ -1525,3 +1525,5 @@ Main src/market-data.js blob bc918d5466e2a308682e8bd54561ed3f8d0c2357 is still a
 - Cloudflare D1 Time Travel GET `/time_travel/bookmark` returned a current bookmark for `biner-db`.
 - No Time Travel restore POST was sent. The current bookmark confirms a restore point identifier exists; actual production restore and seven-day historical bookmark selection remain NOT VERIFIED in this run.
 - No D1 data was changed. The D1 query metadata remains `rows_written=0`, `changed_db=false`.
+
+- G0-R723 final audit evidence commit for this run: `12edd316fe8fbfc35360b4ef576073c419180cec` (includes D1 Time Travel current-bookmark check). Exact-head Biner CI #53311754030 and G0-537 #53311748377 remain in progress at final poll; next run must poll both before changing the candidate again.
