@@ -734,3 +734,14 @@ Production Live Observation run #53217350730 completed SUCCESS (read-only). On w
 ### G0-R704 Time Travel / export safety — 2027-01-02 06:43 WIB
 
 Current and 2026-12-24 D1 Time Travel bookmarks were retrieved read-only. The 2026-12-08 timestamp is before this database existed (Cloudflare 7400). The audit-branch restore workflow requires manual dispatch, `confirm_export=true` and repository variable `ALLOW_PRODUCTION_D1_EXPORT=true`. Cloudflare's D1 export requires D1 Write and a running export blocks other database requests; no export or restore was started in this run. Restore/rollback acceptance remains BELUM TERBUKTI. Official documentation: [D1 Time Travel and backups](https://developers.cloudflare.com/d1/reference/time-travel/) and [D1 export API](https://developers.cloudflare.com/api/d1/methods/export/).
+
+
+## G0-R705 — exact-head loader regression and live observation (2027-01-02T07:00:00+07:00)
+
+Pre-fix PR #176 head `005793a7230f0b7999234e816721c835d7eaeddb` failed Biner CI #53218456157 and UI Boot/Mobile QA #53218456200 with 603 pass / 1 fail / 1 skipped. The single failure was `tests/source.test.mjs:254`: the test required a logo-only splash but `src/ui.js` still rendered the “MEMUAT BINER” caption.
+
+Minimal candidate fix committed on existing PR #176 branch `arena/02e8dc21-bin`: `dba2f0a93edd8213631b6e052f58ccb56d187584`, one-file change to `src/ui.js` removing the caption while preserving the existing logo breathing fade. This is unmerged and not deployed. Post-fix Biner CI #53219760880 and UI Boot/Mobile QA #53219760896 were in progress at capture; no PASS is claimed.
+
+Production Live Observation #53219755392 completed SUCCESS on the deployed Worker v95. At 393×852, workers.dev root and health returned 200; readiness returned 503/NOT_READY; config returned 200; unauthenticated instruments/auth/me/Top Up probes returned 401. The custom domain returned Cloudflare challenge 403 for all tested routes. Browser state confirmed the splash hides after load, logo exists, `nx-boot-breathe` exists, old spinner animation and orbit SVG are absent, and no page errors occurred. Artifact ID `18433112884`, ZIP SHA-256 `7254746671461b7f2953e6741e87f70417efe624e2b0c1340eee5a0c107846a3`. The splash caption was not assessed in the live browser because the splash had already hidden.
+
+Gate 0 remains NO-GO; deployment was not run. Full evidence: [G0-R705](evidence/run705-ci-boot-splash-d1-market-recheck-20270102-0700.md).
