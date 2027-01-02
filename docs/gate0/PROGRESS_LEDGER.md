@@ -1069,3 +1069,31 @@ The accepted WebP artifact hashes above were recomputed from the exact committed
 **Validation:** PR #186 exact-head Biner CI #6804 running at capture (PENDING).
 
 **Next:** poll PR #186 exact-head CI; if it fails, repair tests/code on the same branch. Do not merge until CI and full Gate 0 evidence pass.
+
+## G0-R708 — 2027-01-02 09:25 WIB
+
+**Task ID:** G0-R708  
+**Authority:** exact Library ZIP reopened; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` PASS; active root README path verified.
+
+**Concrete work completed:**
+- Rechecked current main SHA `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`, PR #186 head and current PR #176 failure details.
+- Fixed the three PR #186 source-test failures by removing the retired distribution label from an explanatory comment only; runtime fail-closed checks and regression tests are unchanged.
+- New exact-head Biner CI #6819 is IN_PROGRESS. Checkout, source pack, dependency installation and isolated migration application passed; source/regression test step was still running.
+- Used Cloudflare Worker architecture/version API: Worker v95 / 100%, active version `64964be0-4b03-451b-a4ab-f89bad948723`, deployment `836d7011-5551-432f-9756-cbd4b7406a8e`, source commit `f7d53334da560831c409a8425130416a13dce748` (PR #176).
+- Used Cloudflare D1 Studio read-only SELECTs: migration 0028; 26 SQLite tables including internal/system tables (24 application tables); 34 triggers; Owner=0; owner_guard rows=0; active Admin=0; no assignment/auth_epoch schema; Koin account/ledger/round/policy/audit rows=0; stake cap 100,000.00 Koin; legacy batch table has only no-delete trigger.
+- Confirmed main branch is unprotected and has no required status checks.
+- Rechecked PR #176 CI #6790/UI Boot QA #32: both fail two restore-workflow assertions. The inspected workflow contains manual dispatch and confirmation input; the test regex needs correction. PR #176 still conflicts with current BOS authority and remains Draft.
+
+**Commits/files:**
+- Candidate fix: `bc30161458f47dd7c093280d782a127234460756` on PR #186.
+- Audit branch `audit/gate0-v11`: evidence file plus updates to DATABASE_LEDGER_MAP, OUTCOME_ADMIN_AUDIT, QA_RELEASE_BASELINE, GATE0_DECISION and this ledger.
+- Evidence: [G0-R708](evidence/run708-policy-resolver-ci-d1-live-20270102-0925.md).
+
+**Validation:** ZIP SHA/unzip PASS; D1 SELECTs returned `rows_written=0`; PR #186 CI #6819 still IN_PROGRESS, so no test PASS claim.
+
+**Production boundary:** no public/auth page, Worker, D1, binding, secret, user, balance, ledger, round or settlement changed. No production deploy, export, restore or migration.
+
+**Blockers:** Owner custody/bindings absent; D1 production parity incomplete; main branch unprotected; Market Reference acceptance/rights unknown; public visual baseline incomplete; actual production D1 restore and Worker rollback unverified; PR #186 CI pending.
+
+**Next exact task:** poll PR #186 CI #6819 and inspect final test output; repair only actual failures on the same branch. Then continue Owner custody, Market Reference and restore/rollback evidence. Gate 0 remains NO-GO.
+
