@@ -603,3 +603,16 @@ Direct Cloudflare D1 SELECT recheck at 2027-01-02 22:28 WIB:
 - `koin_accounts`, `koin_ledger`, `koin_rounds`, and `koin_policy_versions` each have 0 rows. The production Top Up order table is absent.
 - `koin_round_validate_stake_bounds` still permits 10,000–10,000,000 cents (100.00–100,000.00 Koin), not the active 50,000.00 maximum.
 - Query was SELECT-only; `rows_written=0`. No DDL/DML/migration/export/restore was performed. Evidence: [G0-R724](evidence/run724-pr176-ci-ui-pr170-nav-fix-d1-recheck-20270102-2228.md).
+
+
+## G0-R725 — actual production D1 schema and row recheck (2027-01-02T23:28:10+07:00)
+
+- `d1_migrations` contains 28 applied migrations; latest is ID 28, `0028_winrate_multiplier_contract.sql`. No migration after 0028 is present.
+- Direct read-only `sqlite_master` enumeration: 24 application tables, 34 triggers and 31 explicit indexes. Cloudflare database-list metadata reported `num_tables=0`, inconsistent with direct SQL; direct SQLite enumeration is the evidence used for the schema count.
+- Role/status aggregate: Admin/CLOSED=1; Member/ACTIVE=5; Member/CLOSED=11; Owner=0. `owner_guard`=0.
+- `admin_user_assignments` absent; `users.auth_epoch` absent; `sessions.auth_epoch` absent.
+- Koin table counts: `koin_accounts`=0; `koin_admin_operations`=0; `koin_ledger`=0; `koin_rounds`=0; `koin_policy_versions`=0; `koin_policy_audit`=0; `koin_policy_batches`=0. Legacy `wallets`=0 and `ledger`=0; `deposit_requests`=0.
+- Production schema still permits `BATCH_QUOTA` in the CHECK constraints for `koin_policy_versions` and `koin_rounds`; `koin_policy_batches` remains. Existing policy/round insert triggers reject non-PROBABILITY writes, but the batch table has only a no-delete trigger; migration 0040 INSERT/UPDATE retirement guards are not live.
+- `koin_round_validate_stake_bounds` still permits 10,000–10,000,000 cents (100.00–100,000.00 Koin), above the approved 50,000.00 maximum. Settlement trigger bounds remain profit 85–95 and total multiplier 18,500–19,500 bp.
+- Every successful D1 query was SELECT-only with `rows_written=0` and `changed_db=false`. An oversized UNION count was rejected by SQLite as too many compound SELECT terms; separate SELECT COUNT queries succeeded.
+- Evidence: `evidence/run725-owner-qa-production-d1-recheck-20270102-2328.md`.
