@@ -516,3 +516,16 @@ Evidence: [G0-R708](evidence/run708-policy-resolver-ci-d1-live-20270102-0925.md)
 - D1 Studio SELECT metadata: `rows_written=0`. No DDL/DML, migration, provisioning, or restore.
 
 Evidence: [G0-R709](evidence/run709-exact-head-ci-d1-worker-20270102-1028.md).
+
+
+## G0-R710 — fresh Cloudflare production SELECT inventory (2027-01-02T11:29+07:00)
+
+- `d1_migrations`: 28 rows; latest id 28, `0028_winrate_multiplier_contract.sql`, applied 2026-12-15 04:30:11.
+- 24 application tables and 34 triggers.
+- Role/status aggregate: admin/CLOSED=1; user/ACTIVE=5; user/CLOSED=11; Owner=0; owner_guard=0.
+- `admin_user_assignments`, `koin_topup_orders`, and `users.auth_epoch` are absent.
+- `koin_accounts`, `koin_ledger`, `koin_rounds`, `koin_policy_versions`, `koin_policy_audit`, `koin_policy_batches`, `koin_admin_operations`, and `user_notifications` all have 0 rows.
+- Legacy `wallets`, `ledger`, deposit, withdrawal and exchange tables remain present but each has 0 rows.
+- Stake trigger permits 10,000–10,000,000 cents (100.00–100,000.00 Koin). `koin_rounds` CHECK still admits six legacy `.vxc` symbols and `BATCH_QUOTA`.
+- All statements were SELECT-only; `rows_written=0`, `changed_db=false`. No migration or data mutation.
+- Evidence: [G0-R710](evidence/run710-ci-pr176-contract-d1-20270102-1129.md).
