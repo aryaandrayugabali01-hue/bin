@@ -1239,3 +1239,7 @@ Inspected deployed-v95 `src/member-market.js` and `src/config/catalog.js`. Five 
 ### G0-R714C — public baseline captured; settled-page rerun queued
 
 Triggered read-only public route/screenshot workflow #53272829468. Artifact 18454773761, SHA-256 `07ba1b34b338444bfceb7236d3e35307259532a7467ac20f222fb10b787ffa5c`; 48/48 screenshot hashes verified. HTTP smoke 72 PASS / 14 NO_GO / 2 OBSERVED; custom-domain root/index/member auth routes are Cloudflare 403 challenge; workers.dev all 12 pages HTTP 200. Console errors: 16 (401 public/member; 503 Admin/Owner), page errors=0, failed requests=0. First screenshots captured boot splash at 650ms, so QA harness was fixed to wait for splash hidden and record state. Run 13 queued. Next: inspect Run 13 artifact, confirm screenshot is settled and preserve challenge as NO_GO. Gate 0 remains NO-GO.
+
+### G0-R714D — Owner and Admin A/B test gate
+
+Traced production Worker Owner code: Owner login fails closed without OWNER_USERNAME + OWNER_PASSWORD; first bootstrap requires BINER_BOOTSTRAP_KEY (64-hex) and auth_epoch schema, all absent in production. Local synthetic-D1 Owner bootstrap/recovery and assignment tests in PR #176 are enabled and pass. Restored-production-D1 Admin A/B HTTP test is skipped unless BINER_RESTORED_D1_INTEGRATION=1 and a non-empty restored snapshot is supplied; workflow requires explicit production D1 export approval. No export approval or production export was performed. Next: retain local QA evidence and continue non-export Gate0 checks; production Owner/A-B acceptance remains unresolved.
