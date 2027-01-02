@@ -89,6 +89,10 @@ try {
         try {
           response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
           await page.waitForTimeout(650);
+          try {
+            await page.locator('#nx-boot-splash').waitFor({ state: 'hidden', timeout: 15000 });
+          } catch {}
+          await page.waitForTimeout(300);
           await page.evaluate(() => document.fonts && document.fonts.ready);
         } catch (error) {
           navigationError = cleanError(error);
@@ -106,7 +110,15 @@ try {
             documentHeight: document.documentElement.scrollHeight,
             appRootPresent: Boolean(document.querySelector('#app')),
             globalHeaderPresent: Boolean(document.querySelector('.nx-global-header,.top,.nx-public-topbar')),
-            mainContentPresent: Boolean(document.querySelector('main'))
+            mainContentPresent: Boolean(document.querySelector('main')),
+            bootSplashPresent: Boolean(document.querySelector('#nx-boot-splash')),
+            bootSplashHidden: (() => {
+              const splash = document.querySelector('#nx-boot-splash');
+              if (!splash) return true;
+              const style = getComputedStyle(splash);
+              return splash.hidden || splash.classList.contains('is-hidden')
+                || style.display === 'none' || style.visibility === 'hidden';
+            })()
           }));
         } catch (error) {
           navigationError = navigationError || cleanError(error);
@@ -125,7 +137,8 @@ try {
 
         const status = response?.status() ?? null;
         const challenge = status === 403 || isChallenge(title + '\n' + bodyText);
-        const captureOk = status === 200 && bodyText.trim().length > 20 && Boolean(screenshotHash) && !challenge;
+        const captureOk = status === 200 && bodyText.trim().length > 20 && Boolean(screenshotHash)
+          && !challenge && documentInfo.bootSplashHidden === true;
         manifest.captures.push({
           host: host.name,
           base_url: host.baseUrl,
