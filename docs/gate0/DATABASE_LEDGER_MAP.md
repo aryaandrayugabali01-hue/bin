@@ -549,3 +549,11 @@ Evidence: [G0-R709](evidence/run709-exact-head-ci-d1-worker-20270102-1028.md).
 - `koin_accounts` uses integer `available_cents` and `reserved_cents`; `koin_ledger` stores integer-cent deltas and after-balances with per-user idempotency uniqueness. Actual production rows remain zero, so no live balance/settlement behavior can be inferred from data.
 - All D1 Studio queries were SELECT-only; `rowsWritten=0`. No DDL, DML, migration, restore, or provisioning.
 - Evidence: [G0-R713](evidence/run713-live-worker-d1-pr176-qa-recheck-20270102-1433.md).
+
+## G0-R714 — direct production D1 schema and trigger refresh (2027-01-02T15:28+07:00)
+
+Cloudflare D1 Studio/API SELECT/PRAGMA recheck confirms database UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, 24 application tables, 34 triggers, and latest applied migration ID 28 / `0028_winrate_multiplier_contract.sql` (2026-12-15 04:30:11). Koin tables exist but are empty: accounts=0, ledger=0, rounds=0, policy versions=0, policy audit=0, batches=0. Owner=0, owner_guard=0; aggregate roles: Admin/CLOSED=1, user/ACTIVE=5, user/CLOSED=11. `admin_user_assignments`, `users.auth_epoch`, and `sessions.auth_epoch` remain absent.
+
+Actual production trigger definitions: `koin_policy_config_only_winrate` rejects new non-PROBABILITY GLOBAL inserts and Per User batch fields; `koin_round_probability_only` rejects new BATCH_QUOTA rounds, batch linkage, and client payout fields. However `koin_policy_batches` still has only a no-delete trigger, so legacy batch-table INSERT/UPDATE retirement guards are not live. `koin_round_validate_stake_bounds` still allows 10,000,000 cents = 100,000.00 Koin, above the approved 50,000.00 cap. `koin_rounds` retains six legacy .vxc symbols and batch columns/checks. Settlement trigger bounds are 85–95 profit and 18,500–19,500 total multiplier bp, matching the 19-Dec BOS correction; `payout_factor_bp` must be NULL on new rounds. `koin_policy_control.is_paused=0`.
+
+Every D1 SELECT/PRAGMA result reported `rows_written=0`, `changed_db=false`, `changes=0`. No DDL/DML/migration was issued. Full evidence: [G0-R714](evidence/run714-live-d1-worker-source-public-parity-20270102-1528.md).
