@@ -1,0 +1,51 @@
+# G0-R724 — exact-head CI, UI boot, Member navigation fix, and production D1 recheck
+
+**Timestamp:** 2027-01-02 22:28 WIB (Asia/Jakarta)  
+**Mode:** GitHub read-only inspection, Cloudflare Worker/version GET, D1 SELECT-only, non-production GitHub branch edit.  
+**Authority ZIP:** `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`  
+**SHA-256:** `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`  
+**Integrity:** `unzip -t` PASS; MANIFEST.json 64/64 file byte-length and SHA-256 checks PASS.
+
+## Repository and production identity
+
+- Repository: `aryaandrayugabali01-hue/bin`.
+- Current main: `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`.
+- Existing audit branch before this run: `audit/gate0-v11`, `6d0b9d6a9724a808b74659222c0bbd1812ee8f3b`.
+- Production Worker: `biner`, v95, 100% traffic; active version `64964be0-4b03-451b-a4ab-f89bad948723`; deployment `836d7011-5551-432f-9756-cbd4b7406a8e`; source annotation `f7d53334da560831c409a8425130416a13dce748` (PR #176 lineage).
+- D1 binding: `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+
+## PR #176 — CI and UI Boot QA completed
+
+- Exact head: `ab64edd4a1dd74fbb324be38129eb543f55e02be`; Draft/open.
+- Biner CI #53242072447: **SUCCESS**, 603 tests, 602 pass, 0 fail, 1 skipped. The isolated restore/rollback rehearsal applied 38 migrations through 0041, candidate runtime passed, and the v89 schema-aware rollback simulation passed on the isolated local clone.
+- UI Boot QA #53242072442: **SUCCESS** at Chromium mobile viewport 393×852. `pageErrors=[]`, `failedRequests=[]`; the only console error was the expected unauthenticated `GET /api/auth/me` HTTP 401 probe; `GET /api/market` returned 200. Artifact: [biner-ui-boot-qa](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/53242072442/artifacts/18442144028), SHA-256 `72515f83128f561efaa13197cb0139917d52d3ef4e42f73d1796c9748d4bec13`.
+- The single skipped test is the restored-production-D1 Admin A/B HTTP isolation test. It requires a non-empty restored production snapshot and `BINER_RESTORED_D1_INTEGRATION=1`; no production snapshot export/restore was performed or approved. Local synthetic D1 tests do not replace this acceptance.
+- PR #176 includes `migrations/0041_koin_topup_qris.sql`, `src/koin-topup.js`, Top Up tests and Dipay/QRIS documentation. This conflicts with the active BOS contract (Top Up disabled, no payment/QRIS/IDR conversion). Keep PR #176 Draft/unmerged; its green CI is not product approval.
+
+## PR #170 — concrete navigation regression found and corrected
+
+- Candidate branch: `qa/gate0-owner-auth-clean-main-20261224-run468`.
+- Exact head before correction: `bfefa17ca76639cf74f299288124d7df06ac3c10`.
+- Biner CI #53311754030: **FAIL**, 555 tests, 549 pass, 5 fail, 1 skipped. The failures traced to `memberNavTarget` mapping legacy `trade` to the Arena tab and `all-symbols` to a highlighted destination. Both are secondary/legacy routes and must not highlight any primary tab under the four-tab contract.
+- Minimal fix committed on the same non-production branch: `f6ffe9ddca34576d50f5e247578c6422e033ef54`, changing only `src/ui.js` function `memberNavTarget` to leave `trade` and `all-symbols` neutral. No public/auth route or page markup was changed.
+- New exact-head Biner CI #53318018032 on `f6ffe9ddca34576d50f5e247578c6422e033ef54` was **IN_PROGRESS** at capture; full local D1 migration and dependency setup had passed, source/regression validation was running. No PASS is claimed yet.
+- G0-537 #53311748377 failed on the superseded `bfefa17...` head during source/regression checks; its direct Owner/Admin/Global-50 acceptance step was skipped. It is not evidence for the corrected head.
+
+## Production D1 — fresh read-only snapshot
+
+- Latest applied migration: `0028_winrate_multiplier_contract.sql`; 28 applied migrations.
+- `sqlite_master` inventory: 26 table entries (includes `_cf_KV`, `sqlite_sequence` and `d1_migrations`) and 34 triggers.
+- Owner=0; active Admin=0; `owner_guard` table exists with 0 rows; `admin_user_assignments` absent; `auth_epoch` absent from the inspected schema.
+- `koin_accounts`, `koin_ledger`, `koin_rounds`, and `koin_policy_versions` each contain 0 rows; production Top Up order table is absent.
+- Actual `koin_round_validate_stake_bounds` trigger still permits 10,000–10,000,000 cents (100.00–100,000.00 Koin), exceeding the active 50,000.00 cap.
+- All D1 calls were SELECT-only. Latest metadata: `rows_written=0`. No DML, DDL, migration, export, restore or provisioning was performed.
+
+## Gate 0 decision
+
+**NO-GO.** Critical unresolved items: production Owner custody and Owner secret bindings; Admin–Member assignment/auth_epoch schema parity and authenticated production A/B isolation; 50,000.00 D1 stake-cap parity; Market Reference exact pair/timeframe coverage and written provider rights; production restore/rollback acceptance. Public baseline remains the previously accepted Run 655 evidence (48/48 captures, 28/28 expected HTTP checks, 26/26 accepted visual pairs); no new public screenshot set was captured in this run.
+
+## Change boundary and next task
+
+- Changed: one Member navigation helper on PR #170 QA branch; Gate 0 evidence/report files on `audit/gate0-v11`.
+- Unchanged: public pages, auth pages, production Worker, D1, bindings, secrets, users, balances, ledger, rounds, settlements and traffic.
+- Next exact task: poll Biner CI #53318018032 for corrected PR #170 head `f6ffe9ddca34576d50f5e247578c6422e033ef54`. If green, trigger G0-537 on that exact head and verify Owner/Admin/Global-50 local-D1 acceptance; continue provider rights/coverage and non-destructive restore/rollback evidence.
