@@ -1219,3 +1219,8 @@ PR #183 provides passing Owner-only Admin provisioning tests (422/422), but prod
 PR #170 remains the clean non-cash candidate: no migration 0041 or Top Up module, with prior local Owner/Global-50 and snapshot-to-local restore tests passing. However it is 2 commits behind main and 211 commits ahead; current-main authority reconciliation and exact-head rerun are still required.
 
 No production Worker, D1, binding, secret, public/auth page, user, role, session, balance, ledger, round or settlement changed. Gate 0 remains NO-GO for functional round/ledger/provisioning/schema/migration/deployment work. Evidence: [G0-R721](evidence/run721-current-worker-d1-pr176-owner-public-market-recheck-20270102-1923.md).
+
+
+## G0-R721B — rollback candidate remains unaccepted
+
+Fresh Cloudflare version inventory shows v95 active at 100%, with v90–v95 on PR #176 lineage. The previous v89 version is not an acceptable rollback target: the existing audit records missing auth_epoch and Admin–Member assignment enforcement, Owner/bootstrap custody, four-symbol Market Reference, 50,000.00 Koin cap and full BATCH_QUOTA write guards. No rollback was attempted. Production rollback remains a critical NO-GO item.
