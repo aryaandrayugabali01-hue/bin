@@ -103,3 +103,10 @@ Continue Gate 0 by verifying production Owner credential custody and production 
 - Current D1 Time Travel bookmark returned: `000003ea-00000000-00005154-2f37e61f2215c0b262735f79a0d97492`.
 - Bookmark at/before 2026-12-26T16:28:00Z returned: `000003b5-00000002-0000514d-2b6dcd4c6b6684fab5e11b3dee8510cd`.
 - This confirms bookmark availability at the two queried points only. No restore POST was sent; restored-clone integrity and production Worker rollback remain unverified.
+
+
+## Exact Owner credential binding requirement verified against active source annotation
+
+- Active Worker v95 settings point to source commit `f7d53334da560831c409a8425130416a13dce748` (PR #176 lineage). Read-only GitHub source inspection of that exact commit's `src/index.js` confirms direct Owner login reads `env.OWNER_USERNAME` and `env.OWNER_PASSWORD`; when either is absent, Owner control login returns `503 CONTROL_LOGIN_NOT_CONFIGURED`.
+- The same source's first-Owner bootstrap fallback requires `env.BINER_BOOTSTRAP_KEY` when the direct Owner credential pair is not configured. Production Worker secret metadata contains none of `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY`.
+- Therefore the production Owner login/bootstrap configuration is not present in the active Worker binding set. Local G0-537 QA used disposable local Owner credentials and does not resolve this production blocker.
