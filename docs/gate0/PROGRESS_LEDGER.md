@@ -1131,3 +1131,11 @@ The accepted WebP artifact hashes above were recomputed from the exact committed
 - Browser observation on workers.dev at 393×852: HTTP 200, readyState complete, logo breathing animation present, splash hidden after load, old spinner/orbit absent, page errors 0, failed requests 0, one unauthenticated 401 probe. Screenshot SHA-256 `4be3493166225c6637fc5f02f7d0da1078d9064ded8aa6d2521174d1ad404f93`.
 - Health 200; readiness 503 / NOT_READY because topup_schema, admin_assignment_schema and auth_epoch_schema are false. Custom domain tested routes remain 403 Cloudflare challenge. Live source observation still reports IDR_PER_KOIN=100 and Top Up QRIS enabled, with schema-blocked readiness. Public landing copy describes digital-asset wallet/trading; it remains frozen and was not changed.
 - Evidence: [G0-R709A](evidence/run709a-live-mobile-observation-20270102.md). This is mobile boot evidence only, not Member/public route baseline or functional readiness.
+
+
+### G0-R709B — current-main Market Reference source audit
+
+- Re-fetched exact main blobs: `src/market-data.js` `bc918d5466e2a308682e8bd54561ed3f8d0c2357`, `src/index.js` `d44b03c4647336718de6e3e606899743bdec4a81`, and `src/koin-engine.js` `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`.
+- Market module is legacy PAXG/BTC/ETH/BNB/SOL/XRP + USDT 24-hour ticker only (Kraken → Binance → CoinGecko; 5s cache TTL, 60s stale fallback, 5s timeout). It has no required 4-pair × 5-timeframe OHLC feed.
+- `GET /api/market` serves that legacy snapshot. Koin engine validates the four approved symbols but has no market price/ticker/candle/provider dependency, confirming source-level separation of Market Reference from outcome.
+- Evidence: [G0-R709B](evidence/run709b-main-market-source-audit-20270102.md). Market runtime and provider rights remain a Gate 0 blocker.
