@@ -961,3 +961,8 @@ Exact-head audit-branch CI #53286392040 passed 440/440 and skipped deployment. H
 - PR #176 exact-head Biner CI #53242072447 remains 602 pass / 0 fail / 1 skipped; the skipped test is the restored-production-D1 Admin A/B integration test. UI Boot QA #53242072442 passed root-only 393×852 with 0 page errors/failed requests. Neither proves production restore or authenticated A/B isolation.
 - PR #176 remains Draft/unmerged and contains Dipay/Top Up code plus migration 0041, conflicting with the active disabled-Top-Up/no-IDR authority. No deploy job was run.
 - Production restore/rollback remain NOT VERIFIED; public route acceptance remains NO-GO.
+
+
+### G0-R719A — exact-head CI rerun status
+
+After the initial run attempt was cancelled, Biner CI #53287817105 attempt 2 was re-queued and its validate job 165025714734 started. Checkout, Node setup, runtime-change detection, source packaging, dependency installation and isolated full D1 migration history are PASS. The final source/regression test step is still IN_PROGRESS; no test total or pass claim is made yet. Deploy job is not part of this validation result.
