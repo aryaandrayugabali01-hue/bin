@@ -1412,3 +1412,12 @@ Read-only live observation #53217350730 on workers.dev: GET `/` 200, `/api/healt
 The active Worker v95 source commit f7d53334da560831c409a8425130416a13dce748 imports and invokes handleKoinTopupRequest for /api/koin/topups and handleDipayTopupCallback for POST /api/dipay/callback. src/koin-topup.js contains Dipay invoice/callback logic and IDR_PER_KOIN=100.
 
 Production D1 does not have koin_topup_orders and lacks auth_epoch; the current Top Up path is therefore schema-blocked, not an approved or functional feature. The deployed handlers still violate the 19-Dec contract that Top Up is a disabled placeholder with no API. Current main has no Top Up handler import. No API mutation or payment call was made.
+
+## G0-R707D — active-main versus PR #176 API contract (2027-01-02T08:22+07:00)
+
+- Current main `src/index.js` routes legacy wallet/deposit/withdrawal/exchange/trading APIs through `LEGACY_DISABLED_API_ROUTES`; Dipay callback and invoice endpoints are retired/guarded by `isLegacyFinancialApiRoute()`. `GET /api/config` reports Top Up DISABLED.
+- Current main exposes the existing Koin endpoints through `handleKoinRequest`; there is no active Top Up API handler in main. The active Member UI's Top Up path is a disabled placeholder.
+- PR #176 candidate imports `handleKoinTopupRequest` and `handleDipayTopupCallback`, calls the Top Up handler and advertises `topUp.enabled=true` with IDR/QRIS fields. This is candidate-only and conflicts with the 19-Dec authority; PR #176 must remain Draft until reconciled.
+- Public `GET /api/market` uses the legacy six-symbol quote service; it is not evidence of the required Member Market Reference API.
+- Owner identity for Koin endpoints is session-derived in the existing handler path; no new endpoint was deployed or mutated in this run.
+Evidence: [G0-R707](evidence/run707-production-qa-parity-restore-guard-20270102-0822.md).
