@@ -915,3 +915,12 @@ Current and 2026-12-24 Time Travel bookmarks exist; 2026-12-08 predates the data
 ### G0-R704 Owner auth blocker — 2027-01-02 06:49 WIB
 
 Owner auth is not configured in production: D1 has no Owner/owner_guard, and Worker v95 lacks `OWNER_USERNAME`, `OWNER_PASSWORD` and `BINER_BOOTSTRAP_KEY` binding names. Current main's preflight resolver returns `OWNER_AUTH_MODE_NOT_CONFIGURED` in this state. This blocks Owner-first provisioning, Owner re-authentication and the release workflow's Owner preflight. No secret values were read or changed. Gate 0 remains NO-GO.
+
+
+## G0-R705 decision update — 2027-01-02T07:00:00+07:00
+
+**GATE0_DECISION: NO-GO.** Fresh production D1 read-only inspection reconfirmed migration 0028, 24 application tables/34 triggers, 100,000.00 Koin stake ceiling, legacy six-symbol CHECK, BATCH_QUOTA schema remnants, no Owner/owner_guard, no active Admin, no assignment table/auth_epoch and empty Koin accounts/ledger/round/policy/audit tables. The active Worker remains v95 at 100% from PR #176 source lineage, not current main.
+
+PR #176's sole source-test failure was traced to the boot caption. A minimal unmerged candidate fix removes that caption in `src/ui.js`; exact-head CI and UI Boot QA reruns were still in progress at capture. This does not close public baseline or release acceptance. Current main market ticker provider is also not the required four-symbol × five-timeframe visual feed. Owner custody, Admin isolation, public visual comparison, Market Reference runtime acceptance and D1 restore/Worker rollback remain critical NO-GO items.
+
+No production Worker/D1, secret/binding, user, balance, ledger, round or settlement was changed. Evidence: [G0-R705](evidence/run705-ci-boot-splash-d1-market-recheck-20270102-0700.md).
