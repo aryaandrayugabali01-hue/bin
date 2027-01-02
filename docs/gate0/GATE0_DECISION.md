@@ -1123,3 +1123,8 @@ Fresh Cloudflare GET confirms Worker v95 at 100% and the five existing binding n
 PR #176 exact-head Biner CI and UI Boot QA are now SUCCESS, but its restore rehearsal uses a synthetic local 0028 snapshot and migration chain through 0041, not a production snapshot. The candidate still contains Dipay QRIS Top Up and `IDR_PER_KOIN=100`, directly conflicting with the active BOS authority; it remains Draft/unmerged. PR #186 CI is also SUCCESS but remains Draft/unmerged. Neither CI result is a production release or acceptance.
 
 Main Market Reference source still does not implement the four approved pairs × five timeframes; provider rights remain BELUM DIKETAHUI. Production restore/rollback, authenticated Member/Admin acceptance, Owner custody and accepted public baseline remain open. No production Worker/D1, public/auth, binding, secret, user, balance, ledger, round or settlement changed. Full evidence: [G0-R715](evidence/run715-live-worker-d1-pr176-qa-market-recheck-20270102.md).
+
+
+## G0-R716 — provider-rights decision update (2027-01-02T16:33:45.625+07:00)
+
+**Market Reference: NO-GO / provider rights BELUM DIKETAHUI.** Fresh official terms confirm that Kraken requires prior permission for certain non-personal commercial public market-data use; Binance API Market Data Terms require a separate written enterprise licence for commercial utilization; CoinGecko API Terms prohibit use for or to promote gambling. BINER's classification under the CoinGecko clause and account-specific permissions remain unverified. Evidence: [G0-R716](evidence/run716-market-provider-terms-20270102.md). No provider calls or production changes occurred.
