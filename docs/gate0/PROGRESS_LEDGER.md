@@ -1199,3 +1199,13 @@ Live Observation #53242072485 / job #164879849105 completed successfully with ov
 - **Blockers:** production Owner custody and assignment/auth_epoch schema; source/schema/deployment parity; Top Up-disabled contract; Market Reference coverage and provider permissions; same-viewport all-public-route baseline; production restore/rollback acceptance; branch/environment protection enforcement.
 - **Production boundary:** no Worker deploy, D1 write/migration/restore, export, secret read/change, user/role/session provisioning, balance/ledger/round/settlement mutation, or public/auth page change.
 - **Next exact task:** continue source-owned public route inventory and same-viewport public baseline capture; inspect QA-only restore/rollback and Owner re-authentication evidence; keep Gate 0 NO-GO.
+
+### G0-R712B — public route and API source map
+
+- Current main source inspected: src/index.js blob d44b03c4647336718de6e3e606899743bdec4a81; src/ui.js blob 42ff35cb316b221f7deb80b0598f4f821d11be34; src/legal-pages.js blob 9d39a58421f2041edd02a5189b56f594ad4e2c13; three static asset modules.
+- Public HTML route ownership, legal route ownership, static asset ownership, public auth/OAuth/API endpoints and production status limitations were added to PUBLIC_BASELINE.md.
+- Public API endpoints, legacy disabled routes and session/role handoff were added to API_INVENTORY.md.
+- Commits: PUBLIC_BASELINE.md 0fcdfa0ed0cc72c50e0b84cd05d5eb480328e964; API_INVENTORY.md 6143d862da53de161fafd3936f69fa5bdddf8bab.
+- CI for prior audit docs commit 53260264219 was pending at last poll; latest route-map commits may trigger another push run. No test result is claimed for the latest docs-only commits.
+- Blocker: current-main route map is not a production v95 route map; custom-domain probes are edge-blocked; legal/admin/owner route statuses and full same-viewport screenshots remain BELUM DIKETAHUI.
+- Next: continue route-level public baseline capture and QA-only restore/rollback acceptance; preserve NO-GO.
