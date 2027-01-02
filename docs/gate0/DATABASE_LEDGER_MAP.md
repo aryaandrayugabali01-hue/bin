@@ -591,3 +591,15 @@ Direct Cloudflare D1 SELECT/PRAGMA confirms latest migration 0028_winrate_multip
 - `koin_round_validate_stake_bounds` still allows 10,000–10,000,000 cents (100.00–100,000.00 Koin), exceeding the active 50,000.00 cap.
 - Production `koin_policy_batches` only has `koin_policy_batches_no_delete`; candidate migration 0040's insert/update/delete retirement guards are not live. Production round trigger separately rejects non-PROBABILITY and batch-linked rounds.
 - Latest D1 SELECT metadata: `rows_written=0`, `changed_db=false`. No DML/DDL/migration/export/restore.
+
+
+## G0-R724 — current production D1 inventory and stake guard
+
+Direct Cloudflare D1 SELECT recheck at 2027-01-02 22:28 WIB:
+
+- Latest applied migration is `0028_winrate_multiplier_contract.sql` (28 applied migrations).
+- `sqlite_master` contains 26 table entries: `_cf_KV`, `sqlite_sequence`, and `d1_migrations` are included in that raw count; 34 triggers are present.
+- `owner_guard` exists with 0 rows; Owner=0; active Admin=0. `admin_user_assignments` is absent; `auth_epoch` is absent from the inspected schema.
+- `koin_accounts`, `koin_ledger`, `koin_rounds`, and `koin_policy_versions` each have 0 rows. The production Top Up order table is absent.
+- `koin_round_validate_stake_bounds` still permits 10,000–10,000,000 cents (100.00–100,000.00 Koin), not the active 50,000.00 maximum.
+- Query was SELECT-only; `rows_written=0`. No DDL/DML/migration/export/restore was performed. Evidence: [G0-R724](evidence/run724-pr176-ci-ui-pr170-nav-fix-d1-recheck-20270102-2228.md).
