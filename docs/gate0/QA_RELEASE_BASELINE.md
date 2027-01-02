@@ -832,3 +832,14 @@ Live Observation #53242072485 / job #164879849105 completed successfully with ov
 - The browser boot QA reported logo breathing animation, old spinner/orbit absent, no page errors and no failed requests. Public landing content still describes the legacy digital-asset wallet/trading product and remains frozen.
 - This does not complete the public-route baseline: custom-domain challenge blocks direct route verification, and only the workers.dev host was reachable.
 - Evidence: [Production Live Observation #53242072485](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/53242072485).
+
+
+## G0-R711 — exact-head CI, UI and live observation refresh (2027-01-02T12:31+07:00)
+
+- PR #176 exact head `ab64edd4a1dd74fbb324be38129eb543f55e02be`: Biner CI [#53242072447](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/53242072447) SUCCESS, 602 pass / 0 fail / 1 skip. The skip is the restored-production-D1 Admin A/B HTTP isolation integration test. Isolated local rehearsal passed 38 migrations through 0041, candidate runtime, and schema-aware v89 rollback; it is not production restore/rollback proof.
+- UI Boot QA [#53242072442](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/53242072442) SUCCESS; artifact 18442144028, SHA-256 `72515f83128f561efaa13197cb0139917d52d3ef4e42f73d1796c9748d4bec13`; 0 page errors, 0 failed requests, one unauthenticated 401 console response.
+- Live Observation [#53242072485](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/53242072485) SUCCESS as a read-only observation. Custom domain returned Cloudflare challenge 403; workers.dev home/health 200, readiness 503 NOT_READY, Market Resolution NOT_READY, Top Up readiness false.
+- PR #176 remains Draft/unmerged. Its changed files include migration 0041 and `src/koin-topup.js`; source line 5 defines `IDR_PER_KOIN = 100`, and the file implements Dipay QRIS invoice/callback handling. This directly conflicts with the active 19-Dec Top Up-disabled/no-IDR authority.
+- PR #186 CI [#53235613205](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/53235613205) SUCCESS, 422/422 pass, 0 fail, 0 skip; deploy skipped.
+- Cloudflare current Worker remains v95 at 100%; production D1 remains at migration 0028. Owner=0, owner_guard=0, active Admin=0, and Koin account/ledger/round/policy rows=0. All D1 queries were SELECT-only (`rows_written=0`).
+- Gate 0 remains **NO-GO**; no production restore, rollback, deployment or migration was performed. Full evidence: [G0-R711](evidence/run711-exact-head-ci-worker-d1-owner-20270102-1231.md).
