@@ -453,3 +453,7 @@ The superseded AC-1 QRIS / 12-symbol / 1 Koin=Rp100 snapshot in `docs/BINER_EXEC
 - Owner secret binding names remain absent; values were not read. `admin_user_assignments`, `users.auth_epoch`, and `sessions.auth_epoch` remain absent.
 - Current production source is not current main. D1 still has six legacy `.vxc` round symbols, a 100,000.00 Koin stake trigger ceiling, and legacy BATCH_QUOTA schema constraints; current main validates four pair labels and 50,000.00 Koin.
 - Evidence: [G0-R712](evidence/run712-live-worker-d1-ci-market-20270102-1324.md). Gate 0 remains NO-GO.
+
+### G0-R712A — recovery reference refresh
+
+D1 Time Travel current and 7-day-prior bookmark GETs both succeeded. Worker v94 remains available as a prior version reference. No production restore or Worker rollback POST was sent; recovery acceptance remains BELUM TERBUKTI. Evidence: [G0-R712](evidence/run712-live-worker-d1-ci-market-20270102-1324.md).
