@@ -861,3 +861,7 @@ Live Observation #53242072485 / job #164879849105 completed successfully with ov
 - Cloudflare current Worker v95 at 100% from PR #176 lineage; current version/deployment IDs and DB binding are recorded in [G0-R712](evidence/run712-live-worker-d1-ci-market-20270102-1324.md).
 - Live Observation #53242072485: custom domain routes returned edge challenge 403; workers.dev home/health 200, readiness 503/NOT_READY, market resolution NOT_READY. Worker config exposes `topUp.enabled=true` with `topUp.ready=false`, which conflicts with the active disabled-placeholder contract.
 - Production D1 remains migration 0028; no restore or rollback operation was performed against production. No production Worker/D1 mutation occurred.
+
+### G0-R712A — available recovery references
+
+Cloudflare D1 Time Travel GET returned a current bookmark and a bookmark at 2026-12-26T06:24:00Z. Cloudflare also retains Worker v94 metadata as the prior version. No production restore or rollback was executed; availability of a bookmark/version is not a successful recovery rehearsal. Evidence: [G0-R712](evidence/run712-live-worker-d1-ci-market-20270102-1324.md).
