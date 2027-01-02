@@ -1218,3 +1218,16 @@ Live Observation #53242072485 / job #164879849105 completed successfully with ov
 - Commits: QA_RELEASE_BASELINE.md 703bae457ed9c9a7567883290df55dafe02efc42; GATE0_DECISION.md 1e3c052ded46f88b7da4b68bf1472bae2eaf8b34.
 - No workflow_dispatch, deploy, D1 migration, secret read, production write or branch-protection change was performed.
 - Next: public baseline route screenshot capture and QA-only restore/rollback evidence; retain Gate 0 NO-GO.
+
+## G0-R714 — 2027-01-02 15:28 WIB
+
+- **Task:** refresh exact authority, GitHub CI/PR state, active Worker source parity, and production D1 schema/trigger evidence.
+- **Authority:** exact Library ZIP reopened; SHA-256 match; CRC PASS; manifest 64/64 verified.
+- **GitHub:** main `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`; PR #127 merged; PR #176 and #186 remain Draft/unmerged. Audit branch pre-run head `4411889d9f28c1f8e30826736b66dd89af7bcc3f` had CI #53266860943 and #53266855880 both 440/440 PASS, deploy skipped. PR #176 CI 602 pass / 0 fail / 1 skipped; PR #186 422/422.
+- **Production:** Worker v95 at 100%, version `64964be0-4b03-451b-a4ab-f89bad948723`, deployment `836d7011-5551-432f-9756-cbd4b7406a8e`, source annotation `f7d53334da560831c409a8425130416a13dce748`; D1 `biner-db` migration 0028, 24 tables, 34 triggers. Owner=0, owner_guard=0, Admin/CLOSED=1, user/ACTIVE=5, user/CLOSED=11. Koin accounts/ledger/round/policy/audit/batches=0. No assignment/auth_epoch schema. Stake cap remains 100,000.00; batch table only no-delete trigger; probability-only insert guards present; payout settlement bounds 85–95 / 1.85x–1.95x present.
+- **Source/public parity:** active Worker source differs from main in public-shell, legal-pages, ui and index. Deployed source includes Top Up/Dipay routes and IDR_PER_KOIN=100. Full public route origin baseline and same-viewport screenshots remain incomplete.
+- **Files/evidence:** [G0-R714](evidence/run714-live-d1-worker-source-public-parity-20270102-1528.md); DATABASE_LEDGER_MAP.md; AUTH_ISOLATION_AUDIT.md; PUBLIC_BASELINE.md; QA_RELEASE_BASELINE.md; OUTCOME_ADMIN_AUDIT.md; GATE0_DECISION.md.
+- **Tests:** audit branch CI #53266860943 and #53266855880 each 440/440 PASS; PR #176 602 pass/1 skip; PR #186 422/422 PASS. No production deployment.
+- **Blockers:** public baseline, Owner custody, A/B isolation, schema parity, batch write retirement, Top Up-disabled parity, Market Reference/provider rights, restore/rollback and release protections.
+- **Production boundary:** no public/auth page, Worker, D1, binding, secret, user, role, session, balance, ledger, round, settlement, export or restore changed. D1 reads only; `rows_written=0`, `changed_db=false`.
+- **Next exact task:** complete deployed-v95 public route + same-viewport screenshot/hash baseline; continue QA Owner re-auth and Admin A/B isolation/restore evidence. Gate 0 remains NO-GO.
