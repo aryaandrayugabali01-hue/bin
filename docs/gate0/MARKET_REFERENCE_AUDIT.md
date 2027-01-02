@@ -1962,3 +1962,13 @@ Re-read current main source at `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`:
 - `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`: round allowlist is BTC/USDT, ETH/USDT, XAU/USD, EUR/USD, but engine has no market-price/ticker/candle/provider dependency. This is source evidence that Market Reference does not determine Koin outcomes.
 
 The four required visual pairs × five timeframes, exact mapping, provider rights, exchange timestamps/freshness, stale/missing/disconnect states and runtime acceptance remain BELUM DIKETAHUI / not implemented in current main. Gate 0 market item remains NO-GO. Evidence: [G0-R709B](evidence/run709b-main-market-source-audit-20270102.md).
+
+
+## G0-R709C — official provider rights review (2027-01-02)
+
+Current-main provider order is Kraken → Binance → CoinGecko. Official terms were rechecked:
+- Kraken API documentation requires prior permission for certain non-personal commercial uses of public endpoint data, including market data; contact is `marketdata@kraken.com`.
+- Binance API Market Data Terms exclude commercial utilization without a separate written enterprise data licence. Binance Vision archive terms are a separate licence regime and do not govern the current REST ticker endpoint.
+- CoinGecko API Terms expressly prohibit use of its API for or to promote gambling. Whether BINER's closed-loop non-cash Koin game falls within that clause is BELUM DIKETAHUI.
+
+BINER's provider account entitlements and written permissions are not evidenced. No provider call or configuration change occurred. Market Reference remains NO-GO. Evidence: [G0-R709C](evidence/run709c-market-provider-terms-20270102.md).
