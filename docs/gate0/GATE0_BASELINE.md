@@ -555,3 +555,9 @@ D1 Time Travel current and 7-day-prior bookmark GETs both succeeded. Worker v94 
 - D1 binding `DB` → `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; migration head remains 0028. Fresh SELECT-only inventory shows 26 sqlite_master table entries and 34 triggers; Owner=0, owner_guard rows=0, active Admin=0; assignment/auth_epoch absent; Koin account/ledger/round/policy rows=0; Top Up table absent.
 - PR #176 exact-head CI #53242072447 and UI Boot QA #53242072442 completed SUCCESS; one restored-production Admin A/B test remains skipped. PR #170 navigation correction commit `f6ffe9ddca34576d50f5e247578c6422e033ef54` is in the same QA branch; exact-head CI #53318018032 was running at capture.
 - Evidence: [G0-R724](evidence/run724-pr176-ci-ui-pr170-nav-fix-d1-recheck-20270102-2228.md). Gate 0 remains NO-GO.
+
+
+## G0-R724A — current corrected Owner QA candidate head
+
+- PR #170 latest candidate head is `32600d8e92adf1ca1c83f32e28ef77bc6ca1eab1`. Member navigation behavior fix: `f6ffe9ddca34576d50f5e247578c6422e033ef54`; stale test expectations aligned in `tests/member-koin-ui.test.mjs` commit `32600d8...`.
+- Exact-head Biner CI #53318332171 and G0-537 #53318327783 are IN_PROGRESS. No current-head acceptance result is claimed. Evidence: [G0-R724](evidence/run724-pr176-ci-ui-pr170-nav-fix-d1-recheck-20270102-2228.md).
