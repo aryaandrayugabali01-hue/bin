@@ -1108,3 +1108,7 @@ Run 14 now provides a settled-page screenshot set: all 48 screenshot hashes veri
 ### G0-R714F — backup/restore evidence
 
 Current and seven-day-prior D1 Time Travel bookmarks were retrieved successfully through read-only GET. This proves bookmark availability only; it does not prove restore or rollback. Cloudflare documents restore as an in-place destructive overwrite requiring D1 Write. No production restore POST was sent. Gate 0 remains NO-GO until QA restore/rollback acceptance and release evidence are complete. Evidence: [G0-R714](evidence/run714-live-d1-worker-source-public-parity-20270102-1528.md).
+
+### G0-R714G — live product config parity blocker
+
+Run 15 confirms production `/api/config` reports Top Up enabled=true / DIPAY_QRIS sandbox, even though the feature is not configured or schema-ready. This violates BOS's disabled-placeholder contract. The same response reports roundsEnabled=false and Global Winrate NOT_CONFIGURED. Worker max stake is 50,000, but production D1 trigger max is 100,000.00. `/api/ready` is HTTP 503 on both hosts because Top Up schema, Admin assignment schema and auth_epoch schema are missing. Gate 0 remains NO-GO. Evidence: [G0-R714](evidence/run714-live-d1-worker-source-public-parity-20270102-1528.md).
