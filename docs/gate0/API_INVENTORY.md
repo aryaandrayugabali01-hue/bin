@@ -1406,3 +1406,9 @@ Current main `src/index.js` resolves a session with `requireUser()` or `requireK
 Current main Member data calls: GET `/api/koin/policy`, `/api/koin/account`, `/api/koin/rounds?status=all`, optional GET `/api/koin/ledger?limit=100`; POST `/api/koin/rounds`. Admin Winrate calls: GET `/api/admin/koin/overview`, GET `/api/admin/koin/policies`, POST `/api/admin/koin/policies/global`, POST `/api/admin/koin/policies/per-user`; engine also defines POST `/api/admin/koin/pause` and GET `/api/admin/koin/audit` / `/api/admin/koin/batches`.
 
 Read-only live observation #53217350730 on workers.dev: GET `/` 200, `/api/health` 200, `/api/ready` 503/NOT_READY, `/api/config` 200 but Admin Winrate NOT_CONFIGURED and market resolution NOT_READY; `/api/member/instruments`, `/api/auth/me`, and `/api/koin/topups` returned 401 without a session. The last route is part of the deployed v95 lineage; current main has the disabled-placeholder contract instead. Custom-domain probes were intercepted by Cloudflare challenge 403, so origin behavior on `biner.my.id` remains BELUM DIKETAHUI.
+
+## G0-R706 — deployed Top Up route inventory correction (2027-01-02T07:27:00+07:00)
+
+The active Worker v95 source commit f7d53334da560831c409a8425130416a13dce748 imports and invokes handleKoinTopupRequest for /api/koin/topups and handleDipayTopupCallback for POST /api/dipay/callback. src/koin-topup.js contains Dipay invoice/callback logic and IDR_PER_KOIN=100.
+
+Production D1 does not have koin_topup_orders and lacks auth_epoch; the current Top Up path is therefore schema-blocked, not an approved or functional feature. The deployed handlers still violate the 19-Dec contract that Top Up is a disabled placeholder with no API. Current main has no Top Up handler import. No API mutation or payment call was made.
