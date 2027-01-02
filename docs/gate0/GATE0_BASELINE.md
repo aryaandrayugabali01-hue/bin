@@ -505,3 +505,10 @@ D1 Time Travel current and 7-day-prior bookmark GETs both succeeded. Worker v94 
 - Worker secret names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner credential/bootstrap names are absent; values were not read.
 - D1 inspection was SELECT/PRAGMA only: rows_written=0, changed_db=false. No production mutation.
 - Evidence: [G0-R721](evidence/run721-current-worker-d1-pr176-owner-public-market-recheck-20270102-1923.md).
+
+
+## G0-R721B — Worker version history and rollback target review
+
+- Cloudflare versions GET confirms v95 active at 100%; v90–v95 are all annotated to PR #176. v89 is the prior pre-PR #176 version and is the only historical version in the returned window outside that candidate lineage.
+- Existing WORKER_V89_ROLLBACK_AUDIT_2026-12-24.md records rollback verification FAIL: v89 lacks auth_epoch and Admin–Member assignment enforcement, Owner/bootstrap bindings, the four-symbol Market Reference contract, 50,000.00 Koin cap and full BATCH_QUOTA write guards.
+- No rollback target is currently accepted. No rollback or deployment was performed. Evidence: [G0-R721](evidence/run721-current-worker-d1-pr176-owner-public-market-recheck-20270102-1923.md).
