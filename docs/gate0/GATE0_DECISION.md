@@ -1342,3 +1342,26 @@ Gate 0 remains **NO-GO**. PR #170 now has a minimal Member-only route correction
 - Biner CI #53318332171: IN_PROGRESS. Checkout, Node setup, source packing, dependency install and full isolated D1 migration application completed successfully; regression validation is still running.
 - G0-537 #53318327783: IN_PROGRESS. Checkout, Node setup, dependency install and source packing completed; source/regression checks are still running; direct Owner credential/Admin/Global-50 local-D1 acceptance is pending.
 - No final PASS/FAIL is claimed for either run. No production change.
+
+
+### G0-R725 decision update (2027-01-02T23:28:10+07:00)
+
+**GATE0_DECISION: NO-GO**
+
+| Area | Status | New evidence / remaining blocker |
+|---|---|---|
+| Authority / baseline identity | PASS for current metadata | Exact ZIP SHA and all 64 manifest entries verified; main `7a6f04e`; Worker v95/100%; D1 UUID/binding confirmed. |
+| Exact-head candidate CI | PASS | PR #170 head `32600d8`: `npm run check && npm test`, 554 pass, 0 fail, 1 skipped; deploy skipped. |
+| Owner/Admin/Global-50 QA | PASS in isolated local D1 | G0-537 direct Owner credential login, singleton guard, Owner-created Admin, Admin role boundary and initial Global 50.00% PROBABILITY/audit all passed. This is not production provisioning evidence. |
+| Production DB / ledger parity | NO-GO | Migration 0028; Owner=0, owner_guard=0, Admin/CLOSED=1; Koin tables exist but all relevant rows are zero; assignment/auth_epoch absent; stake cap still 100,000.00 Koin; batch schema and table write path remain. |
+| Auth / production custody | NO-GO | Active Worker v95 has no Owner credential/bootstrap binding names. Production Owner custody and first-Owner provisioning are not evidenced. |
+| Market Reference | NO-GO | Exact four-symbol/five-timeframe feed and provider rights remain BELUM DIKETAHUI. |
+| Restore / rollback / release control | NO-GO | Production restore and Worker rollback rehearsal, protected release control and independent reviewer evidence remain open. |
+| Public baseline | Existing PASS retained | No new public route capture or visual comparison was performed in this run. |
+
+- PR #170 and PR #176 remain Draft/unmerged. PR #176 is not a release candidate because its current candidate contains Top Up/Dipay and migration 0041, contrary to BOS authority.
+- D1 direct schema enumeration reports 24 tables, 34 triggers and 31 explicit indexes. Cloudflare list metadata `num_tables=0` conflicts with direct SQL and is recorded as a metadata discrepancy.
+- All successful production D1 reads were SELECT-only (`rows_written=0`, `changed_db=false`). No production Worker/D1/binding/secret/traffic, public/auth page, user, balance, ledger, round or settlement changed.
+- Evidence: `evidence/run725-owner-qa-production-d1-recheck-20270102-2328.md`.
+
+Critical Gate 0 blockers remain production Owner custody, production D1 parity, Market Reference rights/coverage, production restore/Worker rollback and live acceptance. Functional round, ledger, provisioning, schema/migration and production deployment work remain blocked.
