@@ -1333,3 +1333,8 @@ Run #53273539790 artifact 18454709397 confirms on both hosts: Top Up enabled=tru
 - Production boundary: public/auth pages, Worker, D1, bindings, secrets, users, roles, sessions, balances, ledger, rounds and settlements unchanged. No migration/export/restore/deploy/provisioning.
 - Evidence: evidence/run719-mainline-authority-sync-and-live-readonly-recheck-20270102.md.
 - Next exact task: poll CI #53287817105; inspect the remaining audit/main src/koin-engine.js difference without merging runtime code; continue Owner/assignment, public baseline, provider-rights, and restore/rollback evidence.
+
+
+### G0-R719A — exact-head CI rerun
+
+Biner CI #53287817105 attempt 2, validate job 165025714734, is IN_PROGRESS. Checkout, runtime detection, source pack, dependency install and full local migration history passed; npm run check && npm test is still running. The audit/main src/koin-engine.js difference was reviewed: the audit branch adds a readKoinJson helper returning a deterministic 400 INVALID_JSON and uses it for round/policy/pause/provisioning POST bodies. Existing tests/koin-api-json-validation.test.mjs covers five malformed-JSON POST routes. This source difference was not changed or merged. Next action remains poll exact-head CI.
