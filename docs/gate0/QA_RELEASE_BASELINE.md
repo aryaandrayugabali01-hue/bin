@@ -792,3 +792,13 @@ Draft PR #186 contains a minimal `resolvePolicy()` fail-closed fix and three reg
 - Production Worker v95 at 100%; D1 migration 0028. No production deployment, D1 migration, export, restore or rollback occurred.
 
 Evidence: [G0-R709](evidence/run709-exact-head-ci-d1-worker-20270102-1028.md).
+
+
+### G0-R709A — deployed v95 mobile and readiness observation
+
+- Production Live Observation #53229272384 / job #164838394404 / artifact #18437771025: workers.dev root HTTP 200 at 393×852; document complete; logo breathing animation present; old spinner/orbit absent; 0 page errors, 0 failed requests, one unauthenticated API 401. Screenshot SHA-256 `4be3493166225c6637fc5f02f7d0da1078d9064ded8aa6d2521174d1ad404f93`.
+- `/api/health` HTTP 200 reports database true, KOIN_PREVIEW, realExecution false, legacy features disabled, Koin engine ready, Admin Winrate NOT_CONFIGURED. `/api/ready` HTTP 503 / NOT_READY due missing Top Up schema, Admin assignment schema and auth_epoch schema.
+- Custom domain route probes remain 403 Cloudflare challenge. Deployed source observation still reports IDR_PER_KOIN=100 and Top Up QRIS enabled; schema readiness false. No order/payment was created.
+- Public landing screenshot/copy is old digital-asset wallet/trading marketing. Public pages are frozen and were not changed. This capture is supplemental mobile boot evidence, not completion of the all-route public baseline.
+
+Evidence: [G0-R709A](evidence/run709a-live-mobile-observation-20270102.md).
