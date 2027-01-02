@@ -1097,3 +1097,29 @@ The accepted WebP artifact hashes above were recomputed from the exact committed
 
 **Next exact task:** poll PR #186 CI #6819 and inspect final test output; repair only actual failures on the same branch. Then continue Owner custody, Market Reference and restore/rollback evidence. Gate 0 remains NO-GO.
 
+
+
+## G0-R709 — 2027-01-02 10:28 WIB
+
+**Task ID:** G0-R709-EXACT-HEAD-CI-D1-WORKER-RECHECK-001  
+**Authority:** exact Library ZIP reopened; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` PASS; manifest 64/64 byte lengths and SHA-256 entries PASS; root README and priority documents re-read.
+
+**Concrete work completed:**
+- PR #186 exact-head Biner CI #53235613205 completed SUCCESS on head `bc30161458f47dd7c093280d782a127234460756`: isolated full D1 migration history PASS; `npm run check && npm test` PASS; 422/422 tests passed, 0 failed, 0 skipped. Production deploy job SKIPPED.
+- Reproduced the two PR #176 workflow assertion failures in run #53229272370. Root cause was over-escaped regular expressions in two test files, not missing manual confirmation in the workflow. Corrected the assertions in `tests/production-backup-restore-workflow.test.mjs` and `tests/unified-candidate-restore-workflow.test.mjs` on existing branch `arena/02e8dc21-bin`.
+- Test-only commits: `9e2bf67dcc5150b813904f624444cb452557d1a4` and final head `ab64edd4a1dd74fbb324be38129eb543f55e02be`. New Biner CI #53242072447 and UI Boot QA #53242072442 were running; Live Observation #53242072485 pending/no jobs. No PASS claimed for PR #176.
+- Cloudflare API recheck: Worker `biner` v95 at 100%, active version `64964be0-4b03-451b-a4ab-f89bad948723`, deployment `836d7011-5551-432f-9756-cbd4b7406a8e`, source annotation PR #176 commit `f7d53334da560831c409a8425130416a13dce748`. Secret names only show Admin and Google bindings; Owner names absent.
+- D1 Studio SELECTs: `biner-db` remains migration 0028; 26 sqlite_master tables including internal/system tables (24 app tables), 34 triggers; Owner=0, owner_guard=0, active Admin=0; Koin account/ledger/round/policy/audit/batch rows=0; legacy deposit/exchange/withdrawal/wallet schema, six legacy symbols, BATCH_QUOTA constraints, only batch no-delete trigger, and 100,000.00 Koin stake ceiling remain.
+
+**Commits/files:**
+- PR #176 test-only commits above; PR #176 remains Draft and unmerged.
+- Audit branch evidence: `docs/gate0/evidence/run709-exact-head-ci-d1-worker-20270102-1028.md`.
+- Updated QA, decision, database, auth and progress reports on `audit/gate0-v11`.
+
+**Validation:** ZIP SHA/integrity/manifest PASS; PR #186 CI 422/422 PASS; production D1 SELECT metadata `rows_written=0`. PR #176 exact-head CI/UI QA still in progress at capture.
+
+**Production boundary:** no production Worker, D1, traffic, bindings, secrets, public/auth pages, users, balances, ledger, rounds, settlements, provisioning, migration or restore changed.
+
+**Blockers:** Owner custody/re-authentication; production product/schema parity; public visual comparison; Market Reference provider rights/runtime coverage; actual production D1 restore and Worker rollback; live acceptance; branch protection/review. PR #176 candidate remains incompatible with BOS 19-Dec Top Up-disabled/no-IDR contract.
+
+**Next exact task:** poll PR #176 Biner CI #53242072447 and UI Boot QA #53242072442; fix actual remaining failures only. Continue independent Owner, Market Reference, public baseline and restore/rollback evidence. Gate 0 remains NO-GO.
