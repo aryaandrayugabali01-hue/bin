@@ -1231,3 +1231,7 @@ Live Observation #53242072485 / job #164879849105 completed successfully with ov
 - **Blockers:** public baseline, Owner custody, A/B isolation, schema parity, batch write retirement, Top Up-disabled parity, Market Reference/provider rights, restore/rollback and release protections.
 - **Production boundary:** no public/auth page, Worker, D1, binding, secret, user, role, session, balance, ledger, round, settlement, export or restore changed. D1 reads only; `rows_written=0`, `changed_db=false`.
 - **Next exact task:** complete deployed-v95 public route + same-viewport screenshot/hash baseline; continue QA Owner re-auth and Admin A/B isolation/restore evidence. Gate 0 remains NO-GO.
+
+### G0-R714A — Market Reference source-level mismatch
+
+Inspected deployed-v95 `src/member-market.js` and `src/config/catalog.js`. Five interval IDs exist (M1/M5/M15/M30/H1), but catalog has 12 symbols and lacks BTC/USDT + ETH/USDT; all provider mappings are candidate/unverified and all is5mEnabled=false. Code fetches Frankfurter USD/IDR and EUR/IDR and emits Koin-valued bid/ask/price fields; catalog still exports INTERNAL_NOMINAL_PER_COIN_IDR=100. This conflicts with BOS 19-Dec no-IDR/no-exchange-rate and Market Reference visual-only authority. Current QA script covers 12 symbols/M15 only. Source-only inspection; no market endpoint or provider request executed. Next: update audit/QA acceptance to exact four pairs × five timeframes with no Koin/IDR conversion after provider-rights evidence is available. Gate 0 remains NO-GO.
