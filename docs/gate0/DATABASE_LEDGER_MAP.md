@@ -455,3 +455,17 @@ Read-only Cloudflare D1 Time Travel bookmark API results for `biner-db`: current
 A fresh Cloudflare D1 Studio SELECT-only inventory reconfirmed migration 0028, 24 application tables and 34 triggers. Aggregate result: Owner=0, owner_guard=0, active Admin=0, closed Admin=1; assignment table and both auth_epoch columns absent; Koin account, ledger, round, policy-version and policy-audit counts all 0.
 
 The schema still has a 100,000.00 Koin stake ceiling, legacy six-symbol round CHECK, and BATCH_QUOTA in policy/round CHECK constraints. Insert triggers reject BATCH_QUOTA for new policy/round rows, but the batch table has only a no-delete trigger, so retirement is not complete at schema level. Settlement constraints for profit 85–95 and total multiplier 1.85x–1.95x are aligned. All statements were SELECT-only; rows_written=0; changed_db=false. Evidence: [G0-R705](evidence/run705-ci-boot-splash-d1-market-recheck-20270102-0700.md).
+
+## G0-R706 — production D1 schema confirmation (2027-01-02T07:27:00+07:00)
+
+Read-only D1 Studio inspection reconfirmed database biner-db / binding DB / UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, migration head 0028, 24 tables and 34 triggers.
+
+- Role/status aggregate: Admin/CLOSED=1; user/ACTIVE=5; user/CLOSED=11; Owner=0; owner_guard=0.
+- admin_user_assignments absent; users.auth_epoch and sessions.auth_epoch absent.
+- Koin account, ledger, round, policy-version and policy-audit rows all 0.
+- Stake trigger permits 10,000–10,000,000 cents (100.00–100,000.00 Koin).
+- koin_rounds CHECK still admits six legacy *.vxc symbols and BATCH_QUOTA; koin_policy_versions CHECK still admits BATCH_QUOTA.
+- koin_policy_batches has only no-delete protection; INSERT/UPDATE retirement guards are absent.
+- users and sessions PRAGMA column lists confirm no auth_epoch field.
+
+All statements were SELECT/PRAGMA only (rows_written=0, changed_db=false). No schema/data mutation.
