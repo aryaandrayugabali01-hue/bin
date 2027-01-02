@@ -1457,3 +1457,6 @@ Main src/market-data.js blob bc918d5466e2a308682e8bd54561ed3f8d0c2357 is still a
 - Market Reference remains a 24-hour ticker feed, not the required four-pair/five-timeframe candles; Koin engine has no market dependency. Twelve Data external display needs an eligible business tier/add-on/written agreement; actual account tier and regional rights remain BELUM DIKETAHUI.
 - Evidence file: `docs/gate0/evidence/run723-authority-merge-owner-qa-live-d1-market-20270102-2128.md`.
 - Next exact task: poll #53310960435 and #53310954883; inspect final output; fix only actual failures on PR #170's existing branch; continue public baseline, Owner custody, provider rights/coverage and production restore/rollback evidence. Gate 0 remains NO-GO.
+
+
+- G0-R723 audit evidence commit: `197f2a36969ad5df94496b560d8adc924854a2c6` (contains the R723 evidence file and updates to GATE0_BASELINE, QA_RELEASE_BASELINE, MARKET_REFERENCE_AUDIT, GATE0_DECISION, PUBLIC_BASELINE, DATABASE_LEDGER_MAP, OUTCOME_ADMIN_AUDIT and AUTH_ISOLATION_AUDIT).
