@@ -202,12 +202,12 @@ test('all production D1 snapshot export workflows are manual-only and require ex
     ['candidate snapshot restore', candidateRestoreWorkflow],
     ['v89 artifact rollback', v89RollbackWorkflow]
   ]) {
-    assert.match(source, /workflow_dispatch:[\\s\\S]*?confirm_export/, name + ' must expose a manual confirmation input');
-    assert.match(source, /CONFIRM_EXPORT:\\s*\\$\\{\\{\\s*inputs[.]confirm_export\\s*\\}\\}/, name + ' must read the manual confirmation');
-    assert.match(source, /ALLOW_PRODUCTION_D1_EXPORT:\\s*\\$\\{\\{\\s*vars[.]ALLOW_PRODUCTION_D1_EXPORT\\s*\\}\\}/, name + ' must require the repository approval variable');
-    assert.match(source, /test "\\$CONFIRM_EXPORT" = "YES"/, name + ' must require confirm_export=YES');
-    assert.match(source, /test "\\$ALLOW_PRODUCTION_D1_EXPORT" = "true"/, name + ' must require ALLOW_PRODUCTION_D1_EXPORT=true');
-    assert.doesNotMatch(source, /^\\s*(?:push|pull_request):\\s*$/m, name + ' must not export production D1 on push or pull_request');
+    assert.match(source, /workflow_dispatch:[\s\S]*?confirm_export/, name + ' must expose a manual confirmation input');
+    assert.match(source, /CONFIRM_EXPORT:\s*\$\{\{\s*inputs[.]confirm_export\s*\}\}/, name + ' must read the manual confirmation');
+    assert.match(source, /ALLOW_PRODUCTION_D1_EXPORT:\s*\$\{\{\s*vars[.]ALLOW_PRODUCTION_D1_EXPORT\s*\}\}/, name + ' must require the repository approval variable');
+    assert.match(source, /test "\$CONFIRM_EXPORT" = "YES"/, name + ' must require confirm_export=YES');
+    assert.match(source, /test "\$ALLOW_PRODUCTION_D1_EXPORT" = "true"/, name + ' must require ALLOW_PRODUCTION_D1_EXPORT=true');
+    assert.doesNotMatch(source, /^\s*(?:push|pull_request):\s*$/m, name + ' must not export production D1 on push or pull_request');
   }
 });
 
