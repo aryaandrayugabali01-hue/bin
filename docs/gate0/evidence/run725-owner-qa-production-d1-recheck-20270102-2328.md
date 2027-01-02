@@ -118,3 +118,10 @@ Continue Gate 0 by verifying production Owner credential custody and production 
 - Current Twelve Data support guidance classifies app/client-portal charts and prices as external display, allowed for Venture or Enterprise; Enterprise+ is for redistribution into another company's system: https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data
 - External display attribution must appear next to the chart/table/widget as “Data provided by Twelve Data”: https://support.twelvedata.com/en/articles/12647398-attribution-rules
 - BINER's actual subscription tier, dataset entitlements, exchange rights and exact pair/timeframe runtime coverage remain BELUM DIKETAHUI. Visual-only use is still display to Member users and does not remove these requirements.
+
+
+## G0-R725 — review and release-control metadata check
+
+- PR #170 review list returned empty; requested reviewers returned empty users/teams. No independent formal review is evidenced.
+- Repository rulesets endpoint with `includes_parents=true` returned an empty list. Main branch-protection endpoint returned HTTP 403 from the connected GitHub integration; actual branch protection remains BELUM DIKETAHUI.
+- Release-control acceptance therefore remains NO-GO pending independent review evidence and verifiable branch/environment protection.
