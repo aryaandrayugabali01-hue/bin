@@ -475,3 +475,12 @@ PR #176 local integration tests use local D1 only and cover first Owner bootstra
 ## G0-R714E — unauthenticated control-route live response
 
 The settled public baseline browser observed workers.dev `GET /api/admin/login` HTTP 503 and `GET /api/owner/login` HTTP 503 on desktop/mobile. This matches source-level Owner credential configuration failure and missing auth_epoch/assignment schema. `GET /api/auth/me` HTTP 401 on public/member pages is an unauthenticated session probe, not a successful login. No authenticated Admin/Owner session or A/B ownership test was performed against production. Evidence: Run 14 public baseline artifact 18454749722.
+
+
+## G0-R717 — fresh production Owner custody recheck (2027-01-02T16:34:23.166+07:00)
+
+- Current main `src/index.js` blob `d44b03c4647336718de6e3e606899743bdec4a81` contains Owner singleton/guard checks, separate Owner session cookie, direct Owner credential login and first-claim bootstrap route. Direct Owner login requires `OWNER_USERNAME` and `OWNER_PASSWORD`; first claim requires `BINER_BOOTSTRAP_KEY` and schema-compatible auth generation.
+- Fresh production Worker settings GET exposes only `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `DB`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Owner credential/bootstrap names are absent; no values were read.
+- Fresh production D1 SELECT confirms Owner=0, `owner_guard` rows=0, active Admin=0, and no Admin–Member assignment or auth_epoch schema. The existing Owner guard table is present but empty.
+- PR #176 local synthetic-D1 Owner/bootstrap tests pass in its CI suite. The restored-production-D1 Admin A/B HTTP isolation test is the one skipped test; it requires a restored production snapshot and `BINER_RESTORED_D1_INTEGRATION=1`. Production Owner custody, first-claim, re-authentication and A/B isolation remain BELUM TERBUKTI.
+- No user/role/session, binding/secret or production D1 row changed. Evidence: [G0-R715](evidence/run715-live-worker-d1-pr176-qa-market-recheck-20270102.md).
