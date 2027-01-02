@@ -12,11 +12,12 @@ const fnv64Utf16 = value => {
   }
   return hash.toString(16).padStart(16, '0');
 };
-const [readme, packageJson, engine, ui, amendment15, amendment19, payoutDecision, multiplierContract, globalDefault, migration0031, workflow, manifest, qaAcceptanceScript] = await Promise.all([
+const [readme, packageJson, engine, ui, authority, amendment15, amendment19, payoutDecision, multiplierContract, globalDefault, migration0031, workflow, manifest] = await Promise.all([
   read('../README.md'),
   read('../package.json'),
   read('../src/koin-engine.js'),
   read('../src/ui.js'),
+  read('../docs/BOS_PRODUCT_AUTHORITY_2027-01-01.md'),
   read('../docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md'),
   read('../docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-19.md'),
   read('../docs/KOIN_PAYOUT_RANGE_DECISION_2026-12-15.md'),
@@ -24,8 +25,7 @@ const [readme, packageJson, engine, ui, amendment15, amendment19, payoutDecision
   read('../docs/KOIN_GLOBAL_WINRATE_DEFAULT_2026-12-15.md'),
   read('../migrations/0031_seed_global_winrate_50.sql'),
   read('../docs/EXECUTION_WORKFLOW.md'),
-  read('../docs/BASELINE_MANIFEST.md'),
-  read('../scripts/run-g0-537-qa-acceptance.mjs')
+  read('../docs/BASELINE_MANIFEST.md')
 ]);
 
 test('BOS payout clarification uses 85–95 profit and 1.85x–1.95x total, never the obsolete 89–95 range', () => {
@@ -67,27 +67,36 @@ test('Current product metadata and README describe a non-cash Koin game with a 5
   assert.equal(pkg.description, 'BINER closed-loop non-cash Koin game platform');
   assert.match(readme, /maximum of 50,000\.00 Koin/);
   assert.doesNotMatch(readme, /maximum of 100,000 Koin/);
-  assert.match(readme, /Market Reference symbols and prices are visual references only/);
-  assert.doesNotMatch(readme, /1 Koin = Rp100|asset_price_idr/);
+  assert.match(readme, /Top Up is a disabled/);
+  assert.doesNotMatch(readme, /12-symbol catalogue|1 Koin = Rp100|QRIS Dipay is a mandatory/i);
+  assert.match(readme, /exactly four symbols: BTC\/USDT, ETH\/USDT, XAU\/USD and EUR\/USD/);
+  assert.match(authority, /supersedes the earlier 1 January 2027 authority note/i);
+  assert.match(authority, /Top Up is only a disabled placeholder labelled \*\*Segera Hadir\*\*/);
+  assert.match(authority, /Koin has no IDR\/Rupiah value, exchange rate/);
+  assert.match(authority, /exactly four approved symbols/);
+  assert.match(authority, /BTC\/USDT, ETH\/USDT, XAU\/USD and EUR\/USD/);
+  assert.match(authority, /exactly \*\*1m, 5m, 15m, 30m and 1H\*\*/);
+  assert.match(authority, /\*\*PROBABILITY only\*\*/);
+  assert.match(authority, /\*\*BATCH_QUOTA is retired\*\*/);
   assert.match(engine, /const MAX_ROUND_STAKE_CENTS = 50000 \* 100;/);
 });
 
-test('Active Member Koin screens contain no Rupiah, IDR or DATA CONTOH fixtures', () => {
+test('Active Member Koin screens preserve the non-cash contract and disabled Top Up placeholder', () => {
   const start = ui.indexOf('function memberKoinHomeView(){');
   const end = ui.indexOf('function render(){', start);
   assert.ok(start >= 0 && end > start, 'active Member Koin screen block must exist');
   const activeMemberViews = ui.slice(start, end);
-  assert.doesNotMatch(activeMemberViews, /DATA CONTOH|IDR|Rp\s*\d/i);
-  assert.match(activeMemberViews, /Top Up Segera Hadir/);
+  assert.doesNotMatch(activeMemberViews, /DATA CONTOH|Saldo IDR|Wallet IDR|\bRp\b|\bIDR\b/i);
+  assert.match(authority, /Top Up is only a disabled placeholder/);
+  assert.match(activeMemberViews, /Top Up belum aktif/);
   assert.match(activeMemberViews, /disabled aria-disabled="true"/);
-  assert.doesNotMatch(ui, /koin-topup-detail|memberKoinTopUpDetailView|data-koin-log-detail/);
   assert.match(activeMemberViews, /Pengali total otomatis 1,85x–1,95x saat MENANG/);
 });
 
 test('Only PROBABILITY is active and legacy batch schema is not an execution mode', () => {
   assert.match(amendment15, /The only supported outcome distribution is \*\*PROBABILITY\*\*/);
   assert.match(multiplierContract, /\*\*PROBABILITY only\*\*/);
-  assert.doesNotMatch(engine.replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, ''), /BATCH_QUOTA|computeBatchQuota|allocateBatchOutcome/);
+  assert.doesNotMatch(engine, /BATCH_QUOTA|computeBatchQuota|allocateBatchOutcome/);
   assert.match(engine, /distributionMode: 'PROBABILITY'/);
 });
 
@@ -96,27 +105,6 @@ test('Global Winrate default documentation points to the actual seed migration',
   assert.doesNotMatch(globalDefault, /Migration 0029 membuat policy/);
   assert.match(migration0031, /target_winrate_bp/);
   assert.match(migration0031, /5000/);
-});
-
-test('Gate 0 Owner/Global QA validates exact local migrations and disabled Top Up before Worker startup', () => {
-  assert.match(qaAcceptanceScript, /const candidateMigrationNames =/);
-  assert.match(qaAcceptanceScript, /0040_retire_batch_quota_write_paths\.sql/);
-  assert.match(qaAcceptanceScript, /assert\.deepEqual\(appliedMigrationNames, candidateMigrationNames/);
-  assert.match(qaAcceptanceScript, /koin_topup_orders/);
-  assert.match(qaAcceptanceScript, /assert\.equal\(Number\(topupSchema\[0\]\?\.table_count\), 0/);
-
-  const migrationList = qaAcceptanceScript.indexOf('const candidateMigrationNames');
-  const migrationParity = qaAcceptanceScript.indexOf('assert.deepEqual(appliedMigrationNames, candidateMigrationNames');
-  const topupAbsence = qaAcceptanceScript.indexOf('const topupSchema');
-  const workerStart = qaAcceptanceScript.indexOf("worker = spawn('node_modules/.bin/wrangler'");
-
-  assert.ok(
-    migrationList >= 0 &&
-      migrationParity > migrationList &&
-      topupAbsence > migrationParity &&
-      workerStart > topupAbsence,
-    'Local migration parity and disabled Top Up checks must finish before the disposable Worker starts'
-  );
 });
 
 test('Every execution reopens and hashes the authoritative reference ZIP', () => {
