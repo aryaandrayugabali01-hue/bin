@@ -1057,3 +1057,7 @@ Fresh exact-head CI confirms PR #176 602 pass / 0 fail / 1 skipped (restored-pro
 Fresh production D1 SELECT confirms migration 0028, Owner=0, owner_guard=0, active Admin=0, no assignment/auth_epoch schema, zero Koin accounts/ledger/rounds/policies, legacy six-symbol round CHECK, 100,000.00 Koin stake trigger ceiling and retained BATCH_QUOTA schema constraints. Current main source accepts four pair labels and 50,000.00 Koin, so source/schema parity is not proven. Market Reference still lacks the required four pairs × five timeframes, provider rights/classification remain unresolved, custom-domain public routes are edge-blocked, and production restore/rollback is not verified.
 
 No production Worker/D1, user, role, session, balance, ledger, round, settlement, secret, public or auth mutation occurred. D1 query metadata reports `rows_written=0`. Full evidence: [G0-R712](evidence/run712-live-worker-d1-ci-market-20270102-1324.md).
+
+### G0-R712A — restore and rollback status
+
+D1 current and 7-day-prior Time Travel bookmarks are retrievable; previous Worker v94 metadata is retained. No production restore or rollback was performed. Actual restore/rollback acceptance therefore remains BELUM TERBUKTI and Gate 0 remains NO-GO. Evidence: [G0-R712](evidence/run712-live-worker-d1-ci-market-20270102-1324.md).
