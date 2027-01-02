@@ -924,3 +924,17 @@ Owner auth is not configured in production: D1 has no Owner/owner_guard, and Wor
 PR #176's sole source-test failure was traced to the boot caption. A minimal unmerged candidate fix removes that caption in `src/ui.js`; exact-head CI and UI Boot QA reruns were still in progress at capture. This does not close public baseline or release acceptance. Current main market ticker provider is also not the required four-symbol × five-timeframe visual feed. Owner custody, Admin isolation, public visual comparison, Market Reference runtime acceptance and D1 restore/Worker rollback remain critical NO-GO items.
 
 No production Worker/D1, secret/binding, user, balance, ledger, round or settlement was changed. Evidence: [G0-R705](evidence/run705-ci-boot-splash-d1-market-recheck-20270102-0700.md).
+
+## G0-R706 decision update — 2027-01-02T07:27:00+07:00
+
+**GATE0_DECISION: NO-GO.**
+
+Fresh Cloudflare version metadata confirms Worker v95 at 100% from source commit f7d53334da560831c409a8425130416a13dce748 (PR #176 lineage), not current main. The deployed bundle still contains Top Up/Dipay handlers, IDR_PER_KOIN=100, a 12-symbol catalogue and FX display-conversion code, contrary to the direct 19-Dec BOS authority. D1 lacks the Top Up orders table, so the API is schema-blocked in the current database, but the disallowed handlers remain in the deployed bundle.
+
+Production D1 remains migration 0028 with 24 tables / 34 triggers; stake guard still permits 100,000.00 Koin; six legacy symbols and BATCH_QUOTA remain in table constraints; batch table has only no-delete protection; Owner/owner_guard and active Admin are absent; assignment/auth_epoch schema is absent; Koin account/ledger/round/policy/audit rows are empty.
+
+The current-main resolver does not reject an enabled historical GLOBAL BATCH_QUOTA row before mapping it to PROBABILITY. PR #176 candidate adds a fail-closed retired-mode check, but it remains unmerged. The candidate also has a restore workflow push-sentinel path without the audit branch's explicit confirmation/variable gate. Do not merge that workflow as-is.
+
+PR #176 boot-splash test correction is committed at 1bfde78427566365a9f298162569c987d2e59d3a. Exact-head CI/UI Boot QA were still running at capture; no PASS is claimed. PR #60 audit-branch test-only corrections were committed, but no exact-head CI rerun was available.
+
+No production Worker, D1, traffic, binding, secret, public/auth source, user, balance, ledger, round or settlement changed. All production SQL/PRAGMA was read-only (rows_written=0, changed_db=false). Full evidence: [G0-R706](evidence/run706-exact-head-ci-d1-worker-topup-market-20270102-0727.md).
