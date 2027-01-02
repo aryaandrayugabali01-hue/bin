@@ -543,3 +543,12 @@ PR #170 exact-head G0-537 #53084309497 passed on disposable local D1: direct Own
 - PR #176 local synthetic-D1 Owner/bootstrap and assignment tests are not proof of production Owner custody or authenticated A/B isolation.
 - PR #170 corrected Member bottom-navigation routing on its QA branch; exact-head CI #53318018032 was still running at capture. This UI-only change does not establish auth/ownership acceptance.
 - Owner credential/bootstrap binding names remain absent from the prior fresh Cloudflare settings GET; no secret values were read or changed. Owner custody and production A/B isolation remain BELUM TERBUKTI. Evidence: [G0-R724](evidence/run724-pr176-ci-ui-pr170-nav-fix-d1-recheck-20270102-2228.md).
+
+
+
+## G0-R724B — direct Cloudflare Worker binding-name verification
+
+- Read-only Cloudflare GET of Worker script settings confirms bindings: `ADMIN_PASSWORD` (secret_text), `ADMIN_USERNAME` (secret_text), `DB` (D1), `GOOGLE_CLIENT_ID` (secret_text), and `GOOGLE_CLIENT_SECRET` (secret_text).
+- `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent from the deployed Worker settings. No secret values were requested or read.
+- GET of active version `64964be0-4b03-451b-a4ab-f89bad948723` confirms source annotation `f7d53334da560831c409a8425130416a13dce748`, PR #176 lineage.
+- This confirms the Owner custody blocker remains live. No binding or secret was changed. Exact-head Biner CI #53318332171 and G0-537 #53318327783 remain IN_PROGRESS at this evidence point.
