@@ -503,3 +503,16 @@ Direct Cloudflare D1 Studio SELECT/metadata refresh:
 
 Evidence: [G0-R708](evidence/run708-policy-resolver-ci-d1-live-20270102-0925.md).
 
+
+
+## G0-R709 — production D1 schema and count refresh (2027-01-02T10:28+07:00)
+
+- Cloudflare D1 metadata: `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, production, 24 application tables.
+- D1 Studio `sqlite_master`: 26 total SQLite tables including `_cf_KV` and `sqlite_sequence`; 34 triggers.
+- Latest `d1_migrations` row: id 28, `0028_winrate_multiplier_contract.sql`.
+- Owner=0; owner_guard=0; active Admin=0; Koin accounts=0; Koin ledger=0; Koin rounds=0; policy versions=0; policy audit=0; policy batches=0.
+- Schema confirms legacy deposit/exchange/withdrawal/wallet tables; `koin_rounds.symbol` CHECK retains six legacy `.vxc` symbols; `koin_policy_versions` and `koin_rounds` CHECK constraints still permit BATCH_QUOTA; `koin_policy_batches` has only a no-delete trigger.
+- Stake trigger ceiling is 10,000,000 cents = 100,000.00 Koin, not the active 50,000.00 maximum.
+- D1 Studio SELECT metadata: `rows_written=0`. No DDL/DML, migration, provisioning, or restore.
+
+Evidence: [G0-R709](evidence/run709-exact-head-ci-d1-worker-20270102-1028.md).
