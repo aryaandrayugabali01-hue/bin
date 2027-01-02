@@ -1439,3 +1439,7 @@ Current main source commit 7a6f04e0846617e91a0cd6b0dd75bf91856b85ab; dispatcher 
 - Current main Koin handlers are delegated to handleKoinRequest after session resolution. Member and Admin ownership is derived from server-resolved session/role; runtime A/B resource-ID tampering acceptance remains unproven in production.
 - Production live route probes are limited by the custom-domain Cloudflare challenge 403. workers.dev observed health/config/market 200, readiness 503/NOT_READY, and unauthenticated auth/member/topup probes 401. These are not authenticated route acceptance.
 - Evidence: [G0-R712](evidence/run712-live-worker-d1-ci-market-20270102-1324.md).
+
+## G0-R714E — public API smoke evidence (2027-01-02T15:39+07:00)
+
+Run #53273268250 added `GET /api/ready` to the public smoke matrix. Both `biner.my.id` and workers.dev return HTTP 503. Source checks in deployed-v95 `src/index.js` require the Koin tables, Top Up table, Admin assignment table, Owner guard table and users.auth_epoch; current D1 lacks Top Up, Admin assignment and auth_epoch, so readiness is NOT_READY. Browser response capture confirms workers.dev `GET /api/admin/login` and `GET /api/owner/login` return 503; unauthenticated `GET /api/auth/me` returns 401. `GET /api/config`, `GET /api/health` and `GET /api/market` return HTTP 200; safe JSON summary capture is pending Run 15. Evidence: [Run 14](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/53273268250).
