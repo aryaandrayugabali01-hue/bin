@@ -448,3 +448,10 @@ All queries were SELECT or PRAGMA only; every query returned `rows_written=0` an
 ### G0-R704 Time Travel bookmark evidence — 2027-01-02 06:43 WIB
 
 Read-only Cloudflare D1 Time Travel bookmark API results for `biner-db`: current bookmark `000003e7-00000000-00005153-cf96499aca7a4041356d33c314d0eabf`; bookmark at/before `2026-12-24T00:00:00Z` is `000003a1-0000000c-0000514b-9906565817ad42ab19cbd0da25f0760d`. Query at `2026-12-08T00:00:00Z` returned Cloudflare error 7400: requested time is before this database existed. No restore was executed. The existing audit-branch restore workflow is manual-dispatch only and requires `confirm_export=true` plus `ALLOW_PRODUCTION_D1_EXPORT=true`; its trigger sentinel explicitly prohibits another automatic export.
+
+
+## G0-R705 — production D1 schema recheck (2027-01-02T07:00:00+07:00)
+
+A fresh Cloudflare D1 Studio SELECT-only inventory reconfirmed migration 0028, 24 application tables and 34 triggers. Aggregate result: Owner=0, owner_guard=0, active Admin=0, closed Admin=1; assignment table and both auth_epoch columns absent; Koin account, ledger, round, policy-version and policy-audit counts all 0.
+
+The schema still has a 100,000.00 Koin stake ceiling, legacy six-symbol round CHECK, and BATCH_QUOTA in policy/round CHECK constraints. Insert triggers reject BATCH_QUOTA for new policy/round rows, but the batch table has only a no-delete trigger, so retirement is not complete at schema level. Settlement constraints for profit 85–95 and total multiplier 1.85x–1.95x are aligned. All statements were SELECT-only; rows_written=0; changed_db=false. Evidence: [G0-R705](evidence/run705-ci-boot-splash-d1-market-recheck-20270102-0700.md).
