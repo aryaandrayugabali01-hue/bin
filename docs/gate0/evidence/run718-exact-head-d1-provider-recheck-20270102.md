@@ -92,3 +92,8 @@ Critical blockers remain:
 7. Production D1 restore and Worker rollback remain unverified.
 
 **Production boundary:** no public/auth page, Worker, D1, binding, secret, user, role, session, balance, ledger, round, settlement, migration, export or restore was changed.
+
+
+## 7. Twelve Data crypto catalog nuance
+
+Twelve Data's current product page advertises all crypto pairs and 10,000+ exchange rates across 180+ exchanges, and documents a daily-updated `/cryptocurrencies` reference endpoint. That broad statement does not prove that the exact BTC/USDT and ETH/USDT symbols are available under BINER's intended account/plan. The public trial symbol is BTC/USD. Exact symbol rows, exchange mappings, plan entitlements and Indonesia commercial-display approval remain BELUM DIKETAHUI. Source: https://twelvedata.com/cryptocurrency.
