@@ -2005,3 +2005,28 @@ The current main `src/market-data.js` uses Kraken, Binance and CoinGecko as fall
 3. **CoinGecko:** API Terms section 4.1.7 prohibits use of the API for or to promote gambling. Its licensing guidance says paid plans can grant standard commercial display rights with attribution, but those rights do not remove the separate API Terms restriction. Whether BINER's closed-loop non-cash Koin game is within the gambling restriction remains BELUM DIKETAHUI. Sources: https://www.coingecko.com/en/api_terms and https://support.coingecko.com/articles/1043089972-what-are-the-differences-between-commercial-and-custom-licenses
 
 No evidence of BINER's Kraken prior permission, Binance enterprise data licence, or CoinGecko plan/contractual clearance was found in this check. Do not treat public endpoint access or a free API key as proof of commercial display rights. Provider rights remain **BELUM DIKETAHUI** and Market Reference remains **NO-GO** until the intended product classification and account-specific entitlements are evidenced. No provider API calls, Worker settings, secrets, or production data were changed.
+
+
+## G0-R718 — Twelve Data external-display and exact-pair review (2027-01-02T17:32+07:00)
+
+Fresh official documentation review identifies Twelve Data as a possible provider to investigate, not an approved source:
+
+- Time-series intervals include 1min, 5min, 15min, 30min and 1h, matching the requested five timeframes.
+- Public Twelve Data pages confirm XAU/USD and EUR/USD examples. The public crypto catalog page uses BTC/USD as its trial symbol; exact BTC/USDT and ETH/USDT coverage for the intended account/plan is not proven.
+- Customer-facing chart/data display requires a business subscription tier. Twelve Data states that price data for regions outside the United States may require additional approval for commercial use, and redistribution requires a separate agreement. No BINER plan, add-on, regional approval or written display right was evidenced.
+- Therefore Twelve Data's interval capability alone does not close provider coverage or licensing acceptance. The required four exact pairs × five timeframes remain BELUM DIKETAHUI until exact symbols and account-specific rights are confirmed.
+- Existing current-main provider restrictions remain: Kraken prior permission for certain non-personal commercial public market-data use; Binance commercial utilization requires a separate written enterprise data licence; CoinGecko prohibits API use for or to promote gambling. BINER's classification under CoinGecko's clause remains BELUM DIKETAHUI.
+- No provider API calls, key/secret reads, Worker settings or production configuration changes were made.
+
+Official sources reviewed:
+- https://twelvedata.com/terms
+- https://twelvedata.com/pricing-business
+- https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data
+- https://support.twelvedata.com/en/articles/5656039-how-to-get-historical-prices
+- https://twelvedata.com/markets/300755/commodity/xau-usd
+- https://twelvedata.com/exchanges/physical_currency
+- https://docs-legacy.kraken.com/api/docs/guides/global-intro/
+- https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md
+- https://www.coingecko.com/en/api_terms
+
+Evidence: [G0-R718](evidence/run718-exact-head-d1-provider-recheck-20270102.md). Market Reference remains NO-GO.
