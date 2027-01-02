@@ -843,3 +843,12 @@ Live Observation #53242072485 / job #164879849105 completed successfully with ov
 - PR #186 CI [#53235613205](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/53235613205) SUCCESS, 422/422 pass, 0 fail, 0 skip; deploy skipped.
 - Cloudflare current Worker remains v95 at 100%; production D1 remains at migration 0028. Owner=0, owner_guard=0, active Admin=0, and Koin account/ledger/round/policy rows=0. All D1 queries were SELECT-only (`rows_written=0`).
 - Gate 0 remains **NO-GO**; no production restore, rollback, deployment or migration was performed. Full evidence: [G0-R711](evidence/run711-exact-head-ci-worker-d1-owner-20270102-1231.md).
+
+
+## G0-R711A — current main release gate source audit (2027-01-02T12:34+07:00)
+
+- Main `.github/workflows/deploy.yml` blob `c9a38807d3f474a11d7d1ed832dda6cced61f0e8` requires manual dispatch and explicit YES inputs for release authorization, D1 migrations and Worker deployment. It validates the exact current audit branch SHA and exact GO/backup-restore/Worker-rollback evidence markers before production actions.
+- Owner preflight, remote D1 migration and Worker deployment are conditional on a supported GitHub Actions Cloudflare token. Token presence is **BELUM DIKETAHUI**; no secret value was read.
+- Deploy job has no `environment:` declaration. GitHub branch API reports main protection disabled and no required status checks, so protected-environment reviewer enforcement is not evidenced.
+- Main Owner preflight source blob `1bacdec90e9d001280298ab44965fdb04f8ed52e` requires direct Owner credentials for re-authentication after first claim; the bootstrap key is first-claim only. Production Owner=0 and Owner secret bindings are absent.
+- Gate 0 remains **NO-GO**. No workflow dispatch or production mutation occurred. Evidence: [G0-R711A](evidence/run711a-main-release-gate-source-audit-20270102-1234.md).
