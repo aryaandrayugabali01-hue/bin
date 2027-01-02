@@ -457,3 +457,15 @@ The superseded AC-1 QRIS / 12-symbol / 1 Koin=Rp100 snapshot in `docs/BINER_EXEC
 ### G0-R712A — recovery reference refresh
 
 D1 Time Travel current and 7-day-prior bookmark GETs both succeeded. Worker v94 remains available as a prior version reference. No production restore or Worker rollback POST was sent; recovery acceptance remains BELUM TERBUKTI. Evidence: [G0-R712](evidence/run712-live-worker-d1-ci-market-20270102-1324.md).
+
+
+## G0-R713 — fresh production identity refresh (2027-01-02T14:32:46+07:00 Asia/Jakarta)
+
+- Current main HEAD: `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`; audit branch pre-run HEAD: `34db2bbee4e2a2f4367efa8b3af6847f5fda44c5`.
+- Cloudflare GET confirms Worker `biner` v95 at 100%, version `64964be0-4b03-451b-a4ab-f89bad948723`, deployment `836d7011-5551-432f-9756-cbd4b7406a8e`.
+- Domain `biner.my.id`; workers.dev host `biner.premiumdigital-id.workers.dev`; binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Active secret binding names remain Admin + Google only; Owner credential/bootstrap names are absent. Secret values were not read.
+- D1 latest applied migration remains 0028. Current Worker deployment is from PR #176 lineage, not current main.
+- Authority ZIP re-opened and verified: SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive test PASS; manifest 64/64 PASS.
+- Mode: Cloudflare metadata GET and D1 SELECT-only; GitHub read-only inspection; isolated QA evidence. No production mutation.
+- Evidence: [G0-R713](evidence/run713-live-worker-d1-pr176-qa-recheck-20270102-1433.md).
