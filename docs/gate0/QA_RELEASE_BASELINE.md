@@ -781,3 +781,14 @@ Draft PR #186 contains a minimal `resolvePolicy()` fail-closed fix and three reg
 - Production D1 remains at migration 0028. Production restore and Worker rollback are not verified. No production export/restore was initiated.
 
 
+
+
+## G0-R709 — exact-head CI and release evidence (2027-01-02T10:28+07:00)
+
+- PR #186 exact head `bc30161458f47dd7c093280d782a127234460756`: Biner CI #53235613205 SUCCESS. Validate job #164858778053 applied the full migration history to isolated local D1, ran `npm run check && npm test`, and finished 422/422 PASS, 0 FAIL, 0 SKIP. Deploy job was SKIPPED. This validates the fail-closed legacy BATCH_QUOTA resolver correction on the PR head, not production deployment.
+- PR #176 head after test-only regex corrections is `ab64edd4a1dd74fbb324be38129eb543f55e02be`. Commits: `9e2bf67dcc5150b813904f624444cb452557d1a4` and `ab64edd4a1dd74fbb324be38129eb543f55e02be`. Earlier exact-head CI #53229272370 failed two assertions because regex patterns in the two workflow tests were over-escaped. The actual workflow files contained manual `workflow_dispatch`, `confirm_export=YES`, and `ALLOW_PRODUCTION_D1_EXPORT=true` checks. The two test assertions were corrected.
+- New PR #176 Biner CI #53242072447 and UI Boot QA #53242072442 were in progress; Production Live Observation #53242072485 pending/no jobs. No new PASS claimed at capture.
+- PR #176 remains Draft and must not be merged yet: candidate still includes Top Up/Dipay and migration 0041, contrary to the 19-Dec BOS authority. Its synthetic restore rehearsal is not actual production D1 restore acceptance.
+- Production Worker v95 at 100%; D1 migration 0028. No production deployment, D1 migration, export, restore or rollback occurred.
+
+Evidence: [G0-R709](evidence/run709-exact-head-ci-d1-worker-20270102-1028.md).
