@@ -574,3 +574,8 @@ Actual trigger review confirms:
 - Settlement validation enforces profit 85–95 and total multiplier 18,500–19,500 bp; `payout_factor_bp` must be NULL. Ledger update/delete guards remain present.
 
 All SELECTs report `rows_written=0`, `changed_db=false`, `changes=0`. No production DDL/DML/migration/restore occurred. Evidence: [G0-R718](evidence/run718-exact-head-d1-provider-recheck-20270102.md).
+
+
+## G0-R719 — fresh production D1 schema and trigger recheck (2027-01-02T17:56:38+07:00)
+
+Direct Cloudflare D1 SELECT/PRAGMA confirms latest migration 0028_winrate_multiplier_contract.sql, 24 application tables and 34 triggers. owner_guard exists with 0 rows; Owner=0; Admin/CLOSED=1; user/ACTIVE=5; user/CLOSED=11. admin_user_assignments, users.auth_epoch and sessions.auth_epoch are absent. Koin accounts, admin operations, ledger, rounds, policy versions, policy audit and policy batches each contain 0 rows. The stake trigger still allows 100,000.00 Koin. The policy batch table has only a no-delete trigger; no INSERT/UPDATE retirement guards are live. All D1 query metadata: rows_written=0, changed_db=false, changes=0. No DDL/DML/migration/restore. Evidence: [G0-R719](evidence/run719-mainline-authority-sync-and-live-readonly-recheck-20270102.md).
