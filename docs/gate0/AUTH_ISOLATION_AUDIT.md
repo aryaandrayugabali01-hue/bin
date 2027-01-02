@@ -428,3 +428,8 @@ No binding, secret, user, session, role, assignment, or D1 row was changed. Evid
 - `admin_user_assignments` absent; `users.auth_epoch` absent. Worker secret binding names show only ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; Owner bootstrap names OWNER_USERNAME, OWNER_PASSWORD, BINER_BOOTSTRAP_KEY are absent. Secret values were not read.
 - Owner custody, Owner re-authentication and end-to-end Admin-Member assignment remain BELUM TERBUKTI in production. Existing QA evidence is not production parity.
 - Evidence: [G0-R710](evidence/run710-ci-pr176-contract-d1-20270102-1129.md).
+
+
+### G0-R710A — isolated Owner test result
+
+PR #176 CI passed the real Wrangler Worker + isolated local D1 Owner bootstrap/recovery test, Owner control-login provisioning/adoption test, and direct Owner credential logout/re-login test. The restored-production-D1 Admin A/B HTTP isolation test was skipped. Thus Owner code path is locally exercised; production Owner custody and restored-production-D1 A/B isolation remain BELUM TERBUKTI. Production role counts and missing secret/schema facts are in [G0-R710](evidence/run710-ci-pr176-contract-d1-20270102-1129.md).
