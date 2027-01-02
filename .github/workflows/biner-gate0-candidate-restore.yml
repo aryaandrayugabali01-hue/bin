@@ -1,12 +1,16 @@
 name: BINER Gate 0 Unified Candidate Snapshot Restore
 # Production D1 is exported read-only. Restore and migrations run only on isolated local D1.
 on:
-  push:
-    branches:
-      - qa/biner-v11-12-symbols-qris-sync-20261224
-    paths:
-      - docs/gate0/evidence/unified-pr166-restore.trigger
-      - .github/workflows/biner-gate0-candidate-restore.yml
+  workflow_dispatch:
+    inputs:
+      confirm_export:
+        description: "YES only after explicit approval to export the existing production D1 snapshot read-only"
+        required: true
+        type: choice
+        options:
+          - "NO"
+          - "YES"
+        default: "NO"
 
 permissions:
   contents: read
@@ -41,6 +45,17 @@ jobs:
 
       - name: Install candidate dependencies
         run: npm install --no-audit --no-fund
+
+      - name: Require explicit production D1 export approval
+        env:
+          CONFIRM_EXPORT: ${{ inputs.confirm_export }}
+          ALLOW_PRODUCTION_D1_EXPORT: ${{ vars.ALLOW_PRODUCTION_D1_EXPORT }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$CONFIRM_EXPORT" = "YES" || { echo "::error::confirm_export must be YES."; exit 1; }
+          test "$ALLOW_PRODUCTION_D1_EXPORT" = "true" || { echo "::error::Repository variable ALLOW_PRODUCTION_D1_EXPORT must be true."; exit 1; }
+          echo "Explicit production snapshot export approval verified."
 
       - name: Export production D1 snapshot (read-only)
         env:
