@@ -193,18 +193,21 @@ test('restore verifier rejects the 50 percent seed without its immutable audit e
   assert.match(result.stderr, /initial Global Winrate must have an immutable audit event/);
 });
 
-test('audit-branch sentinel triggers only the isolated restore workflow', () => {
-  assert.match(workflow, /on:\s*\n\s*workflow_dispatch:\s*\n\s*push:\s*\n\s*branches:\s*\n\s*-\s*audit\/gate0-v11\s*\n\s*paths:\s*\n\s*-\s*docs\/gate0\/evidence\/run331-restore-rehearsal\.trigger/);
+test('production snapshot restore is manual and requires explicit confirmation', () => {
+  const onBlock = workflow.match(/^on:\n([\s\S]*?)\n\npermissions:/m)?.[1] || '';
+  assert.match(onBlock, /^\s*workflow_dispatch:\s*$/m);
+  assert.match(onBlock, /confirm_export:\s*\n\s*description:/);
+  assert.match(onBlock, /required:\s*true/);
+  assert.match(onBlock, /type:\s*boolean/);
+  assert.match(onBlock, /default:\s*false/);
+  assert.doesNotMatch(onBlock, /^\s*(push|pull_request):/m);
+  assert.match(workflow, /if: github\.event_name == 'workflow_dispatch' && inputs\.confirm_export == true && vars\.ALLOW_PRODUCTION_D1_EXPORT == 'true'/);
   assert.match(workflow, /wrangler d1 export biner-db --remote/);
   assert.match(workflow, /wrangler d1 execute biner-db --local --file/);
-  assert.doesNotMatch(workflow, /wrangler d1 execute biner-db --remote/);
-  assert.doesNotMatch(workflow, /wrangler d1 migrations apply biner-db --remote/);
 });
 
-test('restore rehearsal PR trigger is limited to one audit sentinel branch', () => {
-  // One-file sentinel is never merged; the workflow checks out current main for local restore.
-  assert.match(workflow, /pull_request:\s*\n\s*branches:\s*\n\s*-\s*main\s*\n\s*paths:\s*\n\s*-\s*docs\/gate0\/evidence\/run331-restore-rehearsal\.trigger/);
-  assert.match(workflow, /github\.head_ref == 'audit\/restore-trigger-run331'/);
+test('production snapshot export never runs remote SQL writes or remote migrations', () => {
   assert.doesNotMatch(workflow, /wrangler d1 execute biner-db --remote/);
   assert.doesNotMatch(workflow, /wrangler d1 migrations apply biner-db --remote/);
+  assert.match(workflow, /Remove production snapshot files from ephemeral runner/);
 });
