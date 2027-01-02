@@ -399,3 +399,9 @@ Production D1 has no `admin_user_assignments` table and no `auth_epoch` columns 
 ### G0-R704 Owner authentication preflight — 2027-01-02 06:49 WIB
 
 Current main `src/index.js` requires `OWNER_USERNAME` + `OWNER_PASSWORD` for direct Owner login, or a 64-character hexadecimal `BINER_BOOTSTRAP_KEY` for first Owner claim while no Owner exists. `scripts/check-owner-secrets.mjs` defines these three secret names and fails closed with `OWNER_AUTH_MODE_NOT_CONFIGURED` when Owner count is zero and none is configured; after initialization, direct credentials are required for re-authentication. Current production Worker v95 binding metadata lists only `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `DB`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; all three Owner secret names are absent. Production D1 has Owner count 0 and owner_guard count 0. Therefore Owner first-claim and recovery preflight cannot pass with the current production bindings. Secret values were not read. The bootstrap endpoint additionally requires an authenticated Member session, rate-limited 256-bit key verification and atomic guard/role/session/audit batch; it is not an unauthenticated claim endpoint.
+
+## G0-R706 — production Owner and auth-generation schema recheck (2027-01-02T07:27:00+07:00)
+
+Cloudflare active Worker v95 binding metadata exposes Admin, DB and Google binding names only; OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent. D1 role/status aggregation returns one CLOSED Admin, five ACTIVE users and eleven CLOSED users; Owner count is 0 and owner_guard count is 0.
+
+admin_user_assignments is absent. PRAGMA confirms users.auth_epoch and sessions.auth_epoch are absent. Owner first-claim and Owner re-authentication therefore cannot pass current production preflight; exclusive Admin–Member assignment and session-generation revocation are not production-ready. No secret values or PII were read.
