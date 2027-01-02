@@ -1425,3 +1425,18 @@ Main src/market-data.js blob bc918d5466e2a308682e8bd54561ed3f8d0c2357 is still a
 - Existing v89 rollback audit records WORKER_ROLLBACK_VERIFIED: FAIL because v89 lacks required auth_epoch/assignment enforcement, Owner/bootstrap bindings, current four-symbol market contract, 50,000.00 Koin stake cap and complete batch write guards.
 - Result: no acceptable rollback target is currently proven. No rollback, version upload, traffic change or deployment performed.
 - Next: continue current-main/clean-PR170 reconciliation and exact-head Owner QA; production rollback remains blocked until a version/schema-compatible rehearsal passes.
+
+### G0-R722 — exact-head CI, production parity and provider recheck
+
+- Task ID: G0-R722-CI-WORKER-D1-MARKET-RECHECK-001.
+- Evidence file: docs/gate0/evidence/run722-live-ci-worker-d1-market-recheck-20270102-2031.md; evidence-file commit: undefined.
+- Files updated: docs/gate0/evidence/run722-live-ci-worker-d1-market-recheck-20270102-2031.md; docs/gate0/QA_RELEASE_BASELINE.md; docs/gate0/GATE0_BASELINE.md; docs/gate0/MARKET_REFERENCE_AUDIT.md; docs/gate0/GATE0_DECISION.md; docs/gate0/PROGRESS_LEDGER.md.
+- ZIP: exact package SHA-256 verified; ZIP integrity PASS; MANIFEST 64/64 byte-length/hash entries PASS.
+- CI/QA: PR #176 Biner CI 602/603 pass (one restored-production-D1 Admin A/B integration test skipped); UI Boot QA PASS root-only 393x852. PR #186 exact-head CI 422/422 PASS. All deploy jobs skipped.
+- Production: Worker v95/100%; D1 migration 0028, 24 tables; admin CLOSED=1, Owner=0, owner_guard=0; Koin core rows=0; stake cap still 100,000.00 Koin; legacy symbol and BATCH_QUOTA schema remains. D1 rowsWritten=0.
+- Product conflict: PR #176 includes Dipay/Top Up/IDR_PER_KOIN=100 and migration 0041; incompatible with active BOS 19-Dec authority. It remains Draft/unmerged.
+- Provider check: Kraken permission, Binance enterprise licence, CoinGecko gambling prohibition, Twelve Data external display tier conditions rechecked from official sources; account rights/mappings remain BELUM DIKETAHUI.
+- Commit evidence: evidence undefined; QA null; baseline null; market null; decision null.
+- Tests: no local source changes this run; exact-head GitHub CI/QA results above. No production/public/auth/Koin mutation.
+- Blockers: Owner custody, active Admin, production D1 parity, production restore/rollback, full public baseline, authenticated A/B isolation, exact Market Reference feed and provider rights.
+- Next task: continue Gate 0 evidence on Owner custody/role isolation, public-route baseline and restore/rollback; resolve exact Market Reference provider rights and coverage. Gate 0 remains NO-GO.
