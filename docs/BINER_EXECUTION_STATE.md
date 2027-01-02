@@ -745,3 +745,12 @@ Production Owner custody and bindings; Admin assignment/auth_epoch parity and au
 
 ### Next exact task
 `G0-R725-PR170-EXACT-HEAD-CI-AND-G0537` — poll #53318018032; after it passes, trigger G0-537 on the exact corrected head and verify Owner/Admin/Global-50 local-D1 acceptance.
+
+
+## G0-R724A — 2027-01-02, corrected candidate rerun
+
+- Task ID: `G0-R724A-PR170-ALIGN-LEGACY-SECONDARY-NAV-TESTS`.
+- Code fix commit: `f6ffe9ddca34576d50f5e247578c6422e033ef54` (`src/ui.js`, remove legacy `trade` and secondary `all-symbols` tab mappings).
+- Regression-test alignment commit: `32600d8e92adf1ca1c83f32e28ef77bc6ca1eab1` (`tests/member-koin-ui.test.mjs`, assert both routes remain unhighlighted).
+- Run #53318018032 was cancelled after the test-alignment commit. New exact-head Biner CI #53318332171 and G0-537 #53318327783 are IN_PROGRESS on `32600d8...`; source packing and dependency setup have passed, full regression and Owner acceptance are pending.
+- No production/public/auth data or infrastructure changed. Next: poll both exact-head runs and update Gate 0 evidence from their final output.
