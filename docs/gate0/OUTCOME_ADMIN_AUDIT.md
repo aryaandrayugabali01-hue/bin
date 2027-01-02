@@ -1130,3 +1130,12 @@ Minimal non-production fix and regression tests are in Draft PR #186:
 - no migration or D1 write.
 
 Exact-head CI for PR #186 is pending. Evidence: [G0-R707B](evidence/run707-probability-only-fail-closed-pr186-20270102.md).
+
+## G0-R708 — current-main policy resolver regression and candidate fix (2027-01-02T09:25+07:00)
+
+The current-main resolver defect remains a release blocker: active legacy policy rows with non-PROBABILITY distribution or non-null batch size could be returned as PROBABILITY. Draft PR #186 adds fail-closed checks for active GLOBAL and PER_USER policy rows and preserves fallback from an expired legacy PER_USER row to a valid GLOBAL PROBABILITY row.
+
+The first exact-head run #6804 failed three tests because source-contract assertions also matched the retired label in an explanatory comment. Commit `bc30161458f47dd7c093280d782a127234460756` removes that label from the comment only. New exact-head CI #6819 is IN_PROGRESS; isolated migration step passed, source/regression step was running. No CI PASS is claimed and no merge/deployment occurred.
+
+Evidence: [G0-R708](evidence/run708-policy-resolver-ci-d1-live-20270102-0925.md).
+
