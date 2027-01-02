@@ -1367,7 +1367,7 @@ Main src/market-data.js blob bc918d5466e2a308682e8bd54561ed3f8d0c2357 is still a
 ### G0-R720A — current-main Owner local-D1 test confirmation
 
 - Task ID: G0-R720-OWNER-LOCAL-D1-REGRESSION-002.
-- Evidence commit: pending in the next commit; current-main CI #53107088704, validation job 164452604447, exact main SHA 7a6f04e0846617e91a0cd6b0dd75bf91856b85ab.
+- Evidence commit: f4aaed14384590a2606918fa07369ebd4cc9c57d; current-main CI #53107088704, validation job 164452604447, exact main SHA 7a6f04e0846617e91a0cd6b0dd75bf91856b85ab.
 - Command/test: CI executed npm run check and npm test; full suite 419/419 passed, 0 failed, 0 skipped. Owner bootstrap/recovery and concurrent Owner singleton tests used disposable local D1; deploy job SKIPPED.
 - Result: mainline Owner bootstrap and control-login source QA is green. Current main has 33 migrations through 0033. Production Owner custody and assignment/auth-generation parity remain unproven.
 - Blocker: production Owner=0, owner_guard=0, no Owner secret names, no admin_user_assignments/auth_epoch; PR #176's additional Owner/assignment candidate is coupled to prohibited Top Up/Dipay migration 0041.
