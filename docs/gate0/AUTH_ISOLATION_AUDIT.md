@@ -442,3 +442,10 @@ PR #176 CI passed the real Wrangler Worker + isolated local D1 Owner bootstrap/r
 - PR #176 local isolated-D1 CI passed Owner bootstrap/recovery, Owner control-login provisioning/adoption and configured Owner credential logout/re-login tests. The restored-production-D1 Admin A/B HTTP isolation integration test was skipped; therefore it does not prove production A/B isolation or Owner custody.
 - Production Owner custody, direct re-authentication and end-to-end Admin-Member assignment remain **BELUM TERBUKTI**. No user, role, session, secret or binding was changed.
 - Evidence: [G0-R711](evidence/run711-exact-head-ci-worker-d1-owner-20270102-1231.md).
+
+## G0-R712 — fresh Owner and role aggregate (2027-01-02T13:24+07:00)
+
+- Fresh production role/status aggregate: admin/CLOSED=1, user/ACTIVE=5, user/CLOSED=11; Owner=0; `owner_guard`=0. No personal identifiers were queried or recorded.
+- Worker secret-binding names remain only ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET. Owner bindings OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent; values were not read.
+- `admin_user_assignments`, `users.auth_epoch` and `sessions.auth_epoch` remain absent. PR #176's local Owner tests pass, but production Owner custody and restored-production-D1 Admin A/B integration remain unproven; the A/B test is skipped in exact-head CI.
+- No user, role, session, binding, secret or D1 row changed. Evidence: [G0-R712](evidence/run712-live-worker-d1-ci-market-20270102-1324.md).
