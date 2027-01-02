@@ -1251,3 +1251,7 @@ Run #53273268250 captured 48 screenshots at fixed desktop/mobile viewports; all 
 ### G0-R714F — Time Travel bookmarks rechecked
 
 Read-only Cloudflare D1 Time Travel GET returned current and seven-day-prior bookmarks. No restore POST. Official Cloudflare docs confirm restore is destructive and overwrites D1 in place. Current/previous bookmarks and docs are recorded in Run 714 evidence. Next: inspect Run 15 API summary and finish public baseline acceptance; restore/rollback remains unverified.
+
+### G0-R714G — live config flags confirmed
+
+Run #53273539790 artifact 18454709397 confirms on both hosts: Top Up enabled=true (DIPAY_QRIS sandbox; configured/schemaReady/ready=false); roundsEnabled=false; Global Winrate NOT_CONFIGURED; Worker max stake 50,000; /api/ready 503 due topup_schema/admin_assignment_schema/auth_epoch_schema. D1 trigger still permits 100,000.00. This is a direct Worker/D1 and product-contract mismatch. Public route artifact remains NO_GO. Next: inspect Run 15 result and latest audit CI; continue release blockers. No production mutation.
