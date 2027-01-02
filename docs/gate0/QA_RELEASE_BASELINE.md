@@ -1020,3 +1020,8 @@ Biner CI #53288330364 completed SUCCESS on head 02e676bba59292fb7f1704a3e0c9ebcd
 ## G0-R721A — clean non-cash Owner acceptance rerun
 
 The existing G0-537 workflow run #53084309497 was explicitly re-run on PR #170 exact head 0b69e95d0204aa2799cba80a3425e4bcbdb32ae5. New job 165055690446 is IN_PROGRESS at dependency installation. This workflow uses disposable local D1; no production snapshot export/restore or production write is part of this rerun. Final test and acceptance results remain pending until the job completes.
+
+
+## G0-R721B — production Worker rollback inventory
+
+Cloudflare versions/deployments GET confirms active v95 at 100%; versions v90–v95 are all PR #176 lineage. The previous v89 deployment is available in history but its existing compatibility audit records WORKER_ROLLBACK_VERIFIED: FAIL because it lacks required Owner/auth_epoch/assignment enforcement, the current four-symbol catalog, the 50,000.00 Koin cap and complete BATCH_QUOTA write guards. No version was uploaded, rolled back or redeployed. Production rollback remains NOT VERIFIED.
