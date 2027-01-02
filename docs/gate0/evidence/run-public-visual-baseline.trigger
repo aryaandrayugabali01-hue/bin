@@ -31,3 +31,6 @@ The Run 12 artifact captured the boot splash because the script waited only 650m
 
 Run 14 — G0-R714 readiness and response diagnostics, 2 January 2027 15:38 WIB.
 The public HTTP smoke matrix now includes /api/ready (expected 200; a 503 remains NO_GO). The visual capture records every HTTP response >=400 with URL/status/method in each route manifest, in addition to console/page errors and failed requests. Re-run all route and screenshot captures on the exact push SHA, preserving all Cloudflare challenges and readiness failures as NO_GO. The settled-page boot-splash wait from Run 13 remains active. Read-only; no WAF bypass, authentication, D1 writes, secrets or deployment.
+
+Run 15 — G0-R714 API readiness/config diagnostics, 2 January 2027 15:42 WIB.
+The HTTP smoke artifact now records a redacted allowlist summary for GET /api/config, /api/ready and /api/health: Top Up enabled/provider/configured/schemaReady/ready flags, Koin round bounds/provisioning mode, readiness check booleans, and Koin engine/admin winrate status. No secret values, user data or IDR amounts are captured. Re-run the complete route/asset matrix and settled-page screenshots against both hosts on exact push SHA. This is read-only; no authentication, WAF bypass, D1 write, secret change or deployment.
