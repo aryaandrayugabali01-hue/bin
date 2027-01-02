@@ -971,3 +971,18 @@ GitHub reports current main branch protection disabled. Market Reference, curren
 
 Evidence: [G0-R708](evidence/run708-policy-resolver-ci-d1-live-20270102-0925.md). Gate 0 remains **NO-GO**.
 
+
+
+## G0-R709 decision update — 2027-01-02T10:28+07:00
+
+**GATE0_DECISION: NO-GO.**
+
+PR #186's exact-head Biner CI #53235613205 passed: isolated full migration history and `npm run check && npm test`, 422/422 tests, 0 failures. The production deployment job was skipped. The fail-closed resolver regression is validated on its draft branch but remains unmerged/unreviewed.
+
+PR #176's two failing workflow assertions were traced to over-escaped test regular expressions; both test files were corrected on the existing PR branch. New exact-head Biner CI #53242072447 and UI Boot QA #53242072442 were still running at capture. PR #176 remains Draft/unmerged and its source still contains Top Up/Dipay and migration 0041, so it is not compliant with the active 19-Dec Top Up-disabled/no-IDR contract.
+
+Fresh Cloudflare API confirms Worker v95 at 100%, active version `64964be0-4b03-451b-a4ab-f89bad948723`, deployment `836d7011-5551-432f-9756-cbd4b7406a8e`, source annotation from PR #176 commit `f7d53334da560831c409a8425130416a13dce748`. D1 `biner-db` remains migration 0028, with 24 application tables/34 triggers, no Owner/owner_guard row, no active Admin, no Koin account/ledger/round/policy/audit rows, legacy symbols and BATCH_QUOTA schema remnants, and a 100,000.00 Koin stake ceiling.
+
+Owner secret binding names remain absent; Market Reference, public visual comparison, actual production D1 restore, Worker rollback and live acceptance remain open. No production Worker/D1, bindings/secrets, public/auth pages, users, balances, ledger, rounds or settlements changed. All D1 queries were SELECT-only, `rows_written=0`.
+
+Evidence: [G0-R709](evidence/run709-exact-head-ci-d1-worker-20270102-1028.md). Gate 0 remains **NO-GO**.
