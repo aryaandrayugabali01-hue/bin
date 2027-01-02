@@ -561,3 +561,16 @@ Every D1 SELECT/PRAGMA result reported `rows_written=0`, `changed_db=false`, `ch
 ## G0-R714G — Worker/D1 stake parity check
 
 Live `GET /api/config` from both hosts reports `maximumPerRound=50000` and `minimumPerRound=100`. Production D1 `koin_round_validate_stake_bounds` still allows 10,000,000 cents = 100,000.00 Koin. Worker and D1 stake caps therefore differ by 2×. Production D1 remains migration 0028; no DML/DDL was issued. Evidence: https://github.com/aryaandrayugabali01-hue/bin/actions/runs/53273539790 and [G0-R714](evidence/run714-live-d1-worker-source-public-parity-20270102-1528.md).
+
+
+## G0-R718 — fresh production D1 ledger and trigger evidence (2027-01-02T17:32+07:00)
+
+Direct Cloudflare D1 Studio/API SELECT recheck confirms 24 application tables, 34 triggers, and latest applied migration id 28 / `0028_winrate_multiplier_contract.sql`. Owner=0, owner_guard=0, active Admin=0. Koin accounts, Koin ledger, Koin rounds, policy versions and policy audit rows are all zero. `admin_user_assignments` is absent; current `users` and `sessions` table definitions contain no `auth_epoch`.
+
+Actual trigger review confirms:
+- `koin_round_validate_stake_bounds` still permits 10,000–10,000,000 cents, i.e. 100.00–100,000.00 Koin, while the active product maximum is 50,000.00.
+- `koin_round_probability_only` rejects new BATCH_QUOTA rounds and client-supplied payout fields. The table CHECK still retains legacy BATCH_QUOTA columns/values and six legacy `.vxc` symbols.
+- `koin_policy_batches` has only `koin_policy_batches_no_delete`; there is no INSERT/UPDATE retirement trigger in production. This remains a database-level archive-write gap even though new round inserts reject BATCH_QUOTA.
+- Settlement validation enforces profit 85–95 and total multiplier 18,500–19,500 bp; `payout_factor_bp` must be NULL. Ledger update/delete guards remain present.
+
+All SELECTs report `rows_written=0`, `changed_db=false`, `changes=0`. No production DDL/DML/migration/restore occurred. Evidence: [G0-R718](evidence/run718-exact-head-d1-provider-recheck-20270102.md).
