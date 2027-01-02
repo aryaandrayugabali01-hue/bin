@@ -469,3 +469,13 @@ D1 Time Travel current and 7-day-prior bookmark GETs both succeeded. Worker v94 
 - Authority ZIP re-opened and verified: SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive test PASS; manifest 64/64 PASS.
 - Mode: Cloudflare metadata GET and D1 SELECT-only; GitHub read-only inspection; isolated QA evidence. No production mutation.
 - Evidence: [G0-R713](evidence/run713-live-worker-d1-pr176-qa-recheck-20270102-1433.md).
+
+
+## G0-R717 — identity and production baseline refresh (2027-01-02T16:34:23.166+07:00)
+
+- Current main: `7a6f04e0846617e91a0cd6b0dd75bf91856b85ab`.
+- Active Worker `biner`: version `64964be0-4b03-451b-a4ab-f89bad948723`, deployment `836d7011-5551-432f-9756-cbd4b7406a8e`, 100% traffic.
+- Worker bindings: `DB` → existing `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; secret binding names are Admin and Google only; no Owner credential/bootstrap names.
+- D1 latest applied migration remains `0028_winrate_multiplier_contract.sql`; 24 application-visible tables / 34 triggers. Owner=0, owner_guard=0, active Admin=0; Admin assignment and auth_epoch schema absent. Koin/policy/ledger/round rows are empty. Stake trigger still allows a value above the approved 50,000.00 Koin maximum.
+- Read mode: Cloudflare metadata GET and D1 SELECT-only; all D1 reads report `rowsWritten=0`. No production mutation.
+- Evidence: [G0-R715](evidence/run715-live-worker-d1-pr176-qa-market-recheck-20270102.md).
