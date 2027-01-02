@@ -66,3 +66,14 @@ Main vs active Worker source commit `f7d53334da560831c409a8425130416a13dce748`:
 **NO-GO.** Critical blockers remain: Owner custody/re-authentication and Admin assignment/auth-generation schema; 50,000.00 stake cap and canonical market symbol migration; full BATCH_QUOTA write retirement; Top Up disabled production parity; four-pair/five-timeframe Market Reference and provider rights; full public-route same-viewport baseline; production restore/rollback; authenticated Member/Admin live acceptance; and release protection evidence.
 
 **Next exact task:** complete public baseline evidence against the deployed v95 source (route statuses + same viewport screenshots/hash), then continue Owner custody and QA A/B isolation/restore proof. Keep all production changes blocked until Gate 0 GO.
+
+## G0-R714A — deployed Market Reference contract audit (2027-01-02T15:31+07:00)
+
+Exact active Worker source commit `f7d53334da560831c409a8425130416a13dce748` was inspected:
+- `src/member-market.js` blob `90f5ab2f73ee85ac7ee033e5d2aed1f506443daa` defines five interval IDs M1/M5/M15/M30/H1, but its market master is derived from a 12-symbol catalog.
+- `src/config/catalog.js` blob `ecb356002f320037518a1553b8af464048163b0d` includes XAGUSD, XAUUSD, AUDUSD, EURUSD, GBPUSD, NZDUSD, BCHUSD, BTCEUR, BTCUSD, DOGEUSD, ETHUSD, LTCUSD. Required BTC/USDT and ETH/USDT are absent; XAU/USD and EUR/USD appear as XAUUSD/EURUSD labels. All provider mappings are CANDIDATE/PENDING and feedStatus UNVERIFIED; every catalog row has is5mEnabled=false.
+- `member-market.js` calls Frankfurter `/v2/rates?base=USD&quotes=IDR` and EUR/IDR, then emits `fx_rate`, `bid_koin`, `ask_koin`, `price_koin`, and `conversion_status`. `catalog.js` also exports `INTERNAL_NOMINAL_PER_COIN_IDR=100`. This is a direct conflict with BOS's active no-IDR/no-exchange-rate/no-Koin-valuation rule and Market Reference visual-only scope.
+- The current QA script `scripts/market-reference-live-qa.mjs` probes 12 symbols and M15 only; it does not verify the four required pairs across all five timeframes. Its current QA branch workflow is not evidence of the active contract.
+- Source-level outcome separation remains: market reference is not an input to the Koin outcome engine. Runtime provider rights, fresh quote/ohlc acceptance and exact four-pair/five-timeframe production data remain BELUM TERBUKTI.
+
+No production or QA market request was made in this sub-check; this was source inspection only. Full run evidence: [G0-R714](run714-live-d1-worker-source-public-parity-20270102-1528.md).
