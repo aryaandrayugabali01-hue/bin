@@ -71,3 +71,10 @@ Critical unresolved items include production Owner custody, assignment/auth_epoc
 **Production change statement:** no Worker deployment; no D1 write/migration; no restore/export; no secret read or change; no user, role, session, balance, ledger, round or settlement mutation; no public/auth page change.
 
 **Next exact task:** continue non-mutating public route/source ownership and same-viewport baseline capture; inspect current QA-only restore/rollback evidence and Owner custody gaps; keep production Gate 0 NO-GO until every critical item is evidenced.
+
+## G0-R712A — current backup bookmarks and retained Worker version
+
+- D1 Time Travel GET current bookmark succeeded: `000003e9-00000000-00005154-b52f14e07cbe2aca92745f67f709ff45`.
+- D1 Time Travel GET at 2026-12-26T06:24:00Z succeeded: `000003b1-00000002-0000514d-5b970d7167b00e7ebbf5ff796c6402ab`.
+- Previous Worker version v94 remains available in Cloudflare version metadata: `4ab5af0c-ff36-40f3-94df-f4720e7518fc`, annotation commit `1ef83c0a8005a2830b84977c6a59b11d1edc0719` (PR #176 lineage).
+- These are available recovery references only. No D1 restore POST or Worker deployment/rollback POST was sent. Production restore and rollback acceptance remain **BELUM TERBUKTI**.
