@@ -865,3 +865,12 @@ Live Observation #53242072485 / job #164879849105 completed successfully with ov
 ### G0-R712A — available recovery references
 
 Cloudflare D1 Time Travel GET returned a current bookmark and a bookmark at 2026-12-26T06:24:00Z. Cloudflare also retains Worker v94 metadata as the prior version. No production restore or rollback was executed; availability of a bookmark/version is not a successful recovery rehearsal. Evidence: [G0-R712](evidence/run712-live-worker-d1-ci-market-20270102-1324.md).
+
+## G0-R712C — production deployment workflow guard review
+
+Current main workflow .github/workflows/deploy.yml blob c9a38807d3f474a11d7d1ed832dda6cced61f0e8:
+- Triggers include push to main, pull_request to main, and workflow_dispatch. The production deploy job is gated to workflow_dispatch on refs/heads/main plus explicit YES values for release_authorized, approve_d1_migrations and approve_worker_deploy.
+- It verifies the supplied audit commit equals the current remote audit/gate0-v11 HEAD, requires GATE0_DECISION: GO, and requires evidence files containing BACKUP_RESTORE_VERIFIED: PASS and WORKER_ROLLBACK_VERIFIED: PASS.
+- It runs scripts/check-owner-secrets.mjs before remote D1 migrations and Worker deploy when a supported Cloudflare token is present; otherwise the deploy/migration steps are skipped and a notice is emitted.
+- The workflow has no environment: declaration on the production job. GitHub main branch API reports protected=false. Protected-environment reviewer enforcement is therefore not evidenced for this job; actual environment configuration is not exposed by the connected GitHub action.
+- This is a useful manual change-control gate, but the required evidence is not yet present and Gate 0 remains NO-GO.
