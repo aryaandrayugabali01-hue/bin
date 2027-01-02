@@ -561,3 +561,12 @@ D1 Time Travel current and 7-day-prior bookmark GETs both succeeded. Worker v94 
 
 - PR #170 latest candidate head is `32600d8e92adf1ca1c83f32e28ef77bc6ca1eab1`. Member navigation behavior fix: `f6ffe9ddca34576d50f5e247578c6422e033ef54`; stale test expectations aligned in `tests/member-koin-ui.test.mjs` commit `32600d8...`.
 - Exact-head Biner CI #53318332171 and G0-537 #53318327783 are IN_PROGRESS. No current-head acceptance result is claimed. Evidence: [G0-R724](evidence/run724-pr176-ci-ui-pr170-nav-fix-d1-recheck-20270102-2228.md).
+
+
+
+## G0-R724B — direct Cloudflare Worker binding-name verification
+
+- Read-only Cloudflare GET of Worker script settings confirms bindings: `ADMIN_PASSWORD` (secret_text), `ADMIN_USERNAME` (secret_text), `DB` (D1), `GOOGLE_CLIENT_ID` (secret_text), and `GOOGLE_CLIENT_SECRET` (secret_text).
+- `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent from the deployed Worker settings. No secret values were requested or read.
+- GET of active version `64964be0-4b03-451b-a4ab-f89bad948723` confirms source annotation `f7d53334da560831c409a8425130416a13dce748`, PR #176 lineage.
+- This confirms the Owner custody blocker remains live. No binding or secret was changed. Exact-head Biner CI #53318332171 and G0-537 #53318327783 remain IN_PROGRESS at this evidence point.
