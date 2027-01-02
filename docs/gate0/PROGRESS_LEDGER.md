@@ -1139,3 +1139,8 @@ The accepted WebP artifact hashes above were recomputed from the exact committed
 - Market module is legacy PAXG/BTC/ETH/BNB/SOL/XRP + USDT 24-hour ticker only (Kraken → Binance → CoinGecko; 5s cache TTL, 60s stale fallback, 5s timeout). It has no required 4-pair × 5-timeframe OHLC feed.
 - `GET /api/market` serves that legacy snapshot. Koin engine validates the four approved symbols but has no market price/ticker/candle/provider dependency, confirming source-level separation of Market Reference from outcome.
 - Evidence: [G0-R709B](evidence/run709b-main-market-source-audit-20270102.md). Market runtime and provider rights remain a Gate 0 blocker.
+
+
+### G0-R709C — provider terms and rights (2027-01-02)
+
+Rechecked official terms for all current-main providers. Kraken requires prior permission for certain non-personal commercial market-data uses; Binance API market-data commercial use requires a separate written enterprise licence; CoinGecko expressly prohibits API use for or to promote gambling. BINER's classification under CoinGecko's gambling clause and existing account permissions/licences remain BELUM DIKETAHUI. No provider calls or configuration changes were made. Evidence: [G0-R709C](evidence/run709c-market-provider-terms-20270102.md).
