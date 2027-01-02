@@ -254,8 +254,9 @@ test('Production Cloudflare tokens are scoped to the exact steps that need them'
   assert.ok(restoreJob, 'snapshot restore job must exist');
   const restoreHeader = restoreJob.split('    steps:\n')[0];
   assert.doesNotMatch(restoreHeader, /^\s+CLOUDFLARE_API_TOKEN:/m);
+  assert.match(restoreHeader, /if: github\.event_name == 'workflow_dispatch' && inputs\.confirm_export == true && vars\.ALLOW_PRODUCTION_D1_EXPORT == 'true'/);
   const restoreInstall = getStep(restoreJob, 'Install current main dependencies');
   assert.doesNotMatch(restoreInstall, /CLOUDFLARE_API_TOKEN/);
-  const exportStep = getStep(restoreJob, 'Export production D1 snapshot (read-only)');
+  const exportStep = getStep(restoreJob, 'Export production D1 snapshot (temporarily locks database)');
   assert.match(exportStep, /CLOUDFLARE_API_TOKEN:\s*\x24\x7b\x7b\s*secrets\./);
 });
