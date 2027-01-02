@@ -754,3 +754,12 @@ Production Owner custody and bindings; Admin assignment/auth_epoch parity and au
 - Regression-test alignment commit: `32600d8e92adf1ca1c83f32e28ef77bc6ca1eab1` (`tests/member-koin-ui.test.mjs`, assert both routes remain unhighlighted).
 - Run #53318018032 was cancelled after the test-alignment commit. New exact-head Biner CI #53318332171 and G0-537 #53318327783 are IN_PROGRESS on `32600d8...`; source packing and dependency setup have passed, full regression and Owner acceptance are pending.
 - No production/public/auth data or infrastructure changed. Next: poll both exact-head runs and update Gate 0 evidence from their final output.
+
+
+## G0-R724C — source-level Top Up conflict and isolated Owner QA harness
+
+- Task ID: `G0-R724C-PR176-TOPUP-CONTRACT-AND-G0537-SAFETY-AUDIT`.
+- PR #176 source evidence: migration `0041_koin_topup_qris.sql` creates `koin_topup_orders` and `TOPUP_CREDIT`; `src/koin-topup.js` implements Dipay/QRIS invoice creation and ledger credit; `src/index.js` imports the handlers, exposes Dipay/Top Up routes, and reports `topUp.enabled=true`. This remains a direct conflict with the 19-Dec disabled-placeholder authority. PR #176 stays Draft/unmerged.
+- PR #170 G0-537 script `scripts/run-g0-537-qa-acceptance.mjs` explicitly uses disposable local D1, Wrangler `--local`, checks Top Up schema absent, and states no Cloudflare API token, remote D1 or deployed Worker is used.
+- Exact-head Biner CI #53318332171 and G0-537 #53318327783 are IN_PROGRESS on `32600d8e92adf1ca1c83f32e28ef77bc6ca1eab1`. No final acceptance result claimed.
+- Next: poll both runs; if green, retain local Owner/Admin/Global-50 acceptance as candidate evidence only, then continue production custody, market-provider and restore/rollback blockers.
