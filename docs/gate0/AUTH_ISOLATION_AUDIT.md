@@ -459,3 +459,9 @@ PR #176 CI passed the real Wrangler Worker + isolated local D1 Owner bootstrap/r
 - PR #176's local Owner tests pass, but production Owner custody/re-authentication and Admin–Member assignment remain unproven. The restored-production-D1 A/B HTTP integration test is skipped in the ordinary CI run because it requires `BINER_RESTORED_D1_INTEGRATION=1`; the dedicated restore workflow requires explicit production export approval and was not dispatched.
 - No user, role, session, binding, secret, or D1 row changed.
 - Evidence: [G0-R713](evidence/run713-live-worker-d1-pr176-qa-recheck-20270102-1433.md).
+
+## G0-R714 — production Owner and auth-generation refresh (2027-01-02T15:28+07:00)
+
+Fresh D1 role/status aggregate: Admin/CLOSED=1, user/ACTIVE=5, user/CLOSED=11; Owner=0 and `owner_guard`=0. `admin_user_assignments` is absent. `PRAGMA table_info(users)` and `PRAGMA table_info(sessions)` show no `auth_epoch` column. Cloudflare Worker settings GET exposes binding names only: ADMIN_PASSWORD, ADMIN_USERNAME, DB, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; Owner binding names OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent. No secret values or individual user records were read.
+
+Production Owner first claim/re-authentication, exclusive Admin–Member assignment, and auth-generation invalidation remain BELUM TERBUKTI. Local isolated-D1 Owner tests on PR #176 do not establish production custody; its restored-production-D1 Admin A/B HTTP integration test remains the one skipped test. Evidence: [G0-R714](evidence/run714-live-d1-worker-source-public-parity-20270102-1528.md).
